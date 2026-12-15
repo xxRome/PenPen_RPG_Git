@@ -1,0 +1,669 @@
+import {artPath} from './asset-paths.js'
+import {trainingSettings,trainingPanel,runTraining,boardPanel} from '../world/home.js'
+import {openDiskSave} from '../save/disk-save.js'
+import {SaveActions} from '../save/save-actions.js'
+import {playCast} from '../audio/cast-audio.js'
+import {compact} from './numbers.js'
+import {gearPanel,gearStore,gearInput,gearState,inventoryPanel} from '../ui/gear-panel.js'
+import {title,mobility} from '../progression/classes.js'
+import {home,route,circle,stop,homeDiscovered} from '../world/network.js'
+import {routePanel} from '../ui/guide.js'
+import {positionHint} from '../render/portals.js'
+import {buildBar,Hotbar} from '../ui/hotbar.js'
+import {HudRefresh} from '../ui/hud-refresh.js'
+import {statsPanel,skillsPanel,inventory,pathPanel} from '../ui/panels.js'
+import {defaults,readKeys,display,normalise,changeKey,bindingsPanel,readQuick,writeQuick,shortcutSlot,aliases} from '../ui/controls.js'
+import {playPreview} from '../combat/rehearsal.js'
+import {direction} from '../world/journey.js'
+import {ap,sp,profile,saveVersion,spell,unlock} from '../progression/progression.js'
+import {heroes,stages} from './data.js'
+import {items} from '../progression/supplies.js'
+import {Adventure} from './game.js'
+import {icon,skillArt} from '../ui/icons.js'
+import {Renderer} from '../render/renderer.js'
+import {loadArt} from '../render/art-cache.js'
+
+const portrait=artPath.portrait
+const $=id=>document.getElementById(id)
+const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
+const set=(id,value)=>{const el=$(id);if(el.textContent!==String(value))el.textContent=value}
+const keys=new Map(),pointers=new Map(),held={}
+let preview=null,bookOffset=0
+let mapLine='NE'
+let workshop=gearState(),training=trainingSettings(),trainingResult=null
+let buttons,hotbar,quick=readQuick(null,heroes)
+let g,view,chosen,menu,toastTimer,canSave=true,dirty=false,prevTime,uiId,uiZone,uiLine,sound=true,ctx
+const hudRefresh=new HudRefresh()
+let artCache,mapLoading=false,mapRequest=0,pendingMenu=null
+let map={...defaults},waiting=null,bindings={}
+const controlKey=storageKey+'.keys',quickKey=storageKey+'.quick'
+let diskSave=null,saveRequest=0
+async function readSave(){
+  diskSave=await openDiskSave()
+  if(diskSave?.stored){
+    const {game,preferences}=diskSave.stored
+    map=readKeys(JSON.stringify(preferences.keys))
+    quick=readQuick(JSON.stringify(preferences.quick),heroes)
+    sound=preferences.sound
+    return game
+  }
+  // First local launch: import browser progress from this same origin.
+  // Keep the original browser data untouched as a migration backup.
+  try{
+    map=readKeys(localStorage.getItem(controlKey))
+    quick=readQuick(localStorage.getItem(quickKey),heroes)
+  }catch{}
+  try{
+    sound=localStorage.getItem(storageKey+'.sound')!=='off'
+    const raw=localStorage.getItem(storageKey),stored=JSON.parse(raw)
+    if(!diskSave&&stored&&(stored.version<saveVersion||!stored.psychicVersion||!stored.nelVersion||!stored.sharedBuildVersion)){
+      try{localStorage.setItem(storageKey+(!stored.nelVersion?'.backup-v27.1':!stored.sharedBuildVersion?'.backup-v27.2':'.backup-v'+stored.version),raw)}catch{}
+    }
+    if(stored&&!stored.unifiedAttackVersion){
+      try{if(!localStorage.getItem(storageKey+'.backup-v28.4'))localStorage.setItem(storageKey+'.backup-v28.4',raw)}catch{}
+    }
+    return stored
+  }catch{return null}
+}
+const saveActions=new SaveActions(persistSave)
+function save(){return saveActions.auto()}
+async function persistSave(confirm=false){
+  if(!g)return false
+  if(diskSave){
+    const request=++saveRequest
+    dirty=false
+    try{
+      await diskSave.write({format:1,game:g.s,preferences:{keys:map,quick:JSON.parse(writeQuick(quick)),sound}},confirm)
+      if(request===saveRequest)canSave=true
+      return true
+    }catch(err){
+      if(request===saveRequest){
+        console.error('Local save failed:',err)
+        if(canSave)cue('Disk save failed · Check local server console')
+        canSave=false;dirty=true
+      }
+      return false
+    }
+  }
+  try{
+    if(confirm){
+      localStorage.setItem(controlKey,JSON.stringify(map))
+      localStorage.setItem(quickKey,writeQuick(quick))
+      localStorage.setItem(storageKey+'.sound',sound?'on':'off')
+    }
+    localStorage.setItem(storageKey,JSON.stringify(g.s))
+    dirty=false;canSave=true
+    return true
+  }catch{canSave=false;dirty=true;return false}
+}
+
+const sfx={
+  lowNote:[523],midNote:[659],highNote:[784,1047],beat:[392,784],
+  coin:[988,1318],swap:[660,880],heal:[523,659,784],
+  clear:[784,1047],jump:[392,588],hit:[216],hurt:[190,127],
+  slap:[131,78],rain:[740,1108,1479],blink:[1244,1568],slam:[196,98,65],level:[523,659,784,1047,1319],won:[523,784,1047,1175,1319,1568],down:[392,330,262],ui:[740]
+}
+function audioOn(){
+  if(!sound||!window.AudioContext)return
+  if(!ctx)ctx=new AudioContext()
+  if(ctx.state==='suspended')ctx.resume().catch(()=>{})
+}
+function play(type){
+  if(!ctx||!sound||!sfx[type])return
+  const short=['hit','ui'].includes(type)
+  sfx[type].forEach((f,i)=>{
+    const at=ctx.currentTime+i*(short?.035:.085),o=ctx.createOscillator(),amp=ctx.createGain()
+    o.type=short||type==='hurt'?'triangle':'sine'
+    o.frequency.value=f
+    if(type==='jump')o.frequency.exponentialRampToValueAtTime(f*1.6,at+.08)
+    amp.gain.setValueAtTime(.0001,at);amp.gain.exponentialRampToValueAtTime(short?.042:.076,at+.01)
+    amp.gain.exponentialRampToValueAtTime(.0001,at+(short?.095:.31))
+    o.connect(amp);amp.connect(ctx.destination);o.start(at);o.stop(at+.34)
+  })
+}
+function cue(msg){
+  set('toast',msg);$('toast').classList.add('show')
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1750)
+}
+function onEvent(kind,v){
+  if(kind==='cue')cue(v)
+  if(kind==='save')dirty=true
+  if(kind==='load'&&view){view.reset=true;uiZone=null;prepareMap(v)}
+  if(kind==='market')openMenu('market')
+  if(kind==='facility')openMenu(v)
+  if(kind==='down'||kind==='rebornReady'||kind==='won'){
+    const next=kind==='down'?kind:kind==='won'?'arrival':'again'
+    if(mapLoading)pendingMenu=next;else openMenu(next)
+  }
+  if(kind==='skill'||kind==='attack'){
+    if(ctx&&sound)playCast(ctx,g.s.id,kind==='attack'?6:v)
+  }else play(kind)
+}
+// The simulation has already moved to the destination. Keep its first frame
+// and all controls blocked until every required image is decoded.
+function prepareMap(id){
+  const request=++mapRequest
+  const ready=artCache.ready(id)
+  const task=artCache.activate(id)
+  if(ready&&!mapLoading){
+    artCache.preloadNeighbors()
+    return
+  }
+  mapLoading=true
+  clearInputs()
+  $('hud').inert=true
+  if(modal.open)modal.close()
+  preview=null;menu=null;waiting=null
+  const overlay=$('mapLoading')
+  overlay.hidden=false
+  set('mapLoadingText','Loading '+stages[id].name+'…')
+  $('retryMap').hidden=true
+  task.then(()=>{
+    if(request!==mapRequest)return
+    view.reset=true
+    view.frame(g,0);ui()
+    mapLoading=false;$('hud').inert=false;overlay.hidden=true
+    prevTime=performance.now()
+    if(pendingMenu){const next=pendingMenu;pendingMenu=null;openMenu(next)}
+    else if(g.status!=='play')openMenu(g.status)
+    artCache.preloadNeighbors()
+  }).catch(err=>{
+    if(request!==mapRequest)return
+    console.error('Map artwork:',err)
+    set('mapLoadingText','Could not load '+stages[id].name+'. Your progress is preserved.')
+    $('retryMap').hidden=false;$('retryMap').focus()
+  })
+}
+function syncKeys(){
+  bindings=Object.fromEntries(Object.entries(map).map(([id,key])=>[key,id]))
+  for(const b of buttons){
+    const id=b.dataset.action
+    const hint=b.querySelector('kbd')
+    hint.textContent=display(map[id])
+    hint.hidden=b.classList.contains('move')&&!b.id&&map[id]===defaults[id]
+    b.title=b.getAttribute('aria-label')+' ('+display(map[id])+')'
+  }
+  for(const id of ['stats','skills','guide','bag','gear'])$(id).querySelector('kbd').textContent=display(map[id])
+  for(const b of $('party').children)b.querySelector('b').textContent=display(map['swap'+b.dataset.id])
+  $('entryHint').querySelector('kbd').textContent=display(map.interact)
+  $('identity').title='Change PenPen ('+display(map.classes)+')'
+  $('location').title='Route map ('+display(map.map)+')'
+  hotbar.sync(g,map,quick[g.s.id])
+  uiId=null
+}
+function updateGateHint(){
+  const gate=g.entryGate,hint=$('entryHint')
+  if(gate&&hint.hidden)hint.hidden=false
+  if(!gate&&!hint.hidden)hint.hidden=true
+  if(gate&&view)positionHint(hint,view,gate,g.player)
+}
+function ui(force=true,now=performance.now()){
+  // Spatial hints follow the camera at full frame rate, independently of
+  // the slower text, meter and cooldown update cadence.
+  updateGateHint()
+  const s=g.s
+  if(!hudRefresh.due(now,s,force))return
+  const h=g.hero
+  const returning=g.homeTimer>0
+  set('homeLabel',returning?'Home '+Math.ceil(g.homeTimer)+'s':g.zone.home?'Rest at home':homeDiscovered(s)?'Go home':'Home locked')
+  $('goHome').disabled=!homeDiscovered(s)
+  $('goHome').classList.toggle('returning',returning)
+  if(uiId!==s.id){
+    uiId=s.id
+    $('portrait').src=portrait(s.id)
+    set('hero',h.name)
+    $('attack').title=spell(g.s,6).name+' ('+display(map.attack)+') · '+h.basic
+    $('hotbar').querySelector('.basic').title=$('attack').title
+    for(const b of $('party').children){
+      const current=+b.dataset.id===s.id
+      b.classList.toggle('current',current);b.setAttribute('aria-pressed',current)
+    }
+    const rail=$('party'),current=rail.children[s.id]
+    if(rail.scrollHeight>rail.clientHeight)rail.scrollTop=current.offsetTop-(rail.clientHeight-current.offsetHeight)/2
+  }
+  if(uiZone!==s.stage||uiLine!==s.line){
+    $('credit').hidden=s.stage!==home
+    uiZone=s.stage;uiLine=s.line;set('locationName',g.zone.area)
+    const track=s.line==='CC'?circle:route
+    $('track').classList.toggle('circleTrack',track===circle)
+    $('track').innerHTML=track.map(id=>'<i class="'+(id===s.stage?'activeStop':'')+'"></i>').join('')
+    ;[...$('track').children].forEach((el,i)=>el.classList.toggle('on',!!stop(s,track[i])))
+  }
+  set('lv','Lv. '+compact(s.level));set('hp',compact(s.hp)+' / '+compact(g.maxHP));set('xp',compact(s.xp)+' / '+compact(g.threshold))
+  set('mp',compact(Math.floor(s.mp))+' / '+compact(g.maxMP))
+  const energy=(s.mp/g.maxMP*100).toFixed(1)+'%'
+  if($('mpBar').style.width!==energy)$('mpBar').style.width=energy
+  const leftAP=ap(s),leftSP=sp(s)
+  set('ap',leftAP?compact(leftAP):'');set('sp',leftSP?compact(leftSP):'');hotbar.update(g,map,quick[s.id])
+  const health=s.hp/g.maxHP*100+'%'
+  if($('hpBar').style.width!==health)$('hpBar').style.width=health
+  const progress=s.xp/g.threshold*100+'%'
+  if($('xpBar').style.width!==progress)$('xpBar').style.width=progress
+  set('job',title(s))
+  set('tuna',compact(s.tuna))
+  const prompt=g.prompt
+  const way=direction(g)
+  $('way').classList.toggle('west',way<0)
+  $('way').style.display=way?'':'none'
+  set('questText',g.plan!=null?'Ride · '+stages[g.plan].name:g.node&&prompt?display(map.interact)+' · '+prompt:g.objective)
+  $('interact').classList.toggle('near',!!prompt)
+  set('progress',g.progress)
+}
+function pressSkill(slot,source,key){
+  if(mapLoading)return
+  if(slot==='empty')return
+  if(typeof slot==='string'){g.use(slot);return}
+  if(g.s.id===0&&slot===1&&g.s.level>=20)source?.set(key,'barrage')
+  g.special(slot)
+  refresh()
+}
+function clearInputs(){
+  held.barrage=false
+  keys.clear();pointers.clear()
+  for(const b of buttons){held[b.dataset.action]=false;b.classList.remove('held')}
+}
+function refresh(){
+  if(mapLoading||saveActions.blocked)return
+  const active=new Set([...keys.values(),...pointers.values()])
+  held.barrage=active.has('barrage')
+  if(active.has('left')||active.has('right')||active.has('down'))g.cancelHome()
+  if(active.has('interact')&&!held.interact){
+    if(g.interact()){save();ui()}
+    if(modal.open||mapLoading)return
+  }
+  if(active.has('mobility')&&!held.mobility)g.mobility({left:active.has('left'),right:active.has('right'),up:active.has('up'),down:active.has('down')})
+  if(active.has('jump')&&!held.jump)active.has('down')?g.drop():g.jump()
+  if(active.has('up')&&!held.up)g.jump()
+  if(active.has('attack')&&!held.attack)g.attack()
+  for(const b of buttons){
+    const id=b.dataset.action
+    held[id]=active.has(id)
+    b.classList.toggle('held',held[id])
+  }
+}
+function closeMenu(){
+  if(saveActions.blocked)return
+  preview=null;waiting=null;menu=null;modal.close();clearInputs()
+  prevTime=performance.now();ui()
+}
+function action(id,label,primary=false){return '<button data-do="'+id+'" class="'+(primary?'primary':'')+'">'+label+'</button>'}
+function show(title,body,locked=false){
+  const y=sheet.dataset.mode===menu?modal.scrollTop:0
+  const scrolls=['.itemGridScroll','.inventoryDetails'].map(selector=>{
+    const el=sheet.dataset.mode===menu?sheet.querySelector?.(selector):null
+    return {selector,key:el?.dataset.grid??el?.dataset.detail,top:el?.scrollTop??0}
+  })
+  sheet.dataset.mode=menu
+  sheet.innerHTML='<header><h2 id="modalTitle">'+title+'</h2>'+(locked?'':'<button class="round" data-do="resume" aria-label="Close">'+icon('close')+'</button>')+'</header>'+body
+  if(!modal.open)modal.showModal()
+  modal.scrollTop=y
+  for(const {selector,key,top} of scrolls){
+    const el=sheet.querySelector?.(selector)
+    if(el&&key===(el.dataset.grid??el.dataset.detail))el.scrollTop=top
+  }
+}
+function openMenu(kind,{autosave=true,notice=''}={}){
+  if(!g||mapLoading||saveActions.blocked)return
+  if(kind==='map'&&menu!=='map')mapLine=g.s.line
+  if(kind==='market'&&!g.vendor)return
+  if(['home','training','board'].includes(kind)&&!g.zone.home)return
+  // Preserve a just-purchased selection when viewing gear from the store.
+  if((kind==='market'&&menu!=='market')||(['gear','bag'].includes(kind)&&!['gear','bag','market'].includes(menu)))workshop=gearState()
+  if(kind==='classes'&&menu!=='classes')chosen=g.s.id
+  if(kind==='training'&&menu!=='training')trainingResult=null
+  if(kind!=='guide')waiting=null
+  if(kind!==menu){workshop.confirm=false;workshop.quickPreview=null;workshop.quickOpen=false}
+  preview=null;menu=kind;clearInputs();if(autosave)save()
+  const s=g.s
+  const closing='<div class="menu">'+action('resume','Resume',true)+'</div>'
+  const saveButtons='<div class="menu">'+action('saveGame','Save Game')+action('saveQuit','Save &amp; Quit')+'</div>'+
+    (notice?'<p role="status" class="fine">'+notice+'</p>':'')
+  if(kind==='home'){
+    show('Hougang Village · Family home','<p>Rest, prepare your equipment and choose an optional contract.</p><div class="menu">'+
+      action('restHome','Recover HP / MP',true)+action('gear','Enhancement workshop')+action('training','Training grounds')+action('board','Adventure board')+
+      action('classes','Family')+action('stats','Stats')+action('map','Travel')+'</div>')
+  }else if(kind==='training'){
+    show('Training grounds',trainingPanel(g,training,trainingResult))
+  }else if(kind==='board'){
+    show('Adventure board',boardPanel(g))
+  }else if(kind==='gear'){
+    show('Equipment',gearPanel(g,workshop))
+  }else if(kind==='pause'){
+    show('PenPen Quest','<h3>Singapore &nbsp; · &nbsp; '+g.zone.name+'</h3>'+
+      '<p>Begin at Punggol Coast. Travel right, defeat bosses and meet the next station level. Reach Hougang Village to unlock home services; continue to HarbourFront at Lv. 50. Stand on a portal and press '+display(map.interact)+' or tap Interact. Tap your location for the route map.</p>'+
+      '<div class="menu">'+action('resume','Resume',true)+action('classes','Family')+action('bag','Inventory')+action('gear','Equipment')+action('stats','Stats')+action('skills','Skills')+action('map','Route map')+
+      (g.zone.home?action('home','Home services'):'')+action('guide','Controls')+action('sound','Sound '+(sound?'on':'off'))+(g.canReborn?action('again','Reborn'):'<button disabled>Reborn · '+g.visited+' / '+stages.length+'</button>')+action('reset','New game')+'</div>'+saveButtons+
+      '<p class="fine">Visit all '+stages.length+' maps to unlock Reborn. Your level and equipment carry over.</p><p class="fine"><a href="field-guide.html" target="_blank" rel="noopener">Field guide · Classes, equipment and drop rates ↗</a></p>'+
+      '<p class="fine">'+(diskSave?(canSave?'Progress saves automatically in savefile/penpen-save.json.':'Disk save failed. Check the local server console; keep this page open.'):canSave?'Progress saves automatically in this browser.':'Browser storage is unavailable. Progress lasts until you close this page.')+'</p>')
+  }else if(kind==='guide'){
+    show('Controls',bindingsPanel(s,map,waiting,heroes,quick[s.id]))
+  }else if(kind==='stats'){
+    show('Stats',statsPanel(g))
+  }else if(kind==='skills'){
+    show('Skills · Lv. '+compact(s.level),skillsPanel(g,map))
+  }else if(kind==='classes'){
+    const h=heroes[chosen],first=spell({...s,id:chosen},0)
+    const roster=heroes.map((q,i)=>'<button class="entry '+(i===chosen?'selected':'')+'" data-do="choose'+i+'" aria-pressed="'+(i===chosen)+'"><img src="'+portrait(i)+'" alt="">'+q.name+'<small>'+title(s,i)+'</small></button>').join('')
+    show('Choose a PenPen','<div class="roster">'+roster+'</div><div id="detail">'+skillArt(chosen,0)+'<div><span class="basic">'+h.basic+'</span><b>'+first.name+' · Lv. 10</b>'+first.note+'</div></div>'+pathPanel(s,chosen)+'<div class="menu">'+action('equip',chosen===s.id?'Continue as '+h.name:'Play as '+h.name,true)+'</div>')
+  }else if(kind==='bag'||kind==='market'){
+    const market=kind==='market'
+    const stock=market&&gearStore(g,workshop.message)
+    show(market?g.node.name+' · '+compact(s.tuna)+' Tuna':'Inventory',market?(stock||inventory(g,map,true)):inventoryPanel(g,map,workshop))
+  }else if(kind==='map'){
+    show('Route map','<p class="routeHelp">Stand at a portal and press <kbd>'+display(map.interact)+'</kbd> or tap Interact. Main exits and shops are at street level. Climb to the orange transfer gates.</p>'+routePanel(g,mapLine)+closing)
+  }else if(kind==='down'){
+    show('Time for a breather','<p>'+g.hero.name+' needs a rest. Return a little further back with full HP. You keep your upgrades, Tuna and quest progress.</p><div class="menu">'+action('revive','Revive the family',true)+'</div>'+saveButtons,true)
+  }else if(kind==='arrival'){
+    show('Welcome to HarbourFront','<div class="team">'+heroes.map((h,i)=>'<img src="'+portrait(i)+'" alt="'+h.name+'">').join('')+'</div><h3>North East Line · Round '+compact(s.round)+'</h3><p>All three harbour stamps collected at Level 50 or above! Your route stays open. Enter the Circle Line via the Cantonment gate at HarbourFront. A new round resets both lines.</p><div class="menu">'+action('resume','Keep exploring',true)+action('map','Route map')+(g.canReborn?action('again','Reborn'):'')+'</div>')
+  }else if(kind==='again'){
+    show('Reborn · Begin round '+compact(s.round+1)+'?','<p>Restart the route at Punggol Coast with stronger monsters. Keep your level, supplies, Tuna, Pien and gear. Boss clears, stamps and travel progress reset.</p><div class="menu">'+action('resume','Keep exploring')+action('replay','Begin next round',true)+'</div>')
+  }else if(kind==='reset'){
+    resetPage(0)
+
+  }
+}
+const resetChecks=[
+  ['New game · 1 of 3','For a harder round with your gear and level intact, use Reborn instead.','Review progress'],
+  ['New game · 2 of 3','This erases the shared AP/SP build, your equipment, supplies, Tuna and Pien.','I understand'],
+  ['New game · 3 of 3','You will return to level 1 in Punggol Coast. All map progress will be lost.','Review final warning'],
+  ['Final warning','Your current adventure will be permanently replaced. This cannot be undone.','Erase save and start over']
+]
+let resetStep=0
+function resetPage(step){
+  resetStep=step
+  const [title,message,label]=resetChecks[step]
+  const last=step===resetChecks.length-1
+  show(title,'<h3>Round '+compact(g.s.round)+' · Lv. '+compact(g.s.level)+' · '+g.visited+' maps visited</h3><p>'+message+'</p><div class="menu">'+
+    action('cancel','Keep playing',true)+action(last?'fresh':'confirmReset',label)+'</div>')
+  const next=sheet.querySelector('[data-do="'+(last?'fresh':'confirmReset')+'"]')
+  next.disabled=true
+  setTimeout(()=>{next.disabled=false},last?1250:400)
+}
+sheet.onchange=e=>{
+  if(mapLoading||saveActions.blocked)return
+  const trainingKey=e.target.dataset.training
+  if(trainingKey&&Object.hasOwn(training,trainingKey)){
+    training[trainingKey]=['level','count','duration'].includes(trainingKey)?Number(e.target.value):e.target.value
+    if(trainingKey==='level')training.level=Math.max(1,Math.min(10000,Math.floor(training.level)||1))
+    trainingResult=null;openMenu('training');return
+  }
+  const field=e.target.dataset.gear
+  if(field){
+    workshop[field]=['strength','grade'].includes(field)?Number(e.target.value):e.target.value
+    workshop.message='';workshop.confirm=false;workshop.quickPreview=null
+    openMenu(menu==='bag'?'bag':'gear');return
+  }
+  const select=e.target.closest('select[data-quick]')
+  if(!select)return
+  quick[g.s.id][+select.dataset.quick]=select.value==='empty'||Object.hasOwn(items,select.value)?select.value:Number(select.value)
+  saveKeys()
+}
+function previewSkill(slot,level,id=g.s.id,dir=1){
+  if(menu==='skills')bookOffset=modal.scrollTop
+  menu='preview'
+  level=Math.max(level,unlock(slot))
+  const sample={...g.s,id,level}
+  const name=i=>i===7?mobility(sample).name:spell(sample,i).name
+  const key=i=>display(map[i===6?'attack':i===7?'mobility':'skill'+i])
+  const action=(i,l,who=id,d=dir)=>'data-do="preview:'+i+':'+l+':'+who+':'+d+'"'
+  const choices=[6,0,2,1,3,4,5,7].map(i=>
+    '<button aria-pressed="'+(i===slot)+'" aria-label="Preview '+name(i)+'" '+action(i,level)+'>'+skillArt(id,i)+'<kbd>'+key(i)+'</kbd></button>')
+  const steps=[...new Set([1,10,20,30,40,50,60,70,100,150,level])].sort((a,b)=>a-b)
+  const levels=steps.map(l=>'<button aria-label="Level '+l+'" aria-pressed="'+(level===l)+'" '+action(slot,l)+' '+(l<unlock(slot)?'disabled':'')+'>'+compact(l)+'</button>')
+  const prev=action(slot,level,(id+8)%9),next=action(slot,level,(id+1)%9)
+  show(name(slot)+' · Lv. '+compact(level),
+    '<div class="rehearsal"><canvas aria-label="Skill animation" id="demo" width="920" height="400"></canvas>'+
+    '<div class="rankSelect">'+levels.join('')+'</div><div class="skillSelect">'+choices.join('')+'</div>'+
+    '<div class="previewFoot"><button class="cast" data-do="backToSkills">Skills</button>'+
+    '<button aria-label="Previous PenPen" '+prev+'>Prev</button><strong>'+heroes[id].name+'</strong><button aria-label="Next PenPen" '+next+'>Next</button>'+
+    '<button aria-label="Reverse direction" '+action(slot,level,id,-dir)+'>Face '+(dir===1?'left':'right')+'</button></div></div>')
+  preview=playPreview($('demo'),view.art,id,slot,level,dir)
+}
+async function manualSave(quit){
+  if(saveActions.blocked)return
+  const previous=menu
+  clearInputs()
+  const task=saveActions.manual(quit)
+  show('Saving game…','<p role="status">Waiting for save confirmation. Keep this page open.</p>',true)
+  const ok=await task
+  if(ok&&quit){
+    menu='quit';preview=null;waiting=null
+    $('hud').inert=true
+    show('Game saved','<p role="status">'+(diskSave?
+      'Progress saved to savefile/penpen-save.json. You can safely close this tab. The local server remains running.':
+      'Progress saved in this browser. Closing all private browsing windows may erase browser saves.')+
+      '</p><div class="menu">'+action('playAgain','Play again',true)+action('closeTab','Close tab')+'</div>',true)
+    // Ordinary browser tabs may refuse script-initiated closing; the locked
+    // confirmation screen is the fallback, with simulation and saves stopped.
+    window.close()
+    return
+  }
+  const notice=ok?(diskSave?'Game saved successfully to disk.':'Game saved successfully in this browser.'):
+    (diskSave?'Save not confirmed. Keep this page open and check the local server console, then try again.':
+      'Save failed. Browser storage may be unavailable. Keep this page open and try again.')
+  openMenu(previous,{autosave:false,notice})
+}
+sheet.onclick=e=>{
+  if(mapLoading||saveActions.busy)return
+  const act=e.target.closest('button')?.dataset.do
+  if(!act)return
+  if(saveActions.quit){
+    if(act==='playAgain')location.reload()
+    else if(act==='closeTab')window.close()
+    return
+  }
+  play('ui')
+  if(act==='saveGame'||act==='saveQuit'){void manualSave(act==='saveQuit');return}
+  if(act==='resume'||act==='cancel'){closeMenu()}
+  else if(act==='restHome'){g.restHome();ui();openMenu('home')}
+  else if(act==='trainingRun'&&g.zone.home){trainingResult=runTraining(g.s,training);openMenu('training')}
+  else if(act==='contractClaim'){g.claimContract();openMenu('board')}
+  else if(act==='contractCancel'){g.cancelContract();openMenu('board')}
+  else if(act==='backToSkills'){openMenu('skills');modal.scrollTop=bookOffset}
+  else if(act==='sound'){
+    sound=!sound
+    if(sound){audioOn();play('ui')}
+    if(!diskSave){try{localStorage.setItem(storageKey+'.sound',sound?'on':'off')}catch{}}
+    openMenu('pause')
+  }else if(act.startsWith('choose')){chosen=Number(act.slice(6));openMenu('classes')}
+  else if(act==='equip'){g.select(chosen);closeMenu()}
+  else if(act.startsWith('bind-')){waiting=act.slice(5);openMenu('guide')}
+  else if(act==='defaults'){map={...defaults};quick=readQuick(null,heroes);saveKeys()}
+  else if(act==='resetAP'){profile(g.s).stats.forEach((n,i)=>g.allocate(i,-n));openMenu('stats')}
+  else if(act==='resetSP'){profile(g.s).learned={};openMenu('skills')}
+  else if(act.includes(':')){
+    const [kind,i,n]=act.split(':')
+    if(kind==='contract'){g.startContract(+i,n);openMenu('board');return}
+    if(kind==='preview'){previewSkill(...act.split(':').slice(1).map(Number));return}
+    if(kind==='gear'){
+      gearInput(g,workshop,i,n);save();ui();openMenu(i==='buy'?'market':['browse','slot','inventory'].includes(i)||menu==='bag'?'bag':'gear')
+      if(['pick','buy','tab','sell'].includes(i))modal.scrollTop=0
+      return
+    }
+    if(kind==='line'&&['NE','CC'].includes(i)){
+      mapLine=i;openMenu('map')
+      return
+    }
+    if(kind==='plan'&&g.planRide(+i)){
+      closeMenu()
+      cue(g.plan==null?'Local travel restored':'Interact at a portal for '+stages[g.plan].name)
+      return
+    }
+    if(kind==='stat'){g.allocate(+i,+n);openMenu('stats')}
+    if(kind==='skill'){g.train(+i,+n);openMenu('skills')}
+    if(kind==='cast'){closeMenu();g.special(+i)}
+    if(kind==='use'&&g.use(i)){closeMenu();save()}
+    if(kind==='put'){g.assign(+n,i);ui();openMenu(menu)}
+    if(kind==='buy'){g.buy(i);ui();openMenu('market')}
+  }
+
+  else if(act==='revive'||act==='replay'){g[act]();closeMenu();save()}
+  else if(act==='confirmReset'&&menu==='reset'&&resetStep<3)resetPage(resetStep+1)
+  else if(act==='fresh'&&menu==='reset'&&resetStep===3){uiZone=null;g=new Adventure(null,onEvent);closeMenu();save();cue(g.zone.area)}
+  else openMenu(act)
+}
+modal.oncancel=e=>{
+  e.preventDefault()
+  if(!saveActions.blocked&&g.status==='play')closeMenu()
+
+}
+modal.onclick=e=>{
+  if(!saveActions.blocked&&e.target===modal&&g.status==='play'){
+    const box=modal.getBoundingClientRect()
+    if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)closeMenu()
+  }
+}
+function saveKeys(){
+  waiting=null;syncKeys()
+  try{
+    if(!diskSave){
+      localStorage.setItem(controlKey,JSON.stringify(map))
+      localStorage.setItem(quickKey,writeQuick(quick))
+    }
+  }catch{canSave=false}
+  openMenu('guide')
+}
+function onKey(e){
+  if(saveActions.blocked)return
+  if(mapLoading){
+    if(e.target===$('retryMap')&&['Enter','Space'].includes(e.code))return
+    if(e.code!=='Tab'&&!e.metaKey&&!e.ctrlKey&&!e.altKey)e.preventDefault()
+    return
+  }
+  if(e.metaKey||e.altKey)return
+  const key=normalise(e.code),action=bindings[key]
+  if(waiting){
+    e.preventDefault()
+    if(e.repeat)return
+    if(key==='Escape'){waiting=null;openMenu('guide')}
+    else if(changeKey(map,waiting,key))saveKeys()
+    else sheet.querySelector('.waiting kbd').textContent='Try another key'
+    return
+  }
+  if(e.ctrlKey&&key!=='Control')return
+  if(e.target.tagName==='SELECT'&&['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','Enter','Space'].includes(key))return
+  if(key==='Escape'){
+    if(!modal.open){e.preventDefault();openMenu('pause')}
+    return
+  }
+  if(!action)return
+  const screen=['guide','bag','map','stats','skills','classes','gear'].includes(action)
+  if(modal.open&&(!screen||g.status!=='play'||menu==='reset'))return
+  e.preventDefault()
+  if(e.repeat)return
+  audioOn()
+  if(screen){if(menu===action)closeMenu();else openMenu(action);return}
+  if(aliases.includes(action))pressSkill(shortcutSlot(g.s,quick[g.s.id],aliases.indexOf(action)+2),keys,key)
+  else if(action.startsWith('skill'))pressSkill(+action.at(-1),keys,key)
+  else if(action.startsWith('potion'))g.tonic(+action.at(-1))
+  else if(action.startsWith('swap'))g.select(+action.at(-1))
+  else{
+    keys.set(key,action)
+    refresh()
+  }
+}
+function bind(){
+  $('retryMap').onclick=()=>prepareMap(g.s.stage)
+  for(const el of document.querySelectorAll('[data-icon]'))el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon))
+  $('party').innerHTML=heroes.map((h,i)=>'<button class="swap" data-id="'+i+'" data-tip="'+h.name+' · '+h.role+'" aria-label="'+h.name+', '+h.role+'"><img src="'+portrait(i)+'" alt=""><b>'+(i+1)+'</b></button>').join('')
+  $('party').onclick=e=>{
+    const b=e.target.closest('.swap')
+    if(b){
+      if(+b.dataset.id===g.s.id)openMenu('classes')
+      else {g.select(+b.dataset.id);ui()}
+    }
+  }
+  $('hotbar').innerHTML=buildBar()
+  hotbar=new Hotbar($('hud'),()=>g)
+  for(const b of hotbar.skills){
+    b.onpointerdown=e=>{
+      if(modal.open||e.button!==0||b.disabled)return
+      e.preventDefault()
+      b.setPointerCapture(e.pointerId)
+      pressSkill(b.dataset.supply??+b.dataset.skill,pointers,e.pointerId)
+    }
+    b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>{pointers.delete(e.pointerId);refresh()}
+    b.onclick=e=>{if(e.detail===0&&!modal.open&&!b.disabled)pressSkill(b.dataset.supply??+b.dataset.skill)}
+  }
+  buttons=[...document.querySelectorAll('[data-action]')]
+  syncKeys()
+  const panels={stats:'stats',skills:'skills',guide:'guide',bag:'bag',gear:'gear',pause:'pause',identity:'classes',money:'bag',location:'map',objective:'map'}
+  for(const [id,panel] of Object.entries(panels))$(id).onclick=()=>{play('ui');openMenu(panel)}
+  $('goHome').onclick=()=>{g.goHome();ui()}
+  $('objective').onclick=()=>{
+    openMenu(g.vendor?'market':g.zone.home?'home':'map')
+  }
+  document.addEventListener('pointerdown',audioOn,{passive:true})
+  $('screen').oncontextmenu=e=>e.preventDefault()
+  for(const b of buttons){
+    b.onpointerdown=e=>{
+      if(modal.open||e.button!==0)return
+      e.preventDefault();b.setPointerCapture(e.pointerId)
+      if(b.dataset.action==='down')g.drop()
+      pointers.set(e.pointerId,b.dataset.action)
+      refresh()
+    }
+    b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>{pointers.delete(e.pointerId);refresh()}
+    b.onclick=e=>{
+      if(e.detail===0&&!modal.open){
+        if(b.dataset.action==='down')g.drop()
+        pointers.set(-1,b.dataset.action);refresh();pointers.delete(-1);refresh()
+      }
+    }
+  }
+  window.addEventListener('keydown',onKey)
+  window.addEventListener('keyup',e=>{keys.delete(normalise(e.code));refresh()})
+  window.addEventListener('blur',()=>{clearInputs();save()})
+  window.addEventListener('pagehide',save)
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){
+      clearInputs();save()
+      if(g.started&&!modal.open&&g.status==='play')openMenu('pause')
+    }
+    prevTime=performance.now()
+  })
+  window.addEventListener('resize',()=>{if(saveActions.quit)return;view.resize();if(!mapLoading){view.frame(g,0);updateGateHint()}})
+  let lastX=g.s.x
+  setInterval(()=>{if(!saveActions.blocked&&(dirty||g.s.x!==lastX)){lastX=g.s.x;save()}},900)
+}
+function tick(now){
+  if(saveActions.quit)return
+  const dt=Math.min(.20,Math.max(0,(now-prevTime)/1000));prevTime=now
+  if(modal.open&&preview)preview(dt)
+  if(!modal.open&&!mapLoading&&!saveActions.blocked){
+    const frames=Math.ceil(dt*120)
+    for(let i=0;i<frames&&!mapLoading;i++)g.step(dt/frames,held)
+    if(!mapLoading){view.frame(g,dt);ui(false,now)}
+  }
+  requestAnimationFrame(tick)
+}
+async function boot(){
+  const stored=await readSave()
+  g=new Adventure(stored,onEvent)
+  if(diskSave?.stored&&g.s!==stored)throw new Error('Local save was rejected by the game. Existing file preserved.')
+  set('loading','Loading '+g.zone.name+'…')
+  ;[artCache]=await Promise.all([loadArt(g.s.stage),document.fonts.load('700 16px Nunito')])
+  bind()
+  $('hud').hidden=false;$('splash').hidden=true
+  ui()
+  view=new Renderer($('world'),artCache.art,$('dock'))
+  view.frame(g,0)
+  if(g.status!=='play')openMenu(g.status)
+  save()
+  if(g.s.migrated){
+    cue('Progress kept · Start the new route on the left')
+    delete g.s.migrated
+    save()
+  }
+  prevTime=performance.now()
+  requestAnimationFrame(tick)
+  artCache.preloadNeighbors()
+}
+boot().catch(err=>{
+  console.error(err)
+  $('hud').hidden=true;$('splash').hidden=false
+  $('loading').innerHTML='<button onclick="location.reload()">Couldn’t load the game. Tap to retry.</button>'
+  const message=document.createElement('p')
+  message.textContent=err.message||String(err)
+  $('loading').append(message)
+})

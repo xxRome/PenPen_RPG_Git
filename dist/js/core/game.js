@@ -1,0 +1,616 @@
+import {contact,visualTier,stepEffects} from '../combat/skill-effects.js'
+import {compact} from './numbers.js'
+import {xpCost,mobXP,mobHP,bossHP,bossDelay,stampXP} from '../progression/balance.js'
+import {moveSkill,dash} from '../combat/motion.js'
+import {launchShot,updateShots} from '../combat/projectiles.js'
+import {title,tiers} from '../progression/classes.js'
+import {operate} from '../progression/gear.js'
+import {reward} from '../progression/loot.js'
+import {migrate,items,consume} from '../progression/supplies.js'
+import {neighbor,home,last,orientation,lock,canRide,stop,firstClear,homeDiscovered} from '../world/network.js'
+import {blankStop,snapshot,newJourney,restoreJourney,nextObjective} from '../world/journey.js'
+import {buffValue,restore,values,rebase,saveVersion,distribute,learn,growth,spell} from '../progression/progression.js'
+import {techniques} from '../progression/techniques.js'
+import {basic,special,advance} from '../combat/combat.js'
+import {heroes,stages,layout,dice,clamp,roster} from './data.js'
+
+function initial(){
+  return {...newJourney(),layoutVersion:2,seed:Math.floor(Math.random()*4294967296),id:0,level:1,xp:0,
+    tuna:0,power:0,vitality:0,hp:100,total:0,round:1}
+}
+export class Adventure {
+  constructor(save,emit=()=>{},random=Math.random){
+    this.random=random
+    this.emit=emit
+    save=migrate(save)
+    const valid=[2,3,4,saveVersion].includes(save?.version) && Number.isInteger(save.stage) && stages[save.stage] &&
+      (save.version!==2||save.stage<8) && Number.isInteger(save.id) && heroes[save.id] &&
+      [save.cleared,save.found,save.opened].every(Array.isArray) &&
+      ['hp','level','xp','x','seed','total','round'].every(k=>Number.isFinite(save[k]))&&
+      Number.isSafeInteger(save.level)&&Number.isSafeInteger(save.round)
+    this.s=valid?save:initial()
+    restoreJourney(this.s)
+    restore(this.s)
+    this.stats=values(this.s)
+    if(!valid)this.s.hp=this.maxHP
+    this.cooldowns=this.s.cooldowns
+    this.skillCD=this.s.skillCD
+    this.time=0
+    this.load()
+  }
+  get hero(){return heroes[this.s.id]}
+  get maxHP(){return this.stats.hp}
+  get maxMP(){return this.stats.mp}
+  allocate(i,n){
+    if(!distribute(this.s,i,n))return
+    this.stats=values(this.s);this.emit('save')
+  }
+  train(i,n){if(learn(this.s,i,n))this.emit('save')}
+  thresholdAt(level){return xpCost(level)}
+  get threshold(){return this.thresholdAt(this.s.level)}
+  get multiplier(){return this.stats.multiplier*(1+(buffValue(this.s,'power')+buffValue(this.s,'echo'))/100)}
+  get attackStats(){
+    const extra=buffValue(this.s,'crit')
+    return extra?{...this.stats,crit:Math.min(100,this.stats.crit+extra)}:this.stats
+  }
+  get goal(){return this.s.cleared.length>=this.zone.target}
+  get gate(){return this.zone.length-176}
+  at(n){
+    const p=this.player
+    return p.grounded&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=95&&Math.abs(p.y-n.y)<2
+  }
+  get node(){return this.zone.nodes.find(n=>n.dest==null&&this.at(n))}
+  get portal(){return this.zone.exits.find(n=>this.at(n))}
+  get entryGate(){
+    const gate=this.portal
+    if(!gate||this.status!=='play')return null
+    const express=this.plan!=null&&canRide(this.s,this.plan)
+    return (express||!lock(this.s,gate.step))?gate:null
+  }
+  get prompt(){
+    const gate=this.portal
+    if(gate)return this.plan!=null?'Ride to '+stages[this.plan].name:lock(this.s,gate.step)||gate.name
+    return this.node?.name
+  }
+  get unlocked(){return !this.zone.boss||firstClear(this.s)}
+  get services(){return !this.zone.circle||!this.zone.town||this.s.level>=this.zone.level}
+  get vendor(){
+    return this.status==='play'&&this.services?this.node?.shop:null
+  }
+  get objective(){
+    const n=this.node
+    if(n?.shop&&this.services)return n.name
+    return nextObjective(this)
+  }
+  get progress(){
+    if(this.zone.lesson&&!this.s.lessonDone||this.node?.shop)return ''
+    if(this.zone.boss&&!this.unlocked)return this.goal?'':this.s.cleared.length+' / '+this.zone.target
+    if(this.zone.trail&&this.services&&this.s.stamps.length<3)return this.s.stamps.length+' / 3'
+    return this.s.bossRespawn>0?'Boss returns '+Math.ceil(this.s.bossRespawn)+'s':''
+  }
+  lesson(kind){
+    if(this.zone.lesson?.[0]!==kind||this.s.lessonDone)return
+    this.s.lessonDone=true
+    if(this.goal&&!this.unlocked)this.addBoss()
+    this.cue('Lesson complete · '+(this.goal?this.zone.boss:'Defeat the locals'))
+    this.emit('save')
+  }
+  // Cover shortfalls from partial legacy clears. Never repeat a boss payout.
+  ensureLevel(level){
+    while(this.s.level<level)this.xp(this.threshold-this.s.xp)
+  }
+  recordClear(){
+    const s=this.s
+    if(firstClear(s))s.bossCleared=true
+    s.orientation=orientation.filter(id=>firstClear(stop(s,id))).length
+    s.returned=homeDiscovered(s)
+  }
+  completeNEL(){
+    const s=this.s
+    if(s.finished||s.stage!==last||s.level<50||s.stamps.length!==3)return
+    s.finished=true
+    this.cue('North East Line complete! CCL: Cantonment unlocked.')
+    this.emit('won');this.emit('save')
+  }
+  // Fixed optional contracts. Rewards are paid once, by an explicit claim at home.
+  startContract(id,kind){
+    if(!this.zone.home||this.s.contract||!stages[id]?.boss||!stop(this.s,id)||!['hunt','boss'].includes(kind))return false
+    this.s.contract={map:id,kind,count:0};this.emit('save');return true
+  }
+  claimContract(){
+    const c=this.s.contract
+    if(!this.zone.home||!c||c.count<(c.kind==='boss'?1:30))return false
+    const level=stages[c.map].level
+    this.s.contract=null
+    this.xp(mobXP(level)*(c.kind==='boss'?4:5))
+    this.s.tuna+=(5+Math.floor(level*1.5))*(c.kind==='boss'?5:10)
+    this.emit('save');return true
+  }
+  cancelContract(){
+    if(!this.zone.home||!this.s.contract)return false
+    this.s.contract=null;this.emit('save');return true
+  }
+  restHome(){
+    if(!this.zone.home)return false
+    this.s.hp=this.maxHP;this.s.mp=this.maxMP
+    this.emit('heal');this.emit('save');this.cue('Rested at home · HP and MP restored')
+    return true
+  }
+  load(){
+    const s=this.s,z=s.stage,r=dice(s.seed+Math.round((stages[z].difficulty??z)*793))
+    this.zone=stages[z]
+    this.map=layout(z)
+    this.plan=null
+    this.homeTimer=0
+    const y=this.map.platforms.some(a=>a.y===s.y&&s.x>=a.x-5&&s.x<=a.x+a.w+5)?s.y:0
+    this.player={x:clamp(s.x,36,this.zone.length-52),y,vx:0,vy:0,dir:1,grounded:true,
+      jumps:2,shield:0,flash:0,immune:1.25,slap:0,attack:s.attackCD,cast:0,pistol:0,knock:0}
+    this.shots=[];this.effects=[];this.visuals=[];this.flashes=[];this.enemies=[];this.shake=0;this.events=[];this.combos=heroes.map(()=>0)
+    this.started=false
+    this.player.dir=this.zone.outbound
+    this.recordClear()
+    this.wave=[]
+    // The timer follows game time, including time spent at other stations.
+    this.respawnTimers=new Set([s.respawns])
+    for(const stop of Object.values(s.stops)){
+      if(Object.keys(stop.respawns).length)this.respawnTimers.add(stop.respawns)
+    }
+    const skins=roster(s.seed,z,this.map.spawns.length)
+    // Legacy round scaling applies only to optional replays.
+    const n=7*(s.round-1)
+    this.difficulty=growth(n)*(1+2.4*n/(n+20))*(1+.20*n/45)
+    this.threat=(1+.12*n+.0014*n*n)*(1+.45*n/(n+20))
+    // Level scaling is part of the base HP curve; round scaling is separate.
+    this.threat*=1+.035*(this.zone.level-1)
+    this.map.spawns.forEach((spot,id)=>{
+      const role=this.zone.mobs.indexOf(skins[id]),style=this.zone.styles?.[role]??[0,3,2,1][role]
+      const tier=this.zone.difficulty
+      const expectedHP=mobHP(this.zone.level)*this.difficulty
+      const hp=Math.round(expectedHP*(spot.elite?2.4:1))
+      const enemy={...spot,id,hp,max:hp,baseHP:hp,expectedHP,base:spot.y,dir:r()<.5?-1:1,speed:48+r()*42+tier*10,
+        skin:skins[id],seed:Math.floor(r()*1e9),spark:r(),
+        style,phase:r()*7,w:67+Math.floor(r()*14),cool:1.2+r(),stun:0,hit:0}
+      if(role===2)enemy.speed*=1.36
+      if(role===3){enemy.w=91;enemy.speed*=.8}
+      if(this.zone.home&&enemy.skin==='crow')enemy.style=2
+      const wait=s.respawns?.[id]??0
+      this.wave.push({...enemy})
+      if(!wait)this.enemies.push(enemy)
+    })
+    if(this.goal||this.s.bossCleared||this.s.bossHP>0) this.addBoss()
+    this.status=s.hp<=0?'down':'play'
+    this.emit('load',s.stage)
+  }
+  addBoss(){
+    if(!this.zone.boss||this.s.bossRespawn>0||!this.s.bossCleared&&!(this.s.bossHP>0)&&(!this.goal||this.zone.lesson&&!this.s.lessonDone)||this.enemies.some(m=>m.boss&&m.hp>0))return
+    this.enemies=this.enemies.filter(m=>!m.boss||m.hp>0)
+    const x=this.gate-305,max=Math.round(bossHP(this.zone.level)*this.difficulty)
+    this.s.bossHP=Math.min(this.s.bossHP>0?this.s.bossHP:max,max)
+    this.enemies.push({x,y:0,base:0,left:x-240,right:x+139,id:-1,hp:this.s.bossHP,max,
+      dir:-1,speed:86,seed:this.s.seed+819,skin:this.zone.guardian,phase:0,style:4,
+      w:this.s.stage?137:182,cool:1.5,stun:0,hit:0,boss:true})
+  }
+  cue(text){this.emit('cue',text)}
+  burst(x,y,color,n=12){
+    for(let i=0;i<n;i++){
+      const a=Math.random()*Math.PI*2,v=35+Math.random()*195
+      this.effects.push({kind:'spark',x,y,color,vx:Math.cos(a)*v,vy:Math.sin(a)*v-58,life:.55,max:.55,size:3+Math.random()*9})
+    }
+  }
+  float(x,y,text,color='#fff7bc',size=24){
+    this.effects.push({kind:'text',x,y,vy:-86,color,text,size,life:.91,max:.91})
+  }
+  ring(x,y,r,color,kind='ring',icon=null){
+    this.effects.push({kind,x,y,r,color,icon,life:.57,max:.57})
+  }
+  select(id){
+    if(!heroes[id]||this.s.id===id) return
+    if(this.player.action){this.player.swap=id;return}
+    this.player.kujiSwing=null;this.player.pistol=0
+    this.visuals=this.visuals.filter(f=>!f.stat)
+    this.player.motion=null
+    this.s.boosts.fill(0)
+    this.s.id=id;this.recalculate()
+    const p=this.player
+    this.burst(p.x,p.y-32,this.hero.color,23)
+    this.cue(this.hero.name+'  ·  '+title(this.s))
+    this.emit('swap');this.emit('save')
+  }
+  jump(){
+    this.cancelHome()
+    const p=this.player
+    this.started=true
+    if(!p.jumps||p.action||p.motion?.warrior)return
+    p.vy=p.jumps===2?-824:-755
+    this.lesson('jump')
+    p.jumps--;p.grounded=false
+    this.ring(p.x,p.y,42,'#fffada','jump')
+    this.emit('jump')
+  }
+  drop(){
+    this.cancelHome()
+    const p=this.player
+    if(!p.action&&p.y<0&&p.grounded){p.y+=4;p.vy=60;p.grounded=false;p.jumps=1}
+  }
+  heal(amount){
+    const s=this.s,old=s.hp
+    s.hp=Math.min(this.maxHP,s.hp+amount)
+    if(old<s.hp) this.float(this.player.x,this.player.y-103,'+'+compact(s.hp-old),'#96ffaa')
+  }
+  tonic(slot=0){return consume(this,this.s.slots[slot])}
+  use(id){return consume(this,id)}
+  assign(slot,id){
+    const {slots}=this.s
+    if(!Number.isInteger(slot)||!slots[slot]||!Object.hasOwn(items,id)||!this.s.stock[id]||items[id].resource!==items[slots[slot]].resource)return false
+    const prior=slots.indexOf(id)
+    if(prior!==-1)slots[prior]=slots[slot]
+    slots[slot]=id;this.emit('save');return true
+  }
+  price(item){return items[item]?.price}
+  buy(item){
+    if(!Object.hasOwn(items,item)||this.vendor!==items[item].resource||this.s.level<items[item].level||this.s.tuna<this.price(item))return false
+    this.s.tuna-=this.price(item);this.s.stock[item]++
+    this.emit('coin');this.emit('save');return true
+  }
+  recalculate(){
+    const next=values(this.s)
+    rebase(this.s,this.stats,next)
+    this.stats=next
+  }
+  gearAction(action,id,args){
+    const out=operate(this.s,action,id,args,this.random,this.vendor)
+    if(out){this.recalculate();this.emit('save')}
+    return out
+  }
+  mobility(input={}){this.cancelHome();return moveSkill(this,input)}
+  xp(amount){
+    const s=this.s;s.xp+=amount
+    while(s.xp>=this.threshold){
+      s.xp-=this.threshold;s.level++;this.stats=values(s);s.hp=this.maxHP;s.mp=this.maxMP
+      this.ring(this.player.x,this.player.y-40,137,'#fff481')
+      this.cue('Level '+compact(s.level)+'  ·  +5 AP  +3 SP'+(tiers.includes(s.level)?' · '+title(s):s.level%10===0?'  ·  Skills updated':''))
+      this.emit('level')
+    }
+  }
+  strike(m,amount,stun=0,scale=this.multiplier,reflected=false,stats=this.attackStats){
+    if(m.hp<=0)return
+    const critical=!reflected&&this.random()*100<stats.crit
+    const dmg=Math.round(amount*scale*(critical?stats.critDamage/100:1)*(!reflected&&m.bound>0?1.5:1))
+    this.onTrainingHit?.(Math.min(dmg,m.hp),critical)
+    m.hp=Math.max(0,m.hp-dmg)
+    if(m.boss) this.s.bossHP=m.hp
+    m.hit=.14
+    m.stun=Math.max(m.stun,stun*(m.boss?.38:1))
+    const x=m.x,y=m.y-m.w*.6
+    // Lift previous lines in the same stack, leaving the latest at contact.
+    const stack=m.numbers??=[]
+    while(stack.length&&stack[0].life<=0)stack.shift()
+    if(stack.length>=7)stack.shift().life=0
+    let top=y-32
+    for(let j=stack.length-1;j>=0;j--){
+      const prior=stack[j]
+      top=prior.y=Math.min(prior.y,top-25)
+    }
+    this.float(x,y-32,(reflected?'Reflect ':critical?'★ ':'')+compact(dmg),critical?'#ff9ec3':reflected?'#fff4a0':amount>=30?'#ffe363':'#fff',amount>=30?33:25)
+    stack.push(this.effects.at(-1))
+    const flash=this.flashes.at(-1)
+    if(flash?.start===this.time&&flash.x===x)flash.critical=critical
+    if(this.time>=(this.hitSoundAt||0)){
+      this.hitSoundAt=this.time+.035
+      this.emit('hit')
+    }
+    if(m.hp)return
+    this.burst(x,y,'#fff591',22)
+    const baseXP=mobXP(this.zone.level)
+    const exp=Math.round((m.boss?4:1)*baseXP*(1+1.65*(this.s.round-1)))
+    this.s.total++;this.xp(exp)
+    const contract=this.s.contract
+    if(contract?.map===this.s.stage&&((contract.kind==='boss')===!!m.boss))contract.count=Math.min(m.boss?1:30,contract.count+1)
+    const {tuna,pien,drop}=reward(this,m)
+    this.float(x,y+7,'+'+compact(exp)+' XP   +'+compact(tuna)+' Tuna','#ffeb65',19)
+    if(drop||pien)this.float(x,y-68,(pien?'+1 Pien · ':'')+drop,'#92ffee',21)
+    if(!m.boss){
+      this.s.respawns[m.id]=m.elite?30:4
+      this.emit('save')
+      if(!this.zone.target||this.s.cleared.includes(m.id))return
+      this.s.cleared.push(m.id)
+      if(this.s.cleared.length===this.zone.target){
+        this.addBoss()
+        this.cue(this.zone.lesson&&!this.s.lessonDone?this.zone.lesson[1]:this.zone.boss+' · '+(this.zone.outbound<0?'Left':'Right'))
+      }
+    } else {
+      this.shots=this.shots.filter(b=>!b.hostile)
+      this.s.bossCleared=true
+      this.s.bossRespawn=bossDelay(this.zone)
+      this.s.bossHP=null
+      this.recordClear()
+      this.cue(this.zone.boss+' cleared · '+nextObjective(this));this.emit('level')
+    }
+    this.emit('clear');this.emit('save')
+  }
+  hurt(x,dmg,source){
+    const p=this.player,s=this.s
+    if(p.immune>0||p.shield>0||p.action||s.hp<=0)return
+    if(this.zone.town&&(!this.zone.mobs.length||this.node?.shop||this.node?.service||this.portal))return
+    if(this.stats.dodge>0&&this.random()<this.stats.dodge){
+      this.float(p.x,p.y-90,'Evade','#95ffe9');p.immune=.7;return
+    }
+    const guard=(1-buffValue(s,'guard')/100)*(buffValue(s,'reflect')?.65:1)
+    dmg=Math.min(s.hp,Math.max(1,Math.round(dmg*this.threat*(1-this.stats.reduction)*guard)))
+    s.hp-=dmg
+    this.shake=6;p.flash=p.immune=1.25
+    p.hurtDir=x>p.x?1:-1;p.knock=-p.hurtDir*220
+    this.float(p.x,p.y-86,'−'+compact(dmg),'#ff999f',27)
+    // Reflect actual HP lost, without an attack multiplier or a second bound bonus.
+    if(s.id===7&&source?.hp>0){
+      const ratio=.5+buffValue(s,'reflect')/100
+      const parry={id:7,rank:1,tier:visualTier(s.level),action:8,x:p.x,y:p.y-40,dir:p.hurtDir,
+        targets:[source],start:this.time,duration:.24}
+      contact(this,parry,source)
+      this.visuals.push(parry)
+      this.strike(source,Math.max(1,Math.round(ratio*dmg)),0,1,true)
+    }
+    this.emit('hurt')
+    if(!s.hp){this.homeTimer=0;this.status='down';this.emit('down')}
+    this.emit('save')
+  }
+  shoot(options={}){launchShot(this,options)}
+  attack(){this.cancelHome();this.started=true;basic(this);this.lesson('attack')}
+  special(slot=0){
+    this.cancelHome()
+    this.started=true;special(this,slot)
+  }
+  move(dt,input){
+    if(advance(this,dt))return
+    const p=this.player,dir=Number(!!input.right)-Number(!!input.left)
+    if(dir){this.started=true;p.dir=dir}
+    p.vx=dir*this.hero.speed
+    p.x=clamp(p.x+(p.motion?dash(this,dt):(p.vx+p.knock)*dt),36,this.zone.length-52)
+    p.knock*=Math.exp(-10*dt)
+    const prev=p.y
+    p.vy+=1730*dt;p.y+=p.vy*dt
+    let floor=0
+    for(const a of this.map.platforms){
+      if(prev<=a.y&&p.x>a.x-5&&p.x<a.x+a.w+5)floor=Math.min(floor,a.y)
+    }
+    if(p.y>=floor){
+      p.y=floor;p.vy=0;p.grounded=true;p.jumps=2
+      this.s.x=Math.round(p.x);this.s.y=floor;p.airMove=false
+    } else if(p.grounded){p.grounded=false;p.jumps=1}
+    const channel=!!input.barrage&&this.s.id===0
+    if(p.channel&&!channel)for(const f of this.visuals)if(f.projectile==='stream')f.released=true
+    p.channel=channel
+    if(input.barrage&&this.s.id===0){
+      if(!this.skillCD[1]&&this.s.level>=20&&this.s.mp>=9){
+        this.cancelHome()
+        special(this,1,true)
+      }
+    }else if(input.attack)this.attack()
+  }
+  patrol(dt){
+    const p=this.player,z=Math.min(4,Math.round(this.zone.difficulty??0))
+    for(const m of this.enemies){
+      if(m.hp<=0)continue
+      m.hit-=dt;m.stun-=dt
+      m.bound=Math.max(0,(m.bound||0)-dt)
+      if(m.stun<=0)m.effect=null
+      m.confused=Math.max(0,(m.confused||0)-dt)
+      if(m.stun>0||m.reserved)continue
+      let dx=p.x-m.x
+      if(m.confused)m.dir=dx>0?-1:1
+      const active=!m.confused&&this.started&&Math.abs(dx)<(m.boss?640:320)&&Math.abs(m.base-p.y)<130
+      if(active&&Math.abs(dx)>3)m.dir=Math.sign(dx)
+      if(m.x<m.left||m.x>m.right){
+        // Walk back after a forced displacement instead of snapping back.
+        const home=clamp(m.x,m.left,m.right)
+        m.dir=Math.sign(home-m.x)
+        m.x+=m.dir*Math.min(Math.abs(home-m.x),m.speed*dt)
+      }else{
+        m.x+=m.dir*m.speed*(active?1.56:1)*dt
+        if(m.x<=m.left||m.x>=m.right){m.x=clamp(m.x,m.left,m.right);m.dir*=-1}
+      }
+      const t=this.time+m.phase
+      const bounce=Math.max(0,Math.sin(t*(m.boss?3:4.6)))
+      m.y=m.base-(m.style===2?29+12*Math.sin(t*3):bounce*(m.boss?74:m.style===1?53:19))
+      if(active&&(m.boss||m.style===3)){
+        m.cool-=dt
+        if(m.cool<=0){
+          m.cool=m.boss?1.85-z*.2:3
+          const angle=Math.atan2(p.y-35-(m.y-m.w*.5),dx)
+          const spread=m.boss?z:0
+          for(let i=-spread;i<=spread;i++){
+            const a=angle+.32*i,vel=245+z*35
+            this.shoot({x:m.x,y:m.y-m.w*.5,vx:Math.cos(a)*vel,vy:Math.sin(a)*vel,life:2.95,
+              size:37,icon:'orb',color:'#ff5275',hostile:true,source:m,amount:14+5*z})
+          }
+        }
+      }
+      if(!m.confused&&this.started&&Math.abs(dx)<m.w*.42+26&&Math.abs((p.y-32)-(m.y-m.w*.43))<32+m.w*.36)
+        this.hurt(m.x,(m.boss?20:10)+4*z,m)
+    }
+  }
+  projectiles(dt){updateShots(this,dt)}
+  loot(){
+    const p=this.player,s=this.s
+    this.map.coins.forEach((c,i)=>{
+      if(s.found.includes(i)||Math.hypot(c.x-p.x,c.y-p.y+38)>68)return
+      s.found.push(i);s.tuna++
+      this.burst(c.x,c.y,'#ffd23c',8);this.emit('coin');this.emit('save')
+    })
+    this.map.chests.forEach((c,i)=>{
+      if(s.opened.includes(i)||Math.abs(p.x-c.x)>69||Math.abs(p.y-c.y)>64)return
+      this.lesson('loot')
+      s.opened.push(i);s.tuna+=20;s.stock.d15++
+      this.burst(c.x,c.y-33,'#ffd23c',25);this.cue('Treasure!  +20 Tuna  ·  +1 teh (MP)')
+      this.emit('level');this.emit('save')
+    })
+    this.map.stamps.forEach(({x,y,name},i)=>{
+      if(!this.services||s.stamps.includes(i)||Math.abs(p.x-x)>65||Math.abs(p.y-y)>65)return
+      s.stamps.push(i)
+      s.tuna+=10
+      this.float(x,y-108,'+10 Tuna','#ffeb65',19)
+      const earned=stampXP(this.zone,i)
+      this.xp(earned)
+      this.burst(x,y-42,'#ffbe43',25)
+      this.cue(name+' · +'+earned+' XP')
+      this.completeNEL()
+      this.emit('save')
+    })
+  }
+  goHome(){
+    if(this.status!=='play')return
+    if(!homeDiscovered(this.s)){this.cue('Reach Hougang Village first');return}
+    if(this.zone.home){this.restHome();return}
+    if(this.homeTimer)return this.cancelHome()
+    this.homeTimer=5
+    this.cue('Hougang Village in 5s · Move, attack or use a skill to cancel')
+  }
+  cancelHome(){
+    if(!this.homeTimer)return
+    this.homeTimer=0
+    this.cue('Trip home cancelled')
+  }
+  // Selecting a rail destination still requires Interact at a gate.
+  planRide(id){
+    if(!canRide(this.s,id))return false
+    this.plan=this.plan===id?null:id
+    return true
+  }
+  interact(){
+    if(this.status!=='play')return false
+    const gate=this.portal,node=this.node
+    if(node){
+      if(node.service){if(node.service==='rest')this.restHome();else this.emit('facility',node.service)}
+      else if(this.vendor)this.emit('market')
+      else this.cue(node.shop?'Shop opens at Lv. '+this.zone.level:node.terminal?'End of line':'Coming later · '+node.name)
+      return false
+    }
+    if(!gate){this.cue('Stand at a portal or market to interact');return false}
+    if(this.plan!=null&&canRide(this.s,this.plan))return this.#arrive(this.plan,null)
+    const reason=lock(this.s,gate.step)
+    if(reason){this.cue(reason);return false}
+    return this.#arrive(neighbor(this.s.stage,gate.step),gate.step)
+  }
+  #arrive(id,step){
+    const s=this.s,prev=s.stage,prior=stop(s,id)
+    const returned=id===home&&!prior
+    s.stops[prev]=snapshot(s)
+    // Leave space between the bus and the optional bosses at the east end.
+    const dest=stages[id]
+    const rightSpawn=dest.length-(dest.home||dest.local?335:405)
+    const leftSpawn=dest.home?355:405
+    const reverse=step==null?null:dest.exits.find(e=>neighbor(id,e.step)===prev)
+    const x=reverse?.y?reverse.x:reverse?.step===1?rightSpawn:leftSpawn
+    const circleArrival=dest.circle||(dest.codes.some(c=>c.startsWith('CC'))&&this.zone.circle&&step!==null)
+    Object.assign(s,prior??blankStop(),{stage:id,x,y:reverse?.y??0,line:circleArrival?'CC':'NE'})
+    delete s.stops[id]
+    if(!prior||id===home){s.hp=this.maxHP;s.mp=this.maxMP}
+    if(id===home)s.returned=true
+    this.load()
+    this.completeNEL()
+    if(!prior&&this.canReborn)this.emit('rebornReady')
+    if(step!==null)this.player.dir=x>dest.length/2?-1:1
+    this.cue(returned?'Welcome home! Explore the village and collect homecoming stamps.':this.zone.area+' · '+this.objective)
+    this.emit('level');this.emit('save')
+    return true
+  }
+  revive(){
+    const s=this.s
+    s.y=0
+    s.x=clamp(s.x-this.zone.outbound*390,355,this.zone.length-355)
+    s.hp=this.maxHP;s.mp=this.maxMP
+    this.load();this.emit('save')
+  }
+  get visited(){return stages.filter((_,id)=>stop(this.s,id)).length}
+  get canReborn(){return this.visited===stages.length}
+  replay(){
+    if(!this.canReborn||this.status!=='play')return false
+    this.s.round++
+    this.cooldowns.fill(0);this.skillCD.fill(0);this.s.boosts.fill(0)
+    Object.assign(this.s,newJourney(),{version:saveVersion,attackCD:0,motionCD:0,hp:this.maxHP,mp:this.maxMP,seed:Math.floor(Math.random()*4294967296)})
+    this.load();this.emit('level');this.emit('save')
+    return true
+  }
+  step(dt,input={}){
+    if(this.status!=='play')return
+    this.time+=dt;this.shake=Math.max(0,this.shake-dt*35)
+    for(const k of ['immune','flash','attack','slap','shield','cast','pistol'])
+      this.player[k]=Math.max(0,this.player[k]-dt)
+    if(this.skillCD.some(Boolean)||this.cooldowns.some(Boolean))this.emit('save')
+    for(let i=0;i<this.cooldowns.length;i++)this.cooldowns[i]=Math.max(0,this.cooldowns[i]-dt)
+    for(let i=1;i<this.skillCD.length;i++)this.skillCD[i]=Math.max(0,this.skillCD[i]-dt)
+    if(this.s.motionCD>0){this.s.motionCD=Math.max(0,this.s.motionCD-dt);this.emit('save')}
+    for(let i=0;i<2;i++){
+      const left=this.s.boosts[i]
+      if(left<=0)continue
+      const after=Math.max(0,left-dt)
+      if(Math.ceil(left-1e-7)>Math.ceil(after-1e-7)){
+        const {stat}=techniques[this.s.id][i+3]
+        const fraction=buffValue(this.s,stat)/100
+        if(stat==='regen')this.heal(Math.ceil(this.maxHP*fraction))
+        if(stat==='mana'){
+          const before=this.s.mp
+          this.s.mp=Math.min(this.maxMP,before+this.maxMP*fraction)
+          const gain=Math.round(this.s.mp-before)
+          if(gain)this.float(this.player.x,this.player.y-94,'+'+compact(gain)+' MP','#88eaff')
+        }
+      }
+      this.s.boosts[i]=after
+    }
+    if(this.s.hp<this.maxHP&&this.stats.hpRegen){
+      this.regen=(this.regen||0)+this.stats.hpRegen*dt/5
+      if(this.regen>=1){this.heal(Math.floor(this.regen));this.regen%=1;this.emit('save')}
+    }
+    if(this.s.mp<this.maxMP){
+      this.s.mp=Math.min(this.maxMP,this.s.mp+dt*(2+.018*this.maxMP+this.stats.mpRegen/5))
+      this.emit('save')
+    }
+    if(input.left||input.right||input.up||input.down||input.attack||input.jump||input.mobility)this.cancelHome()
+    this.move(dt,input)
+    if(this.s.attackCD!==this.player.attack)this.emit('save')
+    this.s.attackCD=this.player.attack
+    for(const timers of this.respawnTimers){
+      const keys=Object.keys(timers)
+      if(keys.length)this.emit('save')
+      for(const key of keys){
+        timers[key]-=dt
+        if(timers[key]>1e-7)continue
+        delete timers[key]
+        if(timers!==this.s.respawns)continue
+        const spawn=this.wave[key]
+        if(spawn&&!this.enemies.some(m=>m.hp>0&&m.id===spawn.id)){
+          this.enemies=this.enemies.filter(m=>m.id!==spawn.id||m.hp>0)
+          this.enemies.push({...spawn})
+        }
+      }
+      if(!keys.length&&timers!==this.s.respawns)this.respawnTimers.delete(timers)
+    }
+    // Timers advance only with active simulation; saved at every change.
+    for(const record of [this.s,...Object.values(this.s.stops)]){
+      if(!(record.bossRespawn>0))continue
+      record.bossRespawn=Math.max(0,record.bossRespawn-dt)
+      if(record.bossRespawn<1e-7){
+        record.bossRespawn=0;record.bossHP=null
+        if(record===this.s)this.addBoss()
+      }
+      this.emit('save')
+    }
+    this.patrol(dt)
+    if(this.status!=='play')return
+    this.projectiles(dt)
+    if(this.status!=='play')return
+    if(!this.player.action)this.loot()
+    for(const f of this.effects){
+      f.life-=dt
+      if(f.kind==='spark'){f.vy+=365*dt;f.x+=f.vx*dt}
+      if(f.vy)f.y+=f.vy*dt
+    }
+    this.effects=this.effects.filter(f=>f.life>0)
+    stepEffects(this)
+    // Count active play only. A map load, death or reload discards the trip.
+    if(this.homeTimer>0){
+      this.homeTimer-=dt
+      if(this.homeTimer<=1e-8)this.#arrive(home,null)
+    }
+  }
+}

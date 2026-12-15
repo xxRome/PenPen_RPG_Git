@@ -1,0 +1,127 @@
+{
+  "version": "27.2",
+  "baseline": "v27 + v27.1",
+  "files": [
+    {
+      "path": "LOCAL_SAVE_UPDATE.md",
+      "size": 4080,
+      "sha256": "ab5b707c3746d1bd1a5f5e53062e7a4ce5427c6dafeab7e3d0fb22323bf457bd",
+      "baseline_sha256": "ab5b707c3746d1bd1a5f5e53062e7a4ce5427c6dafeab7e3d0fb22323bf457bd"
+    },
+    {
+      "path": "PenPen_RPG_v27.2_Handover.md",
+      "size": 9059,
+      "sha256": "262e09b6deaad3064e37f13f821515571b40dcca4e070a8183be42c6cce3207e",
+      "baseline_sha256": null
+    },
+    {
+      "path": "Play PenPen RPG.bat",
+      "size": 169,
+      "sha256": "00d7d8bbf7b047a2747eaddbb303fb1e22064048f6763502e24f6a76e9b999d5",
+      "baseline_sha256": "00d7d8bbf7b047a2747eaddbb303fb1e22064048f6763502e24f6a76e9b999d5"
+    },
+    {
+      "path": "TEST_REPORT_v27.2.md",
+      "size": 10350,
+      "sha256": "cea5d9b03f5f09806ed1785fa4a9bab3874948bddefc9b01933681bd21285332",
+      "baseline_sha256": null
+    },
+    {
+      "path": "dist/app.js",
+      "size": 27593,
+      "sha256": "56d74b26719b5de62ca8a176ee14c43990be0ce2749b6dc2dd5d35ac11a7c5e5",
+      "baseline_sha256": "0fbfe26e636ed06e503324537b4f915cd9e1853213e321450610ce2eb8bf1634"
+    },
+    {
+      "path": "dist/balance.js",
+      "size": 1793,
+      "sha256": "d7496407a27019dfb78b609093de29eb13fd52bafd754fceab570586102c067e",
+      "baseline_sha256": "91f0eea0d13a67208f02fb3309725b914a50cee666797b175852600cf5b6026b"
+    },
+    {
+      "path": "dist/disk-save.js",
+      "size": 1546,
+      "sha256": "8c156f6731a654fda8fbadb223d19b416bbf5bb67c4d97492c535f1c1a309a61",
+      "baseline_sha256": "8c156f6731a654fda8fbadb223d19b416bbf5bb67c4d97492c535f1c1a309a61"
+    },
+    {
+      "path": "dist/districts.js",
+      "size": 3802,
+      "sha256": "ce0563e4b97269bf29db41b47e283b59b8f3a64f83cf0b88af7c0591bde51629",
+      "baseline_sha256": "52d9a7ad3f4795f6815f567e4f85477a24237315f4db27c7985edfb71154a23e"
+    },
+    {
+      "path": "dist/field-guide.html",
+      "size": 20485,
+      "sha256": "c9a8cc3f67676237c5b86c7f10e6d5e36a24928083769a1f25196391966ef3c6",
+      "baseline_sha256": "e649813382d967b7295008dd882bed0490b29adffede523d80af5329652fb9db"
+    },
+    {
+      "path": "dist/game.js",
+      "size": 26349,
+      "sha256": "606cda3fe4c7c74209954154e3272a79d442bdde8ccedb8bdf6753a9e935de39",
+      "baseline_sha256": "18e4829c74f308f9f4e4b98dde7af081eeed22ecaa53d8b78d083964f2790d6b"
+    },
+    {
+      "path": "dist/guide.js",
+      "size": 5228,
+      "sha256": "725c59a2dc01f27bc9e4e16b55f58724d3b76770ed9e9ade75bc8fbedf833b32",
+      "baseline_sha256": "f0d01e723d38e27562bc081f154fc44ec68d17c5c301b070d79b94afd203d6de"
+    },
+    {
+      "path": "dist/home.js",
+      "size": 5741,
+      "sha256": "cd3f7a09fc930ded0251649efe1697d830a804714e4ef6f5b5e2014e681abfa8",
+      "baseline_sha256": null
+    },
+    {
+      "path": "dist/journey.js",
+      "size": 7294,
+      "sha256": "4530332892c2463e1914e04335418c24c137a59db7f67be1dcb04ca67345f477",
+      "baseline_sha256": "14620e4b5a56866660879e464098b9f6ac1b7e01017d6885ad4fd0c14a9790f4"
+    },
+    {
+      "path": "dist/loot.js",
+      "size": 1313,
+      "sha256": "59e4a7a6d85e72bad8e46e7a16b1f61980ca43d7342328ecbf593cea10e54444",
+      "baseline_sha256": "c1b1409cad2d5abbf34848ef370f8bea066cd8ee73e4575662439613c740b6f1"
+    },
+    {
+      "path": "dist/nel.js",
+      "size": 2479,
+      "sha256": "ec3194c45edec98f72c61d631988ba8ea4f458c40e064f25160d7b8f3b378b0a",
+      "baseline_sha256": "31c784e42ab566b2729e1b59bf76becdcc53a9eaa7bf9edfc75b635a6171afc2"
+    },
+    {
+      "path": "dist/network.js",
+      "size": 9251,
+      "sha256": "373120479d298a988295bf82c711b013e1624ac3751ecccd8921ca55853f295a",
+      "baseline_sha256": "39379dce4359a7b02c9aa0d32d1be672f10b2609682318870df8792f99bc152b"
+    },
+    {
+      "path": "dist/portals.js",
+      "size": 8944,
+      "sha256": "2bb316482306f57a636abc220fbb33998e62681cf2e9c4ca68a74d0492130040",
+      "baseline_sha256": "06ccaee04a879e5555ae212dadea1eed41c99902d9ed5b5aead67383e305654a"
+    },
+    {
+      "path": "local_server.py",
+      "size": 9467,
+      "sha256": "9ada6b85977a9587b6b7945fb823a4baf22465bcefad9d3dc4c67116a1006967",
+      "baseline_sha256": "c16a7c1e22ac919ec41534a1971c0055bda927e5eb7760c8b259cddb9faeb9e1"
+    },
+    {
+      "path": "tests/v27.2-benchmark.mjs",
+      "size": 1138,
+      "sha256": "250f0999ab64252258603d80623c173020db1b369d49aa5b037ace102715c0cc",
+      "baseline_sha256": null
+    },
+    {
+      "path": "tests/v27.2.test.js",
+      "size": 11278,
+      "sha256": "bd5d15c5b07f93cb6122902e1560ea21eb266c38f0be044942a71e29501b0feb",
+      "baseline_sha256": null
+    }
+  ],
+  "deleted": []
+}

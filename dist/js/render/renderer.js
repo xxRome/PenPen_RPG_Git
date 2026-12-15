@@ -1,0 +1,327 @@
+import {drawSkills,drawFlights,drawTrail,drawFlashes,castPose,hitPose} from './skill-art.js'
+import {portals,eating} from './portals.js'
+import {clamp,dice} from '../core/data.js'
+import {paintStreet,streetPanorama} from './streets.js'
+import {statusArt,zzz,sprite} from './battle-art.js'
+export {loadArt} from './art-cache.js'
+
+const TAU=Math.PI*2
+function shine(c,x,y,r,color){
+  c.fillStyle=color;c.beginPath()
+  c.moveTo(x-r,y);c.quadraticCurveTo(x,y,x,y-1.32*r);c.quadraticCurveTo(x,y,x+r,y)
+  c.quadraticCurveTo(x,y,x,y+1.32*r);c.quadraticCurveTo(x,y,x-r,y);c.fill()
+}
+function shadow(c,x,y,r){
+  c.save();c.translate(x,y);c.scale(1,.2)
+  const g=c.createRadialGradient(0,0,0,0,0,r)
+  g.addColorStop(0,'#442317a8');g.addColorStop(.65,'#4e301773');g.addColorStop(1,'#3f341100')
+  c.fillStyle=g;c.fillRect(-r,-r,2*r,2*r);c.restore()
+}
+// Avoid re-rasterising the same outlined damage glyphs dozens of times
+// in a single frame. Unique long strings never enter this bounded cache.
+const labelCache=new Map()
+function label(c,x,y,str,size,fill='#fff',stroke='#233455'){
+  if(typeof document==='undefined'||str.length>14)return text(c,x,y,str,size,fill,stroke)
+  const key=[size,fill,stroke,str].join('/')
+  let tile=labelCache.get(key)
+  if(!tile){
+    tile=document.createElement('canvas')
+    tile.width=Math.ceil((str.length+1)*size*1.55);tile.height=Math.ceil(size*2.4)
+    const ctx=tile.getContext('2d')
+    ctx.scale(1.5,1.5)
+    text(ctx,tile.width/3,size*1.14,str,size,fill,stroke)
+    if(labelCache.size>=128)labelCache.delete(labelCache.keys().next().value)
+    labelCache.set(key,tile)
+  }
+  c.drawImage(tile,x-tile.width/3,y-size*1.14,tile.width/1.5,tile.height/1.5)
+}
+function text(c,x,y,str,size,fill,stroke){
+  c.font='900 '+size+'px Nunito, sans-serif'
+  c.textAlign='center';c.lineJoin='round';c.lineWidth=size*.24
+  c.strokeStyle=stroke;c.strokeText(str,x,y)
+  c.fillStyle=fill;c.fillText(str,x,y)
+}
+const highlights=new WeakMap()
+function highlight(img){
+  if(!highlights.has(img))highlights.set(img,tinted(img,'brightness(1.6)'))
+  return highlights.get(img)
+}
+function aura(c,x,y,r,color){
+  const glow=c.createRadialGradient(x,y,r*.12,x,y,r)
+  glow.addColorStop(0,color+'b4');glow.addColorStop(1,color+'00')
+  c.fillStyle=glow;c.fillRect(x-r,y-r,r*2,r*2)
+}
+function emblem(c,img,x,y,size,angle=0,scale=1){
+  c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,1)
+  c.drawImage(img,-size/2,-size/2,size,size);c.restore()
+}
+function tinted(image,filter){
+  if(filter==='none')return image
+  const canvas=document.createElement('canvas')
+  canvas.width=image.width;canvas.height=image.height
+  const c=canvas.getContext('2d')
+  c.filter=filter;c.drawImage(image,0,0)
+  return canvas
+}
+
+// Anchor the view to position alone. Turning in place must never pan the scene.
+export function cameraTarget(p,w,length){
+  const focus=p.action?.type==='blink'?p.action.sx:p.x
+  return clamp(focus-w*(w<710?.31:.355),0,length-w)
+}
+
+export class Renderer{
+  constructor(canvas,art,dock){
+    this.dock=dock
+    this.canvas=canvas;this.art=art;this.c=canvas.getContext('2d',{alpha:false})
+    this.resize()
+    const r=dice(38)
+    this.motes=Array.from({length:68},()=>[r(),r(),r(),r()])
+  }
+  resize(){
+    const el=this.canvas,w=el.clientWidth,h=el.clientHeight,dpr=Math.min(devicePixelRatio||1,2)
+    this.w=clamp(758*w/h,605,1830);this.h=this.w*h/w
+    el.width=Math.round(w*dpr);el.height=Math.round(h*dpr)
+    this.scale=el.width/this.w
+    this.cssScale=w/this.w
+    // The camera follows the viewport, independently of the control layout.
+    this.floorY=this.h*.85
+    this.dockBounds=this.dock?.getBoundingClientRect()
+    this.reset=true;this.terrain=new Map()
+  }
+  // Fade only the small patch of controls covering the PenPen at map edges
+  // or on tall screens. Touch targets stay in place.
+  revealPlayer(p,floor,width,height){
+    const bounds=this.dockBounds
+    if(!bounds)return
+    const scale=this.cssScale,r=Math.ceil(Math.max(width,height)*scale*.8)
+    const x=Math.round((p.x-this.x)*scale-bounds.left)
+    const y=Math.round((floor+p.y-height*.5)*scale-bounds.top)
+    const mask=y+r<0?'':`radial-gradient(circle ${r}px at ${x}px ${y}px, #0001 63%, #000 100%)`
+    if(this.dockMask!==mask){
+      this.dock.style.maskImage=mask
+      this.dockMask=mask
+    }
+  }
+  zoneArt(g){
+    this.scenery={}
+    for(const k of ['tropics','hedge','bench','bicycle','shelter']){
+      this.scenery[k]=tinted(this.art[k],g.zone.tint)
+    }
+    this.stage=g.s.stage;this.terrain.clear()
+  }
+  frame(g,dt){
+    if(this.stage!==g.s.stage)this.zoneArt(g)
+    const {w,h,c,art}=this,p=g.player,t=g.time
+    const aim=cameraTarget(p,w,g.zone.length)
+    const up=Math.min(0,p.y+Math.max(0,Math.min(h*.31,this.floorY-h*.40)))
+    if(this.reset){this.x=aim;this.y=up;this.reset=false}
+    this.x+=(aim-this.x)*(1-Math.exp(-6*dt))
+    this.y+=(up-this.y)*(1-Math.exp(-7.8*dt))
+    // Keep the player visible even on a fast drop from a high ledge.
+    this.y=Math.max(this.y,p.y+this.floorY-h*.93)
+    const floor=this.floorY-this.y
+    c.setTransform(this.scale,0,0,this.scale,0,0)
+    streetPanorama(this,g,floor)
+    c.save()
+    c.translate(-this.x+Math.sin(t*73)*g.shake,floor+Math.cos(t*58)*g.shake*.65)
+    this.environment(g)
+    this.battle(g)
+    c.restore()
+    for(const [rx,ry,s,b] of this.motes){
+      const x=((rx*w-t*(10+19*s)-this.x*.025)%w+w)%w
+      const y=(ry*h*.8+t*(9+s*9)+Math.sin(t*2+b*8)*6)%(h*.8)
+      c.globalAlpha=Math.max(0,Math.sin(t*2+rx*52))*.88
+      if(b<.43){
+        c.fillStyle=g.zone.theme==='water'?'#bef8ff':b>.22?'#fffda8':'#ffbbcc'
+        c.beginPath();c.ellipse(x,y,2+s*5,1.1+2*s,t+21*b,0,TAU);c.fill()
+      }else shine(c,x,y,2+s*4,'#fffde0')
+    }
+    c.globalAlpha=1
+  }
+  // Keep the scene, actors, numbers and UI sharp. Only the translucent
+  // effects layer uses a smaller working surface during dense volleys.
+  foreground(g){
+    const {c,art,w}=this
+    const crowded=g.flashes.length>=22||g.effects.length>=80
+    let layer=c
+    if(!this.preview&&crowded&&this.canvas.width>1080){
+      const buffer=this.fxBuffer??=document.createElement('canvas')
+      const scale=Math.min(.72,810/this.canvas.width)
+      const width=Math.round(this.canvas.width*scale),height=Math.round(this.canvas.height*scale)
+      if(buffer.width!==width||buffer.height!==height){
+        buffer.width=width;buffer.height=height
+      }
+      layer=buffer.getContext('2d')
+      const tx=c.getTransform()
+      layer.resetTransform();layer.clearRect(0,0,width,height)
+      layer.scale(width/this.canvas.width,height/this.canvas.height)
+      layer.transform(tx.a,tx.b,tx.c,tx.d,tx.e,tx.f)
+    }
+    drawFlights(layer,g,art)
+    for(const b of g.shots){
+      if(b.x<this.x-180||b.x>this.x+w+180)continue
+      if(b.fx)drawTrail(layer,b,art)
+      else{
+        aura(layer,b.x,b.y,b.size,b.color)
+        sprite(layer,art[b.icon]||art.orb,b.x,b.y,b.size,Math.sin(g.time*11)*.25)
+      }
+    }
+    drawFlashes(layer,g,art,this.x-130,this.x+w+130)
+    if(layer!==c){
+      c.save();c.resetTransform()
+      c.drawImage(this.fxBuffer,0,0,this.canvas.width,this.canvas.height)
+      c.restore()
+    }
+  }
+  battle(g){
+    const {c,art,w}=this,p=g.player,t=g.time
+    drawSkills(c,g,art)
+    for(const m of g.enemies){
+      if(m.x+160<this.x||m.x-160>this.x+w)continue
+      this.monster(m,t,g.zone.boss)
+    }
+    this.plush(g)
+    this.foreground(g)
+    for(const f of g.effects){
+      if(f.x<this.x-200||f.x>this.x+w+200)continue
+      const a=clamp(f.life/f.max,0,1)
+      c.globalAlpha=Math.min(1,a*2)
+      if(f.kind==='snack')eating(c,art,p,f)
+      else if(f.kind==='text')label(c,f.x,f.y,f.text,f.size,f.color)
+      else if(f.kind==='spark')shine(c,f.x,f.y,f.size*a,f.color)
+      else if(f.kind==='dispel'){
+        if(f.id===3)sprite(c,art.tune,f.x,f.y-30*(1-a),35*a,t*4)
+        else for(const d of [-1,1]){
+          c.strokeStyle='#fff2ff';c.lineWidth=4*a;c.beginPath()
+          c.moveTo(f.x-35,f.y-d*20);c.lineTo(f.x+35,f.y+d*20);c.stroke()
+        }
+      }
+      else{
+        c.globalAlpha=a*.9;c.lineWidth=12*a;c.strokeStyle=f.color;c.beginPath()
+        const r=f.r*(1-a*a)
+        c.ellipse(f.x,f.y,r,f.kind==='jump'?r*.26:r,0,0,TAU);c.stroke()
+        c.globalAlpha=a*.17;c.fillStyle=f.color;c.fill()
+        if(f.icon){
+          c.globalAlpha=Math.min(1,2*a)
+          for(let i=0;i<10;i++){
+            const angle=i*TAU/10+(1-a)*.55
+            emblem(c,art[f.icon],f.x+r*Math.cos(angle),f.y+r*Math.sin(angle),34+6*a,Math.sin(angle)*.28)
+          }
+        }
+      }
+      c.globalAlpha=1
+    }
+  }
+  environment(g){
+    const c=this.c,a=this.art,t=g.time,low=this.x,high=low+this.w
+    const prop=(pic,x,y,w,h)=>{
+      if(x+w/2>low&&x-w/2<high)c.drawImage(pic,x-w/2,y-h,w,h)
+    }
+    // Cache static terrain in view-sized strips. Limit resolution on high-DPI phones.
+    const factor=Math.min(1.5,this.scale),chunk=900
+    for(let k=Math.floor(low/chunk);k<=Math.floor(high/chunk);k++){
+      if(!this.terrain.has(k)){
+        const tile=document.createElement('canvas')
+        tile.width=Math.ceil(chunk*factor);tile.height=Math.ceil((940+this.h*.4)*factor)
+        const ctx=tile.getContext('2d')
+        ctx.scale(tile.width/chunk,factor);ctx.translate(-k*chunk,940)
+        paintStreet(g,ctx,this.scenery,k*chunk,(k+1)*chunk,this.h*.4)
+        this.terrain.set(k,tile)
+      }
+      const tile=this.terrain.get(k)
+      c.drawImage(tile,k*chunk,-940,chunk+.45,tile.height/factor)
+    }
+    for(const k of this.terrain.keys())if(k*chunk<low-2*chunk||k*chunk>high+chunk)this.terrain.delete(k)
+    portals(this,g)
+    g.map.stamps.forEach(({x,y,name},i)=>{
+      if(!g.services||g.s.stamps.includes(i)||x<low-120||x>high+120)return
+      const cy=y-58+Math.sin(t*3+i)*5
+      aura(c,x,cy,65,'#ffdf63')
+      c.fillStyle='#8c3568';c.strokeStyle='#fff4af';c.lineWidth=5
+      c.beginPath();c.arc(x,cy,32,0,TAU);c.fill();c.stroke()
+      sprite(c,a.star,x,cy,48)
+      label(c,x,cy-44,name,18,'#fff6c4')
+    })
+    g.map.chests.forEach(({x,y},i)=>{
+      // The full glow, sparkle and shadow fit inside this conservative
+      // margin, including the maximum camera shake. Skip off-screen effects.
+      if(g.s.opened.includes(i)||x<low-160||x>high+160)return
+      shadow(c,x,y,56)
+      aura(c,x,y-31,79,'#ffda58')
+      prop(a.chest,x,y+9,86,84)
+      shine(c,x-26,y-45,7+4*Math.sin(t*4),'#fffade')
+      shine(c,x+23,y-64,5+4*Math.cos(t*4),'#fffade')
+    })
+    g.map.coins.forEach(({x,y},i)=>{
+      if(g.s.found.includes(i)||x>high+40||x<low-40)return
+      y+=Math.sin(t*3+i*.55)*4
+      aura(c,x,y,29,'#ffec6a')
+      emblem(c,a.tuna,x,y,32,0,.91+Math.sin(t*3-i)*.09)
+      shine(c,x+10,y-11,Math.max(0,7*Math.sin(t*3+i*3)),'#fff')
+    })
+  }
+  monster(m,t,bossName){
+    const c=this.c,w=m.w,x=m.x,y=m.y,img=this.art[m.skin],h=w*img.height/img.width
+    shadow(c,x,m.base,w*.66)
+    c.save();c.translate(x,y-h*.5)
+
+    if(m.reaction)hitPose(c,m,t,h)
+    if(m.stun<=0)c.rotate(Math.sin((t+m.phase)*5)*.065)
+    c.scale(-m.dir,1)
+    c.drawImage(img,-w/2,-h/2,w,h)
+    if(m.hit>0&&typeof document!=='undefined'){
+      c.globalAlpha=Math.min(1,(m.hit/.14)**2)
+      c.drawImage(highlight(img),-w/2,-h/2,w,h)
+    }
+    c.restore()
+    if(m.boss){
+      aura(c,x,y-h-16,45,'#ffcb40')
+      emblem(c,this.art.star,x,y-h-12,40)
+    }
+    if(m.elite)label(c,x,y-h-34,'Elite',16,'#f6caff')
+    statusArt(c,this.art,m,t,h)
+    if(!this.preview&&(m.hp<m.max||m.boss)){
+      const width=m.boss?172:64,top=y-h-(m.boss?53:24)
+      if(m.boss)label(c,x,top-9,bossName,21)
+      c.fillStyle='#422740';c.beginPath();c.roundRect(x-width/2-2,top,width+4,10,5);c.fill()
+      c.fillStyle='#fa5678';c.beginPath();c.roundRect(x-width/2,top+2,width*m.hp/m.max,6,3);c.fill()
+    }
+  }
+  plush(g){
+    const c=this.c,t=g.time,p=g.player,h=g.hero,a=this.art
+    let img=a['p'+g.s.id],w=h.width
+    if(g.s.id===6&&(p.slap>0||p.action?.type==='slam')){
+      if(p.action?.type==='slam'){
+        // Turn at the apex of Sumo Slam, showing the feet tucked under his back.
+        const age=p.action.age
+        img=age<.09?a.rise:age<.21?a.stand:age<.4?a.back:a.rise
+      }else{
+        const phase=p.slap*(p.slapSpeed||1)
+        img=phase>.42||phase<.09?a.rise:phase>.31||phase<.17?a.stand:a.slap
+      }
+      w=img===a.slap?160:img===a.stand?134:img===a.back?96:h.width
+    }
+    const height=w*img.height/img.width
+    this.revealPlayer(p,this.floorY-this.y,w,height)
+    const hop=p.grounded?(p.vx?Math.abs(Math.sin(t*12))*10:Math.sin(t*3)*2+2):0
+    const y=p.y-hop+4-(p.action?.type==='nap'?27:0)
+    let ground=0
+    for(const q of g.map.platforms)if(p.x>q.x&&p.x<q.x+q.w&&p.y<=q.y)ground=Math.min(q.y,ground)
+    shadow(c,p.x,ground,w*.66)
+    if(p.action?.type==='nap')sprite(c,a.pillow,p.x,p.y-18,122)
+    c.save();c.translate(p.x+(img===a.slap?p.dir*16:0),y-height/2)
+    if(!p.action&&!p.motion&&g.visuals.length)castPose(c,g,height)
+    c.scale(([1,7].includes(g.s.id)?-1:1)*p.dir,1)
+    c.rotate((p.grounded?(p.vx?Math.sin(t*12)*.06:0):p.vy*.00017)+(g.visuals.length?0:p.cast*.72))
+    if(!p.action&&p.flash>0&&Math.sin(t*30)<-.25)c.globalAlpha=.63
+    c.shadowColor='#34203760';c.shadowBlur=4*this.scale;c.shadowOffsetY=3*this.scale
+    c.drawImage(img,-w/2,-height/2,w,height);c.restore()
+    if(p.action?.type==='nap')zzz(c,p.x+24,y-82,t)
+    if(this.preview)return
+    const ny=y-height-35
+    label(c,p.x,ny,h.name,20,'#fff','#202d50')
+    c.fillStyle='#ffde4e';c.lineWidth=2.5;c.strokeStyle='#624020'
+    c.beginPath();c.moveTo(p.x-8,ny+8);c.lineTo(p.x,ny+17);c.lineTo(p.x+8,ny+8);c.closePath();c.stroke();c.fill()
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "version": "28.0.0",
+  "base": [
+    "27.2",
+    "27.3"
+  ],
+  "deleted": [],
+  "files": [
+    {
+      "path": "PenPen_RPG_v27.3_Handover.md",
+      "bytes": 3021,
+      "sha256": "e9037b7853e81c5587419dc489c6a3930b72cbb6983e5a6f94348f4d4fcef1d8"
+    },
+    {
+      "path": "PenPen_RPG_v28_Handover.md",
+      "bytes": 1606,
+      "sha256": "0cba1c4506ddcdc16b1a16c713d434fd91783111f507a0c30cf3fbb4d7280180"
+    },
+    {
+      "path": "Play PenPen RPG.bat",
+      "bytes": 169,
+      "sha256": "00d7d8bbf7b047a2747eaddbb303fb1e22064048f6763502e24f6a76e9b999d5"
+    },
+    {
+      "path": "TEST_REPORT_v27.3.md",
+      "bytes": 4874,
+      "sha256": "592f253265ad08e1fe8c955dace76c6e7d4d8595c8ce659c3d68daddf42e45c8"
+    },
+    {
+      "path": "TEST_REPORT_v28.md",
+      "bytes": 5125,
+      "sha256": "57c7e4e7b25dbc0841d08b05e69393b8289897f0a045c5984180db3a1a5bb156"
+    },
+    {
+      "path": "dist/app.js",
+      "bytes": 27671,
+      "sha256": "cce0043ebdcb85b6c6b506fc715ff8a027d970b01e79bc76dfcf3bcd49c4a940"
+    },
+    {
+      "path": "dist/field-guide.html",
+      "bytes": 21009,
+      "sha256": "4805e3f49fed81357e2e232c18f1a8a4067ec9acd5166931c77608c828c55cc2"
+    },
+    {
+      "path": "dist/hotbar.js",
+      "bytes": 5293,
+      "sha256": "f8351bd334629ed7f59a99c40bc86678f8979bf4d03b22736718ee5613829bac"
+    },
+    {
+      "path": "dist/index.html",
+      "bytes": 5164,
+      "sha256": "7cb5edaf4fc345bde6e927578eeb324aff1441eccd7ed678c06bde922ca671bf"
+    },
+    {
+      "path": "dist/panels.js",
+      "bytes": 9108,
+      "sha256": "a1466504b571fe5ffb059347ae518d50884470e56071834c391f0ec8a7dd0c92"
+    },
+    {
+      "path": "dist/progression.js",
+      "bytes": 7633,
+      "sha256": "130659db6c66edf3c048f515f584d61d0fb1fcecd4fb0e0624f1a1210c0afa38"
+    },
+    {
+      "path": "dist/style.css",
+      "bytes": 49185,
+      "sha256": "d92b1a4baac28abcec7dc69e56cb9b034684347d08271e865c9a122594378d6f"
+    },
+    {
+      "path": "dist/supplies.js",
+      "bytes": 3120,
+      "sha256": "6763ddf212c0bc942361309f68fdb1095aade652ed64256f6448993cf5dc9974"
+    },
+    {
+      "path": "local_server.py",
+      "bytes": 9838,
+      "sha256": "f60af3157123bb3ada638036dedc88c7596d79836957fb01844e54ef99d92078"
+    },
+    {
+      "path": "package.json",
+      "bytes": 101,
+      "sha256": "53416c94a1d1d3ba7ee565e8ada55d51cde587409becf35afd2751958ca6d803"
+    },
+    {
+      "path": "tests/v27.2-benchmark.mjs",
+      "bytes": 1086,
+      "sha256": "f96bd9b3e356e553a8a2bbffc068d47f3f410fe5f3720cff152a2e50db647b60"
+    },
+    {
+      "path": "tests/v27.2.test.js",
+      "bytes": 11278,
+      "sha256": "bd5d15c5b07f93cb6122902e1560ea21eb266c38f0be044942a71e29501b0feb"
+    },
+    {
+      "path": "tests/v27.3.test.js",
+      "bytes": 4355,
+      "sha256": "1a2297b8bfbf2d0133af2c38763bdadf99fb8c4a866835307c60ffd0b0f0c229"
+    },
+    {
+      "path": "tests/v28.test.js",
+      "bytes": 1621,
+      "sha256": "2b49e4fdd8625b81a360c12039bceffb49478cad141894cccefff5c5de5dd5d5"
+    }
+  ]
+}

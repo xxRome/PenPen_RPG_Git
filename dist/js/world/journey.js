@@ -1,0 +1,149 @@
+import {compact} from '../core/numbers.js'
+import {bossDelay,bossHP,stampXP} from '../progression/balance.js'
+import {stages,orientation,home,coast,stop,neighbor,last,local,firstClear,homeDiscovered,lock,circleStarted} from './network.js'
+
+export function blankStop(){
+  return {respawns:{},cleared:[],found:[],opened:[],stamps:[],lessonDone:false,bossHP:null,bossCleared:false,bossRespawn:0}
+}
+function ids(values){
+  return [...new Set(Array.isArray(values)?values.filter(n=>Number.isSafeInteger(n)&&n>=0):[])]
+}
+export function snapshot(s,id=s.stage,legacy=false){
+  const {cleared,found,opened,stamps,bossHP,lessonDone}=s
+  const respawns={}
+  for(const [k,v] of Object.entries(s.respawns||{})){
+    if(/^\d{1,4}$/.test(k)&&Number.isFinite(v)&&v>0)respawns[k]=Math.min(30,v)
+  }
+  const zone=stages[id]
+  const hasBoss=!!zone?.boss
+  const clearedBoss=hasBoss&&firstClear(s)
+  const remaining=hasBoss&&clearedBoss?(legacy&&s.bossHP===0?bossDelay(zone):
+    Math.max(0,Math.min(bossDelay(zone),Number(s.bossRespawn)||0))):0
+  return {bossCleared:clearedBoss,bossRespawn:remaining,respawns,cleared:ids(cleared),found:ids(found),opened:ids(opened),stamps:ids(stamps).filter(i=>i<3),
+    bossHP:hasBoss&&Number.isFinite(bossHP)&&bossHP>0&&!remaining?bossHP:null,lessonDone:lessonDone===true}
+}
+export function newJourney(){
+  return {...blankStop(),version:3,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
+}
+// v1 supplies and station indices are first converted by supplies.migrate.
+// A v2 reach index is historical evidence only, never a v3 travel permission.
+function restoreStop(value,id,old,s){
+  const record=snapshot(value,id,old)
+  if(old&&record.bossHP>0){
+    const z=stages[id],n=7*(Math.max(1,s.round||1)-1)
+    const roundScale=(1+.11*n+.0016*n*n)*(1+2.4*n/(n+20))*(1+.20*n/45)
+    const priorScale=roundScale*(z.circle?1+(z.level-10)*.084:1)
+    const oldMax=(s.balanceVersion?3:1)*Math.round((290+z.difficulty*200)*priorScale)
+    const newMax=Math.round(bossHP(z.level)*roundScale)
+    if(oldMax>0)record.bossHP=Math.max(1,Math.round(newMax*Math.min(1,record.bossHP/oldMax)))
+  }
+  return record
+}
+export function restoreJourney(s){
+  const legacy=s.version===2,old=!s.nelVersion
+  const records={}
+  for(const [id,value] of Object.entries(s.stops||{})){
+    if(!stages[id]||!value||!Number.isInteger(+id)||+id<0||legacy&&+id>7)continue
+    records[id]=restoreStop(value,+id,old,s)
+  }
+  if(legacy){
+    records[s.stage]=restoreStop(s,s.stage,old,s)
+    for(let id=0;id<Math.min(8,s.farthest||s.stage);id++){
+      if(!records[id])records[id]={...blankStop(),bossCleared:!!stages[id].boss,lessonDone:true,bossRespawn:stages[id].boss?bossDelay(stages[id]):0}
+    }
+    if(s.won)records[7]={...blankStop(),bossCleared:true,bossRespawn:300,lessonDone:true}
+    Object.assign(s,newJourney(),records[home]??blankStop(),{stage:home,x:355,stops:records,migrated:true})
+    delete s.won
+  }else{
+    const current=restoreStop(s,s.stage,old,s)
+    Object.assign(s,current,{stops:records})
+  }
+  // Keep existing IDs, visits, loot, boss clears and stamp records. Old
+  // orientation flags no longer grant travel permission. Old home saves
+  // remain at home, but can take the left route to the new starting map.
+  if(old){
+    for(const record of [s,...Object.values(records)]){
+      if(record.bossCleared)record.lessonDone=true
+    }
+    s.nelVersion=1
+    if(s.stage===home&&s.level<7&&!records[coast]){
+      records[home]=snapshot(s,home)
+      Object.assign(s,blankStop(),{stage:coast,x:405,y:0,line:'NE'})
+    }
+  }
+  s.returned=homeDiscovered(s)
+  s.orientation=orientation.filter(id=>firstClear(stop(s,id))).length
+  s.finished=!!(stop(s,last)?.stamps?.length===3&&(s.level>=50||old&&s.finished||s.finished))
+  if(s.layoutVersion!==2){
+    s.x=Math.round(s.x*.75)
+    s.y=0
+    s.layoutVersion=2
+  }
+  const current=stages[s.stage]
+  if(current.circle)s.line='CC'
+  else if(s.line!=='CC'||!current.codes.some(c=>c.startsWith('CC')))s.line='NE'
+  delete s.farthest
+  delete s.stops[s.stage]
+  if(!s.contract||!stages[s.contract.map]?.boss||!['hunt','boss'].includes(s.contract.kind)){
+    s.contract=null
+  }else{
+    s.contract={map:s.contract.map,kind:s.contract.kind,count:Math.max(0,Math.min(s.contract.kind==='boss'?1:30,Math.floor(s.contract.count)||0))}
+  }
+}
+export function nextObjective(g){
+  const {s,zone:z}=g
+  if(z.boss&&!g.unlocked){
+    if(z.lesson&&!s.lessonDone)return z.lesson[1]
+    return g.goal?'Defeat Boss: '+z.boss:'Defeat mobs at '+z.name
+  }
+  if(z.trail&&g.services&&s.stamps.length<3)return z.home?'Homecoming · Collect 3 stamps':'Collect stamps'
+  if(s.stage===last){
+    if(s.level<50)return 'Reach Lv. 50'
+    if(!s.finished)return 'Collect harbour stamps'
+    return circleStarted(s)?'Explore Circle Line':'CCL · Cantonment'
+  }
+  if(z.circle||s.line==='CC')return 'Circle Line · Choose exit'
+  const dest=stages[z.right]
+  if(dest){
+    const reason=lock(s,1)
+    return reason?'Right · '+dest.name+' · '+reason:'Right · '+dest.name
+  }
+  return 'Explore Singapore'
+}
+export function directions(g){
+  const {zone:z,s}=g
+  const timer=s.bossRespawn>0?' Boss returns in '+Math.ceil(s.bossRespawn)+'s of active play.':''
+  if(z.boss&&!g.unlocked){
+    const lesson=z.lesson&&!s.lessonDone?z.lesson[2]+' ':''
+    return lesson+'Defeat '+z.target+' distinct locals, then challenge '+z.boss+'. '+(z.circle?'Meet the next station level.':'Reach Lv. '+stages[z.right].level+' to proceed.')+' You can return to visited stops.'
+  }
+  if(z.home)return 'Welcome home. Rest for free at Family Home; visit the workshop, training grounds, shops and Adventure Board. Collect three homecoming stamps, then take the bus right to Hougang Central.'
+  if(z.trail&&s.stamps.length<3&&g.services)return 'Collect three landmark stamps for '+compact(stampXP(z,0))+' XP each (last stamp may differ by 1). '+(z.boss?'The first boss clear remains recorded.':'')+timer
+  if(s.stage===last)return 'Complete all three harbour stamps at Lv. 50 to unlock Cantonment on the Circle Line. '+(s.finished?'NEL complete.':'')
+  if(z.circle||s.line==='CC')return 'Visit eligible Circle Line stations and defeat bosses. Return to any visited stop.'+timer
+  return nextObjective(g)+'. Interact at the right gate. Return left or select a visited stop.'+timer
+}
+// Route advice follows quest state, independent of facing.
+export function direction(g){
+  const {s,zone:z,player:p}=g
+  if(g.plan!=null&&z.exits.length)return Math.sign(z.exits.reduce((a,b)=>Math.abs(a.x-p.x)<Math.abs(b.x-p.x)?a:b).x-p.x)
+  if(z.boss&&!g.unlocked){
+    const boss=g.enemies.find(m=>m.boss&&m.hp>0)
+    if(boss)return Math.sign(boss.x-p.x)||1
+    if(z.lesson?.[0]==='loot'&&!s.lessonDone){
+      const chest=g.map.chests.filter((_,i)=>!s.opened.includes(i)).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0]
+      if(chest)return Math.sign(chest.x-p.x)
+    }
+    return z.outbound
+  }
+  if(z.trail&&g.services&&s.stamps.length<3){
+    const next=g.map.stamps.find((_,i)=>!s.stamps.includes(i))
+    if(next)return Math.sign(next.x-p.x)
+  }
+  if(s.stage===last&&!circleStarted(s)&&s.finished){
+    const gate=z.exits.find(e=>e.code==='CC31')
+    if(gate)return Math.sign(gate.x-p.x)
+  }
+  if(z.circle||s.line==='CC'||s.stage===last)return 0
+  return 1
+}

@@ -1,0 +1,64 @@
+import {artPath} from '../core/asset-paths.js'
+import {stages,route,circle,ccCode,circleSkips,isBus,lines,neighbor,skipped,canRide,lock,stop,firstClear,homeDiscovered,circleStarted} from '../world/network.js'
+import {directions} from '../world/journey.js'
+import {streetMobs,locals} from '../core/data.js'
+
+const chip=code=>'<b class="lineCode" style="background:'+lines[code.slice(0,2)]+'">'+code+'</b>'
+const codes=z=>z.codes.map(chip).join('')
+const action=(key,label)=>'<button class="buy" data-do="'+key+'">'+label+'</button>'
+
+function stationRow(g,id,cc){
+  const s=g.s,z=stages[id],data=stop(s,id),here=s.stage===id
+  const done=data&&(!z.boss||firstClear(data))&&(!z.trail||data.stamps.length===3)
+  const state=here?'Here':done?'Cleared':data?'Visited':'Undiscovered'
+  const via=cc?circleSkips[ccCode(z)]||[]:skipped(id)
+  const ride=canRide(s,id)
+  const desc=z.home?'Home & services':z.boss?'Combat':z.town?(z.mobs.length?'Market patrols':'Safe hub'):'Combat'
+  const detail=z.trail?' · '+(data?.stamps.length||0)+'/3 stamps':''
+  return '<div class="stationRow '+(here?'here':data?'visited':'')+'">'+
+    '<i class="pin"></i><img src="'+artPath.thumbnail(z.bg)+'" alt="" loading="lazy">'+
+    '<div><strong>'+z.name+'</strong> '+codes(z)+'<small>Lv. '+z.level+' · '+desc+detail+'</small></div>'+
+    (ride?action('plan:'+id,g.plan===id?'Cancel':data?'Set stop':'Transit'):'<small>'+state+'</small>')+'</div>'+
+    (via.length?'<div class="transit">Via '+via.join(' · ')+'</div>':'')
+}
+function exit(g,exit){
+  const {step,code}=exit
+  const z=stages[neighbor(g.s.stage,step)]
+  if(!z)return ''
+  const reason=lock(g.s,step)
+  const bus=isBus(g.s.stage,step)
+  const label=(code?chip(code)+' ':'' )+(exit.y?'':(step<0?'Left':'Right')+(bus?' · Bus to ':' · '))+z.name
+  const at=exit.y?(exit.x<g.zone.length/2?'Left':'Right')+' · L'+(-exit.y/164):'Street level'
+  return '<span>'+label+'<small>'+at+' · '+(reason||'Lv. '+z.level)+'</small></span>'
+}
+export function routePanel(g,line=g.s.line){
+  const {zone:z,s}=g
+  const cc=line==='CC',list=cc?circle:route
+  const count=list.filter(id=>stop(s,id)).length
+  const heading=(cc?'Circle Line':'North East Line')+' · '+count+' / '+list.length+' maps'
+  const board=list.map(id=>(cc&&stages[id].code==='CC4'?'<div class="loopLabel">Loop starts here · Change for the bay</div>':'')+stationRow(g,id,cc)).join('')
+  const tab=(id,name)=>'<button data-do="line:'+id+'" aria-pressed="'+(line===id)+'"><i></i>'+name+'</button>'
+  const selector='<div class="lineTabs">'+tab('NE','North East Line')+tab('CC','Circle Line')+'</div>'
+  const help=cc?(!s.finished&&!circleStarted(s)?'Complete the NEL at HarbourFront (Lv. 50) to unlock Cantonment.':'Enter via HarbourFront. Meet station level requirements and use visited stops to return. CCL full progression redesign is pending.'):
+    (!homeDiscovered(s)?'Start at Punggol Coast and travel right. Reach home to unlock express travel.':'Set a visited stop, then interact at a portal. New stops require the listed level and first boss clear.')
+  const progress=s.finished?'NEL complete':homeDiscovered(s)?'Home unlocked · NEL journey':'Journey home · '+s.orientation+' / 4'
+  const names=z.mobs.map(k=>streetMobs[k]||locals[k])
+  const mobs=z.mobs.map((k,i)=>'<img src="'+artPath.enemy(k)+'" alt="'+names[i]+'" title="'+names[i]+'">').join('')
+  const places=z.trail?.map((v,i)=>(s.stamps.includes(i)?'✓ ':'○ ')+v).join('  ·  ')
+  const transfers=z.nodes.filter(n=>n.code&&!n.terminal&&n.dest==null).map(n=>'<span>'+chip(n.code)+n.name+(n.terminal?'':' · Lv. '+n.level)+'</span>').join('')
+  const tabs='<div class="hubLinks">'+z.exits.map(e=>exit(g,e)).join('')+
+    z.nodes.filter(n=>n.shop||n.service).map(n=>'<span>'+n.name+'<small>'+({hp:'Food',mp:'Drinks',weapon:'Weapons',clothing:'Tops, bottoms and hats',rest:'Free recovery',gear:'Enhance equipment',training:'Training & DPS',board:'Optional contracts'})[n.shop||n.service]+(g.services?' · Street level':' · Lv. '+z.level)+'</small></span>').join('')+'</div>'
+  const foes=!z.boss&&mobs?'<div class="locals">'+mobs+'</div><small>'+names.join(' · ')+'</small>':mobs?'<div class="locals">'+mobs+'<img src="'+artPath.enemy(z.guardian)+'" alt="'+z.boss+'"></div>'+
+    '<small>'+Math.min(s.cleared.length,z.target)+' / '+z.target+' locals · '+z.boss+(g.unlocked?' ✓':'')+(s.bossRespawn>0?' · Returns in '+Math.ceil(s.bossRespawn)+'s':'')+'</small>':''
+  return selector+'<div class="nelGrid"><div class="stationInfo">'+
+    '<div class="postcard"><img src="'+artPath.panorama(z.bg)+'" alt=""><strong>'+codes(z)+z.area+'</strong></div>'+
+    '<p class="mission">'+progress+'</p><p>'+directions(g)+'</p>'+tabs+
+    (places?'<p class="fine">'+places+'</p>':'')+foes+
+    '<p class="fine">Treasure · '+s.opened.length+' / '+g.map.chests.length+'</p>'+
+    (z.terminal?'<p class="fine">'+z.terminal+' · Terminus</p>':'')+
+    (transfers?'<h3>Other lines · Coming later</h3><div class="futureLines">'+transfers+'</div>':'')+
+    (g.canReborn?'<div class="menu">'+action('again','Reborn')+'</div>':'')+
+    '</div><div class="lineList"><h3>'+heading+'</h3><p class="fine">'+help+'</p>'+
+    '<div class="railList'+(cc?' circleRail':'')+'">'+board+
+    (cc?'<div class="loopLabel">Back to CC4 Promenade</div>':'')+'</div></div></div>'
+}

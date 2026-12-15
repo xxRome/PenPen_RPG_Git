@@ -1,0 +1,83 @@
+import {Adventure} from '../core/game.js'
+import {Renderer} from '../render/renderer.js'
+import {spell,unlock} from '../progression/progression.js'
+
+// Isolated practice encounter. No shared profile, storage or event handlers.
+export function rehearsal(id,slot,level,dir=1){
+  const g=new Adventure(null,()=>{},()=>.5)
+  g.ensureLevel(Math.max(level,unlock(slot)));g.select(id)
+  g.effects=[]
+  const x=1400
+  Object.assign(g.player,{immune:30,dir,x,y:0,grounded:true,vy:0})
+  g.map={...g.map,platforms:[],chests:[],coins:[],stamps:[]}
+  const r=slot===7?250:spell(g.s,slot).range
+  const offsets=[
+    [.31,.62,.91],[.71],[-.8,-.34,.36,.81],[],[],[-.8,-.46,-.2,.24,.52,.83],
+    [2,6,7].includes(id)?[.67]:[.48,.88],
+    id===0?[.94,1.7]:id===1?[-.51,.54]:[6,7].includes(id)?[.79]:[]
+  ][slot]
+  const source=g.enemies
+  g.enemies=offsets.map((n,i)=>{
+    const y=i===1&&slot===0?-64:0
+    return {...source[i%source.length],id:i,x:x+dir*r*n,left:80,right:g.zone.length-80,
+      style:0,speed:0,base:y,y,w:slot===1?108:78,hp:1e10,max:1e10,cool:100}
+  })
+  g.s.hp=Math.floor(g.maxHP*.6)
+  g.s.mp=Math.ceil(g.maxMP*.7)
+  if(slot===6)g.attack()
+  else if(slot===7){
+    if(id===2||id===8)g.jump()
+    g.mobility()
+  }else g.special(slot)
+  return g
+}
+function stage(c){
+  const sky=c.createLinearGradient(0,0,0,400)
+  sky.addColorStop(0,'#121f4d');sky.addColorStop(.65,'#565092');sky.addColorStop(1,'#ffad91')
+  c.fillStyle=sky;c.fillRect(0,0,920,400)
+  for(let i=0;i<74;i++){
+    c.fillStyle=i%3?'#fff7cb88':'#fff'
+    c.fillRect(i*131%920,i*i*7%271,2+i%2,2+i%2)
+  }
+  for(let i=0;i<23;i++){
+    const h=35+(i*37)%113
+    c.fillStyle='#263064';c.fillRect(i*41,335-h,40,h)
+    for(let k=1;k<h/16;k++){
+      c.fillStyle=k%3?'#ffdBA488':'#9ad8ff88'
+      c.fillRect(i*41+8,335-h+k*14,6,5);c.fillRect(i*41+26,335-h+k*14,6,5)
+    }
+  }
+  c.fillStyle='#353065';c.fillRect(0,332,920,68)
+  c.fillStyle='#aab6ff';c.fillRect(0,332,920,4)
+  c.fillStyle='#586098';c.fillRect(0,340,920,7)
+}
+export function playPreview(canvas,art,id,slot,level,dir=1){
+  const view=new Renderer(canvas,art)
+  canvas.width=920;canvas.height=400
+  let sample
+  const reset=()=>{
+    const g=rehearsal(id,slot,level,dir),fx=g.visuals[0]
+    const area=slot===2||slot===5
+    const facing=slot===7&&id===1?-dir:dir
+    const width=area?Math.max(910,fx.range*2.12):Math.max(slot===7?805:680,(fx.range||440)*1.41)
+    const scale=Math.min(id===3&&slot===7?1.04:1.34,920/width)
+    const focus=area||fx.stat||slot===7&&id===0?.5:.5-.265*facing
+    Object.assign(view,{preview:true,w:920/scale,h:400/scale,x:fx.x-(920/scale)*focus,y:0,scale,floorY:332/scale})
+    sample={g,end:fx.stat?3.65:slot===6?2*g.hero.rate+1.38:slot===7?1.62:
+      fx.projectile==='stream'?1.85:fx.duration+.55}
+  }
+  const render=dt=>{
+    if(sample.g.time>sample.end)reset()
+    const {g}=sample,c=view.c
+    const n=Math.ceil(dt*120)
+    for(let i=0;i<n;i++)g.step(dt/n,{
+      attack:slot===6&&g.combos[id]<3,
+      barrage:slot===1&&id===0&&g.time<1.05
+    })
+    stage(c)
+    c.save();c.translate(-view.x*view.scale,332);c.scale(view.scale,view.scale)
+    view.battle(g);c.restore()
+  }
+  reset();render(0)
+  return render
+}

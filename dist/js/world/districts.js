@@ -1,0 +1,84 @@
+// Compact hunting routes. Each row contains pairs of left and right edges
+// in hundredths of the map width, from street level upwards.
+const routes=[
+  [[7,45,54,93],[16,84],[6,39,60,94],[27,73]],
+  [[5,34,40,62,68,95],[13,46,55,88],[25,76],[9,42,59,90]],
+  [[9,90],[5,42,57,94],[18,50,56,82],[26,73]],
+  [[6,47,53,94],[16,82],[7,35,41,63,69,94],[18,52,59,83]],
+  [[7,65,73,94],[13,42,48,91],[7,53,62,86],[23,77]],
+  [[8,42,49,91],[12,78],[19,52,59,92],[9,43,55,80]]
+]
+const patterns={
+  hougang:0,central:2,sengkang:1,punggol:4,quay:3,buangkok:5,coast:2,boonkeng:0,
+  bras:1,esplanade:4,stadium:0,dakota:5,holland:2,onenorth:3,kent:4,hawpar:5,labrador:1,cantonment:2
+}
+// Preserve the original populations through Hougang Central. The remaining
+// combat maps and the two market hubs get 40% more monsters, rounded once.
+const original={hougang:60,central:43,buangkok:30,sengkang:63,punggol:55,coast:45,
+  little:12,chinatown:12,outram:54,quay:48,boonkeng:43,bras:45,esplanade:48,stadium:55,dakota:53,
+  holland:58,onenorth:63,kent:58,hawpar:65,labrador:65,cantonment:50}
+
+function fillLanes(spawns,lanes,count,eliteY=-624){
+  const rows=lanes.map(p=>({...p,count:0}))
+  for(let i=0;i<count;i++){
+    const best=rows.reduce((a,b)=>a.w/(a.count+1)>=b.w/(b.count+1)?a:b)
+    best.count++
+  }
+  for(const {x,y,w,count} of rows){
+    for(let i=0;i<count;i++){
+      const step=w/count,at=x+(i+.5)*step,span=Math.max(8,Math.min(122,step*.5-20))
+      spawns.push({x:at,y,left:at-span,right:at+span,elite:y===eliteY&&i===Math.floor(count/2)})
+    }
+  }
+}
+function marketLanes(map,z){
+  // Patrol only clear ledge segments. Keep shops, transfer landings,
+  // sightseeing stamps and both street entrances safe.
+  const lanes=[]
+  for(const {x,y,w} of map.platforms){
+    let start=x+30
+    for(const pt of [...z.nodes,...map.stamps,...map.chests].filter(o=>o.y===y&&o.x>=x&&o.x<=x+w).sort((a,b)=>a.x-b.x)){
+      if(pt.x-165>start+105)lanes.push({x:start,y,w:pt.x-165-start})
+      start=Math.max(start,pt.x+165)
+    }
+    if(x+w-30>start+105)lanes.push({x:start,y,w:x+w-30-start})
+  }
+  if(lanes.length)fillLanes(map.spawns,lanes,Math.round(original[z.bg]*1.4),z.combat?-492:-624)
+}
+export function district(z){
+  const {bg,length,town}=z
+  const map={platforms:[],stamps:[],spawns:[],coins:[],chests:[]}
+  const {platforms,stamps,spawns,coins,chests}=map
+  const rows=town?[[6,48,52,94],[8,47,53,92],[10,46,54,90]]:routes[patterns[bg]]
+  for(const [level,row] of rows.entries()){
+    for(let j=0;j<row.length;j+=2){
+      const flip=!town&&length%2===1
+      const x=Math.round(length*(flip?100-row[j+1]:row[j])/100)
+      const w=Math.round(length*(row[j+1]-row[j])/100)
+      const y=-(level+1)*(town?164:156)
+      platforms.push({x,y,w})
+      for(let i=0;i<Math.floor(w/160);i++)coins.push({x:x+95+i*160,y:y-56})
+    }
+  }
+  if(town){
+    // A transfer always has supporting ledges directly underneath it.
+    if(z.trail)for(const [i,percent] of [14,57,84].entries()){
+      stamps.push({x:Math.round(length*percent/100),y:i===1?-164:-328,name:z.trail[i]})
+    }
+    chests.push({x:Math.round(length*.34),y:-164})
+    if(z.mobs.length)marketLanes(map,z)
+  }else{
+    const count=Math.round(original[bg]*(z.circle||['boonkeng','quay'].includes(bg)?1.4:1))
+    const ground=Math.max(z.target+1,Math.round(count*.23))
+    fillLanes(spawns,[{x:595,y:0,w:length-1190}],ground)
+    const lanes=platforms.map(p=>({...p,x:p.x+25,w:p.w-50}))
+    if(bg==='coast'||bg==='buangkok')chests.push({x:length-575,y:0},{x:575,y:0})
+    for(const lane of [lanes[0],lanes.at(-1)]){
+      chests.push({x:lane.x+45,y:lane.y})
+      lane.x+=142;lane.w-=142
+    }
+    fillLanes(spawns,lanes,count-ground)
+    for(let x=740;x<length-500;x+=480)for(const dx of [-55,0,55])coins.push({x:x+dx,y:dx?-58:-80})
+  }
+  return map
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#203762">
+<title>PenPen Quest · Singapore</title>
+<link rel="icon" href="assets/characters/bodies/p0.webp">
+<link rel="preload" href="assets/fonts/Nunito_700Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="screen" aria-label="PenPen Quest, Singapore">
+  <canvas id="world" aria-label="Side-scrolling adventure. Open Controls in the pause menu to review your keys."></canvas>
+  <div id="hud" hidden>
+    <div id="statusGroup">
+      <button id="identity" class="panel" aria-label="Choose a PenPen" title="Family and classes (P)">
+        <span id="face"><img id="portrait" src="assets/characters/bodies/p0.webp" alt=""><b id="lv"></b></span>
+        <span id="bio"><span class="name"><strong id="hero"></strong><small id="job"></small></span>
+        </span>
+      </button>
+      <button id="goHome" class="panel" title="Return to Hougang Village in 5 seconds. Tap again to cancel.">
+        <svg viewBox="0 0 36 36" aria-hidden="true" stroke="#452b39" stroke-width="2" stroke-linejoin="round">
+          <path fill="#ffe6a0" d="M6 15v16h24V15L18 5Z"/>
+          <path fill="#ff8759" d="M2 15 18 2l16 13-3 4L18 9 5 19Z"/>
+          <path fill="#619da6" d="M14 31v-8a4 4 0 0 1 8 0v8Z"/>
+        </svg>
+        <b id="homeLabel" aria-live="polite">Go home</b>
+      </button>
+    </div>
+    <button id="objective" title="View your quest">
+      <svg id="way" viewBox="0 0 34 26" aria-hidden="true"><path d="M2 9H17V2L32 13 17 24V17H2Z" fill="#ffeb45" stroke="#ffb31e" stroke-width="2" stroke-linejoin="round"/></svg><span id="questText"></span><b id="progress"></b>
+    </button>
+    <button id="location" title="Open the route map">
+      <span id="locationName"></span>
+      <span id="track"><i></i><i></i><i></i></span>
+    </button>
+    <div id="shortcuts" class="panel" role="group" aria-label="Menus">
+      <button id="skills"><span data-icon="bolt"></span>Skills<kbd>K</kbd><b id="sp"></b></button>
+      <button id="stats"><span data-icon="chart"></span>Stats<kbd>J</kbd><b id="ap"></b></button>
+      <button id="bag"><span data-icon="bag"></span>Inventory<kbd>I</kbd></button>
+      <button id="gear" title="Equipment"><span data-icon="jacket"></span>Gear<kbd>U</kbd></button>
+      <button id="guide"><span data-icon="keys"></span>Controls<kbd>L</kbd></button>
+      <button id="pause"><span data-icon="pause"></span>Pause<kbd>Esc</kbd></button>
+    </div>
+    <button id="money" class="panel" title="Tuna Slices · Inventory"><img src="assets/icons/equipment/tuna.webp" alt="Tuna"><b id="tuna"></b></button>
+    <span id="credit">Google Maps</span>
+    <div id="entryHint" hidden><kbd>W</kbd> to enter</div>
+    <div id="toast" role="status"></div>
+    <div id="party" role="group" aria-label="Quick switch PenPens"></div>
+    <button class="move" id="interact" data-action="interact" aria-label="Interact"><b>Interact</b><kbd></kbd></button>
+    <div id="dock">
+      <div id="movement" role="group" aria-label="Movement">
+        <button class="move" id="mobility" data-action="mobility" aria-label="Class mobility"><span class="art"></span><em id="motionTime"></em><kbd></kbd></button>
+        <button class="move" data-action="up"  aria-label="Jump up" data-icon="left"><kbd></kbd></button>
+        <button class="move" data-action="left" aria-label="Move left" data-icon="left"><kbd></kbd></button>
+        <button class="move" data-action="down" aria-label="Drop through platform" data-icon="left"><kbd></kbd></button>
+        <button class="move" data-action="right" aria-label="Move right" data-icon="left"><kbd></kbd></button>
+      </div>
+      <div id="barStack">
+        <div id="statusMeters" role="group" aria-label="Health, mana and experience">
+          <span class="meter life"><i id="hpBar"></i><span>HP</span><b id="hp"></b></span>
+          <span class="meter energy"><i id="mpBar"></i><span>MP</span><b id="mp"></b></span>
+          <span class="meter xp"><i id="xpBar"></i><span>EXP</span><b id="xp"></b></span>
+        </div>
+        <div class="panel" id="hotbar" role="group" aria-label="Items, attack and skills"></div>
+      </div>
+      <div id="actions" role="group" aria-label="Quick actions">
+        <button class="supply" data-item="0"><img alt=""><b></b><kbd></kbd></button>
+        <button class="supply" data-item="1"><img alt=""><b></b><kbd></kbd></button>
+        <button class="quick" data-quick="1"></button>
+        <button class="quick" data-quick="0"></button>
+        <button id="jump" data-action="jump" aria-label="Jump" data-icon="jump"><b>Jump</b><kbd></kbd></button>
+        <button id="attack" data-action="attack" aria-label="Attack" data-icon="attack"><b>Attack</b><kbd></kbd></button>
+      </div>
+    </div>
+  </div>
+  <section id="mapLoading" hidden role="status" aria-live="polite"><strong id="mapLoadingText"></strong><button id="retryMap" hidden>Retry loading map</button></section>
+  <section id="splash"><img src="assets/characters/bodies/p0.webp" alt=""><strong>PenPen Quest</strong><span id="loading">Reading adventure…</span></section>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><div id="sheet"></div></dialog>
+<script type="module" src="js/core/app.js"></script>
+</body>
+</html>

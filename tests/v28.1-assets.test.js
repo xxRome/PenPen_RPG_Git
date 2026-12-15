@@ -1,0 +1,84 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readdirSync,readFileSync} from 'node:fs'
+import {posix,relative,join} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {artPath} from '../dist/js/core/asset-paths.js'
+import {Adventure} from '../dist/js/core/game.js'
+import {stages,locals,streetMobs,heroes} from '../dist/js/core/data.js'
+import {bosses} from '../dist/js/world/network.js'
+import {catalogue} from '../dist/js/progression/supplies.js'
+import {moveArt} from '../dist/js/render/battle-art.js'
+import {loadArt,mapAssets,sharedAssets} from '../dist/js/render/art-cache.js'
+import {coast} from '../dist/js/world/network.js'
+import {names,skillArt} from '../dist/js/ui/icons.js'
+import {routePanel} from '../dist/js/ui/guide.js'
+import {inventory,skillsPanel} from '../dist/js/ui/panels.js'
+import {gearPanel,gearState} from '../dist/js/ui/gear-panel.js'
+import {defaults,bindingsPanel} from '../dist/js/ui/controls.js'
+
+const root=new URL('../dist/',import.meta.url)
+const baseDir=fileURLToPath(root)
+const files=new Set(readdirSync(baseDir,{recursive:true,withFileTypes:true}).filter(e=>e.isFile()).map(e=>
+  relative(baseDir,join(e.parentPath??e.path,e.name)).replaceAll('\\','/')))
+const check=p=>assert.ok(files.has(p),'Missing or wrong-case asset: '+p)
+const text=p=>readFileSync(new URL(p,root),'utf8')
+const staticPaths=(source,base)=>Array.from(source.matchAll(/(?:\b(?:src|href)\s*=\s*["']([^"']+)["']|url\(\s*["']?([^"')]+)["']?\s*\))/g),m=>m[1]??m[2])
+  .filter(p=>!p.startsWith('#')&&!p.startsWith('data:')&&!p.includes('://')&&p!=='./')
+  .map(p=>posix.normalize(posix.join(base,p)))
+const staticReferences=()=>['index.html','field-guide.html','css/style.css'].flatMap(p=>staticPaths(text(p),posix.dirname(p)))
+const expectedImages=()=>new Set([
+  ...staticReferences().filter(p=>p.endsWith('.webp')),
+  ...heroes.flatMap((_,i)=>[artPath.body(i),artPath.portrait(i),...Array.from({length:8},(_,j)=>artPath.ability(i,j))]),
+  ...stages.flatMap(z=>[artPath.thumbnail(z.bg),artPath.panorama(z.bg)]),
+  ...[...Object.keys(locals),...Object.keys(streetMobs),...Object.keys(bosses)].map(artPath.enemy),
+  ...catalogue.map(o=>artPath.consumable(o.pic)),
+  ...moveArt.map(artPath.move),
+  ...['hedge','tropics','chest','bench','bicycle','shelter'].map(artPath.scenery),
+  artPath.atlas('cast'),
+  ...['top','bottom','hat','tuna','pien','scroll','recovery','star',...heroes.map((_,i)=>'w'+i)].map(artPath.equipment)
+])
+test('all case-sensitive HTML/CSS and JS import paths resolve',()=>{
+  for(const p of staticReferences())check(p)
+  for(const p of files)if(p.endsWith('.js')){
+    for(const m of text(p).matchAll(/(?:\bfrom\s*|\bimport\s*)['"](\.[^'"]+)['"]/g)){
+      check(posix.normalize(posix.join(posix.dirname(p),m[1])))
+    }
+  }
+})
+test('all runtime WebP assets accounted for by static and dynamic references',()=>{
+  const expected=expectedImages()
+  for(const p of expected)check(p)
+  assert.deepEqual([...files].filter(p=>p.endsWith('.webp')).sort(),[...expected].sort())
+  assert.equal(expected.size,278)
+  assert.ok(![...files].some(p=>p.endsWith('.ttf')))
+  check('assets/fonts/Nunito_700Bold.woff2');check('assets/fonts/OFL.txt')
+})
+test('actual startup loader requests valid paths after retired scenery removal',async()=>{
+  const requests=[]
+  const original=globalThis.Image
+  globalThis.Image=class {set src(value){requests.push(value)} async decode(){}}
+  try{
+    const cache=await loadArt(coast),art=cache.art
+    assert.ok(art.cast&&art.p0&&art[stages[coast].bg])
+    assert.ok(!art[stages[0].bg])
+    assert.ok(!('awning' in art)&&!('boardwalk' in art))
+    for(const p of requests.filter(p=>!p.startsWith('data:')))check(p)
+    assert.deepEqual(new Set(requests),new Set([...sharedAssets(),...mapAssets(coast)].map(([,url])=>url)))
+    assert.equal(requests.length,new Set(requests).size)
+    assert.equal(requests.filter(p=>p.startsWith('data:')).length,names.length)
+  }finally{if(original===undefined)delete globalThis.Image;else globalThis.Image=original}
+})
+test('all map route menus and all 72 ability icons generate valid paths',()=>{
+  const g=new Adventure(null)
+  for(let i=0;i<stages.length;i++){
+    g.s.stage=i;g.load()
+    for(const line of ['NE','CC'])for(const p of staticPaths(routePanel(g,line),'.'))check(p)
+  }
+  for(let i=0;i<heroes.length;i++){
+    g.select(i)
+    for(let j=0;j<8;j++)for(const p of staticPaths(skillArt(i,j),'.'))check(p)
+    for(const html of [skillsPanel(g,defaults),inventory(g,defaults),gearPanel(g,gearState()),bindingsPanel(g.s,defaults,null,heroes)])
+      for(const p of staticPaths(html,'.'))check(p)
+  }
+})

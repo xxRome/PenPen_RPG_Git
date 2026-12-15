@@ -1,0 +1,206 @@
+import {stages,lines,lock,neighbor,isBus,canRide} from '../world/network.js'
+import {sprite} from './battle-art.js'
+
+function tile(c,x,y,w,h,fill,r=4,stroke){
+  c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill()
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}
+}
+function text(c,label,y,size,fill='#fff',x=0,w=286){
+  c.fillStyle=fill;c.font='900 '+size+'px Nunito, sans-serif';c.textAlign='center'
+  c.fillText(label,x,y,w)
+}
+function sign(c,z){
+  const codes=z.codes,cell=codes.length===3?51:58
+  const w=codes.length===3?326:294,offset=-w/2+9
+  tile(c,-w/2,-221,w,48,'#133e3d',9,'#f7fbf4')
+  codes.forEach((code,i)=>{
+    const x=offset+i*cell
+    tile(c,x,-212,cell-3,30,lines[code.slice(0,2)],6)
+    text(c,code,-191,17,'white',x+(cell-3)/2,cell-9)
+  })
+  const gap=cell*codes.length
+  text(c,z.name,-190,21,'white',gap/2,w-gap-29)
+}
+// Use the free side of an entrance when the label above its sign would
+// collide with the top HUD or party rail. Work in CSS pixels, independent of DPR.
+export function positionHint(hint,view,gate,player){
+  const {cssScale:scale}=view
+  const x=(gate.x-view.x)*scale,y=(view.floorY-view.y+gate.y)*scale
+  // In portrait, the touch skills sit on top of the street entrance.
+  // Pin the hint above the controls while the player is at that gate.
+  const width=view.w*scale
+  if(view.h>view.w&&width<=740&&view.dockBounds){
+    hint.className=''
+    hint.style.setProperty('--gate-x',Math.max(125,Math.min(width-70,x))+'px')
+    hint.style.top=Math.min(y-149*scale,view.dockBounds.top-12)+'px'
+    return
+  }
+  const above=y-276*scale
+  const side=above<165||view.w*scale<740||x<165
+  const d=gate.y?(x>view.w*scale/2?-1:1):-gate.step
+  const offset=Math.max(126,(player.x-gate.x)*d+87)
+  hint.className=side?(d>0?'rightSide':'leftSide'):''
+  hint.style.setProperty('--gate-x',(side?x+d*(offset*scale+9):x)+'px')
+  hint.style.top=(side?y-74*scale:above)+'px'
+}
+function entrance(c,a,g,{x,y,step,code}){
+  const {s,zone:z}=g,back=step<0
+  const express=g.plan!=null&&canRide(s,g.plan)
+  const reason=express?'':lock(s,step),open=!reason
+  c.save();c.translate(x,y)
+  const dest=stages[neighbor(s.stage,step)],bus=isBus(s.stage,step)
+  if(z.home&&back){
+    // Keep the village street sign and awning intact.
+    tile(c,-130,-213,260,48,'#52247c',9,'#fcf7ff')
+    text(c,'NE15   Buangkok   ·   Lv. '+dest.level,-181,20)
+  }else if(bus){
+    c.drawImage(a.shelter,-140,-218,280,219)
+    tile(c,-142,-207,284,42,'#0a4745',6,'white')
+    text(c,dest.name.toUpperCase(),-179,20)
+  }else{
+    // Stairwell, illuminated canopy, concrete pillars and brushed steel rails.
+    tile(c,-117,-166,234,164,'#15324c',4,'#133048')
+    tile(c,-101,-154,202,150,'#28516c')
+    for(let i=0;i<8;i++){
+      const w=90+10*i
+      tile(c,-w/2,-95+12*i,w,12,i%2?'#56758c':'#7396ab',0)
+      tile(c,-w/2,-95+12*i,w,3,'#c4e2ea',0)
+    }
+    for(const d of [-1,1]){
+      tile(c,d*108-12,-164,24,161,'#b7cdd3',2,'#21435b')
+      tile(c,d*108-9,-158,7,147,'#f2f7f7')
+      for(const [stroke,width] of [['#435675',9],['#ffe276',4]]){
+        c.beginPath();c.moveTo(d*52,-120);c.lineTo(d*89,-42);c.lineTo(d*89,0)
+        c.strokeStyle=stroke;c.lineWidth=width;c.stroke()
+      }
+    }
+    tile(c,-141,-178,282,21,'#548595',8,'#2b4550')
+    tile(c,-122,-167,244,8,'#96cada')
+    tile(c,-108,-156,216,5,'#fff0a8')
+    sign(c,{...dest,codes:[code||(dest.local?'NE14':dest.code)]})
+  }
+  if(open){
+    const halo=c.createRadialGradient(0,-70,1,0,-70,89)
+    halo.addColorStop(0,'#fafff1e6');halo.addColorStop(.55,'#6ff9ffac');halo.addColorStop(1,'#51cdff00')
+    c.fillStyle=halo;c.fillRect(-96,-165,192,167)
+    for(let i=0;i<3;i++){
+      const t=(g.time*.52+i/3)%1
+      c.globalAlpha=1-t;c.strokeStyle='#b0ffff';c.lineWidth=4
+      c.beginPath();c.ellipse(0,-69,29+32*t,42+28*t,0,0,2*Math.PI);c.stroke()
+    }
+    c.globalAlpha=1
+    sprite(c,back?a.left:a.jump,0,-60+Math.sin(g.time*4)*5,44,back?0:Math.PI/2)
+  }else sprite(c,a.lock,0,-63,48)
+  if(express||!z.home||!back||reason){
+    const hint=express?'Ride · '+stages[g.plan].name:reason||(bus?'Local bus · Lv. '+dest.level:'Lv. '+dest.level+'   ·   '+(dest.home?'Home':dest.boss?'Combat area':dest.town?(dest.mobs.length?'Market patrols':'Safe station'):'Combat area'))
+    const y=-260
+    tile(c,-135,y,270,34,open?'#113156':'#49293a',16,open?'#9ef5ff':'#efcf8b')
+    text(c,hint,y+23,18,'#fff4c9',0,250)
+  }
+  c.restore()
+}
+// Keep the storefronts below the first walkway, 164 pixels above the street.
+function hawker(c,a,drinks){
+  const trim=drinks?'#137f8a':'#c43f32',ink=drinks?'#094859':'#733524'
+  tile(c,-117,-135,234,134,ink,6,'#442639')
+  tile(c,-109,-110,218,76,'#412e39',2)
+  for(let i=0;i<10;i++)tile(c,-108+i*22,-107,19,64,i%2?'#614340':'#543a37',2)
+  tile(c,-111,-95,222,6,'#ffdf8f',3)
+  tile(c,-115,-39,230,39,trim,5)
+  for(let i=0;i<11;i++)tile(c,-109+i*20,-32,17,28,drinks?'#46bec1':'#ef9153',2)
+  tile(c,-123,-46,246,10,'#ffe3a1',4,ink)
+  const menu=drinks?['d1','d8','d12','d11','d5']:['f1','f2','f4','f7','f9']
+  for(const [i,key] of menu.entries())sprite(c,a['item-'+key],(i-2)*43,-68,42)
+  for(let i=0;i<11;i++)tile(c,-121+22*i,-121,22,24,i%2?'#fff5d4':trim,7,ink)
+  tile(c,-124,-155,248,39,ink,8,'#fff2b3')
+  text(c,drinks?'KOPI & TEH':'HAWKER STALL',-129,21,'#fffae7')
+  tile(c,-68,-32,136,27,ink,6)
+  text(c,drinks?'Drinks · MP':'Food · HP',-12,17,'#fffbce')
+}
+function outfitter(c,a,clothing,id){
+  const tint=clothing?'#e52b38':'#0861ca',frame=clothing?'#762635':'#18396e'
+  tile(c,-123,-150,246,148,frame,6,'#28354e')
+  tile(c,-117,-109,234,103,clothing?'#ffd9aa':'#96dbfa',3)
+  for(let i=0;i<3;i++){
+    const x=(i-1)*76
+    tile(c,x-34,-103,68,72,clothing?'#fff3d6':'#e0faff',3)
+    tile(c,x-26,-100,52,4,'#fff',2)
+    if(clothing||i===1){
+      const key=clothing?['top','bottom','hat'][i]:'w'+id
+      c.save();c.beginPath();c.roundRect(x-26,-93,52,52,10);c.clip()
+      c.drawImage(a['gear-'+key],x-26,-93,52,52);c.restore()
+    }else{
+      sprite(c,a[i?'bolt':'attack'],x,-67,45)
+    }
+    tile(c,x-30,-38,60,5,frame,2)
+  }
+  tile(c,-130,-156,260,46,tint,7,'#fff9eb')
+  tile(c,-123,-112,246,5,'#ffe5ad',2)
+  text(c,clothing?'UNIQLO':'DECATHLON',-124,25)
+  tile(c,-115,-30,230,28,frame,3)
+  text(c,clothing?'Tops · Bottoms · Hats':'Universal weapons',-10,17)
+}
+export function portals(view,g){
+  const {c,art:a,x,w}=view
+  for(const e of g.zone.exits){
+    if(e.x<x-175||e.x>x+w+175)continue
+    entrance(c,a,g,e)
+    if(e.y&&view.floorY-view.y+e.y<220){
+      c.save();c.translate(e.x,-304)
+      tile(c,-131,-16,262,32,'#633619',8,'#ffc653')
+      text(c,'↑  '+e.code+'  ·  '+e.name+'  ·  L'+(-e.y/164),6,18,'#fff3cb',0,246)
+      c.restore()
+    }
+  }
+  if(g.zone.terminal==='NE'&&g.gate<x+w+185){
+    c.save();c.translate(g.gate,0)
+    tile(c,-106,-150,212,148,'#33495a',8,'#dcc995')
+    sign(c,g.zone)
+    text(c,'NE terminus',-96,22)
+    text(c,'End of line',-56,18,'#f6d78d')
+    c.restore()
+  }
+  for(const node of g.zone.nodes){
+    if(node.dest!=null||node.x<x-150||node.x>x+w+150)continue
+    c.save();c.translate(node.x,node.y)
+    if(node.shop==='hp'||node.shop==='mp')hawker(c,a,node.shop==='mp')
+    else if(node.shop)outfitter(c,a,node.shop==='clothing',g.s.id)
+    else if(node.service){
+      const colors={rest:'#b66c39',gear:'#336c93',training:'#70618e',board:'#47775c'}
+      const tint=colors[node.service]
+      tile(c,-121,-137,242,136,'#493d43',7,'#293746')
+      tile(c,-111,-101,222,99,'#ead8ae',5)
+      tile(c,-130,-153,260,46,tint,7,'#fff7da')
+      text(c,node.name,-123,19,'#fff9e6',0,246)
+      tile(c,-53,-76,106,74,'#655246',5)
+      text(c,({rest:'Rest',gear:'Enhance',training:'Practise',board:'Contracts'})[node.service],-37,19,'#fff4d3')
+    }
+    else{
+      for(const d of [-1,1])tile(c,d*82-5,-170,10,174,'#425562')
+      tile(c,-128,-188,256,52,'#183f46',8,'#f0ffff')
+      tile(c,-118,-177,64,32,lines[node.code.slice(0,2)],6)
+      text(c,node.code,-154,18,'white',-86,60)
+      text(c,node.name,-154,20,'white',33,154)
+      tile(c,-81,-135,162,130,'#47556a',0)
+      for(let j=0;j<13;j++)tile(c,-80,-132+10*j,160,4,'#8193a2',0)
+      tile(c,-90,-88,180,36,'#352841',6,'#d4af77')
+      text(c,node.terminal?'End of line':'Later · Lv. '+node.level,-63,17,'#ffe694')
+    }
+    c.restore()
+  }
+}
+export function eating(c,art,p,f){
+  const u=1-f.life/f.max,d=f.dir
+  // Lift to beak, take a bite or tilt for a sip, then toss the remains.
+  const bite=Math.max(0,Math.min(1,(u-.28)/.32)),t=Math.max(0,(u-.6)/.4)
+  const x=p.x+d*(92-42*bite+96*t),y=p.y-62-36*Math.sin(Math.PI*Math.min(1,u/.5))+14*bite-117*t+172*t*t
+  const size=(f.drink?72:84)*Math.min(1,u*7)*(1-bite*(f.drink?.25:.62))
+  c.save()
+  c.globalAlpha=1-t
+  sprite(c,art[f.icon],x,y,size,d*(-bite*(f.drink?1:.3)+t*5))
+  if(bite>0&&!t)for(let j=0;j<4;j++){
+    c.beginPath();c.arc(x+d*(6+j*8),y-15-22*Math.sin(bite*3+j),4-bite*2,0,Math.PI*2)
+    c.fillStyle=f.drink?'#94f6ff':'#ffdd79';c.fill()
+  }
+  c.restore()
+}
