@@ -77,6 +77,6 @@ test('same-level shared build survives Reborn and panel text reflects shared AP/
   const again=new Adventure(JSON.parse(JSON.stringify(g.s)))
   assert.deepEqual(profile(again.s),saved)
   assert.deepEqual(attributes,['Max HP','Max MP','Defense','Attack','Evasion'])
-  for(let i=0;i<stages.length;i++)if(i!==again.s.stage)again.s.stops[i]={...blankStop(),bossCleared:!!stages[i].boss}
+  for(const i of Object.keys(stages).map(Number))if(i!==again.s.stage)again.s.stops[i]={...blankStop(),bossCleared:!!stages[i].boss}
   assert.ok(again.replay());assert.deepEqual(profile(again.s),saved)
 })

@@ -53,6 +53,7 @@ export function restore(s){
   s.psychicVersion=1
   restoreGear(s,legacy)
   s.unifiedAttackVersion=1
+  s.enhancementVersion=1
   restoreBag(s)
   const timer=v=>Number.isFinite(v)?clamp(v,0,60):0
   for(const key of ['cooldowns','skillCD'])s[key]=heroes.map((_,i)=>newKit?0:timer(s[key]?.[i]))

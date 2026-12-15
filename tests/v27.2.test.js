@@ -46,8 +46,8 @@ test('fixed formulas and level 50 cumulative requirement',()=>{
 test('all original map IDs and safe/hostile layouts',()=>{
   assert.deepEqual(route,[9,3,2,8,0,1,4,10,5,6,7,11,12,13])
   assert.deepEqual(route.map(i=>stages[i].level),[1,3,5,7,10,12,16,19,24,28,32,38,42,50])
-  assert.equal(stages.length,33)
-  for(let i=0;i<stages.length;i++){
+  assert.equal(stages.filter(Boolean).length,19)
+  for(const i of Object.keys(stages).map(Number)){
     const z=stages[i],m=layout(i)
     assert.ok(m.spawns.length>=z.target,z.name)
     for(const pt of m.spawns)assert.ok(Number.isFinite(pt.x)&&pt.left<=pt.x&&pt.x<=pt.right,z.name)
@@ -109,12 +109,10 @@ test('complete NEL using ordinary XP, first clear, and exact stamps',()=>{
   assert.equal(g.s.stage,last);assert.ok(g.s.level>=50)
   assert.equal(g.s.finished,true)
   assert.equal(g.s.stamps.length,3)
-  const canton=g.zone.exits.find(e=>e.code==='CC31')
-  const lab=g.zone.exits.find(e=>e.code==='CC27')
-  assert.equal(lock(g.s,canton.step),'')
-  assert.match(lock(g.s,lab.step),/HarbourFront/)
-  assert.equal(go(g,canton.step),true)
-  assert.equal(g.zone.code,'CC31')
+  const entrance=g.zone.exits.find(e=>e.code==='CC29')
+  assert.equal(lock(g.s,entrance.step),'')
+  assert.equal(go(g,entrance.step),true)
+  assert.equal(g.zone.name,'HarbourFront CCL')
   console.log('NEL simulated progression (map, entry, startXP, exit, endXP, total defeats):',JSON.stringify(summary))
 })
 test('boss timer persists, ticks off-map, respawns, and pays Pien repeatedly',()=>{
@@ -204,14 +202,13 @@ test('all 72 skill preview actions still construct after start change',()=>{
     g.step(.016)
   }
 })
-test('CCL locked even at high level before finale; visited legacy maps remain usable',()=>{
+test('CCL locked even at high level before finale; old CCL express discovery disabled',()=>{
   const g=make(),s=copy(g.s)
-  Object.assign(s,blankStop(),{stage:indexOf('NE6'),level:100,stops:{[home]:blankStop()}})
-  const h=new Adventure(s),e=h.zone.exits.find(e=>e.code==='CC2')
+  Object.assign(s,blankStop(),{stage:last,level:100,stops:{[home]:blankStop()}})
+  const h=new Adventure(s),e=h.zone.exits.find(e=>e.code==='CC29')
   assert.match(lock(h.s,e.step),/Complete NEL/)
-  assert.equal(canRide(h.s,indexOf('CC4')),false)
-  h.s.stops[indexOf('CC2')]=blankStop()
-  assert.equal(lock(h.s,e.step),'')
+  assert.equal(canRide(h.s,indexOf('CC29')),false)
+  assert.equal(canRide(h.s,30),false)
 })
 
 test('previously summoned boss can resume despite new quota',()=>{
@@ -223,7 +220,7 @@ test('previously summoned boss can resume despite new quota',()=>{
   assert.equal(m.s.bossCleared,false)
 })
 test('CCL boss respawns after eight minutes, without repeating first clear',()=>{
-  const g=make(),s=copy(g.s),id=indexOf('CC31')
+  const g=make(),s=copy(g.s),id=indexOf('CC29')
   Object.assign(s,blankStop(),{stage:id,level:50,stops:{[last]:{...blankStop(),stamps:[0,1,2]},[home]:blankStop()},finished:true})
   const c=new Adventure(s,()=>{},dice(123))
   clear(c);assert.equal(c.s.bossRespawn,480)
@@ -244,7 +241,7 @@ test('hub stamps are one-time rewards, no duplicate XP after reload',()=>{
 })
 test('Reborn resets boss and map flags but preserves character progression',()=>{
   const g=make();g.ensureLevel(60)
-  for(let i=0;i<stages.length;i++)if(i!==g.s.stage)g.s.stops[i]={...blankStop(),bossCleared:!!stages[i].boss}
+  for(const i of Object.keys(stages).map(Number))if(i!==g.s.stage)g.s.stops[i]={...blankStop(),bossCleared:!!stages[i].boss}
   g.s.tuna=888;g.s.pien=3
   assert.ok(g.canReborn);assert.ok(g.replay())
   assert.equal(g.s.stage,coast);assert.equal(g.s.level,60);assert.equal(g.s.round,2)

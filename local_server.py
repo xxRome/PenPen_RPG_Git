@@ -20,6 +20,11 @@ ROOT = Path(__file__).resolve().parent
 ENDPOINT = "/__penpen_save"
 INSTANCE_ENDPOINT = "/__penpen_instance"
 LIMIT = 16 * 1024 * 1024
+# Generated from the JS campaign definitions for each release. Legacy IDs are
+# accepted only for pre-campaign saves so the client can migrate them safely.
+_MAP_IDS = json.loads((ROOT / "dist" / "campaign-map-ids.json").read_text(encoding="utf-8"))
+ACTIVE_STAGE_IDS = frozenset(_MAP_IDS["active"])
+LEGACY_STAGE_IDS = frozenset(_MAP_IDS["legacy"])
 
 def valid_save(value):
     if not isinstance(value, dict) or value.get("format") != 1:
@@ -30,7 +35,8 @@ def valid_save(value):
     for key in ("stage", "id", "level", "round"):
         if type(game.get(key)) is not int:
             raise ValueError("Invalid game field: " + key)
-    if not (0 <= game["stage"] < 33 and 0 <= game["id"] < 9
+    allowed = ACTIVE_STAGE_IDS if game.get("campaignVersion") else LEGACY_STAGE_IDS
+    if not (game["stage"] in allowed and 0 <= game["id"] < 9
             and game["level"] >= 1 and game["round"] >= 1):
         raise ValueError("Invalid game level or location")
     for key in ("hp", "xp", "x", "seed", "total"):
@@ -123,6 +129,16 @@ class SaveStore:
                             and request["save"]["game"].get("unifiedAttackVersion")
                             and not attack_backup.exists()):
                         atomic_write(attack_backup, previous)
+                    enhancement_backup = self.directory / "penpen-save.pre-v29.1.json"
+                    if (old_save and not old_save["game"].get("enhancementVersion")
+                            and request["save"]["game"].get("enhancementVersion")
+                            and not enhancement_backup.exists()):
+                        atomic_write(enhancement_backup, previous)
+                    campaign_backup = self.directory / "penpen-save.pre-v30.json"
+                    if (old_save and not old_save["game"].get("campaignVersion")
+                            and request["save"]["game"].get("campaignVersion")
+                            and not campaign_backup.exists()):
+                        atomic_write(campaign_backup, previous)
                     atomic_write(self.backup, previous)
                 atomic_write(self.path, raw)
             self.sequence = seq

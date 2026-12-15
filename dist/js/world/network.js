@@ -1,6 +1,6 @@
-import {stampReward,xpGap} from '../progression/balance.js'
+import {xpGap,mobXP} from '../progression/balance.js'
 import {stations} from './nel.js'
-import {circleAreas,spurCodes,loopCodes} from './circle.js'
+import {circleAreas,campaignEndLevel} from './circle.js'
 
 export const lines={NE:'#8829ad',CC:'#da7400',DT:'#1257a7',NS:'#cd2438',EW:'#008354'}
 export const mobNames={}, streetMobs={}
@@ -31,7 +31,7 @@ function area(code,bg,length,theme,options={}){
     codes:record.codes??(code?[code]:[]),town:!!record.transfers,lesson:tutorial[bg],
     target,difficulty,guardian,boss,mobs,nodes:[],...options}
   if(bg==='outram'){zone.species=['Rogue Supply Cart','Bandage Slime'];zone.styles=[0,1]}
-  if(!zone.home&&zone.mobs.length&&bg!=='outram'){
+  if(!zone.campaign&&!zone.home&&zone.mobs.length&&bg!=='outram'){
     // Preserve the first local and one contrasting movement style.
     const keep=[0,zone.circle||['little','quay','punggol','chinatown'].includes(bg)?2:1]
     zone.mobs=keep.map(i=>zone.mobs[i])
@@ -66,19 +66,14 @@ function area(code,bg,length,theme,options={}){
   return zone
 }
 function circleArea(record){
-  const {code,bg,length,theme,level,milestone,species}=record
-  const options={circle:true}
-  if(species){
-    options.mobs=species.map((_,i)=>bg+(i+1))
-    options.guardian=bg+'5'
-    options.boss=record.boss
-    options.target=8+Math.floor(level/12)
-    options.difficulty=2+level/10
-  }else{
-    // Three one-time stamps cover the XP gap to the next suggested stop.
-    options.stampXP=stampReward(level,milestone)
-  }
-  return area(code,bg,length,theme,options)
+  const {code,bg,length,theme,level,quota,population,hp,bossHP:bossHealth,species,rows,styles,landmarks}=record
+  const milestone=level+2
+  const clearXP=xpGap(level,milestone)-(quota+4)*mobXP(level)
+  if(clearXP<0)throw new Error('Campaign quota exceeds planned XP budget: '+record.name)
+  return area(code,bg,length,theme,{circle:true,campaign:true,level,milestone,
+    target:quota,population,mobHealth:hp,bossHealth,clearXP,platformRows:rows,styles,landmarks,
+    difficulty:2+level/10,mobs:record.skins??species.map((_,i)=>bg+(i+1)),
+    guardian:record.guardian??bg+'5',boss:record.boss,town:!!record.town})
 }
 // The first fourteen IDs belong to v15 saves. Append maps without reordering them.
 export const stages=[
@@ -96,18 +91,15 @@ export const stages=[
   area('NE4','chinatown',3560,'heritage',{trail:['Lantern lane','Market square','Shophouse roofs'],objectiveXP:xpGap(38,42)}),
   area('NE3','outram',3640,'park',{trail:['Heritage steps','Hill garden','College walk'],objectiveXP:600,combat:true}),
   area('NE1','harbour',3290,'harbour',{trail:['Cable cars','Cruise deck','VivoCity'],objectiveXP:300}),
-  ...circleAreas.map(circleArea)
-]
-export const indexOf=code=>stages.findIndex(z=>z.code===code||z.codes.includes(code))
+ ]
+// Sparse IDs are deliberate: never recycle a retired station or save key.
+for(const record of circleAreas)stages[record.id]=circleArea(record)
+export const activeMapIds=Object.freeze(Object.keys(stages).map(Number))
+export const indexOf=code=>{const exact=stages.findIndex(z=>z?.code===code);return exact>=0?exact:stages.findIndex(z=>z?.codes.includes(code))}
 export const route=stations.map(s=>indexOf(s.code))
-export const spur=spurCodes.map(indexOf),loop=loopCodes.map(indexOf)
-export const circle=[...spur,...loop.slice(1,-1)]
+export const circle=Object.freeze(circleAreas.map(z=>z.id))
 export const ccCode=z=>z.codes.find(c=>c.startsWith('CC'))
-export const circleSkips={
-  CC4:['Nicoll Highway'],CC6:['Mountbatten'],CC10:['Tai Seng','Bartley'],
-  CC13:['Lorong Chuan'],CC15:['Marymount'],CC19:['Farrer Road'],
-  CC25:['Pasir Panjang'],CC27:['Telok Blangah'],CC29:['Keppel'],CC31:['Prince Edward Road']
-}
+export const circleSkips={}
 export const home=indexOf('NE14'),local=indexOf(''),coast=indexOf('NE18'),last=indexOf('NE1')
 export const orientation=route.slice(0,route.indexOf(home))
 for(const [pos,id] of route.entries()){
@@ -118,24 +110,23 @@ for(const [pos,id] of route.entries()){
   if(z.left!=null)z.exits.push({x:244,y:0,step:-1,name:stages[z.left].name})
   if(z.right!=null)z.exits.push({x:z.length-176,y:0,step:1,name:stages[z.right].name})
 }
-// Shared interchanges use their existing transfer platforms. Promenade's
-// third CC arm closes the loop above its two street-level entrances.
+// Keep existing NEL service areas safe. The only campaign entry is a distinct
+// HarbourFront combat map, not the shared NEL station itself.
+for(const id of route){
+  const z=stages[id]
+  z.nodes=z.nodes.filter(n=>!n.code?.startsWith('CC'))
+}
+const entrance=stages[last]
+// Use the old transfer landing, supported by the existing town ledges.
+entrance.exits.push({x:Math.round(entrance.length*.25),y:-328,step:2,dest:circle[0],code:'CC29',name:'HarbourFront CCL'})
 for(const [pos,id] of circle.entries()){
   const z=stages[id]
-  if(z.circle){
-    z.left=circle[pos-1]
-    z.right=circle[pos+1]??loop[0]
-    z.outbound=1
-    z.exits=[z.left,z.right].map((dest,i)=>({
-      x:i?z.length-176:244,y:0,step:i?1:-1,name:stages[dest].name,code:ccCode(stages[dest])
-    }))
-  }
-  for(const node of z.nodes){
-    if(!node.code?.startsWith('CC')||node.terminal)continue
-    node.dest=indexOf(node.code)
-    node.step=node.dest===circle[pos-1]?-2:2
-    z.exits.push(node)
-  }
+  z.left=pos?circle[pos-1]:last
+  z.right=circle[pos+1]
+  z.outbound=1
+  z.exits=[]
+  z.exits.push({x:244,y:0,step:-1,name:stages[z.left].name})
+  if(z.right!=null)z.exits.push({x:z.length-176,y:0,step:1,name:stages[z.right].name})
 }
 // NE14 has two playable areas. Only the link between them uses a bus.
 export const isBus=(id,step)=>id===home&&step===1||id===local&&step===-1
@@ -153,32 +144,30 @@ export function stop(s,id){
   return id===s.stage?s:s.stops[id]
 }
 export const firstClear=record=>!!record&&(record.bossCleared===true||record.bossHP===0)
-export const circleStarted=s=>stages.some((z,i)=>z.circle&&!!stop(s,i))
+export const circleStarted=s=>circle.some(id=>!!stop(s,id))
 export const homeDiscovered=s=>!!stop(s,home)
+export const sectorComplete=s=>s.level>=campaignEndLevel&&circle.every(id=>firstClear(stop(s,id)))
 export function lock(s,step){
   const from=stages[s.stage],id=neighbor(s.stage,step),to=stages[id]
-  if(!to)return 'End of line'
-  // Previously visited maps remain accessible, including migrated saves.
-  if(stop(s,id))return ''
-  if(to.circle||from.circle){
-    if(!s.finished&&!circleStarted(s))return 'Complete NEL at HarbourFront'
-    if(!circleStarted(s)){
-      if(s.level<50)return 'Requires Lv. 50'
-      if(s.stage!==last||to.code!=='CC31')return 'Enter CCL via HarbourFront'
-    }
-    if(!to.circle)return 'Visit via North East Line'
-    if(from.boss&&!firstClear(s))return 'Defeat '+from.boss
+  if(!to)return 'End of available campaign'
+  // Legacy visits are archived during migration, not travel permissions.
+  if(to.campaign){
+    if(!s.finished)return 'Complete NEL at HarbourFront'
+    if(stop(s,id))return ''
+    const pos=circle.indexOf(id)
+    if(pos===0){if(s.stage!==last)return 'Enter CCL via HarbourFront'}
+    else if(s.stage!==circle[pos-1]||!firstClear(s))return 'Defeat '+stages[circle[pos-1]].boss
+    if(pos>0&&!circle.slice(0,pos).every(i=>firstClear(stop(s,i))))return 'Complete earlier CCL maps'
     return s.level<to.level?'Requires Lv. '+to.level:''
   }
+  if(stop(s,id))return ''
+  if(from.campaign)return 'Return via HarbourFront'
   if(step===1&&from.boss&&!firstClear(s))return 'Defeat '+from.boss
   if(step===1&&from.trail&&from.objectiveXP!=null&&s.stamps.length<3&&from.home)return 'Complete homecoming'
   return s.level<to.level?'Requires Lv. '+to.level:''
 }
 export function canRide(s,id){
-  const from=stages[s.stage],to=stages[id]
+  const to=stages[id]
   if(!homeDiscovered(s)||!to||s.stage===id)return false
-  if(stop(s,id))return true
-  // The old CCL through-train remains available only after its entrance;
-  // new hubs must satisfy the level gate. No express discovery on NEL.
-  return circleStarted(s)&&from.town&&ccCode(from)&&to.circle&&to.town&&s.level>=to.level
+  return !!stop(s,id)&&(!to.campaign||s.finished)
 }

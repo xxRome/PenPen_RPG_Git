@@ -1,3 +1,4 @@
+import {activeSector,nextSector,campaignEndLevel} from '../world/circle.js'
 import {artPath} from '../core/asset-paths.js'
 import {stages,route,circle,ccCode,circleSkips,isBus,lines,neighbor,skipped,canRide,lock,stop,firstClear,homeDiscovered,circleStarted} from '../world/network.js'
 import {directions} from '../world/journey.js'
@@ -36,10 +37,10 @@ export function routePanel(g,line=g.s.line){
   const cc=line==='CC',list=cc?circle:route
   const count=list.filter(id=>stop(s,id)).length
   const heading=(cc?'Circle Line':'North East Line')+' · '+count+' / '+list.length+' maps'
-  const board=list.map(id=>(cc&&stages[id].code==='CC4'?'<div class="loopLabel">Loop starts here · Change for the bay</div>':'')+stationRow(g,id,cc)).join('')
+  const board=list.map(id=>stationRow(g,id,cc)).join('')
   const tab=(id,name)=>'<button data-do="line:'+id+'" aria-pressed="'+(line===id)+'"><i></i>'+name+'</button>'
   const selector='<div class="lineTabs">'+tab('NE','North East Line')+tab('CC','Circle Line')+'</div>'
-  const help=cc?(!s.finished&&!circleStarted(s)?'Complete the NEL at HarbourFront (Lv. 50) to unlock Cantonment.':'Enter via HarbourFront. Meet station level requirements and use visited stops to return. CCL full progression redesign is pending.'):
+  const help=cc?(!s.finished&&!circleStarted(s)?'Complete the NEL at HarbourFront (Lv. 50) to unlock the HarbourFront combat district.':'Sector '+activeSector+' · Lv50–'+campaignEndLevel+'. Follow the clockwise campaign; Keppel is a campaign detour. Clear each boss and meet the next level gate. Express travel is restricted to visited stops.'):
     (!homeDiscovered(s)?'Start at Punggol Coast and travel right. Reach home to unlock express travel.':'Set a visited stop, then interact at a portal. New stops require the listed level and first boss clear.')
   const progress=s.finished?'NEL complete':homeDiscovered(s)?'Home unlocked · NEL journey':'Journey home · '+s.orientation+' / 4'
   const names=z.mobs.map(k=>streetMobs[k]||locals[k])
@@ -53,12 +54,12 @@ export function routePanel(g,line=g.s.line){
   return selector+'<div class="nelGrid"><div class="stationInfo">'+
     '<div class="postcard"><img src="'+artPath.panorama(z.bg)+'" alt=""><strong>'+codes(z)+z.area+'</strong></div>'+
     '<p class="mission">'+progress+'</p><p>'+directions(g)+'</p>'+tabs+
-    (places?'<p class="fine">'+places+'</p>':'')+foes+
+    (places?'<p class="fine">'+places+'</p>':'')+(z.landmarks?'<p class="fine">Landmarks · '+z.landmarks.join(' · ')+'</p>':'')+foes+
     '<p class="fine">Treasure · '+s.opened.length+' / '+g.map.chests.length+'</p>'+
     (z.terminal?'<p class="fine">'+z.terminal+' · Terminus</p>':'')+
     (transfers?'<h3>Other lines · Coming later</h3><div class="futureLines">'+transfers+'</div>':'')+
     (g.canReborn?'<div class="menu">'+action('again','Reborn')+'</div>':'')+
     '</div><div class="lineList"><h3>'+heading+'</h3><p class="fine">'+help+'</p>'+
     '<div class="railList'+(cc?' circleRail':'')+'">'+board+
-    (cc?'<div class="loopLabel">Back to CC4 Promenade</div>':'')+'</div></div></div>'
+    (cc&&nextSector?'<div class="loopLabel">Sector '+nextSector.sector+' · '+nextSector.maps[0].name+' onward (coming later)</div>':'')+'</div></div></div>'
 }

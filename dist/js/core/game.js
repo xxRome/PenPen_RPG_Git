@@ -7,7 +7,8 @@ import {title,tiers} from '../progression/classes.js'
 import {operate} from '../progression/gear.js'
 import {reward} from '../progression/loot.js'
 import {migrate,items,consume} from '../progression/supplies.js'
-import {neighbor,home,last,orientation,lock,canRide,stop,firstClear,homeDiscovered} from '../world/network.js'
+import {neighbor,home,last,orientation,lock,canRide,stop,firstClear,homeDiscovered,activeMapIds,sectorComplete} from '../world/network.js'
+import {legacyCircleIds} from '../world/circle.js'
 import {blankStop,snapshot,newJourney,restoreJourney,nextObjective} from '../world/journey.js'
 import {buffValue,restore,values,rebase,saveVersion,distribute,learn,growth,spell} from '../progression/progression.js'
 import {techniques} from '../progression/techniques.js'
@@ -23,7 +24,7 @@ export class Adventure {
     this.random=random
     this.emit=emit
     save=migrate(save)
-    const valid=[2,3,4,saveVersion].includes(save?.version) && Number.isInteger(save.stage) && stages[save.stage] &&
+    const valid=[2,3,4,saveVersion].includes(save?.version) && Number.isInteger(save.stage) && (stages[save.stage]||!save.campaignVersion&&legacyCircleIds.includes(save.stage)) &&
       (save.version!==2||save.stage<8) && Number.isInteger(save.id) && heroes[save.id] &&
       [save.cleared,save.found,save.opened].every(Array.isArray) &&
       ['hp','level','xp','x','seed','total','round'].every(k=>Number.isFinite(save[k]))&&
@@ -109,7 +110,7 @@ export class Adventure {
     const s=this.s
     if(s.finished||s.stage!==last||s.level<50||s.stamps.length!==3)return
     s.finished=true
-    this.cue('North East Line complete! CCL: Cantonment unlocked.')
+    this.cue('North East Line complete! CCL: HarbourFront combat district unlocked.')
     this.emit('won');this.emit('save')
   }
   // Fixed optional contracts. Rewards are paid once, by an explicit claim at home.
@@ -165,7 +166,7 @@ export class Adventure {
     this.map.spawns.forEach((spot,id)=>{
       const role=this.zone.mobs.indexOf(skins[id]),style=this.zone.styles?.[role]??[0,3,2,1][role]
       const tier=this.zone.difficulty
-      const expectedHP=mobHP(this.zone.level)*this.difficulty
+      const expectedHP=(this.zone.mobHealth??mobHP(this.zone.level))*this.difficulty
       const hp=Math.round(expectedHP*(spot.elite?2.4:1))
       const enemy={...spot,id,hp,max:hp,baseHP:hp,expectedHP,base:spot.y,dir:r()<.5?-1:1,speed:48+r()*42+tier*10,
         skin:skins[id],seed:Math.floor(r()*1e9),spark:r(),
@@ -184,7 +185,7 @@ export class Adventure {
   addBoss(){
     if(!this.zone.boss||this.s.bossRespawn>0||!this.s.bossCleared&&!(this.s.bossHP>0)&&(!this.goal||this.zone.lesson&&!this.s.lessonDone)||this.enemies.some(m=>m.boss&&m.hp>0))return
     this.enemies=this.enemies.filter(m=>!m.boss||m.hp>0)
-    const x=this.gate-305,max=Math.round(bossHP(this.zone.level)*this.difficulty)
+    const x=this.gate-305,max=Math.round((this.zone.bossHealth??bossHP(this.zone.level))*this.difficulty)
     this.s.bossHP=Math.min(this.s.bossHP>0?this.s.bossHP:max,max)
     this.enemies.push({x,y:0,base:0,left:x-240,right:x+139,id:-1,hp:this.s.bossHP,max,
       dir:-1,speed:86,seed:this.s.seed+819,skin:this.zone.guardian,phase:0,style:4,
@@ -302,7 +303,9 @@ export class Adventure {
     if(m.hp)return
     this.burst(x,y,'#fff591',22)
     const baseXP=mobXP(this.zone.level)
-    const exp=Math.round((m.boss?4:1)*baseXP*(1+1.65*(this.s.round-1)))
+    const newFirstClear=!!m.boss&&!this.s.bossCleared
+    const firstBonus=newFirstClear?(this.zone.clearXP??0):0
+    const exp=Math.round((m.boss?4:1)*baseXP*(1+1.65*(this.s.round-1)))+firstBonus
     this.s.total++;this.xp(exp)
     const contract=this.s.contract
     if(contract?.map===this.s.stage&&((contract.kind==='boss')===!!m.boss))contract.count=Math.min(m.boss?1:30,contract.count+1)
@@ -327,10 +330,12 @@ export class Adventure {
       this.cue(this.zone.boss+' cleared · '+nextObjective(this));this.emit('level')
     }
     this.emit('clear');this.emit('save')
+    if(newFirstClear&&this.zone.campaign&&this.canReborn)this.emit('rebornReady')
   }
   hurt(x,dmg,source){
     const p=this.player,s=this.s
     if(p.immune>0||p.shield>0||p.action||s.hp<=0)return
+    if(this.zone.campaign&&this.portal)return
     if(this.zone.town&&(!this.zone.mobs.length||this.node?.shop||this.node?.service||this.portal))return
     if(this.stats.dodge>0&&this.random()<this.stats.dodge){
       this.float(p.x,p.y-90,'Evade','#95ffe9');p.immune=.7;return
@@ -501,7 +506,7 @@ export class Adventure {
     const leftSpawn=dest.home?355:405
     const reverse=step==null?null:dest.exits.find(e=>neighbor(id,e.step)===prev)
     const x=reverse?.y?reverse.x:reverse?.step===1?rightSpawn:leftSpawn
-    const circleArrival=dest.circle||(dest.codes.some(c=>c.startsWith('CC'))&&this.zone.circle&&step!==null)
+    const circleArrival=!!dest.campaign
     Object.assign(s,prior??blankStop(),{stage:id,x,y:reverse?.y??0,line:circleArrival?'CC':'NE'})
     delete s.stops[id]
     if(!prior||id===home){s.hp=this.maxHP;s.mp=this.maxMP}
@@ -522,7 +527,7 @@ export class Adventure {
     this.load();this.emit('save')
   }
   get visited(){return stages.filter((_,id)=>stop(this.s,id)).length}
-  get canReborn(){return this.visited===stages.length}
+  get canReborn(){return this.visited===activeMapIds.length&&sectorComplete(this.s)}
   replay(){
     if(!this.canReborn||this.status!=='play')return false
     this.s.round++

@@ -43,13 +43,13 @@ function marketLanes(map,z){
     }
     if(x+w-30>start+105)lanes.push({x:start,y,w:x+w-30-start})
   }
-  if(lanes.length)fillLanes(map.spawns,lanes,Math.round(original[z.bg]*1.4),z.combat?-492:-624)
+  if(lanes.length)fillLanes(map.spawns,lanes,z.population??Math.round(original[z.bg]*1.4),z.campaign?Math.min(...lanes.map(p=>p.y)):z.combat?-492:-624)
 }
 export function district(z){
   const {bg,length,town}=z
   const map={platforms:[],stamps:[],spawns:[],coins:[],chests:[]}
   const {platforms,stamps,spawns,coins,chests}=map
-  const rows=town?[[6,48,52,94],[8,47,53,92],[10,46,54,90]]:routes[patterns[bg]]
+  const rows=z.platformRows??(town?[[6,48,52,94],[8,47,53,92],[10,46,54,90]]:routes[patterns[bg]])
   for(const [level,row] of rows.entries()){
     for(let j=0;j<row.length;j+=2){
       const flip=!town&&length%2===1
@@ -68,7 +68,7 @@ export function district(z){
     chests.push({x:Math.round(length*.34),y:-164})
     if(z.mobs.length)marketLanes(map,z)
   }else{
-    const count=Math.round(original[bg]*(z.circle||['boonkeng','quay'].includes(bg)?1.4:1))
+    const count=z.population??Math.round(original[bg]*(z.circle||['boonkeng','quay'].includes(bg)?1.4:1))
     const ground=Math.max(z.target+1,Math.round(count*.23))
     fillLanes(spawns,[{x:595,y:0,w:length-1190}],ground)
     const lanes=platforms.map(p=>({...p,x:p.x+25,w:p.w-50}))
@@ -77,7 +77,7 @@ export function district(z){
       chests.push({x:lane.x+45,y:lane.y})
       lane.x+=142;lane.w-=142
     }
-    fillLanes(spawns,lanes,count-ground)
+    fillLanes(spawns,lanes,count-ground,z.campaign?Math.min(...lanes.map(p=>p.y)):-624)
     for(let x=740;x<length-500;x+=480)for(const dx of [-55,0,55])coins.push({x:x+dx,y:dx?-58:-80})
   }
   return map

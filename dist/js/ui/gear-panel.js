@@ -6,7 +6,7 @@ import {items} from '../progression/supplies.js'
 import {display} from './controls.js'
 import {title} from '../progression/classes.js'
 import {slots,labels,qualities,artKey,itemName,baseStats,itemStats,statBreakdown,quickSellQuote,quickSellProtected,starBonus,price,sellPrice,shop,sellsGear,findGear,references,eligible,
-  strengths,grades,scrollKeys,scrollQuote,recoveryCost,available,maxPoints,maxStars,starQuote,potentialTiers,potentials,unit,advances} from '../progression/gear.js'
+  strengths,grades,scrollKeys,scrollQuote,recoveryCost,available,maxPoints,maxStars,starQuote,potentialTiers,potentials,unit,advances,pool} from '../progression/gear.js'
 
 export const gearState=()=>({tab:'item',bagTab:'equipment',selected:null,supply:null,filter:'all',sort:'recent',key:'',strength:0,grade:1,message:'',confirm:false,quickOpen:false,quickPreview:null,quickType:'all',quickRarity:'all',quickMin:'1',quickMax:'all'})
 const img=(key,size=40)=>'<img src="'+artPath.equipment(key)+'" width="'+size+'" height="'+size+'" alt="">'
@@ -17,7 +17,7 @@ const button=(key,label,disabled=false,active)=>{
 const select=(id,list,current)=>'<select aria-label="'+id+'" data-gear="'+id+'">'+Object.entries(list).map(([v,l])=>
   '<option value="'+v+'" '+(v==current?'selected':'')+'>'+l+'</option>').join('')+'</select>'
 const summary=(obj,percent=false)=>Object.entries(obj).filter(([,v])=>v).map(([k,v])=>labels[k]+' +'+compact(v)+(percent?unit(k):'')).join(' · ')||'None'
-const lineList=(o,list)=>list.map(k=>'<div>'+labels[k]+' <b>+'+potentials[k][o.potential]+unit(k)+'</b></div>').join('')
+const lineList=(o,list)=>list.map(k=>'<div>'+labels[k]+' <b>+'+potentials[k][o.potential]+unit(k)+'</b>'+(!pool(o).includes(k)?' <small>Legacy line</small>':'')+'</div>').join('')
 const steps=(o)=>'★ '+o.stars+' / '+maxStars(o)+' · '+available(o)+' / '+maxPoints(o)+' Scroll Points'
 const tierLabel=t=>t<0?'Unrevealed':'<b class="potentialTier pt'+t+'">'+potentialTiers[t]+'</b>'
 const category=o=>o.slot?slots[o.slot]:'Universal weapon'
@@ -61,19 +61,20 @@ function scrolls(s,o,v){
     select('strength',strengths,v.strength)+select('grade',grades,v.grade)+'</div>'+
     '<p>+'+compact(q.amount)+' '+labels[v.key]+' · '+q.points+' point'+(q.points===1?'':'s')+' · '+q.chance*100+'% success</p>'+
     button('scroll',img('scroll',28)+'Apply · '+compact(q.cost)+' Tuna',q.cost>s.tuna||available(o)<q.points,true)+
-    '<p class="fine">Each attempt uses Tuna and points. Failed points can be recovered. All existing bonuses stay.</p>'+
+    '<p class="fine">Each attempt uses Tuna and exactly one Scroll Point, regardless of strength. Failed points can be recovered. All existing bonuses stay.</p>'+
     button('recover',img('recovery',28)+'Recover 1 point · '+compact(cost)+' Tuna',!o.failed||s.tuna<cost)
 }
 function stars(s,o){
   const q=starQuote(o),max=maxStars(o)
-  const next=starBonus(o,o.stars+1)
+  const current=starBonus(o),next=starBonus(o,o.stars+1)
+  const gain=Object.fromEntries(Object.entries(next).map(([k,n])=>[k,n-(current[k]||0)]))
   return '<h3>Star enhancement</h3><div class="stars">'+'★'.repeat(o.stars)+'☆'.repeat(max-o.stars)+'</div>'+
     '<p>Current bonus · '+summary(starBonus(o))+'</p>'+
-    (o.stars>=max?'<p>Maximum reached</p>':'<p>Next total · '+summary(next)+'</p>'+
+    (o.stars>=max?'<p>Maximum reached</p>':'<p>Gain on success · '+summary(gain)+'</p><p>Next total · '+summary(next)+'</p>'+
     '<p>'+Math.round(q.chance*100)+'% success · Lose only the Tuna on failure.</p>'+
     button('star',img('star',28)+'Try +1 star · '+compact(q.cost)+' Tuna',!!available(o)||s.tuna<q.cost,true)+
     (available(o)?'<p class="fine">Use all remaining Scroll Points to enable stars.</p>':''))+
-    '<p class="fine">Stars add 2% of each original stat per star, rounded up in total, with a minimum of +1 per star. Recovery pauses new attempts until the points are spent.</p>'
+    '<p class="fine">Weapon stars grant at least +1 Attack (rounded-up 2% of base Attack) on the first star, then +1 more per successive star. Armor stars retain the original 2% cumulative bonus. Recovery pauses new attempts until the points are spent.</p>'
 }
 function potential(s,o){
   const step=advances[o.potential]

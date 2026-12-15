@@ -1,3 +1,4 @@
+import {legacyCircleIds,activeSector,nextSector} from './circle.js'
 import {compact} from '../core/numbers.js'
 import {bossDelay,bossHP,stampXP} from '../progression/balance.js'
 import {stages,orientation,home,coast,stop,neighbor,last,local,firstClear,homeDiscovered,lock,circleStarted} from './network.js'
@@ -23,7 +24,7 @@ export function snapshot(s,id=s.stage,legacy=false){
     bossHP:hasBoss&&Number.isFinite(bossHP)&&bossHP>0&&!remaining?bossHP:null,lessonDone:lessonDone===true}
 }
 export function newJourney(){
-  return {...blankStop(),version:3,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
+  return {...blankStop(),version:3,campaignVersion:1,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
 }
 // v1 supplies and station indices are first converted by supplies.migrate.
 // A v2 reach index is historical evidence only, never a v3 travel permission.
@@ -39,7 +40,30 @@ function restoreStop(value,id,old,s){
   }
   return record
 }
+// The legacy campaign used different levels, layouts and gates. Retain raw
+// records for future migration/audit, but never treat them as new clear flags.
+export function restoreCampaign(s){
+  if(s.campaignVersion===1)return
+  const archive={}
+  for(const id of legacyCircleIds){
+    if(s.stage===id){
+      const fields=['respawns','cleared','found','opened','stamps','lessonDone','bossHP','bossCleared','bossRespawn','x','y','line']
+      archive[id]=Object.fromEntries(fields.filter(k=>Object.hasOwn(s,k)).map(k=>[k,s[k]]))
+    }else if(s.stops?.[id])archive[id]=s.stops[id]
+    if(s.stops)delete s.stops[id]
+  }
+  if(Object.keys(archive).length)s.legacyCcl={round:s.round,records:archive,contract:legacyCircleIds.includes(s.contract?.map)?s.contract:null}
+  if(legacyCircleIds.includes(s.contract?.map))s.contract=null
+  if(legacyCircleIds.includes(s.stage)){
+    const id=s.finished||s.stops?.[last]?last:s.stops?.[home]?home:coast
+    Object.assign(s,blankStop(),s.stops?.[id]??{},{stage:id,x:405,y:0,line:'NE'})
+    if(id===last&&s.finished)s.stamps=[0,1,2]
+    if(s.stops)delete s.stops[id]
+  }
+  s.campaignVersion=1
+}
 export function restoreJourney(s){
+  restoreCampaign(s)
   const legacy=s.version===2,old=!s.nelVersion
   const records={}
   for(const [id,value] of Object.entries(s.stops||{})){
@@ -81,7 +105,7 @@ export function restoreJourney(s){
   }
   const current=stages[s.stage]
   if(current.circle)s.line='CC'
-  else if(s.line!=='CC'||!current.codes.some(c=>c.startsWith('CC')))s.line='NE'
+  else s.line='NE'
   delete s.farthest
   delete s.stops[s.stage]
   if(!s.contract||!stages[s.contract.map]?.boss||!['hunt','boss'].includes(s.contract.kind)){
@@ -100,8 +124,9 @@ export function nextObjective(g){
   if(s.stage===last){
     if(s.level<50)return 'Reach Lv. 50'
     if(!s.finished)return 'Collect harbour stamps'
-    return circleStarted(s)?'Explore Circle Line':'CCL · Cantonment'
+    return circleStarted(s)?'Explore Circle Line':'CCL · HarbourFront combat district'
   }
+  if(z.campaign)return z.right!=null?'Right · '+stages[z.right].name+(lock(s,1)?' · '+lock(s,1):''):s.level>=z.milestone?'Sector '+activeSector+' complete'+(nextSector?' · Sector '+nextSector.sector+' coming later':''):'Reach Lv. '+z.milestone
   if(z.circle||s.line==='CC')return 'Circle Line · Choose exit'
   const dest=stages[z.right]
   if(dest){
@@ -119,7 +144,8 @@ export function directions(g){
   }
   if(z.home)return 'Welcome home. Rest for free at Family Home; visit the workshop, training grounds, shops and Adventure Board. Collect three homecoming stamps, then take the bus right to Hougang Central.'
   if(z.trail&&s.stamps.length<3&&g.services)return 'Collect three landmark stamps for '+compact(stampXP(z,0))+' XP each (last stamp may differ by 1). '+(z.boss?'The first boss clear remains recorded.':'')+timer
-  if(s.stage===last)return 'Complete all three harbour stamps at Lv. 50 to unlock Cantonment on the Circle Line. '+(s.finished?'NEL complete.':'')
+  if(s.stage===last)return 'Complete all three harbour stamps at Lv. 50 to unlock the HarbourFront CCL combat district. '+(s.finished?'NEL complete.':'')
+  if(z.campaign)return nextObjective(g)+'. First-clear EXP is awarded once; return to visited maps.'+timer
   if(z.circle||s.line==='CC')return 'Visit eligible Circle Line stations and defeat bosses. Return to any visited stop.'+timer
   return nextObjective(g)+'. Interact at the right gate. Return left or select a visited stop.'+timer
 }
@@ -141,9 +167,10 @@ export function direction(g){
     if(next)return Math.sign(next.x-p.x)
   }
   if(s.stage===last&&!circleStarted(s)&&s.finished){
-    const gate=z.exits.find(e=>e.code==='CC31')
+    const gate=z.exits.find(e=>e.code==='CC29')
     if(gate)return Math.sign(gate.x-p.x)
   }
+  if(z.campaign&&z.right!=null)return 1
   if(z.circle||s.line==='CC'||s.stage===last)return 0
   return 1
 }

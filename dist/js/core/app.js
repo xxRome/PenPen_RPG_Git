@@ -1,3 +1,4 @@
+import {activeSector} from '../world/circle.js'
 import {artPath} from './asset-paths.js'
 import {trainingSettings,trainingPanel,runTraining,boardPanel} from '../world/home.js'
 import {openDiskSave} from '../save/disk-save.js'
@@ -56,11 +57,17 @@ async function readSave(){
   try{
     sound=localStorage.getItem(storageKey+'.sound')!=='off'
     const raw=localStorage.getItem(storageKey),stored=JSON.parse(raw)
+    if(stored&&!stored.campaignVersion){
+      try{if(!localStorage.getItem(storageKey+'.backup-v29.1'))localStorage.setItem(storageKey+'.backup-v29.1',raw)}catch{}
+    }
     if(!diskSave&&stored&&(stored.version<saveVersion||!stored.psychicVersion||!stored.nelVersion||!stored.sharedBuildVersion)){
       try{localStorage.setItem(storageKey+(!stored.nelVersion?'.backup-v27.1':!stored.sharedBuildVersion?'.backup-v27.2':'.backup-v'+stored.version),raw)}catch{}
     }
     if(stored&&!stored.unifiedAttackVersion){
       try{if(!localStorage.getItem(storageKey+'.backup-v28.4'))localStorage.setItem(storageKey+'.backup-v28.4',raw)}catch{}
+    }
+    if(stored&&!stored.enhancementVersion){
+      try{if(!localStorage.getItem(storageKey+'.backup-v29'))localStorage.setItem(storageKey+'.backup-v29',raw)}catch{}
     }
     return stored
   }catch{return null}
@@ -332,8 +339,8 @@ function openMenu(kind,{autosave=true,notice=''}={}){
     show('PenPen Quest','<h3>Singapore &nbsp; · &nbsp; '+g.zone.name+'</h3>'+
       '<p>Begin at Punggol Coast. Travel right, defeat bosses and meet the next station level. Reach Hougang Village to unlock home services; continue to HarbourFront at Lv. 50. Stand on a portal and press '+display(map.interact)+' or tap Interact. Tap your location for the route map.</p>'+
       '<div class="menu">'+action('resume','Resume',true)+action('classes','Family')+action('bag','Inventory')+action('gear','Equipment')+action('stats','Stats')+action('skills','Skills')+action('map','Route map')+
-      (g.zone.home?action('home','Home services'):'')+action('guide','Controls')+action('sound','Sound '+(sound?'on':'off'))+(g.canReborn?action('again','Reborn'):'<button disabled>Reborn · '+g.visited+' / '+stages.length+'</button>')+action('reset','New game')+'</div>'+saveButtons+
-      '<p class="fine">Visit all '+stages.length+' maps to unlock Reborn. Your level and equipment carry over.</p><p class="fine"><a href="field-guide.html" target="_blank" rel="noopener">Field guide · Classes, equipment and drop rates ↗</a></p>'+
+      (g.zone.home?action('home','Home services'):'')+action('guide','Controls')+action('sound','Sound '+(sound?'on':'off'))+(g.canReborn?action('again','Reborn'):'<button disabled>Reborn · '+g.visited+' / '+stages.filter(Boolean).length+'</button>')+action('reset','New game')+'</div>'+saveButtons+
+      '<p class="fine">Visit all '+stages.filter(Boolean).length+' available maps and complete Sector '+activeSector+' to unlock Reborn. Your level and equipment carry over.</p><p class="fine"><a href="field-guide.html" target="_blank" rel="noopener">Field guide · Classes, equipment and drop rates ↗</a></p>'+
       '<p class="fine">'+(diskSave?(canSave?'Progress saves automatically in savefile/penpen-save.json.':'Disk save failed. Check the local server console; keep this page open.'):canSave?'Progress saves automatically in this browser.':'Browser storage is unavailable. Progress lasts until you close this page.')+'</p>')
   }else if(kind==='guide'){
     show('Controls',bindingsPanel(s,map,waiting,heroes,quick[s.id]))
@@ -354,7 +361,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
   }else if(kind==='down'){
     show('Time for a breather','<p>'+g.hero.name+' needs a rest. Return a little further back with full HP. You keep your upgrades, Tuna and quest progress.</p><div class="menu">'+action('revive','Revive the family',true)+'</div>'+saveButtons,true)
   }else if(kind==='arrival'){
-    show('Welcome to HarbourFront','<div class="team">'+heroes.map((h,i)=>'<img src="'+portrait(i)+'" alt="'+h.name+'">').join('')+'</div><h3>North East Line · Round '+compact(s.round)+'</h3><p>All three harbour stamps collected at Level 50 or above! Your route stays open. Enter the Circle Line via the Cantonment gate at HarbourFront. A new round resets both lines.</p><div class="menu">'+action('resume','Keep exploring',true)+action('map','Route map')+(g.canReborn?action('again','Reborn'):'')+'</div>')
+    show('Welcome to HarbourFront','<div class="team">'+heroes.map((h,i)=>'<img src="'+portrait(i)+'" alt="'+h.name+'">').join('')+'</div><h3>North East Line · Round '+compact(s.round)+'</h3><p>All three harbour stamps collected at Level 50 or above! Your route stays open. Enter the Circle Line via the HarbourFront CCL combat gate at HarbourFront. A new round resets both lines.</p><div class="menu">'+action('resume','Keep exploring',true)+action('map','Route map')+(g.canReborn?action('again','Reborn'):'')+'</div>')
   }else if(kind==='again'){
     show('Reborn · Begin round '+compact(s.round+1)+'?','<p>Restart the route at Punggol Coast with stronger monsters. Keep your level, supplies, Tuna, Pien and gear. Boss clears, stamps and travel progress reset.</p><div class="menu">'+action('resume','Keep exploring')+action('replay','Begin next round',true)+'</div>')
   }else if(kind==='reset'){

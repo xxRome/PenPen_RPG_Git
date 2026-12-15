@@ -42,9 +42,9 @@ test('typed v28.4 weapon scrolls and accepted/pending potential migrate lossless
 })
 test('unified scroll, star and potential breakdown retains flat and percentage units',()=>{
   const g=fresh(),o=add(g);o.spent=2;o.bonus.attack=8;o.stars=2;o.potential=1;o.lines=['attack','attack','attack']
-  const a=statBreakdown(o).find(r=>r.key==='attack');assert.equal(a.total,a.base+8+a.starred);assert.equal(a.potential,12)
-  assert.deepEqual(itemStats(o).lines,{attack:12});assert.ok(scrollQuote(o,'attack',0,2));assert.equal(scrollQuote(o,'physical',0,2),null)
-  const html=inventoryPanel(g,defaults,{...gearState(),selected:o.id});assert.match(html,/Total \(Base : Scrolled : Starred : Potential\)/);assert.match(html,/12%/)
+  const a=statBreakdown(o).find(r=>r.key==='attack');assert.equal(a.total,a.base+8+a.starred);assert.equal(a.potential,18)
+  assert.deepEqual(itemStats(o).lines,{attack:18});assert.ok(scrollQuote(o,'attack',0,2));assert.equal(scrollQuote(o,'physical',0,2),null)
+  const html=inventoryPanel(g,defaults,{...gearState(),selected:o.id});assert.match(html,/Total \(Base : Scrolled : Starred : Potential\)/);assert.match(html,/18%/)
 })
 test('quick sell excludes all equipped, successful/failed/recovered scrolls, stars and potential',()=>{
   const g=fresh();const s=g.s

@@ -29,7 +29,7 @@ test('all map art paths are valid, with no artwork-key collisions and every actu
     if(!url.startsWith('data:'))assert.ok(existsSync(new URL(url,root)),url)
   }
   const g=new Adventure(null)
-  for(let id=0;id<stages.length;id++){
+  for(const id of Object.keys(stages).map(Number)){
     g.s.stage=id;g.load()
     const keys=new Set(required(id))
     for(const e of g.wave)assert.ok(keys.has(e.skin),e.skin)
@@ -39,7 +39,7 @@ test('all map art paths are valid, with no artwork-key collisions and every actu
 })
 test('travel through every map stays bounded and preserves shared preview sprites',async()=>{
   const cache=new ArtCache({decode:fake});await cache.loadShared()
-  for(let id=0;id<stages.length;id++){
+  for(const id of Object.keys(stages).map(Number)){
     await cache.activate(id);await cache.preloadNeighbors()
     assertMap(cache,id)
     assert.ok(cache.maps.size<=MAP_CACHE_LIMIT)
@@ -73,8 +73,8 @@ test('overlapping travel and preload deduplicate and never evict active destinat
   await Promise.all([preload,travel]);assertMap(cache,next)
   for(const k of required(next))assert.equal(calls.get(k),1)
   const pending=cache.preloadNeighbors()
-  await cache.activate(32);await pending;await cache.preloadNeighbors()
-  assertMap(cache,32);assert.ok(cache.maps.size<=MAP_CACHE_LIMIT)
+  await cache.activate(36);await pending;await cache.preloadNeighbors()
+  assertMap(cache,36);assert.ok(cache.maps.size<=MAP_CACHE_LIMIT)
   assert.ok(peak<=DECODE_LIMIT)
 })
 test('failed prefetch is harmless and failed foreground load can be retried',async()=>{
@@ -126,7 +126,7 @@ test('renderer and all 72 animated previews use resident artwork with a strict m
     const cache=new ArtCache({decode:fake});await cache.loadShared()
     const view=new Renderer(canvas(),cache.art)
     const g=new Adventure(null)
-    for(let i=0;i<stages.length;i++){
+    for(const i of Object.keys(stages).map(Number)){
       g.s.stage=i;g.load();await cache.activate(i)
       for(const x of [405,g.zone.length/2,g.zone.length-405]){
         g.player.x=x;view.reset=true;view.frame(g,0)

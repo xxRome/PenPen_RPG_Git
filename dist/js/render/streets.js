@@ -242,7 +242,18 @@ export function panoramaFrame({w,x},length,ground,img){
 }
 
 export function streetPanorama(view,g,floor){
-  const {c,w,h,art,y}=view,img=art[g.zone.bg]
+  const {c,w,h,art,y,x}=view,img=art[g.zone.bg]
+  if(g.zone.campaign){
+    const ground=floor+y
+    const scale=Math.max(g.zone.length/img.width,w/img.width,440/img.height)
+    const sw=w/scale,travel=Math.max(1,g.zone.length-w)
+    const sx=Math.max(0,Math.min(img.width-sw,(img.width-sw)*x/travel))
+    const height=img.height*scale,dy=ground-height
+    box(c,0,0,w,h,gradient(c,0,h,'#75c5f3','#d3efff','#dbeacb'))
+    c.drawImage(img,sx,0,sw,img.height,0,dy,w,height)
+    if(ground<h)box(c,0,ground,w,h-ground,'#777d74')
+    return
+  }
   const {sx,sw,dy,height}=panoramaFrame(view,g.zone.length,floor+y,img)
   c.drawImage(img,sx,0,sw,img.height,0,dy,w,height)
   // At the highest platforms the lower edge of the road can come into view.

@@ -11,9 +11,9 @@ export const core=['hp','mp','defense','attack','evasion']
 export const secondary=['crit','critDamage','speed','cdr','hpRegen','mpRegen']
 export const unit=k=>core.includes(k)||k==='speed'||k==='cdr'?'%':k.endsWith('Regen')?' / 5s':' pp'
 export const potentials={
-  attack:[2,4,6,9],hp:[3,5,8,12],mp:[3,5,8,12],
-  defense:[3,5,8,12],evasion:[3,5,8,12],crit:[0,3,5,8],critDamage:[0,0,4,7],
-  speed:[0,0,3,5],cdr:[0,0,0,3],hpRegen:[0,4,8,14],mpRegen:[0,3,6,10]
+  attack:[3,6,9,12],hp:[4,7,10,15],mp:[4,7,10,15],
+  defense:[4,7,10,15],evasion:[4,7,10,15],crit:[3,6,9,12],critDamage:[0,0,9,15],
+  speed:[3,5,10,20],cdr:[3,6,9,12],hpRegen:[0,5,10,20],mpRegen:[0,5,10,20]
 }
 export const advances=[[.25,4],[.15,7],[.08,12]]
 export const levels=[1,10,20,30,40,50,60,80,100,120,140,150,160,180,200]
@@ -48,7 +48,10 @@ export function baseStats(o){
   const base=[{[attackKey(o.owner)]:5},{defense:3,hp:8},{defense:2,hp:5,mp:4},{defense:2,hp:4,mp:6}][o.slot]
   return Object.fromEntries(Object.entries(base).map(([k,v])=>[k,Math.max(1,Math.round(v*scale))]))
 }
-export const starBonus=(o,n=o.stars)=>Object.fromEntries(Object.entries(baseStats(o)).map(([k,v])=>[k,Math.max(n,Math.ceil(v*n*.02))]))
+// Each weapon star grants ceil(2% of base Attack), plus one for each
+// preceding star. Armor retains the original cumulative 2% formula.
+export const starBonus=(o,n=o.stars)=>Object.fromEntries(Object.entries(baseStats(o)).map(([k,v])=>[k,
+  k==='attack'?n*Math.max(1,Math.ceil(v*.02))+n*(n-1)/2:Math.max(n,Math.ceil(v*n*.02))]))
 function add(to,key,value){to[key]=(to[key]||0)+value}
 export function itemStats(o){
   const flat=baseStats(o),lines={}
@@ -95,7 +98,7 @@ export function scrollQuote(o,key,strength,grade){
   if(!scrollKeys(o).includes(key)||!Number.isInteger(strength)||!Number.isInteger(grade)||!grades[grade]||!strengths[strength])return null
   const scale=1+Math.floor(o.level/20)
   const amount=[2,5,9][strength]*scale*({hp:5,mp:4}[key]||1)
-  return {key,amount,points:strength+1,cost:[40,100,180][strength]*scale*[1,4,16][grade],chance:[.3,.6,1][grade]}
+  return {key,amount,points:1,cost:[40,100,180][strength]*scale*[1,4,16][grade],chance:[.3,.6,1][grade]}
 }
 export const recoveryCost=o=>500*(1+Math.floor(o.level/20))
 export function starQuote(o){
@@ -107,9 +110,9 @@ export function pool(o,t=o.potential){
   if(!potentialTiers[t])return []
   const weights=[
     {[attackKey(o.owner)]:5,critDamage:2,speed:2},
-    {hp:4,defense:3,hpRegen:2},
-    {hp:2,mp:2,evasion:2,crit:3},
-    {mp:4,defense:3,mpRegen:2,cdr:1}
+    {hp:4,mp:2,defense:3,hpRegen:2,mpRegen:2},
+    {hp:2,mp:2,defense:3,evasion:2,crit:3,hpRegen:2,mpRegen:2},
+    {hp:4,defense:3,evasion:2,crit:3,cdr:1}
   ]
   const weight=weights[o.slot]
   return Object.keys(weight).flatMap(k=>Array(potentials[k][t]?weight[k]:0).fill(k))
@@ -231,13 +234,16 @@ export function restoreGear(s,legacy){
     const lines=Array.isArray(raw.lines)?raw.lines.map(attackLine):raw.lines
     const pending=Array.isArray(raw.pending)?raw.pending.map(attackLine):raw.pending
     for(const k of scrollKeys(o)){
-      const value=count(bonus[k],o.spent*3*({hp:5,mp:4}[k]||1)*(1+Math.floor(o.level/20)))
+      const value=count(bonus[k],o.spent*9*({hp:5,mp:4}[k]||1)*(1+Math.floor(o.level/20)))
       if(value)o.bonus[k]=value
     }
     o.stars=count(raw.stars,maxStars(o))
     o.potential=Number.isInteger(raw.potential)&&potentialTiers[raw.potential]?raw.potential:-1
     const options=pool(o)
-    const valid=lines=>Array.isArray(lines)&&lines.length===3&&lines.every(k=>options.includes(k))
+    // Hat MP and MP regen are legacy-only: keep already acquired and paid
+    // pending rolls on reload, but never generate them in the new pool.
+    const legacyHat=k=>o.slot===3&&(k==='mp'||k==='mpRegen'&&o.potential>=1)
+    const valid=lines=>Array.isArray(lines)&&lines.length===3&&lines.every(k=>options.includes(k)||legacyHat(k))
     if(!valid(lines))o.potential=-1
     o.lines=o.potential>=0?[...lines]:[]
     o.pending=o.potential>=0&&valid(pending)?[...pending]:null

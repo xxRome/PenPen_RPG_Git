@@ -6,6 +6,7 @@ import {SaveActions} from '../dist/js/save/save-actions.js'
 import {openDiskSave} from '../dist/js/save/disk-save.js'
 import {Adventure} from '../dist/js/core/game.js'
 import {heroes,stages} from '../dist/js/core/data.js'
+import {activeSector} from "../dist/js/world/circle.js"
 
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve}}
 
@@ -87,7 +88,7 @@ function harness({disk=null,failStorage=false}={}){
     localStorage:{setItem(k,v){if(failStorage)throw Error('quota');writes.set(k,v)}},
     setTimeout(){return 1},clearTimeout(){},console:{error(){}},performance:{now:()=>0},
     SaveActions,artPath:{portrait:()=>''},gearState:()=>({}),trainingSettings:()=>({}),
-    readQuick:()=>({}),writeQuick:()=>JSON.stringify({}),heroes,stages,
+    readQuick:()=>({}),writeQuick:()=>JSON.stringify({}),heroes,stages,activeSector,
     HudRefresh:class{},defaults:{interact:'KeyW'},display:()=> 'W',icon:()=>'',compact:String,
     fixture:game,fixtureDisk:disk
   }
