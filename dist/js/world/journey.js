@@ -24,7 +24,7 @@ export function snapshot(s,id=s.stage,legacy=false){
     bossHP:hasBoss&&Number.isFinite(bossHP)&&bossHP>0&&!remaining?bossHP:null,lessonDone:lessonDone===true}
 }
 export function newJourney(){
-  return {...blankStop(),version:3,campaignVersion:1,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
+  return {...blankStop(),version:3,campaignVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
 }
 // v1 supplies and station indices are first converted by supplies.migrate.
 // A v2 reach index is historical evidence only, never a v3 travel permission.
@@ -104,7 +104,61 @@ export function restoreJourney(s){
     s.layoutVersion=2
   }
   const current=stages[s.stage]
-  if(current.circle)s.line='CC'
+  if(s.mapGeometryVersion!==1){
+    if(current.previousLength&&!current.revampBatch&&!current.cclRevampBatch){
+      s.x=Math.max(36,Math.min(current.length-52,Math.round(s.x*current.length/current.previousLength)))
+      // A revised platform may no longer support this saved location.
+      // Resume safely at street level; all collectible and defeat IDs persist.
+      s.y=0
+    }
+    s.mapGeometryVersion=1
+  }
+  if(s.nelRevampVersion!==1){
+    if(current.revampBatch===1){
+      s.x=Math.max(36,Math.min(current.length-52,Math.round(s.x*current.length/current.previousLength)))
+      s.y=0
+    }
+    s.nelRevampVersion=1
+  }
+  if(s.nelRevampBatch2Version!==1){
+    if(current.revampBatch===2){
+      s.x=Math.max(36,Math.min(current.length-52,Math.round(s.x*current.length/current.previousLength)))
+      s.y=0
+    }
+    s.nelRevampBatch2Version=1
+  }
+  if(s.nelRevampBatch3Version!==1){
+    if(current.revampBatch===3){
+      s.x=Math.max(36,Math.min(current.length-52,Math.round(s.x*current.length/current.previousLength)))
+      s.y=0
+    }
+    s.nelRevampBatch3Version=1
+  }
+  // Sector 1 exact-size conversions are independent of the historical pilots.
+  if(s.cclRevampBatch1Version!==1){
+    if(current.cclRevampBatch===1){
+      s.x=Math.max(36,Math.min(current.length-52,Math.round(s.x*current.length/current.previousLength)))
+      s.y=0
+    }
+    s.cclRevampBatch1Version=1
+  }
+  // Sector 2 has a separate marker; earlier migrated maps never rescale here.
+  if(s.cclRevampBatch2Version!==1){
+    if(current.cclRevampBatch===2){
+      s.x=Math.max(36,Math.min(current.length-52,Math.round(s.x*current.length/current.previousLength)))
+      s.y=0
+    }
+    s.cclRevampBatch2Version=1
+  }
+  // Sector 3 migration is independent of all earlier geometry updates.
+  if(s.cclRevampBatch3Version!==1){
+    if(current.cclRevampBatch===3){
+      s.x=Math.max(36,Math.min(current.length-52,Math.round(s.x*current.length/current.previousLength)))
+      s.y=0
+    }
+    s.cclRevampBatch3Version=1
+  }
+  if(current.circle)s.line='CC'  
   else s.line='NE'
   delete s.farthest
   delete s.stops[s.stage]

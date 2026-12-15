@@ -1,0 +1,86 @@
+# PenPen RPG — Master Map Revamp Specification
+
+Baseline: **v30.8.0-preview.1**, derived from verified v30.7.1. All Sector 1 geometry is installed; art is incomplete. The approved Punggol Coast PNG and all NEL maps are unchanged. See `docs/PenPen_RPG_v30.8-preview_Handover.md` for deviations and migration scope.
+
+31 active maps, 30 in revamp scope; Hougang Village excluded. Nineteen maps have template geometry (13 NEL, six CCL). Thirteen NEL new-style panoramas plus two provisional CCL panoramas are installed. Fifteen CCL maps still need fresh artwork; the two provisional CCL scenes also need scale review. Eleven CCL geometry conversions remain. The landmark lists are intended design specifications, not claims of exact physical likeness.
+
+## Templates
+
+| Type | Description | Background width × height | Elevated levels | Landmarks |
+|---|---|---:|---:|---:|
+| A | Long / medium | 4000 × 1800 | 3 | 3 |
+| B | Medium / medium | 3200 × 1800 | 3 | 3 |
+| C | Long / tall | 4000 × 2400 | 4 | 3 |
+| D | Short / medium | 2400 × 1800 | 2–3 (default 3) | 2 |
+
+Map dimensions below are world-unit length × height of highest platform above street (not maximum jump height or art height). Standard hunting maps use 156-unit platform spacing; town/interchange maps use 164. Preserve three levels on short NEL towns to retain transfer/stamp access. Target tallest main landmark ≈ highest platform + 1.5 × spacing. 3-level hunting/town targets 702/738; 4-level hunting/town targets 858/902. Punggol Coast's approved composition is ~740; retain it. Current → planned values are shown explicitly.
+
+
+## NEL
+
+| Area (ID, entry Lv) | Current map L × upper | Current layout → target | Target map L × upper | Current art px → target art px | Landmarks/buildings (revamp) | Area notes |
+|---|---:|---|---:|---|---|---|
+| Punggol Coast (9, Lv1) | 3,200 × 468 | B (applied) | 3,200 × 468 | 3,200 × 1,800 → 3,200 × 1,800 | Punggol Digital District; SIT Campus; Punggol Coast Mall | Early combat/tutorial. Modern green campus; approved final-style pilot; no redraw, Q88 runtime re-encode only. |
+| Punggol (3, Lv3) | 4,000 × 468 | A (applied) | 4,000 × 468 | 4,000 × 1,800 → 4,000 × 1,800 | Waterway Point; Punggol Waterway Park; SAFRA Punggol | Waterfront combat; residential skyline, landscaped paths and waterways. v30.5 artwork installed; visual review pending. |
+| Sengkang (2, Lv5) | 4,000 × 468 | A (applied) | 4,000 × 468 | 4,000 × 1,800 → 4,000 × 1,800 | Compass One; Sengkang Riverside Park; Sengkang Sculpture Park | Residential combat; town centre, parkland and distant HDB. v30.5 artwork installed; visual review pending. |
+| Buangkok (8, Lv7) | 3,200 × 468 | B (applied) | 3,200 × 468 | 3,200 × 1,800 → 3,200 × 1,800 | Kampong Lorong Buangkok; Sengkang Grand Mall; Buangkok MRT | Combat; transition from traditional kampong to modern estate. v30.5 artwork installed; visual review pending. |
+| Hougang Village (0, Lv10) | 4,005 × 492 | Protected custom | 4,005 × 492 | 4,860 × 850 → 4,860 × 850 | Unchanged | Safe family home. Preserve original art, dimensions, services and geometry exactly. |
+| Hougang Central (1, Lv12) | 3,200 × 468 | B (applied) | 3,200 × 468 | 3,200 × 1,800 → 3,200 × 1,800 | Hougang Mall; Hougang Central Bus Interchange; Hougang Central HDB blocks | Heartland commercial combat; retain bus link to home. v30.5 artwork installed; visual review pending. |
+| Serangoon NEL (4, Lv16) | 2,400 × 492 | D (applied) | 2,400 × 492 | 2,400 × 1,800 → 2,400 × 1,800 | NEX; Serangoon MRT interchange | Mob-free NEL interchange; compact mall and station scene. v30.5 artwork installed; visual review pending. |
+| Boon Keng (10, Lv19) | 3,200 × 468 | B (applied) | 3,200 × 468 | 3,200 × 1,800 | Bendemeer Market and Food Centre; Kallang River; Boon Keng HDB blocks | Heartland combat; older residential blocks and riverside. Batch 2 art installed; awaiting visual approval. |
+| Little India (5, Lv24) | 2,400 × 492 | D (applied) | 2,400 × 492 | 2,400 × 1,800 | Tekka Centre; Sri Veeramakaliamman Temple | Heritage market with optional patrols; retain third platform for transfers and stamps. Batch 2 art installed; awaiting visual approval. |
+| Dhoby Ghaut NEL (6, Lv28) | 3,200 × 492 | B (applied) | 3,200 × 492 | 3,200 × 1,800 | Plaza Singapura; The Cathay; Istana Park | Mob-free NEL interchange; revised signages and approved composition installed. |
+| Clarke Quay (7, Lv32) | 3,200 × 468 | B (applied) | 3,200 × 468 | 3,200 × 1,800 | Riverside shophouses; Read Bridge; Clarke Quay waterfront | Riverside combat; warm dusk lighting and heritage façades. Batch 2 art installed; awaiting visual approval. |
+| Chinatown (11, Lv38) | 2,400 × 492 | D (applied) | 2,400 × 492 | 2,400 × 1,800 | Buddha Tooth Relic Temple; People’s Park Complex | Heritage exploration with optional patrols; retain stamps and transfer landings. Batch 2 art installed; awaiting visual approval. |
+| Outram Park (12, Lv42) | 3,200 × 492 | B (applied) | 3,200 × 492 | 3,200 × 1,800 | Singapore General Hospital; Police Cantonment Complex; Pearl’s Hill City Park | Medical-themed combat/interchange; hillside greenery; retain shops and stamps. |
+| HarbourFront NEL (13, Lv50) | 2,400 × 492 | D (applied) | 2,400 × 492 | 2,400 × 1,800 | VivoCity; HarbourFront Centre | Safe NEL endpoint; preserve elevated entrance into CCL. |
+
+## CCL Sector 1 — Southern Coast
+
+| Area (ID, entry Lv) | Current map L × upper | Current layout → target | Target map L × upper | Current art px → target art px | Landmarks/buildings (revamp) | Area notes |
+|---|---:|---|---:|---|---|---|
+| HarbourFront CCL (33, Lv50) | 4,000 × 624 | C (applied) | 4,000 × 624 | 4,000 × 2,400 → 4,000 × 2,400 | VivoCity; HarbourFront Centre; Singapore Cable Car | Tourism and harbour combat; cable cars above waterfront; separate NEL map. Evening waterfront provisional artwork; landmark height too large. |
+| Keppel (34, Lv52) | 4,000 × 468 | A (applied) | 4,000 × 468 | 4,000 × 1,800 → 4,000 × 1,800 | Keppel Distripark; Singapore Art Museum at Tanjong Pagar Distripark; Church of St Teresa | Port and freight combat; cranes, warehouses and heritage architecture. New artwork pending; temporary resized legacy art. |
+| Telok Blangah (35, Lv54) | 4,000 × 624 | C (applied) | 4,000 × 624 | 4,000 × 2,400 → 4,000 × 2,400 | Henderson Waves; Alkaff Mansion; Telok Blangah Hill Park | Hillside forest combat; elevated bridge, canopy and mansion. Provisional artwork; hillside landmarks too high. |
+| Labrador Park (29, Lv56) | 4,000 × 468 | A (applied) | 4,000 × 468 | 4,000 × 1,800 → 4,000 × 1,800 | Dragon's Teeth Gate; Berlayer Creek; Fort Labrador | Coastal combat; mangrove boardwalk and fort. Pilot geometry done; art refresh pending. |
+| Pasir Panjang (36, Lv58) | 4,000 × 468 | A (applied) | 4,000 × 468 | 4,000 × 1,800 → 4,000 × 1,800 | Pasir Panjang Food Centre; Reflections at Bukit Chandu; Pasir Panjang Wholesale Centre | Wholesale-market combat; produce warehouses and heritage greenery. New artwork pending; temporary resized legacy art. |
+
+## CCL Sector 2 — Heritage, Research and Education
+
+| Area (ID, entry Lv) | Current map L × upper | Current layout → target | Target map L × upper | Current art px → target art px | Landmarks/buildings (revamp) | Area notes |
+|---|---:|---|---:|---|---|---|
+| Haw Par Villa (28, Lv60) | 4,140 × 468 | Legacy → A | 4,000 × 468 | 4,140 × 1,800 → 4,000 × 1,800 | Entrance arch; Ten Courts of Hell complex; Mythological statue gardens | Mythology combat; ornate entrance, statues and temple-like structures. |
+| Kent Ridge (27, Lv62) | 4,013 × 468 | Legacy → C | 4,000 × 624 | 4,013 × 1,800 → 4,000 × 2,400 | NUS campus; National University Hospital; Kent Ridge Park | University and medical research combat; hillside campus. |
+| one-north (26, Lv64) | 4,000 × 624 | C (applied) | 4,000 × 624 | 4,000 × 2,400 → 4,000 × 2,400 | Fusionopolis; Biopolis; Mediapolis | Science/technology combat; tall research buildings. Pilot geometry done; art refresh pending. |
+| Buona Vista (25, Lv66) | 4,013 × 492 | Legacy → C | 4,000 × 656 | 4,013 × 1,800 → 4,000 × 2,400 | The Star Vista; Ministry of Education; Buona Vista MRT interchange | Interchange combat; protected shops. Correct old Rochester Park imagery to requested MRT scene. |
+| Holland Village (24, Lv68) | 3,900 × 468 | Legacy → B | 3,200 × 468 | 3,900 × 1,800 → 3,200 × 1,800 | Lorong Mambong shophouses; Holland Village Market and Food Centre; Holland Village windmill motif | Cafe and shophouse combat; add windmill as decorative motif, not literal landmark. |
+| Botanic Gardens (23, Lv70) | 4,125 × 492 | Legacy → A | 4,000 × 492 | 4,125 × 1,800 → 4,000 × 1,800 | National Orchid Garden; Bandstand; Swan Lake | Garden combat/interchange; protected shops, orchids, gazebo and lake. |
+
+## CCL Sector 3 — Residential and Industrial Heartlands
+
+| Area (ID, entry Lv) | Current map L × upper | Current layout → target | Target map L × upper | Current art px → target art px | Landmarks/buildings (revamp) | Area notes |
+|---|---:|---|---:|---|---|---|
+| Bishan (21, Lv72) | 4,125 × 492 | Legacy → A | 4,000 × 492 | 4,125 × 1,800 → 4,000 × 1,800 | Junction 8; Bishan Stadium; Bishan–Ang Mo Kio Park | Sports and park combat/interchange; protected shops. |
+| Lorong Chuan (37, Lv74) | 4,088 × 468 | Legacy → B | 3,200 × 468 | 4,088 × 1,800 → 3,200 × 1,800 | New Tech Park / NTP+; Australian International School; St Gabriel's Primary School | School/business park combat; replace low-resolution first-pass art. |
+| Serangoon CCL (38, Lv76) | 4,125 × 492 | Legacy → C | 4,000 × 656 | 4,125 × 1,800 → 4,000 × 2,400 | NEX; Serangoon MRT interchange; Serangoon Central HDB estate | Separate CCL shopping combat district; protected shops; clearly depict MRT entrance. |
+| Tai Seng (39, Lv78) | 4,238 × 468 | Legacy → C | 4,000 × 624 | 4,238 × 1,800 → 4,000 × 2,400 | 18 Tai Seng; BreadTalk IHQ building; Paya Lebar iPark | Industrial combat; office/warehouse façades; replace low-resolution first-pass art. |
+| MacPherson (20, Lv80) | 4,200 × 492 | Legacy → B | 3,200 × 492 | 4,200 × 1,800 → 3,200 × 1,800 | Circuit Road HDB estate; Circuit Road Food Centre; MacPherson industrial workshops | Older HDB/industrial combat; protected shops, market and workshops. |
+| Paya Lebar (19, Lv82) | 4,313 × 492 | Legacy → C | 4,000 × 656 | 4,313 × 1,800 → 4,000 × 2,400 | Paya Lebar Quarter; Paya Lebar Square; SingPost Centre | Commercial/logistics combat; protected shops; make all three complexes recognisable. |
+
+## Rollout status
+
+Geometry applied: nineteen maps. Thirteen NEL new-style panoramas and two provisional CCL panoramas installed. Hougang Village protected. Sector 1 needs three fresh art replacements and two scale/likeness refinements; Sectors 2–3 still need all twelve art replacements and eleven geometry conversions. Hougang Village remains unchanged. Current CCL sectors 4 and 5 are not playable and are excluded here. Do not change existing map levels, progression, bosses, quotas, saves, item counts, or unaffected maps during revamp work.
+
+## Reusable map background generation and implementation prompt
+
+Use PenPen RPG v30.7.1 (or the latest verified version supplied) and the attached master map revamp specification as the authoritative design brief. Apply changes ONLY to the map(s) I explicitly name.
+
+Visual reference: use the original approved Punggol Coast image (`docs/art-reference/punggol-coast-approved.png`) as the primary art-style reference. Generate a single standalone semi-realistic, painterly anime environment illustration per map. Maintain natural daylight or appropriate area-specific lighting, realistic shadows, refined architectural materials, detailed natural vegetation, subtle atmospheric depth and crisp fine detail. Avoid thick cartoon outlines, overly saturated toy-like buildings, generic architecture with labels, photographic collages and promotional boards.
+
+Research real-world architectural reference photos for each designated landmark. Reproduce recognisable building silhouettes, façade features, roof forms, materials, colours and distinctive structures. Artistic compression of distances is allowed to fit the map; do not invent major structures as if they are real. Respect explicit artistic motifs such as the Holland Village windmill.
+
+Use the assigned template: A 4000×1800, B 3200×1800, C 4000×2400, D 2400×1800. Three major landmarks for A/B/C, two for D, evenly distributed across a continuous scene. Use exact runtime length and background height, not the old 0.75 design-length conversion. Check actual platform spacing/height; aim for tallest main attraction ≈ highest platform + 1.5 platform spacings, with natural proportions and no forced stretching. Provide interesting upper scenery and sky/clouds, with no blank canvas. Align the street/curb at the ground edge. Use strict side-scrolling composition, not aerial or extreme perspective; no repeating landmarks, tiled backgrounds, visible panel seams, baked-in platforms, characters, monsters, NPCs, UI, captions, damage numbers, promotional text or borders. Real-world building signage is allowed.
+
+Generate at the highest available native resolution and matching aspect ratio, preferably individually rather than in a multi-map sheet. Preserve the original source. Use proportional high-quality resampling only if needed, mild sharpening where beneficial and visually validated WebP lossy quality 88, method 6 for panoramas (thumbnails Q85). Upscaling does not create native detail. Keep the panorama world-anchored with the same camera transform as terrain; no independent horizontal or vertical parallax. Keep normal camera scrolling. Update the thumbnail and any map-specific loading artwork where used.
+
+For implementation, preserve stable map IDs, route and campaign levels, all mobs/bosses and stats, quotas, shop/portal/stamp reachability, loot/collectible slot counts and save compatibility. If changing dimensions, use the new exact-size framework and a one-time compatible position migration with backup; never reset previous progression or access. Preserve unique layouts and protected safe zones. Do not modify Hougang Village or unrequested maps. Keep existing optimizations, cache limits and Windows BAT launcher. Before packaging, compare full panorama and street/upper-platform camera-scale crops at left, centre and right, check landmark height/likeness, ground alignment, image quality, map edges and jump/mobility headroom; verify reachability and existing/new regression tests, manifest hashes and patch overlay if applicable. Provide actual results, disclose deviations or untested behavior, and include updated documentation and the launcher in every ZIP. No public deployment unless requested.

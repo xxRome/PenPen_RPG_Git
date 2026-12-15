@@ -1,0 +1,312 @@
+{
+  "0": {
+    "name": "Hougang Village",
+    "length": 4005,
+    "population": 0,
+    "coins": 56,
+    "chests": 1,
+    "stamps": 3,
+    "elite": 0,
+    "hash": "82bc9c1a426657cc0ad2b13e733661d8513041b255326483ea1081ce3bfc94a3"
+  },
+  "1": {
+    "name": "Hougang Central",
+    "length": 3188,
+    "population": 43,
+    "coins": 65,
+    "chests": 2,
+    "stamps": 0,
+    "elite": 1,
+    "hash": "7ce4a0283cfebdf1a529083ad87a41d3815b9fd355cd1c947dbc6764de354f78"
+  },
+  "2": {
+    "name": "Sengkang",
+    "length": 4320,
+    "population": 63,
+    "coins": 85,
+    "chests": 2,
+    "stamps": 0,
+    "elite": 2,
+    "hash": "2e53b790a9b23256001f2edcb943258514bf9e14a1a20c4c2104159331aa5ba6"
+  },
+  "3": {
+    "name": "Punggol",
+    "length": 3728,
+    "population": 55,
+    "coins": 78,
+    "chests": 2,
+    "stamps": 0,
+    "elite": 1,
+    "hash": "f084cd0cd508716c47e1a60320e7f2dd9130bf21f6ac31fe70ca1699fc2944f5"
+  },
+  "4": {
+    "name": "Serangoon",
+    "length": 2355,
+    "population": 0,
+    "coins": 32,
+    "chests": 1,
+    "stamps": 3,
+    "elite": 0,
+    "hash": "1af673de54ae177ccb34c461b0b553bf92d02c240a05f265c071ea7efc3dd98f"
+  },
+  "5": {
+    "name": "Little India",
+    "length": 2415,
+    "population": 17,
+    "coins": 32,
+    "chests": 1,
+    "stamps": 3,
+    "elite": 0,
+    "hash": "362afc249a5be8c54004c0c4561efe0e12993c0203a649274bd659a590392761"
+  },
+  "6": {
+    "name": "Dhoby Ghaut",
+    "length": 2903,
+    "population": 0,
+    "coins": 40,
+    "chests": 1,
+    "stamps": 3,
+    "elite": 0,
+    "hash": "1cd2f7e51076ffc6f80a05a314d4992dba705dd99357a86b80e6109bdeee79c3"
+  },
+  "7": {
+    "name": "Clarke Quay",
+    "length": 3525,
+    "population": 67,
+    "coins": 74,
+    "chests": 2,
+    "stamps": 0,
+    "elite": 2,
+    "hash": "5e30b9a1b21645a86316cef512472fd6d18ddb8f0805f99ea327aeda94227276"
+  },
+  "8": {
+    "name": "Buangkok",
+    "length": 2738,
+    "population": 30,
+    "coins": 54,
+    "chests": 4,
+    "stamps": 0,
+    "elite": 2,
+    "hash": "dbe212ce07226b8de6a5d4891dc65b3b3f72ef8c474b603edc1b110e4c36d7f0"
+  },
+  "9": {
+    "name": "Punggol Coast",
+    "length": 3360,
+    "population": 45,
+    "coins": 66,
+    "chests": 4,
+    "stamps": 0,
+    "elite": 1,
+    "hash": "f53fe2e79e84afb7406125914714075b1e1610687a1f513ecb9ca49f4f6472ed"
+  },
+  "10": {
+    "name": "Boon Keng",
+    "length": 3263,
+    "population": 60,
+    "coins": 63,
+    "chests": 2,
+    "stamps": 0,
+    "elite": 1,
+    "hash": "a752d563184e00a0cd05ee00acedc9dd6c7a44022add1040a32bf00f9342184b"
+  },
+  "11": {
+    "name": "Chinatown",
+    "length": 2670,
+    "population": 17,
+    "coins": 38,
+    "chests": 1,
+    "stamps": 3,
+    "elite": 0,
+    "hash": "6c6983c9e7354d0c196a8ea3b96cdbeb6baa21720c87c44bde744a82c7972b46"
+  },
+  "12": {
+    "name": "Outram Park",
+    "length": 2730,
+    "population": 76,
+    "coins": 38,
+    "chests": 1,
+    "stamps": 3,
+    "elite": 4,
+    "hash": "8c2942b7e637f9008f796ace3d715c2aa407b296b47266e0b81c911cd5ebfbb7"
+  },
+  "13": {
+    "name": "HarbourFront",
+    "length": 2468,
+    "population": 0,
+    "coins": 34,
+    "chests": 1,
+    "stamps": 3,
+    "elite": 0,
+    "hash": "2e873f3c667605fa72c0b6b2e5b97ba92c5d387ab0e3259b1a082b547c7f627a"
+  },
+  "19": {
+    "name": "Paya Lebar",
+    "length": 4313,
+    "population": 84,
+    "coins": 53,
+    "chests": 1,
+    "stamps": 0,
+    "elite": 2,
+    "hash": "27e091ecffc8e5403932720c6f24620b50ba603238555b4e164d5770f673a15a"
+  },
+  "20": {
+    "name": "MacPherson",
+    "length": 4200,
+    "population": 82,
+    "coins": 52,
+    "chests": 1,
+    "stamps": 0,
+    "elite": 2,
+    "hash": "87c3ae8799bddb5097aad01772dd96380b0309aec77bdcd8f8fd89acc32984af"
+  },
+  "21": {
+    "name": "Bishan",
+    "length": 4125,
+    "population": 76,
+    "coins": 53,
+    "chests": 1,
+    "stamps": 0,
+    "elite": 2,
+    "hash": "2260fcc12f84a32621f5c7ac330332489f64c68f019512fb387cb3832862a631"
+  },
+  "23": {
+    "name": "Botanic Gardens",
+    "length": 4125,
+    "population": 74,
+    "coins": 52,
+    "chests": 1,
+    "stamps": 0,
+    "elite": 2,
+    "hash": "d07857ebc83d6692441e805996ac6377934a96da7945b435e7b1621086354cad"
+  },
+  "24": {
+    "name": "Holland Village",
+    "length": 3900,
+    "population": 72,
+    "coins": 60,
+    "chests": 2,
+    "stamps": 0,
+    "elite": 1,
+    "hash": "bf52a65d488cff415cb959f1ffba1273d3fe687ccbc107c0f922c691907d7b2b"
+  },
+  "25": {
+    "name": "Buona Vista",
+    "length": 4013,
+    "population": 66,
+    "coins": 52,
+    "chests": 1,
+    "stamps": 0,
+    "elite": 2,
+    "hash": "bc468e8a89d5f932d224434527f8cda2fe9622e6db191560d40d64a39c2db601"
+  },
+  "26": {
+    "name": "one-north",
+    "length": 4110,
+    "population": 70,
+    "coins": 64,
+    "chests": 2,
+    "stamps": 0,
+    "elite": 1,
+    "hash": "3857703bd8dbf997b20a709fb7c95ec5174e7ea301fd0676b1629bb710c3fe3b"
+  },
+  "27": {
+    "name": "Kent Ridge",
+    "length": 4013,
+    "population": 68,
+    "coins": 70,
+    "chests": 2,
+    "stamps": 0,
+    "elite": 2,
+    "hash": "6aef672cec9c479470ce0d182b4fa6b215b69f74850c1a76a5a7d91808c3ad3e"
+  },
+  "28": {
+    "name": "Haw Par Villa",
+    "length": 4140,
+    "population": 66,
+    "coins": 67,
+    "chests": 2,
+    "stamps": 0,
+    "elite": 1,
+    "hash": "54fdb2836a5d2532fb9a79b3d6b40ef10dbbd06866bbeadf5742af3b8b08859e"
+  },
+  "29": {
+    "name": "Labrador Park",
+    "length": 4238,
+    "population": 60,
+    "coins": 70,
+    "chests": 2,
+    "stamps": 0,
+    "elite": 1,
+    "hash": "e1fbd0732182e29b010ebc02ebaa304a4f1bf7a3f627dfbf7eb2e2c2c23f0eac"
+  },
+  "33": {
+    "name": "HarbourFront CCL",
+    "length": 3750,
+    "population": 52,
+    "coins": 63,
+    "chests": 2,
+    "stamps": 0,
+    "elite": 2,
+    "hash": "609a94d11ed09a17c70ecf4f20ae15b283b6f806d5dae9e667cc00bc50f1f253"
+  },
+  "34": {
+    "name": "Keppel",
+    "length": 3900,
+    "population": 54,
+    "coins": 64,
+    "chests": 2,
+    "stamps": 0,
+    "elite": 1,
+    "hash": "f814e88f346c2091d6d2c031c6756d2ab8eb56113bba0b7452bd778e3b628247"
+  },
+  "35": {
+    "name": "Telok Blangah",
+    "length": 3825,
+    "population": 56,
+    "coins": 57,
+    "chests": 2,
+    "stamps": 0,
+    "elite": 1,
+    "hash": "56b2675f64058348d9939e6d0aafa43b4f4c65a572b15fe860f34e9622d8b523"
+  },
+  "36": {
+    "name": "Pasir Panjang",
+    "length": 4050,
+    "population": 62,
+    "coins": 64,
+    "chests": 2,
+    "stamps": 0,
+    "elite": 1,
+    "hash": "acda606c04a37dbaf89b3a1e32e9a08c6365b716db19551b62af83aecce4d75f"
+  },
+  "37": {
+    "name": "Lorong Chuan",
+    "length": 4088,
+    "population": 76,
+    "coins": 64,
+    "chests": 2,
+    "stamps": 0,
+    "elite": 1,
+    "hash": "e61d8a124d967668a90f4660b724ae9889e8a7102a8df48acf3196bfd46b3aef"
+  },
+  "38": {
+    "name": "Serangoon CCL",
+    "length": 4125,
+    "population": 78,
+    "coins": 52,
+    "chests": 1,
+    "stamps": 0,
+    "elite": 2,
+    "hash": "da1c35451ef5ee1e989a6cda3bb50fc45169639cc712bb5c18db167d68075fa4"
+  },
+  "39": {
+    "name": "Tai Seng",
+    "length": 4238,
+    "population": 80,
+    "coins": 69,
+    "chests": 2,
+    "stamps": 0,
+    "elite": 1,
+    "hash": "cf4cac2f6a82eea1408d368deacf047495ebd9f661fc1bc17be727d4a92b29f4"
+  }
+}

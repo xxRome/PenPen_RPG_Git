@@ -58,16 +58,16 @@ test('off-screen chest effects are culled while visible and near-edge effects re
   assert.ok(sample(850)[0]>empty[0])
   assert.ok(sample(1850)[0]>empty[0])
 })
-test('v29.1 non-CCL assets stay byte-identical; only obsolete CCL artwork and rebuilt Labrador art may change',()=>{
+test('v29.1 non-CCL assets stay byte-identical; retired and rebuilt CCL panoramas may change',()=>{
   const base=new URL('../',import.meta.url)
   const manifest=JSON.parse(readFileSync(new URL('docs/MANIFEST_v29.1.json',base),'utf8'))
-  const retired=['bras','esplanade','promenade','stadium','dakota','paya','macpherson','bishan','caldecott','botanic','holland','buona','onenorth','kent','hawpar','cantonment','marina','bayfront']
+  const retired=['bras','esplanade','promenade','stadium','dakota','caldecott','cantonment','marina','bayfront']
   const assets=manifest.files.filter(f=>f.path.startsWith('dist/assets/'))
   assert.equal(assets.length,280)
   for(const f of assets){
     const key=f.path.split('/').at(-1).replace(/(?:-panorama)?\.webp$/,'').replace(/[1-5]$/,'')
-    const inactive=/^dist\/assets\/(maps|enemies)\//.test(f.path)&&retired.includes(key)
-    const changed=f.path==='dist/assets/maps/panoramas/labrador-panorama.webp'||f.path==='dist/assets/maps/thumbnails/labrador.webp'
+    const inactive=/^dist\/assets\/(maps|enemies)\//.test(f.path)&&retired.includes(key)&&f.path!=='dist/assets/enemies/stadium1.webp'
+    const changed=(f.path.startsWith('dist/assets/maps/panoramas/')&&['labrador','hawpar','kent','onenorth','buona','holland','botanic','bishan','macpherson','paya'].includes(key))||(/^dist\/assets\/maps\//.test(f.path)&&['coast','little','labrador','onenorth','punggol','sengkang','buangkok','central','serangoon','boonkeng','dhoby','quay','chinatown','outram','harbour','hawpar','kent','buona','holland','botanic','bishan','lorong','serangoon-cc','taiseng','macpherson','paya'].includes(key))
     if(inactive){assert.throws(()=>readFileSync(new URL(f.path,base)),{code:'ENOENT'});continue}
     if(changed)continue
     const buf=readFileSync(new URL(f.path,base))

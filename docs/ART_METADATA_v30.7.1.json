@@ -1,0 +1,50 @@
+[
+  {
+    "key": "dhoby",
+    "native": [
+      1672,
+      941
+    ],
+    "target": [
+      3200,
+      1800
+    ],
+    "sourceSHA256": "64e759d73e17d398e43b3888fa901bae3c2a525d7ffe08bbcdc346472ea3aa59",
+    "estimatedTallestWorldHeight": 782,
+    "targetHeight": 738,
+    "bytes": 859950,
+    "format": "WebP Q88 method 6"
+  },
+  {
+    "key": "outram",
+    "native": [
+      1672,
+      941
+    ],
+    "target": [
+      3200,
+      1800
+    ],
+    "sourceSHA256": "9288cddfe19a637153ee97e5d22f8663f249da2f7722c5e700dc752b763d89fd",
+    "estimatedTallestWorldHeight": 863,
+    "targetHeight": 738,
+    "bytes": 919056,
+    "format": "WebP Q88 method 6"
+  },
+  {
+    "key": "harbour",
+    "native": [
+      1448,
+      1086
+    ],
+    "target": [
+      2400,
+      1800
+    ],
+    "sourceSHA256": "6e11158b003d83737407656956bcc07359bfe96d5f12cc87b586e41d98e25eb8",
+    "estimatedTallestWorldHeight": 734,
+    "targetHeight": 738,
+    "bytes": 642844,
+    "format": "WebP Q88 method 6"
+  }
+]

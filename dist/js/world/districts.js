@@ -49,7 +49,13 @@ export function district(z){
   const {bg,length,town}=z
   const map={platforms:[],stamps:[],spawns:[],coins:[],chests:[]}
   const {platforms,stamps,spawns,coins,chests}=map
-  const rows=z.platformRows??(town?[[6,48,52,94],[8,47,53,92],[10,46,54,90]]:routes[patterns[bg]])
+  let rows=z.platformRows??(town?[[6,48,52,94],[8,47,53,92],[10,46,54,90]]:routes[patterns[bg]])
+  if(z.platformLevels!=null){
+    rows=rows.slice(0,z.platformLevels)
+    // The tall pilot gains a centred, reachable fourth ledge. Keep all
+    // other row patterns and terrain style distinct.
+    while(rows.length<z.platformLevels)rows.push([30,70])
+  }
   for(const [level,row] of rows.entries()){
     for(let j=0;j<row.length;j+=2){
       const flip=!town&&length%2===1
@@ -77,8 +83,32 @@ export function district(z){
       chests.push({x:lane.x+45,y:lane.y})
       lane.x+=142;lane.w-=142
     }
-    fillLanes(spawns,lanes,count-ground,z.campaign?Math.min(...lanes.map(p=>p.y)):-624)
+    fillLanes(spawns,lanes,count-ground,z.campaign||z.mapSize?Math.min(...lanes.map(p=>p.y)):-624)
     for(let x=740;x<length-500;x+=480)for(const dx of [-55,0,55])coins.push({x:x+dx,y:dx?-58:-80})
+  }
+  if(z.eliteSlots){
+    // Retain elite slot identities as well as population across geometry changes.
+    const elites=new Set(z.eliteSlots)
+    spawns.forEach((spawn,i)=>{spawn.elite=elites.has(i)})
+  }else if(z.mapSize&&!town){
+    // Preserve the single elite budget of the pilot hunting maps.
+    let eliteSeen=false
+    for(const spawn of spawns)if(spawn.elite){if(eliteSeen)spawn.elite=false;eliteSeen=true}
+  }
+  if(z.coinCount!=null&&coins.length!==z.coinCount){
+    // Keep the saved coin-slot namespace unchanged, even when platform rows
+    // change. A deterministic, evenly distributed sample of the new route
+    // retains every collectible ID without granting extra rewards.
+    const candidates=[...coins]
+    if(candidates.length<z.coinCount){
+      const extra=z.coinCount-candidates.length
+      const lanes=platforms.filter(p=>p.w>160)
+      for(let i=0;i<extra;i++){
+        const p=lanes[i%lanes.length],fraction=(Math.floor(i/lanes.length)+1)/(Math.ceil(extra/lanes.length)+1)
+        candidates.push({x:Math.round(p.x+40+(p.w-80)*fraction),y:p.y-82})
+      }
+    }
+    coins.splice(0,coins.length,...Array.from({length:z.coinCount},(_,i)=>candidates[Math.floor(i*candidates.length/z.coinCount)]))
   }
   return map
 }

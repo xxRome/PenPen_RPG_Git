@@ -233,91 +233,643 @@ export const circleAreas=Object.freeze([
       0,
       0
     ]
+  },
+  {
+    "id": 28,
+    "name": "Haw Par Villa",
+    "code": "CC25",
+    "level": 60,
+    "sector": 2,
+    "bg": "hawpar",
+    "length": 5520,
+    "theme": "heritage",
+    "quota": 24,
+    "population": 66,
+    "hp": 85000,
+    "bossHP": 760000,
+    "species": [
+      "Mythic Tiger Spirit",
+      "Stone Guardian"
+    ],
+    "boss": "Jade Tiger King",
+    "landmarks": [
+      "Entrance arch",
+      "Ten Courts of Hell complex",
+      "Mythological statue gardens"
+    ],
+    "rows": [
+      [
+        7,
+        41,
+        54,
+        94
+      ],
+      [
+        14,
+        46,
+        58,
+        87
+      ],
+      [
+        24,
+        76
+      ]
+    ],
+    "styles": [
+      0,
+      1
+    ],
+    "skins": [
+      "hawpar1",
+      "hawpar3"
+    ],
+    "guardian": "hawpar5"
+  },
+  {
+    "id": 27,
+    "name": "Kent Ridge",
+    "code": "CC24",
+    "level": 62,
+    "sector": 2,
+    "bg": "kent",
+    "length": 5350,
+    "theme": "campus",
+    "quota": 24,
+    "population": 68,
+    "hp": 115000,
+    "bossHP": 1080000,
+    "species": [
+      "Flying Textbook",
+      "Lab Bot"
+    ],
+    "boss": "Professor Acorn",
+    "landmarks": [
+      "NUS campus",
+      "National University Hospital",
+      "Kent Ridge Park"
+    ],
+    "rows": [
+      [
+        8,
+        38,
+        49,
+        91
+      ],
+      [
+        12,
+        81
+      ],
+      [
+        7,
+        43,
+        58,
+        94
+      ]
+    ],
+    "styles": [
+      2,
+      0
+    ],
+    "skins": [
+      "kent1",
+      "kent3"
+    ],
+    "guardian": "kent5"
+  },
+  {
+    "id": 26,
+    "name": "one-north",
+    "code": "CC23",
+    "level": 64,
+    "sector": 2,
+    "bg": "onenorth",
+    "length": 5480,
+    "theme": "digital",
+    "quota": 24,
+    "population": 70,
+    "hp": 133000,
+    "bossHP": 1240000,
+    "species": [
+      "Prototype Robot",
+      "Research Drone"
+    ],
+    "boss": "Circuit Sovereign",
+    "landmarks": [
+      "Fusionopolis",
+      "Biopolis",
+      "Mediapolis"
+    ],
+    "rows": [
+      [
+        6,
+        39,
+        51,
+        94
+      ],
+      [
+        14,
+        47,
+        59,
+        86
+      ],
+      [
+        24,
+        78
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "onenorth1",
+      "onenorth3"
+    ],
+    "guardian": "onenorth5"
+  },
+  {
+    "id": 25,
+    "name": "Buona Vista",
+    "code": "CC22",
+    "level": 66,
+    "sector": 2,
+    "bg": "buona",
+    "length": 5350,
+    "theme": "plaza",
+    "quota": 24,
+    "population": 66,
+    "hp": 150000,
+    "bossHP": 1410000,
+    "species": [
+      "Microphone Mimic",
+      "Flying Books"
+    ],
+    "boss": "Concert Maestro",
+    "landmarks": [
+      "The Star Vista",
+      "Ministry of Education",
+      "Buona Vista MRT interchange"
+    ],
+    "rows": [
+      [
+        6,
+        46,
+        54,
+        94
+      ],
+      [
+        9,
+        44,
+        56,
+        91
+      ],
+      [
+        13,
+        47,
+        53,
+        87
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "buona1",
+      "buona3"
+    ],
+    "guardian": "buona5",
+    "town": true
+  },
+  {
+    "id": 24,
+    "name": "Holland Village",
+    "code": "CC21",
+    "level": 68,
+    "sector": 2,
+    "bg": "holland",
+    "length": 5200,
+    "theme": "bazaar",
+    "quota": 24,
+    "population": 72,
+    "hp": 170000,
+    "bossHP": 1600000,
+    "species": [
+      "Espresso Slime",
+      "Cafe Cat"
+    ],
+    "boss": "Barista Bear",
+    "landmarks": [
+      "Lorong Mambong shophouses",
+      "Holland Village Market and Food Centre",
+      "Holland Village windmill motif"
+    ],
+    "rows": [
+      [
+        7,
+        34,
+        42,
+        67,
+        75,
+        94
+      ],
+      [
+        14,
+        45,
+        55,
+        86
+      ],
+      [
+        24,
+        77
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "holland1",
+      "holland3"
+    ],
+    "guardian": "holland5"
+  },
+  {
+    "id": 23,
+    "name": "Botanic Gardens",
+    "code": "CC19",
+    "level": 70,
+    "sector": 2,
+    "bg": "botanic",
+    "length": 5500,
+    "theme": "garden",
+    "quota": 24,
+    "population": 74,
+    "hp": 195000,
+    "bossHP": 1850000,
+    "species": [
+      "Orchid Wisp",
+      "Garden Monitor Lizard"
+    ],
+    "boss": "Orchid Empress",
+    "landmarks": [
+      "National Orchid Garden",
+      "Bandstand",
+      "Swan Lake"
+    ],
+    "rows": [
+      [
+        6,
+        43,
+        56,
+        94
+      ],
+      [
+        10,
+        46,
+        54,
+        90
+      ],
+      [
+        14,
+        48,
+        52,
+        86
+      ]
+    ],
+    "styles": [
+      2,
+      0
+    ],
+    "skins": [
+      "botanic1",
+      "botanic3"
+    ],
+    "guardian": "botanic5",
+    "town": true
+  },
+  {
+    "id": 21,
+    "name": "Bishan",
+    "code": "CC15",
+    "level": 72,
+    "sector": 3,
+    "bg": "bishan",
+    "length": 5500,
+    "theme": "park",
+    "quota": 24,
+    "population": 76,
+    "hp": 220000,
+    "bossHP": 2100000,
+    "species": [
+      "Football Mimic",
+      "Park Otter"
+    ],
+    "boss": "Riverside Striker",
+    "landmarks": [
+      "Junction 8",
+      "Bishan Stadium",
+      "Bishan–Ang Mo Kio Park"
+    ],
+    "rows": [
+      [
+        6,
+        43,
+        55,
+        94
+      ],
+      [
+        10,
+        46,
+        54,
+        90
+      ],
+      [
+        14,
+        48,
+        52,
+        86
+      ]
+    ],
+    "styles": [
+      0,
+      1
+    ],
+    "skins": [
+      "stadium1",
+      "bishan3"
+    ],
+    "guardian": "bishan5",
+    "town": true
+  },
+  {
+    "id": 37,
+    "name": "Lorong Chuan",
+    "code": "CC14",
+    "level": 74,
+    "sector": 3,
+    "bg": "lorong",
+    "length": 5450,
+    "theme": "campus",
+    "quota": 24,
+    "population": 76,
+    "hp": 240000,
+    "bossHP": 2320000,
+    "species": [
+      "Schoolbag Mimic",
+      "Rogue Office Bot"
+    ],
+    "boss": "Tech Park Titan",
+    "landmarks": [
+      "New Tech Park / NTP+",
+      "Australian International School",
+      "St Gabriel's Primary School"
+    ],
+    "rows": [
+      [
+        7,
+        36,
+        44,
+        69,
+        77,
+        94
+      ],
+      [
+        14,
+        46,
+        56,
+        88
+      ],
+      [
+        24,
+        78
+      ]
+    ],
+    "styles": [
+      1,
+      0
+    ],
+    "skins": [
+      "lorong1",
+      "lorong2"
+    ],
+    "guardian": "lorong5"
+  },
+  {
+    "id": 38,
+    "name": "Serangoon CCL",
+    "code": "CC13",
+    "level": 76,
+    "sector": 3,
+    "bg": "serangoon-cc",
+    "length": 5500,
+    "theme": "mall",
+    "quota": 24,
+    "population": 78,
+    "hp": 270000,
+    "bossHP": 2560000,
+    "species": [
+      "Rogue Trolley",
+      "Shopping Bag Mimic"
+    ],
+    "boss": "NEX Mall Guardian",
+    "landmarks": [
+      "NEX",
+      "Serangoon MRT interchange",
+      "Serangoon Central HDB estate"
+    ],
+    "rows": [
+      [
+        6,
+        46,
+        54,
+        94
+      ],
+      [
+        10,
+        44,
+        56,
+        90
+      ],
+      [
+        14,
+        48,
+        52,
+        86
+      ]
+    ],
+    "styles": [
+      0,
+      1
+    ],
+    "skins": [
+      "trolley",
+      "serangoon-cc3"
+    ],
+    "guardian": "serangoon-cc5",
+    "town": true
+  },
+  {
+    "id": 39,
+    "name": "Tai Seng",
+    "code": "CC11",
+    "level": 78,
+    "sector": 3,
+    "bg": "taiseng",
+    "length": 5650,
+    "theme": "digital",
+    "quota": 24,
+    "population": 80,
+    "hp": 300000,
+    "bossHP": 2850000,
+    "species": [
+      "Industrial Robot",
+      "Mechanical Gear Sprite"
+    ],
+    "boss": "Factory Overseer",
+    "landmarks": [
+      "18 Tai Seng",
+      "BreadTalk IHQ building",
+      "Paya Lebar iPark"
+    ],
+    "rows": [
+      [
+        8,
+        42,
+        54,
+        94
+      ],
+      [
+        14,
+        47,
+        57,
+        87
+      ],
+      [
+        24,
+        77
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "taiseng1",
+      "taiseng3"
+    ],
+    "guardian": "taiseng5"
+  },
+  {
+    "id": 20,
+    "name": "MacPherson",
+    "code": "CC10",
+    "level": 80,
+    "sector": 3,
+    "bg": "macpherson",
+    "length": 5600,
+    "theme": "market",
+    "quota": 24,
+    "population": 82,
+    "hp": 340000,
+    "bossHP": 3250000,
+    "species": [
+      "Market Rat",
+      "Workshop Slime"
+    ],
+    "boss": "Circuit Road Mechanic",
+    "landmarks": [
+      "Circuit Road HDB estate",
+      "Circuit Road Food Centre",
+      "MacPherson industrial workshops"
+    ],
+    "rows": [
+      [
+        6,
+        44,
+        56,
+        94
+      ],
+      [
+        10,
+        46,
+        54,
+        90
+      ],
+      [
+        14,
+        48,
+        52,
+        86
+      ]
+    ],
+    "styles": [
+      1,
+      0
+    ],
+    "skins": [
+      "marketrat",
+      "macpherson3"
+    ],
+    "guardian": "macpherson5",
+    "town": true
+  },
+  {
+    "id": 19,
+    "name": "Paya Lebar",
+    "code": "CC9",
+    "level": 82,
+    "sector": 3,
+    "bg": "paya",
+    "length": 5750,
+    "theme": "plaza",
+    "quota": 24,
+    "population": 84,
+    "hp": 365000,
+    "bossHP": 3500000,
+    "species": [
+      "Parcel Mimic",
+      "Delivery Drone"
+    ],
+    "boss": "Postal Commander",
+    "landmarks": [
+      "Paya Lebar Quarter",
+      "Paya Lebar Square",
+      "SingPost Centre"
+    ],
+    "rows": [
+      [
+        7,
+        43,
+        55,
+        93
+      ],
+      [
+        11,
+        46,
+        54,
+        89
+      ],
+      [
+        15,
+        48,
+        52,
+        85
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "paya1",
+      "drone"
+    ],
+    "guardian": "paya5",
+    "town": true
   }
 ])
 export const futureSectors=Object.freeze([
-  {
-    "sector": 2,
-    "maps": [
-      {
-        "id": 28,
-        "name": "Haw Par Villa",
-        "code": "CC25",
-        "level": 60
-      },
-      {
-        "id": 27,
-        "name": "Kent Ridge",
-        "code": "CC24",
-        "level": 62
-      },
-      {
-        "id": 26,
-        "name": "one-north",
-        "code": "CC23",
-        "level": 64
-      },
-      {
-        "id": 25,
-        "name": "Buona Vista",
-        "code": "CC22",
-        "level": 66
-      },
-      {
-        "id": 24,
-        "name": "Holland Village",
-        "code": "CC21",
-        "level": 68
-      },
-      {
-        "id": 23,
-        "name": "Botanic Gardens",
-        "code": "CC19",
-        "level": 70
-      }
-    ]
-  },
-  {
-    "sector": 3,
-    "maps": [
-      {
-        "id": 21,
-        "name": "Bishan",
-        "code": "CC15",
-        "level": 72
-      },
-      {
-        "id": 37,
-        "name": "Lorong Chuan",
-        "code": "CC14",
-        "level": 74
-      },
-      {
-        "id": 38,
-        "name": "Serangoon CCL",
-        "code": "CC13",
-        "level": 76
-      },
-      {
-        "id": 39,
-        "name": "Tai Seng",
-        "code": "CC11",
-        "level": 78
-      },
-      {
-        "id": 20,
-        "name": "MacPherson",
-        "code": "CC10",
-        "level": 80
-      },
-      {
-        "id": 19,
-        "name": "Paya Lebar",
-        "code": "CC9",
-        "level": 82
-      }
-    ]
-  },
   {
     "sector": 4,
     "maps": [

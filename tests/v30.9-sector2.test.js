@@ -1,0 +1,62 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {stages,layout} from '../dist/js/core/data.js'
+import {circle,mapSizes} from '../dist/js/world/network.js'
+import {Adventure} from '../dist/js/core/game.js'
+import {blankStop} from '../dist/js/world/journey.js'
+import {streetPanorama} from '../dist/js/render/streets.js'
+import {artPath} from '../dist/js/core/asset-paths.js'
+const root=new URL('../',import.meta.url),read=p=>readFileSync(new URL(p,root)),sha=b=>createHash('sha256').update(b).digest('hex')
+const baseline=JSON.parse(read('docs/MAP_BASELINE_v30.8.json'))
+const batch={28:'A',27:'C',25:'C',24:'B',23:'A'},ids=Object.keys(batch).map(Number)
+const assetPaths=[...ids,26].flatMap(id=>[artPath.panorama(stages[id].bg),artPath.thumbnail(stages[id].bg)].map(p=>'dist/'+p))
+test('Sector 2 changes only five geometries and twelve artwork files against v30.8',()=>{
+ assert.deepEqual(Object.keys(stages),Object.keys(baseline))
+ assert.deepEqual(circle,[33,34,35,29,36,28,27,26,25,24,23,21,37,38,39,20,19])
+ for(const [id,p] of Object.entries(baseline))if(!(id in batch)&&![21,37,38,39,20,19].includes(+id))assert.equal(sha(JSON.stringify([stages[id],layout(+id)])),p.hash,p.name)
+ const manifest=JSON.parse(read('docs/MANIFEST_v30.8.json'))
+ const actual=manifest.files.filter(f=>f.path.startsWith('dist/')||f.path==='local_server.py'||f.path==='Play PenPen RPG.bat').filter(f=>![21,37,38,39,20,19].some(id=>[artPath.panorama(stages[id].bg),artPath.thumbnail(stages[id].bg)].map(p=>'dist/'+p).includes(f.path))).filter(f=>sha(read(f.path))!==f.sha256).map(f=>f.path).sort()
+ assert.deepEqual(actual,[...assetPaths,'dist/js/world/network.js','dist/js/world/journey.js','local_server.py'].sort())
+})
+test('Sector 2 exact templates preserve all combat, slot and route identities and reachable geometry',()=>{
+ for(const id of ids){const z=stages[id],m=layout(id),p=baseline[id],size=mapSizes[batch[id]]
+  assert.equal(z.length,size.length);assert.equal(z.backgroundHeight,size.height);assert.equal(z.mapSize,batch[id]);assert.equal(z.previousLength,p.length);assert.equal(z.cclRevampBatch,2)
+  assert.equal(Math.min(...m.platforms.map(q=>q.y)),-(z.town?164:156)*size.levels)
+  for(const [field,v] of Object.entries(p.zone)){if(['length','exits','nodes'].includes(field))continue;assert.deepEqual(z[field],v,`${z.name} ${field}`)}
+  assert.deepEqual(z.nodes.map(({x,...n})=>n),p.zone.nodes.map(({x,...n})=>n))
+  assert.deepEqual(z.exits,p.zone.exits.map(e=>({...e,x:e.step===1?z.length-176:e.x})))
+  for(const field of ['spawns','coins','chests','stamps'])assert.equal(m[field].length,p.map[field].length,`${z.name} ${field}`)
+  assert.deepEqual(m.spawns.flatMap((q,i)=>q.elite?[i]:[]),p.map.spawns.flatMap((q,i)=>q.elite?[i]:[]))
+  for(const q of [...m.spawns,...m.chests,...m.stamps,...z.nodes,...z.exits])assert.ok(q.y===0||m.platforms.some(t=>t.y===q.y&&t.x<=q.x&&q.x<=t.x+t.w),`${z.name} unsupported ${JSON.stringify(q)}`)
+  for(const q of m.platforms){assert.ok(q.x>=0&&q.x+q.w<=z.length&&q.w>0);if(q.y<-(z.town?164:156))assert.ok(m.platforms.some(t=>t.y===q.y+(z.town?164:156)&&Math.min(t.x+t.w,q.x+q.w)>Math.max(t.x,q.x)),`${z.name} isolated platform`)}
+  for(const q of m.spawns)assert.ok(q.left>=0&&q.right<=z.length&&q.left<=q.x&&q.x<=q.right)
+  assert.equal(new Set(m.coins.map(q=>`${q.x},${q.y}`)).size,m.coins.length)
+  for(const q of m.coins)assert.ok(q.x>=0&&q.x<=z.length&&q.y<=0)
+ }
+})
+test('old CCL positions scale exactly once even without earlier pilot and NEL markers',()=>{
+ for(const id of ids)for(const older of [false,true]){const z=stages[id],p=baseline[id],old=structuredClone(new Adventure(null).s);delete old.cclRevampBatch2Version
+  if(older)for(const key of ['mapGeometryVersion','nelRevampVersion','nelRevampBatch2Version','nelRevampBatch3Version','cclRevampBatch1Version'])delete old[key]
+  Object.assign(old,{stage:id,x:p.length-100,y:-468,level:84,tuna:1234,cleared:[0,1],found:[0,p.coins-1],opened:[0],respawns:{0:2},bossCleared:true,bossRespawn:100,bossHP:null,stops:{13:{...blankStop(),stamps:[0,1,2]},29:{...blankStop(),bossCleared:true,bossRespawn:77}}})
+  const before=structuredClone(old),s=new Adventure(old).s,expected=Math.round((p.length-100)*z.length/p.length)
+  assert.equal(s.x,expected);assert.equal(s.y,0);assert.equal(s.cclRevampBatch2Version,1);assert.equal(s.mapGeometryVersion,1);assert.equal(s.tuna,1234)
+  for(const key of ['cleared','found','opened','respawns','bossCleared','bossRespawn'])assert.deepEqual(s[key],before[key])
+  assert.deepEqual(s.stops[13].stamps,[0,1,2]);assert.equal(s.stops[29].bossRespawn,77);assert.equal(new Adventure(structuredClone(s)).s.x,expected)
+ }
+})
+test('unaffected maps and new games do not rescale on the new CCL migration',()=>{
+ const g=new Adventure(null);assert.equal(g.s.cclRevampBatch2Version,1);assert.equal(g.s.x,405)
+ for(const id of Object.keys(baseline).map(Number).filter(id=>!ids.includes(id))){const old=structuredClone(g.s);delete old.cclRevampBatch2Version;Object.assign(old,{stage:id,x:1000,y:-156,level:84});const restored=new Adventure(old).s;assert.equal(restored.x,1000);assert.equal(restored.y,-156)}
+})
+test('Sector 2 full-height panoramas remain anchored at street and upper-tier camera positions',()=>{
+ for(const id of [28,27,26,25,24,23]){const z=stages[id],img={width:z.length,height:z.backgroundHeight??1800},m=layout(id)
+  for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w])for(const y of [0,Math.min(...m.platforms.map(q=>q.y))-600]){
+   const floor=h*.85-Math.min(0,y+Math.max(0,Math.min(h*.31,h*.45))),calls=[],c={fillRect(){},drawImage(...args){calls.push(args)}}
+   streetPanorama({c,w,h,x,y,art:{[z.bg]:img}},{zone:z},floor,4,2)
+   assert.deepEqual(calls,[[img,-x+4,floor-img.height+2,z.length,img.height]])
+   assert.ok(floor-img.height<=0)
+  }
+ }
+})

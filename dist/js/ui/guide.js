@@ -40,7 +40,7 @@ export function routePanel(g,line=g.s.line){
   const board=list.map(id=>stationRow(g,id,cc)).join('')
   const tab=(id,name)=>'<button data-do="line:'+id+'" aria-pressed="'+(line===id)+'"><i></i>'+name+'</button>'
   const selector='<div class="lineTabs">'+tab('NE','North East Line')+tab('CC','Circle Line')+'</div>'
-  const help=cc?(!s.finished&&!circleStarted(s)?'Complete the NEL at HarbourFront (Lv. 50) to unlock the HarbourFront combat district.':'Sector '+activeSector+' · Lv50–'+campaignEndLevel+'. Follow the clockwise campaign; Keppel is a campaign detour. Clear each boss and meet the next level gate. Express travel is restricted to visited stops.'):
+  const help=cc?(!s.finished&&!circleStarted(s)?'Complete the NEL at HarbourFront (Lv. 50) to unlock the HarbourFront combat district.':(activeSector===1?'Sector 1':'Sectors 1–'+activeSector)+' · Lv50–'+campaignEndLevel+'. Follow the clockwise campaign; Keppel is a campaign detour. Clear each boss and meet the next level gate. Express travel is restricted to visited stops.'):
     (!homeDiscovered(s)?'Start at Punggol Coast and travel right. Reach home to unlock express travel.':'Set a visited stop, then interact at a portal. New stops require the listed level and first boss clear.')
   const progress=s.finished?'NEL complete':homeDiscovered(s)?'Home unlocked · NEL journey':'Journey home · '+s.orientation+' / 4'
   const names=z.mobs.map(k=>streetMobs[k]||locals[k])

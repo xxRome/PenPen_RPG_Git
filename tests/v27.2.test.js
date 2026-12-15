@@ -46,7 +46,7 @@ test('fixed formulas and level 50 cumulative requirement',()=>{
 test('all original map IDs and safe/hostile layouts',()=>{
   assert.deepEqual(route,[9,3,2,8,0,1,4,10,5,6,7,11,12,13])
   assert.deepEqual(route.map(i=>stages[i].level),[1,3,5,7,10,12,16,19,24,28,32,38,42,50])
-  assert.equal(stages.filter(Boolean).length,19)
+  assert.equal(stages.filter(Boolean).length,31)
   for(const i of Object.keys(stages).map(Number)){
     const z=stages[i],m=layout(i)
     assert.ok(m.spawns.length>=z.target,z.name)
@@ -240,11 +240,11 @@ test('hub stamps are one-time rewards, no duplicate XP after reload',()=>{
   const r=new Adventure(copy(h.s));stamps(r);assert.equal(r.s.level,12);assert.equal(r.s.xp,0)
 })
 test('Reborn resets boss and map flags but preserves character progression',()=>{
-  const g=make();g.ensureLevel(60)
+  const g=make();g.ensureLevel(84)
   for(const i of Object.keys(stages).map(Number))if(i!==g.s.stage)g.s.stops[i]={...blankStop(),bossCleared:!!stages[i].boss}
   g.s.tuna=888;g.s.pien=3
   assert.ok(g.canReborn);assert.ok(g.replay())
-  assert.equal(g.s.stage,coast);assert.equal(g.s.level,60);assert.equal(g.s.round,2)
+  assert.equal(g.s.stage,coast);assert.equal(g.s.level,84);assert.equal(g.s.round,2)
   assert.equal(g.s.tuna,888);assert.equal(g.s.pien,3);assert.equal(g.s.bossCleared,false)
   assert.equal(Object.keys(g.s.stops).length,0);assert.equal(g.s.contract,null)
 })

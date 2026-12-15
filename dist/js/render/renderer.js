@@ -122,9 +122,10 @@ export class Renderer{
     this.y=Math.max(this.y,p.y+this.floorY-h*.93)
     const floor=this.floorY-this.y
     c.setTransform(this.scale,0,0,this.scale,0,0)
-    streetPanorama(this,g,floor)
+    const shakeX=Math.sin(t*73)*g.shake,shakeY=Math.cos(t*58)*g.shake*.65
+    streetPanorama(this,g,floor,shakeX,shakeY)
     c.save()
-    c.translate(-this.x+Math.sin(t*73)*g.shake,floor+Math.cos(t*58)*g.shake*.65)
+    c.translate(-this.x+shakeX,floor+shakeY)
     this.environment(g)
     this.battle(g)
     c.restore()

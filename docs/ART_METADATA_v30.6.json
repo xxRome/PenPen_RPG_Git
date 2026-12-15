@@ -1,0 +1,155 @@
+{
+  "new": [
+    {
+      "key": "boonkeng",
+      "name": "Boon Keng",
+      "native": [
+        2172,
+        724
+      ],
+      "target": [
+        3200,
+        1800
+      ],
+      "ground": 670,
+      "roof": 183,
+      "upperExtension": 813,
+      "estimatedTallestWorldHeight": 717,
+      "targetHeight": 702,
+      "bytes": 760954,
+      "format": "WebP Q88 method 6"
+    },
+    {
+      "key": "little",
+      "name": "Little India",
+      "native": [
+        1672,
+        941
+      ],
+      "target": [
+        2400,
+        1800
+      ],
+      "ground": 728,
+      "roof": 164,
+      "upperExtension": 755,
+      "estimatedTallestWorldHeight": 810,
+      "targetHeight": 738,
+      "bytes": 719506,
+      "format": "WebP Q88 method 6"
+    },
+    {
+      "key": "dhoby",
+      "name": "Dhoby Ghaut NEL",
+      "native": [
+        1672,
+        941
+      ],
+      "target": [
+        3200,
+        1800
+      ],
+      "ground": 787,
+      "roof": 165,
+      "upperExtension": 294,
+      "estimatedTallestWorldHeight": 1190,
+      "targetHeight": 738,
+      "bytes": 951866,
+      "format": "WebP Q88 method 6"
+    },
+    {
+      "key": "quay",
+      "name": "Clarke Quay",
+      "native": [
+        1672,
+        941
+      ],
+      "target": [
+        3200,
+        1800
+      ],
+      "ground": 823,
+      "roof": 218,
+      "upperExtension": 225,
+      "estimatedTallestWorldHeight": 1158,
+      "targetHeight": 702,
+      "bytes": 1000426,
+      "format": "WebP Q88 method 6"
+    },
+    {
+      "key": "chinatown",
+      "name": "Chinatown",
+      "native": [
+        1672,
+        941
+      ],
+      "target": [
+        2400,
+        1800
+      ],
+      "ground": 800,
+      "roof": 106,
+      "upperExtension": 652,
+      "estimatedTallestWorldHeight": 996,
+      "targetHeight": 738,
+      "bytes": 738972,
+      "format": "WebP Q88 method 6"
+    }
+  ],
+  "recompressed": [
+    {
+      "key": "coast",
+      "dimensions": [
+        3200,
+        1800
+      ],
+      "before": 5479348,
+      "after": 860278
+    },
+    {
+      "key": "punggol",
+      "dimensions": [
+        4000,
+        1800
+      ],
+      "before": 6800748,
+      "after": 1124888
+    },
+    {
+      "key": "sengkang",
+      "dimensions": [
+        4000,
+        1800
+      ],
+      "before": 7235794,
+      "after": 1175038
+    },
+    {
+      "key": "buangkok",
+      "dimensions": [
+        3200,
+        1800
+      ],
+      "before": 6637840,
+      "after": 1151108
+    },
+    {
+      "key": "central",
+      "dimensions": [
+        3200,
+        1800
+      ],
+      "before": 6732588,
+      "after": 1162480
+    },
+    {
+      "key": "serangoon",
+      "dimensions": [
+        2400,
+        1800
+      ],
+      "before": 5542732,
+      "after": 953596
+    }
+  ]
+}

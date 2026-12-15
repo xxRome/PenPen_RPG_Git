@@ -241,17 +241,22 @@ export function panoramaFrame({w,x},length,ground,img){
   return {sx:Math.max(0,Math.min(sx,img.width-sw)),sw,dy:ground-road*scale,height:img.height*scale}
 }
 
-export function streetPanorama(view,g,floor){
-  const {c,w,h,art,y,x}=view,img=art[g.zone.bg]
-  if(g.zone.campaign){
-    const ground=floor+y
-    const scale=Math.max(g.zone.length/img.width,w/img.width,440/img.height)
-    const sw=w/scale,travel=Math.max(1,g.zone.length-w)
-    const sx=Math.max(0,Math.min(img.width-sw,(img.width-sw)*x/travel))
-    const height=img.height*scale,dy=ground-height
-    box(c,0,0,w,h,gradient(c,0,h,'#75c5f3','#d3efff','#dbeacb'))
-    c.drawImage(img,sx,0,sw,img.height,0,dy,w,height)
-    if(ground<h)box(c,0,ground,w,h-ground,'#777d74')
+// Campaign artwork is one fixed world rectangle, with the street at y=0.
+// One world unit of camera travel equals one world unit of background travel.
+// The camera may pan, but the artwork never pans independently of the terrain.
+export const CAMPAIGN_BACKGROUND_HEIGHT=1800
+export function campaignPanoramaFrame(view,length,floor,shakeX=0,shakeY=0,height=CAMPAIGN_BACKGROUND_HEIGHT){
+  return {dx:-view.x+shakeX,dy:floor-height+shakeY,
+    width:length,height,ground:floor+shakeY}
+}
+export function streetPanorama(view,g,floor,shakeX=0,shakeY=0){
+  const {c,w,h,art,y}=view,img=art[g.zone.bg]
+  if(g.zone.campaign||g.zone.backgroundHeight){
+    const f=campaignPanoramaFrame(view,g.zone.length,floor,shakeX,shakeY,g.zone.backgroundHeight??CAMPAIGN_BACKGROUND_HEIGHT)
+    // Opaque fallback for unusually tall viewports and shake at map edges.
+    box(c,0,0,w,h,'#5babe0')
+    c.drawImage(img,f.dx,f.dy,f.width,f.height)
+    if(f.ground<h)box(c,0,f.ground,w,h-f.ground,'#777d74')
     return
   }
   const {sx,sw,dy,height}=panoramaFrame(view,g.zone.length,floor+y,img)

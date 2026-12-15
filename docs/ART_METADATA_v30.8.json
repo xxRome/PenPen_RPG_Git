@@ -1,0 +1,107 @@
+[
+  {
+    "key": "harbour-cc",
+    "source": "singapore_harbourfront_at_blue_hour.png",
+    "native": [
+      1619,
+      971
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "7b898c9256957ef5efc1901e22e83f5ef3457228735cb43cb612f95d6d63ec6c",
+    "panoramaSHA256": "937775106c027d468b3ea64c2262f2a6f9e678b3e19d06a46902192d7b090d6e",
+    "estimatedStreetToLandmarkHeight": 895,
+    "estimatedBottomToLandmarkHeight": 1305,
+    "targetLandmarkHeight": 858,
+    "estimatedStreetOffsetFromBottom": 410,
+    "bytes": 1100540,
+    "format": "WebP Q88 method 6",
+    "proportionalResize": true
+  },
+  {
+    "key": "keppel",
+    "source": "keppel_waterfront_heritage_panorama.png",
+    "native": [
+      1870,
+      841
+    ],
+    "target": [
+      4000,
+      1800
+    ],
+    "sourceSHA256": "7b8c761bd208376a4b4ff64ffe2255c089fa055394fd2eb604c12e00b12c86cd",
+    "panoramaSHA256": "0ecee2c9330eff3004929f13793ac3fac3c730d3dfe2c7adc24f2b5ed97593f8",
+    "estimatedStreetToLandmarkHeight": 1119,
+    "estimatedBottomToLandmarkHeight": 1306,
+    "targetLandmarkHeight": 702,
+    "estimatedStreetOffsetFromBottom": 186,
+    "bytes": 1175574,
+    "format": "WebP Q88 method 6",
+    "proportionalResize": true
+  },
+  {
+    "key": "telok",
+    "source": "telok_blangah_hillside_vista.png",
+    "native": [
+      1619,
+      971
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "363260413c985bdad791cea2c1d6fe1b7bfb393a29a5710a55fcf2e1620479ba",
+    "panoramaSHA256": "61c1be474bd8b3d56bc3f15415eeba44136e7e1f22994bd1dc959e7fb0c696ee",
+    "estimatedStreetToLandmarkHeight": 1322,
+    "estimatedBottomToLandmarkHeight": 1542,
+    "targetLandmarkHeight": 858,
+    "estimatedStreetOffsetFromBottom": 220,
+    "bytes": 1599602,
+    "format": "WebP Q88 method 6",
+    "proportionalResize": true
+  },
+  {
+    "key": "labrador",
+    "source": "labrador_park_creek_gate_and_fort.png",
+    "native": [
+      1870,
+      841
+    ],
+    "target": [
+      4000,
+      1800
+    ],
+    "sourceSHA256": "39af48460c9d2a8970f1b60b32f422e7259a513353db595baccb56af1ebf8d04",
+    "panoramaSHA256": "18fccedc06279f8bf7d4508ae36a4f5ea58cb991bbc56bd934857b6950473233",
+    "estimatedStreetToLandmarkHeight": 1019,
+    "estimatedBottomToLandmarkHeight": 1220,
+    "targetLandmarkHeight": 702,
+    "estimatedStreetOffsetFromBottom": 201,
+    "bytes": 1563550,
+    "format": "WebP Q88 method 6",
+    "proportionalResize": true
+  },
+  {
+    "key": "pasir",
+    "source": "pasir_panjang_heritage_markets_and_harbor.png",
+    "native": [
+      1870,
+      841
+    ],
+    "target": [
+      4000,
+      1800
+    ],
+    "sourceSHA256": "09f215da82e2fdec6fdd8c5714a59bbfa6fb3ba0c2a8c17816f4a9ecdb96bc7e",
+    "panoramaSHA256": "622469eb6dd7d8aa0c0620da82b5b8271ca8c2b9822551ccfbdfe2fa360538c0",
+    "estimatedStreetToLandmarkHeight": 807,
+    "estimatedBottomToLandmarkHeight": 987,
+    "targetLandmarkHeight": 702,
+    "estimatedStreetOffsetFromBottom": 180,
+    "bytes": 1335140,
+    "format": "WebP Q88 method 6",
+    "proportionalResize": true
+  }
+]

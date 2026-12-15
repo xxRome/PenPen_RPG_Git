@@ -1,0 +1,74 @@
+[
+  {
+    "key": "harbour-cc",
+    "status": "provisional new art",
+    "native": [
+      1619,
+      971
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "cb1825091c35028b55e7cb2dccab8722b2bb985196909cc5df40ed2a86d6bf86",
+    "estimatedTallestWorldHeight": 1263,
+    "targetHeight": 858,
+    "bytes": 976082,
+    "format": "WebP Q88 method 6",
+    "proportionalResize": true
+  },
+  {
+    "key": "telok",
+    "status": "provisional new art",
+    "native": [
+      1587,
+      991
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "be3427519da419a8a9bc291c836db526fcc1d4f3362c518be47b5c298d91809c",
+    "estimatedTallestWorldHeight": 1855,
+    "targetHeight": 858,
+    "bytes": 1745772,
+    "format": "WebP Q88 method 6",
+    "proportionalResize": true
+  },
+  {
+    "key": "keppel",
+    "status": "temporary resized legacy artwork",
+    "native": [
+      3900,
+      1800
+    ],
+    "target": [
+      4000,
+      1800
+    ],
+    "sourceSHA256": "3f8d21f54cc85e7a2060834df293c1033a776a0669c4fcee9ef12ded22dbbfdd",
+    "estimatedTallestWorldHeight": null,
+    "targetHeight": 702,
+    "bytes": 260004,
+    "format": "WebP Q88 method 6",
+    "proportionalResize": true
+  },
+  {
+    "key": "pasir",
+    "status": "temporary resized legacy artwork",
+    "native": [
+      4050,
+      1800
+    ],
+    "target": [
+      4000,
+      1800
+    ],
+    "sourceSHA256": "66ff140fe6c07e40e6e47d2e9c0cd413cb9e7468126cebcb64de373b97969783",
+    "estimatedTallestWorldHeight": null,
+    "targetHeight": 702,
+    "bytes": 277722,
+    "format": "WebP Q88 method 6",
+    "proportionalResize": true
+  }
+]

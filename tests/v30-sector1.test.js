@@ -26,11 +26,11 @@ function clear(g){
   const b=g.enemies.find(m=>m.boss&&m.hp>0);assert.ok(b);kill(g,b)
 }
 test('active route, reserved future IDs, retired maps, two species and supported portals',()=>{
-  assert.deepEqual(circle,[33,34,35,29,36]);assert.equal(activeMapIds.length,19)
+  assert.deepEqual(circle,[33,34,35,29,36,28,27,26,25,24,23,21,37,38,39,20,19]);assert.equal(activeMapIds.length,31)
   const registry=JSON.parse(readFileSync(new URL('../dist/campaign-map-ids.json',import.meta.url)))
   assert.deepEqual(registry.active,activeMapIds)
   const pending=futureSectors.flatMap(s=>s.maps)
-  assert.equal(pending.length,24);assert.equal(new Set([...activeMapIds,...pending.map(z=>z.id),...retiredCircleIds]).size,46)
+  assert.equal(pending.length,12);assert.equal(new Set([...activeMapIds,...pending.map(z=>z.id),...retiredCircleIds]).size,46)
   for(const id of [...retiredCircleIds,...pending.map(z=>z.id)])assert.equal(stages[id],undefined)
   assert.equal(layout(last).spawns.length,0)
   for(const id of circle){
@@ -43,7 +43,7 @@ test('active route, reserved future IDs, retired maps, two species and supported
   }
   for(const e of stages[last].exits.filter(e=>e.y))assert.ok(layout(last).platforms.some(p=>p.y===e.y&&e.x>=p.x&&e.x<=p.x+p.w))
 })
-test('minimum Sector 1 progression pays exact EXP, prevents premature travel, and ends at Lv60',()=>{
+test('minimum Sectors 1–3 progression pays exact EXP, prevents premature travel, and ends at Lv84',()=>{
   let g=atHarbour();assert.equal(g.canReborn,false)
   assert.equal(canRide(g.s,circle[0]),false);assert.equal(go(g,2),true)
   for(const [i,id] of circle.entries()){
@@ -58,9 +58,9 @@ test('minimum Sector 1 progression pays exact EXP, prevents premature travel, an
     assert.equal(g.s.stage,id);assert.equal(g.s.bossCleared,true);assert.equal(g.s.xp,0)
     if(i+1<circle.length){assert.equal(lock(g.s,1),'');assert.ok(go(g,1))}
   }
-  assert.equal(g.s.level,60);assert.equal(g.s.total,115);assert.equal(sectorComplete(g.s),true);assert.equal(g.canReborn,true)
-  assert.match(g.objective,/Sector 1 complete/);assert.equal(neighbor(g.s.stage,1),-1)
-  assert.match(routePanel(g,'CC'),/Sector 2.*Haw Par Villa/)
+  assert.equal(g.s.level,84);assert.equal(g.s.total,415);assert.equal(sectorComplete(g.s),true);assert.equal(g.canReborn,true)
+  assert.match(g.objective,/Sector 3 complete/);assert.equal(neighbor(g.s.stage,1),-1)
+  assert.match(routePanel(g,'CC'),/Sector 4.*Mountbatten/)
 })
 test('return to NEL entrance and backtrack retain safe maps and clear flags; unvisited express is blocked',()=>{
   const g=atHarbour();assert.ok(go(g,2));assert.equal(g.s.line,'CC');assert.ok(go(g,-1));assert.equal(g.s.stage,last);assert.equal(g.s.line,'NE');assert.equal(g.enemies.length,0)
@@ -89,4 +89,74 @@ test('legacy CCL location, boss flags and contract archive without losing family
 test('older CCL save without NEL completion relocates without granting access',()=>{
   const s=fresh().s;delete s.campaignVersion;Object.assign(s,{stage:30,level:30,finished:false})
   const g=new Adventure(s);assert.equal(g.zone.name,'Punggol Coast');assert.equal(g.s.level,30);assert.equal(g.s.finished,false);assert.equal(canRide(g.s,33),false)
+})
+
+test('v30.0 cleared terminal save upgrades in place and opens Sector 2 without resetting progress',()=>{
+  let g=atHarbour();assert.ok(go(g,2))
+  for(let i=0;i<5;i++) {clear(g);if(i<4)assert.ok(go(g,1))}
+  assert.equal(g.s.stage,36);assert.equal(g.s.level,60);assert.equal(g.s.xp,0)
+  const before=structuredClone(g.s);g=new Adventure(before,()=>{},dice(71))
+  assert.deepEqual(g.s, before);assert.equal(g.canReborn,false)
+  assert.equal(lock(g.s,1),'');assert.equal(canRide(g.s,28),false)
+  assert.ok(go(g,1));assert.equal(g.s.stage,28);assert.equal(g.s.level,60)
+  assert.ok(firstClear(stop(g.s,36)));assert.equal(g.s.bossCleared,false)
+  assert.equal(g.s.total,115)
+  assert.equal(g.s.pien,before.pien);assert.equal(g.s.tuna,before.tuna)
+  assert.deepEqual(g.s.gear,before.gear)
+})
+test('Sector 2 restored ids, exact rosters and protected interchange regular patrols',()=>{
+  const names=[['Mythic Tiger Spirit','Stone Guardian','Jade Tiger King'],['Flying Textbook','Lab Bot','Professor Acorn'],['Prototype Robot','Research Drone','Circuit Sovereign'],['Microphone Mimic','Flying Books','Concert Maestro'],['Espresso Slime','Cafe Cat','Barista Bear'],['Orchid Wisp','Garden Monitor Lizard','Orchid Empress']]
+  for(const [i,id] of circle.slice(5,11).entries()){
+    const z=stages[id];assert.deepEqual([...z.species,z.boss],names[i]);assert.equal(z.level,60+2*i);assert.equal(z.target,24)
+    assert.ok(z.clearXP>0);assert.equal(z.clearXP+(z.target+4)*mobXP(z.level),xpGap(z.level,z.milestone))
+    if([25,23].includes(id)){
+      assert.equal(z.town,true);assert.equal(z.nodes.filter(n=>n.shop).length,4)
+      assert.ok(layout(id).spawns.every(m=>m.y<0));assert.ok(z.exits.every(e=>e.y===0))
+    }
+  }
+})
+test('legacy Sector 2 records are archived, not mistaken for active campaign visits',()=>{
+  const s=atHarbour().s;delete s.campaignVersion
+  s.stops[28]={...blankStop(),bossCleared:true};s.stops[25]={...blankStop()}
+  Object.assign(s,blankStop(),{stage:23,level:70,xp:50,bossCleared:true})
+  const g=new Adventure(s);assert.equal(g.s.stage,last);assert.equal(g.s.level,70);assert.equal(g.s.xp,50)
+  assert.ok(g.s.legacyCcl.records[23]);assert.ok(g.s.legacyCcl.records[28].bossCleared)
+  for(const id of [23,25,28])assert.equal(stop(g.s,id),undefined)
+  assert.equal(canRide(g.s,28),false)
+})
+
+test('v30.1 completed Botanic Gardens save continues into Sector 3 without resetting progression',()=>{
+  let g=atHarbour();assert.ok(go(g,2))
+  for(let i=0;i<11;i++){clear(g);if(i<10)assert.ok(go(g,1))}
+  assert.equal(g.s.stage,23);assert.equal(g.s.level,72);assert.equal(g.s.xp,0);assert.equal(g.s.total,265)
+  const before=structuredClone(g.s);g=new Adventure(before,()=>{},dice(71))
+  assert.deepEqual(g.s,before);assert.equal(g.canReborn,false);assert.equal(canRide(g.s,21),false)
+  assert.equal(lock(g.s,1),'');assert.ok(go(g,1));assert.equal(g.s.stage,21)
+  assert.equal(g.s.level,72);assert.equal(g.s.total,265);assert.ok(firstClear(stop(g.s,23)))
+  assert.equal(g.s.pien,before.pien);assert.equal(g.s.tuna,before.tuna);assert.deepEqual(g.s.gear,before.gear)
+  assert.ok(go(g,-1));assert.equal(g.s.stage,23);assert.ok(g.s.bossCleared)
+})
+test('Sector 3 exact enemy rosters and independent Serangoon district with protected service areas',()=>{
+  const names=[['Football Mimic','Park Otter','Riverside Striker'],['Schoolbag Mimic','Rogue Office Bot','Tech Park Titan'],['Rogue Trolley','Shopping Bag Mimic','NEX Mall Guardian'],['Industrial Robot','Mechanical Gear Sprite','Factory Overseer'],['Market Rat','Workshop Slime','Circuit Road Mechanic'],['Parcel Mimic','Delivery Drone','Postal Commander']]
+  assert.equal(stages[4].name,'Serangoon');assert.equal(stages[4].boss,undefined);assert.equal(layout(4).spawns.length,0)
+  assert.equal(stages[38].bg,'serangoon-cc');assert.equal(stages[4].bg,'serangoon');assert.ok(!stages[38].trail)
+  assert.equal(stages[4].level,16);assert.equal(stages[38].level,76)
+  assert.ok(stages[4].exits.every(e=>neighbor(4,e.step)!==38))
+  for(const [i,id] of circle.slice(11).entries()){
+    const z=stages[id];assert.deepEqual([...z.species,z.boss],names[i]);assert.equal(z.level,72+2*i);assert.equal(z.target,24)
+    assert.ok(z.clearXP>0);assert.equal(z.clearXP+(z.target+4)*mobXP(z.level),xpGap(z.level,z.milestone))
+    if([21,38,20,19].includes(id)){
+      assert.equal(z.town,true);assert.equal(z.nodes.filter(n=>n.shop).length,4)
+      assert.ok(layout(id).spawns.every(m=>m.y<0));assert.ok(z.exits.every(e=>e.y===0))
+    }
+  }
+  const g=atHarbour();g.s.stops[4]={...blankStop(),stamps:[0,1,2]};assert.equal(stop(g.s,38),undefined);assert.equal(canRide(g.s,38),false)
+})
+test('pre-v30 Sector 3 map visits are archived even when their map IDs are active again',()=>{
+  const s=atHarbour().s;delete s.campaignVersion;s.stops[21]={...blankStop(),bossCleared:true};s.stops[19]={...blankStop()}
+  Object.assign(s,blankStop(),{stage:20,level:80,xp:23,bossCleared:true})
+  const g=new Adventure(s);assert.equal(g.s.stage,last);assert.equal(g.s.level,80);assert.equal(g.s.xp,23)
+  assert.ok(g.s.legacyCcl.records[21].bossCleared);assert.ok(g.s.legacyCcl.records[20].bossCleared)
+  for(const id of [19,20,21,37,38,39])assert.equal(stop(g.s,id),undefined)
+  assert.equal(canRide(g.s,21),false)
 })

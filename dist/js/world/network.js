@@ -23,13 +23,55 @@ const tutorial={
   punggol:['attack','Try basic attack','Face a monster and hold Attack. Attacks follow your facing direction.'],
   coast:['jump','Jump once','Move with Left/Right and jump. Jump again in mid-air for extra height. Hold Attack to hunt.']
 }
+// Standard sizes are expressed directly in world units; legacy maps retain
+// their original 0.75 design-length conversion until individually revamped.
+export const mapSizes=Object.freeze(Object.fromEntries(Object.entries({
+  A:[4000,1800,3],B:[3200,1800,3],C:[4000,2400,4],D:[2400,1800,3]
+}).map(([key,[length,height,levels]])=>[key,Object.freeze({length,height,levels})])))
+const pilotMaps=Object.freeze({
+  bishan:{size:'A',coins:53,eliteSlots:[56,69],cclRevampBatch:3},
+  lorong:{size:'B',coins:64,eliteSlots:[68],cclRevampBatch:3},
+  'serangoon-cc':{size:'C',coins:52,eliteSlots:[58,71],cclRevampBatch:3},
+  taiseng:{size:'C',coins:69,eliteSlots:[72],cclRevampBatch:3},
+  macpherson:{size:'B',coins:52,eliteSlots:[62,75],cclRevampBatch:3},
+  paya:{size:'C',coins:53,eliteSlots:[63,77],cclRevampBatch:3},
+  hawpar:{size:'A',coins:67,eliteSlots:[60],cclRevampBatch:2},
+  kent:{size:'C',coins:70,eliteSlots:[57,64],cclRevampBatch:2},
+  buona:{size:'C',coins:52,eliteSlots:[49,60],cclRevampBatch:2},
+  holland:{size:'B',coins:60,eliteSlots:[65],cclRevampBatch:2},
+  botanic:{size:'A',coins:52,eliteSlots:[56,68],cclRevampBatch:2},
+  'harbour-cc':{size:'C',coins:63,eliteSlots:[44, 49],cclRevampBatch:1},
+  'keppel':{size:'A',coins:64,eliteSlots:[49],cclRevampBatch:1},
+  'telok':{size:'C',coins:57,eliteSlots:[51],cclRevampBatch:1},
+  'pasir':{size:'A',coins:64,eliteSlots:[56],cclRevampBatch:1},
+  outram:{size:'B',coins:38,eliteSlots:[56,61,68,74],revampBatch:3,landmarks:['Singapore General Hospital','Police Cantonment Complex',"Pearl’s Hill City Park"]},
+  harbour:{size:'D',coins:34,eliteSlots:[],revampBatch:3,landmarks:['VivoCity','HarbourFront Centre']},
+  boonkeng:{size:'B',coins:63,eliteSlots:[57],revampBatch:2,landmarks:['Bendemeer Market and Food Centre','Kallang River','Boon Keng HDB blocks']},
+  dhoby:{size:'B',coins:40,eliteSlots:[],revampBatch:2,landmarks:['Plaza Singapura','The Cathay','Istana Park']},
+  quay:{size:'B',coins:74,eliteSlots:[63,66],revampBatch:2,landmarks:['Riverside shophouses','Read Bridge','Clarke Quay waterfront']},
+  chinatown:{size:'D',coins:38,eliteSlots:[],revampBatch:2,landmarks:['Buddha Tooth Relic Temple','People’s Park Complex']},
+  punggol:{size:'A',coins:78,eliteSlots:[51],revampBatch:1,landmarks:['Waterway Point','Punggol Waterway Park','SAFRA Punggol']},
+  sengkang:{size:'A',coins:85,eliteSlots:[55,60],revampBatch:1,landmarks:['Compass One','Sengkang Riverside Park','Sengkang Sculpture Park']},
+  buangkok:{size:'B',coins:54,eliteSlots:[28,29],revampBatch:1,landmarks:['Kampong Lorong Buangkok','Sengkang Grand Mall','Buangkok MRT']},
+  central:{size:'B',coins:65,eliteSlots:[41],revampBatch:1,landmarks:['Hougang Mall','Hougang Central Bus Interchange','Hougang Central HDB blocks']},
+  serangoon:{size:'D',coins:32,eliteSlots:[],revampBatch:1,landmarks:['NEX','Serangoon MRT interchange']},
+  labrador:{size:'A',coins:70,landmarks:["Dragon's Teeth Gate",'Berlayer Creek','Fort Labrador']},
+  coast:{size:'B',coins:66,landmarks:['Punggol Digital District','SIT Campus','Punggol Coast Mall']},
+  onenorth:{size:'C',coins:64,landmarks:['Fusionopolis','Biopolis','Mediapolis']},
+  little:{size:'D',coins:32,landmarks:['Tekka Centre','Sri Veeramakaliamman Temple']}
+})
 function area(code,bg,length,theme,options={}){
   const record=stations.find(v=>v.code===code)??circleAreas.find(v=>v.code===code)
   const [target=0,difficulty=0,guardian,boss,mobs=[]]=fights[bg]||[]
-  length=Math.round(length*.75)
+  const previousLength=Math.round(length*.75),pilot=pilotMaps[bg],size=pilot&&mapSizes[pilot.size]
+  length=size?.length??previousLength
   const zone={...record,area:record.name,street:record.name,bg,length,theme,tint:'none',
     codes:record.codes??(code?[code]:[]),town:!!record.transfers,lesson:tutorial[bg],
     target,difficulty,guardian,boss,mobs,nodes:[],...options}
+  if(pilot)Object.assign(zone,{mapSize:pilot.size,backgroundHeight:size.height,platformLevels:size.levels,
+    previousLength,coinCount:pilot.coins,landmarks:pilot.landmarks??zone.landmarks})
+  if(pilot?.revampBatch)Object.assign(zone,{revampBatch:pilot.revampBatch,eliteSlots:pilot.eliteSlots})
+  if(pilot?.cclRevampBatch)Object.assign(zone,{cclRevampBatch:pilot.cclRevampBatch,eliteSlots:pilot.eliteSlots})
   if(bg==='outram'){zone.species=['Rogue Supply Cart','Bandage Slime'];zone.styles=[0,1]}
   if(!zone.campaign&&!zone.home&&zone.mobs.length&&bg!=='outram'){
     // Preserve the first local and one contrasting movement style.

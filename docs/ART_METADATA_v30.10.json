@@ -1,0 +1,134 @@
+[
+  {
+    "key": "bishan",
+    "source": "bishan.png",
+    "native": [
+      1870,
+      841
+    ],
+    "target": [
+      4000,
+      1800
+    ],
+    "sourceSHA256": "9b269eeaaa2117984d6dfea97ebbec386f83083b0cf948aad092232cf9de8de2",
+    "panoramaSHA256": "84916692d37ae1a15752495efa41de85d03e9366b025328142385031e437f8a8",
+    "sourceCurb": 776,
+    "sourceRoof": 456,
+    "upperSkyExtension": 140,
+    "estimatedLandmarkHeight": 684,
+    "targetLandmarkHeight": 738,
+    "bytes": 927734,
+    "format": "WebP Q88 method 6",
+    "status": "installed; visual approval pending"
+  },
+  {
+    "key": "lorong",
+    "source": "lorong.png",
+    "native": [
+      1672,
+      941
+    ],
+    "target": [
+      3200,
+      1800
+    ],
+    "sourceSHA256": "86bd44a0ff920f1d820ee6455fdb05ee42aec6ce92888d815698f50632779500",
+    "panoramaSHA256": "0ed2f4063e19eb21d8c4cb99836bcac4e754562c27ad6f847fe46ed60c13e373",
+    "sourceCurb": 884,
+    "sourceRoof": 508,
+    "upperSkyExtension": 108,
+    "estimatedLandmarkHeight": 720,
+    "targetLandmarkHeight": 702,
+    "bytes": 769538,
+    "format": "WebP Q88 method 6",
+    "status": "installed; visual approval pending"
+  },
+  {
+    "key": "serangoon-cc",
+    "source": "serangoon-cc.png",
+    "native": [
+      1619,
+      971
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "5f820c0b6e326d2beeec65516c8a50094a1ab69aaf359d9499830e62ee722e18",
+    "panoramaSHA256": "6fbafcfe4bfbdaacd956d8aa7c6ebc3bc3f0c23fc52d217ca64bebf7eb79021e",
+    "sourceCurb": 909,
+    "sourceRoof": 519,
+    "upperSkyExtension": 154,
+    "estimatedLandmarkHeight": 964,
+    "targetLandmarkHeight": 902,
+    "bytes": 1001934,
+    "format": "WebP Q88 method 6",
+    "status": "installed; visual approval pending"
+  },
+  {
+    "key": "taiseng",
+    "source": "taiseng.png",
+    "native": [
+      1619,
+      971
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "054d30307f3b802c409e4b3d1bf4fa18fc8cb2fdf77a293582f86fedc54a4b2f",
+    "panoramaSHA256": "e6fe66970186e2c9650278e1b216ce866a66ffc8c58ecbac905c27c8b249ddc8",
+    "sourceCurb": 923,
+    "sourceRoof": 602,
+    "upperSkyExtension": 120,
+    "estimatedLandmarkHeight": 793,
+    "targetLandmarkHeight": 858,
+    "bytes": 988950,
+    "format": "WebP Q88 method 6",
+    "status": "installed; visual approval pending"
+  },
+  {
+    "key": "macpherson",
+    "source": "macpherson.png",
+    "native": [
+      1672,
+      941
+    ],
+    "target": [
+      3200,
+      1800
+    ],
+    "sourceSHA256": "da5b1bdcdf936466e886e1abe9b10ec8d3a845eb60f7d413d52136ced12b0e22",
+    "panoramaSHA256": "d1f5d17cb7bc9db57c0eb2125687c6329880d183197916ab6613fffdbe8913a5",
+    "sourceCurb": 883,
+    "sourceRoof": 493,
+    "upperSkyExtension": 110,
+    "estimatedLandmarkHeight": 746,
+    "targetLandmarkHeight": 738,
+    "bytes": 817412,
+    "format": "WebP Q88 method 6",
+    "status": "installed; visual approval pending"
+  },
+  {
+    "key": "paya",
+    "source": "paya.png",
+    "native": [
+      1619,
+      971
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "0d33de031cfdf71c096a410f9922548db5f8d7fc8526c2b4bac4c1463a5a487b",
+    "panoramaSHA256": "9cfffc71c66608dcb7a3a8c5b042f81bad0624d75dc5a19e964b02b1320f4f95",
+    "sourceCurb": 913,
+    "sourceRoof": 532,
+    "upperSkyExtension": 144,
+    "estimatedLandmarkHeight": 941,
+    "targetLandmarkHeight": 902,
+    "bytes": 1025596,
+    "format": "WebP Q88 method 6",
+    "status": "installed; visual approval pending"
+  }
+]

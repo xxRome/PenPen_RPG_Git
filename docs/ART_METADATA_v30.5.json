@@ -1,0 +1,97 @@
+[
+  {
+    "key": "punggol",
+    "name": "Punggol",
+    "source": "punggol.png",
+    "native": [
+      1870,
+      841
+    ],
+    "target": [
+      4000,
+      1800
+    ],
+    "curb": 769,
+    "roof": 383,
+    "upperExtension": 155,
+    "estimatedTallestWorldHeight": 826,
+    "targetHeight": 702,
+    "bytes": 6800748
+  },
+  {
+    "key": "sengkang",
+    "name": "Sengkang",
+    "source": "sengkang.png",
+    "native": [
+      1870,
+      841
+    ],
+    "target": [
+      4000,
+      1800
+    ],
+    "curb": 780,
+    "roof": 365,
+    "upperExtension": 132,
+    "estimatedTallestWorldHeight": 888,
+    "targetHeight": 702,
+    "bytes": 7235794
+  },
+  {
+    "key": "buangkok",
+    "name": "Buangkok",
+    "source": "buangkok.png",
+    "native": [
+      1672,
+      941
+    ],
+    "target": [
+      3200,
+      1800
+    ],
+    "curb": 862,
+    "roof": 402,
+    "upperExtension": 150,
+    "estimatedTallestWorldHeight": 880,
+    "targetHeight": 702,
+    "bytes": 6637840
+  },
+  {
+    "key": "central",
+    "name": "Hougang Central",
+    "source": "central.png",
+    "native": [
+      1672,
+      941
+    ],
+    "target": [
+      3200,
+      1800
+    ],
+    "curb": 808,
+    "roof": 160,
+    "upperExtension": 254,
+    "estimatedTallestWorldHeight": 1240,
+    "targetHeight": 702,
+    "bytes": 6732588
+  },
+  {
+    "key": "serangoon",
+    "name": "Serangoon NEL",
+    "source": "serangoon.png",
+    "native": [
+      1448,
+      1086
+    ],
+    "target": [
+      2400,
+      1800
+    ],
+    "curb": 987,
+    "roof": 365,
+    "upperExtension": 164,
+    "estimatedTallestWorldHeight": 1031,
+    "targetHeight": 738,
+    "bytes": 5542732
+  }
+]

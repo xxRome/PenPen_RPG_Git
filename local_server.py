@@ -139,6 +139,41 @@ class SaveStore:
                             and request["save"]["game"].get("campaignVersion")
                             and not campaign_backup.exists()):
                         atomic_write(campaign_backup, previous)
+                    geometry_backup = self.directory / "penpen-save.pre-v30.4.json"
+                    if (old_save and not old_save["game"].get("mapGeometryVersion")
+                            and request["save"]["game"].get("mapGeometryVersion")
+                            and not geometry_backup.exists()):
+                        atomic_write(geometry_backup, previous)
+                    nel_revamp_backup = self.directory / "penpen-save.pre-v30.5.json"
+                    if (old_save and not old_save["game"].get("nelRevampVersion")
+                            and request["save"]["game"].get("nelRevampVersion")
+                            and not nel_revamp_backup.exists()):
+                        atomic_write(nel_revamp_backup, previous)
+                    batch2_backup = self.directory / "penpen-save.pre-v30.6.json"
+                    if (old_save and not old_save["game"].get("nelRevampBatch2Version")
+                            and request["save"]["game"].get("nelRevampBatch2Version")
+                            and not batch2_backup.exists()):
+                        atomic_write(batch2_backup, previous)
+                    batch3_backup = self.directory / "penpen-save.pre-v30.7.1.json"
+                    if (old_save and not old_save["game"].get("nelRevampBatch3Version")
+                            and request["save"]["game"].get("nelRevampBatch3Version")
+                            and not batch3_backup.exists()):
+                        atomic_write(batch3_backup, previous)
+                    ccl_batch1_backup = self.directory / "penpen-save.pre-v30.8.json"
+                    if (old_save and old_save["game"].get("cclRevampBatch1Version") != 1
+                            and request["save"]["game"].get("cclRevampBatch1Version") == 1
+                            and not ccl_batch1_backup.exists()):
+                        atomic_write(ccl_batch1_backup, previous)
+                    ccl_batch2_backup = self.directory / "penpen-save.pre-v30.9.json"
+                    if (old_save and old_save["game"].get("cclRevampBatch2Version") != 1
+                            and request["save"]["game"].get("cclRevampBatch2Version") == 1
+                            and not ccl_batch2_backup.exists()):
+                        atomic_write(ccl_batch2_backup, previous)
+                    ccl_batch3_backup = self.directory / "penpen-save.pre-v30.10.json"
+                    if (old_save and old_save["game"].get("cclRevampBatch3Version") != 1
+                            and request["save"]["game"].get("cclRevampBatch3Version") == 1
+                            and not ccl_batch3_backup.exists()):
+                        atomic_write(ccl_batch3_backup, previous)
                     atomic_write(self.backup, previous)
                 atomic_write(self.path, raw)
             self.sequence = seq
