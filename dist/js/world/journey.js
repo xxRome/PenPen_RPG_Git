@@ -1,10 +1,10 @@
 import {legacyCircleIds,activeSector,nextSector} from './circle.js'
 import {compact} from '../core/numbers.js'
-import {bossDelay,bossHP,stampXP} from '../progression/balance.js'
+import {bossDelay,bossHP,stampXP,roundHP} from '../progression/balance.js'
 import {stages,orientation,home,coast,stop,neighbor,last,local,firstClear,homeDiscovered,lock,circleStarted} from './network.js'
 
 export function blankStop(){
-  return {respawns:{},cleared:[],found:[],opened:[],stamps:[],lessonDone:false,bossHP:null,bossCleared:false,bossRespawn:0}
+  return {respawns:{},killCount:0,cleared:[],found:[],opened:[],stamps:[],lessonDone:false,bossHP:null,bossCleared:false,bossRespawn:0}
 }
 function ids(values){
   return [...new Set(Array.isArray(values)?values.filter(n=>Number.isSafeInteger(n)&&n>=0):[])]
@@ -20,7 +20,7 @@ export function snapshot(s,id=s.stage,legacy=false){
   const clearedBoss=hasBoss&&firstClear(s)
   const remaining=hasBoss&&clearedBoss?(legacy&&s.bossHP===0?bossDelay(zone):
     Math.max(0,Math.min(bossDelay(zone),Number(s.bossRespawn)||0))):0
-  return {bossCleared:clearedBoss,bossRespawn:remaining,respawns,cleared:ids(cleared),found:ids(found),opened:ids(opened),stamps:ids(stamps).filter(i=>i<3),
+  return {bossCleared:clearedBoss,bossRespawn:remaining,respawns,killCount:Math.min(zone?.target??0,Math.max(ids(cleared).length,Number.isSafeInteger(s.killCount)?s.killCount:0)),cleared:ids(cleared),found:ids(found),opened:ids(opened),stamps:ids(stamps).filter(i=>i<3),
     bossHP:hasBoss&&Number.isFinite(bossHP)&&bossHP>0&&!remaining?bossHP:null,lessonDone:lessonDone===true}
 }
 export function newJourney(){
@@ -35,8 +35,15 @@ function restoreStop(value,id,old,s){
     const roundScale=(1+.11*n+.0016*n*n)*(1+2.4*n/(n+20))*(1+.20*n/45)
     const priorScale=roundScale*(z.circle?1+(z.level-10)*.084:1)
     const oldMax=(s.balanceVersion?3:1)*Math.round((290+z.difficulty*200)*priorScale)
-    const newMax=Math.round(bossHP(z.level)*roundScale)
+    const newMax=Math.round(8*Math.round(90+22*(z.level-1)+1.2*(z.level-1)**2)*roundScale)
     if(oldMax>0)record.bossHP=Math.max(1,Math.round(newMax*Math.min(1,record.bossHP/oldMax)))
+  }
+  if(s.balanceVersion!==4&&record.bossHP>0){
+    const z=stages[id],n=7*(Math.max(1,s.round||1)-1)
+    const oldScale=(1+.11*n+.0016*n*n)*(1+2.4*n/(n+20))*(1+.20*n/45)
+    const legacyHP=8*Math.round(90+22*(z.level-1)+1.2*(z.level-1)**2)
+    const prev=old?legacyHP*oldScale:(z.legacyBossHealth??legacyHP)*oldScale
+    record.bossHP=Math.max(1,Math.round(z.bossHealth*roundHP(s.round)*Math.min(1,record.bossHP/prev)))
   }
   return record
 }
@@ -158,7 +165,8 @@ export function restoreJourney(s){
     }
     s.cclRevampBatch3Version=1
   }
-  if(current.circle)s.line='CC'  
+  if(current.dtl)s.line='DT'
+  else if(current.circle)s.line='CC'  
   else s.line='NE'
   delete s.farthest
   delete s.stops[s.stage]
@@ -180,7 +188,7 @@ export function nextObjective(g){
     if(!s.finished)return 'Collect harbour stamps'
     return circleStarted(s)?'Explore Circle Line':'CCL · HarbourFront combat district'
   }
-  if(z.campaign)return z.right!=null?'Right · '+stages[z.right].name+(lock(s,1)?' · '+lock(s,1):''):s.level>=z.milestone?'Sector '+activeSector+' complete'+(nextSector?' · Sector '+nextSector.sector+' coming later':''):'Reach Lv. '+z.milestone
+  if(z.campaign)return z.right!=null?'Right · '+stages[z.right].name+(lock(s,1)?' · '+lock(s,1):''):s.level>=z.milestone?z.dtl?'Downtown Line complete':'Sector '+activeSector+' complete'+(nextSector?' · Sector '+nextSector.sector+' coming later':''):'Reach Lv. '+z.milestone
   if(z.circle||s.line==='CC')return 'Circle Line · Choose exit'
   const dest=stages[z.right]
   if(dest){
@@ -194,7 +202,7 @@ export function directions(g){
   const timer=s.bossRespawn>0?' Boss returns in '+Math.ceil(s.bossRespawn)+'s of active play.':''
   if(z.boss&&!g.unlocked){
     const lesson=z.lesson&&!s.lessonDone?z.lesson[2]+' ':''
-    return lesson+'Defeat '+z.target+' distinct locals, then challenge '+z.boss+'. '+(z.circle?'Meet the next station level.':'Reach Lv. '+stages[z.right].level+' to proceed.')+' You can return to visited stops.'
+    return lesson+'Defeat '+z.target+' locals (respawns count), then challenge '+z.boss+'. '+(z.campaign?'Meet the next station level.':'Reach Lv. '+stages[z.right].level+' to proceed.')+' You can return to visited stops.'
   }
   if(z.home)return 'Welcome home. Rest for free at Family Home; visit the workshop, training grounds, shops and Adventure Board. Collect three homecoming stamps, then take the bus right to Hougang Central.'
   if(z.trail&&s.stamps.length<3&&g.services)return 'Collect three landmark stamps for '+compact(stampXP(z,0))+' XP each (last stamp may differ by 1). '+(z.boss?'The first boss clear remains recorded.':'')+timer

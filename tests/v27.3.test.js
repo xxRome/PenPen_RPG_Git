@@ -28,7 +28,7 @@ test('one family AP/SP pool, both attack types, seven trained slots',()=>{
   }
   g.allocate(3,99999);assert.equal(ap(g.s),0)
   g.allocate(3,-99999);assert.equal(ap(g.s),295-22)
-  g.train(0,99999);assert.equal(sp(g.s),0)
+  g.train(0,99999);assert.equal(sp(g.s),108);assert.equal(spell(g.s,0).points,60)
   g.train(0,-99999);assert.equal(sp(g.s),168)
   profile(g.s).stats.forEach((n,i)=>g.allocate(i,-n))
   profile(g.s).learned={}
@@ -70,7 +70,7 @@ test('new supplies, unchanged key semantics, swapped HUD positions',()=>{
   assert.equal((html.match(/id="hpBar"/g)||[]).length,1)
 })
 test('same-level shared build survives Reborn and panel text reflects shared AP/SP',()=>{
-  const g=fresh();g.ensureLevel(84);g.allocate(3,20);g.train(0,7)
+  const g=fresh();g.ensureLevel(152);g.allocate(3,20);g.train(0,7)
   assert.match(statsPanel(g),/All nine PenPens share one allocation/)
   assert.match(skillsPanel(g,defaults),/All nine PenPens share SP by skill slot/)
   const saved=structuredClone(profile(g.s))

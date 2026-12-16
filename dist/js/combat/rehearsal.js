@@ -10,7 +10,8 @@ export function rehearsal(id,slot,level,dir=1){
   const x=1400
   Object.assign(g.player,{immune:30,dir,x,y:0,grounded:true,vy:0})
   g.map={...g.map,platforms:[],chests:[],coins:[],stamps:[]}
-  const r=slot===7?250:spell(g.s,slot).range
+  const h=slot===7?null:spell(g.s,slot)
+  const r=slot===7?250:h.combo?h.combo.range:h.range
   const offsets=[
     [.31,.62,.91],[.71],[-.8,-.34,.36,.81],[],[],[-.8,-.46,-.2,.24,.52,.83],
     [2,6,7].includes(id)?[.67]:[.48,.88],
@@ -56,14 +57,14 @@ export function playPreview(canvas,art,id,slot,level,dir=1){
   canvas.width=920;canvas.height=400
   let sample
   const reset=()=>{
-    const g=rehearsal(id,slot,level,dir),fx=g.visuals[0]
+    const g=rehearsal(id,slot,level,dir),fx=id===2&&slot===6?{x:g.player.x,range:spell(g.s,6).combo.range}:g.visuals[0]
     const area=slot===2||slot===5
     const facing=slot===7&&id===1?-dir:dir
     const width=area?Math.max(910,fx.range*2.12):Math.max(slot===7?805:680,(fx.range||440)*1.41)
     const scale=Math.min(id===3&&slot===7?1.04:1.34,920/width)
     const focus=area||fx.stat||slot===7&&id===0?.5:.5-.265*facing
     Object.assign(view,{preview:true,w:920/scale,h:400/scale,x:fx.x-(920/scale)*focus,y:0,scale,floorY:332/scale})
-    sample={g,end:fx.stat?3.65:slot===6?2*g.hero.rate+1.38:slot===7?1.62:
+    sample={g,comboCount:id===2&&slot===6?spell(g.s,6).combo.steps:3,end:fx.stat?3.65:slot===6?(id===2?spell(g.s,6).comboSteps.reduce((sum,a)=>sum+a.recovery,0)+1:2*spell(g.s,6).recovery+1.38):slot===7?1.62:
       fx.projectile==='stream'?1.85:fx.duration+.55}
   }
   const render=dt=>{
@@ -71,9 +72,10 @@ export function playPreview(canvas,art,id,slot,level,dir=1){
     const {g}=sample,c=view.c
     const n=Math.ceil(dt*120)
     for(let i=0;i<n;i++)g.step(dt/n,{
-      attack:slot===6&&g.combos[id]<3,
+      attack:slot===6&&g.combos[id]<sample.comboCount,
       barrage:slot===1&&id===0&&g.time<1.05
     })
+    view.cssScale=view.scale*(canvas.clientWidth||920)/920
     stage(c)
     c.save();c.translate(-view.x*view.scale,332);c.scale(view.scale,view.scale)
     view.battle(g);c.restore()

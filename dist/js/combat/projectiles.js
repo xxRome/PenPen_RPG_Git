@@ -1,3 +1,4 @@
+import {displaceMob} from './mob-movement.js'
 import {contact} from './skill-effects.js'
 import {clamp} from '../core/data.js'
 
@@ -40,7 +41,8 @@ export function launchShot(g,o){
   const h=g.hero,p=g.player,dir=o.dir??Math.sign(o.vx||p.dir)
   const b={x:p.x+dir*22,y:p.y-36,vx:dir*705,vy:0,dir,age:0,
     icon:h.icon,color:h.color,size:h.reach<250?48:33,amount:h.power,scale:g.multiplier,
-    hit:new Set(),attackStats:g.stats,turn:5,cone:45,...o}
+    hit:new Set(),attackStats:g.attackStats,turn:5,cone:45,...o}
+  if(!b.hostile)b.damageCast??=g.beginDamageCast()
   b.speed=Math.hypot(b.vx,b.vy)||705
   b.range=o.range??(o.life?o.life*b.speed:h.reach)
   b.life=o.life??b.range/b.speed
@@ -51,21 +53,27 @@ export function launchShot(g,o){
   if(b.target)aim(b,b.target)
   g.shots.push(b)
 }
-function hitEnemy(g,b,m){
-  b.hit.add(m)
-  if(b.fx)contact(g,b.fx,m)
-  g.strike(m,b.amount,b.stun||0,b.scale,false,b.attackStats)
+const canHit=(b,m)=>!b.hit.has(m)&&(!b.castTargets||!b.castTargets.has(m)&&b.castTargets.size<b.targetLimit)
+function applyHit(g,b,m){
+  if(!canHit(b,m)||m.hp<=0)return false
+  b.hit.add(m);b.castTargets?.add(m)
+  for(let n=0;n<(b.lines||1)&&m.hp>0;n++){
+    if(b.fx)contact(g,b.fx,m,n)
+    g.strike(m,b.amount,b.stun||0,b.scale,false,b.attackStats,b.damageCast)
+  }
   if(b.condition&&m.stun>0)m.effect=b.condition
   b.onHit?.(m)
-  if(b.push&&!m.boss)m.x=clamp(m.x+b.push,m.left,m.right)
+  if(b.push&&!m.boss)displaceMob(m,m.x+b.push)
+  return true
+}
+function hitEnemy(g,b,m){
+  if(!applyHit(g,b,m))return
   if(b.blast){
     g.ring(m.x,m.y-36,b.blast,b.color)
     for(const other of g.enemies){
       if(b.hit.size>=b.limit)break
-      if(other.hp<=0||b.hit.has(other)||Math.hypot(other.x-m.x,other.y-m.y)>b.blast)continue
-      b.hit.add(other)
-      if(b.fx)contact(g,b.fx,other)
-      g.strike(other,b.amount*.62,0,b.scale,false,b.attackStats)
+      if(other.hp<=0||!canHit(b,other)||Math.hypot(other.x-m.x,other.y-m.y)>b.blast)continue
+      applyHit(g,b,other)
     }
   }
 }
@@ -94,16 +102,16 @@ export function updateShots(g,dt){
     }else{
       const hits=[]
       for(const m of g.enemies){
-        if(m.hp<=0||m.reserved||b.hit.has(m)||b.onlyTarget&&m!==b.target)continue
+        if(m.hp<=0||m.reserved||!canHit(b,m)||b.onlyTarget&&m!==b.target)continue
         const w=m.w*.48+b.size*.4,h=m.w*.5+b.size*.46,cy=m.y-m.w*.46
         const t=sweep(b.x,b.y,dx,dy,m.x-w,cy-h,m.x+w,cy+h)
         if(t<=wall)hits.push({m,t})
       }
       hits.sort((a,b)=>a.t-b.t||a.m.id-b.m.id)
       for(const {m} of hits){
-        if(m.hp<=0||b.hit.has(m))continue
+        if(m.hp<=0||!canHit(b,m))continue
         hitEnemy(g,b,m)
-        if(!b.pierce||b.hit.size>=b.limit){b.life=0;break}
+        if(!b.pierce||b.hit.size>=b.limit||b.castTargets?.size>=b.targetLimit){b.life=0;break}
       }
     }
     b.x+=dx*wall;b.y+=dy*wall

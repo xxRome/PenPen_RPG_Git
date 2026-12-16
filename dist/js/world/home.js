@@ -29,7 +29,7 @@ export function runTraining(save,options){
   const source=g.enemies[0]
   g.enemies=Array.from({length:config.count},(_,i)=>({
     ...source,id:i,x:1495+(i%5)*25,anchor:1495+(i%5)*25,y:0,base:0,left:1450,right:1750,dir:-1,
-    hp:1e12,max:1e12,style:0,speed:0,w:config.type==='boss'?100:72,
+    hp:1e200,max:1e200,style:0,speed:0,w:config.type==='boss'?100:72,
     boss:config.type==='boss',elite:config.type==='elite',cool:100,stun:0,hit:0
   }))
   g.wave=[];g.respawnTimers.clear()
@@ -45,7 +45,8 @@ export function runTraining(save,options){
   const dt=1/60
   for(let i=0;i<config.duration*60;i++){
     if(!g.player.action&&!g.player.motion){g.player.x=1400;g.player.dir=1}
-    if(config.mode==='rotation'&&!g.player.action){
+    g.step(dt,{})
+    if(config.mode==='rotation'&&!g.player.action&&g.player.attack<=0){
       const slots=config.count===1?[3,4,5,1,0,2]:[3,4,5,2,0,1]
       for(const slot of slots){
         if(g.s.level<unlock(slot))continue
@@ -53,7 +54,7 @@ export function runTraining(save,options){
         if(cd<=0&&g.s.mp>=spell(g.s,slot).mp){g.special(slot);break}
       }
     }
-    g.step(dt,{attack:true})
+    if(g.player.attack<=0)g.attack()
   }
   return {damage,lines,crits,highest,dps:damage/config.duration,mp:Math.floor(g.s.mp),maxMP:g.maxMP,
     targetHP:referenceHP(config),seconds:config.duration,targets:config.count}
@@ -80,7 +81,7 @@ export function boardPanel(g){
   if(c){
     const target=c.kind==='boss'?1:30,level=stages[c.map].level
     return '<h3>'+stages[c.map].name+' · '+(c.kind==='boss'?'Boss rematch':'Hunt')+'</h3><p>'+c.count+' / '+target+' defeats</p>'+
-      '<p>Reward: '+compact(mobXP(level)*(c.kind==='boss'?4:5))+' EXP + '+compact((5+Math.floor(level*1.5))*(c.kind==='boss'?5:10))+' Tuna.</p>'+
+      '<p>Reward: '+compact((stages[c.map].mobXP??mobXP(level))*(c.kind==='boss'?4:5))+' EXP + '+compact((5+Math.floor(level*1.5))*(c.kind==='boss'?5:10))+' Tuna.</p>'+
       '<div class="menu"><button class="primary" data-do="contractClaim"'+(c.count<target?' disabled':'')+'>Claim</button><button data-do="contractCancel">Abandon</button></div>'
   }
   const available=stages.map((z,i)=>({z,i})).filter(({z,i})=>z.boss&&stop(g.s,i))

@@ -59,16 +59,14 @@ export const techniques=[
     attack('Event Horizon',8,'Collapse a singularity and stun nearby foes.',{stun:2.2})
   ]
 ]
-export const basics=['Banana Shot','Pit Pistol','Kuji Slice','Sound Check','Pillow Toss','Silk Lash','Flipper Slap','Blush Draw','Psychic Flick']
+export const basics=['Banana Shot','Pit Pistol','Twin Fang Combo','Sound Check','Pillow Toss','Silk Lash','Flipper Slap','Blush Draw','Psychic Flick']
 export const buffLabels={speed:'attack speed',guard:'damage reduction',crit:'critical chance',power:'damage',regen:'max HP per second',mana:'max MP per second',reflect:'damage reflected',echo:'extra shadow damage'}
 export const stagesBySlot=[
-  [10,30,40,50,60],[20,40,50,60],[20,30,40,50,60],[20,40,50],[30,40,50],[60],[1,10,30,40,50,60]
+  [10,20,30,40,50,60,100,150],[20,30,40,50,60,100,150],[20,30,40,50,60,100,150],
+  [20,40,50],[30,40,50],[60,100,150],[1,10,20,30,40,50,60,100,150]
 ]
 export const types=['MT1','ST','MT2','Buff','Buff','AOE','Basic']
 export const unlock=slot=>slot===7?10:stagesBySlot[slot]?.[0]??Infinity
 export function stageAt(level,slot){
-  const steps=stagesBySlot[slot]
-  if(!steps)return 0
-  const later=slot===3||slot===4?0:Math.max(0,Math.floor(level/10)-6)
-  return steps.filter(l=>l<=level).length+later
+  return (stagesBySlot[slot]??[]).filter(l=>l<=level).length
 }

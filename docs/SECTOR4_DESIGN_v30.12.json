@@ -1,0 +1,429 @@
+{
+  "maps": [
+    {
+      "id": 40,
+      "name": "Mountbatten",
+      "code": "CC7",
+      "level": 84,
+      "sector": 4,
+      "bg": "mountbatten",
+      "length": 3200,
+      "mapSize": "B",
+      "theme": "market",
+      "quota": 24,
+      "population": 86,
+      "hp": 400000,
+      "bossHP": 3850000,
+      "species": [
+        "Fried Carrot Cake Slime",
+        "Food Tray Mimic"
+      ],
+      "boss": "Hawker King",
+      "landmarks": [
+        "Old Airport Road Food Centre",
+        "Goodman Arts Centre",
+        "Kallang Estate"
+      ],
+      "rows": [
+        [
+          7,
+          43,
+          55,
+          94
+        ],
+        [
+          13,
+          85
+        ],
+        [
+          8,
+          45,
+          55,
+          91
+        ]
+      ],
+      "styles": [
+        0,
+        2
+      ],
+      "skins": [
+        "mountbatten-sector4-1",
+        "mountbatten-sector4-2"
+      ],
+      "guardian": "mountbatten-sector4-boss",
+      "town": false
+    },
+    {
+      "id": 17,
+      "name": "Stadium",
+      "code": "CC6",
+      "level": 86,
+      "sector": 4,
+      "bg": "stadium",
+      "length": 4000,
+      "mapSize": "C",
+      "theme": "park",
+      "quota": 24,
+      "population": 88,
+      "hp": 440000,
+      "bossHP": 4200000,
+      "species": [
+        "Football Mimic",
+        "Shuttlecock Sprite"
+      ],
+      "boss": "Lion Captain",
+      "landmarks": [
+        "National Stadium",
+        "Indoor Stadium",
+        "Kallang Wave Mall"
+      ],
+      "rows": [
+        [
+          7,
+          45,
+          55,
+          94
+        ],
+        [
+          17,
+          83
+        ],
+        [
+          8,
+          42,
+          58,
+          92
+        ],
+        [
+          29,
+          71
+        ]
+      ],
+      "styles": [
+        0,
+        2
+      ],
+      "skins": [
+        "stadium-sector4-1",
+        "stadium-sector4-2"
+      ],
+      "guardian": "stadium-sector4-boss",
+      "town": false
+    },
+    {
+      "id": 41,
+      "name": "Nicoll Highway",
+      "code": "CC5",
+      "level": 88,
+      "sector": 4,
+      "bg": "nicoll",
+      "length": 4000,
+      "mapSize": "C",
+      "theme": "railway",
+      "quota": 24,
+      "population": 90,
+      "hp": 480000,
+      "bossHP": 4600000,
+      "species": [
+        "Traffic Cone Mimic",
+        "Roadwork Bot"
+      ],
+      "boss": "Highway Titan",
+      "landmarks": [
+        "Golden Mile Complex",
+        "The Concourse",
+        "Nicoll Highway Bridge"
+      ],
+      "rows": [
+        [
+          8,
+          91
+        ],
+        [
+          6,
+          42,
+          57,
+          94
+        ],
+        [
+          18,
+          50,
+          56,
+          82
+        ],
+        [
+          28,
+          74
+        ]
+      ],
+      "styles": [
+        0,
+        2
+      ],
+      "skins": [
+        "nicoll-sector4-1",
+        "nicoll-sector4-2"
+      ],
+      "guardian": "nicoll-sector4-boss",
+      "town": false
+    },
+    {
+      "id": 16,
+      "name": "Promenade",
+      "code": "CC4",
+      "level": 90,
+      "sector": 4,
+      "bg": "promenade",
+      "length": 4000,
+      "mapSize": "C",
+      "theme": "plaza",
+      "quota": 24,
+      "population": 92,
+      "hp": 525000,
+      "bossHP": 5000000,
+      "species": [
+        "Fountain Spirit",
+        "Ferris Wheel Sprite"
+      ],
+      "boss": "Golden Fortune Guardian",
+      "landmarks": [
+        "Suntec City",
+        "Fountain of Wealth",
+        "Singapore Flyer"
+      ],
+      "rows": [
+        [
+          7,
+          46,
+          54,
+          93
+        ],
+        [
+          11,
+          47,
+          53,
+          89
+        ],
+        [
+          15,
+          48,
+          52,
+          85
+        ],
+        [
+          25,
+          75
+        ]
+      ],
+      "styles": [
+        1,
+        0
+      ],
+      "skins": [
+        "promenade-sector4-1",
+        "promenade-sector4-2"
+      ],
+      "guardian": "promenade-sector4-boss",
+      "town": true
+    },
+    {
+      "id": 15,
+      "name": "Esplanade",
+      "code": "CC3",
+      "level": 92,
+      "sector": 4,
+      "bg": "esplanade",
+      "length": 4000,
+      "mapSize": "A",
+      "theme": "river",
+      "quota": 24,
+      "population": 94,
+      "hp": 575000,
+      "bossHP": 5500000,
+      "species": [
+        "Microphone Mimic",
+        "Musical Note Wisp"
+      ],
+      "boss": "Maestro Forte",
+      "landmarks": [
+        "Esplanade Theatres",
+        "Jubilee Bridge",
+        "Merlion Park"
+      ],
+      "rows": [
+        [
+          6,
+          46,
+          54,
+          94
+        ],
+        [
+          15,
+          85
+        ],
+        [
+          9,
+          45,
+          55,
+          91
+        ]
+      ],
+      "styles": [
+        0,
+        2
+      ],
+      "skins": [
+        "esplanade-sector4-1",
+        "esplanade-sector4-2"
+      ],
+      "guardian": "esplanade-sector4-boss",
+      "town": false
+    },
+    {
+      "id": 14,
+      "name": "Bras Basah",
+      "code": "CC2",
+      "level": 94,
+      "sector": 4,
+      "bg": "bras",
+      "length": 3200,
+      "mapSize": "B",
+      "theme": "heritage",
+      "quota": 24,
+      "population": 96,
+      "hp": 625000,
+      "bossHP": 6000000,
+      "species": [
+        "Paint Slime",
+        "Book Sprite"
+      ],
+      "boss": "Palette Prince",
+      "landmarks": [
+        "National Museum",
+        "CHIJMES",
+        "SMU"
+      ],
+      "rows": [
+        [
+          7,
+          44,
+          55,
+          93
+        ],
+        [
+          13,
+          86
+        ],
+        [
+          8,
+          47,
+          57,
+          92
+        ]
+      ],
+      "styles": [
+        0,
+        2
+      ],
+      "skins": [
+        "bras-sector4-1",
+        "bras-sector4-2"
+      ],
+      "guardian": "bras-sector4-boss",
+      "town": false
+    }
+  ],
+  "spriteSources": [
+    {
+      "key": "mountbatten-sector4-1",
+      "source": "bao",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "mountbatten-sector4-2",
+      "source": "marketrat",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "mountbatten-sector4-boss",
+      "source": "holland5",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "stadium-sector4-1",
+      "source": "stadium1",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "stadium-sector4-2",
+      "source": "bishan3",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "stadium-sector4-boss",
+      "source": "bishan5",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "nicoll-sector4-1",
+      "source": "ticket",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "nicoll-sector4-2",
+      "source": "taiseng1",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "nicoll-sector4-boss",
+      "source": "taiseng5",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "promenade-sector4-1",
+      "source": "water",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "promenade-sector4-2",
+      "source": "rail",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "promenade-sector4-boss",
+      "source": "buona5",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "esplanade-sector4-1",
+      "source": "buona1",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "esplanade-sector4-2",
+      "source": "boatspirit",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "esplanade-sector4-boss",
+      "source": "buona5",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "bras-sector4-1",
+      "source": "holland1",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "bras-sector4-2",
+      "source": "kent1",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "bras-sector4-boss",
+      "source": "kent5",
+      "status": "reused provisional sprite"
+    }
+  ],
+  "note": "New template, population and HP assignments are provisional; original handover specified only IDs, levels, names and landmarks."
+}

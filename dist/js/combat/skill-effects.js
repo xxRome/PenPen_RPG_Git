@@ -12,11 +12,11 @@ const flights=[
 function capture(g){
   return {tier:visualTier(g.s.level),echo:g.s.id===2&&g.s.boosts[0]>0,targets:[]}
 }
-export function beginBasic(g,skill,speed){
+export function beginBasic(g,skill){
   const {id}=g.s,p=g.player,melee=id===2||id===6||id===7
   const fx={...capture(g),id,basic:true,melee,dir:p.dir,x:p.x,y:p.y-40,range:skill.range,
     rank:Math.min(10,skill.rank),stage:skill.rank,start:g.time,
-    delay:id===6?.19/speed:melee?.042/speed:0,duration:Math.min(.34,g.hero.rate*.91)/speed}
+    delay:skill.delay,duration:skill.recovery*.425,castRecovery:skill.recovery}
   g.visuals.push(fx)
   return fx
 }
@@ -32,11 +32,11 @@ export function flightAt(fx,point,t,index=0,line=0){
   const {projectile:kind,delay,tick}=fx
   const [x,y]=point
   const arrival=delay+line*tick
-  const release=kind==='airlift'?.24+.32*(index%7)/6+line*tick:kind==='stream'?line*tick:delay*.18+line*tick
+  const release=kind==='airlift'?delay*(.24+.32*(index%7)/6)/.72+line*tick:kind==='stream'?line*tick:delay*.18+line*tick
   const u=Math.min(1,Math.max(0,(t-release)/(arrival-release)))
   let ox=0,oy=0,lift=0
   if(kind==='airlift'){
-    ;[ox,oy]=jetAt(release)
+    ;[ox,oy]=jetAt(release*.72/delay)
     oy+=22
   }else if(kind==='rain'){ox=x+130;oy=y-410}
   else if(kind==='shower'||kind==='star'){ox=x;oy=y-320}
@@ -67,7 +67,8 @@ export function beginSkill(g,skill){
   const rank=Math.min(10,1+(stage-1)*[2,3,2,4,4,2][slot]+(slot===5?6:0))
   const fx={...capture(g),id,rank,stage,slot:move.motion,action:slot,stat:move.stat,dir,pattern,x,y,
     projectile:flights[id][slot],start:g.time,range,lines,tick,follow:pattern==='buff',
-    duration:move.stat?1.25:.68+(lines-1)*tick}
+    delay:skill.delay,castRecovery:skill.recovery,
+    duration:move.stat?Math.min(.48,skill.recovery):(slot===5?.68:.14)+(lines-1)*tick}
   g.visuals.push(fx)
   return fx
 }
@@ -87,14 +88,14 @@ export function contact(g,fx,m,line=0){
   const start=g.time
   m.reaction={start,dir,force:(m.boss?.26:1)*(fx.basic?.57:fx.action===5?1.2:1)}
   g.flashes.push({id:fx.id,rank:fx.rank,x,y,dir,action:fx.action,basic:fx.basic,
-    start,line,last:line===fx.lines-1,tier:fx.tier,combo:fx.combo,duration:.19+.008*fx.rank})
+    start,line,last:line===fx.lines-1,tier:fx.tier,combo:fx.combo,duration:fx.action===5?.19+.008*fx.rank:.11+.004*fx.rank})
 }
 
 export function beginMove(g,x,y){
   const {id,level}=g.s,p=g.player
   const rank=[1,1,4,6,7,10][tier(level)]
   const fx={...capture(g),id,rank,slot:-1,x,y:y-36,dir:p.dir,start:g.time,
-    action:7,duration:.65,path:[[x,y-36],[p.x,p.y-36]]}
+    action:7,duration:.44,path:[[x,y-36],[p.x,p.y-36]]}
   g.visuals.push(fx)
   return fx
 }

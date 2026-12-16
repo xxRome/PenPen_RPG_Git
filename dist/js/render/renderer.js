@@ -1,3 +1,4 @@
+import {DAMAGE_RISE_SPEED,damageOpacity} from '../combat/damage-text.js'
 import {drawSkills,drawFlights,drawTrail,drawFlashes,castPose,hitPose} from './skill-art.js'
 import {portals,eating} from './portals.js'
 import {clamp,dice} from '../core/data.js'
@@ -6,6 +7,75 @@ import {statusArt,zzz,sprite} from './battle-art.js'
 export {loadArt} from './art-cache.js'
 
 const TAU=Math.PI*2
+// Combat text follows the nameplate's world-space size, with a CSS-pixel
+// minimum so smaller viewports never make it unreadable.
+export const PLAYER_NAME_FONT_SIZE=20
+export const DAMAGE_FONT_SIZE=Object.freeze({normal:PLAYER_NAME_FONT_SIZE+7,critical:PLAYER_NAME_FONT_SIZE*115/100+7})
+export const REWARD_FONT_SIZE=PLAYER_NAME_FONT_SIZE*.9
+// Tight uniform pitch: digit edges may overlap slightly, especially at impact.
+export const DAMAGE_STACK_SPACING=23
+export function combatTextScale(cssScale){return Math.max(1,1/Math.max(.01,cssScale))}
+export function damagePosition(f,time,cssScale){
+  const a=f.anchor,age=Math.max(0,time-a.at)
+  return {x:a.x,y:a.y-(f.index*DAMAGE_STACK_SPACING*combatTextScale(cssScale)+age*DAMAGE_RISE_SPEED/Math.max(.01,cssScale))}
+}
+// Draw whole older casts first, even if a late hit from one arrives after
+// a newer cast. Within a stack the upper lines paint before the lower ones.
+// Replace only damage slots; other effects retain their original order.
+export function orderCombatEffects(effects,time,cssScale){
+  const hits=effects.filter(f=>f.kind==='damage')
+  if(hits.length<2)return effects
+  const sorted=hits.map(f=>({f,y:damagePosition(f,time,cssScale).y}))
+    .sort((a,b)=>a.f.anchor.order-b.f.anchor.order||a.y-b.y)
+  let i=0
+  return effects.map(f=>f.kind==='damage'?sorted[i++].f:f)
+}
+const damageCache=new Map()
+export function damageLabel(c,f,time,cssScale){
+  const {x,y}=damagePosition(f,time,cssScale)
+  // Scale relative to the player name; damage is deliberately larger.
+  const base=f.critical?DAMAGE_FONT_SIZE.critical:DAMAGE_FONT_SIZE.normal
+  const size=base*combatTextScale(cssScale)
+  c.save();c.globalAlpha=damageOpacity(f.life)
+  const fill=f.critical?'#ffc440':'#fff1aa',stroke=f.critical?'#963e17':'#75501e'
+  const key=(f.critical?'c:':'n:')+f.text
+  if(typeof document!=='undefined'&&f.text.length<=24){
+    let tile=damageCache.get(key)
+    if(!tile){
+      tile=document.createElement('canvas')
+      const font='italic 900 '+base+'px Arial, sans-serif',ctx=tile.getContext('2d')
+      ctx.font=font
+      tile.width=Math.ceil((ctx.measureText(f.text).width+8)*2);tile.height=base*4
+      ctx.scale(2,2);ctx.font=font;ctx.textAlign='center';ctx.lineJoin='round'
+      ctx.lineWidth=3;ctx.strokeStyle=stroke;ctx.fillStyle=fill
+      ctx.strokeText(f.text,tile.width/4,base+3);ctx.fillText(f.text,tile.width/4,base+3)
+      if(damageCache.size>=512)damageCache.delete(damageCache.keys().next().value)
+      damageCache.set(key,tile)
+    }
+    const factor=size/base/2
+    c.drawImage(tile,x-tile.width*factor/2,y-(base+3)*factor*2,tile.width*factor,tile.height*factor)
+  }else{
+    c.font='italic 900 '+size+'px Arial, sans-serif';c.textAlign='center';c.lineJoin='round'
+    c.lineWidth=3*size/base
+    c.strokeStyle=stroke;c.strokeText(f.text,x,y);c.fillStyle=fill;c.fillText(f.text,x,y)
+  }
+  c.restore()
+}
+// Draw independently coloured reward segments as one centred label.
+// Slightly smaller than the player name, with the same readability floor.
+export function rewardLabel(c,f,cssScale){
+  const size=REWARD_FONT_SIZE*combatTextScale(cssScale)
+  c.save();c.font='900 '+size+'px Nunito, sans-serif';c.textAlign='left'
+  c.lineJoin='round';c.lineWidth=size*.24;c.strokeStyle='#233455'
+  const gap=size*.65,widths=f.parts.map(part=>c.measureText(part.text).width)
+  let x=f.x-(widths.reduce((sum,w)=>sum+w,0)+gap*(widths.length-1))/2
+  for(let i=0;i<f.parts.length;i++){
+    const part=f.parts[i]
+    c.strokeText(part.text,x,f.y);c.fillStyle=part.color;c.fillText(part.text,x,f.y)
+    x+=widths[i]+gap
+  }
+  c.restore()
+}
 function shine(c,x,y,r,color){
   c.fillStyle=color;c.beginPath()
   c.moveTo(x-r,y);c.quadraticCurveTo(x,y,x,y-1.32*r);c.quadraticCurveTo(x,y,x+r,y)
@@ -122,7 +192,8 @@ export class Renderer{
     this.y=Math.max(this.y,p.y+this.floorY-h*.93)
     const floor=this.floorY-this.y
     c.setTransform(this.scale,0,0,this.scale,0,0)
-    const shakeX=Math.sin(t*73)*g.shake,shakeY=Math.cos(t*58)*g.shake*.65
+    const comboShake=g.twinFang?.shake||0
+    const shakeX=Math.sin(t*73)*g.shake+Math.sin(t*157)*comboShake,shakeY=Math.cos(t*58)*g.shake*.65+Math.sin(t*191)*comboShake*.45
     streetPanorama(this,g,floor,shakeX,shakeY)
     c.save()
     c.translate(-this.x+shakeX,floor+shakeY)
@@ -168,7 +239,9 @@ export class Renderer{
         sprite(layer,art[b.icon]||art.orb,b.x,b.y,b.size,Math.sin(g.time*11)*.25)
       }
     }
+    g.twinFang?.drawEffects(layer)
     drawFlashes(layer,g,art,this.x-130,this.x+w+130)
+    g.twinFang?.drawRushes(layer,art)
     if(layer!==c){
       c.save();c.resetTransform()
       c.drawImage(this.fxBuffer,0,0,this.canvas.width,this.canvas.height)
@@ -184,12 +257,14 @@ export class Renderer{
     }
     this.plush(g)
     this.foreground(g)
-    for(const f of g.effects){
-      if(f.x<this.x-200||f.x>this.x+w+200)continue
+    const visibleEffects=g.effects.filter(f=>f.life>0&&(f.anchor?.x??f.x)>=this.x-200&&(f.anchor?.x??f.x)<=this.x+w+200)
+    for(const f of orderCombatEffects(visibleEffects,g.time,this.cssScale)){
       const a=clamp(f.life/f.max,0,1)
       c.globalAlpha=Math.min(1,a*2)
       if(f.kind==='snack')eating(c,art,p,f)
+      else if(f.kind==='damage')damageLabel(c,f,g.time,this.cssScale)
       else if(f.kind==='text')label(c,f.x,f.y,f.text,f.size,f.color)
+      else if(f.kind==='reward')rewardLabel(c,f,this.cssScale)
       else if(f.kind==='spark')shine(c,f.x,f.y,f.size*a,f.color)
       else if(f.kind==='dispel'){
         if(f.id===3)sprite(c,art.tune,f.x,f.y-30*(1-a),35*a,t*4)
@@ -221,17 +296,18 @@ export class Renderer{
     }
     // Cache static terrain in view-sized strips. Limit resolution on high-DPI phones.
     const factor=Math.min(1.5,this.scale),chunk=900
+    const terrainTop=Math.max(940,...g.map.platforms.map(p=>48-p.y))
     for(let k=Math.floor(low/chunk);k<=Math.floor(high/chunk);k++){
       if(!this.terrain.has(k)){
         const tile=document.createElement('canvas')
-        tile.width=Math.ceil(chunk*factor);tile.height=Math.ceil((940+this.h*.4)*factor)
+        tile.width=Math.ceil(chunk*factor);tile.height=Math.ceil((terrainTop+this.h*.4)*factor)
         const ctx=tile.getContext('2d')
-        ctx.scale(tile.width/chunk,factor);ctx.translate(-k*chunk,940)
+        ctx.scale(tile.width/chunk,factor);ctx.translate(-k*chunk,terrainTop)
         paintStreet(g,ctx,this.scenery,k*chunk,(k+1)*chunk,this.h*.4)
         this.terrain.set(k,tile)
       }
       const tile=this.terrain.get(k)
-      c.drawImage(tile,k*chunk,-940,chunk+.45,tile.height/factor)
+      c.drawImage(tile,k*chunk,-terrainTop,chunk+.45,tile.height/factor)
     }
     for(const k of this.terrain.keys())if(k*chunk<low-2*chunk||k*chunk>high+chunk)this.terrain.delete(k)
     portals(this,g)
@@ -306,22 +382,25 @@ export class Renderer{
     const height=w*img.height/img.width
     this.revealPlayer(p,this.floorY-this.y,w,height)
     const hop=p.grounded?(p.vx?Math.abs(Math.sin(t*12))*10:Math.sin(t*3)*2+2):0
-    const y=p.y-hop+4-(p.action?.type==='nap'?27:0)
+    const combo=g.s.id===2&&!p.action&&!p.motion?g.twinFang?.active:null
+    const y=combo?p.y:p.y-hop+4-(p.action?.type==='nap'?27:0)
     let ground=0
     for(const q of g.map.platforms)if(p.x>q.x&&p.x<q.x+q.w&&p.y<=q.y)ground=Math.min(q.y,ground)
     shadow(c,p.x,ground,w*.66)
     if(p.action?.type==='nap')sprite(c,a.pillow,p.x,p.y-18,122)
     c.save();c.translate(p.x+(img===a.slap?p.dir*16:0),y-height/2)
-    if(!p.action&&!p.motion&&g.visuals.length)castPose(c,g,height)
-    c.scale(([1,7].includes(g.s.id)?-1:1)*p.dir,1)
-    c.rotate((p.grounded?(p.vx?Math.sin(t*12)*.06:0):p.vy*.00017)+(g.visuals.length?0:p.cast*.72))
+    const comboPose=g.s.id===2&&g.twinFang?.paintPose(c,height)
+    if(!comboPose&&!p.action&&!p.motion&&g.visuals.length)castPose(c,g,height)
+    c.scale(([1,7].includes(g.s.id)?-1:1)*(combo?combo.dir:p.dir),1)
+    if(!comboPose)c.rotate((p.grounded?(p.vx?Math.sin(t*12)*.06:0):p.vy*.00017)+(g.visuals.length?0:p.cast*.72))
     if(!p.action&&p.flash>0&&Math.sin(t*30)<-.25)c.globalAlpha=.63
     c.shadowColor='#34203760';c.shadowBlur=4*this.scale;c.shadowOffsetY=3*this.scale
     c.drawImage(img,-w/2,-height/2,w,height);c.restore()
+    if(g.s.id===2)g.twinFang?.paintWeapon(c,a)
     if(p.action?.type==='nap')zzz(c,p.x+24,y-82,t)
     if(this.preview)return
     const ny=y-height-35
-    label(c,p.x,ny,h.name,20,'#fff','#202d50')
+    label(c,p.x,ny,h.name,PLAYER_NAME_FONT_SIZE,'#fff','#202d50')
     c.fillStyle='#ffde4e';c.lineWidth=2.5;c.strokeStyle='#624020'
     c.beginPath();c.moveTo(p.x-8,ny+8);c.lineTo(p.x,ny+17);c.lineTo(p.x+8,ny+8);c.closePath();c.stroke();c.fill()
   }

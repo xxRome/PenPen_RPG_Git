@@ -3,23 +3,23 @@ import {stages,mobNames,streetMobs} from '../world/network.js'
 export {stages}
 // Keep this order stable. Existing saves and keyboard shortcuts refer to these slots.
 export const heroes = [
-  {name:'Ah Pen', role:'Archer', color:'#ffd34c', icon:'fruit', width:126, speed:355, power:32, rate:0.8, reach:515,
-   basic:'Fire piercing banana arrows. Every third shot splits into three.'},
-  {name:'Pen Ah', role:'Gunner', color:'#9eec68', icon:'avo', width:120, speed:318, power:47, rate:1, reach:470,
+  {name:'Ah Pen', role:'Archer', color:'#ffd34c', icon:'fruit', width:126, speed:355, power:32, rate:0.62, reach:515,
+   basic:'Fire piercing banana arrows. Every third shot splits into three, sharing the cast target limit.'},
+  {name:'Pen Ah', role:'Gunner', color:'#9eec68', icon:'avo', width:120, speed:318, power:47, rate:1.0, reach:470,
    basic:'Fire explosive avocados from a little pit pistol. Every third one briefly roots enemies.'},
-  {name:'Kujipen', role:'Bandit', color:'#c498ff', icon:'bolt', width:68, speed:415, power:27, rate:.65/3, reach:192,
-   basic:'Swing a banana in swift alternating arcs of blue and yellow. Every third swing calls a shadow to strike again.'},
-  {name:'Scoopen', role:'Acoustic', color:'#fd9ac6', icon:'phones', width:89, speed:330, power:49, rate:0.9, reach:410,
+  {name:'Kujipen', role:'Bandit', color:'#c498ff', icon:'bolt', width:68, speed:415, power:27, rate:0.48, reach:192,
+   basic:'Chain banana stabs, downward and rising slashes, and an overhead cleave. Pause 0.55 seconds after recovery to reset.'},
+  {name:'Scoopen', role:'Acoustic', color:'#fd9ac6', icon:'phones', width:89, speed:330, power:49, rate:0.76, reach:410,
    basic:'Play piercing notes from your music lesson. Every third beat erases incoming shots.'},
-  {name:'Penman', role:'Healer', color:'#ade1ff', icon:'bed', width:132, speed:304, power:50, rate:1.2, reach:410,
-   basic:'Throw a cushion, a pillow, then a double-damage bed that heals 2% HP on hit.'},
-  {name:'Pendy', role:'Ribbon Mage', color:'#ff8db0', icon:'bow', width:122, speed:335, power:48, rate:1.05, reach:430,
+  {name:'Penman', role:'Healer', color:'#ade1ff', icon:'bed', width:132, speed:304, power:50, rate:0.96, reach:410,
+   basic:'Throw a cushion, a pillow, then a bed that heals 2% HP on hit.'},
+  {name:'Pendy', role:'Ribbon Mage', color:'#ff8db0', icon:'bow', width:122, speed:335, power:48, rate:0.86, reach:430,
    basic:'Lash a line with fiery silk. Every third bow pulls enemies closer.'},
-  {name:'Pengu', role:'Sumo', color:'#79cdff', icon:'wave', width:151, speed:300, power:57, rate:1.4, reach:178,
+  {name:'Pengu', role:'Sumo', color:'#79cdff', icon:'wave', width:151, speed:300, power:57, rate:1.12, reach:178,
    basic:'Stand up and slap. Every third slap sends a tremor behind you.'},
-  {name:'Pengy', role:'Samurai', color:'#ff81bc', icon:'katana', width:151, speed:350, power:50, rate:1.1, reach:200,
+  {name:'Pengy', role:'Samurai', color:'#ff81bc', icon:'katana', width:151, speed:350, power:50, rate:0.7, reach:200,
    basic:'Draw and sheathe a katana. Take 20% less damage and reflect 50% of HP lost.'},
-  {name:'Pinkypen', role:'Psychic', color:'#d8a2ff', icon:'core', width:70, speed:380, power:35, rate:0.7, reach:480,
+  {name:'Pinkypen', role:'Psychic', color:'#d8a2ff', icon:'core', width:70, speed:380, power:35, rate:0.82, reach:480,
    basic:'Lift and fling debris. Every third throw launches a psychic sphere that confuses.'}
 ]
 export {streetMobs}

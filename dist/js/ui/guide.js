@@ -1,6 +1,6 @@
 import {activeSector,nextSector,campaignEndLevel} from '../world/circle.js'
 import {artPath} from '../core/asset-paths.js'
-import {stages,route,circle,ccCode,circleSkips,isBus,lines,neighbor,skipped,canRide,lock,stop,firstClear,homeDiscovered,circleStarted} from '../world/network.js'
+import {stages,route,circle,downtown,ccCode,circleSkips,isBus,lines,neighbor,skipped,canRide,lock,stop,firstClear,homeDiscovered,circleStarted} from '../world/network.js'
 import {directions} from '../world/journey.js'
 import {streetMobs,locals} from '../core/data.js'
 
@@ -34,13 +34,13 @@ function exit(g,exit){
 }
 export function routePanel(g,line=g.s.line){
   const {zone:z,s}=g
-  const cc=line==='CC',list=cc?circle:route
+  const cc=line==='CC',dt=line==='DT',list=dt?downtown:cc?circle:route
   const count=list.filter(id=>stop(s,id)).length
-  const heading=(cc?'Circle Line':'North East Line')+' · '+count+' / '+list.length+' maps'
+  const heading=(dt?'Downtown Line':cc?'Circle Line':'North East Line')+' · '+count+' / '+list.length+' maps'
   const board=list.map(id=>stationRow(g,id,cc)).join('')
   const tab=(id,name)=>'<button data-do="line:'+id+'" aria-pressed="'+(line===id)+'"><i></i>'+name+'</button>'
-  const selector='<div class="lineTabs">'+tab('NE','North East Line')+tab('CC','Circle Line')+'</div>'
-  const help=cc?(!s.finished&&!circleStarted(s)?'Complete the NEL at HarbourFront (Lv. 50) to unlock the HarbourFront combat district.':(activeSector===1?'Sector 1':'Sectors 1–'+activeSector)+' · Lv50–'+campaignEndLevel+'. Follow the clockwise campaign; Keppel is a campaign detour. Clear each boss and meet the next level gate. Express travel is restricted to visited stops.'):
+  const selector='<div class="lineTabs">'+tab('NE','North East Line')+tab('CC','Circle Line')+tab('DT','Downtown Line')+'</div>'
+  const help=dt?'Lv120–152 · Enter via Downtown after its boss first clear. Tampines is a safe hub; collect its three stamps before continuing.':cc?(!s.finished&&!circleStarted(s)?'Complete the NEL at HarbourFront (Lv. 50) to unlock the HarbourFront combat district.':(activeSector===1?'Sector 1':'Sectors 1–'+activeSector)+' · Lv50–'+campaignEndLevel+'. Follow the clockwise campaign; Keppel is a campaign detour. Clear each boss and meet the next level gate. Express travel is restricted to visited stops.'):
     (!homeDiscovered(s)?'Start at Punggol Coast and travel right. Reach home to unlock express travel.':'Set a visited stop, then interact at a portal. New stops require the listed level and first boss clear.')
   const progress=s.finished?'NEL complete':homeDiscovered(s)?'Home unlocked · NEL journey':'Journey home · '+s.orientation+' / 4'
   const names=z.mobs.map(k=>streetMobs[k]||locals[k])
@@ -48,9 +48,9 @@ export function routePanel(g,line=g.s.line){
   const places=z.trail?.map((v,i)=>(s.stamps.includes(i)?'✓ ':'○ ')+v).join('  ·  ')
   const transfers=z.nodes.filter(n=>n.code&&!n.terminal&&n.dest==null).map(n=>'<span>'+chip(n.code)+n.name+(n.terminal?'':' · Lv. '+n.level)+'</span>').join('')
   const tabs='<div class="hubLinks">'+z.exits.map(e=>exit(g,e)).join('')+
-    z.nodes.filter(n=>n.shop||n.service).map(n=>'<span>'+n.name+'<small>'+({hp:'Food',mp:'Drinks',weapon:'Weapons',clothing:'Tops, bottoms and hats',rest:'Free recovery',gear:'Enhance equipment',training:'Training & DPS',board:'Optional contracts'})[n.shop||n.service]+(g.services?' · Street level':' · Lv. '+z.level)+'</small></span>').join('')+'</div>'
+    z.nodes.filter(n=>n.shop||n.service).map(n=>'<span>'+n.name+'<small>'+({hp:'Food',mp:'Drinks',weapon:'Weapons',clothing:'Tops, bottoms, hats, gloves, shoes and belts',rest:'Free recovery',gear:'Enhance equipment',training:'Training & DPS',board:'Optional contracts'})[n.shop||n.service]+(g.services?' · Street level':' · Lv. '+z.level)+'</small></span>').join('')+'</div>'
   const foes=!z.boss&&mobs?'<div class="locals">'+mobs+'</div><small>'+names.join(' · ')+'</small>':mobs?'<div class="locals">'+mobs+'<img src="'+artPath.enemy(z.guardian)+'" alt="'+z.boss+'"></div>'+
-    '<small>'+Math.min(s.cleared.length,z.target)+' / '+z.target+' locals · '+z.boss+(g.unlocked?' ✓':'')+(s.bossRespawn>0?' · Returns in '+Math.ceil(s.bossRespawn)+'s':'')+'</small>':''
+    '<small>'+Math.min(s.killCount,z.target)+' / '+z.target+' locals · '+z.boss+(g.unlocked?' ✓':'')+(s.bossRespawn>0?' · Returns in '+Math.ceil(s.bossRespawn)+'s':'')+'</small>':''
   return selector+'<div class="nelGrid"><div class="stationInfo">'+
     '<div class="postcard"><img src="'+artPath.panorama(z.bg)+'" alt=""><strong>'+codes(z)+z.area+'</strong></div>'+
     '<p class="mission">'+progress+'</p><p>'+directions(g)+'</p>'+tabs+
@@ -60,6 +60,6 @@ export function routePanel(g,line=g.s.line){
     (transfers?'<h3>Other lines · Coming later</h3><div class="futureLines">'+transfers+'</div>':'')+
     (g.canReborn?'<div class="menu">'+action('again','Reborn')+'</div>':'')+
     '</div><div class="lineList"><h3>'+heading+'</h3><p class="fine">'+help+'</p>'+
-    '<div class="railList'+(cc?' circleRail':'')+'">'+board+
+    '<div class="railList'+(dt?' downtownRail':cc?' circleRail':'')+'">'+board+
     (cc&&nextSector?'<div class="loopLabel">Sector '+nextSector.sector+' · '+nextSector.maps[0].name+' onward (coming later)</div>':'')+'</div></div></div>'
 }

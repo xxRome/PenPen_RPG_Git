@@ -1,0 +1,119 @@
+{
+  "cases": [
+    {
+      "level": 1,
+      "dir": 1,
+      "maxPose": 0,
+      "maxRibbon": 0,
+      "maxDuration": 0,
+      "frames": 69
+    },
+    {
+      "level": 1,
+      "dir": -1,
+      "maxPose": 0,
+      "maxRibbon": 0,
+      "maxDuration": 0,
+      "frames": 69
+    },
+    {
+      "level": 10,
+      "dir": 1,
+      "maxPose": 0,
+      "maxRibbon": 0,
+      "maxDuration": 0,
+      "frames": 113
+    },
+    {
+      "level": 10,
+      "dir": -1,
+      "maxPose": 0,
+      "maxRibbon": 0,
+      "maxDuration": 0,
+      "frames": 113
+    },
+    {
+      "level": 20,
+      "dir": 1,
+      "maxPose": 0,
+      "maxRibbon": 0,
+      "maxDuration": 0,
+      "frames": 167
+    },
+    {
+      "level": 20,
+      "dir": -1,
+      "maxPose": 0,
+      "maxRibbon": 0,
+      "maxDuration": 0,
+      "frames": 167
+    },
+    {
+      "level": 30,
+      "dir": 1,
+      "maxPose": 0,
+      "maxRibbon": 0,
+      "maxDuration": 0,
+      "frames": 167
+    },
+    {
+      "level": 30,
+      "dir": -1,
+      "maxPose": 0,
+      "maxRibbon": 0,
+      "maxDuration": 0,
+      "frames": 167
+    },
+    {
+      "level": 60,
+      "dir": 1,
+      "maxPose": 0,
+      "maxRibbon": 0,
+      "maxDuration": 0,
+      "frames": 157
+    },
+    {
+      "level": 60,
+      "dir": -1,
+      "maxPose": 0,
+      "maxRibbon": 0,
+      "maxDuration": 0,
+      "frames": 157
+    },
+    {
+      "level": 100,
+      "dir": 1,
+      "maxPose": 0,
+      "maxRibbon": 0,
+      "maxDuration": 0,
+      "frames": 157
+    },
+    {
+      "level": 100,
+      "dir": -1,
+      "maxPose": 0,
+      "maxRibbon": 0,
+      "maxDuration": 0,
+      "frames": 157
+    },
+    {
+      "level": 150,
+      "dir": 1,
+      "maxPose": 0,
+      "maxRibbon": 0,
+      "maxDuration": 0,
+      "frames": 157
+    },
+    {
+      "level": 150,
+      "dir": -1,
+      "maxPose": 0,
+      "maxRibbon": 0,
+      "maxDuration": 0,
+      "frames": 157
+    }
+  ],
+  "pageErrors": [],
+  "referenceSHA256": "afce5996b249794a0b70df031bdb475d27c898149f1afcd4add45ff938ffd608",
+  "method": "Controlled Chromium comparison using the supplied HTML arena and integrated Adventure/Renderer with matched level, facing, start position and timestep (120 Hz). Measured weapon pose, sampled ribbon geometry and cast durations; captures at each combo step. Not a pixel-identical or full gameplay test."
+}

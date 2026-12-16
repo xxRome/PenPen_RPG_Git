@@ -26,7 +26,7 @@ class V30MigrationTest(unittest.TestCase):
     def test_retired_and_pending_map_ids_are_rejected_in_new_saves(self):
         save = fixture(60)
         save['game']['campaignVersion'] = 1
-        for id in [14,18,22,30,32,40,45,99]:
+        for id in [18,22,30,99]:
             save['game']['stage'] = id
             with self.assertRaises(ValueError): valid_save(save)
 

@@ -519,6 +519,8 @@ dialog:has(.nelGrid){width:min(94vw,1040px)}
 .minorTitle{margin:14px 0 8px}
 .secondary{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:5px;font-size:.87rem}
 .secondary b{float:right;color:#146975}
+.secondary .attackSpeedStat{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 6px}
+.secondary .attackSpeedStat b{white-space:nowrap}
 #sheet .routeHelp{margin:-3px 0 12px;font-size:.91rem}
 @media(pointer:coarse),(max-width:1100px),(max-height:650px){
   :root{--action:clamp(48px,calc(1.29 * var(--unit)),92px);--action-w:calc(1.15 * var(--action))}
@@ -845,3 +847,10 @@ dialog:has(.gearUI){width:min(94vw,930px)}
 .itemGrid{grid-template-columns:repeat(4,minmax(0,var(--bag-cell)));justify-content:center}
 .bagQuick{margin:0 0 7px}.bagLegend{margin:5px 0;color:#5b5670}
 .bagUI .bagWallet{justify-content:flex-end;margin-bottom:0}
+
+.lineTabs button:nth-child(3) i{background:#1257a7}
+.railList.downtownRail:before{background:#1257a7}
+.downtownRail .stationRow .pin{border-color:#1257a7}
+#track.downtownTrack i.on{background:#1257a7}
+
+#hotbar .basic .comboCount:not(:empty),#actions #attack .comboCount:not(:empty){position:absolute;inset:2px 3px auto auto;display:block;background:#182746cc;border-radius:4px;padding:1px 3px;font:900 12px/1.2 Nunito,sans-serif;color:#fff;text-shadow:0 1px 3px #151023;z-index:2;pointer-events:none}

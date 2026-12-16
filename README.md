@@ -1,47 +1,93 @@
-# PenPen RPG v30.10.0 — CCL Sector 3
+# PenPen RPG v34.1 — Three-second regeneration ticks
 
-All 30 in-scope maps now have template geometry and new-style artwork installed. Sector 3 reuses six previously generated backgrounds; visual approval remains pending. Earlier map revisions are preserved. See `docs/PenPen_RPG_v30.10_Handover.md` for limitations. First migrated disk write creates `savefile/penpen-save.pre-v30.10.json`.
+Passive MP, equipment HP/MP regeneration and timed recovery buffs now pay together every 3 seconds of active gameplay. Average recovery rates retained; food, drinks, direct heals and full restores remain immediate. Existing saves compatible. Apply over v34.0 or use the complete archive. See `docs/HANDOVER_v34.1.md`.
 
-## Play / upgrade (Windows)
-1. Close game tabs and stop the existing server before updating. Back up `savefile/`.
-2. Extract the v30.10 complete installation into a new folder and copy your backed-up `savefile/` (older supported saves also migrate). Do not downgrade a migrated save without restoring its backup.
-3. Double-click `Play PenPen RPG.bat`. Python 3.9+ is required. The worker CMD requests minimized startup.
-4. The default browser opens http://localhost:8000/. Running the launcher again while this installation is serving reuses the server and opens the browser instead of binding a second server.
-5. Press Esc / Pause and select Save Game or Save & Quit. Save & Quit waits for successful saving, then stops the game and attempts to close the tab. If the browser disallows closing, the game shows a saved screen with Play again / Close tab.
-6. The local server remains running after Save & Quit. Reopen localhost:8000 or run the BAT again to play.
+# PenPen RPG v34.0 — Kujipen Twin Fang Combo
 
-Keep only one active game tab. Opening a new game page obtains the latest disk-save session; older tabs cannot write. If port 8000 belongs to another game installation or unrelated server, the launcher reports an error instead of opening it. Restore the minimized command window to read errors or Ctrl+C to stop the server. Disk saves remain in `savefile/penpen-save.json`, with the existing backup behavior and schema.
+Replaces Kujipen Z only with the approved combo choreography, level-based target/step progression, spectral effects and live combo counter. Other skills and saves unchanged. Apply over v33.2 or use the complete archive. See `docs/HANDOVER_v34.0.md`.
 
-## Development
-- `local_server.py`: same-install identity endpoint, safe reuse, exclusive Windows socket bind.
-- `dist/js/save/save-actions.js`: exclusive manual save/quit coordination.
-- `dist/js/save/disk-save.js`: positive save acknowledgement, stale manual-save rejection and 15-second manual request timeout.
-- `dist/js/core/app.js`: pause and defeat-menu save buttons and locked quit screen.
-- Existing autosaves, NEL combat/EXP balance, controls, map cache and HUD retained; CCL rebuilt as a staged campaign. Weapon Attack is now unified; existing typed scrolls and Potential are migrated.
-- `I`: grid inventory, Equipment/Potions, shared item details and confirmed quick sell. `U`: equipped items only. All weapons are universal.
-- First migrated local write retains `savefile/penpen-save.pre-v29.json`; browser backup is best-effort.
-- `npm test` (Node 22+); `python -m unittest discover -s tests -p "test_*.py"`.
-- v29.1 updates Potential values and pools, one-point scrolls, and progressively stronger weapon stars. Old bonuses and occupied scroll points persist; old Hat MP lines are grandfathered. First migrated disk write retains `savefile/penpen-save.pre-v29.1.json`.
-- v30.0: five CCL combat maps, Lv50–60; remaining sectors inactive. Removed and inactive old CCL maps are archived by save ID, and the first migrated local write creates `savefile/penpen-save.pre-v30.json`. Use a clean extraction, not an overlay.
-- See `docs/PenPen_RPG_v30.0_Handover.md` and `docs/TEST_REPORT_v30.0.md`; see also `docs/PenPen_RPG_v29.1_Handover.md` and `docs/TEST_REPORT_v29.1.md`, plus previous handovers.
-- Native Windows CMD/Terminal and real browser tab closing were not tested in this Linux environment; mocked UI and real loopback HTTP tests passed.
+# PenPen RPG v33.2 — Natural mob roaming
 
-- v30.1: Sector 2 Lv60–72, six reactivated maps with reserved IDs, new combat configurations and four generated enemy sprites. Sector 1 saves require no schema change. At that release, Sectors 3–5 were inactive. See `docs/PenPen_RPG_v30.1_Handover.md` and `docs/TEST_REPORT_v30.1.md`.
+Regular and elite mobs briefly pause on spawn, then roam freely on their safe supporting platform with randomized destinations, short idle periods, speed variation and smooth acceleration/braking. Taking player damage immediately triggers the existing v33 pursuit. One common horizontal roaming behaviour; boss AI, vertical sprite motion, map populations, combat stats and saves unchanged. Apply over v33.1 or use the complete archive. See `docs/HANDOVER_v33.2.md`.
 
-- v30.2: Sector 3 Lv72–84, six combat districts with reserved IDs; separate safe NEL and combat CCL Serangoon. Existing v30.1 progress continues without a schema change. Sectors 4–5 remain inactive. See `docs/PenPen_RPG_v30.2_Handover.md` and `docs/TEST_REPORT_v30.2.md`.
+# PenPen RPG v33.1 — Early-map mob density
 
-- v30.3: all 17 active CCL panoramas cover the actual runtime map width and 1,800 world units of height; no independent parallax. NEL art and renderer unchanged. See `docs/CCL_BACKGROUND_STANDARD.md`.
+Punggol Coast 23, Punggol 33, Sengkang 44 and Buangkok 23 regular/elite spawn slots. Elite mobs, original surviving spawn IDs, progression, artwork and aggro retained. All other maps unchanged. Apply over v33 or use the complete archive. See `docs/HANDOVER_v33.1.md`.
 
-- v30.4: Labrador Park, Punggol Coast, one-north and Little India use the new A/B/C/D size templates, new backgrounds and world-anchored rendering. Other 27 maps unchanged. First migrated disk write creates `savefile/penpen-save.pre-v30.4.json`. See `docs/PenPen_RPG_v30.4_Handover.md`, `docs/CCL_BACKGROUND_STANDARD.md` and `docs/TEST_REPORT_v30.4.md`.
+# PenPen RPG v33 — Mob aggro and movement
 
-- v30.4.1: Punggol Coast panorama and thumbnail only, using approved zoomed-out architectural artwork. No new migration or gameplay changes. See `docs/PenPen_RPG_v30.4.1_Handover.md`.
+Regular and elite mobs pursue after taking player damage, can overlap without separation, and stay on their supporting lane. Boss arena limits and protected town corridors remain. Respawns reset aggro; no save migration. Apply over v32.4.6 or use the complete archive. See `docs/HANDOVER_v33.md`.
 
-- v30.4.2: Punggol Coast-only art patch, smaller landmarks and lossless WebP with mild edge enhancement. Requires v30.4.1. No geometry or save changes. See `docs/PenPen_RPG_v30.4.2_Handover.md`.
+# PenPen RPG v32.4.6 — Damage number animation
 
-- v30.4.3: approved semi-realistic anime Coast panorama and thumbnail only. The original approved PNG is preserved in `docs/art-reference/punggol-coast-approved.png` as the visual reference for all subsequent background generation. See `docs/PenPen_RPG_v30.4.3_Handover.md`. No new save migration.
+Immediate 30 CSS px rise over 0.8 s, full opacity for 0.32 s, linear fade for 0.48 s, no impact enlargement. Bold italic Arial with preview colours and 3-unit outline; existing 27/30 font sizes and 23-unit pitch retained. Independent attack stacks, reward text and gameplay unchanged. Apply over v32.4.5 or use the complete archive.
 
-- v30.5: Punggol, Sengkang, Buangkok, Hougang Central and Serangoon NEL revamp. Exact map templates, world-anchored full-height backgrounds and one-time geometry migration with `savefile/penpen-save.pre-v30.5.json`. See `docs/PenPen_RPG_v30.5_Handover.md` for visual limitations.
+# PenPen RPG v32.4.5 — Independent damage stacks
 
-- v30.6: Boon Keng, Little India, Dhoby Ghaut NEL, Clarke Quay and Chinatown art/geometry revamp; four maps resized, Little India geometry unchanged. All eleven new-style panoramas use WebP Q88. First migrated disk write creates `savefile/penpen-save.pre-v30.6.json`. See `docs/PenPen_RPG_v30.6_Handover.md` and `docs/TEST_REPORT_v30.6.md`.
+Each cast owns a separate damage stack per enemy. Newer casts paint in front of older casts; delayed hits stay in the original cast. Font sizes, spacing, reward text, damage and saves unchanged. Apply over v32.4.4 or use the complete archive.
 
-- v30.7.1: final NEL batch and corrected v30.7 runtime dimensions. Outram Park and HarbourFront NEL standardised; Dhoby Ghaut artwork replaced. First migrated disk write creates `savefile/penpen-save.pre-v30.7.1.json`. See `docs/PenPen_RPG_v30.7.1_Handover.md`.
+# PenPen RPG v32.4.4 — Compact larger damage numbers
+
+Normal/critical damage: 27/30 world units and CSS-pixel minimums. Tight 23-unit baseline pitch with slight digit-edge overlap, and explicit top-to-bottom damage painting. EXP/Tuna and gameplay unchanged. Apply over v32.4.3 or use the complete archive.
+
+# PenPen RPG v32.4.3 — Larger damage numbers
+
+Normal/critical damage increases from 20/23 to 24/27 world units, with matching CSS-pixel minimums. Uniform stack pitch increases from 32 to 36. EXP/Tuna labels, colours and all gameplay mechanics remain unchanged. Apply over v32.4.2 or use the complete archive.
+
+# PenPen RPG v32.4.2 — Nameplate-relative combat text
+
+Normal damage matches the 20-unit player name, critical damage is 23 units and EXP/Tuna rewards are 18 units. All three have matching CSS-pixel minimums. Uniform stack pitch is 32 units (minimum 32 CSS px). Reward colours, lifetimes and combat mechanics unchanged. Apply over v32.4.1 or use the complete archive.
+
+# PenPen RPG v32.4.1 — Combat text readability
+
+Larger damage numbers (16/18 CSS px), 19 px fixed stack pitch, smaller two-colour EXP/Tuna kill rewards. Visual-only update; no save or balance changes. Apply the patch over v32.4 or use the complete archive.
+
+# PenPen RPG v32.4 — Equipment enhancement balance
+
+Percentage scrolls, dynamic uncapped stars, increasing star bonuses and 2% odds from star 31. Potential, rarity drops and item-level income-based prices revised. Existing saves migrate with permanent pre-v32.4 backup. See `docs/HANDOVER_v32.4.md`. Apply the patch over v32.3 or use the complete archive.
+
+# PenPen RPG v32.3 — Dynamic skill level caps
+
+Each unlocked trainable skill is capped at character level; Max spends only up to the cap and available shared SP. Excess allocations from older saves return to the shared pool. Save format remains 5; the local server preserves a permanent pre-v32.3 backup. See `docs/HANDOVER_v32.3.md`. Apply over v32.2 or use the complete archive.
+
+# PenPen RPG v32.2
+
+Effective basic attack interval in seconds, total damage per target in Skills, and dedicated single-target damage advantage at equal SP. See `docs/HANDOVER_v32.2.md` and `docs/CLASS_BALANCE_v32.2.json`. Install over v32.1; no save migration.
+
+# PenPen RPG v32.1
+
+Nine distinct attack clocks, class-scaled casts and damage balance. See `docs/HANDOVER_v32.1.md` and `docs/CLASS_BALANCE_v32.1.json`. Install over v32.0; no save migration.
+
+# PenPen RPG v32
+
+One classic damage skin, fixed 12-line preview spacing, individual stacked numbers, 12 damage-line cap, preserved nominal damage budgets and shorter non-Ultimate effects. Install over v31.3. No save schema change.
+
+# PenPen RPG v31.3
+
+Combat and progression overhaul. See `docs/HANDOVER_v31.3.md` and `docs/COMBAT_BALANCE_v31.3.json`. Existing saves migrate on load with permanent pre-v31.3 disk backup. Apply the patch over v31.2 or use the complete game. All maps and artwork remain unchanged.
+
+# PenPen RPG v31.2 — Equipment expansion
+
+Gloves, Shoes and Belt join Weapon, Top, Bottom and Hat. All three new types support Potential, scrolls, stars, purchase, drops and quick sell; equip slots are per-PenPen while Weapon remains shared. New slots are initially empty. Existing gear and saves are retained.
+
+Back up `savefile/`, then extract the full game to a new folder or overlay the v31.2 patch on v31.1. Run `Play PenPen RPG.bat`. A permanent pre-v31.2 disk save backup is created on migration. See `docs/PenPen_RPG_v31.2_Handover.md` and `docs/TEST_REPORT_v31.2.md`.
+
+## Previous release
+
+# PenPen RPG v31.1 — shared family weapon
+
+All nine PenPens use one equipped weapon. Equipping, unequipping and weapon enhancement apply to the whole family; weapon levels and rarities remain. Old inventory items and enhancements migrate without merging or deleting valid items. The selected PenPen’s previous weapon becomes the shared weapon, including an empty slot. Armor stays independent.
+
+Install over v31.0, or use the full game archive. Back up `savefile/` before upgrading. The local server keeps `savefile/penpen-save.pre-v31.1.json` on first migrated disk save. See `docs/PenPen_RPG_v31.1_Handover.md` and `docs/TEST_REPORT_v31.1.md`.
+
+## Previous release
+
+# PenPen RPG v31.0 — Downtown Line expansion (grey-box preview)
+
+Adds 16 DTL maps from Telok Ayer to Expo, starting at Lv120 and advancing by two levels per map. DT31 Tampines West and DT33 Tampines East are not playable. Tampines (Lv146) is a safe town with four shops, free recovery and three once-per-round landmark stamps bridging Lv146–148. There are 15 new combat encounters, 30 regular species and 15 bosses. All DTL backgrounds and thumbnails are plain neutral grey; enemy illustrations are temporary reused sprites under new unique keys.
+
+Entry: complete Downtown's boss first clear and reach Lv120. The existing CCL milestone remains Lv108; gain the intervening 12 levels through existing combat/EXP. Reborn now requires Lv152, all 59 active map visits and first clears of all 44 CCL/DTL bosses. Existing saves and campaign IDs are retained.
+
+Back up `savefile/`, extract the complete game to a new folder and copy your save folder, or overlay the patch on v30.13.2. Run `Play PenPen RPG.bat` on Windows.
+
+See `docs/PenPen_RPG_v31.0_Handover.md` and `docs/TEST_REPORT_v31.0.md`.

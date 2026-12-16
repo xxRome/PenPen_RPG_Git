@@ -254,7 +254,7 @@ export function streetPanorama(view,g,floor,shakeX=0,shakeY=0){
   if(g.zone.campaign||g.zone.backgroundHeight){
     const f=campaignPanoramaFrame(view,g.zone.length,floor,shakeX,shakeY,g.zone.backgroundHeight??CAMPAIGN_BACKGROUND_HEIGHT)
     // Opaque fallback for unusually tall viewports and shake at map edges.
-    box(c,0,0,w,h,'#5babe0')
+    box(c,0,0,w,h,g.zone.blankBackground?'#808080':'#5babe0')
     c.drawImage(img,f.dx,f.dy,f.width,f.height)
     if(f.ground<h)box(c,0,f.ground,w,h-f.ground,'#777d74')
     return

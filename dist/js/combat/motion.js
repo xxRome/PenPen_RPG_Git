@@ -1,3 +1,4 @@
+import {displaceMob} from './mob-movement.js'
 import {beginMove,contact} from './skill-effects.js'
 import {mobility} from '../progression/classes.js'
 import {clamp} from '../core/data.js'
@@ -39,14 +40,16 @@ export function moveSkill(g,input){
     if(s.id===7)p.shield=Math.max(p.shield,.6)
     const fx=beginMove(g,x,y)
     fx.dir=d;p.motion.fx=fx
-    if(s.id===0)g.shoot({fx,icon:'fruit',arrow:true,amount:38,pierce:true,limit:3,dir:d,vx:d*800})
+    const cast=p.motion.damageCast=g.beginDamageCast()
+    if(s.id===0)g.shoot({fx,damageCast:cast,icon:'fruit',arrow:true,amount:38,pierce:true,limit:3,dir:d,vx:d*800})
     if(s.id===1){
       g.ring(x,y-38,175,g.hero.color)
       for(const e of g.enemies)if(e.hp>0&&Math.hypot(e.x-x,e.y-y)<175){
-        contact(g,fx,e);g.strike(e,54)
+        contact(g,fx,e);g.strike(e,54,0,g.multiplier,false,g.attackStats,cast)
       }
     }
   }
+  if(s.id===2)g.twinFang.interrupt()
   p.knock=0;p.dir=d
   s.mp-=m.cost;s.motionCD=m.cooldown
   g.started=true;g.emit('blink');g.emit('save')
@@ -61,8 +64,8 @@ export function dash(g,dt){
     for(const e of g.enemies){
       if(e.hp<=0||m.hit.has(e)||Math.abs(e.x-p.x)>102||Math.abs(e.y-p.y)>112)continue
       m.hit.add(e);contact(g,m.fx,e)
-      g.strike(e,m.id===6?65:45,.35)
-      if(!e.boss)e.x=clamp(e.x+Math.sign(m.vx)*115,e.left,e.right)
+      g.strike(e,m.id===6?65:45,.35,g.multiplier,false,g.attackStats,m.damageCast)
+      if(!e.boss)displaceMob(e,e.x+Math.sign(m.vx)*115)
     }
   }
   if(obstructed(g.map,p.x,p.y-32,step*m.vx,0)){p.motion=null;return 0}

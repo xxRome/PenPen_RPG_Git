@@ -1,0 +1,82 @@
+[
+  {
+    "key": "dhoby-cc",
+    "source": "DhobyGhautCCL  MapBackground.webp",
+    "native": [
+      1672,
+      941
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "conversion": "full-frame resize; vertical stretch about 6.6% relative to horizontal scale",
+    "sourceSHA256": "960aff06ed5e7dfe152468a7585f554ed8e20dec32b6ebb989380f319f3faa83",
+    "panoramaSHA256": "a9b556cf56d75c13e40a09c2c1b050db610f5bbf8ab0ca18bbd1de8110ce3c4b",
+    "thumbnailSHA256": "ce3aa511d058fd11d0489003eb7c1de86560937112176cceed2d3308d2b8a2af"
+  },
+  {
+    "key": "cityhall",
+    "source": "CityHall MapBackground.webp",
+    "native": [
+      1672,
+      941
+    ],
+    "target": [
+      4000,
+      1800
+    ],
+    "conversion": "bottom-aligned proportional crop",
+    "sourceSHA256": "79bfbad4d84083f825ccf9ec9e3d6b7398045cafd5667d1d1e07a11c83afb5bd",
+    "panoramaSHA256": "ff0cca15e33df0892f222f4a9f22633ba6a79cdf0e5a7772726ff4cd5e8e7784",
+    "thumbnailSHA256": "6dfbcb70de34cb15f3bb747ec3ade3a3b87a596af6866ce1c9f0eb151e1ebe1e"
+  },
+  {
+    "key": "raffles",
+    "source": "RafflesPlace MapBackground.webp",
+    "native": [
+      1619,
+      971
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "conversion": "bottom-aligned proportional crop",
+    "sourceSHA256": "638972388596f795f9b8a7372a4372841aef6b8279f2ef30eeda2145ffd8b783",
+    "panoramaSHA256": "0b8723bb1be053821a99f1e9c143eabc24ef0896f2486ddceff49e58140cc6b0",
+    "thumbnailSHA256": "121bbe9242e8e6a7b97284370277caee5438782be615ec68bcacde81bd6ef565"
+  },
+  {
+    "key": "marina",
+    "source": "MarinaBay MapBackground.webp",
+    "native": [
+      1619,
+      971
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "conversion": "bottom-aligned proportional crop",
+    "sourceSHA256": "bd0de01ebe06dea3e8419329362de7c0f2937a5fb61f0e7c0928be4a57fd96bf",
+    "panoramaSHA256": "6e6a09234d253229b4d54acf6044b4b5cb93f6f3b0fb61d307ba48882a15a178",
+    "thumbnailSHA256": "1df5bd74862d75dea8c8f449b966c85e3745bde0fb0c777e4b09098885e27574"
+  },
+  {
+    "key": "bayfront",
+    "source": "Bayfront MapBackground.webp",
+    "native": [
+      1620,
+      971
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "conversion": "bottom-aligned proportional crop",
+    "sourceSHA256": "9c7d665f8665a2089cf4ba31044dbecb3c79b8052048c6b35859afd76b198540",
+    "panoramaSHA256": "67df0d87c32f46832e423b7a329fef17f466ea30b93be906056c05ec445d1de0",
+    "thumbnailSHA256": "4f113fb097d36e4a20d9ef035b98ef3f7713bcd80907a59e970a9b127a7b8693"
+  }
+]

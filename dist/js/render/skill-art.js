@@ -31,7 +31,7 @@ export function drawSkills(c,g,art){
     }else if(f.action===2||f.action===5){
       const [col]=palette(f.id,f.action)
       c.save();c.translate(f.x,f.y)
-      c.globalAlpha*=unit((f.duration-t)/.54)
+      c.globalAlpha*=unit((f.duration-t)/(f.action===5?.54:.14))
       const w=f.range*unit(t/f.delay)
       disc(c,0,30,w,col+'2d',55)
       // Thin bands indicate the footprint, even between occupied platforms.
@@ -56,7 +56,7 @@ export function drawFlights(c,g,art){
     const r=f.range
     c.save();c.translate(f.x,f.y);c.scale(f.dir,1)
     c.lineJoin='round';c.lineCap='round'
-    c.globalAlpha*=unit((f.duration-t)/(f.basic?f.duration*.32:slot===8?.22:.48))
+    c.globalAlpha*=unit((f.duration-t)/(f.basic?f.duration*.32:slot===5?.48:.14))
     const v={c,g,art,f,slot,t,k,dense:g.flashes.length>18||g.effects.length>64,progress,wind,n,pulse,col,alt,points,x,y,r}
     if(!f.basic&&slot!==8&&!(f.projectile==='stream'&&f.released)){
       glow(c,23,-9,62+f.rank*2,col,.38)
@@ -80,7 +80,7 @@ export function drawFlights(c,g,art){
 export function drawTrail(c,b,art={}){
   const f=b.fx,k=f.tier,id=f.id,t=b.age
   const [col,alt]=palette(id,6),v={c,art,f,t,k,col,alt}
-  const length=min(t*b.speed,124)
+  const length=min(t*b.speed,id===3?58:84)
   c.save();c.translate(b.x,b.y);c.rotate(Math.atan2(b.vy,b.vx))
   glow(c,0,0,b.size*.94,col,.46)
   if(id===0){
@@ -203,9 +203,9 @@ export function castPose(c,g,height=72){
   const t=g.time-f.start
   if(f.released)return
   const ranged=f.projectile||f.basic&&!f.melee
-  const release=f.stat?.24:f.basic?f.delay||f.duration*.14:
+  const release=f.stat?f.delay:f.basic?f.delay||f.duration*.14:
     ranged?f.projectile==='stream'?0:f.delay*.18:f.delay
-  const recovery=f.basic?f.duration-release:f.stat?.55:f.action===5?.41:.26
+  const recovery=Math.max(.001,(f.basic?f.duration:f.castRecovery??f.duration)-release)
   if(t<0||t>=release+recovery)return
   const wind=release?unit(t/release):1
   const q=unit((t-release)/recovery)

@@ -42,7 +42,7 @@ test('off-screen chest effects are culled while visible and near-edge effects re
   },{get(obj,k){return k in obj?obj[k]:(()=>{})}})
   const view=Object.create(Renderer.prototype)
   Object.assign(view,{c,art:{chest:{}},x:900,w:900,h:720,scale:1,terrain:new Map([[1,{height:1228}],[2,{height:1228}]])})
-  const g={time:0,s:{opened:[],stamps:[],found:[]},map:{stamps:[],coins:[],chests:[]},zone:{exits:[],nodes:[]}}
+  const g={time:0,s:{opened:[],stamps:[],found:[]},map:{platforms:[],stamps:[],coins:[],chests:[]},zone:{exits:[],nodes:[]}}
   function sample(x,opened=false){
     gradients=0;draws=0
     g.map.chests=x==null?[]:[{x,y:0}]
@@ -68,6 +68,8 @@ test('v29.1 non-CCL assets stay byte-identical; retired and rebuilt CCL panorama
     const key=f.path.split('/').at(-1).replace(/(?:-panorama)?\.webp$/,'').replace(/[1-5]$/,'')
     const inactive=/^dist\/assets\/(maps|enemies)\//.test(f.path)&&retired.includes(key)&&f.path!=='dist/assets/enemies/stadium1.webp'
     const changed=(f.path.startsWith('dist/assets/maps/panoramas/')&&['labrador','hawpar','kent','onenorth','buona','holland','botanic','bishan','macpherson','paya'].includes(key))||(/^dist\/assets\/maps\//.test(f.path)&&['coast','little','labrador','onenorth','punggol','sengkang','buangkok','central','serangoon','boonkeng','dhoby','quay','chinatown','outram','harbour','hawpar','kent','buona','holland','botanic','bishan','lorong','serangoon-cc','taiseng','macpherson','paya'].includes(key))
+    // Sector 4 reactivates these four map artwork keys; retired enemy keys remain absent.
+    if(f.path.startsWith('dist/assets/maps/')&&['bras','esplanade','promenade','stadium','marina','bayfront'].includes(key)){assert.ok(readFileSync(new URL(f.path,base)).length>0);continue}
     if(inactive){assert.throws(()=>readFileSync(new URL(f.path,base)),{code:'ENOENT'});continue}
     if(changed)continue
     const buf=readFileSync(new URL(f.path,base))

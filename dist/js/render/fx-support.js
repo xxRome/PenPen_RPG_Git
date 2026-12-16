@@ -24,14 +24,14 @@ export function blessings(c,g,art){
   if(!s.boosts.some(Boolean)&&!(id===7&&p.shield>0))return
   const [col,alt]=colors[id],v={c,art,k,t,col,alt,f:{id}}
   c.save();c.translate(p.x,p.y-39);c.scale(p.dir,1)
-  if(id===7&&p.shield>0)for(const d of [-1,1])cut(c,-105,d*21,112,d*11,-66*d,5,col)
   for(let j=0;j<2;j++){
     if(s.boosts[j]<=0)continue
     const fx=g.visuals.find(f=>f.stat&&f.action===j+3)
-    const age=fx?t-fx.start:2,open=ease(age*4),burst=unit((1.25-age)*1.32)
+    if(!fx)continue
+    const age=t-fx.start,open=ease(age*7),burst=unit((fx.duration-age)/.24)
     const r=(hero.width*.39+39)*(1+.25*burst)*(.3+.7*open)
     const bright=.58+.42*burst,h=-r*.91-(id===7?47:id===6?22:8)
-    c.save();c.globalAlpha*=bright
+    c.save();c.globalAlpha*=bright*burst
     if(burst>0){
       const a=age*3.1
       c.save();c.globalAlpha*=burst

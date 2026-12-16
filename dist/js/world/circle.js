@@ -867,92 +867,690 @@ export const circleAreas=Object.freeze([
     ],
     "guardian": "paya5",
     "town": true
-  }
-])
-export const futureSectors=Object.freeze([
-  {
-    "sector": 4,
-    "maps": [
-      {
-        "id": 40,
-        "name": "Mountbatten",
-        "code": "CC7",
-        "level": 84
-      },
-      {
-        "id": 17,
-        "name": "Stadium",
-        "code": "CC6",
-        "level": 86
-      },
-      {
-        "id": 41,
-        "name": "Nicoll Highway",
-        "code": "CC5",
-        "level": 88
-      },
-      {
-        "id": 16,
-        "name": "Promenade",
-        "code": "CC4",
-        "level": 90
-      },
-      {
-        "id": 15,
-        "name": "Esplanade",
-        "code": "CC3",
-        "level": 92
-      },
-      {
-        "id": 14,
-        "name": "Bras Basah",
-        "code": "CC2",
-        "level": 94
-      }
-    ]
   },
   {
+    "id": 40,
+    "name": "Mountbatten",
+    "code": "CC7",
+    "level": 84,
+    "sector": 4,
+    "bg": "mountbatten",
+    "length": 3200,
+    "mapSize": "B",
+    "theme": "market",
+    "quota": 24,
+    "population": 86,
+    "hp": 400000,
+    "bossHP": 3850000,
+    "species": [
+      "Fried Carrot Cake Slime",
+      "Food Tray Mimic"
+    ],
+    "boss": "Hawker King",
+    "landmarks": [
+      "Old Airport Road Food Centre",
+      "Goodman Arts Centre",
+      "Kallang Estate"
+    ],
+    "rows": [
+      [
+        7,
+        43,
+        55,
+        94
+      ],
+      [
+        13,
+        85
+      ],
+      [
+        8,
+        45,
+        55,
+        91
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "mountbatten-sector4-1",
+      "mountbatten-sector4-2"
+    ],
+    "guardian": "mountbatten-sector4-boss",
+    "town": false
+  },
+  {
+    "id": 17,
+    "name": "Stadium",
+    "code": "CC6",
+    "level": 86,
+    "sector": 4,
+    "bg": "stadium",
+    "length": 4000,
+    "mapSize": "C",
+    "theme": "park",
+    "quota": 24,
+    "population": 88,
+    "hp": 440000,
+    "bossHP": 4200000,
+    "species": [
+      "Football Mimic",
+      "Shuttlecock Sprite"
+    ],
+    "boss": "Lion Captain",
+    "landmarks": [
+      "National Stadium",
+      "Indoor Stadium",
+      "Kallang Wave Mall"
+    ],
+    "rows": [
+      [
+        7,
+        45,
+        55,
+        94
+      ],
+      [
+        17,
+        83
+      ],
+      [
+        8,
+        42,
+        58,
+        92
+      ],
+      [
+        29,
+        71
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "stadium-sector4-1",
+      "stadium-sector4-2"
+    ],
+    "guardian": "stadium-sector4-boss",
+    "town": false
+  },
+  {
+    "id": 41,
+    "name": "Nicoll Highway",
+    "code": "CC5",
+    "level": 88,
+    "sector": 4,
+    "bg": "nicoll",
+    "length": 4000,
+    "mapSize": "C",
+    "theme": "railway",
+    "quota": 24,
+    "population": 90,
+    "hp": 480000,
+    "bossHP": 4600000,
+    "species": [
+      "Traffic Cone Mimic",
+      "Roadwork Bot"
+    ],
+    "boss": "Highway Titan",
+    "landmarks": [
+      "Golden Mile Complex",
+      "The Concourse",
+      "Nicoll Highway Bridge"
+    ],
+    "rows": [
+      [
+        8,
+        91
+      ],
+      [
+        6,
+        42,
+        57,
+        94
+      ],
+      [
+        18,
+        50,
+        56,
+        82
+      ],
+      [
+        28,
+        74
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "nicoll-sector4-1",
+      "nicoll-sector4-2"
+    ],
+    "guardian": "nicoll-sector4-boss",
+    "town": false
+  },
+  {
+    "id": 16,
+    "name": "Promenade",
+    "code": "CC4",
+    "level": 90,
+    "sector": 4,
+    "bg": "promenade",
+    "length": 4000,
+    "mapSize": "C",
+    "theme": "plaza",
+    "quota": 24,
+    "population": 92,
+    "hp": 525000,
+    "bossHP": 5000000,
+    "species": [
+      "Fountain Spirit",
+      "Ferris Wheel Sprite"
+    ],
+    "boss": "Golden Fortune Guardian",
+    "landmarks": [
+      "Suntec City",
+      "Fountain of Wealth",
+      "Singapore Flyer"
+    ],
+    "rows": [
+      [
+        7,
+        46,
+        54,
+        93
+      ],
+      [
+        11,
+        47,
+        53,
+        89
+      ],
+      [
+        15,
+        48,
+        52,
+        85
+      ],
+      [
+        25,
+        75
+      ]
+    ],
+    "styles": [
+      1,
+      0
+    ],
+    "skins": [
+      "promenade-sector4-1",
+      "promenade-sector4-2"
+    ],
+    "guardian": "promenade-sector4-boss",
+    "town": true
+  },
+  {
+    "id": 15,
+    "name": "Esplanade",
+    "code": "CC3",
+    "level": 92,
+    "sector": 4,
+    "bg": "esplanade",
+    "length": 4000,
+    "mapSize": "A",
+    "theme": "river",
+    "quota": 24,
+    "population": 94,
+    "hp": 575000,
+    "bossHP": 5500000,
+    "species": [
+      "Microphone Mimic",
+      "Musical Note Wisp"
+    ],
+    "boss": "Maestro Forte",
+    "landmarks": [
+      "Esplanade Theatres",
+      "Jubilee Bridge",
+      "Merlion Park"
+    ],
+    "rows": [
+      [
+        6,
+        46,
+        54,
+        94
+      ],
+      [
+        15,
+        85
+      ],
+      [
+        9,
+        45,
+        55,
+        91
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "esplanade-sector4-1",
+      "esplanade-sector4-2"
+    ],
+    "guardian": "esplanade-sector4-boss",
+    "town": false
+  },
+  {
+    "id": 14,
+    "name": "Bras Basah",
+    "code": "CC2",
+    "level": 94,
+    "sector": 4,
+    "bg": "bras",
+    "length": 3200,
+    "mapSize": "B",
+    "theme": "heritage",
+    "quota": 24,
+    "population": 96,
+    "hp": 625000,
+    "bossHP": 6000000,
+    "species": [
+      "Paint Slime",
+      "Book Sprite"
+    ],
+    "boss": "Palette Prince",
+    "landmarks": [
+      "National Museum",
+      "CHIJMES",
+      "SMU"
+    ],
+    "rows": [
+      [
+        7,
+        44,
+        55,
+        93
+      ],
+      [
+        13,
+        86
+      ],
+      [
+        8,
+        47,
+        57,
+        92
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "bras-sector4-1",
+      "bras-sector4-2"
+    ],
+    "guardian": "bras-sector4-boss",
+    "town": false
+  }
+,
+  {
+    "id": 42,
+    "name": "Dhoby Ghaut CCL",
+    "code": "CC1",
+    "level": 96,
     "sector": 5,
-    "maps": [
-      {
-        "id": 42,
-        "name": "Dhoby Ghaut CCL",
-        "code": "CC1",
-        "level": 96
-      },
-      {
-        "id": 43,
-        "name": "City Hall",
-        "code": "NS25",
-        "level": 98
-      },
-      {
-        "id": 44,
-        "name": "Raffles Place",
-        "code": "NS26",
-        "level": 100
-      },
-      {
-        "id": 31,
-        "name": "Marina Bay",
-        "code": "NS27",
-        "level": 102
-      },
-      {
-        "id": 32,
-        "name": "Bayfront",
-        "code": "CC34",
-        "level": 104
-      },
-      {
-        "id": 45,
-        "name": "Downtown",
-        "code": "DT17",
-        "level": 106
-      }
-    ]
+    "bg": "dhoby-cc",
+    "length": 4000,
+    "mapSize": "C",
+    "theme": "plaza",
+    "quota": 24,
+    "population": 98,
+    "hp": 685000,
+    "bossHP": 6550000,
+    "species": [
+      "Shopping Bag Mimic",
+      "Cinema Reel Sprite"
+    ],
+    "boss": "Plaza Phantom",
+    "landmarks": [
+      "Plaza Singapura",
+      "The Cathay",
+      "Istana Park"
+    ],
+    "rows": [
+      [
+        7,
+        46,
+        54,
+        93
+      ],
+      [
+        11,
+        47,
+        53,
+        89
+      ],
+      [
+        15,
+        48,
+        52,
+        85
+      ],
+      [
+        25,
+        75
+      ]
+    ],
+    "styles": [
+      1,
+      0
+    ],
+    "skins": [
+      "dhoby-cc-sector5-1",
+      "dhoby-cc-sector5-2"
+    ],
+    "guardian": "dhoby-cc-sector5-boss",
+    "town": true
+  },
+  {
+    "id": 43,
+    "name": "City Hall",
+    "code": "NS25",
+    "level": 98,
+    "sector": 5,
+    "bg": "cityhall",
+    "length": 4000,
+    "mapSize": "A",
+    "theme": "heritage",
+    "quota": 24,
+    "population": 100,
+    "hp": 750000,
+    "bossHP": 7150000,
+    "species": [
+      "Heritage Statue Golem",
+      "Gallery Frame Mimic"
+    ],
+    "boss": "Civic Guardian",
+    "landmarks": [
+      "National Gallery",
+      "St Andrew’s Cathedral",
+      "Raffles City"
+    ],
+    "rows": [
+      [
+        6,
+        48,
+        52,
+        94
+      ],
+      [
+        10,
+        47,
+        53,
+        90
+      ],
+      [
+        14,
+        46,
+        54,
+        86
+      ]
+    ],
+    "styles": [
+      1,
+      0
+    ],
+    "skins": [
+      "cityhall-sector5-1",
+      "cityhall-sector5-2"
+    ],
+    "guardian": "cityhall-sector5-boss",
+    "town": true
+  },
+  {
+    "id": 44,
+    "name": "Raffles Place",
+    "code": "NS26",
+    "level": 100,
+    "sector": 5,
+    "bg": "raffles",
+    "length": 4000,
+    "mapSize": "C",
+    "theme": "plaza",
+    "quota": 24,
+    "population": 102,
+    "hp": 820000,
+    "bossHP": 7800000,
+    "species": [
+      "Briefcase Mimic",
+      "Gold Coin Sprite"
+    ],
+    "boss": "Bull Market Sovereign",
+    "landmarks": [
+      "UOB Plaza",
+      "One Raffles Place",
+      "Fullerton Hotel"
+    ],
+    "rows": [
+      [
+        8,
+        45,
+        55,
+        92
+      ],
+      [
+        15,
+        47,
+        53,
+        85
+      ],
+      [
+        10,
+        44,
+        56,
+        90
+      ],
+      [
+        27,
+        73
+      ]
+    ],
+    "styles": [
+      1,
+      0
+    ],
+    "skins": [
+      "raffles-sector5-1",
+      "raffles-sector5-2"
+    ],
+    "guardian": "raffles-sector5-boss",
+    "town": true
+  },
+  {
+    "id": 31,
+    "name": "Marina Bay",
+    "code": "NS27",
+    "level": 102,
+    "sector": 5,
+    "bg": "marina",
+    "length": 4000,
+    "mapSize": "C",
+    "theme": "harbour",
+    "quota": 24,
+    "population": 104,
+    "hp": 900000,
+    "bossHP": 8550000,
+    "species": [
+      "Waterfront Spirit",
+      "Luxury Yacht Mimic"
+    ],
+    "boss": "Marina Leviathan",
+    "landmarks": [
+      "Marina One",
+      "Singapore Conference Hall",
+      "Marina Bay waterfront"
+    ],
+    "rows": [
+      [
+        7,
+        47,
+        53,
+        93
+      ],
+      [
+        13,
+        46,
+        54,
+        87
+      ],
+      [
+        10,
+        42,
+        58,
+        90
+      ],
+      [
+        25,
+        75
+      ]
+    ],
+    "styles": [
+      1,
+      0
+    ],
+    "skins": [
+      "marina-sector5-1",
+      "marina-sector5-2"
+    ],
+    "guardian": "marina-sector5-boss",
+    "town": true
+  },
+  {
+    "id": 32,
+    "name": "Bayfront",
+    "code": "CC34",
+    "level": 104,
+    "sector": 5,
+    "bg": "bayfront",
+    "length": 4000,
+    "mapSize": "C",
+    "theme": "park",
+    "quota": 24,
+    "population": 106,
+    "hp": 985000,
+    "bossHP": 9350000,
+    "species": [
+      "Supertree Spirit",
+      "Crystal Lotus Sprite"
+    ],
+    "boss": "Skyline Empress",
+    "landmarks": [
+      "Marina Bay Sands",
+      "ArtScience Museum",
+      "Supertree Grove"
+    ],
+    "rows": [
+      [
+        6,
+        45,
+        55,
+        94
+      ],
+      [
+        11,
+        48,
+        52,
+        89
+      ],
+      [
+        17,
+        46,
+        54,
+        83
+      ],
+      [
+        26,
+        74
+      ]
+    ],
+    "styles": [
+      1,
+      0
+    ],
+    "skins": [
+      "bayfront-sector5-1",
+      "bayfront-sector5-2"
+    ],
+    "guardian": "bayfront-sector5-boss",
+    "town": true
+  },
+  {
+    "id": 45,
+    "name": "Downtown",
+    "code": "DT17",
+    "level": 106,
+    "sector": 5,
+    "bg": "downtown",
+    "length": 4000,
+    "mapSize": "C",
+    "theme": "digital",
+    "quota": 24,
+    "population": 108,
+    "hp": 1080000,
+    "bossHP": 10200000,
+    "species": [
+      "Financial Terminal Bot",
+      "Stock Chart Sprite"
+    ],
+    "boss": "Market Overlord",
+    "landmarks": [
+      "Marina Bay Financial Centre",
+      "Asia Square",
+      "One Raffles Quay"
+    ],
+    "rows": [
+      [
+        7,
+        44,
+        56,
+        93
+      ],
+      [
+        15,
+        85
+      ],
+      [
+        8,
+        43,
+        57,
+        92
+      ],
+      [
+        28,
+        72
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "downtown-sector5-1",
+      "downtown-sector5-2"
+    ],
+    "guardian": "downtown-sector5-boss",
+    "town": false
   }
 ])
+export const futureSectors=Object.freeze([])
 export const campaignEndLevel=circleAreas.at(-1).level+2
 export const activeSector=Math.max(...circleAreas.map(z=>z.sector??1))
 export const nextSector=futureSectors.find(z=>z.sector>activeSector)

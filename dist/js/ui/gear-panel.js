@@ -6,7 +6,7 @@ import {items} from '../progression/supplies.js'
 import {display} from './controls.js'
 import {title} from '../progression/classes.js'
 import {slots,labels,qualities,artKey,itemName,baseStats,itemStats,statBreakdown,quickSellQuote,quickSellProtected,starBonus,price,sellPrice,shop,sellsGear,findGear,references,eligible,
-  strengths,grades,scrollKeys,scrollQuote,recoveryCost,available,maxPoints,maxStars,starQuote,potentialTiers,potentials,unit,advances,pool} from '../progression/gear.js'
+  strengths,grades,scrollKeys,scrollQuote,recoveryCost,available,maxPoints,maxStars,starQuote,starPercent,maxPotential,potentialCost,potentialTiers,potentials,unit,advances,pool} from '../progression/gear.js'
 
 export const gearState=()=>({tab:'item',bagTab:'equipment',selected:null,supply:null,filter:'all',sort:'recent',key:'',strength:0,grade:1,message:'',confirm:false,quickOpen:false,quickPreview:null,quickType:'all',quickRarity:'all',quickMin:'1',quickMax:'all'})
 const img=(key,size=40)=>'<img src="'+artPath.equipment(key)+'" width="'+size+'" height="'+size+'" alt="">'
@@ -20,7 +20,7 @@ const summary=(obj,percent=false)=>Object.entries(obj).filter(([,v])=>v).map(([k
 const lineList=(o,list)=>list.map(k=>'<div>'+labels[k]+' <b>+'+potentials[k][o.potential]+unit(k)+'</b>'+(!pool(o).includes(k)?' <small>Legacy line</small>':'')+'</div>').join('')
 const steps=(o)=>'★ '+o.stars+' / '+maxStars(o)+' · '+available(o)+' / '+maxPoints(o)+' Scroll Points'
 const tierLabel=t=>t<0?'Unrevealed':'<b class="potentialTier pt'+t+'">'+potentialTiers[t]+'</b>'
-const category=o=>o.slot?slots[o.slot]:'Universal weapon'
+const category=o=>o.slot?slots[o.slot]:'Shared weapon'
 const rarity=o=>'<b class="quality q'+o.quality+'">'+qualities[o.quality]+'</b>'
 function compare(s,o){
   const current=findGear(s,s.profiles[s.id].kit[o.slot])
@@ -44,11 +44,11 @@ export function itemDetails(s,o,v){
     return '<strong>'+labels[key]+'</strong><span><b>'+sum+'</b> ('+[base,scrolled,starred].map(n=>compact(n)).join(' : ')+' : '+pot+')</span>'
   }).join('')
   return '<div class="statFormat">Total (Base : Scrolled : Starred : Potential)</div><div class="ledger itemLedger">'+stats+'</div>'+
-    '<p class="fine">Potential percentages apply to the character’s combined stats; percentage points and regen are separate bonuses.</p>'+
+    '<p class="fine">Potential percentages apply to the character’s combined stats; percentage points and regen are separate bonuses. Regen rates quoted per 5 seconds are prorated to the 3-second recovery tick.</p>'+
     '<p>Potential: '+tierLabel(o.potential)+'</p>'+lineList(o,o.lines)+compare(s,o)+
     '<p class="fine">'+(refs.length?'Equipped by '+refs.map(i=>heroes[i].name).join(', '):'In shared inventory')+' · '+o.failed+' recoverable points'+(quickSellProtected(s,o)?' · Protected from quick sell':'')+'</p>'+
     (v.confirm?'<p>Sell this item permanently for '+compact(sellPrice(o))+' Tuna?</p>'+button('sell','Confirm sale')+button('cancel','Keep item'):
-      '<div class="gearButtons">'+button('equip',used?'Unequip':eligible(s,o)?'Equip':'Requires Lv. '+compact(o.level),!eligible(s,o),true)+
+      '<div class="gearButtons">'+button('equip',used?(o.slot===0?'Unequip for all':'Unequip'):eligible(s,o)?(o.slot===0?'Equip for all':'Equip'):'Requires Lv. '+compact(o.level),!eligible(s,o),true)+
       button('confirm','Sell · '+compact(sellPrice(o))+' Tuna',!!refs.length||!!o.pending)+'</div>')
 }
 function scrolls(s,o,v){
@@ -57,9 +57,10 @@ function scrolls(s,o,v){
   const q=scrollQuote(o,v.key,v.strength,v.grade)
   const cost=recoveryCost(o)
   return '<h3>Scroll Points · '+available(o)+' free</h3><p class="fine">'+o.spent+' successful · '+o.failed+' recoverable · '+maxPoints(o)+' total</p>'+
+    '<p class="fine">Scroll bonuses · '+(Object.entries(o.scrollBps||{}).map(([k,n])=>labels[k]+' +'+n/100+'%').join(' · ')||'None')+(o.spent+o.failed>maxPoints(o)?' · Legacy points retained':'')+'</p>'+
     '<div class="gearOptions">'+select('key',Object.fromEntries(keys.map(k=>[k,labels[k]])),v.key)+
     select('strength',strengths,v.strength)+select('grade',grades,v.grade)+'</div>'+
-    '<p>+'+compact(q.amount)+' '+labels[v.key]+' · '+q.points+' point'+(q.points===1?'':'s')+' · '+q.chance*100+'% success</p>'+
+    '<p>+'+q.percent+'% base '+labels[v.key]+' · +'+compact(q.amount)+' displayed stat · '+q.points+' point'+(q.points===1?'':'s')+' · '+q.chance*100+'% success</p>'+
     button('scroll',img('scroll',28)+'Apply · '+compact(q.cost)+' Tuna',q.cost>s.tuna||available(o)<q.points,true)+
     '<p class="fine">Each attempt uses Tuna and exactly one Scroll Point, regardless of strength. Failed points can be recovered. All existing bonuses stay.</p>'+
     button('recover',img('recovery',28)+'Recover 1 point · '+compact(cost)+' Tuna',!o.failed||s.tuna<cost)
@@ -68,22 +69,23 @@ function stars(s,o){
   const q=starQuote(o),max=maxStars(o)
   const current=starBonus(o),next=starBonus(o,o.stars+1)
   const gain=Object.fromEntries(Object.entries(next).map(([k,n])=>[k,n-(current[k]||0)]))
-  return '<h3>Star enhancement</h3><div class="stars">'+'★'.repeat(o.stars)+'☆'.repeat(max-o.stars)+'</div>'+
-    '<p>Current bonus · '+summary(starBonus(o))+'</p>'+
-    (o.stars>=max?'<p>Maximum reached</p>':'<p>Gain on success · '+summary(gain)+'</p><p>Next total · '+summary(next)+'</p>'+
+  const filled=Math.min(30,o.stars),empty=Math.max(0,Math.min(30,max)-filled)
+  return '<h3>Star enhancement</h3><div class="stars">'+'★'.repeat(filled)+'☆'.repeat(empty)+(max>30||o.stars>30?' · '+o.stars+' / '+max:'')+'</div>'+
+    '<p>Current bonus · +'+starPercent(o.stars)+'% original base stats · '+summary(current)+'</p>'+
+    (o.stars>=max?'<p>Maximum reached'+(o.stars>max?' · Legacy stars retained':'')+'</p>':'<p>Gain on success · +'+q.percent+'% base stats · '+summary(gain)+'</p><p>Next total · '+summary(next)+'</p>'+
     '<p>'+Math.round(q.chance*100)+'% success · Lose only the Tuna on failure.</p>'+
     button('star',img('star',28)+'Try +1 star · '+compact(q.cost)+' Tuna',!!available(o)||s.tuna<q.cost,true)+
     (available(o)?'<p class="fine">Use all remaining Scroll Points to enable stars.</p>':''))+
-    '<p class="fine">Weapon stars grant at least +1 Attack (rounded-up 2% of base Attack) on the first star, then +1 more per successive star. Armor stars retain the original 2% cumulative bonus. Recovery pauses new attempts until the points are spent.</p>'
+    '<p class="fine">Max stars = 3 + floor(item level / 12.5). Bonuses rise from 1% to 10% per star, added to original rarity-adjusted base stats. From star 31 onward, success is always 2%. No destruction, downgrade or guaranteed success. Small bonuses accumulate before rounding.</p>'
 }
 function potential(s,o){
-  const step=advances[o.potential]
-  if(o.potential<0)return '<h3>Unrevealed Potential</h3><p>Reveal three Rare lines independently of equipment rarity, scrolls or stars.</p>'+button('reveal',img('pien',28)+'Reveal · 1 Pien',!s.pien,true)
+  const step=o.potential<maxPotential(o)?advances[o.potential]:null
+  if(o.potential<0)return '<h3>Unrevealed Potential</h3><p>Reveal three Rare lines independently of equipment rarity, scrolls or stars. Maximum tier: '+potentialTiers[maxPotential(o)]+'.</p>'+button('reveal',img('pien',28)+'Reveal · 1 Pien',!s.pien,true)
   const current='<section><h3>Current · '+tierLabel(o.potential)+'</h3>'+lineList(o,o.lines)+'</section>'
   if(o.pending)return '<p>Keep one complete set. Your roll has already been paid for.</p><div class="choice">'+current+'<section><h3>New roll</h3>'+lineList(o,o.pending)+'</section></div><div class="gearButtons">'+button('keep','Keep current')+button('accept','Take new',false,true)+'</div>'
   return current+(step?'<p>Next · '+tierLabel(o.potential+1)+' · '+(o.pity+1>=step[1]?100:Math.round(step[0]*100))+'%<br>Attempt '+(o.pity+1)+' of '+step[1]+' · Final attempt guaranteed</p>'+
-    button('tier','Tier up · 1 Pien',!s.pien,true)+'<p class="fine">Success replaces all lines. A failed attempt keeps the current tier and lines.</p>':'<p>Highest tier reached</p>')+
-    button('reroll','Reroll lines · 1 Pien',!s.pien)+'<p class="fine">Compare both sets before deciding. Rerolls keep your tier and attempt count. “pp” means percentage points.</p>'
+    button('tier','Tier up · '+potentialCost(o,'tier')+' Pien',s.pien<potentialCost(o,'tier'),true)+'<p class="fine">Success replaces all lines. A failed attempt keeps the current tier and lines.</p>':'<p>Highest tier for this item reached'+(o.potential>maxPotential(o)?' · Legacy tier retained':'')+'</p>')+
+    button('reroll','Reroll lines · '+potentialCost(o,'reroll')+' Pien',s.pien<potentialCost(o,'reroll'))+'<p class="fine">Compare both sets before deciding. Rerolls keep your tier and attempt count. “pp” means percentage points.</p>'
 }
 const pages={item:itemDetails,scrolls,stars,potential}
 export function workshop(s,o,v){
@@ -101,7 +103,7 @@ export function gearPanel(g,v){
     const item=findGear(s,id)
     const info=item?itemName(item)+'<small>Lv. '+compact(item.level)+' · ★ '+item.stars+'</small>':'Empty · Browse inventory'
     return button(item?'pick:'+id:'slot:'+slot,(item?img(artKey(item)):'<b>+</b>')+
-      '<span><small>'+slots[slot]+'</small>'+info+'</span>',false,!!item&&item===o)
+      '<span><small>'+(slot===0?'Weapon (all PenPens)':slots[slot])+'</small>'+info+'</span>',false,!!item&&item===o)
   }).join('')+'</div>'
   return '<div class="gearUI"><div class="wallet"><strong>'+g.hero.name+' · '+title(s)+'</strong></div>'+wallet(s)+
     '<small>Pien drop · '+(100*pienRate(g.zone.level+7*(s.round-1))).toFixed(1)+'% · Pity '+s.pienPity+' / '+pityLimit+' · Boss drops are guaranteed.</small>'+
@@ -154,7 +156,7 @@ export function inventoryPanel(g,map,v){
 export function gearStore(g,receipt=''){
   const {s,vendor}=g
   if(!['weapon','clothing'].includes(vendor))return ''
-  const description=vendor==='weapon'?'Universal weapons for all PenPens':'Tops, bottoms and hats for the whole family'
+  const description=vendor==='weapon'?'Shared weapons · equip once for all PenPens':'Tops, bottoms, hats, gloves, shoes and belts for the whole family'
   const rows=shop(s).map((t,i)=>!sellsGear(vendor,t)?'':'<div class="stockGear">'+img(artKey(t))+
     '<div>Lv. '+compact(t.level)+' · '+itemName(t)+'<small>'+summary(baseStats(t))+'</small></div>'+
     button('buy:'+i,compact(price(t))+' Tuna',s.tuna<price(t))+'</div>').join('')

@@ -1,0 +1,58 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {Adventure} from '../dist/js/core/game.js'
+import {spell,skillTable} from '../dist/js/progression/progression.js'
+import {damagePosition,DAMAGE_STACK_SPACING,combatTextScale} from '../dist/js/render/renderer.js'
+import {rehearsal} from '../dist/js/combat/rehearsal.js'
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`)
+const create=()=>new Adventure(null,()=>{},()=>.5)
+test('all 495 historical skill samples preserve line caps, target counts and fixed cooldowns',()=>{
+ const g=create(),rows=JSON.parse(readFileSync(new URL('../docs/SKILL_BASELINE_v31.3.json',import.meta.url)))
+ assert.equal(rows.length,495)
+ for(const [id,level,slot,power,lines,targets,recovery,cooldown,span] of rows){
+  const h=spell({...g.s,id,level},slot)
+  assert.equal(h.lines,Math.min(12,lines));assert.ok(h.power>0);assert.equal(h.targets,targets)
+  if(slot===2||slot===5)close(h.cooldown,cooldown)
+  assert.ok(h.delay+h.tick*(h.lines-1)<=h.recovery+1e-8)
+  close(h.weights.reduce((s,w)=>s+h.power*w/h.weightSum,0),h.power)
+ }
+ assert.ok(skillTable.flat().every(h=>h[1]<=12))
+})
+test('12 individual numbers, uniform name-relative baseline spacing at multiple viewport scales, exact damage applied',()=>{
+ const g=create(),m=g.enemies[0];m.hp=m.max=1000000
+ const stats={...g.attackStats,crit:0}
+ const cast=g.beginDamageCast()
+ for(let i=0;i<12;i++)g.strike(m,100,0,1,false,stats,cast)
+ assert.equal(m.hp,998800)
+ const hits=g.effects.filter(f=>f.kind==='damage'&&f.life>0)
+ assert.equal(hits.length,12);assert.equal(new Set(hits.map(f=>f.anchor)).size,1)
+ for(const scale of [.5,1,2])for(let i=1;i<12;i++){
+  const a=damagePosition(hits[i-1],g.time+.3,scale),b=damagePosition(hits[i],g.time+.3,scale)
+  close((b.y-a.y)*scale,DAMAGE_STACK_SPACING*combatTextScale(scale)*scale);assert.equal(a.x,b.x)
+ }
+ g.strike(m,100,0,1,false,stats,cast);assert.equal(m.hp,998700)
+ assert.equal(g.effects.filter(f=>f.kind==='damage'&&f.life>0).length,12)
+ assert.equal(cast.targets.get(m).lines.length,12)
+})
+test('critical lines use separate skin and the same .8s lifetime without changing stack spacing',()=>{
+ const g=create(),m=g.enemies[0];m.hp=m.max=1e6
+ const cast=g.beginDamageCast()
+ g.strike(m,100,0,1,false,{...g.attackStats,crit:100,critDamage:150},cast)
+ g.strike(m,100,0,1,false,{...g.attackStats,crit:0},cast)
+ const [a,b]=cast.targets.get(m).lines;assert.ok(a.critical);assert.equal(a.life,.8);assert.equal(b.life,.8)
+ assert.equal(m.hp,999750);close(damagePosition(b,g.time,1).y-damagePosition(a,g.time,1).y,DAMAGE_STACK_SPACING)
+})
+test('all active attack casts keep their scheduled hits and use short tails except ultimates',()=>{
+ for(let id=0;id<9;id++)for(const slot of [0,1,2,5]){
+  const g=rehearsal(id,slot,150),f=g.visuals.at(-1),h=spell(g.s,slot)
+  assert.ok(f&&f.lines<=12)
+  const last=f.delay+(h.lines-1)*h.tick
+  if(slot===5)assert.ok(f.duration-last>=.679)
+  else close(f.duration-last,.14)
+  // Actual events execute, not just display metadata.
+  const before=g.enemies.reduce((a,m)=>a+m.hp,0)
+  for(let i=0;i<Math.ceil((last+.3)*120);i++)g.step(1/120,{})
+  assert.ok(g.enemies.reduce((a,m)=>a+m.hp,0)<before,`${id}/${slot}`)
+ }
+})

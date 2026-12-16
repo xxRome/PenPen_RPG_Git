@@ -1,0 +1,445 @@
+{
+  "maps": [
+    {
+      "id": 42,
+      "name": "Dhoby Ghaut CCL",
+      "code": "CC1",
+      "level": 96,
+      "sector": 5,
+      "bg": "dhoby-cc",
+      "length": 4000,
+      "mapSize": "C",
+      "theme": "plaza",
+      "quota": 24,
+      "population": 98,
+      "hp": 685000,
+      "bossHP": 6550000,
+      "species": [
+        "Shopping Bag Mimic",
+        "Cinema Reel Sprite"
+      ],
+      "boss": "Plaza Phantom",
+      "landmarks": [
+        "Plaza Singapura",
+        "The Cathay",
+        "Istana Park"
+      ],
+      "rows": [
+        [
+          7,
+          46,
+          54,
+          93
+        ],
+        [
+          11,
+          47,
+          53,
+          89
+        ],
+        [
+          15,
+          48,
+          52,
+          85
+        ],
+        [
+          25,
+          75
+        ]
+      ],
+      "styles": [
+        1,
+        0
+      ],
+      "skins": [
+        "dhoby-cc-sector5-1",
+        "dhoby-cc-sector5-2"
+      ],
+      "guardian": "dhoby-cc-sector5-boss",
+      "town": true
+    },
+    {
+      "id": 43,
+      "name": "City Hall",
+      "code": "NS25",
+      "level": 98,
+      "sector": 5,
+      "bg": "cityhall",
+      "length": 4000,
+      "mapSize": "A",
+      "theme": "heritage",
+      "quota": 24,
+      "population": 100,
+      "hp": 750000,
+      "bossHP": 7150000,
+      "species": [
+        "Heritage Statue Golem",
+        "Gallery Frame Mimic"
+      ],
+      "boss": "Civic Guardian",
+      "landmarks": [
+        "National Gallery",
+        "St Andrew’s Cathedral",
+        "Raffles City"
+      ],
+      "rows": [
+        [
+          6,
+          48,
+          52,
+          94
+        ],
+        [
+          10,
+          47,
+          53,
+          90
+        ],
+        [
+          14,
+          46,
+          54,
+          86
+        ]
+      ],
+      "styles": [
+        1,
+        0
+      ],
+      "skins": [
+        "cityhall-sector5-1",
+        "cityhall-sector5-2"
+      ],
+      "guardian": "cityhall-sector5-boss",
+      "town": true
+    },
+    {
+      "id": 44,
+      "name": "Raffles Place",
+      "code": "NS26",
+      "level": 100,
+      "sector": 5,
+      "bg": "raffles",
+      "length": 4000,
+      "mapSize": "C",
+      "theme": "plaza",
+      "quota": 24,
+      "population": 102,
+      "hp": 820000,
+      "bossHP": 7800000,
+      "species": [
+        "Briefcase Mimic",
+        "Gold Coin Sprite"
+      ],
+      "boss": "Bull Market Sovereign",
+      "landmarks": [
+        "UOB Plaza",
+        "One Raffles Place",
+        "Fullerton Hotel"
+      ],
+      "rows": [
+        [
+          8,
+          45,
+          55,
+          92
+        ],
+        [
+          15,
+          47,
+          53,
+          85
+        ],
+        [
+          10,
+          44,
+          56,
+          90
+        ],
+        [
+          27,
+          73
+        ]
+      ],
+      "styles": [
+        1,
+        0
+      ],
+      "skins": [
+        "raffles-sector5-1",
+        "raffles-sector5-2"
+      ],
+      "guardian": "raffles-sector5-boss",
+      "town": true
+    },
+    {
+      "id": 31,
+      "name": "Marina Bay",
+      "code": "NS27",
+      "level": 102,
+      "sector": 5,
+      "bg": "marina",
+      "length": 4000,
+      "mapSize": "C",
+      "theme": "harbour",
+      "quota": 24,
+      "population": 104,
+      "hp": 900000,
+      "bossHP": 8550000,
+      "species": [
+        "Waterfront Spirit",
+        "Luxury Yacht Mimic"
+      ],
+      "boss": "Marina Leviathan",
+      "landmarks": [
+        "Marina One",
+        "Singapore Conference Hall",
+        "Marina Bay waterfront"
+      ],
+      "rows": [
+        [
+          7,
+          47,
+          53,
+          93
+        ],
+        [
+          13,
+          46,
+          54,
+          87
+        ],
+        [
+          10,
+          42,
+          58,
+          90
+        ],
+        [
+          25,
+          75
+        ]
+      ],
+      "styles": [
+        1,
+        0
+      ],
+      "skins": [
+        "marina-sector5-1",
+        "marina-sector5-2"
+      ],
+      "guardian": "marina-sector5-boss",
+      "town": true
+    },
+    {
+      "id": 32,
+      "name": "Bayfront",
+      "code": "CC34",
+      "level": 104,
+      "sector": 5,
+      "bg": "bayfront",
+      "length": 4000,
+      "mapSize": "C",
+      "theme": "park",
+      "quota": 24,
+      "population": 106,
+      "hp": 985000,
+      "bossHP": 9350000,
+      "species": [
+        "Supertree Spirit",
+        "Crystal Lotus Sprite"
+      ],
+      "boss": "Skyline Empress",
+      "landmarks": [
+        "Marina Bay Sands",
+        "ArtScience Museum",
+        "Supertree Grove"
+      ],
+      "rows": [
+        [
+          6,
+          45,
+          55,
+          94
+        ],
+        [
+          11,
+          48,
+          52,
+          89
+        ],
+        [
+          17,
+          46,
+          54,
+          83
+        ],
+        [
+          26,
+          74
+        ]
+      ],
+      "styles": [
+        1,
+        0
+      ],
+      "skins": [
+        "bayfront-sector5-1",
+        "bayfront-sector5-2"
+      ],
+      "guardian": "bayfront-sector5-boss",
+      "town": true
+    },
+    {
+      "id": 45,
+      "name": "Downtown",
+      "code": "DT17",
+      "level": 106,
+      "sector": 5,
+      "bg": "downtown",
+      "length": 4000,
+      "mapSize": "C",
+      "theme": "digital",
+      "quota": 24,
+      "population": 108,
+      "hp": 1080000,
+      "bossHP": 10200000,
+      "species": [
+        "Financial Terminal Bot",
+        "Stock Chart Sprite"
+      ],
+      "boss": "Market Overlord",
+      "landmarks": [
+        "Marina Bay Financial Centre",
+        "Asia Square",
+        "One Raffles Quay"
+      ],
+      "rows": [
+        [
+          7,
+          44,
+          56,
+          93
+        ],
+        [
+          15,
+          85
+        ],
+        [
+          8,
+          43,
+          57,
+          92
+        ],
+        [
+          28,
+          72
+        ]
+      ],
+      "styles": [
+        0,
+        2
+      ],
+      "skins": [
+        "downtown-sector5-1",
+        "downtown-sector5-2"
+      ],
+      "guardian": "downtown-sector5-boss",
+      "town": false
+    }
+  ],
+  "spriteSources": [
+    {
+      "key": "dhoby-cc-sector5-1",
+      "source": "serangoon-cc3",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "dhoby-cc-sector5-2",
+      "source": "ticket",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "dhoby-cc-sector5-boss",
+      "source": "serangoon-cc5",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "cityhall-sector5-1",
+      "source": "hawpar3",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "cityhall-sector5-2",
+      "source": "bras-sector4-1",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "cityhall-sector5-boss",
+      "source": "hawpar5",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "raffles-sector5-1",
+      "source": "paya1",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "raffles-sector5-2",
+      "source": "circuit",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "raffles-sector5-boss",
+      "source": "paya5",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "marina-sector5-1",
+      "source": "water",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "marina-sector5-2",
+      "source": "boatspirit",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "marina-sector5-boss",
+      "source": "harbour-cc5",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "bayfront-sector5-1",
+      "source": "botanic1",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "bayfront-sector5-2",
+      "source": "botanic3",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "bayfront-sector5-boss",
+      "source": "botanic5",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "downtown-sector5-1",
+      "source": "onenorth1",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "downtown-sector5-2",
+      "source": "onenorth3",
+      "status": "reused provisional sprite"
+    },
+    {
+      "key": "downtown-sector5-boss",
+      "source": "taiseng5",
+      "status": "reused provisional sprite"
+    }
+  ],
+  "note": "HP, populations and platform layouts are new provisional choices; exact map types follow approved plan."
+}

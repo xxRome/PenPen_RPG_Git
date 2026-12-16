@@ -1,0 +1,97 @@
+[
+  {
+    "key": "stadium",
+    "source": "Stadium MapBackground(1).webp",
+    "native": [
+      1619,
+      971
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "5d170bb5334a52ac30c4d77861adb06c5608b4abdc12eff8ba3c958d0a8f9a23",
+    "panoramaSHA256": "e097de9af775e2fb1c54ea9d8fbc25f884452497206ab31541cd5a976e8a3f01",
+    "thumbnailSHA256": "72aacfa32f325e02155eb3cfec26fb947abe0bc31597b3ba1fb92069be2c1053",
+    "sourceTopCropPx": 0,
+    "targetLandmarkBandPct": 30,
+    "status": "user-supplied artwork installed",
+    "format": "WebP Q88 method 6; thumbnail Q85 method 6"
+  },
+  {
+    "key": "nicoll",
+    "source": "NicollHighway MapBackground(1).webp",
+    "native": [
+      1619,
+      971
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "f7f8ba69c2cb63caf4c4973b82f2bfbef449e68343edeae5dd217f25fd0f4ea4",
+    "panoramaSHA256": "b961a2dfcb7579fc2c82c286b3f519efa988fdbbc090d739260628ce4361b721",
+    "thumbnailSHA256": "50f79e0d1a534edd223b5cb93c83d1bffcfec808837aa215e40c776337f404f7",
+    "sourceTopCropPx": 0,
+    "targetLandmarkBandPct": 30,
+    "status": "user-supplied artwork installed",
+    "format": "WebP Q88 method 6; thumbnail Q85 method 6"
+  },
+  {
+    "key": "promenade",
+    "source": "Promenade MapBackground(1).webp",
+    "native": [
+      1619,
+      971
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "3b7cbad9aea76d6c5986793086757e453ed7706973582578814936ae301d6f90",
+    "panoramaSHA256": "8ea77516e4b45df3d318901f3c681b7b062cc4390fa42972aec5389b542244bf",
+    "thumbnailSHA256": "7ffe82a781b51a188af33d1f358efff8cb48bf7d3179486c77cd2bb097f779fd",
+    "sourceTopCropPx": 0,
+    "targetLandmarkBandPct": 35,
+    "status": "user-supplied artwork installed",
+    "format": "WebP Q88 method 6; thumbnail Q85 method 6"
+  },
+  {
+    "key": "esplanade",
+    "source": "Esplanade MapBackground.webp",
+    "native": [
+      1672,
+      941
+    ],
+    "target": [
+      4000,
+      1800
+    ],
+    "sourceSHA256": "3ff04c85a8e7d80a6a79fa66cfdc4a8072bdbf475ab665553db10edfad86a6e5",
+    "panoramaSHA256": "690b642c86e54356b619fc52bd9428fb9e88405200f6bceb1abd50428e5550f5",
+    "thumbnailSHA256": "ad9c83f177e48db1b8be4347a7aeaa81c2b8673e9bc5c83dc84ccc73c2eeee5f",
+    "sourceTopCropPx": 188.6,
+    "targetLandmarkBandPct": 35,
+    "status": "user-supplied artwork installed",
+    "format": "WebP Q88 method 6; thumbnail Q85 method 6"
+  },
+  {
+    "key": "bras",
+    "source": "BrasBasah MapBackground(1).webp",
+    "native": [
+      1672,
+      941
+    ],
+    "target": [
+      3200,
+      1800
+    ],
+    "sourceSHA256": "40f8e074166616e7d08d178d46556beb0b5427e9e5d81c9d6439fa920d4ac9e7",
+    "panoramaSHA256": "5d79b8ffed283e418283c3ff1534b4a73dff18209d46de2c8fe04de8f460a718",
+    "thumbnailSHA256": "49eced0cc8ec6745d2580f8dc23d8133b0aabd17b24daaee9e27722cae442377",
+    "sourceTopCropPx": 0.5,
+    "targetLandmarkBandPct": 35,
+    "status": "user-supplied artwork installed",
+    "format": "WebP Q88 method 6; thumbnail Q85 method 6"
+  }
+]

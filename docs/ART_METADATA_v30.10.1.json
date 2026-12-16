@@ -1,0 +1,112 @@
+[
+  {
+    "key": "harbour-cc",
+    "source": "harbour-cc.png",
+    "native": [
+      1619,
+      971
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "017d2ded95b44e6b58dd5c2b411dedc74900bf34fae80971023cc6c8b5e6fbd4",
+    "panoramaSHA256": "c77b1aebc955900899cf17a2e6607a5151e5bb683fd0195488f7c662f56db61d",
+    "sourceCurb": 900,
+    "sourceRoof": 536,
+    "upperSkyExtension": 176,
+    "estimatedLandmarkHeight": 899,
+    "targetLandmarkHeight": 858,
+    "bytes": 909966,
+    "format": "WebP Q88 method 6",
+    "status": "new generation"
+  },
+  {
+    "key": "keppel",
+    "source": "keppel.png",
+    "native": [
+      1870,
+      841
+    ],
+    "target": [
+      4000,
+      1800
+    ],
+    "sourceSHA256": "7b8c761bd208376a4b4ff64ffe2255c089fa055394fd2eb604c12e00b12c86cd",
+    "panoramaSHA256": "ddb85b0661929d72e1e34ca8583edc90239858d5a3e6c9893f7fb0d2bf406555",
+    "sourceCurb": 754,
+    "sourceRoof": 231,
+    "upperSkyExtension": 187,
+    "estimatedLandmarkHeight": 1119,
+    "targetLandmarkHeight": 702,
+    "bytes": 1074684,
+    "format": "WebP Q88 method 6",
+    "status": "reframed v30.8 original"
+  },
+  {
+    "key": "telok",
+    "source": "telok.png",
+    "native": [
+      1920,
+      819
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "46f806ea4e070e4c1a8b75a350369343fcb31c18e52b9434b45062cf3ff54891",
+    "panoramaSHA256": "c0683e805ab530dbf6816158bbda1e0f49be18a84c2994bdfab1e748b7487f09",
+    "sourceCurb": 770,
+    "sourceRoof": 288,
+    "upperSkyExtension": 796,
+    "estimatedLandmarkHeight": 1004,
+    "targetLandmarkHeight": 858,
+    "bytes": 1289220,
+    "format": "WebP Q88 method 6",
+    "status": "new generation"
+  },
+  {
+    "key": "labrador",
+    "source": "labrador.png",
+    "native": [
+      1870,
+      841
+    ],
+    "target": [
+      4000,
+      1800
+    ],
+    "sourceSHA256": "39af48460c9d2a8970f1b60b32f422e7259a513353db595baccb56af1ebf8d04",
+    "panoramaSHA256": "1eadcd6b9f2043162ef16fe4a8b38331358205ee56c1c593554366833f1c821e",
+    "sourceCurb": 747,
+    "sourceRoof": 271,
+    "upperSkyExtension": 202,
+    "estimatedLandmarkHeight": 1018,
+    "targetLandmarkHeight": 702,
+    "bytes": 1468142,
+    "format": "WebP Q88 method 6",
+    "status": "reframed v30.8 original"
+  },
+  {
+    "key": "pasir",
+    "source": "pasir.png",
+    "native": [
+      1870,
+      841
+    ],
+    "target": [
+      4000,
+      1800
+    ],
+    "sourceSHA256": "09f215da82e2fdec6fdd8c5714a59bbfa6fb3ba0c2a8c17816f4a9ecdb96bc7e",
+    "panoramaSHA256": "6c96597f0d06ab24e911c0e6d62801e42831f71116b2dde852e8c8d2cbbc59c2",
+    "sourceCurb": 757,
+    "sourceRoof": 380,
+    "upperSkyExtension": 181,
+    "estimatedLandmarkHeight": 806,
+    "targetLandmarkHeight": 702,
+    "bytes": 1281114,
+    "format": "WebP Q88 method 6",
+    "status": "reframed v30.8 original"
+  }
+]

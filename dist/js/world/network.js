@@ -1,6 +1,7 @@
-import {xpGap,mobXP} from '../progression/balance.js'
+import {xpGap,mobHP,bossHP,mapRewards} from '../progression/balance.js'
 import {stations} from './nel.js'
-import {circleAreas,campaignEndLevel} from './circle.js'
+import {circleAreas} from './circle.js'
+import {downtownAreas,downtownEndLevel} from './downtown-line.js'
 
 export const lines={NE:'#8829ad',CC:'#da7400',DT:'#1257a7',NS:'#cd2438',EW:'#008354'}
 export const mobNames={}, streetMobs={}
@@ -28,6 +29,7 @@ const tutorial={
 export const mapSizes=Object.freeze(Object.fromEntries(Object.entries({
   A:[4000,1800,3],B:[3200,1800,3],C:[4000,2400,4],D:[2400,1800,3]
 }).map(([key,[length,height,levels]])=>[key,Object.freeze({length,height,levels})])))
+export const dtlMapSizes=Object.freeze({A:Object.freeze({length:4000,height:2250,levels:4}),B:Object.freeze({length:4000,height:3000,levels:6})})
 const pilotMaps=Object.freeze({
   bishan:{size:'A',coins:53,eliteSlots:[56,69],cclRevampBatch:3},
   lorong:{size:'B',coins:64,eliteSlots:[68],cclRevampBatch:3},
@@ -61,13 +63,15 @@ const pilotMaps=Object.freeze({
   little:{size:'D',coins:32,landmarks:['Tekka Centre','Sri Veeramakaliamman Temple']}
 })
 function area(code,bg,length,theme,options={}){
-  const record=stations.find(v=>v.code===code)??circleAreas.find(v=>v.code===code)
+  const record=stations.find(v=>v.code===code)??circleAreas.find(v=>v.code===code)??downtownAreas.find(v=>v.code===code)
   const [target=0,difficulty=0,guardian,boss,mobs=[]]=fights[bg]||[]
-  const previousLength=Math.round(length*.75),pilot=pilotMaps[bg],size=pilot&&mapSizes[pilot.size]
+  const previousLength=Math.round(length*.75),pilot=pilotMaps[bg],size=(options.dtl?dtlMapSizes:mapSizes)[record.mapSize??pilot?.size]
   length=size?.length??previousLength
   const zone={...record,area:record.name,street:record.name,bg,length,theme,tint:'none',
     codes:record.codes??(code?[code]:[]),town:!!record.transfers,lesson:tutorial[bg],
     target,difficulty,guardian,boss,mobs,nodes:[],...options}
+  // Newly activated districts already use exact world units; no legacy resize.
+  if(record.mapSize)Object.assign(zone,{mapSize:record.mapSize,backgroundHeight:size.height,platformLevels:size.levels})
   if(pilot)Object.assign(zone,{mapSize:pilot.size,backgroundHeight:size.height,platformLevels:size.levels,
     previousLength,coinCount:pilot.coins,landmarks:pilot.landmarks??zone.landmarks})
   if(pilot?.revampBatch)Object.assign(zone,{revampBatch:pilot.revampBatch,eliteSlots:pilot.eliteSlots})
@@ -100,6 +104,7 @@ function area(code,bg,length,theme,options={}){
       shop,name,x:Math.round(length/2+(i-(stores.length-1)/2)*300),y:0
     }))
   }
+  if(zone.safeHub)zone.nodes.push({service:'rest',name:'Tampines Rest Area',x:700,y:0})
   if(zone.home){
     const services=[['rest','Family Home',725],['gear','Enhancement Workshop',1050],['training','Training Grounds',2950],['board','Adventure Board',3300]]
     services.forEach(([service,name,x])=>zone.nodes.push({service,name,x,y:0}))
@@ -107,15 +112,15 @@ function area(code,bg,length,theme,options={}){
   if(zone.trail&&zone.objectiveXP!=null)zone.stampXP=Math.floor(zone.objectiveXP/3)
   return zone
 }
-function circleArea(record){
+function circleArea(record,dtl=false){
   const {code,bg,length,theme,level,quota,population,hp,bossHP:bossHealth,species,rows,styles,landmarks}=record
   const milestone=level+2
-  const clearXP=xpGap(level,milestone)-(quota+4)*mobXP(level)
-  if(clearXP<0)throw new Error('Campaign quota exceeds planned XP budget: '+record.name)
-  return area(code,bg,length,theme,{circle:true,campaign:true,level,milestone,
+  const clearXP=0
+  return area(code,bg,length,theme,{...(dtl?{dtl:true,platformSpacing:156}:{}),circle:!dtl,campaign:true,level,milestone,
     target:quota,population,mobHealth:hp,bossHealth,clearXP,platformRows:rows,styles,landmarks,
     difficulty:2+level/10,mobs:record.skins??species.map((_,i)=>bg+(i+1)),
-    guardian:record.guardian??bg+'5',boss:record.boss,town:!!record.town})
+    guardian:record.safeHub?null:record.guardian??bg+'5',boss:record.boss,town:!!record.town,
+    ...(record.safeHub?{safeHub:true,trail:landmarks,objectiveXP:xpGap(level,milestone),clearXP:0}: {})})
 }
 // The first fourteen IDs belong to v15 saves. Append maps without reordering them.
 export const stages=[
@@ -136,10 +141,14 @@ export const stages=[
  ]
 // Sparse IDs are deliberate: never recycle a retired station or save key.
 for(const record of circleAreas)stages[record.id]=circleArea(record)
+for(const record of downtownAreas)stages[record.id]=circleArea(record,true)
 export const activeMapIds=Object.freeze(Object.keys(stages).map(Number))
 export const indexOf=code=>{const exact=stages.findIndex(z=>z?.code===code);return exact>=0?exact:stages.findIndex(z=>z?.codes.includes(code))}
 export const route=stations.map(s=>indexOf(s.code))
 export const circle=Object.freeze(circleAreas.map(z=>z.id))
+export const downtown=Object.freeze(downtownAreas.map(z=>z.id))
+export const campaign=Object.freeze([...circle,...downtown])
+export const fullCampaignEndLevel=downtownEndLevel
 export const ccCode=z=>z.codes.find(c=>c.startsWith('CC'))
 export const circleSkips={}
 export const home=indexOf('NE14'),local=indexOf(''),coast=indexOf('NE18'),last=indexOf('NE1')
@@ -161,14 +170,36 @@ for(const id of route){
 const entrance=stages[last]
 // Use the old transfer landing, supported by the existing town ledges.
 entrance.exits.push({x:Math.round(entrance.length*.25),y:-328,step:2,dest:circle[0],code:'CC29',name:'HarbourFront CCL'})
-for(const [pos,id] of circle.entries()){
+for(const [pos,id] of campaign.entries()){
   const z=stages[id]
-  z.left=pos?circle[pos-1]:last
-  z.right=circle[pos+1]
+  z.left=pos?campaign[pos-1]:last
+  z.right=campaign[pos+1]
   z.outbound=1
   z.exits=[]
   z.exits.push({x:244,y:0,step:-1,name:stages[z.left].name})
   if(z.right!=null)z.exits.push({x:z.length-176,y:0,step:1,name:stages[z.right].name})
+}
+// Derive the live combat economy without changing geometry or stable station records.
+for(const id of [...route,...campaign]){
+  const z=stages[id],next=stages[z.right]?.level??(z.campaign?z.milestone:z.level)
+  const end=z.bg==='downtown'?108:next
+  const combat=!!z.mobs.length
+  z.spawnQuota=z.target
+  z.legacyMobHealth=z.mobHealth
+  z.legacyBossHealth=z.bossHealth
+  z.mobHealth=combat?mobHP(z.level):0
+  z.bossHealth=z.boss?bossHP(z.level):0
+  z.completionLevel=end
+  if(combat){
+    const plan=mapRewards(z.level,end,!!z.boss,z.trail?0.15:0)
+    z.mobXP=plan.xp;z.clearXP=plan.firstBonus;z.grindPlan=plan
+    if(z.boss)z.target=plan.quota
+    if(z.trail)z.objectiveXP=plan.stamps
+  }else if(z.trail){
+    z.objectiveXP=xpGap(z.level,end)
+    z.clearXP=0
+  }
+  if(z.trail)z.stampXP=Math.floor(z.objectiveXP/3)
 }
 // NE14 has two playable areas. Only the link between them uses a bus.
 export const isBus=(id,step)=>id===home&&step===1||id===local&&step===-1
@@ -188,7 +219,7 @@ export function stop(s,id){
 export const firstClear=record=>!!record&&(record.bossCleared===true||record.bossHP===0)
 export const circleStarted=s=>circle.some(id=>!!stop(s,id))
 export const homeDiscovered=s=>!!stop(s,home)
-export const sectorComplete=s=>s.level>=campaignEndLevel&&circle.every(id=>firstClear(stop(s,id)))
+export const sectorComplete=s=>s.level>=fullCampaignEndLevel&&campaign.every(id=>!stages[id].boss||firstClear(stop(s,id)))
 export function lock(s,step){
   const from=stages[s.stage],id=neighbor(s.stage,step),to=stages[id]
   if(!to)return 'End of available campaign'
@@ -196,10 +227,15 @@ export function lock(s,step){
   if(to.campaign){
     if(!s.finished)return 'Complete NEL at HarbourFront'
     if(stop(s,id))return ''
-    const pos=circle.indexOf(id)
+    const pos=campaign.indexOf(id)
     if(pos===0){if(s.stage!==last)return 'Enter CCL via HarbourFront'}
-    else if(s.stage!==circle[pos-1]||!firstClear(s))return 'Defeat '+stages[circle[pos-1]].boss
-    if(pos>0&&!circle.slice(0,pos).every(i=>firstClear(stop(s,i))))return 'Complete earlier CCL maps'
+    else {
+      const prev=stages[campaign[pos-1]]
+      if(s.stage!==prev.id)return 'Enter via '+prev.name
+      if(prev.boss&&!firstClear(s))return 'Defeat '+prev.boss
+      if(prev.safeHub&&s.stamps.length<3)return 'Collect all 3 Tampines stamps'
+    }
+    if(pos>0&&!campaign.slice(0,pos).every(i=>stages[i].boss?firstClear(stop(s,i)):!!stop(s,i)))return 'Complete earlier campaign maps'
     return s.level<to.level?'Requires Lv. '+to.level:''
   }
   if(stop(s,id))return ''

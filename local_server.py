@@ -174,6 +174,31 @@ class SaveStore:
                             and request["save"]["game"].get("cclRevampBatch3Version") == 1
                             and not ccl_batch3_backup.exists()):
                         atomic_write(ccl_batch3_backup, previous)
+                    weapon_backup = self.directory / "penpen-save.pre-v31.1.json"
+                    if (old_save and not old_save["game"].get("sharedWeaponVersion")
+                            and request["save"]["game"].get("sharedWeaponVersion")
+                            and not weapon_backup.exists()):
+                        atomic_write(weapon_backup, previous)
+                    accessory_backup = self.directory / "penpen-save.pre-v31.2.json"
+                    if (old_save and old_save["game"].get("accessorySlotsVersion") != 1
+                            and request["save"]["game"].get("accessorySlotsVersion") == 1
+                            and not accessory_backup.exists()):
+                        atomic_write(accessory_backup, previous)
+                    combat_backup = self.directory / "penpen-save.pre-v31.3.json"
+                    if (old_save and old_save["game"].get("balanceVersion") != 4
+                            and request["save"]["game"].get("balanceVersion") == 4
+                            and not combat_backup.exists()):
+                        atomic_write(combat_backup, previous)
+                    skill_cap_backup = self.directory / "penpen-save.pre-v32.3.json"
+                    if (old_save and old_save["game"].get("skillCapVersion") != 1
+                            and request["save"]["game"].get("skillCapVersion") == 1
+                            and not skill_cap_backup.exists()):
+                        atomic_write(skill_cap_backup, previous)
+                    gear_balance_backup = self.directory / "penpen-save.pre-v32.4.json"
+                    if (old_save and old_save["game"].get("gearBalanceVersion") != 1
+                            and request["save"]["game"].get("gearBalanceVersion") == 1
+                            and not gear_balance_backup.exists()):
+                        atomic_write(gear_balance_backup, previous)
                     atomic_write(self.backup, previous)
                 atomic_write(self.path, raw)
             self.sequence = seq

@@ -1,3 +1,4 @@
+import {basicEvolution} from '../combat/kujipen-combo-config.js'
 import {artPath} from '../core/asset-paths.js'
 import {compact} from '../core/numbers.js'
 import {items} from '../progression/supplies.js'
@@ -14,7 +15,7 @@ export function buildBar(){
     const i=Number(action.at(-1))
     if(action==='mobility')return '<button data-action="mobility" aria-label="Class mobility"><span class="art"></span><em></em><kbd></kbd></button>'
     if(aliases.includes(action))return '<button data-quick="'+(aliases.indexOf(action)+2)+'"></button>'
-    if(action==='attack')return '<button class="basic" data-action="attack" aria-label="Basic attack"><span class="art"></span><kbd></kbd></button>'
+    if(action==='attack')return '<button class="basic" data-action="attack" aria-label="Basic attack"><span class="art"></span><em class="comboCount"></em><kbd></kbd></button>'
     if(action.startsWith('skill'))return '<button data-skill="'+i+'"></button>'
     return '<button class="supply" data-item="'+i+'"><img alt=""><b></b><kbd></kbd></button>'
   }).join('')
@@ -22,6 +23,7 @@ export function buildBar(){
 export class Hotbar{
   constructor(hud,game){
     this.basic=hud.querySelector('#hotbar .basic .art')
+    this.combo=[...hud.querySelectorAll('#hotbar .basic .comboCount,#actions #attack .comboCount')]
     this.mobility=[...hud.querySelectorAll('[data-action=mobility]')]
     this.skills=[...hud.querySelectorAll('[data-skill],button[data-quick]')]
     this.items=[...hud.querySelectorAll('[data-item]')]
@@ -80,6 +82,8 @@ export class Hotbar{
   update(g,map,pair){
     const {s}=g
     if(this.id!==s.id||this.level!==s.level)this.sync(g,map,pair)
+    const comboText=s.id===2?`${g.twinFang.current}/${basicEvolution(s.level).steps}`:''
+    for(const counter of this.combo)if(counter.textContent!==comboText)counter.textContent=comboText
     const motion=s.level<10?'Lv. 10':s.motionCD>0?String(Math.ceil(s.motionCD)):''
     for(const b of this.mobility){
       const counter=b.querySelector('em')

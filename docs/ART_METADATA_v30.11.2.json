@@ -1,0 +1,94 @@
+[
+  {
+    "key": "harbour-cc",
+    "target": [
+      4000,
+      2400
+    ],
+    "panoramaSHA256": "c77b1aebc955900899cf17a2e6607a5151e5bb683fd0195488f7c662f56db61d",
+    "thumbnailSHA256": "d3280e0241382ebd3ad58a09b1e82ade7c26e2b792c9848503a32ab87a26b516",
+    "status": "approved v30.10.1 restored"
+  },
+  {
+    "key": "keppel",
+    "target": [
+      4000,
+      1800
+    ],
+    "panoramaSHA256": "6b972bde2469e446ae47f1b05c54658379cf86588f5251f18122f9a863419cc9",
+    "thumbnailSHA256": "7cdd377bac392a87d015b53e5718714c4926ba7ac5f0811591ff917e3bfbf30f",
+    "status": "latest user-approved generation",
+    "source": "a_wide_detailed_clean_digital_illustration_game.png",
+    "sourceSHA256": "71ee48aa5ace0f9121e99a867048d52cb2442689451086f6963cee0d4b16975a",
+    "native": [
+      1663,
+      946
+    ],
+    "sourceCrop": [
+      0,
+      115.65,
+      1663,
+      864
+    ],
+    "estimatedTallestCraneHeight": 630,
+    "composition": "approximate 35:65 landscape:sky (excluding edge foliage)",
+    "format": "WebP Q88 method 6; thumbnail Q85"
+  },
+  {
+    "key": "telok",
+    "target": [
+      4000,
+      2400
+    ],
+    "panoramaSHA256": "9d04c69c14200a3f9d4056f508f8d829bbfec25706b6663267074e1f7261b806",
+    "thumbnailSHA256": "f4f19c49a7f5a6c2f564475dcf12cd7bc1d703656c8264a08a131dcf960bfb9f",
+    "status": "latest user-supplied approved WebP",
+    "source": "Telok Blangah MapBackground.webp",
+    "sourceSHA256": "482feb2eeea92503323611e79e023dc36af95a7d0f833e5e17e06a5fdb01da15",
+    "native": [
+      1619,
+      971
+    ],
+    "format": "WebP Q88 method 6; thumbnail Q85",
+    "composition": "preserved supplied composition; intended 35:65 landscape:sky; approximate, not forced",
+    "processing": "proportional Lanczos fit, fractional edge crop only; full road retained; no sky extension"
+  },
+  {
+    "key": "labrador",
+    "target": [
+      4000,
+      1800
+    ],
+    "panoramaSHA256": "a35aa9e8336c0eee6f43e43f74424cba91cc2f00038c91013a719289698af0b3",
+    "thumbnailSHA256": "cdae606486096ed5478f45d3de0e43b987bcdbaf7d55c4407cdd97e91ced7465",
+    "status": "latest user-supplied approved WebP",
+    "source": "Labrador Park MapBackground.webp",
+    "sourceSHA256": "35cb9176654ac6133cbc04eef30b6bfdaa13e6360e237005cb3f451c3b012370",
+    "native": [
+      1870,
+      841
+    ],
+    "format": "WebP Q88 method 6; thumbnail Q85",
+    "composition": "preserved supplied composition; intended 35:65 landscape:sky; approximate, not forced",
+    "processing": "proportional Lanczos fit, fractional edge crop only; full road retained; no sky extension"
+  },
+  {
+    "key": "pasir",
+    "target": [
+      4000,
+      1800
+    ],
+    "panoramaSHA256": "f9e521425e5452319e401baf96fbc73c9e1deeca270bbc769c7101c07c120432",
+    "thumbnailSHA256": "37db24303227b1873ba71f856cd9bb5a25e42b9537dbaecc6a763699a602a763",
+    "status": "latest user-supplied approved WebP",
+    "source": "Pasir Panjang MapBackground.webp",
+    "sourceSHA256": "fb46f80cac2cc471c3135224316a987d584239660ec9aa98bf7d09844a339e78",
+    "native": [
+      1870,
+      841
+    ],
+    "format": "WebP Q88 method 6; thumbnail Q85",
+    "composition": "preserved supplied composition; intended 35:65 landscape:sky; approximate, not forced",
+    "processing": "proportional Lanczos fit, fractional edge crop only; full road retained; no sky extension"
+  }
+]

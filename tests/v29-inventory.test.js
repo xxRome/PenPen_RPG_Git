@@ -11,11 +11,11 @@ const add=(g,slot=0,level=20,quality=2,owner=3)=>createGear(g.s,template(slot,ow
 const all={type:'all',rarity:'all',min:1,max:10000}
 const clone=x=>JSON.parse(JSON.stringify(x))
 test('universal weapon can be shared by all nine, preserving class behavior and level gate',()=>{
-  const g=fresh(),o=add(g);assert.equal(o.owner,3)
-  o.spent=1;o.bonus.attack=4;o.potential=0;o.lines=['attack','attack','attack']
+  const g=fresh(),o=add(g);assert.equal(o.owner,null)
+  o.spent=1;o.scrollBps.attack=400;o.potential=0;o.lines=['attack','attack','attack']
   let attack
   for(let i=0;i<9;i++){
-    g.select(i);assert.ok(eligible(g.s,o));assert.ok(g.gearAction('equip',o.id))
+    g.select(i);assert.ok(eligible(g.s,o));if(i===0)assert.ok(g.gearAction('equip',o.id))
     assert.equal(g.s.profiles[i].kit[0],o.id)
     attack??=values(g.s).attack;assert.equal(values(g.s).attack,attack)
   }
@@ -24,8 +24,8 @@ test('universal weapon can be shared by all nine, preserving class behavior and 
   const reload=new Adventure(clone(g.s));assert.equal(reload.s.profiles.filter(p=>p.kit[0]===o.id).length,9)
   assert.equal(values(reload.s).attack,attack)
 })
-test('typed v28.4 weapon scrolls and accepted/pending potential migrate losslessly and idempotently',()=>{
-  const g=fresh(),raw=clone(g.s);delete raw.unifiedAttackVersion
+test('typed v28.4 weapon scrolls and accepted/pending potential migrate to percentage scrolls and retain line choices idempotently',()=>{
+  const g=fresh(),raw=clone(g.s);delete raw.unifiedAttackVersion;delete raw.gearBalanceVersion
   const weapons=raw.gear.filter(o=>o.slot===0)
   for(const o of weapons){
     const k=[3,4,5,8].includes(o.owner)?'magicAttack':'physical'
@@ -35,23 +35,23 @@ test('typed v28.4 weapon scrolls and accepted/pending potential migrate lossless
   const m=new Adventure(raw);assert.equal(m.s.unifiedAttackVersion,1)
   assert.deepEqual(m.s.profiles,kits);assert.deepEqual(m.s.gear.map(o=>o.id),ids);assert.deepEqual(m.s.stock,stock);assert.equal(m.s.tuna,tuna)
   for(const o of m.s.gear.filter(o=>o.slot===0)){
-    assert.deepEqual(o.bonus,{attack:12});assert.deepEqual(o.lines,['attack','attack','attack']);assert.deepEqual(o.pending,o.lines)
+    assert.deepEqual(o.scrollBps,{attack:1133});assert.deepEqual(o.lines,['attack','attack','attack']);assert.deepEqual(o.pending,o.lines)
     assert.equal(o.stars,2);assert.equal(o.spent,5);assert.equal(o.pity,2);assert.equal(o.scrollTouched,true)
   }
   const again=new Adventure(clone(m.s));assert.deepEqual(again.s.gear,m.s.gear)
 })
 test('unified scroll, star and potential breakdown retains flat and percentage units',()=>{
-  const g=fresh(),o=add(g);o.spent=2;o.bonus.attack=8;o.stars=2;o.potential=1;o.lines=['attack','attack','attack']
-  const a=statBreakdown(o).find(r=>r.key==='attack');assert.equal(a.total,a.base+8+a.starred);assert.equal(a.potential,18)
-  assert.deepEqual(itemStats(o).lines,{attack:18});assert.ok(scrollQuote(o,'attack',0,2));assert.equal(scrollQuote(o,'physical',0,2),null)
-  const html=inventoryPanel(g,defaults,{...gearState(),selected:o.id});assert.match(html,/Total \(Base : Scrolled : Starred : Potential\)/);assert.match(html,/18%/)
+  const g=fresh(),o=add(g);o.spent=2;o.scrollBps.attack=800;o.stars=2;o.potential=1;o.lines=['attack','attack','attack']
+  const a=statBreakdown(o).find(r=>r.key==='attack');assert.equal(a.total,a.base+a.scrolled+a.starred);assert.equal(a.potential,15)
+  assert.deepEqual(itemStats(o).lines,{attack:15});assert.ok(scrollQuote(o,'attack',0,2));assert.equal(scrollQuote(o,'physical',0,2),null)
+  const html=inventoryPanel(g,defaults,{...gearState(),selected:o.id});assert.match(html,/Total \(Base : Scrolled : Starred : Potential\)/);assert.match(html,/15%/)
 })
 test('quick sell excludes all equipped, successful/failed/recovered scrolls, stars and potential',()=>{
   const g=fresh();const s=g.s
   const normal=add(g),other=add(g,1,10,0),scrolled=add(g),failed=add(g),recovered=add(g),starred=add(g),pot=add(g),pending=add(g),equipped=add(g),bonus=add(g)
   assert.ok(operate(s,'scroll',scrolled.id,['attack',0,2],()=>0));assert.ok(operate(s,'scroll',failed.id,['attack',0,0],()=>.99))
   assert.ok(operate(s,'scroll',recovered.id,['attack',0,0],()=>.99));assert.ok(operate(s,'recover',recovered.id));assert.equal(recovered.failed,0);assert.equal(recovered.spent,0)
-  starred.stars=1;pot.potential=0;pot.lines=['attack','attack','attack'];pending.pending=['attack','attack','attack'];s.profiles[8].kit[0]=equipped.id;bonus.bonus.attack=1
+  starred.stars=1;pot.potential=0;pot.lines=['attack','attack','attack'];pending.pending=['attack','attack','attack'];s.profiles[8].kit[0]=equipped.id;bonus.scrollBps.attack=1
   for(const o of [scrolled,failed,recovered,starred,pot,pending,equipped,bonus])assert.ok(quickSellProtected(s,o),String(o.id))
   const f={type:0,rarity:2,min:20,max:20},q=quickSellQuote(s,f)
   assert.deepEqual(q.ids,[normal.id]);assert.equal(q.protected,8);assert.equal(q.total,sellPrice(normal))

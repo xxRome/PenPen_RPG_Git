@@ -1,0 +1,42 @@
+{
+  "version": "30.11",
+  "baseline": "30.10.1",
+  "anchor": "harbour-cc",
+  "maps": [
+    {
+      "id": "harbour-cc",
+      "status": "retained",
+      "panorama": "dist/assets/maps/panoramas/harbour-cc-panorama.webp",
+      "thumbnail": "dist/assets/maps/thumbnails/harbour-cc.webp",
+      "source": "v30.10.1 approved HarbourFront"
+    },
+    {
+      "id": "keppel",
+      "status": "regenerated",
+      "panorama": "dist/assets/maps/panoramas/keppel-panorama.webp",
+      "thumbnail": "dist/assets/maps/thumbnails/keppel.webp",
+      "source": "generated in current turn"
+    },
+    {
+      "id": "telok",
+      "status": "regenerated",
+      "panorama": "dist/assets/maps/panoramas/telok-panorama.webp",
+      "thumbnail": "dist/assets/maps/thumbnails/telok.webp",
+      "source": "generated in current turn"
+    },
+    {
+      "id": "labrador",
+      "status": "regenerated",
+      "panorama": "dist/assets/maps/panoramas/labrador-panorama.webp",
+      "thumbnail": "dist/assets/maps/thumbnails/labrador.webp",
+      "source": "generated in current turn"
+    },
+    {
+      "id": "pasir",
+      "status": "regenerated",
+      "panorama": "dist/assets/maps/panoramas/pasir-panorama.webp",
+      "thumbnail": "dist/assets/maps/thumbnails/pasir.webp",
+      "source": "generated in current turn"
+    }
+  ]
+}

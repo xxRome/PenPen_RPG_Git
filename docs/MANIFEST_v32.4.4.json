@@ -1,0 +1,3841 @@
+{
+  "version": "32.4.4",
+  "baseline": "32.4.3",
+  "files": [
+    {
+      "path": "Play PenPen RPG.bat",
+      "bytes": 422,
+      "sha256": "d0d5f2a01853a6163cd3fa62c98f260afc49446146cb88dab89fe3d7d97d87e0"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5333,
+      "sha256": "78e5866f2abebdaa40bc76e55cbbac149e5dbc17e360a5fb6d94921903367233"
+    },
+    {
+      "path": "dist/assets/characters/bodies/p0.webp",
+      "bytes": 60402,
+      "sha256": "3101a8fc709c6d23fa5e473b0b74d7e3c996bf80f7d8c542b5f6dd6a70365d26"
+    },
+    {
+      "path": "dist/assets/characters/bodies/p1.webp",
+      "bytes": 58758,
+      "sha256": "5754393a323563c05952ae247523762427ae06a90437cb19cc7171d81723e513"
+    },
+    {
+      "path": "dist/assets/characters/bodies/p2.webp",
+      "bytes": 79568,
+      "sha256": "b3e4385aa49719b9c6a07e72b38246272231c0a51be5f0db013c8db54088aa9f"
+    },
+    {
+      "path": "dist/assets/characters/bodies/p3.webp",
+      "bytes": 117666,
+      "sha256": "c6f55606fcb2c6dac5ec73c8897269800b124bc23ad49edeaadff4c72172cc79"
+    },
+    {
+      "path": "dist/assets/characters/bodies/p4.webp",
+      "bytes": 78556,
+      "sha256": "6b0c27fe57abbfdf7a1955f5a3426a0326728772801dbb1a57eb2c73d87d1186"
+    },
+    {
+      "path": "dist/assets/characters/bodies/p5.webp",
+      "bytes": 86678,
+      "sha256": "25465209ad93d9984e989eddb77d8372410817917d7431f6308e5d68c9e7a37a"
+    },
+    {
+      "path": "dist/assets/characters/bodies/p6.webp",
+      "bytes": 50014,
+      "sha256": "3a6fedc6ebe9eb8e74673b7017f601d6506e8a099b4d90b1d3bc69530e1caecc"
+    },
+    {
+      "path": "dist/assets/characters/bodies/p7.webp",
+      "bytes": 43550,
+      "sha256": "d41f4e9970787b3ab638dec4c89bfbf3fc66eb07f4f95845dd00f79f12f62cf1"
+    },
+    {
+      "path": "dist/assets/characters/bodies/p8.webp",
+      "bytes": 86444,
+      "sha256": "eb2a839d059c2cc4aee2ebbd642607999a882f1126b4a6df3a8e63d4e75fe1eb"
+    },
+    {
+      "path": "dist/assets/characters/portraits/pengu-front.webp",
+      "bytes": 24406,
+      "sha256": "cf1bb529ef0e4f406dda6c32a3662a5b180be74e4a053f2754b3c213cae580b7"
+    },
+    {
+      "path": "dist/assets/characters/portraits/pengy-front.webp",
+      "bytes": 26288,
+      "sha256": "05aab86af2188a8f6b73863afdaaa1d2e34058451ff5844e4232973a67b16cfc"
+    },
+    {
+      "path": "dist/assets/effects/atlases/cast.webp",
+      "bytes": 974398,
+      "sha256": "d3d82b6e6dc062ba81da4ee18d81c17afca872e8c3bbfce4219de2036fede7ee"
+    },
+    {
+      "path": "dist/assets/effects/moves/avo.webp",
+      "bytes": 19168,
+      "sha256": "a55200a9ea03921200395bdd7a280db9c1fbd92027fd1b4f7f663e400c45a145"
+    },
+    {
+      "path": "dist/assets/effects/moves/back.webp",
+      "bytes": 31472,
+      "sha256": "2e4a8b919fb024888b70892caf0daf0c34a09089d4d0675d26279353050c30c1"
+    },
+    {
+      "path": "dist/assets/effects/moves/bed.webp",
+      "bytes": 20344,
+      "sha256": "1520fd27d1b8ba23adbe0afdde0077364d42c498c58cddb0ab8c458d21bff099"
+    },
+    {
+      "path": "dist/assets/effects/moves/bow.webp",
+      "bytes": 23978,
+      "sha256": "eec98bacfae4d1f39ef570d2aafe8ab81c80e1a69dbbaf8710900d3c8dd7f9cd"
+    },
+    {
+      "path": "dist/assets/effects/moves/cushion.webp",
+      "bytes": 23580,
+      "sha256": "d86a340a23aa73a67cec3573b32339c186c6afb5fbfb94bdc4f708e0501f2139"
+    },
+    {
+      "path": "dist/assets/effects/moves/fruit.webp",
+      "bytes": 15798,
+      "sha256": "031bc65140877833b78bab3c16f9db9176e7b209e97a099cafb5ff22d47be436"
+    },
+    {
+      "path": "dist/assets/effects/moves/phones.webp",
+      "bytes": 26622,
+      "sha256": "119ecf8c267e72684a2c61565896e398a38f4c9c3200febc60ce1533c01f0751"
+    },
+    {
+      "path": "dist/assets/effects/moves/pillow.webp",
+      "bytes": 18590,
+      "sha256": "b147f28307e560509890a14af30f32d0a82bd951deb2d61676727edb4157278d"
+    },
+    {
+      "path": "dist/assets/effects/moves/rise.webp",
+      "bytes": 35688,
+      "sha256": "afd1e9db044a31f437f56327f3c08aff2da86bc9bcc88a39efba7e461c6aab8b"
+    },
+    {
+      "path": "dist/assets/effects/moves/slap.webp",
+      "bytes": 43152,
+      "sha256": "fada748535d689fc1f4caad92e285f1754ea2b340c42a81b96b3154099d85ecf"
+    },
+    {
+      "path": "dist/assets/effects/moves/stand.webp",
+      "bytes": 36650,
+      "sha256": "6d0d7294de493ccb9506ca676ea5dfa157430baab6fd2092da4923bb330bd279"
+    },
+    {
+      "path": "dist/assets/effects/moves/tune.webp",
+      "bytes": 21752,
+      "sha256": "13fde7a7345a5221559b844f88d5f349c26df8885181c45a52d3f2a292086727"
+    },
+    {
+      "path": "dist/assets/enemies/bao.webp",
+      "bytes": 18742,
+      "sha256": "42e07ce5232173706cf0fac2d1a0da2beeb498582a4f34fa850e9744632632db"
+    },
+    {
+      "path": "dist/assets/enemies/bayfront-sector5-1.webp",
+      "bytes": 93494,
+      "sha256": "fe1864da238cfde1b69fa4434923b48f7d5308e459668872e112d99742c5c5e1"
+    },
+    {
+      "path": "dist/assets/enemies/bayfront-sector5-2.webp",
+      "bytes": 63140,
+      "sha256": "7e3846dc5616e989c82659942d7afdb786537907fe210077a017c7352dea5899"
+    },
+    {
+      "path": "dist/assets/enemies/bayfront-sector5-boss.webp",
+      "bytes": 152690,
+      "sha256": "57f338575d105ee062681c8691078f7e295c9db2f9dd45815f125401973e7542"
+    },
+    {
+      "path": "dist/assets/enemies/bedok-north-dtl-1.webp",
+      "bytes": 25180,
+      "sha256": "7ad8ca842f0e975058cafd9b14686fa19075bfbfe044d4a991a8aa30ec00597a"
+    },
+    {
+      "path": "dist/assets/enemies/bedok-north-dtl-2.webp",
+      "bytes": 18506,
+      "sha256": "e47473b547eccb2345e7bf9c81c9852eeae36cbb0aab8776b65c77eeb2fec765"
+    },
+    {
+      "path": "dist/assets/enemies/bedok-north-dtl-boss.webp",
+      "bytes": 50474,
+      "sha256": "51e6a24f165224beea8fdc4d2d49b2a19d15c1eb1e1fd990007811fa86d5cc33"
+    },
+    {
+      "path": "dist/assets/enemies/bedok-reservoir-dtl-1.webp",
+      "bytes": 18822,
+      "sha256": "3958989c01a423f234dffc9e44f0544bf88523b0a4d677e81832669307b73475"
+    },
+    {
+      "path": "dist/assets/enemies/bedok-reservoir-dtl-2.webp",
+      "bytes": 19874,
+      "sha256": "458b3cafa391b2c4660a741185a894ad5ebd87ee986d09463315c0fa08ccff05"
+    },
+    {
+      "path": "dist/assets/enemies/bedok-reservoir-dtl-boss.webp",
+      "bytes": 46514,
+      "sha256": "44c209c008ccef09be4109f99b4fb584358b923ef6ac84bbd6a84bee919bfa4c"
+    },
+    {
+      "path": "dist/assets/enemies/bencoolen-dtl-1.webp",
+      "bytes": 19220,
+      "sha256": "ab14c81ba9f8863458df59bbe3bc8aaa7d5a9110d70a2769e3dbdf33982eb035"
+    },
+    {
+      "path": "dist/assets/enemies/bencoolen-dtl-2.webp",
+      "bytes": 17948,
+      "sha256": "82eb52329b56d33442434847717dcc989922cc71441f9b60f370356f047215ac"
+    },
+    {
+      "path": "dist/assets/enemies/bencoolen-dtl-boss.webp",
+      "bytes": 32392,
+      "sha256": "e27dfa96de63a07800647a276b999effc76d109fcd8a69bff5c90b7a1f3be846"
+    },
+    {
+      "path": "dist/assets/enemies/bendemeer-dtl-1.webp",
+      "bytes": 18506,
+      "sha256": "e47473b547eccb2345e7bf9c81c9852eeae36cbb0aab8776b65c77eeb2fec765"
+    },
+    {
+      "path": "dist/assets/enemies/bendemeer-dtl-2.webp",
+      "bytes": 25180,
+      "sha256": "7ad8ca842f0e975058cafd9b14686fa19075bfbfe044d4a991a8aa30ec00597a"
+    },
+    {
+      "path": "dist/assets/enemies/bendemeer-dtl-boss.webp",
+      "bytes": 50474,
+      "sha256": "51e6a24f165224beea8fdc4d2d49b2a19d15c1eb1e1fd990007811fa86d5cc33"
+    },
+    {
+      "path": "dist/assets/enemies/bishan3.webp",
+      "bytes": 91560,
+      "sha256": "e73aaa41a1688bd9939ebb2ffe1f3da22f7b806a9474c5efec1d843e87caf738"
+    },
+    {
+      "path": "dist/assets/enemies/bishan5.webp",
+      "bytes": 112372,
+      "sha256": "9a74c52bd9d6a3e7d1f6fac06d41e5fec21568174cd2c7ecfc4747d5044a2341"
+    },
+    {
+      "path": "dist/assets/enemies/boatspirit.webp",
+      "bytes": 18822,
+      "sha256": "3958989c01a423f234dffc9e44f0544bf88523b0a4d677e81832669307b73475"
+    },
+    {
+      "path": "dist/assets/enemies/botanic1.webp",
+      "bytes": 93494,
+      "sha256": "fe1864da238cfde1b69fa4434923b48f7d5308e459668872e112d99742c5c5e1"
+    },
+    {
+      "path": "dist/assets/enemies/botanic3.webp",
+      "bytes": 63140,
+      "sha256": "7e3846dc5616e989c82659942d7afdb786537907fe210077a017c7352dea5899"
+    },
+    {
+      "path": "dist/assets/enemies/botanic5.webp",
+      "bytes": 152690,
+      "sha256": "57f338575d105ee062681c8691078f7e295c9db2f9dd45815f125401973e7542"
+    },
+    {
+      "path": "dist/assets/enemies/bras-sector4-1.webp",
+      "bytes": 19220,
+      "sha256": "ab14c81ba9f8863458df59bbe3bc8aaa7d5a9110d70a2769e3dbdf33982eb035"
+    },
+    {
+      "path": "dist/assets/enemies/bras-sector4-2.webp",
+      "bytes": 17948,
+      "sha256": "82eb52329b56d33442434847717dcc989922cc71441f9b60f370356f047215ac"
+    },
+    {
+      "path": "dist/assets/enemies/bras-sector4-boss.webp",
+      "bytes": 32392,
+      "sha256": "e27dfa96de63a07800647a276b999effc76d109fcd8a69bff5c90b7a1f3be846"
+    },
+    {
+      "path": "dist/assets/enemies/buona1.webp",
+      "bytes": 18320,
+      "sha256": "b089373d70c728c460a04d30d74385b2b4c24d9bc972e9aba0ea861073ed265d"
+    },
+    {
+      "path": "dist/assets/enemies/buona3.webp",
+      "bytes": 17948,
+      "sha256": "82eb52329b56d33442434847717dcc989922cc71441f9b60f370356f047215ac"
+    },
+    {
+      "path": "dist/assets/enemies/buona5.webp",
+      "bytes": 135806,
+      "sha256": "6378ae82dc3a1f01510fb46c9499280e54c7767a12c986103f8a6b72c932b38a"
+    },
+    {
+      "path": "dist/assets/enemies/captain.webp",
+      "bytes": 46514,
+      "sha256": "44c209c008ccef09be4109f99b4fb584358b923ef6ac84bbd6a84bee919bfa4c"
+    },
+    {
+      "path": "dist/assets/enemies/cart.webp",
+      "bytes": 25564,
+      "sha256": "ac7f3d81753ddfa1d360c97fb7b7fa5a2e5c3804067c7386d980c8cad2605dbc"
+    },
+    {
+      "path": "dist/assets/enemies/chinatown-dtl-dtl-1.webp",
+      "bytes": 18742,
+      "sha256": "42e07ce5232173706cf0fac2d1a0da2beeb498582a4f34fa850e9744632632db"
+    },
+    {
+      "path": "dist/assets/enemies/chinatown-dtl-dtl-2.webp",
+      "bytes": 16376,
+      "sha256": "eba3b6291c57f0426f691b61a070d7706b3196c47673e8318c6bec3bdcb8ceb8"
+    },
+    {
+      "path": "dist/assets/enemies/chinatown-dtl-dtl-boss.webp",
+      "bytes": 112372,
+      "sha256": "9a74c52bd9d6a3e7d1f6fac06d41e5fec21568174cd2c7ecfc4747d5044a2341"
+    },
+    {
+      "path": "dist/assets/enemies/circuit.webp",
+      "bytes": 16744,
+      "sha256": "75401f36933696ce448be5574786a1766b654961514ed25fb6b4da05d81546d0"
+    },
+    {
+      "path": "dist/assets/enemies/cityhall-sector5-1.webp",
+      "bytes": 23498,
+      "sha256": "09739067ec1de8f2df0dc44df6f218e2810b42c67b0ddac7ff9930ce8768a0ea"
+    },
+    {
+      "path": "dist/assets/enemies/cityhall-sector5-2.webp",
+      "bytes": 19220,
+      "sha256": "ab14c81ba9f8863458df59bbe3bc8aaa7d5a9110d70a2769e3dbdf33982eb035"
+    },
+    {
+      "path": "dist/assets/enemies/cityhall-sector5-boss.webp",
+      "bytes": 42742,
+      "sha256": "fea9c716d18b47be00b7d3eba97e490133d64df63ba2c042dafbbf7875c04b0d"
+    },
+    {
+      "path": "dist/assets/enemies/crab.webp",
+      "bytes": 19218,
+      "sha256": "b357ab060c5b1af0db5f849966fb679959bf2633579538869f04e6fa5689fc35"
+    },
+    {
+      "path": "dist/assets/enemies/crabling.webp",
+      "bytes": 22294,
+      "sha256": "e97d7c9659e0b52e8ec7fbdefd30a17dacb9f9ad2175469bd759167e9f2c7347"
+    },
+    {
+      "path": "dist/assets/enemies/delivery.webp",
+      "bytes": 18506,
+      "sha256": "e47473b547eccb2345e7bf9c81c9852eeae36cbb0aab8776b65c77eeb2fec765"
+    },
+    {
+      "path": "dist/assets/enemies/dhoby-cc-sector5-1.webp",
+      "bytes": 104054,
+      "sha256": "0dfaf839702528854d8a53786829e43bf438f8520c888a3d6082d7cd5eb5a47a"
+    },
+    {
+      "path": "dist/assets/enemies/dhoby-cc-sector5-2.webp",
+      "bytes": 15652,
+      "sha256": "563752f007dd1b2e4c27cd5ad5772fd5fd1a2cf011e9f97a6005ce83ace71365"
+    },
+    {
+      "path": "dist/assets/enemies/dhoby-cc-sector5-boss.webp",
+      "bytes": 136288,
+      "sha256": "33a48bcb0683a5bd8392f35040aca27056d2f88cac6fbf3f9385f2c0af8914d9"
+    },
+    {
+      "path": "dist/assets/enemies/digital.webp",
+      "bytes": 61352,
+      "sha256": "b4a8acf622c4958848b75038b1f6296a3adac5c808bceb22a977887c6cdbfa45"
+    },
+    {
+      "path": "dist/assets/enemies/downtown-sector5-1.webp",
+      "bytes": 20888,
+      "sha256": "e36aed5d681367a786af17588c7561d5225e47e3c82c4dbf1f5157fa1c4d6339"
+    },
+    {
+      "path": "dist/assets/enemies/downtown-sector5-2.webp",
+      "bytes": 19330,
+      "sha256": "4c546228b3ad4d0a7536f7ed27b882a8ec961b622d727b1f807f7d448da73140"
+    },
+    {
+      "path": "dist/assets/enemies/downtown-sector5-boss.webp",
+      "bytes": 120870,
+      "sha256": "0c7f5179c648dcaa52191e1f889d18fd8cdec297fafedb9b371884e6c514940a"
+    },
+    {
+      "path": "dist/assets/enemies/dragon.webp",
+      "bytes": 69620,
+      "sha256": "9e5898e4bb9bcf834b1c4ce74422eb3831a0f5cbffb749d267105cb513f41b15"
+    },
+    {
+      "path": "dist/assets/enemies/drain.webp",
+      "bytes": 22442,
+      "sha256": "f6d9daac730caf1463f0c595d5cc84c0470745ae91363bf9c882ced4ae8cb666"
+    },
+    {
+      "path": "dist/assets/enemies/drone.webp",
+      "bytes": 18938,
+      "sha256": "ab6ef9978d4bdbd829005121e30031f2057b92cdd2641a5196185259e9eff96f"
+    },
+    {
+      "path": "dist/assets/enemies/esplanade-sector4-1.webp",
+      "bytes": 18320,
+      "sha256": "b089373d70c728c460a04d30d74385b2b4c24d9bc972e9aba0ea861073ed265d"
+    },
+    {
+      "path": "dist/assets/enemies/esplanade-sector4-2.webp",
+      "bytes": 18822,
+      "sha256": "3958989c01a423f234dffc9e44f0544bf88523b0a4d677e81832669307b73475"
+    },
+    {
+      "path": "dist/assets/enemies/esplanade-sector4-boss.webp",
+      "bytes": 135806,
+      "sha256": "6378ae82dc3a1f01510fb46c9499280e54c7767a12c986103f8a6b72c932b38a"
+    },
+    {
+      "path": "dist/assets/enemies/expo-dtl-1.webp",
+      "bytes": 18506,
+      "sha256": "e47473b547eccb2345e7bf9c81c9852eeae36cbb0aab8776b65c77eeb2fec765"
+    },
+    {
+      "path": "dist/assets/enemies/expo-dtl-2.webp",
+      "bytes": 41266,
+      "sha256": "7058563f923e6e83b73b2a64a904cfc2f8a8504f2f89a1b380db6a5dfe2cdc73"
+    },
+    {
+      "path": "dist/assets/enemies/expo-dtl-boss.webp",
+      "bytes": 120870,
+      "sha256": "0c7f5179c648dcaa52191e1f889d18fd8cdec297fafedb9b371884e6c514940a"
+    },
+    {
+      "path": "dist/assets/enemies/fort-canning-dtl-1.webp",
+      "bytes": 23498,
+      "sha256": "09739067ec1de8f2df0dc44df6f218e2810b42c67b0ddac7ff9930ce8768a0ea"
+    },
+    {
+      "path": "dist/assets/enemies/fort-canning-dtl-2.webp",
+      "bytes": 53936,
+      "sha256": "30dbca25fd0ccaa70fa3376912e72c1b48d5116c0d09c6f7971953c6c0b16fb0"
+    },
+    {
+      "path": "dist/assets/enemies/fort-canning-dtl-boss.webp",
+      "bytes": 91238,
+      "sha256": "ca8abed6adea49263dd36d930333aaabab3e31d1ee4684daf5c2d3f8eaf8b851"
+    },
+    {
+      "path": "dist/assets/enemies/geylang-bahru-dtl-1.webp",
+      "bytes": 18036,
+      "sha256": "8ad9d146502d8f369b56b5cd0bbae48d2b1befe50a835dbd85f0689144fdef4f"
+    },
+    {
+      "path": "dist/assets/enemies/geylang-bahru-dtl-2.webp",
+      "bytes": 19874,
+      "sha256": "458b3cafa391b2c4660a741185a894ad5ebd87ee986d09463315c0fa08ccff05"
+    },
+    {
+      "path": "dist/assets/enemies/geylang-bahru-dtl-boss.webp",
+      "bytes": 69620,
+      "sha256": "9e5898e4bb9bcf834b1c4ce74422eb3831a0f5cbffb749d267105cb513f41b15"
+    },
+    {
+      "path": "dist/assets/enemies/guardian.webp",
+      "bytes": 28506,
+      "sha256": "d1ed10e28317a9143730fdbf70b1477762539f528605bee68920bce0c2e91022"
+    },
+    {
+      "path": "dist/assets/enemies/harbour-cc1.webp",
+      "bytes": 46846,
+      "sha256": "ae4010bae5c34d448b3873a81805a1b2ab30ad38c901c685f28bc7f89c1d2216"
+    },
+    {
+      "path": "dist/assets/enemies/harbour-cc2.webp",
+      "bytes": 48650,
+      "sha256": "2485f406b02e1047c907f22751ec3fee1c7703ae91b044936f66ef17a4ed7e1d"
+    },
+    {
+      "path": "dist/assets/enemies/harbour-cc5.webp",
+      "bytes": 80126,
+      "sha256": "2ae574de9f4809a41f038ac5a38c28525191be99df7a38e6ebdd5e46d8efac77"
+    },
+    {
+      "path": "dist/assets/enemies/hawpar1.webp",
+      "bytes": 26860,
+      "sha256": "58d16ed31d410da75f407df96b94b1d161c707e489b7be821042562cb01c960e"
+    },
+    {
+      "path": "dist/assets/enemies/hawpar3.webp",
+      "bytes": 23498,
+      "sha256": "09739067ec1de8f2df0dc44df6f218e2810b42c67b0ddac7ff9930ce8768a0ea"
+    },
+    {
+      "path": "dist/assets/enemies/hawpar5.webp",
+      "bytes": 42742,
+      "sha256": "fea9c716d18b47be00b7d3eba97e490133d64df63ba2c042dafbbf7875c04b0d"
+    },
+    {
+      "path": "dist/assets/enemies/holland1.webp",
+      "bytes": 19220,
+      "sha256": "ab14c81ba9f8863458df59bbe3bc8aaa7d5a9110d70a2769e3dbdf33982eb035"
+    },
+    {
+      "path": "dist/assets/enemies/holland3.webp",
+      "bytes": 21270,
+      "sha256": "a357380d3003d4196e5750f6505becab959897a30521853c6f43ca96d45650c1"
+    },
+    {
+      "path": "dist/assets/enemies/holland5.webp",
+      "bytes": 34148,
+      "sha256": "8aa0767630c8b187fa5206ddf319f5a11d9a2d207024d1c92a1da3ba743fb74c"
+    },
+    {
+      "path": "dist/assets/enemies/jalan-besar-dtl-1.webp",
+      "bytes": 16744,
+      "sha256": "75401f36933696ce448be5574786a1766b654961514ed25fb6b4da05d81546d0"
+    },
+    {
+      "path": "dist/assets/enemies/jalan-besar-dtl-2.webp",
+      "bytes": 18938,
+      "sha256": "ab6ef9978d4bdbd829005121e30031f2057b92cdd2641a5196185259e9eff96f"
+    },
+    {
+      "path": "dist/assets/enemies/jalan-besar-dtl-boss.webp",
+      "bytes": 61352,
+      "sha256": "b4a8acf622c4958848b75038b1f6296a3adac5c808bceb22a977887c6cdbfa45"
+    },
+    {
+      "path": "dist/assets/enemies/jasmine.webp",
+      "bytes": 25994,
+      "sha256": "a5d32c98023cd3deb3ef3b1fa1afebcdeb292c8548b3a4bbafa5e791f1c6cfa3"
+    },
+    {
+      "path": "dist/assets/enemies/kaki-bukit-dtl-1.webp",
+      "bytes": 18938,
+      "sha256": "ab6ef9978d4bdbd829005121e30031f2057b92cdd2641a5196185259e9eff96f"
+    },
+    {
+      "path": "dist/assets/enemies/kaki-bukit-dtl-2.webp",
+      "bytes": 16744,
+      "sha256": "75401f36933696ce448be5574786a1766b654961514ed25fb6b4da05d81546d0"
+    },
+    {
+      "path": "dist/assets/enemies/kaki-bukit-dtl-boss.webp",
+      "bytes": 61352,
+      "sha256": "b4a8acf622c4958848b75038b1f6296a3adac5c808bceb22a977887c6cdbfa45"
+    },
+    {
+      "path": "dist/assets/enemies/kent1.webp",
+      "bytes": 17948,
+      "sha256": "82eb52329b56d33442434847717dcc989922cc71441f9b60f370356f047215ac"
+    },
+    {
+      "path": "dist/assets/enemies/kent3.webp",
+      "bytes": 24324,
+      "sha256": "588f5c22d2fc0c1c500a00bc40dc5795566e258a996f81f2a948c4c09ad394b1"
+    },
+    {
+      "path": "dist/assets/enemies/kent5.webp",
+      "bytes": 32392,
+      "sha256": "e27dfa96de63a07800647a276b999effc76d109fcd8a69bff5c90b7a1f3be846"
+    },
+    {
+      "path": "dist/assets/enemies/keppel1.webp",
+      "bytes": 40466,
+      "sha256": "96a8bdba46d2b20eae62fe3d07193e2169f3bb7eb4cb9b10a6209c87600159ea"
+    },
+    {
+      "path": "dist/assets/enemies/keppel2.webp",
+      "bytes": 41266,
+      "sha256": "7058563f923e6e83b73b2a64a904cfc2f8a8504f2f89a1b380db6a5dfe2cdc73"
+    },
+    {
+      "path": "dist/assets/enemies/keppel5.webp",
+      "bytes": 89794,
+      "sha256": "cf88e1dff9173c26172d58a298cc8959019c1d9d1e89a5a7fc49177439023846"
+    },
+    {
+      "path": "dist/assets/enemies/labrador1.webp",
+      "bytes": 23784,
+      "sha256": "bf74e156e00245cf8f8d4f20d6f6675bdc386fbfbcb06b73680b454f31fb89ca"
+    },
+    {
+      "path": "dist/assets/enemies/labrador3.webp",
+      "bytes": 30636,
+      "sha256": "36e3ed2eb286538def7fdb244b2253d351f3fbccfb3d7ae30a4aa843fa68c779"
+    },
+    {
+      "path": "dist/assets/enemies/labrador5.webp",
+      "bytes": 44974,
+      "sha256": "197012f6c0600e9a1c98b9e804d3ff24983193bfdaeb917bc2035a7da0d35615"
+    },
+    {
+      "path": "dist/assets/enemies/lantern.webp",
+      "bytes": 16376,
+      "sha256": "eba3b6291c57f0426f691b61a070d7706b3196c47673e8318c6bec3bdcb8ceb8"
+    },
+    {
+      "path": "dist/assets/enemies/lorong1.webp",
+      "bytes": 130238,
+      "sha256": "c652e2fe28044bfac10433e550ea03ce6fb7b1705d5376507f060e463dedf98f"
+    },
+    {
+      "path": "dist/assets/enemies/lorong2.webp",
+      "bytes": 20888,
+      "sha256": "e36aed5d681367a786af17588c7561d5225e47e3c82c4dbf1f5157fa1c4d6339"
+    },
+    {
+      "path": "dist/assets/enemies/lorong5.webp",
+      "bytes": 128816,
+      "sha256": "5c3cfe74119628343ad1d14147417738a7e9e6a1db6326637ea336b254d86959"
+    },
+    {
+      "path": "dist/assets/enemies/macpherson-dtl-dtl-1.webp",
+      "bytes": 6550,
+      "sha256": "5fef2eac85de7cf05636bb2a931c357bce8b89bd87a22cfbf5efb8d7e51d84af"
+    },
+    {
+      "path": "dist/assets/enemies/macpherson-dtl-dtl-2.webp",
+      "bytes": 18938,
+      "sha256": "ab6ef9978d4bdbd829005121e30031f2057b92cdd2641a5196185259e9eff96f"
+    },
+    {
+      "path": "dist/assets/enemies/macpherson-dtl-dtl-boss.webp",
+      "bytes": 23596,
+      "sha256": "f37f4f7aa9f078ae18c1172f770c1591fdf2feae530e71877c6359c526593a8e"
+    },
+    {
+      "path": "dist/assets/enemies/macpherson3.webp",
+      "bytes": 6550,
+      "sha256": "5fef2eac85de7cf05636bb2a931c357bce8b89bd87a22cfbf5efb8d7e51d84af"
+    },
+    {
+      "path": "dist/assets/enemies/macpherson5.webp",
+      "bytes": 23596,
+      "sha256": "f37f4f7aa9f078ae18c1172f770c1591fdf2feae530e71877c6359c526593a8e"
+    },
+    {
+      "path": "dist/assets/enemies/marina-sector5-1.webp",
+      "bytes": 19874,
+      "sha256": "458b3cafa391b2c4660a741185a894ad5ebd87ee986d09463315c0fa08ccff05"
+    },
+    {
+      "path": "dist/assets/enemies/marina-sector5-2.webp",
+      "bytes": 18822,
+      "sha256": "3958989c01a423f234dffc9e44f0544bf88523b0a4d677e81832669307b73475"
+    },
+    {
+      "path": "dist/assets/enemies/marina-sector5-boss.webp",
+      "bytes": 80126,
+      "sha256": "2ae574de9f4809a41f038ac5a38c28525191be99df7a38e6ebdd5e46d8efac77"
+    },
+    {
+      "path": "dist/assets/enemies/marketrat.webp",
+      "bytes": 18036,
+      "sha256": "8ad9d146502d8f369b56b5cd0bbae48d2b1befe50a835dbd85f0689144fdef4f"
+    },
+    {
+      "path": "dist/assets/enemies/mattar-dtl-1.webp",
+      "bytes": 18036,
+      "sha256": "8ad9d146502d8f369b56b5cd0bbae48d2b1befe50a835dbd85f0689144fdef4f"
+    },
+    {
+      "path": "dist/assets/enemies/mattar-dtl-2.webp",
+      "bytes": 25564,
+      "sha256": "ac7f3d81753ddfa1d360c97fb7b7fa5a2e5c3804067c7386d980c8cad2605dbc"
+    },
+    {
+      "path": "dist/assets/enemies/mattar-dtl-boss.webp",
+      "bytes": 28506,
+      "sha256": "d1ed10e28317a9143730fdbf70b1477762539f528605bee68920bce0c2e91022"
+    },
+    {
+      "path": "dist/assets/enemies/medic.webp",
+      "bytes": 16130,
+      "sha256": "5c8c642736206f2f6cf3751d4633f376e966e98305dccae08da16c276840432b"
+    },
+    {
+      "path": "dist/assets/enemies/mountbatten-sector4-1.webp",
+      "bytes": 18742,
+      "sha256": "42e07ce5232173706cf0fac2d1a0da2beeb498582a4f34fa850e9744632632db"
+    },
+    {
+      "path": "dist/assets/enemies/mountbatten-sector4-2.webp",
+      "bytes": 18036,
+      "sha256": "8ad9d146502d8f369b56b5cd0bbae48d2b1befe50a835dbd85f0689144fdef4f"
+    },
+    {
+      "path": "dist/assets/enemies/mountbatten-sector4-boss.webp",
+      "bytes": 34148,
+      "sha256": "8aa0767630c8b187fa5206ddf319f5a11d9a2d207024d1c92a1da3ba743fb74c"
+    },
+    {
+      "path": "dist/assets/enemies/mud.webp",
+      "bytes": 16058,
+      "sha256": "68d4e45643a12f1cf530cbce92abfdb00ac1bbefefdcebd881190bfedde57d4e"
+    },
+    {
+      "path": "dist/assets/enemies/nicoll-sector4-1.webp",
+      "bytes": 15652,
+      "sha256": "563752f007dd1b2e4c27cd5ad5772fd5fd1a2cf011e9f97a6005ce83ace71365"
+    },
+    {
+      "path": "dist/assets/enemies/nicoll-sector4-2.webp",
+      "bytes": 89508,
+      "sha256": "56ae60fd58624437397eba24530417fb11c4b747203733fe79bb174556ef93b2"
+    },
+    {
+      "path": "dist/assets/enemies/nicoll-sector4-boss.webp",
+      "bytes": 120870,
+      "sha256": "0c7f5179c648dcaa52191e1f889d18fd8cdec297fafedb9b371884e6c514940a"
+    },
+    {
+      "path": "dist/assets/enemies/onenorth1.webp",
+      "bytes": 20888,
+      "sha256": "e36aed5d681367a786af17588c7561d5225e47e3c82c4dbf1f5157fa1c4d6339"
+    },
+    {
+      "path": "dist/assets/enemies/onenorth3.webp",
+      "bytes": 19330,
+      "sha256": "4c546228b3ad4d0a7536f7ed27b882a8ec961b622d727b1f807f7d448da73140"
+    },
+    {
+      "path": "dist/assets/enemies/onenorth5.webp",
+      "bytes": 40476,
+      "sha256": "6a4545901acbba09489afafc8e78d899a542f86d483c37791f2fe4af7567b2e0"
+    },
+    {
+      "path": "dist/assets/enemies/pasir1.webp",
+      "bytes": 47220,
+      "sha256": "0dfaf710aaadc59a0ba44a2db9d047ca3ac0bf62ffe0cfafd891a108f99535ab"
+    },
+    {
+      "path": "dist/assets/enemies/pasir2.webp",
+      "bytes": 41698,
+      "sha256": "bdd5a62ab344d84677ffd23c9cb639246a5a3dc293a6c853edf6fb08bfd6740f"
+    },
+    {
+      "path": "dist/assets/enemies/pasir5.webp",
+      "bytes": 72326,
+      "sha256": "bd6e80cf36a7dff647386c63f575d9ee117ba97b13781e489c01f92e40346c66"
+    },
+    {
+      "path": "dist/assets/enemies/patch.webp",
+      "bytes": 12296,
+      "sha256": "ecf06a9e99f5f10bfd243cd5a62a9815ad7de8e407aa641bc27234868d392229"
+    },
+    {
+      "path": "dist/assets/enemies/paya1.webp",
+      "bytes": 6556,
+      "sha256": "e6a78592d59a18fe62260b457f93dbfbf0f34bd9811af4aadadb6ff0dfb3241d"
+    },
+    {
+      "path": "dist/assets/enemies/paya5.webp",
+      "bytes": 20446,
+      "sha256": "e21f8a66bbe6f81d189b69ba99ed01419449af9efd004ae68d6a0b07f412d03e"
+    },
+    {
+      "path": "dist/assets/enemies/pigeon.webp",
+      "bytes": 14880,
+      "sha256": "62b28f9d37cea1256a124b57eba788037a140cbd705779299750db65a8689cb6"
+    },
+    {
+      "path": "dist/assets/enemies/prata.webp",
+      "bytes": 23612,
+      "sha256": "a4659fef5c3581288538be29d56575e5092676ad48f24c844895feab45f8ab73"
+    },
+    {
+      "path": "dist/assets/enemies/promenade-sector4-1.webp",
+      "bytes": 19874,
+      "sha256": "458b3cafa391b2c4660a741185a894ad5ebd87ee986d09463315c0fa08ccff05"
+    },
+    {
+      "path": "dist/assets/enemies/promenade-sector4-2.webp",
+      "bytes": 16348,
+      "sha256": "ae1f509b7af52396187ffebba9d3fdaa254cf17947b0c1b3ba262c11689517be"
+    },
+    {
+      "path": "dist/assets/enemies/promenade-sector4-boss.webp",
+      "bytes": 135806,
+      "sha256": "6378ae82dc3a1f01510fb46c9499280e54c7767a12c986103f8a6b72c932b38a"
+    },
+    {
+      "path": "dist/assets/enemies/raffles-sector5-1.webp",
+      "bytes": 6556,
+      "sha256": "e6a78592d59a18fe62260b457f93dbfbf0f34bd9811af4aadadb6ff0dfb3241d"
+    },
+    {
+      "path": "dist/assets/enemies/raffles-sector5-2.webp",
+      "bytes": 16744,
+      "sha256": "75401f36933696ce448be5574786a1766b654961514ed25fb6b4da05d81546d0"
+    },
+    {
+      "path": "dist/assets/enemies/raffles-sector5-boss.webp",
+      "bytes": 20446,
+      "sha256": "e21f8a66bbe6f81d189b69ba99ed01419449af9efd004ae68d6a0b07f412d03e"
+    },
+    {
+      "path": "dist/assets/enemies/rail.webp",
+      "bytes": 16348,
+      "sha256": "ae1f509b7af52396187ffebba9d3fdaa254cf17947b0c1b3ba262c11689517be"
+    },
+    {
+      "path": "dist/assets/enemies/rivercrab.webp",
+      "bytes": 25330,
+      "sha256": "4519fea8139ffbb6b18ffabc2b8628b7466b0ce6cba2b13dfc6610d95035a0a4"
+    },
+    {
+      "path": "dist/assets/enemies/rooster.webp",
+      "bytes": 24498,
+      "sha256": "fbfd90c423fd04fdd5c2a8f87049ed627ad12c0eeb5e3360f6d0605de0d767f5"
+    },
+    {
+      "path": "dist/assets/enemies/serangoon-cc3.webp",
+      "bytes": 104054,
+      "sha256": "0dfaf839702528854d8a53786829e43bf438f8520c888a3d6082d7cd5eb5a47a"
+    },
+    {
+      "path": "dist/assets/enemies/serangoon-cc5.webp",
+      "bytes": 136288,
+      "sha256": "33a48bcb0683a5bd8392f35040aca27056d2f88cac6fbf3f9385f2c0af8914d9"
+    },
+    {
+      "path": "dist/assets/enemies/stadium-sector4-1.webp",
+      "bytes": 16048,
+      "sha256": "ccc9cd363d9fd49074f535fa3bd2f1149c6033aeb8749c675e3bb183c14f3197"
+    },
+    {
+      "path": "dist/assets/enemies/stadium-sector4-2.webp",
+      "bytes": 91560,
+      "sha256": "e73aaa41a1688bd9939ebb2ffe1f3da22f7b806a9474c5efec1d843e87caf738"
+    },
+    {
+      "path": "dist/assets/enemies/stadium-sector4-boss.webp",
+      "bytes": 112372,
+      "sha256": "9a74c52bd9d6a3e7d1f6fac06d41e5fec21568174cd2c7ecfc4747d5044a2341"
+    },
+    {
+      "path": "dist/assets/enemies/stadium1.webp",
+      "bytes": 16048,
+      "sha256": "ccc9cd363d9fd49074f535fa3bd2f1149c6033aeb8749c675e3bb183c14f3197"
+    },
+    {
+      "path": "dist/assets/enemies/taiseng1.webp",
+      "bytes": 89508,
+      "sha256": "56ae60fd58624437397eba24530417fb11c4b747203733fe79bb174556ef93b2"
+    },
+    {
+      "path": "dist/assets/enemies/taiseng3.webp",
+      "bytes": 84006,
+      "sha256": "0c2af6788939d19de0d971da90fab7ed94ea8dc3a3841a46358d267244248382"
+    },
+    {
+      "path": "dist/assets/enemies/taiseng5.webp",
+      "bytes": 120870,
+      "sha256": "0c7f5179c648dcaa52191e1f889d18fd8cdec297fafedb9b371884e6c514940a"
+    },
+    {
+      "path": "dist/assets/enemies/telok-ayer-dtl-1.webp",
+      "bytes": 23612,
+      "sha256": "a4659fef5c3581288538be29d56575e5092676ad48f24c844895feab45f8ab73"
+    },
+    {
+      "path": "dist/assets/enemies/telok-ayer-dtl-2.webp",
+      "bytes": 16376,
+      "sha256": "eba3b6291c57f0426f691b61a070d7706b3196c47673e8318c6bec3bdcb8ceb8"
+    },
+    {
+      "path": "dist/assets/enemies/telok-ayer-dtl-boss.webp",
+      "bytes": 46514,
+      "sha256": "44c209c008ccef09be4109f99b4fb584358b923ef6ac84bbd6a84bee919bfa4c"
+    },
+    {
+      "path": "dist/assets/enemies/telok1.webp",
+      "bytes": 45098,
+      "sha256": "c0d3c913be54913e21876ca70537ef1eeaf21beac532bc5ee6333e01033c9e00"
+    },
+    {
+      "path": "dist/assets/enemies/telok2.webp",
+      "bytes": 53936,
+      "sha256": "30dbca25fd0ccaa70fa3376912e72c1b48d5116c0d09c6f7971953c6c0b16fb0"
+    },
+    {
+      "path": "dist/assets/enemies/telok5.webp",
+      "bytes": 91238,
+      "sha256": "ca8abed6adea49263dd36d930333aaabab3e31d1ee4684daf5c2d3f8eaf8b851"
+    },
+    {
+      "path": "dist/assets/enemies/ticket.webp",
+      "bytes": 15652,
+      "sha256": "563752f007dd1b2e4c27cd5ad5772fd5fd1a2cf011e9f97a6005ce83ace71365"
+    },
+    {
+      "path": "dist/assets/enemies/trolley.webp",
+      "bytes": 25180,
+      "sha256": "7ad8ca842f0e975058cafd9b14686fa19075bfbfe044d4a991a8aa30ec00597a"
+    },
+    {
+      "path": "dist/assets/enemies/trouble.webp",
+      "bytes": 50474,
+      "sha256": "51e6a24f165224beea8fdc4d2d49b2a19d15c1eb1e1fd990007811fa86d5cc33"
+    },
+    {
+      "path": "dist/assets/enemies/ubi-dtl-1.webp",
+      "bytes": 15652,
+      "sha256": "563752f007dd1b2e4c27cd5ad5772fd5fd1a2cf011e9f97a6005ce83ace71365"
+    },
+    {
+      "path": "dist/assets/enemies/ubi-dtl-2.webp",
+      "bytes": 41266,
+      "sha256": "7058563f923e6e83b73b2a64a904cfc2f8a8504f2f89a1b380db6a5dfe2cdc73"
+    },
+    {
+      "path": "dist/assets/enemies/ubi-dtl-boss.webp",
+      "bytes": 89794,
+      "sha256": "cf88e1dff9173c26172d58a298cc8959019c1d9d1e89a5a7fc49177439023846"
+    },
+    {
+      "path": "dist/assets/enemies/upper-changi-dtl-1.webp",
+      "bytes": 18938,
+      "sha256": "ab6ef9978d4bdbd829005121e30031f2057b92cdd2641a5196185259e9eff96f"
+    },
+    {
+      "path": "dist/assets/enemies/upper-changi-dtl-2.webp",
+      "bytes": 16744,
+      "sha256": "75401f36933696ce448be5574786a1766b654961514ed25fb6b4da05d81546d0"
+    },
+    {
+      "path": "dist/assets/enemies/upper-changi-dtl-boss.webp",
+      "bytes": 61352,
+      "sha256": "b4a8acf622c4958848b75038b1f6296a3adac5c808bceb22a977887c6cdbfa45"
+    },
+    {
+      "path": "dist/assets/enemies/water.webp",
+      "bytes": 19874,
+      "sha256": "458b3cafa391b2c4660a741185a894ad5ebd87ee986d09463315c0fa08ccff05"
+    },
+    {
+      "path": "dist/assets/fonts/Nunito_700Bold.woff2",
+      "bytes": 43708,
+      "sha256": "54053f81795420a8689e5ca0b6ddb6114462367566ea1415eb490e5d49f7ba46"
+    },
+    {
+      "path": "dist/assets/fonts/OFL.txt",
+      "bytes": 4385,
+      "sha256": "580df76c95a1ec5ab878ceb25bb3d85c6a076804e9c970c8c6972aea775fdf65"
+    },
+    {
+      "path": "dist/assets/icons/abilities/0-0.webp",
+      "bytes": 10106,
+      "sha256": "bbfe2f0d0d0e83af8c5fb6516e3f5f7ab2610030f1c036512efc6d2808ba42dd"
+    },
+    {
+      "path": "dist/assets/icons/abilities/0-1.webp",
+      "bytes": 10376,
+      "sha256": "39771cdfc7c20da7c53ffe1a39a719ff7b7b57b9bfee41562f6e3342410c9ab8"
+    },
+    {
+      "path": "dist/assets/icons/abilities/0-2.webp",
+      "bytes": 10678,
+      "sha256": "d10f5b2e4e6bcbae5657c1c3475e83df5f64b82735f9b40517e8fe38b43b36cc"
+    },
+    {
+      "path": "dist/assets/icons/abilities/0-3.webp",
+      "bytes": 9688,
+      "sha256": "78286f85471660e9292652d9da0aaf95a812d0b5d900879020a8a6b1f79350b3"
+    },
+    {
+      "path": "dist/assets/icons/abilities/0-4.webp",
+      "bytes": 11188,
+      "sha256": "729b45be390a27257d32e70903f54908440c48bf26e78aaf2578c9105d91f066"
+    },
+    {
+      "path": "dist/assets/icons/abilities/0-5.webp",
+      "bytes": 11256,
+      "sha256": "16ee204538df000f9761c0404e285918da15e864cdab4748d0e48538adeeca9b"
+    },
+    {
+      "path": "dist/assets/icons/abilities/0-6.webp",
+      "bytes": 7858,
+      "sha256": "40cfd41faf54cbbbd1078d91c5c403d89cefcc3f0549defeb4131bec5fef00a5"
+    },
+    {
+      "path": "dist/assets/icons/abilities/0-7.webp",
+      "bytes": 10618,
+      "sha256": "27f463c515b3ac4e33d820410228ac57f768963cfc407b88897e609f45614aad"
+    },
+    {
+      "path": "dist/assets/icons/abilities/1-0.webp",
+      "bytes": 9034,
+      "sha256": "bb9e9c3bf9b78bea023936b4b8cc8986309771ff79783fd7e670b4440e169931"
+    },
+    {
+      "path": "dist/assets/icons/abilities/1-1.webp",
+      "bytes": 10076,
+      "sha256": "99bead674c82075b1fcca1f7ec864d4615eaefbc5433c83afe822c9c0795d9fe"
+    },
+    {
+      "path": "dist/assets/icons/abilities/1-2.webp",
+      "bytes": 11636,
+      "sha256": "9b62ac89b70930293b1c47e48f6f44fcef2fb9becc9837f550cede2c7a15dba4"
+    },
+    {
+      "path": "dist/assets/icons/abilities/1-3.webp",
+      "bytes": 10480,
+      "sha256": "3d49d85ce6dff3a4c36e3e822bce99ade9d6813165cd7925324594878b65116f"
+    },
+    {
+      "path": "dist/assets/icons/abilities/1-4.webp",
+      "bytes": 11762,
+      "sha256": "0bb079e0f26aaa065b843ac6da6d12105a579b3b62fd4ddc60282846eb5452e3"
+    },
+    {
+      "path": "dist/assets/icons/abilities/1-5.webp",
+      "bytes": 11510,
+      "sha256": "16a4e03624ddead63d787758956830fba6670713b56a056a453e5f9d36214ec2"
+    },
+    {
+      "path": "dist/assets/icons/abilities/1-6.webp",
+      "bytes": 9170,
+      "sha256": "65dcfed779ba252f4e23b38179454adf32640f476a8bc39af0d21032b4a8a77c"
+    },
+    {
+      "path": "dist/assets/icons/abilities/1-7.webp",
+      "bytes": 11180,
+      "sha256": "e3e4eb342ff878aeaf05b0cb12d6f840f82c05a0faf4de518daedf34b66b8a45"
+    },
+    {
+      "path": "dist/assets/icons/abilities/2-0.webp",
+      "bytes": 10026,
+      "sha256": "e6bbebbdafaaf86e4f61fb67028583a82c9f19a90a99813e8cc365dd14247b75"
+    },
+    {
+      "path": "dist/assets/icons/abilities/2-1.webp",
+      "bytes": 10864,
+      "sha256": "b172521640c15432aa74be05447c2e5fb77199219e92043fbad9d39dca89fff2"
+    },
+    {
+      "path": "dist/assets/icons/abilities/2-2.webp",
+      "bytes": 8562,
+      "sha256": "2a33ad6c57f19020f2438ce4421f5dd5b6e46f241ea9e256ab1b8417f3619d85"
+    },
+    {
+      "path": "dist/assets/icons/abilities/2-3.webp",
+      "bytes": 8864,
+      "sha256": "c538749758b7cd4081b238e1cec9393151f4f355786583a5b84766db6e0ad34b"
+    },
+    {
+      "path": "dist/assets/icons/abilities/2-4.webp",
+      "bytes": 10708,
+      "sha256": "24e55a4d5b16c0ff799ade4068d888bd034a88ef54e71035307f4128041ac833"
+    },
+    {
+      "path": "dist/assets/icons/abilities/2-5.webp",
+      "bytes": 10344,
+      "sha256": "0819bd5bd66564c1e293d1b2289dc9a4f87c963aed9c9e7f55be8ab9e4ab82fb"
+    },
+    {
+      "path": "dist/assets/icons/abilities/2-6.webp",
+      "bytes": 8690,
+      "sha256": "015ef95d541b3faaeb0029e27f90e0e8ce1c18954adc137f89754bcafb0eb665"
+    },
+    {
+      "path": "dist/assets/icons/abilities/2-7.webp",
+      "bytes": 8654,
+      "sha256": "e2b6b683d3f179cbabfef435781bf6fdc09a3f965a800f3dba6e8cfb22de88cb"
+    },
+    {
+      "path": "dist/assets/icons/abilities/3-0.webp",
+      "bytes": 11198,
+      "sha256": "b40d7ac93f5949f720db9a9ab87b4986cdba36c6465ea639f4d916424861ff17"
+    },
+    {
+      "path": "dist/assets/icons/abilities/3-1.webp",
+      "bytes": 11396,
+      "sha256": "c6ecb205bcf4c49af1eb707579234279080b531fb3eb8ad512342b765ebbd487"
+    },
+    {
+      "path": "dist/assets/icons/abilities/3-2.webp",
+      "bytes": 9512,
+      "sha256": "915ab1498d81eae23adadff7d7533a163ae6931ba13684d9dc3cdeeaf68aecbb"
+    },
+    {
+      "path": "dist/assets/icons/abilities/3-3.webp",
+      "bytes": 10570,
+      "sha256": "7917eb074b36b65f4665135e4f6e523a5a50d8bed3eefcffce0b83cf222f8edb"
+    },
+    {
+      "path": "dist/assets/icons/abilities/3-4.webp",
+      "bytes": 9362,
+      "sha256": "4acf6873e300e52c9826b4d1e1f77ef99d5425521d4a39b35c1f43889920790d"
+    },
+    {
+      "path": "dist/assets/icons/abilities/3-5.webp",
+      "bytes": 12444,
+      "sha256": "ee42732cb4a2ddd10e627c3c9359873913c91ed7eb5ad289e1cd4c5179df9d16"
+    },
+    {
+      "path": "dist/assets/icons/abilities/3-6.webp",
+      "bytes": 7896,
+      "sha256": "db987a5c939af415279cd56613001a2bfca3b93f1671bd1493a1272f35848427"
+    },
+    {
+      "path": "dist/assets/icons/abilities/3-7.webp",
+      "bytes": 11660,
+      "sha256": "f31229204afe572fdc7600b9d87caabf98f328be17975a66b3d6571c83ec3c41"
+    },
+    {
+      "path": "dist/assets/icons/abilities/4-0.webp",
+      "bytes": 9788,
+      "sha256": "5e3ffd7fcb9ceb4ae67aa70aecaa9c1e655c0c6b800e0a0fdeb92b2338b8850d"
+    },
+    {
+      "path": "dist/assets/icons/abilities/4-1.webp",
+      "bytes": 10638,
+      "sha256": "eb19cfb6823fb92b15ce31707b0587e00f930becea10be758ed8aabb92ce6d7c"
+    },
+    {
+      "path": "dist/assets/icons/abilities/4-2.webp",
+      "bytes": 11828,
+      "sha256": "666d39c05bc81e44e9adf9c66ff60f584daa85f5288befe2a2aa7961c140ecf9"
+    },
+    {
+      "path": "dist/assets/icons/abilities/4-3.webp",
+      "bytes": 10366,
+      "sha256": "05d879aca05cf22738ba51ab50bf0596af67fb71035bd9e11dcda254aad762ab"
+    },
+    {
+      "path": "dist/assets/icons/abilities/4-4.webp",
+      "bytes": 6752,
+      "sha256": "2126848c4455d810c451eb6d98e6cfeca6837f045a9e5e7e54ed53ecb44c12da"
+    },
+    {
+      "path": "dist/assets/icons/abilities/4-5.webp",
+      "bytes": 10902,
+      "sha256": "831650c3bb852065ed0b6adf60d1e1424d619e937808aa3d0e3d98a046154279"
+    },
+    {
+      "path": "dist/assets/icons/abilities/4-6.webp",
+      "bytes": 9064,
+      "sha256": "62e5887e3de7d27fde2ea2a34c89b93a86dc89cb3d056e971455d7554191335a"
+    },
+    {
+      "path": "dist/assets/icons/abilities/4-7.webp",
+      "bytes": 11644,
+      "sha256": "d0190430f5973ccf0dcc54215fc2f88ea1390f45bc496bbe4de707b41cab14cf"
+    },
+    {
+      "path": "dist/assets/icons/abilities/5-0.webp",
+      "bytes": 8182,
+      "sha256": "6e5a38ced995a2bec41d817589661527ac089ac3e5bbc4a983791a0d173c8d1a"
+    },
+    {
+      "path": "dist/assets/icons/abilities/5-1.webp",
+      "bytes": 12148,
+      "sha256": "52f9bb58629700d68243727337628e1eba962577baf17f57181ee51bc069ecf9"
+    },
+    {
+      "path": "dist/assets/icons/abilities/5-2.webp",
+      "bytes": 11318,
+      "sha256": "386e04c9e3f336721eb262b0a4ebe9b7c8f183a45cf27792ea30335db57394e6"
+    },
+    {
+      "path": "dist/assets/icons/abilities/5-3.webp",
+      "bytes": 10430,
+      "sha256": "b87d49d70c2f3a655a06395ba2600005cda25bfdde7c7d369a8fbb3815cf3c7b"
+    },
+    {
+      "path": "dist/assets/icons/abilities/5-4.webp",
+      "bytes": 10310,
+      "sha256": "b4fec3f2076348074d108e83dfa19d668afcd2ac56b4fd5fe70163ddc1a6be67"
+    },
+    {
+      "path": "dist/assets/icons/abilities/5-5.webp",
+      "bytes": 11604,
+      "sha256": "8a89f6f64565d26e3b88ebb3b573b01cbcd98ee6b966cf931ca34987c5cb6848"
+    },
+    {
+      "path": "dist/assets/icons/abilities/5-6.webp",
+      "bytes": 8500,
+      "sha256": "c5a6aa05c169bacda2a2e1acbdcd05345141f485da7c4c5e5b6e8ab0f1595b8a"
+    },
+    {
+      "path": "dist/assets/icons/abilities/5-7.webp",
+      "bytes": 11660,
+      "sha256": "108ced9f0bf2345c968e606fda589c2306e0cecd67ec6cee4c6dbdb4bd82b0de"
+    },
+    {
+      "path": "dist/assets/icons/abilities/6-0.webp",
+      "bytes": 9992,
+      "sha256": "4567b54008003b9567269f4a150e5a79a9f2e4f91d0a562169fcef1b5349fd24"
+    },
+    {
+      "path": "dist/assets/icons/abilities/6-1.webp",
+      "bytes": 11418,
+      "sha256": "c3c4239b3a5112ab335745ebdf9b12f2482e3bea8529ec705d387dd0f2008bba"
+    },
+    {
+      "path": "dist/assets/icons/abilities/6-2.webp",
+      "bytes": 9190,
+      "sha256": "c35ad93e2f86b0e701aae368bedc67684b1055be7358c3d8dadcf3b2352229f8"
+    },
+    {
+      "path": "dist/assets/icons/abilities/6-3.webp",
+      "bytes": 11450,
+      "sha256": "3e647282d34dd1bd4d3fcdf99b133c27809269d114920182636598bf6df3ed65"
+    },
+    {
+      "path": "dist/assets/icons/abilities/6-4.webp",
+      "bytes": 9176,
+      "sha256": "937005b43733a74c30719e3d40ed2aa6ae6f21f10745ed805337d6ab0b05912b"
+    },
+    {
+      "path": "dist/assets/icons/abilities/6-5.webp",
+      "bytes": 10920,
+      "sha256": "883355e5de9feba55ffcb006b2de472ac2398084ea68de14567e138c2f15a03b"
+    },
+    {
+      "path": "dist/assets/icons/abilities/6-6.webp",
+      "bytes": 9416,
+      "sha256": "fde98a353b83bdc54bcd3d164c11112bb1075f1c5b5b2be1d0f171b976a9556e"
+    },
+    {
+      "path": "dist/assets/icons/abilities/6-7.webp",
+      "bytes": 9308,
+      "sha256": "12cabdda87ec48272d0e2a696834f0076b04deff63469bc6d524f4e39a50e94c"
+    },
+    {
+      "path": "dist/assets/icons/abilities/7-0.webp",
+      "bytes": 9624,
+      "sha256": "41eceaf018c6289b67ef40e7da28f49516167fb0e36867233a821b5e8e388e1f"
+    },
+    {
+      "path": "dist/assets/icons/abilities/7-1.webp",
+      "bytes": 10322,
+      "sha256": "c357c82bb194a0c9974218764100f4a81dab904167ab6a805deb5644edb72c72"
+    },
+    {
+      "path": "dist/assets/icons/abilities/7-2.webp",
+      "bytes": 9516,
+      "sha256": "9798c5426198adf04437230bdc746adc9adbf38ef1d585f354f69c4bf96ec339"
+    },
+    {
+      "path": "dist/assets/icons/abilities/7-3.webp",
+      "bytes": 9710,
+      "sha256": "02389578d99f40a740741ea095c19c16010eb84d5a330fcc3ca394c0265197f3"
+    },
+    {
+      "path": "dist/assets/icons/abilities/7-4.webp",
+      "bytes": 9422,
+      "sha256": "33bb76e827547d34e966909439c8212593cf99111fa67b9988bceda47dcd158c"
+    },
+    {
+      "path": "dist/assets/icons/abilities/7-5.webp",
+      "bytes": 10796,
+      "sha256": "2796bf836abe1558bf1f4bb80713344cb3b9e96ce70f4752209b3c72fa02a82a"
+    },
+    {
+      "path": "dist/assets/icons/abilities/7-6.webp",
+      "bytes": 7888,
+      "sha256": "348e101a38e986fd256ee00afe0d477213f9a3fe1d4501cb69bb68c900bf2995"
+    },
+    {
+      "path": "dist/assets/icons/abilities/7-7.webp",
+      "bytes": 9874,
+      "sha256": "81786ab1661bfe4f7ccfd0c04a42e09100e8034838e3d1a6fd3c61dd65ca6fe3"
+    },
+    {
+      "path": "dist/assets/icons/abilities/8-0.webp",
+      "bytes": 8794,
+      "sha256": "35fab47f6f785283c849a1607e56f468595139cd095b502be822f45d215fbd16"
+    },
+    {
+      "path": "dist/assets/icons/abilities/8-1.webp",
+      "bytes": 10992,
+      "sha256": "2dfe169e9b6efa73479921938afce33f5fb13fdaa2821cd4c79d32b4f45ad205"
+    },
+    {
+      "path": "dist/assets/icons/abilities/8-2.webp",
+      "bytes": 10814,
+      "sha256": "6409c8657aca1274937c2255a7124c1991a6d9c3dc8403376782a3cc7886ea08"
+    },
+    {
+      "path": "dist/assets/icons/abilities/8-3.webp",
+      "bytes": 9276,
+      "sha256": "dfe8fcccf3275e7526e20816040c8567637c7778e37233635d8cf63b2807fd68"
+    },
+    {
+      "path": "dist/assets/icons/abilities/8-4.webp",
+      "bytes": 10208,
+      "sha256": "9638931c317c77f8c57303b60790a5ee00be6dae9356d5576266f701a890792c"
+    },
+    {
+      "path": "dist/assets/icons/abilities/8-5.webp",
+      "bytes": 10262,
+      "sha256": "aed9286e39b37923da6589aaf6f5dca99e4c903c505382e851679d015528c5f7"
+    },
+    {
+      "path": "dist/assets/icons/abilities/8-6.webp",
+      "bytes": 10178,
+      "sha256": "49b2a4fe822d0f04b1943eac3e03dc990fd1d034f1d1f8e41fad7927eaf59c09"
+    },
+    {
+      "path": "dist/assets/icons/abilities/8-7.webp",
+      "bytes": 9182,
+      "sha256": "9cf7b12b29934f78e3e2b7701bca28385e4322acbf47e27c8d31dfad64886946"
+    },
+    {
+      "path": "dist/assets/icons/consumables/d0.webp",
+      "bytes": 11444,
+      "sha256": "689fc54b2e416bd05aae511a119fa706d68d703c8e358b2d31efbc16e6aeb2c6"
+    },
+    {
+      "path": "dist/assets/icons/consumables/d1.webp",
+      "bytes": 11450,
+      "sha256": "dc043deaf0a0de5bbf660b353a377a083c8f56b492952d1af32a7cd5444ef389"
+    },
+    {
+      "path": "dist/assets/icons/consumables/d10.webp",
+      "bytes": 9666,
+      "sha256": "86e7e5ebdc9861b85f7f1a157328251e1b1ad2d710bf4da59e39a383fc6d238e"
+    },
+    {
+      "path": "dist/assets/icons/consumables/d11.webp",
+      "bytes": 8914,
+      "sha256": "943ba738ef722dd1bfb90f50b20f6baaf4aacb377e01da2fbdc1232058a932ea"
+    },
+    {
+      "path": "dist/assets/icons/consumables/d12.webp",
+      "bytes": 12126,
+      "sha256": "e8020c10da4696aeab6c27b4ea03e24f36824c4178bbdea4b372faa1612b7b83"
+    },
+    {
+      "path": "dist/assets/icons/consumables/d13.webp",
+      "bytes": 10728,
+      "sha256": "8c84a898be61a358787047f61bfc5ee18cbff92705ac089ed3ef977e79e41ba0"
+    },
+    {
+      "path": "dist/assets/icons/consumables/d14.webp",
+      "bytes": 10880,
+      "sha256": "ca91fc45f3405f314aa7c47276e9340a66683ffc18d8fb95a2883f62ab12c4b9"
+    },
+    {
+      "path": "dist/assets/icons/consumables/d15.webp",
+      "bytes": 10868,
+      "sha256": "ead61b622aaa32165ff670e936761b1a1d87a3210807b8788acd43ef99cf1ade"
+    },
+    {
+      "path": "dist/assets/icons/consumables/d2.webp",
+      "bytes": 11218,
+      "sha256": "d0bcf52f058b60f779b39a051721998ce65084c26fe7111c53d200f657928c99"
+    },
+    {
+      "path": "dist/assets/icons/consumables/d3.webp",
+      "bytes": 11082,
+      "sha256": "73afe82dd358daf48d7c0f216ee0c5390fe434b7282807aede0d2c3ae7d78b9d"
+    },
+    {
+      "path": "dist/assets/icons/consumables/d4.webp",
+      "bytes": 9546,
+      "sha256": "c3652040633ddf670ddcd2dfe43f23d7bd32239a590c55019900e2969baa8f86"
+    },
+    {
+      "path": "dist/assets/icons/consumables/d5.webp",
+      "bytes": 9548,
+      "sha256": "3a0e3a3e381addeec1dae91bd98404fd07c93f1c08304ca9f747c2ab4d5ef74a"
+    },
+    {
+      "path": "dist/assets/icons/consumables/d6.webp",
+      "bytes": 9406,
+      "sha256": "c51c01da51bb947cd60e35af8421e7ed00aa85f3f4dcae1a2caebfc9ed57b908"
+    },
+    {
+      "path": "dist/assets/icons/consumables/d7.webp",
+      "bytes": 9424,
+      "sha256": "b734c64a326611f9d4e9293380f3a017b98cef0e07683d4aab9780ef954dd444"
+    },
+    {
+      "path": "dist/assets/icons/consumables/d8.webp",
+      "bytes": 9056,
+      "sha256": "d774416246549556ad9a30aebdaad92918dfbba6ee42dc0a6f93339a158d0074"
+    },
+    {
+      "path": "dist/assets/icons/consumables/d9.webp",
+      "bytes": 9552,
+      "sha256": "eaf6a9638569a156742fe34a76e690f088c9124dfd0359d47578f3e1f14629f3"
+    },
+    {
+      "path": "dist/assets/icons/consumables/f0.webp",
+      "bytes": 11826,
+      "sha256": "8f9c6e2781543f2f5f571d924e05d6691ff0f75f1fc9a1655ea45c09798f74ae"
+    },
+    {
+      "path": "dist/assets/icons/consumables/f1.webp",
+      "bytes": 8668,
+      "sha256": "fe2e16d11c8d4ab46786b24743c57c83e65652247304727c8d618a0095ce5948"
+    },
+    {
+      "path": "dist/assets/icons/consumables/f10.webp",
+      "bytes": 10984,
+      "sha256": "82bd71c5429e7f76cd165f58c7a990b63d2f16b1225a8373b749c5acb2e93e3d"
+    },
+    {
+      "path": "dist/assets/icons/consumables/f11.webp",
+      "bytes": 9414,
+      "sha256": "709abe79dd6efccc9ca977acea7e0096348fe8b288b9d69af547c091fecf277e"
+    },
+    {
+      "path": "dist/assets/icons/consumables/f12.webp",
+      "bytes": 9234,
+      "sha256": "4ce9cf06566402cb118e8c14b2ae60d763c5ecf523cdcf88224f770e8dfebf02"
+    },
+    {
+      "path": "dist/assets/icons/consumables/f13.webp",
+      "bytes": 10508,
+      "sha256": "f8052aec960929a9595b848d930281edcc71c17edc9f42aaedcc8af1f6c44d2a"
+    },
+    {
+      "path": "dist/assets/icons/consumables/f14.webp",
+      "bytes": 8450,
+      "sha256": "23ad686aa031d10f2b54933485cc537077530bf5eec91dcb72319556cab6e23c"
+    },
+    {
+      "path": "dist/assets/icons/consumables/f15.webp",
+      "bytes": 9266,
+      "sha256": "c950637c17a7d8e9e9b9786e1b59965825d98ac4f94561e7a65a03db7d333f93"
+    },
+    {
+      "path": "dist/assets/icons/consumables/f2.webp",
+      "bytes": 9926,
+      "sha256": "27de9a34de4edf145579899e3a9838dc0bea81383c2e186b1eca11ede04c3801"
+    },
+    {
+      "path": "dist/assets/icons/consumables/f3.webp",
+      "bytes": 12216,
+      "sha256": "f288f61c8dde79782aa699f55e2b5c5cf8f17d07f24b42716177580290719e6f"
+    },
+    {
+      "path": "dist/assets/icons/consumables/f4.webp",
+      "bytes": 11804,
+      "sha256": "647e9403101e043772aceeb908913f87c1bd598a6fe655bec2a92f51bb9ba4fb"
+    },
+    {
+      "path": "dist/assets/icons/consumables/f5.webp",
+      "bytes": 12310,
+      "sha256": "701b72a32ae47953fec533d2b59deca2064677d2eac9931c21399c6cc6003cc5"
+    },
+    {
+      "path": "dist/assets/icons/consumables/f6.webp",
+      "bytes": 12054,
+      "sha256": "c72d1a8af1d5f249b50e34ea8667291e9d2196f992cf8aaa9f28eff6936e34b2"
+    },
+    {
+      "path": "dist/assets/icons/consumables/f7.webp",
+      "bytes": 10518,
+      "sha256": "af2edb03d9afc07fca0901e785eda9c63507d37a6150d3760c9bd4cc392a7160"
+    },
+    {
+      "path": "dist/assets/icons/consumables/f8.webp",
+      "bytes": 11550,
+      "sha256": "7a1c0dab644c2d616cccb23f2f9a97d3a71c066d2d7bab2c24d1045f7437a2f4"
+    },
+    {
+      "path": "dist/assets/icons/consumables/f9.webp",
+      "bytes": 12360,
+      "sha256": "cd4328cedee827149e3619d590f44aeddc6ea89131ec2ca5fd8b0cde2b8ab59d"
+    },
+    {
+      "path": "dist/assets/icons/equipment/bag.webp",
+      "bytes": 7236,
+      "sha256": "0a0aa29dd60b096cbd69eca379491fe8758b183e44a9ae151f115a78838e023a"
+    },
+    {
+      "path": "dist/assets/icons/equipment/belt.webp",
+      "bytes": 1846,
+      "sha256": "627599b2ed2121a0c0dfad1310d195dca61bfccd221970386090cbd6a90acc1a"
+    },
+    {
+      "path": "dist/assets/icons/equipment/bottom.webp",
+      "bytes": 5816,
+      "sha256": "87cc53b74c6332ef898cfb533eb1829b38655f776fee4ba306b04f75fd123b59"
+    },
+    {
+      "path": "dist/assets/icons/equipment/gloves.webp",
+      "bytes": 2586,
+      "sha256": "d7ea9ecbbc57562405dc8ed85eec01693d457621a725f9e7f959348a518027a7"
+    },
+    {
+      "path": "dist/assets/icons/equipment/hat.webp",
+      "bytes": 6132,
+      "sha256": "3b7ed3e314988909c1ddb1cbb446afcdd8b1d1069220d3f4b8f108a93a247968"
+    },
+    {
+      "path": "dist/assets/icons/equipment/m3.webp",
+      "bytes": 9888,
+      "sha256": "0662923d40b15f124338952a3fa067801aae5de509edc412547002565101a34c"
+    },
+    {
+      "path": "dist/assets/icons/equipment/m4.webp",
+      "bytes": 9792,
+      "sha256": "3439b8d94d336204b9db7d8660ddffe34b2178dd9fe1f137b27016229ec0d3c3"
+    },
+    {
+      "path": "dist/assets/icons/equipment/pien.webp",
+      "bytes": 7194,
+      "sha256": "83dfda6e370653d7cd9f8cc6a6379d14a4239daf9b811e31acb25fefccffdd42"
+    },
+    {
+      "path": "dist/assets/icons/equipment/recovery.webp",
+      "bytes": 6696,
+      "sha256": "d978a842b56c41f0b0748b27e83fd7b5a2dcc227a1fe3ffac2a31bae1fb6a6e4"
+    },
+    {
+      "path": "dist/assets/icons/equipment/scroll.webp",
+      "bytes": 6782,
+      "sha256": "389af61e348764699d679dfc23fd7442cc32d6181406a14abf4e27533c801b2e"
+    },
+    {
+      "path": "dist/assets/icons/equipment/shoes.webp",
+      "bytes": 2434,
+      "sha256": "1fa679dab47eb98fed6f5a6d1ea86309b2b9867cf105abeec3d08613c57cc738"
+    },
+    {
+      "path": "dist/assets/icons/equipment/star.webp",
+      "bytes": 6158,
+      "sha256": "0396061799b989fe03e0ce992f60e183d13e6e593ec8da0777fcc92bf51923be"
+    },
+    {
+      "path": "dist/assets/icons/equipment/top.webp",
+      "bytes": 7428,
+      "sha256": "6361edf2383ae463a0e9a0195a061532547021f1bf319c6a6284668acce3f684"
+    },
+    {
+      "path": "dist/assets/icons/equipment/tuna.webp",
+      "bytes": 8298,
+      "sha256": "ca56b6b05809ab7209a785337df9f171221beab9b904ecbb25b1a5c6b9861475"
+    },
+    {
+      "path": "dist/assets/icons/equipment/w0.webp",
+      "bytes": 6150,
+      "sha256": "ee7c9c4f1a08216c336b0d9e8479ce70888deae3232069ded4fbadeae3bfb4bf"
+    },
+    {
+      "path": "dist/assets/icons/equipment/w1.webp",
+      "bytes": 6532,
+      "sha256": "be6964e0e2457d2a4e232cfb248a24703d42c483e706c8b29378751b1439f171"
+    },
+    {
+      "path": "dist/assets/icons/equipment/w2.webp",
+      "bytes": 11954,
+      "sha256": "ab8b28dc991fef481820b0c765d02ba8d9fed2e220e0124d731800ca84a6b4b7"
+    },
+    {
+      "path": "dist/assets/icons/equipment/w3.webp",
+      "bytes": 8244,
+      "sha256": "08c70e5c759e96602ef21889bb3539a150cff0dbdaacaa8b48337082b2eb10f8"
+    },
+    {
+      "path": "dist/assets/icons/equipment/w4.webp",
+      "bytes": 5774,
+      "sha256": "c7d1f3320bd922b35d7a063ce3b810ee09d4371dab18d254686fb72e73a4774a"
+    },
+    {
+      "path": "dist/assets/icons/equipment/w5.webp",
+      "bytes": 7036,
+      "sha256": "4ee60bf8701594243d0c71bdfa921c607058749a050df9f12e783ad0bab9c1ec"
+    },
+    {
+      "path": "dist/assets/icons/equipment/w6.webp",
+      "bytes": 7782,
+      "sha256": "1bb062647c3fa8efca993af70b8b9206788631408492ef05e1728a8ff4a61682"
+    },
+    {
+      "path": "dist/assets/icons/equipment/w7.webp",
+      "bytes": 6700,
+      "sha256": "6abc2b631d151c634567c3a4ff0c2b5e1f221ace903d6ccdc7f3c58d27e0b07f"
+    },
+    {
+      "path": "dist/assets/icons/equipment/w8.webp",
+      "bytes": 11832,
+      "sha256": "cb5f1110cd8146d5a0ba354ff8dbae1e06891ec03f1cf5b156112622629e6b7f"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/bayfront-panorama.webp",
+      "bytes": 402602,
+      "sha256": "67df0d87c32f46832e423b7a329fef17f466ea30b93be906056c05ec445d1de0"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/bedok-north-panorama.webp",
+      "bytes": 16102,
+      "sha256": "84c48a207961f6aa828dabb8cefd5f48382e26d1efdbe62c892b22382c8a981b"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/bedok-reservoir-panorama.webp",
+      "bytes": 16102,
+      "sha256": "84c48a207961f6aa828dabb8cefd5f48382e26d1efdbe62c892b22382c8a981b"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/bencoolen-panorama.webp",
+      "bytes": 16102,
+      "sha256": "84c48a207961f6aa828dabb8cefd5f48382e26d1efdbe62c892b22382c8a981b"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/bendemeer-panorama.webp",
+      "bytes": 21450,
+      "sha256": "e15131bacb1c22c14bec9486cfc2156c5edd249d69abc97d4a1b7989bf064f35"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/bishan-panorama.webp",
+      "bytes": 927734,
+      "sha256": "84916692d37ae1a15752495efa41de85d03e9366b025328142385031e437f8a8"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/boonkeng-panorama.webp",
+      "bytes": 760954,
+      "sha256": "ead95d62e31ffed0eeb7817cb976fd7d70ade3468f7e917c789af69e966652b5"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/botanic-panorama.webp",
+      "bytes": 1032458,
+      "sha256": "3cfa65922a20b555d05a91c9e70d0742b5a86aeb3d3f2ba51059ab20761b15a0"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/bras-panorama.webp",
+      "bytes": 414712,
+      "sha256": "5d79b8ffed283e418283c3ff1534b4a73dff18209d46de2c8fe04de8f460a718"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/buangkok-panorama.webp",
+      "bytes": 1151108,
+      "sha256": "f7338635056aca83c24989ba2fe859c12a8bb1b921dc391d0c59dd51eadfef5a"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/buona-panorama.webp",
+      "bytes": 916328,
+      "sha256": "19c46eed7acb8ea9e5cdc84c842795d3d9147b5e6fa4e2d084df3ba886729b40"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/central-panorama.webp",
+      "bytes": 1162480,
+      "sha256": "6d473a674e63fa8c7f4ab5f70b364798f5d99a4061ff414177952c0a4e5c4d25"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/chinatown-dtl-panorama.webp",
+      "bytes": 21450,
+      "sha256": "e15131bacb1c22c14bec9486cfc2156c5edd249d69abc97d4a1b7989bf064f35"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/chinatown-panorama.webp",
+      "bytes": 738972,
+      "sha256": "5e6c43973f6ac00ed94b7b05318b41a3845c8b23eba111b815bcb50b16ea2b0d"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/cityhall-panorama.webp",
+      "bytes": 594942,
+      "sha256": "ff0cca15e33df0892f222f4a9f22633ba6a79cdf0e5a7772726ff4cd5e8e7784"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/coast-panorama.webp",
+      "bytes": 860278,
+      "sha256": "ab5e822f9055cc0eadaeef188526e45decaf91bc3b21a0fd7436f351d6fab3e2"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/dhoby-cc-panorama.webp",
+      "bytes": 524318,
+      "sha256": "a9b556cf56d75c13e40a09c2c1b050db610f5bbf8ab0ca18bbd1de8110ce3c4b"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/dhoby-panorama.webp",
+      "bytes": 859950,
+      "sha256": "e93ee52ce932ca7b84e141fc9b9476e251d4598c05fa6bf0d1b97bfea021d932"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/downtown-panorama.webp",
+      "bytes": 556412,
+      "sha256": "a156e4f2b05e1bf621e19da9ae56d895b3a28d6f64fd8f8a4afcbb37a3def298"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/esplanade-panorama.webp",
+      "bytes": 491726,
+      "sha256": "690b642c86e54356b619fc52bd9428fb9e88405200f6bceb1abd50428e5550f5"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/expo-panorama.webp",
+      "bytes": 21450,
+      "sha256": "e15131bacb1c22c14bec9486cfc2156c5edd249d69abc97d4a1b7989bf064f35"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/fort-canning-panorama.webp",
+      "bytes": 21450,
+      "sha256": "e15131bacb1c22c14bec9486cfc2156c5edd249d69abc97d4a1b7989bf064f35"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/geylang-bahru-panorama.webp",
+      "bytes": 16102,
+      "sha256": "84c48a207961f6aa828dabb8cefd5f48382e26d1efdbe62c892b22382c8a981b"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/harbour-cc-panorama.webp",
+      "bytes": 909966,
+      "sha256": "c77b1aebc955900899cf17a2e6607a5151e5bb683fd0195488f7c662f56db61d"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/harbour-panorama.webp",
+      "bytes": 642844,
+      "sha256": "530b578eeffaf3a6b084e6c0ebe1fbda3e6938f306145ac07a3639f502f85db8"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/hawpar-panorama.webp",
+      "bytes": 1172682,
+      "sha256": "fb3a59f7f7251d2e50f3dbfb094ff6af0c82e540ebe7f112fa3898403f8ca9aa"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/holland-panorama.webp",
+      "bytes": 783518,
+      "sha256": "05f57f31ca8959c23294315cb9486122be2cb99cdc3f8f36af5111c5b160a772"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/hougang-panorama.webp",
+      "bytes": 859166,
+      "sha256": "144b3b75a3fb1b5b1e1dbffa8fe445d6a06deaeb64c6c8f07832463558d4e802"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/jalan-besar-panorama.webp",
+      "bytes": 16102,
+      "sha256": "84c48a207961f6aa828dabb8cefd5f48382e26d1efdbe62c892b22382c8a981b"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/kaki-bukit-panorama.webp",
+      "bytes": 21450,
+      "sha256": "e15131bacb1c22c14bec9486cfc2156c5edd249d69abc97d4a1b7989bf064f35"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/kent-panorama.webp",
+      "bytes": 935132,
+      "sha256": "003de804e2005c134ddb28611a956f366891af8b68ec32e7220bfb3f79f10e35"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/keppel-panorama.webp",
+      "bytes": 512952,
+      "sha256": "6b972bde2469e446ae47f1b05c54658379cf86588f5251f18122f9a863419cc9"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/labrador-panorama.webp",
+      "bytes": 959082,
+      "sha256": "a35aa9e8336c0eee6f43e43f74424cba91cc2f00038c91013a719289698af0b3"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/little-panorama.webp",
+      "bytes": 719506,
+      "sha256": "0a358010d5b66931cbf8587d2cd9ea859bd9814118154c654eff9e54f1827cc2"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/lorong-panorama.webp",
+      "bytes": 769538,
+      "sha256": "0ed2f4063e19eb21d8c4cb99836bcac4e754562c27ad6f847fe46ed60c13e373"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/macpherson-dtl-panorama.webp",
+      "bytes": 21450,
+      "sha256": "e15131bacb1c22c14bec9486cfc2156c5edd249d69abc97d4a1b7989bf064f35"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/macpherson-panorama.webp",
+      "bytes": 817412,
+      "sha256": "d1f5d17cb7bc9db57c0eb2125687c6329880d183197916ab6613fffdbe8913a5"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/marina-panorama.webp",
+      "bytes": 531522,
+      "sha256": "6e6a09234d253229b4d54acf6044b4b5cb93f6f3b0fb61d307ba48882a15a178"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/mattar-panorama.webp",
+      "bytes": 16102,
+      "sha256": "84c48a207961f6aa828dabb8cefd5f48382e26d1efdbe62c892b22382c8a981b"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/mountbatten-panorama.webp",
+      "bytes": 736246,
+      "sha256": "53d4b62bc00adee3023c54023d22c711df1f67ca18deec8e82d3f40e354c6986"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/nicoll-panorama.webp",
+      "bytes": 791564,
+      "sha256": "b961a2dfcb7579fc2c82c286b3f519efa988fdbbc090d739260628ce4361b721"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/onenorth-panorama.webp",
+      "bytes": 1019220,
+      "sha256": "a013d9b6191e1c8b0a925fcf438c75069c763be2f8bf0dbb9f38098301e5196d"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/outram-panorama.webp",
+      "bytes": 919056,
+      "sha256": "5ba9c7399d8ed43d789203723e09266a59fb7eef829c8b6d846b19e65278fbcb"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/pasir-panorama.webp",
+      "bytes": 839294,
+      "sha256": "f9e521425e5452319e401baf96fbc73c9e1deeca270bbc769c7101c07c120432"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/paya-panorama.webp",
+      "bytes": 1025596,
+      "sha256": "9cfffc71c66608dcb7a3a8c5b042f81bad0624d75dc5a19e964b02b1320f4f95"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/promenade-panorama.webp",
+      "bytes": 807280,
+      "sha256": "8ea77516e4b45df3d318901f3c681b7b062cc4390fa42972aec5389b542244bf"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/punggol-panorama.webp",
+      "bytes": 1124888,
+      "sha256": "58ac9ac894e34e0cb6c4333fbee05e7b8e4cb9d5a91f6e16afcdc5dcdecf0d75"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/quay-panorama.webp",
+      "bytes": 1000426,
+      "sha256": "598d4561f3f468d12db74be0850a9a2f48feddcd540cd82b680f8609abbdb8f9"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/raffles-panorama.webp",
+      "bytes": 465076,
+      "sha256": "0b8723bb1be053821a99f1e9c143eabc24ef0896f2486ddceff49e58140cc6b0"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/sengkang-panorama.webp",
+      "bytes": 1175038,
+      "sha256": "a16ad91c80df1e57ff4fe483a2d5cf922cfc0a027ae0f557b2ced9a6a289d835"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/serangoon-cc-panorama.webp",
+      "bytes": 1001934,
+      "sha256": "6fbafcfe4bfbdaacd956d8aa7c6ebc3bc3f0c23fc52d217ca64bebf7eb79021e"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/serangoon-panorama.webp",
+      "bytes": 953596,
+      "sha256": "42839f7f0d6d61e77d5e089d0ff3e683c0dd0ffda65c747b40f78878779b0bfd"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/stadium-panorama.webp",
+      "bytes": 821832,
+      "sha256": "e097de9af775e2fb1c54ea9d8fbc25f884452497206ab31541cd5a976e8a3f01"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/taiseng-panorama.webp",
+      "bytes": 988950,
+      "sha256": "e6fe66970186e2c9650278e1b216ce866a66ffc8c58ecbac905c27c8b249ddc8"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/tampines-panorama.webp",
+      "bytes": 21450,
+      "sha256": "e15131bacb1c22c14bec9486cfc2156c5edd249d69abc97d4a1b7989bf064f35"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/telok-ayer-panorama.webp",
+      "bytes": 16102,
+      "sha256": "84c48a207961f6aa828dabb8cefd5f48382e26d1efdbe62c892b22382c8a981b"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/telok-panorama.webp",
+      "bytes": 1098538,
+      "sha256": "9d04c69c14200a3f9d4056f508f8d829bbfec25706b6663267074e1f7261b806"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/ubi-panorama.webp",
+      "bytes": 21450,
+      "sha256": "e15131bacb1c22c14bec9486cfc2156c5edd249d69abc97d4a1b7989bf064f35"
+    },
+    {
+      "path": "dist/assets/maps/panoramas/upper-changi-panorama.webp",
+      "bytes": 16102,
+      "sha256": "84c48a207961f6aa828dabb8cefd5f48382e26d1efdbe62c892b22382c8a981b"
+    },
+    {
+      "path": "dist/assets/maps/splash/hougang.webp",
+      "bytes": 679444,
+      "sha256": "2f92c332f92eb7875a4a33fa6a1343cb1aaf13bee0927dcaf7307fdd192e2b70"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/bayfront.webp",
+      "bytes": 13822,
+      "sha256": "4f113fb097d36e4a20d9ef035b98ef3f7713bcd80907a59e970a9b127a7b8693"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/bedok-north.webp",
+      "bytes": 244,
+      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/bedok-reservoir.webp",
+      "bytes": 244,
+      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/bencoolen.webp",
+      "bytes": 244,
+      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/bendemeer.webp",
+      "bytes": 244,
+      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/bishan.webp",
+      "bytes": 28794,
+      "sha256": "8a419033c3a70960f9d0c950c727ceb78282ad7c74b21d4f56ba282a3fed3a3e"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/boonkeng.webp",
+      "bytes": 25584,
+      "sha256": "7d5fd7dbd67f3a2125be00742af95be16f4767a087907ba429ba596c1639822b"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/botanic.webp",
+      "bytes": 32688,
+      "sha256": "b5d139bd26a14e213d173af6bd82e64821347bb96e8e092d32c64307ad58c4b8"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/bras.webp",
+      "bytes": 19130,
+      "sha256": "49eced0cc8ec6745d2580f8dc23d8133b0aabd17b24daaee9e27722cae442377"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/buangkok.webp",
+      "bytes": 191310,
+      "sha256": "be66a1cf0b217bea74f30e97715b9aa32a0226089a0f1d24d6af127d8e953e50"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/buona.webp",
+      "bytes": 27402,
+      "sha256": "8214db2d430da0b36f601e79492a3da910225acc192d81502de4050d82eb503f"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/central.webp",
+      "bytes": 192100,
+      "sha256": "eb88da5c83650982164049a3e8038dbf128e3dd51c1c38ae8716904a240e6ee3"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/chinatown-dtl.webp",
+      "bytes": 244,
+      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/chinatown.webp",
+      "bytes": 35112,
+      "sha256": "bfafa89e1c065d415163d2170c7ebb7eaa751b8a91852c62a87328c971654c0a"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/cityhall.webp",
+      "bytes": 22638,
+      "sha256": "6dfbcb70de34cb15f3bb747ec3ade3a3b87a596af6866ce1c9f0eb151e1ebe1e"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/coast.webp",
+      "bytes": 160882,
+      "sha256": "bca80a0878652cc8a32018e061cdfd7eaf520c85809892f4192843349ee72680"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/dhoby-cc.webp",
+      "bytes": 18866,
+      "sha256": "ce3aa511d058fd11d0489003eb7c1de86560937112176cceed2d3308d2b8a2af"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/dhoby.webp",
+      "bytes": 32478,
+      "sha256": "dca4c6f97cac1a74223c6e4cebf0fb481dd4e410be17d79fea8ae641385ec933"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/downtown.webp",
+      "bytes": 19042,
+      "sha256": "1c8c8b89670eaf980276394a8560eb72d589d048dde6475c23b82aca7152faee"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/esplanade.webp",
+      "bytes": 19694,
+      "sha256": "ad9c83f177e48db1b8be4347a7aeaa81c2b8673e9bc5c83dc84ccc73c2eeee5f"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/expo.webp",
+      "bytes": 244,
+      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/fort-canning.webp",
+      "bytes": 244,
+      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/geylang-bahru.webp",
+      "bytes": 244,
+      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/harbour-cc.webp",
+      "bytes": 28818,
+      "sha256": "d3280e0241382ebd3ad58a09b1e82ade7c26e2b792c9848503a32ab87a26b516"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/harbour.webp",
+      "bytes": 29448,
+      "sha256": "f87d5eefeb67e8bf3f5fed255847778bfdee37c485ab08e024b54bcebfda5fcf"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/hawpar.webp",
+      "bytes": 35424,
+      "sha256": "3ea11ecf8e6992eeb22431cb357813d9e219b0633e210ef3f52fa829d10b8a3c"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/holland.webp",
+      "bytes": 28886,
+      "sha256": "8fc5d4b42c87173a2bb0ce3477ef2b0a609c07a0b469d07098649d533b1c9b15"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/jalan-besar.webp",
+      "bytes": 244,
+      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/kaki-bukit.webp",
+      "bytes": 244,
+      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/kent.webp",
+      "bytes": 27372,
+      "sha256": "d761695a0b081b29624c27cf16f1c4c83a58ef10fe1bbcc25764ad88ec00cbd6"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/keppel.webp",
+      "bytes": 16914,
+      "sha256": "7cdd377bac392a87d015b53e5718714c4926ba7ac5f0811591ff917e3bfbf30f"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/labrador.webp",
+      "bytes": 32710,
+      "sha256": "cdae606486096ed5478f45d3de0e43b987bcdbaf7d55c4407cdd97e91ced7465"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/little.webp",
+      "bytes": 35226,
+      "sha256": "a02a3296049f15587e389f8a5fd0ed36403655f884374a2f1759764a6e82f464"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/lorong.webp",
+      "bytes": 32396,
+      "sha256": "4627ef0ff2417dc288519a7e7480d77131c629d1ddee81ca3ce4c7e25f676f26"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/macpherson-dtl.webp",
+      "bytes": 244,
+      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/macpherson.webp",
+      "bytes": 33588,
+      "sha256": "4fac0d42653f0ee8727959a63a33f4c653fee9503b4de11572d376df79d335da"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/marina.webp",
+      "bytes": 17750,
+      "sha256": "1df5bd74862d75dea8c8f449b966c85e3745bde0fb0c777e4b09098885e27574"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/mattar.webp",
+      "bytes": 244,
+      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/mountbatten.webp",
+      "bytes": 30286,
+      "sha256": "785d037e4d141033c586b6d67f867f5d92182c8ac4f48fa5e2edec00783ed557"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/nicoll.webp",
+      "bytes": 26288,
+      "sha256": "50f79e0d1a534edd223b5cb93c83d1bffcfec808837aa215e40c776337f404f7"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/onenorth.webp",
+      "bytes": 27712,
+      "sha256": "d241fc68ce9a994c58e9ae861ea852df3e3a32ac82f6de1e5b0505f0f7f0a719"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/outram.webp",
+      "bytes": 33550,
+      "sha256": "56cb7e80d61a85d9cd080d541865eda53195bd679a0174440c98d3e8d2f131d0"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/pasir.webp",
+      "bytes": 29448,
+      "sha256": "37db24303227b1873ba71f856cd9bb5a25e42b9537dbaecc6a763699a602a763"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/paya.webp",
+      "bytes": 31678,
+      "sha256": "b48f7790b8933bbff9ae9922ba2cb8f213677b2bcb5862ace40c1000dddacc20"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/promenade.webp",
+      "bytes": 27910,
+      "sha256": "7ffe82a781b51a188af33d1f358efff8cb48bf7d3179486c77cd2bb097f779fd"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/punggol.webp",
+      "bytes": 168726,
+      "sha256": "e2686b53aec74e0107a6d7568dba333a178ceff43961e11269e48bf8b082c7d3"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/quay.webp",
+      "bytes": 39694,
+      "sha256": "7cbc4d7b9a595758831b86fbabf99ff608f9f292aec872219aaebb55adf1dec9"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/raffles.webp",
+      "bytes": 16400,
+      "sha256": "121bbe9242e8e6a7b97284370277caee5438782be615ec68bcacde81bd6ef565"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/sengkang.webp",
+      "bytes": 177126,
+      "sha256": "da310e1d0bd57309f5703c57a80e161ae76efbd6695c513e9504ba82b87cdbc8"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/serangoon-cc.webp",
+      "bytes": 33382,
+      "sha256": "af0c2862ad9d7186d7fa837fadbc877a0302ebd91fd94c990ab81de27929b8b0"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/serangoon.webp",
+      "bytes": 184924,
+      "sha256": "04eb93a19824068bed13ec8f09a5307356741401276df6ac18037605c76fe7bc"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/stadium.webp",
+      "bytes": 28124,
+      "sha256": "72aacfa32f325e02155eb3cfec26fb947abe0bc31597b3ba1fb92069be2c1053"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/taiseng.webp",
+      "bytes": 31530,
+      "sha256": "e9f9485d2c1b832429e75890d210fe0cb0839ea708fe0b94b1c8c61463a58f69"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/tampines.webp",
+      "bytes": 244,
+      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/telok-ayer.webp",
+      "bytes": 244,
+      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/telok.webp",
+      "bytes": 33822,
+      "sha256": "f4f19c49a7f5a6c2f564475dcf12cd7bc1d703656c8264a08a131dcf960bfb9f"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/ubi.webp",
+      "bytes": 244,
+      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+    },
+    {
+      "path": "dist/assets/maps/thumbnails/upper-changi.webp",
+      "bytes": 244,
+      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+    },
+    {
+      "path": "dist/assets/scenery/bench.webp",
+      "bytes": 39168,
+      "sha256": "f3fac26ad4e3eb0a431420e4b210338fab67845377074993548bcfde262f4bb6"
+    },
+    {
+      "path": "dist/assets/scenery/bicycle.webp",
+      "bytes": 57572,
+      "sha256": "21e4e9a013185d82162653782e63788a292098c610d2180b3e41ed28e7f84ddd"
+    },
+    {
+      "path": "dist/assets/scenery/chest.webp",
+      "bytes": 62066,
+      "sha256": "4707859838632d1059fc2dd593cea6fafc1b0678c30553356b76e3d1658c4dd1"
+    },
+    {
+      "path": "dist/assets/scenery/hedge.webp",
+      "bytes": 95678,
+      "sha256": "697bacc5056a48a35eea43689f0e1f834d70650d103be12f1bc3a5cf1466094f"
+    },
+    {
+      "path": "dist/assets/scenery/shelter.webp",
+      "bytes": 109006,
+      "sha256": "c205e409def9de7302365308e2b61430c2de2c4895ee79bf640b706478c06e9b"
+    },
+    {
+      "path": "dist/assets/scenery/tropics.webp",
+      "bytes": 97036,
+      "sha256": "0f7cf9de0449065126539b8030fc8d9a97c3715149d0053e8707b1c20b7b6f9a"
+    },
+    {
+      "path": "dist/campaign-map-ids.json",
+      "bytes": 755,
+      "sha256": "2e8d04839501e9efb5c8953d5f72135a297197ee37ff3e1b70044722ce1ba01f"
+    },
+    {
+      "path": "dist/css/style.css",
+      "bytes": 53272,
+      "sha256": "b3a276fffe54f1ce38061cb355f08785193e7d11795738d1ed3a74a5ed77fb7d"
+    },
+    {
+      "path": "dist/field-guide.html",
+      "bytes": 34711,
+      "sha256": "78f54e4bc41364f12d3b2ced67f7255b7a9556ce768008d8df450e1efe348e5e"
+    },
+    {
+      "path": "dist/index.html",
+      "bytes": 5447,
+      "sha256": "1d539d95893c5fda73fbc01e0c10d77df73fb67e4944960832d74a627ae302b8"
+    },
+    {
+      "path": "dist/js/audio/cast-audio.js",
+      "bytes": 1363,
+      "sha256": "e656bec48f3c897b0ade654f18db2a41606551cb623fa30f626abf98c1936f33"
+    },
+    {
+      "path": "dist/js/combat/combat.js",
+      "bytes": 8039,
+      "sha256": "13802fd418211c1b2d6fec59d492a41db5aec7740a59cc0e9fc2218374bedde6"
+    },
+    {
+      "path": "dist/js/combat/motion.js",
+      "bytes": 2898,
+      "sha256": "43236785efb5847e5fa946c55eea2e67dd5a81c643f88e07cf5c2828e3c1d974"
+    },
+    {
+      "path": "dist/js/combat/projectiles.js",
+      "bytes": 4700,
+      "sha256": "c5695ce74126f8bd484b5809be78dc0ad5023a1b9214ad944d779262431ddfe7"
+    },
+    {
+      "path": "dist/js/combat/rehearsal.js",
+      "bytes": 3238,
+      "sha256": "a97dd8c17564c4d1bd0e21f44acaeedd34093b73f362cf1d8a2120dc01806f7c"
+    },
+    {
+      "path": "dist/js/combat/skill-effects.js",
+      "bytes": 4832,
+      "sha256": "5793ecdf1cb39ab7abec56800451c807c06a2896372df3a5a20c641d03867058"
+    },
+    {
+      "path": "dist/js/core/app.js",
+      "bytes": 34650,
+      "sha256": "82ff3282414dd1bd0c44539f60101a2ac91fce7d19780892588f297c32f3c222"
+    },
+    {
+      "path": "dist/js/core/asset-paths.js",
+      "bytes": 972,
+      "sha256": "d01e05d14051bfc2a4fee4a491e3bbf5ac88dda281ccde72c512c05ab0d1de57"
+    },
+    {
+      "path": "dist/js/core/data.js",
+      "bytes": 2786,
+      "sha256": "899fb29bd1a01a30222e64992c3de2efc1f4bf902e62559584b554f17cd2ca10"
+    },
+    {
+      "path": "dist/js/core/game.js",
+      "bytes": 28279,
+      "sha256": "a4d16cbad6ad090486934077857ca92f2cfb68b49afbc164429b764a316d18d6"
+    },
+    {
+      "path": "dist/js/core/numbers.js",
+      "bytes": 529,
+      "sha256": "80d4842f8043f4338d71568446356a7ce890fb63a03f3666179a4a28512ccd3a"
+    },
+    {
+      "path": "dist/js/progression/balance.js",
+      "bytes": 5275,
+      "sha256": "d94d0448cc6402a6005d040727115dd0b52e3083b68834149f73bb60ef38b573"
+    },
+    {
+      "path": "dist/js/progression/classes.js",
+      "bytes": 2810,
+      "sha256": "ef776c97d1435a07a57100ba8f8e762fbabbe5711814b779507a0b8ce965fed7"
+    },
+    {
+      "path": "dist/js/progression/gear.js",
+      "bytes": 16602,
+      "sha256": "cd81d2c9df3ebdb85c7690e9682faf0da32349e55007c09219c6a6a9b64693a0"
+    },
+    {
+      "path": "dist/js/progression/loot.js",
+      "bytes": 1686,
+      "sha256": "2e1366e2a63cff3e3d8713bddc1145fe842933d7b87efd9d3f6d7f34b46ecaad"
+    },
+    {
+      "path": "dist/js/progression/progression.js",
+      "bytes": 13880,
+      "sha256": "ae4b9a5044c40df9eb01e369e0aaed582d41e961285fefdf680eea650ba4b16e"
+    },
+    {
+      "path": "dist/js/progression/supplies.js",
+      "bytes": 3126,
+      "sha256": "0b02f8e51e9bee7324333ac443b6313a66288d74d0282b3d105ac44e3f207808"
+    },
+    {
+      "path": "dist/js/progression/techniques.js",
+      "bytes": 5738,
+      "sha256": "de556cb8913baa1891b1815faa2aa861d82165e1dc09ace7adb93cc49d06558b"
+    },
+    {
+      "path": "dist/js/render/art-cache.js",
+      "bytes": 6443,
+      "sha256": "ecab067051c1ade66e1008e4bdb55854b5831d849ebad36b658e35aec88841a6"
+    },
+    {
+      "path": "dist/js/render/battle-art.js",
+      "bytes": 1588,
+      "sha256": "21d3b48da6503c55142825d253acd1e63f1adf97d3d3c0cb0ffb32c537c99fee"
+    },
+    {
+      "path": "dist/js/render/fx-magic.js",
+      "bytes": 5417,
+      "sha256": "80adc17fdd78103400200da64b7bc991aeb4687a3fd0a96155dcf6481f3e7f80"
+    },
+    {
+      "path": "dist/js/render/fx-melee.js",
+      "bytes": 7280,
+      "sha256": "8eb93feb7df15614e33848212513fd746c05919a3b04ba72da1b78e5b7d1eda0"
+    },
+    {
+      "path": "dist/js/render/fx-paint.js",
+      "bytes": 6227,
+      "sha256": "b2e1549ce164b855d40cb20809b9478e5d45ad7d91870614b60284c1bc920276"
+    },
+    {
+      "path": "dist/js/render/fx-ranged.js",
+      "bytes": 6019,
+      "sha256": "c170e2b6d2279e1bdd656b26307510bc065ce61517b24bd843f14eb32e4e44a5"
+    },
+    {
+      "path": "dist/js/render/fx-stage.js",
+      "bytes": 6430,
+      "sha256": "7fdf199df72529637ac91fdd8e946705a102b227da6b0a6857ed703803436be4"
+    },
+    {
+      "path": "dist/js/render/fx-support.js",
+      "bytes": 7531,
+      "sha256": "2caeddcdc39815bafc649d0154c53342c04fcbc8ce11eb16b2d64f0656ab5951"
+    },
+    {
+      "path": "dist/js/render/portals.js",
+      "bytes": 8955,
+      "sha256": "a36d960c2922ff0d81af2a342a3d046c0958093571383adbab37bccbcac94437"
+    },
+    {
+      "path": "dist/js/render/renderer.js",
+      "bytes": 17625,
+      "sha256": "2c17178da3b8671346c4cbba9b220567aefa190e15aee1ef6581f098b0ff10f5"
+    },
+    {
+      "path": "dist/js/render/skill-art.js",
+      "bytes": 8744,
+      "sha256": "d6390deebcadc58791c3579e5c3b033bd73a0592e94ae2bfae479bc793b2901e"
+    },
+    {
+      "path": "dist/js/render/streets.js",
+      "bytes": 11884,
+      "sha256": "b8ac72687e9e061bb52143475e9d77e60bd74c52fbc704cb5863a4ca6abefb25"
+    },
+    {
+      "path": "dist/js/save/disk-save.js",
+      "bytes": 1943,
+      "sha256": "5114f284f963af85b24e7eebe68bd562238ae511a319de7f9f40b1cca10f146b"
+    },
+    {
+      "path": "dist/js/save/save-actions.js",
+      "bytes": 622,
+      "sha256": "dc3cf6952c398f0d2052ecc252df1ba6849a6cd443a29b35a6253d806e22836e"
+    },
+    {
+      "path": "dist/js/ui/controls.js",
+      "bytes": 7164,
+      "sha256": "db85ca542cbe5b7f99dd58b8847b678fc73a99933dcd09a12fefb2c22e93c1f6"
+    },
+    {
+      "path": "dist/js/ui/gear-panel.js",
+      "bytes": 18558,
+      "sha256": "328b9b8219639a3b0e194394497e6cf4e1782939aa3be9a998b853df803618f1"
+    },
+    {
+      "path": "dist/js/ui/guide.js",
+      "bytes": 5825,
+      "sha256": "c64595dac4240e9d9ff9f6c7df2cab4effef4ea83554f647b7eb2e7512222d94"
+    },
+    {
+      "path": "dist/js/ui/hotbar.js",
+      "bytes": 5397,
+      "sha256": "65a9a205599e94ad9eb30319ea569ecf56313538f61a24cfedf583f6760d28d4"
+    },
+    {
+      "path": "dist/js/ui/hud-refresh.js",
+      "bytes": 971,
+      "sha256": "7534896466dfe21b9c4e5ca257209070ea447e3e95d44111a3e6b75dd4b408ed"
+    },
+    {
+      "path": "dist/js/ui/icons.js",
+      "bytes": 6229,
+      "sha256": "0e1a1292ee21f1710b00158f7da2d7acd0beca16971ced8587ca80608f84c2cb"
+    },
+    {
+      "path": "dist/js/ui/panels.js",
+      "bytes": 10139,
+      "sha256": "900d63f749828fabd203e7783ac036ea055bb8c5f5a7a496141f287fe590f09c"
+    },
+    {
+      "path": "dist/js/world/circle.js",
+      "bytes": 24368,
+      "sha256": "1957ac1c2009c74f3f2ede61e2dfb46aece9b1ff3ba160819d31407623a2accf"
+    },
+    {
+      "path": "dist/js/world/districts.js",
+      "bytes": 5512,
+      "sha256": "c3813b8303d4f431f8d7d1a95b1a3f8942af8279a3ab7696d5fc51ec0474abb2"
+    },
+    {
+      "path": "dist/js/world/downtown-line.js",
+      "bytes": 15794,
+      "sha256": "f9e89ceaf6a625572b4208f9f8e3e058081d2f3b4c0b8b199b8fbe0f9d5d2574"
+    },
+    {
+      "path": "dist/js/world/home.js",
+      "bytes": 5856,
+      "sha256": "c58f530e293cd33b7b2929ad0a4e155c1bfe0175fe275d1263745fa9020a2698"
+    },
+    {
+      "path": "dist/js/world/journey.js",
+      "bytes": 11744,
+      "sha256": "dda5996e995b8afd63e753397caf04081bc278ef35e70d33b24ec05e16dbe796"
+    },
+    {
+      "path": "dist/js/world/nel.js",
+      "bytes": 2248,
+      "sha256": "da5ebde29102cf6ea25f09f4ea4f21cd46f5a312fc63afdc620cdc575a85f728"
+    },
+    {
+      "path": "dist/js/world/network.js",
+      "bytes": 15105,
+      "sha256": "90c7c912b66213fe0e6fdf150229a81c2bd6a901a9cf0b6726a0287f61067eb5"
+    },
+    {
+      "path": "docs/ART_METADATA_v30.10.1.json",
+      "bytes": 2840,
+      "sha256": "6c68091331334a274809e54eac286c4ec5830a3f607a846cadc55d26ea783a14"
+    },
+    {
+      "path": "docs/ART_METADATA_v30.10.json",
+      "bytes": 3497,
+      "sha256": "6bb22866f65405fe8e2929ac8f88ca0ff3a4854e72ff22bccef1ef3be24dd6d7"
+    },
+    {
+      "path": "docs/ART_METADATA_v30.11.1.json",
+      "bytes": 1949,
+      "sha256": "d5180146b1899a40c6f52e14fbfbf0935f717ace4606cc07db83ecdba3f2c015"
+    },
+    {
+      "path": "docs/ART_METADATA_v30.11.2.json",
+      "bytes": 3335,
+      "sha256": "8ee1e034a7d79eb27adfa3e5d6a261b006b3e39962bf96c1d47eff1c84bf7d83"
+    },
+    {
+      "path": "docs/ART_METADATA_v30.11.json",
+      "bytes": 1311,
+      "sha256": "ae0c16d1f7391f251e113a229cb1db68e9bd84e9d01ea0d448d3ddf553989f62"
+    },
+    {
+      "path": "docs/ART_METADATA_v30.12.1.json",
+      "bytes": 3038,
+      "sha256": "f44bfd79af3ec6a3155260c09ce4b0b31af9e02af5179186f1f86b66c428c8ef"
+    },
+    {
+      "path": "docs/ART_METADATA_v30.12.json",
+      "bytes": 4614,
+      "sha256": "527903c9ef5dbf7a43bab59dd0b69a9d3adc01f6b2031579d3267b3017198b30"
+    },
+    {
+      "path": "docs/ART_METADATA_v30.13.1.json",
+      "bytes": 2504,
+      "sha256": "ec8d1584cdff01fa592cf15291f6e52831a49b186674c9364eabadd929bcd1a6"
+    },
+    {
+      "path": "docs/ART_METADATA_v30.13.2.json",
+      "bytes": 647,
+      "sha256": "e06889d9fa527183b7ae7f95865333bbe078cc6e1c092e4657eddd63e88aa489"
+    },
+    {
+      "path": "docs/ART_METADATA_v30.13.json",
+      "bytes": 4174,
+      "sha256": "bcbd4d1a1fa12454e32a02402eab192a0722d9d4e044ccca9a8f4a03469cd304"
+    },
+    {
+      "path": "docs/ART_METADATA_v30.5.json",
+      "bytes": 1635,
+      "sha256": "38d10bcc64f655cae2249084ac62f25b6d4e2e9660882d7ed5975b377f8092a2"
+    },
+    {
+      "path": "docs/ART_METADATA_v30.6.json",
+      "bytes": 2751,
+      "sha256": "1f21c25da8a8e584cc47b71d9a9a2777b6effa6cd4b2b7f5dae34c61bdc24e1b"
+    },
+    {
+      "path": "docs/ART_METADATA_v30.7.1.json",
+      "bytes": 991,
+      "sha256": "82a10ba558e7babf131c6fe36086dd64b1174624995cffe9013dc1083285c5d6"
+    },
+    {
+      "path": "docs/ART_METADATA_v30.8-preview.json",
+      "bytes": 1630,
+      "sha256": "5a896c613d7621e37db83a04d6ebb0b7753fc6696194ba06c8e3d1bcc6988e96"
+    },
+    {
+      "path": "docs/ART_METADATA_v30.8.json",
+      "bytes": 3056,
+      "sha256": "adb3fb9fa44c24f08cd6887974ada615ac1ef8402609076e3926e9e84ca8cb50"
+    },
+    {
+      "path": "docs/ART_METADATA_v30.9.json",
+      "bytes": 3342,
+      "sha256": "9f60791d344dd986d8808d0e40ac75e8127062d95cbafaaa55f8144044d128ee"
+    },
+    {
+      "path": "docs/ASSET_MANIFEST_v28.1.csv",
+      "bytes": 37344,
+      "sha256": "90f9942942f1db2fa103b101deb58b66697a26362fd13667770ddbc5fb3c0f67"
+    },
+    {
+      "path": "docs/ASSET_MANIFEST_v28.3.csv",
+      "bytes": 30852,
+      "sha256": "2c9e17f2c9c4515807f6d75d33e2b2df398ac8907ab0bce80f008dc1958467a1"
+    },
+    {
+      "path": "docs/CCL_BACKGROUND_DIMENSIONS_v30.3.json",
+      "bytes": 1310,
+      "sha256": "25c2668832cce2be293148935465358fec75ec7daaa934a88abdfac39a3c3026"
+    },
+    {
+      "path": "docs/CCL_BACKGROUND_STANDARD.md",
+      "bytes": 7934,
+      "sha256": "256b467755ba8d8b17a975e93adb10ef912a746ba8d41d0f7fbcebac1c7e93a5"
+    },
+    {
+      "path": "docs/CLASS_BALANCE_v32.1.json",
+      "bytes": 45701,
+      "sha256": "df9bb4362ad97598558075bb4b5c01d88349209347f02335558b27e5f3cd15a0"
+    },
+    {
+      "path": "docs/CLASS_BALANCE_v32.2.json",
+      "bytes": 45376,
+      "sha256": "a50dd3f7f48ae0854f4be3fad68ff600d1257479d09a32301f014d70cac9870d"
+    },
+    {
+      "path": "docs/COMBAT_BALANCE_v31.3.json",
+      "bytes": 26730,
+      "sha256": "5c0e13ccf6cbdd09142a14d117ccc884c429063714453f30c72850be03e48ca0"
+    },
+    {
+      "path": "docs/DTL_DESIGN_v31.0.json",
+      "bytes": 15638,
+      "sha256": "fa84ffa34a9f8470f10df9e3960a53d8d960686f4349d0f194779b0ee2d1b0ff"
+    },
+    {
+      "path": "docs/GEAR_BENCHMARK_v32.4.json",
+      "bytes": 29560,
+      "sha256": "b32dd6d7293fa9d8fb9a707ded262e1bbc10462abd17f72f07c270c12c54be86"
+    },
+    {
+      "path": "docs/HANDOVER_v31.3.md",
+      "bytes": 1858,
+      "sha256": "8dafeb21fd9e67d630be83e01b89103f7621a89237c2aa761f8912116b745fc1"
+    },
+    {
+      "path": "docs/HANDOVER_v32.1.md",
+      "bytes": 1835,
+      "sha256": "26ab93edb8f7e6b250bc2485ac933adb92570d67fad1e1ed6938cb2f67eb4458"
+    },
+    {
+      "path": "docs/HANDOVER_v32.2.md",
+      "bytes": 1971,
+      "sha256": "1841e6ae346cbae57baa15b3c9ce476f97d7fdcbf752e7411636ac60d046cf69"
+    },
+    {
+      "path": "docs/HANDOVER_v32.3.md",
+      "bytes": 1889,
+      "sha256": "aa93d414e00dba3bddd452f5ae3a50ee34c1c6c820966ca6d8ae1ac30f4b3093"
+    },
+    {
+      "path": "docs/HANDOVER_v32.4.1.md",
+      "bytes": 1001,
+      "sha256": "867db82fa87ed0114439328c26cef5ce594cb077d898bcebc5b1a1b5372cba40"
+    },
+    {
+      "path": "docs/HANDOVER_v32.4.2.md",
+      "bytes": 1386,
+      "sha256": "27993963ddf855db2a0066d1e7e49de91df8cf6b04afc4cf540d21d4978d3875"
+    },
+    {
+      "path": "docs/HANDOVER_v32.4.3.md",
+      "bytes": 981,
+      "sha256": "cc5e9297408be3c6a7910038e838c8b33d37383bc47cb2307bbb0a24ac239c4b"
+    },
+    {
+      "path": "docs/HANDOVER_v32.4.4.md",
+      "bytes": 1386,
+      "sha256": "a9dcfffd9582663e86f6786e2e86e329e6097d115cc6487a44a96b5f8fc6faf0"
+    },
+    {
+      "path": "docs/HANDOVER_v32.4.md",
+      "bytes": 4206,
+      "sha256": "33f9a626aba2ad6b03bde6c1cf085aeac7dac048aa80d509ce63ecbfeb2b3409"
+    },
+    {
+      "path": "docs/HANDOVER_v32.md",
+      "bytes": 1405,
+      "sha256": "d55504a00838226cc3c7f5d560df6c2134c27327854c52e031ef3067430ee731"
+    },
+    {
+      "path": "docs/LOCAL_SAVE_UPDATE.md",
+      "bytes": 4080,
+      "sha256": "ab5b707c3746d1bd1a5f5e53062e7a4ce5427c6dafeab7e3d0fb22323bf457bd"
+    },
+    {
+      "path": "docs/MANIFEST_v27.2.json",
+      "bytes": 4652,
+      "sha256": "24115cd49773f889388d1f4236b90e8b2011eed185a62e3179bf04b7a0b81313"
+    },
+    {
+      "path": "docs/MANIFEST_v28.1.json",
+      "bytes": 59218,
+      "sha256": "bd15ddd00b1531c38e1480749cdef9d5d13e7bd5e8562940e9a97770777dafe6"
+    },
+    {
+      "path": "docs/MANIFEST_v28.2.json",
+      "bytes": 60190,
+      "sha256": "c9ef85beff6f865766900e9cd49905a076b7edc9ad1e596bd157d3c0b22b1bfb"
+    },
+    {
+      "path": "docs/MANIFEST_v28.3.json",
+      "bytes": 61339,
+      "sha256": "46cd27cc5bffe657120df1f6dfc4462d3bade665fcba29cac6dcdb0620041218"
+    },
+    {
+      "path": "docs/MANIFEST_v28.4.json",
+      "bytes": 62310,
+      "sha256": "1ce33aaa228f881fe5a52d2fa5f3ed6ccd39a9e58b63bbc03c594f63bb53a0b8"
+    },
+    {
+      "path": "docs/MANIFEST_v28.json",
+      "bytes": 3009,
+      "sha256": "cc1e2c0c3c1caa114f30cf390f5d36cc903aa0ca1640f9f886c04134d7de67e3"
+    },
+    {
+      "path": "docs/MANIFEST_v29.1.json",
+      "bytes": 63932,
+      "sha256": "e498026bf2a0c00e50d04d44e752cdf6b1c9482b2096e424c95bc508a438f134"
+    },
+    {
+      "path": "docs/MANIFEST_v29.json",
+      "bytes": 63117,
+      "sha256": "e4ae3bd5d40261ff0bfdcbe0e06d5847d8b0cd07532452e925a4067885464f72"
+    },
+    {
+      "path": "docs/MANIFEST_v30.0.json",
+      "bytes": 57312,
+      "sha256": "90b5c4a0135a1b65582d1c432d6947c86be2b9ef493218febe2d88a683ba413e"
+    },
+    {
+      "path": "docs/MANIFEST_v30.1.json",
+      "bytes": 62986,
+      "sha256": "6dc49597a21db09347bcbda4ad74bf2f871f4fdeeda5a26d4ebeed82c92889a1"
+    },
+    {
+      "path": "docs/MANIFEST_v30.10.1.json",
+      "bytes": 84812,
+      "sha256": "175831495da3e90103f1c1b74762a82772899f5cc1444784c28127ffa27f12b4"
+    },
+    {
+      "path": "docs/MANIFEST_v30.10.json",
+      "bytes": 83647,
+      "sha256": "6d3f1afd8db81c36eed2bf19805b9b509ce1f50bdbf91a5b983c5cdad4b13abe"
+    },
+    {
+      "path": "docs/MANIFEST_v30.11.1.json",
+      "bytes": 86809,
+      "sha256": "5b9fa02ba4ad14c887ed133d7f0b89883e0501cf896aeb12df2672a17d106571"
+    },
+    {
+      "path": "docs/MANIFEST_v30.11.2.json",
+      "bytes": 87984,
+      "sha256": "2ca3213f86a64c991ca78bf4b69a8bceedf16709cf219304b500ca6387c714db"
+    },
+    {
+      "path": "docs/MANIFEST_v30.12.1.json",
+      "bytes": 96389,
+      "sha256": "54463bd2aec3493f5bb49f8fb0bf39c0652a0c21517fdb8e5b34b3d68bdcc9a3"
+    },
+    {
+      "path": "docs/MANIFEST_v30.12.json",
+      "bytes": 95220,
+      "sha256": "a4191feded442351147fedae2a0d2c31e240bcd33f38e3f5b2779e55092aedbb"
+    },
+    {
+      "path": "docs/MANIFEST_v30.13.1.json",
+      "bytes": 104115,
+      "sha256": "d96f46b81b8c5e0793bc2217e8e75e24c6002bf3652982fb297c38f58a38b28a"
+    },
+    {
+      "path": "docs/MANIFEST_v30.13.2.json",
+      "bytes": 105106,
+      "sha256": "0a9a59aed2ab0b646798e976666cb32894f4cac5ebb8f87dd5bd72955c064e6b"
+    },
+    {
+      "path": "docs/MANIFEST_v30.13.json",
+      "bytes": 103608,
+      "sha256": "e39c6d7f848a18fa36571eb06c24024580f13707fb95da0ae3700d01c5354d4b"
+    },
+    {
+      "path": "docs/MANIFEST_v30.2.json",
+      "bytes": 67818,
+      "sha256": "dc7cd13c73ed77b6f180f2f9c310ae030e4564b376647c8a9cffa1e0f973042b"
+    },
+    {
+      "path": "docs/MANIFEST_v30.3.json",
+      "bytes": 69357,
+      "sha256": "a5042b9d13e1448b5fa8959df566df08f4914918146ad04b9f79d7535c223b54"
+    },
+    {
+      "path": "docs/MANIFEST_v30.4.1.json",
+      "bytes": 71323,
+      "sha256": "64fc378a562b7b462263204ec8ea73c32b074faf69c204760573dfe92dbfa2d8"
+    },
+    {
+      "path": "docs/MANIFEST_v30.4.2.json",
+      "bytes": 72155,
+      "sha256": "0c87bb1dc930ab6dff6cff19ec336dbb31602ed4ee83375d1ab009e446c73cfa"
+    },
+    {
+      "path": "docs/MANIFEST_v30.4.3.json",
+      "bytes": 73170,
+      "sha256": "c0f280df4262f240d27f4aa77130f9ba5b1ae1057c176eb366d08bb74ef5b824"
+    },
+    {
+      "path": "docs/MANIFEST_v30.4.json",
+      "bytes": 70503,
+      "sha256": "37a6dcec7914c9ea79466f5f6652297efa2d9acb1ba3dd13e12960aa9dc05c77"
+    },
+    {
+      "path": "docs/MANIFEST_v30.5.json",
+      "bytes": 74838,
+      "sha256": "e4fe2435891cd0f01a06f38b2c62cd488983bd94a210377af0df11462101e6bf"
+    },
+    {
+      "path": "docs/MANIFEST_v30.6.json",
+      "bytes": 76315,
+      "sha256": "fcbce49185ffee464356cfb442dc972de53fa55ef83e69e348f0053ecd8cdfbf"
+    },
+    {
+      "path": "docs/MANIFEST_v30.7.1.json",
+      "bytes": 77805,
+      "sha256": "e21165d447c7668ab0731071c277db7722674a747f5befdb4f24cab15409a701"
+    },
+    {
+      "path": "docs/MANIFEST_v30.8-preview.json",
+      "bytes": 79345,
+      "sha256": "08d38c50c79a88533d0dd145715188cc8a9af73532d43910de91f2d8788c601a"
+    },
+    {
+      "path": "docs/MANIFEST_v30.8.json",
+      "bytes": 80509,
+      "sha256": "308a34c92e45d0f366b411a0157ed09832cf6b95e738d6b58f414073fc5834d4"
+    },
+    {
+      "path": "docs/MANIFEST_v30.9.json",
+      "bytes": 81994,
+      "sha256": "6a7402e30e2c4ddbf3b5a156f89be80f60288ecc2ddd24097130d487d6e20c52"
+    },
+    {
+      "path": "docs/MANIFEST_v31.0.json",
+      "bytes": 120251,
+      "sha256": "da9d3d5b92e0e63901cfd709592ed3a4e058fb54af575ee349f84d270412970c"
+    },
+    {
+      "path": "docs/MANIFEST_v31.1.json",
+      "bytes": 121076,
+      "sha256": "fe039b3b011431be2b01cea8345b065d432f40be731eb083e00cd7464fe55a96"
+    },
+    {
+      "path": "docs/MANIFEST_v31.2.json",
+      "bytes": 122415,
+      "sha256": "f71e3610278582c4962573fe8ba8a714be0b81781c9241bd26dbf541999c5753"
+    },
+    {
+      "path": "docs/MANIFEST_v31.3.json",
+      "bytes": 123880,
+      "sha256": "672f602a4bc5a79b9a805735466b2db0fdaeddbd59cc725f6cdb5a8d5355473e"
+    },
+    {
+      "path": "docs/MANIFEST_v32.1.json",
+      "bytes": 125652,
+      "sha256": "ea5906a13ae3c2d1db3049aed5e6137a1ac8fca861cd41f03062c14ae6b49963"
+    },
+    {
+      "path": "docs/MANIFEST_v32.2.json",
+      "bytes": 126460,
+      "sha256": "f8dd8186b70faa233537e2148cfd4c46fbbcf7024dbff367b0cc6283c41ffd0f"
+    },
+    {
+      "path": "docs/MANIFEST_v32.3.json",
+      "bytes": 127267,
+      "sha256": "bceb0aacd735f67f8e5b3b777d37761e7bddfa330a8565acc7285a5646624e65"
+    },
+    {
+      "path": "docs/MANIFEST_v32.4.1.json",
+      "bytes": 129059,
+      "sha256": "3a3c3d92a0774fce3d22ff58c22f439f09910cc06595e0bda339c65de551f893"
+    },
+    {
+      "path": "docs/MANIFEST_v32.4.2.json",
+      "bytes": 129542,
+      "sha256": "3442cd437a18efd4f1ba000408b6f369c6af1e584a55edbbd9c76934ad394736"
+    },
+    {
+      "path": "docs/MANIFEST_v32.4.3.json",
+      "bytes": 130024,
+      "sha256": "b376f1ef31ab4c673c1ee38e72d245e62a033f5d4581574d81b8f5b2f77f0014"
+    },
+    {
+      "path": "docs/MANIFEST_v32.4.json",
+      "bytes": 128410,
+      "sha256": "1f671fd9b77678d116e51582b4cd2af412faa809d488a6d435ebfdc0234cefdc"
+    },
+    {
+      "path": "docs/MANIFEST_v32.json",
+      "bytes": 124680,
+      "sha256": "0e101542f3468b012d6ed4f43ed15a80101259f3ec236fde17b19a36427e35b8"
+    },
+    {
+      "path": "docs/MAP_BASELINE_v30.11.2.json",
+      "bytes": 211118,
+      "sha256": "20c95ac617a6dc0551d02dd637a3af9d9bdfb8af4bccfa833908aed218fb9f1b"
+    },
+    {
+      "path": "docs/MAP_BASELINE_v30.12.1.json",
+      "bytes": 590358,
+      "sha256": "0c17531064b6d8474657727edaaa0a80ef77b95501c3f05ba7f813c779b1cca0"
+    },
+    {
+      "path": "docs/MAP_BASELINE_v30.13.2.json",
+      "bytes": 733046,
+      "sha256": "0a86da3b59ed68e800ce32244302aaac178346501b75cdc2a2ab7e0bf04bb65e"
+    },
+    {
+      "path": "docs/MAP_BASELINE_v30.3.json",
+      "bytes": 7121,
+      "sha256": "06661f6da53984b7678e8ef0181f8d952a88196899932de757fc09f9d0b56148"
+    },
+    {
+      "path": "docs/MAP_BASELINE_v30.4.3.json",
+      "bytes": 462298,
+      "sha256": "85ee56ff6e72470a4833d4900d6ea4276aec23193219c26ace8818d4a0a01231"
+    },
+    {
+      "path": "docs/MAP_BASELINE_v30.5.json",
+      "bytes": 462880,
+      "sha256": "26bf283884375a6426bfd6052fd73fc525f430fc1b2b85a25029c13baae284bf"
+    },
+    {
+      "path": "docs/MAP_BASELINE_v30.6.json",
+      "bytes": 464278,
+      "sha256": "06ce87c72da7f754cc1621490476c85a01dd0523d41d5875165058894624332b"
+    },
+    {
+      "path": "docs/MAP_BASELINE_v30.7.1.json",
+      "bytes": 466301,
+      "sha256": "9983f0b00c8bdfd2bbbbed2e15fcbf111c214188b9f54c2aaf88bb827d8a3211"
+    },
+    {
+      "path": "docs/MAP_BASELINE_v30.8.json",
+      "bytes": 466698,
+      "sha256": "e0b62ddf8a12ed88f42ee29e56f1af26edc6015be61b22e4ddddca54498d0ed3"
+    },
+    {
+      "path": "docs/MAP_BASELINE_v30.9.json",
+      "bytes": 467176,
+      "sha256": "f1fe9ea25aaedaa9f32a7d1f82ab1219b9c4fe88b41ef975f15d4b064eb90ff8"
+    },
+    {
+      "path": "docs/MAP_LAYOUT_HASHES_v31.2.json",
+      "bytes": 4477,
+      "sha256": "1fd32ec3986d24887137075f2127a1e7ad0fcce8e9570aea618f9efb4a7c50ab"
+    },
+    {
+      "path": "docs/Master_Map_Revamp_Spec_v30.10.1.md",
+      "bytes": 16488,
+      "sha256": "4ee50f2a141aec165d593a5a26e5ca700fdb6f38703b17a1d9705f5200ec0c6b"
+    },
+    {
+      "path": "docs/Master_Map_Revamp_Spec_v30.10.md",
+      "bytes": 15727,
+      "sha256": "c811bf97ec9e21188360cbb1b3916c2b3b4f1cec241fc54c26f0946ab694efc8"
+    },
+    {
+      "path": "docs/Master_Map_Revamp_Spec_v30.11.1.md",
+      "bytes": 17831,
+      "sha256": "0afa620c88352f35574effe52ad9f1a86d36df4c54a03cbf5e0a4b29cb273ce0"
+    },
+    {
+      "path": "docs/Master_Map_Revamp_Spec_v30.11.2.md",
+      "bytes": 19526,
+      "sha256": "02162cbc658e71547a7590500aa16d5e9ec81e938b41b6961ac111fbeb9b0131"
+    },
+    {
+      "path": "docs/Master_Map_Revamp_Spec_v30.11.md",
+      "bytes": 1339,
+      "sha256": "88c2c3de3de40352d261a7e0b19fac79e6b9ab052773a9aff2854374bff5cf7f"
+    },
+    {
+      "path": "docs/Master_Map_Revamp_Spec_v30.12.1.md",
+      "bytes": 23271,
+      "sha256": "1e98b1651211949510eeafa28a2693d879f0d2d1cecc241ad2757a5a375142d9"
+    },
+    {
+      "path": "docs/Master_Map_Revamp_Spec_v30.12.md",
+      "bytes": 21655,
+      "sha256": "372d608ee1adcc76c256590b94d46a5ffbe0e19a957bd4bbd66afdcf191e9fee"
+    },
+    {
+      "path": "docs/Master_Map_Revamp_Spec_v30.13.md",
+      "bytes": 30178,
+      "sha256": "5868c57b94e9801f0c417bc9c7250d57a109b4a48c5fade6f01148546fbe2b4e"
+    },
+    {
+      "path": "docs/Master_Map_Revamp_Spec_v30.4.3.md",
+      "bytes": 14421,
+      "sha256": "2f1e3a6392b846f33f8d864065364e71a08e9a169123dc2e720b0275a26cb490"
+    },
+    {
+      "path": "docs/Master_Map_Revamp_Spec_v30.5.md",
+      "bytes": 14724,
+      "sha256": "84d57f39f5fa90128f5f0dc99c3c7c23d262220333c54312e5280169468c1747"
+    },
+    {
+      "path": "docs/Master_Map_Revamp_Spec_v30.6.md",
+      "bytes": 14757,
+      "sha256": "2f5e76c31741bc4bc2b9b8f12537e0b1ae1ee37d40872023acc8a17407570769"
+    },
+    {
+      "path": "docs/Master_Map_Revamp_Spec_v30.7.1.md",
+      "bytes": 14647,
+      "sha256": "a7d79a39fa837f09172b444caaafcb4a6ac11203eb979579a80519594eab7285"
+    },
+    {
+      "path": "docs/Master_Map_Revamp_Spec_v30.8-preview.md",
+      "bytes": 14925,
+      "sha256": "030623fed06e9d684847d013ef9f5c2713f68c4382370b462ca8d1137bf155c9"
+    },
+    {
+      "path": "docs/Master_Map_Revamp_Spec_v30.8.md",
+      "bytes": 15258,
+      "sha256": "b5fa02c0aa67eace5e3e7249932a3ec9a3c45227328c94ddd4f2ecebe7096edd"
+    },
+    {
+      "path": "docs/Master_Map_Revamp_Spec_v30.9.md",
+      "bytes": 15805,
+      "sha256": "6e3c487eead78105d9db388b4ede8c0984eb696f60a11552af438b65ec6184f3"
+    },
+    {
+      "path": "docs/PANORAMA_COMPRESSION_v28.3.csv",
+      "bytes": 7275,
+      "sha256": "adefa35798a59a2e5fea4cf257e59c00596581323ffc58065c05cdcf775c5b6d"
+    },
+    {
+      "path": "docs/PATH_MIGRATION_v28.1.json",
+      "bytes": 41751,
+      "sha256": "24f48a4d7cf421f8f851ff2af32db7c737a74efaa5b6032ba734459e64d09ab6"
+    },
+    {
+      "path": "docs/PenPen_RPG_Master_Map_Generation_Spec.md",
+      "bytes": 7223,
+      "sha256": "367dd8a4fca7d1d29848939703ac38cdafbeaebe0ca74812aa74d32ff0a87796"
+    },
+    {
+      "path": "docs/PenPen_RPG_v27.2_Handover.md",
+      "bytes": 9059,
+      "sha256": "262e09b6deaad3064e37f13f821515571b40dcca4e070a8183be42c6cce3207e"
+    },
+    {
+      "path": "docs/PenPen_RPG_v27.3_Handover.md",
+      "bytes": 3021,
+      "sha256": "e9037b7853e81c5587419dc489c6a3930b72cbb6983e5a6f94348f4d4fcef1d8"
+    },
+    {
+      "path": "docs/PenPen_RPG_v28.1_Handover.md",
+      "bytes": 1810,
+      "sha256": "ca9edb56e6bc31202bb587f7893ab08585c244d2c65aab4d9a1346e9aae83665"
+    },
+    {
+      "path": "docs/PenPen_RPG_v28.2_Handover.md",
+      "bytes": 3270,
+      "sha256": "6a0c14f5d13268a73a600922eaec6d942dfd7e10c0778dd86e717b9475484efa"
+    },
+    {
+      "path": "docs/PenPen_RPG_v28.3_Handover.md",
+      "bytes": 3308,
+      "sha256": "607d6fae5f34e1a16de82413b93dd6c066f15eeb91cc0939a154bc7d130abfa5"
+    },
+    {
+      "path": "docs/PenPen_RPG_v28.4_Handover.md",
+      "bytes": 3224,
+      "sha256": "877a40212a843c2a047e6e4c9b9b43d987604bc5c315c4b6aba4769de1a9df88"
+    },
+    {
+      "path": "docs/PenPen_RPG_v28_Handover.md",
+      "bytes": 1606,
+      "sha256": "0cba1c4506ddcdc16b1a16c713d434fd91783111f507a0c30cf3fbb4d7280180"
+    },
+    {
+      "path": "docs/PenPen_RPG_v29.1_Handover.md",
+      "bytes": 3249,
+      "sha256": "b973d7e11274798fb8dea5d8d09d97309a7aed7e371a6842c0739f3057cf023d"
+    },
+    {
+      "path": "docs/PenPen_RPG_v29_Handover.md",
+      "bytes": 5232,
+      "sha256": "e91c850c93af5c2c8da100c00ef675385596ef392c434805c13be76804dcafe6"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.0_Handover.md",
+      "bytes": 10939,
+      "sha256": "c6256126ab2ec1dd861bae0f19279dae7e0beda4074d6c3b1cc3939ae01ee20f"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.10.1_Handover.md",
+      "bytes": 3133,
+      "sha256": "bbd155c92f2c242f82b04e354fcf74857293ea062ff20813edd3990abb6c9ee1"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.10_Handover.md",
+      "bytes": 2977,
+      "sha256": "fddf1538282d5a8ae777bbc46d0b87ac51ee70c79c1242ef9084998d125244fa"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.11.1_Handover.md",
+      "bytes": 1223,
+      "sha256": "e00288de5c89ddeda5cdb25ee003b47088a21d38cd081e69a7beab9d19dfb4eb"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.11.2_Handover.md",
+      "bytes": 1610,
+      "sha256": "e71e0dc6769aed74ff8c1fa32f6bef65bed43990e062043ad1ab7e8e7ad00d10"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.11_Handover.md",
+      "bytes": 2634,
+      "sha256": "1a8f5ba6554db639b076e6ecb657e0e358aff0ef83ba59f59fd0caf3670616ac"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.12.1_Handover.md",
+      "bytes": 2118,
+      "sha256": "f7ae54ee6cee7f455c35af8e2f2750cbd0ad0029886e9c648f8a477f6cf37889"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.12_Handover.md",
+      "bytes": 5960,
+      "sha256": "4bd4cf5f0bab47fd23cf2396abde2d5a4bef3f93ba61ba80da6f63c4a9049610"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.13.2_Handover.md",
+      "bytes": 1284,
+      "sha256": "98fbb1c97d354759984ead8f0bfb2684e90b2483edf4dca5aed7bc889b691ef2"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.13_Handover.md",
+      "bytes": 7518,
+      "sha256": "eba0c9bb35e2020dbbd0ef8e7b3079eb1d3a63505f05a3dd5e8e5cf008956f79"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.1_Handover.md",
+      "bytes": 6248,
+      "sha256": "939ade64514a23cd9b8ddc4feff7f269af600895ec82cc4fae1bcc6034c044c4"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.2_Handover.md",
+      "bytes": 6247,
+      "sha256": "91d7bcde65c756f3cf5bb6c21ac4e31be9a686e216e86b6b4421634508646f21"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.3_Handover.md",
+      "bytes": 717,
+      "sha256": "1b69af24807c7ac9d8eeda27cdcf526513753d84b2f5a88a0038eb861cbfca94"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.4.1_Handover.md",
+      "bytes": 1258,
+      "sha256": "b75e32dcf57db87d66a229046654be2664815e7cb0bec5b3bb78853051dfeb5f"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.4.2_Handover.md",
+      "bytes": 1373,
+      "sha256": "cdcc62768e662fd498c386398a210abbef66026d3c63853955e9be46a1bf7be6"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.4.3_Handover.md",
+      "bytes": 1503,
+      "sha256": "ff50a80e781c454654791c10e7eadd774e29c9a0636002bc2d512b51edeaa613"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.4_Handover.md",
+      "bytes": 3602,
+      "sha256": "e181267e7feb6869bc7b2cd307b0325474e8ede40f144498851be9622bf4e705"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.5_Handover.md",
+      "bytes": 6415,
+      "sha256": "9d4e93517bf03bdba874068335238ac23c32b4c485dcdf822877d34f717216ce"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.6_Handover.md",
+      "bytes": 2803,
+      "sha256": "04d938e912237a1d64e7fbbd90f1161ae433d425f943a04a018481bb7258bec6"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.7.1_Handover.md",
+      "bytes": 2063,
+      "sha256": "28cd895cda27de91148bf78f3f298754d6379ec054f20d6cce7feaaec10fda9c"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.8-preview_Handover.md",
+      "bytes": 5819,
+      "sha256": "c789d164cf5d35a69c3c3128d35a222e753baf34b794b10553c52771aa6ed093"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.8_Handover.md",
+      "bytes": 3041,
+      "sha256": "3837f01846b161e9ad1ba765638e6036a37b4f52b5111f3cb6a26323cd3186af"
+    },
+    {
+      "path": "docs/PenPen_RPG_v30.9_Handover.md",
+      "bytes": 5234,
+      "sha256": "3150bf73e9d18eab98d0ea2474e3f50432bec4a1a5fe13ec202e6d9ca92aa81d"
+    },
+    {
+      "path": "docs/PenPen_RPG_v31.0_Handover.md",
+      "bytes": 5289,
+      "sha256": "0cfdc4cefe6904b69018bee15d9fbbe42f600c5268abd320336c84d2a3568237"
+    },
+    {
+      "path": "docs/PenPen_RPG_v31.1_Handover.md",
+      "bytes": 2304,
+      "sha256": "76dbc6a950510709d6260ed62d2b6f4ae6aed527236540a4a7939c3fae7ba5f8"
+    },
+    {
+      "path": "docs/PenPen_RPG_v31.2_Handover.md",
+      "bytes": 3056,
+      "sha256": "502a179fc01d64c10e3157c31939edbb563542ef6561e6c6938da1ed9969deaf"
+    },
+    {
+      "path": "docs/RUNTIME_BASELINE_v30.11.json",
+      "bytes": 48640,
+      "sha256": "7cd71afe41de835f068550dcbff2a75ee3ba51483a47465a8025b403729e69c7"
+    },
+    {
+      "path": "docs/SECTOR4_DESIGN_v30.12.json",
+      "bytes": 8138,
+      "sha256": "f96e81514dfa2fb3b423dcc94c7de5bc5d9b5be53c89699ff5765e32cce9e01c"
+    },
+    {
+      "path": "docs/SECTOR5_DESIGN_v30.13.json",
+      "bytes": 8418,
+      "sha256": "e26a76163500b37eb427745fe84b6eaeae6553b1931ab01a41224b15f4640e49"
+    },
+    {
+      "path": "docs/SKILL_BASELINE_v31.3.json",
+      "bytes": 26600,
+      "sha256": "e5cce1de07af12934b36ec394bf74ea26e7002e8f6de708c756cb1c99a9459a0"
+    },
+    {
+      "path": "docs/SUPERSEDED_TESTS_v31.3.md",
+      "bytes": 5986,
+      "sha256": "4072001cddaa5e903b373b60c8cd8411c5ac08c9530f588da2f146b70b5d555a"
+    },
+    {
+      "path": "docs/TEST_REPORT_v27.2.md",
+      "bytes": 10350,
+      "sha256": "cea5d9b03f5f09806ed1785fa4a9bab3874948bddefc9b01933681bd21285332"
+    },
+    {
+      "path": "docs/TEST_REPORT_v27.3.md",
+      "bytes": 4874,
+      "sha256": "592f253265ad08e1fe8c955dace76c6e7d4d8595c8ce659c3d68daddf42e45c8"
+    },
+    {
+      "path": "docs/TEST_REPORT_v28.1.md",
+      "bytes": 2192,
+      "sha256": "389a89f7e0c098b629716a4b8f9862f90f3abdcc0070b1448dcd77f6ae368b78"
+    },
+    {
+      "path": "docs/TEST_REPORT_v28.2.md",
+      "bytes": 1274,
+      "sha256": "d7562828c07592656d78948a43d0aaefba0bf9b5c1b2c6b46c90bd5147a49e7e"
+    },
+    {
+      "path": "docs/TEST_REPORT_v28.3.md",
+      "bytes": 1290,
+      "sha256": "4dc8b94e9dd92c4f3c73d2ec0ecfb51d453c95898463187d7cfd41c391cab2f7"
+    },
+    {
+      "path": "docs/TEST_REPORT_v28.4.md",
+      "bytes": 973,
+      "sha256": "2634e0be62a34e222a36bf849d8ad93e56e471b83c79fb6186ecfd701be4d040"
+    },
+    {
+      "path": "docs/TEST_REPORT_v28.md",
+      "bytes": 5125,
+      "sha256": "57c7e4e7b25dbc0841d08b05e69393b8289897f0a045c5984180db3a1a5bb156"
+    },
+    {
+      "path": "docs/TEST_REPORT_v29.1.md",
+      "bytes": 970,
+      "sha256": "a77ba380a4fbfe202c357e2295392ff86fce6fe9dd7d9291a6a0854ee25f6708"
+    },
+    {
+      "path": "docs/TEST_REPORT_v29.md",
+      "bytes": 1834,
+      "sha256": "6cc6ca2d7bc9623afb888d2934edc301a69ad1884a598ffab5e6263116faef4a"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.0.md",
+      "bytes": 1941,
+      "sha256": "62833a5d69d5fcacd2575d01d23492d8c7bd21f79f4c755769bebe1967b4dd3b"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.1.md",
+      "bytes": 2010,
+      "sha256": "3dbd8b21f37599c3a6c6eb72e5994e1d26772621390d448408bae12dc014a4da"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.10.1.md",
+      "bytes": 683,
+      "sha256": "8564fa1e965aa26a7604ccad144756f9dd63162182e2ec1ff2cb6f4726474da2"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.10.md",
+      "bytes": 2768,
+      "sha256": "93463705535e556c59644fead61c38c0a0a8c752f88a0133a1cc9b90c6f3d81e"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.11.1.md",
+      "bytes": 509,
+      "sha256": "473d441b0277e7e6e7a6664048a78b5664c18fceddfcc893abeddb275ba9925e"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.11.2.md",
+      "bytes": 874,
+      "sha256": "577b3723cc8dbf57ecbddb0614e09b8932f4f29d41d48c32be44818d08b7d2e8"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.11.md",
+      "bytes": 357,
+      "sha256": "18cbdecb92164c10092814966576c377fee7f8ff44c824fc87e97fbe7acf1f82"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.12.1.md",
+      "bytes": 813,
+      "sha256": "bd9a849796a466bdbf18c9180abe9b336e0e9afa48fa62a25e22cb6e60c372c1"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.12.md",
+      "bytes": 731,
+      "sha256": "5450a5f40b8cc102c6e26192b60b12b8cd44b42ef039cefba49805ac6908f969"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.13.2.md",
+      "bytes": 475,
+      "sha256": "c2029d07ef050212ae66a15ed5f8a428d2d35a4b7af7cc0c1db37ff55ecab829"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.13.md",
+      "bytes": 1251,
+      "sha256": "7ca3f1a192215fd66255a4aa4b082aeef6ad3fafdc9ba60405742ff18198a800"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.2.md",
+      "bytes": 1645,
+      "sha256": "fe47541b3ab7f9f0c4f521b28d7194fcc0742cd562bdb93dd8fdbdda2464d415"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.3.md",
+      "bytes": 1075,
+      "sha256": "5b4c706a7ecfed0db7d559522a504e5588936e40d3b6cb7e7a6f3761e7130946"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.4.1.md",
+      "bytes": 647,
+      "sha256": "f7b788ffdcf53c2c256d9b685b9f96f3d36a06458dcbb4442982460222a7ed2a"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.4.2.md",
+      "bytes": 771,
+      "sha256": "e7356f0aa6100d194b2cfc0f29ed7df070c7746eecf39808eef9e63c579af6e7"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.4.3.md",
+      "bytes": 1051,
+      "sha256": "0b77c292426c6b27301780533dbc4b767b74521dc327d88c6d6780ea7a3ce892"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.4.md",
+      "bytes": 1800,
+      "sha256": "401218b86bc0a8923287a5a9575a77a921b2a74de2901045f0d7e3fb6300fa81"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.5.md",
+      "bytes": 683,
+      "sha256": "e279ad0695a8bc00fc08191ccc884e3a4027307bb2657676488c803c5e5a7c91"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.6.md",
+      "bytes": 482,
+      "sha256": "4ff5ef16d0b45c550e03d49f0f159a88f72d2a07dc4e130be12795b35033829d"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.7.1.md",
+      "bytes": 420,
+      "sha256": "5dcc9b89bcd03ccbb49a4208a2ba940b73ba248b117d567571a65f65b3954abb"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.8-preview.md",
+      "bytes": 1252,
+      "sha256": "d8495199d89916c18a65b2ac13c06b0098b9043dee2389488935eb2e37d4c093"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.8.md",
+      "bytes": 657,
+      "sha256": "aae43b1493968d7d06824333200a83966e509f634c77dc20b56b550156607373"
+    },
+    {
+      "path": "docs/TEST_REPORT_v30.9.md",
+      "bytes": 5234,
+      "sha256": "3150bf73e9d18eab98d0ea2474e3f50432bec4a1a5fe13ec202e6d9ca92aa81d"
+    },
+    {
+      "path": "docs/TEST_REPORT_v31.0.md",
+      "bytes": 1003,
+      "sha256": "4ac756bd06d9f96761d1c79fac0699875684d511952f7c0a3ee1a3177a017ed9"
+    },
+    {
+      "path": "docs/TEST_REPORT_v31.1.md",
+      "bytes": 627,
+      "sha256": "816a5218954e6e0afbc955c8bcac614da112e81f58053944b663d780055f2044"
+    },
+    {
+      "path": "docs/TEST_REPORT_v31.2.md",
+      "bytes": 693,
+      "sha256": "53e93dea41746b940e745d2ff98a1b2d54ecb17d26d7dc259ac23c0c21a06872"
+    },
+    {
+      "path": "docs/TEST_REPORT_v31.3.md",
+      "bytes": 1299,
+      "sha256": "583150b8a896cf2374387635862ea859bc773e3f7b975cf648d7527a43214eed"
+    },
+    {
+      "path": "docs/TEST_REPORT_v32.1.md",
+      "bytes": 2057,
+      "sha256": "3cb33444d5406326d6e7bc2fabe9c132c99b678df371dee15577c35d4e741015"
+    },
+    {
+      "path": "docs/TEST_REPORT_v32.2.md",
+      "bytes": 1750,
+      "sha256": "6ecac6c5ca56c302c452ddc125050746e146c030506ee29b143a89a4514a42c4"
+    },
+    {
+      "path": "docs/TEST_REPORT_v32.3.md",
+      "bytes": 1005,
+      "sha256": "20584d729e9d9373228d17cf96d80e63b992dfa45cf1a9ec170ddfa92c0d204b"
+    },
+    {
+      "path": "docs/TEST_REPORT_v32.4.1.md",
+      "bytes": 578,
+      "sha256": "04e4a40b83d5a1612d22b03b227d3f1e70a168682bc9576cc25a774aa87e51d6"
+    },
+    {
+      "path": "docs/TEST_REPORT_v32.4.2.md",
+      "bytes": 903,
+      "sha256": "92f342f48ff8beb533391c5b7e57c235423a71378d39c098f47545c8ddc35739"
+    },
+    {
+      "path": "docs/TEST_REPORT_v32.4.3.md",
+      "bytes": 587,
+      "sha256": "d377c20768fe983b1b1b9deef9dcd9e5dc2a7f58d8980a8fd05b8223d5a7f1d8"
+    },
+    {
+      "path": "docs/TEST_REPORT_v32.4.4.md",
+      "bytes": 723,
+      "sha256": "c6da13e09d9203843686c5b0e8900643c9759198b49d890ad6b312774220a551"
+    },
+    {
+      "path": "docs/TEST_REPORT_v32.4.md",
+      "bytes": 1462,
+      "sha256": "52dc5b3c576305b9018a6955900b9c71193f1120f5faa79342b8fab50ab1e3f3"
+    },
+    {
+      "path": "docs/TEST_REPORT_v32.md",
+      "bytes": 1631,
+      "sha256": "2b79ec830f99f5fb3b023a4d023d5ff5883f721adb171f7f5b981986c324337c"
+    },
+    {
+      "path": "docs/art-reference/punggol-coast-approved.png",
+      "bytes": 2547138,
+      "sha256": "667caaa4a24e0ad7a297edff7bf642f1b40e19fc4af6bc94d91852abcf0ba608"
+    },
+    {
+      "path": "local_server.py",
+      "bytes": 21441,
+      "sha256": "39d7d21408c6dc8c850b44058daff23447ea9953a23ae6f982979fac68541a7e"
+    },
+    {
+      "path": "package.json",
+      "bytes": 127,
+      "sha256": "81cfecfca8d8c025bad9fa9b13a1d84864eb35abcf212523cd178a99ece83c4c"
+    },
+    {
+      "path": "tests/test_v28_2_server.py",
+      "bytes": 5704,
+      "sha256": "c7a1c00653b94f3bd6b76ae2104b7517981b7ad4832c4f3913cfc7ad88f5b6d6"
+    },
+    {
+      "path": "tests/test_v28_4_launcher.py",
+      "bytes": 6052,
+      "sha256": "5b83044ae2558c681cd14abcfb964ba0544507d7deab9b6107541a04541fe465"
+    },
+    {
+      "path": "tests/test_v29_1_migration.py",
+      "bytes": 976,
+      "sha256": "20353ed0fb77120332504c3f19954bd377f17ee593017b6815aa749b30843435"
+    },
+    {
+      "path": "tests/test_v29_migration.py",
+      "bytes": 993,
+      "sha256": "c23aee907fecbe4f2f85c2572939a4c30cc01a50562132aba7a89803e9a8af49"
+    },
+    {
+      "path": "tests/test_v30_10_migration.py",
+      "bytes": 1157,
+      "sha256": "8f8794c8bc3ef84ff7cb3cb7fb6ba175b3ef746037a4e2e9bc6609f134810f17"
+    },
+    {
+      "path": "tests/test_v30_12_sector4.py",
+      "bytes": 1105,
+      "sha256": "ae739b7f6ce7b447b48c9d61bd7c32fc6e3c114dd92fdbe678ed14b073559340"
+    },
+    {
+      "path": "tests/test_v30_13_sector5.py",
+      "bytes": 1104,
+      "sha256": "d293a9d45acaae66f127be1dccae4a25f9e6be89bbdb555ecb58ae001d6a42e0"
+    },
+    {
+      "path": "tests/test_v30_4_migration.py",
+      "bytes": 1075,
+      "sha256": "94343182bf4b2f86da6c9e3373510386849c98bc63267aade8dca8f07a8444c0"
+    },
+    {
+      "path": "tests/test_v30_5_migration.py",
+      "bytes": 1029,
+      "sha256": "9f6a56ba9b09b72130791f731fffab7a179b6695ffd8e1e93310d9489fdd0a28"
+    },
+    {
+      "path": "tests/test_v30_6_migration.py",
+      "bytes": 1060,
+      "sha256": "827cb9af699980f9ea1e13c54dd31001ab7bde70fcba1176116b57a04cf207ad"
+    },
+    {
+      "path": "tests/test_v30_7_1_migration.py",
+      "bytes": 1063,
+      "sha256": "20e53ea9a95a8d56917ae1849ee14e06232133b8cba8d1a9543a6dfe68b266e4"
+    },
+    {
+      "path": "tests/test_v30_8_migration.py",
+      "bytes": 1106,
+      "sha256": "027d560ef9c2858bdfc04dab1c5f1261965972c512588ebc2882aa92f856850d"
+    },
+    {
+      "path": "tests/test_v30_9_migration.py",
+      "bytes": 1131,
+      "sha256": "d3244959f78a14c6c0ba2ab60b605ef424896f6a8391357b9ee1ac2eff5b3d0f"
+    },
+    {
+      "path": "tests/test_v30_migration.py",
+      "bytes": 2894,
+      "sha256": "6f9cea59b03741586f29b74ff71451d426da9aec270b408615f4a6e067280401"
+    },
+    {
+      "path": "tests/test_v31_1_weapon_migration.py",
+      "bytes": 959,
+      "sha256": "e29caf30a061ff1f1bc9b1c1e8b936d5f48b2eba68020c63f1898dbf919c9ffa"
+    },
+    {
+      "path": "tests/test_v31_2_accessories.py",
+      "bytes": 1010,
+      "sha256": "d724dc84a1ed43880512cfc20c23752f696343d589f854c2c920afc397c2ac49"
+    },
+    {
+      "path": "tests/test_v31_3_combat.py",
+      "bytes": 995,
+      "sha256": "75bd4957303fbb67a2aee8f5d823df7a91189f36785b016e7eec6c1fb8be13fc"
+    },
+    {
+      "path": "tests/test_v31_dtl.py",
+      "bytes": 1126,
+      "sha256": "f8755026442a267468245ab573fed89e42931c6574c44de94956d3c42b2033f7"
+    },
+    {
+      "path": "tests/test_v32_3_skill_cap.py",
+      "bytes": 1130,
+      "sha256": "4685bae1314c65b891d1fea3d848d8dc04549cb29f938bfa648b62b76ae3826a"
+    },
+    {
+      "path": "tests/test_v32_4_gear_balance.py",
+      "bytes": 1148,
+      "sha256": "9695b3e0eaf86bf10c6c14268a5bc31891025db3a4deb8acff1cde82eada3864"
+    },
+    {
+      "path": "tests/v27.2-benchmark.mjs",
+      "bytes": 1142,
+      "sha256": "b592b0f68d0b8e1a0fb64733411104c428990d261b82882e8537e3d1c6542bf5"
+    },
+    {
+      "path": "tests/v27.2.test.js",
+      "bytes": 11336,
+      "sha256": "e30ea68e57f9f7fe774d12f40a0bdf743b42b90e1e62201d872dfcd10cd2b15e"
+    },
+    {
+      "path": "tests/v27.3.test.js",
+      "bytes": 4484,
+      "sha256": "0dda6523e4af39bd84da32d5a511316386f06b9e4d0d9ae91cfc37f49b407d7a"
+    },
+    {
+      "path": "tests/v28.1-assets.test.js",
+      "bytes": 4684,
+      "sha256": "13d19c48f2ab15000e2746082e6daaaed70360f698202ca06f830ec2c7237d3c"
+    },
+    {
+      "path": "tests/v28.2-cache.test.js",
+      "bytes": 7244,
+      "sha256": "670e82d23b82ab0a32b3d4b87528b3a089310620f5a2db4616cee720802a5328"
+    },
+    {
+      "path": "tests/v28.3-optimization.test.js",
+      "bytes": 4433,
+      "sha256": "dad611e5bc4f2e15e3d9f4da0ab261025829ccdd2ecd240cd5473dab5e72877f"
+    },
+    {
+      "path": "tests/v28.4-save.test.js",
+      "bytes": 7255,
+      "sha256": "e66c0a88404b87cf75526580b6a4b0764da32c0cef3aac12d02d95ceeedfad52"
+    },
+    {
+      "path": "tests/v28.test.js",
+      "bytes": 1658,
+      "sha256": "5d69b01354c13a9e113fae2c911dc801508724a0aeafa3a1b7f10ba5400e02f2"
+    },
+    {
+      "path": "tests/v29-inventory.test.js",
+      "bytes": 7314,
+      "sha256": "2fa1737a0efa7735ee60cbf4516f50e7179d8d456cf1741f7e94ed1e62734003"
+    },
+    {
+      "path": "tests/v29.1-enhancements.test.js",
+      "bytes": 4831,
+      "sha256": "9d9d3b3b8836d5c7e8e23b38f59aa12b05d2217bfb7f201f607ec9f8f2f57461"
+    },
+    {
+      "path": "tests/v30-sector1.test.js",
+      "bytes": 11793,
+      "sha256": "1fd52060374a6f927ec275f32ddde34c441206e6ab6ba2b2b39a4a9a678a8c6c"
+    },
+    {
+      "path": "tests/v30.10-sector3.test.js",
+      "bytes": 6756,
+      "sha256": "00ffded3fd233f1739e90fd4bc65e26694e3707040c690c426e590d0496b52a2"
+    },
+    {
+      "path": "tests/v30.10.1-sector1-art.test.js",
+      "bytes": 2275,
+      "sha256": "39e2ee14d869162a5789deb0da2e028fd1aa54a81655c9c9ca5653a6af398fa1"
+    },
+    {
+      "path": "tests/v30.11.1-keppel.test.js",
+      "bytes": 1678,
+      "sha256": "e908d08a790207fafc4624ec7e226c2178b990c6d9252df4bb1e482a78625f35"
+    },
+    {
+      "path": "tests/v30.11.2-sector1-art.test.js",
+      "bytes": 2098,
+      "sha256": "6778b41f80e67247fdf27fd604a09956183641a8973b65ac1b9f3d1e3fb5807e"
+    },
+    {
+      "path": "tests/v30.12-sector4.test.js",
+      "bytes": 11521,
+      "sha256": "79579cff733310d86c1657c46d99020b0a29cded08a1da283fc7a37045255beb"
+    },
+    {
+      "path": "tests/v30.12.1-sector4-art.test.js",
+      "bytes": 2475,
+      "sha256": "71100efb6c58441bf09826c27eb3d5de17474cf047f0c26b8a2468628f27d940"
+    },
+    {
+      "path": "tests/v30.13-sector5.test.js",
+      "bytes": 11058,
+      "sha256": "275a7e7e51b8821eaa33cb486595f333b0521e3073e82d6a607f97691435e228"
+    },
+    {
+      "path": "tests/v30.13.2-downtown-art.test.js",
+      "bytes": 6093,
+      "sha256": "2fb15b0eabc590c0dc90e5ded14298be0450545aeb41b451c330664519c4ac00"
+    },
+    {
+      "path": "tests/v30.3-backgrounds.test.js",
+      "bytes": 3237,
+      "sha256": "5674489cd2229ecbf0979a8820888e8c4c4b688b6e0afa713ae2c2e919f9b4a7"
+    },
+    {
+      "path": "tests/v30.4-pilots.test.js",
+      "bytes": 6258,
+      "sha256": "a7034671bc8916648b0f68558e0827a715bd067a7d06dd84c06ea17e2629aa19"
+    },
+    {
+      "path": "tests/v30.4.1-coast.test.js",
+      "bytes": 2240,
+      "sha256": "27dcc24212da497a33f7fa787dbc595c1704d94b5c8b146e7e9447830459ba2a"
+    },
+    {
+      "path": "tests/v30.4.2-coast.test.js",
+      "bytes": 2237,
+      "sha256": "19f7ceaeafd3b39cf29fae4c1238b41b1377c4d24f16b25d5895c3cbcae80536"
+    },
+    {
+      "path": "tests/v30.4.3-coast.test.js",
+      "bytes": 2408,
+      "sha256": "59b1167cb25974d4c7a333cc424f16a8ff7cd15d79ddd34b872e2822006e5c2f"
+    },
+    {
+      "path": "tests/v30.5-nel-revamp.test.js",
+      "bytes": 7601,
+      "sha256": "cc9b42024e9dba5df417286aed606b824f6dc06c6ee8dd41a81c5d3ccdd2ea57"
+    },
+    {
+      "path": "tests/v30.6-nel-revamp.test.js",
+      "bytes": 7715,
+      "sha256": "3a450425e31bb1118a9d2f617dfac90a59c4136684d1c035b5c514f937fdbe07"
+    },
+    {
+      "path": "tests/v30.7.1-nel-revamp.test.js",
+      "bytes": 7673,
+      "sha256": "fb128be67f96d0d261158dd9aaed576dba7931adf48f0026c1eeffb4ae8c2ec2"
+    },
+    {
+      "path": "tests/v30.8-art-final.test.js",
+      "bytes": 1859,
+      "sha256": "966eedfce022631f8211d7522ea1b013272285275753e38bdc62e853f7b67806"
+    },
+    {
+      "path": "tests/v30.8-sector1-preview.test.js",
+      "bytes": 6557,
+      "sha256": "725110928012b3990c5ce5cf88c45c3108473895f1dacc8e53605faac5073c7a"
+    },
+    {
+      "path": "tests/v30.9-sector2.test.js",
+      "bytes": 6744,
+      "sha256": "68f5154b929e7a96762da4a5aa0b5e712e92e029790a7b2a15e516ef84e66b57"
+    },
+    {
+      "path": "tests/v31.0-dtl.test.js",
+      "bytes": 9305,
+      "sha256": "71f8031e797b1d8f1ca2eddfc5601788aec798e0e63afa4b7819aad9a4e2d9a0"
+    },
+    {
+      "path": "tests/v31.1-shared-weapon.test.js",
+      "bytes": 5563,
+      "sha256": "2d6c1dd44234121a36955f134a996f676762f7052f54bfe168263e3c40268a4e"
+    },
+    {
+      "path": "tests/v31.2-accessories.test.js",
+      "bytes": 6863,
+      "sha256": "342c5ca2051d50f103a2d1535c6174b03dab1e6d8c68cb5cacfb516a45c50348"
+    },
+    {
+      "path": "tests/v31.3-combat.test.js",
+      "bytes": 7243,
+      "sha256": "2f8b8a5934e2732e21d768351559786fbdf81cdb58755c12433149bda9b52d68"
+    },
+    {
+      "path": "tests/v32-effects.test.js",
+      "bytes": 3129,
+      "sha256": "3338e078eb16dec31a7f05ddd3d155d5823ecb355d8f512252bd7b719b6840fb"
+    },
+    {
+      "path": "tests/v32.1-class-speed.test.js",
+      "bytes": 4337,
+      "sha256": "5330256a71724f5938700ebf4d1346a8a3adf770f2eee207e408d054a8766e63"
+    },
+    {
+      "path": "tests/v32.2-st-balance.test.js",
+      "bytes": 2599,
+      "sha256": "2029e4b3bdef6efd86206a7728345061d92b0be56c2e420230105ef41fff6128"
+    },
+    {
+      "path": "tests/v32.3-skill-cap.test.js",
+      "bytes": 3089,
+      "sha256": "22c51cc8cac9af8f7255df26524302bbebf1162db2cea781055a5d7135bef8c2"
+    },
+    {
+      "path": "tests/v32.4-enhancements.test.js",
+      "bytes": 6645,
+      "sha256": "f90c56c3667a62c724fd0d3fbec84e6ea2e55b4b75fd7fc4f8464647bea394fa"
+    },
+    {
+      "path": "tests/v32.4.1-combat-text.test.js",
+      "bytes": 3902,
+      "sha256": "3011291e79bd1b99f7c69aaffc2014aea9fde278614b993b601e0f32d5046ff8"
+    },
+    {
+      "path": "tools/benchmark_boss_v32_1.mjs",
+      "bytes": 863,
+      "sha256": "d0f530370776c2018156c83ccccecd85b77830631168d10203a21fddb2a62fc2"
+    },
+    {
+      "path": "tools/benchmark_combat_v31_3.mjs",
+      "bytes": 3289,
+      "sha256": "d4b7b2f643d3b8b0acc77df591bd49928a7e8d97bb66fb42982845417580e60b"
+    },
+    {
+      "path": "tools/benchmark_gear_v32_4.mjs",
+      "bytes": 1906,
+      "sha256": "201f823ba16d29a071b1ed8e0060c281d5cd3446fe9e9046042ae0dce600b350"
+    },
+    {
+      "path": "tools/extend_campaign_backgrounds.py",
+      "bytes": 4599,
+      "sha256": "b77415acb1872bd28851d94cc02447455b7f9074fd4a095cc80ed97bff6454d6"
+    },
+    {
+      "path": "tools/prepare_ccl_sector1_art.py",
+      "bytes": 2387,
+      "sha256": "e092a7be0d31cf14fdaaff68bbd8d78167fd53e507d2abc64eae86661559e0b2"
+    },
+    {
+      "path": "tools/prepare_ccl_sector1_preview.py",
+      "bytes": 1703,
+      "sha256": "6f6bf6e1f7d631851fbd88111e263210ab09ca075907dc4a8b5af225c02e4cf3"
+    },
+    {
+      "path": "tools/prepare_ccl_sector1_refresh.py",
+      "bytes": 3183,
+      "sha256": "098efc20298c916f9e6c70e79268c15ddc3c232ca793d95cb4084bb06cca45de"
+    },
+    {
+      "path": "tools/prepare_ccl_sector2_art.py",
+      "bytes": 3429,
+      "sha256": "210e6d5f832ded8cb4377656bda33737e92562e31c8942af89aac202d97ab0d8"
+    },
+    {
+      "path": "tools/prepare_ccl_sector3_art.py",
+      "bytes": 3194,
+      "sha256": "83861dcca73a769a8a69615ee04945e566784b82b03648f3d011315a2b9f6623"
+    },
+    {
+      "path": "tools/prepare_coast_background.py",
+      "bytes": 1555,
+      "sha256": "08b6f74daa2b2f8761ec69df8702ad52651bd3540196a2fa376816900f9cc230"
+    },
+    {
+      "path": "tools/prepare_coast_background_v30_4_2.py",
+      "bytes": 1595,
+      "sha256": "b7c2caffd2d26c8ae0769863e3d48c738a78479fc3a0ce00f06c3af376aedd98"
+    },
+    {
+      "path": "tools/prepare_coast_background_v30_4_3.py",
+      "bytes": 1646,
+      "sha256": "fa9aee6bb9ac23fe126161e2aeefdfb6a683d1bdddb5900d2a11f114d6b95d63"
+    },
+    {
+      "path": "tools/prepare_downtown_v30_13_2.py",
+      "bytes": 1640,
+      "sha256": "1e781f8d2041fb0aeb461b1f426d05ff4f8ff1eb19baf6480b2a4bc2fd634279"
+    },
+    {
+      "path": "tools/prepare_keppel_v30_11_1.py",
+      "bytes": 1126,
+      "sha256": "9feb1d45483c57502374edd941902bd88061907a12da55228b925acc94eaf65a"
+    },
+    {
+      "path": "tools/prepare_nel_batch1.py",
+      "bytes": 2245,
+      "sha256": "4405464ff9896196bbc8305efacee575c020543f25b4b7a2247da5546762e8b8"
+    },
+    {
+      "path": "tools/prepare_nel_batch2.py",
+      "bytes": 3305,
+      "sha256": "1aca49df807f2d5ee73b806b52a19f5e67585bfbcc65b60247672ba3ca36c0c1"
+    },
+    {
+      "path": "tools/prepare_nel_batch3.py",
+      "bytes": 1389,
+      "sha256": "8f5f99d379023d3e5140ac58aaa465237f3783fa31ad1d0959aea886a721ec07"
+    },
+    {
+      "path": "tools/prepare_pilot_backgrounds.py",
+      "bytes": 1418,
+      "sha256": "2b7f51071c6600e46af57ccbf3b751ad67e8a8487c368311797e95d7071300ba"
+    },
+    {
+      "path": "tools/prepare_sector1_v30_11_2.py",
+      "bytes": 1285,
+      "sha256": "33609eab0a75ff725b658b9a6923212562139a03f8cdb80b42a323ac73297a20"
+    },
+    {
+      "path": "tools/prepare_sector4_art.py",
+      "bytes": 2955,
+      "sha256": "2e657824fc7b6ffc7553f4b053f46e9d9a174e4cf57efca9f1c9b0e72b349935"
+    },
+    {
+      "path": "tools/prepare_sector4_v30_12_1.py",
+      "bytes": 2382,
+      "sha256": "79ba6e5e1ca4d1abf38e6ba291cf0d9a8e7942472afaec6e26971c1679c74181"
+    },
+    {
+      "path": "tools/prepare_sector5_art.py",
+      "bytes": 3805,
+      "sha256": "d97f406610717c82b77eba086461d68db64675c79f663688ed8c4afd4d4b1728"
+    },
+    {
+      "path": "tools/preview_ccl_sector3.py",
+      "bytes": 2394,
+      "sha256": "de45f0892d00f587a32d9a1adcf386b601638ca4472305faff5ec63b5235097e"
+    },
+    {
+      "path": "tools/preview_sector4.py",
+      "bytes": 2390,
+      "sha256": "a45adcff9a304e2b4d957985c8e7a8eb36864f4cd7a21e07000c56ec56a7e7d6"
+    },
+    {
+      "path": "tools/preview_sector5.py",
+      "bytes": 2390,
+      "sha256": "8dcc1e70e8da7a554e4a3e9defa0eec2490d3df998ae297feaf2778a1f93e0cc"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "key": "downtown",
+    "source": "Downtown MapBackground.webp",
+    "native": [
+      1619,
+      971
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "conversion": "proportional resize with negligible centered horizontal crop; no sky extension",
+    "sourceSHA256": "85900321a73f3677db739d94bb71dbcf749f3290b651f83083a92a5747ab7895",
+    "panoramaSHA256": "a156e4f2b05e1bf621e19da9ae56d895b3a28d6f64fd8f8a4afcbb37a3def298",
+    "thumbnailSHA256": "1c8c8b89670eaf980276394a8560eb72d589d048dde6475c23b82aca7152faee",
+    "status": "user-supplied artwork installed",
+    "format": "WebP Q88 method 6; thumbnail Q85 method 6"
+  }
+]

@@ -1,0 +1,122 @@
+[
+  {
+    "key": "dhoby-cc",
+    "source": "dhoby-cc.png",
+    "native": [
+      1619,
+      971
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "465be22c531ee9e80784c624f4198bd8161cd3ea91dda3874505a5a9d5fad329",
+    "panoramaSHA256": "2c6f261027396820fe9a78c1f408da54d3d71d2c6a1f3429db944d296caa10ab",
+    "thumbnailSHA256": "1d077ddd31a0fb82309a21b1eb7a60af81db27a89c1c6c238616571fc0de4f9c",
+    "targetLandmarkBandPct": 35,
+    "estimatedLandmarkBandPct": 46.4,
+    "upperSkyExtensionPx": 0,
+    "status": "standalone generated illustration; provisional architectural likeness and proportions",
+    "format": "WebP Q88 method 6; thumbnail Q85 method 6"
+  },
+  {
+    "key": "cityhall",
+    "source": "cityhall.png",
+    "native": [
+      1870,
+      841
+    ],
+    "target": [
+      4000,
+      1800
+    ],
+    "sourceSHA256": "f46a9e41f0d7f4f0480117ddea86f6255a259249307cbf3c1eeba48c1c916d48",
+    "panoramaSHA256": "4491b7c4f4327fd001721c2dadfa95d37d9d4c43679f705e58b46eeea4933421",
+    "thumbnailSHA256": "12287d91a48d8c9a884f6334d81501d68a045c56609cb3d4a63d70c9d3125342",
+    "targetLandmarkBandPct": 35,
+    "estimatedLandmarkBandPct": 68.6,
+    "upperSkyExtensionPx": 0,
+    "status": "standalone generated illustration; provisional architectural likeness and proportions",
+    "format": "WebP Q88 method 6; thumbnail Q85 method 6"
+  },
+  {
+    "key": "raffles",
+    "source": "raffles.png",
+    "native": [
+      1619,
+      971
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "f9b55638412d4eba848f5e2dc5c01878fde25d8c9014c175e6e93012650b88fd",
+    "panoramaSHA256": "18dbd0072d1e6a9fb4541a2d33131dbc1b1b0bd5d2f77e13862b323c5ca3018e",
+    "thumbnailSHA256": "fdbda0abc5556e3b8ac734f35ee4950665e7c96d61942f6a98a129397fffe17f",
+    "targetLandmarkBandPct": 35,
+    "estimatedLandmarkBandPct": 65.0,
+    "upperSkyExtensionPx": 0,
+    "status": "standalone generated illustration; provisional architectural likeness and proportions",
+    "format": "WebP Q88 method 6; thumbnail Q85 method 6"
+  },
+  {
+    "key": "marina",
+    "source": "marina.png",
+    "native": [
+      1619,
+      971
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "7e63355cefd054c3ae0af38b3f9bda49d4309e4be3aecc04532787c90b22d6d8",
+    "panoramaSHA256": "8f33a56fc8cc741d7170e6ac4385511f422261be95656bd0f493d075d5ed9936",
+    "thumbnailSHA256": "7f967c094568b66904a6e7b11a4f4c255b5f7588bd6bfba8ee222b6ccad23938",
+    "targetLandmarkBandPct": 35,
+    "estimatedLandmarkBandPct": 64.7,
+    "upperSkyExtensionPx": 0,
+    "status": "standalone generated illustration; provisional architectural likeness and proportions",
+    "format": "WebP Q88 method 6; thumbnail Q85 method 6"
+  },
+  {
+    "key": "bayfront",
+    "source": "bayfront.png",
+    "native": [
+      1619,
+      971
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "6aa71e2bdcd410923bd2ff21e1823a7be40af4036d3a9ecc1c40134552b4e2cb",
+    "panoramaSHA256": "994114da0cdb2d1d472067da617c9efba20b415a77cf243bd0393902aed1c5e2",
+    "thumbnailSHA256": "aada707ab9a8aa3e3fa389cb2a908223a7dbbffa7cdfcf67dfae3fbcd1ebf40e",
+    "targetLandmarkBandPct": 35,
+    "estimatedLandmarkBandPct": 58.8,
+    "upperSkyExtensionPx": 0,
+    "status": "standalone generated illustration; provisional architectural likeness and proportions",
+    "format": "WebP Q88 method 6; thumbnail Q85 method 6"
+  },
+  {
+    "key": "downtown",
+    "source": "downtown-panel.png",
+    "native": [
+      1672,
+      941
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "b19bc1c00dc979364dd2d4f9c310e7a1fae30c57b85b7fc2bde0c884dd9aae66",
+    "panoramaSHA256": "d5c265bd8e67e00123440523b4739a69880c5547153f86cf470dbea63771b299",
+    "thumbnailSHA256": "de816a087f41d7b05af7628ff26c2decf5df30ff7f85b12dd3d8d7eb216cbe65",
+    "targetLandmarkBandPct": 35,
+    "estimatedLandmarkBandPct": 55.9,
+    "upperSkyExtensionPx": 1059,
+    "status": "provisional low-resolution generated environmental panel; separate evening sky and dry foreground from Raffles painting; standalone generation failed",
+    "format": "WebP Q88 method 6; thumbnail Q85 method 6"
+  }
+]

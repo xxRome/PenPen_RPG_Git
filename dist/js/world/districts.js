@@ -45,6 +45,42 @@ function marketLanes(map,z){
   }
   if(lanes.length)fillLanes(map.spawns,lanes,z.population??Math.round(original[z.bg]*1.4),z.campaign?Math.min(...lanes.map(p=>p.y)):z.combat?-492:-624)
 }
+// Keep the original spawn namespace (including elite IDs and saved timers).
+// Thin each physical lane proportionally, keeping at least one spawn per lane.
+const densityScale=Object.freeze({coast:.5,punggol:.6,sengkang:.7,buangkok:.75})
+function thinSpawns(map,scale){
+  const target=Math.round(map.spawns.length*scale),groups=new Map()
+  for(const [slot,spawn] of map.spawns.entries()){
+    const lane=spawn.y===0?'ground':map.platforms.findIndex(p=>p.y===spawn.y&&spawn.x>=p.x&&spawn.x<=p.x+p.w)
+    if(!groups.has(lane))groups.set(lane,[])
+    groups.get(lane).push({...spawn,slot})
+  }
+  const lanes=[...groups.values()].map(spots=>{
+    const minimum=Math.max(1,spots.filter(s=>s.elite).length),ideal=spots.length*target/map.spawns.length
+    return {spots,minimum,ideal,count:Math.max(minimum,Math.floor(ideal))}
+  })
+  let remaining=target-lanes.reduce((sum,l)=>sum+l.count,0)
+  while(remaining!==0){
+    const candidates=lanes.filter(l=>remaining>0?l.count<l.spots.length:l.count>l.minimum)
+    if(!candidates.length)throw new Error('Invalid mob density target')
+    const best=candidates.reduce((a,b)=>remaining>0?(a.ideal-a.count>=b.ideal-b.count?a:b):(a.count-a.ideal>=b.count-b.ideal?a:b))
+    best.count+=Math.sign(remaining);remaining-=Math.sign(remaining)
+  }
+  const selected=[]
+  for(const {spots,count} of lanes){
+    const keep=spots.filter(s=>s.elite)
+    if(!keep.length)keep.push(spots[0])
+    // Greedily retain the spawn furthest from any selected spawn, spreading
+    // survivors over each ledge rather than deleting one end of the map.
+    while(keep.length<count){
+      const distance=s=>Math.min(...keep.map(k=>Math.abs(k.x-s.x)))
+      const candidates=spots.filter(s=>!keep.includes(s))
+      keep.push(candidates.reduce((a,b)=>distance(a)>=distance(b)?a:b))
+    }
+    selected.push(...keep)
+  }
+  map.spawns=selected.sort((a,b)=>a.slot-b.slot)
+}
 export function district(z){
   const {bg,length,town}=z
   const map={platforms:[],stamps:[],spawns:[],coins:[],chests:[]}
@@ -61,7 +97,7 @@ export function district(z){
       const flip=!town&&length%2===1
       const x=Math.round(length*(flip?100-row[j+1]:row[j])/100)
       const w=Math.round(length*(row[j+1]-row[j])/100)
-      const y=-(level+1)*(town?164:156)
+      const y=-(level+1)*(z.platformSpacing??(town?164:156))
       platforms.push({x,y,w})
       for(let i=0;i<Math.floor(w/160);i++)coins.push({x:x+95+i*160,y:y-56})
     }
@@ -69,13 +105,13 @@ export function district(z){
   if(town){
     // A transfer always has supporting ledges directly underneath it.
     if(z.trail)for(const [i,percent] of [14,57,84].entries()){
-      stamps.push({x:Math.round(length*percent/100),y:i===1?-164:-328,name:z.trail[i]})
+      stamps.push({x:Math.round(length*percent/100),y:(i===1?-1:-2)*(z.platformSpacing??164),name:z.trail[i]})
     }
-    chests.push({x:Math.round(length*.34),y:-164})
+    chests.push({x:Math.round(length*.34),y:-(z.platformSpacing??164)})
     if(z.mobs.length)marketLanes(map,z)
   }else{
     const count=z.population??Math.round(original[bg]*(z.circle||['boonkeng','quay'].includes(bg)?1.4:1))
-    const ground=Math.max(z.target+1,Math.round(count*.23))
+    const ground=Math.max((z.spawnQuota??z.target)+1,Math.round(count*.23))
     fillLanes(spawns,[{x:595,y:0,w:length-1190}],ground)
     const lanes=platforms.map(p=>({...p,x:p.x+25,w:p.w-50}))
     if(bg==='coast'||bg==='buangkok')chests.push({x:length-575,y:0},{x:575,y:0})
@@ -110,5 +146,6 @@ export function district(z){
     }
     coins.splice(0,coins.length,...Array.from({length:z.coinCount},(_,i)=>candidates[Math.floor(i*candidates.length/z.coinCount)]))
   }
+  if(Object.hasOwn(densityScale,bg))thinSpawns(map,densityScale[bg])
   return map
 }

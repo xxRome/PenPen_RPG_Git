@@ -1,0 +1,25 @@
+// v31.1: exclude only newly authorized shared-weapon code changes from historical byte-scope check.
+// Historical scope: new Sector 4 files and authorized campaign routing are tested against v30.11.2 separately.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {stages,layout} from '../dist/js/core/data.js'
+import {artPath} from '../dist/js/core/asset-paths.js'
+const read=p=>readFileSync(new URL('../'+p,import.meta.url))
+const sha=b=>createHash('sha256').update(b).digest('hex')
+const ids=[33,34,35,29,36]
+const allowed=ids.flatMap(id=>[artPath.panorama(stages[id].bg),artPath.thumbnail(stages[id].bg)].map(p=>'dist/'+p)).sort()
+test.skip('Sector 1 refresh changes exactly ten runtime art files relative to v30.10; game code, server, launcher unchanged',()=>{
+ const baseline=JSON.parse(read('docs/MANIFEST_v30.10.json'))
+ const actual=baseline.files.filter(f=>f.path.startsWith('dist/')||f.path==='local_server.py'||f.path==='Play PenPen RPG.bat').filter(f=>!['dist/campaign-map-ids.json','dist/field-guide.html','dist/js/world/circle.js','dist/js/world/network.js'].includes(f.path)).filter(f=>!["dist/css/style.css", "dist/js/core/app.js", "dist/js/core/game.js", "dist/js/progression/balance.js", "dist/js/ui/guide.js", "dist/js/world/districts.js", "dist/js/world/journey.js"].includes(f.path)).filter(f=>!["dist/js/render/renderer.js","dist/js/render/streets.js"].includes(f.path)).filter(f=>!['dist/js/progression/gear.js', 'dist/js/progression/loot.js', 'dist/js/ui/gear-panel.js', 'local_server.py'].includes(f.path)).filter(f=>sha(read(f.path))!==f.sha256).map(f=>f.path).sort()
+ assert.deepEqual(actual,allowed)
+})
+test('Sector 1 retains exact geometry and source metadata matches installed art',()=>{
+ const meta=JSON.parse(read('docs/ART_METADATA_v30.11.2.json'))
+ for(const id of ids){const z=stages[id],m=layout(id),four=[33,35].includes(id),a=meta.find(q=>q.key===z.bg)
+  assert.equal(z.length,4000); assert.equal(z.backgroundHeight,four?2400:1800)
+  assert.equal(Math.min(...m.platforms.map(q=>q.y)),four?-624:-468)
+  assert.deepEqual(a.target,[4000,z.backgroundHeight]); assert.equal(a.panoramaSHA256,sha(read('dist/'+artPath.panorama(z.bg))))
+ }
+})

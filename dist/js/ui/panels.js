@@ -2,9 +2,10 @@ import {artPath} from '../core/asset-paths.js'
 import {compact} from '../core/numbers.js'
 import {profile} from '../progression/progression.js'
 import {classes,title,tiers,milestones,mobility,tier} from '../progression/classes.js'
-import {labels,secondary,unit} from '../progression/gear.js'
+import {labels,secondary} from '../progression/gear.js'
+import {REGEN_INTERVAL,baseManaRate} from '../progression/regeneration.js'
 import {catalogue,items} from '../progression/supplies.js'
-import {ap,sp,attackSpeed,spell,unlock,attributes} from '../progression/progression.js'
+import {ap,sp,spell,unlock,attributes,skillSpendable} from '../progression/progression.js'
 import {skillArt} from './icons.js'
 import {display} from './controls.js'
 import {inventoryPanel,gearState} from './gear-panel.js'
@@ -16,7 +17,7 @@ function adjust(action,index,n,label,disabled){
 export function statsPanel(g){
   const {s,stats:v}=g,points=ap(s)
   const values=[v.hp,v.mp,v.defense,v.attack,v.evasion]
-  const notes=['Health','Energy · +'+compact(2+.018*v.mp,1)+'/s',pct(v.reduction)+' less damage',
+  const notes=['Health','Energy · +'+compact(REGEN_INTERVAL*baseManaRate(v.mp),1)+'/3s',pct(v.reduction)+' less damage',
     'Unified Attack',pct(v.dodge)+' dodge chance']
   const body=attributes.map((a,i)=>{
     const n=profile(s).stats[i]
@@ -28,11 +29,13 @@ export function statsPanel(g){
     '<p class="fine">Earn 5 attribute points per level. All nine PenPens share one allocation. Attack AP increases unified Attack; equipment remains individual. Use − to refund points. HP and MP keep their current percentage.</p>'+
     (s.id===7?'<p class="notice">Samurai · Take 20% less damage after defense and reflect 50% of HP lost to the attacker. Mirror Stance strengthens both effects.</p>':'')+
     body+'<h3 class="minorTitle">Combat stats</h3><div class="secondary">'+secondary.map(k=>
-      '<span>'+labels[k]+' <b>'+(k==='speed'?attackSpeed(s,v):k==='crit'?g.attackStats.crit:compact(v[k]))+(k.endsWith('Regen')?unit(k):'%')+'</b></span>').join('')+'</div>'+
-    '<p class="fine">Critical rate and damage show totals. Regeneration is extra HP or MP every 5 seconds. Base interval with speed bonuses · '+(g.hero.rate/(1+attackSpeed(s,v)/100)).toFixed(2)+'s.</p>'+
+      k==='speed'?'<span class="attackSpeedStat">Attack Speed: <b>'+spell(s,6).recovery.toFixed(2)+' Seconds</b></span>':
+      '<span>'+labels[k]+' <b>'+(k==='crit'?g.attackStats.crit:k.endsWith('Regen')?compact(v[k]*REGEN_INTERVAL/5,2):compact(v[k]))+(k.endsWith('Regen')?' / 3s':'%')+'</b></span>').join('')+'</div>'+
+    (s.id===2?'<p class="fine">Twin Fang Combo uses the displayed attack-speed reference with step-specific motion and fixed gaps: '+spell(s,6).comboSteps.map(a=>a.recovery.toFixed(2)+'s').join(' / ')+'.</p>':'')+
+    '<p class="fine">Critical rate and damage show totals. HP and MP regenerate together every 3 seconds. These extra regeneration amounts exclude base MP recovery and active buffs. Equipment Potential rates are quoted per 5 seconds and prorated to each tick. Attack Speed is the time between basic attacks (including equipment, training and active speed buffs). Lower seconds = faster attacks. Class base: '+g.hero.rate.toFixed(2)+' seconds.</p>'+
     '<details><summary>How stats scale</summary><p>Level growth and attribute points apply first, then equipment, scrolls and stars. Matching Potential percentages add together before multiplication. Class training and secondary bonuses apply up to their caps.</p>'+
-    '<p>Critical rate caps at 100%, total critical damage at 250%, attack speed at +300% and cooldown reduction at 40%. Defense and evasion have diminishing returns.</p>'+
-    '<p>Legacy charms retained · +'+compact(15*s.power)+' attack and +'+compact(20*s.vitality)+' HP.</p></details>'+
+    '<p>Boss damage multiplier: '+compact(v.bossFactor,2)+'×. Critical rate caps at 100%, total critical damage at 300%, attack speed bonuses at +300% (minimum cast interval 0.18 seconds) and cooldown reduction at 50%. Defense and evasion have diminishing returns.</p>'+
+    '<p>Legacy charms retained · '+compact(s.power)+' attack charms and +'+compact(20*s.vitality)+' HP.</p></details>'+
     '<div class="menu"><button data-do="resetAP">Refund all AP</button><button data-do="skills">Skills</button><button data-do="resume">Resume</button></div>'
 }
 function spendAll(kind,i,label,points){
@@ -46,27 +49,28 @@ export function skillsPanel(g,map){
     const tile='<button class="tile previewSkill" aria-label="Preview '+h.name+'" data-do="preview:'+i+':'+Math.max(s.level,unlock(i))+'">'+skillArt(s.id,i)+'</button>'
     const heading='<div class="skilltitle"><kbd>'+display(map[active?'skill'+i:'attack'])+'</kbd> <b class="kind">'+h.type+'</b> '+h.name+'</div>'
     if(!h.rank)return '<div class="locked">'+tile+'<div>'+heading+'<small>'+h.note+'</small></div><b>Lv. '+unlock(i)+'</b></div>'
-    const stats=h.move?.stat?'':compact(Math.round(h.power/h.lines*g.multiplier))+' × '+compact(h.lines)+(active?' · '+compact(h.targets)+' target'+(h.targets===1?'':'s'):'')+' · '+compact(h.range)+' range'
-    const detail='<small class="numbers">Stage '+compact(h.rank)+(stats?' · '+stats:'')+(active?' · '+h.mp+' MP · '+(h.cooldown?h.cooldown+'s':'No cooldown'):'')+'</small>'
-    const btn=d=>adjust('skill',i,d,(d>0?'Raise ':'Lower ')+h.name,d>0?!points:!h.points)
+    const stats=h.combo?`${h.combo.steps} combo steps · up to ${h.combo.targets} targets · `+h.comboSteps.map(a=>`${a.lines}×${compact(a.percent,1)}% (${a.recovery.toFixed(2)}s)`).join(' / '):h.move?.stat?'':compact(h.power,1)+'% total/target · '+compact(h.percent,1)+'%/line · '+compact(Math.round(h.power/h.lines*g.multiplier))+' avg × '+compact(h.lines)+' · '+compact(h.targets)+' target'+(h.targets===1?'':'s')+' · '+(h.recovery.toFixed(2)+'s cast'+(h.cooldown&&i!==6?' / '+h.cooldown+'s CD':''))+' · '+compact(h.range)+' range'
+    const detail='<small class="numbers">Stage '+compact(h.rank)+(stats?' · '+stats:' · '+h.recovery.toFixed(2)+'s cast')+(active?' · '+h.mp+' MP · '+(h.cooldown?h.cooldown+'s':'No cooldown'):'')+'</small>'
+    const available=skillSpendable(s,i)
+    const btn=d=>adjust('skill',i,d,(d>0?'Raise ':'Lower ')+h.name,d>0?!available:!h.points)
     const cast=active?'<button class="cast" data-do="cast:'+i+'" '+((i?g.skillCD[i]:g.cooldowns[s.id])>0||s.mp<h.mp||g.player.action||g.player.motion?'disabled':'')+'>Cast</button>':''
     const bonus=h.bonus
     const label=bonus?' · +'+compact(bonus*100,1)+'% '+(h.move?.stat?'duration':'damage'):''
-    return '<div class="skillline">'+tile+'<div>'+heading+detail+'<small>'+h.note+'</small><small>'+compact(h.points)+' SP'+label+'</small></div>'+
-      '<div class="steps">'+btn(-1)+spendAll('skill',i,h.name,points)+btn(1)+cast+'</div></div>'
+    return '<div class="skillline">'+tile+'<div>'+heading+detail+'<small>'+h.note+'</small><small>Skill Lv. '+h.points+' / '+h.cap+(h.points===h.cap?' · MAX':'')+label+'</small></div>'+
+      '<div class="steps">'+btn(-1)+spendAll('skill',i,h.name,available)+btn(1)+cast+'</div></div>'
   }
   return '<div class="summary"><span>'+g.hero.name+' · '+title(s)+'<small>'+'Attack · '+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</small></span><b>'+compact(points)+' SP left</b></div>'+
-    '<p class="fine">All nine PenPens share SP by skill slot. Skills evolve automatically. Spend optional SP to increase damage or buff duration. Max assigns all remaining SP. Refund with −.</p>'+
+    '<p class="fine">All nine PenPens share SP by skill slot. Skills evolve automatically. Spend optional SP to increase damage or buff duration. Each unlocked skill can reach your character level (currently Lv. '+s.level+'). The cap rises by one each level. Max spends only up to that cap or your remaining SP. Refund with −.</p>'+
     pathPanel(s,s.id)+
-    '<p class="previewHint">Tap a skill icon to preview its level upgrades. ST prioritises one boss. MT hits several targets.</p>'+
+    '<p class="previewHint">Tap a skill icon to preview its level upgrades. ST hits one target, prioritising bosses, and deals more damage per target than MT at equal SP. MT hits several targets; Ultimates have their own damage budget.</p>'+
     '<div class="skillbook">'+[6,0,7,1,2,3,4,5].map(row).join('')+'</div>'+
-    '<p class="fine">Base hit estimates exclude critical hits and special finishers. Buffs end on character switch. The family earns 3 shared SP per level.</p>'+
+    '<p class="fine">Average line estimates include nominal ramp and finisher weights, but exclude critical hits, target-specific effects and boss bonuses. Buffs end on character switch. The family earns 3 shared SP per level.</p>'+
     '<div class="menu"><button data-do="resetSP">Refund all shared SP</button><button data-do="classes">Family</button><button data-do="resume">Resume</button></div>'
 }
 export function pathPanel(s,id){
   const c=classes[id],t=tier(s.level)
   return '<details class="pathPanel"><summary>'+c.role+' · Class path</summary>'+
-    '<p>Lv. 10 · Basic II, first MT and movement<br>Lv. 20 · ST, second MT and first buff<br>Lv. 30 · Basic and both MT improve. Second buff unlocks.<br>Lv. 40 and 50 · All attacks and buffs improve.<br>Lv. 60 · All attacks improve and the ultimate unlocks.<br>Lv. 70+ · Attacks improve every 10 levels.</p>'+
+    '<p>Lv. 10 · Basic II, first MT and movement<br>Lv. 20 · ST, second MT and first buff<br>Lv. 30 · Basic and both MT improve. Second buff unlocks.<br>Lv. 40 and 50 · All attacks and buffs improve.<br>Lv. 60 · All attacks improve and the ultimate unlocks.<br>Lv. 100 and 150 · Final attack stages. SP and Attack continue scaling.</p>'+
     tiers.map((l,i)=>'<div class="'+(t===i?'reached':'')+'">'+(i<=t?'✓ ':'')+'Lv. '+l+' · '+c.names[i]+'<small>'+milestones[i]+'</small></div>').join('')+'</details>'
 }
 export function inventory(g,map,market=false){

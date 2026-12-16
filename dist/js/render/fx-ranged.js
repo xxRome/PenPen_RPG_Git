@@ -126,7 +126,7 @@ export function orchard(v){
   if(slot===5){
     prop(v,'radar',46,-14,87,-.21)
     for(let j=0;j<3;j++){
-      const [X,Y]=jetAt(t-j*.13)
+      const [X,Y]=jetAt(t*.72/f.delay-j*.13)
       const h=j?95:171
       cut(c,X-h*1.44,Y-21*j,X-26,Y-21*j,18,7,alt)
       prop(v,'jet',X,Y-21*j,h,-.07)

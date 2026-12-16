@@ -1,6 +1,7 @@
 import {compact} from '../core/numbers.js'
-import {restoreBalance} from './balance.js'
+import {restoreBalance,referenceAttack} from './balance.js'
 import {restoreBag} from './supplies.js'
+import {BASIC_COMBO_CONFIGS,basicEvolution,comboTiming} from '../combat/kujipen-combo-config.js'
 import {techniques,basics,buffLabels,stageAt,types,unlock} from './techniques.js'
 import {heroes,clamp} from '../core/data.js'
 
@@ -16,6 +17,9 @@ export const ap=s=>5*(s.level-1)-sum(profile(s).stats)
 export const sp=s=>3*(s.level-1)-sum(Object.values(profile(s).learned))
 export {unlock}
 export const rank=(s,slot)=>stageAt(s.level,slot)
+// Each unlocked trainable slot gains one additional skill level per character level.
+export const skillLevelCap=(s,slot)=>Number.isInteger(slot)&&rank(s,slot)?s.level:0
+export const skillSpendable=(s,slot)=>Math.max(0,Math.min(sp(s),skillLevelCap(s,slot)-(profile(s).learned[slot]||0)))
 export const saveVersion=5
 export function restore(s){
   const count=(v,max)=>Number.isSafeInteger(v)?clamp(v,0,max):0
@@ -42,11 +46,12 @@ export function restore(s){
   if(!newKit)for(const [key,value] of Object.entries(old?.learned||{})){
     const slot=Number(key)
     if(String(slot)!==key||!stageAt(s.level,slot))continue
-    const n=count(value,budget)
+    const n=count(value,Math.min(budget,skillLevelCap(s,slot)))
     if(n){learned[slot]=n;budget-=n}
   }
   s.sharedBuild={stats,learned}
   s.sharedBuildVersion=1
+  s.skillCapVersion=1
   s.profiles=heroes.map((_,id)=>({kit:s.profiles?.[id]?.kit}))
   delete s.stats;delete s.learned
   // Gear restoration converts legacy typed attack bonuses and potential lines.
@@ -69,19 +74,25 @@ export function values(s){
   const n=s.level-1,[hp,mp,def,atk,eva]=profile(s).stats
   const {flat,lines}=kitStats(s),t=tier(s.level)
   const stat=(k,base)=>Math.round((base+(flat[k]||0))*(1+(lines[k]||0)/100))
-  const attack=points=>100*(growth(n)+.15*s.power+.045*points*(1+.012*n))
+  // Scale raw weapon/AP units together so flat equipment remains meaningful.
+  const commonWeapon=5*(1+.055*n+.0009*n*n)
+  const rawBase=100*growth(n)
+  const raw=rawBase+15*s.power+.045*100*atk*(1+.012*n)
+  const weaponWeight=rawBase*.25/commonWeapon
+  const referenceRaw=rawBase+4.5*n*(1+.012*n)+commonWeapon*weaponWeight
+  const totalAttack=Math.max(1,Math.round(referenceAttack(s.level)*(raw+(flat.attack||0)*weaponWeight)/referenceRaw*(1+(lines.attack||0)/100)))
   const defense=stat('defense',2*n+5*def),evasion=stat('evasion',n+4*eva)
-  const totalAttack=stat('attack',attack(atk))
   return {
-    hp:stat('hp',100+12*n+.14*n*n+20*s.vitality+hp*(14+.28*n)),
-    mp:stat('mp',80+4*n+mp*(8+.06*n)),defense,evasion,attack:totalAttack,physical:totalAttack,magicAttack:totalAttack,
+    hp:stat('hp',100+14*n+.22*n*n+20*s.vitality+hp*(18+.35*n)),
+    mp:stat('mp',80+6*n+.035*n*n+mp*(10+.10*n)),defense,evasion,attack:totalAttack,physical:totalAttack,magicAttack:totalAttack,
     crit:Math.min(100,5+(lines.crit||0)+(t>=2?5:0)),
-    critDamage:Math.min(250,150+(lines.critDamage||0)+(t>=3?8:0)),
+    critDamage:Math.min(300,150+(lines.critDamage||0)+(t>=3?8:0)),
     speed:Math.min(300,(lines.speed||0)+(t>=1?4:0)+(t>=3?6:0)),
-    cdr:Math.min(40,lines.cdr||0),
-    hpRegen:lines.hpRegen||0,mpRegen:lines.mpRegen||0,
-    reduction:1-(1-.8*defense/(100+3*n+defense))*(s.id===7?.8:1),
+    cdr:Math.min(50,lines.cdr||0),
+    hpRegen:stat('hp',100+14*n+.22*n*n+20*s.vitality+hp*(18+.35*n))*(lines.hpRegen||0)/100,mpRegen:stat('mp',80+6*n+.035*n*n+mp*(10+.10*n))*(lines.mpRegen||0)/100,
+    reduction:Math.min(.85,1-(1-.8*defense/(100+3*n+defense))*(s.id===7?.8:1)),
     dodge:.6*evasion/(95+3*n+evasion),
+    bossFactor:bossFactor(s.id,s.level),
     multiplier:totalAttack/100
   }
 }
@@ -105,45 +116,133 @@ export function learn(s,slot,delta){
   if(!Number.isInteger(slot)||slot<0||!Number.isInteger(delta))return false
   if(!rank(s,slot))return false
   const {learned}=profile(s),now=learned[slot]||0
-  const change=clamp(delta,-now,sp(s))
+  const change=clamp(delta,-now,skillSpendable(s,slot))
   if(!change)return false
   if(now+change)learned[slot]=now+change
   else delete learned[slot]
   return true
 }
 // SP is optional specialisation. A skill's stage, reach, lines and target
-// count always come from level alone. There is no SP gate or unused cap.
+// count always come from level alone. Each unlocked slot is capped at character level.
 const ranges=[
   [480,570,435],[455,705,510],[270,355,330],[485,550,425],[405,510,435],
   [460,530,410],[310,360,370],[335,410,380],[495,575,440]
 ]
-export function spell(s,slot){
-  const id=s.id,h=heroes[id],r=rank(s,slot),basic=slot===6
-  const move=basic?null:techniques[id][slot]
-  const points=profile(s).learned[slot]||0
-  const step=Math.max(0,r-1),late=Math.max(0,Math.floor(s.level/10)-6)
-  const up=Math.max(0,step-late)
-  const bonus=.025*Math.sqrt(points)
-  const info={slot,rank:r,points,bonus,type:types[slot],name:basic?basics[id]:move.name,
-    move,icon:h.icon,note:basic?h.basic:move.note,mp:[7,9,14,15,18,32,0][slot]}
-  if(basic)return {...info,lines:1,range:h.reach+up*12+late*4,
-    power:h.power*(1+up*.18+late*.04)*(1+bonus),cooldown:h.rate}
-  const cooldown=Math.round([0,0,6.5,24,28,32][slot]*(move.pace||1)*(1-values(s).cdr/100)*100)/100
-  if(move.stat){
-    const value=move.base+move.step*step
-    const duration=Math.round((12+step*2)*(1+bonus)*10)/10
-    const description=move.stat==='reflect'?' Also take 35% less damage while active.':''
-    return {...info,value,duration,cooldown,note:'+'+value+'% '+buffLabels[move.stat]+' for '+compact(duration)+'s.'+description,range:148,lines:1,targets:0,power:0}
+// [percentage per line, maximum lines, maximum targets, base interval/cooldown]
+const originalSkillTable=[[[75,10,12,0.65],[95,16,1,0.65],[100,12,15,5],[200,16,25,40],[110,4,3,0.65]],[[160,5,15,0.9],[270,6,1,0.95],[240,6,18,6],[400,9,28,45],[230,2,5,0.95]],[[55,12,8,0.5],[90,18,1,0.5],[90,14,12,5],[190,18,20,35],[70,5,2,0.45]],[[65,12,14,0.8],[100,14,1,0.75],[90,14,18,5],[180,18,28,40],[100,4,4,0.75]],[[80,8,12,0.85],[115,10,1,0.9],[135,8,16,6],[230,12,25,40],[120,3,3,0.9]],[[80,10,14,0.8],[105,14,1,0.8],[110,12,18,6],[200,16,28,40],[105,4,4,0.8]],[[280,3,10,0.95],[400,4,1,1.1],[350,4,14,6],[900,4,22,45],[550,1,4,1.1]],[[95,8,10,0.65],[135,12,1,0.7],[130,10,14,5],[220,16,24,40],[155,3,3,0.7]],[[75,10,16,0.85],[150,10,1,0.8],[115,12,20,6],[250,14,30,45],[100,4,5,0.8]]]
+export const MAX_DAMAGE_LINES=12
+const slots={0:0,1:1,2:2,5:3,6:4}
+const attackSlots=[0,1,2,5,6]
+const stageLevels=[1,10,20,30,40,50,60,100,150]
+const interpolate=(level,start)=>Math.max(0,Math.min(1,(level-start)/(150-start)))
+export const spBonus=points=>.5*points/(points+60)
+export const recoveryInterval=(base,speed)=>Math.max(.18,base/(1+speed/100))
+// All combat and buff casts use the same class clock. Cooldown and mobility
+// are deliberately independent of attack speed; CDR affects fixed cooldowns.
+export const castFactors=Object.freeze([1,1.15,.85,.60,.60,1.35,1])
+export const baseCastInterval=(id,slot)=>heroes[id].rate*castFactors[slot]
+const bossFactor=(id,level)=>1+([-.05,.45,-.20,0,.60,0,.25,0,0][id])*Math.max(0,Math.min(1,(level-20)/30))
+function originalBudget(id,slot,level){
+  const [percent,maxLines,maxTargets,interval]=originalSkillTable[id][slots[slot]]
+  const t=interpolate(level,unlock(slot)),basic=slot===6,single=slot===1,area=slot===5
+  const startLines=basic?1:single?Math.min(4,maxLines):area?Math.min(8,maxLines):Math.min(slot===0?2:3,maxLines)
+  const startTargets=basic?1:single?1:area?Math.min(15,maxTargets):Math.min(slot===0?3:5,maxTargets)
+  const lines=Math.min(MAX_DAMAGE_LINES,Math.max(1,Math.round(startLines+(maxLines-startLines)*t)))
+  const targets=Math.max(1,Math.round(startTargets+(maxTargets-startTargets)*t))
+  const final=percent*maxLines
+  const initial=basic?Math.min(final,160):single?final*.30:area?final*.55:final*.34
+  return {lines,targets,interval,budget:initial+(final-initial)*t}
+}
+// Normalize nominal throughput to the previous nine-class mean at each
+// evolution stage. ST includes the existing boss modifiers; multi-target
+// casts use sqrt(targets), a compromise between one and all targets in reach.
+// Use the class's unbuffed clock so speed equipment/buffs still increase DPS.
+// A mild role factor compensates melee reach and healer utility.
+const role=[1,1,1.06,1,.92,1,1.08,1.04,1]
+const areaRole=[1,1.14,.88,.95,1.22,1.06,1.04,1.16,.82]
+// A dedicated single-target skill must win on damage per enemy. These
+// comparisons are for equal skill investment; SP still rewards specialization.
+export const ST_BALANCE=Object.freeze({boost:1.10,mt1DpsLead:1.20,mt2CastLead:1.15})
+const budgetCache=new Map()
+function balancedBudgets(slot,level){
+  const stage=stageLevels.filter(l=>l<=level).at(-1)??1
+  // Only ST varies with actual level between 20 and 50 (boss modifier ramp).
+  const bossLevel=slot===1?Math.min(50,Math.max(20,level)):stage
+  const key=slot+':'+stage+':'+bossLevel
+  if(budgetCache.has(key))return budgetCache.get(key)
+  const fixed=slot===2||slot===5,training=stage>=60?10:stage>=10?4:0
+  const rows=heroes.map((_,id)=>{
+    const row=originalBudget(id,slot,stage)
+    const weight=slot===1?bossFactor(id,bossLevel)*(techniques[id][slot].boss||1)*(techniques[id][slot].bind?1.5:1):slot===6?1:Math.sqrt(row.targets)
+    const oldPeriod=fixed?row.interval:recoveryInterval(row.interval,training)
+    const newPeriod=fixed?row.interval:recoveryInterval(baseCastInterval(id,slot),training)
+    return {...row,weight,oldPeriod,newPeriod}
+  })
+  const average=rows.reduce((v,r)=>v+r.budget*r.weight/r.oldPeriod,0)/rows.length
+  const weights=slot===1?role.map((w,id)=>id===4?.96:w):slot===6?role:areaRole
+  const meanRole=weights.reduce((a,b)=>a+b,0)/weights.length
+  const result=rows.map((r,id)=>({...r,budget:average*(weights[id]/meanRole)*r.newPeriod/r.weight}))
+  if(slot===1)for(const r of result)r.budget*=ST_BALANCE.boost
+  // Preserve MT budgets whenever possible. Check both ends of a skill stage
+  // because the boss modifier ramps between Lv20 and 50, while MT is constant
+  // within a stage. Never let the ST bonus require nerfing an earlier stage.
+  if((slot===0||slot===2)&&stage>=20){
+    const first=balancedBudgets(1,stage),last=balancedBudgets(1,stage<50?stage+9:stage)
+    for(let id=0;id<result.length;id++){
+      const st=Math.min(first[id].budget,last[id].budget)
+      // At any shared haste, ST recovery / MT1 recovery <= 1.15.
+      const divisor=slot===0?ST_BALANCE.mt1DpsLead*castFactors[1]/castFactors[0]:ST_BALANCE.mt2CastLead
+      result[id].budget=Math.min(result[id].budget,st/divisor)
+    }
   }
-  const single=slot===1,area=slot===5
-  const lines=(single?4:area?8:slot===0?2:3)+step
-  const targets=single?1:(area?20:slot===0?3:5)+step
-  const range=(area?970:ranges[id][slot])+up*48+late*12
-  const perLine=(single?43:area?64:slot===0?32:36)*(1+.12*up+.025*late)*(1+bonus)
-  const tick=move.channel?.36/lines:Math.min(single?.085:area?.14:.114,1.75/lines)
-  // A cast still takes time even when the skill has no cooldown.
-  const recovery=move.channel?.36:cooldown?0:(single?.56:.48)*(move.pace||1)
-  return {...info,cooldown,recovery,lines,range,targets,tick,power:perLine*lines*(move.channel?.62:1)}
+  budgetCache.set(key,result)
+  return result
+}
+export const skillTable=heroes.map((_,id)=>attackSlots.map(slot=>{
+  const r=balancedBudgets(slot,150)[id]
+  return [r.budget/r.lines,r.lines,r.targets,baseCastInterval(id,slot)]
+}))
+// Wind-up fractions preserve the class-specific delivery feel, but every
+// scheduled non-projectile hit finishes within its speed-adjusted cast clock.
+function windFraction(id,slot,move){
+  let old=slot===5?.32:slot===2?.19:.095
+  if(slot===0&&[0,4,7,8].includes(id))old=.16
+  if(slot===1&&[4,8].includes(id))old=.18
+  if(slot===2&&id===4)old=.24
+  if(move.channel)old=.12
+  if(id===1)old=[.16,.28,.49,0,0,.72][slot]
+  if(move.rain)old=.65
+  if(move.blink)old=.11
+  if(move.slam)old=.55
+  return Math.min(.72,old/.8)
+}
+export function spell(s,slot){
+  const id=s.id,h=heroes[id],r=rank(s,slot),basic=slot===6,move=basic?null:techniques[id][slot]
+  const cap=skillLevelCap(s,slot),points=Math.min(cap,profile(s).learned[slot]||0),bonus=spBonus(points),step=Math.max(0,r-1)
+  const stats=values(s),baseInterval=baseCastInterval(id,slot)
+  const recovery=recoveryInterval(baseInterval,attackSpeed(s,stats))
+  const info={slot,rank:r,points,cap,bonus,type:types[slot],name:basic?basics[id]:move.name,
+    move,icon:h.icon,note:basic?h.basic:move.note,mp:[7,9,14,15,18,32,0][slot],baseInterval,recovery}
+  if(move?.stat){
+    const value=move.base+move.step*step,duration=Math.round((12+step*2)*(1+bonus)*10)/10
+    const cooldown=Math.round([0,0,0,24,28][slot]*(1-stats.cdr/100)*100)/100
+    return {...info,value,duration,cooldown,delay:recovery*.30,note:'+'+value+'% '+buffLabels[move.stat]+' for '+compact(duration)+'s.'+(['regen','mana'].includes(move.stat)?' Recovery is applied every 3s.':''),range:148,lines:1,targets:0,power:0}
+  }
+  const {lines,targets,interval,budget:baseBudget}=balancedBudgets(slot,s.level)[id]
+  const budget=baseBudget*(1+bonus),area=slot===5
+  const range=basic?h.reach+Math.min(100,step*12):(area?970:ranges[id][slot])+Math.min(360,step*48)
+  const cooldown=basic?recovery:slot===2||area?Math.round(interval*(1-stats.cdr/100)*100)/100:0
+  const weights=Array.from({length:lines},(_,i)=>(1+i*(move?.ramp||0))*(i===lines-1?(move?.final||1):1))
+  const weightSum=weights.reduce((a,b)=>a+b,0)
+  const delay=basic?(id===6?recovery*.2375:0):recovery*windFraction(id,slot,move)
+  const tick=lines>1?(recovery*.94-delay)/(lines-1):0
+  const combo=id===2&&basic?basicEvolution(s.level):null
+  // Legacy budget/clock fields are the approved preview's reference inputs,
+  // not a claim about a single combo step. UI and actual Z use combo metadata.
+  const comboSteps=combo?Array.from({length:combo.steps},(_,i)=>{
+    const c=BASIC_COMBO_CONFIGS[i+1];return {step:i+1,lines:c.lines,percent:budget*c.linePower,range:combo.range*c.reach,...comboTiming(i+1,recovery)}
+  }):null
+  return {...info,lines,targets,range,power:budget,percent:budget/lines,weights,weightSum,cooldown,tick,delay,...(combo?{combo,comboSteps}:{})}
 }
 export function buffValue(s,stat){
   for(let i=0;i<2;i++){

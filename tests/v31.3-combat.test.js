@@ -1,0 +1,149 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {Adventure} from '../dist/js/core/game.js'
+import {stages,route,campaign,activeMapIds,last,lock,canRide,firstClear,stop} from '../dist/js/world/network.js'
+import {layout,dice} from '../dist/js/core/data.js'
+import {blankStop} from '../dist/js/world/journey.js'
+import {xpCost,xpGap,legacyXpCost,mobHP,bossHP,roundHP,roundDamage,pacing,stampXP,preparationXP} from '../dist/js/progression/balance.js'
+import {spell,skillTable,spBonus,recoveryInterval,values,ap,sp} from '../dist/js/progression/progression.js'
+const fresh=()=>new Adventure(null,()=>{},dice(71))
+const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url)))
+const hash=p=>createHash('sha256').update(readFileSync(new URL('../'+p,import.meta.url))).digest('hex')
+function at(id,level,extra={}){
+ const s=fresh().s
+ Object.assign(s,blankStop(),{stage:id,level,xp:0,finished:true},extra)
+ return new Adventure(s,()=>{},dice(71))
+}
+function go(g,step){
+ const e=g.zone.exits.find(x=>x.step===step);assert.ok(e)
+ Object.assign(g.player,{x:e.x,y:e.y,grounded:true,action:null,motion:null})
+ return g.interact()
+}
+function kill(g,m){g.strike(m,1e20,0,1);g.effects.length=0}
+function patrolKill(g){
+ // Emulate the existing respawn timer completing: the same stable spawn
+ // slot becomes a new enemy, so quota and XP must count the repeated kill.
+ let m=g.enemies.find(m=>!m.boss&&!m.elite&&m.hp>0)
+ if(!m){
+  const src=g.wave.find(m=>!m.elite)
+  assert.ok(src,g.zone.name)
+  delete g.s.respawns[src.id]
+  m={...src};g.enemies.push(m)
+ }
+ kill(g,m)
+ g.enemies=g.enemies.filter(m=>m.hp>0)
+}
+test('55 unaffected v31.2 layouts and all artwork unchanged',()=>{
+ const old=read('docs/MAP_LAYOUT_HASHES_v31.2.json')
+ assert.equal(activeMapIds.length,59)
+ for(const id of activeMapIds){
+  if([9,3,2,8].includes(id))continue // v33.1 authorized spawn-only change, covered by v33.1 test
+  const z=stages[id]
+  const data={id,level:z.level,bg:z.bg,length:z.length,exits:z.exits,nodes:z.nodes,map:layout(id)}
+  assert.equal(createHash('sha256').update(JSON.stringify(data)).digest('hex'),old[id],z.name)
+ }
+ const manifest=read('docs/MANIFEST_v31.2.json')
+ const files=Array.isArray(manifest)?manifest:manifest.files
+ for(const f of files.filter(x=>x.path.startsWith('dist/assets/')||x.path==='Play PenPen RPG.bat'))assert.equal(hash(f.path),f.sha256,f.path)
+})
+test('exponential XP, increasing grinding time, calibrated map budget and round scaling',()=>{
+ assert.equal(xpCost(1),200);assert.equal(xpCost(2),210)
+ assert.equal(xpGap(150,152),588829)
+ assert.equal(pacing(1).minutes,2);assert.equal(pacing(49).minutes,2);assert.equal(pacing(50).minutes,2.5);assert.equal(pacing(150).minutes,7)
+ for(const id of [...route,...campaign]){
+  const z=stages[id],p=z.grindPlan;if(!p)continue
+  assert.ok(z.mobHealth>0&&z.mobXP>0)
+  assert.ok(p.xp*(p.kills+(z.boss?8:0))+p.firstBonus+p.stamps>=p.budget)
+  assert.ok(p.firstBonus<=p.budget*.05)
+  assert.equal(z.mobHealth,mobHP(z.level))
+  if(z.boss)assert.equal(z.bossHealth,bossHP(z.level))
+ }
+ assert.equal(roundHP(2),1.8);assert.equal(roundDamage(2),1.3)
+ assert.ok(preparationXP>0)
+})
+test('all nine Lv150 class skill budgets, line caps, target caps, SP and recovery',()=>{
+ const g=at(9,150)
+ for(let id=0;id<9;id++){
+  g.select(id)
+  for(const [i,slot] of [0,1,2,5,6].entries()){
+   const [pct,lines,targets,interval]=skillTable[id][i],h=spell(g.s,slot)
+   assert.equal(h.lines,lines);assert.equal(h.targets,targets);assert.ok(Math.abs(h.power-pct*lines)<1e-8)
+   assert.equal(h.baseInterval,interval)
+   assert.ok(Math.abs(h.weights.reduce((s,w)=>s+h.power*w/h.weightSum,0)-h.power)<1e-8)
+   const future=spell({...g.s,level:500},slot)
+   assert.equal(future.lines,lines);assert.equal(future.targets,targets)
+  }
+ }
+ assert.equal(spBonus(60),.25);assert.equal(recoveryInterval(.45,300),.18)
+ const before=values(g.s).attack
+ g.allocate(3,100)
+ assert.ok(values(g.s).attack>before)
+ assert.equal(ap(g.s),5*149-100)
+ g.train(0,60)
+ assert.equal(sp(g.s),3*149-60);assert.equal(spell(g.s,0).bonus,.25)
+})
+test('v31.2 XP fraction, partial boss HP and old quota migrate once; gear and level retained',()=>{
+ const g=at(33,50),s=structuredClone(g.s)
+ s.balanceVersion=3;s.xp=Math.floor(legacyXpCost(s.level)/2)
+ s.cleared=[1,2,3];delete s.killCount
+ s.bossHP=Math.round(stages[33].legacyBossHealth*.5)
+ const oldGear=structuredClone(s.gear)
+ const restored=new Adventure(s,()=>{},dice(71))
+ assert.equal(restored.s.level,50);assert.equal(restored.s.balanceVersion,4)
+ assert.ok(Math.abs(restored.s.xp/xpCost(50)-.5)<.002)
+ assert.equal(restored.s.killCount,3)
+ assert.ok(Math.abs(restored.s.bossHP/stages[33].bossHealth-.5)<.001)
+ assert.deepEqual(restored.s.gear,oldGear)
+ const copy=new Adventure(structuredClone(restored.s),()=>{},dice(71))
+ assert.equal(copy.s.xp,restored.s.xp);assert.equal(copy.s.bossHP,restored.s.bossHP)
+})
+test('repeated spawn kills count, actual respawn occurs, and boss rewards do not repeat first-clear bonus',()=>{
+ const g=at(33,50)
+ let m=g.enemies.find(m=>!m.elite);const id=m.id
+ const start=g.s.xp
+ kill(g,m);assert.equal(g.s.killCount,1);assert.equal(g.s.xp-start,g.zone.mobXP)
+ g.enemies=g.enemies.filter(m=>m.hp>0);g.player.immune=1000
+ for(let i=0;i<260;i++)g.step(1/60,{})
+ m=g.enemies.find(m=>m.id===id&&m.hp>0);assert.ok(m)
+ kill(g,m);assert.equal(g.s.killCount,2);assert.equal(g.s.cleared.length,1)
+ const elite=g.enemies.find(m=>m.elite&&m.hp>0)
+ let paid=0;g.xp=x=>paid+=x;kill(g,elite);assert.equal(paid,Math.round(g.zone.mobXP*2.4))
+ while(!g.goal)patrolKill(g)
+ let b=g.enemies.find(m=>m.boss&&m.hp>0);assert.ok(b)
+ paid=0;kill(g,b);assert.equal(paid,g.zone.mobXP*8+g.zone.clearXP);assert.equal(g.s.bossRespawn,480)
+ g.s.bossRespawn=0;g.addBoss();b=g.enemies.find(m=>m.boss&&m.hp>0);assert.ok(b)
+ paid=0;kill(g,b);assert.equal(paid,g.zone.mobXP*8)
+ const round=at(33,50,{round:2})
+ assert.equal(round.enemies.find(m=>!m.elite).max,Math.round(round.zone.mobHealth*1.8))
+})
+test('full campaign with repeatable defeats, safe stamps, level gates, and Reborn',()=>{
+ let g=fresh();let kills=0
+ const all=[...route,...campaign]
+ for(let i=0;i<all.length;i++){
+  assert.equal(g.s.stage,all[i])
+  const z=g.zone,next=stages[all[i+1]],end=next?.level??152
+  // Visit stamps through real loot handler; perform tutorials via their recorded action.
+  if(z.lesson)g.s.lessonDone=true
+  for(const p of g.map.stamps){
+   Object.assign(g.player,{x:p.x,y:p.y,grounded:true});g.loot()
+  }
+  if(z.boss){
+   while(!g.goal){patrolKill(g);assert.ok(++kills<100000)}
+   g.addBoss()
+   const boss=g.enemies.find(m=>m.boss&&m.hp>0);assert.ok(boss,z.name)
+   kill(g,boss);assert.ok(firstClear(g.s))
+  }
+  while(g.s.level<end){assert.ok(z.mobs.length,z.name);patrolKill(g);assert.ok(++kills<100000)}
+  assert.ok(g.s.level>=end)
+  if(next){
+   const step=g.s.stage===last?2:1
+   assert.equal(lock(g.s,step),'',z.name)
+   assert.ok(go(g,step),z.name)
+  }
+ }
+ assert.equal(g.visited,59);assert.equal(g.s.stage,61);assert.ok(g.s.level>=152);assert.ok(g.canReborn)
+ assert.equal(campaign.filter(id=>stages[id].boss).length,44)
+ const l=g.s.level;assert.ok(g.replay());assert.equal(g.s.round,2);assert.equal(g.s.level,l);assert.equal(g.visited,1);assert.ok(!g.canReborn)
+})

@@ -6,8 +6,10 @@ import {flightAt} from '../combat/skill-effects.js'
 function front(v,u,i){
   const {c,r,k,col,alt,points}=v
   if(u<=0)return
+  const tail=unit((v.f.delay+.18+i*v.f.tick-v.t)/.18)
+  if(tail<=0)return
   const q=unit(u),x=q*r*(i?.96:.77),h=q*max(107+34*i,...points.map(p=>abs(p[1])+36))
-  c.save();c.globalAlpha*=u>1?.77+.22*sin(v.t*38+i):1
+  c.save();c.globalAlpha*=tail*(u>1?.77+.22*sin(v.t*38+i):1)
   const edge=i?alt:col
   glow(c,x-h*.22,0,h*.95,edge,.37)
   c.beginPath()
@@ -38,7 +40,7 @@ export function music(v){
       // Only two wave fronts. Extra trained lines resonate inside them.
       front(v,(t-i*f.tick)/f.delay,i)
     }
-    if(n>=1)for(let i=0;i<4;i++){
+    if(n>=1&&t<f.delay+.20)for(let i=0;i<4;i++){
       const q=.21+.145*i
       hoop(c,r*q,0,18+12*q,38+77*q,i%2?col:alt,1.7+pulse,0,-1.22,1.22)
     }

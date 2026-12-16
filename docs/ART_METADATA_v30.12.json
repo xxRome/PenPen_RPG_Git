@@ -1,0 +1,140 @@
+[
+  {
+    "key": "mountbatten",
+    "source": "mountbatten.png",
+    "native": [
+      1672,
+      941
+    ],
+    "target": [
+      3200,
+      1800
+    ],
+    "sourceSHA256": "702d565315d0d7c889a9189b7a8cee8e42d51fe81fb66a55fc3c3a1422f198fd",
+    "panoramaSHA256": "53d4b62bc00adee3023c54023d22c711df1f67ca18deec8e82d3f40e354c6986",
+    "thumbnailSHA256": "785d037e4d141033c586b6d67f867f5d92182c8ac4f48fa5e2edec00783ed557",
+    "upperSkyExtension": 104,
+    "sourceCurb": 886,
+    "sourceRoof": 495,
+    "estimatedPrincipalLandmarkHeight": 748,
+    "estimatedLandmarkBandPct": 41.6,
+    "targetLandmarkHeight": 630,
+    "status": "provisional; visual review required",
+    "limitations": "Three named landmarks present; Goodman and housing are approximate."
+  },
+  {
+    "key": "stadium",
+    "source": "stadium.png",
+    "native": [
+      1870,
+      841
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "18900d2d12d7b258de089acbf7bbc8362945167149f4dc05146d76eafb22917d",
+    "panoramaSHA256": "8611c6a5e743d4d4b3929b940feed85b1202892ad6b4d2017d7744f7544e21bc",
+    "thumbnailSHA256": "b47251e818a2645961d622b8fddb184da3fb92f182026ec656a023719dd3902a",
+    "upperSkyExtension": 734,
+    "sourceCurb": 779,
+    "sourceRoof": 303,
+    "estimatedPrincipalLandmarkHeight": 1018,
+    "estimatedLandmarkBandPct": 42.4,
+    "targetLandmarkHeight": 840,
+    "status": "provisional; visual review required",
+    "limitations": "National Stadium and an approximate Indoor Stadium; Kallang Wave Mall is not recognisable."
+  },
+  {
+    "key": "nicoll",
+    "source": "nicoll.png",
+    "native": [
+      2120,
+      742
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "e38ba3ad11e907ea89ee88b557eb3495c3d44b85d51bfea820f36c533b61d72e",
+    "panoramaSHA256": "27f40938bb071d1296d4977c633a52f9e6c6418ddf0efdbd8acbcdedd6566f7b",
+    "thumbnailSHA256": "9b160f2084438ae9e51fe3d29c567ed467bbb11403a62414c632c53388b20403",
+    "upperSkyExtension": 1117,
+    "sourceCurb": 680,
+    "sourceRoof": 206,
+    "estimatedPrincipalLandmarkHeight": 894,
+    "estimatedLandmarkBandPct": 37.2,
+    "targetLandmarkHeight": 840,
+    "status": "provisional; visual review required",
+    "limitations": "Flyover/bridge and waterfront present; Golden Mile Complex and The Concourse missing."
+  },
+  {
+    "key": "promenade",
+    "source": "promenade.png",
+    "native": [
+      2172,
+      724
+    ],
+    "target": [
+      4000,
+      2400
+    ],
+    "sourceSHA256": "53962a55531174f1b2c28456365bee2c43df7a14c7c55ceb6ecb4ab8bb3abf65",
+    "panoramaSHA256": "0273bf0c9817d56b4d6f36c6bf1b7c171b98f9da73220c5fca5fb7ed37c2d279",
+    "thumbnailSHA256": "d2b0381758efcdbe00b305a44288d9f436a2a4de0bd57e996474c8f7b6ea4793",
+    "upperSkyExtension": 1183,
+    "sourceCurb": 661,
+    "sourceRoof": 106,
+    "estimatedPrincipalLandmarkHeight": 1022,
+    "estimatedLandmarkBandPct": 42.6,
+    "targetLandmarkHeight": 840,
+    "status": "provisional; visual review required",
+    "limitations": "Singapore Flyer present; Suntec City and Fountain of Wealth missing; Esplanade and MBS substituted."
+  },
+  {
+    "key": "esplanade",
+    "source": "esplanade.png",
+    "native": [
+      1870,
+      841
+    ],
+    "target": [
+      4000,
+      1800
+    ],
+    "sourceSHA256": "7a5f545ebc19e17587d19f231c372f4e0a72ca024ecaa51f3d0944705a6265a0",
+    "panoramaSHA256": "7b46b87aa93ff506751c566581b2c7e284db7374331bdd4612b2fe892e21ddfb",
+    "thumbnailSHA256": "818fd6ece8f0d0170b207c0f4d1e4a89e6927f12b3cdc907ee6be18ec0500147",
+    "upperSkyExtension": 121,
+    "sourceCurb": 785,
+    "sourceRoof": 442,
+    "estimatedPrincipalLandmarkHeight": 734,
+    "estimatedLandmarkBandPct": 40.8,
+    "targetLandmarkHeight": 630,
+    "status": "provisional; visual review required",
+    "limitations": "Twin theatre domes present; Jubilee Bridge approximate; Merlion Park missing."
+  },
+  {
+    "key": "bras",
+    "source": "bras.png",
+    "native": [
+      2117,
+      743
+    ],
+    "target": [
+      3200,
+      1800
+    ],
+    "sourceSHA256": "02193d6abf4a1f153373eec23b341f0b85a4a0fbdf9d7b9b91e9b774c6d062e9",
+    "panoramaSHA256": "82284f25846488d00f6b3e2f285cc356bcd309e4ca7a0fcc3aab33b2f3662f37",
+    "thumbnailSHA256": "9af721690e31e70dde8984e4bf629b97a80c4107a927971d5221a5f9534e47de",
+    "upperSkyExtension": 789,
+    "sourceCurb": 669,
+    "sourceRoof": 175,
+    "estimatedPrincipalLandmarkHeight": 747,
+    "estimatedLandmarkBandPct": 41.5,
+    "targetLandmarkHeight": 630,
+    "status": "provisional; visual review required",
+    "limitations": "Museum dome and chapel spire present; SMU not recognisable."
+  }
+]

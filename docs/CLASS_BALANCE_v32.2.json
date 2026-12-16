@@ -1,0 +1,2236 @@
+{
+  "method": "v32.1 and v32.2 30-second moving-map comparisons, 9 classes \u00d7 8 levels, fixed level, balanced AP, Common weapon, no SP, plentiful potions; separate 30-second ST boss dummy with no criticals or active buffs. Not live gameplay.",
+  "baseline": [
+    {
+      "stage": 9,
+      "level": 1,
+      "id": 0,
+      "regular": 12,
+      "elite": 0,
+      "equiv": 24,
+      "deaths": 0
+    },
+    {
+      "stage": 9,
+      "level": 1,
+      "id": 1,
+      "regular": 10,
+      "elite": 0,
+      "equiv": 20,
+      "deaths": 0
+    },
+    {
+      "stage": 9,
+      "level": 1,
+      "id": 2,
+      "regular": 11,
+      "elite": 0,
+      "equiv": 22,
+      "deaths": 0
+    },
+    {
+      "stage": 9,
+      "level": 1,
+      "id": 3,
+      "regular": 10,
+      "elite": 0,
+      "equiv": 20,
+      "deaths": 0
+    },
+    {
+      "stage": 9,
+      "level": 1,
+      "id": 4,
+      "regular": 10,
+      "elite": 0,
+      "equiv": 20,
+      "deaths": 0
+    },
+    {
+      "stage": 9,
+      "level": 1,
+      "id": 5,
+      "regular": 11,
+      "elite": 0,
+      "equiv": 22,
+      "deaths": 0
+    },
+    {
+      "stage": 9,
+      "level": 1,
+      "id": 6,
+      "regular": 12,
+      "elite": 0,
+      "equiv": 24,
+      "deaths": 0
+    },
+    {
+      "stage": 9,
+      "level": 1,
+      "id": 7,
+      "regular": 12,
+      "elite": 0,
+      "equiv": 24,
+      "deaths": 0
+    },
+    {
+      "stage": 9,
+      "level": 1,
+      "id": 8,
+      "regular": 12,
+      "elite": 0,
+      "equiv": 24,
+      "deaths": 0
+    },
+    {
+      "stage": 1,
+      "level": 12,
+      "id": 0,
+      "regular": 27,
+      "elite": 0,
+      "equiv": 54,
+      "deaths": 0
+    },
+    {
+      "stage": 1,
+      "level": 12,
+      "id": 1,
+      "regular": 28,
+      "elite": 0,
+      "equiv": 56,
+      "deaths": 0
+    },
+    {
+      "stage": 1,
+      "level": 12,
+      "id": 2,
+      "regular": 19,
+      "elite": 0,
+      "equiv": 38,
+      "deaths": 0
+    },
+    {
+      "stage": 1,
+      "level": 12,
+      "id": 3,
+      "regular": 26,
+      "elite": 0,
+      "equiv": 52,
+      "deaths": 0
+    },
+    {
+      "stage": 1,
+      "level": 12,
+      "id": 4,
+      "regular": 29,
+      "elite": 0,
+      "equiv": 58,
+      "deaths": 0
+    },
+    {
+      "stage": 1,
+      "level": 12,
+      "id": 5,
+      "regular": 25,
+      "elite": 0,
+      "equiv": 50,
+      "deaths": 0
+    },
+    {
+      "stage": 1,
+      "level": 12,
+      "id": 6,
+      "regular": 24,
+      "elite": 0,
+      "equiv": 48,
+      "deaths": 0
+    },
+    {
+      "stage": 1,
+      "level": 12,
+      "id": 7,
+      "regular": 27,
+      "elite": 0,
+      "equiv": 54,
+      "deaths": 0
+    },
+    {
+      "stage": 1,
+      "level": 12,
+      "id": 8,
+      "regular": 20,
+      "elite": 0,
+      "equiv": 40,
+      "deaths": 0
+    },
+    {
+      "stage": 7,
+      "level": 32,
+      "id": 0,
+      "regular": 40,
+      "elite": 0,
+      "equiv": 80,
+      "deaths": 0
+    },
+    {
+      "stage": 7,
+      "level": 32,
+      "id": 1,
+      "regular": 34,
+      "elite": 0,
+      "equiv": 68,
+      "deaths": 0
+    },
+    {
+      "stage": 7,
+      "level": 32,
+      "id": 2,
+      "regular": 43,
+      "elite": 0,
+      "equiv": 86,
+      "deaths": 0
+    },
+    {
+      "stage": 7,
+      "level": 32,
+      "id": 3,
+      "regular": 42,
+      "elite": 0,
+      "equiv": 84,
+      "deaths": 0
+    },
+    {
+      "stage": 7,
+      "level": 32,
+      "id": 4,
+      "regular": 37,
+      "elite": 0,
+      "equiv": 74,
+      "deaths": 0
+    },
+    {
+      "stage": 7,
+      "level": 32,
+      "id": 5,
+      "regular": 39,
+      "elite": 0,
+      "equiv": 78,
+      "deaths": 0
+    },
+    {
+      "stage": 7,
+      "level": 32,
+      "id": 6,
+      "regular": 33,
+      "elite": 0,
+      "equiv": 66,
+      "deaths": 0
+    },
+    {
+      "stage": 7,
+      "level": 32,
+      "id": 7,
+      "regular": 33,
+      "elite": 0,
+      "equiv": 66,
+      "deaths": 0
+    },
+    {
+      "stage": 7,
+      "level": 32,
+      "id": 8,
+      "regular": 39,
+      "elite": 0,
+      "equiv": 78,
+      "deaths": 0
+    },
+    {
+      "stage": 33,
+      "level": 50,
+      "id": 0,
+      "regular": 30,
+      "elite": 0,
+      "equiv": 60,
+      "deaths": 0
+    },
+    {
+      "stage": 33,
+      "level": 50,
+      "id": 1,
+      "regular": 20,
+      "elite": 0,
+      "equiv": 40,
+      "deaths": 0
+    },
+    {
+      "stage": 33,
+      "level": 50,
+      "id": 2,
+      "regular": 28,
+      "elite": 0,
+      "equiv": 56,
+      "deaths": 0
+    },
+    {
+      "stage": 33,
+      "level": 50,
+      "id": 3,
+      "regular": 29,
+      "elite": 0,
+      "equiv": 58,
+      "deaths": 0
+    },
+    {
+      "stage": 33,
+      "level": 50,
+      "id": 4,
+      "regular": 22,
+      "elite": 0,
+      "equiv": 44,
+      "deaths": 0
+    },
+    {
+      "stage": 33,
+      "level": 50,
+      "id": 5,
+      "regular": 25,
+      "elite": 0,
+      "equiv": 50,
+      "deaths": 0
+    },
+    {
+      "stage": 33,
+      "level": 50,
+      "id": 6,
+      "regular": 21,
+      "elite": 0,
+      "equiv": 42,
+      "deaths": 0
+    },
+    {
+      "stage": 33,
+      "level": 50,
+      "id": 7,
+      "regular": 19,
+      "elite": 0,
+      "equiv": 38,
+      "deaths": 0
+    },
+    {
+      "stage": 33,
+      "level": 50,
+      "id": 8,
+      "regular": 29,
+      "elite": 0,
+      "equiv": 58,
+      "deaths": 0
+    },
+    {
+      "stage": 20,
+      "level": 80,
+      "id": 0,
+      "regular": 40,
+      "elite": 0,
+      "equiv": 80,
+      "deaths": 0
+    },
+    {
+      "stage": 20,
+      "level": 80,
+      "id": 1,
+      "regular": 31,
+      "elite": 0,
+      "equiv": 62,
+      "deaths": 0
+    },
+    {
+      "stage": 20,
+      "level": 80,
+      "id": 2,
+      "regular": 43,
+      "elite": 0,
+      "equiv": 86,
+      "deaths": 0
+    },
+    {
+      "stage": 20,
+      "level": 80,
+      "id": 3,
+      "regular": 41,
+      "elite": 0,
+      "equiv": 82,
+      "deaths": 0
+    },
+    {
+      "stage": 20,
+      "level": 80,
+      "id": 4,
+      "regular": 32,
+      "elite": 0,
+      "equiv": 64,
+      "deaths": 0
+    },
+    {
+      "stage": 20,
+      "level": 80,
+      "id": 5,
+      "regular": 39,
+      "elite": 0,
+      "equiv": 78,
+      "deaths": 0
+    },
+    {
+      "stage": 20,
+      "level": 80,
+      "id": 6,
+      "regular": 37,
+      "elite": 0,
+      "equiv": 74,
+      "deaths": 0
+    },
+    {
+      "stage": 20,
+      "level": 80,
+      "id": 7,
+      "regular": 29,
+      "elite": 0,
+      "equiv": 58,
+      "deaths": 0
+    },
+    {
+      "stage": 20,
+      "level": 80,
+      "id": 8,
+      "regular": 40,
+      "elite": 0,
+      "equiv": 80,
+      "deaths": 0
+    },
+    {
+      "stage": 45,
+      "level": 106,
+      "id": 0,
+      "regular": 75,
+      "elite": 0,
+      "equiv": 150,
+      "deaths": 0
+    },
+    {
+      "stage": 45,
+      "level": 106,
+      "id": 1,
+      "regular": 57,
+      "elite": 0,
+      "equiv": 114,
+      "deaths": 0
+    },
+    {
+      "stage": 45,
+      "level": 106,
+      "id": 2,
+      "regular": 71,
+      "elite": 0,
+      "equiv": 142,
+      "deaths": 0
+    },
+    {
+      "stage": 45,
+      "level": 106,
+      "id": 3,
+      "regular": 68,
+      "elite": 0,
+      "equiv": 136,
+      "deaths": 0
+    },
+    {
+      "stage": 45,
+      "level": 106,
+      "id": 4,
+      "regular": 57,
+      "elite": 0,
+      "equiv": 114,
+      "deaths": 0
+    },
+    {
+      "stage": 45,
+      "level": 106,
+      "id": 5,
+      "regular": 65,
+      "elite": 0,
+      "equiv": 130,
+      "deaths": 0
+    },
+    {
+      "stage": 45,
+      "level": 106,
+      "id": 6,
+      "regular": 63,
+      "elite": 0,
+      "equiv": 126,
+      "deaths": 0
+    },
+    {
+      "stage": 45,
+      "level": 106,
+      "id": 7,
+      "regular": 53,
+      "elite": 0,
+      "equiv": 106,
+      "deaths": 0
+    },
+    {
+      "stage": 45,
+      "level": 106,
+      "id": 8,
+      "regular": 75,
+      "elite": 0,
+      "equiv": 150,
+      "deaths": 0
+    },
+    {
+      "stage": 46,
+      "level": 120,
+      "id": 0,
+      "regular": 69,
+      "elite": 0,
+      "equiv": 138,
+      "deaths": 0
+    },
+    {
+      "stage": 46,
+      "level": 120,
+      "id": 1,
+      "regular": 55,
+      "elite": 0,
+      "equiv": 110,
+      "deaths": 0
+    },
+    {
+      "stage": 46,
+      "level": 120,
+      "id": 2,
+      "regular": 68,
+      "elite": 0,
+      "equiv": 136,
+      "deaths": 0
+    },
+    {
+      "stage": 46,
+      "level": 120,
+      "id": 3,
+      "regular": 69,
+      "elite": 0,
+      "equiv": 138,
+      "deaths": 0
+    },
+    {
+      "stage": 46,
+      "level": 120,
+      "id": 4,
+      "regular": 53,
+      "elite": 0,
+      "equiv": 106,
+      "deaths": 0
+    },
+    {
+      "stage": 46,
+      "level": 120,
+      "id": 5,
+      "regular": 67,
+      "elite": 0,
+      "equiv": 134,
+      "deaths": 0
+    },
+    {
+      "stage": 46,
+      "level": 120,
+      "id": 6,
+      "regular": 59,
+      "elite": 0,
+      "equiv": 118,
+      "deaths": 0
+    },
+    {
+      "stage": 46,
+      "level": 120,
+      "id": 7,
+      "regular": 49,
+      "elite": 0,
+      "equiv": 98,
+      "deaths": 0
+    },
+    {
+      "stage": 46,
+      "level": 120,
+      "id": 8,
+      "regular": 72,
+      "elite": 0,
+      "equiv": 144,
+      "deaths": 0
+    },
+    {
+      "stage": 61,
+      "level": 150,
+      "id": 0,
+      "regular": 114,
+      "elite": 0,
+      "equiv": 228,
+      "deaths": 0
+    },
+    {
+      "stage": 61,
+      "level": 150,
+      "id": 1,
+      "regular": 93,
+      "elite": 0,
+      "equiv": 186,
+      "deaths": 0
+    },
+    {
+      "stage": 61,
+      "level": 150,
+      "id": 2,
+      "regular": 113,
+      "elite": 0,
+      "equiv": 226,
+      "deaths": 0
+    },
+    {
+      "stage": 61,
+      "level": 150,
+      "id": 3,
+      "regular": 115,
+      "elite": 0,
+      "equiv": 230,
+      "deaths": 0
+    },
+    {
+      "stage": 61,
+      "level": 150,
+      "id": 4,
+      "regular": 87,
+      "elite": 0,
+      "equiv": 174,
+      "deaths": 0
+    },
+    {
+      "stage": 61,
+      "level": 150,
+      "id": 5,
+      "regular": 107,
+      "elite": 0,
+      "equiv": 214,
+      "deaths": 0
+    },
+    {
+      "stage": 61,
+      "level": 150,
+      "id": 6,
+      "regular": 96,
+      "elite": 0,
+      "equiv": 192,
+      "deaths": 0
+    },
+    {
+      "stage": 61,
+      "level": 150,
+      "id": 7,
+      "regular": 88,
+      "elite": 0,
+      "equiv": 176,
+      "deaths": 0
+    },
+    {
+      "stage": 61,
+      "level": 150,
+      "id": 8,
+      "regular": 125,
+      "elite": 0,
+      "equiv": 250,
+      "deaths": 0
+    }
+  ],
+  "updated": [
+    {
+      "stage": 9,
+      "level": 1,
+      "id": 0,
+      "regular": 12,
+      "elite": 0,
+      "equiv": 24,
+      "deaths": 0
+    },
+    {
+      "stage": 9,
+      "level": 1,
+      "id": 1,
+      "regular": 10,
+      "elite": 0,
+      "equiv": 20,
+      "deaths": 0
+    },
+    {
+      "stage": 9,
+      "level": 1,
+      "id": 2,
+      "regular": 11,
+      "elite": 0,
+      "equiv": 22,
+      "deaths": 0
+    },
+    {
+      "stage": 9,
+      "level": 1,
+      "id": 3,
+      "regular": 10,
+      "elite": 0,
+      "equiv": 20,
+      "deaths": 0
+    },
+    {
+      "stage": 9,
+      "level": 1,
+      "id": 4,
+      "regular": 10,
+      "elite": 0,
+      "equiv": 20,
+      "deaths": 0
+    },
+    {
+      "stage": 9,
+      "level": 1,
+      "id": 5,
+      "regular": 11,
+      "elite": 0,
+      "equiv": 22,
+      "deaths": 0
+    },
+    {
+      "stage": 9,
+      "level": 1,
+      "id": 6,
+      "regular": 12,
+      "elite": 0,
+      "equiv": 24,
+      "deaths": 0
+    },
+    {
+      "stage": 9,
+      "level": 1,
+      "id": 7,
+      "regular": 12,
+      "elite": 0,
+      "equiv": 24,
+      "deaths": 0
+    },
+    {
+      "stage": 9,
+      "level": 1,
+      "id": 8,
+      "regular": 12,
+      "elite": 0,
+      "equiv": 24,
+      "deaths": 0
+    },
+    {
+      "stage": 1,
+      "level": 12,
+      "id": 0,
+      "regular": 26,
+      "elite": 0,
+      "equiv": 52,
+      "deaths": 0
+    },
+    {
+      "stage": 1,
+      "level": 12,
+      "id": 1,
+      "regular": 30,
+      "elite": 0,
+      "equiv": 60,
+      "deaths": 0
+    },
+    {
+      "stage": 1,
+      "level": 12,
+      "id": 2,
+      "regular": 22,
+      "elite": 0,
+      "equiv": 44,
+      "deaths": 0
+    },
+    {
+      "stage": 1,
+      "level": 12,
+      "id": 3,
+      "regular": 26,
+      "elite": 0,
+      "equiv": 52,
+      "deaths": 0
+    },
+    {
+      "stage": 1,
+      "level": 12,
+      "id": 4,
+      "regular": 29,
+      "elite": 0,
+      "equiv": 58,
+      "deaths": 0
+    },
+    {
+      "stage": 1,
+      "level": 12,
+      "id": 5,
+      "regular": 29,
+      "elite": 0,
+      "equiv": 58,
+      "deaths": 0
+    },
+    {
+      "stage": 1,
+      "level": 12,
+      "id": 6,
+      "regular": 22,
+      "elite": 0,
+      "equiv": 44,
+      "deaths": 0
+    },
+    {
+      "stage": 1,
+      "level": 12,
+      "id": 7,
+      "regular": 30,
+      "elite": 0,
+      "equiv": 60,
+      "deaths": 0
+    },
+    {
+      "stage": 1,
+      "level": 12,
+      "id": 8,
+      "regular": 21,
+      "elite": 0,
+      "equiv": 42,
+      "deaths": 0
+    },
+    {
+      "stage": 7,
+      "level": 32,
+      "id": 0,
+      "regular": 42,
+      "elite": 0,
+      "equiv": 84,
+      "deaths": 0
+    },
+    {
+      "stage": 7,
+      "level": 32,
+      "id": 1,
+      "regular": 33,
+      "elite": 0,
+      "equiv": 66,
+      "deaths": 0
+    },
+    {
+      "stage": 7,
+      "level": 32,
+      "id": 2,
+      "regular": 45,
+      "elite": 0,
+      "equiv": 90,
+      "deaths": 0
+    },
+    {
+      "stage": 7,
+      "level": 32,
+      "id": 3,
+      "regular": 41,
+      "elite": 0,
+      "equiv": 82,
+      "deaths": 0
+    },
+    {
+      "stage": 7,
+      "level": 32,
+      "id": 4,
+      "regular": 30,
+      "elite": 0,
+      "equiv": 60,
+      "deaths": 0
+    },
+    {
+      "stage": 7,
+      "level": 32,
+      "id": 5,
+      "regular": 37,
+      "elite": 0,
+      "equiv": 74,
+      "deaths": 0
+    },
+    {
+      "stage": 7,
+      "level": 32,
+      "id": 6,
+      "regular": 32,
+      "elite": 0,
+      "equiv": 64,
+      "deaths": 0
+    },
+    {
+      "stage": 7,
+      "level": 32,
+      "id": 7,
+      "regular": 34,
+      "elite": 0,
+      "equiv": 68,
+      "deaths": 0
+    },
+    {
+      "stage": 7,
+      "level": 32,
+      "id": 8,
+      "regular": 37,
+      "elite": 0,
+      "equiv": 74,
+      "deaths": 0
+    },
+    {
+      "stage": 33,
+      "level": 50,
+      "id": 0,
+      "regular": 32,
+      "elite": 0,
+      "equiv": 64,
+      "deaths": 0
+    },
+    {
+      "stage": 33,
+      "level": 50,
+      "id": 1,
+      "regular": 21,
+      "elite": 0,
+      "equiv": 42,
+      "deaths": 0
+    },
+    {
+      "stage": 33,
+      "level": 50,
+      "id": 2,
+      "regular": 29,
+      "elite": 0,
+      "equiv": 58,
+      "deaths": 0
+    },
+    {
+      "stage": 33,
+      "level": 50,
+      "id": 3,
+      "regular": 32,
+      "elite": 0,
+      "equiv": 64,
+      "deaths": 0
+    },
+    {
+      "stage": 33,
+      "level": 50,
+      "id": 4,
+      "regular": 19,
+      "elite": 0,
+      "equiv": 38,
+      "deaths": 0
+    },
+    {
+      "stage": 33,
+      "level": 50,
+      "id": 5,
+      "regular": 27,
+      "elite": 0,
+      "equiv": 54,
+      "deaths": 0
+    },
+    {
+      "stage": 33,
+      "level": 50,
+      "id": 6,
+      "regular": 22,
+      "elite": 0,
+      "equiv": 44,
+      "deaths": 0
+    },
+    {
+      "stage": 33,
+      "level": 50,
+      "id": 7,
+      "regular": 19,
+      "elite": 0,
+      "equiv": 38,
+      "deaths": 0
+    },
+    {
+      "stage": 33,
+      "level": 50,
+      "id": 8,
+      "regular": 29,
+      "elite": 0,
+      "equiv": 58,
+      "deaths": 0
+    },
+    {
+      "stage": 20,
+      "level": 80,
+      "id": 0,
+      "regular": 42,
+      "elite": 0,
+      "equiv": 84,
+      "deaths": 0
+    },
+    {
+      "stage": 20,
+      "level": 80,
+      "id": 1,
+      "regular": 29,
+      "elite": 0,
+      "equiv": 58,
+      "deaths": 0
+    },
+    {
+      "stage": 20,
+      "level": 80,
+      "id": 2,
+      "regular": 46,
+      "elite": 0,
+      "equiv": 92,
+      "deaths": 0
+    },
+    {
+      "stage": 20,
+      "level": 80,
+      "id": 3,
+      "regular": 40,
+      "elite": 0,
+      "equiv": 80,
+      "deaths": 0
+    },
+    {
+      "stage": 20,
+      "level": 80,
+      "id": 4,
+      "regular": 26,
+      "elite": 0,
+      "equiv": 52,
+      "deaths": 0
+    },
+    {
+      "stage": 20,
+      "level": 80,
+      "id": 5,
+      "regular": 39,
+      "elite": 0,
+      "equiv": 78,
+      "deaths": 0
+    },
+    {
+      "stage": 20,
+      "level": 80,
+      "id": 6,
+      "regular": 33,
+      "elite": 0,
+      "equiv": 66,
+      "deaths": 0
+    },
+    {
+      "stage": 20,
+      "level": 80,
+      "id": 7,
+      "regular": 29,
+      "elite": 0,
+      "equiv": 58,
+      "deaths": 0
+    },
+    {
+      "stage": 20,
+      "level": 80,
+      "id": 8,
+      "regular": 41,
+      "elite": 0,
+      "equiv": 82,
+      "deaths": 0
+    },
+    {
+      "stage": 45,
+      "level": 106,
+      "id": 0,
+      "regular": 71,
+      "elite": 0,
+      "equiv": 142,
+      "deaths": 0
+    },
+    {
+      "stage": 45,
+      "level": 106,
+      "id": 1,
+      "regular": 59,
+      "elite": 0,
+      "equiv": 118,
+      "deaths": 0
+    },
+    {
+      "stage": 45,
+      "level": 106,
+      "id": 2,
+      "regular": 70,
+      "elite": 0,
+      "equiv": 140,
+      "deaths": 0
+    },
+    {
+      "stage": 45,
+      "level": 106,
+      "id": 3,
+      "regular": 68,
+      "elite": 0,
+      "equiv": 136,
+      "deaths": 0
+    },
+    {
+      "stage": 45,
+      "level": 106,
+      "id": 4,
+      "regular": 50,
+      "elite": 0,
+      "equiv": 100,
+      "deaths": 0
+    },
+    {
+      "stage": 45,
+      "level": 106,
+      "id": 5,
+      "regular": 63,
+      "elite": 0,
+      "equiv": 126,
+      "deaths": 0
+    },
+    {
+      "stage": 45,
+      "level": 106,
+      "id": 6,
+      "regular": 62,
+      "elite": 0,
+      "equiv": 124,
+      "deaths": 0
+    },
+    {
+      "stage": 45,
+      "level": 106,
+      "id": 7,
+      "regular": 48,
+      "elite": 0,
+      "equiv": 96,
+      "deaths": 0
+    },
+    {
+      "stage": 45,
+      "level": 106,
+      "id": 8,
+      "regular": 71,
+      "elite": 0,
+      "equiv": 142,
+      "deaths": 0
+    },
+    {
+      "stage": 46,
+      "level": 120,
+      "id": 0,
+      "regular": 68,
+      "elite": 0,
+      "equiv": 136,
+      "deaths": 0
+    },
+    {
+      "stage": 46,
+      "level": 120,
+      "id": 1,
+      "regular": 55,
+      "elite": 0,
+      "equiv": 110,
+      "deaths": 0
+    },
+    {
+      "stage": 46,
+      "level": 120,
+      "id": 2,
+      "regular": 67,
+      "elite": 0,
+      "equiv": 134,
+      "deaths": 0
+    },
+    {
+      "stage": 46,
+      "level": 120,
+      "id": 3,
+      "regular": 69,
+      "elite": 0,
+      "equiv": 138,
+      "deaths": 0
+    },
+    {
+      "stage": 46,
+      "level": 120,
+      "id": 4,
+      "regular": 50,
+      "elite": 0,
+      "equiv": 100,
+      "deaths": 0
+    },
+    {
+      "stage": 46,
+      "level": 120,
+      "id": 5,
+      "regular": 67,
+      "elite": 0,
+      "equiv": 134,
+      "deaths": 0
+    },
+    {
+      "stage": 46,
+      "level": 120,
+      "id": 6,
+      "regular": 57,
+      "elite": 0,
+      "equiv": 114,
+      "deaths": 0
+    },
+    {
+      "stage": 46,
+      "level": 120,
+      "id": 7,
+      "regular": 51,
+      "elite": 0,
+      "equiv": 102,
+      "deaths": 0
+    },
+    {
+      "stage": 46,
+      "level": 120,
+      "id": 8,
+      "regular": 68,
+      "elite": 0,
+      "equiv": 136,
+      "deaths": 0
+    },
+    {
+      "stage": 61,
+      "level": 150,
+      "id": 0,
+      "regular": 110,
+      "elite": 0,
+      "equiv": 220,
+      "deaths": 0
+    },
+    {
+      "stage": 61,
+      "level": 150,
+      "id": 1,
+      "regular": 80,
+      "elite": 0,
+      "equiv": 160,
+      "deaths": 0
+    },
+    {
+      "stage": 61,
+      "level": 150,
+      "id": 2,
+      "regular": 115,
+      "elite": 0,
+      "equiv": 230,
+      "deaths": 0
+    },
+    {
+      "stage": 61,
+      "level": 150,
+      "id": 3,
+      "regular": 114,
+      "elite": 0,
+      "equiv": 228,
+      "deaths": 0
+    },
+    {
+      "stage": 61,
+      "level": 150,
+      "id": 4,
+      "regular": 82,
+      "elite": 0,
+      "equiv": 164,
+      "deaths": 0
+    },
+    {
+      "stage": 61,
+      "level": 150,
+      "id": 5,
+      "regular": 113,
+      "elite": 0,
+      "equiv": 226,
+      "deaths": 0
+    },
+    {
+      "stage": 61,
+      "level": 150,
+      "id": 6,
+      "regular": 94,
+      "elite": 0,
+      "equiv": 188,
+      "deaths": 0
+    },
+    {
+      "stage": 61,
+      "level": 150,
+      "id": 7,
+      "regular": 85,
+      "elite": 0,
+      "equiv": 170,
+      "deaths": 0
+    },
+    {
+      "stage": 61,
+      "level": 150,
+      "id": 8,
+      "regular": 124,
+      "elite": 0,
+      "equiv": 248,
+      "deaths": 0
+    }
+  ],
+  "bossBaseline": [
+    {
+      "id": 0,
+      "name": "Ah Pen",
+      "castDamage": 1399.4870567304024,
+      "interval": 0.6481818181818181,
+      "normalizedDPS": 2552.846443092538
+    },
+    {
+      "id": 1,
+      "name": "Pen Ah",
+      "castDamage": 1848.599421431983,
+      "interval": 1.0454545454545452,
+      "normalizedDPS": 2527.176747009525
+    },
+    {
+      "id": 2,
+      "name": "Kujipen",
+      "castDamage": 1704.7783864445746,
+      "interval": 0.5018181818181817,
+      "normalizedDPS": 2682.1800879564325
+    },
+    {
+      "id": 3,
+      "name": "Scoopen",
+      "castDamage": 2037.1565624180453,
+      "interval": 0.7945454545454543,
+      "normalizedDPS": 2539.8742377327562
+    },
+    {
+      "id": 4,
+      "name": "Penman",
+      "castDamage": 1479.618976914159,
+      "interval": 1.0036363636363634,
+      "normalizedDPS": 2343.7167051712618
+    },
+    {
+      "id": 5,
+      "name": "Pendy",
+      "castDamage": 1536.8023190171218,
+      "interval": 0.8990909090909089,
+      "normalizedDPS": 2529.317835415784
+    },
+    {
+      "id": 6,
+      "name": "Pengu",
+      "castDamage": 2593.8363977903873,
+      "interval": 1.170909090909091,
+      "normalizedDPS": 2745.1431657619178
+    },
+    {
+      "id": 7,
+      "name": "Pengy",
+      "castDamage": 1501.0627302027701,
+      "interval": 0.7318181818181817,
+      "normalizedDPS": 2661.4658677509096
+    },
+    {
+      "id": 8,
+      "name": "Pinkypen",
+      "castDamage": 2197.984712082628,
+      "interval": 0.8572727272727271,
+      "normalizedDPS": 2564.3173040669294
+    }
+  ],
+  "boss": [
+    {
+      "id": 0,
+      "name": "Ah Pen",
+      "castDamage": 1532.6986255876732,
+      "interval": 0.6481818181818181,
+      "normalizedDPS": 2795.8447209399487
+    },
+    {
+      "id": 1,
+      "name": "Pen Ah",
+      "castDamage": 2024.5601978702578,
+      "interval": 1.0454545454545452,
+      "normalizedDPS": 2767.7299030033587
+    },
+    {
+      "id": 2,
+      "name": "Kujipen",
+      "castDamage": 1867.0494144759514,
+      "interval": 0.5018181818181817,
+      "normalizedDPS": 2937.4919460615406
+    },
+    {
+      "id": 3,
+      "name": "Scoopen",
+      "castDamage": 2231.065338053024,
+      "interval": 0.7945454545454543,
+      "normalizedDPS": 2781.6344290765737
+    },
+    {
+      "id": 4,
+      "name": "Penman",
+      "castDamage": 1690.9126772612387,
+      "interval": 1.0036363636363634,
+      "normalizedDPS": 2678.404905296165
+    },
+    {
+      "id": 5,
+      "name": "Pendy",
+      "castDamage": 1683.084377829474,
+      "interval": 0.8990909090909089,
+      "normalizedDPS": 2770.079047240553
+    },
+    {
+      "id": 6,
+      "name": "Pengu",
+      "castDamage": 2840.7332977988826,
+      "interval": 1.170909090909091,
+      "normalizedDPS": 3006.4422336450093
+    },
+    {
+      "id": 7,
+      "name": "Pengy",
+      "castDamage": 1643.9428806706492,
+      "interval": 0.7318181818181817,
+      "normalizedDPS": 2914.8030005924907
+    },
+    {
+      "id": 8,
+      "name": "Pinkypen",
+      "castDamage": 2407.2020752677363,
+      "interval": 0.8572727272727271,
+      "normalizedDPS": 2808.4003342402657
+    }
+  ],
+  "skillsAt150": [
+    {
+      "id": 0,
+      "name": "Ah Pen",
+      "base": 0.62,
+      "skills": [
+        {
+          "slot": 6,
+          "name": "Banana Shot",
+          "baseInterval": 0.62,
+          "recovery": 0.5636363636363636,
+          "lines": 4,
+          "targets": 3,
+          "total": 344.8515237092449,
+          "cooldown": 0.5636363636363636,
+          "delay": 0,
+          "tick": 0.17660606060606057
+        },
+        {
+          "slot": 0,
+          "name": "Crescent Volley",
+          "baseInterval": 0.62,
+          "recovery": 0.5636363636363636,
+          "lines": 10,
+          "targets": 12,
+          "total": 602.2758185582641,
+          "cooldown": 0,
+          "delay": 0.11272727272727272,
+          "tick": 0.04634343434343433
+        },
+        {
+          "slot": 2,
+          "name": "Banana Rain",
+          "baseInterval": 0.527,
+          "recovery": 0.47909090909090907,
+          "lines": 12,
+          "targets": 15,
+          "total": 1172.298909448205,
+          "cooldown": 5,
+          "delay": 0.3449454545454545,
+          "tick": 0.009581818181818181
+        },
+        {
+          "slot": 1,
+          "name": "Slipstream Hurricane",
+          "baseInterval": 0.713,
+          "recovery": 0.6481818181818181,
+          "lines": 12,
+          "targets": 1,
+          "total": 1532.6986255876732,
+          "cooldown": 0,
+          "delay": 0.0972272727272727,
+          "tick": 0.04655123966942148
+        },
+        {
+          "slot": 5,
+          "name": "Banana Meteorology",
+          "baseInterval": 0.8370000000000001,
+          "recovery": 0.7609090909090909,
+          "lines": 12,
+          "targets": 25,
+          "total": 3184.1152893410435,
+          "cooldown": 40,
+          "delay": 0.30436363636363634,
+          "tick": 0.03735371900826446
+        },
+        {
+          "slot": 3,
+          "name": "Golden Focus",
+          "baseInterval": 0.372,
+          "recovery": 0.33818181818181814,
+          "lines": 1,
+          "targets": 0,
+          "total": 0,
+          "cooldown": 24,
+          "delay": 0.10145454545454544
+        },
+        {
+          "slot": 4,
+          "name": "Peel Guard",
+          "baseInterval": 0.372,
+          "recovery": 0.33818181818181814,
+          "lines": 1,
+          "targets": 0,
+          "total": 0,
+          "cooldown": 28,
+          "delay": 0.10145454545454544
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Pen Ah",
+      "base": 1,
+      "skills": [
+        {
+          "slot": 6,
+          "name": "Pit Pistol",
+          "baseInterval": 1,
+          "recovery": 0.9090909090909091,
+          "lines": 2,
+          "targets": 5,
+          "total": 556.212135014911,
+          "cooldown": 0.9090909090909091,
+          "delay": 0,
+          "tick": 0.8545454545454545
+        },
+        {
+          "slot": 0,
+          "name": "Guac Scattershot",
+          "baseInterval": 1,
+          "recovery": 0.9090909090909091,
+          "lines": 5,
+          "targets": 15,
+          "total": 990.4979519423824,
+          "cooldown": 0,
+          "delay": 0.1818181818181818,
+          "tick": 0.16818181818181818
+        },
+        {
+          "slot": 2,
+          "name": "Orchard Salvo",
+          "baseInterval": 0.85,
+          "recovery": 0.7727272727272726,
+          "lines": 6,
+          "targets": 18,
+          "total": 1463.9755896031525,
+          "cooldown": 6,
+          "delay": 0.4732954545454544,
+          "tick": 0.05061363636363636
+        },
+        {
+          "slot": 1,
+          "name": "Longshot Pit",
+          "baseInterval": 1.15,
+          "recovery": 1.0454545454545452,
+          "lines": 6,
+          "targets": 1,
+          "total": 2024.5601978702578,
+          "cooldown": 0,
+          "delay": 0.36590909090909085,
+          "tick": 0.12336363636363631
+        },
+        {
+          "slot": 5,
+          "name": "Avocado Airlift",
+          "baseInterval": 1.35,
+          "recovery": 1.2272727272727273,
+          "lines": 9,
+          "targets": 28,
+          "total": 3858.665628834866,
+          "cooldown": 45,
+          "delay": 0.8836363636363637,
+          "tick": 0.03374999999999999
+        },
+        {
+          "slot": 3,
+          "name": "Orchard Bloom",
+          "baseInterval": 0.6,
+          "recovery": 0.5454545454545454,
+          "lines": 1,
+          "targets": 0,
+          "total": 0,
+          "cooldown": 24,
+          "delay": 0.1636363636363636
+        },
+        {
+          "slot": 4,
+          "name": "Jade Husk",
+          "baseInterval": 0.6,
+          "recovery": 0.5454545454545454,
+          "lines": 1,
+          "targets": 0,
+          "total": 0,
+          "cooldown": 28,
+          "delay": 0.1636363636363636
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Kujipen",
+      "base": 0.48,
+      "skills": [
+        {
+          "slot": 6,
+          "name": "Kuji Slice",
+          "baseInterval": 0.48,
+          "recovery": 0.4363636363636363,
+          "lines": 5,
+          "targets": 2,
+          "total": 283.0007342955867,
+          "cooldown": 0.4363636363636363,
+          "delay": 0,
+          "tick": 0.10254545454545452
+        },
+        {
+          "slot": 0,
+          "name": "Twin Scythes",
+          "baseInterval": 0.48,
+          "recovery": 0.4363636363636363,
+          "lines": 12,
+          "targets": 8,
+          "total": 502.5430556510837,
+          "cooldown": 0,
+          "delay": 0.051818181818181805,
+          "tick": 0.03257851239669421
+        },
+        {
+          "slot": 2,
+          "name": "Phantom Crossing",
+          "baseInterval": 0.408,
+          "recovery": 0.37090909090909085,
+          "lines": 12,
+          "targets": 12,
+          "total": 1153.389622649025,
+          "cooldown": 5,
+          "delay": 0.05099999999999999,
+          "tick": 0.0270595041322314
+        },
+        {
+          "slot": 1,
+          "name": "Threefold Fang",
+          "baseInterval": 0.5519999999999999,
+          "recovery": 0.5018181818181817,
+          "lines": 12,
+          "targets": 1,
+          "total": 1867.0494144759514,
+          "cooldown": 0,
+          "delay": 0.059590909090909076,
+          "tick": 0.03746528925619834
+        },
+        {
+          "slot": 5,
+          "name": "Black Sun",
+          "baseInterval": 0.648,
+          "recovery": 0.5890909090909091,
+          "lines": 12,
+          "targets": 20,
+          "total": 2741.160820537749,
+          "cooldown": 35,
+          "delay": 0.23563636363636362,
+          "tick": 0.02891900826446281
+        },
+        {
+          "slot": 3,
+          "name": "Kuji Double",
+          "baseInterval": 0.288,
+          "recovery": 0.2618181818181818,
+          "lines": 1,
+          "targets": 0,
+          "total": 0,
+          "cooldown": 24,
+          "delay": 0.07854545454545453
+        },
+        {
+          "slot": 4,
+          "name": "Lightning Feet",
+          "baseInterval": 0.288,
+          "recovery": 0.2618181818181818,
+          "lines": 1,
+          "targets": 0,
+          "total": 0,
+          "cooldown": 28,
+          "delay": 0.07854545454545453
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Scoopen",
+      "base": 0.76,
+      "skills": [
+        {
+          "slot": 6,
+          "name": "Sound Check",
+          "baseInterval": 0.76,
+          "recovery": 0.6909090909090908,
+          "lines": 4,
+          "targets": 4,
+          "total": 422.7212226113324,
+          "cooldown": 0.6909090909090908,
+          "delay": 0,
+          "tick": 0.21648484848484842
+        },
+        {
+          "slot": 0,
+          "name": "Headphone Surge",
+          "baseInterval": 0.76,
+          "recovery": 0.6909090909090908,
+          "lines": 12,
+          "targets": 14,
+          "total": 649.3330970728476,
+          "cooldown": 0,
+          "delay": 0.08204545454545453,
+          "tick": 0.05158264462809916
+        },
+        {
+          "slot": 2,
+          "name": "Vinyl Rewind",
+          "baseInterval": 0.646,
+          "recovery": 0.5872727272727273,
+          "lines": 12,
+          "targets": 18,
+          "total": 1016.649715002189,
+          "cooldown": 5,
+          "delay": 0.13947727272727273,
+          "tick": 0.03750537190082645
+        },
+        {
+          "slot": 1,
+          "name": "Solo Frequency",
+          "baseInterval": 0.8739999999999999,
+          "recovery": 0.7945454545454543,
+          "lines": 12,
+          "targets": 1,
+          "total": 2231.065338053024,
+          "cooldown": 0,
+          "delay": 0.0943522727272727,
+          "tick": 0.059320041322314034
+        },
+        {
+          "slot": 5,
+          "name": "Neon Headliner",
+          "baseInterval": 1.026,
+          "recovery": 0.9327272727272726,
+          "lines": 12,
+          "targets": 28,
+          "total": 2858.2708361739747,
+          "cooldown": 40,
+          "delay": 0.37309090909090903,
+          "tick": 0.0457884297520661
+        },
+        {
+          "slot": 3,
+          "name": "Double Tempo",
+          "baseInterval": 0.45599999999999996,
+          "recovery": 0.4145454545454545,
+          "lines": 1,
+          "targets": 0,
+          "total": 0,
+          "cooldown": 24,
+          "delay": 0.12436363636363634
+        },
+        {
+          "slot": 4,
+          "name": "Blue Refrain",
+          "baseInterval": 0.45599999999999996,
+          "recovery": 0.4145454545454545,
+          "lines": 1,
+          "targets": 0,
+          "total": 0,
+          "cooldown": 28,
+          "delay": 0.12436363636363634
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Penman",
+      "base": 0.96,
+      "skills": [
+        {
+          "slot": 6,
+          "name": "Pillow Toss",
+          "baseInterval": 0.96,
+          "recovery": 0.8727272727272726,
+          "lines": 3,
+          "targets": 3,
+          "total": 491.24655764516945,
+          "cooldown": 0.8727272727272726,
+          "delay": 0,
+          "tick": 0.4101818181818181
+        },
+        {
+          "slot": 0,
+          "name": "Pillow Surf",
+          "baseInterval": 0.96,
+          "recovery": 0.8727272727272726,
+          "lines": 8,
+          "targets": 12,
+          "total": 1137.7184495087722,
+          "cooldown": 0,
+          "delay": 0.1745454545454545,
+          "tick": 0.09225974025974024
+        },
+        {
+          "slot": 2,
+          "name": "Mattress Monsoon",
+          "baseInterval": 0.816,
+          "recovery": 0.7418181818181817,
+          "lines": 8,
+          "targets": 16,
+          "total": 1470.3588497923815,
+          "cooldown": 6,
+          "delay": 0.22254545454545452,
+          "tick": 0.0678233766233766
+        },
+        {
+          "slot": 1,
+          "name": "Lunar Descent",
+          "baseInterval": 1.1039999999999999,
+          "recovery": 1.0036363636363634,
+          "lines": 10,
+          "targets": 1,
+          "total": 1690.9126772612387,
+          "cooldown": 0,
+          "delay": 0.22581818181818175,
+          "tick": 0.07973333333333331
+        },
+        {
+          "slot": 5,
+          "name": "Milky Way Siesta",
+          "baseInterval": 1.296,
+          "recovery": 1.1781818181818182,
+          "lines": 12,
+          "targets": 25,
+          "total": 3884.6206529960727,
+          "cooldown": 40,
+          "delay": 0.47127272727272723,
+          "tick": 0.05783801652892562
+        },
+        {
+          "slot": 3,
+          "name": "Cloud Nine",
+          "baseInterval": 0.576,
+          "recovery": 0.5236363636363636,
+          "lines": 1,
+          "targets": 0,
+          "total": 0,
+          "cooldown": 24,
+          "delay": 0.15709090909090906
+        },
+        {
+          "slot": 4,
+          "name": "Moon Dome",
+          "baseInterval": 0.576,
+          "recovery": 0.5236363636363636,
+          "lines": 1,
+          "targets": 0,
+          "total": 0,
+          "cooldown": 28,
+          "delay": 0.15709090909090906
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Pendy",
+      "base": 0.86,
+      "skills": [
+        {
+          "slot": 6,
+          "name": "Silk Lash",
+          "baseInterval": 0.86,
+          "recovery": 0.7818181818181817,
+          "lines": 4,
+          "targets": 4,
+          "total": 478.3424361128235,
+          "cooldown": 0.7818181818181817,
+          "delay": 0,
+          "tick": 0.24496969696969695
+        },
+        {
+          "slot": 0,
+          "name": "Heartstring",
+          "baseInterval": 0.86,
+          "recovery": 0.7818181818181817,
+          "lines": 10,
+          "targets": 14,
+          "total": 819.8504865534735,
+          "cooldown": 0,
+          "delay": 0.09284090909090907,
+          "tick": 0.0713409090909091
+        },
+        {
+          "slot": 2,
+          "name": "Rosette Snare",
+          "baseInterval": 0.731,
+          "recovery": 0.6645454545454544,
+          "lines": 12,
+          "targets": 18,
+          "total": 1361.2404605081945,
+          "cooldown": 6,
+          "delay": 0.15782954545454542,
+          "tick": 0.04244028925619834
+        },
+        {
+          "slot": 1,
+          "name": "Satin Helix",
+          "baseInterval": 0.9889999999999999,
+          "recovery": 0.8990909090909089,
+          "lines": 12,
+          "targets": 1,
+          "total": 1683.084377829474,
+          "cooldown": 0,
+          "delay": 0.10676704545454543,
+          "tick": 0.06712530991735535
+        },
+        {
+          "slot": 5,
+          "name": "Rose Festival",
+          "baseInterval": 1.161,
+          "recovery": 1.0554545454545454,
+          "lines": 12,
+          "targets": 28,
+          "total": 3189.228511941488,
+          "cooldown": 40,
+          "delay": 0.42218181818181816,
+          "tick": 0.051813223140495863
+        },
+        {
+          "slot": 3,
+          "name": "Four-leaf Charm",
+          "baseInterval": 0.516,
+          "recovery": 0.46909090909090906,
+          "lines": 1,
+          "targets": 0,
+          "total": 0,
+          "cooldown": 24,
+          "delay": 0.1407272727272727
+        },
+        {
+          "slot": 4,
+          "name": "Silk Aegis",
+          "baseInterval": 0.516,
+          "recovery": 0.46909090909090906,
+          "lines": 1,
+          "targets": 0,
+          "total": 0,
+          "cooldown": 28,
+          "delay": 0.1407272727272727
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Pengu",
+      "base": 1.12,
+      "skills": [
+        {
+          "slot": 6,
+          "name": "Flipper Slap",
+          "baseInterval": 1.12,
+          "recovery": 1.0181818181818183,
+          "lines": 1,
+          "targets": 4,
+          "total": 672.7941985140367,
+          "cooldown": 1.0181818181818183,
+          "delay": 0.24181818181818182,
+          "tick": 0
+        },
+        {
+          "slot": 0,
+          "name": "Breaker Palm",
+          "baseInterval": 1.12,
+          "recovery": 1.0181818181818183,
+          "lines": 3,
+          "targets": 10,
+          "total": 1239.4976908984459,
+          "cooldown": 0,
+          "delay": 0.12090909090909091,
+          "tick": 0.41809090909090907
+        },
+        {
+          "slot": 2,
+          "name": "Geyser Ring",
+          "baseInterval": 0.9520000000000001,
+          "recovery": 0.8654545454545455,
+          "lines": 4,
+          "targets": 14,
+          "total": 1514.3789281885195,
+          "cooldown": 6,
+          "delay": 0.20554545454545453,
+          "tick": 0.20266060606060607
+        },
+        {
+          "slot": 1,
+          "name": "Flipper Impact",
+          "baseInterval": 1.288,
+          "recovery": 1.170909090909091,
+          "lines": 4,
+          "targets": 1,
+          "total": 2840.7332977988826,
+          "cooldown": 0,
+          "delay": 0.13904545454545453,
+          "tick": 0.3205363636363636
+        },
+        {
+          "slot": 5,
+          "name": "Leviathan Landing",
+          "baseInterval": 1.5120000000000002,
+          "recovery": 1.3745454545454547,
+          "lines": 4,
+          "targets": 22,
+          "total": 3971.3056147812185,
+          "cooldown": 45,
+          "delay": 0.9450000000000002,
+          "tick": 0.11569090909090911
+        },
+        {
+          "slot": 3,
+          "name": "Sumo Spirit",
+          "baseInterval": 0.672,
+          "recovery": 0.6109090909090908,
+          "lines": 1,
+          "targets": 0,
+          "total": 0,
+          "cooldown": 24,
+          "delay": 0.18327272727272725
+        },
+        {
+          "slot": 4,
+          "name": "Undertow",
+          "baseInterval": 0.672,
+          "recovery": 0.6109090909090908,
+          "lines": 1,
+          "targets": 0,
+          "total": 0,
+          "cooldown": 28,
+          "delay": 0.18327272727272725
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Pengy",
+      "base": 0.7,
+      "skills": [
+        {
+          "slot": 6,
+          "name": "Blush Draw",
+          "baseInterval": 0.7,
+          "recovery": 0.6363636363636362,
+          "lines": 3,
+          "targets": 3,
+          "total": 404.9224342908553,
+          "cooldown": 0.6363636363636362,
+          "delay": 0,
+          "tick": 0.299090909090909
+        },
+        {
+          "slot": 0,
+          "name": "Ivory Crescent",
+          "baseInterval": 0.7,
+          "recovery": 0.6363636363636362,
+          "lines": 8,
+          "targets": 10,
+          "total": 864.0729095205509,
+          "cooldown": 0,
+          "delay": 0.12727272727272723,
+          "tick": 0.06727272727272726
+        },
+        {
+          "slot": 2,
+          "name": "Hundredfold Tempest",
+          "baseInterval": 0.595,
+          "recovery": 0.5409090909090909,
+          "lines": 10,
+          "targets": 14,
+          "total": 1407.5957986367648,
+          "cooldown": 5,
+          "delay": 0.12846590909090908,
+          "tick": 0.04222095959595959
+        },
+        {
+          "slot": 1,
+          "name": "Silent Moon",
+          "baseInterval": 0.8049999999999999,
+          "recovery": 0.7318181818181817,
+          "lines": 12,
+          "targets": 1,
+          "total": 1643.9428806706492,
+          "cooldown": 0,
+          "delay": 0.08690340909090907,
+          "tick": 0.054636880165289246
+        },
+        {
+          "slot": 5,
+          "name": "Thousand-Blade Horizon",
+          "baseInterval": 0.945,
+          "recovery": 0.859090909090909,
+          "lines": 12,
+          "targets": 24,
+          "total": 3769.737908188656,
+          "cooldown": 40,
+          "delay": 0.3436363636363636,
+          "tick": 0.042173553719008265
+        },
+        {
+          "slot": 3,
+          "name": "Mirror Stance",
+          "baseInterval": 0.42,
+          "recovery": 0.3818181818181818,
+          "lines": 1,
+          "targets": 0,
+          "total": 0,
+          "cooldown": 24,
+          "delay": 0.11454545454545453
+        },
+        {
+          "slot": 4,
+          "name": "Quiet Resolve",
+          "baseInterval": 0.42,
+          "recovery": 0.3818181818181818,
+          "lines": 1,
+          "targets": 0,
+          "total": 0,
+          "cooldown": 28,
+          "delay": 0.11454545454545453
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Pinkypen",
+      "base": 0.82,
+      "skills": [
+        {
+          "slot": 6,
+          "name": "Psychic Flick",
+          "baseInterval": 0.82,
+          "recovery": 0.7454545454545454,
+          "lines": 4,
+          "targets": 5,
+          "total": 456.09395071222707,
+          "cooldown": 0.7454545454545454,
+          "delay": 0,
+          "tick": 0.23357575757575755
+        },
+        {
+          "slot": 0,
+          "name": "Kinetic Grasp",
+          "baseInterval": 0.82,
+          "recovery": 0.7454545454545454,
+          "lines": 10,
+          "targets": 16,
+          "total": 565.6686020683334,
+          "cooldown": 0,
+          "delay": 0.14909090909090905,
+          "tick": 0.06129292929292929
+        },
+        {
+          "slot": 2,
+          "name": "Gravity Break",
+          "baseInterval": 0.697,
+          "recovery": 0.6336363636363636,
+          "lines": 12,
+          "targets": 20,
+          "total": 998.9967862283637,
+          "cooldown": 6,
+          "delay": 0.15048863636363632,
+          "tick": 0.040466322314049584
+        },
+        {
+          "slot": 1,
+          "name": "Singularity Crush",
+          "baseInterval": 0.9429999999999998,
+          "recovery": 0.8572727272727271,
+          "lines": 10,
+          "targets": 1,
+          "total": 2407.2020752677363,
+          "cooldown": 0,
+          "delay": 0.19288636363636358,
+          "tick": 0.06810555555555553
+        },
+        {
+          "slot": 5,
+          "name": "Event Horizon",
+          "baseInterval": 1.107,
+          "recovery": 1.0063636363636363,
+          "lines": 12,
+          "targets": 30,
+          "total": 2681.4180958663615,
+          "cooldown": 45,
+          "delay": 0.4025454545454545,
+          "tick": 0.049403305785123974
+        },
+        {
+          "slot": 3,
+          "name": "Third Eye",
+          "baseInterval": 0.49199999999999994,
+          "recovery": 0.44727272727272716,
+          "lines": 1,
+          "targets": 0,
+          "total": 0,
+          "cooldown": 24,
+          "delay": 0.13418181818181815
+        },
+        {
+          "slot": 4,
+          "name": "Accelerated Mind",
+          "baseInterval": 0.49199999999999994,
+          "recovery": 0.44727272727272716,
+          "lines": 1,
+          "targets": 0,
+          "total": 0,
+          "cooldown": 28,
+          "delay": 0.13418181818181815
+        }
+      ]
+    }
+  ]
+}
