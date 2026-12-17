@@ -1,3 +1,7 @@
+# PenPen RPG v34.6 — Compact responsive HUD
+
+At viewport width ≤1090 CSS px or height ≤650 CSS px, the left quick-switch roster is replaced by the existing portrait button labelled Family. Short landscape windows use a compact top HUD and a three-column bottom dock with all 14 hotbar slots and status meters. Large windows retain the original layout. Existing key bindings and gameplay unchanged. Complete and overlay ZIPs include an explicit empty root `savefile/` directory; overlays must preserve existing saves. See `docs/HANDOVER_v34.6.md` and `docs/TEST_REPORT_v34.6.md`.
+
 # PenPen RPG v34.5 — Early progression, portable saves and pause menu
 
 Lv1–10 EXP thresholds halved; four early boss kill quotas halved; Kaya Toast restores 150 HP. New pause navigation and JSON import/export. Local BAT opens a launch page; click Play to open a closable game tab. Stop the previous local server before applying the overlay and restart using the BAT. See `docs/HANDOVER_v34.5.md` and `docs/TEST_REPORT_v34.5.md`.

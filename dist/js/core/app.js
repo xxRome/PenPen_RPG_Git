@@ -214,7 +214,7 @@ function syncKeys(){
   for(const id of ['stats','skills','guide','bag','gear'])$(id).querySelector('kbd').textContent=display(map[id])
   for(const b of $('party').children)b.querySelector('b').textContent=display(map['swap'+b.dataset.id])
   $('entryHint').querySelector('kbd').textContent=display(map.interact)
-  $('identity').title='Change PenPen ('+display(map.classes)+')'
+  $('identity').title='Open Family window ('+display(map.classes)+')'
   $('location').title='Route map ('+display(map.map)+')'
   hotbar.sync(g,map,quick[g.s.id])
   uiId=null
@@ -247,7 +247,7 @@ function ui(force=true,now=performance.now()){
       b.classList.toggle('current',current);b.setAttribute('aria-pressed',current)
     }
     const rail=$('party'),current=rail.children[s.id]
-    if(rail.scrollHeight>rail.clientHeight)rail.scrollTop=current.offsetTop-(rail.clientHeight-current.offsetHeight)/2
+    if(rail.clientHeight>0&&rail.scrollHeight>rail.clientHeight)rail.scrollTop=current.offsetTop-(rail.clientHeight-current.offsetHeight)/2
   }
   if(uiZone!==s.stage||uiLine!==s.line){
     $('credit').hidden=s.stage!==home
