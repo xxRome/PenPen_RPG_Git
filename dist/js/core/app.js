@@ -271,18 +271,19 @@ function pressSkill(slot,source,key){
   if(slot==='empty')return
   if(typeof slot==='string'){g.use(slot);return}
   if(g.s.id===0&&slot===1&&g.s.level>=20)source?.set(key,'barrage')
+  if(g.s.id===2&&slot===1&&g.s.level>=20){source?.set(key,'chaos');const active=new Set([...keys.values(),...pointers.values()]);if(active.has('left'))g.player.dir=-1;else if(active.has('right'))g.player.dir=1}
   g.special(slot)
   refresh()
 }
 function clearInputs(){
-  held.barrage=false
+  held.barrage=false;held.chaos=false
   keys.clear();pointers.clear()
   for(const b of buttons){held[b.dataset.action]=false;b.classList.remove('held')}
 }
 function refresh(){
   if(mapLoading||saveActions.blocked)return
   const active=new Set([...keys.values(),...pointers.values()])
-  held.barrage=active.has('barrage')
+  held.barrage=active.has('barrage');held.chaos=active.has('chaos')
   if(active.has('left')||active.has('right')||active.has('down'))g.cancelHome()
   if(active.has('interact')&&!held.interact){
     if(g.interact()){save();ui()}

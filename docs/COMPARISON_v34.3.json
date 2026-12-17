@@ -1,0 +1,345 @@
+{
+  "cases": [
+    {
+      "key": "X",
+      "level": 10,
+      "dir": 1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 51,
+      "maxRenderMs": 13.400000000372529
+    },
+    {
+      "key": "X",
+      "level": 10,
+      "dir": -1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 51,
+      "maxRenderMs": 1
+    },
+    {
+      "key": "X",
+      "level": 20,
+      "dir": 1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 55,
+      "maxRenderMs": 1.5
+    },
+    {
+      "key": "X",
+      "level": 20,
+      "dir": -1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 55,
+      "maxRenderMs": 1.1000000014901161
+    },
+    {
+      "key": "X",
+      "level": 30,
+      "dir": 1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 58,
+      "maxRenderMs": 2.299999998882413
+    },
+    {
+      "key": "X",
+      "level": 30,
+      "dir": -1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 58,
+      "maxRenderMs": 2.699999999254942
+    },
+    {
+      "key": "X",
+      "level": 60,
+      "dir": 1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 58,
+      "maxRenderMs": 2.599999999627471
+    },
+    {
+      "key": "X",
+      "level": 60,
+      "dir": -1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 58,
+      "maxRenderMs": 1.800000000745058
+    },
+    {
+      "key": "X",
+      "level": 100,
+      "dir": 1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 62,
+      "maxRenderMs": 2.5
+    },
+    {
+      "key": "X",
+      "level": 100,
+      "dir": -1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 62,
+      "maxRenderMs": 1.799999998882413
+    },
+    {
+      "key": "X",
+      "level": 150,
+      "dir": 1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 65,
+      "maxRenderMs": 2.400000000372529
+    },
+    {
+      "key": "X",
+      "level": 150,
+      "dir": -1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 65,
+      "maxRenderMs": 2.099999999627471
+    },
+    {
+      "key": "X",
+      "level": 200,
+      "dir": 1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 65,
+      "maxRenderMs": 2.299999998882413
+    },
+    {
+      "key": "X",
+      "level": 200,
+      "dir": -1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 65,
+      "maxRenderMs": 2.799999998882413
+    },
+    {
+      "key": "C",
+      "level": 10,
+      "dir": 1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 1.200000001117587
+    },
+    {
+      "key": "C",
+      "level": 10,
+      "dir": -1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 0.5
+    },
+    {
+      "key": "C",
+      "level": 60,
+      "dir": 1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 0.40000000037252903
+    },
+    {
+      "key": "C",
+      "level": 60,
+      "dir": -1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 0.5
+    },
+    {
+      "key": "C",
+      "level": 100,
+      "dir": 1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 1.099999999627471
+    },
+    {
+      "key": "C",
+      "level": 100,
+      "dir": -1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 0.5
+    },
+    {
+      "key": "C",
+      "level": 200,
+      "dir": 1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 0.6999999992549419
+    },
+    {
+      "key": "C",
+      "level": 200,
+      "dir": -1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 0.6000000014901161
+    },
+    {
+      "key": "V",
+      "level": 20,
+      "dir": 1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 0.900000000372529
+    },
+    {
+      "key": "V",
+      "level": 20,
+      "dir": -1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 0.40000000037252903
+    },
+    {
+      "key": "V",
+      "level": 30,
+      "dir": 1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 0.7999999988824129
+    },
+    {
+      "key": "V",
+      "level": 30,
+      "dir": -1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 0.7000000011175871
+    },
+    {
+      "key": "V",
+      "level": 60,
+      "dir": 1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 2
+    },
+    {
+      "key": "V",
+      "level": 60,
+      "dir": -1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 1.5
+    },
+    {
+      "key": "V",
+      "level": 100,
+      "dir": 1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 2.300000000745058
+    },
+    {
+      "key": "V",
+      "level": 100,
+      "dir": -1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 1.599999999627471
+    },
+    {
+      "key": "V",
+      "level": 150,
+      "dir": 1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 3.400000000372529
+    },
+    {
+      "key": "V",
+      "level": 150,
+      "dir": -1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 1.6000000014901161
+    },
+    {
+      "key": "V",
+      "level": 200,
+      "dir": 1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 2.299999998882413
+    },
+    {
+      "key": "V",
+      "level": 200,
+      "dir": -1,
+      "maxPose": 0,
+      "maxPosition": 0,
+      "maxTiming": 0,
+      "frames": 0,
+      "maxRenderMs": 3.699999999254942
+    }
+  ],
+  "pageErrors": []
+}

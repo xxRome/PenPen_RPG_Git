@@ -31,8 +31,8 @@ export function moveSkill(g,input){
     const warrior=m.role==='Warrior',ranged=m.role==='Ranged'
     if((m.role==='Thief'||m.role==='Psychic')&&p.grounded){g.cue('Jump first, then use '+m.name);return false}
     if(warrior&&!p.grounded){g.cue('Land before charging');return false}
-    const duration=warrior?.31:.35
-    p.motion={remaining:duration,vx:d*(ranged?-1:1)*m.distance/duration,hit:new Set(),warrior,id:s.id}
+    const duration=m.baseInterval
+    p.motion={remaining:duration,vx:d*(ranged?-1:1)*m.distance/duration,hit:new Set(),warrior,id:s.id,damage:m.damage}
     if(!warrior){
       p.airMove=true;p.vy=m.role==='Special'?-825:ranged?-695:-430
       p.grounded=false;p.jumps=Math.min(1,p.jumps)
@@ -41,11 +41,11 @@ export function moveSkill(g,input){
     const fx=beginMove(g,x,y)
     fx.dir=d;p.motion.fx=fx
     const cast=p.motion.damageCast=g.beginDamageCast()
-    if(s.id===0)g.shoot({fx,damageCast:cast,icon:'fruit',arrow:true,amount:38,pierce:true,limit:3,dir:d,vx:d*800})
+    if(s.id===0)g.shoot({fx,damageCast:cast,icon:'fruit',arrow:true,amount:m.damage,pierce:true,limit:m.targets,dir:d,vx:d*800})
     if(s.id===1){
       g.ring(x,y-38,175,g.hero.color)
       for(const e of g.enemies)if(e.hp>0&&Math.hypot(e.x-x,e.y-y)<175){
-        contact(g,fx,e);g.strike(e,54,0,g.multiplier,false,g.attackStats,cast)
+        contact(g,fx,e);g.strike(e,m.damage,0,g.multiplier,false,g.attackStats,cast)
       }
     }
   }
@@ -64,7 +64,7 @@ export function dash(g,dt){
     for(const e of g.enemies){
       if(e.hp<=0||m.hit.has(e)||Math.abs(e.x-p.x)>102||Math.abs(e.y-p.y)>112)continue
       m.hit.add(e);contact(g,m.fx,e)
-      g.strike(e,m.id===6?65:45,.35,g.multiplier,false,g.attackStats,m.damageCast)
+      g.strike(e,m.damage,.35,g.multiplier,false,g.attackStats,m.damageCast)
       if(!e.boss)displaceMob(e,e.x+Math.sign(m.vx)*115)
     }
   }

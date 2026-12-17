@@ -57,8 +57,8 @@ const canHit=(b,m)=>!b.hit.has(m)&&(!b.castTargets||!b.castTargets.has(m)&&b.cas
 function applyHit(g,b,m){
   if(!canHit(b,m)||m.hp<=0)return false
   b.hit.add(m);b.castTargets?.add(m)
-  for(let n=0;n<(b.lines||1)&&m.hp>0;n++){
-    if(b.fx)contact(g,b.fx,m,n)
+  for(let n=0;n<(b.lines||1);n++){
+    if(m.hp>0&&b.fx)contact(g,b.fx,m,n)
     g.strike(m,b.amount,b.stun||0,b.scale,false,b.attackStats,b.damageCast)
   }
   if(b.condition&&m.stun>0)m.effect=b.condition

@@ -1,4 +1,8 @@
 import {newRegenClock,stepRegeneration} from '../progression/regeneration.js'
+import {phantomPursuit} from '../combat/void-reaver.js'
+import {voidstep} from '../combat/voidstep.js'
+import {kujipenAreaSkills} from '../combat/kujipen-area-skills.js'
+import {chaosExecution} from '../combat/chaos-execution.js'
 import {twinFang} from '../combat/kujipen-combo.js'
 import {mobTerritory,walkMob,initRoaming} from '../combat/mob-movement.js'
 import {DAMAGE_LIFETIME} from '../combat/damage-text.js'
@@ -154,6 +158,7 @@ export class Adventure {
       jumps:2,shield:0,flash:0,immune:1.25,slap:0,attack:s.attackCD,cast:0,pistol:0,knock:0}
     this.shots=[];this.effects=[];this.visuals=[];this.flashes=[];this.enemies=[];this.shake=0;this.events=[];this.combos=heroes.map(()=>0)
     this.twinFang=twinFang(this)
+    this.phantom=phantomPursuit(this);this.voidstep=voidstep(this);this.chaosExecution=chaosExecution(this);this.areaSkills=kujipenAreaSkills(this)
     this.started=false
     this.player.dir=this.zone.outbound
     this.recordClear()
@@ -216,11 +221,11 @@ export class Adventure {
   select(id){
     if(!heroes[id]||this.s.id===id) return
     if(this.player.action){this.player.swap=id;return}
-    this.twinFang.reset();this.player.pistol=0;this.player.pendingSkill=null
+    this.twinFang.reset();if(this.s.id===2){this.phantom.reset();this.voidstep.reset();this.chaosExecution.reset();this.areaSkills.reset();this.events=this.events.filter(e=>e.kind!=='kujipenST'&&e.kind!=='kujipenArea')}this.player.pistol=0;this.player.pendingSkill=null
     this.visuals=this.visuals.filter(f=>!f.stat)
     this.player.motion=null
     this.s.boosts.fill(0)
-    this.s.id=id;this.recalculate()
+    this.s.id=id;if(id===2){this.voidstep.reset();this.chaosExecution.reset()}this.recalculate()
     const p=this.player
     this.burst(p.x,p.y-32,this.hero.color,23)
     this.cue(this.hero.name+'  ·  '+title(this.s))
@@ -272,7 +277,7 @@ export class Adventure {
     if(out){this.recalculate();this.emit('save')}
     return out
   }
-  mobility(input={}){this.cancelHome();return moveSkill(this,input)}
+  mobility(input={}){this.cancelHome();return this.s.id===2?this.voidstep.cast(input):moveSkill(this,input)}
   xp(amount){
     if(!Number.isFinite(amount)||amount<=0)return
     const s=this.s;s.xp+=Math.min(amount,1e100)
@@ -283,13 +288,42 @@ export class Adventure {
       this.emit('level')
     }
   }
-  // A cast token owns a separate stack for each enemy object (not spawn ID).
-  // Weak keys let completed casts and defeated enemies be collected naturally.
-  beginDamageCast(){return {order:++this.damageCastSequence,targets:new WeakMap()}}
+  // A cast owns a separate stack and hit history for each enemy object.
+  // Weak keys distinguish respawns and allow completed casts to be collected.
+  beginDamageCast(){
+    const order=++this.damageCastSequence
+    return {order,targets:new WeakMap(),landed:new WeakSet(),visualRandom:dice(this.s.seed^Math.imul(order,0x9e3779b1))}
+  }
+  damageLine(m,dmg,critical,reflected,cast){
+    // Do not suppress successful cast lines when unrelated particles fill the
+    // old 900-effect budget. The per-cast 12-line cap and lifetime bound them.
+    if(!cast&&this.effects.length>=900)return
+    cast??=this.beginDamageCast()
+    let stack=cast.targets.get(m)
+    if(!stack){
+      stack={anchor:{x:m.x,y:m.y-m.w*.6-32,at:this.time,order:cast.order},lines:[]}
+      cast.targets.set(m,stack)
+    }
+    const {anchor,lines}=stack
+    for(let j=lines.length-1;j>=0;j--)if(lines[j].life<=0)lines.splice(j,1)
+    if(lines.length>=12)lines.shift().life=0
+    const life=DAMAGE_LIFETIME
+    const f={kind:'damage',x:m.x,y:m.y-m.w*.6-32,text:(reflected?'Reflect ':'')+compact(dmg),
+      critical,reflected,life,max:life,spawnedAt:this.time,anchor,index:0}
+    lines.push(f)
+    for(let j=0;j<lines.length;j++)lines[j].index=lines.length-1-j
+    this.effects.push(f)
+  }
   strike(m,amount,stun=0,scale=this.multiplier,reflected=false,stats=this.attackStats,cast=null){
-    if(m.hp<=0)return
-    const critical=!reflected&&this.random()*100<stats.crit
+    const dead=m.hp<=0
+    // Only a cast that actually contacted this target while alive may finish
+    // its visual sequence. An untouched target killed before impact is a miss.
+    if(dead&&!cast?.landed.has(m))return
+    // Cosmetic overkill rolls never consume the injected gameplay/loot RNG.
+    const critical=!reflected&&(dead?cast.visualRandom():this.random())*100<stats.crit
     const dmg=Math.round(amount*scale*(critical?stats.critDamage/100:1)*(!reflected&&m.bound>0?1.5:1)*(!reflected&&m.boss?(stats.bossFactor??1):1))
+    if(dead){this.damageLine(m,dmg,critical,reflected,cast);return}
+    cast?.landed.add(m)
     this.onTrainingHit?.(Math.min(dmg,m.hp),critical)
     if(dmg>0)m.aggro=true
     m.hp=Math.max(0,m.hp-dmg)
@@ -297,26 +331,7 @@ export class Adventure {
     m.hit=.14
     m.stun=Math.max(m.stun,stun*(m.boss?.38:1))
     const x=m.x,y=m.y-m.w*.6
-    // Only hits from the same cast share an anchor. A new cast neither moves
-    // nor evicts a previous stack; its order stays fixed even for late shots.
-    if(this.effects.length<900){
-      cast??=this.beginDamageCast()
-      let stack=cast.targets.get(m)
-      if(!stack){
-        stack={anchor:{x,y:y-32,at:this.time,order:cast.order},lines:[]}
-        cast.targets.set(m,stack)
-      }
-      const {anchor,lines}=stack
-      for(let j=lines.length-1;j>=0;j--)if(lines[j].life<=0)lines.splice(j,1)
-      // Defensive per-cast cap; actual skill definitions already cap at 12.
-      if(lines.length>=12)lines.shift().life=0
-      const life=DAMAGE_LIFETIME
-      const f={kind:'damage',x,y:y-32,text:(reflected?'Reflect ':'')+compact(dmg),
-        critical,reflected,life,max:life,spawnedAt:this.time,anchor,index:0}
-      lines.push(f)
-      for(let j=0;j<lines.length;j++)lines[j].index=lines.length-1-j
-      this.effects.push(f)
-    }
+    this.damageLine(m,dmg,critical,reflected,cast)
     const flash=this.flashes.at(-1)
     if(flash?.start===this.time&&flash.x===x)flash.critical=critical
     if(this.time>=(this.hitSoundAt||0)){
@@ -383,7 +398,7 @@ export class Adventure {
       this.strike(source,Math.max(1,Math.round(ratio*dmg)),0,1,true)
     }
     this.emit('hurt')
-    if(!s.hp){this.homeTimer=0;this.status='down';this.emit('down')}
+    if(!s.hp){this.homeTimer=0;if(s.id===2){this.phantom.reset();this.voidstep.reset();this.chaosExecution.reset();this.areaSkills.reset();this.events=this.events.filter(e=>e.kind!=='kujipenST'&&e.kind!=='kujipenArea')}this.status='down';this.emit('down')}
     this.emit('save')
   }
   shoot(options={}){launchShot(this,options)}
@@ -421,7 +436,7 @@ export class Adventure {
         this.cancelHome()
         special(this,1,true)
       }
-    }else if(input.attack)this.attack()
+    }else if(input.chaos&&this.s.id===2){if(p.attack<=1e-6)this.chaosExecution.cast(input)}else if(input.attack)this.attack()
   }
   patrol(dt){
     const p=this.player,z=Math.min(4,Math.round(this.zone.difficulty??0))
@@ -620,6 +635,7 @@ export class Adventure {
     this.effects=this.effects.filter(f=>f.life>0)
     stepEffects(this)
     this.twinFang.update(dt)
+    if(this.s.id===2){this.phantom.update();this.voidstep.update();this.chaosExecution.update();this.areaSkills.update()}
     // Count active play only. A map load, death or reload discards the trip.
     if(this.homeTimer>0){
       this.homeTimer-=dt

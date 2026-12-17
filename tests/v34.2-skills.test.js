@@ -1,0 +1,79 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Adventure} from '../dist/js/core/game.js'
+import {spell,values,unlock,recoveryInterval,ST_BALANCE} from '../dist/js/progression/progression.js'
+import {mobility} from '../dist/js/progression/classes.js'
+import {skillsPanel} from '../dist/js/ui/panels.js'
+import {defaults} from '../dist/js/ui/controls.js'
+import {readFileSync} from 'node:fs'
+const close=(a,b,tol=1e-7)=>assert.ok(Math.abs(a-b)<=tol*Math.max(1,Math.abs(b)),`${a} != ${b}`)
+const fresh=(id=0,level=150)=>{const g=new Adventure(null,()=>{},()=>.99);g.ensureLevel(level);g.select(id);return g}
+const fields=['Damage per line','Number of lines','Mob Count','Base Delay (ms)']
+const attacks=[6,0,1,2,5]
+const old=JSON.parse(readFileSync(new URL('../docs/SKILL_BASELINE_v34.1.json',import.meta.url)))
+function setup(id,level,count=35,dir=1){
+ const g=fresh(id,level),src=g.enemies[0]
+ g.map={...g.map,platforms:[],solids:[],coins:[],stamps:[],chests:[]}
+ Object.assign(g.player,{x:1400,y:0,dir,immune:1e6,attack:0,grounded:true,vy:0})
+ g.enemies=Array.from({length:count},(_,i)=>({...src,id:100+i,x:1400+dir*(72+i*2),y:0,base:0,w:74,hp:1e13,max:1e13,speed:0,stun:0,bound:0,confused:0,cool:1e6}))
+ g.patrol=()=>{};g.s.mp=g.maxMP;g.effects=[];return g
+}
+test('all nine skill panels show complete consistent metrics including locked skills, buffs, mobility and correct combo step count',()=>{
+ for(const level of [1,10,20,150])for(let id=0;id<9;id++){
+  const g=fresh(id,level),html=skillsPanel(g,defaults),rows=id===2?11+spell(g.s,6).combo.steps:8
+  for(const field of fields)assert.equal(html.split(field+'</dt>').length-1,rows,`${id}/${level}/${field}`)
+  assert.equal(html.split('class="skillDescription"').length-1,8)
+  assert.equal(html.split('class="comboStep"').length-1,id===2?spell(g.s,6).combo.steps+6:0)
+  assert.equal(html.split('class="skillCooldown"').length-1,5)
+  assert.ok(!html.includes('NaN')&&!html.includes('undefined')&&!html.includes('Infinity'))
+  if(level===1)assert.match(html,/Unlock-level stats/)
+ }
+})
+test('per-line coefficients reflect SP and actual unequal-hit weights; mobility metadata matches its attack type',()=>{
+ const g=fresh(1),h=spell(g.s,1),amounts=h.weights.map(w=>h.power*w/h.weightSum),format=n=>n.toFixed(1)+'%'
+ const html=skillsPanel(g,defaults)
+ assert.ok(html.includes(format(amounts[0])+'–'+format(amounts.at(-1))))
+ g.train(1,100);const upgraded=spell(g.s,1),u=upgraded.weights.map(w=>upgraded.power*w/upgraded.weightSum)
+ assert.ok(skillsPanel(g,defaults).includes(format(u[0])+'–'+format(u.at(-1))))
+ const moves=[38,54,.75,0,0,0,65,45,0];for(let id=0;id<9;id++){
+  g.select(id);const m=mobility(g.s);assert.equal(m.damage,moves[id]);assert.equal(m.targets,id===0?3:id===2?8:[1,6,7].includes(id)?null:0)
+  assert.ok(skillsPanel(g,defaults).includes(m.targets===null?'All in reach</dd>':`${m.targets}</dd>`))
+ }
+})
+test('Kujipen combo displays each actual per-step multiplier, lines, target cap and unbuffed delay',()=>{
+ for(const level of [1,10,20,30,60,100,150]){
+  const g=fresh(2,level),h=spell(g.s,6),html=skillsPanel(g,defaults)
+  for(const c of h.comboSteps){assert.ok(html.includes('Combo '+c.step+'</b>'));assert.ok(html.includes(c.percent.toFixed(1)+'%</dd>'));assert.ok(html.includes('<dd>'+Math.round(c.baseDelay*1000)+'</dd>'));assert.equal(c.targets,h.combo.targets)}
+  assert.deepEqual(h.comboSteps.map(c=>Math.round(c.baseDelay*1000)),[325,395,495,570].slice(0,h.combo.steps))
+ }
+})
+test('ranged max-stage profiles and cooldowns use deliberate class-specific values',()=>{
+ const expected=[[[5,4,620],[8,12,600],[12,1,690],[12,15,550,5],[12,25,850,40]],[[2,5,1000],[5,14,960],[6,1,1104],[6,18,880,5.5],[9,28,1300,44]]]
+ for(let id=0;id<2;id++){const g=fresh(id);for(const [i,slot] of attacks.entries()){
+  const h=spell(g.s,slot),row=expected[id][i];assert.deepEqual([h.lines,h.targets,Math.round(h.baseInterval*1000)],row.slice(0,3));if(row.length===4)assert.equal(h.cooldown,row[3]);assert.ok(h.power>0)
+ }}
+})
+test('ranged pair retains expected throughput budget at evolution milestones, allowing only ST-floor MT caps',()=>{
+ for(const level of [1,10,20,30,40,50,60,100,150])for(const slot of attacks){
+  if(level<unlock(slot))continue
+  const fixed=slot===2||slot===5,rows=[0,1].map(id=>{const g=fresh(id,level);return {s:g.s,h:spell(g.s,slot),boss:values(g.s).bossFactor}})
+  const a=rows[0],buff=spell(a.s,3),uptime=level>=20?buff.duration/buff.cooldown:0,training=values(a.s).speed
+  function rate(h,id,boss){const weight=slot===1?boss*(h.move?.boss||1):slot===6?1:Math.sqrt(h.targets);const period=fixed?h.cooldown:h.recovery;const gain=id===0&&!fixed&&uptime?1+uptime*(h.recovery/recoveryInterval(h.baseInterval,training+buff.value)-1):1;return h.power*weight/period*gain}
+  const before=rows.reduce((n,r,id)=>n+rate(old.find(x=>x.id===id&&x.level===level&&x.slot===slot).spell,id,r.boss),0)
+  const after=rows.map((r,id)=>rate(r.h,id,r.boss));const total=after[0]+after[1]
+  assert.ok(total<=before*(1+1e-7),`${level}/${slot} ${total/before}`)
+  if(slot===0||slot===2)assert.ok(total>=before*.70);else close(total,before)
+  if(slot===1||slot===6)close(after[0],after[1]);else if(slot===5)close(after[0]/after[1],.95)
+ }
+})
+test('actual ranged attacks use displayed line count, shared target cap and per-line power in both directions',()=>{
+ for(const id of [0,1])for(const level of [1,20,60,150])for(const dir of [-1,1])for(const slot of attacks){
+  if(level<unlock(slot))continue
+  const g=setup(id,level,35,dir),h=spell(g.s,slot),seen=new Map(),strike=g.strike.bind(g)
+  g.strike=(m,amount,...args)=>{if(!seen.has(m))seen.set(m,[]);seen.get(m).push(amount);return strike(m,amount,...args)}
+  if(slot===6){g.combos[id]=2;g.attack()}else g.special(slot)
+  for(let i=0;i<240;i++)g.step(1/120,{})
+  assert.equal(seen.size,h.targets,`${id}/${level}/${dir}/${slot}`)
+  for(const amounts of seen.values()){assert.equal(amounts.length,h.lines);for(let i=0;i<amounts.length;i++)close(amounts[i],h.power*h.weights[i]/h.weightSum)}
+ }
+})

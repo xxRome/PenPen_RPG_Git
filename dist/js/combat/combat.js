@@ -38,8 +38,9 @@ export function basic(g){
       if(castTargets.size>=base.targets)break
       if(castTargets.has(m))continue
       castTargets.add(m)
-      for(let n=0;n<base.lines&&m.hp>0;n++){
-        contact(g,fx,m,n);g.strike(m,h.power/base.lines,0,scale,false,stats,cast)
+      for(let n=0;n<base.lines;n++){
+        if(m.hp>0)contact(g,fx,m,n)
+        g.strike(m,h.power/base.lines,0,scale,false,stats,cast)
       }
     }
   }
@@ -90,6 +91,7 @@ export function advance(g,dt){
   if(a){
     a.age+=dt
     const u=clamp(a.age/a.duration,0,1)
+    if(a.type==='phantomPursuit')g.phantom.advance(a)
     if(a.type==='blink'){
       const w=Math.min(1,u*5,(1-u)*5)
       p.x=a.sx+(a.x-a.sx)*w;p.y=a.sy+(a.y-a.sy)*w
@@ -137,8 +139,11 @@ export function special(g,slot=0,repeat=false){
   const skill=spell(g.s,slot)
   if(!skill.rank){if(!repeat)g.cue('Unlocks at level '+unlock(slot));return}
   if(g.s.mp<skill.mp){if(!repeat)g.cue('Need '+skill.mp+' MP');return}
-  if(p.attack>0){if(!repeat)p.pendingSkill=slot;return}
+  if(p.attack>1e-6){if(!repeat)p.pendingSkill=slot;return}
   p.pendingSkill=null
+  if(id===2&&slot===0){g.twinFang.interrupt();return g.phantom.cast(skill)}
+  if(id===2&&slot===1)return g.chaosExecution.cast()
+  if(id===2&&(slot===2||slot===5))return g.areaSkills.cast(slot)
   if(id===2)g.twinFang.interrupt()
   const {move:q,lines,range,tick}=skill
   g.s.mp-=skill.mp;cd[key]=skill.cooldown||skill.recovery
@@ -185,10 +190,12 @@ export function special(g,slot=0,repeat=false){
     if(!n&&(q.slam||q.quake)){g.shake=q.slam?9:4;g.emit('slam')}
     if(id===3&&slot!==0)g.emit(['lowNote','midNote','highNote','beat'][n%4])
     for(const m of group){
-      if(m.hp<=0||m.reserved)continue
+      const dead=m.hp<=0
+      if(dead?!cast.landed.has(m):m.reserved)continue
       const amount=skill.power*skill.weights[n]/skill.weightSum*(m.boss?q.boss||1:1)
-      contact(g,fx,m,n)
+      if(!dead)contact(g,fx,m,n)
       g.strike(m,amount,0,scale,false,stats,cast)
+      if(dead)continue // no healing, status, or displacement from visual-only lines
       if(!last)continue
       if(q.leech){fx.leeched=true;g.heal(Math.ceil(g.maxHP*q.leech/100))}
       if(!m.hp)continue

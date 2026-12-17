@@ -41,30 +41,47 @@ export function statsPanel(g){
 function spendAll(kind,i,label,points){
   return '<button class="step maximum" data-do="'+kind+':'+i+':'+points+'" aria-label="Max '+label+'" '+(points?'':'disabled')+'>Max</button>'
 }
+// The displayed multipliers are the actual pre-crit per-line coefficients,
+// including invested SP. Unequal hit weights are shown as a range.
+const percent=n=>compact(n,1)+'%'
+function lineDamage(h){
+  if(!h.power)return '—'
+  const amounts=h.weights.map(w=>h.power*w/h.weightSum)
+  const min=Math.min(...amounts),max=Math.max(...amounts)
+  return Math.abs(max-min)<1e-8?percent(min):percent(min)+'–'+percent(max)
+}
+function skillMetrics(damage,lines,targets,delay){
+  const entries=[['Damage per line',damage],['Number of lines',lines],['Mob Count',targets===null?'All in reach':targets],['Base Delay (ms)',Math.round(delay*1000)]]
+  return '<dl class="skillMetrics">'+entries.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'
+}
+function cooldownInfo(seconds){return seconds?'<small class="skillCooldown">Cooldown: <b>'+compact(seconds,2)+'s</b></small>':''}
+function skillDetails(h){
+  if(h.combo)return '<div class="comboMetrics">'+h.comboSteps.map(a=>'<div class="comboStep"><b>Combo '+a.step+'</b>'+skillMetrics(percent(a.percent),a.lines,a.targets,a.baseDelay)+'</div>').join('')+'</div>'
+  const buff=!!h.move?.stat
+  return skillMetrics(lineDamage(h),buff?0:h.lines,h.targets,h.baseInterval)+(h.slot===6?'':cooldownInfo(h.cooldown))
+}
 export function skillsPanel(g,map){
   const {s}=g,points=sp(s),m=mobility(s)
   const row=i=>{
-    if(i===7)return '<div class="motionNote"><button class="tile previewSkill" aria-label="Preview '+m.name+'" data-do="preview:7:'+Math.max(10,s.level)+'">'+skillArt(s.id,7)+'</button><div><kbd>'+display(map.mobility)+'</kbd> <b class="kind">Movement</b> '+m.name+' · '+(m.ready?m.cost+' MP · '+m.cooldown+'s':'Lv. 10')+'<small>'+m.note+'</small></div></div>'
-    const h=spell(s,i),active=i!==6
+    if(i===7)return '<div class="motionNote"><button class="tile previewSkill" aria-label="Preview '+m.name+'" data-do="preview:7:'+Math.max(10,s.level)+'">'+skillArt(s.id,7)+'</button><div class="skillContent"><div class="skilltitle"><kbd>'+display(map.mobility)+'</kbd> <b class="kind">Movement</b> '+m.name+'</div><small class="skillDescription">'+m.note+'</small>'+(!m.ready?'<small>Unlocks at Lv. 10</small>':'')+(m.comboSteps?'<div class="comboMetrics">'+m.comboSteps.map((factor,i)=>'<div class="comboStep"><b>Combo '+(i+1)+'</b>'+skillMetrics(percent(spell({...s,level:Math.max(10,s.level)},6).power*factor),1,m.targets,0)+'</div>').join('')+'</div>':skillMetrics(m.damage?percent(m.damage):'—',m.damage?1:0,m.targets,m.baseInterval))+cooldownInfo(m.cooldown)+'<small>'+m.cost+' MP</small></div></div>'
+    const active=i!==6,locked=s.level<unlock(i)
+    const h=spell(locked?{...s,level:unlock(i),boosts:[0,0]}:s,i)
     const tile='<button class="tile previewSkill" aria-label="Preview '+h.name+'" data-do="preview:'+i+':'+Math.max(s.level,unlock(i))+'">'+skillArt(s.id,i)+'</button>'
     const heading='<div class="skilltitle"><kbd>'+display(map[active?'skill'+i:'attack'])+'</kbd> <b class="kind">'+h.type+'</b> '+h.name+'</div>'
-    if(!h.rank)return '<div class="locked">'+tile+'<div>'+heading+'<small>'+h.note+'</small></div><b>Lv. '+unlock(i)+'</b></div>'
-    const stats=h.combo?`${h.combo.steps} combo steps · up to ${h.combo.targets} targets · `+h.comboSteps.map(a=>`${a.lines}×${compact(a.percent,1)}% (${a.recovery.toFixed(2)}s)`).join(' / '):h.move?.stat?'':compact(h.power,1)+'% total/target · '+compact(h.percent,1)+'%/line · '+compact(Math.round(h.power/h.lines*g.multiplier))+' avg × '+compact(h.lines)+' · '+compact(h.targets)+' target'+(h.targets===1?'':'s')+' · '+(h.recovery.toFixed(2)+'s cast'+(h.cooldown&&i!==6?' / '+h.cooldown+'s CD':''))+' · '+compact(h.range)+' range'
-    const detail='<small class="numbers">Stage '+compact(h.rank)+(stats?' · '+stats:' · '+h.recovery.toFixed(2)+'s cast')+(active?' · '+h.mp+' MP · '+(h.cooldown?h.cooldown+'s':'No cooldown'):'')+'</small>'
+    const description=h.combo&&i===6?'Chain banana stabs, downward and rising slashes, and an overhead cleave as combos unlock. Resets 550ms after recovery.':h.note
+    const body=heading+'<small class="skillDescription">'+description+'</small>'+(locked?'<small>Unlocks at Lv. '+unlock(i)+' · Unlock-level stats</small>':'')+skillDetails(h)+(active?'<small>'+h.mp+' MP</small>':'')
+    if(locked)return '<div class="locked">'+tile+'<div class="skillContent">'+body+'</div></div>'
     const available=skillSpendable(s,i)
     const btn=d=>adjust('skill',i,d,(d>0?'Raise ':'Lower ')+h.name,d>0?!available:!h.points)
     const cast=active?'<button class="cast" data-do="cast:'+i+'" '+((i?g.skillCD[i]:g.cooldowns[s.id])>0||s.mp<h.mp||g.player.action||g.player.motion?'disabled':'')+'>Cast</button>':''
-    const bonus=h.bonus
-    const label=bonus?' · +'+compact(bonus*100,1)+'% '+(h.move?.stat?'duration':'damage'):''
-    return '<div class="skillline">'+tile+'<div>'+heading+detail+'<small>'+h.note+'</small><small>Skill Lv. '+h.points+' / '+h.cap+(h.points===h.cap?' · MAX':'')+label+'</small></div>'+
+    return '<div class="skillline">'+tile+'<div class="skillContent">'+body+'<small>Skill Lv. '+h.points+' / '+h.cap+(h.points===h.cap?' · MAX':'')+'</small></div>'+
       '<div class="steps">'+btn(-1)+spendAll('skill',i,h.name,available)+btn(1)+cast+'</div></div>'
   }
-  return '<div class="summary"><span>'+g.hero.name+' · '+title(s)+'<small>'+'Attack · '+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</small></span><b>'+compact(points)+' SP left</b></div>'+
-    '<p class="fine">All nine PenPens share SP by skill slot. Skills evolve automatically. Spend optional SP to increase damage or buff duration. Each unlocked skill can reach your character level (currently Lv. '+s.level+'). The cap rises by one each level. Max spends only up to that cap or your remaining SP. Refund with −.</p>'+
+  return '<div class="summary"><span>'+g.hero.name+' · '+title(s)+'<small>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</small></span><b>'+compact(points)+' SP left</b></div>'+
+    '<p class="fine">All nine PenPens share SP by skill slot. Skills evolve automatically; SP increases damage or buff duration. Max allocates up to your character level or available SP. Use − to refund.</p>'+
     pathPanel(s,s.id)+
-    '<p class="previewHint">Tap a skill icon to preview its level upgrades. ST hits one target, prioritising bosses, and deals more damage per target than MT at equal SP. MT hits several targets; Ultimates have their own damage budget.</p>'+
-    '<div class="skillbook">'+[6,0,7,1,2,3,4,5].map(row).join('')+'</div>'+
-    '<p class="fine">Average line estimates include nominal ramp and finisher weights, but exclude critical hits, target-specific effects and boss bonuses. Buffs end on character switch. The family earns 3 shared SP per level.</p>'+
+    '<p class="previewHint">Tap a skill icon to preview its upgrades. Damage per line is a percentage of Attack, including SP but before critical hits, buffs and target modifiers. A range indicates unequal hits. Base Delay is the time between casts before attack-speed bonuses (movement duration for mobility). Cooldown includes equipment reduction where applicable. Chaos Execution uses fixed stage delays; Voidstep uses a fixed 0.5s cooldown.</p>'+
+    '<div class="skillbook">'+[6,0,2,1,3,4,5,7].map(row).join('')+'</div>'+
     '<div class="menu"><button data-do="resetSP">Refund all shared SP</button><button data-do="classes">Family</button><button data-do="resume">Resume</button></div>'
 }
 export function pathPanel(s,id){

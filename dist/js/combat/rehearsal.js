@@ -11,11 +11,11 @@ export function rehearsal(id,slot,level,dir=1){
   Object.assign(g.player,{immune:30,dir,x,y:0,grounded:true,vy:0})
   g.map={...g.map,platforms:[],chests:[],coins:[],stamps:[]}
   const h=slot===7?null:spell(g.s,slot)
-  const r=slot===7?250:h.combo?h.combo.range:h.range
-  const offsets=[
+  const r=slot===7?(id===2?([200,260,300][level>=100?2:level>=60?1:0]):250):h.combo?h.combo.range:h.range
+  const offsets=id===2&&slot===2?[.2,.45,.7,.9]:[
     [.31,.62,.91],[.71],[-.8,-.34,.36,.81],[],[],[-.8,-.46,-.2,.24,.52,.83],
     [2,6,7].includes(id)?[.67]:[.48,.88],
-    id===0?[.94,1.7]:id===1?[-.51,.54]:[6,7].includes(id)?[.79]:[]
+    id===0?[.94,1.7]:id===1?[-.51,.54]:id===2?[.35,.6]:[6,7].includes(id)?[.79]:[]
   ][slot]
   const source=g.enemies
   g.enemies=offsets.map((n,i)=>{
@@ -27,7 +27,7 @@ export function rehearsal(id,slot,level,dir=1){
   g.s.mp=Math.ceil(g.maxMP*.7)
   if(slot===6)g.attack()
   else if(slot===7){
-    if(id===2||id===8)g.jump()
+    if(id===8)g.jump()
     g.mobility()
   }else g.special(slot)
   return g
@@ -57,7 +57,7 @@ export function playPreview(canvas,art,id,slot,level,dir=1){
   canvas.width=920;canvas.height=400
   let sample
   const reset=()=>{
-    const g=rehearsal(id,slot,level,dir),fx=id===2&&slot===6?{x:g.player.x,range:spell(g.s,6).combo.range}:g.visuals[0]
+    const g=rehearsal(id,slot,level,dir),fx=id===2&&[0,1,2,5,6,7].includes(slot)?{x:1400,range:slot===7?330:slot===6?spell(g.s,6).combo.range:spell(g.s,slot).range,duration:slot===1?2:slot===5?1.65:slot===2?1.3:1}:g.visuals[0]
     const area=slot===2||slot===5
     const facing=slot===7&&id===1?-dir:dir
     const width=area?Math.max(910,fx.range*2.12):Math.max(slot===7?805:680,(fx.range||440)*1.41)
@@ -71,10 +71,10 @@ export function playPreview(canvas,art,id,slot,level,dir=1){
     if(sample.g.time>sample.end)reset()
     const {g}=sample,c=view.c
     const n=Math.ceil(dt*120)
-    for(let i=0;i<n;i++)g.step(dt/n,{
+    for(let i=0;i<n;i++){if(id===2&&slot===7&&g.time>=.32&&g.voidstep.step===1)g.mobility();if(id===2&&slot===1)g.s.mp=g.maxMP;g.step(dt/n,{
       attack:slot===6&&g.combos[id]<sample.comboCount,
-      barrage:slot===1&&id===0&&g.time<1.05
-    })
+      barrage:slot===1&&id===0&&g.time<1.05,chaos:slot===1&&id===2&&g.time<1.14
+    })}
     view.cssScale=view.scale*(canvas.clientWidth||920)/920
     stage(c)
     c.save();c.translate(-view.x*view.scale,332);c.scale(view.scale,view.scale)

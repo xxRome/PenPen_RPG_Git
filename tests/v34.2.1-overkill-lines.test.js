@@ -1,0 +1,151 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Adventure} from '../dist/js/core/game.js'
+import {rehearsal} from '../dist/js/combat/rehearsal.js'
+import {spell} from '../dist/js/progression/progression.js'
+import {DAMAGE_LIFETIME,damageOpacity} from '../dist/js/combat/damage-text.js'
+import {damagePosition,orderCombatEffects} from '../dist/js/render/renderer.js'
+
+const dt=1/120
+const labels=g=>g.effects.filter(f=>f.kind==='damage')
+const rewards=g=>g.effects.filter(f=>f.kind==='reward')
+const step=(g,n=1)=>{for(let i=0;i<n;i++)g.step(dt,{})}
+const capture=(g,seconds)=>{
+  const seen=new Set(labels(g)),paid=new Set(rewards(g))
+  for(let i=0;i<Math.ceil(seconds/dt);i++){
+    step(g)
+    for(const f of labels(g))seen.add(f)
+    for(const f of rewards(g))paid.add(f)
+  }
+  return {lines:[...seen],paid:[...paid]}
+}
+const snapshot=g=>structuredClone(g.s)
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`)
+function arena(id=0,level=150,dir=1,hp=1e12){
+  const g=new Adventure(null,()=>{},()=>.99);g.ensureLevel(level);g.select(id)
+  const m={...g.enemies[0],id:100,x:1400+dir*100,y:0,base:0,w:74,hp,max:hp,stun:0,bound:0,confused:0,speed:0,aggro:false,reserved:false}
+  Object.assign(g.player,{x:1400,y:0,dir,immune:100,attack:0,grounded:true,vy:0})
+  g.map={...g.map,platforms:[],solids:[],coins:[],stamps:[],chests:[]}
+  g.enemies=[m];g.patrol=()=>{};g.loot=()=>{};g.effects=[];g.s.mp=g.maxMP
+  return {g,m}
+}
+const groupTrace=lines=>{
+  const groups=new Map()
+  for(const f of lines){if(!groups.has(f.anchor))groups.set(f.anchor,[]);groups.get(f.anchor).push(f.spawnedAt)}
+  return [...groups.values()].map(a=>a.map(t=>t.toFixed(7)))
+}
+
+test('all nine classes, all five damaging slots and both directions retain hit counts and exact timing on one-hit kills',()=>{
+  for(let id=0;id<9;id++)for(const slot of [6,0,1,2,5])for(const dir of [-1,1]){
+    // Pengy's basic strikes synchronously on keypress; configure HP before casting.
+    const create=hp=>{
+      if(id===7&&slot===6){const {g}=arena(id,150,dir,hp);g.attack();return g}
+      const g=rehearsal(id,slot,150,dir);for(const m of g.enemies)m.hp=hp;return g
+    }
+    const durable=create(1e10),fragile=create(1)
+    const skill=spell(durable.s,slot),expected=skill.combo?skill.comboSteps[0].lines:skill.lines
+    for(const g of [durable,fragile]){g.patrol=()=>{};g.loot=()=>{}}
+    const duration=slot===6?1.6:skill.delay+(skill.lines-1)*skill.tick+.3
+    const old=durable.s.total,before=0
+    const a=capture(durable,duration),b=capture(fragile,duration),name=`class ${id}, slot ${slot}, dir ${dir}`
+    assert.ok(a.lines.length>0,name)
+    assert.deepEqual(groupTrace(b.lines),groupTrace(a.lines),name)
+    for(const times of groupTrace(b.lines))assert.equal(times.length,expected,name)
+    assert.equal(fragile.s.total-before,groupTrace(b.lines).length,name)
+    assert.equal(b.paid.length,groupTrace(b.lines).length,name)
+    assert.equal(durable.s.total,old,name)
+  }
+})
+
+test('all Kujipen combo steps preserve simultaneous impact lines on lethal targets',()=>{
+  for(const level of [1,10,20,30,60,100,150])for(const dir of [-1,1]){
+    const {g,m}=arena(2,level,dir,1),skill=spell(g.s,6)
+    for(const c of skill.comboSteps){
+      // New enemy object for every step, as with a real respawn.
+      const target={...m,hp:1,max:1,aggro:false};g.enemies=[target];g.effects=[]
+      const before=g.s.total;g.attack();const cast=g.twinFang.active.damageCast
+      step(g,Math.ceil(g.twinFang.active.duration/dt))
+      const lines=labels(g).filter(f=>f.anchor.order===cast.order)
+      assert.equal(lines.length,c.lines,`${level}/${dir}/${c.step}`)
+      assert.equal(new Set(lines.map(f=>f.spawnedAt)).size,1)
+      assert.equal(g.s.total,before+1);assert.equal(rewards(g).length,1)
+      while(g.player.attack>1e-8)step(g)
+    }
+  }
+})
+
+test('scheduled lines continue after another attack kills a previously hit target but never a target killed before first impact',()=>{
+  for(const hitFirst of [false,true]){
+    const {g,m}=arena(0),skill=spell(g.s,1);g.special(1)
+    if(hitFirst){while(!labels(g).length)step(g);assert.ok(m.hp>0)}
+    const external=g.beginDamageCast(),before=g.s.total
+    g.strike(m,1e15,0,1,false,{crit:0},external)
+    const result=capture(g,skill.delay+(skill.lines-1)*skill.tick+1)
+    const own=result.lines.filter(f=>f.anchor.order!==external.order)
+    assert.equal(own.length,hitFirst?skill.lines:0)
+    assert.equal(g.s.total,before+1);assert.equal(result.paid.length,1)
+    if(hitFirst){for(let i=1;i<own.length;i++)assert.ok(Math.abs(own[i].spawnedAt-own[i-1].spawnedAt-skill.tick)<=dt+1e-7)}
+  }
+})
+
+test('cosmetic overkill does not change gameplay state, boss rewards, equipment, critical RNG, contact or training stats',()=>{
+  for(const boss of [false,true]){
+    const {g,m}=arena(0,150,1,1);m.boss=boss
+    let calls=0,training=0,events=0;g.random=()=>{calls++;return 0};g.onTrainingHit=()=>training++;g.emit=()=>events++
+    const c=g.beginDamageCast(),stats={crit:100,critDamage:150,bossFactor:1}
+    g.strike(m,100,0,1,false,stats,c)
+    assert.equal(g.s.total,1);assert.equal(rewards(g).length,1);assert.equal(training,1)
+    const state=snapshot(g),mob=structuredClone(m),rng=calls,emitted=events,flashes=g.flashes.length
+    const originalRandom=Math.random
+    try{
+      Math.random=()=>{throw new Error('cosmetic lines used global RNG')}
+      for(let i=1;i<12;i++)g.strike(m,100+i,8,1,false,stats,c)
+    }finally{Math.random=originalRandom}
+    assert.deepEqual(g.s,state);assert.deepEqual(m,mob);assert.equal(calls,rng);assert.equal(events,emitted);assert.equal(training,1);assert.equal(g.flashes.length,flashes)
+    assert.equal(labels(g).length,12);assert.ok(labels(g).every(f=>f.critical));assert.equal(rewards(g).length,1)
+    if(boss){assert.equal(g.s.bossHP,null);assert.equal(g.s.bossCleared,true);assert.ok(g.s.bossRespawn>0)}
+    const other=g.beginDamageCast();g.strike(m,100,0,1,false,stats,other);g.strike(m,100,0,1,false,stats)
+    assert.equal(labels(g).length,12);assert.deepEqual(g.s,state)
+  }
+})
+
+test('post-death scheduled leech and status effects remain inactive',()=>{
+  // Use all actual skills with a leech flag; first impact kills, later visual
+  // hits must not restore HP or apply the final-hit effects to the corpse.
+  let checked=0
+  for(let id=0;id<9;id++)for(const slot of [0,1,2,5]){
+    const {g,m}=arena(id,150,1,1),h=spell(g.s,slot)
+    if(!h.move.leech||h.lines<2)continue
+    checked++;g.s.hp=1;g.special(slot)
+    while(m.hp>0)step(g)
+    const hp=g.s.hp,stun=m.stun,bound=m.bound,confused=m.confused,x=m.x
+    const end=h.delay+(h.lines-1)*h.tick
+    while(g.time<end+.03)step(g)
+    assert.equal(g.s.hp,hp);assert.equal(m.stun,stun);assert.equal(m.bound,bound);assert.equal(m.confused,confused);assert.equal(m.x,x)
+  }
+  assert.ok(checked>0)
+})
+
+test('damage lines keep lifetime, rise, spacing and cast order even after death and through a crowded effect pool',()=>{
+  const {g,m}=arena(0,150,1,1),c=g.beginDamageCast(),stats={crit:0}
+  g.effects=Array.from({length:950},()=>({kind:'spark',life:5,max:5,x:0,y:0,vx:0,vy:0}))
+  g.strike(m,100,0,1,false,stats,c)
+  for(let i=1;i<12;i++)g.strike(m,100,0,1,false,stats,c)
+  const a=labels(g);assert.equal(a.length,12);assert.ok(a.every(f=>f.life===DAMAGE_LIFETIME&&f.max===.8&&f.anchor===a[0].anchor))
+  assert.deepEqual(orderCombatEffects(a,g.time,1).map(f=>f.index),[11,10,9,8,7,6,5,4,3,2,1,0])
+  const y=damagePosition(a[11],g.time,1).y
+  step(g,24);close(damagePosition(a[11],g.time,1).y,y-7.5);close(damageOpacity(a[11].life),1)
+  step(g,48);close(damageOpacity(a[11].life),.2/.48)
+  step(g,25);assert.equal(labels(g).length,0)
+})
+
+test('respawn with same spawn ID is not treated as original target by delayed visual-only hits',()=>{
+  const {g,m}=arena(0,150,1,1),cast=g.beginDamageCast(),stats={crit:0}
+  g.strike(m,100,0,1,false,stats,cast)
+  const replacement={...m,hp:1000,max:1000,aggro:false};g.enemies=[replacement]
+  const before=snapshot(g)
+  g.strike(m,100,0,1,false,stats,cast)
+  assert.deepEqual(g.s,before);assert.equal(replacement.hp,1000);assert.equal(replacement.aggro,false)
+  assert.equal(cast.landed.has(replacement),false)
+  assert.equal(cast.targets.get(m).lines.length,2)
+})

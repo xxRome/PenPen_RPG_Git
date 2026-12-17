@@ -16,6 +16,7 @@ export function mapAssets(id){
 export function sharedAssets(){
   return [
     ['cast',artPath.atlas('cast')],
+    ...['cloud1', 'cloud2', 'cloud3', 'cloud4', 'disk2', 'disk3', 'disk4', 'lens2', 'lens3', 'lens4'].map(k=>[k,`assets/effects/materials/${k}.webp`]),
     ['tuna',artPath.equipment('tuna')],
     ...['top','bottom','hat',...Array.from({length:9},(_,i)=>'w'+i)].map(k=>['gear-'+k,artPath.equipment(k)]),
     ...['hedge','tropics','chest','bench','bicycle','shelter'].map(n=>[n,artPath.scenery(n)]),

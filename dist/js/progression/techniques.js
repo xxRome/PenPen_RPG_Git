@@ -16,8 +16,8 @@ export const techniques=[
     buff('Orchard Bloom','regen',3,1),buff('Jade Husk','guard',40,8),
     attack('Avocado Airlift',0,'Call a PenPen jet to carpet the field with avocado bombs. Recover 15% HP.',{heal:15})
   ],[
-    attack('Twin Scythes',1,'Cut twice through shadows ahead. Fast recovery.',{pace:.8}),
-    attack('Threefold Fang',2,'Carve rapid marks into one enemy. The final strike deals double.',{final:2}),
+    attack('Void Reaver',1,'Dash through enemies and return to the starting point.',{pace:.8}),
+    attack('Chaos Execution',2,'Four-stage execution chain against a single enemy.',{final:2}),
     attack('Phantom Crossing',4,'Flash through nearby shadows and return to your starting point.',{blink:true}),
     buff('Kuji Double','echo',26,8),buff('Lightning Feet','speed',90,20),
     attack('Black Sun',8,'Collapse an eclipse into crossing cuts. Double the last strike.',{final:2})

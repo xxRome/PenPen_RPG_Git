@@ -1,0 +1,74 @@
+import {contact} from './skill-effects.js';
+import {spell} from '../progression/progression.js';
+import {LOCKS,VISUAL_LIFE,POWER,SPACING,chaosTier} from './kujipen-special-config.js';
+import {obstructed} from './projectiles.js';
+import {PLAYER_H,center} from './kujipen-special-geometry.js';
+export function chaosExecution(g){
+ const COMBO_WINDOW=1.2,COOLDOWN=0,MP_COST=14;
+ let step=0,chainExpires=0,lockUntil=0,cooldownUntil=0,active=null,lockedTarget=null;const effects=[];
+ const clamp01=v=>Math.max(0,Math.min(1,v));
+ const ease=t=>1-(1-clamp01(t))**3;
+ const now=()=>g.time;
+ const tier=()=>chaosTier(g.s.level);
+ function chooseTarget(dir,profile){
+   const p=g.player,cy=p.y-PLAYER_H/2;
+   return g.enemies.filter(m=>m.hp>0&&!m.reserved&&(m.x-p.x)*dir>=-32&&Math.abs(m.x-p.x)<=profile.range+m.w/2&&Math.abs(center(m)-cy)<=profile.height&&!obstructed(g.map,p.x,cy,m.x-p.x,center(m)-cy))
+     .sort((a,b)=>Number(!!b.boss)-Number(!!a.boss)||Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0]||null;
+ }
+ function reset(){step=0;chainExpires=0;lockUntil=0;cooldownUntil=0;lockedTarget=null;active=null;effects.length=0;g.skillCD[1]=0;}
+ function update(){
+   if(step&&now()>=chainExpires){lockedTarget=null;step=0;chainExpires=0;lockUntil=0;cooldownUntil=0;}
+   g.skillCD[1]=Math.max(0,cooldownUntil-now());
+   for(let i=effects.length-1;i>=0;i--)if(now()-effects[i].start>=effects[i].life)effects.splice(i,1);
+ }
+ function strikeStage(stage,profile,target,dir){
+   const base=spell(g.s,1),p=g.player,cy=p.y-PLAYER_H/2,lines=profile.lines[stage-1],spacing=SPACING[stage-1];
+   const amount=base.power*POWER[stage-1]*(1+profile.index*.12)/Math.max(1,lines);
+   const fx={id:2,rank:base.rank,tier:profile.index,action:1,dir,x:p.x,y:cy,lines,combo:stage};
+   const impactX=target?target.x:p.x+dir*(92+profile.range*.48),impactY=target?target.y-target.w*.55:cy-8;
+   const scale=g.multiplier,stats=g.attackStats,beats=[],cast=g.beginDamageCast();
+   for(let i=0;i<lines;i++)g.events.push({kind:'kujipenST',at:g.time+.022+i*spacing,fn:()=>{
+     beats.push({line:i,time:g.time});
+     if(g.s.id!==2||g.status!=='play')return;
+     if(target&&(cast.landed.has(target)||g.enemies.includes(target)&&target.hp>0&&!target.reserved)){
+       if(target.hp>0){contact(g,fx,target,i);g.flashes.pop();}
+       g.strike(target,amount,0,scale,false,stats,cast);
+     }
+   }});
+   return {x:impactX,y:impactY,beats};
+ }
+ function cast(input={}){
+   update();
+   if(g.s.level<20){g.cue('Unlocks at level 20');return false;}
+   if(g.status!=='play'||g.s.mp<MP_COST||now()+1e-7<cooldownUntil||now()+1e-7<lockUntil)return false;
+   if(g.events.length||g.player.motion||g.player.action||g.player.attack>1e-6)return false;
+   if(!g.twinFang.cancelRecovery())return false;
+   const profile=tier(),p=g.player;
+   const next=step&&now()<chainExpires?Math.min(4,step+1):1;
+   const dir=input.left?-1:input.right?1:p.dir;
+   p.dir=dir;p.attack=LOCKS[next-1];p.cast=p.attack*.22;g.s.attackCD=p.attack;g.s.mp-=MP_COST;g.started=true;g.emit('skill',1);g.emit('save');
+   step=next;lockUntil=now()+LOCKS[next-1];chainExpires=next<4?now()+COMBO_WINDOW:0;
+   const target=next===1?chooseTarget(dir,profile):(lockedTarget&&g.enemies.includes(lockedTarget)&&lockedTarget.hp>0&&!lockedTarget.reserved&&Math.abs(lockedTarget.x-p.x)<=profile.range+lockedTarget.w/2&&Math.abs(lockedTarget.y-p.y)<=profile.height&&!obstructed(g.map,p.x,p.y-32,lockedTarget.x-p.x,center(lockedTarget)-(p.y-32))?lockedTarget:null);
+   lockedTarget=target;const impact=strikeStage(next,profile,target,dir);
+   effects.push({start:now(),life:VISUAL_LIFE[next-1]+profile.index*.014,stage:next,tier:profile.index,roman:profile.roman,dir,
+     x:p.x,y:p.y-PLAYER_H/2,tx:impact.x,ty:impact.y,target:!!target,accent:profile.accent,edge:profile.edge,hot:profile.hot,void:profile.void});
+   active=effects.at(-1);active.beats=impact.beats;active.lines=profile.lines[next-1];active.spacing=SPACING[next-1];active.duration=LOCKS[next-1];active.sx=p.x;active.sy=p.y;active.targetRef=target;
+   if(effects.length>10)effects.shift();
+   if(next===4){step=0;chainExpires=0;cooldownUntil=now()+COOLDOWN;} else cooldownUntil=0;
+   g.skillCD[1]=Math.max(0,cooldownUntil-now());
+   return true;
+ }
+ // Share the textured material renderer with Entropy Rift and Event Horizon.
+ function paint(c,art){for(const f of effects){
+   const age=now()-f.start;if(age<0||age>=f.life)continue;
+   const m=f.targetRef,valid=m&&g.enemies.includes(m)&&m.hp>0,tx=valid?m.x:f.tx,ty=valid?m.y-m.w*.55:f.ty;
+   const superseded=effects.some(other=>other.start>f.start&&other.stage===4&&other.targetRef===f.targetRef&&other.start-f.start<1.2);
+   c.save();c.globalCompositeOperation='source-over';g.areaSkills.paintST(c,f,age,tx,ty,superseded,art);c.restore();
+ }}
+ function paintWeapon(c,art){if(!active||!art?.cast)return;const a=active,age=now()-a.start;if(age>=a.duration||age<0||g.player.action||g.player.motion||g.twinFang.active||Math.abs(g.player.x-a.sx)>24)return;
+   const u=clamp01(age/a.duration),cycles=a.stage===1?2:a.stage===2?2:a.stage===3?3:1,beat=Math.min(cycles-1,Math.floor(u*cycles)),phase=clamp01(u*cycles-beat),q=phase*phase*(3-2*phase),direction=beat%2?-1:1;
+   const ang=a.stage===1?-.18+.10*Math.sin(Math.PI*phase):a.stage===4?-1.65+2.45*q:a.stage===3?(-1.8+2.65*q)+.25*Math.sin(beat*2.4):direction*(-1.03+2.06*q),reach=14+23*Math.sin(Math.PI*phase);
+   c.save();c.translate(g.player.x+a.dir*(18+reach*Math.cos(ang)),g.player.y-32+reach*Math.sin(ang)*.6);c.scale(a.dir,1);c.rotate(ang-Math.atan2(-131,175));const scale=38/Math.hypot(175,131);c.scale(scale,scale);c.drawImage(art.cast,224,0,224,224,-12,-157,224,224);c.restore();}
+
+ return {cast,update,paint,paintWeapon,reset,tierName(){return 'Chaos Execution '+(tier()?.roman||'I')},get step(){return active&&now()<active.start+active.duration?active.stage:step},get chainExpires(){return chainExpires},get cooldownBase(){return COOLDOWN},get effects(){return effects},get active(){return active}};
+}

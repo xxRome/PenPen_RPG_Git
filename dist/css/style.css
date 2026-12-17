@@ -854,3 +854,18 @@ dialog:has(.gearUI){width:min(94vw,930px)}
 #track.downtownTrack i.on{background:#1257a7}
 
 #hotbar .basic .comboCount:not(:empty),#actions #attack .comboCount:not(:empty){position:absolute;inset:2px 3px auto auto;display:block;background:#182746cc;border-radius:4px;padding:1px 3px;font:900 12px/1.2 Nunito,sans-serif;color:#fff;text-shadow:0 1px 3px #151023;z-index:2;pointer-events:none}
+
+/* v34.2: consistent skill information, including independently labelled combos. */
+.skillContent{min-width:0;flex:1}
+.skillDescription{margin:4px 0 6px;line-height:1.35}
+.skillMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;margin:6px 0;padding:7px 9px;border-radius:8px;background:#e6edf2;font-size:.80rem;line-height:1.3}
+.skillMetrics div{min-width:0}
+.skillMetrics dt{font-size:.72rem;color:#5c5871}
+.skillMetrics dd{margin:1px 0 0;font-weight:800;color:#205888;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.comboMetrics{display:grid;gap:5px;margin:7px 0}
+.comboStep>b{font-size:.81rem;color:#205888}
+.comboStep .skillMetrics{margin:3px 0}
+.skillCooldown{margin:4px 0}
+.skillline,.locked,.motionNote{align-items:start}
+.locked{grid-template-columns:auto minmax(0,1fr)}
+@media(max-width:490px){.skillMetrics{gap:4px 6px;padding:6px}.skillMetrics dt{font-size:.69rem}.motionNote{gap:6px}.motionNote .tile{flex:none}}

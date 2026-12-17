@@ -1,3 +1,19 @@
+# PenPen RPG v34.4 — Kujipen Chaos Execution, Entropy Rift and Event Horizon
+
+Approved ST material renderer, Entropy Rift and Event Horizon integrated. Apply over v34.3 or use the complete archive. See `docs/HANDOVER_v34.4.md` and `docs/TEST_REPORT_v34.4.md`.
+
+# PenPen RPG v34.3 — Kujipen Void Reaver, Voidstep and Chaos Execution
+
+Integrates the approved X/C/V controllers and procedural effects with original tier tables and provisional damage budgets. Twin Fang Combo and all other skills retained; adds eligible recovery cancellation and combo-aware skill info. Apply over v34.2.1 or use the complete archive. See `docs/HANDOVER_v34.3.md` and `docs/TEST_REPORT_v34.3.md`.
+
+# PenPen RPG v34.2.1 — Complete damage-line sequences
+
+Successful casts display every intended damage line, including visual-only lines after a lethal hit. Original hit timings, stack animation, combat balance and rewards are unchanged. Apply over v34.2 or use the complete archive. See `docs/HANDOVER_v34.2.1.md`.
+
+# PenPen RPG v34.2 — Skill information and ranged balance
+
+Standardized Skills tab for all nine PenPens, including each Kujipen combo step and locked skills. Ah Pen and Pen Ah offensive budgets, delays, hit counts and caps rebalanced with Golden Focus uptime and boss modifiers. Other seven classes and existing skill animations retained. Apply over v34.1 or use the complete archive. See `docs/HANDOVER_v34.2.md`.
+
 # PenPen RPG v34.1 — Three-second regeneration ticks
 
 Passive MP, equipment HP/MP regeneration and timed recovery buffs now pay together every 3 seconds of active gameplay. Average recovery rates retained; food, drinks, direct heals and full restores remain immediate. Existing saves compatible. Apply over v34.0 or use the complete archive. See `docs/HANDOVER_v34.1.md`.

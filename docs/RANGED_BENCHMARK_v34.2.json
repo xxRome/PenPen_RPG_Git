@@ -1,0 +1,655 @@
+{
+  "method": "48s per case, 120Hz, stationary target reanchored against knockback, no crits, unlimited MP, first buff refreshed when ready in buff-cycle cases; ST uses boss target. Normalized by unified attack multiplier. No mobility, map travel or equipment haste.",
+  "before": [
+    {
+      "level": 20,
+      "slot": 6,
+      "id": 0,
+      "buffs": false,
+      "casts": 80,
+      "buffCasts": 0,
+      "normalizedDPS": 265.625
+    },
+    {
+      "level": 20,
+      "slot": 6,
+      "id": 0,
+      "buffs": true,
+      "casts": 100,
+      "buffCasts": 2,
+      "normalizedDPS": 332.03125
+    },
+    {
+      "level": 20,
+      "slot": 6,
+      "id": 1,
+      "buffs": false,
+      "casts": 50,
+      "buffCasts": 0,
+      "normalizedDPS": 266.92708333333337
+    },
+    {
+      "level": 20,
+      "slot": 6,
+      "id": 1,
+      "buffs": true,
+      "casts": 49,
+      "buffCasts": 2,
+      "normalizedDPS": 261.5885416666667
+    },
+    {
+      "level": 20,
+      "slot": 0,
+      "id": 0,
+      "buffs": false,
+      "casts": 80,
+      "buffCasts": 0,
+      "normalizedDPS": 380.20833333333337
+    },
+    {
+      "level": 20,
+      "slot": 0,
+      "id": 0,
+      "buffs": true,
+      "casts": 100,
+      "buffCasts": 2,
+      "normalizedDPS": 473.6762152777778
+    },
+    {
+      "level": 20,
+      "slot": 0,
+      "id": 1,
+      "buffs": false,
+      "casts": 50,
+      "buffCasts": 0,
+      "normalizedDPS": 433.984375
+    },
+    {
+      "level": 20,
+      "slot": 0,
+      "id": 1,
+      "buffs": true,
+      "casts": 49,
+      "buffCasts": 2,
+      "normalizedDPS": 425.21701388888886
+    },
+    {
+      "level": 20,
+      "slot": 1,
+      "id": 0,
+      "buffs": false,
+      "casts": 70,
+      "buffCasts": 0,
+      "normalizedDPS": 745.3993055555557
+    },
+    {
+      "level": 20,
+      "slot": 1,
+      "id": 0,
+      "buffs": true,
+      "casts": 87,
+      "buffCasts": 2,
+      "normalizedDPS": 931.0763888888889
+    },
+    {
+      "level": 20,
+      "slot": 1,
+      "id": 1,
+      "buffs": false,
+      "casts": 44,
+      "buffCasts": 0,
+      "normalizedDPS": 747.4609375
+    },
+    {
+      "level": 20,
+      "slot": 1,
+      "id": 1,
+      "buffs": true,
+      "casts": 43,
+      "buffCasts": 2,
+      "normalizedDPS": 730.078125
+    },
+    {
+      "level": 60,
+      "slot": 6,
+      "id": 0,
+      "buffs": false,
+      "casts": 85,
+      "buffCasts": 0,
+      "normalizedDPS": 382.87592390645824
+    },
+    {
+      "level": 60,
+      "slot": 6,
+      "id": 0,
+      "buffs": true,
+      "casts": 126,
+      "buffCasts": 2,
+      "normalizedDPS": 567.5572519083969
+    },
+    {
+      "level": 60,
+      "slot": 6,
+      "id": 1,
+      "buffs": false,
+      "casts": 53,
+      "buffCasts": 0,
+      "normalizedDPS": 385.03347267660246
+    },
+    {
+      "level": 60,
+      "slot": 6,
+      "id": 1,
+      "buffs": true,
+      "casts": 52,
+      "buffCasts": 2,
+      "normalizedDPS": 377.7686901732703
+    },
+    {
+      "level": 60,
+      "slot": 0,
+      "id": 0,
+      "buffs": false,
+      "casts": 85,
+      "buffCasts": 0,
+      "normalizedDPS": 629.4642857142857
+    },
+    {
+      "level": 60,
+      "slot": 0,
+      "id": 0,
+      "buffs": true,
+      "casts": 126,
+      "buffCasts": 2,
+      "normalizedDPS": 931.547619047619
+    },
+    {
+      "level": 60,
+      "slot": 0,
+      "id": 1,
+      "buffs": false,
+      "casts": 53,
+      "buffCasts": 0,
+      "normalizedDPS": 662.9649824306313
+    },
+    {
+      "level": 60,
+      "slot": 0,
+      "id": 1,
+      "buffs": true,
+      "casts": 52,
+      "buffCasts": 2,
+      "normalizedDPS": 646.0741548527808
+    },
+    {
+      "level": 60,
+      "slot": 1,
+      "id": 0,
+      "buffs": false,
+      "casts": 74,
+      "buffCasts": 0,
+      "normalizedDPS": 1443.8431479462013
+    },
+    {
+      "level": 60,
+      "slot": 1,
+      "id": 0,
+      "buffs": true,
+      "casts": 111,
+      "buffCasts": 2,
+      "normalizedDPS": 2154.770992366412
+    },
+    {
+      "level": 60,
+      "slot": 1,
+      "id": 1,
+      "buffs": false,
+      "casts": 46,
+      "buffCasts": 0,
+      "normalizedDPS": 1435.8513570822731
+    },
+    {
+      "level": 60,
+      "slot": 1,
+      "id": 1,
+      "buffs": true,
+      "casts": 45,
+      "buffCasts": 2,
+      "normalizedDPS": 1404.331758148552
+    },
+    {
+      "level": 150,
+      "slot": 6,
+      "id": 0,
+      "buffs": false,
+      "casts": 85,
+      "buffCasts": 0,
+      "normalizedDPS": 610.6755991504242
+    },
+    {
+      "level": 150,
+      "slot": 6,
+      "id": 0,
+      "buffs": true,
+      "casts": 126,
+      "buffCasts": 2,
+      "normalizedDPS": 905.2367705053346
+    },
+    {
+      "level": 150,
+      "slot": 6,
+      "id": 1,
+      "buffs": false,
+      "casts": 53,
+      "buffCasts": 0,
+      "normalizedDPS": 614.1509663998277
+    },
+    {
+      "level": 150,
+      "slot": 6,
+      "id": 1,
+      "buffs": true,
+      "casts": 52,
+      "buffCasts": 2,
+      "normalizedDPS": 602.563212316812
+    },
+    {
+      "level": 150,
+      "slot": 0,
+      "id": 0,
+      "buffs": false,
+      "casts": 85,
+      "buffCasts": 0,
+      "normalizedDPS": 1062.7634817034025
+    },
+    {
+      "level": 150,
+      "slot": 0,
+      "id": 0,
+      "buffs": true,
+      "casts": 126,
+      "buffCasts": 2,
+      "normalizedDPS": 1570.9325609122313
+    },
+    {
+      "level": 150,
+      "slot": 0,
+      "id": 1,
+      "buffs": false,
+      "casts": 53,
+      "buffCasts": 0,
+      "normalizedDPS": 1077.1653375666551
+    },
+    {
+      "level": 150,
+      "slot": 0,
+      "id": 1,
+      "buffs": true,
+      "casts": 52,
+      "buffCasts": 2,
+      "normalizedDPS": 1052.4029160133987
+    },
+    {
+      "level": 150,
+      "slot": 1,
+      "id": 0,
+      "buffs": false,
+      "casts": 74,
+      "buffCasts": 0,
+      "normalizedDPS": 2799.636553744117
+    },
+    {
+      "level": 150,
+      "slot": 1,
+      "id": 0,
+      "buffs": true,
+      "casts": 111,
+      "buffCasts": 2,
+      "normalizedDPS": 4177.335805925195
+    },
+    {
+      "level": 150,
+      "slot": 1,
+      "id": 1,
+      "buffs": false,
+      "casts": 46,
+      "buffCasts": 0,
+      "normalizedDPS": 2789.9134065139
+    },
+    {
+      "level": 150,
+      "slot": 1,
+      "id": 1,
+      "buffs": true,
+      "casts": 45,
+      "buffCasts": 2,
+      "normalizedDPS": 2718.1872797267847
+    }
+  ],
+  "after": [
+    {
+      "level": 20,
+      "slot": 6,
+      "id": 0,
+      "buffs": false,
+      "casts": 80,
+      "buffCasts": 0,
+      "normalizedDPS": 236.11111111111111
+    },
+    {
+      "level": 20,
+      "slot": 6,
+      "id": 0,
+      "buffs": true,
+      "casts": 100,
+      "buffCasts": 2,
+      "normalizedDPS": 295.13888888888886
+    },
+    {
+      "level": 20,
+      "slot": 6,
+      "id": 1,
+      "buffs": false,
+      "casts": 50,
+      "buffCasts": 0,
+      "normalizedDPS": 302.734375
+    },
+    {
+      "level": 20,
+      "slot": 6,
+      "id": 1,
+      "buffs": true,
+      "casts": 49,
+      "buffCasts": 2,
+      "normalizedDPS": 296.6796875
+    },
+    {
+      "level": 20,
+      "slot": 0,
+      "id": 0,
+      "buffs": false,
+      "casts": 83,
+      "buffCasts": 0,
+      "normalizedDPS": 354.4921875
+    },
+    {
+      "level": 20,
+      "slot": 0,
+      "id": 0,
+      "buffs": true,
+      "casts": 103,
+      "buffCasts": 2,
+      "normalizedDPS": 440.4296875
+    },
+    {
+      "level": 20,
+      "slot": 0,
+      "id": 1,
+      "buffs": false,
+      "casts": 52,
+      "buffCasts": 0,
+      "normalizedDPS": 469.4010416666667
+    },
+    {
+      "level": 20,
+      "slot": 0,
+      "id": 1,
+      "buffs": true,
+      "casts": 51,
+      "buffCasts": 2,
+      "normalizedDPS": 460.28645833333337
+    },
+    {
+      "level": 20,
+      "slot": 1,
+      "id": 0,
+      "buffs": false,
+      "casts": 72,
+      "buffCasts": 0,
+      "normalizedDPS": 675
+    },
+    {
+      "level": 20,
+      "slot": 1,
+      "id": 0,
+      "buffs": true,
+      "casts": 90,
+      "buffCasts": 2,
+      "normalizedDPS": 836.71875
+    },
+    {
+      "level": 20,
+      "slot": 1,
+      "id": 1,
+      "buffs": false,
+      "casts": 45,
+      "buffCasts": 0,
+      "normalizedDPS": 850.5859375
+    },
+    {
+      "level": 20,
+      "slot": 1,
+      "id": 1,
+      "buffs": true,
+      "casts": 44,
+      "buffCasts": 2,
+      "normalizedDPS": 826.3888888888889
+    },
+    {
+      "level": 60,
+      "slot": 6,
+      "id": 0,
+      "buffs": false,
+      "casts": 85,
+      "buffCasts": 0,
+      "normalizedDPS": 317.6685750636132
+    },
+    {
+      "level": 60,
+      "slot": 6,
+      "id": 0,
+      "buffs": true,
+      "casts": 126,
+      "buffCasts": 2,
+      "normalizedDPS": 470.89694656488547
+    },
+    {
+      "level": 60,
+      "slot": 6,
+      "id": 1,
+      "buffs": false,
+      "casts": 53,
+      "buffCasts": 0,
+      "normalizedDPS": 484.21180176905364
+    },
+    {
+      "level": 60,
+      "slot": 6,
+      "id": 1,
+      "buffs": true,
+      "casts": 52,
+      "buffCasts": 2,
+      "normalizedDPS": 475.0757300375621
+    },
+    {
+      "level": 60,
+      "slot": 0,
+      "id": 0,
+      "buffs": false,
+      "casts": 88,
+      "buffCasts": 0,
+      "normalizedDPS": 536.5245971162001
+    },
+    {
+      "level": 60,
+      "slot": 0,
+      "id": 0,
+      "buffs": true,
+      "casts": 131,
+      "buffCasts": 2,
+      "normalizedDPS": 804.0182357930449
+    },
+    {
+      "level": 60,
+      "slot": 0,
+      "id": 1,
+      "buffs": false,
+      "casts": 55,
+      "buffCasts": 0,
+      "normalizedDPS": 794.1172906821762
+    },
+    {
+      "level": 60,
+      "slot": 0,
+      "id": 1,
+      "buffs": true,
+      "casts": 54,
+      "buffCasts": 2,
+      "normalizedDPS": 779.5907548770144
+    },
+    {
+      "level": 60,
+      "slot": 1,
+      "id": 0,
+      "buffs": false,
+      "casts": 76,
+      "buffCasts": 0,
+      "normalizedDPS": 1190.4951229855808
+    },
+    {
+      "level": 60,
+      "slot": 1,
+      "id": 0,
+      "buffs": true,
+      "casts": 113,
+      "buffCasts": 2,
+      "normalizedDPS": 1771.3520840906338
+    },
+    {
+      "level": 60,
+      "slot": 1,
+      "id": 1,
+      "buffs": false,
+      "casts": 48,
+      "buffCasts": 0,
+      "normalizedDPS": 1801.9985156912635
+    },
+    {
+      "level": 60,
+      "slot": 1,
+      "id": 1,
+      "buffs": true,
+      "casts": 47,
+      "buffCasts": 2,
+      "normalizedDPS": 1763.9449291166848
+    },
+    {
+      "level": 150,
+      "slot": 6,
+      "id": 0,
+      "buffs": false,
+      "casts": 85,
+      "buffCasts": 0,
+      "normalizedDPS": 506.8610875764815
+    },
+    {
+      "level": 150,
+      "slot": 6,
+      "id": 0,
+      "buffs": true,
+      "casts": 126,
+      "buffCasts": 2,
+      "normalizedDPS": 751.347023936902
+    },
+    {
+      "level": 150,
+      "slot": 6,
+      "id": 1,
+      "buffs": false,
+      "casts": 53,
+      "buffCasts": 0,
+      "normalizedDPS": 772.3413814487918
+    },
+    {
+      "level": 150,
+      "slot": 6,
+      "id": 1,
+      "buffs": true,
+      "casts": 52,
+      "buffCasts": 2,
+      "normalizedDPS": 757.7689025535316
+    },
+    {
+      "level": 150,
+      "slot": 0,
+      "id": 0,
+      "buffs": false,
+      "casts": 88,
+      "buffCasts": 0,
+      "normalizedDPS": 903.1914322544768
+    },
+    {
+      "level": 150,
+      "slot": 0,
+      "id": 0,
+      "buffs": true,
+      "casts": 131,
+      "buffCasts": 2,
+      "normalizedDPS": 1356.7308889102399
+    },
+    {
+      "level": 150,
+      "slot": 0,
+      "id": 1,
+      "buffs": false,
+      "casts": 55,
+      "buffCasts": 0,
+      "normalizedDPS": 1342.134053493
+    },
+    {
+      "level": 150,
+      "slot": 0,
+      "id": 1,
+      "buffs": true,
+      "casts": 54,
+      "buffCasts": 2,
+      "normalizedDPS": 1312.7442567011824
+    },
+    {
+      "level": 150,
+      "slot": 1,
+      "id": 0,
+      "buffs": false,
+      "casts": 76,
+      "buffCasts": 0,
+      "normalizedDPS": 2309.655009018373
+    },
+    {
+      "level": 150,
+      "slot": 1,
+      "id": 0,
+      "buffs": true,
+      "casts": 113,
+      "buffCasts": 2,
+      "normalizedDPS": 3439.1016892526322
+    },
+    {
+      "level": 150,
+      "slot": 1,
+      "id": 1,
+      "buffs": false,
+      "casts": 48,
+      "buffCasts": 0,
+      "normalizedDPS": 3503.0996290020394
+    },
+    {
+      "level": 150,
+      "slot": 1,
+      "id": 1,
+      "buffs": true,
+      "casts": 47,
+      "buffCasts": 2,
+      "normalizedDPS": 3417.4107097364945
+    }
+  ]
+}

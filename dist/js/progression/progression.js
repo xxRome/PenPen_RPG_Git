@@ -1,3 +1,4 @@
+import {areaTier,areaWeights,areaTimes,PURSUIT_TIERS,pursuitTier,pursuitDuration,chaosTier,LOCKS,POWER,SPACING,ROMAN} from '../combat/kujipen-special-config.js'
 import {compact} from '../core/numbers.js'
 import {restoreBalance,referenceAttack} from './balance.js'
 import {restoreBag} from './supplies.js'
@@ -140,7 +141,10 @@ export const recoveryInterval=(base,speed)=>Math.max(.18,base/(1+speed/100))
 // All combat and buff casts use the same class clock. Cooldown and mobility
 // are deliberately independent of attack speed; CDR affects fixed cooldowns.
 export const castFactors=Object.freeze([1,1.15,.85,.60,.60,1.35,1])
-export const baseCastInterval=(id,slot)=>heroes[id].rate*castFactors[slot]
+const legacyCastInterval=(id,slot)=>heroes[id].rate*castFactors[slot]
+// v34.2: explicit ranged attack clocks; buff and basic clocks stay unchanged.
+const rangedClocks=[[.60,.69,.55,null,null,.85,.62],[.96,1.104,.88,null,null,1.30,1.00]]
+export const baseCastInterval=(id,slot)=>rangedClocks[id]?.[slot]??legacyCastInterval(id,slot)
 const bossFactor=(id,level)=>1+([-.05,.45,-.20,0,.60,0,.25,0,0][id])*Math.max(0,Math.min(1,(level-20)/30))
 function originalBudget(id,slot,level){
   const [percent,maxLines,maxTargets,interval]=originalSkillTable[id][slots[slot]]
@@ -175,7 +179,7 @@ function balancedBudgets(slot,level){
     const row=originalBudget(id,slot,stage)
     const weight=slot===1?bossFactor(id,bossLevel)*(techniques[id][slot].boss||1)*(techniques[id][slot].bind?1.5:1):slot===6?1:Math.sqrt(row.targets)
     const oldPeriod=fixed?row.interval:recoveryInterval(row.interval,training)
-    const newPeriod=fixed?row.interval:recoveryInterval(baseCastInterval(id,slot),training)
+    const newPeriod=fixed?row.interval:recoveryInterval(legacyCastInterval(id,slot),training)
     return {...row,weight,oldPeriod,newPeriod}
   })
   const average=rows.reduce((v,r)=>v+r.budget*r.weight/r.oldPeriod,0)/rows.length
@@ -198,8 +202,47 @@ function balancedBudgets(slot,level){
   budgetCache.set(key,result)
   return result
 }
+// Preserve the original nine-class calibration for every other hero. Only
+// redistribute the ranged pair's former combined throughput, at each stage.
+// ST uses boss-adjusted DPS; MT uses sqrt(targets) as in v32.2.
+// Repeatable skills include Golden Focus uptime at zero SP/CDR.
+const rangedCaps=[{0:[8,12],1:[12,1],2:[12,15],5:[12,25],6:[5,4]},
+  {0:[5,14],1:[6,1],2:[6,18],5:[9,28],6:[2,5]}]
+const rangedCooldowns=[{2:5,5:40},{2:5.5,5:44}]
+const rangedBudgetCache=new Map()
+function rangedBudget(id,slot,level){
+  const old=balancedBudgets(slot,level)
+  if(id>1)return old[id]
+  const stage=stageLevels.filter(l=>l<=level).at(-1)??1
+  const key=[id,slot,stage,slot===1?Math.min(50,Math.max(20,level)):stage].join(':')
+  if(rangedBudgetCache.has(key))return rangedBudgetCache.get(key)
+  const t=interpolate(stage,unlock(slot)),training=stage>=60?10:stage>=10?4:0
+  const fixed=slot===2||slot===5
+  const weight=(i,targets)=>slot===1?bossFactor(i,Math.min(50,Math.max(20,level)))*(techniques[i][slot].boss||1):slot===6?1:Math.sqrt(targets)
+  const buffRank=stageAt(stage,3),buff=techniques[0][3]
+  const uptime=buffRank?(12+2*(buffRank-1))/24:0
+  const haste=buffRank?buff.base+buff.step*(buffRank-1):0
+  const hasteFactor=clock=>fixed?1:1+uptime*(recoveryInterval(clock,training)/recoveryInterval(clock,Math.min(300,training+haste))-1)
+  const total=[0,1].reduce((n,i)=>n+old[i].budget*weight(i,old[i].targets)/(fixed?old[i].interval:old[i].newPeriod)*(i===0?hasteFactor(legacyCastInterval(i,slot)):1),0)
+  const [maxLines,maxTargets]=rangedCaps[id][slot]
+  const startLines=slot===6?1:slot===1?Math.min(4,maxLines):slot===5?Math.min(8,maxLines):Math.min(slot===0?2:3,maxLines)
+  const startTargets=slot===6||slot===1?1:slot===5?Math.min(15,maxTargets):Math.min(slot===0?3:5,maxTargets)
+  const lines=Math.round(startLines+(maxLines-startLines)*t),targets=Math.round(startTargets+(maxTargets-startTargets)*t)
+  const interval=rangedCooldowns[id][slot]??old[id].interval
+  const period=fixed?interval:recoveryInterval(baseCastInterval(id,slot),training)
+  const ratio=slot===1||slot===6?1:.95
+  let budget=total*(id===0?ratio:1)/(1+ratio)*period/weight(id,targets)/(id===0?hasteFactor(baseCastInterval(id,slot)):1)
+  if((slot===0||slot===2)&&stage>=20){
+    const st=Math.min(rangedBudget(id,1,stage).budget,rangedBudget(id,1,stage<50?stage+9:stage).budget)
+    const divisor=slot===0?ST_BALANCE.mt1DpsLead*baseCastInterval(id,1)/baseCastInterval(id,0):ST_BALANCE.mt2CastLead
+    budget=Math.min(budget,st/divisor)
+  }
+  const result={lines,targets,interval,budget}
+  rangedBudgetCache.set(key,result)
+  return result
+}
 export const skillTable=heroes.map((_,id)=>attackSlots.map(slot=>{
-  const r=balancedBudgets(slot,150)[id]
+  const r=rangedBudget(id,slot,150)
   return [r.budget/r.lines,r.lines,r.targets,baseCastInterval(id,slot)]
 }))
 // Wind-up fractions preserve the class-specific delivery feel, but every
@@ -228,7 +271,7 @@ export function spell(s,slot){
     const cooldown=Math.round([0,0,0,24,28][slot]*(1-stats.cdr/100)*100)/100
     return {...info,value,duration,cooldown,delay:recovery*.30,note:'+'+value+'% '+buffLabels[move.stat]+' for '+compact(duration)+'s.'+(['regen','mana'].includes(move.stat)?' Recovery is applied every 3s.':''),range:148,lines:1,targets:0,power:0}
   }
-  const {lines,targets,interval,budget:baseBudget}=balancedBudgets(slot,s.level)[id]
+  const {lines,targets,interval,budget:baseBudget}=rangedBudget(id,slot,s.level)
   const budget=baseBudget*(1+bonus),area=slot===5
   const range=basic?h.reach+Math.min(100,step*12):(area?970:ranges[id][slot])+Math.min(360,step*48)
   const cooldown=basic?recovery:slot===2||area?Math.round(interval*(1-stats.cdr/100)*100)/100:0
@@ -236,11 +279,14 @@ export function spell(s,slot){
   const weightSum=weights.reduce((a,b)=>a+b,0)
   const delay=basic?(id===6?recovery*.2375:0):recovery*windFraction(id,slot,move)
   const tick=lines>1?(recovery*.94-delay)/(lines-1):0
+  if(id===2&&slot===0&&r){const t=pursuitTier(s.level),duration=pursuitDuration(t,recovery),base=pursuitDuration(t,baseInterval);return {...info,name:'Void Reaver '+ROMAN.concat('VI')[PURSUIT_TIERS.indexOf(t)],note:'Dash through enemies and return to the starting point. Higher tiers split hits between the outward and return passes.',lines:t.lines,targets:t.targets,range:t.range,power:budget,percent:budget/t.lines,weights:Array(t.lines).fill(1),weightSum:t.lines,baseInterval:base,recovery:duration,cooldown:0,delay:duration*.16,tick:(duration*.89-duration*.16)/Math.max(1,t.lines-1)}}
+  if(id===2&&slot===1&&r){const t=chaosTier(s.level),comboSteps=t.lines.map((lines,i)=>({step:i+1,lines,targets:1,range:t.range,percent:budget*POWER[i]*(1+t.index*.12)/lines,baseDelay:LOCKS[i],recovery:LOCKS[i],delay:.022,tick:SPACING[i]}));return {...info,name:'Chaos Execution '+t.roman,note:'Four-stage execution chain against one locked enemy; hold V to repeat. Resets after 1.2s. 14 MP per stage.',mp:14,combo:{...t,steps:4,targets:1},comboSteps,lines:t.lines[0],targets:1,range:t.range,power:budget,percent:comboSteps[0].percent,baseInterval:LOCKS[0],recovery:LOCKS[0],cooldown:0,delay:.022,tick:SPACING[0],weights:Array(t.lines[0]).fill(1),weightSum:t.lines[0]}}
+  if(id===2&&r&&(slot===2||slot===5)){const t=areaTier(s.level,slot),weights=areaWeights(slot,t.lines),weightSum=weights.reduce((a,b)=>a+b,0),hitTimes=areaTimes(slot,t);return {...info,name:(slot===2?'Entropy Rift ':'Event Horizon ')+ROMAN[t.i],note:slot===2?'Curved sweeps tear through enemies across nearby platforms.':'A singularity compresses and erupts, striking enemies on both sides.',lines:t.lines,targets:t.targets,range:t.range,power:budget,percent:budget/t.lines,weights,weightSum,baseInterval:t.lock+.012,recovery:t.lock+.012,cooldown:slot===2?3:45,delay:hitTimes[0],tick:(hitTimes.at(-1)-hitTimes[0])/(t.lines-1),hitTimes}}
   const combo=id===2&&basic?basicEvolution(s.level):null
   // Legacy budget/clock fields are the approved preview's reference inputs,
   // not a claim about a single combo step. UI and actual Z use combo metadata.
   const comboSteps=combo?Array.from({length:combo.steps},(_,i)=>{
-    const c=BASIC_COMBO_CONFIGS[i+1];return {step:i+1,lines:c.lines,percent:budget*c.linePower,range:combo.range*c.reach,...comboTiming(i+1,recovery)}
+    const c=BASIC_COMBO_CONFIGS[i+1];return {step:i+1,lines:c.lines,percent:budget*c.linePower,range:combo.range*c.reach,targets:combo.targets,baseDelay:comboTiming(i+1,.48).recovery,...comboTiming(i+1,recovery)}
   }):null
   return {...info,lines,targets,range,power:budget,percent:budget/lines,weights,weightSum,cooldown,tick,delay,...(combo?{combo,comboSteps}:{})}
 }

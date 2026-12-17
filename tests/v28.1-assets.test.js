@@ -36,6 +36,7 @@ const expectedImages=()=>new Set([
   ...moveArt.map(artPath.move),
   ...['hedge','tropics','chest','bench','bicycle','shelter'].map(artPath.scenery),
   artPath.atlas('cast'),
+  ...sharedAssets().filter(([k,url])=>url.startsWith('assets/effects/materials/')).map(([,url])=>url),
   ...['top','bottom','hat','gloves','shoes','belt','tuna','pien','scroll','recovery','star',...heroes.map((_,i)=>'w'+i)].map(artPath.equipment)
 ])
 test('all case-sensitive HTML/CSS and JS import paths resolve',()=>{
@@ -50,7 +51,7 @@ test('all runtime WebP assets accounted for by static and dynamic references',()
   const expected=expectedImages()
   for(const p of expected)check(p)
   assert.deepEqual([...files].filter(p=>p.endsWith('.webp')).sort(),[...expected].sort())
-  assert.equal(expected.size,432)
+  assert.equal(expected.size,442)
   assert.ok(![...files].some(p=>p.endsWith('.ttf')))
   check('assets/fonts/Nunito_700Bold.woff2');check('assets/fonts/OFL.txt')
 })

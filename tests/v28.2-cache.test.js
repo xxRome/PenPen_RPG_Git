@@ -8,7 +8,7 @@ import {Adventure} from '../dist/js/core/game.js'
 import {rehearsal,playPreview} from '../dist/js/combat/rehearsal.js'
 import {Renderer} from '../dist/js/render/renderer.js'
 const root=new URL('../dist/',import.meta.url)
-const fake=async(key,url)=>({key,url,width:100,height:100})
+const fake=async(key,url)=>({key,url,width:100,height:100,complete:true,naturalWidth:100,naturalHeight:100})
 const panoramaKeys=()=>new Set(stages.map(z=>z.bg))
 const sharedKeys=()=>new Set(sharedAssets().map(([key])=>key))
 const required=id=>mapAssets(id).map(([key])=>key)

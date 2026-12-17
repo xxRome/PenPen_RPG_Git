@@ -17,12 +17,15 @@ test('nine distinct class clocks govern seven casts at base, gear haste and cap'
   g.select(id);const s=g.s
   const old=Array.from({length:7},(_,slot)=>spell(s,slot))
   for(const slot of [0,1,2,3,4,5,6]){
-   close(old[slot].baseInterval,heroes[id].rate*castFactors[slot]);close(old[slot].recovery,recoveryInterval(old[slot].baseInterval,10))
+   if(id===2&&[0,1,2,5].includes(slot))continue // custom clocks covered in v34.3
+   const expected=id<2?[[.60,.69,.55,.372,.372,.85,.62],[.96,1.104,.88,.60,.60,1.30,1]][id][slot]:heroes[id].rate*castFactors[slot]
+   close(old[slot].baseInterval,expected);close(old[slot].recovery,recoveryInterval(expected,10))
   }
   const previous=s.profiles[id].kit.slice()
   const gear=createGear(s,template(4,null,150));gear.potential=3;gear.lines=['speed','speed','speed'];s.profiles[id].kit[4]=gear.id
   assert.equal(attackSpeed(s,values(s)),46)
   for(let slot=0;slot<7;slot++){
+   if(id===2&&[0,1,2,5].includes(slot))continue
    const h=spell(s,slot);close(h.recovery,recoveryInterval(h.baseInterval,46));assert.ok(h.recovery<=old[slot].recovery)
    close(h.power,old[slot].power);if(slot>=2&&slot<=5)close(h.cooldown,old[slot].cooldown)
    assert.ok(h.delay+(h.lines-1)*(h.tick||0)<=h.recovery+1e-8)
@@ -34,26 +37,20 @@ test('nine distinct class clocks govern seven casts at base, gear haste and cap'
  }
  assert.equal(recoveryInterval(.48,300),.18)
 })
-test('nominal mean throughput unchanged for basic and ultimate, ST boosted and MT selectively capped',()=>{
- const g=fresh(),old=JSON.parse(readFileSync(new URL('../docs/SKILL_BASELINE_v31.3.json',import.meta.url)))
- for(const level of [1,10,20,30,40,50,60,100,150])for(const slot of [0,1,2,5,6]){
-  let before=0,after=0
-  const rows=old.filter(r=>r[1]===level&&r[2]===slot);assert.equal(rows.length,9)
-  for(const [id,, ,power,,targets,recovery,cooldown] of rows){
-   const s={...g.s,id,level,boosts:[0,0]},h=spell(s,slot),fixed=slot===2||slot===5
-   const w=slot===1?values(s).bossFactor*(techniques[id][slot].boss||1)*(techniques[id][slot].bind?1.5:1):slot===6?1:Math.sqrt(targets)
-   before+=power*w/(fixed?cooldown:recovery);after+=h.power*w/(fixed?h.cooldown:h.recovery)
-  }
-  // v32.2 intentionally raises the ST mean and caps only affected MT budgets.
-  if(slot===1)close(after,before*1.10)
-  else if(slot===0||slot===2)assert.ok(after<=before+1e-7&&after>=before*.85,`${level}/${slot}: ${after/before}`)
-  else close(after,before)
+test('v34.2 leaves all seven other classes on their exact v34.1 combat budgets',()=>{
+ const g=fresh(),old=JSON.parse(readFileSync(new URL('../docs/SKILL_BASELINE_v34.1.json',import.meta.url)))
+ for(const {id,level,slot,spell:previous} of old){
+  if(id<2||id===2&&[0,1,2,5].includes(slot))continue
+  const h=spell({...g.s,id,level,boosts:[0,0]},slot)
+  for(const key of ['power','lines','targets','baseInterval','recovery','cooldown','delay','tick','weightSum','duration'])if(previous[key]!==undefined)close(h[key],previous[key])
+  assert.deepEqual(h.weights,previous.weights)
  }
 })
 test('actual casts capture the class clock and all hit events finish before recovery',()=>{
  for(let id=0;id<9;id++)for(const slot of [0,1,2,5,6]){
   const g=rehearsal(id,slot,150),h=spell(g.s,slot),f=g.visuals.at(-1)
   if(id===2&&slot===6){close(g.player.attack,h.comboSteps[0].recovery);assert.ok(g.twinFang.active);assert.ok(g.events.every(e=>e.at<=g.time+g.player.attack));continue}
+  if(id===2&&[0,1,2,5].includes(slot)){close(g.player.attack,h.recovery);assert.ok(slot===0?g.phantom.active:slot===1?g.chaosExecution.active:g.areaSkills.effects.length);continue}
   close(g.player.attack,h.recovery);close(f.castRecovery,h.recovery)
   if(slot===6)continue
   assert.ok(g.events.every(e=>e.at<=g.time+h.recovery+1e-8))

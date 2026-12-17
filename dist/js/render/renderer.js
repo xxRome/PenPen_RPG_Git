@@ -242,6 +242,7 @@ export class Renderer{
     g.twinFang?.drawEffects(layer)
     drawFlashes(layer,g,art,this.x-130,this.x+w+130)
     g.twinFang?.drawRushes(layer,art)
+    if(g.s.id===2){g.phantom?.paint(layer,art);g.voidstep?.paint(layer,art);g.chaosExecution?.paint(layer,art);g.areaSkills?.paint(layer,art)}
     if(layer!==c){
       c.save();c.resetTransform()
       c.drawImage(this.fxBuffer,0,0,this.canvas.width,this.canvas.height)
@@ -394,9 +395,10 @@ export class Renderer{
     c.scale(([1,7].includes(g.s.id)?-1:1)*(combo?combo.dir:p.dir),1)
     if(!comboPose)c.rotate((p.grounded?(p.vx?Math.sin(t*12)*.06:0):p.vy*.00017)+(g.visuals.length?0:p.cast*.72))
     if(!p.action&&p.flash>0&&Math.sin(t*30)<-.25)c.globalAlpha=.63
+    if(g.s.id===2)c.globalAlpha*=g.voidstep?.opacity()??1
     c.shadowColor='#34203760';c.shadowBlur=4*this.scale;c.shadowOffsetY=3*this.scale
     c.drawImage(img,-w/2,-height/2,w,height);c.restore()
-    if(g.s.id===2)g.twinFang?.paintWeapon(c,a)
+    if(g.s.id===2){if(g.phantom?.active)g.phantom.paintWeapon(c,a);else if(g.chaosExecution?.active&&g.time-g.chaosExecution.active.start<g.chaosExecution.active.duration)g.chaosExecution.paintWeapon(c,a);else if(g.twinFang?.active)g.twinFang.paintWeapon(c,a);else g.areaSkills?.paintWeapon(c,a)}
     if(p.action?.type==='nap')zzz(c,p.x+24,y-82,t)
     if(this.preview)return
     const ny=y-height-35

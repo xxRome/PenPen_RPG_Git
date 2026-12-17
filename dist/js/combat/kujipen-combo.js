@@ -104,7 +104,7 @@ export function twinFang(g){
      contact(g,fx,m,0);const flash=g.flashes.at(-1);flash.duration=0;
      // Cap accent bursts independently of the actual number of damage lines/targets.
      if(inst.impactFX&&inst.impactFX.length<3)inst.impactFX.push({x:m.x,y:m.y-m.w*.56,t:g.time,dir:inst.dir});
-     for(let line=0;line<lines&&m.hp>0;line++)g.strike(m,inst.base.power*BASIC_COMBO_CONFIGS[inst.comboStep].linePower,0,inst.scale,false,inst.stats,inst.damageCast);
+     for(let line=0;line<lines;line++)g.strike(m,inst.base.power*BASIC_COMBO_CONFIGS[inst.comboStep].linePower,0,inst.scale,false,inst.stats,inst.damageCast);
    }
    if(candidates.length)shake=Math.max(shake,[2,2.6,4.8,7.2][inst.comboStep-1]);
    if(inst.tier>=5&&inst.comboStep===3)launchAhPenRush(inst,candidates);
@@ -231,7 +231,7 @@ export function twinFang(g){
    if(tier>=5&&step===4)launchAhPenSmash(inst);
    g.events.push({at:g.time+duration*cfg.impact,fn:()=>{
      if(active!==inst||g.s.id!==2||p.action||p.motion)return;
-     executeSkillHitEvent(inst);
+     inst.landed=true;executeSkillHitEvent(inst);
    }});
    g.emit('attack');return true;
  }
@@ -398,6 +398,7 @@ export function twinFang(g){
    active=null;lungeVx=0;poseX=poseY=squashX=squashY=1;
  }
  function reset(){interrupt();step=0;expires=readyAt=-Infinity;slashEffects.length=rushes.length=0;shake=0;}
- return {cast,update,interrupt,reset,get current(){return active?.comboStep??(g.time<=expires?step:0)},paintPose,paintWeapon,drawEffects,drawRushes,get rushes(){return rushes},get shake(){return shake},get readyAt(){return readyAt},get step(){return step},get active(){return active},get next(){return g.time<=expires?step%basicEvolution(g.s.level).steps+1:1},get lunge(){return lungeVx},get effects(){return slashEffects},get particles(){return emptyEffects},get afterimages(){return emptyEffects},get trail(){return emptyEffects},weaponPose,worldBlade,spiritPose};
+ function cancelRecovery(){if(active&&!active.landed)return false;if(active)sampleSwing(active);interrupt();readyAt=g.time;return true;}
+ return {cast,update,interrupt,reset,cancelRecovery,get current(){return active?.comboStep??(g.time<=expires?step:0)},paintPose,paintWeapon,drawEffects,drawRushes,get rushes(){return rushes},get shake(){return shake},get readyAt(){return readyAt},get step(){return step},get active(){return active},get next(){return g.time<=expires?step%basicEvolution(g.s.level).steps+1:1},get lunge(){return lungeVx},get effects(){return slashEffects},get particles(){return emptyEffects},get afterimages(){return emptyEffects},get trail(){return emptyEffects},weaponPose,worldBlade,spiritPose};
 }
 
