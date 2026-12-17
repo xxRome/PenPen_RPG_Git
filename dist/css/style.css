@@ -876,10 +876,8 @@ dialog:has(.gearUI){width:min(94vw,930px)}
 
 /* v34.6: compact HUD. CSS responds to the available viewport, not device type.
    The existing identity button opens Family; no second roster or input binding. */
-#familyLabel{display:none}
 @media (max-width:1090px), (max-height:650px){
   #party{display:none}
-  #familyLabel{display:block;color:var(--gold);font-size:11px;line-height:1.1;letter-spacing:.02em}
   #identity:focus-visible{outline-offset:3px}
 }
 @media (orientation:landscape) and (max-width:1090px), (orientation:landscape) and (max-height:650px){
@@ -967,4 +965,101 @@ dialog:has(.gearUI){width:min(94vw,930px)}
 @media (max-width:1090px), (max-height:650px){
   #detail .basic{background:none}
   #objective #progress{max-width:45%;overflow:hidden;text-overflow:ellipsis}
+}
+
+/* v34.6.1: readable, tappable character identity at every viewport size. */
+#identity{border-radius:18px;padding:6px 12px 6px 7px;gap:10px;text-align:left}
+#identity #face{flex:none;margin-left:0;width:74px;height:74px}
+#identity #bio{width:clamp(140px,13vw,210px);min-width:0;gap:4px}
+#identity .name{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+#identity #hero,#identity #job{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#identity #hero{line-height:1.1;-webkit-text-stroke:0;letter-spacing:0}
+#identity #job{font-size:12px;color:#e0e8fa;line-height:1.15}
+#familyLabel{display:flex;align-items:center;gap:4px;color:var(--gold);font-size:12px;line-height:1.15;white-space:nowrap}
+#familyLabel span{font-size:10px}
+#identity:focus-visible{outline-offset:3px}
+@media (max-width:1090px), (max-height:650px){
+  #identity{padding:4px 7px;gap:7px;border-radius:13px}
+  #identity #face{width:60px;height:60px}
+  #identity #bio{width:auto;min-width:0;gap:4px}
+  #familyLabel{font-size:11px;gap:3px}
+}
+@media (orientation:landscape) and (max-width:1090px), (orientation:landscape) and (max-height:650px){
+  #identity{padding:3px 7px;gap:6px}
+  #identity #face{width:38px;height:38px}
+  #identity #bio{gap:3px}
+  #identity #job{display:none}
+}
+@media (orientation:portrait) and (max-width:740px){
+  #identity{padding:3px 6px;gap:5px}
+  #identity #face{width:46px;height:46px}
+  #identity #bio{gap:3px}
+  #identity #job{display:none}
+}
+@media (orientation:portrait) and (max-width:355px){
+  #identity #face{width:36px;height:36px}
+  #familyLabel{font-size:10px;gap:2px}
+  #familyLabel span{display:none}
+}
+
+/* v34.7 — compact mobile HUD. Keep primary touch hitboxes while removing
+   redundant controls and unassigned extra shortcuts from the central bar. */
+@media (orientation:landscape) and (max-width:1090px), (orientation:landscape) and (max-height:650px), (orientation:portrait) and (max-width:740px){
+  :root{--hud-top:max(4px,env(safe-area-inset-top));--mini-slot:clamp(30px,8.4dvh,36px)}
+  #statusGroup,#shortcuts{top:var(--hud-top);align-items:center}
+  #statusGroup{gap:5px}
+  #identity{height:39px;padding:2px 6px;gap:5px;border-radius:10px;box-shadow:0 0 0 1px #233250,0 2px 3px #17204466}
+  #identity #face{width:30px;height:30px}
+  #identity #hero{font-size:12px}
+  #identity #bio{gap:2px}
+  #familyLabel{font-size:10px;line-height:1.15}
+  #lv{font-size:9px;padding:0 3px;bottom:-3px}
+  #goHome{width:45px;height:39px;font-size:9px;border-radius:9px;box-shadow:0 0 0 1px #233250,0 2px 3px #17204466}
+  #goHome svg{width:17px;height:17px;flex:none}
+  #homeLabel{max-width:100%;white-space:normal;line-height:1;text-align:center}
+  #shortcuts{padding:2px;border-radius:10px;box-shadow:0 0 0 1px #233250,0 2px 3px #17204466}
+  #shortcuts button{width:clamp(30px,4.4vw,36px);height:31px;font-size:0;gap:0;border-radius:6px}
+  #shortcuts span{width:19px;height:19px;translate:0 -4px}
+  #shortcuts #pause span{width:16px}
+  #shortcuts kbd{font-size:8px;min-width:12px;padding:0 2px;bottom:0;top:auto;right:50%;translate:50% 0;line-height:1.05}
+  #shortcuts b:not(:empty){top:-3px;left:0;font-size:9px}
+  #barStack{width:max-content;min-width:min(100%,246px);max-width:100%;gap:3px}
+  #barStack #hotbar{display:flex;flex-wrap:wrap;justify-content:center;justify-self:center;align-items:center;width:max-content;max-width:100%;gap:4px;padding:3px 4px 4px;border-radius:9px;border-width:1px;background:linear-gradient(165deg,#29456ad9,#142646dc);box-shadow:0 0 0 1px #233250,0 2px 3px #17204466}
+  #barStack #hotbar button{flex:0 0 var(--mini-slot);width:var(--mini-slot);height:var(--mini-slot);min-width:0;border-width:1px;border-radius:6px}
+  #hotbar .basic,#hotbar [data-action=mobility],#hotbar [data-quick].vacant:disabled{display:none}
+  /* Actual assignments, not default X/V keys, determine duplication. */
+  #dock:has(#actions .quick[data-skill="0"]) #hotbar [data-skill="0"]:not([data-quick]),
+  #dock:has(#actions .quick[data-skill="1"]) #hotbar [data-skill="1"]:not([data-quick]),
+  #dock:has(#actions .quick[data-skill="2"]) #hotbar [data-skill="2"]:not([data-quick]),
+  #dock:has(#actions .quick[data-skill="3"]) #hotbar [data-skill="3"]:not([data-quick]),
+  #dock:has(#actions .quick[data-skill="4"]) #hotbar [data-skill="4"]:not([data-quick]),
+  #dock:has(#actions .quick[data-skill="5"]) #hotbar [data-skill="5"]:not([data-quick]){display:none}
+  #hotbar kbd{font-size:9px;min-width:12px;padding:0 2px;right:-1px;bottom:-1px;line-height:1.12;border-radius:4px}
+  #hotbar .levelLock{font-size:8px;bottom:17%;gap:0}
+  #hotbar .supply b{font-size:10px;min-width:13px;padding:0 2px}
+  #hotbar em:not(:empty){font-size:12px}
+  #statusMeters .meter{height:17px;font-size:10px;padding:0 4px;gap:2px}
+}
+@media (orientation:landscape) and (max-width:1090px), (orientation:landscape) and (max-height:650px){
+  #location,#money,#objective{top:calc(var(--hud-top) + 44px)}
+  #toast{top:84px}
+  #dock{bottom:max(5px,env(safe-area-inset-bottom))}
+}
+@media (orientation:portrait) and (max-width:740px){
+  #shortcuts{gap:1px}
+  #location,#money{top:calc(var(--hud-top) + 72px)}
+  #objective{top:calc(var(--hud-top) + 124px);width:max-content;max-width:calc(100vw - 2 * var(--pad))}
+  #dock{row-gap:8px}
+}
+
+/* Use the gap between the two top panels on wider landscape screens. */
+@media (orientation:landscape) and (min-width:740px) and (max-width:1090px), (orientation:landscape) and (min-width:740px) and (max-height:650px){
+  #objective{top:calc(var(--hud-top) + 7px);left:calc(var(--left) + 205px);right:calc(var(--right) + 230px)}
+}
+@media (orientation:landscape) and (max-width:739px){
+  #location{max-width:calc(37vw - var(--left) - 12px)}
+}
+@media (orientation:portrait) and (max-width:740px){
+  /* Assigned shortcuts may wrap instead of expanding the dock off-screen. */
+  #dock{grid-template-columns:minmax(0,1fr) auto}
 }

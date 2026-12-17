@@ -4,11 +4,11 @@ import {readFileSync} from 'node:fs'
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
 test('compact HUD uses the existing accessible identity button and Family dialog',()=>{
   const html=read('dist/index.html'),app=read('dist/js/core/app.js'),css=read('dist/css/style.css')
-  assert.match(html,/<button id="identity"[^>]*aria-label="Family — Choose a PenPen"[^>]*aria-haspopup="dialog"/)
-  assert.match(html,/<button id="identity"[\s\S]*?<span id="familyLabel">Family[\s\S]*?<\/button>/)
+  assert.match(html,/<button id="identity"[^>]*aria-label="Change PenPen — Open Family"[^>]*aria-haspopup="dialog"/)
+  assert.match(html,/<button id="identity"[\s\S]*?<span id="familyLabel">Change PenPen[\s\S]*?<\/button>/)
   assert.match(app,/identity:'classes'/)
-  assert.match(css,/#familyLabel\{display:none\}/)
-  assert.match(css,/@media \(max-width:1090px\), \(max-height:650px\)\{\s*#party\{display:none\}\s*#familyLabel\{display:block/)
+  assert.match(css,/#familyLabel\{display:flex/)
+  assert.match(css,/@media \(max-width:1090px\), \(max-height:650px\)\{\s*#party\{display:none\}/)
   assert.match(app,/rail\.clientHeight>0&&rail\.scrollHeight>rail\.clientHeight/)
 })
 test('compact landscape retains every hotbar slot and three control groups',()=>{

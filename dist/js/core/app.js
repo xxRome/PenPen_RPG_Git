@@ -214,7 +214,7 @@ function syncKeys(){
   for(const id of ['stats','skills','guide','bag','gear'])$(id).querySelector('kbd').textContent=display(map[id])
   for(const b of $('party').children)b.querySelector('b').textContent=display(map['swap'+b.dataset.id])
   $('entryHint').querySelector('kbd').textContent=display(map.interact)
-  $('identity').title='Open Family window ('+display(map.classes)+')'
+  $('identity').title='Change PenPen — Open Family ('+display(map.classes)+')'
   $('location').title='Route map ('+display(map.map)+')'
   hotbar.sync(g,map,quick[g.s.id])
   uiId=null

@@ -26,7 +26,8 @@ with sync_playwright() as p:
  for w,h in [(1280,800),(1091,651),(1090,651),(1100,650),(844,390),(932,430),(740,360),(667,375),(568,320),(480,320),(390,844),(320,568),(1280,800)]:
   page.set_viewport_size({'width':w,'height':h});page.wait_for_timeout(80)
   d=rects(); print(w,h,json.dumps(d),flush=True)
-  compact=w<=1090 or h<=650;assert (d['party'][4]=='none')==compact;assert (d['familyLabel'][4]!='none')==compact
+  compact=w<=1090 or h<=650;assert (d['party'][4]=='none')==compact;assert d['familyLabel'][4]!='none';assert page.locator('#familyLabel').inner_text().startswith('Change PenPen')
+  x,y,W,H,_=d['identity'];X,Y,labelW,labelH,_=d['familyLabel'];assert X>=x and Y>=y and X+labelW<=x+W+.5 and Y+labelH<=y+H+.5,(w,h,'label clipped',d)
   if compact:
    def intersects(a,b):
     x,y,w,h,_=d[a];X,Y,W,H,_=d[b];return x<X+W-.5 and x+w>X+.5 and y<Y+H-.5 and y+h>Y+.5
@@ -36,11 +37,13 @@ with sync_playwright() as p:
   # Check touch controls stay in viewport, all hotbar slots are present.
   assert page.locator('#hotbar button').count()==14
   if (w,h)==(844,390):
-   page.screenshot(path=str(output/'v34.6_HUD_Landscape.png'));page.locator('#identity').click();assert page.locator('#sheet').get_attribute('data-mode')=='classes';assert page.locator('.roster .entry').count()==9
-   page.screenshot(path=str(output/'v34.6_Family_Landscape.png'));assert page.evaluate('document.querySelector("#modal").scrollWidth<=document.querySelector("#modal").clientWidth+1');page.locator('[data-do=choose2]').click();page.locator('[data-do=equip]').click();assert page.evaluate('testGame().id')==2
+   page.screenshot(path=str(output/'v34.6.1_HUD_Landscape.png'));page.locator('#identity').click();assert page.locator('#sheet').get_attribute('data-mode')=='classes';assert page.locator('.roster .entry').count()==9
+   page.screenshot(path=str(output/'v34.6.1_Family_Landscape.png'));assert page.evaluate('document.querySelector("#modal").scrollWidth<=document.querySelector("#modal").clientWidth+1');page.locator('[data-do=choose2]').click();page.locator('[data-do=equip]').click();assert page.evaluate('testGame().id')==2
    print('family selected',flush=True)
-  if (w,h)==(390,844):page.screenshot(path=str(output/'v34.6_HUD_Portrait.png'))
-  if (w,h)==(1280,800):assert page.locator('#party .swap').count()==9
+  if (w,h)==(390,844):page.screenshot(path=str(output/'v34.6.1_HUD_Portrait.png'))
+  if (w,h)==(1280,800):
+   assert page.locator('#party .swap').count()==9
+   page.screenshot(path=str(output/'v34.6.1_HUD_Desktop.png'))
  for w,h in [(844,390),(568,320),(390,844),(320,568)]:
   page.set_viewport_size({'width':w,'height':h});page.evaluate("""()=>{document.querySelector('#hero').textContent='Pinkypen';document.querySelector('#locationName').textContent='Serangoon CCL';document.querySelector('#tuna').textContent='999.99T';document.querySelector('#questText').textContent='Defeat the Grandmaster and collect all the items';document.querySelector('#progress').textContent='999 / 1000';const track=document.querySelector('#track');track.className='circleTrack';track.innerHTML='<i></i>'.repeat(29)}""")
   d=rects()

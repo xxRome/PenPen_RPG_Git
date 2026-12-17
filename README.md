@@ -1,3 +1,11 @@
+# PenPen RPG v34.7 — Compact mobile HUD
+
+Smaller top panels aligned 4 CSS px from the safe top edge; quest uses the central top gap on wide compact landscape screens. The mobile hotbar hides duplicates of the primary attack, mobility and currently assigned side skills, plus empty extra shortcuts. Assigned extra slots remain visible and wrap as needed. Desktop retains all 14 slots. Apply over v34.6.1. See `docs/HANDOVER_v34.7.md` and `docs/TEST_REPORT_v34.7.md`.
+
+# PenPen RPG v34.6.1 — Change PenPen panel
+
+Cleaner top-left character display with visible Change PenPen hint at all viewport sizes. Compact roster behaviour unchanged. Apply over v34.6. See `docs/HANDOVER_v34.6.1.md` and `docs/TEST_REPORT_v34.6.1.md`.
+
 # PenPen RPG v34.6 — Compact responsive HUD
 
 At viewport width ≤1090 CSS px or height ≤650 CSS px, the left quick-switch roster is replaced by the existing portrait button labelled Family. Short landscape windows use a compact top HUD and a three-column bottom dock with all 14 hotbar slots and status meters. Large windows retain the original layout. Existing key bindings and gameplay unchanged. Complete and overlay ZIPs include an explicit empty root `savefile/` directory; overlays must preserve existing saves. See `docs/HANDOVER_v34.6.md` and `docs/TEST_REPORT_v34.6.md`.
