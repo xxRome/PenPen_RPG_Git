@@ -5,7 +5,7 @@ import {compact} from '../core/numbers.js'
 export const REGEN_INTERVAL=3
 export const baseManaRate=maxMP=>2+.018*maxMP
 export const passiveRegenRates=stats=>({hp:stats.hpRegen/5,mp:baseManaRate(stats.mp)+stats.mpRegen/5})
-export const newRegenClock=()=>({elapsed:0,hp:0,mp:0,buffMP:0})
+export const newRegenClock=()=>({elapsed:0,hp:0,mp:0,buffMP:0,penmanHP:0})
 const EPS=1e-9
 
 // Use active simulation time, not wall time. Accrue only while the resource
@@ -22,14 +22,16 @@ export function stepRegeneration(g,dt){
   }
   const hpBuff=Math.ceil(g.maxHP*buffValue(s,'regen')/100)
   const mpBuff=g.maxMP*buffValue(s,'mana')/100
+  const dream=s.id===4
   let remaining=dt,offset=0,changed=false
   while(remaining>0){
     const span=Math.min(remaining,REGEN_INTERVAL-r.elapsed)
     if(s.hp<g.maxHP){
-      r.hp+=rates.hp*span+hpBuff*Math.max(0,Math.min(span,buffs.regen-offset))
+      r.hp+=rates.hp*span+(dream?0:hpBuff*Math.max(0,Math.min(span,buffs.regen-offset)))
     }else r.hp=0
+    if(dream)r.penmanHP=(r.penmanHP||0)+hpBuff*Math.max(0,Math.min(span,buffs.regen-offset))
     if(s.mp<g.maxMP){
-      const bonus=mpBuff*Math.max(0,Math.min(span,buffs.mana-offset))
+      const bonus=mpBuff*Math.max(0,Math.min(span,buffs.mana-offset))+(dream?g.maxMP*buffValue(s,'regen')/200*Math.max(0,Math.min(span,buffs.regen-offset)):0)
       r.mp+=rates.mp*span+bonus;r.buffMP+=bonus
     }else{r.mp=0;r.buffMP=0}
     r.elapsed+=span;remaining-=span;offset+=span
@@ -40,6 +42,7 @@ export function stepRegeneration(g,dt){
       if(whole>0){g.heal(whole);changed=true}
       r.hp=s.hp<g.maxHP?Math.max(0,r.hp-whole):0
     }else r.hp=0
+    if(dream&&r.penmanHP>0){const amount=Math.floor(r.penmanHP+EPS);if(amount>0){g.heal(amount);changed=true}r.penmanHP-=amount}
     if(s.mp<g.maxMP&&r.mp>0){
       const before=s.mp;s.mp=Math.min(g.maxMP,before+r.mp)
       const gain=Math.round(s.mp-before)

@@ -17,6 +17,7 @@ test('nine distinct class clocks govern seven casts at base, gear haste and cap'
   g.select(id);const s=g.s
   const old=Array.from({length:7},(_,slot)=>spell(s,slot))
   for(const slot of [0,1,2,3,4,5,6]){
+   if(id===4&&slot===5){close(old[slot].recovery,1.62);continue}
    if(id===2&&[0,1,2,5].includes(slot))continue // custom clocks covered in v34.3
    const expected=id<2?[[.60,.69,.55,.372,.372,.85,.62],[.96,1.104,.88,.60,.60,1.30,1]][id][slot]:heroes[id].rate*castFactors[slot]
    close(old[slot].baseInterval,expected);close(old[slot].recovery,recoveryInterval(expected,10))
@@ -25,6 +26,7 @@ test('nine distinct class clocks govern seven casts at base, gear haste and cap'
   const gear=createGear(s,template(4,null,150));gear.potential=3;gear.lines=['speed','speed','speed'];s.profiles[id].kit[4]=gear.id
   assert.equal(attackSpeed(s,values(s)),46)
   for(let slot=0;slot<7;slot++){
+   if(id===4&&slot===5){close(spell(s,slot).recovery,1.62);continue}
    if(id===2&&[0,1,2,5].includes(slot))continue
    const h=spell(s,slot);close(h.recovery,recoveryInterval(h.baseInterval,46));assert.ok(h.recovery<=old[slot].recovery)
    close(h.power,old[slot].power);if(slot>=2&&slot<=5)close(h.cooldown,old[slot].cooldown)
@@ -42,7 +44,7 @@ test('v34.2 leaves all seven other classes on their exact v34.1 combat budgets',
  for(const {id,level,slot,spell:previous} of old){
   if(id<2||id===2&&[0,1,2,5].includes(slot))continue
   const h=spell({...g.s,id,level,boosts:[0,0]},slot)
-  for(const key of ['power','lines','targets','baseInterval','recovery','cooldown','delay','tick','weightSum','duration'])if(previous[key]!==undefined)close(h[key],previous[key])
+  for(const key of ['power','lines','targets','baseInterval','recovery','cooldown','delay','tick','weightSum','duration'])if(previous[key]!==undefined&&!(id===4&&(slot===2&&key==='cooldown'||slot===5&&['baseInterval','recovery','delay','tick'].includes(key))))close(h[key],previous[key])
   assert.deepEqual(h.weights,previous.weights)
  }
 })
@@ -51,6 +53,7 @@ test('actual casts capture the class clock and all hit events finish before reco
   const g=rehearsal(id,slot,150),h=spell(g.s,slot),f=g.visuals.at(-1)
   if(id===2&&slot===6){close(g.player.attack,h.comboSteps[0].recovery);assert.ok(g.twinFang.active);assert.ok(g.events.every(e=>e.at<=g.time+g.player.attack));continue}
   if(id===2&&[0,1,2,5].includes(slot)){close(g.player.attack,h.recovery);assert.ok(slot===0?g.phantom.active:slot===1?g.chaosExecution.active:g.areaSkills.effects.length);continue}
+  if(id===4){const a=g.dream.effects.at(-1);close(g.player.attack,h.comboSteps?.[0].recovery??h.recovery);close(a.lock,g.player.attack);assert.ok(g.events.every(e=>e.at<=g.time+g.player.attack+1e-8));continue}
   if(id===3){const a=g.acoustic.effects.at(-1);close(g.player.attack,slot===6?h.comboSteps[0].recovery:h.recovery);close(a.lock,g.player.attack);if(slot!==6)assert.ok(g.events.every(e=>e.at<=g.time+h.recovery+1e-8));continue}
   close(g.player.attack,h.recovery);close(f.castRecovery,h.recovery)
   if(slot===6)continue
@@ -70,6 +73,6 @@ test('buff cast recovery is captured before its own haste, fixed cooldown unchan
   const g=fresh();g.select(id);g.s.mp=g.maxMP
   const h=spell(g.s,slot);g.special(slot)
   close(g.player.attack,h.recovery);close(g.skillCD[slot],h.cooldown);close(g.s.boosts[slot-3],h.duration)
-  assert.ok(g.visuals.at(-1).duration<=.48)
+  if(id===4)assert.equal(g.dream.effects.at(-1).slot,slot);else assert.ok(g.visuals.at(-1).duration<=.48)
  }
 })

@@ -1,0 +1,45 @@
+# Penman — Dream Mage | implementation handover
+Approved standalone iteration, 17 December 2026. Baseline engine reference: v32.4.4; merge into the actual latest production version, not an older ZIP. This package supersedes earlier Penman concept sheets and preview versions. No production files have been changed.
+
+## Start here
+1. Open `reference/penman_skills_preview.html` offline and test the eight keys. This is the authoritative animation and combat reference. `reference/render-review.jpg` shows representative rendered frames of the latest design.
+2. Read `integration/ENGINE_INTEGRATION.md`, then use `src/penman-skills.mjs` as the starting point for the integration. `src/penman-preview-exact.js` preserves the complete Penman-specific source, including original embedded textures, verbatim. Do not load both implementations.
+3. Copy `assets/materials/` and `assets/sprites/` into a Penman-specific asset directory, maintaining ordering and exact bytes. `assets/reference/` provides the original arena sprite and cast atlas for comparison; reuse existing game copies where identical. `assets/manifest.json` lists dimensions and hashes.
+4. Run the preview regression suite and then production-specific tests. `integration/DEV_CHAT_PROMPT.md` is ready to paste into Dev Chat. Use the latest game source alongside this ZIP.
+
+## Class identity and art standard
+Dream Mage: pastel lavender, champagne-gold, moonlight, indigo shadows, realistic fabric/furniture surfaces, soft volumetric mist, feathers, starlight, and translucent pressure fronts. Gradually evolve from physical materials to celestial dream worlds. Formation is gentle; impact is weighted. Keep sprites, enemies, health bars, numbers and terrain readable. Use the actual supplied artwork, not simplified circles or generic penguin substitutions. Furniture is contemporary premium showroom-inspired procedural artwork, not exact brand product photographs. Preserve all nine original plush silhouettes in Counting PenPen.
+
+## Skill matrix
+| Key | Slot | Name | Visual evolution levels | Combo count |
+|---|---:|---|---|---|
+| Z | 6 | Pillow Toss | 1, 10, 20, 30, 60, 100, 150 | 2 before Lv20; 3 thereafter |
+| X | 0 | Counting PenPen | 10, 20, 30, 60, 100, 150 | 2 |
+| V | 1 | Lucid Nightmare | 20, 30, 60, 100, 150 | 3 |
+| B | 2 | Dreamfall | 20, 30, 60, 100, 150 | automatic |
+| A | 3 | Restorative Dreams | 20, 40, 50 | buff |
+| S | 4 | Dream Sanctuary | 30, 40, 50 | buff |
+| D | 5 | Eternal Slumber | 60, 80, 100, 150 | automatic |
+| C | 7 | Dream Warp | 10, 60, 100, 150 | warp |
+Use Roman numerals from `nameOf`. Visual tier palette breakpoints: 20/30/60/100/150. Visual tier is distinct from native spell rank, which can advance at additional levels. Keep native balance/SP/crit formulas; do not replace rank curves with visual tier indexes.
+
+## Approved mechanics and animation
+- **Z**: pillow projectile (810 units/s), mattress projectile (650 units/s), then two sequential falling sofa and bedframe manifestations. Both projectiles pierce up to native target cap, use engine collision and captured attack stats. Lines `min(12,max(1,h.lines)+stage-1)`. At third combo, lock targets ahead within native range and schedule first half of lines at 40% of lock, second half at 88%. Final available combo restores 2% max HP once on first successful hit (including mattress at Lv1–19). One Drowsiness application per hit cast. Preserve modern mattress, sofa and bedframe art.
+- **X**: two stages, hopping plush parade followed by a larger leading Penman in stage 2. Summon count `2+tier+(stage===2?1:0)`; zero-based tier. Summon start times span 43% of lock, travel time 52% of lock; damage lines scheduled according to initial target distance along forward lane. Each actual target gets native budget times combo factor, weighted by native damage-line weights. Final line gives Drowsiness and pushes non-bosses using native push (baseline 56 units). No separate cooldown beyond recovery. Do not create real mobs/pets or grant summon collisions beyond approved target cap.
+- **V**: single-target, boss-priority in front, lock target for each cast. Stage 1 crescent and broad moonlit Drowsiness field; stage 2 translucent miniature dreamscape sphere, orbiting celestial ribbons; stage 3 enormous contracting sphere, convergent streams, implosion and weighted multi-layer burst. At Lv150+, stage 3 radius 199.68 units before collapse/pulse (`(68+k*12)*1.56`); all visual only. Draw interior behind target, arcs and impact in front. Prior ST effects crossfade over 0.20s. Final line of each successful cast applies Drowsiness; stage 3 restores 5% max HP once. No cooldown beyond recovery.
+- **B**: bilateral target-locked falling furniture. Tier objects: mattress/chair; sofa/bed; bed/wardrobe; canopy/sofa; canopy/wardrobe/sofa. Illuminated elliptical portals, textured stars, lavender/gold descent trails, expanding impact shockwaves, feathers, clouds, final area-wide dream pulse. Keep the furniture visible as it accelerates downward and compresses. Native line scheduling/total budget; 3s cooldown (at least recovery), final line induces 2.1s sleep, 1.05s boss. Source caps individual furniture render anchors at 7 for performance, not damage target count.
+- **A**: floating crescent moon, stars, cloud, restoration pulses. Native `regen` buff base 4% max HP/s, +1 percentage point per native rank step (4/5/6%); MP gain half that fraction per second. Native duration 12/14/16s at 0 SP, native 24s cooldown modified by CDR. Healing feeds Rested. Preserve native integer HP healing and MP clamp.
+- **S**: transparent dream bubble with ripple/compression when struck; native guard 50/57/64% at ranks 1–3, native duration 12/14/16s at 0 SP, 28s cooldown modified by CDR. Rested shield may also show bubble even when S inactive. Do not block sprite visibility.
+- **D**: cinematic battlefield transformation behind combat. Lv60–79 moonlit bedroom, Lv80–99 luxury suite, Lv100–149 celestial palace, Lv150+ floating temples/staircases and infinite dreamscape. Cached textured skies and architecture with animated stars, clouds, portals, descending furnishings and pulses. Reference scene widths 800/1010/1190/1348, heights 450/510/565/620. Ultimate attacks use native area budget, MP and cooldown; explicit lock 1.62s, damage lines from .65 to 1.59s (single line at .65), final line restores 24% max HP even without a target and sleeps affected enemies 2.4s (boss 1.2s). Backdrop fades after final hit, effects retained through final hit +1.05s. Do not replace permanent map background or collision geometry.
+- **C**: paired dreamy gateways; instantaneous horizontal or directional vertical warp; range 245/300/355/410; MP 8; CD 1s. Vertical selects nearest eligible platform in indicated direction under same x, within range +95 units. Obstruction check and map-edge clamp. Preserve airborne momentum on horizontal warp; vertical arrival grounds player and resets jumps. No damage. Use production terrain/warp restrictions and correct map extents.
+
+## Combo timing and damage
+For each Z/X/V cast the selected multiplier applies to both native recovery and native cast budget. Factors average to 1.0 over each complete combo: Z (2) .83/1.17; Z (3) .76/.94/1.30; X .85/1.15; V .77/.99/1.24. Chain continues within 1.1s after recovery, then resets. Use native `spell(s,slot)` for reach, target caps, weights, MP, cooldown, rank and power. All damage uses `g.strike` with captured stats and native contact; no independent damage simulation. Combo cycles are separate by slot. D has fixed choreography as above, not scaled recovery. Existing provisional balancing is to be preserved unless the user requests changes.
+
+## Unique mechanics
+**Rested**: 50% excess HP healing becomes a temporary shield, maximum 12% max HP; overheal refreshes expiry to 8s. Guard/defense/dodge apply before Rested consumes actual mitigated damage. Rested has no HP cost and is not a new save item. Gate to active Penman, clamp to current max HP if stats change; consume only on valid hits. Shield hit VFX updates even when shield does not fully absorb damage.
+
+**Drowsiness**: per-target, per-cast accumulation; three stacks -> .8s sleep (.4s for bosses), followed by 3s resistance after sleep. Stacks expire after 5s; repeated lines of same cast do not add extra stacks. B/D direct sleeps use their explicit durations, reset stack and resistance state; the preview does not block direct B/D sleep through resistance. Preserve behavior, do not silently turn into unlimited stun or wake-on-hit. Remove deleted/dead targets from map. No new damage multiplier.
+
+## Acceptance
+Use supplied preview and `tests/test_preview.py`; additionally validate native damage formulas, target caps, status/MP/HP, lifecycle, map widths, vertical platforms, camera scrolling, mobile input, saves, service worker/offline assets, all other classes, performance, and BAT launcher. Compare frame captures across every evolution tier. Record actual test results, any deviations and balance concerns. Production integration is not tested by this package.

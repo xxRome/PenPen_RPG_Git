@@ -82,7 +82,7 @@ export class Hotbar{
   update(g,map,pair){
     const {s}=g
     if(this.id!==s.id||this.level!==s.level)this.sync(g,map,pair)
-    const comboText=s.id===2?`${g.twinFang.current}/${basicEvolution(s.level).steps}`:s.id===3?`${g.acoustic.basicStage}/${g.acoustic.basicCount}`:''
+    const comboText=s.id===2?`${g.twinFang.current}/${basicEvolution(s.level).steps}`:s.id===3?`${g.acoustic.basicStage}/${g.acoustic.basicCount}`:s.id===4?`${g.dream.comboStage(6)}/${g.dream.comboCount(6)}`:''
     for(const counter of this.combo)if(counter.textContent!==comboText)counter.textContent=comboText
     const motion=s.level<10?'Lv. 10':s.motionCD>0?String(Math.ceil(s.motionCD)):s.id===2?`${g.voidstep.step}/2`:''
     for(const b of this.mobility){
@@ -98,7 +98,7 @@ export class Hotbar{
       const slot=+b.dataset.skill
       const cd=slot<2?0:Math.ceil(g.skillCD[slot])
       const active=slot===3||slot===4?Math.ceil(s.boosts[slot-3]):0
-      const text=active?'↑ '+compact(active):cd?compact(cd):s.id===2&&slot===1&&s.level>=20?`${g.chaosExecution.step}/4`:''
+      const text=active?'↑ '+compact(active):cd?compact(cd):s.id===2&&slot===1&&s.level>=20?`${g.chaosExecution.step}/4`:s.id===4&&slot<2?`${g.dream.comboStage(slot)}/${g.dream.comboCount(slot)}`:''
       b.classList.toggle('buffed',!!active)
       if(b.lastChild.textContent!==text)b.lastChild.textContent=text
     }

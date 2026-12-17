@@ -282,7 +282,7 @@ function pressSkill(slot,source,key){
   if(mapLoading)return
   if(slot==='empty')return
   if(typeof slot==='string'){g.use(slot);return}
-  if(g.s.id===3&&(slot===0||slot===1)&&g.s.level>=unlock(slot)){source?.set(key,slot===0?'acousticMT1':'acousticST');const active=new Set([...keys.values(),...pointers.values()]);if(active.has('left'))g.player.dir=-1;else if(active.has('right'))g.player.dir=1}
+  if([3,4].includes(g.s.id)&&(slot===0||slot===1)&&g.s.level>=unlock(slot)){source?.set(key,slot===0?'acousticMT1':'acousticST');const active=new Set([...keys.values(),...pointers.values()]);if(active.has('left'))g.player.dir=-1;else if(active.has('right'))g.player.dir=1}
   if(g.s.id===0&&slot===1&&g.s.level>=20)source?.set(key,'barrage')
   if(g.s.id===2&&slot===1&&g.s.level>=20){source?.set(key,'chaos');const active=new Set([...keys.values(),...pointers.values()]);if(active.has('left'))g.player.dir=-1;else if(active.has('right'))g.player.dir=1}
   g.special(slot)
@@ -320,17 +320,28 @@ function closeMenu(){
 function action(id,label,primary=false){return '<button data-do="'+id+'" class="'+(primary?'primary':'')+'">'+label+'</button>'}
 function show(title,body,locked=false){
   const y=sheet.dataset.mode===menu?modal.scrollTop:0
-  const scrolls=['.itemGridScroll','.inventoryDetails'].map(selector=>{
+  const scrolls=['.gearBrowse','.inventoryDetails'].map(selector=>{
     const el=sheet.dataset.mode===menu?sheet.querySelector?.(selector):null
-    return {selector,key:el?.dataset.grid??el?.dataset.detail,top:el?.scrollTop??0}
+    const key=el?.dataset.grid??el?.dataset.detail
+    if(el?.getClientRects?.().length&&key)workshop.scrollPositions.set(selector+':'+key,el.scrollTop)
+    return selector
   })
+  const active=sheet.contains?.(document.activeElement)?document.activeElement:null
+  const focusKey=active?.dataset.gear??active?.dataset.do
+  const focusField=active?.dataset.gear?'gear':'do'
   sheet.dataset.mode=menu
   sheet.innerHTML='<header><h2 id="modalTitle">'+title+'</h2>'+(locked?'':'<button class="round" data-do="resume" aria-label="Close">'+icon('close')+'</button>')+'</header>'+body
   if(!modal.open)modal.showModal()
   modal.scrollTop=y
-  for(const {selector,key,top} of scrolls){
+  for(const selector of scrolls){
     const el=sheet.querySelector?.(selector)
-    if(el&&key===(el.dataset.grid??el.dataset.detail))el.scrollTop=top
+    if(el)el.scrollTop=workshop.scrollPositions.get(selector+':'+(el.dataset.grid??el.dataset.detail))??0
+  }
+  if(focusKey&&sheet.querySelector?.('.manageGear')){
+    const target=[...sheet.querySelectorAll('[data-'+focusField+']')].find(el=>el.dataset[focusField]===focusKey&&el.getClientRects().length&&!el.disabled)
+    if(target)target.focus({preventScroll:true})
+    else if(sheet.querySelector('.manageGear').dataset.view==='detail')sheet.querySelector('.detailBack button')?.focus({preventScroll:true})
+    else sheet.querySelector('.gearBrowse [aria-pressed=true]')?.focus({preventScroll:true})
   }
 }
 function openMenu(kind,{autosave=true,notice=''}={}){
@@ -343,7 +354,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
   if(kind==='classes'&&menu!=='classes')chosen=g.s.id
   if(kind==='training'&&menu!=='training')trainingResult=null
   if(kind!=='guide')waiting=null
-  if(kind!==menu){workshop.confirm=false;workshop.quickPreview=null;workshop.quickOpen=false}
+  if(kind!==menu){workshop.confirm=false;workshop.quickPreview=null;workshop.quickOpen=false;workshop.view='list';workshop.message=''}
   preview=null;menu=kind;clearInputs();if(autosave)save()
   const s=g.s
   const closing='<div class="menu">'+action('resume','Resume',true)+'</div>'
@@ -424,15 +435,24 @@ sheet.onchange=e=>{
     trainingResult=null;openMenu('training');return
   }
   const field=e.target.dataset.gear
-  if(field){
+  if(field&&Object.hasOwn(workshop,field)){
     workshop[field]=['strength','grade'].includes(field)?Number(e.target.value):e.target.value
     workshop.message='';workshop.confirm=false;workshop.quickPreview=null
+    if(['filter','sort','rarityFilter','ownership'].includes(field))workshop.view='list'
     openMenu(menu==='bag'?'bag':'gear');return
   }
   const select=e.target.closest('select[data-quick]')
   if(!select)return
   quick[g.s.id][+select.dataset.quick]=select.value==='empty'||Object.hasOwn(items,select.value)?select.value:Number(select.value)
   saveKeys()
+}
+sheet.onsubmit=e=>{
+  if(!e.target.matches('[data-bag-search]'))return
+  e.preventDefault()
+  if(mapLoading||saveActions.blocked||menu!=='bag')return
+  workshop.query=String(new FormData(e.target).get('query')??'').trim().slice(0,80)
+  workshop.view='list';workshop.confirm=false;workshop.quickPreview=null;workshop.message=''
+  openMenu('bag',{autosave:false})
 }
 function previewSkill(slot,level,id=g.s.id,dir=1){
   if(menu==='skills')bookOffset=modal.scrollTop
@@ -444,7 +464,7 @@ function previewSkill(slot,level,id=g.s.id,dir=1){
   const action=(i,l,who=id,d=dir)=>'data-do="preview:'+i+':'+l+':'+who+':'+d+'"'
   const choices=[6,0,2,1,3,4,5,7].map(i=>
     '<button aria-pressed="'+(i===slot)+'" aria-label="Preview '+name(i)+'" '+action(i,level)+'>'+skillArt(id,i)+'<kbd>'+key(i)+'</kbd></button>')
-  const steps=[...new Set([1,10,20,30,40,50,60,70,100,150,level])].sort((a,b)=>a-b)
+  const steps=[...new Set([1,10,20,30,40,50,60,70,80,100,150,level])].sort((a,b)=>a-b)
   const levels=steps.map(l=>'<button aria-label="Level '+l+'" aria-pressed="'+(level===l)+'" '+action(slot,l)+' '+(l<unlock(slot)?'disabled':'')+'>'+compact(l)+'</button>')
   const prev=action(slot,level,(id+8)%9),next=action(slot,level,(id+1)%9)
   show(name(slot)+' · Lv. '+compact(level),
@@ -564,7 +584,9 @@ sheet.onclick=e=>{
     if(kind==='stat'){g.allocate(+i,+n);openMenu('stats')}
     if(kind==='skill'){g.train(+i,+n);openMenu('skills')}
     if(kind==='cast'){closeMenu();g.special(+i)}
-    if(kind==='use'&&g.use(i)){closeMenu();save()}
+    if(kind==='use'&&g.use(i)){
+      if(menu==='bag'){workshop.message='Used '+items[i].name;ui();openMenu('bag')}else{closeMenu();save()}
+    }
     if(kind==='put'){g.assign(+n,i);ui();openMenu(menu)}
     if(kind==='buy'){g.buy(i);ui();openMenu('market')}
   }
@@ -613,6 +635,7 @@ function onKey(e){
     return
   }
   if(e.ctrlKey&&key!=='Control')return
+  if(e.target.matches?.('input[type=search],input[type=text],textarea'))return
   if(e.target.tagName==='SELECT'&&['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','Enter','Space'].includes(key))return
   if(key==='Escape'){
     if(!modal.open){e.preventDefault();openMenu('pause')}

@@ -8,17 +8,18 @@ import {title} from '../progression/classes.js'
 import {slots,labels,qualities,artKey,itemName,baseStats,itemStats,statBreakdown,quickSellQuote,quickSellProtected,starBonus,price,sellPrice,shop,sellsGear,findGear,references,eligible,
   strengths,grades,scrollKeys,scrollQuote,recoveryCost,available,maxPoints,maxStars,starQuote,starPercent,maxPotential,potentialCost,potentialTiers,potentials,unit,advances,pool} from '../progression/gear.js'
 
-export const gearState=()=>({tab:'item',bagTab:'equipment',selected:null,supply:null,filter:'all',sort:'recent',key:'',strength:0,grade:1,message:'',confirm:false,quickOpen:false,quickPreview:null,quickType:'all',quickRarity:'all',quickMin:'1',quickMax:'all'})
+export const gearState=()=>({tab:'item',bagTab:'equipment',selected:null,supply:null,filter:'all',sort:'recent',key:'',strength:0,grade:1,message:'',confirm:false,quickOpen:false,quickPreview:null,quickType:'all',quickRarity:'all',quickMin:'1',quickMax:'all',view:'list',rarityFilter:'all',ownership:'all',query:'',moreFilters:false,scrollPositions:new Map()})
 const img=(key,size=40)=>'<img src="'+artPath.equipment(key)+'" width="'+size+'" height="'+size+'" alt="">'
 const button=(key,label,disabled=false,active)=>{
   const state=active==null?'':' aria-pressed="'+active+'"'
   return '<button data-do="gear:'+key+'"'+(disabled?' disabled':'')+state+'>'+label+'</button>'
 }
-const select=(id,list,current)=>'<select aria-label="'+id+'" data-gear="'+id+'">'+Object.entries(list).map(([v,l])=>
+const fieldLabels={filter:'Item type',sort:'Sort by',rarityFilter:'Rarity',ownership:'Equipped status',key:'Stat to enhance',strength:'Scroll strength',grade:'Success rate',quickType:'Sale type',quickRarity:'Sale rarity',quickMin:'Minimum level',quickMax:'Maximum level'}
+const escapeHTML=text=>String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const select=(id,list,current)=>'<select aria-label="'+(fieldLabels[id]||id)+'" data-gear="'+id+'">'+Object.entries(list).map(([v,l])=>
   '<option value="'+v+'" '+(v==current?'selected':'')+'>'+l+'</option>').join('')+'</select>'
 const summary=(obj,percent=false)=>Object.entries(obj).filter(([,v])=>v).map(([k,v])=>labels[k]+' +'+compact(v)+(percent?unit(k):'')).join(' · ')||'None'
 const lineList=(o,list)=>list.map(k=>'<div>'+labels[k]+' <b>+'+potentials[k][o.potential]+unit(k)+'</b>'+(!pool(o).includes(k)?' <small>Legacy line</small>':'')+'</div>').join('')
-const steps=(o)=>'★ '+o.stars+' / '+maxStars(o)+' · '+available(o)+' / '+maxPoints(o)+' Scroll Points'
 const tierLabel=t=>t<0?'Unrevealed':'<b class="potentialTier pt'+t+'">'+potentialTiers[t]+'</b>'
 const category=o=>o.slot?slots[o.slot]:'Shared weapon'
 const rarity=o=>'<b class="quality q'+o.quality+'">'+qualities[o.quality]+'</b>'
@@ -33,9 +34,9 @@ function compare(s,o){
       if(d)diff.push('<b class="'+(d>0?'gain':'loss')+'">'+labels[k]+' '+(d>0?'+':'')+compact(d)+(key==='lines'?unit(k):'')+'</b>')
     }
   }
-  return '<p class="fine">Compared with '+itemName(current)+' #'+compact(current.id)+'<br>'+(diff.join(' · ')||'Same stats')+'</p>'
+  return '<section class="gearCompare"><h3>Compared with equipped item</h3><small>'+itemName(current)+' #'+compact(current.id)+'</small><div class="compareChanges">'+(diff.join('')||'Same stats')+'</div></section>'
 }
-export function itemDetails(s,o,v){
+export function itemDetails(s,o,v,equipped=false){
   const refs=references(s,o),used=refs.includes(s.id)
   const potentialValue=(k,n)=>n?'+'+compact(n)+unit(k):'0'
   const stats=statBreakdown(o).map(({key,total,base,scrolled,starred,potential})=>{
@@ -43,13 +44,14 @@ export function itemDetails(s,o,v){
     const sum=total?(flat+(potential?' '+pot:'')):pot
     return '<strong>'+labels[key]+'</strong><span><b>'+sum+'</b> ('+[base,scrolled,starred].map(n=>compact(n)).join(' : ')+' : '+pot+')</span>'
   }).join('')
-  return '<div class="statFormat">Total (Base : Scrolled : Starred : Potential)</div><div class="ledger itemLedger">'+stats+'</div>'+
-    '<p class="fine">Potential percentages apply to the character’s combined stats; percentage points and regen are separate bonuses. Regen rates quoted per 5 seconds are prorated to the 3-second recovery tick.</p>'+
-    '<p>Potential: '+tierLabel(o.potential)+'</p>'+lineList(o,o.lines)+compare(s,o)+
-    '<p class="fine">'+(refs.length?'Equipped by '+refs.map(i=>heroes[i].name).join(', '):'In shared inventory')+' · '+o.failed+' recoverable points'+(quickSellProtected(s,o)?' · Protected from quick sell':'')+'</p>'+
-    (v.confirm?'<p>Sell this item permanently for '+compact(sellPrice(o))+' Tuna?</p>'+button('sell','Confirm sale')+button('cancel','Keep item'):
-      '<div class="gearButtons">'+button('equip',used?(o.slot===0?'Unequip for all':'Unequip'):eligible(s,o)?(o.slot===0?'Equip for all':'Equip'):'Requires Lv. '+compact(o.level),!eligible(s,o),true)+
-      button('confirm','Sell · '+compact(sellPrice(o))+' Tuna',!!refs.length||!!o.pending)+'</div>')
+  const actions=v.confirm?'<section class="saleConfirm"><p>Sell this item permanently for '+compact(sellPrice(o))+' Tuna?</p><div class="gearButtons">'+button('sell','Confirm sale')+button('cancel','Keep item')+'</div></section>':
+    '<div class="gearButtons itemActions">'+button('equip',used?(o.slot===0?'Unequip for all':'Unequip'):eligible(s,o)?(o.slot===0?'Equip for all':'Equip'):'Requires Lv. '+compact(o.level),!eligible(s,o),true)+
+    (equipped?button('slot:'+o.slot,'Find replacement'):button('confirm','Sell · '+compact(sellPrice(o))+' Tuna',!!refs.length||!!o.pending))+'</div>'
+  return actions+compare(s,o)+'<h3 class="detailHeading">Item stats</h3><div class="statFormat">Total (Base : Scrolled : Starred : Potential)</div><div class="ledger itemLedger">'+stats+'</div>'+
+    '<section class="gearInfo"><h3>Potential · '+tierLabel(o.potential)+'</h3>'+lineList(o,o.lines)+'</section>'+
+    '<p class="fine">'+(refs.length?'Equipped by '+(o.slot===0&&refs.length===heroes.length?'all PenPens':refs.map(i=>heroes[i].name).join(', ')):'In shared inventory')+' · '+o.failed+' recoverable points'+(quickSellProtected(s,o)?' · Protected from quick sell':'')+'</p>'+
+    '<details class="gearHelp"><summary>How item stats work</summary><p class="fine">Potential percentages apply to the character’s combined stats; percentage points and regen are separate bonuses. Regen rates quoted per 5 seconds are prorated to the 3-second recovery tick.</p></details>'
+
 }
 function scrolls(s,o,v){
   const keys=scrollKeys(o)
@@ -58,8 +60,7 @@ function scrolls(s,o,v){
   const cost=recoveryCost(o)
   return '<h3>Scroll Points · '+available(o)+' free</h3><p class="fine">'+o.spent+' successful · '+o.failed+' recoverable · '+maxPoints(o)+' total</p>'+
     '<p class="fine">Scroll bonuses · '+(Object.entries(o.scrollBps||{}).map(([k,n])=>labels[k]+' +'+n/100+'%').join(' · ')||'None')+(o.spent+o.failed>maxPoints(o)?' · Legacy points retained':'')+'</p>'+
-    '<div class="gearOptions">'+select('key',Object.fromEntries(keys.map(k=>[k,labels[k]])),v.key)+
-    select('strength',strengths,v.strength)+select('grade',grades,v.grade)+'</div>'+
+    '<div class="gearOptions labelledOptions"><label>Stat'+select('key',Object.fromEntries(keys.map(k=>[k,labels[k]])),v.key)+'</label><label>Strength'+select('strength',strengths,v.strength)+'</label><label>Success rate'+select('grade',grades,v.grade)+'</label></div>'+
     '<p>+'+q.percent+'% base '+labels[v.key]+' · +'+compact(q.amount)+' displayed stat · '+q.points+' point'+(q.points===1?'':'s')+' · '+q.chance*100+'% success</p>'+
     button('scroll',img('scroll',28)+'Apply · '+compact(q.cost)+' Tuna',q.cost>s.tuna||available(o)<q.points,true)+
     '<p class="fine">Each attempt uses Tuna and exactly one Scroll Point, regardless of strength. Failed points can be recovered. All existing bonuses stay.</p>'+
@@ -88,33 +89,36 @@ function potential(s,o){
     button('reroll','Reroll lines · '+potentialCost(o,'reroll')+' Pien',s.pien<potentialCost(o,'reroll'))+'<p class="fine">Compare both sets before deciding. Rerolls keep your tier and attempt count. “pp” means percentage points.</p>'
 }
 const pages={item:itemDetails,scrolls,stars,potential}
-export function workshop(s,o,v){
-  if(!o)return '<p>Select an item to inspect its details.</p>'
-  return '<div class="focusGear">'+img(artKey(o),58)+'<div>'+rarity(o)+' · Lv. '+compact(o.level)+' · #'+compact(o.id)+'<h3>'+itemName(o)+'</h3><small>'+category(o)+' · '+'All PenPens'+'</small></div></div>'+
-    '<p>'+steps(o)+'</p><div class="gearTabs">'+Object.entries({item:'Details',scrolls:'Scrolls',stars:'Stars',potential:'Potential'}).map(([k,t])=>button('tab:'+k,t,false,v.tab===k)).join('')+'</div>'+
-    (o.pending&&v.tab!=='potential'?button('tab:potential','Choose pending roll'):'')+pages[v.tab](s,o,v)
+export function workshop(s,o,v,equipped=false){
+  if(!o)return '<div class="bagEmpty">Select an item to inspect its stats and enhancements.</div>'
+  return '<div class="focusGear">'+img(artKey(o),58)+'<div>'+rarity(o)+' · Lv. '+compact(o.level)+' · #'+compact(o.id)+'<h3>'+itemName(o)+'</h3><small>'+category(o)+' · '+(o.slot?'Individual loadout':'All PenPens')+'</small></div></div>'+
+    '<div class="gearProgress"><span>★ '+o.stars+' / '+maxStars(o)+' stars</span><span>'+available(o)+' / '+maxPoints(o)+' scroll points</span><span>'+tierLabel(o.potential)+'</span></div><div class="gearTabs">'+Object.entries({item:'Details',scrolls:'Scrolls',stars:'Stars',potential:'Potential'}).map(([k,t])=>button('tab:'+k,t,false,v.tab===k)).join('')+'</div>'+
+    (o.pending&&v.tab!=='potential'?button('tab:potential','Choose pending roll'):'')+pages[v.tab](s,o,v,equipped)
 }
 const wallet=s=>'<div class="wallet bagWallet"><span>'+img('tuna',25)+compact(s.tuna)+' Tuna</span><span>'+img('pien',25)+compact(s.pien)+' Pien</span></div>'
+// Inventory and equipment share the same inspection UI. Only the narrow
+// layout uses the list/detail switch; wide screens keep both panes visible.
+const navigation=(s,mode)=>'<div class="gearNavigation"><div class="gearTabs gearNavTabs"><button data-do="bag" aria-pressed="'+(mode==='bag')+'">Inventory</button><button data-do="gear" aria-pressed="'+(mode==='gear')+'">Equipped</button></div>'+wallet(s)+'</div>'
+const backToList=label=>'<div class="detailBack">'+button('list','‹ '+label)+'</div>'
+const manage=(s,v,mode,body)=>'<div class="gearUI manageGear" data-view="'+v.view+'">'+navigation(s,mode)+receipt(v)+body+'</div>'
 export function gearPanel(g,v){
   const s=g.s,kit=s.profiles[s.id].kit
   const o=(kit.includes(v.selected)?findGear(s,v.selected):null)||kit.map(id=>findGear(s,id)).find(Boolean)
   if(v.selected!==o?.id){v.selected=o?.id??null;v.tab='item';v.confirm=false}
   const equipped='<div class="loadout">'+kit.map((id,slot)=>{
     const item=findGear(s,id)
-    const info=item?itemName(item)+'<small>Lv. '+compact(item.level)+' · ★ '+item.stars+'</small>':'Empty · Browse inventory'
+    const info=item?'<strong>'+itemName(item)+'</strong><small>'+rarity(item)+' · Lv. '+compact(item.level)+' · ★ '+item.stars+'</small>':'<strong>Empty</strong><small>Find equipment</small>'
     return button(item?'pick:'+id:'slot:'+slot,(item?img(artKey(item)):'<b>+</b>')+
-      '<span><small>'+(slot===0?'Weapon (all PenPens)':slots[slot])+'</small>'+info+'</span>',false,!!item&&item===o)
+      '<span><small class="slotType">'+(slot===0?'Weapon (all PenPens)':slots[slot])+'</small>'+info+'</span>',false,!!item&&item===o)
   }).join('')+'</div>'
-  return '<div class="gearUI"><div class="wallet"><strong>'+g.hero.name+' · '+title(s)+'</strong></div>'+wallet(s)+
-    '<small>Pien drop · '+(100*pienRate(g.zone.level+7*(s.round-1))).toFixed(1)+'% · Pity '+s.pienPity+' / '+pityLimit+' · Boss drops are guaranteed.</small>'+
-    '<div class="workgrid"><div class="gearList"><h3>Currently equipped</h3>'+equipped+'<div class="gearButtons">'+button('browse','Open inventory')+'</div></div>'+
-    '<div class="workbench">'+(v.message?'<p class="receipt" role="status">'+v.message+'</p>':'')+workshop(s,o,v)+'</div></div></div>'
+  const list='<div class="loadoutHero"><img src="'+artPath.portrait(s.id)+'" alt=""><div><h3>'+g.hero.name+' · Lv. '+compact(s.level)+'</h3><small>'+title(s)+'</small><small>'+kit.filter(id=>findGear(s,id)).length+' / '+slots.length+' slots equipped</small></div></div>'+
+    '<div class="bagMeta"><b>Currently equipped</b><small>Tap a slot to inspect</small></div>'+equipped+'<div class="gearButtons">'+button('browse','Browse all equipment')+'</div><details class="gearHelp"><summary>Pien drop information</summary><p class="fine">Pien drop · '+(100*pienRate(g.zone.level+7*(s.round-1))).toFixed(1)+'% · Pity '+s.pienPity+' / '+pityLimit+' · Boss drops are guaranteed.</p></details>'
+  return manage(s,v,'gear','<div class="inventoryGridLayout manageLayout"><section class="gearBrowse gearList" data-grid="loadout:'+s.id+'">'+list+'</section><section class="workbench inventoryDetails" data-detail="equipped:'+v.selected+':'+v.tab+'">'+backToList('Equipped items')+workshop(s,o,v,true)+'</section></div>')
 }
 const fieldNumber=v=>v==='all'?v:Number(v)
 const filters=v=>({type:fieldNumber(v.quickType),rarity:fieldNumber(v.quickRarity),min:Number(v.quickMin),max:v.quickMax==='all'?Number.MAX_SAFE_INTEGER:Number(v.quickMax)})
 function quickPanel(s,v){
-  if(!v.quickOpen)return button('quickOpen','Quick sell…')
-  const levels=Object.fromEntries([...new Set([1,...s.gear.map(o=>o.level)])].sort((a,b)=>a-b).map(l=>[l,'Lv. '+compact(l)]))
+    const levels=Object.fromEntries([...new Set([1,...s.gear.map(o=>o.level)])].sort((a,b)=>a-b).map(l=>[l,'Lv. '+compact(l)]))
   const q=v.quickPreview
   return '<section class="quickSell"><h3>Quick sell</h3><p class="fine">Only unenhanced, unequipped equipment is eligible. Any scroll attempt (including recovered failures), stars or revealed/pending Potential protects an item. No potions are sold.</p>'+
     '<div class="quickFilters"><label>Type'+select('quickType',{all:'All types',...slots},v.quickType)+'</label><label>Rarity'+select('quickRarity',{all:'All rarities',...qualities},v.quickRarity)+'</label><label>Min level'+select('quickMin',levels,v.quickMin)+'</label><label>Max level'+select('quickMax',{all:'No maximum',...levels},v.quickMax)+'</label></div>'+
@@ -123,8 +127,18 @@ function quickPanel(s,v){
       '<div class="gearButtons">'+button('quickConfirm','Confirm permanent sale',!q.count)+button('quickCancel','Cancel')+'</div>':
       '<div class="gearButtons">'+button('quickPreview','Preview sale',false,true)+button('quickCancel','Cancel')+'</div>')+'</section>'
 }
-const blanks=n=>Array.from({length:n},()=>'<span class="bagSlot empty" aria-hidden="true"></span>').join('')
 const receipt=v=>v.message?'<p class="receipt" role="status">'+v.message+'</p>':''
+export function filteredGear(s,v){
+  const q=(v.query||'').trim().toLowerCase()
+  return s.gear.filter(i=>{
+    if(!(v.filter==='all'||v.filter==='usable'&&eligible(s,i)||String(i.slot)===v.filter))return false
+    if(v.rarityFilter!=='all'&&String(i.quality)!==v.rarityFilter)return false
+    const worn=references(s,i).length>0,protectedItem=quickSellProtected(s,i)
+    if(v.ownership==='worn'&&!worn||v.ownership==='unworn'&&worn||v.ownership==='protected'&&!protectedItem||v.ownership==='sellable'&&protectedItem)return false
+    return !q||[itemName(i),slots[i.slot],qualities[i.quality],'Lv '+i.level,'#'+i.id].join(' ').toLowerCase().includes(q)
+  }).sort((a,b)=>(v.sort==='level'?b.level-a.level:v.sort==='quality'?b.quality-a.quality:0)||b.id-a.id)
+}
+const resetFilters=v=>Object.assign(v,{filter:'all',sort:'recent',rarityFilter:'all',ownership:'all',query:''})
 export function inventoryPanel(g,map,v){
   const s=g.s,potions=v.bagTab==='potions'
   const tabs='<div class="gearTabs bagTabs">'+button('bagTab:equipment','Equipment',false,!potions)+button('bagTab:potions','Potions',false,potions)+'</div>'
@@ -133,25 +147,30 @@ export function inventoryPanel(g,map,v){
     const list=[...new Set([...s.slots,...Object.keys(s.stock).filter(id=>s.stock[id])])].map(id=>items[id])
     const o=list.find(o=>o.id===v.supply)||list[0];v.supply=o?.id??null
     count=list.length
-    cells=list.map(i=>'<button class="bagSlot" data-do="gear:supply:'+i.id+'" aria-label="'+i.name+' × '+s.stock[i.id]+'" aria-pressed="'+(i.id===v.supply)+'" title="'+i.name+'"><img src="'+artPath.consumable(i.pic)+'" alt=""><span class="slotCount">'+compact(s.stock[i.id])+'</span>'+(s.slots.includes(i.id)?'<span class="slotMark">'+display(map['potion'+s.slots.indexOf(i.id)])+'</span>':'')+'</button>').join('')
+    cells=list.map(i=>'<button class="bagSlot supplyCard" data-do="gear:supply:'+i.id+'" aria-label="'+i.name+' × '+s.stock[i.id]+'" aria-pressed="'+(i.id===v.supply)+'" title="'+i.name+'"><img src="'+artPath.consumable(i.pic)+'" alt=""><span class="slotCount">'+compact(s.stock[i.id])+'</span>'+(s.slots.includes(i.id)?'<span class="slotMark">'+display(map['potion'+s.slots.indexOf(i.id)])+'</span>':'')+'<span class="bagItemName">'+i.name+'</span><small class="bagItemMeta">'+recoveryLabel(i)+'</small></button>').join('')
     if(o){
       const isFood=o.resource==='hp',full=s[o.resource]>=(isFood?g.maxHP:g.maxMP),n=s.stock[o.id]
       detail='<div class="summary"><b>'+compact(s.hp)+' / '+compact(g.maxHP)+' HP</b><b>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</b></div><div class="focusGear"><img width="58" height="58" src="'+artPath.consumable(o.pic)+'" alt=""><div><h3>'+o.name+'</h3><small>Quantity: '+compact(n)+' · '+(isFood?'HP food':'MP drink')+'</small></div></div>'+
-        '<p>Restores '+recoveryLabel(o)+'</p><p>Available at Lv. '+o.level+'</p><h3>Assign shortcut</h3><div class="gearButtons">'+(isFood?[0,2]:[1,3]).map(i=>'<button data-do="put:'+o.id+':'+i+'" aria-pressed="'+(s.slots[i]===o.id)+'" '+(!n&&!s.slots.includes(o.id)?'disabled':'')+'>'+display(map['potion'+i])+'</button>').join('')+'</div><div class="gearButtons"><button data-do="use:'+o.id+'" '+(!n||full?'disabled':'')+'>Use</button></div>'
+        '<p>Restores '+recoveryLabel(o)+' · Available at Lv. '+o.level+'</p><div class="gearButtons itemActions"><button data-do="use:'+o.id+'" '+(!n||full?'disabled':'')+'>'+(full?o.resource.toUpperCase()+' full':!n?'Out of stock':'Use '+o.name)+'</button></div><h3>Assign shortcut</h3><div class="gearButtons">'+(isFood?[0,2]:[1,3]).map(i=>'<button data-do="put:'+o.id+':'+i+'" aria-pressed="'+(s.slots[i]===o.id)+'" '+(!n&&!s.slots.includes(o.id)?'disabled':'')+'>'+display(map['potion'+i])+'</button>').join('')+'</div>'
     }else detail='<p>No supplies.</p>'
   }else{
-    const list=s.gear.filter(i=>v.filter==='all'||v.filter==='usable'&&eligible(s,i)||String(i.slot)===v.filter)
-    list.sort((a,b)=>(v.sort==='level'?b.level-a.level:v.sort==='quality'?b.quality-a.quality:0)||b.id-a.id)
+    const list=filteredGear(s,v)
     const o=list.find(i=>i.id===v.selected)||list[0]
     if(v.selected!==o?.id){v.selected=o?.id??null;v.tab='item';v.confirm=false}
     count=list.length
-    options='<div class="gearOptions bagFilters">'+select('filter',{all:'All gear',usable:'Usable',...slots},v.filter)+select('sort',{recent:'Newest',level:'Level',quality:'Rarity'},v.sort)+'</div>'
-    cells=list.map(i=>{const name=itemName(i)+' #'+i.id+' · '+qualities[i.quality]+' · Lv. '+i.level;const refs=references(s,i);return '<button class="bagSlot rarity'+i.quality+'" data-do="gear:pick:'+i.id+'" aria-label="'+name+'" title="'+name+'" aria-pressed="'+(i.id===v.selected)+'">'+img(artKey(i))+'<span class="slotCount">Lv '+compact(i.level)+'</span>'+(refs.length?'<span class="slotMark">E</span>':quickSellProtected(s,i)?'<span class="slotMark">★</span>':'')+'</button>'}).join('')
+    options='<div class="gearOptions bagFilters labelledOptions"><label>Type'+select('filter',{all:'All gear',usable:'Usable now',...slots},v.filter)+'</label><label>Sort'+select('sort',{recent:'Newest first',level:'Highest level',quality:'Highest rarity'},v.sort)+'</label></div>'+
+      '<div class="bagFilterActions">'+button('moreFilters',v.moreFilters?'Fewer filters':(v.rarityFilter!=='all'||v.ownership!=='all'||v.query?'Filters (active)':'More filters'),false,v.moreFilters)+button('clearFilters','Reset filters')+button('quickOpen','Quick sell…')+'</div>'+
+      (v.moreFilters?'<div class="gearOptions labelledOptions"><label>Rarity'+select('rarityFilter',{all:'All rarities',...qualities},v.rarityFilter)+'</label><label>Status'+select('ownership',{all:'All items',worn:'Equipped (any PenPen)',unworn:'Not equipped',protected:'Protected',sellable:'Quick-sell eligible'},v.ownership)+'</label></div><form class="bagSearch" data-bag-search><label for="bagQuery">Search items</label><div><input id="bagQuery" name="query" maxlength="80" type="search" value="'+escapeHTML(v.query)+'" placeholder="Name, level, ID"><button type="submit">Search</button></div></form>':'')
+    cells=list.map(i=>{const name=itemName(i)+' #'+i.id+' · '+qualities[i.quality]+' · Lv. '+i.level;const refs=references(s,i);const mark=refs.length?'Equipped':!eligible(s,i)?'Locked':quickSellProtected(s,i)?'Protected':'';return '<button class="bagSlot rarity'+i.quality+'" data-do="gear:pick:'+i.id+'" aria-label="'+name+(mark?' · '+mark:'')+(mark!=='Protected'&&quickSellProtected(s,i)?' · Protected':'')+'" title="'+name+'" aria-pressed="'+(i.id===v.selected)+'">'+img(artKey(i))+(mark?'<span class="slotMark">'+mark+'</span>':'')+'<span class="bagItemName">'+itemName(i)+'</span><small class="bagItemMeta">'+rarity(i)+' · Lv '+compact(i.level)+'</small>'+(i.stars?'<span class="bagStars">★ '+i.stars+'</span>':'')+'</button>'}).join('')
     detail=workshop(s,o,v)
   }
-  return '<div class="gearUI bagUI">'+tabs+receipt(v)+'<div class="inventoryGridLayout"><section class="bagLeft"><div class="bagMeta"><b>Shared inventory</b><small>'+count+' '+(potions?'stacks':'items')+'</small></div>'+options+
-    (!potions?'<div class="bagQuick">'+quickPanel(s,v)+'</div>':'')+'<div class="itemGridScroll" data-grid="'+v.bagTab+':'+v.filter+':'+v.sort+'"><div class="itemGrid">'+cells+blanks(Math.max(0,24-count)+(count>24?(4-count%4)%4:0))+'</div></div>'+
-    (!potions?'<small class="bagLegend">E = equipped by family · ★ = enhanced/protected</small>':'')+'</section><section class="workbench inventoryDetails" data-detail="'+v.bagTab+':'+(potions?v.supply:v.selected)+'">'+detail+'</section></div>'+wallet(s)+'</div>'
+  const countText=potions?count+' supply stacks':count+' / '+s.gear.length+' items'
+  const activeFilter=v.filter!=='all'||v.rarityFilter!=='all'||v.ownership!=='all'||v.query
+  const list=tabs+'<div class="bagMeta"><b>'+(potions?'Supplies':'Shared inventory')+'</b><small>'+countText+'</small></div>'+
+    (!potions&&v.quickOpen?quickPanel(s,v):options+
+      '<div class="itemGridScroll"><div class="itemGrid">'+cells+'</div>'+(!count?'<div class="bagEmpty">'+(potions?'No supplies.':activeFilter?'No matching equipment. Try resetting filters.':'No equipment in the bag.')+'</div>':'')+'</div>')
+  return manage(s,v,'bag','<div class="inventoryGridLayout manageLayout bagUI"><section class="bagLeft gearBrowse" data-grid="'+escapeHTML([v.bagTab,v.filter,v.sort,v.rarityFilter,v.ownership,v.query,v.quickOpen].join(':'))+'">'+list+'</section><section class="workbench inventoryDetails" data-detail="'+v.bagTab+':'+(potions?v.supply:v.selected+':'+v.tab)+'">'+backToList(potions?'Supplies':'Inventory')+detail+'</section></div>')
+
 }
 export function gearStore(g,receipt=''){
   const {s,vendor}=g
@@ -167,12 +186,15 @@ export function gearInput(g,v,action,value){
   if(action==='sell'&&!v.confirm)return
   const previous=v.quickPreview
   v.message='';v.confirm=false;v.quickPreview=null
-  if(action==='bagTab'){
-    v.bagTab=value==='potions'?'potions':'equipment';v.tab='item';v.quickOpen=false
+  if(action==='list'){v.view='list'}
+  else if(action==='moreFilters'){v.moreFilters=!v.moreFilters}
+  else if(action==='clearFilters'){resetFilters(v);v.view='list'}
+  else if(action==='bagTab'){
+    v.bagTab=value==='potions'?'potions':'equipment';v.tab='item';v.quickOpen=false;v.view='list'
   }else if(['browse','slot','inventory'].includes(action)){
-    v.bagTab='equipment';v.filter=action==='slot'?value:'all';if(action!=='inventory')v.selected=null;v.tab='item';v.quickOpen=false
-  }else if(action==='supply'){v.supply=value}
-  else if(action==='quickOpen'){v.quickOpen=true}
+    resetFilters(v);v.view='list';v.bagTab='equipment';v.filter=action==='slot'?value:'all';if(action!=='inventory')v.selected=null;v.tab='item';v.quickOpen=false
+  }else if(action==='supply'){v.supply=value;v.view='detail'}
+  else if(action==='quickOpen'){v.quickOpen=true;v.view='list'}
   else if(action==='quickCancel'){v.quickOpen=false}
   else if(action==='quickPreview'){
     v.quickPreview=quickSellQuote(g.s,filters(v));if(!v.quickPreview)v.message='Invalid level range'
@@ -180,13 +202,13 @@ export function gearInput(g,v,action,value){
     if(!previous)return
     const result=g.gearAction('quickSell',null,[filters(v),previous])
     v.message=result?.message||'Sale unavailable; preview again.';if(result)v.quickOpen=false
-  }else if(action==='pick'){v.selected=Number(value);v.tab='item'}
+  }else if(action==='pick'){v.selected=Number(value);v.tab='item';v.view='detail';v.quickOpen=false}
   else if(action==='tab'&&['item','scrolls','stars','potential'].includes(value))v.tab=value
   else if(action==='confirm')v.confirm=true
   else if(action!=='cancel'){
     const result=g.gearAction(action,action==='buy'?Number(value):v.selected,[v.key,v.strength,v.grade])
     v.message=result?.message||'Action unavailable'
     if(action==='buy'&&result){v.selected=result.item.id;v.tab='item';v.bagTab='equipment'}
-    if(action==='sell'&&result)v.selected=null
+    if(action==='sell'&&result){v.selected=null;v.view='list'}
   }
 }

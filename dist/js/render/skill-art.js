@@ -18,7 +18,7 @@ function palette(id,slot){
 }
 export function drawSkills(c,g,art){
   c.save();c.lineJoin='round';c.lineCap='round'
-  blessings(c,g,art)
+  if(g.s.id!==4)blessings(c,g,art)
   for(const f of g.visuals){
     if(f.stat||f.action===8||(f.id===3&&f.path))continue
     const t=g.time-f.start
@@ -137,7 +137,7 @@ export function drawFlashes(c,g,art={},left=-Infinity,right=Infinity){
   const busy=g.flashes.length>=18
   for(const f of g.flashes){
     const u=unit((g.time-f.start)/f.duration)
-    if(u>=1||f.x<left||f.x>right||f.id===3)continue
+    if(u>=1||f.x<left||f.x>right||f.id===3||f.id===4)continue
     const slot=f.basic?6:f.action
     const [col,alt]=palette(f.id,slot)
     const r=(f.basic?27:slot===5?59:39)*(f.critical?1.2:1)*(f.last?1.23:1)

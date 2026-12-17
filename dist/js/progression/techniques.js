@@ -28,11 +28,11 @@ export const techniques=[
     buff('Presto','speed',100,0),buff('Blue Refrain','mana',5,2),
     attack('Supersonic Concert',8,'Summon a concert venue and damage nearby enemies with bass pulses.',{clear:true,stun:1,status:'phones'})
   ],[
-    attack('Pillow Surf',4,'Wash enemies back on a wave of cushions.',{push:56}),
-    attack('Lunar Descent',2,'Drop a star on one foe. Heal 5% HP on the last hit.',{leech:5}),
-    attack('Mattress Monsoon',3,'Drop a giant bed and couch around you to put enemies to sleep.',{stun:2.1,status:'sleep'}),
-    buff('Cloud Nine','regen',4,1),buff('Moon Dome','guard',50,7),
-    attack('Milky Way Siesta',8,'Draw in a dream galaxy, restoring 24% HP and putting foes to sleep.',{heal:24,stun:2.4,status:'sleep'})
+    attack('Counting PenPen',4,'Two-stage plush parade, applying Drowsiness and pushing regular enemies.',{push:56}),
+    attack('Lucid Nightmare',2,'Three-stage nightmare against a boss-priority target; final stage heals 5% HP.',{leech:5}),
+    attack('Dreamfall',3,'Falling furniture on both sides; final hit puts enemies to sleep.',{stun:2.1,status:'sleep'}),
+    buff('Restorative Dreams','regen',4,1),buff('Dream Sanctuary','guard',50,7),
+    attack('Eternal Slumber',8,'Transform the battlefield, restoring 24% HP on the final hit and putting foes to sleep.',{heal:24,stun:2.4,status:'sleep'})
   ],[
     attack('Heartstring',1,'Chain lightning between foes ahead and reel them closer.',{pull:70}),
     attack('Satin Helix',7,'Focus a fire vortex on one foe. The final hit binds and exposes it.',{bind:2.5}),

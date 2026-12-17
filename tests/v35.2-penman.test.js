@@ -1,0 +1,59 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Adventure} from '../dist/js/core/game.js'
+import {createGear,template} from '../dist/js/progression/gear.js'
+import {spell,unlock} from '../dist/js/progression/progression.js'
+import {mobility} from '../dist/js/progression/classes.js'
+import {DREAM,nameOf,tierOf,comboFactors} from '../dist/js/combat/penman-config.js'
+import {stepRegeneration,newRegenClock} from '../dist/js/progression/regeneration.js'
+import {skillsPanel} from '../dist/js/ui/panels.js'
+import {defaults} from '../dist/js/ui/controls.js'
+const dt=1/120,levels=[1,10,20,30,40,50,60,80,100,150,200]
+const near=(a,b,tol=1e-6)=>assert.ok(Math.abs(a-b)<=tol*Math.max(1,Math.abs(b)),`${a} != ${b}`)
+function setup(level=150,dir=1,hp=1e12){
+ const g=new Adventure(null,()=>{},()=>.99);g.ensureLevel(level);g.select(4)
+ Object.assign(g.player,{x:1400,y:0,dir,immune:1e6,attack:0,grounded:true,vy:0})
+ g.map={...g.map,platforms:[],solids:[],coins:[],stamps:[],chests:[]};g.patrol=()=>{for(const m of g.enemies){m.stun=Math.max(0,m.stun-dt);if(!m.stun)m.effect=null}};g.loot=()=>{}
+ const m=g.enemies[0];g.enemies=Array.from({length:12},(_,i)=>({...m,id:100+i,x:1400+dir*(80+i*25)*(i%4===3?-1:1),y:0,base:0,w:74,hp,max:hp,speed:0,stun:0,bound:0,reserved:false,boss:false,left:36,right:g.zone.length-52,territory:null}))
+ g.s.mp=g.maxMP;g.effects=[];return g
+}
+function advance(g,seconds,input={}){for(let i=0;i<Math.ceil(seconds/dt);i++)g.step(dt,input)}
+const recover=g=>advance(g,g.player.attack+dt)
+const cast=(g,slot)=>slot===6?g.attack():slot===7?g.mobility():g.special(slot)
+test('Penman skill names, evolution levels, locked casts, native rank and SP remain distinct',()=>{
+ for(const level of levels){const g=setup(level);const html=skillsPanel(g,defaults);for(const [key,[name,tiers]] of Object.entries(DREAM)){const slot=+key;assert.ok(html.includes(name));assert.equal(tierOf(level,slot),tiers.filter(x=>x<=level).length-1);assert.equal(slot===7?mobility(g.s).name:nameOf(level,slot),nameOf(level,slot));if(slot===7)assert.equal(mobility(g.s).ready,level>=10);else assert.equal(!!spell(g.s,slot).rank,level>=unlock(slot));if(level<tiers[0]){cast(g,slot);assert.equal(g.dream.effects.length,0)}}}
+})
+test('Z uses native sweeping projectiles, captured cast, native caps, averaged recovery and damage, final heal',()=>{
+ for(const l of levels)for(const dir of [-1,1]){const g=setup(l,dir),h=spell(g.s,6),factors=comboFactors(l,6);g.s.hp=g.maxHP*.3;const before=g.s.hp;const hits=[];const strike=g.strike.bind(g);g.strike=(m,amount,...rest)=>{hits.push({m,amount,cast:rest.at(-1)});return strike(m,amount,...rest)}
+ for(let i=0;i<factors.length;i++){g.attack();const f=g.dream.effects.at(-1);assert.equal(f.stage,i+1);near(g.player.attack,h.recovery*factors[i]);assert.equal(f.lines,Math.min(12,h.lines+i));if(i<2){const b=g.shots.at(-1);assert.ok(b.dream);near(b.speed,i===0?810:650);assert.equal(b.targetLimit,h.targets)}const order=g.damageCastSequence;recover(g);advance(g,.08);const lines=hits.filter(x=>x.cast?.order===order);assert.ok(lines.length);assert.ok(new Set(lines.map(x=>x.m)).size<=h.targets);for(const m of new Set(lines.map(x=>x.m)))near(lines.filter(x=>x.m===m).reduce((a,b)=>a+b.amount,0),h.power*factors[i]);}
+ assert.ok(g.s.hp>before);advance(g,1.2);assert.equal(g.dream.comboStage(6),0)
+ }
+})
+test('X and V execute complete separate chains with normalized budget, boss priority and stage-specific timing',()=>{
+ for(const l of levels.filter(x=>x>=10))for(const slot of [0,1]){if(l<unlock(slot))continue;const g=setup(l);const h=spell(g.s,slot),factors=comboFactors(l,slot);g.enemies[2].boss=true;g.enemies[2].x=g.player.x+100;const hits=[];const strike=g.strike.bind(g);g.strike=(m,amount,...rest)=>{hits.push({m,amount,cast:rest.at(-1)});return strike(m,amount,...rest)};g.s.hp=g.maxHP*.3;for(let i=0;i<factors.length;i++){g.special(slot);const f=g.dream.effects.at(-1);assert.equal(f.stage,i+1);assert.equal(f.tier,tierOf(l,slot));assert.ok(f.group.length<=h.targets);if(slot===1)assert.deepEqual(f.group,[g.enemies[2]]);else assert.equal(f.summons,2+f.tier+(i===1?1:0));const order=g.damageCastSequence;recover(g);for(const m of f.group){const own=hits.filter(x=>x.cast?.order===order&&x.m===m);assert.equal(own.length,h.lines);near(own.reduce((a,b)=>a+b.amount,0),h.power*factors[i])}assert.equal(g.dream.comboStage(slot),i+1)}if(slot===1)assert.ok(g.s.hp>g.maxHP*.3);assert.equal(g.dream.comboStage(slot===0?1:0),0)}
+})
+test('Dreamfall and Eternal Slumber preserve bilateral targets, cooldowns, native weighted damage, boss sleep and empty-cast heal',()=>{
+ for(const l of levels.filter(x=>x>=20))for(const slot of [2,5]){if(l<unlock(slot))continue;const g=setup(l);g.enemies[1].boss=true;const h=spell(g.s,slot);g.special(slot);const f=g.dream.effects.at(-1);assert.ok(f.group.some(m=>m.x<g.player.x));assert.ok(f.group.some(m=>m.x>g.player.x));near(g.skillCD[slot],slot===2?3:h.cooldown);if(slot===5){near(f.lock,1.62);near(f.times[0],.65);near(f.finalAt,h.lines===1?.65:1.59);assert.equal(f.realm,l<80?0:l<100?1:l<150?2:3)}advance(g,f.finalAt+dt);for(const m of f.group){assert.equal(m.effect,'sleep');near(m.stun,h.move.stun*(m.boss?.5:1),.025)}}
+ const g=setup();g.enemies=[];g.s.hp=g.maxHP*.3;const start=g.s.hp;g.special(5);advance(g,1.7);assert.equal(g.s.hp,start+Math.ceil(g.maxHP*.24))
+})
+test('Rested cap, expiry, active-class gating and guard-before-shield mitigation',()=>{
+ const g=setup();g.s.hp=g.maxHP;g.heal(g.maxHP);near(g.dream.rested,g.maxHP*.12);g.player.immune=0;g.threat=1;g.s.boosts[1]=10;const before=g.s.hp;const reduced=Math.max(1,Math.round(10*Math.max(.15,(1-g.stats.reduction)*(1-spell(g.s,4).value/100))));g.hurt(g.player.x-30,10);assert.equal(g.s.hp,before);near(g.dream.rested,g.maxHP*.12-reduced);assert.ok(g.player.immune>0);advance(g,8.1);assert.equal(g.dream.rested,0);g.heal(g.maxHP);g.select(0);assert.equal(g.dream.rested,0);g.heal(g.maxHP);assert.equal(g.dream.rested,0)
+})
+test('Restorative Dreams keeps shared three-second ticks, MP and overheal; Sanctuary native ranks',()=>{
+ for(const l of [20,40,50,150]){const g=setup(l);const h=spell(g.s,3);g.s.mp=0;g.s.hp=g.maxHP;g.s.boosts[0]=h.duration;g.regeneration=newRegenClock();stepRegeneration(g,2.9);assert.equal(g.dream.rested,0);assert.equal(g.s.mp,0);stepRegeneration(g,.1);assert.ok(g.s.mp>=g.maxMP*h.value/200*3-1e-6);assert.ok(g.dream.rested>0);assert.ok(g.dream.rested<=g.maxHP*.12);if(l>=30){g.s.mp=g.maxMP;g.special(4);near(g.s.boosts[1],spell(g.s,4).duration);near(g.skillCD[4],spell(g.s,4).cooldown)}}
+})
+test('Drowsiness stacks once per cast, sleeps at three, resists and expires',()=>{
+ const g=setup();g.enemies=g.enemies.slice(0,1);const m=g.enemies[0];for(let i=0;i<3;i++){g.special(0);recover(g);if(i<2)assert.equal(g.dream.getDrowsy(m),i+1)}assert.equal(m.effect,'sleep');assert.equal(g.dream.getDrowsy(m),0);advance(g,1);g.special(0);recover(g);assert.equal(g.dream.getDrowsy(m),0);advance(g,3);g.special(0);recover(g);assert.equal(g.dream.getDrowsy(m),1);advance(g,5.1);assert.equal(g.dream.getDrowsy(m),0)
+})
+test('Dream Warp uses current map width, actual platforms, solids, MP, cooldown and airborne momentum',()=>{
+ for(const l of [10,60,100,150]){const g=setup(l);const d=mobility(g.s).distance;g.player.x=g.zone.length-100;const mp=g.s.mp;assert.ok(g.mobility({right:true}));assert.equal(g.player.x,g.zone.length-52);near(g.s.mp,mp-8);assert.equal(g.s.motionCD,1);assert.ok(!g.mobility());g.s.motionCD=0;g.player.x=1400;g.map.platforms=[{x:1200,w:400,y:-150}];assert.ok(g.mobility({up:true}));assert.equal(g.player.y,-150);assert.equal(g.player.jumps,2);g.s.motionCD=0;assert.ok(g.mobility({down:true}));assert.equal(g.player.y,0);g.s.motionCD=0;g.player.y=-120;g.player.vy=-60;g.player.grounded=false;assert.ok(g.mobility({left:true}));assert.equal(g.player.x,1400-d);assert.equal(g.player.vy,-60);g.s.motionCD=0;g.map.solids=[{x:g.player.x+10,y:-200,w:30,h:200}];assert.ok(!g.mobility({right:true}));}
+})
+test('Pending damage, status and projectiles cleared on swap/map load, without touching unrelated events or save schema',()=>{
+ const g=setup();g.special(5);g.events.push({kind:'unrelated',at:g.time+10,fn:()=>{}});g.heal(g.maxHP);g.select(0);assert.equal(g.dream.effects.length,0);assert.equal(g.dream.rested,0);assert.equal(g.events.length,1);assert.equal(g.events[0].kind,'unrelated');g.select(4);g.player.attack=0;g.attack();assert.ok(g.shots.some(b=>b.dream));g.load();assert.equal(g.dream.effects.length,0);assert.equal(g.shots.length,0);assert.equal(g.events.length,0);assert.ok(!('dream' in g.s)&&!('rested' in g.s));
+})
+test('Penman damage lines finish on lethal targets without additional rewards or status, no damage transfers to a different target',()=>{
+ for(const slot of [0,1,2,5]){const g=setup(150,1,1);g.special(slot);const f=g.dream.effects.at(-1),seen=new Set();for(let i=0;i<Math.ceil((f.finalAt+.15)/dt);i++){g.step(dt,{});for(const d of g.effects)if(d.kind==='damage')seen.add(d)}assert.equal(g.s.total,f.group.length);assert.equal(seen.size,f.group.length*f.lines);assert.ok(f.group.every(m=>m.hp===0&&m.effect!=='sleep'));}
+})
+test('Held X/V, low MP, CDR and death use native control/lock paths',()=>{
+ const g=setup();g.s.mp=0;g.special(2);assert.equal(g.dream.effects.length,0);g.s.mp=g.maxMP;g.step(dt,{acousticMT1:true});assert.equal(g.dream.effects.at(-1).slot,0);advance(g,1.5,{acousticMT1:true});assert.ok(g.damageCastSequence>1);g.player.attack=0;g.skillCD[1]=0;g.s.mp=g.maxMP;g.step(dt,{acousticST:true});assert.equal(g.dream.effects.at(-1).slot,1);g.player.attack=0;g.cooldowns.fill(0);g.skillCD.fill(0);g.s.mp=g.maxMP;const base=spell(g.s,5).cooldown,gear=createGear(g.s,template(4,null,150));gear.potential=3;gear.lines=['cdr','cdr','cdr'];g.s.profiles[4].kit[4]=gear.id;g.recalculate();assert.ok(spell(g.s,5).cooldown<base);assert.equal(spell(g.s,2).cooldown,3);g.special(5);near(g.skillCD[5],spell(g.s,5).cooldown);assert.ok(g.events.some(e=>e.kind==='penman'));g.player.immune=0;g.s.hp=1;g.threat=1e6;g.hurt(g.player.x-20,999);assert.equal(g.status,'down');assert.equal(g.dream.effects.length,0);assert.ok(!g.events.some(e=>e.kind==='penman'))
+})

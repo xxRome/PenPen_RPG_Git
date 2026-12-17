@@ -1,3 +1,11 @@
+# PenPen RPG v35.2 — Penman Dream Mage skill redesign
+
+Integrates the supplied approved Penman controller and renderer, 16 original WebP assets and all eight skill evolution paths. Includes separate Z/X/V combos, Rested, Drowsiness, Dreamfall and Eternal Slumber sleep effects, restorative HP/MP ticks and directional Dream Warp. Existing class damage budgets, SP, equipment, maps, saves, hosting and responsive controls remain intact; Penman-specific recovery/cooldown exceptions follow the approved implementation. Apply the overlay over v35.1 after stopping the local server; do not delete `savefile/`. See `docs/HANDOVER_v35.2.md` and `docs/TEST_REPORT_v35.2.md`. Approved offline preview and integration notes are preserved in `docs/penman-reference/`.
+
+# PenPen RPG v35.1 — Inventory and equipment UI overhaul
+
+Responsive Inventory and Equipped navigation with labelled item cards, advanced filters, search, item comparisons, all seven equipped slots, faster replacement browsing and compact landscape layouts. Narrow windows (≤640 CSS px) use separate list/detail pages with scroll-position retention. Potion use stays inside Inventory. Equipment mechanics and save schema are unchanged. Apply over v35.0; stop the local server before replacing files. See `docs/HANDOVER_v35.1.md` and `docs/TEST_REPORT_v35.1.md`.
+
 # PenPen RPG v35.0 — Scoopen skill redesign
 
 All eight Scoopen skills follow the supplied approved HTML implementation: Sound Check, Sonic Resonance, Perfect Frequency, Bass Drop, Presto, Blue Refrain, Supersonic Concert and Bass Boost. The exact extracted renderer/controller source is adapted to production; the three original PNG material textures are shared and preloaded. Kujipen and the remaining classes, saves, maps, mobile HUD and hosting are preserved. Apply over v34.7. See `docs/HANDOVER_v35.0.md` and `docs/TEST_REPORT_v35.0.md`.

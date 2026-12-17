@@ -28,6 +28,7 @@ export function statsPanel(g){
   return '<div class="summary"><span>'+g.hero.name+' · Lv. '+compact(s.level)+'<small>'+'Damage × '+compact(g.multiplier,2)+'</small></span><b>'+compact(points)+' AP left</b></div>'+
     '<p class="fine">Earn 5 attribute points per level. All nine PenPens share one allocation. Attack AP increases unified Attack; equipment remains individual. Use − to refund points. HP and MP keep their current percentage.</p>'+
     (s.id===7?'<p class="notice">Samurai · Take 20% less damage after defense and reflect 50% of HP lost to the attacker. Mirror Stance strengthens both effects.</p>':'')+
+    (s.id===4?'<p class="notice">Dream Mage · 50% of excess healing becomes Rested (max 12% HP, 8s). Three Drowsiness stacks cause sleep; bosses sleep for half as long.</p>':'')+
     body+'<h3 class="minorTitle">Combat stats</h3><div class="secondary">'+secondary.map(k=>
       k==='speed'?'<span class="attackSpeedStat">Attack Speed: <b>'+spell(s,6).recovery.toFixed(2)+' Seconds</b></span>':
       '<span>'+labels[k]+' <b>'+(k==='crit'?g.attackStats.crit:k.endsWith('Regen')?compact(v[k]*REGEN_INTERVAL/5,2):compact(v[k]))+(k.endsWith('Regen')?' / 3s':'%')+'</b></span>').join('')+'</div>'+
@@ -56,7 +57,7 @@ function skillMetrics(damage,lines,targets,delay){
 }
 function cooldownInfo(seconds){return seconds?'<small class="skillCooldown">Cooldown: <b>'+compact(seconds,2)+'s</b></small>':''}
 function skillDetails(h){
-  if(h.combo)return '<div class="comboMetrics">'+h.comboSteps.map(a=>'<div class="comboStep"><b>Combo '+a.step+'</b>'+skillMetrics(percent(a.percent),a.lines,a.targets,a.baseDelay)+'</div>').join('')+'</div>'
+  if(h.combo)return '<div class="comboMetrics">'+h.comboSteps.map(a=>'<div class="comboStep"><b>Combo '+a.step+'</b>'+skillMetrics(a.minPercent!==undefined&&Math.abs(a.maxPercent-a.minPercent)>1e-8?percent(a.minPercent)+'–'+percent(a.maxPercent):percent(a.percent),a.lines,a.targets,a.baseDelay)+'</div>').join('')+'</div>'
   const buff=!!h.move?.stat
   return skillMetrics(lineDamage(h),buff?0:h.lines,h.targets,h.baseInterval)+(h.slot===6?'':cooldownInfo(h.cooldown))
 }
@@ -79,6 +80,7 @@ export function skillsPanel(g,map){
   }
   return '<div class="summary"><span>'+g.hero.name+' · '+title(s)+'<small>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</small></span><b>'+compact(points)+' SP left</b></div>'+
     '<p class="fine">All nine PenPens share SP by skill slot. Skills evolve automatically; SP increases damage or buff duration. Max allocates up to your character level or available SP. Use − to refund.</p>'+
+    (s.id===4?'<p class="notice">Dream Mage · Separate Z, X and V combos reset 1.1s after recovery. Rested absorbs mitigated damage; Drowsiness stacks expire after 5s, with 3s resistance after sleep.</p>':'')+
     pathPanel(s,s.id)+
     '<p class="previewHint">Tap a skill icon to preview its upgrades. Damage per line is a percentage of Attack, including SP but before critical hits, buffs and target modifiers. A range indicates unequal hits. Base Delay is the time between casts before attack-speed bonuses (movement duration for mobility). Cooldown includes equipment reduction where applicable. Chaos Execution uses fixed stage delays; Voidstep uses a fixed 0.5s cooldown.</p>'+
     '<div class="skillbook">'+[6,0,2,1,3,4,5,7].map(row).join('')+'</div>'+

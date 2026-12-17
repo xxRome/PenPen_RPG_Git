@@ -1,3 +1,4 @@
+import {penmanArt} from '../combat/penman-adapter.js'
 import {acousticArt} from '../combat/scoopen-adapter.js'
 import {artPath} from '../core/asset-paths.js'
 import {stages} from '../core/data.js'
@@ -78,7 +79,7 @@ export class ArtCache{
     }
   }
   async loadShared(){
-    await acousticArt.ready()
+    await Promise.all([acousticArt.ready(),penmanArt.ready()])
     const results=await Promise.allSettled(sharedAssets().map(([key,url])=>this.request(key,url,0)))
     const failure=results.find(r=>r.status==='rejected')
     if(failure)throw failure.reason

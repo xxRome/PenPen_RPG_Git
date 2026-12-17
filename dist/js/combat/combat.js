@@ -22,6 +22,7 @@ export function basic(g){
   const p=g.player,i=g.s.id
   if(i===2)return g.twinFang.cast()
   if(i===3)return g.acoustic.cast(6)
+  if(i===4)return g.dream.cast(6)
   if(p.attack>0||p.action)return
   const combo=g.combos[i]++%3
   if(combo===2)g.lesson('combo')
@@ -53,11 +54,6 @@ export function basic(g){
     case 1:
       p.pistol=.19/speed
       shot('avo',{blast:154,stun:combo===2?.7:0,condition:'root',size:combo===2?56:42});break
-    case 4:{
-      let healed=false
-      shot(['cushion','pillow','bed'][combo],{pierce:true,...(combo===2?{size:68,onHit:()=>{if(!healed)g.heal(Math.ceil(.02*g.maxHP));healed=true}}:{})})
-      break
-    }
     case 5:shot('bow',{pierce:true,push:combo===2?-65*p.dir:0});break
     case 6:
       p.slap=.5/speed;p.slapSpeed=speed
@@ -138,6 +134,7 @@ export function special(g,slot=0,repeat=false){
   if(g.s.mp<skill.mp){if(!repeat)g.cue('Need '+skill.mp+' MP');return}
   if(p.attack>1e-6){if(!repeat)p.pendingSkill=slot;return}
   p.pendingSkill=null
+  if(id===4)return g.dream.cast(slot)
   if(id===3&&[0,1,2,5].includes(slot))return g.acoustic.cast(slot)
   if(id===2&&slot===0){g.twinFang.interrupt();return g.phantom.cast(skill)}
   if(id===2&&slot===1)return g.chaosExecution.cast()

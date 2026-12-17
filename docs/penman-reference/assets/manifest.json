@@ -1,0 +1,146 @@
+{
+  "materials/cloud-1.webp": {
+    "bytes": 12540,
+    "size": [
+      320,
+      180
+    ],
+    "sha256": "01a18014d84ef4c3d059ff7114d0d5962013b11c848be00e38e1cbafa0e4aabf"
+  },
+  "materials/cloud-2.webp": {
+    "bytes": 12818,
+    "size": [
+      320,
+      180
+    ],
+    "sha256": "56bbb7119843f25c098940aa9d797aaf12cc3ea4c42a25ceef451f823ac5fc1d"
+  },
+  "materials/cloud-3.webp": {
+    "bytes": 11736,
+    "size": [
+      320,
+      180
+    ],
+    "sha256": "9e68e0cf9613548665950115c85e64ab4296b8b070a06de0c06da0ec77779359"
+  },
+  "sprites/00-ah-pen.webp": {
+    "bytes": 12286,
+    "size": [
+      320,
+      207
+    ],
+    "sha256": "692b3ee4f2f8775edfd52e5950523ac1dad65d1a7e987ee5200d7851f6af77c6"
+  },
+  "sprites/01-pen-ah.webp": {
+    "bytes": 13022,
+    "size": [
+      320,
+      212
+    ],
+    "sha256": "3b9b4fa821f4368a6224938d8d60fbefb4091532086505962ae1bc4bf5340278"
+  },
+  "sprites/02-kujipen.webp": {
+    "bytes": 24626,
+    "size": [
+      320,
+      265
+    ],
+    "sha256": "ce825f478e5039da4e28ee3ab8086301dcd3e20b62a5aaf05e3849afcd5cf247"
+  },
+  "sprites/03-scoopen.webp": {
+    "bytes": 21064,
+    "size": [
+      281,
+      320
+    ],
+    "sha256": "ffe404bd0679c0e929b20ead40036d588548b1a0956e73b28b43f20218339cac"
+  },
+  "sprites/04-penman.webp": {
+    "bytes": 14900,
+    "size": [
+      320,
+      202
+    ],
+    "sha256": "0126e9326acf5b22364864530546a061d1ec52eec346e7ee4fb7629998b232ec"
+  },
+  "sprites/05-pendy.webp": {
+    "bytes": 16976,
+    "size": [
+      320,
+      230
+    ],
+    "sha256": "e4437cf1e4c4ae3dec158a37ce32da1253f69d0c7ec278ef206a5fb4c3401791"
+  },
+  "sprites/06-pengu.webp": {
+    "bytes": 16318,
+    "size": [
+      320,
+      256
+    ],
+    "sha256": "dab35fd1bc093cf7b2fb5ecabefbe3e323d774202837634315d86e0ba361f713"
+  },
+  "sprites/07-pengy.webp": {
+    "bytes": 15844,
+    "size": [
+      320,
+      256
+    ],
+    "sha256": "4ae9724d9678834a6ea2e5c57d37c1fdd6d243ade0f6c9f3abefb7bbf0391f6c"
+  },
+  "sprites/08-pinkypen.webp": {
+    "bytes": 26592,
+    "size": [
+      302,
+      320
+    ],
+    "sha256": "4fd5146cee9c04d83d55a6c9047efd2679f52f242536c71df90f44cc5a15dd91"
+  },
+  "materials/dream-sky-1.webp": {
+    "bytes": 26352,
+    "size": [
+      1280,
+      640
+    ],
+    "sha256": "8ec270268d405920c819266502c8eb4f3dbb8e153b5a94691d616d2f111be9d1"
+  },
+  "materials/dream-sky-2.webp": {
+    "bytes": 30976,
+    "size": [
+      1280,
+      640
+    ],
+    "sha256": "5bcf4279dc9adb74017906042786f6830693bc91dc2a756dbbe9ed7cd0d419f4"
+  },
+  "materials/dream-sky-3.webp": {
+    "bytes": 33724,
+    "size": [
+      1280,
+      640
+    ],
+    "sha256": "887093c3f61e8f027b5c3d198715f9263b064f32506967644f4072bac105286e"
+  },
+  "materials/dream-sky-4.webp": {
+    "bytes": 37146,
+    "size": [
+      1280,
+      640
+    ],
+    "sha256": "2e42a861e156634d115f69560407496ebe0d3ae1b4c69b380d8ba49f1c52766b"
+  },
+  "reference/cast.webp": {
+    "bytes": 63956,
+    "size": [
+      1792,
+      1344
+    ],
+    "sha256": "e5c4f6dd528d1a66b127b3650b08483e6238ba07aa7bf677eb27341858c1f3bc"
+  },
+  "reference/penman-body.webp": {
+    "bytes": 78556,
+    "size": [
+      609,
+      384
+    ],
+    "sha256": "6b0c27fe57abbfdf7a1955f5a3426a0326728772801dbb1a57eb2c73d87d1186"
+  }
+}

@@ -71,7 +71,7 @@ test('all nine Lv150 class skill budgets, line caps, target caps, SP and recover
    if(id===2&&[0,1,2,5].includes(slot))continue // v34.3 exact reference configurations covered by v34.3 tests
    const [pct,lines,targets,interval]=skillTable[id][i],h=spell(g.s,slot)
    assert.equal(h.lines,lines);assert.equal(h.targets,targets);assert.ok(Math.abs(h.power-pct*lines)<1e-8)
-   assert.equal(h.baseInterval,interval)
+   assert.equal(h.baseInterval,id===4&&slot===5?1.62:interval)
    assert.ok(Math.abs(h.weights.reduce((s,w)=>s+h.power*w/h.weightSum,0)-h.power)<1e-8)
    const future=spell({...g.s,level:500},slot)
    assert.equal(future.lines,lines);assert.equal(future.targets,targets)

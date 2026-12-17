@@ -198,6 +198,7 @@ export class Renderer{
     streetPanorama(this,g,floor,shakeX,shakeY)
     c.save()
     c.translate(-this.x+shakeX,floor+shakeY)
+    if(g.s.id===4)g.dream?.paintBackground(c,{left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})
     this.environment(g)
     this.battle(g)
     c.restore()
@@ -233,7 +234,7 @@ export class Renderer{
     }
     drawFlights(layer,g,art)
     for(const b of g.shots){
-      if(b.acoustic||b.x<this.x-180||b.x>this.x+w+180)continue
+      if(b.dream||b.acoustic||b.x<this.x-180||b.x>this.x+w+180)continue
       if(b.fx)drawTrail(layer,b,art)
       else{
         aura(layer,b.x,b.y,b.size,b.color)
@@ -262,6 +263,7 @@ export class Renderer{
     this.plush(g)
     this.foreground(g)
     if(g.s.id===3){g.acoustic?.paint(c);acousticArt.paintPresto(c,g)}
+    if(g.s.id===4)g.dream?.paint(c)
     const visibleEffects=g.effects.filter(f=>f.life>0&&(f.anchor?.x??f.x)>=this.x-200&&(f.anchor?.x??f.x)<=this.x+w+200)
     for(const f of orderCombatEffects(visibleEffects,g.time,this.cssScale)){
       const a=clamp(f.life/f.max,0,1)

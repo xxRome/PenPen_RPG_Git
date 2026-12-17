@@ -41,7 +41,7 @@ export function consume(g,id){
   if(s[resource]>=max){g.cue(resource.toUpperCase()+' already full');return false}
   const gain=Math.min(max-s[resource],flat??Math.ceil(max*pct/100))
   s.stock[id]--
-  if(resource==='hp')g.heal(gain)
+  if(resource==='hp')g.heal(s.id===4?(flat??Math.ceil(max*pct/100)):gain)
   else{s.mp+=gain;g.float(p.x,p.y-130,'+'+compact(Math.ceil(gain))+' MP','#94eaff')}
   g.effects.push({kind:'snack',icon:'item-'+pic,drink:resource==='mp',dir:p.dir,max:1.05,life:1.05})
   g.emit('heal');g.emit('save')

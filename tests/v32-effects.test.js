@@ -13,7 +13,7 @@ test('all 495 skill samples retain line caps and unaffected historical target co
  for(const [id,level,slot,power,lines,targets,recovery,cooldown,span] of rows){
   const h=spell({...g.s,id,level},slot)
   assert.ok(h.lines>=1&&h.lines<=12);assert.ok(h.power>0)
-  if(id>=2&&!(id===2&&[0,1,2,5].includes(slot))){assert.equal(h.lines,Math.min(12,lines));assert.equal(h.targets,targets);if(slot===2||slot===5)close(h.cooldown,cooldown)}
+  if(id>=2&&!(id===2&&[0,1,2,5].includes(slot))){assert.equal(h.lines,Math.min(12,lines));assert.equal(h.targets,targets);if(slot===2||slot===5)close(h.cooldown,id===4&&slot===2?Math.max(3,h.recovery):cooldown)}
   assert.ok(h.delay+h.tick*(h.lines-1)<=h.recovery+1e-8)
   close(h.weights.reduce((s,w)=>s+h.power*w/h.weightSum,0),h.power)
  }
@@ -47,7 +47,7 @@ test('all active attack casts keep their scheduled hits and use short tails exce
  for(let id=0;id<9;id++)for(const slot of [0,1,2,5]){
   if(id===2&&[0,1,2,5].includes(slot))continue // replaced by reference-specific timing tests
   const g=rehearsal(id,slot,150),f=g.visuals.at(-1),h=spell(g.s,slot)
-  if(id===3){const a=g.acoustic.effects.at(-1);assert.equal(a.lines,h.lines);assert.equal(a.times.length,h.lines);assert.ok(a.life>=a.finalAt);const before=g.enemies.reduce((n,m)=>n+m.hp,0);for(let i=0;i<Math.ceil(a.life*120);i++)g.step(1/120,{});assert.ok(g.enemies.reduce((n,m)=>n+m.hp,0)<before);continue}
+  if(id===3||id===4){const a=(id===4?g.dream:g.acoustic).effects.at(-1);assert.equal(a.lines,h.lines);assert.equal(a.times.length,h.lines);assert.ok(a.life>=a.finalAt);const before=g.enemies.reduce((n,m)=>n+m.hp,0);for(let i=0;i<Math.ceil(a.life*120);i++)g.step(1/120,{});assert.ok(g.enemies.reduce((n,m)=>n+m.hp,0)<before);continue}
   assert.ok(f&&f.lines<=12)
   const last=f.delay+(h.lines-1)*h.tick
   if(slot===5)assert.ok(f.duration-last>=.679)

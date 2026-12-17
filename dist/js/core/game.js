@@ -1,3 +1,4 @@
+import {penmanController} from '../combat/penman-adapter.js'
 import {scoopenController} from '../combat/scoopen-adapter.js'
 import {newRegenClock,stepRegeneration} from '../progression/regeneration.js'
 import {phantomPursuit} from '../combat/void-reaver.js'
@@ -158,7 +159,7 @@ export class Adventure {
     this.player={x:clamp(s.x,36,this.zone.length-52),y,vx:0,vy:0,dir:1,grounded:true,
       jumps:2,shield:0,flash:0,immune:1.25,slap:0,attack:s.attackCD,cast:0,pistol:0,knock:0}
     this.shots=[];this.effects=[];this.visuals=[];this.flashes=[];this.enemies=[];this.shake=0;this.events=[];this.combos=heroes.map(()=>0)
-    this.twinFang=twinFang(this);this.acoustic=scoopenController(this)
+    this.twinFang=twinFang(this);this.acoustic=scoopenController(this);this.dream=penmanController(this)
     this.phantom=phantomPursuit(this);this.voidstep=voidstep(this);this.chaosExecution=chaosExecution(this);this.areaSkills=kujipenAreaSkills(this)
     this.started=false
     this.player.dir=this.zone.outbound
@@ -222,7 +223,7 @@ export class Adventure {
   select(id){
     if(!heroes[id]||this.s.id===id) return
     if(this.player.action){this.player.swap=id;return}
-    this.twinFang.reset();if(this.s.id===3)this.acoustic.reset();if(this.s.id===2){this.phantom.reset();this.voidstep.reset();this.chaosExecution.reset();this.areaSkills.reset();this.events=this.events.filter(e=>e.kind!=='kujipenST'&&e.kind!=='kujipenArea')}this.player.pistol=0;this.player.pendingSkill=null
+    this.twinFang.reset();if(this.s.id===4){this.dream.reset();this.regeneration.penmanHP=0}if(this.s.id===3)this.acoustic.reset();if(this.s.id===2){this.phantom.reset();this.voidstep.reset();this.chaosExecution.reset();this.areaSkills.reset();this.events=this.events.filter(e=>e.kind!=='kujipenST'&&e.kind!=='kujipenArea')}this.player.pistol=0;this.player.pendingSkill=null
     this.visuals=this.visuals.filter(f=>!f.stat)
     this.player.motion=null
     this.s.boosts.fill(0)
@@ -251,6 +252,7 @@ export class Adventure {
   heal(amount){
     const s=this.s,old=s.hp
     s.hp=Math.min(this.maxHP,s.hp+amount)
+    if(s.id===4)this.dream?.recordOverheal(Math.max(0,amount-(this.maxHP-old)))
     if(old<s.hp) this.float(this.player.x,this.player.y-103,'+'+compact(s.hp-old),'#96ffaa')
   }
   tonic(slot=0){return consume(this,this.s.slots[slot])}
@@ -278,7 +280,7 @@ export class Adventure {
     if(out){this.recalculate();this.emit('save')}
     return out
   }
-  mobility(input={}){this.cancelHome();return this.s.id===2?this.voidstep.cast(input):moveSkill(this,input)}
+  mobility(input={}){this.cancelHome();return this.s.id===2?this.voidstep.cast(input):this.s.id===4?this.dream.cast(7,input):moveSkill(this,input)}
   xp(amount){
     if(!Number.isFinite(amount)||amount<=0)return
     const s=this.s;s.xp+=Math.min(amount,1e100)
@@ -384,11 +386,13 @@ export class Adventure {
       this.float(p.x,p.y-90,'Evade','#95ffe9');p.immune=.7;return
     }
     const guard=(1-Math.min(85,buffValue(s,'guard'))/100)*(buffValue(s,'reflect')?.65:1)
-    dmg=Math.min(s.hp,Math.max(1,Math.round(dmg*this.threat*Math.max(.15,(1-this.stats.reduction)*guard))))
+    dmg=Math.max(1,Math.round(dmg*this.threat*Math.max(.15,(1-this.stats.reduction)*guard)))
+    if(s.id===4){const absorbed=this.dream.absorb(dmg);dmg=Math.max(0,dmg-absorbed);if(absorbed>0)this.float(p.x,p.y-110,'Rested −'+compact(absorbed,Number.isInteger(absorbed)?undefined:2),'#e8dcff');if(!dmg){p.immune=1.25;return}}
+    dmg=Math.min(s.hp,dmg)
     s.hp-=dmg
     this.shake=6;p.flash=p.immune=1.25
     p.hurtDir=x>p.x?1:-1;p.knock=-p.hurtDir*220
-    this.float(p.x,p.y-86,'−'+compact(dmg),'#ff999f',27)
+    this.float(p.x,p.y-86,'−'+compact(dmg,Number.isInteger(dmg)?undefined:2),'#ff999f',27)
     // Reflect actual HP lost, without an attack multiplier or a second bound bonus.
     if(s.id===7&&source?.hp>0){
       const ratio=.5+buffValue(s,'reflect')/100
@@ -399,7 +403,7 @@ export class Adventure {
       this.strike(source,Math.max(1,Math.round(ratio*dmg)),0,1,true)
     }
     this.emit('hurt')
-    if(!s.hp){this.homeTimer=0;if(s.id===3)this.acoustic.reset();if(s.id===2){this.phantom.reset();this.voidstep.reset();this.chaosExecution.reset();this.areaSkills.reset();this.events=this.events.filter(e=>e.kind!=='kujipenST'&&e.kind!=='kujipenArea')}this.status='down';this.emit('down')}
+    if(!s.hp){this.homeTimer=0;if(s.id===4)this.dream.reset();if(s.id===3)this.acoustic.reset();if(s.id===2){this.phantom.reset();this.voidstep.reset();this.chaosExecution.reset();this.areaSkills.reset();this.events=this.events.filter(e=>e.kind!=='kujipenST'&&e.kind!=='kujipenArea')}this.status='down';this.emit('down')}
     this.emit('save')
   }
   shoot(options={}){launchShot(this,options)}
@@ -437,7 +441,7 @@ export class Adventure {
         this.cancelHome()
         special(this,1,true)
       }
-    }else if(this.s.id===3&&(input.acousticST||input.acousticMT1)){if(p.attack<=1e-6){this.cancelHome();special(this,input.acousticST?1:0,true)}}else if(input.chaos&&this.s.id===2){if(p.attack<=1e-6)this.chaosExecution.cast(input)}else if(input.attack)this.attack()
+    }else if([3,4].includes(this.s.id)&&(input.acousticST||input.acousticMT1)){if(p.attack<=1e-6){this.cancelHome();special(this,input.acousticST?1:0,true)}}else if(input.chaos&&this.s.id===2){if(p.attack<=1e-6)this.chaosExecution.cast(input)}else if(input.attack)this.attack()
   }
   patrol(dt){
     const p=this.player,z=Math.min(4,Math.round(this.zone.difficulty??0))
@@ -636,6 +640,7 @@ export class Adventure {
     this.effects=this.effects.filter(f=>f.life>0)
     stepEffects(this)
     if(this.s.id===3)this.acoustic.update()
+    if(this.s.id===4)this.dream.update()
     this.twinFang.update(dt)
     if(this.s.id===2){this.phantom.update();this.voidstep.update();this.chaosExecution.update();this.areaSkills.update()}
     // Count active play only. A map load, death or reload discards the trip.

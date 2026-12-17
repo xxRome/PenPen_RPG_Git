@@ -1,3 +1,4 @@
+import {nameOf as dreamName,comboFactors,dreamNotes} from '../combat/penman-config.js'
 import {SCOOP_SKILLS,acousticTier,acousticName,acousticBasicSteps} from '../combat/scoopen-config.js'
 import {areaTier,areaWeights,areaTimes,PURSUIT_TIERS,pursuitTier,pursuitDuration,chaosTier,LOCKS,POWER,SPACING,ROMAN} from '../combat/kujipen-special-config.js'
 import {compact} from '../core/numbers.js'
@@ -265,12 +266,12 @@ export function spell(s,slot){
   const cap=skillLevelCap(s,slot),points=Math.min(cap,profile(s).learned[slot]||0),bonus=spBonus(points),step=Math.max(0,r-1)
   const stats=values(s),baseInterval=baseCastInterval(id,slot)
   const recovery=recoveryInterval(baseInterval,attackSpeed(s,stats))
-  const info={slot,rank:r,points,cap,bonus,type:types[slot],name:basic?basics[id]:move.name,
-    move,icon:h.icon,note:basic?h.basic:move.note,mp:[7,9,14,15,18,32,0][slot],baseInterval,recovery}
+  const info={slot,rank:r,points,cap,bonus,type:types[slot],name:id===4?dreamName(s.level,slot):basic?basics[id]:move.name,
+    move,icon:h.icon,note:id===4?dreamNotes[slot]:basic?h.basic:move.note,mp:[7,9,14,15,18,32,0][slot],baseInterval,recovery}
   if(move?.stat){
     const value=move.base+move.step*step,duration=Math.round((12+step*2)*(1+bonus)*10)/10
     const cooldown=Math.round([0,0,0,24,28][slot]*(1-stats.cdr/100)*100)/100
-    return {...info,...(id===3&&slot===3&&r?{name:'Presto '+['I','II','III'][step]}:{}),value,duration,cooldown,delay:recovery*.30,note:'+'+value+'% '+buffLabels[move.stat]+' for '+compact(duration)+'s.'+(id===3&&slot===3?' Doubles the total pre-buff speed multiplier, capped at +300%.':'')+(['regen','mana'].includes(move.stat)?' Recovery is applied every 3s.':''),range:148,lines:1,targets:0,power:0}
+    return {...info,...(id===3&&slot===3&&r?{name:'Presto '+['I','II','III'][step]}:{}),value,duration,cooldown,delay:recovery*.30,note:'+'+value+'% '+buffLabels[move.stat]+' for '+compact(duration)+'s.'+(id===3&&slot===3?' Doubles the total pre-buff speed multiplier, capped at +300%.':'')+(['regen','mana'].includes(move.stat)?' Recovery is applied every 3s.':'')+(id===4&&slot===3?' Also restores '+(value/2)+'% max MP per second; excess HP healing feeds Rested.':''),range:148,lines:1,targets:0,power:0}
   }
   const {lines,targets,interval,budget:baseBudget}=rangedBudget(id,slot,s.level)
   const budget=baseBudget*(1+bonus),area=slot===5
@@ -287,6 +288,13 @@ export function spell(s,slot){
     const info2={...info,name:acousticName(s.level,slot),note:SCOOP_SKILLS[slot].desc,lines,targets,range,power:budget,percent:budget/lines,weights,weightSum,cooldown,tick,delay}
     if(basic){const comboSteps=acousticBasicSteps(s.level,info2);return {...info2,combo:{steps:comboSteps.length,range},comboSteps}}
     return info2
+  }
+  if(id===4){
+    const factors=comboFactors(s.level,slot),cd=slot===2?Math.max(3,recovery):cooldown;
+    const result={...info,lines,targets,range,power:budget,percent:budget/lines,weights,weightSum,cooldown:cd,tick,delay};
+    if(slot===5)return {...result,recovery:1.62,baseInterval:1.62,delay:.65,tick:.94/Math.max(1,lines-1)};
+    if(factors){const comboSteps=factors.map((factor,i)=>{const n=basic?Math.min(12,lines+i):lines;return {step:i+1,lines:n,targets,range,percent:budget*factor/n,...(!basic?{minPercent:budget*factor*Math.min(...weights)/weightSum,maxPercent:budget*factor*Math.max(...weights)/weightSum}:{}),baseDelay:baseInterval*factor,recovery:recovery*factor,delay:delay*factor,tick:tick*factor}});return {...result,combo:{steps:factors.length,range},comboSteps}}
+    return result;
   }
   const combo=id===2&&basic?basicEvolution(s.level):null
   // Legacy budget/clock fields are the approved preview's reference inputs,
