@@ -13,7 +13,8 @@ export function oldXpCost(level){
 }
 // v31.3 balancing. HP anchors are level based, not tied to the active map.
 const hpAnchors=[[1,90],[3,139],[5,197],[7,265],[12,477],[19,875],[24,1231],[32,1925],[38,3800],[42,6500],[50,25000],[52,35000],[54,45000],[56,55000],[58,67000],[60,85000],[62,115000],[64,133000],[66,150000],[68,170000],[70,195000],[72,220000],[74,240000],[76,270000],[78,300000],[80,340000],[82,365000],[84,400000],[86,440000],[88,480000],[90,525000],[92,575000],[94,625000],[96,685000],[98,750000],[100,820000],[102,900000],[104,985000],[106,1080000],[120,2000000],[122,2180000],[124,2380000],[126,2590000],[128,2820000],[130,3080000],[132,3350000],[134,3660000],[136,3990000],[138,4340000],[140,4730000],[142,5160000],[144,5630000],[148,6680000],[150,7280000]]
-export const xpCost=level=>Math.min(1e100,Math.round(200*Math.pow(1.05,Math.max(0,level-1))))
+export const previousXpCost=level=>Math.min(1e100,Math.round(200*Math.pow(1.05,Math.max(0,level-1))))
+export const xpCost=level=>level<=10?Math.round(previousXpCost(level)/2):previousXpCost(level)
 export const legacyXpCost=level=>Math.min(Number.MAX_SAFE_INTEGER,200+30*(Math.max(1,level)-1))
 export function referenceHP(level){
   const l=Math.max(1,level)
@@ -61,14 +62,18 @@ export function pacing(level){
   const quota=Math.max(minimum,Math.round(minutes*rate*.55))
   return {minutes,rate,quota,bossSeconds}
 }
-export const xpGap=(from,to)=>{
+const sumXP=(from,to,cost)=>{
   if(to<=from)return 0
   let total=0
-  for(let l=from;l<to;l++)total+=xpCost(l)
+  for(let l=from;l<to;l++)total+=cost(l)
   return total
 }
+export const xpGap=(from,to)=>sumXP(from,to,xpCost)
+// Reward amounts remain calibrated to the original curve. Lowering an XP threshold
+// must not silently lower the reward earned for the same enemy or objective.
+export const rewardXpGap=(from,to)=>sumXP(from,to,previousXpCost)
 export function mapRewards(level,next,hasBoss=true,stampShare=0){
-  const p=pacing(level),budget=xpGap(level,next),kills=Math.round(p.minutes*p.rate)
+  const p=pacing(level),budget=rewardXpGap(level,next),kills=Math.round(p.minutes*p.rate)
   const stamps=Math.floor(budget*stampShare)
   const firstBonus=hasBoss?Math.floor(budget*.05):0
   const xp=Math.max(1,Math.ceil((budget-stamps-firstBonus)/(kills+(hasBoss?8:0))))
@@ -86,6 +91,9 @@ export function restoreBalance(s){
     const was=s.balanceVersion===3?legacyXpCost(s.level):s.balanceVersion===2?oldXpCost(s.level):s.balanceVersion?previous(s.level):patrolScale(s.level)
     s.xp=Math.floor(Math.max(0,s.xp)/was*cost)
     s.balanceVersion=4
+  }else if(s.earlyXPVersion!==1&&s.level<=10){
+    s.xp=Math.floor(Math.max(0,s.xp)/previousXpCost(s.level)*cost)
   }
+  s.earlyXPVersion=1
   s.xp=Math.max(0,Math.min(s.xp,cost-1))
 }

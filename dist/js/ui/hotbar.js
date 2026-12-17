@@ -1,7 +1,7 @@
 import {basicEvolution} from '../combat/kujipen-combo-config.js'
 import {artPath} from '../core/asset-paths.js'
 import {compact} from '../core/numbers.js'
-import {items} from '../progression/supplies.js'
+import {items,recoveryLabel} from '../progression/supplies.js'
 import {mobility} from '../progression/classes.js'
 import {display,shortcutSlot,aliases} from './controls.js'
 import {spell,unlock} from '../progression/progression.js'
@@ -59,7 +59,7 @@ export class Hotbar{
         if(item){
           b.dataset.supply=slot
           b.className='supply '+(item.resource==='hp'?'food':'drink')
-          b.title=item.name+' ('+key+') · '+item.pct+'% '+item.resource.toUpperCase()
+          b.title=item.name+' ('+key+') · '+recoveryLabel(item)
           b.setAttribute('aria-label',b.title)
           b.innerHTML='<img alt="" src="'+artPath.consumable(item.pic)+'"><b></b><kbd>'+key+'</kbd>'
           continue
@@ -109,7 +109,7 @@ export class Hotbar{
         b.dataset.stack=id
         b.className='supply '+(item.resource==='hp'?'food':'drink')
         b.setAttribute('aria-label',item.name)
-        b.title=item.name+' · '+item.pct+'% '+item.resource.toUpperCase()
+        b.title=item.name+' · '+recoveryLabel(item)
         b.children[0].src=artPath.consumable(item.pic)
         b.children[1].textContent=''
       }

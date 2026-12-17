@@ -76,7 +76,7 @@ class LauncherTest(unittest.TestCase):
              patch("sys.argv", ["local_server.py", "--open", "--port", str(self.port)]):
             main()
             launch.assert_called_once_with(port=self.port, reuse=True)
-            browser.assert_called_once_with(f"http://localhost:{self.port}/")
+            browser.assert_called_once_with(f"http://localhost:{self.port}/launch.html")
         self.assertEqual(self.server.store.session, session)
 
     def test_other_installation_and_non_reuse_are_rejected(self):

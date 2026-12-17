@@ -4,7 +4,7 @@ import {profile} from '../progression/progression.js'
 import {classes,title,tiers,milestones,mobility,tier} from '../progression/classes.js'
 import {labels,secondary} from '../progression/gear.js'
 import {REGEN_INTERVAL,baseManaRate} from '../progression/regeneration.js'
-import {catalogue,items} from '../progression/supplies.js'
+import {catalogue,items,recoveryLabel} from '../progression/supplies.js'
 import {ap,sp,spell,unlock,attributes,skillSpendable} from '../progression/progression.js'
 import {skillArt} from './icons.js'
 import {display} from './controls.js'
@@ -100,12 +100,12 @@ export function inventory(g,map,market=false){
   const header='<div class="summary"><b>'+compact(s.hp)+' / '+compact(g.maxHP)+' HP</b><b>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</b></div>'+
     (shopping?'':'<div class="shopTabs"><button data-do="gear">Equipment · '+display(map.gear)+'</button></div>')
   const list=shopping?catalogue.filter(a=>a.resource===vendor):[...new Set([...s.slots,...Object.keys(s.stock).filter(id=>s.stock[id])])].map(id=>items[id])
-  const rows=list.map(({id,name,pic,level,resource,pct})=>{
+  const rows=list.map(({id,name,pic,level,resource})=>{
     const isFood=resource==='hp',count=s.stock[id],full=s[resource]>=(isFood?g.maxHP:g.maxMP)
     const locked=shopping&&s.level<level
     const buttons=(isFood?[0,2]:[1,3]).map(i=>'<button data-do="put:'+id+':'+i+'" aria-label="Assign '+name+' to '+key(i)+'" aria-pressed="'+(id===s.slots[i])+'">'+key(i)+'</button>').join('')
     return '<div class="row supplyRow"><img src="'+artPath.consumable(pic)+'" alt=""><div><h3>'+name+' × '+compact(count)+'</h3>'+
-      '<small>+'+pct+'% '+resource.toUpperCase()+(locked?' · Buy at Lv. '+level:'')+'</small>'+
+      '<small>+'+recoveryLabel(items[id])+(locked?' · Buy at Lv. '+level:'')+'</small>'+
       (count||s.slots.includes(id)?'<span class="bindItems">'+buttons+'</span>':'')+
       '</div>'+(count?'<button data-do="use:'+id+'" class="cast" '+(full?'disabled':'')+' aria-label="Use '+name+'">Use</button>':'')+(shopping?buy(id,name,locked):'')+'</div>'
   }).join('')

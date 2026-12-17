@@ -82,7 +82,7 @@ test('equipment window only lists equipped gear, exact shared detail pane and gr
 test('potions render real stack counts and mapped shortcuts, no quick sell; equipment UI confirmation flow',()=>{
   const g=fresh(),v=gearState(),item=add(g)
   gearInput(g,v,'bagTab','potions');const h=inventoryPanel(g,defaults,v)
-  assert.match(h,/Kaya Toast × 50/);assert.match(h,/Restores 20% HP/);assert.match(h,/data-do="put:f0:0"/);assert.doesNotMatch(h,/Quick sell/)
+  assert.match(h,/Kaya Toast × 50/);assert.match(h,/Restores 150 HP/);assert.match(h,/data-do="put:f0:0"/);assert.doesNotMatch(h,/Quick sell/)
   gearInput(g,v,'bagTab','equipment');gearInput(g,v,'quickOpen');gearInput(g,v,'quickPreview')
   assert.deepEqual(v.quickPreview.ids,[item.id]);assert.match(inventoryPanel(g,defaults,v),/Confirm permanent sale/)
   gearInput(g,v,'quickConfirm');assert.equal(findGear(g.s,item.id),undefined);assert.match(v.message,/Sold 1 item/)

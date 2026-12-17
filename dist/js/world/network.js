@@ -1,4 +1,4 @@
-import {xpGap,mobHP,bossHP,mapRewards} from '../progression/balance.js'
+import {rewardXpGap as xpGap,mobHP,bossHP,mapRewards} from '../progression/balance.js'
 import {stations} from './nel.js'
 import {circleAreas} from './circle.js'
 import {downtownAreas,downtownEndLevel} from './downtown-line.js'
@@ -193,7 +193,10 @@ for(const id of [...route,...campaign]){
   if(combat){
     const plan=mapRewards(z.level,end,!!z.boss,z.trail?0.15:0)
     z.mobXP=plan.xp;z.clearXP=plan.firstBonus;z.grindPlan=plan
-    if(z.boss)z.target=plan.quota
+    if(z.boss){
+      z.target=['coast','punggol','sengkang','buangkok'].includes(z.bg)?Math.ceil(plan.quota/2):plan.quota
+      if(z.target!==plan.quota)z.grindPlan={...plan,quota:z.target}
+    }
     if(z.trail)z.objectiveXP=plan.stamps
   }else if(z.trail){
     z.objectiveXP=xpGap(z.level,end)

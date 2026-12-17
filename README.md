@@ -1,3 +1,7 @@
+# PenPen RPG v34.5 — Early progression, portable saves and pause menu
+
+Lv1–10 EXP thresholds halved; four early boss kill quotas halved; Kaya Toast restores 150 HP. New pause navigation and JSON import/export. Local BAT opens a launch page; click Play to open a closable game tab. Stop the previous local server before applying the overlay and restart using the BAT. See `docs/HANDOVER_v34.5.md` and `docs/TEST_REPORT_v34.5.md`.
+
 # PenPen RPG v34.4 — Kujipen Chaos Execution, Entropy Rift and Event Horizon
 
 Approved ST material renderer, Entropy Rift and Event Horizon integrated. Apply over v34.3 or use the complete archive. See `docs/HANDOVER_v34.4.md` and `docs/TEST_REPORT_v34.4.md`.

@@ -64,7 +64,7 @@ test.skip('all original map IDs and safe/hostile layouts',()=>{
 test('new game, distinct quota, tutorial and level gates',()=>{
   const g=make()
   assert.equal(g.s.stage,coast);assert.equal(g.s.level,1)
-  assert.equal(g.threshold,200);assert.equal(g.enemies[0].hp,90)
+  assert.equal(g.threshold,100);assert.equal(g.enemies[0].hp,90)
   g.goHome();assert.equal(g.homeTimer,0)
   assert.equal(canRide(g.s,home),false)
   assert.match(lock(g.s,1),/Defeat/)
@@ -235,9 +235,9 @@ test('hub stamps are one-time rewards, no duplicate XP after reload',()=>{
   const g=make(),s=copy(g.s)
   Object.assign(s,blankStop(),{stage:home,level:10,stops:{[coast]:blankStop()}})
   const h=new Adventure(s)
-  stamps(h);assert.equal(h.s.level,12);assert.equal(h.s.xp,0)
-  stamps(h);assert.equal(h.s.xp,0)
-  const r=new Adventure(copy(h.s));stamps(r);assert.equal(r.s.level,12);assert.equal(r.s.xp,0)
+  stamps(h);assert.equal(h.s.level,12);assert.equal(h.s.xp,155)
+  stamps(h);assert.equal(h.s.xp,155)
+  const r=new Adventure(copy(h.s));stamps(r);assert.equal(r.s.level,12);assert.equal(r.s.xp,155)
 })
 test('Reborn resets boss and map flags but preserves character progression',()=>{
   const g=make();g.ensureLevel(152)

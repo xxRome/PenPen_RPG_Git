@@ -13,11 +13,12 @@ const drinks=[
 ]
 export const catalogue=[
   ...dishes.map((name,i)=>({id:'f'+i,name,pic:'f'+i,resource:'hp',
-    price:4+3*i,level:i<2?1:3*(i-1),pct:20+i*8})),
+    price:4+3*i,level:i<2?1:3*(i-1),...(i===0?{flat:150}:{pct:20+i*8})})),
   ...drinks.map(([name,pic],i)=>({id:'d'+i,name,pic:typeof pic==='string'?pic:'d'+pic,resource:'mp',
     price:3+2*i,level:Math.max(1,i*2-2),pct:8+i*4}))
 ]
 export const items=Object.fromEntries(catalogue.map(item=>[item.id,item]))
+export const recoveryLabel=item=>item.flat!=null?`${item.flat} ${item.resource.toUpperCase()}`:`${item.pct}% ${item.resource.toUpperCase()}`
 export const starter=['f0','d0','f1','d1']
 export const stockDefault={f0:50,d0:50,f1:10,d1:10}
 export function restoreBag(s){
@@ -35,10 +36,10 @@ export function restoreBag(s){
 export function consume(g,id){
   const s=g.s,item=items[id],p=g.player
   if(!item||!Object.hasOwn(items,id)||g.status!=='play')return false
-  const {resource,name,pct,pic}=item,max=resource==='hp'?g.maxHP:g.maxMP
+  const {resource,name,pct,pic,flat}=item,max=resource==='hp'?g.maxHP:g.maxMP
   if(!s.stock[id]){g.cue('Out of '+name+' · Open inventory');return false}
   if(s[resource]>=max){g.cue(resource.toUpperCase()+' already full');return false}
-  const gain=Math.min(max-s[resource],Math.ceil(max*pct/100))
+  const gain=Math.min(max-s[resource],flat??Math.ceil(max*pct/100))
   s.stock[id]--
   if(resource==='hp')g.heal(gain)
   else{s.mp+=gain;g.float(p.x,p.y-130,'+'+compact(Math.ceil(gain))+' MP','#94eaff')}

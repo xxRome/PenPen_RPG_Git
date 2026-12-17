@@ -3,6 +3,7 @@ import {artPath} from './asset-paths.js'
 import {trainingSettings,trainingPanel,runTraining,boardPanel} from '../world/home.js'
 import {openDiskSave} from '../save/disk-save.js'
 import {SaveActions} from '../save/save-actions.js'
+import {MAX_SAVE_BYTES,portableSave,parsePortableSave,downloadPortableSave} from '../save/portable-save.js'
 import {playCast} from '../audio/cast-audio.js'
 import {compact} from './numbers.js'
 import {gearPanel,gearStore,gearInput,gearState,inventoryPanel} from '../ui/gear-panel.js'
@@ -78,18 +79,22 @@ async function readSave(){
     if(stored&&stored.gearBalanceVersion!==1){
       try{if(!localStorage.getItem(storageKey+'.backup-v32.3'))localStorage.setItem(storageKey+'.backup-v32.3',raw)}catch{}
     }
+    if(stored&&stored.earlyXPVersion!==1){
+      try{if(!localStorage.getItem(storageKey+'.backup-v34.4'))localStorage.setItem(storageKey+'.backup-v34.4',raw)}catch{}
+    }
     return stored
   }catch{return null}
 }
 const saveActions=new SaveActions(persistSave)
 function save(){return saveActions.auto()}
-async function persistSave(confirm=false){
+async function persistSave(confirm=false,imported=null){
   if(!g)return false
+  const snapshot=imported??{format:1,game:g.s,preferences:{keys:map,quick:JSON.parse(writeQuick(quick)),sound}}
   if(diskSave){
     const request=++saveRequest
     dirty=false
     try{
-      await diskSave.write({format:1,game:g.s,preferences:{keys:map,quick:JSON.parse(writeQuick(quick)),sound}},confirm)
+      await diskSave.write(snapshot,confirm,!!imported)
       if(request===saveRequest)canSave=true
       return true
     }catch(err){
@@ -103,14 +108,21 @@ async function persistSave(confirm=false){
   }
   try{
     if(confirm){
-      localStorage.setItem(controlKey,JSON.stringify(map))
-      localStorage.setItem(quickKey,writeQuick(quick))
-      localStorage.setItem(storageKey+'.sound',sound?'on':'off')
+      if(imported)localStorage.setItem(storageKey+'.backup-import',JSON.stringify(portableSave(g.s,map,quick,sound)))
+      localStorage.setItem(controlKey,JSON.stringify(snapshot.preferences.keys))
+      localStorage.setItem(quickKey,JSON.stringify(snapshot.preferences.quick))
+      localStorage.setItem(storageKey+'.sound',snapshot.preferences.sound?'on':'off')
     }
-    localStorage.setItem(storageKey,JSON.stringify(g.s))
+    localStorage.setItem(storageKey,JSON.stringify(snapshot.game))
     dirty=false;canSave=true
     return true
-  }catch{canSave=false;dirty=true;return false}
+  }catch{
+    if(imported){
+      // The game key is written last. Restore original preferences if an import failed.
+      try{localStorage.setItem(controlKey,JSON.stringify(map));localStorage.setItem(quickKey,writeQuick(quick));localStorage.setItem(storageKey+'.sound',sound?'on':'off')}catch{}
+    }
+    canSave=false;dirty=true;return false
+  }
 }
 
 const sfx={
@@ -347,12 +359,16 @@ function openMenu(kind,{autosave=true,notice=''}={}){
   }else if(kind==='gear'){
     show('Equipment',gearPanel(g,workshop))
   }else if(kind==='pause'){
-    show('PenPen Quest','<h3>Singapore &nbsp; · &nbsp; '+g.zone.name+'</h3>'+
-      '<p>Begin at Punggol Coast. Travel right, defeat bosses and meet the next station level. Reach Hougang Village to unlock home services; continue to HarbourFront at Lv. 50. Stand on a portal and press '+display(map.interact)+' or tap Interact. Tap your location for the route map.</p>'+
-      '<div class="menu">'+action('resume','Resume',true)+action('classes','Family')+action('bag','Inventory')+action('gear','Equipment')+action('stats','Stats')+action('skills','Skills')+action('map','Route map')+
-      (g.zone.home?action('home','Home services'):'')+action('guide','Controls')+action('sound','Sound '+(sound?'on':'off'))+(g.canReborn?action('again','Reborn'):'<button disabled>Reborn · '+g.visited+' / '+stages.filter(Boolean).length+'</button>')+action('reset','New game')+'</div>'+saveButtons+
-      '<p class="fine">Visit all '+stages.filter(Boolean).length+' available maps and clear all '+stages.filter(z=>z.campaign&&z.boss).length+' CCL/DTL bosses at Lv'+Math.max(...stages.filter(Boolean).map(z=>z.milestone??z.level))+' or above to unlock Reborn. Your level and equipment carry over.</p><p class="fine"><a href="field-guide.html" target="_blank" rel="noopener">Field guide · Classes, equipment and drop rates ↗</a></p>'+
-      '<p class="fine">'+(diskSave?(canSave?'Progress saves automatically in savefile/penpen-save.json.':'Disk save failed. Check the local server console; keep this page open.'):canSave?'Progress saves automatically in this browser.':'Browser storage is unavailable. Progress lasts until you close this page.')+'</p>')
+    const nav=(id,label,art,detail)=>'<button data-do="'+id+'" class="pauseNav">'+icon(art)+'<span><strong>'+label+'</strong><small>'+detail+'</small></span></button>'
+    show('Paused','<div class="pauseSummary"><strong>'+g.hero.name+' · Lv. '+compact(s.level)+'</strong><span>'+g.zone.name+' · Round '+compact(s.round)+'</span></div>'+
+      '<div class="menu pauseResume">'+action('resume','Resume game',true)+'</div><h3 class="pauseHeading">Adventure</h3><div class="pauseGrid">'+
+      nav('classes','Family','people','Switch PenPen')+nav('skills','Skills','bolt','Learn & upgrade')+nav('stats','Stats','chart','Allocate AP')+nav('bag','Inventory','bag','Items & supplies')+nav('gear','Equipment','jacket','Equip & enhance')+nav('map','Route map','map','Explore & travel')+
+      (g.zone.home?nav('home','Home services','heart','Rest & train'):'')+'</div>'+ 
+      '<h3 class="pauseHeading">Settings &amp; progress</h3><div class="menu pauseSecondary">'+action('guide','Controls')+action('sound','Sound: '+(sound?'On':'Off'))+(g.canReborn?action('again','Reborn'):'')+'</div>'+
+      '<div class="menu pauseSave">'+action('saveGame','Save Game')+action('saveQuit','Save &amp; Quit')+'</div><div class="menu pausePortable">'+action('exportSave','Export JSON')+action('importSave','Import JSON')+'<input id="saveFileInput" type="file" accept=".json,application/json" hidden></div>'+
+      (notice?'<p role="status" class="fine">'+notice+'</p>':'')+
+      '<p class="fine">'+(diskSave?(canSave?'Auto-save: savefile/penpen-save.json':'Disk save unavailable. Check the local server.'):canSave?'Auto-save: this browser':'Browser storage unavailable.')+'. Export a JSON backup to move your progress between devices.</p>'+
+      '<div class="pauseFooter"><a href="field-guide.html" target="_blank" rel="noopener">Field guide ↗</a><button data-do="reset" class="pauseNew">New game</button></div>')
   }else if(kind==='guide'){
     show('Controls',bindingsPanel(s,map,waiting,heroes,quick[s.id]))
   }else if(kind==='stats'){
@@ -399,6 +415,7 @@ function resetPage(step){
 }
 sheet.onchange=e=>{
   if(mapLoading||saveActions.blocked)return
+  if(e.target.id==='saveFileInput'){const file=e.target.files?.[0];if(file)void importSaveFile(file);return}
   const trainingKey=e.target.dataset.training
   if(trainingKey&&Object.hasOwn(training,trainingKey)){
     training[trainingKey]=['level','count','duration'].includes(trainingKey)?Number(e.target.value):e.target.value
@@ -437,6 +454,40 @@ function previewSkill(slot,level,id=g.s.id,dir=1){
     '<button aria-label="Reverse direction" '+action(slot,level,id,-dir)+'>Face '+(dir===1?'left':'right')+'</button></div></div>')
   preview=playPreview($('demo'),view.art,id,slot,level,dir)
 }
+async function importSaveFile(file){
+  if(saveActions.blocked||menu!=='pause')return
+  clearInputs();saveActions.busy=true
+  let notice='',loaded=false
+  try{
+    if(file.size>MAX_SAVE_BYTES)throw Error('Save file is too large.')
+    const imported=parsePortableSave(await file.text(),portableSave(g.s,map,quick,sound).preferences)
+    const next=imported.candidate.s
+    if(!window.confirm('Import '+heroes[next.id].name+' · Lv. '+next.level+'? This will replace your current adventure. Your current save will be backed up.')){
+      notice='Import cancelled.';return
+    }
+    // Confirm the current save first, then persist the candidate before swapping the live game.
+    if(!await persistSave(true))throw Error('Could not back up current progress. Import cancelled.')
+    const snapshot=portableSave(next,imported.keys,imported.quick,imported.sound)
+    if(!await persistSave(true,snapshot))throw Error('Could not save imported progress. Current adventure retained.')
+    g=imported.candidate;g.emit=onEvent
+    map=imported.keys;quick=imported.quick;sound=imported.sound
+    workshop=gearState();training=trainingSettings();trainingResult=null
+    preview=null;waiting=null;uiId=null;uiZone=null;uiLine=null;pendingMenu=null
+    syncKeys();view.reset=true;loaded=true;notice='Save imported successfully.'
+  }catch(err){
+    // Only authored messages are shown; never insert arbitrary file content as HTML.
+    console.error('Import failed:',err)
+    notice='Import failed. '+(['Save file is too large.','Invalid JSON save file.','Invalid PenPen RPG save.','Unsupported save format.','Invalid or unsupported game save. Expected a version 5 save.','Invalid save preferences.','This save could not be restored.','Could not back up current progress. Import cancelled.','Could not save imported progress. Current adventure retained.'].includes(err.message)?err.message:'Could not read the save file.')
+  }finally{
+    saveActions.busy=false
+    if(loaded){
+      pendingMenu=g.status==='play'?'pause':g.status
+      prepareMap(g.s.stage)
+      if(!mapLoading){const next=pendingMenu;pendingMenu=null;view.frame(g,0);ui();openMenu(next,{autosave:false,notice})}
+      else cue('Save imported successfully.')
+    }else openMenu('pause',{autosave:false,notice})
+  }
+}
 async function manualSave(quit){
   if(saveActions.blocked)return
   const previous=menu
@@ -448,8 +499,8 @@ async function manualSave(quit){
     menu='quit';preview=null;waiting=null
     $('hud').inert=true
     show('Game saved','<p role="status">'+(diskSave?
-      'Progress saved to savefile/penpen-save.json. You can safely close this tab. The local server remains running.':
-      'Progress saved in this browser. Closing all private browsing windows may erase browser saves.')+
+      'Progress saved to savefile/penpen-save.json. You can safely close this tab if it stays open. The local server remains running.':
+      'Progress saved in this browser. Closing all private browsing windows may erase browser saves. If the browser blocks automatic closing, close this tab manually.')+
       '</p><div class="menu">'+action('playAgain','Play again',true)+action('closeTab','Close tab')+'</div>',true)
     // Ordinary browser tabs may refuse script-initiated closing; the locked
     // confirmation screen is the fallback, with simulation and saves stopped.
@@ -472,6 +523,8 @@ sheet.onclick=e=>{
   }
   play('ui')
   if(act==='saveGame'||act==='saveQuit'){void manualSave(act==='saveQuit');return}
+  if(act==='exportSave'){try{downloadPortableSave(portableSave(g.s,map,quick,sound));cue('JSON save exported')}catch{openMenu('pause',{autosave:false,notice:'Export failed. Try again.'})}return}
+  if(act==='importSave'){const input=$('saveFileInput');input.value='';input.click();return}
   if(act==='resume'||act==='cancel'){closeMenu()}
   else if(act==='restHome'){g.restHome();ui();openMenu('home')}
   else if(act==='trainingRun'&&g.zone.home){trainingResult=runTraining(g.s,training);openMenu('training')}

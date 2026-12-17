@@ -199,6 +199,13 @@ class SaveStore:
                             and request["save"]["game"].get("gearBalanceVersion") == 1
                             and not gear_balance_backup.exists()):
                         atomic_write(gear_balance_backup, previous)
+                    early_backup = self.directory / "penpen-save.pre-v34.5.json"
+                    if (old_save and old_save["game"].get("earlyXPVersion") != 1
+                            and request["save"]["game"].get("earlyXPVersion") == 1
+                            and not early_backup.exists()):
+                        atomic_write(early_backup, previous)
+                    if request.get("importBackup") is True:
+                        atomic_write(self.directory / "penpen-save.pre-import.json", previous)
                     atomic_write(self.backup, previous)
                 atomic_write(self.path, raw)
             self.sequence = seq
@@ -424,13 +431,13 @@ def main():
         url = "http://localhost:" + str(args.port) + "/"
         print("PenPen RPG is already running. Opening:", url, flush=True)
         if args.open:
-            webbrowser.open(url)
+            webbrowser.open(url + "launch.html")
         return
     with server:
         url = "http://localhost:" + str(server.server_address[1]) + "/"
         print("Play:", url, "\nSave folder:", server.store.directory, "\nCtrl+C to stop.", flush=True)
         if args.open:
-            threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
+            threading.Thread(target=webbrowser.open, args=(url + "launch.html",), daemon=True).start()
         try:
             server.serve_forever()
         except KeyboardInterrupt:

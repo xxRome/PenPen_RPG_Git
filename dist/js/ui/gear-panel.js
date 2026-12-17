@@ -2,7 +2,7 @@ import {artPath} from '../core/asset-paths.js'
 import {compact} from '../core/numbers.js'
 import {pityLimit,pienRate} from '../progression/loot.js'
 import {heroes} from '../core/data.js'
-import {items} from '../progression/supplies.js'
+import {items,recoveryLabel} from '../progression/supplies.js'
 import {display} from './controls.js'
 import {title} from '../progression/classes.js'
 import {slots,labels,qualities,artKey,itemName,baseStats,itemStats,statBreakdown,quickSellQuote,quickSellProtected,starBonus,price,sellPrice,shop,sellsGear,findGear,references,eligible,
@@ -137,7 +137,7 @@ export function inventoryPanel(g,map,v){
     if(o){
       const isFood=o.resource==='hp',full=s[o.resource]>=(isFood?g.maxHP:g.maxMP),n=s.stock[o.id]
       detail='<div class="summary"><b>'+compact(s.hp)+' / '+compact(g.maxHP)+' HP</b><b>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</b></div><div class="focusGear"><img width="58" height="58" src="'+artPath.consumable(o.pic)+'" alt=""><div><h3>'+o.name+'</h3><small>Quantity: '+compact(n)+' · '+(isFood?'HP food':'MP drink')+'</small></div></div>'+
-        '<p>Restores '+o.pct+'% '+o.resource.toUpperCase()+'</p><p>Available at Lv. '+o.level+'</p><h3>Assign shortcut</h3><div class="gearButtons">'+(isFood?[0,2]:[1,3]).map(i=>'<button data-do="put:'+o.id+':'+i+'" aria-pressed="'+(s.slots[i]===o.id)+'" '+(!n&&!s.slots.includes(o.id)?'disabled':'')+'>'+display(map['potion'+i])+'</button>').join('')+'</div><div class="gearButtons"><button data-do="use:'+o.id+'" '+(!n||full?'disabled':'')+'>Use</button></div>'
+        '<p>Restores '+recoveryLabel(o)+'</p><p>Available at Lv. '+o.level+'</p><h3>Assign shortcut</h3><div class="gearButtons">'+(isFood?[0,2]:[1,3]).map(i=>'<button data-do="put:'+o.id+':'+i+'" aria-pressed="'+(s.slots[i]===o.id)+'" '+(!n&&!s.slots.includes(o.id)?'disabled':'')+'>'+display(map['potion'+i])+'</button>').join('')+'</div><div class="gearButtons"><button data-do="use:'+o.id+'" '+(!n||full?'disabled':'')+'>Use</button></div>'
     }else detail='<p>No supplies.</p>'
   }else{
     const list=s.gear.filter(i=>v.filter==='all'||v.filter==='usable'&&eligible(s,i)||String(i.slot)===v.filter)

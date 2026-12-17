@@ -6,6 +6,7 @@ import {stages,activeMapIds} from '../dist/js/world/network.js'
 import {layout,dice} from '../dist/js/core/data.js'
 import {Adventure} from '../dist/js/core/game.js'
 import {blankStop} from '../dist/js/world/journey.js'
+import {pacing} from '../dist/js/progression/balance.js'
 const baseline=JSON.parse(readFileSync(new URL('../docs/MOB_DENSITY_BASELINE_v33.json',import.meta.url)))
 const hash=o=>createHash('sha256').update(JSON.stringify(o)).digest('hex')
 const expected=new Map([[9,23],[3,33],[2,44],[8,23]])
@@ -18,7 +19,8 @@ test('four requested populations rounded once; all other map data and all terrai
   assert.equal(activeMapIds.length,59)
   for(const id of activeMapIds){
     const {spawns,...terrain}=layout(id),old=baseline[id]
-    assert.equal(hash(stages[id]),old.zone,stages[id].name)
+    const z=stages[id],prior=expected.has(id)?{...z,target:pacing(z.level).quota,grindPlan:{...z.grindPlan,quota:pacing(z.level).quota}}:z
+    assert.equal(hash(prior),old.zone,z.name)
     assert.equal(hash(terrain),old.terrain,stages[id].name)
     if(!expected.has(id)){assert.equal(hash(spawns),old.spawns,stages[id].name);continue}
     assert.equal(spawns.length,expected.get(id))

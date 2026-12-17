@@ -1,7 +1,7 @@
 import {artPath} from '../core/asset-paths.js'
 import {compact} from '../core/numbers.js'
 import {skillArt} from './icons.js'
-import {items} from '../progression/supplies.js'
+import {items,recoveryLabel} from '../progression/supplies.js'
 import {spell,unlock} from '../progression/progression.js'
 
 export const defaults={
@@ -85,7 +85,7 @@ function quickPanel(s,map,pair){
     }).join('')
     const supplies=extra?['hp','mp'].map(stat=>'<optgroup label="'+(stat==='hp'?'Food · HP':'Drinks · MP')+'">'+
       Object.values(items).filter(item=>item.resource===stat).map(item=>
-        option(item.id,item.name+' · '+item.pct+'% × '+compact(s.stock[item.id]))).join('')+'</optgroup>').join(''):''
+        option(item.id,item.name+' · '+recoveryLabel(item)+' × '+compact(s.stock[item.id]))).join('')+'</optgroup>').join(''):''
     const label=extra?display(map[aliases[i-2]])+' · Shortcut':'Touch skill '+(i+1)
     const art=target==='empty'?'<span class="blankIcon"></span>':items[target]?
       '<img class="supplyIcon" src="'+artPath.consumable(items[target].pic)+'" alt="">':skillArt(s.id,target)

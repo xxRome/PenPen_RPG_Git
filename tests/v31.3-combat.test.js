@@ -49,7 +49,7 @@ test('55 unaffected v31.2 layouts and all artwork unchanged',()=>{
  for(const f of files.filter(x=>x.path.startsWith('dist/assets/')||x.path==='Play PenPen RPG.bat'))assert.equal(hash(f.path),f.sha256,f.path)
 })
 test('exponential XP, increasing grinding time, calibrated map budget and round scaling',()=>{
- assert.equal(xpCost(1),200);assert.equal(xpCost(2),210)
+ assert.equal(xpCost(1),100);assert.equal(xpCost(2),105)
  assert.equal(xpGap(150,152),588829)
  assert.equal(pacing(1).minutes,2);assert.equal(pacing(49).minutes,2);assert.equal(pacing(50).minutes,2.5);assert.equal(pacing(150).minutes,7)
  for(const id of [...route,...campaign]){

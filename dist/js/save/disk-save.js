@@ -16,8 +16,8 @@ export async function openDiskSave(){
   let sequence=0
   return {
     stored:data.save,
-    async write(save,confirm=false){
-      const body=JSON.stringify({session:data.session,sequence:++sequence,save})
+    async write(save,confirm=false,importBackup=false){
+      const body=JSON.stringify({session:data.session,sequence:++sequence,save,...(importBackup?{importBackup:true}:{})})
       // Small writes can finish after a page is closed; larger ones use
       // normal requests. The server rejects stale/out-of-order snapshots.
       const controller=confirm?new AbortController():null
