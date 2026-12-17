@@ -47,6 +47,7 @@ test('all active attack casts keep their scheduled hits and use short tails exce
  for(let id=0;id<9;id++)for(const slot of [0,1,2,5]){
   if(id===2&&[0,1,2,5].includes(slot))continue // replaced by reference-specific timing tests
   const g=rehearsal(id,slot,150),f=g.visuals.at(-1),h=spell(g.s,slot)
+  if(id===3){const a=g.acoustic.effects.at(-1);assert.equal(a.lines,h.lines);assert.equal(a.times.length,h.lines);assert.ok(a.life>=a.finalAt);const before=g.enemies.reduce((n,m)=>n+m.hp,0);for(let i=0;i<Math.ceil(a.life*120);i++)g.step(1/120,{});assert.ok(g.enemies.reduce((n,m)=>n+m.hp,0)<before);continue}
   assert.ok(f&&f.lines<=12)
   const last=f.delay+(h.lines-1)*h.tick
   if(slot===5)assert.ok(f.duration-last>=.679)

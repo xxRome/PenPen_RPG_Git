@@ -32,7 +32,7 @@ test('ST locks onto one target even when several enemies overlap',()=>{
  for(let id=0;id<9;id++){
   const g=rehearsal(id,1,150);if(id===2)g.chaosExecution.reset();const m=g.enemies[0];g.events=[];g.visuals=[];g.player.attack=0;g.skillCD[1]=0;g.s.mp=g.maxMP
   m.hp=m.max=1e10;g.enemies=[m,{...m,id:1,x:m.x+1},{...m,id:2,x:m.x+2}];g.special(1)
-  if(id===2)assert.equal(g.chaosExecution.active.targetRef,m);else assert.equal(g.visuals.at(-1).targets.length,1)
+  if(id===2)assert.equal(g.chaosExecution.active.targetRef,m);else if(id===3)assert.equal(g.acoustic.effects.at(-1).focus,m);else assert.equal(g.visuals.at(-1).targets.length,1)
   const h=spell(g.s,1);for(let i=0;i<Math.ceil(h.recovery*120)+1;i++)g.step(1/120,{})
   assert.equal(g.enemies.filter(x=>x.hp<1e10).length,1)
  }

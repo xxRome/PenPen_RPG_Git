@@ -1,3 +1,7 @@
+# PenPen RPG v35.0 — Scoopen skill redesign
+
+All eight Scoopen skills follow the supplied approved HTML implementation: Sound Check, Sonic Resonance, Perfect Frequency, Bass Drop, Presto, Blue Refrain, Supersonic Concert and Bass Boost. The exact extracted renderer/controller source is adapted to production; the three original PNG material textures are shared and preloaded. Kujipen and the remaining classes, saves, maps, mobile HUD and hosting are preserved. Apply over v34.7. See `docs/HANDOVER_v35.0.md` and `docs/TEST_REPORT_v35.0.md`.
+
 # PenPen RPG v34.7 — Compact mobile HUD
 
 Smaller top panels aligned 4 CSS px from the safe top edge; quest uses the central top gap on wide compact landscape screens. The mobile hotbar hides duplicates of the primary attack, mobility and currently assigned side skills, plus empty extra shortcuts. Assigned extra slots remain visible and wrap as needed. Desktop retains all 14 slots. Apply over v34.6.1. See `docs/HANDOVER_v34.7.md` and `docs/TEST_REPORT_v34.7.md`.

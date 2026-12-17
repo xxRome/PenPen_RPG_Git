@@ -1,3 +1,4 @@
+import {SCOOP_SKILLS,acousticTier,acousticName,acousticBasicSteps} from '../combat/scoopen-config.js'
 import {areaTier,areaWeights,areaTimes,PURSUIT_TIERS,pursuitTier,pursuitDuration,chaosTier,LOCKS,POWER,SPACING,ROMAN} from '../combat/kujipen-special-config.js'
 import {compact} from '../core/numbers.js'
 import {restoreBalance,referenceAttack} from './balance.js'
@@ -269,7 +270,7 @@ export function spell(s,slot){
   if(move?.stat){
     const value=move.base+move.step*step,duration=Math.round((12+step*2)*(1+bonus)*10)/10
     const cooldown=Math.round([0,0,0,24,28][slot]*(1-stats.cdr/100)*100)/100
-    return {...info,value,duration,cooldown,delay:recovery*.30,note:'+'+value+'% '+buffLabels[move.stat]+' for '+compact(duration)+'s.'+(['regen','mana'].includes(move.stat)?' Recovery is applied every 3s.':''),range:148,lines:1,targets:0,power:0}
+    return {...info,...(id===3&&slot===3&&r?{name:'Presto '+['I','II','III'][step]}:{}),value,duration,cooldown,delay:recovery*.30,note:'+'+value+'% '+buffLabels[move.stat]+' for '+compact(duration)+'s.'+(id===3&&slot===3?' Doubles the total pre-buff speed multiplier, capped at +300%.':'')+(['regen','mana'].includes(move.stat)?' Recovery is applied every 3s.':''),range:148,lines:1,targets:0,power:0}
   }
   const {lines,targets,interval,budget:baseBudget}=rangedBudget(id,slot,s.level)
   const budget=baseBudget*(1+bonus),area=slot===5
@@ -282,6 +283,11 @@ export function spell(s,slot){
   if(id===2&&slot===0&&r){const t=pursuitTier(s.level),duration=pursuitDuration(t,recovery),base=pursuitDuration(t,baseInterval);return {...info,name:'Void Reaver '+ROMAN.concat('VI')[PURSUIT_TIERS.indexOf(t)],note:'Dash through enemies and return to the starting point. Higher tiers split hits between the outward and return passes.',lines:t.lines,targets:t.targets,range:t.range,power:budget,percent:budget/t.lines,weights:Array(t.lines).fill(1),weightSum:t.lines,baseInterval:base,recovery:duration,cooldown:0,delay:duration*.16,tick:(duration*.89-duration*.16)/Math.max(1,t.lines-1)}}
   if(id===2&&slot===1&&r){const t=chaosTier(s.level),comboSteps=t.lines.map((lines,i)=>({step:i+1,lines,targets:1,range:t.range,percent:budget*POWER[i]*(1+t.index*.12)/lines,baseDelay:LOCKS[i],recovery:LOCKS[i],delay:.022,tick:SPACING[i]}));return {...info,name:'Chaos Execution '+t.roman,note:'Four-stage execution chain against one locked enemy; hold V to repeat. Resets after 1.2s. 14 MP per stage.',mp:14,combo:{...t,steps:4,targets:1},comboSteps,lines:t.lines[0],targets:1,range:t.range,power:budget,percent:comboSteps[0].percent,baseInterval:LOCKS[0],recovery:LOCKS[0],cooldown:0,delay:.022,tick:SPACING[0],weights:Array(t.lines[0]).fill(1),weightSum:t.lines[0]}}
   if(id===2&&r&&(slot===2||slot===5)){const t=areaTier(s.level,slot),weights=areaWeights(slot,t.lines),weightSum=weights.reduce((a,b)=>a+b,0),hitTimes=areaTimes(slot,t);return {...info,name:(slot===2?'Entropy Rift ':'Event Horizon ')+ROMAN[t.i],note:slot===2?'Curved sweeps tear through enemies across nearby platforms.':'A singularity compresses and erupts, striking enemies on both sides.',lines:t.lines,targets:t.targets,range:t.range,power:budget,percent:budget/t.lines,weights,weightSum,baseInterval:t.lock+.012,recovery:t.lock+.012,cooldown:slot===2?3:45,delay:hitTimes[0],tick:(hitTimes.at(-1)-hitTimes[0])/(t.lines-1),hitTimes}}
+  if(id===3&&SCOOP_SKILLS[slot]){
+    const info2={...info,name:acousticName(s.level,slot),note:SCOOP_SKILLS[slot].desc,lines,targets,range,power:budget,percent:budget/lines,weights,weightSum,cooldown,tick,delay}
+    if(basic){const comboSteps=acousticBasicSteps(s.level,info2);return {...info2,combo:{steps:comboSteps.length,range},comboSteps}}
+    return info2
+  }
   const combo=id===2&&basic?basicEvolution(s.level):null
   // Legacy budget/clock fields are the approved preview's reference inputs,
   // not a claim about a single combo step. UI and actual Z use combo metadata.
@@ -298,4 +304,4 @@ export function buffValue(s,stat){
   }
   return 0
 }
-export const attackSpeed=(s,stats)=>Math.min(300,stats.speed+buffValue(s,'speed'))
+export const attackSpeed=(s,stats)=>Math.min(300,s.id===3&&s.boosts[0]>0?100+2*stats.speed:stats.speed+buffValue(s,'speed'))

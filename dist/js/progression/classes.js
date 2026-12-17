@@ -19,7 +19,7 @@ export const title=(s,id=s.id)=>classes[id].names[tier(s.level)]
 export const milestones=['Basic attack','First MT, mobility, basic II and +4% attack speed','Second buff, stronger MT and +5 pp critical rate','Ultimate, +6% speed and +8 pp critical damage','Continued combat training','Advanced combat training']
 export const motionNotes=[
   'Leap back and loose a piercing banana arrow.','Blast back and up, hitting nearby enemies.',
-  'Blink horizontally twice within two seconds.','Ride a bass wave up and forward.',
+  'Blink horizontally twice within two seconds.','Blast a subwoofer downward to launch up and forward.',
   'Warp to a ledge with Up or Down, or blink horizontally.','Warp to a ledge with Up or Down, or blink horizontally.',
   'Rush forward and push regular enemies.','Dash from the ground, cutting through foes. Push regular enemies and gain 0.6s immunity.',
   'Drift forward in mid-air, leaving psychic afterimages.'
@@ -28,7 +28,8 @@ export function mobility(s){
   const t=tier(s.level),role=classes[s.id].role
   if(s.id===2){const i=Math.max(0,voidTier(s.level)),t=VOIDSTEP_TIERS[i],factor=[.45,.60,.75][i];return {name:'Voidstep '+['I','II','III'][i],note:'Two instant horizontal blinks; second press within 2s. 0.5s cooldown after the second blink or expiry. Works on ground and in mid-air.',cost:8,distance:t[1],secondDistance:t[2],cooldown:.5,ready:s.level>=10,role,baseInterval:0,damage:factor,targets:[4,6,8][i],comboSteps:[factor,factor*1.15]}}
   return {name:classes[s.id].mobility,note:motionNotes[s.id],cost:8,
-    distance:({Mage:245,Warrior:252,Ranged:176,Thief:360,Psychic:360,Special:222})[role]+14*Math.max(0,t-1),
+    distance:role==='Special'?222+[0,0,22,40,62,88][t]:({Mage:245,Warrior:252,Ranged:176,Thief:360,Psychic:360})[role]+14*Math.max(0,t-1),
+    ...(role==='Special'?{rise:825+[0,0,24,44,70,96][t]}:{}),
     cooldown:1,ready:t>0,role,
     // Shared with motion.js; null target limit means all enemies in reach.
     baseInterval:role==='Mage'?0:role==='Warrior'?.31:.35,

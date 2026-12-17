@@ -82,7 +82,7 @@ export class Hotbar{
   update(g,map,pair){
     const {s}=g
     if(this.id!==s.id||this.level!==s.level)this.sync(g,map,pair)
-    const comboText=s.id===2?`${g.twinFang.current}/${basicEvolution(s.level).steps}`:''
+    const comboText=s.id===2?`${g.twinFang.current}/${basicEvolution(s.level).steps}`:s.id===3?`${g.acoustic.basicStage}/${g.acoustic.basicCount}`:''
     for(const counter of this.combo)if(counter.textContent!==comboText)counter.textContent=comboText
     const motion=s.level<10?'Lv. 10':s.motionCD>0?String(Math.ceil(s.motionCD)):s.id===2?`${g.voidstep.step}/2`:''
     for(const b of this.mobility){

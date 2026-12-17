@@ -10,7 +10,7 @@ export const heroes = [
   {name:'Kujipen', role:'Bandit', color:'#c498ff', icon:'bolt', width:68, speed:415, power:27, rate:0.48, reach:192,
    basic:'Chain banana stabs, downward and rising slashes, and an overhead cleave. Pause 0.55 seconds after recovery to reset.'},
   {name:'Scoopen', role:'Acoustic', color:'#fd9ac6', icon:'phones', width:89, speed:330, power:49, rate:0.76, reach:410,
-   basic:'Play piercing notes from your music lesson. Every third beat erases incoming shots.'},
+   basic:'Ricochet a minim, launch paired quavers, and from Lv30 fire a speaker soundwave.'},
   {name:'Penman', role:'Healer', color:'#ade1ff', icon:'bed', width:132, speed:304, power:50, rate:0.96, reach:410,
    basic:'Throw a cushion, a pillow, then a bed that heals 2% HP on hit.'},
   {name:'Pendy', role:'Ribbon Mage', color:'#ff8db0', icon:'bow', width:122, speed:335, power:48, rate:0.86, reach:430,

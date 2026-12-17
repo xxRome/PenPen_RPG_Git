@@ -20,10 +20,10 @@ function setup(id,level,count=35,dir=1){
 }
 test('all nine skill panels show complete consistent metrics including locked skills, buffs, mobility and correct combo step count',()=>{
  for(const level of [1,10,20,150])for(let id=0;id<9;id++){
-  const g=fresh(id,level),html=skillsPanel(g,defaults),rows=id===2?11+spell(g.s,6).combo.steps:8
+  const g=fresh(id,level),html=skillsPanel(g,defaults),rows=id===2?11+spell(g.s,6).combo.steps:id===3?7+spell(g.s,6).combo.steps:8
   for(const field of fields)assert.equal(html.split(field+'</dt>').length-1,rows,`${id}/${level}/${field}`)
   assert.equal(html.split('class="skillDescription"').length-1,8)
-  assert.equal(html.split('class="comboStep"').length-1,id===2?spell(g.s,6).combo.steps+6:0)
+  assert.equal(html.split('class="comboStep"').length-1,id===2?spell(g.s,6).combo.steps+6:id===3?spell(g.s,6).combo.steps:0)
   assert.equal(html.split('class="skillCooldown"').length-1,5)
   assert.ok(!html.includes('NaN')&&!html.includes('undefined')&&!html.includes('Infinity'))
   if(level===1)assert.match(html,/Unlock-level stats/)

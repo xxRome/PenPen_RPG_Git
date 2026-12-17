@@ -68,7 +68,7 @@ export function skillsPanel(g,map){
     const h=spell(locked?{...s,level:unlock(i),boosts:[0,0]}:s,i)
     const tile='<button class="tile previewSkill" aria-label="Preview '+h.name+'" data-do="preview:'+i+':'+Math.max(s.level,unlock(i))+'">'+skillArt(s.id,i)+'</button>'
     const heading='<div class="skilltitle"><kbd>'+display(map[active?'skill'+i:'attack'])+'</kbd> <b class="kind">'+h.type+'</b> '+h.name+'</div>'
-    const description=h.combo&&i===6?'Chain banana stabs, downward and rising slashes, and an overhead cleave as combos unlock. Resets 550ms after recovery.':h.note
+    const description=s.id===2&&h.combo&&i===6?'Chain banana stabs, downward and rising slashes, and an overhead cleave as combos unlock. Resets 550ms after recovery.':h.note
     const body=heading+'<small class="skillDescription">'+description+'</small>'+(locked?'<small>Unlocks at Lv. '+unlock(i)+' · Unlock-level stats</small>':'')+skillDetails(h)+(active?'<small>'+h.mp+' MP</small>':'')
     if(locked)return '<div class="locked">'+tile+'<div class="skillContent">'+body+'</div></div>'
     const available=skillSpendable(s,i)

@@ -95,7 +95,7 @@ export function beginMove(g,x,y){
   const {id,level}=g.s,p=g.player
   const rank=[1,1,4,6,7,10][tier(level)]
   const fx={...capture(g),id,rank,slot:-1,x,y:y-36,dir:p.dir,start:g.time,
-    action:7,duration:.44,path:[[x,y-36],[p.x,p.y-36]]}
+    action:7,...(id===3?{level}:{}),duration:id===3?.69:.44,path:[[x,y-36],[p.x,p.y-36]]}
   g.visuals.push(fx)
   return fx
 }

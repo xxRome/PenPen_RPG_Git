@@ -1,5 +1,6 @@
 import {Adventure} from '../core/game.js'
 import {Renderer} from '../render/renderer.js'
+import {mobility} from '../progression/classes.js'
 import {spell,unlock} from '../progression/progression.js'
 
 // Isolated practice encounter. No shared profile, storage or event handlers.
@@ -11,8 +12,8 @@ export function rehearsal(id,slot,level,dir=1){
   Object.assign(g.player,{immune:30,dir,x,y:0,grounded:true,vy:0})
   g.map={...g.map,platforms:[],chests:[],coins:[],stamps:[]}
   const h=slot===7?null:spell(g.s,slot)
-  const r=slot===7?(id===2?([200,260,300][level>=100?2:level>=60?1:0]):250):h.combo?h.combo.range:h.range
-  const offsets=id===2&&slot===2?[.2,.45,.7,.9]:[
+  const r=slot===7?(id===3?mobility(g.s).distance:id===2?([200,260,300][level>=100?2:level>=60?1:0]):250):h.combo?.range??h.range
+  const offsets=id===3&&slot===6?[.24,.43,.63,.83]:id===2&&slot===2?[.2,.45,.7,.9]:[
     [.31,.62,.91],[.71],[-.8,-.34,.36,.81],[],[],[-.8,-.46,-.2,.24,.52,.83],
     [2,6,7].includes(id)?[.67]:[.48,.88],
     id===0?[.94,1.7]:id===1?[-.51,.54]:id===2?[.35,.6]:[6,7].includes(id)?[.79]:[]
@@ -57,14 +58,14 @@ export function playPreview(canvas,art,id,slot,level,dir=1){
   canvas.width=920;canvas.height=400
   let sample
   const reset=()=>{
-    const g=rehearsal(id,slot,level,dir),fx=id===2&&[0,1,2,5,6,7].includes(slot)?{x:1400,range:slot===7?330:slot===6?spell(g.s,6).combo.range:spell(g.s,slot).range,duration:slot===1?2:slot===5?1.65:slot===2?1.3:1}:g.visuals[0]
+    const g=rehearsal(id,slot,level,dir),fx=id===3&&[0,1,2,5,6].includes(slot)?{x:1400,range:spell(g.s,slot).range,duration:g.acoustic.effects[0].life}:id===2&&[0,1,2,5,6,7].includes(slot)?{x:1400,range:slot===7?330:slot===6?spell(g.s,6).combo.range:spell(g.s,slot).range,duration:slot===1?2:slot===5?1.65:slot===2?1.3:1}:g.visuals[0]
     const area=slot===2||slot===5
     const facing=slot===7&&id===1?-dir:dir
     const width=area?Math.max(910,fx.range*2.12):Math.max(slot===7?805:680,(fx.range||440)*1.41)
     const scale=Math.min(id===3&&slot===7?1.04:1.34,920/width)
     const focus=area||fx.stat||slot===7&&id===0?.5:.5-.265*facing
     Object.assign(view,{preview:true,w:920/scale,h:400/scale,x:fx.x-(920/scale)*focus,y:0,scale,floorY:332/scale})
-    sample={g,comboCount:id===2&&slot===6?spell(g.s,6).combo.steps:3,end:fx.stat?3.65:slot===6?(id===2?spell(g.s,6).comboSteps.reduce((sum,a)=>sum+a.recovery,0)+1:2*spell(g.s,6).recovery+1.38):slot===7?1.62:
+    sample={g,comboCount:id===3&&slot===6?g.acoustic.basicCount:id===2&&slot===6?spell(g.s,6).combo.steps:3,end:fx.stat?3.65:slot===6?(id===3?spell(g.s,6).recovery*g.acoustic.basicCount+1.5:id===2?spell(g.s,6).comboSteps.reduce((sum,a)=>sum+a.recovery,0)+1:2*spell(g.s,6).recovery+1.38):slot===7?1.62:
       fx.projectile==='stream'?1.85:fx.duration+.55}
   }
   const render=dt=>{

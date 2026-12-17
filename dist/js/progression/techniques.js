@@ -22,11 +22,11 @@ export const techniques=[
     buff('Kuji Double','echo',26,8),buff('Lightning Feet','speed',90,20),
     attack('Black Sun',8,'Collapse an eclipse into crossing cuts. Double the last strike.',{final:2})
   ],[
-    attack('Headphone Surge',0,'Silence enemies ahead with two pressure waves.',{stun:1.1,status:'phones'}),
-    attack('Solo Frequency',1,'Focus one rising note into a beam. Each hit grows louder.',{ramp:.1}),
-    attack('Vinyl Rewind',6,'Spin a record around you. Cancel incoming shots.',{clear:true}),
-    buff('Double Tempo','speed',65,15),buff('Blue Refrain','mana',5,2),
-    attack('Neon Headliner',8,'Flood the stage with bass, cancelling shots on every beat.',{clear:true,stun:1,status:'phones'})
+    attack('Sonic Resonance',0,'Short-lived forward-travelling compression fronts.',{stun:1.1,status:'phones'}),
+    attack('Perfect Frequency',1,'Focused harmonic beam against one foe, prioritising bosses.',{ramp:.1}),
+    attack('Bass Drop',6,'Radial bass pulses disperse incoming shots.',{clear:true}),
+    buff('Presto','speed',100,0),buff('Blue Refrain','mana',5,2),
+    attack('Supersonic Concert',8,'Summon a concert venue and damage nearby enemies with bass pulses.',{clear:true,stun:1,status:'phones'})
   ],[
     attack('Pillow Surf',4,'Wash enemies back on a wave of cushions.',{push:56}),
     attack('Lunar Descent',2,'Drop a star on one foe. Heal 5% HP on the last hit.',{leech:5}),

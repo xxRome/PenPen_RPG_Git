@@ -25,7 +25,7 @@ export function blessings(c,g,art){
   const [col,alt]=colors[id],v={c,art,k,t,col,alt,f:{id}}
   c.save();c.translate(p.x,p.y-39);c.scale(p.dir,1)
   for(let j=0;j<2;j++){
-    if(s.boosts[j]<=0)continue
+    if(s.boosts[j]<=0||id===3)continue
     const fx=g.visuals.find(f=>f.stat&&f.action===j+3)
     if(!fx)continue
     const age=t-fx.start,open=ease(age*7),burst=unit((fx.duration-age)/.24)

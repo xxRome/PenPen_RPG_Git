@@ -20,7 +20,7 @@ export function drawSkills(c,g,art){
   c.save();c.lineJoin='round';c.lineCap='round'
   blessings(c,g,art)
   for(const f of g.visuals){
-    if(f.stat||f.action===8)continue
+    if(f.stat||f.action===8||(f.id===3&&f.path))continue
     const t=g.time-f.start
     if(f.path){
       c.save();c.translate(f.x,f.y);c.scale(f.dir,1)
@@ -137,7 +137,7 @@ export function drawFlashes(c,g,art={},left=-Infinity,right=Infinity){
   const busy=g.flashes.length>=18
   for(const f of g.flashes){
     const u=unit((g.time-f.start)/f.duration)
-    if(u>=1||f.x<left||f.x>right)continue
+    if(u>=1||f.x<left||f.x>right||f.id===3)continue
     const slot=f.basic?6:f.action
     const [col,alt]=palette(f.id,slot)
     const r=(f.basic?27:slot===5?59:39)*(f.critical?1.2:1)*(f.last?1.23:1)

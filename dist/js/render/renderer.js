@@ -1,3 +1,4 @@
+import {acousticArt} from '../combat/scoopen-adapter.js'
 import {DAMAGE_RISE_SPEED,damageOpacity} from '../combat/damage-text.js'
 import {drawSkills,drawFlights,drawTrail,drawFlashes,castPose,hitPose} from './skill-art.js'
 import {portals,eating} from './portals.js'
@@ -232,7 +233,7 @@ export class Renderer{
     }
     drawFlights(layer,g,art)
     for(const b of g.shots){
-      if(b.x<this.x-180||b.x>this.x+w+180)continue
+      if(b.acoustic||b.x<this.x-180||b.x>this.x+w+180)continue
       if(b.fx)drawTrail(layer,b,art)
       else{
         aura(layer,b.x,b.y,b.size,b.color)
@@ -251,13 +252,16 @@ export class Renderer{
   }
   battle(g){
     const {c,art,w}=this,p=g.player,t=g.time
+    if(g.s.id===3)g.acoustic?.paintVenues(c)
     drawSkills(c,g,art)
+    if(g.s.id===3){acousticArt.paintBassBoost(c,g);acousticArt.paintResonanceBuff(c,g)}
     for(const m of g.enemies){
       if(m.x+160<this.x||m.x-160>this.x+w)continue
       this.monster(m,t,g.zone.boss)
     }
     this.plush(g)
     this.foreground(g)
+    if(g.s.id===3){g.acoustic?.paint(c);acousticArt.paintPresto(c,g)}
     const visibleEffects=g.effects.filter(f=>f.life>0&&(f.anchor?.x??f.x)>=this.x-200&&(f.anchor?.x??f.x)<=this.x+w+200)
     for(const f of orderCombatEffects(visibleEffects,g.time,this.cssScale)){
       const a=clamp(f.life/f.max,0,1)

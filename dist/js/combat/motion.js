@@ -34,7 +34,7 @@ export function moveSkill(g,input){
     const duration=m.baseInterval
     p.motion={remaining:duration,vx:d*(ranged?-1:1)*m.distance/duration,hit:new Set(),warrior,id:s.id,damage:m.damage}
     if(!warrior){
-      p.airMove=true;p.vy=m.role==='Special'?-825:ranged?-695:-430
+      p.airMove=true;p.vy=m.role==='Special'?-m.rise:ranged?-695:-430
       p.grounded=false;p.jumps=Math.min(1,p.jumps)
     }
     if(s.id===7)p.shield=Math.max(p.shield,.6)
