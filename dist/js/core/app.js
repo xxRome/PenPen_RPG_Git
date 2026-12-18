@@ -19,7 +19,7 @@ import {playPreview} from '../combat/rehearsal.js'
 import {direction} from '../world/journey.js'
 import {ap,sp,profile,saveVersion,spell,unlock} from '../progression/progression.js'
 import {heroes,stages} from './data.js'
-import {items} from '../progression/supplies.js'
+import {items,recoveryLabel} from '../progression/supplies.js'
 import {Adventure} from './game.js'
 import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
@@ -32,7 +32,7 @@ const set=(id,value)=>{const el=$(id);if(el.textContent!==String(value))el.textC
 const keys=new Map(),pointers=new Map(),held={}
 let preview=null,bookOffset=0
 let mapLine='NE'
-let workshop=gearState(),training=trainingSettings(),trainingResult=null
+let workshop=gearState(),training=trainingSettings(),trainingResult=null,buyItem=null
 let buttons,hotbar,quick=readQuick(null,heroes)
 let g,view,chosen,menu,toastTimer,canSave=true,dirty=false,prevTime,uiId,uiZone,uiLine,sound=true,ctx
 const hudRefresh=new HudRefresh()
@@ -316,7 +316,7 @@ function refresh(){
 }
 function closeMenu(){
   if(saveActions.blocked)return
-  preview=null;waiting=null;menu=null;modal.close();clearInputs()
+  preview=null;waiting=null;menu=null;buyItem=null;modal.close();clearInputs()
   prevTime=performance.now();ui()
 }
 function action(id,label,primary=false){return '<button data-do="'+id+'" class="'+(primary?'primary':'')+'">'+label+'</button>'}
@@ -410,6 +410,25 @@ function openMenu(kind,{autosave=true,notice=''}={}){
 
   }
 }
+// Food/drink purchase flow: tapping a price opens this popup, the player
+// types a quantity, then Confirm buy completes the purchase at qty × price.
+function openBuyQty(id,initial=1){
+  const item=items[id]
+  if(!item||!g.vendor)return
+  buyItem=id;preview=null;menu='buyQty';clearInputs()
+  const price=g.price(id),max=Math.floor(g.s.tuna/price)
+  const start=Number.isSafeInteger(initial)&&initial>0?Math.min(initial,Math.max(1,max)):1
+  const body='<div class="summary"><span>'+item.name+'<small>+'+recoveryLabel(item)+' · You have × '+compact(g.s.stock[id])+'</small></span><b>'+compact(g.s.tuna)+' Tuna</b></div>'+
+    (max<1?'<p class="fine">You need '+compact(price)+' Tuna for one serving.</p><div class="menu"><button data-do="market">Back to shop</button></div>':
+    '<form data-buy-qty><label class="buyQtyLabel" for="buyQtyInput">How many?</label>'+
+    '<div class="buyQty"><input id="buyQtyInput" name="qty" type="number" inputmode="numeric" min="1" max="'+max+'" step="1" value="'+start+'" required>'+
+    '<span class="buyQtyTotal" id="buyQtyTotal">Total: '+compact(price*start)+' Tuna</span></div>'+
+    '<p class="fine">'+compact(price)+' Tuna each · You can afford up to '+compact(max)+'.</p>'+
+    '<div class="menu"><button type="submit" class="primary" id="buyQtyConfirm">Confirm buy</button><button type="button" data-do="market">Cancel</button></div></form>')
+  show('Buy · '+item.name,body)
+  const input=$('buyQtyInput')
+  if(input){input.focus();input.select()}
+}
 const resetChecks=[
   ['New game · 1 of 3','For a harder round with your gear and level intact, use Reborn instead.','Review progress'],
   ['New game · 2 of 3','This erases the shared AP/SP build, your equipment, supplies, Tuna and Pien.','I understand'],
@@ -449,12 +468,27 @@ sheet.onchange=e=>{
   saveKeys()
 }
 sheet.onsubmit=e=>{
+  if(e.target.matches('[data-buy-qty]')){
+    e.preventDefault()
+    if(mapLoading||saveActions.blocked||menu!=='buyQty'||!buyItem)return
+    const qty=Math.floor(Number(new FormData(e.target).get('qty'))),item=items[buyItem],id=buyItem
+    if(g.buy(id,qty)){cue('Bought '+compact(qty)+' × '+item.name);buyItem=null;ui();openMenu('market')}
+    else{cue(!Number.isSafeInteger(qty)||qty<1?'Enter a quantity of at least 1':'Not enough Tuna for that many');openBuyQty(id,qty)}
+    return
+  }
   if(!e.target.matches('[data-bag-search]'))return
   e.preventDefault()
   if(mapLoading||saveActions.blocked||menu!=='bag')return
   workshop.query=String(new FormData(e.target).get('query')??'').trim().slice(0,80)
   workshop.view='list';workshop.confirm=false;workshop.quickPreview=null;workshop.message=''
   openMenu('bag',{autosave:false})
+}
+sheet.oninput=e=>{
+  if(e.target.id!=='buyQtyInput'||!buyItem)return
+  const qty=Math.floor(Number(e.target.value)),price=g.price(buyItem),total=$('buyQtyTotal'),confirm=$('buyQtyConfirm')
+  const valid=Number.isSafeInteger(qty)&&qty>=1
+  if(total)total.textContent=valid?'Total: '+compact(price*qty)+' Tuna':'Total: —'
+  if(confirm)confirm.disabled=!valid||price*qty>g.s.tuna
 }
 function previewSkill(slot,level,id=g.s.id,dir=1){
   if(menu==='skills')bookOffset=modal.scrollTop
@@ -590,7 +624,7 @@ sheet.onclick=e=>{
       if(menu==='bag'){workshop.message='Used '+items[i].name;ui();openMenu('bag')}else{closeMenu();save()}
     }
     if(kind==='put'){g.assign(+n,i);ui();openMenu(menu)}
-    if(kind==='buy'){g.buy(i);ui();openMenu('market')}
+    if(kind==='buy'){openBuyQty(i)}
   }
 
   else if(act==='revive'||act==='replay'){g[act]();closeMenu();save()}

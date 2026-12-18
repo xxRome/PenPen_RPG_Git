@@ -114,7 +114,7 @@ export function inventory(g,map,market=false){
       (count||s.slots.includes(id)?'<span class="bindItems">'+buttons+'</span>':'')+
       '</div>'+(count?'<button data-do="use:'+id+'" class="cast" '+(full?'disabled':'')+' aria-label="Use '+name+'">Use</button>':'')+(shopping?buy(id,name,locked):'')+'</div>'
   }).join('')
-  const tip=shopping?(vendor==='hp'?'Food restores HP.':'Drinks restore MP.')+' Tap a price to buy one serving.':'Use supplies or tap a key under an item to assign it. Restock at interchange stalls.'
+  const tip=shopping?(vendor==='hp'?'Food restores HP.':'Drinks restore MP.')+' Tap a price, choose a quantity, then confirm to buy.':'Use supplies or tap a key under an item to assign it. Restock at interchange stalls.'
   return header+'<p class="fine">'+tip+'</p>'+rows+
     '<div class="menu"><button data-do="resume" class="primary">Resume</button></div>'
 }

@@ -275,9 +275,12 @@ export class Adventure {
     slots[slot]=id;this.emit('save');return true
   }
   price(item){return items[item]?.price}
-  buy(item){
-    if(!Object.hasOwn(items,item)||this.vendor!==items[item].resource||this.s.level<items[item].level||this.s.tuna<this.price(item))return false
-    this.s.tuna-=this.price(item);this.s.stock[item]++
+  buy(item,qty=1){
+    if(!Object.hasOwn(items,item)||this.vendor!==items[item].resource||this.s.level<items[item].level)return false
+    if(!Number.isSafeInteger(qty)||qty<1)return false
+    const total=this.price(item)*qty
+    if(!Number.isFinite(total)||this.s.tuna<total)return false
+    this.s.tuna-=total;this.s.stock[item]+=qty
     this.emit('coin');this.emit('save');return true
   }
   recalculate(){

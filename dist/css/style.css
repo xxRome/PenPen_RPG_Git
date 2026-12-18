@@ -83,6 +83,11 @@ h2{font-size:1.42rem}h3{font-size:1.05rem}
 .row small,.entry small{font-size:.87rem;display:block;color:#5c5871;line-height:1.4}
 .buy{flex:0 0 auto;gap:4px}
 .buy svg{width:21px}
+.buyQtyLabel{display:block;font-weight:800;margin:14px 0 7px}
+.buyQty{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.buyQty input{font:inherit;font-size:1.05rem;font-weight:800;width:110px;border:2px solid #c7b896;border-radius:11px;padding:8px 10px;color:var(--ink);background:#fffdf8;user-select:text;-webkit-user-select:text}
+.buyQty input:focus-visible{outline:2px solid #265eab;outline-offset:1px}
+.buyQtyTotal{font-weight:800;color:#7a4a12}
 .roster{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
 .entry{flex-direction:column;border-radius:14px;background:#fffaf1;border:2px solid #e5cda8;min-width:0;padding:6px 0;box-shadow:0 2px 0 #b38959}
 .entry img{height:50px;max-width:85%;object-fit:contain;margin:3px 0 6px}
