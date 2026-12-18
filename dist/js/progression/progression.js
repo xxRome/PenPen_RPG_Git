@@ -1,3 +1,4 @@
+import {arsenal} from './penah.js'
 import {revisedSkill} from '../combat/revised-config.js'
 import {pengySkill,stageCount as pengyStages} from '../combat/pengy-config.js'
 import {nameOf as dreamName,comboFactors,dreamNotes} from '../combat/penman-config.js'
@@ -68,7 +69,7 @@ export function restore(s){
   const timer=v=>Number.isFinite(v)?clamp(v,0,60):0
   for(const key of ['cooldowns','skillCD'])s[key]=heroes.map((_,i)=>newKit?0:timer(s[key]?.[i]))
   s.boosts=[3,4].map((slot,i)=>s.id===7||newKit||!rank(s,slot)?0:timer(s.boosts?.[i]))
-  s.motionCD=Math.min(1,timer(s.motionCD));s.attackCD=timer(s.attackCD)
+  s.motionCD=Math.min(s.id===1?2:1,timer(s.motionCD));s.attackCD=timer(s.attackCD)
   const v=values(s)
   s.mp=clamp(Number.isFinite(s.mp)?s.mp:v.mp,0,v.mp)
   s.hp=Math.min(s.hp,v.hp)
@@ -310,6 +311,7 @@ export function nativeSpell(s,slot){
 // Pengy retains the underlying native budget and rank calculations.
 export function spell(s,slot,stage=0){
   const h=nativeSpell(s,slot);
+  if(s.id===1)return arsenal(h,s.level,stage)
   if(s.id===0){
     const haste=s.boosts[0]>0?.85:1,gold=s.boosts[1]>0
     if(slot===3||slot===4)return {...h,value:15,note:(slot===3?'15% shorter recovery and 15% faster movement':'15% more projectile damage, 25% larger projectiles and one extra basic or MT1 target')+' for '+h.duration+'s.',recovery:h.recovery*haste}
@@ -328,11 +330,11 @@ export function spell(s,slot,stage=0){
   }
   if(s.id===5||s.id===6)return revisedSkill(h,s,stage);if(s.id!==7)return h;
   const out=pengySkill(h,s.level,stage);
-  if(slot===6){const steps=Array.from({length:pengyStages(s.level)},(_,i)=>{const a=pengySkill(h,s.level,i);return {...a,step:i+1,baseDelay:a.baseInterval}});return {...out,combo:{steps:steps.length,range:h.range},comboSteps:steps}}
+  if(slot===6){const steps=Array.from({length:pengyStages(s.level)},(_,i)=>{const a=pengySkill(h,s.level,i);return {...a,step:i+1,baseDelay:a.baseInterval}});return {...out,combo:{steps:steps.length,range:out.range},comboSteps:steps}}
   return out;
 }
 export function buffValue(s,stat){
-  if(s.id===0||s.id===7)return 0; // Recipe buffs never grant the retired samurai stat boosts.
+  if(s.id===0||s.id===1||s.id===7)return 0;
   for(let i=0;i<2;i++){
     if(s.boosts[i]<=0)continue
     const move=techniques[s.id][i+3]

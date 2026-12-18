@@ -1,3 +1,4 @@
+import {penahController} from '../combat/penah-skills.js'
 import {ahpenController} from "../combat/ahpen-skills.js"
 import {penguController} from '../combat/pengu-skills.js'
 import {pendyController} from '../combat/pendy-skills.js'
@@ -154,7 +155,7 @@ export class Adventure {
     return true
   }
   makeKit(){
-    this.kit=this.s.id===0?ahpenController(this):this.s.id===5?pendyController(this):this.s.id===6?penguController(this):null
+    this.kit=this.s.id===1?penahController(this):this.s.id===0?ahpenController(this):this.s.id===5?pendyController(this):this.s.id===6?penguController(this):null
     if(this.kit)this.s.boosts.fill(0)
   }
   load(){
@@ -167,7 +168,7 @@ export class Adventure {
     this.player={x:clamp(s.x,36,this.zone.length-52),y,vx:0,vy:0,dir:1,grounded:true,
       jumps:2,shield:0,flash:0,immune:1.25,slap:0,attack:s.attackCD,cast:0,pistol:0,knock:0}
     this.shots=[];this.effects=[];this.visuals=[];this.flashes=[];this.enemies=[];this.shake=0;this.events=[];this.combos=heroes.map(()=>0)
-    this.twinFang=twinFang(this);this.acoustic=scoopenController(this);this.dream=penmanController(this);this.pengy=pengyController(this);this.makeKit();if(s.id===7)s.boosts.fill(0)
+    this.twinFang=twinFang(this);this.acoustic=scoopenController(this);this.dream=penmanController(this);this._pengy=null;this.makeKit();if(s.id===7)s.boosts.fill(0)
     this.phantom=phantomPursuit(this);this.voidstep=voidstep(this);this.chaosExecution=chaosExecution(this);this.areaSkills=kujipenAreaSkills(this)
     this.started=false
     this.player.dir=this.zone.outbound
@@ -241,21 +242,22 @@ export class Adventure {
     this.cue(this.hero.name+'  ·  '+title(this.s))
     this.emit('swap');this.emit('save')
   }
+  get pengy(){return this._pengy??=pengyController(this)}
   jump(){
     this.cancelHome()
     const p=this.player
     this.started=true
-    if(this.kit?.slamming||this.kit?.surfing||this.kit?.gliding||!p.jumps||p.action||p.motion?.warrior||p.motion?.pengy)return
+    if(this.kit?.movementLocked||this.kit?.slamming||this.kit?.surfing||this.kit?.gliding||!p.jumps||p.action||p.motion?.warrior)return
     p.vy=p.jumps===2?-824:-755
     this.lesson('jump')
     p.jumps--;p.grounded=false
-    this.ring(p.x,p.y,42,'#fffada','jump')
+    if(this.s.id!==7||!p.jumps)this.ring(p.x,p.y,42,'#fffada','jump')
     this.emit('jump')
   }
   drop(){
     this.cancelHome()
     const p=this.player
-    if(!this.kit?.slamming&&!p.action&&p.y<0&&p.grounded){p.y+=4;p.vy=60;p.grounded=false;p.jumps=1}
+    if(!this.kit?.movementLocked&&!this.kit?.slamming&&!p.action&&p.y<0&&p.grounded){p.y+=4;p.vy=60;p.grounded=false;p.jumps=1}
   }
   heal(amount){
     const s=this.s,old=s.hp
@@ -350,7 +352,7 @@ export class Adventure {
       this.emit('hit')
     }
     if(m.hp)return
-    this.burst(x,y,'#fff591',22)
+    if(this.s.id!==7)this.burst(x,y,'#fff591',22)
     const baseXP=!m.boss&&this.zone.bg==='downtown'&&this.s.bossCleared&&this.s.level>=108&&this.s.level<120?preparationXP:(this.zone.mobXP??mobXP(this.zone.level))
     const newFirstClear=!!m.boss&&!this.s.bossCleared
     const firstBonus=newFirstClear&&this.s.round===1?(this.zone.clearXP??0):0
@@ -399,7 +401,7 @@ export class Adventure {
     if(s.id===4){const absorbed=this.dream.absorb(dmg);dmg=Math.max(0,dmg-absorbed);if(absorbed>0)this.float(p.x,p.y-110,'Rested −'+compact(absorbed,Number.isInteger(absorbed)?undefined:2),'#e8dcff');if(!dmg){p.immune=1.25;return}}
     dmg=Math.min(s.hp,dmg)
     s.hp-=dmg
-    this.shake=6;p.flash=p.immune=1.25
+    this.shake=this.s.id===7?0:6;p.flash=p.immune=1.25
     p.hurtDir=x>p.x?1:-1;p.knock=-p.hurtDir*220*(s.id===6&&s.boosts[1]>0?.25:1)
     this.kit?.hit?.()
     this.float(p.x,p.y-86,'−'+compact(dmg,Number.isInteger(dmg)?undefined:2),'#ff999f',27)
@@ -443,6 +445,14 @@ export class Adventure {
     if(p.pendingSkill!=null&&p.attack<=0&&!p.action&&!p.motion){
       const slot=p.pendingSkill;p.pendingSkill=null;special(this,slot,true)
       if(p.attack>0)return
+    }
+    if(this.s.id===1){
+      if(p.attack<=1e-6){
+        if(input.barrage)special(this,1,true)
+        else if(input.acousticMT1)special(this,0,true)
+        else if(input.attack)this.attack()
+      }
+      return
     }
     if(input.barrage&&this.s.id===0){
       if(p.attack<=1e-6&&!this.skillCD[1]&&this.s.level>=20&&this.s.mp>=9){

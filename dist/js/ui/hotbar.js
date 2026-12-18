@@ -32,9 +32,10 @@ export class Hotbar{
   sync(g,map,pair){
     this.id=g.s.id;this.level=g.s.level
     this.basic.innerHTML=skillArt(g.s.id,6)
+    this.basic.parentElement.title=spell(g.s,6).name
     for(const b of this.mobility){
       b.querySelector('.art').innerHTML=skillArt(g.s.id,7)
-      b.title=mobility(g.s).name+' ('+display(map.mobility)+')'
+      b.title=mobility(g.s).name+' ('+display(map.mobility)+')'+(g.s.id===1?' · '+mobility(g.s).note:'')
       b.classList.toggle('sealed',g.s.level<10)
     }
     for(const b of this.items)b.querySelector('kbd').textContent=display(map['potion'+b.dataset.item])
@@ -82,7 +83,7 @@ export class Hotbar{
   update(g,map,pair){
     const {s}=g
     if(this.id!==s.id||this.level!==s.level)this.sync(g,map,pair)
-    const comboText=s.id===0?(g.kit.combo+1)+'/'+(s.level>=20?4:s.level>=10?3:2):s.id===5?'F '+g.kit.flow+'/10':s.id===6?'M '+g.kit.momentum+'/5':s.id===2?`${g.twinFang.current}/${basicEvolution(s.level).steps}`:s.id===3?`${g.acoustic.basicStage}/${g.acoustic.basicCount}`:s.id===4?`${g.dream.comboStage(6)}/${g.dream.comboCount(6)}`:s.id===7?`${g.pengy.combo}/${g.pengy.comboCount} · ${g.pengy.recipe}/5`:''
+    const comboText=s.id===1?g.kit.counter:s.id===0?(g.kit.combo+1)+'/'+(s.level>=20?4:s.level>=10?3:2):s.id===5?'F '+g.kit.flow+'/10':s.id===6?'M '+g.kit.momentum+'/5':s.id===2?`${g.twinFang.current}/${basicEvolution(s.level).steps}`:s.id===3?`${g.acoustic.basicStage}/${g.acoustic.basicCount}`:s.id===4?`${g.dream.comboStage(6)}/${g.dream.comboCount(6)}`:s.id===7?`${g.pengy.combo+1}/${g.pengy.comboCount}`:''
     for(const counter of this.combo)if(counter.textContent!==comboText)counter.textContent=comboText
     const motion=s.level<10?'Lv. 10':s.motionCD>0?String(Math.ceil(s.motionCD)):s.id===2?`${g.voidstep.step}/2`:''
     for(const b of this.mobility){

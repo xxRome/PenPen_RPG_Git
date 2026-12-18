@@ -71,7 +71,7 @@ test('v29.1 non-CCL assets stay byte-identical; retired and rebuilt CCL panorama
     // Sector 4 reactivates these four map artwork keys; retired enemy keys remain absent.
     if(f.path.startsWith('dist/assets/maps/')&&['bras','esplanade','promenade','stadium','marina','bayfront'].includes(key)){assert.ok(readFileSync(new URL(f.path,base)).length>0);continue}
     if(inactive){assert.throws(()=>readFileSync(new URL(f.path,base)),{code:'ENOENT'});continue}
-    if(changed||/^dist\/assets\/icons\/abilities\/[0567]-[0-7]\.webp$/.test(f.path))continue // v36.0–36.1 redesigned skill icons only
+    if(changed||/^dist\/assets\/icons\/abilities\/[01567]-[0-7]\.webp$/.test(f.path))continue // v36.0–36.3 redesigned skill icons only
     const buf=readFileSync(new URL(f.path,base))
     assert.equal(createHash('sha256').update(buf).digest('hex'),f.sha256,f.path)
   }

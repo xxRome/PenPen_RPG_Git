@@ -182,6 +182,7 @@ export class Renderer{
     this.stage=g.s.stage;this.terrain.clear()
   }
   frame(g,dt){
+    if(g.s.id===7)g.pengy.frame(dt*1000)
     if(this.stage!==g.s.stage)this.zoneArt(g)
     const {w,h,c,art}=this,p=g.player,t=g.time
     const aim=cameraTarget(p,w,g.zone.length)
@@ -199,10 +200,11 @@ export class Renderer{
     if(g.s.id===7)g.pengy.setViewport({left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})
     c.save()
     c.translate(-this.x+shakeX,floor+shakeY)
-    g.kit?.background(c,{left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})
+    if(g.s.id!==1)g.kit?.background(c,{left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})
     if(g.s.id===7)g.pengy.paintBackground(c)
     if(g.s.id===4)g.dream?.paintBackground(c,{left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})
     this.environment(g)
+    if(g.s.id===1)g.kit.background(c,{left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})
     this.battle(g)
     c.restore()
     for(const [rx,ry,s,b] of this.motes){
@@ -256,7 +258,7 @@ export class Renderer{
   }
   battle(g){
     const {c,art,w}=this,p=g.player,t=g.time
-    if(g.s.id===5)for(const m of g.enemies){
+    if(g.s.id===5||g.s.id===1||g.s.id===7)for(const m of g.enemies){
       const img=art[m.skin]
       if(img?.width)m.renderHeight=m.w*img.height/img.width
     }
@@ -406,16 +408,18 @@ export class Renderer{
     for(const q of g.map.platforms)if(p.x>q.x&&p.x<q.x+q.w&&p.y<=q.y)ground=Math.min(q.y,ground)
     shadow(c,p.x,ground,w*.66)
     if(p.action?.type==='nap')sprite(c,a.pillow,p.x,p.y-18,122)
+    if(g.s.id===7)g.pengy.body(c,img)
+    else {
     c.save();c.translate(p.x+(img===a.slap?p.dir*16:0),y-height/2)
     const comboPose=g.kit?.pose(c,height)||g.s.id===2&&g.twinFang?.paintPose(c,height)
     if(!comboPose&&!p.action&&!p.motion&&g.visuals.length)castPose(c,g,height)
-    if(g.s.id===7&&p.motion?.pengy){const a=Math.sin(Math.PI*Math.min(1,p.motion.age/p.motion.duration));c.rotate(p.dir*.018*a);c.scale(1+.10*a,1-.10*a)}
-    c.scale(([1,7].includes(g.s.id)?-1:1)*(combo?combo.dir:p.dir),1)
+    c.scale((g.s.id===1?-1:1)*(combo?combo.dir:p.dir),1)
     if(!comboPose)c.rotate((p.grounded?(p.vx?Math.sin(t*12)*.06:0):p.vy*.00017)+(g.visuals.length?0:p.cast*.72))
     if(!p.action&&p.flash>0&&Math.sin(t*30)<-.25)c.globalAlpha=.63
     if(g.s.id===2)c.globalAlpha*=g.voidstep?.opacity()??1
     c.shadowColor='#34203760';c.shadowBlur=4*this.scale;c.shadowOffsetY=3*this.scale
     c.drawImage(img,-w/2,-height/2,w,height);c.restore()
+    }
     if(g.s.id===2){if(g.phantom?.active)g.phantom.paintWeapon(c,a);else if(g.chaosExecution?.active&&g.time-g.chaosExecution.active.start<g.chaosExecution.active.duration)g.chaosExecution.paintWeapon(c,a);else if(g.twinFang?.active)g.twinFang.paintWeapon(c,a);else g.areaSkills?.paintWeapon(c,a)}
     if(p.action?.type==='nap')zzz(c,p.x+24,y-82,t)
     if(this.preview)return

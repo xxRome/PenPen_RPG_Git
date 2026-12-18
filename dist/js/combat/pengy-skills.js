@@ -1,67 +1,1802 @@
-import {spell} from '../progression/progression.js'
-import {obstructed} from './projectiles.js'
-import {slots,names,tierOf,scaleOf,stageCount,slideDistance,slideDuration,slideProgress,tailDuration} from './pengy-config.js'
-import {pengyBurst,pengyBackground,paintPengy} from './pengy-art.js'
-const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-export function pengyController(g){
-  let recipe=0,expiry=0,combo=0,comboUntil=0,serial=0,marks=new WeakMap(),slide=null;
-  const state={effects:[],particles:[],viewport:{left:0,top:-600,width:1280,height:720},
-    get recipe(){return g.time<=expiry?recipe:0},get combo(){return g.time<=comboUntil?combo:0},get comboCount(){return stageCount(g.s.level)},
-    get buffA(){return g.s.boosts[0]>0},get buffS(){return g.s.boosts[1]>0},marked:m=>(marks.get(m)||0)>g.time,
-    setViewport(v){state.viewport=v;state.viewportReady=true},paintBackground(c){pengyBackground(c,g,state,state.viewport)},paint(c,behind){paintPengy(c,g,state,behind)},
-    reset(){recipe=expiry=combo=comboUntil=0;marks=new WeakMap();state.effects=[];state.particles=[];slide=null;g.events=g.events.filter(e=>e.kind!=='pengy');if(g.player.motion?.pengy)g.player.motion=null;g.s.boosts.fill(0)},
-    cast(slot,input={}){
-      const i=slots.indexOf(slot),p=g.player,s=g.s,t=g.time;
-      if(i<0||s.id!==7||g.status!=='play'||p.attack>1e-6||p.motion||p.action)return false;
-      if(i===7){
-        if(s.level<10||s.motionCD>0||s.mp<8)return false;
-        const dir=Number(!!input.right)-Number(!!input.left)||p.dir,nominal=slideDistance(s.level);
-        let distance=Math.abs(clamp(p.x+dir*nominal,36,g.zone.length-52)-p.x);
-        const dur=Math.max(.18,slideDuration(s.level)*Math.min(1,distance/nominal+.12));
-        const f={i,x:p.x,y:p.y,dir,start:t,dur,life:dur+1.05,sc:scaleOf(s.level),tier:tierOf(s.level),seed:++serial,targets:[],lines:1,wake:[{x:p.x,y:p.y,time:t,ground:p.grounded}],headX:p.x,headY:p.y,finished:false};
-        slide={f,distance,dir,duration:dur,age:0,stopped:false};p.motion={pengy:true,age:0,duration:dur};p.dir=dir;p.knock=0;p.vx=0;p.attack=dur;s.attackCD=dur;s.motionCD=1;s.mp-=8;g.started=true;
-        addFX(f);g.emit('blink');g.emit('save');return true;
+import { spell } from '../progression/progression.js';
+import { obstructed } from './projectiles.js';
+import { materials } from './pengy-art.js';
+import { SKILLS, slots, tierOf, stageCount, CADENCE, Z_CADENCE, buffDur, slideProgress } from './pengy-config.js';
+const W = 1280,
+  GROUND = 0,
+  TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v,
+  lerp = (a, b, t) => a + (b - a) * t;
+const easeOut = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3),
+  easeIn = t => {
+    t = clamp(t, 0, 1);
+    return t * t * t;
+  };
+const smooth = t => {
+  t = clamp(t, 0, 1);
+  return t * t * (3 - 2 * t);
+};
+const easeInOut = t => {
+  t = clamp(t, 0, 1);
+  return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+};
+const easeOutBack = t => {
+  t = clamp(t, 0, 1);
+  const c = 1.70158;
+  return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);
+};
+const wobble = t => t <= 0 ? 0 : Math.exp(-t * 5.2) * Math.sin(t * 17); /* damped spring settle */
+const spinRot = (seed, age, speed) => seed + speed * (1 - Math.exp(-age * 2.4)) / 2.4; /* angular velocity + damping */
+
+// One world unit per approved preview pixel. Keep pools private to this encounter.
+export function pengyController(g) {
+  const {
+    IMG,
+    SPR,
+    MAC_COLS,
+    SPLAT_MATS,
+    SPLATS,
+    DOLLOPS,
+    partSprite,
+    SHEEN,
+    MACARONS,
+    BERRIES,
+    LAYER_IMGS,
+    band
+  } = materials();
+  let ctx,
+    base,
+    viewport = {
+      left: 0,
+      top: -620,
+      width: 1280,
+      height: 720
+    };
+  let links = new WeakMap(),
+    active,
+    serial = 0;
+  let seed = 987654321;
+  const rnd = () => {
+    seed = seed * 1664525 + 1013904223 >>> 0;
+    return seed / 4294967296;
+  };
+  function drawAsset(img, x, y, w, rot, alpha, sx, sy) {
+    if (!img || !img.complete || !img.naturalWidth) {
+      softAt(SPR.pink, x, y, w * .42, (alpha === undefined ? 1 : alpha) * .45);
+      return;
+    }
+    const h = w * img.naturalHeight / img.naturalWidth;
+    ctx.save();
+    ctx.translate(x, y);
+    if (rot) ctx.rotate(rot);
+    ctx.scale(sx || 1, sy || 1);
+    if (alpha !== undefined) ctx.globalAlpha *= alpha;
+    ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
+  function drawAssetBase(img, x, yBase, w, alpha, sx, sy, rot) {
+    /* anchored at bottom-centre */
+    if (!img || !img.complete || !img.naturalWidth) {
+      softAt(SPR.pink, x, yBase - w * .3, w * .45, (alpha === undefined ? 1 : alpha) * .45);
+      return;
+    }
+    const h = w * img.naturalHeight / img.naturalWidth;
+    ctx.save();
+    ctx.translate(x, yBase);
+    if (rot) ctx.rotate(rot);
+    ctx.scale(sx || 1, sy || 1);
+    if (alpha !== undefined) ctx.globalAlpha *= alpha;
+    ctx.drawImage(img, -w / 2, -h, w, h);
+    ctx.restore();
+  }
+  const assetH = (img, w) => img && img.naturalWidth ? w * img.naturalHeight / img.naturalWidth : w * .7;
+  /* cake-layer assets are tall whole cakes; crop the glazed top portion so
+     they read as stackable layers without distortion */
+  const LAYER_CROP = [.58, .46, .48, .48, .48];
+  function drawLayerBase(img, x, yBase, w, crop, alpha, sx, sy, rot) {
+    if (!img || !img.complete || !img.naturalWidth) {
+      softAt(SPR.pink, x, yBase - w * .16, w * .45, (alpha === undefined ? 1 : alpha) * .45);
+      return;
+    }
+    const h = w * img.naturalHeight / img.naturalWidth * crop;
+    ctx.save();
+    ctx.translate(x, yBase);
+    if (rot) ctx.rotate(rot);
+    ctx.scale(sx || 1, sy || 1);
+    if (alpha !== undefined) ctx.globalAlpha *= alpha;
+    ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight * crop, -w / 2, -h, w, h);
+    ctx.restore();
+  }
+  const layerHOf = (k, w) => assetH(LAYER_IMGS[k], w) * LAYER_CROP[k];
+  /* ---- particle pool: zero allocation in the hot loop ---- */
+  const MAX_PARTS = 520,
+    POOL = [];
+  for (let i = 0; i < MAX_PARTS; i++) POOL.push({
+    kind: '',
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    r: 0,
+    t: 0,
+    dur: 1,
+    rot: 0,
+    rotV: 0,
+    g: 0,
+    bounce: 0,
+    spr: null,
+    col: '',
+    img: null
+  });
+  let poolHead = 0,
+    partCount = 0;
+  const QUALITY = {
+    scale: 1,
+    ema: 16.7,
+    fps: 60
+  };
+  const emitN = n => Math.max(1, Math.round(n * QUALITY.scale));
+  function spawn(kind, x, y, vx, vy, r, dur, gravity, bounce = 0, col = "", spr = null, img = null) {
+    const p = POOL[poolHead];
+    p.floor = floor(x, y);
+    poolHead = (poolHead + 1) % MAX_PARTS;
+    p.kind = kind;
+    p.x = x;
+    p.y = y;
+    p.vx = vx;
+    p.vy = vy;
+    p.r = r;
+    p.t = 0;
+    p.dur = dur;
+    p.rot = rnd() * TAU;
+    p.rotV = (rnd() - .5) * 9;
+    p.g = gravity;
+    p.bounce = bounce;
+    p.spr = spr;
+    p.col = col;
+    p.img = img;
+    p.tile = img || spr ? null : partSprite(kind === 'splat' || kind === 'drop' ? 'drop' : kind === 'shard' ? 'shard' : 'crumb', col);
+    if (partCount < MAX_PARTS) partCount++;
+    return p;
+  }
+  function burst(x, y, n, kind, spread, speed, rBase, col) {
+    n = emitN(n);
+    for (let i = 0; i < n; i++) {
+      const a = rnd() * TAU,
+        sp = speed * (.35 + rnd() * .85);
+      let gravity = 1050,
+        bounce = .38,
+        color = '',
+        sprite = null,
+        image = null;
+      switch (kind) {
+        case 'splat':
+          gravity = 1280;
+          bounce = .22;
+          color = col || '#f3a9c7';
+          break;
+        case 'drop':
+          gravity = 1250;
+          bounce = .3;
+          color = col || (rnd() < .6 ? '#f3a9c7' : '#fff3df');
+          break;
+        case 'berry':
+          gravity = 1100;
+          bounce = .55;
+          image = BERRIES[rnd() * 3 | 0];
+          break;
+        case 'spark':
+          gravity = -140;
+          bounce = 0;
+          sprite = SPR.gold;
+          break;
+        case 'shard':
+          gravity = 1000;
+          bounce = .3;
+          color = MAC_COLS[rnd() * 5 | 0][0];
+          break;
+        default:
+          color = rnd() < .5 ? '#f2cf96' : '#fff3df';
       }
-      if(t>comboUntil)combo=0;if(t>expiry)recipe=0;
-      const step=i===0?combo:0,h=spell(s,slot,step),cd=slot===6?null:slot===0?g.cooldowns:g.skillCD,key=slot===0?s.id:slot;
-      if(!h.rank||s.mp<h.mp||cd?.[key]>0)return false;
-      if(i===0){combo=(combo+1)%stageCount(s.level);comboUntil=t+h.recovery+.95}
-      const dist=m=>Math.hypot(m.x-p.x,m.y-p.y),targets=i===4||i===5?[]:g.enemies.filter(m=>m.hp>0&&!m.reserved&&dist(m)<=h.range+m.w/2&&(i===3||i===6||((m.x-p.x)*p.dir>=-32&&Math.abs(m.y-p.y)<(i===0?100:180)))).sort((a,b)=>(i===2?Number(!!b.boss)-Number(!!a.boss):0)||dist(a)-dist(b)).slice(0,h.targets);
-      const spender=i===2||i===6,spend=spender&&targets.length?recipe:0;if(spend){recipe=0;expiry=0}
-      const final=i===0&&step===stageCount(s.level)-1,marked=new Set(targets.filter(state.marked));
-      const v=state.viewport,sceneWidth=Math.min(v.width,g.zone.length),sceneLeft=clamp(state.viewportReady?v.left:p.x-sceneWidth/2,0,Math.max(0,g.zone.length-sceneWidth));
-      const f={i,x:p.x,y:p.y-43,dir:p.dir,start:t,dur:h.recovery,life:h.recovery+tailDuration(i),sc:scaleOf(s.level),tier:tierOf(s.level),step,targets,seed:++serial,spend,range:h.range,lines:h.lines,sceneWidth,sceneLeft,sceneX:sceneLeft+sceneWidth/2,floor:targets[0]?.y??p.y};
-      addFX(f);p.attack=h.recovery;s.attackCD=p.attack;p.cast=0;s.mp-=h.mp;if(cd)cd[key]=h.cooldown;g.emit('skill',slot);g.emit('save');
-      if(i===4||i===5){s.boosts[i-4]=h.duration;if(i===5&&recipe)expiry=Math.max(expiry,t+15);g.emit('save');return true}
-      const cast=g.beginDamageCast(),stats={...g.attackStats},scale=g.multiplier,seen=new Set();let built=false;
-      for(let j=0;j<h.lines;j++)g.events.push({kind:'pengy',at:t+h.delay+j*h.tick,fn:()=>{
-        if(g.s.id!==7||g.status!=='play')return;
-        for(const m of targets){
-          const dead=m.hp<=0;if(dead?!cast.landed.has(m):!g.enemies.includes(m)||m.reserved)continue;
-          const first=!seen.has(m);
-          if(!dead&&first){seen.add(m);if(!built&&[0,1,3].includes(i)){built=true;recipe=Math.min(5,state.recipe+1+(final?1:0)+(state.buffA?1:0));expiry=g.time+(state.buffS?15:10)}if(i===1||i===3||final)marks.set(m,g.time+(state.buffS?9:6));if(spender)marks.delete(m)}
-          const amount=h.power*h.weights[j]/h.weightSum*(1+.03*spend)*(spender&&marked.has(m)?1.10:1)*(m.boss&&i===2?(h.move.boss||1.3):1);
-          g.strike(m,amount,0,scale,false,stats,cast);
-          if(!dead&&(first||j===h.lines-1||j%3===0)){pengyBurst(state,m.x,m.y-m.w*.52,Math.min(2.8,f.sc),i===0&&step<2?'mac':'cake',f.seed+j*31+m.id);g.shake=Math.max(g.shake,i===6?8:i===3?4:i===2?3:1.5)}
+      spawn(kind, x + (rnd() - .5) * spread, y + (rnd() - .5) * spread * .6, Math.cos(a) * sp, Math.sin(a) * sp - speed * .45, rBase * (.6 + rnd() * .9), kind === 'splat' || kind === 'drop' ? .5 + rnd() * .6 : .55 + rnd() * .8, gravity, bounce, color, sprite, image);
+    }
+  }
+  /* ---- splat decal pool: contact blobs + ground puddles, oldest recycled ---- */
+  const MAX_DECALS = 24,
+    DECALS = [];
+  for (let i = 0; i < MAX_DECALS; i++) DECALS.push({
+    mat: '',
+    x: 0,
+    y: 0,
+    r: 0,
+    t: 0,
+    dur: 1,
+    rot: 0,
+    variant: 0,
+    ground: false
+  });
+  let decalHead = 0,
+    decalCount = 0;
+  function spawnDecal(x, y, r, mat, dur, ground) {
+    const d = DECALS[decalHead];
+    decalHead = (decalHead + 1) % MAX_DECALS;
+    d.mat = mat;
+    d.x = x;
+    d.y = y;
+    d.r = r;
+    d.t = 0;
+    d.dur = dur;
+    d.rot = (rnd() - .5) * .9;
+    d.variant = rnd() * 2 | 0;
+    d.ground = !!ground;
+    if (decalCount < MAX_DECALS) decalCount++;
+    return d;
+  }
+  /* One pastry splat: dripping decal on the dummy, radial teardrop droplets in
+     material colours, crumbs/shards/berries as the solid debris, optional
+     ground puddle. Scale grows with tier and hit weight. */
+  function splatHit(x, y, mat, scale, groundY, dir) {
+    const m = SPLAT_MATS[mat] || SPLAT_MATS.glaze;
+    const sc = (scale || 1) * (.82 + .11 * S.tier);
+    spawnDecal(x, y, 34 * sc, mat, 1.35, false);
+    const n = Math.round(15 * sc);
+    for (let i = 0; i < m.cols.length; i++) burst(x, y, Math.max(2, Math.round(n / m.cols.length)), 'splat', 34 * sc, 250 + 90 * sc, 4.6 * sc, m.cols[i]);
+    if (dir) for (let i = 0; i < 7; i++) /* whisk cream streaks flung forward */
+    spawn('splat', x, y - 8 + rnd() * 16, dir * (190 + rnd() * 230), -70 + rnd() * 110, 4.6 + rnd() * 2, .5 + rnd() * .35, 1100, .2, '#fff3df');
+    burst(x, y, Math.round(8 * sc), m.frag, 40 * sc, 230, 4 * sc);
+    if (m.berry) burst(x, y, Math.round(m.berry * sc), 'berry', 44 * sc, 240, 4.6);
+    if (groundY !== undefined) spawnDecal(x, groundY, 58 * sc, mat, 1.9, true);
+  }
+  /* ---- state ---- */
+  const S = {
+    level: g.s.level,
+    tier: tierOf(g.s.level),
+    time: 0,
+    player: {
+      x: 300,
+      y: GROUND,
+      vy: 0,
+      face: 1,
+      faceSm: 1,
+      tilt: 0,
+      grounded: true,
+      jumps: 0,
+      castT: -9,
+      squash: 0,
+      stretch: 0
+    },
+    targets: [],
+    fx: [],
+    events: [],
+    comboStage: 0,
+    comboUntil: -9,
+    busyUntil: -9,
+    cooldowns: {},
+    buffAUntil: -9,
+    buffAStart: -9,
+    buffSUntil: -9,
+    slide: null
+  };
+  const B_TIERS_Y = [-118, -188, -252],
+    B_TIERS_R = [86, 68, 50],
+    D_WIDTHS = [440, 368, 300, 238];
+  const skillRow = i => SKILLS[i].t[S.tier - 1];
+  const buffAOn = () => S.time < S.buffAUntil,
+    buffSOn = () => S.time < S.buffSUntil;
+  function schedule(delay, fn) {
+    S.events.push({
+      at: S.time + delay,
+      fn
+    });
+  }
+  function targetsFor(i) {
+    const row = skillRow(i),
+      range = row[3],
+      cap = row[2],
+      p = S.player;
+    let a = S.targets.filter(d => {
+      const dx = d.x - p.x,
+        dy = Math.abs(d.y - p.y);
+      if (Math.hypot(dx, d.y - p.y) > range + d.w / 2) return false;
+      if (i === 6) return true; /* ulti: both directions */
+      return dx * p.face >= -32 && dy < (i === 0 ? 115 : 195);
+    });
+    a.sort((a, b) => i === 2 && a.boss !== b.boss ? a.boss ? -1 : 1 : Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
+    return a.slice(0, cap);
+  }
+  function hitLine(i, d, ctx, lineIdx) {
+    const m = d.mob;
+    if (!m || g.s.id !== 7 || g.status !== 'play' || g.s.level !== S.level) return;
+    const live = m.hp > 0 && g.enemies.includes(m) && !m.reserved;
+    if (!live && !ctx.cast.landed.has(m)) return;
+    if (live && !ctx.contacted.has(d)) {
+      ctx.contacted.add(d);
+      if (i === 1 || i === 3 || i === 0 && ctx.stage === stageCount(S.level) - 1) d.markUntil = S.time + ctx.markDuration;
+      if (i === 2 || i === 6) d.markUntil = -9;
+      if (i !== 1 && i !== 3) splatHit(d.x, d.y - d.h * .55, ctx.mat, ctx.splatScale, ctx.noGround ? undefined : floor(d.x, d.y), ctx.dir);
+      d.squash = 1;
+    }
+    const amount = ctx.skill.percent * ctx.dmgMul * (ctx.marked.has(d) && (i === 2 || i === 6) ? 1 + ctx.markBonus : 1) * (m.boss && i === 2 ? ctx.skill.move.boss : 1);
+    g.strike(m, amount, 0, ctx.scale, false, ctx.stats, ctx.cast);
+  }
+  function scheduleLines(i, targets, ctx, firstAt, step) {
+    const lines = skillRow(i)[1];
+    for (const d of targets) for (let j = 0; j < lines; j++) schedule(firstAt + j * step, () => hitLine(i, d, ctx, j));
+  }
+  function newCtx(i, targets, stage, frag, fragN) {
+    active.targets = targets.map(d => d.mob);
+    return {
+      ...active,
+      markDuration: buffSOn() ? 9 : 6,
+      contacted: new Set(),
+      stage: stage || 0,
+      dmgMul: buffAOn() ? 1.15 : 1,
+      /* Sugarcraft snapshot at cast */
+      markBonus: buffSOn() ? .18 : .10,
+      /* Royal Icing raises finisher bonus */
+      marked: new Set(targets.filter(d => S.time < d.markUntil)),
+      frag: frag || 'crumb',
+      fragN: fragN || 12,
+      fragSpeed: 230,
+      fragR: 4,
+      mat: 'glaze',
+      splatScale: 1,
+      dir: S.player.face,
+      noGround: false
+    };
+  }
+  function castGate(i) {
+    if (S.level < SKILLS[i].unlock) {
+      return false;
+    }
+    if (S.time + 1e-8 < (S.cooldowns[i] || 0)) return false;
+    if (S.slide) return false;
+    if (i !== 7 && S.time + 1e-8 < S.busyUntil) return false;
+    return true;
+  }
+  function beginCast(i, busy, cd) {
+    S.player.castT = S.time;
+    S.player.stretch = 1;
+    S.busyUntil = S.time + busy;
+    if (cd) S.cooldowns[i] = S.time + cd;
+  }
+  /* Z — Pastry Atelier combo */
+  function castZ() {
+    if (!castGate(0)) return false;
+    if (S.time > S.comboUntil + 1e-8) S.comboStage = 0;
+    const stage = S.comboStage,
+      row = skillRow(0),
+      busy = row[4] * Z_CADENCE[stage];
+    const targets = targetsFor(0);
+    const ctx = newCtx(0, targets, stage, ['cream', 'shard', 'crumb', 'drop'][stage], [10, 14, 16, 20][stage]);
+    ctx.mat = ['cream', 'macaron', 'sponge', 'glaze'][stage];
+    ctx.splatScale = [.85, .9, 1, 1.55][stage];
+    if (stage === 0) ctx.dir = S.player.face;else ctx.dir = 0;
+    const p = S.player,
+      fx = {
+        kind: 'z',
+        stage,
+        t0: S.time,
+        dur: busy + .55,
+        face: p.face,
+        x: p.x,
+        y: p.y,
+        projs: []
+      };
+    const travel = [.24, .34, .38, .46][stage];
+    if (targets.length) for (const d of targets) fx.projs.push({
+      d,
+      tx: d.x,
+      ty: d.y - d.h * .55,
+      arrive: travel
+    });else {
+      const tx = p.x + p.face * Math.min(row[3], 300);
+      fx.projs.push({
+        d: null,
+        tx,
+        ty: p.y - 52,
+        arrive: travel
+      });
+      schedule(travel, () => splatHit(tx, fx.y - 52, ctx.mat, ctx.splatScale, floor(tx, fx.y), ctx.dir));
+    }
+    scheduleLines(0, targets, ctx, travel, .07);
+    if (stage === stageCount(S.level) - 1 && targets.length) schedule(travel, () => {
+      for (const d of targets) if (S.targets.includes(d)) S.fx.push({
+        kind: 'ring',
+        t0: S.time,
+        dur: .6,
+        x: d.x,
+        y: d.y - 4,
+        r: 52,
+        col: '#f3a9c7'
+      });
+    });
+    S.fx.push(fx);
+    beginCast(0, busy, row[5]);
+    S.comboStage = (stage + 1) % stageCount(S.level);
+    S.comboUntil = S.time + busy + .6;
+    return true;
+  }
+  /* X — Pâtisserie Parade */
+  // Keep the approved stagger and flight paths. Damage starts at each
+  // target's first arrival, even if the next cast has already begun.
+  function volleyHits(i, targets, ctx, fx, tick) {
+    for (let n = 0; n < targets.length; n++) {
+      const pr = fx.projs[n];
+      scheduleLines(i, [targets[n]], ctx, pr.arrive, tick);
+    }
+  }
+  function castX() {
+    if (!castGate(1)) return false;
+    const row = skillRow(1),
+      busy = row[4] * CADENCE[1],
+      targets = targetsFor(1);
+    const ctx = newCtx(1, targets, 0, 'shard', 11);
+    ctx.mat = 'parade';
+    ctx.splatScale = .8;
+    ctx.dir = 0;
+    const p = S.player,
+      n = Math.max(5, row[1] + 2),
+      fx = {
+        kind: 'x',
+        t0: S.time,
+        dur: busy + .7,
+        face: p.face,
+        x: p.x,
+        y: p.y,
+        projs: []
+      };
+    for (let j = 0; j < n; j++) {
+      const d = targets.length ? targets[j % targets.length] : null;
+      const tx = d ? d.x : p.x + p.face * (240 + j * 46),
+        ty = d ? d.y - d.h * .55 : p.y - 46;
+      const launch = j * .085,
+        flight = .42 + Math.abs(tx - p.x) / 1400;
+      fx.projs.push({
+        d,
+        tx,
+        ty,
+        launch,
+        arrive: launch + flight,
+        kind: j % 3,
+        seed: rnd() * TAU
+      });
+      if (d) schedule(launch + flight, () => {
+        if (S.targets.includes(d)) {
+          splatHit(d.x, d.y - d.h * .55, ['macaron', 'tart', 'petit'][j % 3], .72, floor(d.x, d.y));
+          d.squash = Math.max(d.squash, .6);
         }
-      }});
-      if(i===0)g.emit('attack');g.cue(names[i]+(i===0?' · '+(step+1)+'/'+stageCount(s.level):'')+(spend?' · '+spend+' layers served':''));return true;
+      });else schedule(launch + flight, () => splatHit(tx, ty, ['macaron', 'tart', 'petit'][j % 3], .65, floor(tx, fx.y)));
+    }
+    volleyHits(1, targets, ctx, fx, .075);
+    S.fx.push(fx);
+    beginCast(1, busy, 0);
+    return true;
+  }
+  /* V — Royal Entremet */
+  function castV() {
+    if (!castGate(2)) return false;
+    const row = skillRow(2),
+      busy = row[4] * CADENCE[2],
+      targets = targetsFor(2);
+    const p = S.player,
+      d = targets[0] || null;
+    const ctx = newCtx(2, targets, 0, 'drop', 26);
+    ctx.fragSpeed = 320;
+    ctx.fragR = 5;
+    ctx.mat = 'glaze';
+    ctx.splatScale = 1.7;
+    ctx.dir = 0;
+    ctx.noGround = true;
+    const tx = d ? d.x : clamp(p.x + p.face * 330, 36, g.zone.length - 52),
+      ty = d ? d.y : floor(tx, p.y);
+    const impact = busy - .42,
+      landingX = tx,
+      landingY = ty;
+    S.fx.push({
+      kind: 'v',
+      target: d,
+      t0: S.time,
+      dur: busy + .8,
+      face: p.face,
+      x: p.x,
+      y: p.y,
+      tx,
+      ty,
+      impact,
+      layers: 3 + Math.min(2, S.tier - 1),
+      squash: 0,
+      landed: false
+    });
+    scheduleLines(2, targets, ctx, impact, .06);
+    schedule(impact, () => {
+      const tx = d ? d.x : landingX,
+        ty = d ? d.y : landingY;
+      burst(tx, ty - 8, 30, 'drop', 90, 340, 5.5);
+      burst(tx, ty - 16, 16, 'crumb', 80, 300, 4.5);
+      burst(tx, ty - 10, 12, 'berry', 70, 280, 5);
+      spawnDecal(tx, ty, 112, 'glaze', 2.1, true);
+      spawnDecal(tx + 52, ty, 64, 'cream', 1.8, true);
+      spawnDecal(tx - 58, ty, 54, 'glaze', 1.8, true);
+      S.fx.push({
+        kind: 'ring',
+        t0: S.time,
+        dur: .7,
+        x: tx,
+        y: ty - 4,
+        r: 96,
+        col: '#ffd76a'
+      });
+    });
+    beginCast(2, busy, 0);
+    return true;
+  }
+  /* B — Grand Dessert Carousel */
+  function castB() {
+    if (!castGate(3)) return false;
+    const row = skillRow(3),
+      busy = row[4] * CADENCE[3],
+      targets = targetsFor(3);
+    const ctx = newCtx(3, targets, 0, 'shard', 12);
+    ctx.mat = 'parade';
+    ctx.splatScale = .85;
+    ctx.dir = 0;
+    const p = S.player,
+      fx = {
+        kind: 'b',
+        t0: S.time,
+        dur: busy + 1.0,
+        face: p.face,
+        x: p.x - p.face * 86,
+        y: p.y,
+        projs: []
+      };
+    const waves = 3;
+    for (let wv = 0; wv < waves; wv++) {
+      const launch = .34 + wv * .34;
+      const list = targets.length ? targets : [null, null, null];
+      list.forEach((d, k) => {
+        const tx = d ? d.x : p.x + p.face * (300 + k * 130 + wv * 60),
+          ty = d ? d.y - d.h * .55 : p.y - 50;
+        fx.projs.push({
+          d,
+          tx,
+          ty,
+          launch: launch + k * .03,
+          arrive: launch + k * .03 + .42,
+          kind: (wv + k) % 3,
+          seed: rnd() * TAU,
+          fromTier: wv,
+          sx: fx.x + p.face * (46 + wv * 16),
+          sy: p.y - [118, 188, 252][wv]
+        });
+        const mat = ['macaron', 'tart', 'petit'][(wv + k) % 3];
+        schedule(launch + k * .03 + .42, () => {
+          if (d) {
+            if (S.targets.includes(d)) splatHit(d.x, d.y - d.h * .55, mat, .72, floor(d.x, d.y));
+          } else splatHit(tx, ty, mat, .65, floor(tx, fx.y));
+        });
+      });
+    }
+    volleyHits(3, targets, ctx, fx, .07);
+    S.fx.push(fx);
+    beginCast(3, busy, row[5]);
+    return true;
+  }
+  /* A/S buffs */
+  function castBuff(i) {
+    if (!castGate(i)) return false;
+    const row = skillRow(i),
+      dur = buffDur(S.level);
+    if (i === 4) {
+      S.buffAUntil = S.time + dur;
+      S.buffAStart = S.time;
+    } else S.buffSUntil = S.time + dur;
+    S.fx.push({
+      kind: i === 4 ? 'buffA' : 'buffS',
+      t0: S.time,
+      dur: i === 4 ? .85 : 1.1,
+      x: S.player.x,
+      y: S.player.y
+    });
+    if (i !== 4) burst(S.player.x, S.player.y - 60, 16, 'splat', 70, 150, 5, '#fff3df');
+    beginCast(i, row[4] * CADENCE[i], row[5]);
+    return true;
+  }
+  /* D — Palace of Sweetness */
+  function castD() {
+    if (!castGate(6)) return false;
+    const row = skillRow(6),
+      busy = row[4] * CADENCE[6],
+      targets = targetsFor(6);
+    const ctx = newCtx(6, targets, 0, 'drop', 22);
+    ctx.fragSpeed = 330;
+    ctx.fragR = 5.5;
+    ctx.mat = 'glaze';
+    ctx.splatScale = 1.5;
+    ctx.dir = 0;
+    ctx.noGround = true;
+    const cx = clamp(S.player.x + S.player.face * 260, 300, g.zone.length - 300),
+      baseY = floor(cx, S.player.y);
+    S.fx.push({
+      kind: 'd',
+      t0: S.time,
+      dur: busy + 1.2,
+      face: S.player.face,
+      x: S.player.x,
+      y: S.player.y,
+      cx,
+      baseY,
+      impact: busy - .9
+    });
+    scheduleLines(6, targets, ctx, busy - .85, .075);
+    schedule(busy - .9, () => {
+      for (let k = 0; k < 7; k++) {
+        burst(cx - 330 + k * 110, baseY - 12, 14, 'drop', 90, 320, 5.5);
+        spawnDecal(cx - 330 + k * 110, baseY, 74, k % 2 ? 'cream' : 'glaze', 2.1, true);
+      }
+      burst(cx, baseY - 30, 22, 'crumb', 260, 360, 5);
+      burst(cx, baseY - 20, 14, 'berry', 220, 300, 5);
+    });
+    beginCast(6, busy, row[5]);
+    return true;
+  }
+  /* C — Chantilly Glide (whipped-cream slide) */
+  function castC() {
+    if (!castGate(7)) return false;
+    const [dist, dur, cd] = skillRow(7),
+      p = S.player;
+    const dir = active.dir;
+    p.face = dir;
+    const end = clamp(p.x + dir * dist, 36, g.zone.length - 52);
+    const realDur = Math.max(.2, dur * Math.min(1, Math.abs(end - p.x) / dist + .15));
+    S.slide = {
+      x0: p.x,
+      end,
+      t0: S.time,
+      dur: realDur,
+      dir,
+      trail: [{
+        x: p.x,
+        y: p.y,
+        t: S.time
+      }]
+    };
+    p.stretch = .8;
+    spawnDecal(p.x, p.y, 46, 'cream', 1.4, true); /* piped dollop at launch */
+    S.cooldowns[7] = S.time + cd;
+    p.castT = S.time;
+    return true;
+  }
+  const CASTS = [castZ, castX, castV, castB, () => castBuff(4), () => castBuff(5), castD, castC];
+  function castSkill(i) {
+    return CASTS[i]();
+  }
+  /* ---- simulation step ---- */
+  function step(dt) {
+    S.time += dt;
+    const p = S.player;
+    if (S.events.length) {
+      due.length = 0;
+      let w = 0; /* stable compaction, no splice */
+      for (let i = 0; i < S.events.length; i++) {
+        const e = S.events[i];
+        if (e.at <= S.time + 1e-8) due.push(e);else S.events[w++] = e;
+      }
+      S.events.length = w;
+      due.sort((a, b) => a.at - b.at);
+      for (const e of due) e.fn();
+      due.length = 0;
+    }
+    if (S.time > S.comboUntil + 1e-8 && S.comboStage !== 0) {
+      S.comboStage = 0;
+    }
+    /* slide */
+    if (S.slide) {
+      const sl = S.slide,
+        u = clamp((S.time - sl.t0) / sl.dur, 0, 1);
+      const last = sl.trail[sl.trail.length - 1];
+      if (Math.hypot(p.x - last.x, p.y - last.y) > 13) {
+        sl.trail.push({
+          x: p.x,
+          y: p.y,
+          t: S.time
+        });
+        if (sl.trail.length > 52) sl.trail.shift();
+      }
+      /* chantilly heel spray, dt-scaled so rate is substep-independent
+         (was per-step probability: .85 fluff / .15 droplet at 240Hz) */
+      let spray = dt * 240 * QUALITY.scale;
+      while (spray > 0) {
+        if (spray < 1 && rnd() >= spray) break;
+        spray -= 1;
+        if (rnd() < .85) spawn('fluff', p.x - sl.dir * 26, p.y - 6, -sl.dir * (80 + rnd() * 170), -(50 + rnd() * 150), 3.2 + rnd() * 3.6, .55 + rnd() * .45, 760, .28, '', DOLLOPS[rnd() * 2 | 0]);else spawn('splat', p.x - sl.dir * 24, p.y - 5, -sl.dir * (110 + rnd() * 150), -(40 + rnd() * 110), 3.6 + rnd() * 2.4, .5 + rnd() * .35, 1000, .2, '#fffaf1');
+      }
+      if (u >= 1 - 1e-8 || sl.stopped) {
+        S.fx.push({
+          kind: 'trail',
+          t0: S.time,
+          dur: .9,
+          trail: sl.trail,
+          dir: sl.dir
+        });
+        spawnDecal(p.x, p.y, 54, 'cream', 1.7, true); /* dollop puddle where she stops */
+        for (let i = 0; i < 6; i++) spawn('fluff', p.x + (rnd() - .5) * 44, p.y - 8, (rnd() - .5) * 150, -(60 + rnd() * 120), 3.4 + rnd() * 3, .6 + rnd() * .4, 760, .3, '', DOLLOPS[i % 2]);
+        S.slide = null;
+        p.squash = .7;
+      }
+    }
+    p.squash = Math.max(0, p.squash - dt * 4.2);
+    p.stretch = Math.max(0, p.stretch - dt * 3.4);
+    p.faceSm += (p.face - p.faceSm) * Math.min(1, dt * 13); /* smooth facing flip through squash */
+    const tiltT = S.slide ? S.slide.dir * .15 : clamp(p.vy / 4200, -.06, .1) * (p.grounded ? 0 : 1);
+    p.tilt += (tiltT - p.tilt) * Math.min(1, dt * 9);
+    for (const d of S.targets) d.squash = Math.max(0, d.squash - dt * 4.5);
+    /* fx / numbers cleanup */
+    {
+      let w = 0;
+      for (let i = 0; i < S.fx.length; i++) {
+        const f = S.fx[i];
+        if (S.time - f.t0 <= f.dur) S.fx[w++] = f;
+      }
+      S.fx.length = w;
+    }
+    /* particles */
+    let alive = 0;
+    if (partCount > 0) for (let i = 0; i < MAX_PARTS; i++) {
+      const q = POOL[i];
+      if (!q.kind) continue;
+      q.t += dt;
+      if (q.t >= q.dur) {
+        q.kind = '';
+        continue;
+      }
+      alive++;
+      q.vy += q.g * dt;
+      q.x += q.vx * dt;
+      q.y += q.vy * dt;
+      q.rot += q.rotV * dt;
+      if (q.bounce && q.y > q.floor - q.r && q.vy > 0) {
+        q.y = q.floor - q.r;
+        q.vy *= -q.bounce;
+        q.vx *= .72;
+        if (Math.abs(q.vy) < 46) q.vy = 0;
+      }
+    }
+    partCount = alive;
+    let dAlive = 0;
+    if (decalCount > 0) for (const d of DECALS) {
+      if (!d.mat) continue;
+      d.t += dt;
+      if (d.t >= d.dur) {
+        d.mat = '';
+        continue;
+      }
+      dAlive++;
+    }
+    decalCount = dAlive;
+    /* Royal Icing sparkle, throttled (Sugarcraft motes are analytic) */
+    if (buffSOn() && rnd() < dt * 7) spawn('spark', p.x + (rnd() - .5) * 90, p.y - 30 - rnd() * 80, (rnd() - .5) * 30, -34, 9 + rnd() * 8, .7, -40, 0, '', SPR.pink);
+  }
+  /* ---- rendering helpers ---- */
+  function blit(img, x, y, w, h, rot, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (rot) ctx.rotate(rot);
+    if (alpha !== undefined) ctx.globalAlpha *= alpha;
+    ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
+  function softAt(spr, x, y, r, alpha) {
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(spr, x - r, y - r, r * 2, r * 2);
+    ctx.globalAlpha = 1;
+  }
+  function ribbon(x0, y0, x1, y1, lift, width, col, alpha, wob) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = col;
+    ctx.lineCap = 'round';
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.lineWidth = width * (pass ? .45 : 1);
+      ctx.strokeStyle = pass ? 'rgba(255,255,255,.85)' : col;
+      ctx.beginPath();
+      for (let k = 0; k <= 10; k++) {
+        const u = k / 10,
+          x = lerp(x0, x1, u),
+          y = lerp(y0, y1, u) - Math.sin(u * Math.PI) * lift + Math.sin(u * 9 + (wob || 0)) * 4;
+        k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function arcSlash(x, y, face, r, u, col, width) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(face, 1);
+    ctx.globalAlpha = Math.sin(Math.PI * clamp(u, 0, 1)) * .95;
+    ctx.lineCap = 'round';
+    for (let pass = 0; pass < 3; pass++) {
+      ctx.strokeStyle = pass === 1 ? 'rgba(255,255,255,.95)' : col;
+      ctx.lineWidth = width * (pass === 1 ? .4 : 1 - pass * .22);
+      ctx.beginPath();
+      const a0 = lerp(-2.35, -.5, easeOut(u)),
+        a1 = a0 + 1.55;
+      ctx.arc(0, 0, r - pass * 9, a0, a1);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawPastry(kind, x, y, size, rot, seed, pop) {
+    const img = kind === 0 ? MACARONS[Math.abs(seed * 7 | 0) % 3] : kind === 1 ? IMG.tart : IMG.petit;
+    const wob = 1 + .05 * Math.sin(S.time * 11 + seed * 9);
+    drawAsset(img, x, y, size * (pop || 1), rot, 1, 1, wob);
+  }
+  const PROJ_SCRATCH = {
+    x: 0,
+    y: 0,
+    u: 0
+  }; /* reused: no per-projectile allocation */
+  function projPos(fx, pr, age, out) {
+    const u = clamp((age - pr.launch) / (pr.arrive - pr.launch), 0, 1);
+    const sx = pr.sx !== undefined ? pr.sx : fx.x + fx.face * 30,
+      sy = pr.sy !== undefined ? pr.sy : fx.y - 64;
+    const e = u * .55 + smooth(u) * .45; /* gentle ease at both ends, never a linear slide */
+    out = out || PROJ_SCRATCH;
+    out.x = lerp(sx, pr.tx, e);
+    out.y = lerp(sy, pr.ty, easeInOut(u)) - Math.sin(u * Math.PI) * (64 + Math.abs(pr.tx - sx) * .13);
+    out.u = u;
+    return out;
+  }
+  const TRAIL_SCRATCH = {
+    x: 0,
+    y: 0,
+    u: 0
+  };
+  function projTrail(fx, pr, age) {
+    /* analytic sugar-sparkle trail: sprite dots,
+    no particles spent, no stroked arcs */
+    for (let k = 1; k <= 3; k++) {
+      const a = age - k * .05;
+      if (a < pr.launch) break;
+      const q = projPos(fx, pr, a, TRAIL_SCRATCH);
+      if (q.u >= 1) continue;
+      softAt(SPR.pink, q.x, q.y, 7 - k * 1.4, .20 - k * .05);
+    }
+  }
+  /* Sugarcraft: ONE pulled-sugar ribbon halo — glossy amber ring with a
+     gentle undulation, the real whisk riding it slowly like a charm, a few
+     analytic gold motes. Back half behind Pengy, front arc over her feet;
+     warm + wide + low so it never collides with Royal Icing's cool pearl
+     orbit (higher, tighter) or crown. Fades/scales in on cast, dissolves
+     over the last 0.6s — no pop, no particles. */
+  function drawSugarHalo(front) {
+    const p = S.player;
+    const age = S.time - S.buffAStart,
+      left = S.buffAUntil - S.time;
+    const env = easeOut(clamp(age / .45, 0, 1)) * clamp(left / .6, 0, 1);
+    if (env <= 0) return;
+    const grow = .84 + .16 * easeOut(clamp(age / .45, 0, 1)) - (left < .6 ? (1 - left / .6) * .10 : 0);
+    const cx = p.x,
+      cy = p.y - 44 + Math.sin(S.time * 1.6) * 2.2,
+      rx = 86 * grow,
+      ry = 25 * grow;
+    if (!front) softAt(SPR.gold, cx, cy, 72 * grow, .10 * env);
+    const a0 = front ? 0 : Math.PI,
+      a1 = front ? Math.PI : TAU,
+      N = 14;
+    const path = dy => {
+      ctx.beginPath();
+      for (let k = 0; k <= N; k++) {
+        const a = a0 + (a1 - a0) * k / N;
+        const wob = 1 + .028 * Math.sin(a * 3 - S.time * 1.25);
+        const x = cx + Math.cos(a) * rx * wob,
+          y = cy + dy + Math.sin(a) * ry * wob;
+        k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+    };
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = .30 * env;
+    ctx.strokeStyle = '#e89a4e';
+    ctx.lineWidth = 7;
+    path(0);
+    ctx.stroke(); /* translucent sugar body */
+    ctx.globalAlpha = .78 * env;
+    ctx.strokeStyle = '#f0aa5f';
+    ctx.lineWidth = 3.6;
+    path(0);
+    ctx.stroke(); /* glossy amber core */
+    ctx.globalAlpha = .75 * env;
+    ctx.strokeStyle = '#fff3df';
+    ctx.lineWidth = 1.3;
+    path(-1.6);
+    ctx.stroke(); /* cream highlight */
+    if (S.tier >= 3) {
+      ctx.globalAlpha = .45 * env;
+      ctx.strokeStyle = '#ffd76a';
+      ctx.lineWidth = 1;
+      path(2.2);
+      ctx.stroke();
+    } /* gold trim, higher tiers */
+    ctx.restore();
+    /* whisk charm: slow circuit, upright-ish, depth-scaled */
+    const a = S.time * .55,
+      frontSide = Math.sin(a) >= 0;
+    if (frontSide === front) {
+      const wob = 1 + .028 * Math.sin(a * 3 - S.time * 1.25);
+      const depth = .82 + .18 * Math.sin(a);
+      drawAsset(IMG.whisk, cx + Math.cos(a) * rx * wob, cy + Math.sin(a) * ry * wob - 6 + Math.sin(S.time * 2.1) * 2, 46 * depth * grow, -.45 + Math.sin(S.time * 1.3) * .13, .95 * env);
+    }
+    /* sparse gold motes, analytic fade in/out */
+    const motes = 3 + Math.min(3, S.tier);
+    for (let i = 0; i < motes; i++) {
+      const a = S.time * .32 + i * TAU / motes;
+      if (Math.sin(a) >= 0 !== front) continue;
+      const pulse = .5 + .5 * Math.sin(S.time * 1.7 + i * 2.4);
+      softAt(SPR.gold, cx + Math.cos(a) * (rx + 7), cy + Math.sin(a) * (ry + 5) - 8, 4.5 + 2 * pulse, .30 * env * pulse);
+    }
+  }
+  function drawPlayer(fallback) {
+    const p = S.player;
+    ctx.drawImage(SPR.shadow, p.x - 62, p.y - 9, 124, 24);
+    if (S.slide) {
+      const w = 118 + Math.sin(S.time * 13) * 5; /* chantilly dollop she rides */
+      ctx.save();
+      ctx.translate(p.x - S.slide.dir * 6, p.y + 4);
+      ctx.rotate(S.slide.dir * .05);
+      ctx.drawImage(DOLLOPS[0], -w / 2, -w * .62, w, w * .78);
+      ctx.restore();
+    }
+    if (buffSOn()) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(246,184,208,.7)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y - 52, 64, 21, Math.sin(S.time * 2.2) * .14, 0, TAU);
+      ctx.stroke();
+      for (let i = 0; i < 7; i++) {
+        const a = S.time * 2.6 + i * TAU / 7;
+        const x = p.x + Math.cos(a) * 64,
+          y = p.y - 52 + Math.sin(a) * 21 + Math.sin(S.time * 4 + i) * 2;
+        const depth = .75 + .35 * Math.sin(a);
+        ctx.fillStyle = '#fff7fb';
+        ctx.beginPath();
+        ctx.arc(x, y, 4.4 * depth, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.9)';
+        ctx.beginPath();
+        ctx.arc(x - 1.4, y - 1.4, 1.5 * depth, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (buffAOn()) drawSugarHalo(false);
+    const sq = p.squash,
+      st = p.stretch;
+    const sy = 1 - sq * .10 + Math.sin((1 - sq) * 9) * sq * .035 + st * .055; /* squash, rebound, cast stretch */
+    const sx = 1 + sq * .10 - st * .04;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.tilt);
+    ctx.scale(sx, sy);
+    const castAge = S.time - p.castT,
+      lean = castAge < .34 ? Math.sin(castAge / .34 * Math.PI) * .06 * p.face : 0;
+    ctx.rotate(lean);
+    ctx.scale(-p.faceSm, 1);
+    if (IMG.sprite.complete && IMG.sprite.naturalWidth) {
+      const w = 151,
+        h = w * IMG.sprite.naturalHeight / IMG.sprite.naturalWidth;
+      const bob = p.grounded && !S.slide ? Math.sin(S.time * 2.4) * 1.6 : 0;
+      ctx.drawImage(IMG.sprite, -w / 2, -h + bob, w, h);
+    } else if (fallback?.width) {
+      const h = 151 * fallback.height / fallback.width;
+      ctx.drawImage(fallback, -75.5, -h, 151, h);
+    }
+    ctx.restore();
+    if (buffAOn()) drawSugarHalo(true);
+    if (buffSOn()) {
+      /* pearl crown, gentle bob */
+      ctx.save();
+      ctx.translate(p.x, p.y - 128 + Math.sin(S.time * 2.6) * 2.4);
+      ctx.strokeStyle = '#ffd76a';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 8, 30, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.stroke();
+      for (let i = 0; i < 5; i++) {
+        const a = Math.PI * (1.12 + i * .19),
+          x = Math.cos(a) * 30,
+          y = 8 + Math.sin(a) * 30;
+        ctx.fillStyle = '#fff7fb';
+        ctx.beginPath();
+        ctx.arc(x, y, i === 2 ? 6 : 4.6, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = '#f3a9c7';
+        ctx.beginPath();
+        ctx.arc(x, y - 8, 2.6, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (S.comboStage > 0 && S.time < S.comboUntil) {
+      const remain = clamp((S.comboUntil - S.time) / .6, 0, 1);
+      ctx.fillStyle = 'rgba(255,255,255,.18)';
+      ctx.fillRect(p.x - 34, p.y - 150, 68, 5);
+      ctx.fillStyle = '#ffd76a';
+      ctx.fillRect(p.x - 34, p.y - 150, 68 * remain, 5);
+    }
+  }
+  function drawMarks() {
+    for (const d of S.targets) {
+      if (S.time >= d.markUntil) continue;
+      ctx.save();
+      const sq = d.squash * .09,
+        h = d.h * (1 - sq),
+        w = d.w * (1 + sq);
+      if (S.time < d.markUntil) {
+        /* Sugarcoat: glossy icing sheen + drips */
+        ctx.drawImage(SHEEN, d.x - w / 2, d.y - h, w, h);
+        ctx.fillStyle = 'rgba(246,184,208,.9)';
+        ctx.fillRect(d.x - w / 2, d.y - h, w, 7);
+        for (let i = 0; i < 4; i++) {
+          const x = d.x - w / 2 + 8 + i * (w - 16) / 3;
+          const dl = 9 + i % 2 * 7 + Math.sin(S.time * 2.6 + i * 1.7 + d.id) * 2.6; /* glaze slowly dripping */
+          ctx.beginPath();
+          ctx.ellipse(x, d.y - h + 4 + dl / 2, 4, dl / 2 + 3, 0, 0, TAU);
+          ctx.fill();
+          const fall = (S.time * .55 + i * .27 + d.id * .13) % 1;
+          if (fall < .8) {
+            ctx.globalAlpha = .85 * (1 - fall / .8);
+            ctx.beginPath();
+            ctx.ellipse(x, d.y - h + 10 + fall * fall * (h - 24), 3, 4.6, 0, 0, TAU);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+        ctx.fillStyle = 'rgba(255,255,255,.85)';
+        ctx.beginPath();
+        ctx.ellipse(d.x - w * .22, d.y - h * .72, w * .16, 4, -.5, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = '#ffd9e9';
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('Sugarcoat ' + (d.markUntil - S.time).toFixed(0) + 's', d.x, d.y - h - 8);
+      }
+      ctx.restore();
+    }
+  }
+  function drawDecals(groundPass) {
+    for (const d of DECALS) {
+      if (!d.mat || d.ground !== groundPass) continue;
+      const u = d.t / d.dur,
+        spread = easeOut(clamp(d.t / .20, 0, 1));
+      const alpha = (u < .55 ? .92 : .92 * (1 - (u - .55) / .45)) * (groundPass ? .85 : 1);
+      const r = d.r * (.45 + .55 * spread) * (1 + u * .12); /* splat spreads, then fades */
+      const cs = Math.cos(d.rot),
+        sn = Math.sin(d.rot),
+        sy = groundPass ? .30 : 1;
+      ctx.globalAlpha = alpha;
+      transform(cs, sn, -sn * sy, cs * sy, d.x, d.y); /* ground puddles lie flat */
+      ctx.drawImage(SPLATS[d.mat][d.variant], -r, -r * 72 / 88, r * 2, r * 2);
+    }
+    transform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+  }
+  function drawParticles() {
+    for (let i = 0; i < MAX_PARTS; i++) {
+      const q = POOL[i];
+      if (!q.kind) continue;
+      const u = q.t / q.dur,
+        alpha = u < .7 ? 1 : 1 - (u - .7) / .3;
+      if (q.img) {
+        if (!q.img.naturalWidth) continue; /* berry sprite, rotated blit */
+        const w = q.r * 4.6,
+          h = w * q.img.naturalHeight / q.img.naturalWidth;
+        const cs = Math.cos(q.rot),
+          sn = Math.sin(q.rot);
+        ctx.globalAlpha = alpha;
+        transform(cs, sn, -sn, cs, q.x, q.y);
+        ctx.drawImage(q.img, -w / 2, -h / 2, w, h);
+      } else if (q.kind === 'splat' || q.kind === 'drop') {
+        /* baked teardrop, stretched
+        along velocity (was a 2-curve path + highlight arc per droplet) */
+        const sp = Math.hypot(q.vx, q.vy),
+          ang = Math.atan2(q.vy, q.vx);
+        const sx = (1 + Math.min(1.6, sp / 260)) * q.r / 14,
+          sy = q.r / 14;
+        const cs = Math.cos(ang),
+          sn = Math.sin(ang);
+        ctx.globalAlpha = alpha;
+        transform(cs * sx, sn * sx, -sn * sy, cs * sy, q.x, q.y);
+        ctx.drawImage(q.tile, -28, -20);
+      } else if (q.kind === 'fluff' && q.spr) {
+        const w = q.r * 8.4; /* whipped-cream dollop */
+        const rot = q.rot * .35,
+          cs = Math.cos(rot),
+          sn = Math.sin(rot);
+        ctx.globalAlpha = alpha;
+        transform(cs, sn, -sn, cs, q.x, q.y);
+        ctx.drawImage(q.spr, -w / 2, -w * .78, w, w * .78);
+      } else if (q.spr) softAt(q.spr, q.x, q.y, q.r, alpha * .85);else {
+        /* baked shard/crumb sprite */
+        const s = q.r / 16,
+          cs = Math.cos(q.rot),
+          sn = Math.sin(q.rot);
+        ctx.globalAlpha = alpha;
+        transform(cs * s, sn * s, -sn * s, cs * s, q.x, q.y);
+        ctx.drawImage(q.tile, -28, -20);
+      }
+    }
+    transform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+  }
+  let FLOOD_GRAD = null; /* D gradients: created once, reused */
+  function drawFx(fx) {
+    const age = S.time - fx.t0,
+      tier = S.tier;
+    if (fx.kind === 'ring') {
+      const u = age / fx.dur;
+      ctx.save();
+      ctx.globalAlpha = (1 - u) * .9;
+      ctx.strokeStyle = fx.col;
+      ctx.lineWidth = 5 * (1 - u) + 1.5;
+      ctx.beginPath();
+      ctx.ellipse(fx.x, fx.y, fx.r * easeOut(u), fx.r * .30 * easeOut(u), 0, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    if (fx.kind === 'trail') {
+      drawTrail(fx.trail, 1 - age / fx.dur);
+      return;
+    }
+    if (fx.kind === 'buffA') {
+      const u = age / fx.dur,
+        e = easeOut(u); /* one clean ring
+                        expanding into the halo + soft glow settling — no burst clutter */
+      softAt(SPR.gold, fx.x, fx.y - 46, 52 + 34 * e, (1 - u) * .34);
+      ctx.save();
+      ctx.globalAlpha = (1 - u) * .85;
+      ctx.strokeStyle = '#f0aa5f';
+      ctx.lineWidth = 3.5 * (1 - u) + 1;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.ellipse(fx.x, fx.y - 46, 30 + 56 * e, (30 + 56 * e) * .30, 0, 0, TAU);
+      ctx.stroke();
+      ctx.globalAlpha = (1 - u) * .5;
+      ctx.strokeStyle = '#fff3df';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(fx.x, fx.y - 47.5, 30 + 56 * e, (30 + 56 * e) * .30, 0, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    if (fx.kind === 'buffS') {
+      const u = age / fx.dur;
+      softAt(SPR.pink, fx.x, fx.y - 62, 54 + 86 * easeOut(u), (1 - u) * .55);
+      arcSlash(fx.x, fx.y - 58, 1, 78, u, '#f3a9c7', 7);
+      arcSlash(fx.x, fx.y - 58, -1, 78, u, '#fff3df', 5);
+      for (let i = 0; i < 6; i++) {
+        const a = i * TAU / 6 + u * 2.2,
+          r = 30 + 58 * easeOut(u);
+        softAt(SPR.pink, fx.x + Math.cos(a) * r, fx.y - 62 + Math.sin(a) * r * .62, 15, (1 - u) * .8);
+      }
+      return;
+    }
+    if (fx.kind === 'z') {
+      const p = S.player;
+      if (fx.stage === 0) {
+        /* whisk: anticipation pull-back, then sweeping release */
+        const u = clamp(age / .52, 0, 1);
+        const sweep = u < .22 ? lerp(-1.15, -1.5, easeOut(u / .22)) : lerp(-1.5, .55, easeInOut((u - .22) / .78));
+        const a = sweep,
+          lag = sweep - .38 * Math.sin(clamp((u - .22) / .78, 0, 1) * Math.PI);
+        arcSlash(fx.x + fx.face * 26, fx.y - 58, fx.face, 90 + 10 * tier, clamp((u - .18) / .7, 0, 1), '#f6b8d0', 11);
+        const wx = fx.x + fx.face * (24 + Math.cos(a) * 80),
+          wy = fx.y - 60 + Math.sin(a) * 80;
+        const lx = fx.x + fx.face * (24 + Math.cos(lag) * 92),
+          ly = fx.y - 60 + Math.sin(lag) * 92;
+        ribbon(lx, ly, wx, wy, 16, 8, 'rgba(255,243,223,.92)', Math.sin(Math.PI * clamp(u, 0, 1)) * .95, S.time * 7); /* cream ribbon lags the whisk */
+        drawAsset(IMG.whisk, wx, wy, 96 + 8 * tier, fx.face * (a + .85), 1, fx.face, 1);
+      }
+      for (const pr of fx.projs) {
+        const u = clamp(age / pr.arrive, 0, 1);
+        const sx = fx.x + fx.face * 46,
+          sy = fx.y - 70;
+        if (fx.stage === 3) {
+          /* royal cake: lob, hang, accelerating drop, squash settle */
+          const size = 118 + 13 * tier;
+          if (u < 1) {
+            const x = lerp(sx, pr.tx, easeOut(u) * .35 + u * .65);
+            const hangY = pr.ty - 196;
+            const cy = u < .5 ? lerp(sy, hangY, easeOut(u * 2)) - Math.sin(u * 2 * Math.PI) * 26 : u < .62 ? hangY + Math.sin((u - .5) / .12 * Math.PI) * 5 : lerp(hangY, pr.ty - size * .42, easeIn((u - .62) / .38));
+            ctx.drawImage(SPR.shadow, pr.tx - size * .55, pr.ty - 9, size * 1.1 * (.4 + .6 * u), 22);
+            if (tier >= 4) softAt(SPR.gold, x, cy, 74, .32);
+            drawAsset(IMG.royalCake, x, cy, size, Math.sin(age * 4.2) * .045 * (1 - u), 1, 1, 1 + .03 * Math.sin(age * 9));
+          } else {
+            const su = age - pr.arrive;
+            if (su < .5) {
+              const sq = wobble(su * 1.15);
+              drawAssetBase(IMG.royalCake, pr.tx, pr.ty + 4, size, 1 - su * 1.7, 1 + sq * .16, 1 - sq * .20);
+              ctx.save();
+              ctx.globalAlpha = (1 - su * 2) * .8;
+              ctx.fillStyle = '#f3a9c7';
+              ctx.beginPath();
+              ctx.ellipse(pr.tx, pr.ty - 2, size * (.5 + su * 1.15), 11, 0, 0, TAU);
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+          continue;
+        }
+        if (u >= 1) continue;
+        const e = u * .5 + smooth(u) * .5;
+        const x = lerp(sx, pr.tx, e),
+          y = lerp(sy, pr.ty, easeInOut(u)) - Math.sin(u * Math.PI) * (fx.stage === 1 ? 74 : 62);
+        const pop = easeOutBack(clamp(age / .16, 0, 1));
+        if (fx.stage === 1) {
+          /* macaron spin with damping + wobble */
+          ribbon(sx, sy, x, y, 22, 4, 'rgba(246,184,208,.6)', .5, S.time * 8);
+          drawAsset(MACARONS[tier % 3], x, y, (62 + 7 * tier) * pop, spinRot(0, age, 15 * fx.face), 1, 1, 1 + .07 * Math.sin(age * 16));
+        } else if (fx.stage === 2) {
+          /* sponge slice tumbles, cream trail */
+          softAt(SPR.cream, x, y, 38, .32);
+          drawAsset(IMG.sponge, x, y, (80 + 8 * tier) * pop, spinRot(.4, age, 7.5 * fx.face), 1, 1, 1 + .04 * Math.sin(age * 13));
+        }
+      }
+      return;
+    }
+    if (fx.kind === 'x' || fx.kind === 'b') {
+      if (fx.kind === 'b') {
+        const u = age / fx.dur,
+          pop = easeOutBack(clamp(age / .42, 0, 1));
+        const fade = u > .84 ? 1 - (u - .84) / .16 : 1;
+        const rise = (1 - easeOut(clamp(age / .42, 0, 1))) * 46;
+        const sway = Math.sin(S.time * 1.9) * .012 * (1 - u);
+        ctx.save();
+        ctx.globalAlpha = fade;
+        ctx.translate(fx.x, fx.y + rise);
+        ctx.rotate(sway);
+        ctx.scale(pop, pop);
+        ctx.drawImage(SPR.shadow, -104, -10, 208, 26);
+        drawAssetBase(IMG.stand, 0, 6, 202, 1);
+        /* pastries orbiting each tier at different speeds, depth-scaled */
+        const tiersY = B_TIERS_Y,
+          tiersR = B_TIERS_R;
+        for (let k = 0; k < 3; k++) for (let i = 0; i < 5; i++) {
+          const a = S.time * (2.5 - k * .55) * (k % 2 ? -1 : 1) + i * TAU / 5 + k * 1.3;
+          const ox = Math.cos(a) * tiersR[k],
+            oy = tiersY[k] + Math.sin(a) * 13 - 12;
+          const depth = .72 + .4 * (Math.sin(a) * .5 + .5);
+          drawPastry((i + k) % 3, ox, oy, 34 * depth, Math.sin(a * 2) * .16, i + k * 3, 1);
+        }
+        ctx.strokeStyle = 'rgba(255,215,106,.5)';
+        ctx.lineWidth = 2;
+        for (let k = 0; k < 3; k++) {
+          ctx.beginPath();
+          ctx.ellipse(0, tiersY[k] + 2, tiersR[k] + 8, 15, 0, 0, TAU);
+          ctx.stroke();
+        }
+        ctx.restore();
+        softAt(SPR.gold, fx.x, fx.y - 176, 126, .20 * fade);
+      }
+      for (const pr of fx.projs) {
+        if (age < pr.launch) continue;
+        const {
+          x,
+          y,
+          u
+        } = projPos(fx, pr, age);
+        if (u >= 1) continue;
+        projTrail(fx, pr, age);
+        const pop = easeOutBack(clamp((age - pr.launch) / .15, 0, 1));
+        drawPastry(pr.kind, x, y, (52 + 6 * tier) * pop, spinRot(pr.seed, age - pr.launch, (pr.kind === 1 ? 8 : 13) * (fx.face || 1)), pr.seed, 1);
+      }
+      if (fx.kind === 'x' && age < .45) {
+        const u = age / .45;
+        arcSlash(fx.x + fx.face * 24, fx.y - 58, fx.face, 82, u, '#f3a9c7', 9);
+        drawAsset(IMG.whisk, fx.x + fx.face * (20 + Math.cos(lerp(-1.4, .4, easeInOut(u))) * 66), fx.y - 60 + Math.sin(lerp(-1.4, .4, easeInOut(u))) * 66, 74, fx.face * .8, Math.sin(u * Math.PI), fx.face, 1);
+      }
+      return;
+    }
+    if (fx.kind === 'v') {
+      const tierScale = .80 + .10 * tier;
+      if (!fx._geom) {
+        /* stack geometry is fixed per cast: compute once, not per frame */
+        let widths = [262, 216, 172, 136, 104].slice(0, fx.layers);
+        const layerH = k => layerHOf(k, widths[k] * tierScale) * .94;
+        let totalH = 0;
+        for (let k = 0; k < fx.layers; k++) totalH += layerH(k) * (k ? 0.86 : 1); /* layers overlap */
+        const baseY = Math.min(fx.ty - 138, 452); /* assembly base (bottom of widest layer) */
+        const avail = Math.max(190, baseY - 58);
+        if (totalH > avail) {
+          const f = avail / totalH;
+          widths = widths.map(w => w * f);
+          totalH = avail;
+        }
+        fx._geom = {
+          widths,
+          totalH,
+          baseY
+        };
+      }
+      const {
+        widths,
+        totalH,
+        baseY
+      } = fx._geom;
+      const layerH = k => layerHOf(k, widths[k] * tierScale) * .94;
+      const drawStack = (cx, by, alpha, sqx, sqy, swayAmp, appearU) => {
+        let y = by;
+        /* bottom layer forms first; each upper layer starts only once the one
+           below is mostly formed, sits overlapping its top edge, drawn after it */
+        for (let k = 0; k < fx.layers; k++) {
+          const ap = appearU === undefined ? 1 : clamp((appearU - k * .16) / .16, 0, 1);
+          const w = widths[k] * tierScale,
+            h = layerH(k);
+          if (ap > 0) {
+            const settle = wobble(Math.max(0, appearU === undefined ? 9 : appearU - k * .16 - .16) * 2.4);
+            const dropOff = appearU === undefined ? 0 : (1 - easeOut(ap)) * 110;
+            const sway = Math.sin(S.time * 2.1 + k * 1.2) * swayAmp * (k + 1);
+            if (k > 0) ctx.drawImage(SPR.shadow, cx - w * .42, y - 7, w * .84, 16); /* contact shadow on layer below */
+            drawLayerBase(LAYER_IMGS[k], cx + sway, y - dropOff, w, LAYER_CROP[k], alpha * ap, sqx * (1 + settle * .07), sqy * (1 - settle * .09), sway * .004);
+          }
+          y -= k < fx.layers - 1 ? h * .86 : h;
+        }
+        return y;
+      };
+      if (age < fx.impact) {
+        const u = clamp(age / fx.impact, 0, 1);
+        ctx.drawImage(SPR.shadow, fx.tx - widths[0] * tierScale * .6, fx.ty - 10, widths[0] * tierScale * 1.2 * (.45 + .55 * u), 26);
+        const hang = u > .9 ? Math.sin((u - .9) / .1 * Math.PI) * 4 : 0; /* brief anticipation hang */
+        const topY = drawStack(fx.tx, baseY - hang, 1, 1, 1, 1.6, u);
+        if (u > .62) {
+          /* glaze pours once the stack is formed */
+          const gu = clamp((u - .62) / .20, 0, 1);
+          ctx.save();
+          ctx.fillStyle = 'rgba(246,184,208,.94)';
+          for (let i = 0; i < 7; i++) {
+            const fxOff = (i / 6 - .5) * widths[0] * tierScale * .86;
+            const len = totalH * (.35 + .6 * (i * 37 % 5) / 4) * easeOut(gu);
+            const x = fx.tx + fxOff,
+              y0 = baseY - totalH + 8;
+            ctx.beginPath();
+            ctx.ellipse(x, y0 + len / 2, 4.6, len / 2, 0, 0, TAU);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x, y0 + len, 5.6, 0, TAU);
+            ctx.fill();
+          }
+          ctx.restore();
+          softAt(SPR.pink, fx.tx, topY, 96, .38);
+        }
+        if (u > .74) {
+          /* berries drop in with tiny bounce, pearls ring */
+          const n = 5 + tier;
+          for (let i = 0; i < n; i++) {
+            const bu = clamp((u - .74 - i * .014) / .12, 0, 1);
+            if (bu <= 0) continue;
+            const a = i / n * TAU + .5,
+              bx = fx.tx + Math.cos(a) * widths[fx.layers - 1] * tierScale * .38;
+            const by = topY + 4 + Math.sin(a) * 6;
+            const bounce = Math.abs(Math.sin(bu * Math.PI * 1.6)) * (1 - bu) * 16;
+            drawAsset(BERRIES[i % 3], bx, by - (1 - easeOut(bu)) * 74 - bounce, 30 + 4 * tier, Math.sin(i * 3 + age * 3) * .2, bu);
+          }
+          for (let i = 0; i < 9; i++) {
+            const a = i / 9 * TAU + S.time * .5;
+            ctx.fillStyle = '#fff7fb';
+            ctx.beginPath();
+            ctx.arc(fx.tx + Math.cos(a) * widths[fx.layers - 1] * tierScale * .52, topY + 12 + Math.sin(a) * 8, 3.6, 0, TAU);
+            ctx.fill();
+          }
+          if (u > .86) {
+            const gu = (u - .86) / .14; /* gleam sweep */
+            softAt(SPR.gold, fx.tx, baseY - totalH * .55, 150, Math.sin(gu * Math.PI) * .5);
+            ctx.save();
+            ctx.globalAlpha = Math.sin(gu * Math.PI) * .55;
+            ctx.fillStyle = '#fff';
+            ctx.translate(lerp(fx.tx - widths[0] * .4, fx.tx + widths[0] * .4, gu), baseY - totalH * .55);
+            ctx.rotate(.5);
+            ctx.fillRect(-5, -totalH * .62, 10, totalH * 1.24);
+            ctx.restore();
+          }
+        }
+      } else {
+        /* intact drop: accelerating fall from assembly height, deep squash */
+        const du = age - fx.impact,
+          fall = clamp(du / .30, 0, 1);
+        const by = lerp(baseY, fx.ty + 4, easeIn(fall));
+        const sq = fall >= 1 ? wobble((du - .30) * 1.25) : 0;
+        const stretch = fall < 1 ? 1 + fall * .10 : 1 - sq * .22;
+        const alpha = du > 1.05 ? clamp(1 - (du - 1.05) / .45, 0, 1) : 1;
+        if (alpha > 0) {
+          const topY = drawStack(fx.tx, by, alpha, 1 + sq * .17, stretch, fall < 1 ? .7 : 0, undefined);
+          drawAsset(IMG.strawberry, fx.tx, topY - 12, 42, Math.sin(age * 5) * .1, alpha);
+          if (fall >= 1) {
+            ctx.save();
+            ctx.globalAlpha = alpha * .8;
+            ctx.fillStyle = '#f3a9c7';
+            ctx.beginPath();
+            ctx.ellipse(fx.tx, fx.ty - 2, widths[0] * tierScale * (.52 + clamp(du - .3, 0, .7) * .62), 12, 0, 0, TAU);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+      }
+      return;
+    }
+    if (fx.kind === 'd') {
+      const u = age / fx.dur,
+        GROUND = fx.baseY;
+      /* towering stack: BOTTOM layer forms first, each upper layer only once
+         its support exists, overlapping the top edge below; crown last.
+         Then sway and topple in collapse. */
+      const formU = clamp(age / (fx.impact * .72), 0, 1);
+      const collapse = clamp((age - fx.impact) / .9, 0, 1);
+      const tierScale = .90 + .08 * tier,
+        widths = D_WIDTHS;
+      ctx.save();
+      ctx.globalAlpha = u > .9 ? 1 - (u - .9) / .1 : 1;
+      let y = GROUND + 6;
+      for (let k = 0; k < 4; k++) {
+        const w = widths[k] * tierScale;
+        const h = layerHOf(k, w) * .78;
+        const ap = clamp((formU - k * .17) / .24, 0, 1); /* sequential bottom->top */
+        if (ap > 0) {
+          const grow = easeOutBack(ap);
+          const settle = wobble(Math.max(0, formU - k * .17 - .24) * 3);
+          const sway = Math.sin(S.time * 1.7 + k * 1.1) * (2.2 + collapse * 13) * (k + 1) * ap;
+          const topple = collapse * collapse * (k + 1) * .075 * (k % 2 ? 1 : -1);
+          const sink = collapse * h * .42;
+          if (k > 0) ctx.drawImage(SPR.shadow, fx.cx - w * .42, y - 8, w * .84, 18);
+          drawLayerBase(LAYER_IMGS[k], fx.cx + sway, y + sink, w, LAYER_CROP[k], ap, (1 + collapse * .14) * (1 + settle * .05), Math.max(.02, grow) * (1 - collapse * .34) * (1 - settle * .06), topple);
+        }
+        y -= (k < 3 ? h * .86 : h) * (1 - collapse * .40);
+      } /* upper base overlaps top edge below */
+      const crownW = 158 * tierScale;
+      const crownAp = clamp((formU - .74) / .26, 0, 1); /* crown only after top layer */
+      if (crownAp > 0) {
+        const crownH = assetH(IMG.royalCake, crownW);
+        ctx.drawImage(SPR.shadow, fx.cx - crownW * .4, y + crownH * .10 - 7, crownW * .8, 16);
+        drawAssetBase(IMG.royalCake, fx.cx + Math.sin(S.time * 1.7 + 4) * (3 + collapse * 52), y + crownH * .12 + collapse * 36, crownW, crownAp, /* sunk into top layer */
+        1 + collapse * .1, Math.max(.02, easeOutBack(crownAp)) * (1 - collapse * .3), collapse * collapse * .34);
+      }
+      ctx.restore();
+      if (collapse > 0) {
+        /* glaze flood with rolling front + drips */
+        const fw = easeOut(collapse) * W * .97;
+        ctx.save();
+        ctx.globalAlpha = (1 - collapse * .4) * .88;
+        const gk = Math.round(fw / 32); /* flood gradient cached per width bucket */
+        if (!FLOOD_GRAD || FLOOD_GRAD.k !== gk) {
+          const g = ctx.createLinearGradient(fx.cx - fw / 2, 0, fx.cx + fw / 2, 0);
+          g.addColorStop(0, 'rgba(246,184,208,0)');
+          g.addColorStop(.16, 'rgba(246,184,208,.95)');
+          g.addColorStop(.5, 'rgba(255,243,223,.98)');
+          g.addColorStop(.84, 'rgba(229,139,176,.95)');
+          g.addColorStop(1, 'rgba(229,139,176,0)');
+          FLOOD_GRAD = {
+            k: gk,
+            g
+          };
+        }
+        ctx.fillStyle = FLOOD_GRAD.g;
+        ctx.beginPath();
+        ctx.ellipse(fx.cx, GROUND - 5, fw / 2, 19 + collapse * 17, 0, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,243,223,.95)';
+        for (const side of [-1, 1]) {
+          const fxr = fx.cx + side * fw / 2;
+          ctx.beginPath();
+          ctx.ellipse(fxr, GROUND - 13 - collapse * 8, 20, 11 + collapse * 7, 0, 0, TAU);
+          ctx.fill();
+        }
+        ctx.restore();
+        for (let i = 0; i < 9; i++) {
+          const x = fx.cx - fw / 2 + fw * i / 8;
+          softAt(i % 2 ? SPR.pink : SPR.cream, x, GROUND - 20 - collapse * 32 + Math.sin(S.time * 6 + i) * 4, 44, (1 - collapse) * .6);
+        }
+        for (let i = 0; i < 5; i++) {
+          const bx = fx.cx + (i - 2) * fw * .17;
+          drawAsset(BERRIES[i % 3], bx, GROUND - 16 - Math.abs(Math.sin(collapse * 7 + i * 1.8)) * (1 - collapse) * 34, 34, spinRot(i, collapse, 6), 1 - collapse * .5);
+        }
+      }
+      return;
+    }
+  }
+  function drawTrail(trail, alpha) {
+    if (trail.length < 2) return;
+    const n = trail.length;
+    /* soft cream underlay, batched into 4 width/alpha bands (was one stroke
+       per segment, up to ~51) so dollops read as one ribbon */
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(255,246,232,.9)';
+    for (let band = 0; band < 4; band++) {
+      const f0 = band / 4,
+        f1 = (band + 1) / 4,
+        fm = (f0 + f1) / 2;
+      ctx.globalAlpha = alpha * (.16 + .5 * fm);
+      ctx.lineWidth = Math.max(2, 30 * fm * fm);
+      ctx.beginPath();
+      let started = false;
+      for (let i = 1; i < n; i++) {
+        const f = i / n;
+        if (f < f0 || f > f1 + .001) continue;
+        if (!started) {
+          ctx.moveTo(trail[i - 1].x, trail[i - 1].y - 4);
+          started = true;
+        }
+        ctx.lineTo(trail[i].x, trail[i].y - 4);
+      }
+      if (started) ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    /* piped chantilly dollops: fresh peaks at the head, melting toward tail */
+    for (let i = 0; i < n; i++) {
+      const f = n === 1 ? 1 : i / (n - 1),
+        pt = trail[i];
+      const melt = .45 + .55 * f; /* tail dollops slump flat */
+      const w = (44 + 34 * f) * (0.92 + 0.08 * Math.sin(i * 2.7));
+      const rot = Math.sin(i * 1.9) * .10,
+        cs = Math.cos(rot),
+        sn = Math.sin(rot);
+      ctx.globalAlpha = alpha * (.30 + .70 * f);
+      transform(cs, sn, -sn * melt, cs * melt, pt.x, pt.y + 3);
+      ctx.drawImage(DOLLOPS[i % 2], -w / 2, -w * .78, w, w * .78);
+    }
+    transform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+  }
+  const due = [],
+    effects = [];
+  function floor(x, y) {
+    let value = 0;
+    for (const a of g.map.platforms) if (x >= a.x - 5 && x <= a.x + a.w + 5 && a.y >= y - 2) value = Math.min(value, a.y);
+    return value;
+  }
+  function sync() {
+    if (S.level !== g.s.level) reset();
+    const p = g.player,
+      q = S.player;
+    if (!q.grounded && p.grounded) q.squash = 1;
+    q.x = p.x;
+    q.y = p.y;
+    q.face = p.dir;
+    q.vy = p.vy;
+    q.grounded = p.grounded;
+    let n = 0;
+    for (const m of g.enemies) {
+      if (m.hp <= 0 || m.reserved) continue;
+      let d = links.get(m);
+      if (!d) {
+        d = {
+          mob: m,
+          id: ++serial,
+          boss: !!m.boss,
+          squash: 0,
+          markUntil: -9
+        };
+        links.set(m, d);
+      }
+      d.x = m.x;
+      d.y = m.y;
+      d.w = m.w;
+      d.h = m.renderHeight || m.w;
+      S.targets[n++] = d;
+    }
+    S.targets.length = n;
+    for (const f of S.fx) {
+      if (f.target && S.time - f.t0 < f.impact) {
+        f.tx = f.target.x;
+        f.ty = f.target.y;
+      }
+      if (f.projs) for (const a of f.projs) if (a.d && S.time - f.t0 < a.arrive) {
+        a.tx = a.d.x;
+        a.ty = a.d.y - a.d.h * .55;
+      }
+    }
+  }
+  function reset() {
+    S.level = g.s.level;
+    S.tier = tierOf(S.level);
+    S.busyUntil = S.comboUntil = S.buffAUntil = S.buffSUntil = S.player.castT = -9;
+    S.player.stretch = S.player.squash = S.player.tilt = S.comboStage = 0;
+    S.player.x = g.player.x;
+    S.player.y = g.player.y;
+    S.player.faceSm = g.player.dir;
+    S.slide = null;
+    S.cooldowns = {};
+    links = new WeakMap();
+    active = null;
+    S.events.length = S.fx.length = S.targets.length = effects.length = due.length = 0;
+    for (const p of POOL) p.kind = '';
+    for (const d of DECALS) d.mat = '';
+    poolHead = partCount = decalHead = decalCount = 0;
+    if (g.player.motion?.pengy) g.player.motion = null;
+    if (g.s.id === 7) g.s.boosts.fill(0);
+  }
+  function cast(slot, input = {}) {
+    const i = slots.indexOf(slot),
+      p = g.player,
+      s = g.s;
+    if (i < 0 || s.id !== 7 || g.status !== 'play' || p.action || p.motion) return false;
+    sync();
+    if (!castGate(i) || i !== 7 && p.attack > 1e-7) return false;
+    const stage = i === 0 && S.time <= S.comboUntil + 1e-8 ? S.comboStage : 0;
+    const h = i === 7 ? null : spell(s, slot, stage);
+    const cost = h?.mp ?? 8;
+    if (s.mp < cost || (i === 7 ? s.motionCD : slot < 6 ? g.skillCD[slot] : 0) > 1e-7) return false;
+    active = {
+      i,
+      step: stage,
+      skill: h,
+      targets: [],
+      stats: {
+        ...g.attackStats
+      },
+      scale: g.multiplier,
+      cast: g.beginDamageCast(),
+      dir: Number(!!input.right) - Number(!!input.left) || p.dir
+    };
+    if (!castSkill(i)) return false;
+    const dur = h?.recovery ?? S.slide.dur;
+    if (i === 7) {
+      p.dir = S.slide.dir;
+      p.vx = p.knock = 0;
+      p.motion = {
+        pengy: true,
+        age: 0,
+        duration: dur
+      };
+      s.motionCD = 1;
+    } else {
+      p.attack = s.attackCD = dur;
+      if (slot < 6) g.skillCD[slot] = h.cooldown;
+      if (i === 4 || i === 5) s.boosts[i - 4] = buffDur(s.level);
+    }
+    effects.push({
+      i,
+      step: stage,
+      start: S.time,
+      dur,
+      life: i === 7 ? dur + .9 : S.fx.at(-1).dur,
+      targets: active.targets,
+      lines: h?.lines || 0
+    });
+    active = null;
+    s.mp -= cost;
+    g.started = true;
+    g.emit(i === 7 ? 'blink' : i === 0 ? 'attack' : 'skill', slot);
+    g.emit('save');
+    return true;
+  }
+  function slideStep(dt) {
+    const p = g.player,
+      m = p.motion,
+      sl = S.slide;
+    if (!sl) {
+      p.motion = null;
+      return 0;
+    }
+    m.age = Math.min(m.duration, m.age + dt);
+    let dx = lerp(sl.x0, sl.end, slideProgress(m.age / m.duration)) - p.x;
+    const blocked = x => obstructed(g.map, p.x, p.y - 10, x, 0) || obstructed(g.map, p.x, p.y - 32, x, 0) || obstructed(g.map, p.x, p.y - 60, x, 0);
+    if (blocked(dx)) {
+      let lo = 0,
+        hi = 1;
+      for (let i = 0; i < 12; i++) {
+        const mid = (lo + hi) / 2;
+        if (blocked(dx * mid)) hi = mid;else lo = mid;
+      }
+      dx *= lo;
+      sl.stopped = true;
+    }
+    if (sl.stopped || m.age >= m.duration - 1e-8) {
+      sl.stopped = true;
+      p.motion = null;
+    }
+    return dx;
+  }
+  function update(dt) {
+    sync();
+    while (dt > 1e-10) {
+      const h = Math.min(dt, 1 / 120);
+      step(h);
+      dt -= h;
+      if (g.s.level !== S.level) {
+        reset();
+        break;
+      }
+    }
+    while (effects.length && S.time - effects[0].start >= effects[0].life) effects.shift();
+  }
+  // Compose baked blits with the renderer's camera, zoom and device scale.
+  function transform(a, b, c, d, x, y) {
+    ctx.setTransform(base.a * a + base.c * b, base.b * a + base.d * b, base.a * c + base.c * d, base.b * c + base.d * d, base.a * x + base.c * y + base.e, base.b * x + base.d * y + base.f);
+  }
+  function start(c) {
+    ctx = c;
+    c.save();
+    base = c.getTransform();
+  }
+  function paintBackground(c) {
+    start(c);
+    for (const f of S.fx) if (f.kind === 'd') {
+      const age = S.time - f.t0,
+        u = age / f.dur,
+        img = band();
+      if (img) {
+        c.globalAlpha = .92 * smooth(age / .5) * (u > .86 ? 1 - (u - .86) / .14 : 1);
+        c.drawImage(img, viewport.left, viewport.top, viewport.width, viewport.height);
+        c.globalAlpha = 1;
+      }
+      drawFx(f);
+    }
+    c.restore();
+  }
+  function paint(c, behind) {
+    start(c);
+    if (behind) {
+      if (decalCount) drawDecals(true);
+    } else if (partCount) drawParticles();
+    c.restore();
+  }
+  function body(c, fallback) {
+    start(c);
+    drawMarks();
+    for (const f of S.fx) if (f.kind !== 'd') drawFx(f);
+    if (decalCount) drawDecals(false);
+    if (S.slide) drawTrail(S.slide.trail, 1);
+    drawPlayer(fallback);
+    c.restore();
+  }
+  function frame(frameMs) {
+    if (!(frameMs > 0)) return;
+    QUALITY.ema = QUALITY.ema * .92 + Math.min(frameMs, 100) * .08;
+    QUALITY.fps = 1000 / Math.max(1, QUALITY.ema);
+    if (QUALITY.ema > 21 && QUALITY.scale > .35) QUALITY.scale = Math.max(.35, QUALITY.scale - .08);else if (QUALITY.ema < 13.5 && QUALITY.scale < 1) QUALITY.scale = Math.min(1, QUALITY.scale + .02);
+  }
+  reset();
+  return {
+    cast,
+    reset,
+    update,
+    slideStep,
+    effects,
+    paintBackground,
+    paint,
+    body,
+    frame,
+    setViewport(v) {
+      viewport = v;
     },
-    slideStep(dt){
-      if(!slide)return 0;const p=g.player,m=slide,old=m.age;m.age=Math.min(m.duration,old+dt);p.motion.age=m.age;
-      let dx=m.dir*m.distance*(slideProgress(m.age/m.duration)-slideProgress(old/m.duration));
-      // Sweep three actor-height samples. Bisect to the last noncolliding point.
-      const blocked=d=>[-10,-32,-60].some(y=>obstructed(g.map,p.x,p.y+y,d,0));
-      if(blocked(dx)){let lo=0,hi=1;for(let j=0;j<12;j++){let a=(lo+hi)/2;if(blocked(dx*a))hi=a;else lo=a}dx*=lo;m.stopped=true}
-      if(m.stopped||m.age>=m.duration-1e-8){p.motion=null;m.stopped=true}
-      return dx;
+    marked(m) {
+      return links.get(m)?.markUntil > S.time;
     },
-    update(dt){
-      const t=g.time,p=g.player;if(t>expiry)recipe=0;if(t>comboUntil)combo=0;
-      if(slide){const f=slide.f;f.headX=p.x;f.headY=p.y;const last=f.wake.at(-1);if(t-last.time>=.023||slide.stopped){f.wake.push({x:p.x,y:p.y,time:t,ground:p.grounded});if(f.wake.length>48)f.wake.shift()}if(slide.stopped){f.finished=true;f.stop=t;f.stopGround=p.grounded;slide=null}}
-      state.effects=state.effects.filter(f=>t-f.start<f.life);state.particles=state.particles.filter(q=>q.age<q.life);for(const q of state.particles){q.age+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=q.g*dt;q.vx*=Math.exp(-dt*.8/1.55);q.rot+=q.spin*dt}
+    remaining(m) {
+      return Math.max(0, (links.get(m)?.markUntil ?? 0) - S.time);
+    },
+    get combo() {
+      return S.comboStage;
+    },
+    get comboCount() {
+      return stageCount(g.s.level);
+    },
+    get counts() {
+      return {
+        particles: partCount,
+        decals: decalCount,
+        fx: S.fx.length,
+        events: S.events.length,
+        quality: QUALITY.scale
+      };
+    },
+    get fx() {
+      return S.fx;
     }
   };
-  function addFX(f){state.effects.push(f);if(state.effects.length>32)state.effects.shift()}
-  return state;
 }

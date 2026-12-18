@@ -10,11 +10,11 @@ export const techniques=[
     buff('Windrunner','speed',55,15),buff('Sovereign’s Quiver','guard',32,7),
     attack('Banana Kuji Kuji',8,'Call a meteor shower of bananas that leaves enemies dazed.',{stun:1.8})
   ],[
-    attack('Guac Scattershot',1,'Fire a shotgun fan of avocado pellets that root enemies ahead.',{stun:.72,status:'root'}),
-    attack('Longshot Pit',4,'Snipe one foe with an explosive avocado. Each detonation hits harder.',{ramp:.09}),
-    attack('Orchard Salvo',2,'Launch arcing avocado rockets that burst and root enemies on nearby ledges.',{stun:1.7,status:'root'}),
-    buff('Orchard Bloom','regen',3,1),buff('Jade Husk','guard',40,8),
-    attack('Avocado Airlift',0,'Call a PenPen jet to carpet the field with avocado bombs. Recover 15% HP.',{heal:15})
+    attack('Pink Crossfire',1,'Fire a shotgun, then press again after 400ms for a helicopter strafe. Move freely during the flyby.'),
+    attack('Family Volley',4,'Hold to fire synchronized volleys with family. Prioritizes a boss ahead.',{channel:true}),
+    attack('Skyfall',2,'Radio an airstrike over the enemies ahead. Move after the call.'),
+    buff('Supply Drop','regen',3,1),buff('Ah Pen Assist','guard',40,8),
+    attack('Fleet Command',0,'Call the fleet to bombard the captured zone. Move after the salute.')
   ],[
     attack('Void Reaver',1,'Dash through enemies and return to the starting point.',{pace:.8}),
     attack('Chaos Execution',2,'Four-stage execution chain against a single enemy.',{final:2}),
@@ -48,11 +48,11 @@ export const techniques=[
     {...buff('Unshakable Stance','guard',45,8),note:'Water armor grants guard and reduces knockback by 75%.'},
     attack('Leviathan Sovereignty',8,'Descend with a giant tuna. Stuns for 1.6s, plus 0.5s when empowered.',{slam:true})
   ],[
-    attack('Pâtisserie Parade',1,'Staggered pastry barrage; builds recipes and applies Sugarcoat.'),
+    attack('Pâtisserie Parade',1,'Staggered pastry barrage applies Sugarcoat.'),
     attack('Royal Entremet',4,'Construct and drop a tiered cake on one boss-priority target.',{boss:1.3}),
-    attack('Grand Dessert Carousel',3,'Rotating luxury pastry stand; builds recipes and applies Sugarcoat.'),
-    buff('Sugarcraft','recipe',1,0),buff('Royal Icing','icing',1,0),
-    attack('Palace of Sweetness',8,'Penthouse cake descent and pastry rain; spends recipes.')
+    attack('Grand Dessert Carousel',3,'Rotating luxury pastry stand applies Sugarcoat.'),
+    buff('Sugarcraft','sugarcraft',15,0),buff('Royal Icing','icing',18,0),
+    attack('Palace of Sweetness',8,'Penthouse cake descent consumes Sugarcoat.')
   ],[
     attack('Kinetic Grasp',1,'Close a psychic hand over foes ahead, confusing them.',{confuse:1.6}),
     attack('Singularity Crush',7,'Compress debris into one target. The last hit deals 2.4× damage.',{final:2.4}),
@@ -61,8 +61,8 @@ export const techniques=[
     attack('Event Horizon',8,'Collapse a singularity and stun nearby foes.',{stun:2.2})
   ]
 ]
-export const basics=['Golden Fang','Pit Pistol','Twin Fang Combo','Sound Check','Pillow Toss','Silk Waltz','Flipper Assault','Pastry Atelier','Psychic Flick']
-export const buffLabels={speed:'attack speed',guard:'damage reduction',crit:'critical chance',power:'damage',regen:'max HP per second',mana:'max MP per second',reflect:'damage reflected',echo:'extra shadow damage',recipe:'extra Recipe Stack',icing:'recipe and Sugarcoat retention'}
+export const basics=['Golden Fang','Avocado Rush','Twin Fang Combo','Sound Check','Pillow Toss','Silk Waltz','Flipper Assault','Pastry Atelier','Psychic Flick']
+export const buffLabels={speed:'attack speed',guard:'damage reduction',crit:'critical chance',power:'damage',regen:'max HP per second',mana:'max MP per second',reflect:'damage reflected',echo:'extra shadow damage',sugarcraft:'damage',icing:'marked finisher bonus'}
 export const stagesBySlot=[
   [10,20,30,40,50,60,100,150],[20,30,40,50,60,100,150],[20,30,40,50,60,100,150],
   [20,40,50],[30,40,50],[60,100,150],[1,10,20,30,40,50,60,100,150]

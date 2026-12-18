@@ -27,7 +27,7 @@ export function statsPanel(g){
   }).join('')
   return '<div class="summary"><span>'+g.hero.name+' · Lv. '+compact(s.level)+'<small>'+'Damage × '+compact(g.multiplier,2)+'</small></span><b>'+compact(points)+' AP left</b></div>'+
     '<p class="fine">Earn 5 attribute points per level. All nine PenPens share one allocation. Attack AP increases unified Attack; equipment remains individual. Use − to refund points. HP and MP keep their current percentage.</p>'+
-    (s.id===7?'<p class="notice">Confectionery Sovereign · Retains 20% mitigation after defense. Recipes and Sugarcoat enhance finishers.</p>':'')+
+    (s.id===7?'<p class="notice">Confectionery Sovereign · Retains 20% mitigation after defense. Sugarcoat enhances finishers.</p>':'')+
     (s.id===4?'<p class="notice">Dream Mage · 50% of excess healing becomes Rested (max 12% HP, 8s). Three Drowsiness stacks cause sleep; bosses sleep for half as long.</p>':'')+
     body+'<h3 class="minorTitle">Combat stats</h3><div class="secondary">'+secondary.map(k=>
       k==='speed'?'<span class="attackSpeedStat">Attack Speed: <b>'+(s.id===5?g.kit.basicRecovery:spell(s,6).recovery).toFixed(2)+' Seconds</b></span>':
@@ -68,6 +68,7 @@ export function skillsPanel(g,map){
     if(i===7)return '<div class="motionNote"><button class="tile previewSkill" aria-label="Preview '+m.name+'" data-do="preview:7:'+Math.max(10,s.level)+'">'+skillArt(s.id,7)+'</button><div class="skillContent"><div class="skilltitle"><kbd>'+display(map.mobility)+'</kbd> <b class="kind">Movement</b> '+m.name+'</div><small class="skillDescription">'+m.note+'</small>'+(!m.ready?'<small>Unlocks at Lv. 10</small>':'')+(m.comboSteps?'<div class="comboMetrics">'+m.comboSteps.map((factor,i)=>'<div class="comboStep"><b>Combo '+(i+1)+'</b>'+skillMetrics(percent(spell({...s,level:Math.max(10,s.level)},6).power*factor),1,m.targets,0)+'</div>').join('')+'</div>':skillMetrics(m.damage?percent(m.damage):'—',m.damage?1:0,m.targets,m.baseInterval))+cooldownInfo(m.cooldown)+'<small>'+m.cost+' MP</small></div></div>'
     const active=i!==6,locked=s.level<unlock(i)
     const h=spell(locked?{...s,level:unlock(i),boosts:[0,0]}:s,i)
+    if(locked&&(s.id===1||s.id===7))h.name=h.name.replace(/ [IV]+$/,'')
     const tile='<button class="tile previewSkill" aria-label="Preview '+h.name+'" data-do="preview:'+i+':'+Math.max(s.level,unlock(i))+'">'+skillArt(s.id,i)+'</button>'
     const heading='<div class="skilltitle"><kbd>'+display(map[active?'skill'+i:'attack'])+'</kbd> <b class="kind">'+h.type+'</b> '+h.name+'</div>'
     const description=s.id===2&&h.combo&&i===6?'Chain banana stabs, downward and rising slashes, and an overhead cleave as combos unlock. Resets 550ms after recovery.':h.note
@@ -82,7 +83,7 @@ export function skillsPanel(g,map){
   return '<div class="summary"><span>'+g.hero.name+' · '+title(s)+'<small>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</small></span><b>'+compact(points)+' SP left</b></div>'+
     '<p class="fine">All nine PenPens share SP by skill slot. Skills evolve automatically; SP increases damage or buff duration. Max allocates up to your character level or available SP. Use − to refund.</p>'+
     (s.id===4?'<p class="notice">Dream Mage · Separate Z, X and V combos reset 1.1s after recovery. Rested absorbs mitigated damage; Drowsiness stacks expire after 5s, with 3s resistance after sleep.</p>':'')+
-    (s.id===5?'<p class="notice">Flow '+g.kit.flow+'/10. At 6 stacks gain 5 points of attack speed. At 9 gain 10 points and 10% damage. The third Crimson Embrace and Eternal Sakura spend up to three Seals for 6% each.</p>':s.id===6?'<p class="notice">Momentum '+g.kit.momentum+'/5. At five stacks empower Judgment’s third stage by 20% or Undertow and Sovereignty by 15%.</p>':s.id===7?'<p class="notice">Recipe Stacks: '+g.pengy.recipe+'/5. Builders add stacks once on contact; Royal Entremet and Palace of Sweetness spend them. Sugarcoat gives spenders 10% extra damage. Sugarcraft adds one stack; Royal Icing extends retention.</p>':'')+
+    (s.id===5?'<p class="notice">Flow '+g.kit.flow+'/10. At 6 stacks gain 5 points of attack speed. At 9 gain 10 points and 10% damage. The third Crimson Embrace and Eternal Sakura spend up to three Seals for 6% each.</p>':s.id===6?'<p class="notice">Momentum '+g.kit.momentum+'/5. At five stacks empower Judgment’s third stage by 20% or Undertow and Sovereignty by 15%.</p>':s.id===7?'<p class="notice">Final Z, X and B apply Sugarcoat for 6s. V and D consume it for 10% extra damage. Royal Icing raises these to 9s and 18%. Sugarcraft grants 15% more damage.</p>':'')+
     pathPanel(s,s.id)+
     '<p class="previewHint">Tap a skill icon to preview its upgrades. Damage per line is a percentage of Attack, including SP but before critical hits, buffs and target modifiers. A range indicates unequal hits. Base Delay is the time between casts before attack-speed bonuses (movement duration for mobility). Cooldown includes equipment reduction where applicable. Chaos Execution uses fixed stage delays; Voidstep uses a fixed 0.5s cooldown.</p>'+
     '<div class="skillbook">'+[6,0,2,1,3,4,5,7].map(row).join('')+'</div>'+
@@ -91,8 +92,8 @@ export function skillsPanel(g,map){
 export function pathPanel(s,id){
   const c=classes[id],t=tier(s.level)
   return '<details class="pathPanel"><summary>'+c.role+' · Class path</summary>'+
-    '<p>Lv. 10 · Basic II, first MT and movement<br>Lv. 20 · ST, second MT and first buff<br>Lv. 30 · Basic and both MT improve. Second buff unlocks.<br>Lv. 40 and 50 · All attacks and buffs improve.<br>Lv. 60 · All attacks improve and the ultimate unlocks.<br>Lv. 100 and 150 · Final attack stages. SP and Attack continue scaling.</p>'+
-    tiers.map((l,i)=>'<div class="'+(t===i?'reached':'')+'">'+(i<=t?'✓ ':'')+'Lv. '+l+' · '+c.names[i]+'<small>'+milestones[i]+'</small></div>').join('')+'</details>'
+    (id===7?'<p>Pengy advances at Lv. 20, 60, 100 and 150. Additional basic steps unlock at Lv. 10 and 20. Parade and Glide unlock at Lv. 10, Entremet, Carousel and Sugarcraft at Lv. 20, Royal Icing at Lv. 30 and Palace of Sweetness at Lv. 60. Recovery and cooldowns are fixed.</p>':id===1?'<p>Arsenal tiers at Lv. 1, 20, 60, 100 and 150. Pink Crossfire and Rocket Hop unlock at Lv. 10. Avocado Rush adds a rifle at Lv. 20 and rockets at Lv. 40. Family Volley, Skyfall and Supply Drop unlock at Lv. 20, Ah Pen Assist at Lv. 30 and Fleet Command at Lv. 60.</p>':'<p>Lv. 10 · Basic II, first MT and movement<br>Lv. 20 · ST, second MT and first buff<br>Lv. 30 · Basic and both MT improve. Second buff unlocks.<br>Lv. 40 and 50 · All attacks and buffs improve.<br>Lv. 60 · All attacks improve and the ultimate unlocks.<br>Lv. 100 and 150 · Final attack stages. SP and Attack continue scaling.</p>')+
+    tiers.map((l,i)=>'<div class="'+(t===i?'reached':'')+'">'+(i<=t?'✓ ':'')+'Lv. '+l+' · '+c.names[i]+'<small>'+(id===1&&i===1?'First MT, mobility and +4% attack speed':milestones[i])+'</small></div>').join('')+'</details>'
 }
 export function inventory(g,map,market=false){
   if(!market)return inventoryPanel(g,map,gearState())

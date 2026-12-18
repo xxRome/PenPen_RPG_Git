@@ -6,7 +6,7 @@ export const heroes = [
   {name:'Ah Pen', role:'Golden Gale Archer', color:'#ffd34c', icon:'fruit', width:126, speed:355, power:32, rate:0.62, reach:515,
    basic:'Fire 1, 2, 5 and 1 bananas. Stages II and III lose 10% per successive target.'},
   {name:'Pen Ah', role:'Gunner', color:'#9eec68', icon:'avo', width:120, speed:318, power:47, rate:1.0, reach:470,
-   basic:'Fire explosive avocados from a little pit pistol. Every third one briefly roots enemies.'},
+   basic:'Chain handgun, SMG, rifle and rocket attacks. Rifle unlocks at Lv20 and rocket at Lv40. Resets 600ms after recovery.'},
   {name:'Kujipen', role:'Bandit', color:'#c498ff', icon:'bolt', width:68, speed:415, power:27, rate:0.48, reach:192,
    basic:'Chain banana stabs, downward and rising slashes, and an overhead cleave. Pause 0.55 seconds after recovery to reset.'},
   {name:'Scoopen', role:'Acoustic', color:'#fd9ac6', icon:'phones', width:89, speed:330, power:49, rate:0.76, reach:410,
@@ -18,7 +18,7 @@ export const heroes = [
   {name:'Pengu', role:'Tidal Yokozuna', color:'#79cdff', icon:'wave', width:151, speed:300, power:57, rate:1.12, reach:178,
    basic:'Advance with a slap, sweeping blade, cone and curling wave. Hits build Momentum.'},
   {name:'Pengy', role:'Confectionery Sovereign', color:'#ff81bc', icon:'katana', width:151, speed:350, power:50, rate:0.7, reach:200,
-   basic:'Whisk, macaron, sponge and royal cake combo; builds Recipe Stacks.'},
+   basic:'Whisk, macaron, sponge and royal cake combo; the last step applies Sugarcoat.'},
   {name:'Pinkypen', role:'Psychic', color:'#d8a2ff', icon:'core', width:70, speed:380, power:35, rate:0.82, reach:480,
    basic:'Lift and fling debris. Every third throw launches a psychic sphere that confuses.'}
 ]
