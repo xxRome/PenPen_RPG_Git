@@ -385,7 +385,7 @@ export class Renderer{
   }
   plush(g){
     const c=this.c,t=g.time,p=g.player,h=g.hero,a=this.art
-    let img=a['p'+g.s.id],w=h.width
+    let img=g.kit?.body||a['p'+g.s.id],w=h.width
     if(g.s.id===6&&(p.slap>0||p.action?.type==='slam')){
       if(p.action?.type==='slam'){
         // Turn at the apex of Sumo Slam, showing the feet tucked under his back.

@@ -75,7 +75,7 @@ export function playPreview(canvas,art,id,slot,level,dir=1){
     for(let i=0;i<n;i++){if(g.kit&&slot===7&&id===5&&sample.casts<3&&!g.kit.gliding&&g.mobility())sample.casts++
     if(g.kit&&slot!==7&&g.player.attack<=1e-6&&sample.casts<(spell(g.s,slot).comboSteps?.length||1)&&g.kit.cast(slot))sample.casts++
     if(id===7&&slot===6&&sample.casts<sample.comboCount&&g.player.attack<=1e-6){const prior=g.pengy.effects.at(-1);g.attack();if(g.pengy.effects.at(-1)!==prior)sample.casts++}if(id===4&&[0,1,6].includes(slot)&&sample.casts<sample.comboCount&&g.player.attack<=1e-6){const prior=g.dream.effects.at(-1);if(slot===6)g.attack();else g.special(slot);if(g.dream.effects.at(-1)!==prior)sample.casts++}if(id===2&&slot===7&&g.time>=.32&&g.voidstep.step===1)g.mobility();if(id===2&&slot===1)g.s.mp=g.maxMP;g.step(dt/n,{
-      mobility:id===6&&slot===7&&g.time<2,acousticMT1:id===5&&slot===0&&g.time<1.55,
+      mobility:id===6&&slot===7&&g.time<2,acousticMT1:[0,5].includes(id)&&slot===0&&g.time<1.55,
       attack:!g.kit&&id!==4&&id!==7&&slot===6&&g.combos[id]<sample.comboCount,
       barrage:slot===1&&id===0&&g.time<1.05,chaos:slot===1&&id===2&&g.time<1.14
     })}

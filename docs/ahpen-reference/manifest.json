@@ -1,0 +1,44 @@
+[
+  {
+    "path": "assets/ahpen.webp",
+    "sha256": "e01daae0843812854c1f7c047a4752cba82ec62855600ec0b7626e8a484fee20",
+    "width": 640,
+    "height": 413,
+    "bytes": 60402
+  },
+  {
+    "path": "assets/sacred-banana.png",
+    "sha256": "550af5737f396902c9e97db00c85fbd47cecebf9eb77b7700d9a9b6c071bae16",
+    "width": 101,
+    "height": 63,
+    "bytes": 11023
+  },
+  {
+    "path": "assets/family-ahpen.webp",
+    "sha256": "3101a8fc709c6d23fa5e473b0b74d7e3c996bf80f7d8c542b5f6dd6a70365d26",
+    "width": 640,
+    "height": 413,
+    "bytes": 60402
+  },
+  {
+    "path": "assets/family-penah.webp",
+    "sha256": "20d0ac269a4cb71f615e136d91be09bef7b5a851a2af2fba2d0a13affdf706e2",
+    "width": 594,
+    "height": 394,
+    "bytes": 58758
+  },
+  {
+    "path": "assets/family-kujipen.webp",
+    "sha256": "b3e4385aa49719b9c6a07e72b38246272231c0a51be5f0db013c8db54088aa9f",
+    "width": 519,
+    "height": 430,
+    "bytes": 79568
+  },
+  {
+    "path": "assets/tropical-background.webp",
+    "sha256": "144c6de029aac0f3c75d523df870cb29cef42d8ed3736b81c5dc22074d1c7831",
+    "width": 1186,
+    "height": 667,
+    "bytes": 132768
+  }
+]

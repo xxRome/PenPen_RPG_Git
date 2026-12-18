@@ -37,7 +37,7 @@ const expectedImages=()=>new Set([
   ...['hedge','tropics','chest','bench','bicycle','shelter'].map(artPath.scenery),
   artPath.atlas('cast'),
   'assets/skills/pengy/materials/penthouse-ultimate.webp',
-  ...['pengu','pendy'].flatMap(name=>[...text('js/combat/'+name+'-skills.js').matchAll(/(assets\/skills\/[^']+\.webp)'/g)].map(m=>m[1])),
+  ...['pengu','pendy','ahpen'].flatMap(name=>[...text('js/combat/'+name+'-skills.js').matchAll(/(assets\/skills\/[^']+\.webp)'/g)].map(m=>m[1])),
   ...[...text('js/combat/penman-skills.js').matchAll(/assetUrl\("([^"]+\.webp)"\)/g)].map(m=>'assets/skills/penman/'+m[1]),
   ...sharedAssets().filter(([k,url])=>url.startsWith('assets/effects/materials/')).map(([,url])=>url),
   ...['top','bottom','hat','gloves','shoes','belt','tuna','pien','scroll','recovery','star',...heroes.map((_,i)=>'w'+i)].map(artPath.equipment)
@@ -54,7 +54,7 @@ test('all runtime WebP assets accounted for by static and dynamic references',()
   const expected=expectedImages()
   for(const p of expected)check(p)
   assert.deepEqual([...files].filter(p=>p.endsWith('.webp')).sort(),[...expected].sort())
-  assert.equal(expected.size,474)
+  assert.equal(expected.size,479)
   assert.ok(![...files].some(p=>p.endsWith('.ttf')))
   check('assets/fonts/Nunito_700Bold.woff2');check('assets/fonts/OFL.txt')
 })

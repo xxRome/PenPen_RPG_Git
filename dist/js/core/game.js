@@ -1,3 +1,4 @@
+import {ahpenController} from "../combat/ahpen-skills.js"
 import {penguController} from '../combat/pengu-skills.js'
 import {pendyController} from '../combat/pendy-skills.js'
 import {pengyController} from '../combat/pengy-skills.js'
@@ -153,7 +154,7 @@ export class Adventure {
     return true
   }
   makeKit(){
-    this.kit=this.s.id===5?pendyController(this):this.s.id===6?penguController(this):null
+    this.kit=this.s.id===0?ahpenController(this):this.s.id===5?pendyController(this):this.s.id===6?penguController(this):null
     if(this.kit)this.s.boosts.fill(0)
   }
   load(){
@@ -419,7 +420,7 @@ export class Adventure {
     const p=this.player,dir=Number(!!input.right)-Number(!!input.left)
     if(!motion){
       if(dir&&!p.motion?.pengy){this.started=true;p.dir=dir}
-      p.vx=dir*this.hero.speed
+      p.vx=dir*this.hero.speed*(this.kit?.running?1.15:1)
       p.x=clamp(p.x+(p.motion?dash(this,dt):(p.vx+p.knock)*dt),36,this.zone.length-52)
     }
     p.knock*=Math.exp(-10*dt)
@@ -444,11 +445,11 @@ export class Adventure {
       if(p.attack>0)return
     }
     if(input.barrage&&this.s.id===0){
-      if(!this.skillCD[1]&&this.s.level>=20&&this.s.mp>=9){
+      if(p.attack<=1e-6&&!this.skillCD[1]&&this.s.level>=20&&this.s.mp>=9){
         this.cancelHome()
         special(this,1,true)
       }
-    }else if([3,4,5,6,7].includes(this.s.id)&&(input.acousticST||input.acousticMT1)){if(p.attack<=1e-6){this.cancelHome();special(this,input.acousticST?1:0,true)}}else if(input.chaos&&this.s.id===2){if(p.attack<=1e-6)this.chaosExecution.cast(input)}else if(input.attack)this.attack()
+    }else if([0,3,4,5,6,7].includes(this.s.id)&&(input.acousticST||input.acousticMT1)){if(p.attack<=1e-6){this.cancelHome();special(this,input.acousticST?1:0,true)}}else if(input.chaos&&this.s.id===2){if(p.attack<=1e-6)this.chaosExecution.cast(input)}else if(input.attack)this.attack()
   }
   patrol(dt){
     const p=this.player,z=Math.min(4,Math.round(this.zone.difficulty??0))

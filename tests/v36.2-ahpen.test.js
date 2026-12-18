@@ -1,0 +1,63 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Adventure} from '../dist/js/core/game.js'
+import {spell,nativeSpell} from '../dist/js/progression/progression.js'
+import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+
+function arena(level=150,dir=1){
+ const g=new Adventure(null,()=>{},()=>.99)
+ g.ensureLevel(level);g.s.mp=1000
+ Object.assign(g.player,{x:1450,y:0,dir,grounded:true,immune:90})
+ g.map={...g.map,platforms:[],solids:[]}
+ g.enemies=Array.from({length:8},(_,i)=>({...g.enemies[0],x:1450+dir*(105+i*49),id:i,y:0,w:80,hp:1e12,max:1e12}))
+ g.patrol=()=>{};g.loot=()=>{}
+ return g
+}
+function advance(g,time,input={}){for(let i=0;i<Math.ceil(time*120);i++)g.step(1/120,input)}
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' vs '+b)
+test('Golden Fang tiers, shared caps, damage and reset in both directions',()=>{
+ for(const level of [1,10,20,30,60,100,150])for(const dir of [-1,1]){
+  const g=arena(level,dir),h=nativeSpell(g.s,6)
+  for(let i=0;i<(level<10?2:level<20?3:4);i++){
+   g.attack();const f=g.kit.effects.at(-1)
+   assert.equal(f.stage,i);assert.equal(f.arrowCount,[1,2,5,1][i]);assert.equal(f.limit,[1,2,3,5][i])
+   close(f.power,h.power*[.85,1,1.15,1.5][i]);close(g.player.attack,spell(g.s,6,i).recovery)
+   advance(g,.68);assert.equal(f.hitSet.size,f.limit)
+  }
+  g.attack();advance(g,1.1);g.attack();assert.equal(g.kit.effects.at(-1).stage,0)
+ }
+})
+test('Solar Piercer commits MP once and preserves only launched shots on release',()=>{
+ const g=arena();g.enemies[2].boss=true
+ g.special(1);assert.equal(g.s.mp,991);assert.equal(g.kit.shots[0].target,g.enemies[2])
+ g.kit.release();advance(g,1)
+ assert.equal(g.effects.filter(f=>f.kind==='damage').length,0)
+ assert.ok(g.enemies[2].hp<1e12);assert.equal(g.enemies[0].hp,1e12)
+ g.s.mp=8;g.special(1);assert.equal(g.s.mp,8);assert.equal(g.kit.shots.length,0)
+})
+test('Windrunner movement, Quiver snapshots and class cleanup',()=>{
+ const g=arena();g.special(3);advance(g,.5,{right:true});close(g.player.x,1450+355*.5*1.15)
+ g.special(4);advance(g,.5);g.attack();const f=g.kit.effects.at(-1)
+ close(f.size,3.4*1.25);close(f.power,nativeSpell(g.s,6).power*.85*1.15);assert.equal(f.limit,2)
+ g.select(6);advance(g,1);assert.deepEqual(g.s.boosts,[0,0]);assert.ok(g.enemies.every(m=>m.hp===1e12))
+})
+test('Gale Recoil lands on a crossed ledge, fires opposite travel and respects map bounds',()=>{
+ const g=arena();g.map.platforms=[{x:600,w:520,y:-65}];assert.ok(g.mobility());assert.equal(g.s.mp,992)
+ advance(g,1.1);assert.equal(g.player.y,-65);assert.ok(g.player.grounded)
+ assert.equal(g.enemies.filter(m=>m.hp<1e12).length,3)
+ g.player.x=60;g.mobility({left:true});advance(g,1.4);assert.equal(g.player.x,36)
+})
+test('Heavenly Quiver portal targeting, stun and Banana Kuji Kuji cleanup',()=>{
+ const g=arena();g.special(2);const f=g.kit.effects[0];assert.equal(f.portals.length,9)
+ advance(g,2.4);assert.ok(g.enemies[0].stun>0);g.special(5);advance(g,6.5)
+ assert.equal(g.kit.effects.length,0);assert.equal(g.kit.shots.length,0)
+})
+test('Ah Pen original artwork matches the approved manifest',()=>{
+ const rows=JSON.parse(readFileSync(new URL('../docs/ahpen-reference/manifest.json',import.meta.url)))
+ assert.equal(rows.length,6)
+ for(const {path,sha256} of rows){
+  const bytes=readFileSync(new URL('../dist/assets/skills/ahpen/'+path.split('/').at(-1),import.meta.url))
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),sha256)
+ }
+})

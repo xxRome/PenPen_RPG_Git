@@ -3,8 +3,8 @@ import {stages,mobNames,streetMobs} from '../world/network.js'
 export {stages}
 // Keep this order stable. Existing saves and keyboard shortcuts refer to these slots.
 export const heroes = [
-  {name:'Ah Pen', role:'Archer', color:'#ffd34c', icon:'fruit', width:126, speed:355, power:32, rate:0.62, reach:515,
-   basic:'Fire piercing banana arrows. Every third shot splits into three, sharing the cast target limit.'},
+  {name:'Ah Pen', role:'Golden Gale Archer', color:'#ffd34c', icon:'fruit', width:126, speed:355, power:32, rate:0.62, reach:515,
+   basic:'Fire 1, 2, 5 and 1 bananas. Stages II and III lose 10% per successive target.'},
   {name:'Pen Ah', role:'Gunner', color:'#9eec68', icon:'avo', width:120, speed:318, power:47, rate:1.0, reach:470,
    basic:'Fire explosive avocados from a little pit pistol. Every third one briefly roots enemies.'},
   {name:'Kujipen', role:'Bandit', color:'#c498ff', icon:'bolt', width:68, speed:415, power:27, rate:0.48, reach:192,

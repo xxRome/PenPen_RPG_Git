@@ -1,3 +1,7 @@
+# PenPen RPG v36.2 — Ah Pen
+
+See docs/HANDOVER_v36.2.md for controls and docs/TEST_REPORT_v36.2.md for verification. Apply the overlay only to v36.1. Preserve existing savefile contents.
+
 # PenPen RPG v36.1 — Pengu and Pendy
 
 This update adds the Tidal Yokozuna and Ribbon Dancer skill sets to v36.0. Hold C to steer Pengu or tap C up to three times to glide with Pendy. Hold X to maintain Sakura Tempest. See docs/HANDOVER_v36.1.md and docs/TEST_REPORT_v36.1.md. The overlay targets v36.0. Keep existing savefile contents.

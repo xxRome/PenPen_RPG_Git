@@ -46,7 +46,7 @@ test('55 unaffected v31.2 layouts and all artwork unchanged',()=>{
  }
  const manifest=read('docs/MANIFEST_v31.2.json')
  const files=Array.isArray(manifest)?manifest:manifest.files
- for(const f of files.filter(x=>x.path.startsWith('dist/assets/')||x.path==='Play PenPen RPG.bat')){if(/^dist\/assets\/icons\/abilities\/[567]-[0-7]\.webp$/.test(f.path))continue;assert.equal(hash(f.path),f.sha256,f.path)}
+ for(const f of files.filter(x=>x.path.startsWith('dist/assets/')||x.path==='Play PenPen RPG.bat')){if(/^dist\/assets\/icons\/abilities\/[0567]-[0-7]\.webp$/.test(f.path))continue;assert.equal(hash(f.path),f.sha256,f.path)}
 })
 test('exponential XP, increasing grinding time, calibrated map budget and round scaling',()=>{
  assert.equal(xpCost(1),100);assert.equal(xpCost(2),105)

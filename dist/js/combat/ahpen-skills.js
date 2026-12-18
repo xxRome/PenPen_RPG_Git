@@ -1,0 +1,2212 @@
+import { nativeSpell } from '../progression/progression.js';
+import { mobility } from '../progression/classes.js';
+import { sweep, land } from './skill-motion.js';
+import { obstructed } from './projectiles.js';
+const Image = globalThis.Image ?? class {},
+  TAU = Math.PI * 2,
+  artCache = new Map(),
+  sceneCache = new Map(),
+  slots = [6, 0, 1, 2, 3, 4, 5, 7];
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n)),
+  mix = (a, b, u) => a + (b - a) * u,
+  smooth = u => {
+    u = clamp(u, 0, 1);
+    return u * u * (3 - 2 * u);
+  },
+  phase = (u, a, b) => clamp((u - a) / (b - a), 0, 1);
+const keys = ['z', 'x', 'v', 'b', 'a', 's', 'd', 'c'],
+  unlocks = [1, 10, 20, 20, 20, 30, 60, 10],
+  names = ['Golden Fang', 'Crescent Tempest', 'Solar Piercer', 'Heavenly Quiver', 'Windrunner', 'Sovereign’s Quiver', 'Banana Kuji Kuji', 'Gale Recoil'];
+const stages = ['Swift Fang', 'Twin Fang', 'Crescent Volley', 'Sovereign Fang'];
+const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+const body=new Image();body.src=new URL('../../assets/skills/ahpen/ahpen.webp',import.meta.url).href;
+const bananaSprite = new Image();
+bananaSprite.src = new URL('../../assets/skills/ahpen/sacred-banana.png', import.meta.url).href;
+const familySprites = [new URL('../../assets/skills/ahpen/family-ahpen.webp', import.meta.url).href, new URL('../../assets/skills/ahpen/family-penah.webp', import.meta.url).href, new URL('../../assets/skills/ahpen/family-kujipen.webp', import.meta.url).href].map(src => {
+  let im = new Image();
+  im.src = src;
+  return im;
+});
+const plantation = new Image();
+plantation.src = new URL('../../assets/skills/ahpen/tropical-background.webp', import.meta.url).href;
+export function ahpenController(g) {
+  const p = g.player,
+    S = g.s,
+    W = g.zone.length,
+    G = 0,
+    plat = () => g.map.platforms,
+    say = x => g.cue(x);
+  let ctx,
+    H = 758,
+    view = {
+      left: 0,
+      top: -632,
+      width: 1348,
+      height: 758
+    };
+  p.recoil = 0;
+  const scales = [.75, 1, 1.25, 1.6, 2.1, 2.7, 3.4],
+    tier = () => [10, 20, 30, 60, 100, 150].filter(n => level >= n).length,
+    steps = () => level >= 20 ? 4 : level >= 10 ? 3 : 2;
+  let level = 150,
+    t = 0,
+    mobs = [],
+    fx = [],
+    shots = [],
+    events = [],
+    particles = [],
+
+    held = new Set(),
+    combo = 0,
+    comboUntil = 0,
+    lock = 0,
+    cd = Array(8).fill(0),
+    channel = null,
+    move = null,
+    serial = 0,
+    delta = 0;
+  let stFlow = null,
+    stContacts = new Map(),
+    confetti = [],
+    mobilityBananas = [];
+  const wind = () => S.boosts[0] > 0,
+    quiver = () => S.boosts[1] > 0;
+  const stats = () => g.attackStats,
+    skill = i => nativeSpell(S, slots[i]);
+  const baseRecovery = (i, j = combo) => i === 0 ? [.30, .35, .40, .55][j] * (skill(0).recovery / skill(0).baseInterval) : skill(i).recovery;
+  function recovery(i, j = combo) {
+    return Math.max(.12, baseRecovery(i, j) * (wind() ? .85 : 1));
+  }
+  function rng(seed) {
+    let v = seed | 0 || 1;
+    return () => {
+      v ^= v << 13;
+      v ^= v >>> 17;
+      v ^= v << 5;
+      return (v >>> 0) / 4294967296;
+    };
+  }
+  const alive = m => m && m.hp > 0 && !m.reserved && g.enemies.includes(m),
+    center = m => ({
+      x: m.x,
+      y: m.y - m.w * .51
+    }),
+    muzzle = (x = p.x, y = p.y, d = p.dir) => ({
+      x: x + d * 63,
+      y: y - 40
+    });
+  function eligible(i, s, origin = p, dir = p.dir) {
+    let list = mobs.filter(m => {
+      let dx = (m.x - origin.x) * dir,
+        dy = m.y - origin.y;
+      return Math.hypot(m.x - origin.x, dy) <= s.range + m.w / 2 && (i === 0 || i === 1 || i === 2 ? dx >= -28 && Math.abs(dy) <= (i === 2 ? 180 : i === 1 ? Math.min(225, 70 + Math.max(0, dx) * .23) : 140) : true);
+    });
+    list.sort((a, b) => Math.hypot(a.x - origin.x, a.y - origin.y) - Math.hypot(b.x - origin.x, b.y - origin.y));
+    if (i === 2) list.sort((a, b) => Number(!!b.boss) - Number(!!a.boss));
+    return list;
+  }
+  function snapshot(i, stage = 0) {
+    let s = skill(i),
+      T = tier(),
+      q = quiver();
+    let c = {
+      id: ++serial,
+      i,
+      stage,
+      tier: T,
+      sc: scales[T],
+      size: scales[T] * (q ? 1.25 : 1),
+      gold: q,
+      origin: {
+        x: p.x,
+        y: p.y
+      },
+      dir: p.dir,
+      power: s.power * (i === 0 ? [.85, 1, 1.15, 1.5][stage] : 1) * (q ? 1.15 : 1),
+      cast: g.beginDamageCast(),
+      stats: {
+        ...g.attackStats
+      },
+      mult: g.multiplier,
+      bossFactor: stats().bossFactor,
+      bossBonus: i === 2 ? s.move.boss : 1,
+      crit: stats().crit,
+      critDamage: stats().critDamage,
+      lines: s.lines,
+      weights: s.weights,
+      weightSum: s.weightSum || s.lines,
+      range: s.range,
+      targets: [],
+      start: t,
+      dur: recovery(i, stage),
+      life: 1,
+      seed: serial
+    };
+    return c;
+  }
+  function lineDamage(c, m, line = 0, fall = 1) {
+    const live = alive(m);
+    if (!live && (!m || m.hp > 0 || !c.cast.landed.has(m))) return;
+    const amount = c.power * (c.weights?.[line] ?? 1) / c.weightSum * fall * (m.boss ? c.bossBonus || 1 : 1);
+    g.strike(m, amount, 0, c.mult, false, c.stats, c.cast);
+    if (!live) return;
+    if ((c.i === 3 || c.i === 6) && line === c.lines - 1) m.stun = Math.max(m.stun, (m.boss ? .5 : 1) * (c.i === 3 ? 1.2 : 1.8));
+    const o = center(m);
+    impact(o.x, o.y, c, c.i === 2 ? .43 : c.i === 0 && c.stage === 3 ? 1.2 : .68);
+  }
+  function segmentHit(x0, y0, x1, y1, m) {
+    let z = center(m),
+      dx = x1 - x0,
+      dy = y1 - y0,
+      k = clamp(((z.x - x0) * dx + (z.y - y0) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+    return Math.hypot(z.x - (x0 + k * dx), z.y - (y0 + k * dy)) <= m.w * .51 ? k : null;
+  }
+  function pierce(c, a, x0, y0, x1, y1, limit, stopFirst) {
+    if (c.hitSet.size >= limit) return false;
+    let list = (c.i === 7 ? c.targets : eligible(0, c, c.origin, c.dir)).filter(m => alive(m) && !c.hitSet.has(m)).map(m => ({
+      m,
+      u: segmentHit(x0, y0, x1, y1, m)
+    })).filter(z => z.u !== null).sort((a, b) => a.u - b.u);
+    for (let {
+      m
+    } of list) {
+      if (c.hitSet.size >= limit) break;
+      let k = c.hitSet.size;
+      c.hitSet.add(m);
+      let fall = c.i === 0 && (c.stage === 1 || c.stage === 2) ? Math.pow(.9, k) : 1;
+      for (let l = 0; l < c.lines; l++) lineDamage(c, m, l, fall);
+      if (stopFirst) return true;
+    }
+    return false;
+  }
+  function pay(i) {
+    let cost = i === 7 ? 8 : skill(i).mp;
+    if (S.mp + 1e-8 < cost) {
+      say('Need ' + cost + ' MP');
+      return false;
+    }
+    S.mp = Math.max(0, S.mp - cost);
+    return true;
+  }
+  function cast(i) {
+    if (!Number.isInteger(i) || i < 0 || i > 7 || level < unlocks[i] || t < cd[i] - 1e-7 || move || channel || t < lock - 1e-7) {
+      return false;
+    }
+    if (i === 2) {
+      return startChannel();
+    }
+    if (!pay(i)) return false;
+    if (i === 7) {
+      let T = tier(),
+        d = +held.has('right') - +held.has('left') || -p.dir,
+        dist = [0, 300, 380, 460, 540, 620, 720][T],
+        dur = .43 + T * .025;
+      let end = clamp(p.x + d * dist, 36, W - 52),
+        startX = p.x;
+      move = {
+        start: t,
+        dur,
+        x: startX,
+        end,
+        dir: d,
+        wake: [],
+        last: t,
+        tier: T,
+        bananaCarry: 0,
+        angle: d === 1 ? 0 : Math.PI,
+        airborne: true
+      };
+      p.vy = -(540 + T * 25);
+      p.grounded=p.ground = false;
+      p.jumps = 1;
+      lock = t + dur;
+      cd[i] = t + 1;
+      let c = {
+        i,
+        tier: T,
+        sc: scales[T],
+        size: scales[T],
+        seed: ++serial,
+        start: t,
+        dur,
+        life: Math.max(dur, 2 * (540 + T * 25) / 1640) + 1,
+        origin: {
+          x: p.x,
+          y: p.y
+        },
+        dir: -d,
+        power: mobility(S).damage,
+        cast: g.beginDamageCast(),
+        stats: {
+          ...g.attackStats
+        },
+        mult: g.multiplier,
+        bossFactor: stats().bossFactor,
+        crit: stats().crit,
+        critDamage: stats().critDamage,
+        lines: 1,
+        weightSum: 1,
+        weights: [1],
+        range: Math.min(700, dist + 180),
+        stage: 0,
+        targets: []
+      };
+      c.move = move;
+      fx.push(c);
+      let o = muzzle(p.x, p.y, -d);
+      c.hitSet = new Set();
+      c.targets = eligible(0, c, p, -d).slice(0, 3);
+      launch(c, o, {
+        x: o.x - d * c.range,
+        y: o.y
+      }, .36, 1.1, {
+        sweep: (a, x0, y0, x1, y1) => pierce(c, a, x0, y0, x1, y1, 3, false)
+      });
+      say(names[i]);
+      return true;
+    }
+    if (i === 0 && t > comboUntil) combo = 0;
+    let j = combo,
+      c = snapshot(i, j);
+    lock = t + c.dur;
+    cd[i] = t + (i === 0 ? c.dur : skill(i).cooldown || 0);
+    fx.push(c);
+    if (i === 4 || i === 5) {
+      S.boosts[i - 4] = skill(i).duration;
+      c.life = 1.2;
+      c.targets = [];
+      say(names[i] + ' · ' + skill(i).duration + 's');
+      return true;
+    }
+    if (i === 0) {
+      let n = [1, 2, 5, 1][j],
+        limit = [1, 2, 3, 5][j] + (c.gold ? 1 : 0),
+        group = eligible(i, c);
+      c.targets = group.slice(0, limit);
+      c.life = c.dur + .75;
+      let o = muzzle(c.origin.x, c.origin.y, c.dir),
+        launchAt = t + c.dur * .18,
+        flight = .27 + Math.min(.20, c.range / 2600);
+      c.arrowCount = n;
+      c.limit = limit;
+      c.release = launchAt;
+      c.hitSet = new Set();
+      combo = (j + 1) % steps();
+      comboUntil = t + c.dur + .7;
+      let spread = j === 2 ? .24 : j === 1 ? .11 : 0;
+      for (let k = 0; k < n; k++) {
+        let angle = n === 1 ? 0 : (k / (n - 1) - .5) * 2 * spread,
+          aim = group[k % Math.max(1, Math.min(group.length, n))];
+        if (aim) {
+          let m = center(aim),
+            sameLane = Math.abs(aim.y - c.origin.y) < 25;
+          angle = sameLane ? 0 : Math.atan2(m.y - o.y, Math.max(8, (m.x - o.x) * c.dir));
+          if (j === 2) angle += (k - 2) * .105;else if (n > group.length && k >= group.length) angle += (k % 2 ? 1 : -1) * spread * .65;
+        }
+        let reach = c.range * .99,
+          end = {
+            x: o.x + c.dir * Math.cos(angle) * reach,
+            y: o.y + Math.sin(angle) * reach
+          };
+        if (j === 0 && !c.gold && aim) {
+          end = center(aim);
+        }
+        let dur = flight * clamp(Math.hypot(end.x - o.x, end.y - o.y) / reach, .14, 1);
+        schedule(launchAt - t + k * .025, () => {
+          p.recoil = .07;
+          (c.releaseBursts ??= []).push({
+            at: t,
+            x: o.x,
+            y: o.y,
+            angle: Math.atan2(end.y - o.y, end.x - o.x),
+            seed: c.seed * 101 + k
+          });
+          launch(c, o, end, dur, [1, 1.15, 1.3, 3.5][j], {
+            arc: j === 1 ? (k ? 1 : -1) * 15 : 0,
+            sweep: (a, x0, y0, x1, y1) => pierce(c, a, x0, y0, x1, y1, limit, j === 0 && !c.gold)
+          });
+        });
+      }
+      say(stages[j] + ' · ' + limit + ' target cap');
+    } else if (i === 1) {
+      let group = eligible(i, c).slice(0, skill(i).targets + (c.gold ? 1 : 0));
+      c.targets = group;
+      c.life = c.dur + .9;
+      let o = muzzle(c.origin.x, c.origin.y, c.dir),
+        n = [0, 3, 5, 7, 10, 14, 20][c.tier];
+      c.arrowCount = n;
+      for (let k = 0; k < n; k++) {
+        let u = n === 1 ? .5 : k / (n - 1),
+          ang = (u - .5) * .48;
+        let end = {
+          x: o.x + c.dir * c.range * .92,
+          y: o.y + Math.tan(ang) * c.range
+        };
+        schedule(c.dur * .12 + k % 3 * c.dur * .20, () => launch(c, o, end, .32 + .07 * (k % 3), 1.1, {
+          arc: Math.sin(k * 2) * 16,
+          visual: true
+        }));
+      }
+      for (let l = 0; l < c.lines; l++) for (let m of group) {
+        let fire = c.dur * (.12 + .65 * l / Math.max(1, c.lines - 1));
+        schedule(fire, () => {
+          if (!alive(m) && !c.cast.landed.has(m)) return;
+          let z = center(m),
+            dur = clamp(Math.hypot(z.x - o.x, z.y - o.y) / 2150, .09, .4);
+          launch(c, o, z, dur, .72, {
+            arc: (l % 2 ? -1 : 1) * 14,
+            target: m,
+            onHit: () => lineDamage(c, m, l)
+          });
+        });
+      }
+      say(names[i]);
+    } else if (i === 3) {
+      c.targets = eligible(i, c).slice(0, skill(i).targets);
+      c.dur = Math.max(2.35, c.dur);
+      c.life = c.dur + .9;
+      c.bows = 3 + c.tier;
+      c.fieldX = clamp(c.origin.x + c.dir * Math.min(c.range * .30, 170), 170, W - 170);
+      c.fieldW = Math.min(W - 100, c.range * 1.43);
+      c.skyY = Math.max(view.top + 90, c.origin.y - 370 - c.sc * 14);
+      c.portals = Array.from({
+        length: c.bows
+      }, (_, j) => {
+        let q = j / (c.bows - 1);
+        return {
+          x: clamp(c.fieldX + (q - .5) * c.fieldW * .9, 70, W - 70),
+          y: c.skyY - 35 * Math.sin(q * Math.PI)
+        };
+      });
+      for (let j = 0; j < c.targets.length; j++) {
+        let m = c.targets[j],
+          z = c.portals[j % c.bows];
+        z.x = m.x;
+        z.y = Math.max(view.top + 55, Math.min(c.skyY, m.y - 180));
+      }
+      schedule(c.dur * .09, () => {
+        let o = {
+          x: c.origin.x + c.dir * 38,
+          y: c.origin.y - 80
+        };
+        p.recoil = .07;
+        launch(c, o, {
+          x: o.x,
+          y: Math.max(view.top + 18, c.skyY - 85)
+        }, c.dur * .25, 3.4, {});
+      });
+      for (let l = 0; l < c.lines; l++) {
+        let fire = c.dur * (.56 + .32 * l / Math.max(1, c.lines - 1));
+        for (let j = 0; j < c.targets.length; j++) {
+          let m = c.targets[j],
+            o = c.portals[j % c.bows];
+          schedule(fire, () => {
+            if (!alive(m) && !c.cast.landed.has(m)) return;
+            let dest = center(m),
+              src = {
+                x: o.x,
+                y: o.y + 18
+              };
+            o.aim = Math.atan2(dest.y - src.y, dest.x - src.x);
+            o.shot = t;
+            launch(c, src, dest, .23, 1.35, {
+              target: m,
+              onHit: () => lineDamage(c, m, l)
+            });
+          });
+        }
+      }
+      for (let j = 0; j < c.portals.length; j++) {
+        let o = c.portals[j];
+        for (let k = 0; k < 3; k++) schedule(c.dur * (.57 + k * .13) + j * .012, () => {
+          let src = {
+              x: o.x,
+              y: o.y + 18
+            },
+            dest = {
+              x: clamp(o.x + (k - 1) * 24 * c.sc, 20, W - 20),
+              y: G - 15
+            };
+          o.aim = Math.atan2(dest.y - src.y, dest.x - src.x);
+          o.shot = t;
+          launch(c, src, dest, .35, 1.05, {});
+        });
+      }
+      say(names[i]);
+    } else if (i === 6) {
+      c.targets = eligible(i, c).slice(0, skill(i).targets);
+      c.dur = 3.25;
+      c.life = 6.2;
+      lock = t + Math.max(recovery(i), 1.45);
+      c.fieldX = clamp(c.origin.x + c.dir * 120, 280, W - 280);
+      for (let l = 0; l < c.lines; l++) {
+        let last = l === c.lines - 1,
+          fire = last ? 2.73 : .98 + l / Math.max(1, c.lines - 2) * 1.35;
+        for (let m of c.targets) {
+          schedule(fire, () => {
+            if (!alive(m) && !c.cast.landed.has(m)) return;
+            let o = {
+              x: m.x + (last ? 0 : Math.sin(l * 2.1) * 95),
+              y: Math.min(view.top + 100, m.y - 180)
+            };
+            launch(c, o, center(m), last ? .48 : .32, last ? 3.2 : 1.2, {
+              target: m,
+              onHit: () => lineDamage(c, m, l)
+            });
+          });
+        }
+      }
+      say(names[i]);
+    }
+    trim();
+    return true;
+  }
+  function startChannel() {
+    if (!pay(2)) return false;
+    let c = snapshot(2);
+    c.targets = eligible(2, c).slice(0, 1);
+    c.life = c.dur + .35;
+    c.arrowCount = c.lines;
+    c.release = t;
+    channel = {
+      c,
+      next: t,
+      index: 0,
+      until: t + c.dur,
+      target: c.targets[0] || null
+    };
+    fx.push(c);
+    lock = t + c.dur;
+    cd[2] = lock;
+    say('Solar Piercer · hold V');
+    fireChannel();
+    return true;
+  }
+  function fireChannel() {
+    if (!channel) return;
+    let ch = channel,
+      c = ch.c,
+      i = ch.index++;
+    let m = ch.target,
+      dir = alive(m) ? Math.sign(m.x - p.x) || p.dir : p.dir,
+      o = muzzle(p.x, p.y, dir),
+      z = alive(m) ? center(m) : {
+        x: o.x + dir * c.range,
+        y: o.y
+      };
+    ch.flight=clamp(Math.hypot(z.x-o.x,z.y-o.y)/2400,.07,.36);
+    launch(c, o, z, ch.flight, .78 + .14 * (i % 3), {
+      target: m,
+      onHit: () => {
+        if (m) lineDamage(c, m, i);
+      }
+    });
+    ch.next = c.start + ch.index * c.dur / c.lines;
+    stFlow = {
+      start: stFlow && t - stFlow.last < .24 ? stFlow.start : t,
+      last: t,
+      from: o,
+      to: z,
+      tier: c.tier,
+      sc: c.sc,
+      dir
+    };
+    p.recoil = .07;
+  }
+  function stopChannel() {
+    if (channel) {
+      channel = null; /* committed volley cost and recovery remain; no unlaunched hits */
+    }
+  }
+  function schedule(delay, fn) {
+    events.push({
+      at: t + Math.max(0, delay),
+      fn
+    });
+    events.sort((a, b) => a.at - b.at);
+  }
+  function launch(c, o, z, dur, size, opts = {}) {
+    let a = {
+      c,
+      start: t,
+      life: dur,
+      dur,
+      x: o.x,
+      y: o.y,
+      from: {
+        ...o
+      },
+      to: {
+        ...z
+      },
+      size: Math.min(c.i === 0 && c.stage === 3 ? 305 : c.i === 6 ? 240 : 170, (28 + c.size * 16) * size),
+      arc: opts.arc || 0,
+      target: opts.target || null,
+      onHit: opts.onHit,
+      sweep: opts.sweep,
+      dir: c.dir,
+      trail: [],
+      last: t,
+      angle: Math.atan2(z.y - o.y, z.x - o.x)
+    };
+    shots.push(a);
+    if (shots.length > 480) {/* keep live damaging arrows; cosmetic overload is culled by drawing only */}
+    return a;
+  }
+  function impact(x, y, c, sz) {
+    if (c.i === 2) {
+      stContact(x, y, c);
+      return;
+    }
+    if (c.i === 0) {
+      fx.push({
+        i: 8,
+        x,
+        y,
+        start: t,
+        life: .48 + c.stage * .09,
+        sc: c.sc * sz,
+        seed: ++serial,
+        source: 0,
+        stage: c.stage,
+        dir: c.dir
+      });
+      return;
+    }
+    let r = rng(++serial + c.seed),
+      n = c.i === 2 ? 4 : Math.min(27, 9 + c.tier * 3),
+      s = c.sc * sz;
+    fx.push({
+      i: 8,
+      x,
+      y,
+      start: t,
+      life: c.i === 6 ? 1.08 : .58 + c.sc * .065,
+      sc: s,
+      seed: serial,
+      gold: c.gold,
+      source: c.i,
+      stage: c.stage,
+      dir: c.dir
+    });
+    for (let j = 0; j < n; j++) {
+      let a = r() * TAU,
+        v = (38 + r() * 190) * Math.min(1.6, .75 + s * .18),
+        kind = j % 7 === 0 ? 2 : j % 3 === 0 ? 1 : 0;
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v - 35,
+        g: kind === 2 ? 115 : 150,
+        age: 0,
+        life: .26 + r() * .55,
+        sz: 1 + r() * s * 2.1,
+        kind,
+        color: j % 3 === 0 ? '#a8e4ff' : j % 3 === 1 ? '#ffe5a0' : '#fff9dc'
+      });
+    }
+    if (particles.length > 1000) particles.splice(0, particles.length - 1000);
+  }
+  function trim() {
+    if (fx.length > 280) {
+      let impacts = fx.filter(f => f.i === 8);
+      while (fx.length > 280 && impacts.length) {
+        let f = impacts.shift();
+        fx.splice(fx.indexOf(f), 1);
+      }
+    }
+  }
+  function gravity(dt) {
+    let old = p.y;
+    p.vy += 1640 * dt;
+    p.y += p.vy * dt;
+    p.grounded=p.ground = false;
+    for (let pl of [...plat(), {
+      x: 0,
+      y: G,
+      w: W
+    }].sort((a, b) => a.y - b.y)) {
+      if (p.vy >= 0 && old <= pl.y + .5 && p.y >= pl.y && p.x >= pl.x && p.x <= pl.x + pl.w) {
+        p.y = pl.y;
+        p.vy = 0;
+        p.ground = true;
+        land(g, p.x, p.y);
+        break;
+      }
+    }
+    if (p.y > G) {
+      p.y = G;
+      p.vy = 0;
+      p.ground = true;
+      land(g, p.x, p.y);
+    }
+  }
+  function sync() {
+    t = g.time;
+    level = S.level;
+    mobs = g.enemies.filter(alive);
+    if (t > comboUntil) combo = 0;
+  }
+  function request(slot, input = {}) {
+    sync();
+    const i = slots.indexOf(slot),
+      table = slot === 0 ? g.cooldowns : g.skillCD;
+    if (g.status !== 'play' || S.id !== 0 || p.attack > 1e-6 || p.action || p.motion || (slot === 7 ? S.motionCD > 0 : slot < 6 && table[slot] > 0)) return false;
+    held = new Set(Object.keys(input).filter(k => input[k]));
+    if (!cast(i)) return false;
+    g.started = true;
+    p.attack = S.attackCD = lock - t;
+    if (slot === 7) S.motionCD = 1;else if (slot < 6) table[slot] = i === 2 ? 0 : skill(i).cooldown;
+    g.emit(slot === 6 ? 'attack' : slot === 7 ? 'blink' : 'skill', slot);
+    g.emit('save');
+    return true;
+  }
+  function before(dt, input) {
+    sync();
+    let m = move;
+    if (!m) return false;
+    let u = clamp((t - m.start) / m.dur, 0, 1),
+      oldX = p.x,
+      oldY = p.y;
+    let flight = 2 * (540 + m.tier * 25) / 1640;
+    let v = clamp((t - m.start) / flight, 0, 1);
+    p.x = sweep(g, mix(m.x, m.end, 1 - (1 - v) ** 1.6) - p.x).x;
+    p.vx = 0;
+    gravity(dt);
+    if (p.vy > 0 && p.y > G - 24 && !p.ground) {
+      p.vy = Math.min(p.vy, 180 + Math.max(0, G - p.y) * 8);
+    }
+    let dx = p.x - oldX,
+      dy = p.y - oldY;
+    if (Math.hypot(dx, dy) > .01) m.angle = Math.atan2(dy, dx);
+    emitMobilityBananas(m, dt, oldX, oldY);
+    if (t - m.last >= .016 || p.ground) {
+      m.wake.push({
+        x: p.x,
+        y: p.y - 30,
+        t
+      });
+      m.last = t;
+      if (m.wake.length > 96) m.wake.shift();
+    }
+    if (p.ground) {
+      m.landed = t;
+      m.airborne = false;
+      move = null;
+    }
+    return true;
+  }
+  function after(input) {
+    const dt = delta;
+    p.recoil = Math.max(0, p.recoil - dt);
+    while (events.length && events[0].at <= t + 1e-7) {
+      events.shift().fn();
+    }
+    if (channel) {
+      if (input.barrage === false) stopChannel();else if (channel.target && (!alive(channel.target) || Math.hypot(channel.target.x - p.x, channel.target.y - p.y) > channel.c.range + channel.target.w / 2)) {
+        // Preserve cosmetic overkill lines without launching another arrow.
+        const {c,target,index,flight}=channel
+        if(target.hp<=0&&c.cast.landed.has(target)){
+          for(let i=index;i<c.lines;i++){
+            const launchAt=Math.ceil((i*c.dur/c.lines-1e-7)/dt)*dt
+            schedule(c.start+launchAt+flight-t,()=>lineDamage(c,target,i))
+          }
+        }
+        stopChannel()
+      }else {
+        let ch = channel;
+        while (ch.index < ch.c.lines && ch.next <= t + 1e-7) fireChannel();
+        if (t >= ch.until - 1e-7) stopChannel();
+      }
+    }
+    let aliveShots = [];
+    for (let a of shots) {
+      let u = clamp((t - a.start) / a.dur, 0, 1);
+      if (alive(a.target)) a.to = center(a.target);
+      let x = mix(a.from.x, a.to.x, u),
+        y = mix(a.from.y, a.to.y, u) - a.arc * 4 * u * (1 - u);
+      let x0 = a.x,
+        y0 = a.y;
+      let an = Math.atan2(y - y0, x - x0);
+      if (x !== x0 || y !== y0) a.angle = an;
+      a.x = x;
+      a.y = y;
+      if (a.c.i === 0) emitConfetti(a, dt, x0, y0);
+      if (obstructed(g.map, x0, y0, x - x0, y - y0)) continue;
+      let stopped = a.sweep?.(a, x0, y0, x, y);
+      if (t - a.last >= .011) {
+        a.trail.push({
+          x,
+          y,
+          t
+        });
+        a.last = t;
+        if (a.trail.length > 32) a.trail.shift();
+      }
+      if (u >= 1 || stopped) {
+        a.onHit?.();
+      } else aliveShots.push(a);
+    }
+    shots = aliveShots;
+    updateConfetti(dt);
+    updateMobilityBananas(dt);
+    fx = fx.filter(f => t - f.start < f.life);
+    for (let q of particles) {
+      q.age += dt;
+      q.x += q.vx * dt;
+      q.y += q.vy * dt;
+      q.vy += q.g * dt;
+      q.vx *= Math.exp(-dt * .9);
+    }
+    particles = particles.filter(q => q.age < q.life);
+    for (let [k, v] of stContacts) if (t - v.last > .45) stContacts.delete(k);
+    if (stFlow && t - stFlow.last > .45) stFlow = null;
+    trim();
+  }
+  function ell(c, x, y, rx, ry, col) {
+    if (rx <= 0 || ry <= 0) return;
+    c.beginPath();
+    c.ellipse(x, y, rx, ry, 0, 0, TAU);
+    c.fillStyle = col;
+    c.fill();
+  }
+  function path(c, fill, fn, stroke = null, width = 1) {
+    c.beginPath();
+    fn(c);
+    if (fill) {
+      c.fillStyle = fill;
+      c.fill();
+    }
+    if (stroke) {
+      c.strokeStyle = stroke;
+      c.lineWidth = width;
+      c.stroke();
+    }
+  }
+  function grad(c, x, y, X, Y, stops) {
+    let g = c.createLinearGradient(x, y, X, Y);
+    for (let [p, col] of stops) g.addColorStop(p, col);
+    return g;
+  }
+  function glow(x, y, r, col = '#efc866', a = .35) {
+    if (r <= 0) return;
+    ctx.save();
+    ctx.globalAlpha *= clamp(a, 0, 1);
+    let g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, col);
+    g.addColorStop(1, '#00000000');
+    ell(ctx, x, y, r, r, g);
+    ctx.restore();
+  }
+  function ring(x, y, r, a = 1, ratio = .25, col = '#ffe2a0', width = 1.5) {
+    if (r <= 0 || a <= 0) return;
+    ctx.save();
+    ctx.globalAlpha *= clamp(a, 0, 1);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.ellipse(x, y, r, Math.max(1, r * ratio), 0, 0, TAU);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function streak(x, y, x2, y2, width, alpha = 1, col = '#ffe1a0') {
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.lineCap = 'round';
+    path(ctx, null, c => {
+      c.moveTo(x, y);
+      c.lineTo(x2, y2);
+    }, col, width);
+    ctx.restore();
+  }
+  function bananaArt() {
+    return bananaSprite;
+  }
+  function drawBanana(x, y, a, size, alpha = 1) {
+    if(!bananaSprite.naturalWidth)return;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.translate(x, y);
+    ctx.rotate(a);
+    ctx.drawImage(bananaArt(), -size * .5, -size * .3118811881, size, size * .6237623762);
+    ctx.restore();
+  }
+  function drawBananaProjectile(x, y, a, size, T, alpha = 1) {
+    if (!bananaSprite.complete || !bananaSprite.naturalWidth) return;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.translate(x, y);
+    ctx.rotate(a);
+    ctx.drawImage(bananaSprite, -size * .95, -size * bananaSprite.naturalHeight / bananaSprite.naturalWidth / 2, size, size * bananaSprite.naturalHeight / bananaSprite.naturalWidth);
+    ctx.restore();
+  }
+  function dust(x, y, r, u, seed, n) {
+    let rr = rng(seed);
+    for (let j = 0; j < n; j++) {
+      let a = rr() * TAU,
+        rad = r * (.3 + rr() * .7) * u;
+      let X = x + Math.cos(a) * rad,
+        Y = y + Math.sin(a) * rad * .68;
+      ell(ctx, X, Y, 1 + rr() * 1.5, 1 + rr(), j % 3 ? '#ffe8b0a0' : '#a1dcf1a0');
+    }
+  }
+  const familyPlay = [[0, .15, .74, .15, 0], [1, .27, .76, .14, 1], [2, .36, .76, .075, 2], [0, .49, .64, .13, 3], [2, .57, .65, .065, 4], [1, .72, .73, .15, 5], [0, .85, .75, .15, 6], [2, .79, .82, .07, 7], [2, .20, .86, .075, 8], [1, .42, .89, .16, 9], [0, .59, .90, .17, 10], [2, .68, .89, .08, 11], [0, .32, .49, .085, 12], [1, .65, .48, .085, 13], [2, .54, .49, .045, 14]];
+  function drawFamilyPlay(x, y, w, h, a) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x + w * .025, y + h * .035, w * .95, h * .93);
+    ctx.clip();
+    ctx.translate(x, y);
+    for (const [id, px, py, scale, j] of familyPlay.slice().sort((a, b) => a[2] - b[2])) {
+      let im = familySprites[id];
+      if (!im.complete || !im.naturalWidth) continue;
+      let k = a * 1.9 + j * 1.7,
+        sw = w * scale,
+        sh = sw * im.naturalHeight / im.naturalWidth,
+        xx = w * px + Math.sin(k * .65) * w * .012,
+        yy = h * py - Math.max(0, Math.sin(k)) * h * (id === 2 ? .025 : .013);
+      let dir = j % 2 ? -1 : 1;
+      ctx.save();
+      ctx.globalAlpha *= .95;
+      let shadow = ctx.createRadialGradient(xx, h * py, 0, xx, h * py, sw * .53);
+      shadow.addColorStop(0, '#16280c88');
+      shadow.addColorStop(1, '#16280c00');
+      ctx.save();
+      ctx.translate(xx, h * py);
+      ctx.scale(1, .22);
+      let g = ctx.createRadialGradient(0, 0, 0, 0, 0, sw * .53);
+      g.addColorStop(0, '#17260c88');
+      g.addColorStop(1, '#17260c00');
+      ctx.fillStyle=g;
+      ctx.fillRect(-sw * .55, -sw * .55, sw * 1.1, sw * 1.1);
+      ctx.restore();
+      ctx.translate(xx, yy);
+      ctx.scale(dir, 1);
+      ctx.rotate(Math.sin(k) * .07);
+      ctx.drawImage(im, -sw / 2, -sh, sw, sh);
+      if (bananaSprite.complete && bananaSprite.naturalWidth) {
+        let bw = sw * (id === 2 ? .95 : .65),
+          bh = bw * bananaSprite.naturalHeight / bananaSprite.naturalWidth;
+        ctx.save();
+        ctx.translate(sw * .25, -sh * .24);
+        ctx.rotate(Math.sin(k) * .22 - .2);
+        ctx.drawImage(bananaSprite, -bw / 2, -bh / 2, bw, bh);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function scene(T) {
+    if (!plantation.complete || !plantation.naturalWidth) return null;
+    if (sceneCache.has(0)) return sceneCache.get(0);
+    let c = document.createElement('canvas');
+    c.width = 1186;
+    c.height = 667;
+    let g = c.getContext('2d'),
+      w = c.width,
+      h = c.height;
+    g.drawImage(plantation, 0, 0, w, h);
+    g.globalCompositeOperation = 'destination-in';
+    for (const [a, b, e] of [[w, 0, 35], [0, h, 28]]) {
+      let gg = g.createLinearGradient(0, 0, a, b),
+        d = e / (a || b);
+      gg.addColorStop(0, 'transparent');
+      gg.addColorStop(d, 'black');
+      gg.addColorStop(1 - d, 'black');
+      gg.addColorStop(1, 'transparent');
+      g.fillStyle = gg;
+      g.fillRect(0, 0, w, h);
+    }
+    sceneCache.set(0, c);
+    return c;
+  }
+  // New v12 artwork: independent skill choreography, cached forged bow and atmospheric materials.
+  function bowArt(T) {
+    let k = 'new-forged-' + T;
+    if (artCache.has(k)) return artCache.get(k);
+    let c = document.createElement('canvas');
+    c.width = 360;
+    c.height = 680;
+    let g = c.getContext('2d');
+    g.translate(140, 340);
+    g.lineJoin = 'round';
+    for (let side of [-1, 1]) {
+      g.save();
+      g.scale(1, side);
+      let shape = q => {
+        q.moveTo(-13, -24);
+        q.bezierCurveTo(16, -75, 77, -129, 55, -190);
+        q.quadraticCurveTo(44, -229, 12, -272);
+        q.quadraticCurveTo(40, -259, 69, -221);
+        q.bezierCurveTo(104, -151, 65, -85, 13, -24);
+        q.closePath();
+      };
+      path(g, grad(g, -15, -100, 80, -100, [[0, '#382719'], [.18, '#966326'], [.35, '#fff2bb'], [.48, '#c99743'], [.72, '#674019'], [.9, '#f4d89a'], [1, '#5b3719']]), shape, '#382619', 3);
+      path(g, null, q => {
+        q.moveTo(1, -31);
+        q.bezierCurveTo(46, -91, 82, -149, 60, -197);
+        q.quadraticCurveTo(42, -243, 12, -272);
+      }, '#fff5d0', 2.5);
+      for (let j = 0; j < 5 + T; j++) {
+        let u = (j + 1) / (7 + T),
+          x = 17 + 49 * Math.sin(u * Math.PI * .85),
+          y = -35 - u * 210;
+        g.save();
+        g.translate(x, y);
+        g.rotate(-.4 + u * .7);
+        path(g, grad(g, -8, -12, 8, 12, [[0, '#102b48'], [.4, '#76c4df'], [.55, '#dffaff'], [1, '#173a60']]), q => {
+          q.moveTo(0, -12);
+          q.lineTo(7, 0);
+          q.lineTo(0, 12);
+          q.lineTo(-7, 0);
+          q.closePath();
+        }, '#e4bd72', 1.8);
+        g.restore();
+      }
+      ell(g, 12, -272, 4, 5, '#32241b');
+      g.restore();
+    }
+    path(g, grad(g, -17, 0, 17, 0, [[0, '#1d1614'], [.4, '#956d4d'], [1, '#2a1b15']]), q => q.roundRect(-17, -38, 34, 76, 8), '#d3a25a', 2);
+    for (let j = 0; j < 9; j++) path(g, null, q => {
+      q.moveTo(-15, -33 + j * 8);
+      q.lineTo(15, -27 + j * 8);
+    }, '#c6a47a', 2);
+    artCache.set(k, c);
+    return c;
+  }
+  function drawBow(x, y, T, h, dir = 1, tension = 0, angle = 0, opacity = 1) {
+    ctx.save();
+    ctx.globalAlpha *= clamp(opacity, 0, 1);
+    ctx.translate(x, y);
+    ctx.scale(dir, 1);
+    ctx.rotate(angle);
+    ctx.drawImage(bowArt(T), -h * 140 / 680, -h / 2, h * 360 / 680, h);
+    let tx = h * 12 / 680,
+      ty = h * 272 / 680,
+      pull = -h * (.035 + .22 * clamp(tension, 0, 1));
+    path(ctx, null, q => {
+      q.moveTo(tx, -ty);
+      q.lineTo(pull, 0);
+      q.lineTo(tx, ty);
+    }, '#302820', Math.max(1, h * .009));
+    path(ctx, null, q => {
+      q.moveTo(tx, -ty);
+      q.lineTo(pull, 0);
+      q.lineTo(tx, ty);
+    }, '#fff1ce', Math.max(.6, h * .003));
+    ctx.restore();
+  }
+
+  // Solar Piercer exclusive greatbow: cached forged metal, animated arcane assemblies.
+  function solarBowArt(T) {
+    let k = 'solar-azure-v18-' + T;
+    if (artCache.has(k)) return artCache.get(k);
+    let c = document.createElement('canvas');
+    c.width = 560;
+    c.height = 800;
+    let g = c.getContext('2d');
+    g.translate(220, 400);
+    let metal = grad(g, -35, 0, 145, 0, [[0, '#102a56'], [.18, '#285f9e'], [.34, '#eafaff'], [.48, '#69b9ed'], [.65, '#183e78'], [.82, '#b8e7ff'], [1, '#315d9a']]);
+    for (let side of [-1, 1]) {
+      g.save();
+      g.scale(1, side);
+      let w = 12 + T * 4;
+      path(g, metal, q => {
+        q.moveTo(-24, -34);
+        q.bezierCurveTo(20, -95, 96 + w, -145, 65, -220);
+        q.quadraticCurveTo(42, -282, 12, -320);
+        q.quadraticCurveTo(74, -300, 92 + w, -240);
+        q.bezierCurveTo(155 + w, -150, 75, -72, 24, -34);
+        q.closePath();
+      }, '#d9b65c', 4);
+      path(g, null, q => {
+        q.moveTo(1, -43);
+        q.bezierCurveTo(85, -110, 113, -170, 75, -235);
+        q.lineTo(12, -320);
+      }, '#fff1c1', 3);
+      for (let j = 0; j < 2 + T; j++) {
+        let u = (j + 1) / (3 + T),
+          x = 35 + 65 * Math.sin(u * Math.PI * .85),
+          y = -45 - u * 245;
+        g.save();
+        g.translate(x, y);
+        g.rotate(-.6 + u);
+        path(g, metal, q => {
+          q.moveTo(-12, 14);
+          q.quadraticCurveTo(18, -12, 28 + T * 5, -48);
+          q.quadraticCurveTo(39 + T * 5, -9, 12, 20);
+          q.closePath();
+        }, '#e9c65e', 2);
+        path(g, grad(g, -12, -15, 12, 15, [[0, '#142f56'], [.35, '#6cccf5'], [.5, '#e8ffff'], [1, '#12335f']]), q => {
+          q.moveTo(0, -15);
+          q.lineTo(11, 0);
+          q.lineTo(0, 15);
+          q.lineTo(-11, 0);
+          q.closePath();
+        }, '#f1d18a', 2);
+        g.restore();
+      }
+      if (T >= 3) {
+        path(g, metal, q => {
+          q.moveTo(45, -85);
+          q.bezierCurveTo(145, -105, 180 + T * 5, -180, 152, -245);
+          q.quadraticCurveTo(145, -172, 90, -145);
+          q.closePath();
+        }, '#e9c65e', 3);
+        path(g, null, q => {
+          q.moveTo(66, -104);
+          q.quadraticCurveTo(151, -155, 152, -245);
+        }, '#fff3c4', 2);
+      }
+      for (let j = 0; j < 2 + T; j++) {
+        let u = j / (2 + T),
+          xx = 65 + 45 * Math.sin(u * Math.PI),
+          yy = -85 - u * 185;
+        path(g, grad(g, xx, yy, xx + 65, yy - 45, [[0, '#326ca8'], [.45, '#f5fcff'], [.7, '#bce8ff'], [1, '#ffffff']]), q => {
+          q.moveTo(xx, yy + 18);
+          q.quadraticCurveTo(xx + 38, yy - 4, xx + 48 + T * 3, yy - 55);
+          q.quadraticCurveTo(xx + 65, yy - 12, xx + 12, yy + 24);
+          q.closePath();
+        }, '#d7b75f', 1.5);
+      }
+      ell(g, 12, -320, 5, 7, '#3b281c');
+      g.restore();
+    }
+    path(g, metal, q => q.roundRect(-26, -57, 52, 114, 13), '#e9c65e', 3);
+    for (let j = 0; j < 10; j++) path(g, null, q => {
+      q.moveTo(-21, -46 + j * 9);
+      q.lineTo(21, -40 + j * 9);
+    }, '#17385e', 4);
+    artCache.set(k, c);
+    return c;
+  }
+  function drawSolarBow(x, y, T, h, dir, tension, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(dir, 1);
+    ctx.rotate(angle);
+    const k = h / 800,
+      tx = 12 * k,
+      ty = 320 * k,
+      pull = -h * (.04 + .22 * clamp(tension, 0, 1));
+    const n = 2 + T,
+      pulse = .65 + .35 * Math.sin(t * 22);
+    // Flowing ribbons trace the limbs, with travelling light moving from nock to grip.
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(1, side);
+      glow(h * .10, -h * .23, h * .23, '#42baff', .22 + T * .025);
+      for (let j = 0; j < n; j++) {
+        const phase = t * 3.8 + j * TAU / n,
+          off = Math.sin(phase) * h * .035,
+          w = h * (.012 + T * .002);
+        const g = grad(ctx, 0, -ty, h * .22, 0, [[0, '#55baff00'], [.25, '#46cfffaa'], [.55, '#e9ffff'], [.8, '#76dfffbb'], [1, '#fff0a000']]);
+        path(ctx, g, q => {
+          q.moveTo(tx, -ty);
+          q.bezierCurveTo(h * .22 + off, -h * .30, h * .28 - off, -h * .16, -h * .02, 0);
+          q.bezierCurveTo(h * .28 - off + w, -h * .16, h * .22 + off + w, -h * .30, tx, -ty);
+          q.closePath();
+        });
+      }
+      ctx.restore();
+    }
+    ctx.drawImage(solarBowArt(T), -220 * k, -400 * k, 560 * k, 800 * k);
+    path(ctx, null, q => {
+      q.moveTo(tx, -ty);
+      q.lineTo(pull, 0);
+      q.lineTo(tx, ty);
+    }, '#23538b', Math.max(2, h * .012));
+    ctx.save();
+    ctx.shadowColor = '#65dcff';
+    ctx.shadowBlur = 5 + T * 2;
+    path(ctx, null, q => {
+      q.moveTo(tx, -ty);
+      q.lineTo(pull, 0);
+      q.lineTo(tx, ty);
+    }, '#efffff', Math.max(1, h * .0045));
+    ctx.restore();
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(1, side);
+      for (let j = 0; j < 5 + T * 3; j++) {
+        const u = (t * (1.4 + T * .12) + j / (5 + T * 3)) % 1,
+          yy = -ty * (1 - u),
+          xx = h * (.015 + .17 * Math.sin(u * Math.PI)) + Math.sin(t * 5 + j) * h * .018;
+        const alpha = Math.sin(u * Math.PI);
+        ctx.globalAlpha = alpha;
+        glow(xx, yy, h * .035, j % 4 === 0 ? '#ffe26c' : '#83eaff', .65);
+        path(ctx, null, q => {
+          q.moveTo(xx, yy);
+          q.lineTo(xx - h * .012, yy - h * .045);
+        }, j % 4 === 0 ? '#fff0a0' : '#e8ffff', Math.max(1, h * .004));
+      }
+      ctx.globalAlpha = 1;
+      if (T >= 3) {
+        for (let j = 0; j < T - 1; j++) {
+          const a = t * 2.4 + j * TAU / (T - 1),
+            xx = h * (.13 + .12 * Math.cos(a)),
+            yy = -h * .23 + h * .10 * Math.sin(a);
+          ctx.save();
+          ctx.translate(xx, yy);
+          ctx.rotate(a);
+          ctx.shadowColor = '#70dcff';
+          ctx.shadowBlur = 8;
+          path(ctx, grad(ctx, -5, -8, 5, 8, [[0, '#ffffff'], [.45, '#8be8ff'], [1, '#2364b1']]), q => {
+            q.moveTo(0, -h * .035);
+            q.lineTo(h * .016, 0);
+            q.lineTo(0, h * .035);
+            q.lineTo(-h * .016, 0);
+            q.closePath();
+          }, '#ffe5a0', 1);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+    glow(pull, 0, h * .09, '#b6f4ff', .45 * pulse);
+    ctx.restore();
+  }
+
+  // Soft tapered air sheets, not projectile attachments. All points stay behind the banana silhouette.
+  function airSheet(x, y, angle, len, w, alpha, seed = 0, warm = false) {
+    if (len <= 0 || w <= 0 || alpha <= 0) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.globalAlpha *= clamp(alpha, 0, 1);
+    let g = grad(ctx, -len, 0, 0, 0, [[0, '#ffffff00'], [.28, warm ? '#c69b4c25' : '#84c8df25'], [.75, warm ? '#ffe6b18a' : '#c6f0ff80'], [1, '#ffffff00']]);
+    path(ctx, g, q => {
+      q.moveTo(0, 0);
+      q.bezierCurveTo(-len * .22, -w * .6, -len * .7, -w * (.8 + .15 * Math.sin(seed)), -len, -w * .2);
+      q.bezierCurveTo(-len * .65, w * .35, -len * .25, w * .65, 0, 0);
+      q.closePath();
+    });
+    for (let j = 0; j < 3; j++) {
+      let k = j - 1;
+      path(ctx, null, q => {
+        q.moveTo(-len * .04, k * w * .08);
+        q.bezierCurveTo(-len * .35, k * w * .42 + Math.sin(seed + j) * w * .2, -len * .7, k * w * .65, -len, k * w * .3);
+      }, warm ? '#ffe7b38a' : '#d9f7ff80', Math.max(.6, w * .025));
+    }
+    ctx.restore();
+  }
+  function arcBand(x, y, rx, ry, angle, span, alpha, warm = false) {
+    if (rx <= 0 || ry <= 0 || alpha <= 0) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.globalAlpha *= clamp(alpha, 0, 1);
+    let g = grad(ctx, -rx, -ry, rx, ry, [[0, '#ffffff00'], [.45, warm ? '#f5c87399' : '#a5dce999'], [.7, '#fff8e4cc'], [1, '#ffffff00']]);
+    path(ctx, g, q => {
+      q.ellipse(0, 0, rx, ry, 0, -span, span);
+      q.ellipse(0, 0, rx * .82, ry * .72, 0, span, -span, true);
+      q.closePath();
+    });
+    ctx.restore();
+  }
+
+  // Solar Piercer: independent condensation and persistent contact field.
+  function stContact(x, y, c) {
+    let m = c.targets[0],
+      key = m?.id ?? c.id,
+      old = stContacts.get(key),
+      dir = Math.sign(x - p.x) || c.dir;
+    stContacts.set(key, {
+      x,
+      y,
+      m,
+      dir,
+      sc: c.sc,
+      tier: c.tier,
+      last: t,
+      start: old && t - old.last < .4 ? old.start : t
+    });
+    let r = rng(++serial + c.seed);
+    for (let j = 0; j < 4; j++) {
+      let v = 45 + r() * 125,
+        side = j % 2 ? 1 : -1;
+      particles.push({
+        x: x - dir * 8,
+        y,
+        vx: dir * v * .35,
+        vy: side * v,
+        g: j === 3 ? 180 : 12,
+        age: 0,
+        life: .18 + r() * .32,
+        sz: 1 + r() * c.sc,
+        kind: j === 3 && r() < .18 ? 2 : j % 2 ? 1 : 0,
+        color: j === 0 ? '#f8d88d' : '#d3ecf5'
+      });
+    }
+    if (particles.length > 1000) particles.splice(0, particles.length - 1000);
+  }
+  function stWake(a) {
+    let d = Math.hypot(a.x - a.from.x, a.y - a.from.y),
+      margin = a.size * .99 + 5,
+      len = Math.min(125, d - margin);
+    if (len < 2) return;
+    let ang = a.angle,
+      x = a.x - Math.cos(ang) * margin,
+      y = a.y - Math.sin(ang) * margin,
+      w = 3 + a.c.sc * 1.8;
+    airSheet(x, y, ang, len, w, .58, (t - a.start) * 22, false);
+  }
+  function stFilament(len, w, side, seed, alpha) {
+    let g = grad(ctx, 0, 0, len, 0, [[0, '#cbe9fa00'], [.16, '#cbe9fa88'], [.75, '#edf9ff99'], [1, '#edf9ff00']]);
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.strokeStyle = g;
+    ctx.lineWidth = .8 + seed * .13;
+    ctx.beginPath();
+    for (let j = 0; j <= 40; j++) {
+      let u = j / 40,
+        x = len * u,
+        y = side * w * Math.sin(Math.PI * u) * (.7 + .22 * Math.sin(u * 18 - t * 17 + seed)) + Math.sin(u * 32 - t * 23 + seed) * w * .12 * Math.sin(Math.PI * u);
+      if (j === 0) ctx.moveTo(x, y);else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+  function drawSTFlow() {
+    let f = stFlow;
+    if (!f) return;
+    let fade = clamp(1 - (t - f.last) / .4, 0, 1),
+      build = clamp((t - f.start) / 1.5, 0, 1),
+      strength = fade * (.2 + .8 * build),
+      a = shots.filter(q => q.c.i === 2);
+    if (!a.length) return;
+    let lead = a.reduce((x, y) => Math.hypot(x.x - f.from.x, x.y - f.from.y) > Math.hypot(y.x - f.from.x, y.y - f.from.y) ? x : y),
+      dx = lead.x - f.from.x,
+      dy = lead.y - f.from.y,
+      len = Math.hypot(dx, dy) - lead.size * 1.05;
+    if (len < 5) return;
+    let w = (6 + f.sc * 6) * (.4 + .6 * build);
+    ctx.save();
+    ctx.translate(f.from.x, f.from.y);
+    ctx.rotate(Math.atan2(dy, dx));
+    ctx.globalAlpha *= strength;
+    let g = grad(ctx, 0, -w, 0, w, [[0, '#b2e2ff00'], [.22, '#b2e2ff18'], [.5, '#eaf8ff36'], [.78, '#b2e2ff18'], [1, '#b2e2ff00']]);
+    path(ctx, g, q => {
+      q.moveTo(0, 0);
+      q.bezierCurveTo(len * .22, -w, len * .65, -w, len, 0);
+      q.bezierCurveTo(len * .65, w, len * .22, w, 0, 0);
+      q.closePath();
+    });
+    for (let j = 0; j < 2 + f.tier; j++) stFilament(len, w, j % 2 ? 1 : -1, j, .38 + .25 * build);
+    let rr = rng(1234);
+    for (let j = 0; j < 12 + f.tier * 4; j++) {
+      let u = (rr() + t * (.9 + rr() * .7)) % 1,
+        x = u * len,
+        y = (rr() - .5) * w * 1.7 * Math.sin(u * Math.PI);
+      ell(ctx, x, y, 2 + rr() * 5, .45 + rr() * .65, '#e2f5ff55');
+    }
+    ctx.restore();
+  }
+  function drawSTContacts() {
+    for (let f of stContacts.values()) {
+      let z = alive(f.m) ? center(f.m) : f,
+        fade = clamp(1 - (t - f.last) / .42, 0, 1),
+        b = clamp((t - f.start) / 1.2, 0, 1),
+        w = 10 + f.sc * 8,
+        x = z.x - f.dir * 8,
+        y = z.y;
+      glow(x, y, w * .7, '#fff3cc', fade * .42);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(f.dir, 1);
+      for (let j = 0; j < 3 + f.tier; j++) {
+        let u = (t * 3 + j / (3 + f.tier)) % 1,
+          r = w * (.35 + u * .85);
+        arcBand(4 + u * 12, 0, r * .25, r, 0, 1.5, fade * (1 - u) * (.3 + .45 * b), false);
+      }
+      for (let j of [-1, 1]) {
+        let g = grad(ctx, 0, 0, w * 2, j * w, [[0, '#f5faff80'], [1, '#b5e0f000']]);
+        path(ctx, g, q => {
+          q.moveTo(0, 0);
+          q.bezierCurveTo(w * .2, j * w, w, j * w * 1.1, w * 2, j * w * .65);
+          q.quadraticCurveTo(w, j * w * .35, 0, 0);
+        });
+      }
+      ctx.restore();
+      if (alive(f.m)) {
+        let ground = f.m.y;
+        for (let j = 0; j < 5; j++) {
+          let u = (t * 1.7 + j / 5) % 1;
+          ctx.save();
+          ctx.globalAlpha = fade * (1 - u) * .22;
+          ell(ctx, z.x + f.dir * u * w * 2, ground - 3 - u * 8, 5 + u * w * .55, 2 + u * 4, '#d5c8a6');
+          ctx.restore();
+        }
+      }
+    }
+  }
+  function basicWake(a) {
+    const j = a.c.stage || 0,
+      age = Math.max(0, t - a.start),
+      margin = a.size * 1.02 + 6,
+      len = Math.min(Math.hypot(a.x - a.from.x, a.y - a.from.y) - margin, [105, 135, 165, 352][j]);
+    if (len <= 1) return;
+    const w = [5, 7, 10, 21][j] * Math.min(a.c.sc, 3.4),
+      build = clamp(age / .09, 0, 1);
+    ctx.save();
+    ctx.translate(a.x - Math.cos(a.angle) * margin, a.y - Math.sin(a.angle) * margin);
+    ctx.rotate(a.angle);
+    // Each point along the wake represents older air: compression, expansion, rolling shear, evaporation.
+    for (let side of [-1, 1]) for (let layer = 0; layer < 2 + Math.floor(j / 2); layer++) {
+      const n = 32,
+        points = [];
+      for (let k = 0; k <= n; k++) {
+        let u = k / n,
+          spread = Math.sin(Math.PI * u) ** .7,
+          curl = clamp((u - .25) / .55, 0, 1),
+          yy = side * w * spread * (.36 + layer * .27 + .24 * curl * Math.sin(u * 19 - age * 15 + layer * 2));
+        points.push([-len * u, yy]);
+      }
+      let g = grad(ctx, -len, 0, 0, 0, [[0, '#d5edff00'], [.25, '#b8d9e322'], [.6, '#cbeeff70'], [.9, '#f3fbff95'], [1, '#ffffff00']]);
+      ctx.globalAlpha = build * (.8 - layer * .13);
+      ctx.strokeStyle = g;
+      ctx.lineWidth = Math.max(.7, w * .12);
+      ctx.beginPath();
+      points.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.stroke();
+    }
+    for (let k = 0; k < 5 + j * 3; k++) {
+      let u = (k + .5) / (5 + j * 3),
+        phase = age * 8 + u * 15,
+        x = -len * u,
+        y = Math.sin(phase) * w * Math.sin(Math.PI * u),
+        r = Math.max(.7, w * (.10 + .20 * u)),
+        alpha = build * Math.sin(Math.PI * u) * .22;
+      let g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(220,242,255,${alpha})`);
+      g.addColorStop(1, 'rgba(220,242,255,0)');
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = g;
+      ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+    ctx.restore();
+  }
+  // Basic attack: tier and combo scaled world-space confetti.
+  function cascadeScale(a) {
+    return [.10, .20, .30, .45, .65, .80, 1][a.c.tier || 0] * [.15, .30, .60, 1][a.c.stage || 0];
+  }
+  function emitConfetti(a, dt, x0, y0) {
+    const tier = a.c.tier || 0,
+      stage = a.c.stage || 0,
+      intensity = cascadeScale(a),
+      rr = a.confettiRng || (a.confettiRng = rng((a.c.seed | 0) ^ Math.round(a.start * 100000) ^ 0x71ab52));
+    a.confettiDebt = (a.confettiDebt ?? Math.max(1, 3 * intensity)) + dt * 163 * intensity;
+    const n = Math.min(24, Math.floor(a.confettiDebt));
+    a.confettiDebt -= n;
+    const cs = Math.cos(a.angle),
+      sn = Math.sin(a.angle),
+      speed = Math.hypot(a.x - x0, a.y - y0) / Math.max(dt, .001);
+    for (let k = 0; k < n; k++) {
+      const rear = rr() < (stage === 3 ? .62 : stage === 2 ? .48 : .35),
+        front = !rear && rr() < .55,
+        side = rr() < .5 ? -1 : 1;
+      const along = rear ? -a.size * (.85 + rr() * (stage === 3 ? 1.35 : .75)) : front ? a.size * (.12 + rr() * .20) : -a.size * (.35 + rr() * .55);
+      const lateral = rear ? (rr() - .5) * a.size * .30 : side * a.size * (.30 + rr() * .19),
+        u = rr(),
+        v = speed * (rear ? .12 : front ? .65 : .30) + rr() * 95,
+        cross = rear ? (rr() - .5) * 45 : side * (35 + rr() * 115);
+      confetti.push({
+        x: mix(x0, a.x, u) + cs * along - sn * lateral,
+        y: mix(y0, a.y, u) + sn * along + cs * lateral,
+        vx: cs * v - sn * cross,
+        vy: sn * v + cs * cross - 25 - rr() * 60,
+        age: 0,
+        life: (.48 + rr() * .55) * (.65 + .35 * intensity),
+        r: (2 + rr() * 3.5) * (.65 + .35 * intensity),
+        spin: rr() * TAU,
+        omega: (rr() - .5) * 13,
+        phase: rr() * TAU,
+        petal: tier > 0 && rr() < .56
+      });
+    }
+    if (confetti.length > 700) confetti.splice(0, confetti.length - 700);
+  }
+  function emitMobilityBananas(m, dt, oldX, oldY = p.y) {
+    const T = m.tier,
+      rate = 12 + T * 7;
+    m.bananaCarry += dt * rate;
+    while (m.bananaCarry >= 1) {
+      m.bananaCarry--;
+      const r = Math.random,
+        sz = 13 + T * 1.3 + r() * 8;
+      mobilityBananas.push({
+        x: mix(oldX, p.x, r()) - m.dir * (55 + r() * 24),
+        y: mix(oldY, p.y, r()) - 25 - r() * 32,
+        vx: -Math.cos(m.angle) * (45 + r() * 100),
+        vy: -Math.sin(m.angle) * 70 - 25 - r() * 90,
+        age: 0,
+        life: .48 + T * .055 + r() * .35,
+        size: sz,
+        angle: r() * TAU,
+        spin: (r() - .5) * 12
+      });
+    }
+    if (mobilityBananas.length > 160) mobilityBananas.splice(0, mobilityBananas.length - 160);
+  }
+  function updateMobilityBananas(dt) {
+    for (const q of mobilityBananas) {
+      q.age += dt;
+      q.vx *= Math.exp(-dt * 1.8);
+      q.vy += dt * 380;
+      q.x += q.vx * dt;
+      q.y += q.vy * dt;
+      q.angle += q.spin * dt;
+      if (q.y > G - q.size * .25) {
+        q.y = G - q.size * .25;
+        q.vy = 0;
+        q.vx *= Math.exp(-dt * 8);
+        q.spin *= Math.exp(-dt * 8);
+      }
+    }
+    mobilityBananas = mobilityBananas.filter(q => q.age < q.life);
+  }
+  function drawMobilityBananas() {
+    if (!bananaSprite.complete || !bananaSprite.naturalWidth) return;
+    for (const q of mobilityBananas) {
+      ctx.save();
+      ctx.translate(q.x, q.y);
+      ctx.rotate(q.angle);
+      ctx.globalAlpha = Math.min(1, q.age / .035) * Math.min(1, (q.life - q.age) / .25);
+      const h = q.size * bananaSprite.naturalHeight / bananaSprite.naturalWidth;
+      ctx.drawImage(bananaSprite, -q.size / 2, -h / 2, q.size, h);
+      ctx.restore();
+    }
+  }
+  function updateConfetti(dt) {
+    for (const q of confetti) {
+      q.age += dt;
+      q.vx *= Math.exp(-dt * 2.2);
+      q.vy += dt * (q.petal ? 115 : 235);
+      q.vy *= Math.exp(-dt * .8);
+      q.x += (q.vx + Math.sin(q.age * 15 + q.phase) * (q.petal ? 22 : 5)) * dt;
+      q.y += q.vy * dt;
+      q.spin += q.omega * dt;
+    }
+    confetti = confetti.filter(q => q.age < q.life);
+  }
+  function drawConfetti() {
+    for (const q of confetti) {
+      const u = q.age / q.life,
+        r = q.r,
+        fold = .28 + .72 * Math.abs(Math.cos(q.age * 9 + q.phase));
+      ctx.save();
+      ctx.translate(q.x, q.y);
+      ctx.rotate(q.spin);
+      ctx.scale(fold, 1);
+      ctx.globalAlpha = Math.min(1, q.age / .025) * (1 - u) ** .7;
+      if (q.petal) {
+        const g = grad(ctx, -r, -r, r, r, [[0, '#fff7bd'], [.25, '#f8d66b'], [.6, '#dba23b'], [1, '#936022']]);
+        path(ctx, g, c => {
+          c.moveTo(0, r * 1.5);
+          c.bezierCurveTo(-r * 1.2, r * .1, -r * .8, -r * 1.4, r * .25, -r * 1.65);
+          c.bezierCurveTo(r * 1.1, -r * .6, r * .8, r * .7, 0, r * 1.5);
+          c.closePath();
+        });
+        path(ctx, null, c => {
+          c.moveTo(0, r * 1.3);
+          c.quadraticCurveTo(-r * .22, 0, r * .25, -r * 1.4);
+        }, '#fff0a6aa', .45);
+        for (let j = 0; j < 3; j++) {
+          path(ctx, null, c => {
+            c.moveTo(0, r * (.8 - j * .55));
+            c.lineTo(-r * .5, r * (.2 - j * .55));
+            c.moveTo(0, r * (.8 - j * .55));
+            c.lineTo(r * .5, r * (.3 - j * .55));
+          }, '#ad77284d', .35);
+        }
+      } else {
+        const g = grad(ctx, -r, -r, r, r, [[0, '#a36a20'], [.28, '#fff4b3'], [.48, '#f2bd45'], [.7, '#9f671c'], [1, '#ffe8a0']]);
+        path(ctx, g, c => {
+          c.moveTo(-r * 1.4, -r * .3);
+          c.lineTo(r * .2, -r * .8);
+          c.lineTo(r * 1.2, r * .1);
+          c.lineTo(-r * .2, r * .7);
+          c.closePath();
+        });
+        path(ctx, null, c => {
+          c.moveTo(-r * 1.4, -r * .3);
+          c.lineTo(r * .2, -r * .8);
+          c.lineTo(r * 1.2, r * .1);
+        }, '#fff8d4', .55);
+      }
+      ctx.restore();
+    }
+  }
+  function fourthAzure(a) {
+    const age = t - a.start,
+      tier = a.c.tier || 0,
+      intensity = cascadeScale(a),
+      size = a.size,
+      len = Math.min(352 * (.35 + .65 * intensity), Math.hypot(a.x - a.from.x, a.y - a.from.y));
+    ctx.save();
+    ctx.translate(a.x, a.y);
+    ctx.rotate(a.angle);
+    ctx.lineCap = 'round';
+    for (let j = 0; j < Math.max(1, Math.ceil((3 + Math.floor(tier / 2)) * intensity)); j++) {
+      const side = j % 2 ? 1 : -1;
+      ctx.beginPath();
+      for (let k = 0; k <= 48; k++) {
+        const u = k / 48,
+          x = size * .16 - (size * 1.15 + len) * u,
+          y = side * (size * .32 + Math.sin(u * 17 - age * 14 + j * 2) * size * .09) * Math.sin(Math.PI * u) ** .35;
+        k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      const g = grad(ctx, -size - len, 0, size * .16, 0, [[0, '#348aff00'], [.3, '#368fff55'], [.75, '#80dcffcc'], [1, '#dffaff00']]);
+      ctx.strokeStyle = g;
+      ctx.globalAlpha = .24 * intensity;
+      ctx.lineWidth = 6;
+      ctx.stroke();
+      ctx.globalAlpha = .85 * Math.sqrt(intensity);
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawWake(a) {
+    if (a.c.i === 0) {
+      basicWake(a);
+      return;
+    }
+    if (a.c.i === 2) {
+      stWake(a);
+      return;
+    }
+    let i = a.c.i,
+      j = a.c.stage || 0,
+      s = a.c.sc,
+      age = t - a.start,
+      ang = a.angle,
+      margin = a.size * 1.02 + 6,
+      x = a.x - Math.cos(ang) * margin,
+      y = a.y - Math.sin(ang) * margin,
+      len = Math.min(Math.hypot(a.x - a.from.x, a.y - a.from.y) - margin, i === 2 ? 160 : i === 0 && j === 3 ? 330 : i === 3 || i === 6 ? 240 : 190);
+    if (len <= 0) return;
+    let w = i === 2 ? 5 + s * 2 : i === 0 ? [8, 13, 18, 44][j] * s : i === 1 ? 22 * s : i === 7 ? 17 * s : 24 * s;
+    airSheet(x, y, ang, len, w, .72, age * 20, i === 0 && j === 3 || i === 6);
+    if (i === 0 && j === 3) {
+      for (let k = 0; k < 4; k++) {
+        let d = len * (k + .3) / 5;
+        arcBand(x - Math.cos(ang) * d, y - Math.sin(ang) * d, w * .3, w * .65, ang, 1.4, .55 * (1 - k / 5), true);
+      }
+    } else if (i === 3 || i === 6) {
+      airSheet(x, y, ang, len * .85, w * .4, .8, age * 14, true);
+    } else if (i === 1) {
+      airSheet(x, y, ang + .12, len * .8, w * .65, .35, age * 12);
+      airSheet(x, y, ang - .12, len * .8, w * .65, .35, age * 12);
+    }
+  }
+  // Solar Piercer: deterministic, projectile-local condensation and gold motes.
+  function stProjectileParticles(a) {
+    const age = Math.max(0, t - a.start),
+      sc = a.c.sc,
+      tier = a.c.tier;
+    const distance = Math.hypot(a.x - a.from.x, a.y - a.from.y),
+      length = Math.min(155, distance - a.size - 5);
+    if (length <= 0) return;
+    const random = rng((a.c.seed | 0) ^ Math.round(a.start * 100000) ^ 0x6a09e667);
+    const count = 10 + Math.floor(tier * 3),
+      spread = 8 + sc * 5;
+    ctx.save();
+    ctx.translate(a.x, a.y);
+    ctx.rotate(a.angle);
+    for (let j = 0; j < count; j++) {
+      const phase = (random() + age * (1.7 + random() * 2.4)) % 1,
+        side = j % 2 ? 1 : -1;
+      const x = -a.size - 5 - phase * length,
+        y = side * (spread * (.35 + phase * .9) + Math.sin(phase * 9 + j * 2) * spread * .28);
+      const fade = Math.sin(Math.PI * phase) * Math.min(1, length / 35),
+        gold = j % 4 === 0;
+      const width = (gold ? 1.1 : .75) + random() * .8,
+        streak = (gold ? 5 : 10) + random() * 12 * phase;
+      ctx.globalAlpha = fade * (gold ? .85 : .65);
+      ctx.strokeStyle = gold ? '#ffe39a' : '#d7f5ff';
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x - streak * .45, y + side * 2, x - streak, y + side * 4);
+      ctx.stroke();
+      if (j % 3 === 0) {
+        const r = 2 + phase * 4 + sc * .6;
+        ctx.globalAlpha = fade * .35;
+        const mist = ctx.createRadialGradient(x, y, 0, x, y, r);
+        mist.addColorStop(0, '#e4f8ff');
+        mist.addColorStop(1, '#e4f8ff00');
+        ctx.fillStyle = mist;
+        ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+    }
+    ctx.restore();
+  }
+  function drawHurricaneAura() {
+    const f = stFlow;
+    if (!f) return;
+    const fade = clamp(1 - (t - f.last) / .4, 0, 1);
+    if (!fade) return;
+    const build = clamp((t - f.start) / .7, 0, 1),
+      tier = f.tier,
+      r = 25 + f.sc * 13,
+      phase = t * 9;
+    ctx.save();
+    ctx.translate(f.from.x, f.from.y);
+    ctx.rotate(Math.atan2(f.to.y - f.from.y, f.to.x - f.from.x));
+    ctx.globalAlpha = fade;
+    // Repeating curved magical feathers form a rotating release aperture.
+    for (let j = 0; j < 4 + tier; j++) {
+      const a = phase + j * TAU / (4 + tier),
+        yy = Math.sin(a) * r,
+        xx = Math.cos(a) * r * .34;
+      ctx.save();
+      ctx.translate(xx, yy);
+      ctx.rotate(Math.sin(a) * .65);
+      const g = grad(ctx, -r * .9, 0, r * .6, 0, [[0, '#327acb00'], [.42, '#65b9ff66'], [.75, '#e3faffdd'], [1, '#fff2c900']]);
+      path(ctx, g, q => {
+        q.moveTo(-r * .95, 0);
+        q.bezierCurveTo(-r * .5, -r * .25, r * .12, -r * .2, r * .55, 0);
+        q.quadraticCurveTo(-r * .15, r * .08, -r * .95, 0);
+        q.closePath();
+      });
+      ctx.restore();
+    }
+    for (let j = 0; j < 2 + Math.floor(tier / 2); j++) {
+      const u = (t * 4 + j / (2 + Math.floor(tier / 2))) % 1,
+        rr = r * (.4 + u * .7);
+      ctx.globalAlpha = fade * (1 - u) * .65;
+      ctx.strokeStyle = j % 2 ? '#ffdf91' : '#b9edff';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(u * r * .85, 0, rr * .22, rr, 0, phase + j, phase + j + Math.PI * 1.5);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = fade * build;
+    for (let j = 0; j < 8 + tier * 3; j++) {
+      const u = (t * 3.8 + j * .137) % 1,
+        side = j % 2 ? 1 : -1,
+        x = -r * .6 + u * r * 2.5,
+        y = side * r * (.2 + .65 * Math.sin(u * Math.PI));
+      ctx.strokeStyle = j % 4 === 0 ? '#ffe3a0' : '#a9e5ff';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - 8 - u * 12, y + side * 3);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function hurricaneRibbons(a) {
+    const d = Math.hypot(a.x - a.from.x, a.y - a.from.y),
+      margin = a.size + 7,
+      L = Math.min(190, d - margin);
+    if (L < 3) return;
+    const w = 7 + a.c.sc * 4,
+      age = t - a.start;
+    ctx.save();
+    ctx.translate(a.x, a.y);
+    ctx.rotate(a.angle);
+    ctx.translate(-margin, 0);
+    for (let j = 0; j < 2 + Math.floor(a.c.tier / 2); j++) {
+      const side = j % 2 ? 1 : -1,
+        g = grad(ctx, -L, 0, 0, 0, [[0, '#4587db00'], [.3, '#4587db55'], [.72, '#8ad7ffbb'], [1, '#e9fbff00']]);
+      path(ctx, g, q => {
+        q.moveTo(-L, 0);
+        q.bezierCurveTo(-L * .7, side * w * (1.4 + .2 * Math.sin(age * 22 + j)), -L * .25, -side * w * .35, 0, 0);
+        q.bezierCurveTo(-L * .28, side * w * .55, -L * .7, side * w * .65, -L, 0);
+        q.closePath();
+      });
+    }
+    ctx.restore();
+  }
+  function drawShot(a) {
+    drawWake(a);
+    if (a.c.i === 0) fourthAzure(a);
+    if (a.c.i === 2) {
+      hurricaneRibbons(a);
+      stProjectileParticles(a);
+    }
+    drawBananaProjectile(a.x, a.y, a.angle, a.size, a.c.tier);
+  }
+  function basicShock(f, q, s) {
+    const stage = f.stage || 0,
+      dir = f.dir || 1,
+      fade = (1 - q) ** 1.65,
+      radius = (10 + q * (48 + stage * 24)) * Math.min(s, 3.4) * .3,
+      random = rng(f.seed);
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.scale(dir, 1);
+    // Expanding volumetric compression shell, with a soft interior and narrow luminous front.
+    for (let k = 0; k < stage + 1; k++) {
+      let u = clamp((q - k * .075) / (1 - k * .075), 0, 1);
+      if (q < k * .075) continue;
+      let R = (9 + u * (48 + stage * 24)) * Math.min(s, 3.4) * .3,
+        a = Math.sin(Math.PI * clamp(u / .18, 0, .5)) * (1 - u) ** 1.8 / (1 + k * .45),
+        cx = u * R * .27;
+      ctx.save();
+      ctx.translate(cx, 0);
+      ctx.scale(.66 + u * .22, 1);
+      let g = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.15);
+      g.addColorStop(0, 'rgba(220,242,255,0)');
+      g.addColorStop(.60, 'rgba(190,220,240,0)');
+      g.addColorStop(.79, `rgba(166,205,230,${a * .19})`);
+      g.addColorStop(.91, `rgba(244,252,255,${a * .65})`);
+      g.addColorStop(.97, `rgba(194,226,245,${a * .19})`);
+      g.addColorStop(1, 'rgba(190,220,240,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      for (let n = 0; n <= 96; n++) {
+        let th = n / 96 * TAU,
+          rr = R * 1.15 * (1 + (.02 + .12 * u * u) * Math.sin(th * 5 + u * 5) + (.015 + .07 * u) * Math.cos(th * 9 - u * 4));
+        let xx = Math.cos(th) * rr,
+          yy = Math.sin(th) * rr;
+        n ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    // Wisps of condensed air and displaced dust, seeded per impact to avoid flicker.
+    for (let k = 0; k < 12 + stage * 9; k++) {
+      let th = random() * TAU,
+        v = .45 + random() * .7,
+        rr = radius * v,
+        xx = Math.cos(th) * rr * .85 + q * radius * .3,
+        yy = Math.sin(th) * rr,
+        sz = (3 + random() * 8) * Math.min(s, 2) * .3 * (1 + q);
+      let g = ctx.createRadialGradient(xx, yy, 0, xx, yy, sz);
+      g.addColorStop(0, `rgba(222,239,247,${fade * .23 * clamp((q - .12) / .28, 0, 1)})`);
+      g.addColorStop(1, 'rgba(222,239,247,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(xx - sz, yy - sz, sz * 2, sz * 2);
+    }
+    if (q < .22) {
+      let a = (1 - q / .22) * .65,
+        R = (9 + stage * 4) * Math.min(s, 3) * .3;
+      let g = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+      g.addColorStop(0, `rgba(255,255,245,${a})`);
+      g.addColorStop(1, 'rgba(255,245,210,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(-R, -R, R * 2, R * 2);
+    }
+    ctx.restore();
+    // Dust only when the contact is close to a walkable surface.
+    let floor = [...plat(), {
+      x: 0,
+      y: G,
+      w: W
+    }].filter(pl => f.x >= pl.x && f.x <= pl.x + pl.w && pl.y >= f.y).sort((a, b) => a.y - b.y)[0];
+    if (floor && floor.y - f.y < 95) {
+      for (let k = 0; k < 5 + stage * 4; k++) {
+        let v = random(),
+          xx = f.x + dir * (q * (40 + stage * 20) * v * .3 + (k % 2 ? 1 : -1) * v * 6),
+          yy = floor.y - 3 - q * (5 + v * 15) * .3,
+          r = (5 + v * 10) * (1 + q) * .3;
+        let g = ctx.createRadialGradient(xx, yy, 0, xx, yy, r);
+        g.addColorStop(0, `rgba(180,165,143,${fade * .24 * clamp((q - .18) / .3, 0, 1)})`);
+        g.addColorStop(1, 'rgba(180,165,143,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(xx - r, yy - r, r * 2, r * 2);
+      }
+    }
+  }
+  function impactVisual(f) {
+    let q = clamp((t - f.start) / f.life, 0, 1),
+      s = f.sc,
+      r = (12 + q * 70) * s,
+      op = 1 - q,
+      i = f.source,
+      j = f.stage || 0,
+      dir = f.dir || 1;
+    if (i === 0) {
+      basicShock(f, q, s);
+      return;
+    }
+    if (i === 2) {
+      glow(f.x, f.y, 16 * s, '#fff0bd', .24 * op);
+      for (let k = 0; k < 3; k++) airSheet(f.x, f.y + (k - 1) * 5 * s, dir === 1 ? 0 : Math.PI, 30 * s * q + 5, 4 * s, op * .55, k, true);
+      return;
+    }
+    if (i === 3 || i === 6) {
+      let wide = i === 6 ? 2.2 : 1;
+      arcBand(f.x, f.y + 12 * s, r * wide, r * .22, -Math.PI / 2, Math.PI * .9, op, true);
+      for (let k = 0; k < 5; k++) airSheet(f.x + (k - 2) * r * .24, f.y + 12 * s, -Math.PI / 2, r * .9, 10 * s, op * .5, k, true);
+      glow(f.x, f.y, r * .5, '#ffdb8d', op * .25);
+      return;
+    }
+    if (i === 1) {
+      for (let k = 0; k < 3; k++) arcBand(f.x + dir * q * 25 * s, f.y + (k - 1) * r * .4, r * .75, r * .34, dir === 1 ? 0 : Math.PI, 1.4, op * .7, false);
+      return;
+    }
+    let heavy = i === 0 && j === 3;
+    for (let k = 0; k < (heavy ? 4 : 1 + j); k++) arcBand(f.x + dir * (q * 30 - k * 12) * s, f.y, r * .42, r * (heavy ? 1.1 : .65), dir === 1 ? 0 : Math.PI, 1.4, op * .7, heavy);
+    if (heavy) glow(f.x, f.y, r * .55, '#ffdda0', op * .28);
+  }
+  function quiverArt(x, y, s, op, T) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.globalAlpha *= op;
+    let g = grad(ctx, -26, 0, 26, 0, [[0, '#332b22'], [.22, '#9b743c'], [.48, '#f8dc9b'], [.65, '#a17a3e'], [1, '#48321c']]);
+    path(ctx, g, q => {
+      q.moveTo(-25, -48);
+      q.lineTo(25, -48);
+      q.lineTo(15, 43);
+      q.quadraticCurveTo(0, 55, -15, 43);
+      q.closePath();
+    }, '#f5d28c', 1.8);
+    ell(ctx, 0, -48, 26, 8, '#332a20');
+    for (let j = 0; j < 5; j++) drawBanana((j - 2) * 8, -58 - Math.abs(j - 2) * 5, -.8 + j * .3, 30);
+    for (let y of [-36, 32]) path(ctx, '#c59b53', q => q.roundRect(-22, y, 44, 7, 2), '#fff0ba', 1);
+    path(ctx, '#377a9e', q => {
+      q.moveTo(0, -22);
+      q.lineTo(12, 0);
+      q.lineTo(0, 22);
+      q.lineTo(-12, 0);
+      q.closePath();
+    }, '#ffe6a2', 2);
+    ctx.restore();
+  }
+  // Cached soft, multiscale condensation textures. No outlined geometry.
+  const releaseMistCache = [];
+  function releaseMist(index) {
+    if (releaseMistCache[index]) return releaseMistCache[index];
+    let c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 64;
+    let g = c.getContext('2d'),
+      r = rng(731 + index * 997);
+    for (let k = 0; k < 110; k++) {
+      let x = 12 + r() * 104,
+        y = 32 + (r() - .5) * 40 * Math.sin(Math.PI * x / 128),
+        rx = 4 + r() * 19,
+        ry = 2 + r() * 8;
+      g.save();
+      g.translate(x, y);
+      g.scale(rx, ry);
+      let a = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+      a.addColorStop(0, `rgba(226,243,250,${.025 + r() * .10})`);
+      a.addColorStop(.45, 'rgba(205,229,242,.035)');
+      a.addColorStop(1, 'rgba(205,229,242,0)');
+      g.fillStyle = a;
+      g.fillRect(-1, -1, 2, 2);
+      g.restore();
+    }
+    return releaseMistCache[index] = c;
+  }
+  function basicRelease(f) {
+    for (let b of f.releaseBursts || []) {
+      let j = f.stage,
+        life = [.25, .28, .31, .35][j],
+        age = t - b.at;
+      if (age < 0 || age >= life) continue;
+      let u = age / life,
+        expand = 1 - Math.exp(-u * 7),
+        fade = 1 - smooth(phase(u, .42, 1)),
+        size = (.85 + f.tier * .075) * [1, 1.15, 1.35, 1.6][j],
+        split = smooth(phase(u, .12, .48)),
+        curl = smooth(phase(u, .4, .8));
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.angle);
+      let r = rng(b.seed);
+      for (let k = 0; k < 8; k++) {
+        let side = k % 2 ? 1 : -1,
+          offset = r(),
+          w = (9 + expand * (23 + offset * 13)) * size,
+          h = (4 + expand * 5 + curl * 3) * size;
+        let x = (3 + expand * (14 + offset * 13) - curl * offset * 10) * size,
+          y = side * (1 + split * (5 + offset * 9) + curl * 4) * size;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(side * (.06 + split * .38 + curl * .65) * (.7 + offset * .5));
+        ctx.globalAlpha *= fade * (.24 + .30 * (1 - u)) * Math.min(1, u * 22 + .18);
+        ctx.drawImage(releaseMist(k), -w * .55, -h * .5, w, h);
+        ctx.restore();
+      }
+      for (let k = 0; k < 12 + j * 5; k++) {
+        let v = r(),
+          side = r() < .5 ? -1 : 1,
+          lifeP = .24 + r() * .76;
+        if (u >= lifeP) continue;
+        let q = u / lifeP,
+          xx = (4 + (13 + v * 32) * (1 - Math.exp(-q * 3))) * size,
+          yy = side * (2 + v * 12) * split * size + Math.sin(q * 5 + k) * curl * 3;
+        ctx.globalAlpha = fade * (1 - q) * (.12 + r() * .24);
+        let rr = (.4 + r() * 1.1) * size;
+        ell(ctx, xx, yy, rr * (1.5 - q * .5), rr * .6, '#e5f4fa');
+      }
+      ctx.restore();
+    }
+  }
+  function drawFX(f) {
+    if (f.i === 8) {
+      impactVisual(f);
+      return;
+    }
+    let a = t - f.start,
+      u = clamp(a / f.dur, 0, 1),
+      s = f.sc,
+      T = f.tier,
+      d = f.dir,
+      x = f.origin.x,
+      y = f.origin.y - 42,
+      op = clamp((f.life - a) / .35, 0, 1);
+    ctx.save();
+    ctx.globalAlpha *= op;
+    if (f.i === 0) {
+      let j = f.stage,
+        q = phase(u, .18, .95),
+        h = (100 + T * 11) * (j === 3 ? 1.35 : 1);
+      if (u < .9) drawBow(x + d * (60 - q * 8), y + (j === 2 ? Math.sin(q * Math.PI) * -12 : 0), T, h, d, (1 - phase(u, .18, .4)) * .95, j === 1 ? -.12 : j === 2 ? -.23 * Math.cos(q * Math.PI) : 0, 1);
+      basicRelease(f);
+    } else if (f.i === 1) {
+      if (u < .9) drawBow(x + d * 62, y, T, 118 + T * 10, d, Math.abs(Math.sin(u * 3 * Math.PI)), Math.sin(u * TAU) * .22, 1);
+      for (let k = 0; k < 3; k++) {
+        let q = phase(u, .12 + k * .2, .85 + k * .05);
+        if (q > 0 && q < 1) {
+          let dist = 80 + q * f.range * .72;
+          arcBand(x + d * dist, y, 35 * s + q * 50, 20 * s + q * 110, d === 1 ? 0 : Math.PI, 1.25, Math.sin(q * Math.PI) * .75, false);
+        }
+      }
+    } else if (f.i === 2 && channel?.c === f) {
+      let m = channel.target,
+        dd = alive(m) ? Math.sign(m.x - p.x) || p.dir : p.dir,
+        aim = alive(m) ? Math.atan2(center(m).y - (p.y - 40), Math.abs(m.x - p.x)) : 0,
+        frac = phase(t, channel.next - f.dur / f.lines, channel.next);
+      drawSolarBow(p.x + dd * 64, p.y - 40, T, 128 + T * 16, dd, 1 - frac, aim);
+    } else if (f.i === 3) {
+      let form = smooth(phase(u, .35, .55)),
+        fade = 1 - smooth(phase(u, .92, 1));
+      if (u < .22) drawBow(x + d * 38, y - 38, T, 135 + T * 12, d, 1 - smooth(phase(u, .09, .18)), -d * Math.PI / 2, 1 - smooth(phase(u, .16, .22)));
+      if (u > .30 && u < .55) {
+        let k = phase(u, .30, .55);
+        glow(x + d * 38, Math.max(view.top + 18, f.skyY - 85), 95 * s * k, '#f9dca0', .5 * (1 - k));
+        for (let j = 0; j < 6; j++) arcBand(x + d * 38, Math.max(view.top + 18, f.skyY - 85), Math.max(1, 110 * s * k), Math.max(1, 30 * s * k), j * TAU / 6, 1.3, 1 - k, true);
+      }
+      for (let j = 0; j < f.portals.length; j++) {
+        let {
+            x: bx,
+            y: by
+          } = f.portals[j],
+          v = smooth(phase(form, j / f.portals.length * .35, .65 + j / f.portals.length * .35)) * fade;
+        if (v <= 0) continue;
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.scale(v, v);
+        let r = Math.min(88, 35 + T * 8);
+        let g = ctx.createRadialGradient(0, 0, 2, 0, 0, r);
+        g.addColorStop(0, '#102339');
+        g.addColorStop(.65, '#244c69');
+        g.addColorStop(.84, '#a4e2ed');
+        g.addColorStop(.94, '#ffe4a3');
+        g.addColorStop(1, '#e8b64a00');
+        ell(ctx, 0, 0, r, r * .38, g);
+        for (let k = 0; k < 3; k++) arcBand(0, 0, r * (1 + k * .13), r * .38 * (1 + k * .13), 0, Math.PI, .55, true);
+        for (let k = 0; k < 12; k++) {
+          let ang = k * TAU / 12 + t * .8;
+          ell(ctx, Math.cos(ang) * r, Math.sin(ang) * r * .38, 2, 2, '#fff0bc');
+        }
+        ctx.restore();
+        let portal = f.portals[j],
+          target = f.targets[j],
+          dest = target && alive(target) ? center(target) : {
+            x: bx,
+            y: G - 15
+          },
+          aim = portal.aim ?? Math.atan2(dest.y - by - 18, dest.x - bx);
+        drawBow(bx, by + 18, T, Math.min(180, 85 + T * 13) * v, 1, .5 + .5 * Math.sin(u * TAU * 4 + j * .7), aim, v);
+        if (u > .56 && u < .92) airSheet(bx + Math.cos(aim) * 65, by + 18 + Math.sin(aim) * 65, aim, 65, 15 * s, .45, j + u * 20);
+      }
+    } else if (f.i === 4) {
+      let q = phase(a, 0, f.life);
+      for (let k = 0; k < 5 + T; k++) {
+        let an = k * TAU / (5 + T) + a * 3;
+        arcBand(p.x + Math.cos(an) * 30, p.y - 42 + Math.sin(an) * 18, 50 + q * 100, 12 + s * 8, an, 1.4, (1 - q) * .65);
+      }
+    } else if (f.i === 5) {
+      let q = smooth(phase(a, 0, .45));
+      quiverArt(p.x - 95, p.y - 90, Math.min(1.8, .65 + s * .3) * q, op, T);
+      for (let k = 0; k < 6; k++) {
+        let an = k * TAU / 6 + a * 2;
+        arcBand(p.x, p.y - 40, 60 + q * 45, 30 + q * 12, an, .5, (1 - u) * .6, true);
+      }
+    } else if (f.i === 6) {
+      let cx = f.fieldX,
+        cy = view.top + H * .29,
+        form = smooth(phase(a, .05, .95)),
+        rel = phase(a, 1.1, 1.55),
+        fade = 1 - phase(a, 3.25, 5.4),
+        h = Math.min(460, 220 + s * 72);
+      ctx.save();
+      ctx.globalAlpha *= fade;
+      for (let k = 0; k < 9; k++) {
+        let an = k * TAU / 9 + a * .22;
+        arcBand(cx, cy, h * .48, h * .48, an, .24, form * .7, true);
+        let rr = h * .46;
+        drawBanana(cx + Math.cos(an) * rr, cy + Math.sin(an) * rr * .55, an, 30 + s * 8, form * (1 - rel));
+      }
+      drawBow(cx, cy, T, h, 1, form * (1 - rel), -Math.PI / 2, form);
+      if (a < 1.55 && a > .65) drawBananaProjectile(cx, cy - h * .32 - rel * H * .55, -Math.PI / 2, h * .7, T, form);
+      if (a > 1.35 && a < 3.25) {
+        for (let j = 0; j < 10 + T * 4; j++) {
+          let rr = rng(f.seed + j * 83),
+            q = phase(a, 1.35 + rr() * .9, 2.35 + rr() * .9),
+            xx = view.left + 70 + rr() * (view.width - 140);
+          if (q > 0 && q < 1) {
+            let yy = view.top - 60 + q * (H + 100);
+            airSheet(xx, yy - 75, Math.PI / 2, 100, 20 * s, .45, j, true);
+            drawBananaProjectile(xx, yy, Math.PI / 2, 42 + s * 13, T, .85);
+          }
+        }
+      }
+      if (a > 2.5) {
+        let q = phase(a, 2.5, 3.22);
+        if (q < 1) drawBananaProjectile(cx, mix(view.top + 20, f.origin.y - 38, q * q), Math.PI / 2, 140 + s * 45, T);else {
+          let e = phase(a, 3.22, 5.2);
+          for (let k = 0; k < 5; k++) arcBand(cx, f.origin.y - 12, (70 + e * 480) * (1 - k * .11), 20 + e * 45, -Math.PI / 2, Math.PI * .95, (1 - e) * .7, true);
+        }
+      }
+      ctx.restore();
+    } else if (f.i === 7) {
+      let m = f.move,
+        q = phase(a, 0, f.dur);
+      if (q < .45) drawBow(x + d * 60, y, T, 120 + T * 10, d, 1 - q / .45, .2, 1 - q / .45);
+      for (let j = 1; j < m.wake.length; j++) {
+        let A = m.wake[j - 1],
+          B = m.wake[j],
+          age = t - B.t;
+        if (age < .8) {
+          let an = Math.atan2(B.y - A.y, B.x - A.x);
+          airSheet(B.x, B.y, an, 70 + age * 100, 15 * s * (1 + age), .48 * (1 - age / .8), j + age * 12);
+        }
+      }
+      if (m.airborne && move === m) {
+        let strength = p.vy > 0 ? clamp((G - p.y) / 100, .22, 1) : 1;
+        airSheet(p.x - Math.cos(m.angle) * 55, p.y - 42 - Math.sin(m.angle) * 30, m.angle, 120 * strength, 25 * s, .7 * strength, a * 10);
+      }
+    }
+    ctx.restore();
+  }
+  return {
+    cast: request,
+    get body(){return body.naturalWidth?body:null},
+    get effects() {
+      return fx;
+    },
+    get shots() {
+      return shots;
+    },
+    get combo() {
+      return combo;
+    },
+    get gliding() {
+      return !!move;
+    },
+    get running() {
+      return wind();
+    },
+    release: stopChannel,
+    before(dt, input) {
+      delta = dt;
+      return before(dt, input);
+    },
+    after,
+    reset() {
+      lock=combo=0;cd.fill(0);fx = [];
+      shots = [];
+      events = [];
+      particles = [];
+      confetti = [];
+      mobilityBananas = [];
+      move = channel = stFlow = null;
+      stContacts.clear();
+      S.boosts.fill(0);
+      p.recoil = 0;
+    },
+    pose(c, h) {
+      ctx = c;
+      ctx.translate(0, h / 2);
+      if (stFlow && t - stFlow.last < .35) {
+        let k = clamp(1 - (t - stFlow.last) / .35, 0, 1);
+        ctx.rotate(-stFlow.dir * .045 * k);
+        ctx.scale(1 + .025 * k, 1 - .035 * k);
+      }
+      let recoil = p.recoil > 0 ? Math.sin(p.recoil / .07 * Math.PI) * 5 : 0;
+      ctx.translate(-p.dir * recoil, 0);
+      if (move) ctx.rotate(clamp(p.dir * Math.sin(move.angle) * .12, -.12, .12));else {
+        let landing = fx.filter(f => f.i === 7 && f.move.landed !== undefined).at(-1);
+        if (landing) {
+          let u = clamp((t - landing.move.landed) / .18, 0, 1),
+            k = Math.sin(Math.PI * u);
+          ctx.scale(1 + .07 * k, 1 - .09 * k);
+        }
+      }
+      ctx.translate(0, -h / 2);
+      return true;
+    },
+    background(c, v) {
+      view = v;
+      H = v.height;
+      ctx = c;
+      c.save();
+      c.translate(v.left, v.top);
+      const W = v.width;
+      let ult = fx.filter(f => f.i === 6).at(-1);
+      if (ult) {
+        let a = t - ult.start,
+          op = clamp(Math.min(a / .42, (ult.life - a) / 1.25, 1), 0, 1);
+        ctx.save();
+        ctx.globalAlpha = op * .87;
+        let ww = W * .88,
+          hh = H * .88;
+        let bg = scene(ult.tier);
+        if (bg) {
+          ctx.drawImage(bg, (W - ww) / 2, (H - hh) / 2, ww, hh);
+          drawFamilyPlay((W - ww) / 2, (H - hh) / 2, ww, hh, a);
+        }
+        ctx.restore();
+      }
+      c.restore();
+    },
+    paint(c, back) {
+      ctx = c;
+      c.save();
+      if (back) {
+        for (let f of fx) if (f.i === 3 || f.i === 6 || f.i === 7) drawFX(f);
+        drawSTFlow();
+        drawHurricaneAura();
+        drawMobilityBananas();
+      } else {
+        if (wind() || quiver()) {
+          let r = wind() ? 72 : 58;
+          for (let j = 0; j < 3; j++) arcBand(p.x, p.y - 35, r, 16, t * 1.8 + j * TAU / 3, 1.2, .34);
+          if (quiver()) {
+            ring(p.x, p.y - 15, 69, .6, .17, '#edc46b', 1.5);
+            for (let j = 0; j < 3; j++) {
+              let a = t * 1.5 + j * TAU / 3;
+              drawBananaProjectile(p.x + Math.cos(a) * 74, p.y - 64 + Math.sin(a) * 18, a + Math.PI / 2, 39, tier(), .80);
+            }
+          }
+        }
+        for (let f of fx) if (f.i !== 3 && f.i !== 6 && f.i !== 7) drawFX(f);
+        drawSTContacts();
+        drawConfetti();
+        for (let a of shots.slice(-480)) drawShot(a);
+        for (let q of particles) {
+          let a = clamp(1 - q.age / q.life, 0, 1);
+          ctx.save();
+          ctx.globalAlpha = a;
+          if (q.kind === 2) drawBanana(q.x, q.y, q.age * 8 + q.vx * .01, Math.max(12, q.sz * 4));else if (q.kind === 1) ell(ctx, q.x, q.y, q.sz * .5, q.sz * .5, q.color);else streak(q.x, q.y, q.x - q.vx * .027, q.y - q.vy * .027, q.sz * .52, a, q.color);
+          ctx.restore();
+        }
+      }
+      c.restore();
+    }
+  };
+}

@@ -4,11 +4,11 @@ function attack(name,motion,note,options={}){return {name,motion,note,...options
 function buff(name,stat,base,step){return {name,stat,base,step}}
 export const techniques=[
   [
-    attack('Crescent Volley',1,'Fan banana crescents through the lane ahead.',{push:34}),
-    attack('Slipstream Hurricane',4,'Hold to stream golden bananas at one foe. Prioritises bosses. Costs MP per volley.',{boss:1.25,channel:true}),
-    attack('Banana Rain',0,'Launch a skyward volley. Falling bananas stun nearby enemies.',{rain:true,stun:1.2}),
-    buff('Golden Focus','speed',55,15),buff('Peel Guard','guard',32,7),
-    attack('Banana Meteorology',8,'Call a meteor shower of bananas that leaves enemies dazed.',{stun:1.8})
+    attack('Crescent Tempest',1,'Fan banana crescents through the lane ahead.',{push:34}),
+    attack('Solar Piercer',4,'Hold to stream golden bananas at one foe. Prioritises bosses. Costs MP per volley.',{boss:1.25,channel:true}),
+    attack('Heavenly Quiver',0,'Launch a skyward volley. Falling bananas stun nearby enemies.',{rain:true,stun:1.2}),
+    buff('Windrunner','speed',55,15),buff('Sovereign’s Quiver','guard',32,7),
+    attack('Banana Kuji Kuji',8,'Call a meteor shower of bananas that leaves enemies dazed.',{stun:1.8})
   ],[
     attack('Guac Scattershot',1,'Fire a shotgun fan of avocado pellets that root enemies ahead.',{stun:.72,status:'root'}),
     attack('Longshot Pit',4,'Snipe one foe with an explosive avocado. Each detonation hits harder.',{ramp:.09}),
@@ -61,7 +61,7 @@ export const techniques=[
     attack('Event Horizon',8,'Collapse a singularity and stun nearby foes.',{stun:2.2})
   ]
 ]
-export const basics=['Banana Shot','Pit Pistol','Twin Fang Combo','Sound Check','Pillow Toss','Silk Waltz','Flipper Assault','Pastry Atelier','Psychic Flick']
+export const basics=['Golden Fang','Pit Pistol','Twin Fang Combo','Sound Check','Pillow Toss','Silk Waltz','Flipper Assault','Pastry Atelier','Psychic Flick']
 export const buffLabels={speed:'attack speed',guard:'damage reduction',crit:'critical chance',power:'damage',regen:'max HP per second',mana:'max MP per second',reflect:'damage reflected',echo:'extra shadow damage',recipe:'extra Recipe Stack',icing:'recipe and Sugarcoat retention'}
 export const stagesBySlot=[
   [10,20,30,40,50,60,100,150],[20,30,40,50,60,100,150],[20,30,40,50,60,100,150],

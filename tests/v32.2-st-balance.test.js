@@ -13,10 +13,10 @@ test('stats displays actual basic attack seconds including class, training, gear
  const g=fresh();g.ensureLevel(150)
  for(let id=0;id<9;id++){
   g.select(id)
-  const check=()=>{const t=spell(g.s,6).recovery;close(t,recoveryInterval(heroes[id].rate,attackSpeed(g.s,values(g.s)))*(id===5?.79:id===6?.82:id===7?1.65:1));assert.ok(statsPanel(g).includes(`Attack Speed: <b>${t.toFixed(2)} Seconds</b>`));assert.match(statsPanel(g),/Lower seconds = faster attacks/);return t}
+  const check=()=>{const t=spell(g.s,6).recovery;close(t,recoveryInterval(heroes[id].rate,attackSpeed(g.s,values(g.s)))*(id===0?.30/.62:id===5?.79:id===6?.82:id===7?1.65:1));assert.ok(statsPanel(g).includes(`Attack Speed: <b>${t.toFixed(2)} Seconds</b>`));assert.match(statsPanel(g),/Lower seconds = faster attacks/);return t}
   const base=check();const gear=createGear(g.s,template(4,null,150));gear.potential=3;gear.lines=['speed','speed','speed'];g.s.profiles[id].kit[4]=gear.id
   assert.ok(check()<base)
-  const buff=techniques[id].findIndex(m=>m.stat==='speed');if(buff>=0){const before=check();g.s.boosts[buff-3]=10;assert.ok(check()<before);g.s.boosts[buff-3]=0}
+  const buff=techniques[id].findIndex(m=>m.stat==='speed');if(id===0){const before=check();g.s.boosts[0]=10;close(spell(g.s,6).recovery,before*.85);g.s.boosts[0]=0}else if(buff>=0){const before=check();g.s.boosts[buff-3]=10;assert.ok(check()<before);g.s.boosts[buff-3]=0}
  }
 })
 test('ST has a higher total per target and repeatable DPS at every playable stage and shared haste',()=>{
@@ -33,7 +33,7 @@ test('ST locks onto one target even when several enemies overlap',()=>{
  for(let id=0;id<9;id++){
   const g=rehearsal(id,1,150);g.kit?.reset();if(id===2)g.chaosExecution.reset();if(id===4)g.dream.reset();if(id===7)g.pengy.reset();const m=g.enemies[0];g.events=[];g.visuals=[];g.player.attack=0;g.skillCD[1]=0;g.s.mp=g.maxMP
   m.hp=m.max=1e10;g.enemies=[m,{...m,id:1,x:m.x+1},{...m,id:2,x:m.x+2}];g.special(1)
-  if(g.kit){const a=g.kit.effects.at(-1);assert.deepEqual(a.group??a.targets.map(t=>t.m),[m])}else if(id===2)assert.equal(g.chaosExecution.active.targetRef,m);else if(id===3)assert.equal(g.acoustic.effects.at(-1).focus,m);else if(id===7)assert.deepEqual(g.pengy.effects.at(-1).targets,[m]);else if(id===4)assert.deepEqual(g.dream.effects.at(-1).group,[m]);else assert.equal(g.visuals.at(-1).targets.length,1)
+  if(g.kit){const a=g.kit.effects.at(-1);assert.deepEqual(id===0?a.targets:a.group??a.targets.map(t=>t.m),[m])}else if(id===2)assert.equal(g.chaosExecution.active.targetRef,m);else if(id===3)assert.equal(g.acoustic.effects.at(-1).focus,m);else if(id===7)assert.deepEqual(g.pengy.effects.at(-1).targets,[m]);else if(id===4)assert.deepEqual(g.dream.effects.at(-1).group,[m]);else assert.equal(g.visuals.at(-1).targets.length,1)
   const h=spell(g.s,1);for(let i=0;i<Math.ceil(h.recovery*120)+1;i++)g.step(1/120,{})
   assert.equal(g.enemies.filter(x=>x.hp<1e10).length,1)
  }

@@ -55,7 +55,7 @@ test('one cast has distinct stacks on different enemies and respawned enemy obje
 test('every class real basic attack and scheduled offensive skill keeps one stack per target per cast',()=>{
  for(let id=0;id<9;id++)for(const slot of [6,0,1,2,5]){
   const g=rehearsal(id,slot,150),skill=spell(g.s,slot),fx=g.visuals[0]
-  const seen=new Map(),end=slot===6?1.6:skill.delay+(skill.lines-1)*skill.tick+.15
+  const seen=new Map(),end=id===0?3.5:slot===6?1.6:skill.delay+(skill.lines-1)*skill.tick+.15
   for(let t=0;t<Math.ceil(end*120);t++){
    g.step(1/120,{})
    for(const f of hits(g)){

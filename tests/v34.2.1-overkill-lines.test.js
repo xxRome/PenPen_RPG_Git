@@ -45,7 +45,7 @@ test('all nine classes, all five damaging slots and both directions retain hit c
     const durable=create(1e10),fragile=create(1)
     const skill=spell(durable.s,slot),expected=skill.combo?skill.comboSteps[0].lines:skill.lines
     for(const g of [durable,fragile]){g.patrol=()=>{};g.loot=()=>{}}
-    const duration=slot===6?1.6:skill.delay+(skill.lines-1)*skill.tick+.3
+    const duration=id===0?3.6:slot===6?1.6:skill.delay+(skill.lines-1)*skill.tick+.3
     const old=durable.s.total,before=0
     const a=capture(durable,duration),b=capture(fragile,duration),name=`class ${id}, slot ${slot}, dir ${dir}`
     assert.ok(a.lines.length>0,name)

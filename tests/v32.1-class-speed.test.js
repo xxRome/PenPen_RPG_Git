@@ -53,7 +53,7 @@ test('actual casts capture the class clock and all hit events finish before reco
   const g=rehearsal(id,slot,150),h=spell(g.s,slot),f=g.visuals.at(-1)
   if(id===2&&slot===6){close(g.player.attack,h.comboSteps[0].recovery);assert.ok(g.twinFang.active);assert.ok(g.events.every(e=>e.at<=g.time+g.player.attack));continue}
   if(id===2&&[0,1,2,5].includes(slot)){close(g.player.attack,h.recovery);assert.ok(slot===0?g.phantom.active:slot===1?g.chaosExecution.active:g.areaSkills.effects.length);continue}
-  if(g.kit){const a=g.kit.effects.at(-1);close(g.player.attack,h.recovery);close(a.lock??a.dur,h.recovery);assert.ok((a.events||[]).every(t=>t<=h.recovery));assert.ok(g.events.every(e=>e.at<=g.time+h.recovery+1e-8));continue}
+  if(g.kit){const a=g.kit.effects.at(-1);close(g.player.attack,h.recovery);close(a.lock??a.dur,id===0&&slot===2?2.35:id===0&&slot===5?3.25:h.recovery);assert.ok((a.events||[]).every(t=>t<=h.recovery));assert.ok(g.events.every(e=>e.at<=g.time+h.recovery+1e-8));continue}
   if(id===7){const a=g.pengy.effects.at(-1);close(g.player.attack,h.recovery);close(a.dur,h.recovery);assert.ok(g.events.every(e=>e.at<=g.time+h.recovery+1e-8));continue}
   if(id===4){const a=g.dream.effects.at(-1);close(g.player.attack,h.comboSteps?.[0].recovery??h.recovery);close(a.lock,g.player.attack);assert.ok(g.events.every(e=>e.at<=g.time+g.player.attack+1e-8));continue}
   if(id===3){const a=g.acoustic.effects.at(-1);close(g.player.attack,slot===6?h.comboSteps[0].recovery:h.recovery);close(a.lock,g.player.attack);if(slot!==6)assert.ok(g.events.every(e=>e.at<=g.time+h.recovery+1e-8));continue}

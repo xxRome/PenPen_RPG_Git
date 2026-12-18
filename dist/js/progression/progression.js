@@ -309,13 +309,30 @@ export function nativeSpell(s,slot){
 }
 // Pengy retains the underlying native budget and rank calculations.
 export function spell(s,slot,stage=0){
-  const h=nativeSpell(s,slot);if(s.id===5||s.id===6)return revisedSkill(h,s,stage);if(s.id!==7)return h;
+  const h=nativeSpell(s,slot);
+  if(s.id===0){
+    const haste=s.boosts[0]>0?.85:1,gold=s.boosts[1]>0
+    if(slot===3||slot===4)return {...h,value:15,note:(slot===3?'15% shorter recovery and 15% faster movement':'15% more projectile damage, 25% larger projectiles and one extra basic or MT1 target')+' for '+h.duration+'s.',recovery:h.recovery*haste}
+    if(slot===6){
+      const steps=[.30,.35,.40,.55].slice(0,s.level>=20?4:s.level>=10?3:2).map((baseDelay,j)=>{
+        const power=h.power*[.85,1,1.15,1.5][j]*(gold?1.15:1)
+        const recovery=Math.max(.12,baseDelay*h.recovery/h.baseInterval*haste)
+        return {...h,step:j+1,power,percent:power/h.lines,targets:[1,2,3,5][j]+Number(gold),baseDelay,baseInterval:baseDelay,recovery,cooldown:recovery,delay:.18*recovery,tick:0}
+      })
+      return {...(steps[stage]||steps[0]),comboSteps:steps,combo:{steps:steps.length,range:h.range}}
+    }
+    const recovery=Math.max(slot===5?1.45:.12,h.recovery*haste),power=h.power*(gold?1.15:1)
+    const tick=slot===1?recovery/h.lines:slot===5?2.23/(h.lines-1):slot===2?.752/(h.lines-1):h.tick
+    const delay=slot===1?.07:slot===5?.98:slot===2?1.546:h.delay
+    return {...h,delay,tick,power,percent:power/h.lines,recovery,targets:h.targets+Number(slot===0&&gold)}
+  }
+  if(s.id===5||s.id===6)return revisedSkill(h,s,stage);if(s.id!==7)return h;
   const out=pengySkill(h,s.level,stage);
   if(slot===6){const steps=Array.from({length:pengyStages(s.level)},(_,i)=>{const a=pengySkill(h,s.level,i);return {...a,step:i+1,baseDelay:a.baseInterval}});return {...out,combo:{steps:steps.length,range:h.range},comboSteps:steps}}
   return out;
 }
 export function buffValue(s,stat){
-  if(s.id===7)return 0; // Recipe buffs never grant the retired samurai stat boosts.
+  if(s.id===0||s.id===7)return 0; // Recipe buffs never grant the retired samurai stat boosts.
   for(let i=0;i<2;i++){
     if(s.boosts[i]<=0)continue
     const move=techniques[s.id][i+3]

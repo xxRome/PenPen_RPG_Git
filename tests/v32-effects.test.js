@@ -14,7 +14,7 @@ test('all 495 skill samples retain line caps and unaffected historical target co
   const h=spell({...g.s,id,level},slot)
   assert.ok(h.lines>=1&&h.lines<=12);assert.ok(h.power>0)
   if(id>=2&&!(id===2&&[0,1,2,5].includes(slot))){if(id!==6)assert.equal(h.lines,Math.min(12,lines));assert.equal(h.targets,targets);if(slot===2||slot===5)close(h.cooldown,id===5&&slot===2?3:id===4&&slot===2?Math.max(3,h.recovery):cooldown)}
-  assert.ok(h.delay+h.tick*(h.lines-1)<=h.recovery+1e-8)
+  assert.ok(h.delay+h.tick*(h.lines-1)<=(id===0?Math.max(3.25,h.recovery):h.recovery)+1e-8)
   close(h.weights.reduce((s,w)=>s+h.power*w/h.weightSum,0),h.power)
  }
  assert.ok(skillTable.flat().every(h=>h[1]<=12))
