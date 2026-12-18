@@ -1976,6 +1976,7 @@ export function pendyController(g) {
     before,
     after,
     pose,
+    stage: stageFor,
     get effects() {
       return state.effects;
     },

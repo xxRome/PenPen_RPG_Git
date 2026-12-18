@@ -1617,6 +1617,11 @@ export function penguController(g) {
     get momentum() {
       return momentum;
     },
+    comboStage(slot) {
+      const i = slots.indexOf(slot),
+        c = i >= 0 && i < 3 ? combo[i] : null;
+      return c ? (g.time > c.expires ? 1 : c.stage + 1) : 0;
+    },
     get surfing() {
       return action?.i === 7;
     },

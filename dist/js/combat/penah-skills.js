@@ -6511,6 +6511,9 @@ export function penahController(g) {
     get counter() {
       return S.vHold ? 'V ×' + S.vHold.volleys : (S.chains.Z || zMax() * (S.activeKey === 'Z') || 1) + '/' + zMax();
     },
+    get xCounter() {
+      return (S.chains.X || 2 * (S.activeKey === 'X') || 1) + '/2';
+    },
     pose(c) {
       const h = S.player.hop,
         rec = recoilNow(S.time);

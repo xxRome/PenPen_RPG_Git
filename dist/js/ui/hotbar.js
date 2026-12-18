@@ -1,4 +1,3 @@
-import {basicEvolution} from '../combat/kujipen-combo-config.js'
 import {artPath} from '../core/asset-paths.js'
 import {compact} from '../core/numbers.js'
 import {items,recoveryLabel} from '../progression/supplies.js'
@@ -10,6 +9,36 @@ import {icon,skillArt} from './icons.js'
 // Row-major order by action, independent of the player's keyboard layout.
 export const slots=['potion2','potion3','attack','skill0','mobility','skill1','skill2',
   'skill3','skill4','skill5',...aliases]
+// Standard combo readout for every class: current step / max steps for
+// the skill at its current level. Current is the step that fires on the
+// next press (1 at rest, wrapping after the final step); max always comes
+// from the skill's own comboSteps, so it tracks tiers automatically.
+const comboMax=(s,slot)=>spell(s,slot).comboSteps?.length||0
+const nextStep=(last,max)=>last?last%max+1:1
+export function basicComboText(g){
+  const s=g.s
+  if(s.id===1)return g.kit.counter
+  const max=comboMax(s,6)
+  if(max<2)return ''
+  const cur=s.id===0?g.kit.combo+1
+    :s.id===2?g.twinFang.next
+    :s.id===3?nextStep(g.acoustic.basicStage,max)
+    :s.id===4?nextStep(g.dream.comboStage(6),max)
+    :s.id===5?g.kit.stage('Z')
+    :s.id===6?g.kit.comboStage(6)
+    :s.id===7?g.pengy.combo+1:1
+  return cur+'/'+max
+}
+export function slotComboText(g,slot){
+  const s=g.s,max=comboMax(s,slot)
+  if(max<2)return ''
+  if(s.id===1&&slot===0)return g.kit.xCounter
+  if(s.id===2&&slot===1){const c=g.chaosExecution;return (c.active?c.step:nextStep(c.step,max))+'/'+max}
+  if(s.id===4)return nextStep(g.dream.comboStage(slot),max)+'/'+max
+  if(s.id===5&&slot===1)return g.kit.stage('V')+'/'+max
+  if(s.id===6)return g.kit.comboStage(slot)+'/'+max
+  return ''
+}
 export function buildBar(){
   return slots.map(action=>{
     const i=Number(action.at(-1))
@@ -83,9 +112,9 @@ export class Hotbar{
   update(g,map,pair){
     const {s}=g
     if(this.id!==s.id||this.level!==s.level)this.sync(g,map,pair)
-    const comboText=s.id===1?g.kit.counter:s.id===0?(g.kit.combo+1)+'/'+(s.level>=20?4:s.level>=10?3:2):s.id===5?'F '+g.kit.flow+'/10':s.id===6?'M '+g.kit.momentum+'/5':s.id===2?`${g.twinFang.current}/${basicEvolution(s.level).steps}`:s.id===3?`${g.acoustic.basicStage}/${g.acoustic.basicCount}`:s.id===4?`${g.dream.comboStage(6)}/${g.dream.comboCount(6)}`:s.id===7?`${g.pengy.combo+1}/${g.pengy.comboCount}`:''
+    const comboText=basicComboText(g)
     for(const counter of this.combo)if(counter.textContent!==comboText)counter.textContent=comboText
-    const motion=s.level<10?'Lv. 10':s.motionCD>0?String(Math.ceil(s.motionCD)):s.id===2?`${g.voidstep.step}/2`:''
+    const motion=s.level<10?'Lv. 10':s.motionCD>0?String(Math.ceil(s.motionCD)):s.id===2?(g.voidstep.step===1?2:1)+'/2':s.id===5&&g.kit.gliding?g.kit.stage('C')+'/3':''
     for(const b of this.mobility){
       const counter=b.querySelector('em')
       if(counter.textContent!==motion)counter.textContent=motion
@@ -99,7 +128,7 @@ export class Hotbar{
       const slot=+b.dataset.skill
       const cd=slot<2?0:Math.ceil(g.skillCD[slot])
       const active=slot===3||slot===4?Math.ceil(s.boosts[slot-3]):0
-      const text=active?'↑ '+compact(active):cd?compact(cd):s.id===2&&slot===1&&s.level>=20?`${g.chaosExecution.step}/4`:s.id===4&&slot<2?`${g.dream.comboStage(slot)}/${g.dream.comboCount(slot)}`:''
+      const text=active?'↑ '+compact(active):cd?compact(cd):slot<2?slotComboText(g,slot):''
       b.classList.toggle('buffed',!!active)
       if(b.lastChild.textContent!==text)b.lastChild.textContent=text
     }
