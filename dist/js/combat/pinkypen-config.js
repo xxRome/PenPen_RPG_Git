@@ -1,0 +1,111 @@
+// Pinkypen (hero 8) kit data — mechanics per PINKYPEN_IMPLEMENTATION.md
+// (slim pack, 2026-12-19). Tiers I-V by level: 1-19 / 20-59 / 60-99 /
+// 100-149 / 150+. Damage bases come from the native spell budget; the
+// tables here carry the MD's line counts, multipliers, sizes and timings.
+export const tierOf=level=>level>=150?5:level>=100?4:level>=60?3:level>=20?2:1
+export const ROMAN=['I','II','III','IV','V']
+export const TIER_SCALE=[0,.90,1,1.08,1.16,1.26]
+
+// Bottom transparent-pad fraction per object (preview OBJ_PAD /
+// ULTI_BOT_PAD measurements): used so a sprite's *visible* bottom is what
+// touches the ground, never its transparent padding.
+export const BOT_PAD={iphone18:0,thinkpad:0,nzxt:0,rock:0,taxi:.007,bus:0,tank:.006,mrt:.017,hdb:0,
+  pawn:0,knight:0,rook:0,queen:0,king:0,bishop:0,textbook:0,encyclopedias:0,bookshelf:0,library:0}
+
+// One base width per object everywhere it appears (MD proportional table).
+export const BASE_W={iphone18:66,thinkpad:131,nzxt:121,rock:172,taxi:300,bus:390,tank:440,mrt:510,hdb:470}
+
+// Z Calculated Throw stages. Stage 1's object is the tech ladder by tier.
+export const Z_STAGES=[
+  {piece:'pawn',objs:{1:'iphone18',2:'thinkpad',3:'nzxt',4:'nzxt',5:'nzxt'},lines:2,mult:1,splash:88,lift:.20,rec:.08,note:'e4',word:''},
+  {piece:'knight',obj:'taxi',lines:3,mult:1.3,splash:114,lift:.24,rec:.10,note:'Nf3',word:''},
+  {piece:'rook',obj:'bus',lines:3,mult:1.65,splash:142,lift:.28,rec:.12,note:'Re1',word:'CRASH!'},
+  {piece:'queen',obj:'tank',lines:4,mult:2.15,splash:170,lift:.32,rec:.14,note:'Qh5',word:''},
+  {piece:'king',obj:'mrt',lines:5,mult:2.7,splash:210,lift:.38,rec:.20,note:'Kg1',word:'SMASH!'},
+]
+export const zMaxStage=level=>level>=60?5:level>=40?4:level>=20?3:2
+export const zCaps={mrt:620,tank:560,bus:520}
+export const zWidth=(stage,tier)=>{
+  const st=Z_STAGES[stage],obj=st.obj||st.objs[tier]
+  return Math.min(zCaps[obj]||400,BASE_W[obj]*TIER_SCALE[tier])
+}
+// Splash grows ~0.97 -> 1.33 across tiers, capped at 290 (MD).
+export const zSplash=(stage,tier)=>Math.min(290,Z_STAGES[stage].splash*[.97,1,1.08,1.19,1.33][tier-1])
+
+// X Psychic Grab.
+export const X_CAP=[0,4,5,6,7,8]
+export const X_LAND_LINES=[0,2,2,3,3,4]
+export const GRAB_DX=215,GRAB_DY=-272,GRAB_RANGE=580,GRAB_LIFT=.45,HOLD_WINDOW=1.2,THROW_DIST=340,THROW_TIME=.52,THROW_CD=2.5
+
+// V Checkmate Sequence.
+export const V_MOVES=[
+  {piece:'knight',name:'Knight Fork',note:'Nf7+'},
+  {piece:'bishop',name:'Bishop Cross',note:'Bb5+'},
+  {piece:'rook',name:'Rook File',note:'Re8+'},
+  {piece:'queen',name:"Queen's Gambit",note:'Qh5+'},
+  {piece:'king',name:'Checkmate',note:'#'},
+]
+export const V_LINES=[0,0,2,3,3,4]           // per move, by tier (unlocks at II)
+export const V_MULT=[1.55,1.60,1.72,1.88,2.35]
+export const V_BOOK={2:'textbook',3:'encyclopedias',4:'bookshelf',5:'library'}
+export const V_BOOK_H={2:240,3:282,4:342,5:402}
+export const V_RANGE=900
+
+// B Board Collapse.
+export const B_COLS={2:[1,3,4,6],3:[0,2,5,7,3],4:[0,2,4,6,1,5],5:[0,1,3,4,6,7,2,5]}
+export const B_DROP_OBJ={2:'rock',3:'rock',4:'taxi',5:'tank'}
+export const B_FINALE={2:{obj:'tank',lines:4,mult:2.2,scale:.85},3:{obj:'mrt',lines:4,mult:2.2,scale:.85},
+  4:{obj:'hdb',lines:5,mult:2.8,scale:1},5:{obj:'hdb',lines:5,mult:2.8,scale:1}}
+export const B_CD=6
+
+// D Cityfall Checkmate.
+export const D_SETS={3:['tank','mrt'],4:['rock','taxi','tank','mrt'],5:['rock','taxi','bus','tank','mrt']}
+export const D_FLY={rock:.40,taxi:.44,bus:.52,tank:.48,mrt:.56}
+export const D_CD=30
+
+// C Castling Drift (distance/cooldown also live in classes.js mobility()).
+export const C_DIST=[285,330,375,420,465],C_CD=[2.12,1.94,1.76,1.58,1.40]
+
+const stepBase=(h,extra)=>({range:h.range,targets:99,baseDelay:0,delay:0,tick:0,...extra})
+
+// Spell-data override for hero 8, in the arsenal/revisedSkill pattern:
+// nativeSpell supplies rank/mp/budget; this supplies the kit's names,
+// notes, combo steps, line counts and cooldowns.
+export function pinkypenSkill(h,s,stage=0){
+  const tier=tierOf(s.level),slot=h.slot,power=h.power
+  if(slot===6){
+    const max=zMaxStage(s.level)
+    const steps=Z_STAGES.slice(0,max).map((st,i)=>{
+      const lines=st.lines+(tier>=4?1:0)
+      return {...h,step:i+1,name:'Calculated Throw',power:power*st.mult,percent:power*st.mult/lines,
+        lines,targets:99,range:h.range,baseDelay:st.lift,
+        note:'Telekinetically throw the stage object: tech, taxi, bus, tank, then the MRT.'}
+    })
+    return {...(steps[stage]||steps[0]),comboSteps:steps,combo:{steps:max,range:h.range}}
+  }
+  if(slot===0){
+    const lines=X_LAND_LINES[tier]
+    const grab=stepBase(h,{step:1,lines:1,percent:power*.55})
+    const thrown=stepBase(h,{step:2,lines,percent:power*1.6/lines})
+    return {...h,name:'Psychic Grab',lines,percent:power/lines,range:GRAB_RANGE,targets:X_CAP[tier],
+      combo:{steps:2,range:GRAB_RANGE},comboSteps:[grab,thrown],
+      note:'Grab: lift up to '+X_CAP[tier]+' mobs ahead into a cluster. Throw: press again (or wait) to fling the pile; '+lines+' landing lines.'}
+  }
+  if(slot===1){
+    const lines=V_LINES[tier]||2,mult=V_MULT[tier-1] // tier I is pre-unlock: show unlock-tier lines
+    const moves=V_MOVES.map((m,i)=>stepBase(h,{step:i+1,lines,percent:power*mult/lines}))
+    const finisher=stepBase(h,{step:6,lines:lines+2,percent:power*mult/(lines+2)})
+    return {...h,name:'Checkmate Sequence',lines,percent:power*mult/lines,range:V_RANGE,targets:1,delay:.64,tick:.05,
+      combo:{steps:6,range:V_RANGE},comboSteps:[...moves,finisher],
+      note:'Hold: trap one target while knight, bishop, rook and queen attack in pattern, ending in a book-crush Checkmate. Each cycle is 8% faster.'}
+  }
+  if(slot===2)return {...h,name:'Board Collapse',cooldown:B_CD,lines:2,delay:.35,tick:.16,targets:99,recovery:4.6,
+    note:'A perspective chessboard strikes column by column, collapses into falling objects, and finishes with a heavy drop.'}
+  if(slot===3)return {...h,name:"Grandmaster's Eye",value:35,duration:30,cooldown:30,
+    note:'+35% critical chance for 30s. 300 IQ.'}
+  if(slot===4)return {...h,name:'Accelerated Mind',value:26,duration:30,cooldown:30,
+    note:'Faster movement and Z lifts, with afterimages, for 30s. IQ UP.'}
+  if(slot===5)return {...h,name:'Cityfall Checkmate',cooldown:D_CD,lines:3,delay:.93,tick:.05,targets:99,recovery:2.7,
+    note:'The street set rains from the sky, finished by an HDB block that shatters on the ground.'}
+  return h
+}

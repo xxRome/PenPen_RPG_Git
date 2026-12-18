@@ -1,6 +1,7 @@
 import {penahController} from '../combat/penah-skills.js'
 import {ahpenController} from "../combat/ahpen-skills.js"
 import {penguController} from '../combat/pengu-skills.js'
+import {pinkypenController} from '../combat/pinkypen-skills.js'
 import {pendyController} from '../combat/pendy-skills.js'
 import {pengyController} from '../combat/pengy-skills.js'
 import {penmanController} from '../combat/penman-adapter.js'
@@ -154,7 +155,7 @@ export class Adventure {
     return true
   }
   makeKit(){
-    this.kit=this.s.id===1?penahController(this):this.s.id===0?ahpenController(this):this.s.id===5?pendyController(this):this.s.id===6?penguController(this):null
+    this.kit=this.s.id===1?penahController(this):this.s.id===0?ahpenController(this):this.s.id===5?pendyController(this):this.s.id===6?penguController(this):this.s.id===8?pinkypenController(this):null
     if(this.kit)this.s.boosts.fill(0)
   }
   load(){
@@ -292,7 +293,7 @@ export class Adventure {
     if(out){this.recalculate();this.emit('save')}
     return out
   }
-  mobility(input={}){this.cancelHome();return this.s.id===2?this.voidstep.cast(input):this.s.id===4?this.dream.cast(7,input):moveSkill(this,input)}
+  mobility(input={}){this.cancelHome();return this.s.id===2?this.voidstep.cast(input):this.s.id===4?this.dream.cast(7,input):this.s.id===8?this.kit.cast(7,input):moveSkill(this,input)}
   xp(amount){
     if(!Number.isFinite(amount)||amount<=0)return
     const s=this.s;s.xp+=Math.min(amount,1e100)

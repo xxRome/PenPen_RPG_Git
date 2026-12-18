@@ -20,7 +20,7 @@ function setup(id,level,count=35,dir=1){
 }
 test('all nine skill panels show complete consistent metrics including locked skills, buffs, mobility and correct combo step count',()=>{
  for(const level of [1,10,20,150])for(let id=0;id<9;id++){
-  const g=fresh(id,level),html=skillsPanel(g,defaults),steps=id===1?spell(g.s,6).combo.steps+2:id===0?spell(g.s,6).combo.steps:id===5?6:id===6?spell(g.s,6).combo.steps+spell(g.s,0).combo.steps+3:0,rows=steps?8+steps-(id===0?1:[1,5].includes(id)?2:3):id===2?11+spell(g.s,6).combo.steps:[3,7].includes(id)?7+spell(g.s,6).combo.steps:id===4?10+spell(g.s,6).combo.steps:8
+  const g=fresh(id,level),html=skillsPanel(g,defaults),steps=id===1?spell(g.s,6).combo.steps+2:id===0?spell(g.s,6).combo.steps:id===5?6:id===6?spell(g.s,6).combo.steps+spell(g.s,0).combo.steps+3:id===8?spell(g.s,6).combo.steps+spell(g.s,0).combo.steps+spell(g.s,1).combo.steps:0,rows=steps?8+steps-(id===0?1:[1,5].includes(id)?2:3):id===2?11+spell(g.s,6).combo.steps:[3,7].includes(id)?7+spell(g.s,6).combo.steps:id===4?10+spell(g.s,6).combo.steps:8
   for(const field of fields)assert.equal(html.split(field+'</dt>').length-1,rows,`${id}/${level}/${field}`)
   assert.equal(html.split('class="skillDescription"').length-1,8)
   assert.equal(html.split('class="comboStep"').length-1,steps?steps:id===2?spell(g.s,6).combo.steps+6:[3,7].includes(id)?spell(g.s,6).combo.steps:id===4?5+spell(g.s,6).combo.steps:0)

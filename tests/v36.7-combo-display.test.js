@@ -32,8 +32,9 @@ test('basic combo readout at rest is 1/max for every combo class, max tracking l
     assert.equal(basicComboText(g),want,`id ${id} Lv${level}`)
     assert.equal(steps(g,6),Number(want.split('/')[1]),`spell steps id ${id} Lv${level}`)
   }
-  // Pinkypen has no combo skills at all: no readout.
-  assert.equal(basicComboText(make(8,60)),'')
+  // Pinkypen (v36.8 kit): Z chain readout at rest.
+  assert.equal(basicComboText(make(8,60)),'1/5')
+  assert.equal(basicComboText(make(8,1)),'1/2')
   // Pen Ah keeps its designed counter string, ending in /max for its level.
   for(const [level,max] of [[1,2],[19,2],[20,3],[39,3],[40,4],[150,4]])
     assert.ok(basicComboText(make(1,level)).endsWith('/'+max),`Pen Ah Lv${level}`)
@@ -53,7 +54,7 @@ test('skill-slot combo readouts at rest cover every combo skill',()=>{
   // Non-combo slots and classes stay blank.
   assert.equal(slotComboText(make(0,60),0),'')
   assert.equal(slotComboText(make(7,60),0),'')
-  assert.equal(slotComboText(make(8,60),0),'')
+  assert.equal(slotComboText(make(8,60),0),'1/2') // Psychic Grab: Grab -> Throw
   assert.equal(slotComboText(make(3,60),1),'')
 })
 

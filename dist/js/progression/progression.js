@@ -1,5 +1,6 @@
 import {arsenal} from './penah.js'
 import {revisedSkill} from '../combat/revised-config.js'
+import {pinkypenSkill} from '../combat/pinkypen-config.js'
 import {pengySkill,stageCount as pengyStages} from '../combat/pengy-config.js'
 import {nameOf as dreamName,comboFactors,dreamNotes} from '../combat/penman-config.js'
 import {SCOOP_SKILLS,acousticTier,acousticName,acousticBasicSteps} from '../combat/scoopen-config.js'
@@ -328,7 +329,7 @@ export function spell(s,slot,stage=0){
     const delay=slot===1?.07:slot===5?.98:slot===2?1.546:h.delay
     return {...h,delay,tick,power,percent:power/h.lines,recovery,targets:h.targets+Number(slot===0&&gold)}
   }
-  if(s.id===5||s.id===6)return revisedSkill(h,s,stage);if(s.id!==7)return h;
+  if(s.id===5||s.id===6)return revisedSkill(h,s,stage);if(s.id===8)return pinkypenSkill(h,s,stage);if(s.id!==7)return h;
   const out=pengySkill(h,s.level,stage);
   if(slot===6){const steps=Array.from({length:pengyStages(s.level)},(_,i)=>{const a=pengySkill(h,s.level,i);return {...a,step:i+1,baseDelay:a.baseInterval}});return {...out,combo:{steps:steps.length,range:out.range},comboSteps:steps}}
   return out;

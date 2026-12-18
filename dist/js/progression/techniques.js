@@ -54,14 +54,14 @@ export const techniques=[
     buff('Sugarcraft','sugarcraft',15,0),buff('Royal Icing','icing',18,0),
     attack('Palace of Sweetness',8,'Penthouse cake descent consumes Sugarcoat.')
   ],[
-    attack('Kinetic Grasp',1,'Close a psychic hand over foes ahead, confusing them.',{confuse:1.6}),
-    attack('Singularity Crush',7,'Compress debris into one target. The last hit deals 2.4× damage.',{final:2.4}),
-    attack('Gravity Break',2,'Collapse levitating rubble and scatter enemies in confusion.',{confuse:2.8,push:42}),
-    buff('Third Eye','crit',32,7),buff('Accelerated Mind','speed',75,15),
-    attack('Event Horizon',8,'Collapse a singularity and stun nearby foes.',{stun:2.2})
+    attack('Psychic Grab',1,'Lift mobs ahead into a cluster, then throw the whole pile.',{}),
+    attack('Checkmate Sequence',1,'Hold to trap one target while chess pieces attack in their movement patterns.',{}),
+    attack('Board Collapse',8,'A perspective chessboard strikes, collapses and drops a finale piece.',{}),
+    buff("Grandmaster's Eye",'crit',35,0),buff('Accelerated Mind','speed',26,0),
+    attack('Cityfall Checkmate',8,'Rain the street set from the sky, finished by a falling HDB block.',{})
   ]
 ]
-export const basics=['Golden Fang','Avocado Rush','Twin Fang Combo','Sound Check','Pillow Toss','Silk Waltz','Flipper Assault','Pastry Atelier','Psychic Flick']
+export const basics=['Golden Fang','Avocado Rush','Twin Fang Combo','Sound Check','Pillow Toss','Silk Waltz','Flipper Assault','Pastry Atelier','Calculated Throw']
 export const buffLabels={speed:'attack speed',guard:'damage reduction',crit:'critical chance',power:'damage',regen:'max HP per second',mana:'max MP per second',reflect:'damage reflected',echo:'extra shadow damage',sugarcraft:'damage',icing:'marked finisher bonus'}
 export const stagesBySlot=[
   [10,20,30,40,50,60,100,150],[20,30,40,50,60,100,150],[20,30,40,50,60,100,150],

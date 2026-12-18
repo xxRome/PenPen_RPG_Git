@@ -20,6 +20,7 @@ export function basicComboText(g){
   if(s.id===1)return g.kit.counter
   const max=comboMax(s,6)
   if(max<2)return ''
+  if(s.id===8)return g.kit?g.kit.comboNext(6)+'/'+max:''
   const cur=s.id===0?g.kit.combo+1
     :s.id===2?g.twinFang.next
     :s.id===3?nextStep(g.acoustic.basicStage,max)
@@ -33,6 +34,8 @@ export function slotComboText(g,slot){
   const s=g.s,max=comboMax(s,slot)
   if(max<2)return ''
   if(s.id===1&&slot===0)return g.kit.xCounter
+  if(s.id===8&&slot===0)return g.kit?g.kit.comboNext(0)+'/'+max:''
+  if(s.id===8&&slot===1)return g.kit?g.kit.comboNext(1)+'/'+max:''
   if(s.id===2&&slot===1){const c=g.chaosExecution;return (c.active?c.step:nextStep(c.step,max))+'/'+max}
   if(s.id===4)return nextStep(g.dream.comboStage(slot),max)+'/'+max
   if(s.id===5&&slot===1)return g.kit.stage('V')+'/'+max
