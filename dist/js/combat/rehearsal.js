@@ -10,7 +10,7 @@ export function rehearsal(id,slot,level,dir=1){
   g.effects=[]
   const x=1400
   Object.assign(g.player,{immune:30,dir,x,y:0,grounded:true,vy:0})
-  g.map={...g.map,platforms:[],chests:[],coins:[],stamps:[]}
+  g.map={...g.map,platforms:[],chests:[],coins:[]}
   const h=slot===7?null:spell(g.s,slot)
   const r=slot===7?([3,4,7].includes(id)?mobility(g.s).distance:id===2?([200,260,300][level>=100?2:level>=60?1:0]):250):h.combo?.range??h.range
   const offsets=id===1&&slot!==7?[.35,.47,.61,.73,.84]:id===3&&slot===6?[.24,.43,.63,.83]:id===2&&slot===2?[.2,.45,.7,.9]:[

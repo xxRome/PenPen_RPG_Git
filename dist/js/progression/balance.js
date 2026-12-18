@@ -72,18 +72,15 @@ export const xpGap=(from,to)=>sumXP(from,to,xpCost)
 // Reward amounts remain calibrated to the original curve. Lowering an XP threshold
 // must not silently lower the reward earned for the same enemy or objective.
 export const rewardXpGap=(from,to)=>sumXP(from,to,previousXpCost)
-export function mapRewards(level,next,hasBoss=true,stampShare=0){
+export function mapRewards(level,next,hasBoss=true){
   const p=pacing(level),budget=rewardXpGap(level,next),kills=Math.round(p.minutes*p.rate)
-  const stamps=Math.floor(budget*stampShare)
   const firstBonus=hasBoss?Math.floor(budget*.05):0
-  const xp=Math.max(1,Math.ceil((budget-stamps-firstBonus)/(kills+(hasBoss?8:0))))
-  return {...p,budget,kills,xp,firstBonus,stamps}
+  const xp=Math.max(1,Math.ceil((budget-firstBonus)/(kills+(hasBoss?8:0))))
+  return {...p,budget,kills,xp,firstBonus}
 }
 export const mobXP=level=>mapRewards(level,level+2).xp
 export const preparationXP=Math.ceil(xpGap(108,120)/(13*pacing(106).rate))
 export const bossDelay=zone=>zone.campaign||zone.circle?480:300
-export const stampXP=(zone,i)=>zone.objectiveXP==null?zone.stampXP:Math.floor(zone.objectiveXP/3)+(i<zone.objectiveXP%3?1:0)
-export const stampReward=(level,milestone)=>Math.ceil(xpGap(level,milestone)/3)
 export const bossMultiplier=8
 export function restoreBalance(s){
   const cost=xpCost(s.level)

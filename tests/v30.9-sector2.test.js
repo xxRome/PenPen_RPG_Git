@@ -45,7 +45,7 @@ test('old CCL positions scale exactly once even without earlier pilot and NEL ma
   const before=structuredClone(old),s=new Adventure(old).s,expected=Math.round((p.length-100)*z.length/p.length)
   assert.equal(s.x,expected);assert.equal(s.y,0);assert.equal(s.cclRevampBatch2Version,1);assert.equal(s.mapGeometryVersion,1);assert.equal(s.tuna,1234)
   for(const key of ['cleared','found','opened','respawns','bossCleared','bossRespawn'])assert.deepEqual(s[key],before[key])
-  assert.deepEqual(s.stops[13].stamps,[0,1,2]);assert.equal(s.stops[29].bossRespawn,77);assert.equal(new Adventure(structuredClone(s)).s.x,expected)
+  assert.equal(s.stops[13].stamps,undefined);assert.equal(s.stops[29].bossRespawn,77);assert.equal(new Adventure(structuredClone(s)).s.x,expected)
  }
 })
 test('unaffected maps and new games do not rescale on the new CCL migration',()=>{

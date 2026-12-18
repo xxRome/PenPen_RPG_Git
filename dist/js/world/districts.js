@@ -33,11 +33,11 @@ function fillLanes(spawns,lanes,count,eliteY=-624){
 }
 function marketLanes(map,z){
   // Patrol only clear ledge segments. Keep shops, transfer landings,
-  // sightseeing stamps and both street entrances safe.
+  // transfer landings and both street entrances safe.
   const lanes=[]
   for(const {x,y,w} of map.platforms){
     let start=x+30
-    for(const pt of [...z.nodes,...map.stamps,...map.chests].filter(o=>o.y===y&&o.x>=x&&o.x<=x+w).sort((a,b)=>a.x-b.x)){
+    for(const pt of [...z.nodes,...map.chests].filter(o=>o.y===y&&o.x>=x&&o.x<=x+w).sort((a,b)=>a.x-b.x)){
       if(pt.x-165>start+105)lanes.push({x:start,y,w:pt.x-165-start})
       start=Math.max(start,pt.x+165)
     }
@@ -83,8 +83,8 @@ function thinSpawns(map,scale){
 }
 export function district(z){
   const {bg,length,town}=z
-  const map={platforms:[],stamps:[],spawns:[],coins:[],chests:[]}
-  const {platforms,stamps,spawns,coins,chests}=map
+  const map={platforms:[],spawns:[],coins:[],chests:[]}
+  const {platforms,spawns,coins,chests}=map
   let rows=z.platformRows??(town?[[6,48,52,94],[8,47,53,92],[10,46,54,90]]:routes[patterns[bg]])
   if(z.platformLevels!=null){
     rows=rows.slice(0,z.platformLevels)
@@ -104,9 +104,6 @@ export function district(z){
   }
   if(town){
     // A transfer always has supporting ledges directly underneath it.
-    if(z.trail)for(const [i,percent] of [14,57,84].entries()){
-      stamps.push({x:Math.round(length*percent/100),y:(i===1?-1:-2)*(z.platformSpacing??164),name:z.trail[i]})
-    }
     chests.push({x:Math.round(length*.34),y:-(z.platformSpacing??164)})
     if(z.mobs.length)marketLanes(map,z)
   }else{

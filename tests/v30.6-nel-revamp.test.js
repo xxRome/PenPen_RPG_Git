@@ -72,8 +72,8 @@ test('batch migration scales v30.4.3 and earlier positions exactly once, preserv
   const before=structuredClone(old)
   const s=new Adventure(old).s,expected=Math.round((p.length-100)*z.length/p.length)
   assert.equal(s.x,expected);assert.equal(s.y,0);assert.equal(s.nelRevampBatch2Version,1);assert.equal(s.mapGeometryVersion,1);assert.equal(s.tuna,1234)
-  for(const key of ['cleared','found','opened','respawns','stamps','lessonDone','bossCleared','bossRespawn'])assert.deepEqual(s[key],before[key])
-  assert.deepEqual(s.stops[13].stamps,[0,1,2]);assert.equal(new Adventure(structuredClone(s)).s.x,expected)
+  for(const key of ['cleared','found','opened','respawns','lessonDone','bossCleared','bossRespawn'])assert.deepEqual(s[key],before[key])
+  assert.equal(s.stops[13].stamps,undefined);assert.equal(new Adventure(structuredClone(s)).s.x,expected)
  }
 })
 test('new games, protected home and prior pilot saves avoid unnecessary rescaling',()=>{

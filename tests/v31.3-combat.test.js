@@ -6,7 +6,7 @@ import {Adventure} from '../dist/js/core/game.js'
 import {stages,route,campaign,activeMapIds,last,lock,canRide,firstClear,stop} from '../dist/js/world/network.js'
 import {layout,dice} from '../dist/js/core/data.js'
 import {blankStop} from '../dist/js/world/journey.js'
-import {xpCost,xpGap,legacyXpCost,mobHP,bossHP,roundHP,roundDamage,pacing,stampXP,preparationXP} from '../dist/js/progression/balance.js'
+import {xpCost,xpGap,legacyXpCost,mobHP,bossHP,roundHP,roundDamage,pacing,preparationXP} from '../dist/js/progression/balance.js'
 import {nativeSpell,spell,skillTable,spBonus,recoveryInterval,values,ap,sp} from '../dist/js/progression/progression.js'
 const fresh=()=>new Adventure(null,()=>{},dice(71))
 const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url)))
@@ -55,7 +55,7 @@ test('exponential XP, increasing grinding time, calibrated map budget and round 
  for(const id of [...route,...campaign]){
   const z=stages[id],p=z.grindPlan;if(!p)continue
   assert.ok(z.mobHealth>0&&z.mobXP>0)
-  assert.ok(p.xp*(p.kills+(z.boss?8:0))+p.firstBonus+p.stamps>=p.budget)
+  assert.ok(p.xp*(p.kills+(z.boss?8:0))+p.firstBonus>=p.budget)
   assert.ok(p.firstBonus<=p.budget*.05)
   assert.equal(z.mobHealth,mobHP(z.level))
   if(z.boss)assert.equal(z.bossHealth,bossHP(z.level))
@@ -125,11 +125,10 @@ test('full campaign with repeatable defeats, safe stamps, level gates, and Rebor
  for(let i=0;i<all.length;i++){
   assert.equal(g.s.stage,all[i])
   const z=g.zone,next=stages[all[i+1]],end=next?.level??152
-  // Visit stamps through real loot handler; perform tutorials via their recorded action.
+  // Perform tutorials via their recorded action. Maps without combat
+  // level through the gate helper; completion is re-checked on the spot.
   if(z.lesson)g.s.lessonDone=true
-  for(const p of g.map.stamps){
-   Object.assign(g.player,{x:p.x,y:p.y,grounded:true});g.loot()
-  }
+  if(!z.mobs.length&&!z.boss){g.ensureLevel(end);g.completeNEL()}
   if(z.boss){
    while(!g.goal){patrolKill(g);assert.ok(++kills<100000)}
    g.addBoss()

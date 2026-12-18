@@ -25,7 +25,7 @@ export function runTraining(save,options){
   const g=new Adventure(s,()=>{},dice(92835))
   g.s.hp=g.maxHP;g.s.mp=g.maxMP
   Object.assign(g.player,{x:1400,y:0,dir:1,immune:config.duration+2,attack:0,grounded:true,vy:0})
-  g.map={...g.map,platforms:[],coins:[],stamps:[],chests:[]}
+  g.map={...g.map,platforms:[],coins:[],chests:[]}
   const source=g.enemies[0]
   g.enemies=Array.from({length:config.count},(_,i)=>({
     ...source,id:i,x:1495+(i%5)*25,anchor:1495+(i%5)*25,y:0,base:0,left:1450,right:1750,dir:-1,

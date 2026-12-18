@@ -331,15 +331,6 @@ export class Renderer{
     }
     for(const k of this.terrain.keys())if(k*chunk<low-2*chunk||k*chunk>high+chunk)this.terrain.delete(k)
     portals(this,g)
-    g.map.stamps.forEach(({x,y,name},i)=>{
-      if(!g.services||g.s.stamps.includes(i)||x<low-120||x>high+120)return
-      const cy=y-58+Math.sin(t*3+i)*5
-      aura(c,x,cy,65,'#ffdf63')
-      c.fillStyle='#8c3568';c.strokeStyle='#fff4af';c.lineWidth=5
-      c.beginPath();c.arc(x,cy,32,0,TAU);c.fill();c.stroke()
-      sprite(c,a.star,x,cy,48)
-      label(c,x,cy-44,name,18,'#fff6c4')
-    })
     g.map.chests.forEach(({x,y},i)=>{
       // The full glow, sparkle and shadow fit inside this conservative
       // margin, including the maximum camera shake. Skip off-screen effects.

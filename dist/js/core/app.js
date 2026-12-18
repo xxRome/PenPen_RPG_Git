@@ -402,9 +402,9 @@ function openMenu(kind,{autosave=true,notice=''}={}){
   }else if(kind==='down'){
     show('Time for a breather','<p>'+g.hero.name+' needs a rest. Return a little further back with full HP. You keep your upgrades, Tuna and quest progress.</p><div class="menu">'+action('revive','Revive the family',true)+'</div>'+saveButtons,true)
   }else if(kind==='arrival'){
-    show('Welcome to HarbourFront','<div class="team">'+heroes.map((h,i)=>'<img src="'+portrait(i)+'" alt="'+h.name+'">').join('')+'</div><h3>North East Line · Round '+compact(s.round)+'</h3><p>All three harbour stamps collected at Level 50 or above! Your route stays open. Enter the Circle Line via the HarbourFront CCL combat gate at HarbourFront. A new round resets all lines.</p><div class="menu">'+action('resume','Keep exploring',true)+action('map','Route map')+(g.canReborn?action('again','Reborn'):'')+'</div>')
+    show('Welcome to HarbourFront','<div class="team">'+heroes.map((h,i)=>'<img src="'+portrait(i)+'" alt="'+h.name+'">').join('')+'</div><h3>North East Line · Round '+compact(s.round)+'</h3><p>Level 50 reached at HarbourFront — North East Line complete! Your route stays open. Enter the Circle Line via the HarbourFront CCL combat gate at HarbourFront. A new round resets all lines.</p><div class="menu">'+action('resume','Keep exploring',true)+action('map','Route map')+(g.canReborn?action('again','Reborn'):'')+'</div>')
   }else if(kind==='again'){
-    show('Reborn · Begin round '+compact(s.round+1)+'?','<p>Restart the route at Punggol Coast with stronger monsters. Keep your level, supplies, Tuna, Pien and gear. Boss clears, stamps and travel progress reset.</p><div class="menu">'+action('resume','Keep exploring')+action('replay','Begin next round',true)+'</div>')
+    show('Reborn · Begin round '+compact(s.round+1)+'?','<p>Restart the route at Punggol Coast with stronger monsters. Keep your level, supplies, Tuna, Pien and gear. Boss clears and travel progress reset.</p><div class="menu">'+action('resume','Keep exploring')+action('replay','Begin next round',true)+'</div>')
   }else if(kind==='reset'){
     resetPage(0)
 

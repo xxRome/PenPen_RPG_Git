@@ -109,7 +109,6 @@ function area(code,bg,length,theme,options={}){
     const services=[['rest','Family Home',725],['gear','Enhancement Workshop',1050],['training','Training Grounds',2950],['board','Adventure Board',3300]]
     services.forEach(([service,name,x])=>zone.nodes.push({service,name,x,y:0}))
   }
-  if(zone.trail&&zone.objectiveXP!=null)zone.stampXP=Math.floor(zone.objectiveXP/3)
   return zone
 }
 function circleArea(record,dtl=false){
@@ -120,24 +119,24 @@ function circleArea(record,dtl=false){
     target:quota,population,mobHealth:hp,bossHealth,clearXP,platformRows:rows,styles,landmarks,
     difficulty:2+level/10,mobs:record.skins??species.map((_,i)=>bg+(i+1)),
     guardian:record.safeHub?null:record.guardian??bg+'5',boss:record.boss,town:!!record.town,
-    ...(record.safeHub?{safeHub:true,trail:landmarks,objectiveXP:xpGap(level,milestone),clearXP:0}: {})})
+    ...(record.safeHub?{safeHub:true,clearXP:0}: {})})
 }
 // The first fourteen IDs belong to v15 saves. Append maps without reordering them.
 export const stages=[
-  area('NE14','hougang',5340,'street',{home:true,town:true,trail:['Homecoming','Family supplies','Training courtyard'],objectiveXP:xpGap(10,12)}),
+  area('NE14','hougang',5340,'street',{home:true,town:true}),
   area('','central',4250,'market',{local:true}),
   area('NE16','sengkang',5760,'walkway'),
   area('NE17','punggol',4970,'water'),
-  area('NE12','serangoon',3140,'mall',{trail:['Junction shops','Station plaza','Transfer walk'],objectiveXP:xpGap(16,19)}),
-  area('NE7','little',3220,'bazaar',{trail:['Market lane','Heritage walk','Jasmine terrace'],objectiveXP:xpGap(24,28)}),
-  area('NE6','dhoby',3870,'plaza',{trail:['Plaza','Park walk','Transfer terrace'],objectiveXP:xpGap(28,32)}),
+  area('NE12','serangoon',3140,'mall',{}),
+  area('NE7','little',3220,'bazaar',{}),
+  area('NE6','dhoby',3870,'plaza',{}),
   area('NE5','quay',4700,'river'),
   area('NE15','buangkok',3650,'kampong'),
   area('NE18','coast',4480,'digital'),
   area('NE9','boonkeng',4350,'riverside'),
-  area('NE4','chinatown',3560,'heritage',{trail:['Lantern lane','Market square','Shophouse roofs'],objectiveXP:xpGap(38,42)}),
-  area('NE3','outram',3640,'park',{trail:['Heritage steps','Hill garden','College walk'],objectiveXP:600,combat:true}),
-  area('NE1','harbour',3290,'harbour',{trail:['Cable cars','Cruise deck','VivoCity'],objectiveXP:300}),
+  area('NE4','chinatown',3560,'heritage',{}),
+  area('NE3','outram',3640,'park',{combat:true}),
+  area('NE1','harbour',3290,'harbour',{}),
  ]
 // Sparse IDs are deliberate: never recycle a retired station or save key.
 for(const record of circleAreas)stages[record.id]=circleArea(record)
@@ -191,18 +190,13 @@ for(const id of [...route,...campaign]){
   z.bossHealth=z.boss?bossHP(z.level):0
   z.completionLevel=end
   if(combat){
-    const plan=mapRewards(z.level,end,!!z.boss,z.trail?0.15:0)
+    const plan=mapRewards(z.level,end,!!z.boss)
     z.mobXP=plan.xp;z.clearXP=plan.firstBonus;z.grindPlan=plan
     if(z.boss){
       z.target=['coast','punggol','sengkang','buangkok'].includes(z.bg)?Math.ceil(plan.quota/2):plan.quota
       if(z.target!==plan.quota)z.grindPlan={...plan,quota:z.target}
     }
-    if(z.trail)z.objectiveXP=plan.stamps
-  }else if(z.trail){
-    z.objectiveXP=xpGap(z.level,end)
-    z.clearXP=0
   }
-  if(z.trail)z.stampXP=Math.floor(z.objectiveXP/3)
 }
 // NE14 has two playable areas. Only the link between them uses a bus.
 export const isBus=(id,step)=>id===home&&step===1||id===local&&step===-1
@@ -236,7 +230,6 @@ export function lock(s,step){
       const prev=stages[campaign[pos-1]]
       if(s.stage!==prev.id)return 'Enter via '+prev.name
       if(prev.boss&&!firstClear(s))return 'Defeat '+prev.boss
-      if(prev.safeHub&&s.stamps.length<3)return 'Collect all 3 Tampines stamps'
     }
     if(pos>0&&!campaign.slice(0,pos).every(i=>stages[i].boss?firstClear(stop(s,i)):!!stop(s,i)))return 'Complete earlier campaign maps'
     return s.level<to.level?'Requires Lv. '+to.level:''
@@ -244,7 +237,6 @@ export function lock(s,step){
   if(stop(s,id))return ''
   if(from.campaign)return 'Return via HarbourFront'
   if(step===1&&from.boss&&!firstClear(s))return 'Defeat '+from.boss
-  if(step===1&&from.trail&&from.objectiveXP!=null&&s.stamps.length<3&&from.home)return 'Complete homecoming'
   return s.level<to.level?'Requires Lv. '+to.level:''
 }
 export function canRide(s,id){

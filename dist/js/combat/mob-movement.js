@@ -9,7 +9,7 @@ export function mobTerritory(map,zone,spot){
   let left=ledge.x+14,right=ledge.x+ledge.w-14
   if(zone.town){
     left=ledge.x+30;right=ledge.x+ledge.w-30
-    for(const pt of [...(zone.nodes??[]),...map.stamps,...map.chests]){
+    for(const pt of [...(zone.nodes??[]),...map.chests]){
       if(pt.y!==spot.y||pt.x<ledge.x||pt.x>ledge.x+ledge.w)continue
       if(pt.x<spot.x)left=Math.max(left,pt.x+165)
       else right=Math.min(right,pt.x-165)

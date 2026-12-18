@@ -1,16 +1,15 @@
 import {legacyCircleIds,activeSector,nextSector} from './circle.js'
-import {compact} from '../core/numbers.js'
-import {bossDelay,bossHP,stampXP,roundHP} from '../progression/balance.js'
+import {bossDelay,bossHP,roundHP} from '../progression/balance.js'
 import {stages,orientation,home,coast,stop,neighbor,last,local,firstClear,homeDiscovered,lock,circleStarted} from './network.js'
 
 export function blankStop(){
-  return {respawns:{},killCount:0,cleared:[],found:[],opened:[],stamps:[],lessonDone:false,bossHP:null,bossCleared:false,bossRespawn:0}
+  return {respawns:{},killCount:0,cleared:[],found:[],opened:[],lessonDone:false,bossHP:null,bossCleared:false,bossRespawn:0}
 }
 function ids(values){
   return [...new Set(Array.isArray(values)?values.filter(n=>Number.isSafeInteger(n)&&n>=0):[])]
 }
 export function snapshot(s,id=s.stage,legacy=false){
-  const {cleared,found,opened,stamps,bossHP,lessonDone}=s
+  const {cleared,found,opened,bossHP,lessonDone}=s
   const respawns={}
   for(const [k,v] of Object.entries(s.respawns||{})){
     if(/^\d{1,4}$/.test(k)&&Number.isFinite(v)&&v>0)respawns[k]=Math.min(30,v)
@@ -20,7 +19,7 @@ export function snapshot(s,id=s.stage,legacy=false){
   const clearedBoss=hasBoss&&firstClear(s)
   const remaining=hasBoss&&clearedBoss?(legacy&&s.bossHP===0?bossDelay(zone):
     Math.max(0,Math.min(bossDelay(zone),Number(s.bossRespawn)||0))):0
-  return {bossCleared:clearedBoss,bossRespawn:remaining,respawns,killCount:Math.min(zone?.target??0,Math.max(ids(cleared).length,Number.isSafeInteger(s.killCount)?s.killCount:0)),cleared:ids(cleared),found:ids(found),opened:ids(opened),stamps:ids(stamps).filter(i=>i<3),
+  return {bossCleared:clearedBoss,bossRespawn:remaining,respawns,killCount:Math.min(zone?.target??0,Math.max(ids(cleared).length,Number.isSafeInteger(s.killCount)?s.killCount:0)),cleared:ids(cleared),found:ids(found),opened:ids(opened),
     bossHP:hasBoss&&Number.isFinite(bossHP)&&bossHP>0&&!remaining?bossHP:null,lessonDone:lessonDone===true}
 }
 export function newJourney(){
@@ -54,7 +53,7 @@ export function restoreCampaign(s){
   const archive={}
   for(const id of legacyCircleIds){
     if(s.stage===id){
-      const fields=['respawns','cleared','found','opened','stamps','lessonDone','bossHP','bossCleared','bossRespawn','x','y','line']
+      const fields=['respawns','cleared','found','opened','lessonDone','bossHP','bossCleared','bossRespawn','x','y','line']
       archive[id]=Object.fromEntries(fields.filter(k=>Object.hasOwn(s,k)).map(k=>[k,s[k]]))
     }else if(s.stops?.[id])archive[id]=s.stops[id]
     if(s.stops)delete s.stops[id]
@@ -64,7 +63,6 @@ export function restoreCampaign(s){
   if(legacyCircleIds.includes(s.stage)){
     const id=s.finished||s.stops?.[last]?last:s.stops?.[home]?home:coast
     Object.assign(s,blankStop(),s.stops?.[id]??{},{stage:id,x:405,y:0,line:'NE'})
-    if(id===last&&s.finished)s.stamps=[0,1,2]
     if(s.stops)delete s.stops[id]
   }
   s.campaignVersion=1
@@ -89,7 +87,7 @@ export function restoreJourney(s){
     const current=restoreStop(s,s.stage,old,s)
     Object.assign(s,current,{stops:records})
   }
-  // Keep existing IDs, visits, loot, boss clears and stamp records. Old
+  // Keep existing IDs, visits, loot, boss clears. Old
   // orientation flags no longer grant travel permission. Old home saves
   // remain at home, but can take the left route to the new starting map.
   if(old){
@@ -104,7 +102,8 @@ export function restoreJourney(s){
   }
   s.returned=homeDiscovered(s)
   s.orientation=orientation.filter(id=>firstClear(stop(s,id))).length
-  s.finished=!!(stop(s,last)?.stamps?.length===3&&(s.level>=50||old&&s.finished||s.finished))
+  s.finished=!!s.finished
+  delete s.stamps
   if(s.layoutVersion!==2){
     s.x=Math.round(s.x*.75)
     s.y=0
@@ -182,10 +181,9 @@ export function nextObjective(g){
     if(z.lesson&&!s.lessonDone)return z.lesson[1]
     return g.goal?'Defeat Boss: '+z.boss:'Defeat mobs at '+z.name
   }
-  if(z.trail&&g.services&&s.stamps.length<3)return z.home?'Homecoming · Collect 3 stamps':'Collect stamps'
   if(s.stage===last){
     if(s.level<50)return 'Reach Lv. 50'
-    if(!s.finished)return 'Collect harbour stamps'
+    if(!s.finished)return 'Complete the NEL'
     return circleStarted(s)?'Explore Circle Line':'CCL · HarbourFront combat district'
   }
   if(z.campaign)return z.right!=null?'Right · '+stages[z.right].name+(lock(s,1)?' · '+lock(s,1):''):s.level>=z.milestone?z.dtl?'Downtown Line complete':'Sector '+activeSector+' complete'+(nextSector?' · Sector '+nextSector.sector+' coming later':''):'Reach Lv. '+z.milestone
@@ -204,9 +202,8 @@ export function directions(g){
     const lesson=z.lesson&&!s.lessonDone?z.lesson[2]+' ':''
     return lesson+'Defeat '+z.target+' locals (respawns count), then challenge '+z.boss+'. '+(z.campaign?'Meet the next station level.':'Reach Lv. '+stages[z.right].level+' to proceed.')+' You can return to visited stops.'
   }
-  if(z.home)return 'Welcome home. Rest for free at Family Home; visit the workshop, training grounds, shops and Adventure Board. Collect three homecoming stamps, then take the bus right to Hougang Central.'
-  if(z.trail&&s.stamps.length<3&&g.services)return 'Collect three landmark stamps for '+compact(stampXP(z,0))+' XP each (last stamp may differ by 1). '+(z.boss?'The first boss clear remains recorded.':'')+timer
-  if(s.stage===last)return 'Complete all three harbour stamps at Lv. 50 to unlock the HarbourFront CCL combat district. '+(s.finished?'NEL complete.':'')
+  if(z.home)return 'Welcome home. Rest for free at Family Home; visit the workshop, training grounds, shops and Adventure Board. Take the bus right to Hougang Central.'
+  if(s.stage===last)return 'Reach Lv. 50 to complete the NEL and unlock the HarbourFront CCL combat district. '+(s.finished?'NEL complete.':'')
   if(z.campaign)return nextObjective(g)+'. First-clear EXP is awarded once; return to visited maps.'+timer
   if(z.circle||s.line==='CC')return 'Visit eligible Circle Line stations and defeat bosses. Return to any visited stop.'+timer
   return nextObjective(g)+'. Interact at the right gate. Return left or select a visited stop.'+timer
@@ -223,10 +220,6 @@ export function direction(g){
       if(chest)return Math.sign(chest.x-p.x)
     }
     return z.outbound
-  }
-  if(z.trail&&g.services&&s.stamps.length<3){
-    const next=g.map.stamps.find((_,i)=>!s.stamps.includes(i))
-    if(next)return Math.sign(next.x-p.x)
   }
   if(s.stage===last&&!circleStarted(s)&&s.finished){
     const gate=z.exits.find(e=>e.code==='CC29')

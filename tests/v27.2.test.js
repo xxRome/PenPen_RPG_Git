@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
 import {Adventure} from '../dist/js/core/game.js'
 import {stages,route,home,coast,last,indexOf,lock,canRide,firstClear,stop,neighbor} from '../dist/js/world/network.js'
-import {xpCost,mobXP,mobHP,bossHP,xpGap,stampXP,oldXpCost} from '../dist/js/progression/balance.js'
+import {xpCost,mobXP,mobHP,bossHP,xpGap,oldXpCost} from '../dist/js/progression/balance.js'
 import {layout,locals,dice} from '../dist/js/core/data.js'
 import {blankStop} from '../dist/js/world/journey.js'
 import {runTraining,trainingSettings} from '../dist/js/world/home.js'
@@ -230,14 +230,6 @@ test.skip('CCL boss respawns after eight minutes, without repeating first clear'
   const b=c.enemies.find(m=>m.boss&&m.hp>0)
   assert.ok(b);kill(c,b)
   assert.equal(c.s.pien,p+1)
-})
-test('hub stamps are one-time rewards, no duplicate XP after reload',()=>{
-  const g=make(),s=copy(g.s)
-  Object.assign(s,blankStop(),{stage:home,level:10,stops:{[coast]:blankStop()}})
-  const h=new Adventure(s)
-  stamps(h);assert.equal(h.s.level,12);assert.equal(h.s.xp,155)
-  stamps(h);assert.equal(h.s.xp,155)
-  const r=new Adventure(copy(h.s));stamps(r);assert.equal(r.s.level,12);assert.equal(r.s.xp,155)
 })
 test('Reborn resets boss and map flags but preserves character progression',()=>{
   const g=make();g.ensureLevel(152)

@@ -15,7 +15,7 @@ import {mobTerritory,walkMob,initRoaming} from '../combat/mob-movement.js'
 import {DAMAGE_LIFETIME} from '../combat/damage-text.js'
 import {contact,visualTier,stepEffects} from '../combat/skill-effects.js'
 import {compact} from './numbers.js'
-import {xpCost,mobXP,mobHP,bossHP,bossDelay,stampXP,roundHP,roundDamage,preparationXP} from '../progression/balance.js'
+import {xpCost,mobXP,mobHP,bossHP,bossDelay,roundHP,roundDamage,preparationXP} from '../progression/balance.js'
 import {moveSkill,dash} from '../combat/motion.js'
 import {launchShot,updateShots} from '../combat/projectiles.js'
 import {title,tiers} from '../progression/classes.js'
@@ -103,7 +103,6 @@ export class Adventure {
     if(this.zone.lesson&&!this.s.lessonDone||this.node?.shop)return ''
     if(this.zone.bg==='downtown'&&this.unlocked&&this.s.level>=108&&this.s.level<120)return 'DTL preparation · Lv'+this.s.level+' / 120'
     if(this.zone.boss&&!this.unlocked)return this.goal?'':this.s.killCount+' / '+this.zone.target
-    if(this.zone.trail&&this.services&&this.s.stamps.length<3)return this.s.stamps.length+' / 3'
     return this.s.bossRespawn>0?'Boss returns '+Math.ceil(this.s.bossRespawn)+'s':''
   }
   lesson(kind){
@@ -125,7 +124,7 @@ export class Adventure {
   }
   completeNEL(){
     const s=this.s
-    if(s.finished||s.stage!==last||s.level<50||s.stamps.length!==3)return
+    if(s.finished||s.stage!==last||s.level<50)return
     s.finished=true
     this.cue('North East Line complete! CCL: HarbourFront combat district unlocked.')
     this.emit('won');this.emit('save')
@@ -515,19 +514,6 @@ export class Adventure {
       this.burst(c.x,c.y-33,'#ffd23c',25);this.cue('Treasure!  +20 Tuna  ·  +1 teh (MP)')
       this.emit('level');this.emit('save')
     })
-    this.map.stamps.forEach(({x,y,name},i)=>{
-      if(!this.services||s.stamps.includes(i)||Math.abs(p.x-x)>65||Math.abs(p.y-y)>65)return
-      s.stamps.push(i)
-      s.tuna+=10
-      this.float(x,y-108,'+10 Tuna','#ffeb65',19)
-      const earned=stampXP(this.zone,i)
-      this.xp(earned)
-      if(!this.zone.mobs.length&&s.stamps.length===3&&s.round===1)this.ensureLevel(this.zone.completionLevel)
-      this.burst(x,y-42,'#ffbe43',25)
-      this.cue(name+' · +'+earned+' XP')
-      this.completeNEL()
-      this.emit('save')
-    })
   }
   goHome(){
     if(this.status!=='play')return
@@ -581,7 +567,7 @@ export class Adventure {
     this.completeNEL()
     if(!prior&&this.canReborn)this.emit('rebornReady')
     if(step!==null)this.player.dir=x>dest.length/2?-1:1
-    this.cue(returned?'Welcome home! Explore the village and collect homecoming stamps.':this.zone.area+' · '+this.objective)
+    this.cue(returned?'Welcome home! Explore the village.':this.zone.area+' · '+this.objective)
     this.emit('level');this.emit('save')
     return true
   }

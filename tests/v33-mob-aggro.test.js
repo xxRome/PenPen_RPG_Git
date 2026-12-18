@@ -54,7 +54,7 @@ test('all active map spawn territories include original spawn and stay on safe p
       if(spot.y<0){
         const ledge=map.platforms.find(a=>a.y===spot.y&&spot.x>=a.x&&spot.x<=a.x+a.w)
         assert.ok(ledge&&t.left>=ledge.x&&t.right<=ledge.x+ledge.w,zone.name)
-        if(zone.town)for(const pt of [...(zone.nodes??[]),...map.stamps,...map.chests]){
+        if(zone.town)for(const pt of [...(zone.nodes??[]),...map.chests]){
           if(pt.y===spot.y&&pt.x>=ledge.x&&pt.x<=ledge.x+ledge.w){
             assert.ok(pt.x+165<=t.left+1e-8||pt.x-165>=t.right-1e-8,`${zone.name}: protected corridor`)
           }

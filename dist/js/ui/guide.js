@@ -10,12 +10,12 @@ const action=(key,label)=>'<button class="buy" data-do="'+key+'">'+label+'</butt
 
 function stationRow(g,id,cc){
   const s=g.s,z=stages[id],data=stop(s,id),here=s.stage===id
-  const done=data&&(!z.boss||firstClear(data))&&(!z.trail||data.stamps.length===3)
+  const done=data&&(!z.boss||firstClear(data))
   const state=here?'Here':done?'Cleared':data?'Visited':'Undiscovered'
   const via=cc?circleSkips[ccCode(z)]||[]:skipped(id)
   const ride=canRide(s,id)
   const desc=z.home?'Home & services':z.boss?'Combat':z.town?(z.mobs.length?'Market patrols':'Safe hub'):'Combat'
-  const detail=z.trail?' · '+(data?.stamps.length||0)+'/3 stamps':''
+  const detail=''
   return '<div class="stationRow '+(here?'here':data?'visited':'')+'">'+
     '<i class="pin"></i><img src="'+artPath.thumbnail(z.bg)+'" alt="" loading="lazy">'+
     '<div><strong>'+z.name+'</strong> '+codes(z)+'<small>Lv. '+z.level+' · '+desc+detail+'</small></div>'+
@@ -40,12 +40,11 @@ export function routePanel(g,line=g.s.line){
   const board=list.map(id=>stationRow(g,id,cc)).join('')
   const tab=(id,name)=>'<button data-do="line:'+id+'" aria-pressed="'+(line===id)+'"><i></i>'+name+'</button>'
   const selector='<div class="lineTabs">'+tab('NE','North East Line')+tab('CC','Circle Line')+tab('DT','Downtown Line')+'</div>'
-  const help=dt?'Lv120–152 · Enter via Downtown after its boss first clear. Tampines is a safe hub; collect its three stamps before continuing.':cc?(!s.finished&&!circleStarted(s)?'Complete the NEL at HarbourFront (Lv. 50) to unlock the HarbourFront combat district.':(activeSector===1?'Sector 1':'Sectors 1–'+activeSector)+' · Lv50–'+campaignEndLevel+'. Follow the clockwise campaign; Keppel is a campaign detour. Clear each boss and meet the next level gate. Express travel is restricted to visited stops.'):
+  const help=dt?'Lv120–152 · Enter via Downtown after its boss first clear. Tampines is a safe hub; meet the next level gate to continue.':cc?(!s.finished&&!circleStarted(s)?'Complete the NEL at HarbourFront (Lv. 50) to unlock the HarbourFront combat district.':(activeSector===1?'Sector 1':'Sectors 1–'+activeSector)+' · Lv50–'+campaignEndLevel+'. Follow the clockwise campaign; Keppel is a campaign detour. Clear each boss and meet the next level gate. Express travel is restricted to visited stops.'):
     (!homeDiscovered(s)?'Start at Punggol Coast and travel right. Reach home to unlock express travel.':'Set a visited stop, then interact at a portal. New stops require the listed level and first boss clear.')
   const progress=s.finished?'NEL complete':homeDiscovered(s)?'Home unlocked · NEL journey':'Journey home · '+s.orientation+' / 4'
   const names=z.mobs.map(k=>streetMobs[k]||locals[k])
   const mobs=z.mobs.map((k,i)=>'<img src="'+artPath.enemy(k)+'" alt="'+names[i]+'" title="'+names[i]+'">').join('')
-  const places=z.trail?.map((v,i)=>(s.stamps.includes(i)?'✓ ':'○ ')+v).join('  ·  ')
   const transfers=z.nodes.filter(n=>n.code&&!n.terminal&&n.dest==null).map(n=>'<span>'+chip(n.code)+n.name+(n.terminal?'':' · Lv. '+n.level)+'</span>').join('')
   const tabs='<div class="hubLinks">'+z.exits.map(e=>exit(g,e)).join('')+
     z.nodes.filter(n=>n.shop||n.service).map(n=>'<span>'+n.name+'<small>'+({hp:'Food',mp:'Drinks',weapon:'Weapons',clothing:'Tops, bottoms, hats, gloves, shoes and belts',rest:'Free recovery',gear:'Enhance equipment',training:'Training & DPS',board:'Optional contracts'})[n.shop||n.service]+(g.services?' · Street level':' · Lv. '+z.level)+'</small></span>').join('')+'</div>'
@@ -54,7 +53,7 @@ export function routePanel(g,line=g.s.line){
   return selector+'<div class="nelGrid"><div class="stationInfo">'+
     '<div class="postcard"><img src="'+artPath.panorama(z.bg)+'" alt=""><strong>'+codes(z)+z.area+'</strong></div>'+
     '<p class="mission">'+progress+'</p><p>'+directions(g)+'</p>'+tabs+
-    (places?'<p class="fine">'+places+'</p>':'')+(z.landmarks?'<p class="fine">Landmarks · '+z.landmarks.join(' · ')+'</p>':'')+foes+
+    (z.landmarks?'<p class="fine">Landmarks · '+z.landmarks.join(' · ')+'</p>':'')+foes+
     '<p class="fine">Treasure · '+s.opened.length+' / '+g.map.chests.length+'</p>'+
     (z.terminal?'<p class="fine">'+z.terminal+' · Terminus</p>':'')+
     (transfers?'<h3>Other lines · Coming later</h3><div class="futureLines">'+transfers+'</div>':'')+
