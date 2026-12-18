@@ -1,0 +1,20 @@
+[
+  {
+    "path": "assets/sprites/pengy.webp",
+    "format": "WEBP",
+    "width": 510,
+    "height": 408,
+    "bytes": 43550,
+    "sha256": "d41f4e9970787b3ab638dec4c89bfbf3fc66eb07f4f95845dd00f79f12f62cf1",
+    "source": "Exact embedded v9 data URI"
+  },
+  {
+    "path": "assets/materials/penthouse-ultimate.webp",
+    "format": "WEBP",
+    "width": 1186,
+    "height": 616,
+    "bytes": 135916,
+    "sha256": "8020ff0d3790f7405e68f170dc64932d50ed3e3e02d7f84f80204520b578858c",
+    "source": "Exact embedded v9 data URI"
+  }
+]

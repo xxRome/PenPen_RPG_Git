@@ -1,0 +1,121 @@
+export const keys = ['Z', 'X', 'V', 'B', 'A', 'S', 'D', 'C'],
+  slots = [6, 0, 1, 2, 3, 4, 5, 7],
+  names = ['Flipper Assault', 'Tidal Palm', 'Yokozuna’s Judgment', 'Seismic Undertow', 'Sumo Spirit', 'Unshakable Stance', 'Leviathan Sovereignty', 'Tidal Rush'],
+  unlocks = [1, 10, 20, 20, 20, 30, 60, 10],
+  tiers = [[1, 10, 20, 30, 60, 100, 150], [10, 20, 30, 60, 100, 150], [20, 30, 60, 100, 150], [20, 30, 60, 100, 150], [20, 30, 60, 100, 150], [30, 60, 100, 150], [60, 80, 100, 150], [10, 30, 60, 100, 150]];
+export function comboSpec(i, stage, q, level) {
+  const n = count(i, level),
+    w = [[.75, .90, 1.05, 1.30], [.90, 1, 1.10, 1.22], [.80, 1, 1.20]][i].slice(0, n),
+    r = [[.82, .94, 1.04, 1.2], [.9, 1, 1.1, 1.24], [.82, 1.12, 1.06]][i].slice(0, n);
+  const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  return {
+    power: q.power * w[stage] / mean(w),
+    recovery: q.recovery * r[stage] / mean(r),
+    lines: [[1, 1, 1, 2], [2, 3, 4, 5], [2, 6, 3]][i][stage]
+  };
+}
+export function splitPhases(n, weights, times) {
+  // Allocate at least one actual line per phase, then divide each phase's budget.
+  const counts = weights.map(() => 1);
+  for (let j = weights.length; j < n; j++) {
+    let best = 0;
+    for (let k = 1; k < weights.length; k++) if (weights[k] / counts[k] > weights[best] / counts[best]) best = k;
+    counts[best]++;
+  }
+  let arr = [];
+  counts.forEach((v, i) => {
+    for (let j = 0; j < v; j++) arr.push({
+      u: times[i] + j * (i < times.length - 1 ? Math.min(.05, (times[i + 1] - times[i]) / (v + 1)) : .025),
+      w: weights[i] / v
+    });
+  });
+  return arr;
+}
+export const getTier = (i, level) => Math.max(0, tiers[i].filter(v => v <= level).length - 1),
+  count = (i, level) => i === 0 ? level >= 20 ? 4 : level >= 10 ? 3 : 2 : i === 1 ? level >= 60 ? 4 : level >= 30 ? 3 : 2 : i === 2 ? 3 : 1;
+export function revisedSkill(h, s, stage) {
+  const i = slots.indexOf(h.slot),
+    level = s.level;
+  if (i === 4 || i === 5) return {
+    ...h,
+    note: (h.move.note || '') + ' ' + h.note
+  };
+  const steps = s.id === 6 ? count(i, level) : [3, 1, 3, 1, 1, 1, 1][i];
+  function spec(j) {
+    let {
+      power,
+      recovery,
+      lines,
+      weights,
+      weightSum,
+      baseInterval,
+      cooldown
+    } = h;
+    if (s.id === 6) {
+      if (i < 3) {
+        const q = comboSpec(i, j, h, level);
+        baseInterval *= q.recovery / recovery;
+        ({
+          power,
+          recovery,
+          lines
+        } = q);
+        weights = Array(lines).fill(1);
+        if (i === 2 && j === 2) weights[2] = 2;
+      } else {
+        lines = i === 3 ? 4 + getTier(i, level) : [5, 7, 9, 12][getTier(i, level)];
+        recovery = Math.max(recovery, i === 3 ? 1.08 : 1.65);
+        baseInterval = Math.max(baseInterval, i === 3 ? 1.08 : 1.65);
+        weights = splitPhases(lines, i === 3 ? [.4, .2, .15, .25] : [.1, .15, .45, .2, .1], Array(lines).fill(0)).map(q => q.w);
+      }
+      weightSum = weights.reduce((a, b) => a + b, 0);
+    } else {
+      const factor = i === 0 ? [.79, .96, 1.25][j] : i === 2 ? [.78, .98, 1.24][j] : 1;
+      power *= factor;
+      recovery *= factor;
+      baseInterval *= factor;
+      if (i === 3) {
+        cooldown = 3;
+        recovery = Math.max(.85, recovery);
+        baseInterval = Math.max(.85, baseInterval);
+      }
+      if (i === 6) baseInterval = recovery = 2.35;
+    }
+    // For distance-dependent waves the latest possible line is at 96%.
+    const first = s.id === 5 ? lines === 1 ? .82 : i === 0 ? .28 : i === 2 && j === 2 ? .43 : i === 3 ? .33 : i === 6 ? .24 : .21 : i === 1 ? .16 : i === 3 ? .43 : i === 6 ? .26 : lines === 1 ? .43 : .29;
+    const last = s.id === 5 ? .94 : i === 1 ? .96 : i === 3 ? .87 : i === 6 ? .88 : .84;
+    const delay = first * recovery,
+      tick = lines > 1 ? (last - first) * recovery / (lines - 1) : 0;
+    const minPercent = power * Math.min(...weights) / weightSum,
+      maxPercent = power * Math.max(...weights) / weightSum;
+    return {
+      ...h,
+      delay,
+      tick,
+      minPercent,
+      maxPercent,
+      power,
+      recovery,
+      lines,
+      weights,
+      weightSum,
+      baseInterval,
+      baseDelay: baseInterval,
+      step: j + 1,
+      cooldown: i === 0 ? recovery : cooldown,
+      percent: power / lines
+    };
+  }
+  const comboSteps = Array.from({
+      length: steps
+    }, (_, j) => spec(j)),
+    out = comboSteps[stage] || comboSteps[0];
+  return steps > 1 ? {
+    ...out,
+    combo: {
+      steps,
+      range: h.range
+    },
+    comboSteps
+  } : out;
+}

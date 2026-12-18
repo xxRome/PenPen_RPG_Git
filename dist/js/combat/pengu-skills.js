@@ -1,0 +1,1683 @@
+import { nativeSpell } from '../progression/progression.js';
+import { mobility } from '../progression/classes.js';
+import { sweep, land, scene as viewportScene } from './skill-motion.js';
+const Image = globalThis.Image ?? class {};
+import { clamp } from '../core/data.js';
+import { displaceMob } from './mob-movement.js';
+import { comboSpec, splitPhases, slots, names, unlocks, count, getTier } from './revised-config.js';
+// Original iteration 6 atlases and water materials shared between encounters.
+const PI = Math.PI,
+  TAU = 2 * PI,
+  lerp = (a, b, t) => a + (b - a) * t,
+  sat = t => clamp(t, 0, 1),
+  ease = t => {
+    t = sat(t);
+    return t * t * (3 - 2 * t);
+  },
+  out = t => 1 - (1 - sat(t)) ** 3,
+  rnd = (i, s = 1) => {
+    let n = Math.sin(i * 127.1 + s * 311.7) * 43758.5453;
+    return n - Math.floor(n);
+  },
+  rom = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+const stageNames = [['Crushing Slap', 'Riptide Sweep', 'Body Breaker', 'Tidal Breaker'], ['Breaking Palm', 'Twin Current', 'Tsunami Palm', 'Grand Tidal Breaker'], ['Crushing Palm', 'Hundred Palms', 'Yokozuna’s Judgment']];
+const SCENE_ART = [new URL('../../assets/skills/pengu/scenery/ultimate-lv60.webp', import.meta.url).href, new URL('../../assets/skills/pengu/scenery/ultimate-lv80.webp', import.meta.url).href, new URL('../../assets/skills/pengu/scenery/ultimate-lv100.webp', import.meta.url).href, new URL('../../assets/skills/pengu/scenery/ultimate-lv150.webp', import.meta.url).href].map(src => {
+  const i = new Image();
+  i.src = src;
+  return i;
+});
+const TUNA_ART = new Image();
+TUNA_ART.src = new URL('../../assets/skills/pengu/materials/tuna.webp', import.meta.url).href;
+const WATER_ART = {
+  "wave": {
+    "w": 512,
+    "h": 400,
+    "n": 12,
+    "cols": 4,
+    "src": new URL('../../assets/skills/pengu/materials/wave.webp', import.meta.url).href
+  },
+  "geyser": {
+    "w": 384,
+    "h": 320,
+    "n": 8,
+    "cols": 4,
+    "src": new URL('../../assets/skills/pengu/materials/geyser.webp', import.meta.url).href
+  },
+  "flipper": {
+    "w": 384,
+    "h": 320,
+    "n": 8,
+    "cols": 4,
+    "src": new URL('../../assets/skills/pengu/materials/flipper.webp', import.meta.url).href
+  },
+  "wake": {
+    "w": 384,
+    "h": 320,
+    "n": 8,
+    "cols": 4,
+    "src": new URL('../../assets/skills/pengu/materials/wake.webp', import.meta.url).href
+  },
+  "crown": {
+    "w": 384,
+    "h": 320,
+    "n": 8,
+    "cols": 4,
+    "src": new URL('../../assets/skills/pengu/materials/crown.webp', import.meta.url).href
+  },
+  "impact": {
+    "w": 384,
+    "h": 320,
+    "n": 8,
+    "cols": 4,
+    "src": new URL('../../assets/skills/pengu/materials/impact.webp', import.meta.url).href
+  }
+};
+Object.assign(WATER_ART, {
+  "slap": {
+    "w": 448,
+    "h": 256,
+    "n": 8,
+    "cols": 4,
+    "src": new URL('../../assets/skills/pengu/materials/slap.webp', import.meta.url).href
+  },
+  "sweep": {
+    "w": 448,
+    "h": 256,
+    "n": 8,
+    "cols": 4,
+    "src": new URL('../../assets/skills/pengu/materials/sweep.webp', import.meta.url).href
+  },
+  "cone": {
+    "w": 512,
+    "h": 320,
+    "n": 8,
+    "cols": 4,
+    "src": new URL('../../assets/skills/pengu/materials/cone.webp', import.meta.url).href
+  }
+});
+for (const a of Object.values(WATER_ART)) {
+  a.img = new Image();
+  a.img.src = a.src;
+  delete a.src;
+}
+const front = new Image();
+front.src = new URL('../../assets/characters/portraits/pengu-front.webp', import.meta.url).href;
+const blendCanvas = new Map();
+export function penguController(g) {
+  const s = g.s,
+    player = g.player,
+    G = 0,
+    WORLD = g.zone.length,
+    plats = () => g.map.platforms;
+  let level = s.level,
+    t = g.time,
+    cam = 0,
+    W = 1348,
+    H = 758,
+    top = -621,
+    ctx,
+    action = null;
+  let combo = Array.from({
+      length: 3
+    }, () => ({
+      stage: 0,
+      expires: -1
+    })),
+    momentum = 0,
+    lastMom = -Infinity,
+    spirit = 0,
+    fx = [],
+    particles = [],
+    seed = 0,
+    serial = 0;
+  const cue = str => g.cue(str);
+  const eligible = m => m.hp > 0 && !m.reserved;
+  function native(i) {
+    return i === 7 ? mobility(s) : nativeSpell(s, slots[i]);
+  }
+  const SURF_MAX = 5,
+    SURF_WAKE = .55;
+  const surfSpeed = q => q.distance * 1.55;
+  function endSurf(f, reason) {
+    if (!f || f.i !== 7 || f.ended != null) return;
+    f.ended = t;
+    f.dur = Math.max(.001, t - f.start);
+    f.life = f.dur + SURF_WAKE;
+    f.dest = player.x;
+    f.endY = player.y;
+    f.endDir = player.dir;
+    action = null;
+    s.motionCD = f.cooldown;
+    g.emit('save');
+  }
+  function activeBuff(j) {
+    return s.boosts[j] > 0;
+  }
+  function gain(n) {
+    momentum = Math.min(5, momentum + n);
+    lastMom = t;
+    if (activeBuff(0) && ++spirit === 3) {
+      momentum = Math.min(5, momentum + 1);
+      spirit = 0;
+    }
+  }
+  function hitTargets(i, q) {
+    let a = g.enemies.filter(eligible).filter(m => Math.hypot(m.x - player.x, m.y - player.y) <= q.range && (i > 2 || (m.x - player.x) * player.dir >= -28));
+    a.sort((a, b) => (i === 2 ? Number(!!b.boss) - Number(!!a.boss) : 0) || Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y) || a.id - b.id);
+    return a.slice(0, q.targets);
+  }
+  function schedule(at, fn) {
+    g.events.push({
+      kind: 'pengu',
+      at,
+      fn: () => {
+        t = g.time;
+        fn();
+      }
+    });
+  }
+  function push(m, amount, dir) {
+    if (m.hp > 0 && !m.boss) displaceMob(m, m.x + amount * dir);
+  }
+  function stun(m, d, bossRatio = .5) {
+    if (m.hp <= 0 || m.tidalResist > t) return;
+    m.stun = Math.max(m.stun || 0, d * (m.boss ? bossRatio : 1));
+    m.tidalResist = t + m.stun + (m.boss ? 2.4 : 1);
+  }
+  function impact(m, f, power, line) {
+    const live = eligible(m) && g.enemies.includes(m);
+    if (!live && (m.hp > 0 || !f.cast.landed.has(m))) return;
+    g.strike(m, power, 0, f.scale, false, f.stats, f.cast);
+    if (!live) return;
+    if (f.i === 0) {
+      f.contacts.push({
+        x: m.x,
+        y: m.y - m.w * .45,
+        floor: m.y,
+        at: t,
+        line
+      });
+      if (!f.soundLines.has(line)) {
+        f.soundLines.add(line);
+        g.shake = Math.max(g.shake, [.75, 1.45, 2.7, 3.8][f.stage]);
+        f.contactAt = t;
+      }
+    }
+    burst(m.x, m.y - m.w * .45, f.dir, Math.min(1.6, .7 + f.tier * .12 + (f.emp ? .3 : 0)), f.id * 97 + line * 17 + m.id, f.i === 0 ? [15, 22, 30, 38][f.stage] : 28, f);
+    if (!f.landed) {
+      f.landed = true;
+      if (!f.emp && f.i !== 6) gain(f.i === 3 ? 2 : 1);
+    }
+    if (f.i === 7) {
+      push(m, 115, f.dir);
+      stun(m, .35, .38);
+    }
+  }
+  function cast(slot, input = {}) {
+    level = s.level;
+    t = g.time;
+    const i = slots.indexOf(slot),
+      cd = slot === 0 ? g.cooldowns : g.skillCD,
+      key = slot || 6;
+    if (i < 0 || g.status !== 'play' || s.id !== 6 || s.hp <= 0 || level < unlocks[i] || player.attack > 1e-6 || player.motion || player.action || action) return false;
+    const q = native(i),
+      cost = i === 7 ? q.cost : q.mp;
+    if (s.mp < cost || (i === 7 ? !player.grounded || s.motionCD > 0 : slot < 6 && cd[key] > 0)) return false;
+    if (i === 7) player.dir = Number(!!input.right) - Number(!!input.left) || player.dir;
+    let stage = 0,
+      group = [],
+      spec = q,
+      comb = i < 3 ? combo[i] : null;
+    if (comb) {
+      if (t > comb.expires) {
+        comb.stage = 0;
+        comb.target = null;
+      }
+      stage = comb.stage;
+      if (i === 2 && stage > 0) {
+        let locked = g.enemies.filter(eligible).find(m => m === comb.target);
+        if (!locked || Math.hypot(locked.x - player.x, locked.y - player.y) > q.range) {
+          comb.stage = 0;
+          comb.target = null;
+          stage = 0;
+        } else group = [locked];
+      }
+      spec = {
+        ...q,
+        ...comboSpec(i, stage, q, level)
+      };
+    }
+    if (i !== 7 && i !== 4 && i !== 5 && !group.length) group = hitTargets(i, q);
+    if (i === 2 && stage === 0) comb.target = group[0] ?? null;
+    const emp = momentum === 5 && (i === 3 || i === 6 || i === 2 && stage === 2);
+    if (emp) {
+      momentum = 0;
+      lastMom = t;
+    }
+    s.mp -= cost;
+    g.started = true;
+    let duration = i === 7 ? SURF_MAX : spec.recovery;
+    // Cinematic/slam clocks intentionally longer than the native recovery to allow physical descent;
+    // fixed cooldowns and per-cast damage budgets remain native.
+    if (i === 3) duration = Math.max(duration, 1.08);
+    if (i === 6) duration = Math.max(duration, 1.65);
+    const f = {
+      id: ++serial,
+      i,
+      stage,
+      tier: getTier(i, level),
+      start: t,
+      dur: duration,
+      life: duration + (i === 6 ? 1.55 : i === 3 ? .9 : i === 1 ? .32 : i === 7 ? .47 : .22),
+      x: player.x,
+      y: player.y,
+      dir: player.dir,
+      range: i === 7 ? q.distance : q.range,
+      group,
+      emp,
+      landed: false,
+      cast: g.beginDamageCast(),
+      stats: {
+        ...g.attackStats
+      },
+      scale: g.multiplier,
+      dest: player.x,
+      hit: new Set(),
+      seed: ++seed
+    };
+    fx.push(f);
+    s.attackCD = player.attack = i === 7 ? 0 : duration;
+    if (slot < 6) cd[key] = q.cooldown;
+    if (i === 0) g.emit('attack');else if (i === 7) g.emit('blink');else g.emit('skill', slot);
+    g.emit('save');
+    if (comb) {
+      comb.stage = (stage + 1) % count(i, level);
+      comb.expires = t + duration + [1, 1.2, 1.5][i];
+      if (!comb.stage) comb.target = null;
+    }
+    cue((emp ? 'EMPOWERED · ' : '') + (stageNames[i]?.[stage] ?? names[i]));
+    if (i === 4 || i === 5) {
+      s.boosts[i - 4] = q.duration;
+      if (i === 4) spirit = 0;
+      return true;
+    }
+    if (i === 7) {
+      f.power = q.damage;
+      f.speed = surfSpeed(q);
+      f.cooldown = q.cooldown;
+      f.wake = [{
+        x: player.x,
+        y: player.y,
+        at: t,
+        dir: player.dir
+      }];
+      f.lastWake = t;
+      f.lastSpray = t;
+      f.ended = null;
+      f.life = SURF_MAX + SURF_WAKE + .2;
+      f.dest = player.x;
+      action = f;
+      return true;
+    }
+    if (i === 0) {
+      f.dest = clamp(f.x + f.dir * BASIC_MOTION[stage].end, 36, WORLD - 52);
+      f.contacts = [];
+      f.soundLines = new Set();
+      action = f;
+    }
+    if (i === 3 || i === 6) {
+      f.dest = clamp(i === 6 ? group[0]?.x ?? f.x + f.dir * 154 : f.x, 36, WORLD - 52);
+      action = f;
+      f.dest = sweep(g, f.dest - f.x).x;
+      f.floor = landingFloor(f.dest, f.y);
+    }
+    let lines = spec.lines,
+      plan = [];
+    if (i === 3) {
+      lines = 4 + getTier(i, level);
+      plan = splitPhases(lines, [.4, .2, .15, .25], [.43, .58, .72, .87]);
+    } else if (i === 6) {
+      lines = [5, 7, 9, 12][getTier(i, level)];
+      plan = splitPhases(lines, [.10, .15, .45, .20, .10], [.26, .36, .57, .73, .88]);
+    } else {
+      let weights = Array(lines).fill(1);
+      if (i === 2 && stage === 2) weights[lines - 1] = 2;
+      const sum = weights.reduce((a, b) => a + b);
+      for (let n = 0; n < lines; n++) plan.push({
+        u: lines === 1 ? .43 : lerp(i === 1 ? .30 : .29, .84, n / (lines - 1)),
+        w: weights[n] / sum
+      });
+    }
+    f.plan = plan;
+    f.total = spec.power * (emp ? i === 2 ? 1.2 : 1.15 : 1);
+    f.lines = plan.length;
+    // Wave arrival offsets are bounded by the cast clock. Target identity is captured at cast start.
+    for (let j = 0; j < plan.length; j++) {
+      let h = plan[j];
+      for (const m of group) {
+        let arrival = i === 1 ? clamp(.13 + .87 * Math.max(0, Math.abs(m.x - f.x) - 100) / Math.max(1, f.range - 20), .16, .86) : 0;
+        let hitU = i === 1 ? lerp(arrival, Math.min(.96, arrival + .20), j / Math.max(1, plan.length - 1)) : h.u;
+        schedule(t + duration * hitU, () => {
+          if ((!g.enemies.includes(m) || m.reserved) && !f.cast.landed.has(m)) return;
+          impact(m, f, f.total * h.w, j);
+          if (j === plan.length - 1) {
+            if (i === 0) push(m, [12, 20, 34, 55][stage], f.dir);
+            if (i === 1) push(m, 85, f.dir);
+            if (i === 2) push(m, 8, f.dir);
+            if (i === 3 || i === 6) {
+              push(m, i === 3 ? 54 : 100, Math.sign(m.x - f.dest) || f.dir);
+              stun(m, (i === 3 ? 1.3 : 1.6) + (emp ? i === 3 ? .4 : .5 : 0));
+            }
+          }
+        });
+      }
+    }
+    if (i === 3 || i === 6) schedule(t + duration * (i === 3 ? .43 : .57), () => {
+      g.shake = Math.max(g.shake, i === 3 ? 7 : 13);
+      groundBurst(f.dest, f.floor, f.tier, f.seed, f);
+    });
+    return true;
+  }
+  function landingFloor(x, y) {
+    let floors = [G, ...plats().filter(p => x >= p.x && x <= p.x + p.w && p.y >= y - 4).map(p => p.y)];
+    return Math.min(...floors);
+  }
+  function before(dt, input) {
+    t = g.time;
+    level = s.level;
+    if (!activeBuff(0)) spirit = 0;
+    if (momentum && t - lastMom >= 6) {
+      let n = 1 + Math.floor((t - lastMom - 6) / 2);
+      momentum = Math.max(0, momentum - n);
+      lastMom += n * 2;
+    }
+    const a = action;
+    if (!a) return false;
+    const u = sat((t - a.start) / a.dur);
+    player.vx = 0;
+    if (a.i === 7) {
+      if (!input.mobility) {
+        endSurf(a);
+        return false;
+      }
+      const elapsed = t - a.start,
+        step = Math.min(dt, Math.max(0, SURF_MAX - elapsed + dt));
+      player.dir = Number(!!input.right) - Number(!!input.left) || player.dir;
+      a.dir = player.dir;
+      a.old = player.x;
+      const advance = a.dir * a.speed * lerp(.46, 1, out(elapsed / .38)) * step;
+      a.dest = player.x = sweep(g, advance).x;
+      a.stop = Math.abs(player.x - a.old) + 1e-6 < Math.abs(advance);
+      return 'gravity';
+    }
+    player.dir = a.dir;
+    if (a.i === 0) {
+      player.x = sweep(g, a.x + a.dir * basicOffset(a.stage, u) - player.x).x;
+      return 'gravity';
+    }
+    const v = sat(u / (a.i === 3 ? .43 : .57));
+    if (v === 1) land(g, a.dest, a.floor);else {
+      player.x = lerp(a.x, a.dest, ease(v));
+      player.y = lerp(a.y, a.floor, v) - Math.sin(v * PI) * (a.i === 3 ? 135 : 220);
+      player.grounded = false;
+      player.vy = 0;
+    }
+    if (u >= 1 - 1e-8) action = null;
+    return true;
+  }
+  function after() {
+    const a = action;
+    if (!a) return;
+    const elapsed = t - a.start,
+      old = a.old;
+    if (a.i === 0) {
+      if (elapsed >= a.dur * .2) a.releaseY ??= player.y;
+      if (elapsed >= a.dur - 1e-8) action = null;
+    } else if (a.i === 7) {
+      for (const m of g.enemies.filter(eligible)) if (!a.hit.has(m) && Math.abs(m.y - player.y) <= 112 && m.x >= Math.min(old, player.x) - 102 && m.x <= Math.max(old, player.x) + 102) {
+        a.hit.add(m);
+        impact(m, a, a.power, 0);
+      }
+      if (t - a.lastWake >= .048 || elapsed >= SURF_MAX) {
+        a.wake.push({
+          x: player.x,
+          y: player.y,
+          at: t,
+          dir: player.dir
+        });
+        a.lastWake = t;
+        if (a.wake.length > 120) a.wake.shift();
+      }
+      if (t - a.lastSpray > .13) {
+        burst(player.x - player.dir * 64, player.y - 15, -player.dir, .48 + a.tier * .08, a.seed + Math.floor(elapsed * 100), 5, a);
+        a.lastSpray = t;
+      }
+      if (a.stop || elapsed >= SURF_MAX - 1e-8) endSurf(a);
+    }
+  }
+  function path(g, fn, fill, stroke, width = 1) {
+    g.beginPath();
+    fn(g);
+    if (fill) {
+      g.fillStyle = fill;
+      g.fill();
+    }
+    if (stroke) {
+      g.strokeStyle = stroke;
+      g.lineWidth = width;
+      g.stroke();
+    }
+  }
+  function ellipse(g, x, y, rx, ry, fill, stroke, width = 1, rot = 0) {
+    if (rx <= 0 || ry <= 0) return;
+    path(g, p => p.ellipse(x, y, rx, ry, rot, 0, TAU), fill, stroke, width);
+  }
+  function grad(g, x, y, r, stops) {
+    let z = g.createRadialGradient(x, y, 0, x, y, Math.max(.1, r));
+    stops.forEach(([a, b]) => z.addColorStop(a, b));
+    return z;
+  }
+  function linear(g, x, y, x2, y2, stops) {
+    let z = g.createLinearGradient(x, y, x2, y2);
+    stops.forEach(([a, b]) => z.addColorStop(a, b));
+    return z;
+  }
+  function line(g, pts, color, width = 1) {
+    path(g, p => {
+      p.moveTo(...pts[0]);
+      for (let v of pts.slice(1)) p.lineTo(...v);
+    }, null, color, width);
+  }
+  function rgba(r, g, b, a) {
+    return `rgba(${r},${g},${b},${sat(a)})`;
+  }
+  function burst(x, y, dir, size, s, n, owner = null) {
+    for (let j = 0; j < n; j++) {
+      let a = rnd(j, s) * 1.7 - .85,
+        v = 60 + rnd(j + 34, s) * 420;
+      particles.push({
+        x,
+        y,
+        vx: dir * Math.cos(a) * v * (.7 + size * .2),
+        vy: Math.sin(a) * v - 60 - rnd(j + 71, s) * 110,
+        r: (1.5 + rnd(j + 5, s) * 6) * size,
+        start: t,
+        life: .22 + rnd(j + 3, s) * .45,
+        seed: s + j,
+        kind: j % 8 === 0 ? 'gold' : 'water',
+        owner
+      });
+    }
+    if (particles.length > 950) particles.splice(0, particles.length - 950);
+  }
+  function groundBurst(x, y, tier, s, owner = null) {
+    for (let j = 0; j < 62 + tier * 12; j++) {
+      let a = rnd(j, s) * PI,
+        v = 90 + rnd(j + 8, s) * 510;
+      particles.push({
+        x: x + (rnd(j + 2, s) - .5) * 120,
+        y: y - 6,
+        vx: Math.cos(a) * v,
+        vy: -Math.sin(a) * v,
+        r: 2 + rnd(j + 5, s) * (j % 3 === 0 ? 19 : 6),
+        start: t,
+        life: .5 + rnd(j + 3, s) * .65,
+        seed: s + j,
+        kind: j % 3 === 0 ? 'rock' : 'water',
+        owner
+      });
+    }
+    if (particles.length > 950) particles.splice(0, particles.length - 950);
+  }
+  function drawParticles() {
+    for (const p of particles) {
+      if (p.kind === 'water') continue;
+      let a = t - p.start,
+        u = a / p.life,
+        xx = p.x + p.vx * a,
+        yy = p.y + p.vy * a + (p.kind === 'rock' ? 430 : 360) * a * a,
+        r = p.r * (1 - u * .45);
+      if (yy > G + 25) continue;
+      ctx.save();
+      ctx.globalAlpha = (1 - u) ** .8;
+      if (p.kind === 'rock') {
+        ctx.translate(xx, yy);
+        ctx.rotate(a * (p.seed % 5 - 2));
+        let gr = linear(ctx, -r, -r, r, r, [[0, '#c3b8a5'], [.45, '#72695d'], [1, '#272e33']]);
+        path(ctx, g => {
+          for (let k = 0; k < 6; k++) {
+            let an = k * TAU / 6,
+              rad = r * (.65 + rnd(k, p.seed) * .55);
+            g[k ? 'lineTo' : 'moveTo'](Math.cos(an) * rad, Math.sin(an) * rad);
+          }
+          g.closePath();
+        }, gr, '#8c9da1', .7);
+        line(ctx, [[-r * .45, -r * .3], [r * .18, r * .16], [r * .6, -r * .1]], '#453f38', .7);
+      } else {
+        let ang = Math.atan2(p.vy + 720 * a, p.vx),
+          rr = Math.max(.6, r * .46),
+          stretch = 1.3 + Math.min(2, Math.hypot(p.vx, p.vy + 720 * a) / 290);
+        ctx.globalAlpha *= p.kind === 'gold' ? .60 : .84;
+        ellipse(ctx, xx, yy, rr * stretch, rr * .48, linear(ctx, xx - rr, yy - rr, xx + rr, yy + rr, [[0, '#f3fffa'], [.35, '#c9ebe7'], [.68, '#609ea9'], [1, '#1f546b25']]), null, 1, ang);
+      }
+      ctx.restore();
+    }
+  }
+  function ring(x, y, rx, ry, a, gold = false) {
+    if (a <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ellipse(ctx, x, y, rx, ry, null, gold ? '#e9c780' : '#80e8ec', 2.4);
+    ellipse(ctx, x, y, rx * .94, ry * .92, null, gold ? '#ad854a' : '#1e94b8', 6);
+    ellipse(ctx, x, y, rx * .96, ry * .92, null, gold ? '#fff0be' : '#d9fffb', .8);
+    ctx.restore();
+  }
+  function crack(x, y, r, u, seed) {
+    ctx.save();
+    ctx.globalAlpha = (1 - u) ** .8;
+    for (let j = 0; j < 9; j++) {
+      let a = j / 9 * TAU;
+      let pts = [[x, y]];
+      for (let k = 1; k < 6; k++) {
+        let d = r * k / 5 * (.7 + rnd(j, seed) * .45),
+          off = (rnd(k + j * 11, seed) - .5) * 25;
+        pts.push([x + Math.cos(a) * d, y + Math.sin(a) * d * .14 + off * .2]);
+      }
+      line(ctx, pts, '#11171b', 5);
+      line(ctx, pts, '#826f52', 1.4);
+      if (j % 2 === 0) {
+        let p = pts[3];
+        line(ctx, [p, [p[0] + Math.cos(a + .65) * r * .22, p[1] + Math.sin(a + .65) * r * .05]], '#867963', 1.5);
+      }
+    }
+    ctx.restore();
+  }
+  function drawScene() {
+    let f = fx.findLast(x => x.i === 6);
+    if (!f || !SCENE_ART[f.tier].naturalWidth) return;
+    let a = t - f.start,
+      u = a / f.dur,
+      opacity = Math.min(ease(u / .19), 1 - ease((a - f.dur - .25) / (f.life - f.dur - .25)));
+    ctx.save();
+    ctx.globalAlpha = opacity * .94;
+    const baked = SCENE_ART[f.tier];
+    ctx.drawImage(baked, 0, 0, W, H);
+    ctx.restore();
+    // Cinematic grading on the original environment plates. Preserve the existing composition.
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    let vg = ctx.createRadialGradient(W * .50, H * .35, H * .15, W * .50, H * .48, W * .68);
+    vg.addColorStop(0, 'rgba(6,15,24,0)');
+    vg.addColorStop(.64, 'rgba(4,12,22,.08)');
+    vg.addColorStop(1, 'rgba(2,8,15,.56)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+    let mist = ctx.createLinearGradient(0, H * .34, 0, H * .94);
+    mist.addColorStop(0, 'rgba(168,191,190,0)');
+    mist.addColorStop(.44, f.tier >= 2 ? 'rgba(133,171,176,.16)' : 'rgba(209,169,109,.09)');
+    mist.addColorStop(.72, 'rgba(96,126,135,.07)');
+    mist.addColorStop(1, 'rgba(3,10,15,.27)');
+    ctx.fillStyle = mist;
+    ctx.fillRect(0, 0, W, H);
+    if (f.tier >= 2) {
+      for (let j = 0; j < 3; j++) {
+        let xx = W * (.22 + j * .30) + Math.sin(t * .47 + j) * 40,
+          yy = H * (.56 + j * .09);
+        let m = ctx.createRadialGradient(xx, yy, 4, xx, yy, W * .31);
+        m.addColorStop(0, 'rgba(148,199,205,.085)');
+        m.addColorStop(1, 'rgba(148,199,205,0)');
+        ctx.fillStyle = m;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+    ctx.restore();
+  }
+  const BASIC_MOTION = [{
+    back: 2.5,
+    peak: 12,
+    end: 10
+  }, {
+    back: 4,
+    peak: 20,
+    end: 16
+  }, {
+    back: 6,
+    peak: 34,
+    end: 28
+  }, {
+    back: 7,
+    peak: 30,
+    end: 22
+  }];
+  function basicOffset(stage, u) {
+    const m = BASIC_MOTION[stage];
+    if (u < .18) return -m.back * ease(u / .18);
+    if (u < .43) return lerp(-m.back, m.peak, out((u - .18) / .25));
+    if (u < .54) return m.peak;
+    return lerp(m.peak, m.end, ease((u - .54) / .46));
+  }
+  function basicPose(f, u) {
+    let k = f.stage,
+      wind = Math.sin(sat(u / .23) * PI),
+      drive = Math.sin(sat((u - .17) / .56) * PI),
+      recoil = Math.sin(sat((u - .49) / .51) * PI),
+      contact = f.contactAt == null ? 0 : 1 - sat((t - f.contactAt) / [.035, .045, .060, .075][k]);
+    let sx = 1 - [.06, .09, .13, .15][k] * wind + [.13, .18, .25, .30][k] * drive + [.025, .045, .08, .10][k] * contact - .055 * recoil;
+    let sy = 1 + [.06, .09, .12, .14][k] * wind - [.08, .12, .19, .22][k] * drive - .06 * contact + .035 * recoil;
+    let rot = [.07, .13, .10, .13][k] * wind - [.075, .16, .115, .11][k] * drive + .06 * recoil;
+    return {
+      sx,
+      sy,
+      rot
+    };
+  }
+  function basicWaterGeometry(f, u) {
+    const d = f.dir,
+      amp = 1 + f.tier * .055,
+      reach = Math.min(f.range, 180),
+      p = sat((u - .16) / .79),
+      a = ease(p / .15) * (1 - ease((p - .64) / .36)),
+      x = f.x + d * basicOffset(f.stage, .43),
+      y = f.releaseY ?? f.y;
+    const lens = [86, 218, 236, 215],
+      heights = [75, 96, 133, 127],
+      w = lens[f.stage] * amp * (.65 + .35 * out(p)),
+      h = heights[f.stage] * amp * (.70 + .30 * out(p));
+    const front = x + d * (42 + w * .67 + out(p) * [8, 22, 34, 55][f.stage]);
+    return {
+      p,
+      a,
+      d,
+      amp,
+      x,
+      y,
+      front,
+      reach,
+      w,
+      h
+    };
+  }
+  function drawBasicWater(f, u, tail) {
+    const b = basicWaterGeometry(f, u),
+      {
+        p,
+        a,
+        d,
+        amp,
+        x,
+        y,
+        front,
+        reach,
+        w,
+        h
+      } = b;
+    let alpha = a * tail,
+      phase = p * .94 + f.seed * .031;
+    if (u > .16 && u < .95) {
+      if (f.stage === 0) {
+        waterSprite('slap', x + d * (50 + w * .30 + out(p) * 10), y - 55, w, h, phase, alpha, d, d * lerp(-.28, .17, p));
+      } else if (f.stage === 1) {
+        let angle = d * lerp(.16, -.15, ease(p));
+        waterSprite('sweep', x + d * (39 + w * .49 + out(p) * 22), y - 59, w, h, phase, alpha, d, angle);
+      } else if (f.stage === 2) {
+        waterSprite('cone', x + d * (46 + w * .49 + out(p) * 30), y - 62, w, h, phase, alpha, d, d * lerp(-.035, .045, p));
+        waterWash(x + d * (w * .48 + 45), y, w * .8, 9 * amp, p, alpha * .44, d);
+      } else if (u > .23) {
+        let q = sat((u - .23) / .72);
+        wave(x + d * (60 + q * (reach + 30)), y, d, 215 * amp, 127 * amp, q, alpha, f.seed, f.tier);
+      }
+    }
+    // Contact-localized compressed splash and spreading wash, synchronized to actual hit callbacks.
+    for (const c of f.contacts ?? []) {
+      let elapsed = t - c.at,
+        q = elapsed / [.20, .24, .28, .32][f.stage];
+      if (q < 0 || q >= 1) continue;
+      let fade = (1 - ease(q)) * tail,
+        z = [43, 59, 81, 105][f.stage] * amp;
+      waterSprite('impact', c.x + d * 5, c.y, z * (.65 + .58 * out(q)), z * (.72 + .32 * out(q)), q * .8 + phase, fade * .85, d);
+      if (f.stage >= 2) waterWash(c.x, c.floor, z * (.8 + q * .6), z * .10, q, fade * .65, d);
+    }
+  }
+  // Optional synthesized audio; no network assets and no effect on simulation timing.
+  function drawFX(f) {
+    let a = t - f.start,
+      u = a / f.dur,
+      v = sat(u),
+      tail = 1 - ease((a - f.dur) / (f.life - f.dur)),
+      k = f.tier,
+      dir = f.dir,
+      x = f.x,
+      y = f.y,
+      amp = 1 + k * .13 + (f.emp ? .25 : 0);
+    if (f.i === 0) {
+      drawBasicWater(f, u, tail);
+    } else if (f.i === 2) {
+      let target = f.group[0],
+        tx = target?.x ?? x + dir * Math.min(f.range, 180),
+        ty = target ? target.y - target.w * .6 : y - 62;
+      let q = f.plan?.length ?? 1;
+      for (let j = 0; j < q; j++) {
+        let hit = f.plan[j].u,
+          p = (u - hit + .23) / .40;
+        if (p <= 0 || p >= 1) continue;
+        let alpha = Math.sin(p * PI) * tail;
+        let xx = lerp(x + dir * 45, tx, Math.min(1, p * 1.7)),
+          yy = lerp(y - 65, ty, Math.min(1, p * 1.7));
+        let ang = dir === 1 ? 0 : PI;
+        ang += (f.stage === 1 ? j % 2 ? -.26 : .27 : f.stage === 0 ? -.15 : .08) * dir;
+        let length = (f.i === 2 ? 125 + f.stage * 44 : 92 + f.stage * 28) * amp;
+        flipper(xx, yy, ang, length, 55 * amp, alpha * (k === 0 ? .54 : .91), f.seed + j);
+        if (p > .5) {
+          let contact = sat((p - .5) * 2);
+          waterSprite("impact", tx, ty, (72 + contact * 112) * amp, (55 + contact * 83) * amp, contact, alpha * .75 * (1 - contact));
+          ring(tx, ty, 20 + 85 * out(contact) * amp, 10 + 18 * out(contact) * amp, alpha * .40, f.emp);
+        }
+      }
+    } else if (f.i === 1) {
+      let n = [1, 2, 1, 3][f.stage];
+      for (let j = 0; j < n; j++) {
+        let p = (u - .13 - j * (f.stage === 3 ? .105 : .13)) / (.87 - j * .08);
+        if (p <= 0 || p > 1.35) continue;
+        let alpha = Math.min(1, p * 5) * tail * (1 - ease((p - .88) / .47));
+        let xx = x + dir * (55 + sat(p) * (f.range - 20));
+        let size = [130, 148, 210, 300][f.stage] * amp * (f.stage === 3 ? 1 - j * .20 : 1);
+        let height = [110, 110, 164, 245][f.stage] * amp * (.55 + .45 * out(p * 2)) * (f.stage === 3 ? 1 - j * .27 : 1);
+        wave(xx, y, dir, size, height, p, alpha, f.seed + j, k);
+        if (f.stage === 3 && p > .32) {
+          let r = sat((p - .32) / .85);
+          ring(xx - dir * size * .30, y, size * (.25 + r * .55), 9 + r * 11, alpha * .36 * (1 - r));
+        }
+      }
+    } else if (f.i === 3) {
+      let p = u - .43;
+      if (p >= 0) {
+        let q = sat(p / .83);
+        crack(f.dest, f.floor, Math.min(f.range, 400) * out(q * 2), q, f.seed);
+        crownImpact(f.dest, f.floor, 360 * amp, 155 * amp, q, tail * .92);
+        for (let j = 0; j < 3; j++) ring(f.dest, f.floor, 35 + q * (200 + j * 85) * amp, 6 + q * 25, tail * (1 - q) * .7);
+        for (let j = 0; j < 7 + k * 2; j++) {
+          let v = j - (6 + k * 2) / 2,
+            xx = f.dest + v * (45 + k * 5),
+            delay = .47 + Math.abs(v) * .035;
+          let progress = (u - delay) / .78;
+          let floor = plats().find(p => xx >= p.x && xx <= p.x + p.w && Math.abs(p.y - f.floor) < f.range)?.y ?? landingFloor(xx, f.floor);
+          geyser(xx, floor, (120 + Math.abs(v) * 9 + rnd(j, f.seed) * 80) * amp, 22 + 5 * k, progress, tail * .85, f.seed + j);
+        }
+      }
+    } else if (f.i === 4 || f.i === 5) {
+      let q = sat(u);
+      let alpha = tail * Math.sin(Math.min(1, u / 1.3) * PI);
+      if (f.i === 4) {
+        ceremony(x, y, (100 + q * 62) * amp, 17 + q * 13, alpha * .96, t);
+        for (let j = 0; j < 4; j++) ring(x, y, 60 + (j * 23 + q * 125) * amp, 12 + j * 5, alpha * (1 - j * .15), true);
+        if (k >= 2 && front.complete && front.naturalWidth) {
+          ctx.save();
+          ctx.globalAlpha = alpha * .22;
+          ctx.drawImage(front, x - 155 * amp, y - 300 * amp, 310 * amp, 268 * amp);
+          ctx.restore();
+        }
+      } else {
+        for (let j of [-1, 1]) wave(x + j * 75, y, j, 120 * amp, 130 * amp, q, alpha * .9, f.seed + j, k);
+      }
+    } else if (f.i === 6) {
+      let dx = f.dest,
+        dy = f.floor,
+        pre = sat(u / .57);
+      let fade = tail;
+      for (let j of [-1, 1]) {
+        let p = sat(u / .57);
+        let xx = dx + j * lerp(600, 80, ease(p));
+        wave(xx, dy, -j, 300 * amp, 220 * amp * (.5 + .5 * p), u, fade * (u < .57 ? Math.min(1, u * 6) : 1 - ease((u - .57) / .55)), f.seed + j, k);
+      }
+      if (u > .15 && u < .70) {
+        let p = (u - .15) / .42,
+          yy = p < .55 ? lerp(dy - 95, Math.max(Math.min(top + 160, dy - 100), dy - 285 * amp), out(p / .55)) : lerp(Math.max(Math.min(top + 160, dy - 100), dy - 285 * amp), dy - 70, sat((p - .55) / .45) ** 1.8);
+        let xx = dx - dir * (1 - pre) * 150;
+        ctx.save();
+        ctx.translate(xx, yy);
+        ctx.scale(dir, 1);
+        ctx.rotate(lerp(-.36, .48, ease(p)));
+        ctx.globalAlpha = Math.min(1, (u - .15) * 12) * fade * (1 - ease((u - .59) / .11));
+        let width = (430 + 95 * k) * (f.emp ? 1.1 : 1);
+        drawDetailedTuna(width, p);
+        ctx.restore();
+        for (let j = 0; j < 3; j++) geyser(xx + (j - 1) * 100, dy, Math.max(30, dy - yy), 35 * amp, sat((u - .12) / .55), fade * .48, f.seed + j);
+      }
+      if (u > .57) {
+        let p = sat((u - .57) / 1.05);
+        crack(dx, dy, 570 * amp * out(p * 2), p, f.seed);
+        crownImpact(dx, dy, 760 * amp, 350 * amp, p, fade);
+        for (let j = 0; j < 5; j++) ring(dx, dy, 45 + (p * 520 + j * 36) * amp, 12 + p * 45, fade * (1 - p) * (.8 - j * .1), j === 0);
+        for (let j of [-1, 1]) wave(dx + j * p * 650 * amp, dy, j, 380 * amp, 230 * amp * (1 - p * .5), p, fade * (1 - p), f.seed + j, k);
+        for (let j = 0; j < 9; j++) {
+          let xx = dx + (j - 4) * 90 * amp;
+          geyser(xx, dy, (170 + rnd(j, f.seed) * 220) * amp, 40 * amp, (u - .57 - Math.abs(j - 4) * .02) / .9, fade * .7, f.seed + j);
+        }
+      }
+    } else if (f.i === 7) {
+      if (f.ended == null && action === f) {
+        let xx = player.x,
+          yy = player.y,
+          d = player.dir;
+        wave(xx + d * 73, yy, d, 150 * amp, (82 + Math.sin(t * 7) * 8) * amp, t * .86 % 1, .87, f.seed, k);
+        for (let j = 0; j < 2; j++) wave(xx - d * (68 + j * 48), yy, -d, (88 + j * 18) * amp, (39 - j * 11) * amp, (t * .7 + j * .3) % 1, .35 - j * .09, f.seed + j + 7, k);
+      } else if (f.ended != null) {
+        let age = t - f.ended,
+          p = sat(age / .8);
+        if (p < 1) {
+          wave(f.dest + f.endDir * (65 + p * 35), f.endY, f.endDir, 160 * amp, 86 * amp * (1 - p), p, (1 - p) * .72, f.seed + 4, k);
+          ring(f.dest, f.endY, 40 + 160 * p, 9 + 15 * p, (1 - p) * .5);
+        }
+      }
+    }
+  }
+  function waterReady(kind) {
+    const a = WATER_ART[kind];
+    return a.img.complete && a.img.naturalWidth > 0;
+  }
+  function waterSprite(kind, x, y, w, h, phase, alpha = 1, dir = 1, angle = 0, shape = 0) {
+    return smoothWaterSprite(kind, x, y, w, h, phase, alpha, dir, angle, shape);
+  }
+  function waterWash(x, y, w, h, p, a, dir = 1) {
+    waterSprite('wake', x, y - h * .12, w, h * 3.45, p, a, dir);
+  }
+  function realisticWave(x, y, dir, w, h, u, a, seed, k = 0) {
+    if (a <= .002 || h < 1) return;
+    let p = sat(u),
+      form = ease(p / .26),
+      collapse = ease((u - .71) / .61),
+      roll = u * .71 + seed * .037,
+      height = h * (.28 + .72 * form) * (1 - .83 * collapse),
+      width = w * (.72 + .28 * form) * (1 + .58 * collapse);
+    waterWash(x - dir * width * .27, y, width * 1.55, Math.max(7, height * .125 + h * .035), roll, a * .83, dir);
+    waterSprite('wave', x, y - height * .48, width * 1.36, height * 1.35, roll, a * (1 - collapse * .39), dir, 0, form * .5 + collapse * .85);
+    if (u > .53) {
+      let q = ease((u - .53) / .54);
+      waterWash(x + dir * width * .21, y, width * (1.05 + q * .76), h * .09 + height * .07, roll + .33, a * q * .75, dir);
+    }
+  }
+  function realisticFlipper(x, y, angle, len, w, a, seed) {
+    waterSprite('flipper', x, y, len * 1.34, w * 2.5, t * 1.65 + seed * .071, a, 1, angle);
+  }
+  function realisticGeyser(x, y, h, w, u, a, seed) {
+    if (u < 0 || u > 1 || a <= 0) return;
+    let rise = out(u / .26),
+      fall = 1 - ease((u - .57) / .43),
+      hh = h * rise * fall;
+    if (hh < 1) return;
+    let fan = ease((u - .32) / .65);
+    waterWash(x, y, w * (4.4 + fan * 3.2), w * .55, rise + u, a * .68);
+    waterSprite('geyser', x + Math.sin(u * 8 + seed) * w * .10, y - hh * .47, w * (3.4 + fan * 1.5), hh * 1.17, u * .96 + seed * .042, a * (.72 + .28 * rise), 1, 0, Math.sin(u * PI) * .38);
+    if (u > .23) waterSprite('crown', x, y - w * .64, w * 4.7, w * 1.9, sat((u - .23) / .77), a * .64 * (1 - ease((u - .73) / .27)));
+  }
+  function realisticWake(f) {
+    const pts = f.wake || [],
+      amp = 1 + f.tier * .13;
+    let runs = [],
+      run = [];
+    for (const p of pts) {
+      let prev = run.at(-1);
+      if (prev && (Math.abs(p.y - prev.y) > 25 || Math.abs(p.x - prev.x) > 80 || p.dir !== prev.dir)) {
+        if (run.length > 1) runs.push(run);
+        run = [];
+      }
+      run.push(p);
+    }
+    if (run.length > 1) runs.push(run);
+    const ageAlpha = p => f.ended == null ? 1 : 1 - ease((t - f.ended) / SURF_WAKE);
+    for (const r of runs) {
+      const a = r[0],
+        b = r.at(-1),
+        span = b.x - a.x;
+      if (Math.abs(span) < 1) continue;
+      let length = Math.abs(span),
+        n = Math.ceil(length / 116);
+      for (let i = 0; i < n; i++) {
+        const p = (i + .5) / n,
+          j = Math.min(r.length - 1, Math.round(p * (r.length - 1))),
+          pt = r[j],
+          opacity = ageAlpha(pt);
+        if (opacity <= .005) continue;
+        let xx = lerp(a.x, b.x, p),
+          yy = pt.y;
+        let h = (27 + f.tier * 5) * (.84 + .16 * opacity);
+        waterWash(xx, yy - 3, length / n + 25, h, t * .62 + xx * .003, opacity * .80, pt.dir);
+      }
+    }
+    if (f.ended == null && action === f) {
+      const x = player.x,
+        y = player.y,
+        h = 28 + f.tier * 5;
+      waterWash(x, y - 7, 225 * amp, h, t * .95, .99, player.dir);
+      waterSprite('wake', x + player.dir * 12, y - h * .73, 195 * amp, h * 2.2, t * .95 + .22, .7, player.dir);
+    }
+  }
+  function realisticAura(gold = false, def = false) {
+    let x = player.x,
+      y = player.y;
+    if (def) {
+      const pulse = Math.max(0, player.flash - 1) * 4;
+      const amp = 1 + getTier(5, level) * .13 + .18 * pulse;
+      if (pulse) crownImpact(x, y, 185 * amp, 86 * amp, 1 - pulse, pulse);
+      for (let j of [-1, 1]) {
+        waterSprite('wave', x + j * 65, y - 39, 116 * amp, 122 * amp, t * .70 + (j + 1) * .25, .46, j);
+        waterWash(x, y - 3, 213 * amp, 19, t * .8, .52, j);
+      }
+      return;
+    }
+    if (gold) {
+      const a = .52 + .12 * Math.sin(t * 2);
+      ceremony(x, y, 112, 18, a, t);
+      return;
+    }
+    if (momentum) waterWash(x, y - 1, 125 + momentum * 17, 8 + momentum * 2, t * .6, .15 + momentum * .065, player.dir);
+  }
+  function ceremony(x, y, rx, ry, a, phase) {
+    if (a <= 0) return;
+    ctx.save();
+    ctx.globalAlpha *= sat(a);
+    ellipse(ctx, x, y, rx, ry, '#46391d55', null);
+    for (let j = 0; j < Math.ceil(rx * 1.0); j++) {
+      let p = j / Math.ceil(rx) * TAU,
+        xx = x + Math.cos(p) * rx,
+        yy = y + Math.sin(p) * ry;
+      ctx.save();
+      ctx.translate(xx, yy);
+      ctx.rotate(Math.atan2(Math.cos(p) * ry, -Math.sin(p) * rx));
+      let g = linear(ctx, 0, -5, 0, 5, [[0, '#f3d99b'], [.35, '#b18b46'], [.66, '#6b4d26'], [1, '#211b14']]);
+      ellipse(ctx, 0, 0, 5, 4, g);
+      for (let k = -3; k <= 3; k += 2) line(ctx, [[k - 2, -3], [k + 2, 2]], '#ead5a36d', .65);
+      ctx.restore();
+    }
+    for (let i = 0; i < 18; i++) {
+      let p = i / 18 * TAU + phase * .2,
+        xx = x + Math.cos(p) * rx * .85,
+        yy = y + Math.sin(p) * ry * .8 - 6 - (phase * .7 + i * .23) % 1 * 19;
+      ellipse(ctx, xx, yy, 1.2, 1.2, '#ffe5a9');
+    }
+    ctx.restore();
+  }
+  function crownImpact(x, y, r, h, p, a) {
+    if (p < 0 || p > 1 || a <= 0) return;
+    let rise = out(p / .18),
+      fall = 1 - ease((p - .38) / .62);
+    waterSprite('crown', x, y - h * .47 * rise, r * (.55 + .65 * rise), h * rise * fall * 1.3, p * .9, a * fall);
+    waterWash(x, y, r * (.6 + p * .7), h * .1, p, a * (1 - p) * .8);
+  }
+  // Material lighting enhancement of cached original scene and tuna paintings.
+  function drawDetailedTuna(width, p) {
+    if (!TUNA_ART.naturalWidth) return;
+    const fish = TUNA_ART;
+    let h = width * (fish.naturalHeight || fish.height) / (fish.naturalWidth || fish.width),
+      frame = Math.sin(p * TAU * 2.2); // segmented texture strips: continuous tail flex, tiny travelling body bend
+    const n = 36,
+      sw = fish.width / n;
+    for (let i = 0; i < n; i++) {
+      let a = i / n,
+        x = -width / 2 + i * width / n,
+        flex = (1 - a) ** 3 * frame * h * .12,
+        dy = -h / 2 + flex;
+      ctx.drawImage(fish, i * sw, 0, sw + Math.min(1, fish.width - (i + 1) * sw), fish.height, x, dy, width / n + .65, h);
+    } // subtle wet specular glints on the body, not baked into gameplay sprite
+    ctx.save();
+    ctx.globalAlpha *= .45;
+    for (let i = 0; i < 8; i++) {
+      let v = (p * 1.3 + i * .117) % 1,
+        xx = width * (.02 + v * .25),
+        yy = -h * (.18 + Math.sin(v * PI) * .07);
+      ellipse(ctx, xx, yy, width * .015, h * .004, '#defbf3');
+    }
+    ctx.restore();
+  }
+  function wave(...args) {
+    if (waterReady("wave")) return realisticWave(...args);
+  }
+  function flipper(...args) {
+    if (waterReady("flipper")) return realisticFlipper(...args);
+  }
+  function geyser(...args) {
+    if (waterReady("geyser")) return realisticGeyser(...args);
+  }
+  function drawSurfWake(...args) {
+    if (waterReady("wake")) return realisticWake(...args);
+  }
+  function aura(...args) {
+    if (waterReady("wave")) return realisticAura(...args);
+  }
+
+  // Iteration 4: visual-only fluid transport. All positions are world-space;
+  // never call combat, collision damage, resource or recovery functions here.
+  const FLUID_STEP = .045,
+    WATER_LINGER = .85,
+    CELL = 48,
+    MAX_DROPS = 420;
+  let fluidOwner = null;
+  const waterEnd = o => o ? o.start + o.life : Infinity;
+  function fluidFade(o, at) {
+    const remaining = o ? waterEnd(o) - t : at + WATER_LINGER - t;
+    return ease(sat(remaining / (o?.i === 7 ? SURF_WAKE : .22)));
+  }
+  let fluidClock = -1e9,
+    waterCells = new Map(),
+    waterTracks = new Map(),
+    waterDrops = [];
+  function clearFluid() {
+    fluidClock = -1e9;
+    waterCells.clear();
+    waterTracks.clear();
+    waterDrops.length = 0;
+  }
+  function groundAt(x, y) {
+    let floor = G;
+    for (const p of plats()) if (x >= p.x && x <= p.x + p.w && p.y >= y - .5) floor = Math.min(floor, p.y);
+    return floor;
+  }
+  function depositWater(x, y, r, strength, dir = 1, owner = fluidOwner) {
+    if (owner && waterEnd(owner) <= t) return;
+    if (x < 0 || x > WORLD || strength <= 0) return;
+    const surface = y === G ? {
+      x: 0,
+      w: WORLD
+    } : plats().find(p => p.y === y && x >= p.x && x <= p.x + p.w);
+    if (!surface) return;
+    const lo = Math.max(surface.x, x - r),
+      hi = Math.min(surface.x + surface.w, x + r);
+    for (let n = Math.floor(lo / CELL); n <= Math.floor(hi / CELL); n++) {
+      const left = Math.max(n * CELL, surface.x),
+        right = Math.min((n + 1) * CELL, surface.x + surface.w);
+      if (right <= left) continue;
+      let center = (left + right) / 2,
+        weight = Math.max(.12, 1 - Math.abs(center - x) / (r + CELL * .6)),
+        key = (owner?.id ?? 'ambient') + ':' + y + ':' + n,
+        old = waterCells.get(key),
+        amount = strength * weight;
+      if (old) {
+        old.mass = Math.min(1.6, Math.max(old.mass * .91, amount) + amount * .16);
+        old.at = t;
+        old.dir = dir;
+      } else waterCells.set(key, {
+        x: center,
+        y,
+        left,
+        right,
+        mass: Math.min(1.6, amount),
+        at: t,
+        dir,
+        owner,
+        seed: n * 19 + y
+      });
+    }
+  }
+  function dropWater(x, y, vx, vy, w, seed, life = 2.4, owner = fluidOwner) {
+    if (owner && waterEnd(owner) <= t) return;
+    if (x < 0 || x > WORLD || y > G + .1 || w <= 0) return;
+    if (waterDrops.length >= MAX_DROPS) waterDrops.shift();
+    waterDrops.push({
+      x,
+      y,
+      vx,
+      vy,
+      w,
+      seed,
+      born: t,
+      life,
+      owner,
+      history: [[x, y]],
+      next: t + .025
+    });
+  }
+  function traceWater(key, x, y, w, dir, strength) {
+    let tr = waterTracks.get(key);
+    if (!tr) {
+      tr = {
+        points: [],
+        at: t,
+        w,
+        dir,
+        owner: fluidOwner
+      };
+      waterTracks.set(key, tr);
+    }
+    let prev = tr.points.at(-1);
+    if (prev && Math.hypot(x - prev.x, y - prev.y) > 330) tr.points = [];
+    tr.points.push({
+      x,
+      y,
+      at: t,
+      w,
+      strength
+    });
+    tr.at = t;
+    tr.dir = dir;
+    if (tr.points.length > 20) tr.points.shift();
+  }
+  function shed(key, x, y, base, w, h, dir, strength, seed, falling = false) {
+    if (strength < .05 || h < 2) return;
+    let floor = groundAt(x, Math.min(base, G));
+    let top = Math.min(y, G - 1);
+    traceWater(key, x, top, Math.min(33, Math.max(4, w * .085)), dir, strength);
+    // Advect falling water from the moving crest. A drop survives its emitter.
+    let r = rnd(Math.floor(t * 23), seed),
+      r2 = rnd(Math.floor(t * 23) + 16, seed);
+    let dx = dir * (30 + r * 130) * (falling ? .38 : 1),
+      dy = falling ? 60 + r2 * 170 : -35 - r2 * 100;
+    dropWater(clamp(x + (r - .5) * w * .35, 0, WORLD), top, dx, dy, Math.min(19, Math.max(3, w * .045)) * (.65 + r2 * .7) * Math.sqrt(strength), seed);
+    if (h > 130 && r > .38) dropWater(clamp(x - dir * w * .12, 0, WORLD), Math.min(G - 1, top + h * .20), dx * .55, dy + 95, Math.min(15, w * .028), seed + 19);
+    if (Math.abs(floor - base) < 4) depositWater(x - dir * w * .12, floor, w * .43, Math.min(.92, strength * .85), dir);else if (r > .48) dropWater(x, Math.min(base - 3, G - 1), dir * 45, 65, Math.min(17, w * .05), seed + 81);
+  }
+  function sampleWave(f, j, x, y, dir, w, h, p, a) {
+    let form = ease(p / .26),
+      collapse = ease((p - .71) / .61);
+    let ht = h * (.28 + .72 * form) * (1 - .83 * collapse);
+    shed(f.id + ':w' + j, x + dir * w * .17, y - ht * .74, y, w, ht, dir, a, f.seed + j, p > .66);
+  }
+  function sampleGeyser(f, j, x, y, h, w, p, a) {
+    if (p <= 0 || p >= 1) return;
+    let rise = out(p / .26),
+      fall = 1 - ease((p - .57) / .43),
+      hh = h * rise * fall;
+    let sway = Math.sin(p * 8 + j) * w * .18;
+    shed(f.id + ':g' + j, x + sway, y - hh * .83, y, w * 2.1, hh, Math.sin(j * 18) > 0 ? 1 : -1, a, f.seed + j + 71, p > .25);
+    if (p > .30 && p < .86) {
+      let d = j % 2 ? 1 : -1;
+      dropWater(x + d * w * .6, y - hh * .7, d * (25 + w * .7), 35 + 80 * p, Math.min(17, w * .24), f.seed + j + 89);
+    }
+  }
+  function sampleFluidSources() {
+    for (const f of fx) {
+      fluidOwner = f;
+      if (t >= waterEnd(f)) continue;
+      let u = (t - f.start) / f.dur,
+        k = f.tier,
+        amp = 1 + k * .13 + (f.emp ? .25 : 0),
+        x = f.x,
+        y = f.y,
+        d = f.dir;
+      if (u < 0) continue;
+      if (f.i === 0) {
+        let b = basicWaterGeometry(f, u);
+        if (u > .16 && u < .95) {
+          if (f.stage === 3) {
+            if (u > .23) {
+              let q = sat((u - .23) / .72);
+              sampleWave(f, 0, b.x + d * (60 + q * (b.reach + 30)), b.y, d, 215 * b.amp, 127 * b.amp, q, b.a);
+            }
+          } else {
+            shed(f.id + ':z', b.front, b.y - 58 - b.h * .14, b.y, b.w, b.h * .62, d, b.a * .8, f.seed, b.p > .49);
+            if (f.stage >= 2 && b.p > .3) depositWater(b.front, b.y, b.w * .32, b.a * .52, d);
+          }
+        }
+      } else if (f.i === 2) {
+        let m = f.group[0],
+          tx = m?.x ?? x + d * Math.min(f.range, 180),
+          ty = m ? m.y - m.w * .6 : y - 62;
+        for (let j = 0; j < (f.plan?.length ?? 0); j++) {
+          let p = (u - f.plan[j].u + .23) / .40;
+          if (p <= 0 || p >= 1) continue;
+          let a = Math.sin(p * PI),
+            xx = lerp(x + d * 45, tx, Math.min(1, p * 1.7)),
+            yy = lerp(y - 65, ty, Math.min(1, p * 1.7)),
+            len = (f.i === 2 ? 125 + f.stage * 44 : 92 + f.stage * 28) * amp;
+          shed(f.id + ':f' + j, xx, yy, yy, len, 45 * amp, d, a * .7, f.seed + j, p > .45);
+        }
+      } else if (f.i === 1) {
+        for (let j = 0; j < [1, 2, 1, 3][f.stage]; j++) {
+          let p = (u - .13 - j * (f.stage === 3 ? .105 : .13)) / (.87 - j * .08);
+          if (p <= 0 || p > 1.35) continue;
+          let a = Math.min(1, p * 5) * (1 - ease((p - .88) / .47)),
+            xx = x + d * (55 + sat(p) * (f.range - 20)),
+            w = [130, 148, 210, 300][f.stage] * amp * (f.stage === 3 ? 1 - j * .20 : 1),
+            h = [110, 110, 164, 245][f.stage] * amp * (.55 + .45 * out(p * 2)) * (f.stage === 3 ? 1 - j * .27 : 1);
+          sampleWave(f, j, xx, y, d, w, h, p, a);
+        }
+      } else if (f.i === 3) {
+        if (u > .43 && u < 1.4) {
+          let a = 1 - ease((u - 1) / .4),
+            p = sat((u - .43) / .83);
+          depositWater(f.dest, f.floor, Math.min(f.range, 260) * out(p * 2) + 45, a * .8, d);
+          for (let j = 0; j < 7 + k * 2; j++) {
+            let v = j - (6 + k * 2) / 2,
+              xx = f.dest + v * (45 + k * 5),
+              floor = plats().find(p => xx >= p.x && xx <= p.x + p.w && Math.abs(p.y - f.floor) < f.range)?.y ?? landingFloor(xx, f.floor);
+            sampleGeyser(f, j, xx, floor, (120 + Math.abs(v) * 9 + rnd(j, f.seed) * 80) * amp, 22 + 5 * k, (u - .47 - Math.abs(v) * .035) / .78, a);
+          }
+        }
+      } else if (f.i === 5 && u < 1.3) {
+        for (let j of [-1, 1]) sampleWave(f, j, x + j * 75, y, j, 120 * amp, 130 * amp, sat(u), Math.sin(Math.min(1, u / 1.3) * PI));
+      } else if (f.i === 6) {
+        let dx = f.dest,
+          dy = f.floor;
+        if (u < 1.12) for (let j of [-1, 1]) {
+          let p = sat(u / .57),
+            a = u < .57 ? Math.min(1, u * 6) : 1 - ease((u - .57) / .55);
+          sampleWave(f, j, dx + j * lerp(600, 80, ease(p)), dy, -j, 300 * amp, 220 * amp * (.5 + .5 * p), u, a);
+        }
+        if (u > .15 && u < .70) {
+          let p = (u - .15) / .42,
+            yy = p < .55 ? lerp(dy - 95, Math.max(Math.min(top + 160, dy - 100), dy - 285 * amp), out(p / .55)) : lerp(Math.max(Math.min(top + 160, dy - 100), dy - 285 * amp), dy - 70, sat((p - .55) / .45) ** 1.8),
+            xx = dx - d * (1 - sat(u / .57)) * 150;
+          for (let j = 0; j < 5; j++) {
+            let xx2 = xx + (j - 2) * (54 + 15 * k);
+            dropWater(xx2, yy + 25 + Math.abs(j - 2) * 14, (j - 2) * 40, 80, 9 + amp * 3, f.seed + j + 800);
+            traceWater(f.id + ':fish' + j, xx2, yy + 25, 12, d, .65);
+          }
+        }
+        if (u > .57 && u < 1.62) {
+          let p = sat((u - .57) / 1.05);
+          depositWater(dx, dy, Math.min(370, 160 + 420 * p) * amp, (1 - p) * .9, d);
+          for (let j of [-1, 1]) sampleWave(f, 10 + j, dx + j * p * 650 * amp, dy, j, 380 * amp, 230 * amp * (1 - p * .5), p, 1 - p);
+          for (let j = 0; j < 9; j++) sampleGeyser(f, j, dx + (j - 4) * 90 * amp, dy, (170 + rnd(j, f.seed) * 220) * amp, 40 * amp, (u - .57 - Math.abs(j - 4) * .02) / .9, .78);
+        }
+      } else if (f.i === 7 && f.ended == null && action === f) {
+        let px = player.x,
+          py = player.y,
+          dir = player.dir;
+        sampleWave(f, 0, px + dir * 73, py, dir, 150 * amp, 82 * amp, .45, .88);
+        if (player.grounded) depositWater(px, py, 100 * amp, .95, dir);else dropWater(px, py - 10, -dir * 90, 20, 11, f.seed);
+      }
+    }
+    fluidOwner = null;
+  }
+  function floorSeed(j) {
+    return Math.floor(t * 22) * 17 + j;
+  }
+  function updateFluid(dt) {
+    if (t - fluidClock >= FLUID_STEP - 1e-7) {
+      fluidClock = t;
+      sampleFluidSources();
+      for (const c of waterCells.values()) {
+        if (c.y === G || fluidFade(c.owner, c.at) <= 0 || t - c.at > 1.5 || c.mass < .3) continue;
+        const p = plats().find(p => p.y === c.y && c.x >= p.x && c.x <= p.x + p.w);
+        if (!p) continue;
+        let d = c.dir,
+          edge = d > 0 ? p.x + p.w : p.x;
+        if (Math.abs(c.x - edge) < CELL && rnd(Math.floor(t * 22), c.seed) > .66) dropWater(edge + d * 2, c.y + 2, d * 20, 35, 3 + c.mass * 4, c.seed + 13, 2.4, c.owner);
+      }
+    }
+    // Import existing contact spray once, preserving the old combat particle logic.
+    for (const p of particles) {
+      if (p.kind !== 'water' || p.fluidSeen) continue;
+      p.fluidSeen = true;
+      if (p.seed % 3 !== 0) continue;
+      dropWater(p.x, p.y, p.vx * .7, p.vy * .86, Math.max(2, Math.min(8, p.r * .8)), p.seed, 2.4, p.owner);
+    }
+    let survivors = [];
+    for (const p of waterDrops) {
+      if (fluidFade(p.owner, p.born) <= 0) continue;
+      let ox = p.x,
+        oy = p.y;
+      p.vx *= Math.exp(-dt * .72);
+      p.vy += 880 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      let floor = groundAt(p.x, oy);
+      if (p.vy >= 0 && oy <= floor + .5 && p.y >= floor) {
+        let q = sat((floor - oy) / Math.max(.01, p.y - oy)),
+          xx = lerp(ox, p.x, q);
+        depositWater(xx, floor, 15 + p.w * 2.2, .19 + p.w * .043, Math.sign(p.vx) || 1, p.owner);
+        continue;
+      }
+      if (p.x < 0 || p.x > WORLD || p.y > G + 5 || t - p.born > p.life) continue;
+      if (t >= p.next) {
+        p.history.push([p.x, p.y]);
+        p.next = t + .026;
+        if (p.history.length > 5) p.history.shift();
+      }
+      survivors.push(p);
+    }
+    waterDrops = survivors;
+    for (const [key, c] of waterCells) if (fluidFade(c.owner, c.at) <= 0 || c.y !== G && !plats().some(p => p.y === c.y && c.x >= p.x && c.x <= p.x + p.w)) waterCells.delete(key);
+    for (const [key, tr] of waterTracks) {
+      tr.points = tr.points.filter(p => t - p.at < .53 && fluidFade(tr.owner, p.at) > 0);
+      if (!tr.points.length) waterTracks.delete(key);
+    }
+  }
+  // Frame interpolation uses a single reusable premultiplied-alpha scratch surface
+  // for each material. The small mesh bends the texture without discontinuous cuts.
+  function smoothWaterSprite(kind, x, y, w, h, phase, alpha = 1, dir = 1, angle = 0, shape = 0) {
+    if (alpha <= .003 || w < 1 || h < 1 || !waterReady(kind) || x + w < cam || x - w > cam + W) return;
+    const a = WATER_ART[kind],
+      p = (phase % 1 + 1) % 1 * a.n,
+      k = Math.floor(p),
+      n = (k + 1) % a.n,
+      m = p - k;
+    let entry = blendCanvas.get(kind);
+    if (!entry) {
+      let c = document.createElement('canvas');
+      c.width = a.w;
+      c.height = a.h;
+      entry = {
+        c,
+        g: c.getContext('2d'),
+        key: -1
+      };
+      blendCanvas.set(kind, entry);
+    }
+    let {
+      c,
+      g
+    } = entry;
+    const frac = Math.round(m * 8) / 8,
+      cacheKey = k * 9 + Math.round(m * 8);
+    if (entry.key !== cacheKey) {
+      g.globalCompositeOperation = 'source-over';
+      g.globalAlpha = 1;
+      g.clearRect(0, 0, a.w, a.h);
+      g.globalAlpha = 1 - frac;
+      g.drawImage(a.img, k % a.cols * a.w, Math.floor(k / a.cols) * a.h, a.w, a.h, 0, 0, a.w, a.h);
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = frac;
+      g.drawImage(a.img, n % a.cols * a.w, Math.floor(n / a.cols) * a.h, a.w, a.h, 0, 0, a.w, a.h);
+      g.globalCompositeOperation = 'source-over';
+      g.globalAlpha = 1;
+      if (kind === 'wake') {
+        g.globalCompositeOperation = 'destination-in';
+        let mask = g.createLinearGradient(0, 0, a.w, 0);
+        mask.addColorStop(0, 'transparent');
+        mask.addColorStop(.12, 'white');
+        mask.addColorStop(.88, 'white');
+        mask.addColorStop(1, 'transparent');
+        g.fillStyle = mask;
+        g.fillRect(0, 0, a.w, a.h);
+        g.globalCompositeOperation = 'source-over';
+      }
+      entry.key = cacheKey;
+    }
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(dir, 1);
+    ctx.globalAlpha *= sat(alpha);
+    if (kind === 'wave' || kind === 'geyser' || kind === 'flipper' || kind === 'crown') {
+      if (!entry.mesh) {
+        entry.mesh = document.createElement('canvas');
+        entry.mesh.width = a.w + Math.ceil(a.w * .5);
+        entry.mesh.height = a.h;
+        entry.mg = entry.mesh.getContext('2d');
+      }
+      const mesh = entry.mesh,
+        mg = entry.mg,
+        rows = 32,
+        phaseQ = Math.round(phase * 96) / 96,
+        shapeQ = Math.round(shape * 24) / 24,
+        meshKey = cacheKey + ':' + phaseQ + ':' + shapeQ;
+      if (entry.meshKey !== meshKey) {
+        mg.clearRect(0, 0, mesh.width, mesh.height);
+        for (let j = 0; j < rows; j++) {
+          let sy = Math.floor(j * a.h / rows),
+            ey = Math.floor((j + 1) * a.h / rows),
+            q = (sy + ey) / 2 / a.h,
+            top = 1 - q;
+          let bend = Math.sin(phaseQ * TAU + q * 5) * a.w * .018 * top + shapeQ * a.w * .13 * top * top,
+            spread = 1 + Math.sin(phaseQ * TAU * 1.2 + q * 7) * .045 * top + shapeQ * .10 * top;
+          mg.drawImage(c, 0, sy, a.w, ey - sy, (mesh.width - a.w * spread) / 2 + bend, sy, a.w * spread, ey - sy);
+        }
+        entry.meshKey = meshKey;
+      }
+      ctx.drawImage(mesh, -w * mesh.width / a.w / 2, -h / 2, w * mesh.width / a.w, h);
+    } else ctx.drawImage(c, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
+  function drawGroundWater() {
+    let surfaces = new Map();
+    for (const c of waterCells.values()) {
+      if (c.right < cam - 60 || c.left > cam + W + 60) continue;
+      const key = (c.owner?.id ?? "ambient") + ":" + c.y;
+      if (!surfaces.has(key)) surfaces.set(key, []);
+      surfaces.get(key).push(c);
+    }
+    for (const [, cells] of surfaces) {
+      const y = cells[0].y;
+      cells.sort((a, b) => a.left - b.left);
+      let runs = [],
+        run = [];
+      for (const c of cells) {
+        if (run.length && c.left > run.at(-1).right + 1) {
+          runs.push(run);
+          run = [];
+        }
+        run.push(c);
+      }
+      if (run.length) runs.push(run);
+      for (const r of runs) {
+        let l = r[0].left,
+          rr = r.at(-1).right,
+          span = rr - l;
+        if (span < 1) continue;
+        ctx.save();
+        ctx.beginPath();
+        const surface = y === G ? {
+          x: 0,
+          w: WORLD
+        } : plats().find(p => p.y === y && l >= p.x - .5 && rr <= p.x + p.w + .5);
+        if (!surface) {
+          ctx.restore();
+          continue;
+        }
+        ctx.rect(surface.x, y - 58, surface.w, 61);
+        ctx.clip();
+        for (let j = 0; j < r.length; j += 3) {
+          const chunk = r.slice(j, j + 3),
+            a = chunk[0],
+            b = chunk.at(-1),
+            xx = (a.left + b.right) / 2,
+            w = b.right - a.left,
+            age = Math.max(0, t - Math.max(...chunk.map(c => c.at))),
+            mass = chunk.reduce((n, c) => n + c.mass, 0) / chunk.length,
+            opacity = fluidFade(a.owner, Math.max(...chunk.map(c => c.at))) * Math.min(.88, .22 + mass * .6),
+            height = (8 + mass * 23) * (.38 + .62 * fluidFade(a.owner, Math.max(...chunk.map(c => c.at))));
+          if (opacity < .01) continue;
+          smoothWaterSprite('wake', xx, y - height * .22, w + 90, height * 3.3, t * .45 + xx * .002, opacity, a.dir); // diffuse thin water skin with moving specular ridges
+          ctx.save();
+          ctx.globalAlpha = opacity * .16;
+          const gradY = linear(ctx, 0, y - height, 0, y + 2, [[0, '#1b7d8900'], [.6, '#4e9caa'], [1, '#194c59']]);
+          path(ctx, g => {
+            g.moveTo(a.left - 12, y);
+            g.quadraticCurveTo(xx, y - height, b.right + 12, y);
+            g.closePath();
+          }, gradY);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+    }
+  }
+  function drawFluidTrails() {
+    for (const tr of waterTracks.values()) {
+      let pts = tr.points;
+      if (pts.length < 2 || pts.every(p => p.x < cam - 100 || p.x > cam + W + 100)) continue;
+      for (let j = 1; j < pts.length; j++) {
+        let a = pts[j - 1],
+          b = pts[j],
+          age = t - b.at,
+          old = t - a.at,
+          opacity = (1 - ease(age / .53)) * b.strength * .46 * fluidFade(tr.owner, b.at),
+          ww = b.w * (1 - .70 * sat(age / .53)),
+          ax = a.x,
+          ay = a.y + old * old * 340,
+          bx = b.x,
+          by = b.y + age * age * 340,
+          dx = bx - ax,
+          dy = by - ay,
+          length = Math.hypot(dx, dy);
+        if (length < 2 || Math.max(ay, by) > G) continue;
+        let midX = (ax + bx) / 2,
+          midY = (ay + by) / 2; // A fragmented, falling water sheet: no rigid neon tube along the flight path.
+        smoothWaterSprite('wake', midX, midY, length + ww * .9, Math.max(5, ww * 2.8), t * .67 + j * .13, opacity, 1, Math.atan2(dy, dx));
+        if (j % 2 === 0 && opacity > .05) {
+          ctx.save();
+          ctx.globalAlpha = opacity * .5;
+          ellipse(ctx, midX + ww * .18, midY + ww * .45, Math.max(.7, ww * .07), Math.max(1, ww * .18), '#ccece9', null, 1, Math.atan2(dy, dx));
+          ctx.restore();
+        }
+      }
+    }
+  }
+  function drawFallingWater() {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const p of waterDrops) {
+      if (p.x < cam - 70 || p.x > cam + W + 70) continue;
+      let pts = [...p.history, [p.x, p.y]],
+        age = t - p.born,
+        fade = Math.min(1, age / .045) * (1 - ease((age - p.life + .3) / .3)) * fluidFade(p.owner, p.born),
+        w = p.w * (.75 + .18 * Math.sin(p.seed + t * 9));
+      if (pts.length < 2) continue;
+      let first = pts[0],
+        last = pts.at(-1);
+      if (Math.hypot(last[0] - first[0], last[1] - first[1]) < 1) continue;
+      let left = [],
+        right = [];
+      for (let j = 0; j < pts.length; j++) {
+        let a = pts[Math.max(0, j - 1)],
+          b = pts[Math.min(pts.length - 1, j + 1)],
+          d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+          q = j / (pts.length - 1),
+          r = w * .48 * (.12 + .88 * q ** .75) * (1 + .13 * Math.sin(p.seed + j * 2.1)),
+          nx = -(b[1] - a[1]) / d,
+          ny = (b[0] - a[0]) / d;
+        left.push([pts[j][0] + nx * r, pts[j][1] + ny * r]);
+        right.push([pts[j][0] - nx * r, pts[j][1] - ny * r]);
+      }
+      const gr = linear(ctx, first[0], first[1], last[0], last[1], [[0, '#2b849600'], [.32, '#397f8c77'], [.7, '#76bdc3c0'], [1, '#c6e8e5e8']]);
+      ctx.globalAlpha = fade * .86;
+      path(ctx, g => {
+        g.moveTo(...left[0]);
+        for (let j = 1; j < left.length; j++) g.lineTo(...left[j]);
+        for (let j = right.length - 1; j >= 0; j--) g.lineTo(...right[j]);
+        g.closePath();
+      }, gr);
+      ctx.globalAlpha = fade * .48;
+      path(ctx, g => {
+        g.moveTo(...pts[0]);
+        for (let j = 1; j < pts.length - 1; j++) {
+          let a = pts[j],
+            b = pts[j + 1];
+          g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+        }
+        g.lineTo(...last);
+      }, null, '#e0f8f3', Math.max(.45, w * .15));
+      // Fine droplets break away from large sheets without the previous glossy outline.
+      if (w > 5) {
+        ctx.globalAlpha = fade * .45;
+        ellipse(ctx, p.x + w * .65 * Math.sin(p.seed), p.y - 4, w * .12, w * .22, '#d0f0ea', null, 1, Math.atan2(p.vy, p.vx) - PI / 2);
+      }
+    }
+    ctx.restore();
+  }
+  function pose(c, h) {
+    let f = fx.findLast(a => a.start <= t && t - a.start < a.dur),
+      u = f ? sat((t - f.start) / f.dur) : 0,
+      scaleX = 1,
+      scaleY = 1,
+      rot = 0;
+    if (f) {
+      let pulse = Math.sin(u * PI);
+      if (f.i === 0) {
+        let pose = basicPose(f, u);
+        scaleX = pose.sx;
+        scaleY = pose.sy;
+        rot = pose.rot;
+      } else if (f.i === 2 || f.i === 1) {
+        let anticipate = Math.sin(Math.min(1, u / .28) * PI),
+          release = Math.sin(sat((u - .19) / .66) * PI);
+        scaleX = 1 - .10 * anticipate + .19 * release;
+        scaleY = 1 + .07 * anticipate - .13 * release;
+        rot = player.dir * (.065 * anticipate - .095 * release);
+      }
+      if (f.i === 7) {
+        let a = out((t - f.start) / .20);
+        scaleX = 1 + .12 * a;
+        scaleY = 1 - .08 * a;
+        rot = player.dir * .025 * Math.sin(t * 9);
+      }
+      if (f.i === 3 || f.i === 6) {
+        let hit = f.i === 3 ? .43 : .57;
+        let k = Math.max(0, 1 - Math.abs(u - hit) * 11);
+        scaleY = 1 - .21 * k;
+        scaleX = 1 + .17 * k;
+      }
+    }
+    if (!f) return false;
+    c.translate(0, h / 2 - (f.i === 7 ? 19 + f.tier * 4 + Math.sin(t * 9) * 2 : 0));
+    c.scale(scaleX, scaleY);
+    c.rotate(rot * player.dir);
+    c.translate(0, -h / 2);
+    return true;
+  }
+  return {
+    cast,
+    before,
+    after,
+    pose,
+    get effects() {
+      return fx;
+    },
+    get momentum() {
+      return momentum;
+    },
+    get surfing() {
+      return action?.i === 7;
+    },
+    get slamming() {
+      return action?.i === 3 || action?.i === 6;
+    },
+    get waterCount() {
+      return waterCells.size + waterTracks.size + waterDrops.length;
+    },
+    release() {
+      t = g.time;
+      endSurf(action);
+    },
+    update(dt) {
+      t = g.time;
+      updateFluid(dt);
+      fx = fx.filter(f => t - f.start < f.life);
+      particles = particles.filter(p => t - p.start < p.life);
+    },
+    background(c, v) {
+      ctx = c;
+      cam = v.left;
+      top = v.top;
+      W = 1348;
+      H = 758;
+      viewportScene(c, v, drawScene);
+      W = v.width;
+      H = v.height;
+    },
+    paint(c, back) {
+      ctx = c;
+      c.save();
+      if (back) {
+        drawGroundWater();
+        for (const f of fx) if (f.i === 7) drawSurfWake(f);
+        drawFluidTrails();
+        if (momentum) aura();
+        if (activeBuff(0)) aura(true);
+        if (activeBuff(1)) aura(false, true);
+      } else {
+        for (const f of fx) drawFX(f);
+        drawParticles();
+        drawFallingWater();
+      }
+      c.restore();
+    },
+    reset() {
+      combo = Array.from({
+        length: 3
+      }, () => ({
+        stage: 0,
+        expires: -1
+      }));
+      action = null;
+      fx = [];
+      particles = [];
+      momentum = spirit = 0;
+      clearFluid();
+      g.events = g.events.filter(e => e.kind !== 'pengu');
+      s.boosts.fill(0);
+      for (const m of g.enemies) delete m.tidalResist;
+    }
+  };
+}

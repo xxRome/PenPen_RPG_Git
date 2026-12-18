@@ -1,0 +1,189 @@
+{
+  "source": "exact approved iteration 6 HTML data URLs",
+  "previewSha256": "7a432482dcf37e1bef57c4b8a4530a4b3916368b13a33ab85cd264736455a673",
+  "assetCount": 16,
+  "assets": [
+    {
+      "path": "sprites/pengu-side.webp",
+      "sha256": "3a6fedc6ebe9eb8e74673b7017f601d6506e8a099b4d90b1d3bc69530e1caecc",
+      "bytes": 50014,
+      "width": 510,
+      "height": 408,
+      "mode": "RGBA"
+    },
+    {
+      "path": "sprites/pengu-front.webp",
+      "sha256": "cf1bb529ef0e4f406dda6c32a3662a5b180be74e4a053f2754b3c213cae580b7",
+      "bytes": 24406,
+      "width": 356,
+      "height": 308,
+      "mode": "RGBA"
+    },
+    {
+      "path": "scenery/ultimate-lv60.webp",
+      "sha256": "9586505a0905441e6829f92024ac7dc8306d8b69c48309add29ca4d09073cf24",
+      "bytes": 98210,
+      "width": 1348,
+      "height": 758,
+      "mode": "RGB"
+    },
+    {
+      "path": "scenery/ultimate-lv80.webp",
+      "sha256": "14ae0bc2c4da444531c1c6d486ba9318495b38b64e336aede21cce549a1af4d1",
+      "bytes": 160062,
+      "width": 1348,
+      "height": 758,
+      "mode": "RGB"
+    },
+    {
+      "path": "scenery/ultimate-lv100.webp",
+      "sha256": "13ea2d856123be12bdcaa54172433f8451a8b7a490870ac00db9a0c7f4373d8e",
+      "bytes": 100070,
+      "width": 1348,
+      "height": 758,
+      "mode": "RGB"
+    },
+    {
+      "path": "scenery/ultimate-lv150.webp",
+      "sha256": "03a05716db0a4de63dbf01b566c3c0a6ced74f7455eaa3519a3818ee5eecf425",
+      "bytes": 127614,
+      "width": 1348,
+      "height": 758,
+      "mode": "RGB"
+    },
+    {
+      "path": "materials/tuna.webp",
+      "sha256": "c8cdc6d0b8fb4d61ca9cb41ab5b4e6b5f4ec3dec43aafc21176cd4522d82a07f",
+      "bytes": 39780,
+      "width": 1000,
+      "height": 440,
+      "mode": "RGBA"
+    },
+    {
+      "path": "materials/wave.webp",
+      "sha256": "d7decc75ec759cdd1910ba5ad5ead3491fd38c742135b3171c7ba8a3733c1c6b",
+      "bytes": 674000,
+      "width": 2048,
+      "height": 1200,
+      "mode": "RGBA",
+      "atlas": {
+        "frameWidth": 512,
+        "frameHeight": 400,
+        "frames": 12,
+        "columns": 4
+      }
+    },
+    {
+      "path": "materials/geyser.webp",
+      "sha256": "971da7998fb32af067f06d58c89c9df6c5928ec8b2eaa42f7a18b5b145f521d0",
+      "bytes": 320004,
+      "width": 1536,
+      "height": 640,
+      "mode": "RGBA",
+      "atlas": {
+        "frameWidth": 384,
+        "frameHeight": 320,
+        "frames": 8,
+        "columns": 4
+      }
+    },
+    {
+      "path": "materials/flipper.webp",
+      "sha256": "c8aa7c9d2bfa7290935abebc98439cb04d6ff816da4a18df8f2bbb303a2e776e",
+      "bytes": 370620,
+      "width": 1536,
+      "height": 640,
+      "mode": "RGBA",
+      "atlas": {
+        "frameWidth": 384,
+        "frameHeight": 320,
+        "frames": 8,
+        "columns": 4
+      }
+    },
+    {
+      "path": "materials/wake.webp",
+      "sha256": "dc9e76b724004a74ed4728529ff27d0a82162ad207e65ec6285e038e37dff7dd",
+      "bytes": 364988,
+      "width": 1536,
+      "height": 640,
+      "mode": "RGBA",
+      "atlas": {
+        "frameWidth": 384,
+        "frameHeight": 320,
+        "frames": 8,
+        "columns": 4
+      }
+    },
+    {
+      "path": "materials/crown.webp",
+      "sha256": "7ab8a8b359f55133981839048b9dce314bd4c0213e8bba078d5281236ccb642c",
+      "bytes": 441278,
+      "width": 1536,
+      "height": 640,
+      "mode": "RGBA",
+      "atlas": {
+        "frameWidth": 384,
+        "frameHeight": 320,
+        "frames": 8,
+        "columns": 4
+      }
+    },
+    {
+      "path": "materials/impact.webp",
+      "sha256": "6b5843bd17f26644c0e893c2b272e009c8e00f7404de969608507865528403b9",
+      "bytes": 507234,
+      "width": 1536,
+      "height": 640,
+      "mode": "RGBA",
+      "atlas": {
+        "frameWidth": 384,
+        "frameHeight": 320,
+        "frames": 8,
+        "columns": 4
+      }
+    },
+    {
+      "path": "materials/slap.webp",
+      "sha256": "bff15be2a752d319525632b39e8f49576f8bca38eaa5156e05728fa6f55dbdc0",
+      "bytes": 190906,
+      "width": 1792,
+      "height": 512,
+      "mode": "RGBA",
+      "atlas": {
+        "frameWidth": 448,
+        "frameHeight": 256,
+        "frames": 8,
+        "columns": 4
+      }
+    },
+    {
+      "path": "materials/sweep.webp",
+      "sha256": "f1496660607334760d2340583f81c93382995e766e39203d9b9ebb6cd08466a8",
+      "bytes": 244550,
+      "width": 1792,
+      "height": 512,
+      "mode": "RGBA",
+      "atlas": {
+        "frameWidth": 448,
+        "frameHeight": 256,
+        "frames": 8,
+        "columns": 4
+      }
+    },
+    {
+      "path": "materials/cone.webp",
+      "sha256": "33e34c0f4f686f01eb104bdc17fdac9117f18a4f6849bf6d361aa706c6277c1c",
+      "bytes": 702024,
+      "width": 2048,
+      "height": 640,
+      "mode": "RGBA",
+      "atlas": {
+        "frameWidth": 512,
+        "frameHeight": 320,
+        "frames": 8,
+        "columns": 4
+      }
+    }
+  ]
+}
