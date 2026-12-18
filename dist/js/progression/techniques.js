@@ -34,23 +34,25 @@ export const techniques=[
     buff('Restorative Dreams','regen',4,1),buff('Dream Sanctuary','guard',50,7),
     attack('Eternal Slumber',8,'Transform the battlefield, restoring 24% HP on the final hit and putting foes to sleep.',{heal:24,stun:2.4,status:'sleep'})
   ],[
-    attack('Heartstring',1,'Chain lightning between foes ahead and reel them closer.',{pull:70}),
-    attack('Satin Helix',7,'Focus a fire vortex on one foe. The final hit binds and exposes it.',{bind:2.5}),
-    attack('Rosette Snare',2,'Trap enemies in a toxic bloom. Bound enemies take 50% more damage.',{bind:3}),
-    buff('Four-leaf Charm','crit',25,8),buff('Silk Aegis','guard',38,9),
-    attack('Rose Festival',8,'Gather and bind nearby foes with poison roses, flame and lightning.',{pull:148,bind:4})
+    attack('Sakura Tempest',1,'Hold to channel a widening cone of petals. Each cycle costs MP.'),
+    attack('Crimson Embrace',7,'Weave three patterns around one foe. The final bloom consumes Seals and binds for 2.5s.'),
+    attack('Thousand Ribbons',2,'Snap ribbons across nearby platforms. Applies Seals and binds for 2s.'),
+    {...buff('Dance of Spring','speed',15,5),note:'Gain 15/20/25 percentage points of attack speed and double Flow gains.'},
+    {...buff('Silken Aegis','guard',38,9),note:'Gain 38/47/56% guard and 5/8/11 percentage points of evasion.'},
+    attack('Eternal Sakura',8,'Open the garden, consume Seals and bind nearby enemies for 3s.')
   ],[
-    attack('Breaker Palm',4,'Drive two curling waves ahead to knock enemies back.',{push:85}),
-    attack('Flipper Impact',1,'Hammer one target. The last hit hits twice as hard.',{final:2}),
-    attack('Geyser Ring',6,'Stomp to erupt geysers across nearby platforms.',{stun:1.3,quake:true}),
-    buff('Sumo Spirit','power',29,8),buff('Undertow','guard',45,8),
-    attack('Leviathan Landing',8,'Leap and crash down with a colossal tuna and tidal shockwaves.',{slam:true,stun:1.6})
+    attack('Tidal Palm',4,'Send up to four successive wave attacks forward.'),
+    attack('Yokozuna’s Judgment',1,'Lock one target for three stages. The final strike hits twice as hard.',{final:2}),
+    attack('Seismic Undertow',6,'Slam down and erupt geysers. Stuns for 1.3s, plus 0.4s when empowered.'),
+    {...buff('Sumo Spirit','power',29,8),note:'Boost power and gain extra Momentum every third successful builder.'},
+    {...buff('Unshakable Stance','guard',45,8),note:'Water armor grants guard and reduces knockback by 75%.'},
+    attack('Leviathan Sovereignty',8,'Descend with a giant tuna. Stuns for 1.6s, plus 0.5s when empowered.',{slam:true})
   ],[
-    attack('Ivory Crescent',1,'Sweep forward and cut upward, briefly stunning foes.',{stun:.8}),
-    attack('Silent Moon',4,'Concentrate precise draw cuts on one target. Extra damage against bosses.',{boss:1.3}),
-    attack('Hundredfold Tempest',3,'Spin through nearby enemies, slicing incoming shots.',{clear:true}),
-    buff('Mirror Stance','reflect',220,60),buff('Quiet Resolve','regen',3,1),
-    attack('Thousand-Blade Horizon',8,'Unleash crossing sword cuts and gain 2 seconds of immunity.',{shield:2})
+    attack('Pâtisserie Parade',1,'Staggered pastry barrage; builds recipes and applies Sugarcoat.'),
+    attack('Royal Entremet',4,'Construct and drop a tiered cake on one boss-priority target.',{boss:1.3}),
+    attack('Grand Dessert Carousel',3,'Rotating luxury pastry stand; builds recipes and applies Sugarcoat.'),
+    buff('Sugarcraft','recipe',1,0),buff('Royal Icing','icing',1,0),
+    attack('Palace of Sweetness',8,'Penthouse cake descent and pastry rain; spends recipes.')
   ],[
     attack('Kinetic Grasp',1,'Close a psychic hand over foes ahead, confusing them.',{confuse:1.6}),
     attack('Singularity Crush',7,'Compress debris into one target. The last hit deals 2.4× damage.',{final:2.4}),
@@ -59,8 +61,8 @@ export const techniques=[
     attack('Event Horizon',8,'Collapse a singularity and stun nearby foes.',{stun:2.2})
   ]
 ]
-export const basics=['Banana Shot','Pit Pistol','Twin Fang Combo','Sound Check','Pillow Toss','Silk Lash','Flipper Slap','Blush Draw','Psychic Flick']
-export const buffLabels={speed:'attack speed',guard:'damage reduction',crit:'critical chance',power:'damage',regen:'max HP per second',mana:'max MP per second',reflect:'damage reflected',echo:'extra shadow damage'}
+export const basics=['Banana Shot','Pit Pistol','Twin Fang Combo','Sound Check','Pillow Toss','Silk Waltz','Flipper Assault','Pastry Atelier','Psychic Flick']
+export const buffLabels={speed:'attack speed',guard:'damage reduction',crit:'critical chance',power:'damage',regen:'max HP per second',mana:'max MP per second',reflect:'damage reflected',echo:'extra shadow damage',recipe:'extra Recipe Stack',icing:'recipe and Sugarcoat retention'}
 export const stagesBySlot=[
   [10,20,30,40,50,60,100,150],[20,30,40,50,60,100,150],[20,30,40,50,60,100,150],
   [20,40,50],[30,40,50],[60,100,150],[1,10,20,30,40,50,60,100,150]

@@ -18,7 +18,7 @@ function palette(id,slot){
 }
 export function drawSkills(c,g,art){
   c.save();c.lineJoin='round';c.lineCap='round'
-  if(g.s.id!==4)blessings(c,g,art)
+  if(!g.kit&&g.s.id!==4&&g.s.id!==7)blessings(c,g,art)
   for(const f of g.visuals){
     if(f.stat||f.action===8||(f.id===3&&f.path))continue
     const t=g.time-f.start

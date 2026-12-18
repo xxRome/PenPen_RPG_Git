@@ -5,6 +5,8 @@ import {clamp} from '../core/data.js'
 import {obstructed} from './projectiles.js'
 export function moveSkill(g,input){
   const {s,player:p}=g
+  if(g.kit)return g.kit.cast(7,input)
+  if(s.id===7)return g.pengy.cast(7,input)
   const m=mobility(s)
   if(!m.ready){g.cue('Mobility unlocks at Lv. 10');return false}
   if(g.status!=='play'||p.action||s.motionCD>0||p.motion||p.airMove)return false
@@ -58,6 +60,7 @@ export function moveSkill(g,input){
 export function dash(g,dt){
   const p=g.player,m=p.motion
   if(!m)return 0
+  if(m.pengy)return g.pengy.slideStep(dt)
   const step=Math.min(dt,m.remaining)
   m.remaining-=step
   if(m.warrior){

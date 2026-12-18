@@ -1,3 +1,5 @@
+import {revisedSkill} from '../combat/revised-config.js'
+import {pengySkill,stageCount as pengyStages} from '../combat/pengy-config.js'
 import {nameOf as dreamName,comboFactors,dreamNotes} from '../combat/penman-config.js'
 import {SCOOP_SKILLS,acousticTier,acousticName,acousticBasicSteps} from '../combat/scoopen-config.js'
 import {areaTier,areaWeights,areaTimes,PURSUIT_TIERS,pursuitTier,pursuitDuration,chaosTier,LOCKS,POWER,SPACING,ROMAN} from '../combat/kujipen-special-config.js'
@@ -65,7 +67,7 @@ export function restore(s){
   restoreBag(s)
   const timer=v=>Number.isFinite(v)?clamp(v,0,60):0
   for(const key of ['cooldowns','skillCD'])s[key]=heroes.map((_,i)=>newKit?0:timer(s[key]?.[i]))
-  s.boosts=[3,4].map((slot,i)=>newKit||!rank(s,slot)?0:timer(s.boosts?.[i]))
+  s.boosts=[3,4].map((slot,i)=>s.id===7||newKit||!rank(s,slot)?0:timer(s.boosts?.[i]))
   s.motionCD=Math.min(1,timer(s.motionCD));s.attackCD=timer(s.attackCD)
   const v=values(s)
   s.mp=clamp(Number.isFinite(s.mp)?s.mp:v.mp,0,v.mp)
@@ -179,7 +181,8 @@ function balancedBudgets(slot,level){
   const fixed=slot===2||slot===5,training=stage>=60?10:stage>=10?4:0
   const rows=heroes.map((_,id)=>{
     const row=originalBudget(id,slot,stage)
-    const weight=slot===1?bossFactor(id,bossLevel)*(techniques[id][slot].boss||1)*(techniques[id][slot].bind?1.5:1):slot===6?1:Math.sqrt(row.targets)
+    // Preserve the historical Pendy calibration weight in the shared budget.
+    const weight=slot===1?bossFactor(id,bossLevel)*(techniques[id][slot].boss||1)*(id===5||techniques[id][slot].bind?1.5:1):slot===6?1:Math.sqrt(row.targets)
     const oldPeriod=fixed?row.interval:recoveryInterval(row.interval,training)
     const newPeriod=fixed?row.interval:recoveryInterval(legacyCastInterval(id,slot),training)
     return {...row,weight,oldPeriod,newPeriod}
@@ -261,7 +264,7 @@ function windFraction(id,slot,move){
   if(move.slam)old=.55
   return Math.min(.72,old/.8)
 }
-export function spell(s,slot){
+export function nativeSpell(s,slot){
   const id=s.id,h=heroes[id],r=rank(s,slot),basic=slot===6,move=basic?null:techniques[id][slot]
   const cap=skillLevelCap(s,slot),points=Math.min(cap,profile(s).learned[slot]||0),bonus=spBonus(points),step=Math.max(0,r-1)
   const stats=values(s),baseInterval=baseCastInterval(id,slot)
@@ -304,7 +307,15 @@ export function spell(s,slot){
   }):null
   return {...info,lines,targets,range,power:budget,percent:budget/lines,weights,weightSum,cooldown,tick,delay,...(combo?{combo,comboSteps}:{})}
 }
+// Pengy retains the underlying native budget and rank calculations.
+export function spell(s,slot,stage=0){
+  const h=nativeSpell(s,slot);if(s.id===5||s.id===6)return revisedSkill(h,s,stage);if(s.id!==7)return h;
+  const out=pengySkill(h,s.level,stage);
+  if(slot===6){const steps=Array.from({length:pengyStages(s.level)},(_,i)=>{const a=pengySkill(h,s.level,i);return {...a,step:i+1,baseDelay:a.baseInterval}});return {...out,combo:{steps:steps.length,range:h.range},comboSteps:steps}}
+  return out;
+}
 export function buffValue(s,stat){
+  if(s.id===7)return 0; // Recipe buffs never grant the retired samurai stat boosts.
   for(let i=0;i<2;i++){
     if(s.boosts[i]<=0)continue
     const move=techniques[s.id][i+3]

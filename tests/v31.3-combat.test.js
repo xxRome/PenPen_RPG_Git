@@ -7,7 +7,7 @@ import {stages,route,campaign,activeMapIds,last,lock,canRide,firstClear,stop} fr
 import {layout,dice} from '../dist/js/core/data.js'
 import {blankStop} from '../dist/js/world/journey.js'
 import {xpCost,xpGap,legacyXpCost,mobHP,bossHP,roundHP,roundDamage,pacing,stampXP,preparationXP} from '../dist/js/progression/balance.js'
-import {spell,skillTable,spBonus,recoveryInterval,values,ap,sp} from '../dist/js/progression/progression.js'
+import {nativeSpell,spell,skillTable,spBonus,recoveryInterval,values,ap,sp} from '../dist/js/progression/progression.js'
 const fresh=()=>new Adventure(null,()=>{},dice(71))
 const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url)))
 const hash=p=>createHash('sha256').update(readFileSync(new URL('../'+p,import.meta.url))).digest('hex')
@@ -46,7 +46,7 @@ test('55 unaffected v31.2 layouts and all artwork unchanged',()=>{
  }
  const manifest=read('docs/MANIFEST_v31.2.json')
  const files=Array.isArray(manifest)?manifest:manifest.files
- for(const f of files.filter(x=>x.path.startsWith('dist/assets/')||x.path==='Play PenPen RPG.bat'))assert.equal(hash(f.path),f.sha256,f.path)
+ for(const f of files.filter(x=>x.path.startsWith('dist/assets/')||x.path==='Play PenPen RPG.bat')){if(/^dist\/assets\/icons\/abilities\/[567]-[0-7]\.webp$/.test(f.path))continue;assert.equal(hash(f.path),f.sha256,f.path)}
 })
 test('exponential XP, increasing grinding time, calibrated map budget and round scaling',()=>{
  assert.equal(xpCost(1),100);assert.equal(xpCost(2),105)
@@ -69,11 +69,11 @@ test('all nine Lv150 class skill budgets, line caps, target caps, SP and recover
   g.select(id)
   for(const [i,slot] of [0,1,2,5,6].entries()){
    if(id===2&&[0,1,2,5].includes(slot))continue // v34.3 exact reference configurations covered by v34.3 tests
-   const [pct,lines,targets,interval]=skillTable[id][i],h=spell(g.s,slot)
-   assert.equal(h.lines,lines);assert.equal(h.targets,targets);assert.ok(Math.abs(h.power-pct*lines)<1e-8)
-   assert.equal(h.baseInterval,id===4&&slot===5?1.62:interval)
+   const [pct,lines,targets,interval]=skillTable[id][i],h=(g.kit?nativeSpell:spell)(g.s,slot)
+   assert.equal(h.lines,lines);assert.equal(h.targets,targets);assert.ok(Math.abs(h.power-pct*lines*(id===7?[1.9,2.4,1.6,1.75,1.65][i]:1))<1e-8)
+   assert.ok(Math.abs(h.baseInterval-(id===4&&slot===5?1.62:id===7?interval*[1.9,3.6,2.8,3.5,1.65][i]:interval))<1e-8)
    assert.ok(Math.abs(h.weights.reduce((s,w)=>s+h.power*w/h.weightSum,0)-h.power)<1e-8)
-   const future=spell({...g.s,level:500},slot)
+   const future=(g.kit?nativeSpell:spell)({...g.s,level:500},slot)
    assert.equal(future.lines,lines);assert.equal(future.targets,targets)
   }
  }

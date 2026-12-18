@@ -13,12 +13,12 @@ export const heroes = [
    basic:'Ricochet a minim, launch paired quavers, and from Lv30 fire a speaker soundwave.'},
   {name:'Penman', role:'Dream Mage', color:'#ade1ff', icon:'bed', width:132, speed:304, power:50, rate:0.96, reach:410,
    basic:'Piercing pillow, mattress, then falling furniture. Final combo heals 2% HP on hit.'},
-  {name:'Pendy', role:'Ribbon Mage', color:'#ff8db0', icon:'bow', width:122, speed:335, power:48, rate:0.86, reach:430,
-   basic:'Lash a line with fiery silk. Every third bow pulls enemies closer.'},
-  {name:'Pengu', role:'Sumo', color:'#79cdff', icon:'wave', width:151, speed:300, power:57, rate:1.12, reach:178,
-   basic:'Stand up and slap. Every third slap sends a tremor behind you.'},
-  {name:'Pengy', role:'Samurai', color:'#ff81bc', icon:'katana', width:151, speed:350, power:50, rate:0.7, reach:200,
-   basic:'Draw and sheathe a katana. Take 20% less damage and reflect 50% of HP lost.'},
+  {name:'Pendy', role:'Ribbon Dancer', color:'#ff8db0', icon:'bow', width:122, speed:335, power:48, rate:0.86, reach:430,
+   basic:'Step, sweep and whip in a three-part ribbon dance. Hits grant Flow and Seals.'},
+  {name:'Pengu', role:'Tidal Yokozuna', color:'#79cdff', icon:'wave', width:151, speed:300, power:57, rate:1.12, reach:178,
+   basic:'Advance with a slap, sweeping blade, cone and curling wave. Hits build Momentum.'},
+  {name:'Pengy', role:'Confectionery Sovereign', color:'#ff81bc', icon:'katana', width:151, speed:350, power:50, rate:0.7, reach:200,
+   basic:'Whisk, macaron, sponge and royal cake combo; builds Recipe Stacks.'},
   {name:'Pinkypen', role:'Psychic', color:'#d8a2ff', icon:'core', width:70, speed:380, power:35, rate:0.82, reach:480,
    basic:'Lift and fling debris. Every third throw launches a psychic sphere that confuses.'}
 ]

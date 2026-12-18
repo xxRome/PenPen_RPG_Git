@@ -198,7 +198,7 @@ test('home facilities, training and board leave live resources intact',()=>{
 test('all 72 skill preview actions still construct after start change',()=>{
   for(let id=0;id<9;id++)for(let slot=0;slot<8;slot++){
     const g=rehearsal(id,slot,Math.max(60,unlock(slot)))
-    assert.ok(id===4?g.dream.effects.length:id===3&&[0,1,2,5,6].includes(slot)?g.acoustic.effects.length:id===2&&slot===6?g.twinFang.active:id===2&&slot===0?g.phantom.active:id===2&&slot===1?g.chaosExecution.active:id===2&&slot===7?g.voidstep.effects.length:id===2&&[2,5].includes(slot)?g.areaSkills.effects.length:g.visuals.length,`${id} ${slot}`)
+    assert.ok(g.kit?g.kit.effects.length:id===7?g.pengy.effects.length:id===4?g.dream.effects.length:id===3&&[0,1,2,5,6].includes(slot)?g.acoustic.effects.length:id===2&&slot===6?g.twinFang.active:id===2&&slot===0?g.phantom.active:id===2&&slot===1?g.chaosExecution.active:id===2&&slot===7?g.voidstep.effects.length:id===2&&[2,5].includes(slot)?g.areaSkills.effects.length:g.visuals.length,`${id} ${slot}`)
     g.step(.016)
   }
 })

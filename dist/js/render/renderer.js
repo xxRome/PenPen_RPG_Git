@@ -196,8 +196,11 @@ export class Renderer{
     const comboShake=g.twinFang?.shake||0
     const shakeX=Math.sin(t*73)*g.shake+Math.sin(t*157)*comboShake,shakeY=Math.cos(t*58)*g.shake*.65+Math.sin(t*191)*comboShake*.45
     streetPanorama(this,g,floor,shakeX,shakeY)
+    if(g.s.id===7)g.pengy.setViewport({left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})
     c.save()
     c.translate(-this.x+shakeX,floor+shakeY)
+    g.kit?.background(c,{left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})
+    if(g.s.id===7)g.pengy.paintBackground(c)
     if(g.s.id===4)g.dream?.paintBackground(c,{left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})
     this.environment(g)
     this.battle(g)
@@ -253,6 +256,12 @@ export class Renderer{
   }
   battle(g){
     const {c,art,w}=this,p=g.player,t=g.time
+    if(g.s.id===5)for(const m of g.enemies){
+      const img=art[m.skin]
+      if(img?.width)m.renderHeight=m.w*img.height/img.width
+    }
+    g.kit?.paint(c,true)
+    if(g.s.id===7)g.pengy.paint(c,true)
     if(g.s.id===3)g.acoustic?.paintVenues(c)
     drawSkills(c,g,art)
     if(g.s.id===3){acousticArt.paintBassBoost(c,g);acousticArt.paintResonanceBuff(c,g)}
@@ -264,6 +273,8 @@ export class Renderer{
     this.foreground(g)
     if(g.s.id===3){g.acoustic?.paint(c);acousticArt.paintPresto(c,g)}
     if(g.s.id===4)g.dream?.paint(c)
+    g.kit?.paint(c,false)
+    if(g.s.id===7)g.pengy.paint(c,false)
     const visibleEffects=g.effects.filter(f=>f.life>0&&(f.anchor?.x??f.x)>=this.x-200&&(f.anchor?.x??f.x)<=this.x+w+200)
     for(const f of orderCombatEffects(visibleEffects,g.time,this.cssScale)){
       const a=clamp(f.life/f.max,0,1)
@@ -396,8 +407,9 @@ export class Renderer{
     shadow(c,p.x,ground,w*.66)
     if(p.action?.type==='nap')sprite(c,a.pillow,p.x,p.y-18,122)
     c.save();c.translate(p.x+(img===a.slap?p.dir*16:0),y-height/2)
-    const comboPose=g.s.id===2&&g.twinFang?.paintPose(c,height)
+    const comboPose=g.kit?.pose(c,height)||g.s.id===2&&g.twinFang?.paintPose(c,height)
     if(!comboPose&&!p.action&&!p.motion&&g.visuals.length)castPose(c,g,height)
+    if(g.s.id===7&&p.motion?.pengy){const a=Math.sin(Math.PI*Math.min(1,p.motion.age/p.motion.duration));c.rotate(p.dir*.018*a);c.scale(1+.10*a,1-.10*a)}
     c.scale(([1,7].includes(g.s.id)?-1:1)*(combo?combo.dir:p.dir),1)
     if(!comboPose)c.rotate((p.grounded?(p.vx?Math.sin(t*12)*.06:0):p.vy*.00017)+(g.visuals.length?0:p.cast*.72))
     if(!p.action&&p.flash>0&&Math.sin(t*30)<-.25)c.globalAlpha=.63

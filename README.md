@@ -1,3 +1,11 @@
+# PenPen RPG v36.1 — Pengu and Pendy
+
+This update adds the Tidal Yokozuna and Ribbon Dancer skill sets to v36.0. Hold C to steer Pengu or tap C up to three times to glide with Pendy. Hold X to maintain Sakura Tempest. See docs/HANDOVER_v36.1.md and docs/TEST_REPORT_v36.1.md. The overlay targets v36.0. Keep existing savefile contents.
+
+# PenPen RPG v36.0 — Pengy Confectionery Sovereign
+
+Integrates the approved v9 pastry skill kit, original procedural materials and exact inset photorealistic penthouse background. Preserves native live combat budgets with v9 cadence/power multipliers, 2/3/4-stage Z, Recipe Stacks, Sugarcoat, enhanced MT2 stand, staged ST construction and long directional Frosting Slide. All eight other classes, saves, progression, maps, hosting and responsive controls remain intact. Apply the overlay over v35.2 after stopping the local server; preserve `savefile/`. See `docs/HANDOVER_v36.0.md` and `docs/TEST_REPORT_v36.0.md`. Approved offline preview and integration notes: `docs/pengy-reference/`.
+
 # PenPen RPG v35.2 — Penman Dream Mage skill redesign
 
 Integrates the supplied approved Penman controller and renderer, 16 original WebP assets and all eight skill evolution paths. Includes separate Z/X/V combos, Rested, Drowsiness, Dreamfall and Eternal Slumber sleep effects, restorative HP/MP ticks and directional Dream Warp. Existing class damage budgets, SP, equipment, maps, saves, hosting and responsive controls remain intact; Penman-specific recovery/cooldown exceptions follow the approved implementation. Apply the overlay over v35.1 after stopping the local server; do not delete `savefile/`. See `docs/HANDOVER_v35.2.md` and `docs/TEST_REPORT_v35.2.md`. Approved offline preview and integration notes are preserved in `docs/penman-reference/`.

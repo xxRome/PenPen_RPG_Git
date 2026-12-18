@@ -282,13 +282,14 @@ function pressSkill(slot,source,key){
   if(mapLoading)return
   if(slot==='empty')return
   if(typeof slot==='string'){g.use(slot);return}
-  if([3,4].includes(g.s.id)&&(slot===0||slot===1)&&g.s.level>=unlock(slot)){source?.set(key,slot===0?'acousticMT1':'acousticST');const active=new Set([...keys.values(),...pointers.values()]);if(active.has('left'))g.player.dir=-1;else if(active.has('right'))g.player.dir=1}
+  if([3,4,5,6,7].includes(g.s.id)&&(slot===0||slot===1)&&g.s.level>=unlock(slot)){source?.set(key,slot===0?'acousticMT1':'acousticST');const active=new Set([...keys.values(),...pointers.values()]);if(active.has('left'))g.player.dir=-1;else if(active.has('right'))g.player.dir=1}
   if(g.s.id===0&&slot===1&&g.s.level>=20)source?.set(key,'barrage')
   if(g.s.id===2&&slot===1&&g.s.level>=20){source?.set(key,'chaos');const active=new Set([...keys.values(),...pointers.values()]);if(active.has('left'))g.player.dir=-1;else if(active.has('right'))g.player.dir=1}
   g.special(slot)
   refresh()
 }
 function clearInputs(){
+  g?.kit?.release()
   held.barrage=false;held.chaos=false;held.acousticMT1=false;held.acousticST=false
   keys.clear();pointers.clear()
   for(const b of buttons){held[b.dataset.action]=false;b.classList.remove('held')}
@@ -297,6 +298,7 @@ function refresh(){
   if(mapLoading||saveActions.blocked)return
   const active=new Set([...keys.values(),...pointers.values()])
   held.barrage=active.has('barrage');held.chaos=active.has('chaos');held.acousticMT1=active.has('acousticMT1');held.acousticST=active.has('acousticST')
+  if(g.s.id===5&&!held.acousticMT1||g.s.id===6&&!active.has('mobility'))g.kit?.release()
   if(active.has('left')||active.has('right')||active.has('down'))g.cancelHome()
   if(active.has('interact')&&!held.interact){
     if(g.interact()){save();ui()}

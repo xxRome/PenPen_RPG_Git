@@ -18,7 +18,7 @@ export function statsPanel(g){
   const {s,stats:v}=g,points=ap(s)
   const values=[v.hp,v.mp,v.defense,v.attack,v.evasion]
   const notes=['Health','Energy · +'+compact(REGEN_INTERVAL*baseManaRate(v.mp),1)+'/3s',pct(v.reduction)+' less damage',
-    'Unified Attack',pct(v.dodge)+' dodge chance']
+    'Unified Attack',pct(v.dodge+(g.kit?.evade||0))+' dodge chance']
   const body=attributes.map((a,i)=>{
     const n=profile(s).stats[i]
     const btn=d=>adjust('stat',i,d,(d>0?'Raise ':'Lower ')+a+' by '+Math.abs(d),d>0?!points:!n)
@@ -27,11 +27,12 @@ export function statsPanel(g){
   }).join('')
   return '<div class="summary"><span>'+g.hero.name+' · Lv. '+compact(s.level)+'<small>'+'Damage × '+compact(g.multiplier,2)+'</small></span><b>'+compact(points)+' AP left</b></div>'+
     '<p class="fine">Earn 5 attribute points per level. All nine PenPens share one allocation. Attack AP increases unified Attack; equipment remains individual. Use − to refund points. HP and MP keep their current percentage.</p>'+
-    (s.id===7?'<p class="notice">Samurai · Take 20% less damage after defense and reflect 50% of HP lost to the attacker. Mirror Stance strengthens both effects.</p>':'')+
+    (s.id===7?'<p class="notice">Confectionery Sovereign · Retains 20% mitigation after defense. Recipes and Sugarcoat enhance finishers.</p>':'')+
     (s.id===4?'<p class="notice">Dream Mage · 50% of excess healing becomes Rested (max 12% HP, 8s). Three Drowsiness stacks cause sleep; bosses sleep for half as long.</p>':'')+
     body+'<h3 class="minorTitle">Combat stats</h3><div class="secondary">'+secondary.map(k=>
-      k==='speed'?'<span class="attackSpeedStat">Attack Speed: <b>'+spell(s,6).recovery.toFixed(2)+' Seconds</b></span>':
+      k==='speed'?'<span class="attackSpeedStat">Attack Speed: <b>'+(s.id===5?g.kit.basicRecovery:spell(s,6).recovery).toFixed(2)+' Seconds</b></span>':
       '<span>'+labels[k]+' <b>'+(k==='crit'?g.attackStats.crit:k.endsWith('Regen')?compact(v[k]*REGEN_INTERVAL/5,2):compact(v[k]))+(k.endsWith('Regen')?' / 3s':'%')+'</b></span>').join('')+'</div>'+
+    (s.id===7?'<p class="fine">Pastry Atelier combo recovery: '+spell(s,6).comboSteps.map(a=>a.recovery.toFixed(2)+'s').join(' / ')+'.</p>':'')+
     (s.id===2?'<p class="fine">Twin Fang Combo uses the displayed attack-speed reference with step-specific motion and fixed gaps: '+spell(s,6).comboSteps.map(a=>a.recovery.toFixed(2)+'s').join(' / ')+'.</p>':'')+
     '<p class="fine">Critical rate and damage show totals. HP and MP regenerate together every 3 seconds. These extra regeneration amounts exclude base MP recovery and active buffs. Equipment Potential rates are quoted per 5 seconds and prorated to each tick. Attack Speed is the time between basic attacks (including equipment, training and active speed buffs). Lower seconds = faster attacks. Class base: '+g.hero.rate.toFixed(2)+' seconds.</p>'+
     '<details><summary>How stats scale</summary><p>Level growth and attribute points apply first, then equipment, scrolls and stars. Matching Potential percentages add together before multiplication. Class training and secondary bonuses apply up to their caps.</p>'+
@@ -81,6 +82,7 @@ export function skillsPanel(g,map){
   return '<div class="summary"><span>'+g.hero.name+' · '+title(s)+'<small>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</small></span><b>'+compact(points)+' SP left</b></div>'+
     '<p class="fine">All nine PenPens share SP by skill slot. Skills evolve automatically; SP increases damage or buff duration. Max allocates up to your character level or available SP. Use − to refund.</p>'+
     (s.id===4?'<p class="notice">Dream Mage · Separate Z, X and V combos reset 1.1s after recovery. Rested absorbs mitigated damage; Drowsiness stacks expire after 5s, with 3s resistance after sleep.</p>':'')+
+    (s.id===5?'<p class="notice">Flow '+g.kit.flow+'/10. At 6 stacks gain 5 points of attack speed. At 9 gain 10 points and 10% damage. The third Crimson Embrace and Eternal Sakura spend up to three Seals for 6% each.</p>':s.id===6?'<p class="notice">Momentum '+g.kit.momentum+'/5. At five stacks empower Judgment’s third stage by 20% or Undertow and Sovereignty by 15%.</p>':s.id===7?'<p class="notice">Recipe Stacks: '+g.pengy.recipe+'/5. Builders add stacks once on contact; Royal Entremet and Palace of Sweetness spend them. Sugarcoat gives spenders 10% extra damage. Sugarcraft adds one stack; Royal Icing extends retention.</p>':'')+
     pathPanel(s,s.id)+
     '<p class="previewHint">Tap a skill icon to preview its upgrades. Damage per line is a percentage of Attack, including SP but before critical hits, buffs and target modifiers. A range indicates unequal hits. Base Delay is the time between casts before attack-speed bonuses (movement duration for mobility). Cooldown includes equipment reduction where applicable. Chaos Execution uses fixed stage delays; Voidstep uses a fixed 0.5s cooldown.</p>'+
     '<div class="skillbook">'+[6,0,2,1,3,4,5,7].map(row).join('')+'</div>'+

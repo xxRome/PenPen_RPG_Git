@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Adventure} from '../dist/js/core/game.js'
 import {heroes} from '../dist/js/core/data.js'
-import {spell,values,attackSpeed,castFactors,recoveryInterval} from '../dist/js/progression/progression.js'
+import {nativeSpell,spell,values,attackSpeed,castFactors,recoveryInterval} from '../dist/js/progression/progression.js'
 import {createGear,template} from '../dist/js/progression/gear.js'
 import {techniques} from '../dist/js/progression/techniques.js'
 import {rehearsal} from '../dist/js/combat/rehearsal.js'
@@ -15,12 +15,12 @@ test('nine distinct class clocks govern seven casts at base, gear haste and cap'
  assert.equal(new Set(heroes.map(h=>h.rate)).size,9)
  for(let id=0;id<9;id++){
   g.select(id);const s=g.s
-  const old=Array.from({length:7},(_,slot)=>spell(s,slot))
+  const old=Array.from({length:7},(_,slot)=>(g.kit?nativeSpell:spell)(s,slot))
   for(const slot of [0,1,2,3,4,5,6]){
    if(id===4&&slot===5){close(old[slot].recovery,1.62);continue}
    if(id===2&&[0,1,2,5].includes(slot))continue // custom clocks covered in v34.3
    const expected=id<2?[[.60,.69,.55,.372,.372,.85,.62],[.96,1.104,.88,.60,.60,1.30,1]][id][slot]:heroes[id].rate*castFactors[slot]
-   close(old[slot].baseInterval,expected);close(old[slot].recovery,recoveryInterval(expected,10))
+   const factor=id===7?[1.9,3.6,2.8,1.6,1.6,3.5,1.65][slot]:1;close(old[slot].baseInterval,expected*factor);close(old[slot].recovery,recoveryInterval(expected,10)*factor)
   }
   const previous=s.profiles[id].kit.slice()
   const gear=createGear(s,template(4,null,150));gear.potential=3;gear.lines=['speed','speed','speed'];s.profiles[id].kit[4]=gear.id
@@ -28,7 +28,7 @@ test('nine distinct class clocks govern seven casts at base, gear haste and cap'
   for(let slot=0;slot<7;slot++){
    if(id===4&&slot===5){close(spell(s,slot).recovery,1.62);continue}
    if(id===2&&[0,1,2,5].includes(slot))continue
-   const h=spell(s,slot);close(h.recovery,recoveryInterval(h.baseInterval,46));assert.ok(h.recovery<=old[slot].recovery)
+   const h=(g.kit?nativeSpell:spell)(s,slot);close(h.recovery,recoveryInterval(h.baseInterval,46));assert.ok(h.recovery<=old[slot].recovery)
    close(h.power,old[slot].power);if(slot>=2&&slot<=5)close(h.cooldown,old[slot].cooldown)
    assert.ok(h.delay+(h.lines-1)*(h.tick||0)<=h.recovery+1e-8)
   }
@@ -42,8 +42,8 @@ test('nine distinct class clocks govern seven casts at base, gear haste and cap'
 test('v34.2 leaves all seven other classes on their exact v34.1 combat budgets',()=>{
  const g=fresh(),old=JSON.parse(readFileSync(new URL('../docs/SKILL_BASELINE_v34.1.json',import.meta.url)))
  for(const {id,level,slot,spell:previous} of old){
-  if(id<2||id===2&&[0,1,2,5].includes(slot))continue
-  const h=spell({...g.s,id,level,boosts:[0,0]},slot)
+  if(id===7||id<2||id===2&&[0,1,2,5].includes(slot))continue
+  const h=([5,6].includes(id)?nativeSpell:spell)({...g.s,id,level,boosts:[0,0]},slot)
   for(const key of ['power','lines','targets','baseInterval','recovery','cooldown','delay','tick','weightSum','duration'])if(previous[key]!==undefined&&!(id===4&&(slot===2&&key==='cooldown'||slot===5&&['baseInterval','recovery','delay','tick'].includes(key))))close(h[key],previous[key])
   assert.deepEqual(h.weights,previous.weights)
  }
@@ -53,6 +53,8 @@ test('actual casts capture the class clock and all hit events finish before reco
   const g=rehearsal(id,slot,150),h=spell(g.s,slot),f=g.visuals.at(-1)
   if(id===2&&slot===6){close(g.player.attack,h.comboSteps[0].recovery);assert.ok(g.twinFang.active);assert.ok(g.events.every(e=>e.at<=g.time+g.player.attack));continue}
   if(id===2&&[0,1,2,5].includes(slot)){close(g.player.attack,h.recovery);assert.ok(slot===0?g.phantom.active:slot===1?g.chaosExecution.active:g.areaSkills.effects.length);continue}
+  if(g.kit){const a=g.kit.effects.at(-1);close(g.player.attack,h.recovery);close(a.lock??a.dur,h.recovery);assert.ok((a.events||[]).every(t=>t<=h.recovery));assert.ok(g.events.every(e=>e.at<=g.time+h.recovery+1e-8));continue}
+  if(id===7){const a=g.pengy.effects.at(-1);close(g.player.attack,h.recovery);close(a.dur,h.recovery);assert.ok(g.events.every(e=>e.at<=g.time+h.recovery+1e-8));continue}
   if(id===4){const a=g.dream.effects.at(-1);close(g.player.attack,h.comboSteps?.[0].recovery??h.recovery);close(a.lock,g.player.attack);assert.ok(g.events.every(e=>e.at<=g.time+g.player.attack+1e-8));continue}
   if(id===3){const a=g.acoustic.effects.at(-1);close(g.player.attack,slot===6?h.comboSteps[0].recovery:h.recovery);close(a.lock,g.player.attack);if(slot!==6)assert.ok(g.events.every(e=>e.at<=g.time+h.recovery+1e-8));continue}
   close(g.player.attack,h.recovery);close(f.castRecovery,h.recovery)
@@ -73,6 +75,6 @@ test('buff cast recovery is captured before its own haste, fixed cooldown unchan
   const g=fresh();g.select(id);g.s.mp=g.maxMP
   const h=spell(g.s,slot);g.special(slot)
   close(g.player.attack,h.recovery);close(g.skillCD[slot],h.cooldown);close(g.s.boosts[slot-3],h.duration)
-  if(id===4)assert.equal(g.dream.effects.at(-1).slot,slot);else assert.ok(g.visuals.at(-1).duration<=.48)
+  if(g.kit)close(g.kit.effects.at(-1).lock??g.kit.effects.at(-1).dur,h.recovery);else if(id===7)close(g.pengy.effects.at(-1).dur,h.recovery);else if(id===4)assert.equal(g.dream.effects.at(-1).slot,slot);else assert.ok(g.visuals.at(-1).duration<=.48)
  }
 })

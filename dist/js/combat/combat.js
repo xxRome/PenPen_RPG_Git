@@ -23,6 +23,8 @@ export function basic(g){
   if(i===2)return g.twinFang.cast()
   if(i===3)return g.acoustic.cast(6)
   if(i===4)return g.dream.cast(6)
+  if(g.kit)return g.kit.cast(6)
+  if(i===7)return g.pengy.cast(6)
   if(p.attack>0||p.action)return
   const combo=g.combos[i]++%3
   if(combo===2)g.lesson('combo')
@@ -128,13 +130,15 @@ function targetsFor(g,skill){
 export function special(g,slot=0,repeat=false){
   if(!Number.isInteger(slot)||slot<0||slot>=6||g.status!=='play')return
   const p=g.player,id=g.s.id,cd=slot?g.skillCD:g.cooldowns,key=slot||id
+  if(g.kit)return g.kit.cast(slot)
   if(cd[key]>0||p.action||p.motion)return
   const skill=spell(g.s,slot)
   if(!skill.rank){if(!repeat)g.cue('Unlocks at level '+unlock(slot));return}
   if(g.s.mp<skill.mp){if(!repeat)g.cue('Need '+skill.mp+' MP');return}
-  if(p.attack>1e-6){if(!repeat)p.pendingSkill=slot;return}
+  if(p.attack>1e-6){if(!repeat&&id!==7)p.pendingSkill=slot;return}
   p.pendingSkill=null
   if(id===4)return g.dream.cast(slot)
+  if(id===7)return g.pengy.cast(slot)
   if(id===3&&[0,1,2,5].includes(slot))return g.acoustic.cast(slot)
   if(id===2&&slot===0){g.twinFang.interrupt();return g.phantom.cast(skill)}
   if(id===2&&slot===1)return g.chaosExecution.cast()

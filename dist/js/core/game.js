@@ -1,3 +1,6 @@
+import {penguController} from '../combat/pengu-skills.js'
+import {pendyController} from '../combat/pendy-skills.js'
+import {pengyController} from '../combat/pengy-skills.js'
 import {penmanController} from '../combat/penman-adapter.js'
 import {scoopenController} from '../combat/scoopen-adapter.js'
 import {newRegenClock,stepRegeneration} from '../progression/regeneration.js'
@@ -149,6 +152,10 @@ export class Adventure {
     this.emit('heal');this.emit('save');this.cue(this.zone.home?'Rested at home · HP and MP restored':'Tampines Rest Area · HP and MP restored')
     return true
   }
+  makeKit(){
+    this.kit=this.s.id===5?pendyController(this):this.s.id===6?penguController(this):null
+    if(this.kit)this.s.boosts.fill(0)
+  }
   load(){
     const s=this.s,z=s.stage,r=dice(s.seed+Math.round((stages[z].difficulty??z)*793))
     this.zone=stages[z]
@@ -159,7 +166,7 @@ export class Adventure {
     this.player={x:clamp(s.x,36,this.zone.length-52),y,vx:0,vy:0,dir:1,grounded:true,
       jumps:2,shield:0,flash:0,immune:1.25,slap:0,attack:s.attackCD,cast:0,pistol:0,knock:0}
     this.shots=[];this.effects=[];this.visuals=[];this.flashes=[];this.enemies=[];this.shake=0;this.events=[];this.combos=heroes.map(()=>0)
-    this.twinFang=twinFang(this);this.acoustic=scoopenController(this);this.dream=penmanController(this)
+    this.twinFang=twinFang(this);this.acoustic=scoopenController(this);this.dream=penmanController(this);this.pengy=pengyController(this);this.makeKit();if(s.id===7)s.boosts.fill(0)
     this.phantom=phantomPursuit(this);this.voidstep=voidstep(this);this.chaosExecution=chaosExecution(this);this.areaSkills=kujipenAreaSkills(this)
     this.started=false
     this.player.dir=this.zone.outbound
@@ -223,11 +230,11 @@ export class Adventure {
   select(id){
     if(!heroes[id]||this.s.id===id) return
     if(this.player.action){this.player.swap=id;return}
-    this.twinFang.reset();if(this.s.id===4){this.dream.reset();this.regeneration.penmanHP=0}if(this.s.id===3)this.acoustic.reset();if(this.s.id===2){this.phantom.reset();this.voidstep.reset();this.chaosExecution.reset();this.areaSkills.reset();this.events=this.events.filter(e=>e.kind!=='kujipenST'&&e.kind!=='kujipenArea')}this.player.pistol=0;this.player.pendingSkill=null
+    this.kit?.reset();this.twinFang.reset();if(this.s.id===7)this.pengy.reset();if(this.s.id===4){this.dream.reset();this.regeneration.penmanHP=0}if(this.s.id===3)this.acoustic.reset();if(this.s.id===2){this.phantom.reset();this.voidstep.reset();this.chaosExecution.reset();this.areaSkills.reset();this.events=this.events.filter(e=>e.kind!=='kujipenST'&&e.kind!=='kujipenArea')}this.player.pistol=0;this.player.pendingSkill=null
     this.visuals=this.visuals.filter(f=>!f.stat)
     this.player.motion=null
     this.s.boosts.fill(0)
-    this.s.id=id;if(id===2){this.voidstep.reset();this.chaosExecution.reset()}this.recalculate()
+    this.s.id=id;this.makeKit();if(id===2){this.voidstep.reset();this.chaosExecution.reset()}this.recalculate()
     const p=this.player
     this.burst(p.x,p.y-32,this.hero.color,23)
     this.cue(this.hero.name+'  ·  '+title(this.s))
@@ -237,7 +244,7 @@ export class Adventure {
     this.cancelHome()
     const p=this.player
     this.started=true
-    if(!p.jumps||p.action||p.motion?.warrior)return
+    if(this.kit?.slamming||this.kit?.surfing||this.kit?.gliding||!p.jumps||p.action||p.motion?.warrior||p.motion?.pengy)return
     p.vy=p.jumps===2?-824:-755
     this.lesson('jump')
     p.jumps--;p.grounded=false
@@ -247,7 +254,7 @@ export class Adventure {
   drop(){
     this.cancelHome()
     const p=this.player
-    if(!p.action&&p.y<0&&p.grounded){p.y+=4;p.vy=60;p.grounded=false;p.jumps=1}
+    if(!this.kit?.slamming&&!p.action&&p.y<0&&p.grounded){p.y+=4;p.vy=60;p.grounded=false;p.jumps=1}
   }
   heal(amount){
     const s=this.s,old=s.hp
@@ -382,7 +389,8 @@ export class Adventure {
     if(p.immune>0||p.shield>0||p.action||s.hp<=0)return
     if(this.zone.campaign&&this.portal)return
     if(this.zone.town&&(!this.zone.mobs.length||this.node?.shop||this.node?.service||this.portal))return
-    if(this.stats.dodge>0&&this.random()<this.stats.dodge){
+    const dodge=this.stats.dodge+(this.kit?.evade||0)
+    if(dodge>0&&this.random()<dodge){
       this.float(p.x,p.y-90,'Evade','#95ffe9');p.immune=.7;return
     }
     const guard=(1-Math.min(85,buffValue(s,'guard'))/100)*(buffValue(s,'reflect')?.65:1)
@@ -391,19 +399,11 @@ export class Adventure {
     dmg=Math.min(s.hp,dmg)
     s.hp-=dmg
     this.shake=6;p.flash=p.immune=1.25
-    p.hurtDir=x>p.x?1:-1;p.knock=-p.hurtDir*220
+    p.hurtDir=x>p.x?1:-1;p.knock=-p.hurtDir*220*(s.id===6&&s.boosts[1]>0?.25:1)
+    this.kit?.hit?.()
     this.float(p.x,p.y-86,'−'+compact(dmg,Number.isInteger(dmg)?undefined:2),'#ff999f',27)
-    // Reflect actual HP lost, without an attack multiplier or a second bound bonus.
-    if(s.id===7&&source?.hp>0){
-      const ratio=.5+buffValue(s,'reflect')/100
-      const parry={id:7,rank:1,tier:visualTier(s.level),action:8,x:p.x,y:p.y-40,dir:p.hurtDir,
-        targets:[source],start:this.time,duration:.24}
-      contact(this,parry,source)
-      this.visuals.push(parry)
-      this.strike(source,Math.max(1,Math.round(ratio*dmg)),0,1,true)
-    }
     this.emit('hurt')
-    if(!s.hp){this.homeTimer=0;if(s.id===4)this.dream.reset();if(s.id===3)this.acoustic.reset();if(s.id===2){this.phantom.reset();this.voidstep.reset();this.chaosExecution.reset();this.areaSkills.reset();this.events=this.events.filter(e=>e.kind!=='kujipenST'&&e.kind!=='kujipenArea')}this.status='down';this.emit('down')}
+    if(!s.hp){this.homeTimer=0;this.kit?.reset();if(s.id===7)this.pengy.reset();if(s.id===4)this.dream.reset();if(s.id===3)this.acoustic.reset();if(s.id===2){this.phantom.reset();this.voidstep.reset();this.chaosExecution.reset();this.areaSkills.reset();this.events=this.events.filter(e=>e.kind!=='kujipenST'&&e.kind!=='kujipenArea')}this.status='down';this.emit('down')}
     this.emit('save')
   }
   shoot(options={}){launchShot(this,options)}
@@ -413,22 +413,29 @@ export class Adventure {
     this.started=true;special(this,slot)
   }
   move(dt,input){
+    const motion=this.kit?.before(dt,input)
     if(advance(this,dt))return
+    if(motion===true){this.kit.after(input);return}
     const p=this.player,dir=Number(!!input.right)-Number(!!input.left)
-    if(dir){this.started=true;p.dir=dir}
-    p.vx=dir*this.hero.speed
-    p.x=clamp(p.x+(p.motion?dash(this,dt):(p.vx+p.knock)*dt),36,this.zone.length-52)
-    p.knock*=Math.exp(-10*dt)
-    const prev=p.y
-    p.vy+=1730*dt;p.y+=p.vy*dt
-    let floor=0
-    for(const a of this.map.platforms){
-      if(prev<=a.y&&p.x>a.x-5&&p.x<a.x+a.w+5)floor=Math.min(floor,a.y)
+    if(!motion){
+      if(dir&&!p.motion?.pengy){this.started=true;p.dir=dir}
+      p.vx=dir*this.hero.speed
+      p.x=clamp(p.x+(p.motion?dash(this,dt):(p.vx+p.knock)*dt),36,this.zone.length-52)
     }
-    if(p.y>=floor){
-      p.y=floor;p.vy=0;p.grounded=true;p.jumps=2
-      this.s.x=Math.round(p.x);this.s.y=floor;p.airMove=false
-    } else if(p.grounded){p.grounded=false;p.jumps=1}
+    p.knock*=Math.exp(-10*dt)
+    if(motion!=='hover'){
+      const prev=p.y
+      p.vy+=1730*dt;p.y+=p.vy*dt
+      let floor=0
+      for(const a of this.map.platforms){
+        if(prev<=a.y&&p.x>a.x-5&&p.x<a.x+a.w+5)floor=Math.min(floor,a.y)
+      }
+      if(p.y>=floor){
+        p.y=floor;p.vy=0;p.grounded=true;p.jumps=2
+        this.s.x=Math.round(p.x);this.s.y=floor;p.airMove=false
+      } else if(p.grounded){p.grounded=false;p.jumps=1}
+    }
+    this.kit?.after(input)
     const channel=!!input.barrage&&this.s.id===0
     if(p.channel&&!channel)for(const f of this.visuals)if(f.projectile==='stream')f.released=true
     p.channel=channel
@@ -441,7 +448,7 @@ export class Adventure {
         this.cancelHome()
         special(this,1,true)
       }
-    }else if([3,4].includes(this.s.id)&&(input.acousticST||input.acousticMT1)){if(p.attack<=1e-6){this.cancelHome();special(this,input.acousticST?1:0,true)}}else if(input.chaos&&this.s.id===2){if(p.attack<=1e-6)this.chaosExecution.cast(input)}else if(input.attack)this.attack()
+    }else if([3,4,5,6,7].includes(this.s.id)&&(input.acousticST||input.acousticMT1)){if(p.attack<=1e-6){this.cancelHome();special(this,input.acousticST?1:0,true)}}else if(input.chaos&&this.s.id===2){if(p.attack<=1e-6)this.chaosExecution.cast(input)}else if(input.attack)this.attack()
   }
   patrol(dt){
     const p=this.player,z=Math.min(4,Math.round(this.zone.difficulty??0))
@@ -451,7 +458,7 @@ export class Adventure {
       m.bound=Math.max(0,(m.bound||0)-dt)
       if(m.stun<=0)m.effect=null
       m.confused=Math.max(0,(m.confused||0)-dt)
-      if(m.stun>0||m.reserved){m.roamVelocity=0;continue}
+      if(m.stun>0||m.bindUntil>this.time||m.reserved){m.roamVelocity=0;continue}
       // Ordinary mobs only pursue after taking player damage. Bosses keep
       // their original proximity activation as well as hit-triggered aggro.
       const nearby=Math.abs(p.x-m.x)<(m.boss?640:320)&&Math.abs(m.base-p.y)<130
@@ -641,6 +648,8 @@ export class Adventure {
     stepEffects(this)
     if(this.s.id===3)this.acoustic.update()
     if(this.s.id===4)this.dream.update()
+    this.kit?.update?.(dt)
+    if(this.s.id===7)this.pengy.update(dt)
     this.twinFang.update(dt)
     if(this.s.id===2){this.phantom.update();this.voidstep.update();this.chaosExecution.update();this.areaSkills.update()}
     // Count active play only. A map load, death or reload discards the trip.

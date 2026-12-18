@@ -1,3 +1,4 @@
+import {slideDistance,slideDuration} from '../combat/pengy-config.js'
 import {nameOf as dreamName,tierOf as dreamTier} from '../combat/penman-config.js'
 import {VOIDSTEP_TIERS,voidTier} from '../combat/kujipen-special-config.js'
 // Ordered by the stable hero IDs used by saves, artwork and controls.
@@ -8,9 +9,9 @@ const paths=[
   ['Thief','Banana Dagger','Voidstep','Kuji Rogue|Kuji Bandit|Kuji Shadow Bandit|Kuji Banana Blade|Kuji Phantom Blade|Kuji Blade Sovereign'],
   ['Special','Headphones','Bass Boost','Student DJ|Scoopen Sound Cadet|Scoopen Beat Scholar|Scoopen Bass Professor|Scoopen Audio Maestro|Scoopen Supreme Chancellor'],
   ['Mage','Bedding','Dream Warp','Napcaster|Pillow Cleric|Pillow Priest|Pillow Bishop|Pillow Saint|Grand Pillow Saint'],
-  ['Mage','Ribbon Wand','Ribbon Warp','Ribbonmancer|Ribbon Witch|Ribbon Sorceress|Ribbon Archmage|Ribbon Tempest|Eternal Ribbon Empress'],
-  ['Warrior','Sumo Gauntlets','Sumo Rush','Pengu Fighter|Pengu Wrestler|Pengu Sumo|Pengu Rikishi|Pengu Yokozuna|Grand Pengu Yokozuna'],
-  ['Warrior','Katana','Flash Step','Pengy Swordswoman|Pengy Samurai|Pengy Blade Adept|Pengy Swordmaster|Pengy Grand Samurai|Pengy Supreme Swordmaster'],
+  ['Mage','Ribbon Wand','Petal Glide','Ribbonmancer|Ribbon Witch|Ribbon Sorceress|Ribbon Archmage|Ribbon Tempest|Pendy Ribbon Dancer'],
+  ['Warrior','Sumo Gauntlets','Tidal Rush','Pengu Fighter|Pengu Wrestler|Pengu Sumo|Pengu Rikishi|Pengu Yokozuna|Pengu Tidal Yokozuna'],
+  ['Warrior','Pastry Utensils','Frosting Slide','Pengy Pastry Apprentice|Pengy Pâtissière|Pengy Cake Artisan|Pengy Dessert Royal|Pengy Confectionery Master|Pengy Confectionery Sovereign'],
   ['Psychic','ESP Core','Psychic Drift','Pinky Psychic|Pinky Telekinetic|Pinky Mind Adept|Pinky Gravity Master|Pinky ESP Grandmaster|Pinky Singularity Master']
 ]
 export const classes=paths.map(([role,weapon,mobility,names])=>({role,weapon,mobility,names:names.split('|')}))
@@ -21,13 +22,15 @@ export const milestones=['Basic attack','First MT, mobility, basic II and +4% at
 export const motionNotes=[
   'Leap back and loose a piercing banana arrow.','Blast back and up, hitting nearby enemies.',
   'Blink horizontally twice within two seconds.','Blast a subwoofer downward to launch up and forward.',
-  'Warp to a ledge with Up or Down, or blink horizontally.','Warp to a ledge with Up or Down, or blink horizontally.',
-  'Rush forward and push regular enemies.','Dash from the ground, cutting through foes. Push regular enemies and gain 0.6s immunity.',
+  'Warp to a ledge with Up or Down, or blink horizontally.','Rise, glide, then descend. Recast within 0.45s of each step.',
+  'Hold to surf up to 5s. Steer left or right. Hits each enemy once.','Accelerate and brake along a long frosting trail; no damage.',
   'Drift forward in mid-air, leaving psychic afterimages.'
 ]
 export function mobility(s){
   const t=tier(s.level),role=classes[s.id].role
   if(s.id===2){const i=Math.max(0,voidTier(s.level)),t=VOIDSTEP_TIERS[i],factor=[.45,.60,.75][i];return {name:'Voidstep '+['I','II','III'][i],note:'Two instant horizontal blinks; second press within 2s. 0.5s cooldown after the second blink or expiry. Works on ground and in mid-air.',cost:8,distance:t[1],secondDistance:t[2],cooldown:.5,ready:s.level>=10,role,baseInterval:0,damage:factor,targets:[4,6,8][i],comboSteps:[factor,factor*1.15]}}
+  if(s.id===5)return {name:classes[5].mobility,note:motionNotes[5],cost:8,distance:Math.round((245+14*Math.max(0,t-1))*1.75),cooldown:.18,ready:t>0,role,baseInterval:.25,damage:0,targets:0}
+  if(s.id===7)return {name:classes[7].mobility,note:"Long accelerating and braking slide on ground or in mid-air; no damage.",cost:8,distance:slideDistance(s.level),cooldown:1,ready:s.level>=10,role,baseInterval:slideDuration(s.level),damage:0,targets:0}
   if(s.id===4)return {name:dreamName(s.level,7),note:motionNotes[4],cost:8,distance:[245,300,355,410][Math.max(0,dreamTier(s.level,7))],cooldown:1,ready:s.level>=10,role,baseInterval:0,damage:0,targets:0}
   return {name:classes[s.id].mobility,note:motionNotes[s.id],cost:8,
     distance:role==='Special'?222+[0,0,22,40,62,88][t]:({Mage:245,Warrior:252,Ranged:176,Thief:360,Psychic:360})[role]+14*Math.max(0,t-1),
