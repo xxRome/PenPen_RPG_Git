@@ -45,7 +45,7 @@ export function slotComboText(g,slot){
 export function buildBar(){
   return slots.map(action=>{
     const i=Number(action.at(-1))
-    if(action==='mobility')return '<button data-action="mobility" aria-label="Class mobility"><span class="art"></span><em></em><kbd></kbd></button>'
+    if(action==='mobility')return '<button data-action="mobility" aria-label="Class mobility"><span class="art"></span><em></em><em class="cd"></em><kbd></kbd></button>'
     if(aliases.includes(action))return '<button data-quick="'+(aliases.indexOf(action)+2)+'"></button>'
     if(action==='attack')return '<button class="basic" data-action="attack" aria-label="Basic attack"><span class="art"></span><em class="comboCount"></em><kbd></kbd></button>'
     if(action.startsWith('skill'))return '<button data-skill="'+i+'"></button>'
@@ -109,7 +109,7 @@ export class Hotbar{
       b.innerHTML='<span class="art">'+skillArt(g.s.id,slot)+'</span>'+
         (h.rank?'':'<span class="levelLock">'+icon('lock')+'Lv.'+unlock(slot)+'</span>')+
         (quick!=null&&!extra?'<b class="badge">'+(+quick+1)+'</b>':'')+
-        '<kbd>'+key+'</kbd><em></em>'
+        '<kbd>'+key+'</kbd><em></em><em class="cd"></em>'
     }
   }
   update(g,map,pair){
@@ -117,10 +117,14 @@ export class Hotbar{
     if(this.id!==s.id||this.level!==s.level)this.sync(g,map,pair)
     const comboText=basicComboText(g)
     for(const counter of this.combo)if(counter.textContent!==comboText)counter.textContent=comboText
-    const motion=s.level<10?'Lv. 10':s.motionCD>0?String(Math.ceil(s.motionCD)):s.id===2?(g.voidstep.step===1?2:1)+'/2':s.id===5&&g.kit.gliding?g.kit.stage('C')+'/3':''
+    // v37.2: combo/step text stays top-left; the cooldown number is a
+    // separate centred element (see em.cd in style.css).
+    const motion=s.level<10?'Lv. 10':s.id===2?(g.voidstep.step===1?2:1)+'/2':s.id===5&&g.kit.gliding?g.kit.stage('C')+'/3':''
+    const motionCD=s.level>=10&&s.motionCD>0?String(Math.ceil(s.motionCD)):''
     for(const b of this.mobility){
-      const counter=b.querySelector('em')
+      const counter=b.querySelector('em:not(.cd)'),cdEl=b.querySelector('em.cd')
       if(counter.textContent!==motion)counter.textContent=motion
+      if(cdEl.textContent!==motionCD)cdEl.textContent=motionCD
     }
     for(const b of this.skills){
       if(b.disabled)continue
@@ -129,11 +133,14 @@ export class Hotbar{
         continue
       }
       const slot=+b.dataset.skill
-      const cd=slot<2?0:Math.ceil(g.skillCD[slot])
+      const cd=Math.ceil(g.skillCD[slot])
       const active=slot===3||slot===4?Math.ceil(s.boosts[slot-3]):0
-      const text=active?'↑ '+compact(active):cd?compact(cd):slot<2?slotComboText(g,slot):''
+      const text=active?'↑ '+compact(active):slot<2?slotComboText(g,slot):''
       b.classList.toggle('buffed',!!active)
-      if(b.lastChild.textContent!==text)b.lastChild.textContent=text
+      const counter=b.querySelector('em:not(.cd)'),cdEl=b.querySelector('em.cd')
+      if(counter.textContent!==text)counter.textContent=text
+      const cdText=cd?compact(cd):''
+      if(cdEl.textContent!==cdText)cdEl.textContent=cdText
     }
     for(const b of this.items){
       const id=s.slots[b.dataset.item]
