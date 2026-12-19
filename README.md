@@ -1,3 +1,7 @@
+# PenPen RPG v37.4 — Repo cleanup
+
+Personal save files (`savefile/*.json`, `savefile/*.bak`) are no longer tracked in git and are covered by `.gitignore`; local disk saves beside the game are unaffected. Version markers standardised on the current release across package.json, this README and the changelog file. No gameplay changes — v37.3 (held-combo casting + Lv150 freeze fixes), v37.2 (centred cooldown display), v37.1/v37.0 (shared I–VII tier ladder) are detailed in the changelog (`Version v37.4.md`).
+
 # PenPen RPG v36.2 — Ah Pen
 
 See docs/HANDOVER_v36.2.md for controls and docs/TEST_REPORT_v36.2.md for verification. Apply the overlay only to v36.1. Preserve existing savefile contents.

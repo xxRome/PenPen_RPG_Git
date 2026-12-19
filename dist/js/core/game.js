@@ -463,7 +463,7 @@ export class Adventure {
         this.cancelHome()
         special(this,1,true)
       }
-    }else if([0,3,4,5,6,7].includes(this.s.id)&&(input.acousticST||input.acousticMT1)){if(p.attack<=1e-6){this.cancelHome();special(this,input.acousticST?1:0,true)}}else if(input.chaos&&this.s.id===2){if(p.attack<=1e-6)this.chaosExecution.cast(input)}else if(input.heldSlot!=null&&p.attack<=1e-6){this.cancelHome();special(this,input.heldSlot,true)}else if(input.attack)this.attack() // v37.11: held combo slot auto-casts through its chain at the recovery clock
+    }else if([0,3,4,5,6,7].includes(this.s.id)&&(input.acousticST||input.acousticMT1)){if(p.attack<=1e-6){this.cancelHome();special(this,input.acousticST?1:0,true)}}else if(input.chaos&&this.s.id===2){if(p.attack<=1e-6)this.chaosExecution.cast(input)}else if(input.heldSlot!=null&&p.attack<=1e-6){this.cancelHome();special(this,input.heldSlot,true)}else if(input.attack)this.attack() // v37.3: held combo slot auto-casts through its chain at the recovery clock
   }
   patrol(dt){
     const p=this.player,z=Math.min(4,Math.round(this.zone.difficulty??0))

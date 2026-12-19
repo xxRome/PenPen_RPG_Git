@@ -29,7 +29,7 @@ const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
 const set=(id,value)=>{const el=$(id);if(el.textContent!==String(value))el.textContent=value}
-const keys=new Map(),pointers=new Map(),held={},skillHolds=new Map() // v37.11: key/pointer id -> held combo slot (0/1/2) for hold-to-cast
+const keys=new Map(),pointers=new Map(),held={},skillHolds=new Map() // v37.3: key/pointer id -> held combo slot (0/1/2) for hold-to-cast
 let preview=null,bookOffset=0
 let mapLine='NE'
 let workshop=gearState(),training=trainingSettings(),trainingResult=null,buyItem=null
