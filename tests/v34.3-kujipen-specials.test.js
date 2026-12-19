@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
-import {spell,values,recoveryInterval,baseCastInterval,attackSpeed} from '../dist/js/progression/progression.js'
+import {spell,values,recoveryInterval,baseCastInterval,attackSpeed,chaosSpeedFactor,hierBudget} from '../dist/js/progression/progression.js'
 import {PURSUIT_TIERS,CHAOS_TIERS,LOCKS,SPACING,POWER,VOIDSTEP_TIERS,pursuitDuration} from '../dist/js/combat/kujipen-special-config.js'
 import {skillsPanel} from '../dist/js/ui/panels.js'
 import {defaults} from '../dist/js/ui/controls.js'
@@ -51,13 +51,14 @@ test('Voidstep expiration, low MP, bounds, walls, aerial momentum and basic reco
  const b=arena();b.attack();assert.equal(b.mobility(),false);tick(b,.17);assert.equal(b.mobility(),true);assert.equal(b.twinFang.active,null)
  for(const level of [1,9,10]){const n=arena(level);if(level===10)n.s.mp=7;assert.equal(n.mobility(),false)}
 })
-test('Chaos Execution all tiers, exact per-stage coefficients, beat timing, fixed locks, boss priority and single target',()=>{
+test('Chaos Execution all tiers, exact per-stage coefficients, beat timing, attack-speed-scaled locks, boss priority and single target',()=>{
  for(const level of [20,29,30,59,60,99,100,149,150,200])for(const dir of [-1,1]){
   const g=arena(level,dir,4),t=CHAOS_TIERS.findLast(t=>level>=t.level),h=spell(g.s,1),seen=trace(g),boss=g.enemies[3];boss.boss=true;boss.w=137;const mp=g.s.mp
+  const f=chaosSpeedFactor(g.s),stageCap=hierBudget(2,5,level).budget/1.25
   for(let stage=1;stage<=4;stage++){
-   const c=h.comboSteps[stage-1];assert.equal(c.lines,t.lines[stage-1]);close(c.baseDelay,LOCKS[stage-1]);close(c.percent,h.power*POWER[stage-1]*(1+CHAOS_TIERS.indexOf(t)*.12)/c.lines)
-   g.special(1);const a=g.chaosExecution.active;assert.equal(a.stage,stage);assert.equal(a.targetRef,boss);close(g.player.attack,LOCKS[stage-1]);assert.equal(g.skillCD[1],0);assert.equal(g.s.mp,mp-stage*14)
-   const start=g.time;tick(g,LOCKS[stage-1]);const hits=seen.get(boss).slice(-c.lines);assert.equal(hits.length,c.lines);assert.equal(new Set(hits.map(x=>x.cast)).size,1);for(let j=0;j<hits.length;j++){close(hits[j].amount,c.percent);assert.ok(Math.abs(hits[j].time-start-(.022+j*SPACING[stage-1]))<=dt+1e-7)}
+   const c=h.comboSteps[stage-1];assert.equal(c.lines,t.lines[stage-1]);close(c.baseDelay,LOCKS[stage-1]*f);close(c.percent,Math.min(h.power*POWER[stage-1]*(1+CHAOS_TIERS.indexOf(t)*.12),stageCap)/c.lines)
+   g.special(1);const a=g.chaosExecution.active;assert.equal(a.stage,stage);assert.equal(a.targetRef,boss);close(g.player.attack,LOCKS[stage-1]*f);assert.equal(g.skillCD[1],0);assert.equal(g.s.mp,mp-stage*14)
+   const start=g.time;tick(g,LOCKS[stage-1]);const hits=seen.get(boss).slice(-c.lines);assert.equal(hits.length,c.lines);assert.equal(new Set(hits.map(x=>x.cast)).size,1);for(let j=0;j<hits.length;j++){close(hits[j].amount,c.percent);assert.ok(Math.abs(hits[j].time-start-(.022+j*SPACING[stage-1]*f))<=dt+1e-7)}
    ready(g);close(g.player.x,1500);assert.equal(g.events.length,0)
   }
   assert.equal(seen.size,1);assert.equal(seen.get(boss).length,t.lines.reduce((a,b)=>a+b,0));g.special(1);assert.equal(g.chaosExecution.active.stage,1)

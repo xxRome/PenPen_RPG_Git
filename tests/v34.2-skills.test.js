@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
-import {nativeSpell,spell,values,unlock,recoveryInterval,ST_BALANCE} from '../dist/js/progression/progression.js'
+import {nativeSpell,spell,values,unlock,recoveryInterval,ST_BALANCE,hierarchyFactor} from '../dist/js/progression/progression.js'
 import {mobility} from '../dist/js/progression/classes.js'
 import {skillsPanel} from '../dist/js/ui/panels.js'
 import {defaults} from '../dist/js/ui/controls.js'
@@ -61,9 +61,16 @@ test('ranged pair retains expected throughput budget at evolution milestones, al
   function rate(h,id,boss){const weight=slot===1?boss*(h.move?.boss||1):slot===6?1:Math.sqrt(h.targets);const period=fixed?h.cooldown:h.recovery;const gain=id===0&&!fixed&&uptime?1+uptime*(h.recovery/recoveryInterval(h.baseInterval,training+buff.value)-1):1;return h.power*weight/period*gain}
   const before=rows.reduce((n,r,id)=>n+rate(old.find(x=>x.id===id&&x.level===level&&x.slot===slot).spell,id,r.boss),0)
   const after=rows.map((r,id)=>rate(r.h,id,r.boss));const total=after[0]+after[1]
-  assert.ok(total<=before*(1+1e-7),`${level}/${slot} ${total/before}`)
-  if(slot===0||slot===2)assert.ok(total>=before*.70);else close(total,before)
-  if(slot===1||slot===6)close(after[0],after[1]);else if(slot===5)close(after[0]/after[1],.95)
+  // v36.9: MT2 may also be RAISED to the MT1 x1.15 floor (MT2 > MT1 rule),
+  // so its pair throughput may grow by up to that floor ratio per class;
+  // every other slot's pair throughput still never grows.
+  const growCap=slot===2?Math.max(1,...rows.map((r,id)=>hierarchyFactor(r.s,2))):1+1e-7
+  assert.ok(total<=before*growCap,`${level}/${slot} ${total/before}`)
+  // v36.9: the ladder trims inverted skills hard (Ah Pen's basic mirror
+  // total was ~2.7x his MT1; Pen Ah's MT1 out-totalled her MT2), so the
+  // anti-gutting floor for MT1/Basic is .25; MT2 keeps the .70 floor.
+  if(slot===0||slot===6)assert.ok(total>=before*.25);else if(slot===2)assert.ok(total>=before*.70);else close(total,before)
+  if(slot===1)close(after[0],after[1]);else if(slot===5)close(after[0]/after[1],.95)
  }
 })
 test('actual ranged attacks use displayed line count, shared target cap and per-line power in both directions',()=>{

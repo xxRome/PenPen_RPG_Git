@@ -5,7 +5,7 @@
 // hits land when effects reach targets, no screen shake, and every
 // thrown/dropped object impacts exactly at visible-bottom ground contact
 // (per-sprite bottom pad + rotated footprint, dynamic settle floor).
-import {spell,unlock} from '../progression/progression.js'
+import {spell,unlock,baseCastInterval,recoveryInterval,attackSpeed,values} from '../progression/progression.js'
 import {clamp} from '../core/data.js'
 import {displaceMob} from './mob-movement.js'
 import {safeDash} from './kujipen-special-geometry.js'
@@ -75,6 +75,9 @@ export function pinkypenController(g){
   // class-clock contract: {lines, life, lock, events}.
   let fxRecords=[]
   const newCtx=()=>({cast:g.beginDamageCast(),scale:g.multiplier,stats:{...g.attackStats}})
+  // v36.9: internal step timings scale with attack speed, like native ticks:
+  // the speed-adjusted recovery over the raw base interval, floored at .45.
+  const spdF=slot=>{const b=baseCastInterval(8,slot);return Math.max(.45,Math.min(1,recoveryInterval(b,attackSpeed(g.s,values(g.s)))/b))}
   const recordFx=rec=>fxRecords.push({t:0,...rec})
   const hit=(m,amount,ctx,stun=0)=>{if(m&&ctx)g.strike(m,amount,stun,ctx.scale,false,ctx.stats,ctx.cast)}
   const later=(delay,fn)=>g.events.push({at:now()+delay,fn})
@@ -166,7 +169,7 @@ export function pinkypenController(g){
     for(const pr of projectiles){
       if(pr.kind!=='z')continue
       if(pr.phase==='lift'){
-        pr.t+=dt
+        pr.t+=dt/spdF(6)
         const u=easeOut(Math.min(1,pr.t/pr.lift))
         pr.x=p.x+(pr.stage===4?0:-pr.dir*52)
         pr.y=(p.y-36)+((p.y-(150+pr.stage*20))-(p.y-36))*u
@@ -174,7 +177,7 @@ export function pinkypenController(g){
         if(Math.random()<.5)spawnDust(pr.x,pr.y+pr.h/2,1,pr.w*.5,.5)
         if(pr.t>=pr.lift)zRelease(pr)
       }else if(pr.phase==='fly'){
-        pr.t+=dt
+        pr.t+=dt/spdF(6)
         const pt=pr.pts[pr.seg],u=Math.min(1,pr.t/pt.dur)
         if(pt.arc!==undefined){ // quadratic bezier segment
           const a=(1-u)*(1-u),b=2*(1-u)*u,c=u*u
@@ -268,7 +271,7 @@ export function pinkypenController(g){
   }
   function updateX(dt){
     if(xPhase==='lift'){
-      xT+=dt
+      xT+=dt/spdF(0)
       const u=easeOut(Math.min(1,xT/GRAB_LIFT))
       xPile=xPile.filter(m=>m.hp>0&&g.enemies.includes(m))
       for(let i=0;i<xPile.length;i++){
@@ -286,7 +289,7 @@ export function pinkypenController(g){
       }
       if(xT>=HOLD_WINDOW)doThrow()
     }else if(xPhase==='throw'){
-      xT+=dt
+      xT+=dt/spdF(0)
       const u=Math.min(1,xT/THROW_TIME),{from,destX,ground}=xHeap
       const hx=from.x+(destX-from.x)*u
       const hy=from.y+(ground-26-from.y)*u*u-Math.sin(u*Math.PI)*36
@@ -373,7 +376,7 @@ export function pinkypenController(g){
     const tr=tier(),idx=vSess.move
     if(idx>0)p.attack=Math.max(p.attack,spell(s,1).recovery)
     const speed=Math.min(1.5,Math.pow(1.08,vSess.cycle-1))
-    vSess.dur=(idx===5?1:.8)/speed; vSess.t=0; vSess.hitDone=false
+    vSess.dur=(idx===5?1:.8)/speed*spdF(1); vSess.t=0; vSess.hitDone=false
     const m=vSess.target
     if(idx>0){ if(s.mp>=3)s.mp-=3; else vSess.stopAfter=true }
     if(!m)return
@@ -460,14 +463,14 @@ export function pinkypenController(g){
     s.mp-=h.mp; g.skillCD[2]=h.cooldown||6; g.started=true
     bCtx=newCtx(); p.attack=Math.max(p.attack,h.recovery)
     { // honest hit schedule for the effect record: strikes, drop impacts, finale
-      const tr0=tier(),cols=B_COLS[tr0].length,n=3+Math.ceil(tr0/2),end=.35+cols*.16,ev=[]
-      for(let i=0;i<cols;i++)ev.push(.35+i*.16)
+      const tr0=tier(),cols=B_COLS[tr0].length,n=3+Math.ceil(tr0/2),bf=spdF(2),end=(.35+cols*.16)*bf,ev=[]
+      for(let i=0;i<cols;i++)ev.push((.35+i*.16)*bf)
       for(let i=0;i<n;i++)ev.push(end+.25+i*.22+.72)
       ev.push(end+.25+n*.22+.6+.72)
       recordFx({lines:2,life:5.6,lock:h.recovery,events:ev})
     }
     const tr=tier(),W=560+60*tr
-    bState={t:0,tr,W,cx:p.x+p.dir*W*.30,ground:p.y,dir:p.dir,stage:'strikes',idx:0,nextAt:.35,dropsAt:0,finaleAt:0,finaleDone:false}
+    bState={t:0,tr,W,cx:p.x+p.dir*W*.30,ground:p.y,dir:p.dir,stage:'strikes',idx:0,nextAt:.35*spdF(2),f:spdF(2),dropsAt:0,finaleAt:0,finaleDone:false}
     spawnDust(p.x+p.dir*60,p.y+4,5,60,.6)
     return true
   }
@@ -487,7 +490,7 @@ export function pinkypenController(g){
         for(const m of mobs)for(let i=0;i<2;i++)later(i*.05,()=>hit(m,h.percent,bCtx))
         stamps.push({img:['pawn','knight','rook','queen'][bs.idx%4],x,y:bs.ground,t:0,max:.3,scale:1.15})
         spawnDust(x,bs.ground,7,44,.7); spawnDebris(x,bs.ground-2,bs.ground,3,'concrete',.8)
-        bs.idx++; bs.nextAt+=.16
+        bs.idx++; bs.nextAt+=.16*bs.f
       }
       if(bs.idx>=cols.length){bs.stage='collapse';bs.dropsAt=bs.t+.25;bs.spawned=0}
     }else if(bs.stage==='collapse'){
@@ -498,7 +501,7 @@ export function pinkypenController(g){
         spawnFall(obj,x,bs.ground,{scale:.62,lines:2,percent:h.percent,splash:74,mat:obj==='rock'?'concrete':'dirt',ctx:bCtx})
         bs.spawned++
       }
-      if(bs.spawned>=n){bs.stage='finale';bs.finaleAt=bs.t+.6}
+      if(bs.spawned>=n){bs.stage='finale';bs.finaleAt=bs.t+.6*bs.f}
     }else if(bs.stage==='finale'){
       if(!bs.finaleDone&&bs.t>=bs.finaleAt){
         bs.finaleDone=true
@@ -580,18 +583,18 @@ export function pinkypenController(g){
       return {kind:'ulti',obj,w,h:hh,pad:BOT_PAD[obj]||0,finale,
         sx:p.x+dir*(-170+i*74),sy:p.y-252+i*36,x:p.x+dir*-240,y:-420,
         tx,ground,cyEnd:ground-bottomOff(w,hh,0,BOT_PAD[obj]||0),
-        launched:false,flyT:0,dur:finale?.74:D_FLY[obj],phase:'stage',ghosts:[],ghostAt:0,rot:0}
+        launched:false,flyT:0,dur:(finale?.74:D_FLY[obj])*spdF(5),phase:'stage',ghosts:[],ghostAt:0,rot:0}
     }
     spawnDust(p.x+dir*30,p.y-130,12,150,1) // gathering sparkle as the skyline set assembles
     const objs=set.map((obj,i)=>mk(obj,i))
     objs.push(mk('hdb',set.length,true))
-    dState={t:0,objs,cx,dir,tr,finaleLaunched:false,lastImpact:-9,chunks:[],rubbleSettledAt:0,percent:h.percent,ctx:newCtx()}
+    dState={t:0,objs,cx,dir,tr,f:spdF(5),finaleLaunched:false,lastImpact:-9,chunks:[],rubbleSettledAt:0,percent:h.percent,ctx:newCtx()}
     return true
   }
   function ultiImpact(pr){
     pr.phase='done'
     if(pr.finale){shatterFinale(pr);return}
-    const percent=dState.percent*1.7
+    const percent=dState.percent*2.0
     const mobs=g.enemies.filter(m=>Math.abs(m.x-pr.tx)<=70&&Math.abs(m.y-pr.ground)<=100)
     for(const m of mobs)for(let i=0;i<3;i++)later(i*.02,()=>hit(m,percent,dState.ctx))
     spawnDust(pr.tx,pr.ground,16,90,1); spawnDebris(pr.tx,pr.ground-4,pr.ground,8,'dirt',1)
@@ -599,7 +602,7 @@ export function pinkypenController(g){
     dState.lastImpact=dState.t
   }
   function shatterFinale(pr){
-    const {tx,ground,w,h}=pr,percent=dState.percent*3.2
+    const {tx,ground,w,h}=pr,percent=dState.percent*4.0
     spawnDust(tx,ground,26,150,1.3); spawnDebris(tx,ground-6,ground,12,'concrete',1.2)
     decal(tx,ground,220)
     stamps.push({img:'king',x:tx,y:ground,t:0,max:.5,scale:1.8})
@@ -646,11 +649,11 @@ export function pinkypenController(g){
     }
     const street=ds.objs.filter(o=>!o.finale)
     street.forEach((pr,i)=>{
-      const at=.58+i*.095
+      const at=(.58+i*.095)*ds.f
       if(pr.phase==='stage'&&ds.t>=at){pr.phase='fly';pr.flyT=0;pr.sx=pr.x;pr.sy=pr.y}
     })
     const fin=ds.objs.find(o=>o.finale)
-    if(!ds.finaleLaunched&&street.every(o=>o.phase==='done')&&ds.t>=ds.lastImpact+.30){
+    if(!ds.finaleLaunched&&street.every(o=>o.phase==='done')&&ds.t>=ds.lastImpact+.30*ds.f){
       ds.finaleLaunched=true; fin.phase='fly'; fin.flyT=0; fin.sx=fin.x; fin.sy=fin.y
     }
     // rubble chunks

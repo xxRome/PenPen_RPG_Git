@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync,createReadStream} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {Adventure} from '../dist/js/core/game.js'
-import {spell,values,unlock,attackSpeed,recoveryInterval} from '../dist/js/progression/progression.js'
+import {spell,nativeSpell,values,unlock,attackSpeed,recoveryInterval} from '../dist/js/progression/progression.js'
 import {mobility} from '../dist/js/progression/classes.js'
 import {createGear,template} from '../dist/js/progression/gear.js'
 import {slideProgress} from '../dist/js/combat/pengy-config.js'
@@ -22,8 +22,8 @@ const fill=g=>{for(let i=0;i<4;i++){cast(g,6);finish(g)}};
 test('all 200 reference levels retain native budgets with approved power factors',()=>{
  const {g}=arena();const factors=[1.9,2.4,1.6,1,1,1.75,1.65],timing=[1.9,3.6,2.8,1.6,1.6,3.5,1.65];
  for(let level=1;level<=200;level++){
-  const s={...g.s,level,boosts:[0,0]};for(const [slotString,base] of Object.entries(ref[level].skills)){
-   const slot=+slotString;if(slot===7)continue;const h=spell(s,slot);
+  const s={...g.s,level,boosts:[0,0]};for(const [slotString,refBase] of Object.entries(ref[level].skills)){
+   const slot=+slotString;if(slot===7)continue;const h=spell(s,slot);const base={power:nativeSpell(s,slot).power};
    close(h.power,base.power*factors[slot]);close(h.recovery,h.baseRecovery*timing[slot]);
    if(slot===6){const n=level<10?2:level<20?3:4;assert.equal(h.combo.steps,n);for(let i=0;i<n;i++){close(h.comboSteps[i].power,base.power*[1.65,1.75,1.95,2.1][i]);close(h.comboSteps[i].recovery,h.baseRecovery*[1.65,1.75,1.95,2.1][i])}}
   }

@@ -194,6 +194,14 @@ function balancedBudgets(slot,level){
   const meanRole=weights.reduce((a,b)=>a+b,0)/weights.length
   const result=rows.map((r,id)=>({...r,budget:average*(weights[id]/meanRole)*r.newPeriod/r.weight}))
   if(slot===1)for(const r of result)r.budget*=ST_BALANCE.boost
+  // v36.9 per-hit rule: classes with slower base clocks hit harder per line.
+  // Budgets scale with (rate / mean rate)^0.35, renormalised among the
+  // weighted classes so their average — and overall pacing — is unchanged.
+  // The ranged pair (ids 0/1) is exempt: their shared split already orders
+  // per-hit weight by clock (Pen Ah's heavier, slower shots vs Ah Pen's).
+  const meanRate=heroes.reduce((a,h)=>a+h.rate,0)/heroes.length
+  const rateW=heroes.map(h=>Math.pow(h.rate/meanRate,.35)),meanW=rateW.slice(2).reduce((a,b)=>a+b,0)/7
+  for(let id=2;id<result.length;id++)result[id].budget*=rateW[id]/meanW
   // Preserve MT budgets whenever possible. Check both ends of a skill stage
   // because the boss modifier ramps between Lv20 and 50, while MT is constant
   // within a stage. Never let the ST bonus require nerfing an earlier stage.
@@ -248,10 +256,25 @@ function rangedBudget(id,slot,level){
   rangedBudgetCache.set(key,result)
   return result
 }
-export const skillTable=heroes.map((_,id)=>attackSlots.map(slot=>{
-  const r=rangedBudget(id,slot,150)
-  return [r.budget/r.lines,r.lines,r.targets,baseCastInterval(id,slot)]
-}))
+// v36.9 slot hierarchy, per target per cast: Ulti >= ST x1.25, ST >= MT2
+// (the solver already caps MT2 at ST/1.15), MT2 >= MT1 x1.15, MT1 >= Basic
+// x1.2. Applied as a clamp layer over rangedBudget in dependency order
+// (MT2 reads raw MT1/ST, MT1 reads clamped MT2, Basic reads clamped MT1,
+// Ulti reads raw ST), so there are no cycles.
+const hierCache=new Map()
+export function hierBudget(id,slot,level){
+  const stage=stageLevels.filter(l=>l<=level).at(-1)??1
+  const bossLevel=slot===1?Math.min(50,Math.max(20,level)):stage
+  const key=id+':'+slot+':'+stage+':'+bossLevel
+  if(hierCache.has(key))return hierCache.get(key)
+  const row={...rangedBudget(id,slot,level)}
+  if(slot===2)row.budget=Math.min(Math.max(row.budget,rangedBudget(id,0,level).budget*1.15),rangedBudget(id,1,level).budget/1.15)
+  else if(slot===0)row.budget=Math.min(row.budget,hierBudget(id,2,level).budget/1.15)
+  else if(slot===6)row.budget=Math.min(row.budget,hierBudget(id,0,level).budget/1.2)
+  else if(slot===5)row.budget=Math.max(row.budget,rangedBudget(id,1,level).budget*1.25)
+  hierCache.set(key,row)
+  return row
+}
 // Wind-up fractions preserve the class-specific delivery feel, but every
 // scheduled non-projectile hit finishes within its speed-adjusted cast clock.
 function windFraction(id,slot,move){
@@ -266,7 +289,43 @@ function windFraction(id,slot,move){
   if(move.slam)old=.55
   return Math.min(.72,old/.8)
 }
+// v36.9: the slot hierarchy is enforced on final per-cast totals, inside
+// nativeSpell itself, so panel data and every kit controller (several read
+// nativeSpell directly) deal the same damage: Ulti >= ST x1.25, ST >= MT2,
+// MT2 >= MT1 x1.15, MT1 >= Basic x1.2, per target. ST is the anchor and is
+// never scaled. Factors are computed from the raw dispatch mirror totals
+// on an SP-free copy of the save (class + level only), so SP
+// specialisation can still grow a skill past the base hierarchy. Pengy
+// (id 7) and Pinkypen (id 8) are exempt: their kits apply their own
+// approved power factors / internal caps on top of the native budget.
+function spellTotal(sp){return sp.comboSteps?.length?sp.comboSteps.reduce((a,x)=>a+(x.lines||0)*(x.percent||0),0):(sp.percent||0)*(sp.lines||0)}
+const scaleSpell=(sp,f)=>{
+  if(!sp||f===1)return sp
+  const out={...sp,percent:(sp.percent||0)*f,power:(sp.power||0)*f}
+  if(sp.comboSteps)out.comboSteps=sp.comboSteps.map(st=>({...st,percent:(st.percent||0)*f,...(st.power?{power:st.power*f}:{})}))
+  return out
+}
+export function hierarchyFactor(s,slot){
+  if(s.id===7||s.id===8||![6,0,1,2,5].includes(slot))return 1
+  const s0={...s,sharedBuild:{...s.sharedBuild,learned:{}}}
+  const ref=sl=>{const sp=dispatchSpell(s0,sl,0,true);return {t:spellTotal(sp),p:sp.power||0,rank:sp.rank}}
+  const out=ref(slot)
+  if(!out.rank)return 1
+  if(slot===1)return 1
+  if(slot===5){const r1=ref(1);return r1.rank?Math.max(1,r1.t*1.25/Math.max(1,out.t)):1}
+  const r0=ref(0),r1=ref(1),r2=ref(2)
+  const f2=r2.rank?Math.min(Math.max(1,r0.t*1.15/Math.max(1,r2.t)),(r1.t/1.15)/Math.max(1,r2.t),(r1.p/1.15)/Math.max(1,r2.p)):1
+  if(slot===2)return f2
+  const f0=r2.rank?Math.min(1,(r2.t*f2)/(1.15*Math.max(1,r0.t))):1
+  if(slot===0)return f0
+  if(slot===6)return r0.rank?Math.min(1,(r0.t*f0)/(1.2*Math.max(1,out.t))):1
+  return 1
+}
 export function nativeSpell(s,slot){
+  const raw=rawNativeSpell(s,slot)
+  return scaleSpell(raw,hierarchyFactor(s,slot))
+}
+function rawNativeSpell(s,slot){
   const id=s.id,h=heroes[id],r=rank(s,slot),basic=slot===6,move=basic?null:techniques[id][slot]
   const cap=skillLevelCap(s,slot),points=Math.min(cap,profile(s).learned[slot]||0),bonus=spBonus(points),step=Math.max(0,r-1)
   const stats=values(s),baseInterval=baseCastInterval(id,slot)
@@ -278,7 +337,7 @@ export function nativeSpell(s,slot){
     const cooldown=Math.round([0,0,0,24,28][slot]*(1-stats.cdr/100)*100)/100
     return {...info,...(id===3&&slot===3&&r?{name:'Presto '+['I','II','III'][step]}:{}),value,duration,cooldown,delay:recovery*.30,note:'+'+value+'% '+buffLabels[move.stat]+' for '+compact(duration)+'s.'+(id===3&&slot===3?' Doubles the total pre-buff speed multiplier, capped at +300%.':'')+(['regen','mana'].includes(move.stat)?' Recovery is applied every 3s.':'')+(id===4&&slot===3?' Also restores '+(value/2)+'% max MP per second; excess HP healing feeds Rested.':''),range:148,lines:1,targets:0,power:0}
   }
-  const {lines,targets,interval,budget:baseBudget}=rangedBudget(id,slot,s.level)
+  const {lines,targets,interval,budget:baseBudget}=hierBudget(id,slot,s.level)
   const budget=baseBudget*(1+bonus),area=slot===5
   const range=basic?h.reach+Math.min(100,step*12):(area?970:ranges[id][slot])+Math.min(360,step*48)
   const cooldown=basic?recovery:slot===2||area?Math.round(interval*(1-stats.cdr/100)*100)/100:0
@@ -287,7 +346,7 @@ export function nativeSpell(s,slot){
   const delay=basic?(id===6?recovery*.2375:0):recovery*windFraction(id,slot,move)
   const tick=lines>1?(recovery*.94-delay)/(lines-1):0
   if(id===2&&slot===0&&r){const t=pursuitTier(s.level),duration=pursuitDuration(t,recovery),base=pursuitDuration(t,baseInterval);return {...info,name:'Void Reaver '+ROMAN.concat('VI')[PURSUIT_TIERS.indexOf(t)],note:'Dash through enemies and return to the starting point. Higher tiers split hits between the outward and return passes.',lines:t.lines,targets:t.targets,range:t.range,power:budget,percent:budget/t.lines,weights:Array(t.lines).fill(1),weightSum:t.lines,baseInterval:base,recovery:duration,cooldown:0,delay:duration*.16,tick:(duration*.89-duration*.16)/Math.max(1,t.lines-1)}}
-  if(id===2&&slot===1&&r){const t=chaosTier(s.level),comboSteps=t.lines.map((lines,i)=>({step:i+1,lines,targets:1,range:t.range,percent:budget*POWER[i]*(1+t.index*.12)/lines,baseDelay:LOCKS[i],recovery:LOCKS[i],delay:.022,tick:SPACING[i]}));return {...info,name:'Chaos Execution '+t.roman,note:'Four-stage execution chain against one locked enemy; hold V to repeat. Resets after 1.2s. 14 MP per stage.',mp:14,combo:{...t,steps:4,targets:1},comboSteps,lines:t.lines[0],targets:1,range:t.range,power:budget,percent:comboSteps[0].percent,baseInterval:LOCKS[0],recovery:LOCKS[0],cooldown:0,delay:.022,tick:SPACING[0],weights:Array(t.lines[0]).fill(1),weightSum:t.lines[0]}}
+  if(id===2&&slot===1&&r){const t=chaosTier(s.level),f=chaosSpeedFactor(s),stageCap=hierBudget(2,5,s.level).budget/1.25,comboSteps=t.lines.map((lines,i)=>{const total=budget*POWER[i]*(1+t.index*.12),scale=Math.min(1,stageCap/Math.max(1,total));return {step:i+1,lines,targets:1,range:t.range,percent:total*scale/lines,baseDelay:LOCKS[i]*f,recovery:LOCKS[i]*f,delay:.022,tick:SPACING[i]*f}});return {...info,name:'Chaos Execution '+t.roman,note:'Four-stage execution chain against one locked enemy; hold V to repeat. Resets after 1.2s. 14 MP per stage.',mp:14,combo:{...t,steps:4,targets:1},comboSteps,lines:t.lines[0],targets:1,range:t.range,power:budget,percent:comboSteps[0].percent,baseInterval:LOCKS[0]*f,recovery:LOCKS[0]*f,cooldown:0,delay:.022,tick:SPACING[0]*f,weights:Array(t.lines[0]).fill(1),weightSum:t.lines[0]}}
   if(id===2&&r&&(slot===2||slot===5)){const t=areaTier(s.level,slot),weights=areaWeights(slot,t.lines),weightSum=weights.reduce((a,b)=>a+b,0),hitTimes=areaTimes(slot,t);return {...info,name:(slot===2?'Entropy Rift ':'Event Horizon ')+ROMAN[t.i],note:slot===2?'Curved sweeps tear through enemies across nearby platforms.':'A singularity compresses and erupts, striking enemies on both sides.',lines:t.lines,targets:t.targets,range:t.range,power:budget,percent:budget/t.lines,weights,weightSum,baseInterval:t.lock+.012,recovery:t.lock+.012,cooldown:slot===2?3:45,delay:hitTimes[0],tick:(hitTimes.at(-1)-hitTimes[0])/(t.lines-1),hitTimes}}
   if(id===3&&SCOOP_SKILLS[slot]){
     const info2={...info,name:acousticName(s.level,slot),note:SCOOP_SKILLS[slot].desc,lines,targets,range,power:budget,percent:budget/lines,weights,weightSum,cooldown,tick,delay}
@@ -310,8 +369,8 @@ export function nativeSpell(s,slot){
   return {...info,lines,targets,range,power:budget,percent:budget/lines,weights,weightSum,cooldown,tick,delay,...(combo?{combo,comboSteps}:{})}
 }
 // Pengy retains the underlying native budget and rank calculations.
-export function spell(s,slot,stage=0){
-  const h=nativeSpell(s,slot);
+function dispatchSpell(s,slot,stage=0,raw=false){
+  const h=raw?rawNativeSpell(s,slot):nativeSpell(s,slot);
   if(s.id===1)return arsenal(h,s.level,stage)
   if(s.id===0){
     const haste=s.boosts[0]>0?.85:1,gold=s.boosts[1]>0
@@ -329,10 +388,13 @@ export function spell(s,slot,stage=0){
     const delay=slot===1?.07:slot===5?.98:slot===2?1.546:h.delay
     return {...h,delay,tick,power,percent:power/h.lines,recovery,targets:h.targets+Number(slot===0&&gold)}
   }
-  if(s.id===5||s.id===6)return revisedSkill(h,s,stage);if(s.id===8)return pinkypenSkill(h,s,stage);if(s.id!==7)return h;
+  if(s.id===5||s.id===6)return revisedSkill(h,s,stage);if(s.id===8)return pinkypenSkill(h,s,stage,slot===1?nativeSpell(s,5):null,slot===2?kitSpeedFactor(s,2):1);if(s.id!==7)return h;
   const out=pengySkill(h,s.level,stage);
   if(slot===6){const steps=Array.from({length:pengyStages(s.level)},(_,i)=>{const a=pengySkill(h,s.level,i);return {...a,step:i+1,baseDelay:a.baseInterval}});return {...out,combo:{steps:steps.length,range:out.range},comboSteps:steps}}
   return out;
+}
+export function spell(s,slot,stage=0){
+  return dispatchSpell(s,slot,stage)
 }
 export function buffValue(s,stat){
   if(s.id===0||s.id===1||s.id===7)return 0;
@@ -344,3 +406,17 @@ export function buffValue(s,stat){
   return 0
 }
 export const attackSpeed=(s,stats)=>Math.min(300,s.id===3&&s.boosts[0]>0?100+2*stats.speed:stats.speed+buffValue(s,'speed'))
+// v36.9: Chaos Execution's stage locks/spacing scale with attack speed like
+// every other skill's recovery/tick. Factor is the speed-adjusted recovery
+// over the raw base interval for Kujipen's ST clock, floored at 0.45.
+export const chaosSpeedFactor=s=>{const base=baseCastInterval(2,1);return Math.max(.45,Math.min(1,recoveryInterval(base,attackSpeed(s,values(s)))/base))}
+// Same factor for any class/slot clock — used to keep Pinkypen's reported
+// Board Collapse schedule in step with her attack-speed-scaled controller.
+export const kitSpeedFactor=(s,slot)=>{const base=baseCastInterval(s.id,slot);return Math.max(.45,Math.min(1,recoveryInterval(base,attackSpeed(s,values(s)))/base))}
+// The Lv150 reference table reflects final (hierarchy-factored) powers, so
+// it agrees with the spells players actually cast.
+const tableSave=id=>({id,level:150,boosts:[0,0],power:0,vitality:0,sharedBuild:{stats:[0,0,0,0,0],learned:{}},profiles:Array.from({length:9},()=>({kit:[]})),gear:[]})
+export const skillTable=heroes.map((_,id)=>attackSlots.map(slot=>{
+  const r=hierBudget(id,slot,150),f=hierarchyFactor(tableSave(id),slot)
+  return [r.budget*f/r.lines,r.lines,r.targets,baseCastInterval(id,slot)]
+}))
