@@ -257,7 +257,6 @@ export function pengyController(g) {
       y: GROUND,
       vy: 0,
       face: 1,
-      faceSm: 1,
       tilt: 0,
       grounded: true,
       jumps: 0,
@@ -728,7 +727,6 @@ export function pengyController(g) {
     }
     p.squash = Math.max(0, p.squash - dt * 4.2);
     p.stretch = Math.max(0, p.stretch - dt * 3.4);
-    p.faceSm += (p.face - p.faceSm) * Math.min(1, dt * 13); /* smooth facing flip through squash */
     const tiltT = S.slide ? S.slide.dir * .15 : clamp(p.vy / 4200, -.06, .1) * (p.grounded ? 0 : 1);
     p.tilt += (tiltT - p.tilt) * Math.min(1, dt * 9);
     for (const d of S.targets) d.squash = Math.max(0, d.squash - dt * 4.5);
@@ -984,7 +982,7 @@ export function pengyController(g) {
     const castAge = S.time - p.castT,
       lean = castAge < .34 ? Math.sin(castAge / .34 * Math.PI) * .06 * p.face : 0;
     ctx.rotate(lean);
-    ctx.scale(-p.faceSm, 1);
+    ctx.scale(-p.face, 1); /* v36.10: instant flip on direction change, like every other PenPen — the old smoothed faceSm scale passed through 0 and read as a vertical card-flip */
     if (IMG.sprite.complete && IMG.sprite.naturalWidth) {
       const w = 151,
         h = w * IMG.sprite.naturalHeight / IMG.sprite.naturalWidth;
@@ -1607,7 +1605,6 @@ export function pengyController(g) {
     S.player.stretch = S.player.squash = S.player.tilt = S.comboStage = 0;
     S.player.x = g.player.x;
     S.player.y = g.player.y;
-    S.player.faceSm = g.player.dir;
     S.slide = null;
     S.cooldowns = {};
     links = new WeakMap();

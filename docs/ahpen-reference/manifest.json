@@ -1,12 +1,5 @@
 [
   {
-    "path": "assets/ahpen.webp",
-    "sha256": "e01daae0843812854c1f7c047a4752cba82ec62855600ec0b7626e8a484fee20",
-    "width": 640,
-    "height": 413,
-    "bytes": 60402
-  },
-  {
     "path": "assets/sacred-banana.png",
     "sha256": "550af5737f396902c9e97db00c85fbd47cecebf9eb77b7700d9a9b6c071bae16",
     "width": 101,

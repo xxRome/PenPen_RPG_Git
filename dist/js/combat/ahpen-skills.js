@@ -19,7 +19,10 @@ const keys = ['z', 'x', 'v', 'b', 'a', 's', 'd', 'c'],
   names = ['Golden Fang', 'Crescent Tempest', 'Solar Piercer', 'Heavenly Quiver', 'Windrunner', 'Sovereign’s Quiver', 'Banana Kuji Kuji', 'Gale Recoil'];
 const stages = ['Swift Fang', 'Twin Fang', 'Crescent Volley', 'Sovereign Fang'];
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-const body=new Image();body.src=new URL('../../assets/skills/ahpen/ahpen.webp',import.meta.url).href;
+/* v36.10: no kit body override — Ah Pen renders from the canonical
+   characters/bodies/p0.webp like every other PenPen. The old kit copy
+   (skills/ahpen/ahpen.webp) had a corrupted bottom strip. PenPen models
+   are never to be overridden by skill kits (Jerome's standing rule). */
 const bananaSprite = new Image();
 bananaSprite.src = new URL('../../assets/skills/ahpen/sacred-banana.png', import.meta.url).href;
 const familySprites = [new URL('../../assets/skills/ahpen/family-ahpen.webp', import.meta.url).href, new URL('../../assets/skills/ahpen/family-penah.webp', import.meta.url).href, new URL('../../assets/skills/ahpen/family-kujipen.webp', import.meta.url).href].map(src => {
@@ -2095,7 +2098,6 @@ export function ahpenController(g) {
   }
   return {
     cast: request,
-    get body(){return body.naturalWidth?body:null},
     get effects() {
       return fx;
     },
