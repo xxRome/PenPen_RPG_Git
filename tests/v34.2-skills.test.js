@@ -35,8 +35,8 @@ test('per-line coefficients reflect SP and actual unequal-hit weights; mobility 
  assert.ok(html.includes(format(amounts[0])))
  g.train(1,100);const upgraded=spell(g.s,1),u=upgraded.weights.map(w=>upgraded.power*w/upgraded.weightSum)
  assert.ok(skillsPanel(g,defaults).includes(format(u[0])))
- const moves=[38,0,.75,0,0,0,65,0,0];for(let id=0;id<9;id++){
-  g.select(id);const m=mobility(g.s);assert.equal(m.damage,moves[id]);assert.equal(m.targets,id===0?3:id===2?8:id===6?null:0)
+ const moves=[38,0,.83,0,0,0,65,0,0];for(let id=0;id<9;id++){
+  g.select(id);const m=mobility(g.s);assert.equal(m.damage,moves[id]);assert.equal(m.targets,id===0?3:id===2?9:id===6?null:0)
   assert.ok(skillsPanel(g,defaults).includes(m.targets===null?'All in reach</dd>':`${m.targets}</dd>`))
  }
 })

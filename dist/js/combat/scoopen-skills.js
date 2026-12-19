@@ -4,15 +4,15 @@ export function createScoopenSkills({spell, contact, obstructed, clamp, worldWid
  const M={'combat/skill-effects.js':{contact},'combat/projectiles.js':{obstructed}};
  const W=worldWidth;
 const SCOOP_SKILLS={
-  6:{name:'Sound Check',levels:[1,10,20,30,60,100,150],desc:'Ricocheting musical notes: each strike jumps to a nearby unhit enemy.'},
-  0:{name:'Sonic Resonance',levels:[10,20,30,60,100,150],desc:'Short-lived, forward-travelling compression fronts.'},
-  1:{name:'Perfect Frequency',levels:[20,30,60,100,150],desc:'Focused harmonic beam; successive pulses converge on one foe.'},
-  2:{name:'Bass Drop',levels:[20,30,60,100,150],desc:'Radial bass pulses, refracting air and dispersing incoming shots.'},
+  6:{name:'Sound Check',levels:[1,10,20,50,80,100,150],desc:'Ricocheting musical notes: each strike jumps to a nearby unhit enemy.'},
+  0:{name:'Sonic Resonance',levels:[10,20,50,80,100,150],desc:'Short-lived, forward-travelling compression fronts.'},
+  1:{name:'Perfect Frequency',levels:[20,50,80,100,150],desc:'Focused harmonic beam; successive pulses converge on one foe.'},
+  2:{name:'Bass Drop',levels:[20,50,80,100,150],desc:'Radial bass pulses, refracting air and dispersing incoming shots.'},
   5:{name:'Supersonic Concert',levels:[60,80,100,150],desc:'Small stage, theatre, concert hall and stadium concert.'}
 };
 const acousticTier=(level,slot)=>SCOOP_SKILLS[slot].levels.findLastIndex(v=>level>=v);
 const acousticName=(level,slot)=>SCOOP_SKILLS[slot].name+(acousticTier(level,slot)>=0?' '+ROMANS[acousticTier(level,slot)]:'');
-const paletteFor=level=>level<20?0:level<30?1:level<60?2:level<100?3:level<150?4:5;
+const paletteFor=level=>level<20?0:level<50?1:level<80?2:level<100?3:level<150?4:5; // v37.1: shared ladder thresholds mapped onto the 6 palettes
 const ACOUSTIC_PALETTES=[
  ['#142b39','#607d95','#9cd2e5','#e3f4fa','#c29a9a','#d9bfb6'],
  ['#25283d','#587eaa','#7cc9eb','#e5f6ff','#bd84a9','#f0b8cc'],
@@ -63,7 +63,7 @@ function note(c,x,y,size,angle,p,alpha,pitch){scope(c,()=>{c.translate(x,y);c.ro
 let speakerMesh;
 function getSpeakerMesh(){return speakerMesh??=(()=>{const tile=document.createElement('canvas');tile.width=tile.height=8;const c=tile.getContext('2d');c.fillStyle='#0e1922';c.fillRect(0,0,8,8);for(let j=0;j<4;j++){const x=(j%2)*4,y=Math.floor(j/2)*4;c.fillStyle='#71818c';c.fillRect(x,y+1,2,1);c.fillStyle='#03090e';c.fillRect(x+2,y+2,2,2);}return tile})();}
 function musicGlyph(c,x,y,size,p,alpha,paired){scope(c,()=>{c.translate(x,y);c.scale(size/44,size/44);c.globalAlpha=u01(alpha);const gr=c.createLinearGradient(-18,-24,19,17);gr.addColorStop(0,p[0]);gr.addColorStop(.22,p[2]);gr.addColorStop(.40,p[3]);gr.addColorStop(.48,p[1]);gr.addColorStop(.72,p[4]);gr.addColorStop(1,p[0]);c.fillStyle=gr;c.strokeStyle=p[3];c.lineWidth=.85;const heads=paired?[[-12,13],[10,7]]:[[-4,12]];for(const [X,Y] of heads){c.beginPath();c.ellipse(X,Y,9,5.8,-.4,0,TAU_A);if(!paired){c.ellipse(X,Y,5.2,2.7,-.4,0,TAU_A);c.fill('evenodd');}else c.fill();c.beginPath();c.ellipse(X,Y,9,5.8,-.4,0,TAU_A);c.stroke();c.fillRect(X+7,-23,3,Y+23);}if(paired){c.beginPath();c.moveTo(-5,-24);c.lineTo(20,-29);c.lineTo(20,-23);c.lineTo(-5,-18);c.closePath();c.fill();c.stroke();}})}
-function jblModel(level){return level<60?0:level<100?1:level<150?2:3}
+function jblModel(level){return level<50?0:level<100?1:level<150?2:3} // v37.1: speaker models on the shared ladder (tier IV at 50)
 function jblDimensions(model){return [[72,31],[100,47],[135,67],[88,150]][model]}
 function speakerCone(c,x,y,r,p,pulse){scope(c,()=>{const alpha=c.globalAlpha;c.translate(x,y);const q=1+.055*pulse;const g=c.createRadialGradient(-r*.16,-r*.20,0,0,0,r);g.addColorStop(0,'#91a2ad');g.addColorStop(.22,'#283643');g.addColorStop(.40,'#101820');g.addColorStop(.76,'#384959');g.addColorStop(.89,'#080d14');g.addColorStop(1,'#8395a2');c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,TAU_A);c.fill();c.strokeStyle='#0a1019';c.lineWidth=2;c.stroke();c.scale(q,q);c.strokeStyle=p[2];c.globalAlpha=alpha*(.50+.38*pulse);c.lineWidth=1.8;c.beginPath();c.arc(0,0,r*.8,0,TAU_A);c.stroke();c.strokeStyle=p[4];c.globalAlpha=alpha*.6;c.beginPath();c.arc(0,0,r*.8,.55,2.5);c.stroke();c.globalAlpha=alpha;c.fillStyle='#16222d';c.beginPath();c.arc(0,0,r*.30,0,TAU_A);c.fill();c.strokeStyle='#71869a';c.lineWidth=.7;c.stroke();})}
 function paintJBL(c,x,y,model,p,age,alpha,dir){const [w,h]=jblDimensions(model),pulse=Math.exp(-Math.max(0,age-.095)*18)*u01(age/.095);scope(c,()=>{c.translate(x,y);c.scale(dir,1);c.translate(-pulse*3,0);c.globalAlpha=u01(alpha);const depth=model===3?13:10;
@@ -169,7 +169,7 @@ function paintConcertVenue(c,f,time){
 function acousticController(g){
  const effects=[],{contact}=M['combat/skill-effects.js'];let serialCast=0,beatCount=0,basicStep=0,basicExpires=0;
  const BASIC_NAMES=['Minim','Quavers','Speaker Blast'];
- const BASIC_LINES=[[1,2],[1,2],[1,2],[1,2,3],[1,2,3],[1,2,3],[1,2,3]];
+ const BASIC_LINES=[[1,2],[1,2,3],[1,2,3],[1,2,3],[1,2,3],[1,2,3],[1,2,3]]; // v37.1: 3rd stage from tier index 1 (Lv10), per the shared combo rule
  const basicCount=()=>BASIC_LINES[acousticTier(g.s.level,6)].length;
  const basicStage=()=>g.time<basicExpires?basicStep:0;
  const normalised=(weights,stage,count)=>weights[stage-1]*count/weights.slice(0,count).reduce((a,b)=>a+b,0);

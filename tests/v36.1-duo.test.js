@@ -48,7 +48,7 @@ test('all unlocked attack stages retain native mean budget and line weights over
        if(id===5)assert.deepEqual(a.weights,base.weights)
      }
      if(id===6&&slot===6)assert.equal(steps.length,level>=20?4:level>=10?3:2)
-     if(id===6&&slot===0)assert.equal(steps.length,level>=60?4:level>=30?3:2)
+     if(id===6&&slot===0)assert.equal(steps.length,level>=80?4:level>=50?3:2)
    }
  }
 })

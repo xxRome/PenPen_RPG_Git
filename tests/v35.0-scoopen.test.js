@@ -20,14 +20,14 @@ const recover=g=>advance(g,g.player.attack+dt)
 const cast=(g,slot)=>slot===6?g.attack():slot===7?g.mobility():g.special(slot)
 test('Sound Check stages, normalized budget, speaker release, projectile target caps and distinct damage stacks',()=>{
  for(const level of levels)for(const dir of [-1,1]){
-  const g=setup(level,dir);const h=spell(g.s,6),t=acousticTier(level,6),count=level<30?2:3
+  const g=setup(level,dir);const h=spell(g.s,6),t=acousticTier(level,6),count=level<10?2:3
   assert.equal(h.combo.steps,count);assert.equal(g.acoustic.basicCount,count)
   near(h.comboSteps.reduce((n,c)=>n+c.percent*c.lines,0),h.power*count)
   near(h.comboSteps.reduce((n,c)=>n+c.recovery,0),h.recovery*count)
   for(let j=1;j<=count;j++){
    g.attack();const f=g.acoustic.effects.at(-1);assert.equal(f.stage,j);assert.equal(f.lines,j);near(g.player.attack,h.comboSteps[j-1].recovery)
    const order=g.damageCastSequence
-   if(j===3){assert.equal(f.model,level<60?0:level<100?1:level<150?2:3);advance(g,.075);assert.ok(!g.shots.some(b=>b.damageCast?.order===order));advance(g,.033);const b=g.shots.find(b=>b.damageCast?.order===order);assert.ok(b?.speakerShot);assert.ok(Math.abs(b.vy)<1e-7);assert.ok(!b.assist);assert.equal(b.limit,Math.max(2,Math.min(h.targets,5)))}
+   if(j===3){assert.equal(f.model,level<50?0:level<100?1:level<150?2:3);advance(g,.075);assert.ok(!g.shots.some(b=>b.damageCast?.order===order));advance(g,.033);const b=g.shots.find(b=>b.damageCast?.order===order);assert.ok(b?.speakerShot);assert.ok(Math.abs(b.vy)<1e-7);assert.ok(!b.assist);assert.equal(b.limit,Math.max(2,Math.min(h.targets,5)))}
    const seen=new Set()
    for(let k=0;k<Math.ceil(g.player.attack/dt)+2;k++){g.step(dt,{});for(const v of g.effects)if(v.kind==='damage'&&v.anchor.order===order)seen.add(v)}
    const counts=new Map();for(const f of seen)counts.set(f.anchor,(counts.get(f.anchor)||0)+1)
@@ -76,5 +76,5 @@ test('held MT1/ST, world anchoring, locked targets and reset on map/hero transit
  g.select(3);g.player.attack=0;g.skillCD.fill(0);g.s.mp=g.maxMP;g.special(5);const f=g.acoustic.effects.at(-1);assert.equal(f.worldWidth,g.zone.length);assert.equal(f.x,g.player.x);g.load();assert.equal(g.acoustic.effects.length,0);assert.equal(g.events.length,0)
 })
 test('skill names and combo metrics use approved evolution and unlocked stages',()=>{
- for(const level of levels){const g=setup(level);const ui=skillsPanel(g,defaults);assert.match(ui,/Sound Check/);assert.match(ui,/Sonic Resonance/);assert.match(ui,/Perfect Frequency/);assert.match(ui,/Bass Drop/);assert.match(ui,/Presto/);assert.match(ui,/Blue Refrain/);assert.match(ui,/Supersonic Concert/);assert.match(ui,/Bass Boost/);assert.equal(spell(g.s,6).comboSteps.length,level<30?2:3)}
+ for(const level of levels){const g=setup(level);const ui=skillsPanel(g,defaults);assert.match(ui,/Sound Check/);assert.match(ui,/Sonic Resonance/);assert.match(ui,/Perfect Frequency/);assert.match(ui,/Bass Drop/);assert.match(ui,/Presto/);assert.match(ui,/Blue Refrain/);assert.match(ui,/Supersonic Concert/);assert.match(ui,/Bass Boost/);assert.equal(spell(g.s,6).comboSteps.length,level<10?2:3)}
 })

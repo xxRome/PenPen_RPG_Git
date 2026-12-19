@@ -31,5 +31,5 @@ test('Area effects and delayed hits cancel on hero switch and map reload',()=>{
  for(const slot of [2,5])for(const action of ['swap','load']){const g=arena(),seen=trace(g);g.special(slot);assert.ok(g.events.length);if(action==='swap')g.select(0);else g.load();assert.equal(g.areaSkills.effects.length,0);assert.ok(!g.events.some(e=>e.kind==='kujipenArea'));tick(g,1);assert.equal(seen.size,0)}
 })
 test('Area skills UI reports correct nonuniform per-line range, cooldown and evolution names',()=>{
- const g=arena(),html=skillsPanel(g,defaults);for(const name of ['Entropy Rift V','Event Horizon III'])assert.ok(html.includes(name));for(const slot of [2,5]){const s=spell(g.s,slot);assert.equal(s.hitTimes.length,s.lines);assert.ok(s.weights.at(-1)>s.weights[0]);assert.ok(html.includes(s.cooldown.toFixed(2)+'s'))}
+ const g=arena(),html=skillsPanel(g,defaults);for(const name of ['Entropy Rift V','Event Horizon IV'])assert.ok(html.includes(name));for(const slot of [2,5]){const s=spell(g.s,slot);assert.equal(s.hitTimes.length,s.lines);assert.ok(s.weights.at(-1)>s.weights[0]);assert.ok(html.includes(s.cooldown.toFixed(2)+'s'))}
 })

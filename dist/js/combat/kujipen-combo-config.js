@@ -8,8 +8,8 @@ export const BASIC_EVOLUTIONS=Object.freeze([
  {level:1,steps:2,targets:2,range:180,height:82,style:'Twin Fang'},
  {level:10,steps:3,targets:3,range:220,height:94,style:'Crimson Fang'},
  {level:20,steps:4,targets:4,range:260,height:106,style:'Phantom Fang'},
- {level:30,steps:4,targets:4,range:305,height:118,style:'Shadow Echo'},
- {level:60,steps:4,targets:5,range:350,height:130,style:'Abyssal Fang'},
+ {level:50,steps:4,targets:4,range:305,height:118,style:'Shadow Echo'},
+ {level:80,steps:4,targets:5,range:350,height:130,style:'Abyssal Fang'},
  {level:100,steps:4,targets:5,range:395,height:144,style:'Void Crescent'},
  {level:150,steps:4,targets:6,range:440,height:158,style:'Eclipse Fang'}
 ]);

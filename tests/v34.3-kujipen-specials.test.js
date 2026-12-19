@@ -25,7 +25,7 @@ test('Void Reaver reference tiers, split damage, target caps, haste clock, retur
   g.special(0);const a=g.phantom.active;assert.ok(a);assert.equal(g.player.action,a);close(a.x,1500+dir*t.range);assert.equal(a.first,t.level>=30?Math.ceil(t.lines*.6):t.lines);assert.equal(a.second,t.lines-a.first);assert.ok(g.s.mp===mp-h.mp)
   tick(g,a.duration+.03);close(g.player.x,1500);assert.equal(g.player.action,null);assert.equal(seen.size,t.targets)
   for(const [m,hits] of seen){assert.equal(hits.length,t.lines);assert.equal(new Set(hits.map(x=>x.cast)).size,1);for(const hit of hits)close(hit.amount,h.power/t.lines);assert.equal(a.damageCast.targets.get(m).lines.length,t.lines);if(a.second)assert.ok(hits[a.first].time>hits[0].time)}
-  assert.equal(g.s.total,hp===1?t.targets:0);if(t.level>=60)assert.equal(a.bursts.length,[5,8,10][t.level===60?0:t.level===100?1:2]);assert.equal(g.visuals.length,0)
+  assert.equal(g.s.total,hp===1?t.targets:0);if(PURSUIT_TIERS.indexOf(t)>=3)assert.equal(a.bursts.length,[5,8,10][PURSUIT_TIERS.indexOf(t)-3]);assert.equal(g.visuals.length,0)
  }
 })
 test('Void Reaver haste clamp, aerial return, wall safety, recovery cancel and unlock/MP guards',()=>{
@@ -37,8 +37,8 @@ test('Void Reaver haste clamp, aerial return, wall safety, recovery cancel and u
 })
 test('Voidstep tiers, two independently directed blinks, one hit per target, fixed cooldown and no extra lock',()=>{
  for(const level of [10,59,60,99,100,150,200])for(const dir of [-1,1]){
-  const g=arena(level,dir),t=VOIDSTEP_TIERS.findLast(t=>level>=t[0]),i=VOIDSTEP_TIERS.indexOf(t),seen=trace(g),power=spell(g.s,6).power*[.45,.60,.75][i],mp=g.s.mp
-  assert.equal(g.mobility(),true);close(g.player.x,1500+dir*t[1]);assert.equal(g.voidstep.step,1);assert.equal(g.s.motionCD,0);assert.equal(g.player.attack,0);assert.equal(g.s.mp,mp-8);assert.equal(seen.size,[4,6,8][i]);for(const hits of seen.values()){assert.equal(hits.length,1);close(hits[0].amount,power)}
+  const g=arena(level,dir),t=VOIDSTEP_TIERS.findLast(t=>level>=t[0]),i=VOIDSTEP_TIERS.indexOf(t),seen=trace(g),power=spell(g.s,6).power*[.45,.51,.60,.675,.75,.83][i],mp=g.s.mp
+  assert.equal(g.mobility(),true);close(g.player.x,1500+dir*t[1]);assert.equal(g.voidstep.step,1);assert.equal(g.s.motionCD,0);assert.equal(g.player.attack,0);assert.equal(g.s.mp,mp-8);assert.equal(seen.size,[4,5,6,7,8,9][i]);for(const hits of seen.values()){assert.equal(hits.length,1);close(hits[0].amount,power)}
   tick(g,.1);assert.equal(g.mobility({left:dir>0,right:dir<0}),true);close(g.player.x,1500+dir*(t[1]-t[2]));assert.equal(g.voidstep.step,2);close(g.s.motionCD,.5);assert.equal(g.s.mp,mp-16);assert.equal(g.mobility(),false);assert.equal(new Set(labels(g).map(f=>f.anchor.order)).size,2)
   assert.ok([...seen.values()].flat().some(h=>Math.abs(h.amount-power*1.15)<1e-8));tick(g,.51);assert.equal(g.voidstep.step,0);assert.equal(g.mobility(),true)
  }
@@ -73,5 +73,5 @@ test('Chaos hold, expiry, dead-target line completion, no retargeting until a ne
  const lock=arena(19);lock.special(1);assert.equal(lock.chaosExecution.active,null)
 })
 test('new skill panels use Roman names, all combo rows and real coefficients; legacy damage animation untouched',()=>{
- const g=arena();const html=skillsPanel(g,defaults);assert.match(html,/Void Reaver VI/);assert.match(html,/Chaos Execution V/);assert.match(html,/Voidstep III/);assert.equal(html.split('class="comboStep"').length-1,10);assert.match(html,/0\.5s/);for(const c of spell(g.s,1).comboSteps)assert.ok(html.includes(c.percent.toFixed(1)+'%</dd>'))
+ const g=arena();const html=skillsPanel(g,defaults);assert.match(html,/Void Reaver VI/);assert.match(html,/Chaos Execution V/);assert.match(html,/Voidstep VII/);assert.equal(html.split('class="comboStep"').length-1,10);assert.match(html,/0\.5s/);for(const c of spell(g.s,1).comboSteps)assert.ok(html.includes(c.percent.toFixed(1)+'%</dd>'))
 })

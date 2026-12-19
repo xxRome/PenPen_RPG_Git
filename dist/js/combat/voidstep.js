@@ -16,15 +16,15 @@ export function voidstep(g){
  p.attack=0;p.cast=0;g.s.attackCD=0;p.pendingSkill=null;
  p.x=dest;p.dir=dir;if(p.grounded&&y!==0&&!g.map.platforms.some(a=>a.y===y&&dest>=a.x&&dest<=a.x+a.w))p.grounded=false;p.knock=0;g.s.x=dest;g.s.y=y;g.s.mp-=8;g.started=true;g.emit('blink');step=n;if(n===1)expires=g.time+2;else ready=g.time+.5;g.s.motionCD=Math.max(0,ready-g.time);
  const cy=y-PLAYER_H/2, hits=[];
- const cast=g.beginDamageCast(),base=spell(g.s,6),power=base.power*[.45,.60,.75][i]*(n===2?1.15:1);
- for(const m of g.enemies.filter(m=>m.hp>0&&!m.reserved&&(m.x-x)*dir>=0&&(dest-m.x)*dir>=0&&Math.abs(center(m)-cy)<=[48,58,68][i]).sort((a,b)=>(a.x-b.x)*dir).slice(0,[4,6,8][i])){
+ const cast=g.beginDamageCast(),base=spell(g.s,6),power=base.power*[.45,.51,.60,.675,.75,.83][i]*(n===2?1.15:1);
+ for(const m of g.enemies.filter(m=>m.hp>0&&!m.reserved&&(m.x-x)*dir>=0&&(dest-m.x)*dir>=0&&Math.abs(center(m)-cy)<=[48,53,58,63,68,73][i]).sort((a,b)=>(a.x-b.x)*dir).slice(0,[4,5,6,7,8,9][i])){
    contact(g,{id:2,rank:base.rank,tier:i,basic:true,dir,x,y:cy,lines:1,combo:0},m,0);g.flashes.pop();
    g.strike(m,power,0,g.multiplier,false,g.attackStats,cast);hits.push({x:m.x,y:center(m)});
  }
  effects.push({x,y:cy,dest,dir,i,n,hits,start:g.time});if(effects.length>4)effects.shift();g.emit('save');return true;}
  function reset(){step=0;expires=0;ready=g.time+g.s.motionCD;effects.length=0;}
  // Visual-only transit: simulation still teleports and hits immediately.
- const lifeByTier=[.16,.22,.25];
+ const lifeByTier=[.16,.19,.22,.235,.25,.27];
  const easeOut=t=>1-(1-clamp(t,0,1))**3;
  const rnd=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v);};
  function opacity(){const f=effects.at(-1);return f?clamp(.35+(g.time-f.start)/.035,.35,1):1;}

@@ -1,4 +1,5 @@
 import { nativeSpell, values } from '../progression/progression.js';
+import { tierOf } from '../progression/tiers.js';
 import { mobility } from '../progression/classes.js';
 import { sweep, land, scene as viewportScene } from './skill-motion.js';
 const Image = globalThis.Image ?? class {};
@@ -150,7 +151,7 @@ export function pendyController(g) {
   }))];
   const height = m => m.renderHeight || m.h || m.w;
   const level = () => s.level,
-    tier = () => [20, 30, 60, 80, 100, 150].filter(l => l <= level()).length;
+    tier = () => tierOf(level()) - 1; // v37.1: shared ladder (was [20,30,60,80,100,150])
   const buffOn = k => s.boosts[k === 'A' ? 0 : 1] > 0;
   const isAlive = m => m.hp > 0,
     cy = m => m.y - height(m) * .51,

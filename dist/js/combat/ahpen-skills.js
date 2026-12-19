@@ -1,4 +1,5 @@
 import { nativeSpell } from '../progression/progression.js';
+import { tierOf, comboStepsForTier } from '../progression/tiers.js';
 import { mobility } from '../progression/classes.js';
 import { sweep, land } from './skill-motion.js';
 import { obstructed } from './projectiles.js';
@@ -49,8 +50,8 @@ export function ahpenController(g) {
     };
   p.recoil = 0;
   const scales = [.75, 1, 1.25, 1.6, 2.1, 2.7, 3.4],
-    tier = () => [10, 20, 30, 60, 100, 150].filter(n => level >= n).length,
-    steps = () => level >= 20 ? 4 : level >= 10 ? 3 : 2;
+    tier = () => tierOf(level) - 1, // v37.1: shared ladder (was [10,20,30,60,100,150])
+    steps = () => comboStepsForTier(4, tierOf(level), 1, 2);
   let level = 150,
     t = 0,
     mobs = [],

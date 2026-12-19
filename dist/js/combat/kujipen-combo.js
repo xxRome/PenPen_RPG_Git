@@ -1,4 +1,5 @@
 import {clamp} from '../core/data.js'
+import {tierOf} from '../progression/tiers.js'
 import {spell} from '../progression/progression.js'
 import {contact} from './skill-effects.js'
 import {obstructed} from './projectiles.js'
@@ -216,7 +217,7 @@ export function twinFang(g){
  function cast(){
    const p=g.player;
    if(g.s.id!==2||g.status!=='play'||p.attack>1e-8||p.action||p.motion||g.time+1e-8<readyAt)return false;
-   const base=spell(g.s,6),tier=[10,20,30,60,100,150].filter(l=>g.s.level>=l).length;
+   const base=spell(g.s,6),tier=tierOf(g.s.level)-1;
    const evolution=basicEvolution(g.s.level);
    step=g.time<=expires?step%evolution.steps+1:1;
    const cfg=BASIC_COMBO_CONFIGS[step];

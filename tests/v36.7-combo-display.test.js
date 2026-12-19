@@ -21,8 +21,8 @@ test('basic combo readout at rest is 1/max for every combo class, max tracking l
   const cases=[
     [0,1,'1/2'],[0,10,'1/3'],[0,20,'1/4'],          // Ah Pen
     [2,1,'1/2'],[2,10,'1/3'],[2,20,'1/4'],          // Kujipen
-    [3,1,'1/2'],[3,29,'1/2'],[3,30,'1/3'],          // Scoopen
-    [4,1,'1/2'],[4,19,'1/2'],[4,20,'1/3'],          // Penman
+    [3,1,'1/2'],[3,9,'1/2'],[3,10,'1/3'],          // Scoopen
+    [4,1,'1/2'],[4,9,'1/2'],[4,10,'1/3'],          // Penman
     [5,1,'1/3'],[5,150,'1/3'],                      // Pendy
     [6,1,'1/2'],[6,10,'1/3'],[6,20,'1/4'],          // Pengu
     [7,1,'1/2'],[7,10,'1/3'],[7,20,'1/4'],          // Pengy
@@ -46,7 +46,7 @@ test('skill-slot combo readouts at rest cover every combo skill',()=>{
     [2,19,1,''],[2,20,1,'1/4'],[2,150,1,'1/4'],     // Kujipen Chaos Execution
     [4,1,0,'1/2'],[4,1,1,'1/3'],                    // Penman X and V
     [5,1,1,'1/3'],[5,150,1,'1/3'],                  // Pendy Crimson Embrace
-    [6,1,0,'1/2'],[6,30,0,'1/3'],[6,60,0,'1/4'],   // Pengu Tidal Palm
+    [6,1,0,'1/2'],[6,30,0,'1/2'],[6,60,0,'1/3'],   // Pengu Tidal Palm
     [6,1,1,'1/3'],[6,150,1,'1/3'],                  // Pengu Yokozuna's Judgment
   ]
   for(const [id,level,slot,want] of cases)

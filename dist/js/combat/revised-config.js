@@ -1,8 +1,11 @@
+import {tierOf, comboStepsForTier} from '../progression/tiers.js';
 export const keys = ['Z', 'X', 'V', 'B', 'A', 'S', 'D', 'C'],
   slots = [6, 0, 1, 2, 3, 4, 5, 7],
   names = ['Flipper Assault', 'Tidal Palm', 'Yokozuna’s Judgment', 'Seismic Undertow', 'Sumo Spirit', 'Unshakable Stance', 'Leviathan Sovereignty', 'Tidal Rush'],
   unlocks = [1, 10, 20, 20, 20, 30, 60, 10],
-  tiers = [[1, 10, 20, 30, 60, 100, 150], [10, 20, 30, 60, 100, 150], [20, 30, 60, 100, 150], [20, 30, 60, 100, 150], [20, 30, 60, 100, 150], [30, 60, 100, 150], [60, 80, 100, 150], [10, 30, 60, 100, 150]];
+  // v37.1: per-skill tier thresholds re-levelled onto the shared ladder
+  // (progression/tiers.js): the old 30s fold into the 50 rung.
+  tiers = [[1, 10, 20, 50, 80, 100, 150], [10, 20, 50, 80, 100, 150], [20, 50, 80, 100, 150], [20, 50, 80, 100, 150], [20, 50, 80, 100, 150], [30, 50, 80, 100, 150], [60, 80, 100, 150], [10, 20, 50, 80, 100, 150]];
 export function comboSpec(i, stage, q, level) {
   const n = count(i, level),
     w = [[.75, .90, 1.05, 1.30], [.90, 1, 1.10, 1.22], [.80, 1, 1.20]][i].slice(0, n),
@@ -32,7 +35,9 @@ export function splitPhases(n, weights, times) {
   return arr;
 }
 export const getTier = (i, level) => Math.max(0, tiers[i].filter(v => v <= level).length - 1),
-  count = (i, level) => i === 0 ? level >= 20 ? 4 : level >= 10 ? 3 : 2 : i === 1 ? level >= 60 ? 4 : level >= 30 ? 3 : 2 : i === 2 ? 3 : 1;
+  // Combo steps follow the shared backwards rule: base steps at the
+  // unlock tier, +1 per tier, capped at the full list (4 / 4 / 3).
+  count = (i, level) => i === 0 ? comboStepsForTier(4, tierOf(level), 1, 2) : i === 1 ? comboStepsForTier(4, tierOf(level), 3, 2) : i === 2 ? 3 : 1;
 export function revisedSkill(h, s, stage) {
   const i = slots.indexOf(h.slot),
     level = s.level;

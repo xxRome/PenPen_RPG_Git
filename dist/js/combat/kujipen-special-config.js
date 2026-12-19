@@ -1,28 +1,33 @@
+// v37.1: all Kujipen tier tables re-levelled onto the shared ladder
+// (progression/tiers.js) — old 30 rungs fold into 50, old 60 into 80.
+import {tierOf} from '../progression/tiers.js';
 export const PURSUIT_TIERS=Object.freeze([
  {level:10,lines:2,targets:4,range:255,height:82,duration:.45,color:'#a6b6c5',light:'#fffdf3'},
  {level:20,lines:3,targets:5,range:310,height:96,duration:.48,color:'#9cabbc',light:'#f7fbff'},
- {level:30,lines:4,targets:6,range:365,height:115,duration:.51,color:'#594477',light:'#e3d9f3'},
- {level:60,lines:6,targets:8,range:430,height:145,duration:.54,color:'#a475ef',light:'#f3e4ff'},
+ {level:50,lines:4,targets:6,range:365,height:115,duration:.51,color:'#594477',light:'#e3d9f3'},
+ {level:80,lines:6,targets:8,range:430,height:145,duration:.54,color:'#a475ef',light:'#f3e4ff'},
  {level:100,lines:9,targets:10,range:505,height:190,duration:.57,color:'#9176ff',light:'#e1eaff'},
  {level:150,lines:12,targets:12,range:580,height:235,duration:.60,color:'#c393ff',light:'#fff3e5'}
 ]);
 export const pursuitTier=level=>PURSUIT_TIERS.findLast(t=>level>=t.level);
 export const LOCKS=[.21,.25,.30,.38],VISUAL_LIFE=[.46,.52,.62,.80],POWER=[.78,1.0,1.24,1.75],SPACING=[.028,.024,.021,.019];
-export const ROMAN=['I','II','III','IV','V'];
+export const ROMAN=['I','II','III','IV','V','VI','VII'];
 export const CHAOS_TIERS=[
    {level:20,lines:[2,3,4,5],range:220,height:92,accent:'#8a96ad',edge:'#53647e',hot:'#c6d1e2',void:'#1b1f28'},
-   {level:30,lines:[3,4,5,6],range:248,height:98,accent:'#8151bd',edge:'#493477',hot:'#b895df',void:'#1f1730'},
-   {level:60,lines:[4,5,6,8],range:280,height:108,accent:'#6960bb',edge:'#423385',hot:'#a5a0e5',void:'#111627'},
+   {level:50,lines:[3,4,5,6],range:248,height:98,accent:'#8151bd',edge:'#493477',hot:'#b895df',void:'#1f1730'},
+   {level:80,lines:[4,5,6,8],range:280,height:108,accent:'#6960bb',edge:'#423385',hot:'#a5a0e5',void:'#111627'},
    {level:100,lines:[5,6,8,10],range:315,height:120,accent:'#994cbb',edge:'#53338d',hot:'#c2a0eb',void:'#170f23'},
    {level:150,lines:[6,8,10,12],range:348,height:132,accent:'#a045b2',edge:'#4f439c',hot:'#b8a4ee',void:'#120b1c'}
  ];
 export const chaosTier=level=>{const i=CHAOS_TIERS.findLastIndex(t=>level>=t.level);return i<0?null:{index:i,roman:ROMAN[i],...CHAOS_TIERS[i]}};
-export const VOIDSTEP_TIERS=[[10,200,220],[60,260,286],[100,300,330]];
-export const voidTier=level=>level>=100?2:level>=60?1:level>=10?0:-1;
+// v37.1: Voidstep on the shared ladder — one row per tier II..VII,
+// distances interpolated between the old 10/60/100 anchors (+150 row).
+export const VOIDSTEP_TIERS=[[10,200,220],[20,212,233],[50,248,272],[80,284,312],[100,300,330],[150,330,363]];
+export const voidTier=level=>level<10?-1:tierOf(level)-2;
 export const pursuitDuration=(t,clock)=>t.duration*Math.max(.78,Math.min(1.20,clock/.48));
 
-export const MT_AREA=[[20,260,140,5,3,.50],[30,310,175,7,5,.56],[60,365,215,9,7,.62],[100,420,260,11,9,.69],[150,480,300,12,12,.75]];
-export const UL_AREA=[[60,350,220,12,8,.95],[100,450,290,16,10,.95],[150,550,360,20,12,.95]];
+export const MT_AREA=[[20,260,140,5,3,.50],[50,310,175,7,5,.56],[80,365,215,9,7,.62],[100,420,260,11,9,.69],[150,480,300,12,12,.75]];
+export const UL_AREA=[[60,350,220,12,8,.95],[80,400,255,14,9,.95],[100,450,290,16,10,.95],[150,550,360,20,12,.95]];
 export const areaTier=(level,slot)=>{const a=slot===2?MT_AREA:UL_AREA,i=a.findLastIndex(v=>level>=v[0]);return i<0?null:{i,level:a[i][0],range:a[i][1],height:a[i][2],targets:a[i][3],lines:a[i][4],lock:a[i][5]}};
 export const areaWeights=(slot,lines)=>Array.from({length:lines},(_,i)=>slot===5?(i===lines-1?2.5:i<Math.floor(lines*.30)?.45:1.2):i===lines-1?1.7:1);
 
