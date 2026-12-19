@@ -11,7 +11,8 @@ export function kujipenAreaSkills(g){
  ['#1d1128','#6e3b9d','#b686ca','#e6c7dd','#b95462','#563352'],
  ['#101020','#6246ad','#3ca5b5','#c6d0ee','#b1549d','#283a65'],
  ['#100a1c','#8443b5','#40b5c6','#e8c5ef','#d49d62','#3d265f'],
- ['#080712','#6a3ec2','#58c9d4','#f5d7ee','#e2b16c','#b0438e']
+ ['#080712','#6a3ec2','#58c9d4','#f5d7ee','#e2b16c','#b0438e'],
+ ['#050510','#7a46d6','#6fd8dc','#ffe9f2','#eec27a','#c24b9b'] // v37.3: 6th row — drawUL indexes palette[t.i+2] and UL_AREA has 4 rungs since the shared-ladder conversion, so Lv150 (i=3, k=5) read past the old 5-row palette and froze the game
  ];
  const effects=[];
  const unit=v=>Math.max(0,Math.min(1,v)), ease=v=>1-(1-unit(v))**3, smooth=v=>{v=unit(v);return v*v*(3-2*v)};

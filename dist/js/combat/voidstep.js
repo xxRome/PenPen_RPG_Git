@@ -30,7 +30,7 @@ export function voidstep(g){
  function opacity(){const f=effects.at(-1);return f?clamp(.35+(g.time-f.start)/.035,.35,1):1;}
  function paint(c,art){for(const f of effects){
  const age=g.time-f.start,life=lifeByTier[f.i],q=clamp(age/life,0,1);if(q>=1)continue;
- const fade=(1-q)**1.5,len=Math.abs(f.dest-f.x),grow=easeOut((age+.009)/.035),reach=len*grow,boost=f.n===2?1.18:1,w=[10,15,5][f.i]*boost,hot='#fff9e4',edge=['#a9d0e5','#bd8aff','#69e4e5'][f.i];
+ const fade=(1-q)**1.5,len=Math.abs(f.dest-f.x),grow=easeOut((age+.009)/.035),reach=len*grow,boost=f.n===2?1.18:1,vi=Math.min(f.i,2),w=[10,15,5][vi]*boost,hot='#fff9e4',edge=['#a9d0e5','#bd8aff','#69e4e5'][vi]; // v37.3: vi clamps the paint tables to their 3 visual tiers — voidTier() runs 0..5 on the shared ladder, and i>=3 made w NaN, throwing in createLinearGradient and freezing the game on any Voidstep at Lv50+
  c.save();c.translate(f.x,f.y);c.scale(f.dir,1);
  // Swept blade surface: bright spine, shaded metal, tapered ends and fine striations.
  const envelope=t=>Math.sin(Math.PI*t)**.65;
@@ -45,7 +45,7 @@ export function voidstep(g){
  // Directional fragments, not random per frame.
  for(let j=0;j<8+f.i*6;j++){const t=rnd(j,31),x=reach*t-q*(12+26*rnd(j,32)),y=(rnd(j,33)-.5)*(12+q*38);c.globalAlpha=fade*(.4+.5*rnd(j,34));c.fillStyle=j%3?edge:hot;c.beginPath();c.moveTo(x,y);c.lineTo(x-4-9*rnd(j,35),y+1.6);c.lineTo(x-2,y-1.3);c.closePath();c.fill();}
  // Portals open at departure and arrival, then fold inward. Obsidian facets and hot plasma rim.
- if(f.i===2)for(const end of [0,len]){const arrival=end!==0,local=age-(arrival?.012:0);if(local<0)continue;const open=easeOut((local+.008)/.028),close=1-easeOut((local-.105)/.145),scale=Math.max(.01,open*close),r=44*boost*(.84+.16*open),rx=r*.38;
+ if(f.i>=2)for(const end of [0,len]){const arrival=end!==0,local=age-(arrival?.012:0);if(local<0)continue;const open=easeOut((local+.008)/.028),close=1-easeOut((local-.105)/.145),scale=Math.max(.01,open*close),r=44*boost*(.84+.16*open),rx=r*.38;
  c.save();c.translate(end,0);c.scale(scale, .65+.35*scale);const halo=c.createRadialGradient(0,0,0,0,0,r*1.35);halo.addColorStop(0,'#100b21');halo.addColorStop(.38,'#7440ad88');halo.addColorStop(.7,'#1c527e44');halo.addColorStop(1,'#15102000');c.globalAlpha=fade;c.fillStyle=halo;c.fillRect(-r*1.4,-r*1.4,r*2.8,r*2.8);
  const rim=c.createLinearGradient(-rx,-r,rx,r);rim.addColorStop(0,'#fff2ca');rim.addColorStop(.23,'#7244b4');rim.addColorStop(.49,'#30234d');rim.addColorStop(.72,'#73f5e9');rim.addColorStop(1,'#f4b7fa');const point=(a,k)=>{const rr=(1+.09*Math.sin(a*13)+.045*Math.cos(a*21))*k;return [Math.cos(a)*rx*rr,Math.sin(a)*r*rr];};
  c.beginPath();for(let j=0;j<=48;j++){const [x,y]=point(j*Math.PI/24,1);j?c.lineTo(x,y):c.moveTo(x,y);}c.closePath();c.fillStyle='#080711';c.fill();c.strokeStyle=rim;c.lineWidth=3.2;c.shadowColor=edge;c.shadowBlur=8;c.stroke();c.shadowBlur=0;

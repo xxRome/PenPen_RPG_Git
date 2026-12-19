@@ -9,7 +9,7 @@ export function createPenmanSkills({spell, contact: nativeContact, obstructed,
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const U=v=>clamp(v,0,1),E=v=>1-(1-U(v))**3,TAU=Math.PI*2,R=(i,j=0)=>{let a=Math.sin(i*127.1+j*311.7+7.19)*43758.5453;return a-Math.floor(a)};
 function scope(c,fn){c.save();try{fn()}finally{c.restore()}}
-const P=[['#e8e6e2','#a9adb9','#626a84','#f8f5e9','#b7b4cc'],['#e8e5ef','#aaa5c5','#626584','#fff7ec','#cbb7d8'],['#e0dcee','#9f92bf','#595579','#ffe9c6','#adcae4'],['#e1e5f6','#a8a2d9','#414b75','#f6d5a7','#a6d9de'],['#e8e0f4','#a99bce','#39365e','#ffe2b2','#9fcde4'],['#eee5f9','#b1a3db','#303451','#ffe7b8','#9cdcd9']];
+const P=[['#e8e6e2','#a9adb9','#626a84','#f8f5e9','#b7b4cc'],['#e8e5ef','#aaa5c5','#626584','#fff7ec','#cbb7d8'],['#e0dcee','#9f92bf','#595579','#ffe9c6','#adcae4'],['#e1e5f6','#a8a2d9','#414b75','#f6d5a7','#a6d9de'],['#e8e0f4','#a99bce','#39365e','#ffe2b2','#9fcde4'],['#eee5f9','#b1a3db','#303451','#ffe7b8','#9cdcd9'],['#f4ecfc','#bdaae8','#232344','#fff0c0','#8fe3d4']]; // v37.3: 7th row — visualTier() follows the shared I–VII ladder since v37.1, so Lv150 (index 6) indexed past the old 6-row palette and froze the game on Penman's first gateway paint
 const fabricCache=new Map();
 function fabric(k,type){const key=k+':'+type;if(fabricCache.has(key))return fabricCache.get(key);const c=document.createElement('canvas');c.width=288;c.height=176;const x=c.getContext('2d'),p=P[k];x.translate(144,88);
  const bolster=type===1;const w=125,h=bolster?44:65;
