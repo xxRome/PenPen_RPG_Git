@@ -95,15 +95,20 @@ export function pinkypenSkill(h,s,stage=0,ulti5=null,spdF2=1){
     const lines=V_LINES[tier]||2
     // v36.9: Checkmate is capped against Cityfall's real cycle total
     // (street objects at x2.0, HDB finale at x4.0 of the ulti percent):
-    // no single move may exceed D/1.25, and a full 6-step cycle may not
+    // no single move may exceed D/1.25, and a full 5-step cycle may not
     // exceed D's whole cycle total.
     const dSet=D_SETS[Math.max(3,tier)]||D_SETS[3]
     const dTotal=ulti5?dSet.reduce((a)=>a+3*ulti5.percent*2.0,0)+5*ulti5.percent*4.0:Infinity
-    const mult=Math.min(V_MULT[tier-1],(dTotal/1.25)/Math.max(1,power),dTotal/(6*Math.max(1,power)))
-    const moves=V_MOVES.map((m,i)=>stepBase(h,{step:i+1,lines,percent:power*mult/lines}))
-    const finisher=stepBase(h,{step:6,lines:lines+2,percent:power*mult/(lines+2)})
+    const mult=Math.min(V_MULT[tier-1],(dTotal/1.25)/Math.max(1,power),dTotal/(5*Math.max(1,power)))
+    // v36.11: the cycle is 5 steps per the design MD/preview — step 5
+    // (Checkmate) is the king orbit + book finisher in ONE move. The old
+    // data split it into a visual-less king step plus a 6th book step,
+    // which also made the hotbar show a wrong max of 6.
+    const moves=V_MOVES.map((m,i)=>i===4
+      ?stepBase(h,{step:5,lines:lines+2,percent:power*mult/(lines+2)})
+      :stepBase(h,{step:i+1,lines,percent:power*mult/lines}))
     return {...h,name:'Checkmate Sequence',lines,percent:power*mult/lines,range:V_RANGE,targets:1,delay:.64,tick:.05,
-      combo:{steps:6,range:V_RANGE},comboSteps:[...moves,finisher],
+      combo:{steps:5,range:V_RANGE},comboSteps:moves,
       note:'Hold: trap one target while knight, bishop, rook and queen attack in pattern, ending in a book-crush Checkmate. Each cycle is 8% faster.'}
   }
   if(slot===2)return {...h,name:'Board Collapse',cooldown:B_CD,lines:2,delay:.35*spdF2,tick:.16*spdF2,targets:99,recovery:4.6,

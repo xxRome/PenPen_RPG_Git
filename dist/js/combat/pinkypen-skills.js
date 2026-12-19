@@ -376,12 +376,12 @@ export function pinkypenController(g){
     const tr=tier(),idx=vSess.move
     if(idx>0)p.attack=Math.max(p.attack,spell(s,1).recovery)
     const speed=Math.min(1.5,Math.pow(1.08,vSess.cycle-1))
-    vSess.dur=(idx===5?1:.8)/speed*spdF(1); vSess.t=0; vSess.hitDone=false
+    vSess.dur=(idx===4?1:.8)/speed*spdF(1); vSess.t=0; vSess.hitDone=false
     const m=vSess.target
     if(idx>0){ if(s.mp>=3)s.mp-=3; else vSess.stopAfter=true }
     if(!m)return
     const tx=m.x,ty=m.y,dir=p.dir,ph=104+11*tr
-    floater(tx,ty-190,(idx===5?'CHECKMATE':V_MOVES[idx].note),'rgba('+GOLD+',1)',idx===5?19:15)
+    floater(tx,ty-190,(idx===4?'CHECKMATE':V_MOVES[idx].note),'rgba('+GOLD+',1)',idx===4?19:15)
     if(idx===0){ // Knight Fork: L-path slam
       vFx.push({move:0,img:'knight',x:tx-dir*150,y:ty-200,tx,ty,t:0,dur:vSess.dur,h:ph,contact:.8})
     }else if(idx===1){ // Bishop Cross: hovering bishop + 4 diagonal lances
@@ -396,17 +396,17 @@ export function pinkypenController(g){
         vFx.push({move:3,conv:true,x:tx+Math.cos(a)*120,y:ty-60+Math.sin(a)*90,tx,ty:ty-50,t:0,dur:vSess.dur*.55,h:0,contact:.55})
       }
       vFx.push({move:3,img:'queen',x:tx+50,y:ty-270,tx,ty,t:0,dur:vSess.dur,h:ph,contact:.82,delay:.3})
-    }else if(idx===5){ // Checkmate: orbit + book crush
-      for(let k=0;k<5;k++)vFx.push({move:5,orbit:true,img:V_MOVES[k].piece,x:tx,y:ty-90,tx,ty,t:0,dur:vSess.dur,h:ph*.8,contact:.86,phase:k/5*Math.PI*2})
+    }else if(idx===4){ // Checkmate (step 5): orbit + book crush
+      for(let k=0;k<5;k++)vFx.push({move:4,orbit:true,img:V_MOVES[k].piece,x:tx,y:ty-90,tx,ty,t:0,dur:vSess.dur,h:ph*.8,contact:.86,phase:k/5*Math.PI*2})
       const book=V_BOOK[tr],bh=V_BOOK_H[tr],bw=bh/imgAspect(book)
-      vFx.push({move:5,book:true,img:book,x:tx,y:ty-330,tx,ty,t:0,dur:vSess.dur,h:bh,w:bw,contact:.86})
+      vFx.push({move:4,book:true,img:book,x:tx,y:ty-330,tx,ty,t:0,dur:vSess.dur,h:bh,w:bw,contact:.86})
     }
   }
   function vHits(){
     const idx=vSess.move,tr=tier(),steps=spell(s,1).comboSteps
     const step=steps[idx]||steps[0]
     const target=vSess.target
-    if(idx===5){
+    if(idx===4){
       const mobs=g.enemies.filter(m=>target&&Math.abs(m.x-target.x)<=58&&Math.abs(m.y-target.y)<=80)
       for(const m of mobs)for(let i=0;i<step.lines;i++)later(i*.05,()=>hit(m,step.percent,vCtx))
     }else if(target){
@@ -440,12 +440,12 @@ export function pinkypenController(g){
       if(vs.target.hp<=0||!g.enemies.includes(vs.target))vs.target=null
       else vs.target.stun=Math.max(vs.target.stun,.2) // trapped on its square
     }
-    const contactFrac=vs.move===5?.86:[.8,.7,.75,.82][vs.move]||.8
+    const contactFrac=vs.move===4?.86:[.8,.7,.75,.82][vs.move]||.8
     if(!vs.hitDone&&vs.t>=vs.dur*contactFrac){vs.hitDone=true;vHits()}
     if(vs.t>=vs.dur){
       if(!vs.target){vs.target=vTarget(); if(!vs.target){endV();return}}
       const released=!heldV
-      if(vs.move<5){vs.move++; if(released||vs.stopAfter){endV()}else startMove()}
+      if(vs.move<4){vs.move++; if(released||vs.stopAfter){endV()}else startMove()}
       else{ // finisher done: next cycle or end
         if(released||vs.stopAfter){endV()}
         else{vs.cycle++;vs.move=0;startMove()}
@@ -937,6 +937,12 @@ export function pinkypenController(g){
     },
     pose(c){if(vSess){c.translate(0,-15);return true}return false},
     before(dt,input){heldZ=!!input?.attack;heldV=!!input?.barrage;return undefined},
+    /* v36.11: app.js calls kit.release() on input clear (blur/modal/reload)
+       for every kit — Pinkypen was the only kit without one, which crashed
+       the loader ("g?.kit?.release is not a function"). Releasing winds
+       down the held Checkmate session after its current move and stops
+       Z hold-chaining, matching the other kits' release semantics. */
+    release(){heldZ=false;heldV=false},
     after(){},
     comboNext(slot){
       if(slot===6)return chainStage+1

@@ -312,7 +312,8 @@ summary{cursor:pointer;color:#165884}
 #dock .empty img{filter:grayscale(1);opacity:.6}
 #dock .levelLock{position:absolute;inset:auto 0 17%;display:flex;gap:2px;align-items:center;justify-content:center;font:900 clamp(10px,1.4dvh,14px)/1.32 Nunito;color:white;background:#101d38db;text-shadow:0 1px 2px #08152a}
 #dock .levelLock svg{width:1.1em;height:1.1em}
-#dock em:not(:empty){position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;background:#182746cc;font:900 clamp(16px,2.6vh,29px) Nunito}
+/* v36.11: one standard badge for every hotbar readout (combo step, cooldown, buff timer, mobility state) — a small pill in the icon's top-left corner, never a full-icon overlay. */
+#dock em:not(:empty){position:absolute;inset:2px auto auto 3px;display:block;background:#182746cc;border-radius:4px;padding:1px 3px;font:900 12px/1.2 Nunito,sans-serif;color:#fff;text-shadow:0 1px 3px #151023;z-index:2;pointer-events:none}
 .bindPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
 .bindPair label:last-child{grid-column:1/-1}
 .bindPair label{font-size:.9rem;color:#294b71}
@@ -858,7 +859,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
 .downtownRail .stationRow .pin{border-color:#1257a7}
 #track.downtownTrack i.on{background:#1257a7}
 
-#hotbar .basic .comboCount:not(:empty),#actions #attack .comboCount:not(:empty){position:absolute;inset:2px 3px auto auto;display:block;background:#182746cc;border-radius:4px;padding:1px 3px;font:900 12px/1.2 Nunito,sans-serif;color:#fff;text-shadow:0 1px 3px #151023;z-index:2;pointer-events:none}
+#hotbar .basic .comboCount:not(:empty),#actions #attack .comboCount:not(:empty){position:absolute;inset:2px auto auto 3px;display:block;background:#182746cc;border-radius:4px;padding:1px 3px;font:900 12px/1.2 Nunito,sans-serif;color:#fff;text-shadow:0 1px 3px #151023;z-index:2;pointer-events:none}
 
 /* v34.2: consistent skill information, including independently labelled combos. */
 .skillContent{min-width:0;flex:1}
