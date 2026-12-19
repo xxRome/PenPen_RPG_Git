@@ -1,32 +1,36 @@
-const roman=['I','II','III','IV','V']
-export const arsenalTier=lv=>lv<20?0:lv<60?1:lv<100?2:lv<150?3:4
-export function rocketHop(level,role){
- const t=arsenalTier(level),ready=level>=10
- const model=['Rocket Boots','Jetpack','Twin-Thruster Jetpack','VTOL Flight Pack','Exo Thruster Wings'][t]
- return {name:'Rocket Hop'+(ready?' '+roman[t]:''),role,ready,cost:8,damage:0,targets:0,
- distance:[260,340,430,520,620][t]*120/114,cooldown:[2,1.8,1.6,1.4,1.2][t],
- baseInterval:[.55,.62,.68,.74,.82][t],note:model+' · Launch forward or in the held direction, even in midair.'+(t>=2?' Steer in flight.':'')+(t>=3?' Restores one air jump.':'')+(t===4?' Glide for 0.45s.':'')}
+// Pen Ah (hero 1) spell data. v37.0: all tables are 7-rung, indexed by
+// the shared ladder tier (progression/tiers.js) minus 1. Old 5-rung
+// values anchor at tiers I / III / V / VI / VII; rungs II and IV are
+// interpolated so every ladder level (10/20/50/80/100/150) upgrades.
+import {tierOf, tierRoman, comboStepsForTier} from './tiers.js'
+export const arsenalTier = lv => tierOf(lv) - 1
+export function rocketHop(level, role) {
+  const T = tierOf(level), ready = level >= 10
+  const model = ['Rocket Boots', 'Rocket Boots', 'Jetpack', 'Jetpack', 'Twin-Thruster Jetpack', 'VTOL Flight Pack', 'Exo Thruster Wings'][T - 1]
+  return {name: 'Rocket Hop' + (ready ? ' ' + tierRoman(T) : ''), role, ready, cost: 8, damage: 0, targets: 0,
+    distance: [260, 300, 340, 385, 430, 520, 620][T - 1] * 120 / 114, cooldown: [2, 1.9, 1.8, 1.7, 1.6, 1.4, 1.2][T - 1],
+    baseInterval: [.55, .585, .62, .65, .68, .74, .82][T - 1], note: model + ' · Launch forward or in the held direction, even in midair.' + (T >= 4 ? ' Steer in flight.' : '') + (T >= 6 ? ' Restores one air jump.' : '') + (T === 7 ? ' Glide for 0.45s.' : '')}
 }
-export function arsenal(h,level,stage){
- const t=arsenalTier(level),i=Math.max(0,t-1),slot=h.slot
- const name=h.name+(h.rank?' '+roman[t]:'')
- function stats(lines,targets,recovery,step=1){
- return {...h,name,lines,weights:Array(lines).fill(1),weightSum:lines,targets,step,percent:h.power/lines,baseDelay:recovery,baseInterval:recovery,recovery,cooldown:0}
- }
- if(slot===6||slot===0){
- const steps=slot===6?[
- stats([1,1,2,2,3][t],[2,3,3,4,5][t],.34),
- stats([3,4,5,6,8][t],[3,3,4,4,5][t],.46,2),
- stats([3,4,5,6][i],[3,5,6,8][i],.52,3),stats(1,'AoE',.55,4)
- ].slice(0,level<20?2:level<40?3:4):[
- stats([6,7,8,9,12][t],[1,2,2,3,3][t],.40),
- stats([8,12,16,19,28][t],[2,2,3,3,4][t],2.2,2)]
- return {...(steps[stage]||steps[0]),range:980,comboSteps:steps,combo:{steps:steps.length,range:980}}
- }
- if(slot===1)return {...stats([2,4,6,7][i],1,[1.2,1.15,.95,1.1][i]),range:1050}
- if(slot===2)return {...stats([3,10,16,10][i],'AoE',[3.3,3.3,3.5,3.8][i]),range:1050}
- if(slot===5){const k=Math.max(0,t-2);return {...stats([14,10,41][k],'AoE',[3.9,4.3,4.6][k]),range:1150,cooldown:30}}
- const duration=slot===3?[25,30,35,45][i]:[20,25,30,40][i]
- const note=slot===3?'Restore '+h.value+'% of max HP and MP per supply crate and lob a grenade every '+[8,7,6,5][i]+'s.':'Ah Pen follows and throws bananas every '+[2,1.7,1.4,1.1][i]+'s.'
- return {...h,name,duration,note:note+' Lasts '+duration+'s. Recast to refresh.',baseInterval:.4,recovery:.4,cooldown:0}
+export function arsenal(h, level, stage) {
+  const T = tierOf(level), t = T - 1, slot = h.slot
+  const name = h.name + (h.rank ? ' ' + tierRoman(T) : '')
+  function stats(lines, targets, recovery, step = 1) {
+    return {...h, name, lines, weights: Array(lines).fill(1), weightSum: lines, targets, step, percent: h.power / lines, baseDelay: recovery, baseInterval: recovery, recovery, cooldown: 0}
+  }
+  if (slot === 6 || slot === 0) {
+    const steps = slot === 6 ? [
+      stats([1, 1, 1, 2, 2, 2, 3][t], [2, 2, 3, 3, 3, 4, 5][t], .34),
+      stats([3, 3, 4, 5, 5, 6, 8][t], [3, 3, 3, 4, 4, 4, 5][t], .46, 2),
+      stats([3, 3, 3, 4, 4, 5, 6][t], [3, 3, 3, 5, 5, 6, 8][t], .52, 3), stats(1, 'AoE', .55, 4)
+    ].slice(0, comboStepsForTier(4, T, 1, 2)) : [
+      stats([6, 7, 7, 8, 8, 9, 12][t], [1, 2, 2, 2, 2, 3, 3][t], .40),
+      stats([8, 10, 12, 14, 16, 19, 28][t], [2, 2, 2, 3, 3, 3, 4][t], 2.2, 2)]
+    return {...(steps[stage] || steps[0]), range: 980, comboSteps: steps, combo: {steps: steps.length, range: 980}}
+  }
+  if (slot === 1) return {...stats([2, 2, 2, 4, 5, 6, 7][t], 1, [1.2, 1.2, 1.2, 1.18, 1.05, .95, 1.1][t]), range: 1050}
+  if (slot === 2) return {...stats([3, 3, 3, 7, 10, 16, 10][t], 'AoE', [3.3, 3.3, 3.3, 3.3, 3.4, 3.5, 3.8][t]), range: 1050}
+  if (slot === 5) return {...stats([14, 14, 14, 14, 12, 10, 41][t], 'AoE', [3.9, 3.9, 3.9, 3.9, 4.1, 4.3, 4.6][t]), range: 1150, cooldown: 30}
+  const duration = slot === 3 ? [25, 25, 25, 28, 30, 35, 45][t] : [20, 20, 20, 23, 25, 30, 40][t]
+  const note = slot === 3 ? 'Restore ' + h.value + '% of max HP and MP per supply crate and lob a grenade every ' + [8, 8, 8, 7, 7, 6, 5][t] + 's.' : 'Ah Pen follows and throws bananas every ' + [2, 2, 2, 1.85, 1.7, 1.4, 1.1][t] + 's.'
+  return {...h, name, duration, note: note + ' Lasts ' + duration + 's. Recast to refresh.', baseInterval: .4, recovery: .4, cooldown: 0}
 }

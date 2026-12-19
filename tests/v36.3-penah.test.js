@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
 import {spell} from '../dist/js/progression/progression.js'
+import {tierOf} from '../dist/js/progression/tiers.js'
 import {mobility} from '../dist/js/progression/classes.js'
 import {skillsPanel} from '../dist/js/ui/panels.js'
 import {defaults} from '../dist/js/ui/controls.js'
@@ -28,16 +29,16 @@ function run(g,time,input={}){
 const close=(a,b,eps=.005)=>assert.ok(Math.abs(a-b)<eps,a+' != '+b)
 test('Arsenal unlocks, panel names, model boundaries and stage unlocks',()=>{
  for(const lv of [1,9,10,19,20,29,30,39,40,59,60,99,100,149,150]){
- const g=arena(lv),i=[20,60,100,150].filter(v=>lv>=v).length
+ const g=arena(lv),T=tierOf(lv),i=[0,0,1,2,2,3,4][T-1]
  const html=skillsPanel(g,defaults)
  for(const [slot,min] of [10,20,20,20,30,60,1,10].entries()){
  const h=slot===7?mobility(g.s):spell(g.s,slot)
  const name=['Pink Crossfire','Family Volley','Skyfall','Supply Drop','Ah Pen Assist','Fleet Command','Avocado Rush','Rocket Hop'][slot]
- assert.equal(h.name,name+(lv>=min?' '+['I','II','III','IV','V'][i]:''))
+ assert.equal(h.name,name+(lv>=min?' '+['I','II','III','IV','V','VI','VII'][T-1]:''))
  assert.ok(html.includes(h.name))
  if(lv<min){assert.equal(g.kit.cast(slot),false);assert.ok(!html.includes(name+' I'))}
  }
- assert.equal(spell(g.s,6).combo.steps,lv<20?2:lv<40?3:4)
+ assert.equal(spell(g.s,6).combo.steps,lv<10?2:lv<20?3:4)
  g.attack();assert.equal(g.kit.state.weapons[0].tier,i)
  assert.ok(g.kit.state.msg.includes(['Taurus','Glock','SIG','Desert','Laugo'][i]))
  }
@@ -46,10 +47,10 @@ test('Avocado Rush held stages, exact penetration, first target and intended roc
  for(const [t,lv] of levels.entries())for(const dir of [-1,1]){
  const g=arena(lv,dir)
  g.enemies.push({...g.enemies[0],x:1400-dir*40,id:25})
- g.attack();run(g,lv===10?.76:1.74,{attack:true});run(g,1.45)
+ g.attack();run(g,lv===10?1.15:1.74,{attack:true});run(g,1.45)
  const shots=[...g.rounds]
- const counts=[[1,3],[1,4,3],[2,5,4],[2,6,5],[3,8,6]][t]
- const pen=[[2,3],[3,3,3],[3,4,5],[4,4,6],[5,5,8]][t]
+ const counts=[[1,3,3],[1,4,3],[2,5,4],[2,6,5],[3,8,6]][t]
+ const pen=[[2,3,3],[3,3,3],[3,4,5],[4,4,6],[5,5,8]][t]
  assert.equal(shots.length,counts.reduce((a,b)=>a+b)+Number(t>0))
  const hits=counts.reduce((n,b,i)=>n+b*pen[i],0)
  const blast=g.kit.state.lastBlast

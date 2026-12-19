@@ -36,7 +36,7 @@ test('basic combo readout at rest is 1/max for every combo class, max tracking l
   assert.equal(basicComboText(make(8,60)),'1/5')
   assert.equal(basicComboText(make(8,1)),'1/2')
   // Pen Ah keeps its designed counter string, ending in /max for its level.
-  for(const [level,max] of [[1,2],[19,2],[20,3],[39,3],[40,4],[150,4]])
+  for(const [level,max] of [[1,2],[19,3],[20,4],[39,4],[40,4],[150,4]])
     assert.ok(basicComboText(make(1,level)).endsWith('/'+max),`Pen Ah Lv${level}`)
 })
 

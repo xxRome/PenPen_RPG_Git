@@ -6,7 +6,7 @@ import {Adventure} from '../dist/js/core/game.js'
 import {spell,nativeSpell,values,unlock,attackSpeed,recoveryInterval} from '../dist/js/progression/progression.js'
 import {mobility} from '../dist/js/progression/classes.js'
 import {createGear,template} from '../dist/js/progression/gear.js'
-import {slideProgress} from '../dist/js/combat/pengy-config.js'
+import {slideProgress, tierOf} from '../dist/js/combat/pengy-config.js'
 const ref=JSON.parse(readFileSync(new URL('../docs/pengy-reference/native-baseline-v35.1.json',import.meta.url)))
 const dt=1/120,close=(a,b,e=1e-7)=>assert.ok(Math.abs(a-b)<=e*Math.max(1,Math.abs(b)),`${a} != ${b}`)
 const advance=(g,seconds,input={})=>{for(let i=0;i<Math.ceil(seconds/dt);i++)g.step(dt,input)}
@@ -39,7 +39,7 @@ test('unlock, both directions, actual hit schedules, target caps and no old skil
  }
 })
 test('Chantilly Glide uses full tier distance, trapezoid cadence, exact MP and cooldown, left/right and airborne',()=>{
- const distances=[520,620,620,720,830,940],levels=[10,20,30,60,100,150];for(let j=0;j<levels.length;j++)for(const dir of [-1,1]){
+ const distances=[570,620,620,670,830,940],levels=[10,20,30,60,100,150];for(let j=0;j<levels.length;j++)for(const dir of [-1,1]){
   const {g}=arena(levels[j],dir);g.player.x=g.zone.length/2;const x=g.player.x;g.player.y=-250;g.player.grounded=false;g.player.vy=-150;const mp=g.s.mp,seen=trace(g),m=mobility(g.s);assert.equal(m.distance,distances[j]);assert.ok(g.mobility({[dir===1?'right':'left']:true}));assert.equal(g.s.mp,mp-8);assert.equal(g.s.motionCD,1);const f=g.pengy.effects[0];advance(g,m.baseInterval/2);close((g.player.x-x)*dir,distances[j]*slideProgress(g.time/m.baseInterval),1e-3);assert.equal(g.player.motion?.pengy,true);advance(g,1);close(g.player.x,x+dir*distances[j]);assert.ok(!g.player.motion);assert.equal(g.player.shield,0);assert.equal(seen.length,0);assert.ok(g.player.y<=0);
  }
 })
@@ -63,16 +63,17 @@ test('exact original Pengy body and ultimate image SHA-256 hashes',()=>{
  const hash=p=>createHash('sha256').update(readFileSync(new URL(p,import.meta.url))).digest('hex');assert.equal(hash('../dist/assets/characters/bodies/p7.webp'),'d41f4e9970787b3ab638dec4c89bfbf3fc66eb07f4f95845dd00f79f12f62cf1');assert.equal(hash('../dist/assets/skills/pengy/materials/penthouse-ultimate.webp'),'8020ff0d3790f7405e68f170dc64932d50ed3e3e02d7f84f80204520b578858c');
 })
 test('Roman suffix, table rows, locks, cooldowns and target range',()=>{
- const rows=[[1,1,212,2,3,335],[1,1,224,2,4,383,4,1,410,3,5,380],[2,2,272,4,6,575,6,1,602,5,8,572,8,15,970],[2,2,284,6,8,623,9,1,650,7,11,620,12,19,1018],[3,3,296,8,10,671,12,1,698,10,14,668,12,24,1066]]
- for(const l of [1,9,10,19,20,29,30,39,40,59,60,99,100,149,150]){
-  const t=[20,60,100,150].filter(v=>v<=l).length
+ const rows=[[1,1,212,2,3,335,4,1,410,3,5,380,8,15,970],[1,1,218,2,4,359,4,1,410,3,5,380,8,15,970],[1,1,224,2,4,383,4,1,410,3,5,380,8,15,970],[2,2,248,3,5,479,5,1,506,4,7,476,8,15,970],[2,2,272,4,6,575,6,1,602,5,8,572,8,15,970],[2,2,284,6,8,623,9,1,650,7,11,620,12,19,1018],[3,3,296,8,10,671,12,1,698,10,14,668,12,24,1066]]
+ const REC={0:[.673,.673,.673,.655,.636,.636,.636],1:[.774,.774,.774,.753,.732,.732,.732],2:[.572,.572,.572,.557,.541,.541,.541],3:[.404,.404,.404,.393,.382,.382,.382],4:[.404,.404,.404,.393,.382,.382,.382],5:[.859,.859,.859,.859,.859,.859,.859],6:[.673,.673,.673,.655,.636,.636,.636],7:[.56,.575,.59,.605,.62,.65,.68]}
+ for(const l of [1,9,10,19,20,29,30,39,40,50,59,60,80,99,100,149,150]){
+  const t=tierOf(l)-1
   for(const slot of [6,0,1,2,5,3,4,7]){
    const {g,add}=arena(l),h=slot===7?mobility(g.s):spell(g.s,slot)
    if(l<unlock(slot)){assert.doesNotMatch(h.name,/ [IV]+$/);continue}
-   assert.ok(h.name.endsWith(' '+['I','II','III','IV','V'][t]))
+   assert.ok(h.name.endsWith(' '+['I','II','III','IV','V','VI','VII'][t]))
    if(h.lines){const n=[6,0,1,2,5].indexOf(slot)*3;assert.deepEqual([h.lines,h.targets,h.range],rows[t].slice(n,n+3));g.enemies=[add(h.range+27)]}
    const f=cast(g,slot);assert.equal(f.targets.length,0)
-   close(f.dur,slot===7?[.56,.59,.62,.65,.68][t]:(t<2?[.673,.774,.572,.404,.404,0,.673]:[.636,.732,.541,.382,.382,.859,.636])[slot]*[1.9,3.6,2.8,1.6,1.6,3.5,1.65][slot])
+   close(f.dur,REC[slot][t]*[1.9,3.6,2.8,1.6,1.6,3.5,1.65,1][slot])
    if(slot<6){close(g.skillCD[slot],[0,0,5,24,28,40][slot]);assert.equal(h.mp,[7,9,14,15,18,32][slot])}
    if(slot===3||slot===4)close(g.s.boosts[slot-3],l<40?12:l<60?14:16)
   }

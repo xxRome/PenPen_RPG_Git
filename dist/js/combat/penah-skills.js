@@ -1,4 +1,5 @@
 import { spell, nativeSpell } from '../progression/progression.js';
+import { tierOf, comboStepsForTier } from '../progression/tiers.js';
 const cache = new Map();
 function spriteFile(file) {
   if (!file || typeof Image === 'undefined') return {};
@@ -1508,7 +1509,10 @@ export function penahController(g) {
   }, {
     r: 170
   }]]; /* rocket radius */
-  const zStats = (stage, tier) => Z_STATS[stage][tier == null ? skillTier() : tier];
+  // v37.0: rifle/rocket rows start at model index 1 (their stages debut
+  // after tier I); on the new ladder stage 3 arrives at tier II where
+  // skillTier() is still 0, so fall back to the stage's first entry.
+  const zStats = (stage, tier) => Z_STATS[stage][tier == null ? skillTier() : tier] ?? Z_STATS[stage].find(s => s);
   const Z_FIRE = [[.09], [.08, .125, .17, .215, .26], [.09, .16, .23], [.15]];
   const Z_LABEL = ['PISTOL', 'SMG', 'RIFLE', 'ROCKET'];
   /* Z effect scale by weapon size (Jerome: realistic, smaller arms = smaller
@@ -1687,12 +1691,15 @@ export function penahController(g) {
      SMG UZI/MP5/MP7/P90/Kriss Vector; Rifle (Z stage 3, Lv20+) M2 Carbine/M16/SCAR-L/XM8 at T2-T5;
      Rocket (Z stage 4, Lv40+) Panzerfaust/RPG-7/AT4/Javelin at T2-T5.
      Combo count zMax() is independent. */
-  const skillTier = (lv = S.level) => lv < 20 ? 0 : lv < 60 ? 1 : lv < 100 ? 2 : lv < 150 ? 3 : 4;
+  // v37.0: the shared 7-rung ladder mapped onto Pen Ah's 5 model/stat
+  // rungs (repeats at tiers II and V), so every ladder array below keeps
+  // its existing indexing; model/stat upgrades land at 20/50/100/150.
+  const skillTier = (lv = S.level) => [0, 0, 1, 2, 2, 3, 4][tierOf(lv) - 1];
   const pistolName = () => PISTOLS[skillTier()];
   const smgName = () => SMGS[skillTier()];
-  const rifleName = () => RIFLES[skillTier()];
-  const rocketName = () => S.level >= 40 ? ROCKETS[skillTier()] : null;
-  const zMax = () => S.level < 20 ? 2 : S.level < 40 ? 3 : 4;
+  const rifleName = () => RIFLES[Math.max(1, skillTier())];
+  const rocketName = () => zMax() >= 4 ? ROCKETS[Math.max(1, skillTier())] : null;
+  const zMax = () => comboStepsForTier(4, tierOf(S.level), 1, 2);
   const COMBO_WINDOW = 0.6; /* s of inactivity after a combo cast finishes before chain resets to stage 1 */
   const X_STAGE1_LOCKOUT = 0.40; /* s from X stage 1 (shotgun) cast start until stage 2 (heli) can trigger (Jerome 2026-12-18: ~400ms delay); X pressed during it is buffered. COMBO_WINDOW (600ms inactivity) still runs after the cast finishes. */
   /* Double jump, exact game values (dist/js/core/game.js): grounded jumps=2,

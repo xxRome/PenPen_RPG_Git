@@ -23,7 +23,7 @@ function nearMob(g,dx=120){
 }
 
 test('Z chain cycles the level-unlocked stages and restarts',()=>{
-  for(const [level,max] of [[1,2],[20,3],[40,4],[60,5],[150,5]]){
+  for(const [level,max] of [[1,2],[10,3],[20,4],[50,5],[150,5]]){
     const g=at(1,level),seen=[]
     for(let c=0;c<max+1;c++){
       let ok=false
