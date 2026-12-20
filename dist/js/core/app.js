@@ -25,6 +25,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
+const GAME_VERSION='v37.27' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -377,7 +378,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
     show('Equipment',gearPanel(g,workshop))
   }else if(kind==='pause'){
     const nav=(id,label,art,detail)=>'<button data-do="'+id+'" class="pauseNav">'+icon(art)+'<span><strong>'+label+'</strong><small>'+detail+'</small></span></button>'
-    show('Paused','<div class="pauseSummary"><strong>'+g.hero.name+' · Lv. '+compact(s.level)+'</strong><span>'+g.zone.name+' · Round '+compact(s.round)+'</span></div>'+
+    show('Paused','<div class="pauseSummary"><div class="pauseInfo"><strong>'+g.hero.name+' · Lv. '+compact(s.level)+'</strong><span>'+g.zone.name+' · Round '+compact(s.round)+'</span></div><b class="pauseVersion">'+GAME_VERSION+'</b></div>'+
       '<div class="menu pauseResume">'+action('resume','Resume game',true)+'</div><h3 class="pauseHeading">Adventure</h3><div class="pauseGrid">'+
       nav('classes','Family','people','Switch PenPen')+nav('skills','Skills','bolt','Learn & upgrade')+nav('stats','Stats','chart','Allocate AP')+nav('bag','Inventory','bag','Items & supplies')+nav('gear','Equipment','jacket','Equip & enhance')+nav('map','Route map','map','Explore & travel')+
       (g.zone.home?nav('home','Home services','heart','Rest & train'):'')+'</div>'+ 
