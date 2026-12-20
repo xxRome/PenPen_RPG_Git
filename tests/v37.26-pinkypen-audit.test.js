@@ -35,7 +35,7 @@ test('Z works facing left: projectile travels left, lands on the ground line, hi
   for(let i=0;i<200&&!pr;i++){g.step(1/60,{});const q=g.kit.projectiles.find(p=>p.kind==='z');if(q&&q.phase==='settle')pr=q}
   assert.ok(pr,'projectile settled (left)')
   assert.ok(pr.x<g.player.x,'travelled left')
-  const bottom=pr.y+bottomOff(pr.w,pr.h,pr.rot,pr.pad)
+  const bottom=pr.y+bottomOff(pr.w*(pr.sqx??1),pr.h*(pr.sqy??1),pr.rot,pr.pad) // v37.30: measure the DRAWN bottom (impact squash applied), as the painter renders it
   assert.ok(Math.abs(bottom-pr.ground)<=0.6,'bottom on ground line (left): '+bottom+' vs '+pr.ground)
   steps(g,20)
   assert.ok(m.hp<hp0,'hit landed after arrival (left)')

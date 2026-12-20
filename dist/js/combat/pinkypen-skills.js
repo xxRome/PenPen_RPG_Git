@@ -163,7 +163,7 @@ export function pinkypenController(g){
     stamps.push({img:pr.piece,x:pr.destX,y:ground,t:0,max:.35,scale:1+pr.stage*.25})
     if(st.word)floater(pr.destX,ground-120,st.word,'rgba('+GOLD+',1)',22)
     pr.phase='settle'; pr.settleT=0; pr.sqx=1.09; pr.sqy=.88
-    pr.y=ground-bottomOff(pr.w,pr.h,pr.rot,pr.pad)
+    pr.y=ground-bottomOff(pr.w*pr.sqx,pr.h*pr.sqy,pr.rot,pr.pad) // v37.30: anchor with the impact-squash dims, as the settle update does — the unsquashed anchor floated big sprites up to ~12px on the impact frame
   }
   function updateZ(dt){
     for(const pr of projectiles){
@@ -324,7 +324,7 @@ export function pinkypenController(g){
   }
   function fallImpact(pr){
     pr.phase='settle'; pr.settleT=0; pr.sqx=1.09; pr.sqy=.88
-    pr.y=pr.ground-bottomOff(pr.w,pr.h,pr.rot,pr.pad)
+    pr.y=pr.ground-bottomOff(pr.w*pr.sqx,pr.h*pr.sqy,pr.rot,pr.pad) // v37.30: squashed anchor, same as zImpact
     if(pr.lines>0){
       const mobs=g.enemies.filter(m=>Math.abs(m.x-pr.x)<=pr.splash&&Math.abs(m.y-pr.ground)<=100)
       for(const m of mobs)for(let i=0;i<pr.lines;i++)later(i*.06,()=>hit(m,pr.percent,pr.ctx))
