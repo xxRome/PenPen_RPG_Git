@@ -62,7 +62,7 @@ export function pengyController(g) {
     return seed / 4294967296;
   };
   function drawAsset(img, x, y, w, rot, alpha, sx, sy) {
-    if (!img || !img.complete || !img.naturalWidth) {
+    if (!img || !img.naturalWidth || img.complete === false) { /* pack §29 guard, as in drawLayerBase */
       softAt(SPR.pink, x, y, w * .42, (alpha === undefined ? 1 : alpha) * .45);
       return;
     }
@@ -95,7 +95,7 @@ export function pengyController(g) {
      painter's order with a 0.86 rim step. */
   const LAYER_CROP = [1, 1, 1, 1, 1, 1, 1, 1, 1];
   function drawLayerBase(img, x, yBase, w, crop, alpha, sx, sy, rot) {
-    if (!img || !img.complete || !img.naturalWidth) {
+    if (!img || !img.naturalWidth || img.complete === false) { /* pack §29 guard: canvases (tinted layers, baked chunks) have no .complete — test naturalWidth / complete===false, never !complete */
       softAt(SPR.pink, x, yBase - w * .16, w * .45, (alpha === undefined ? 1 : alpha) * .45);
       return;
     }
@@ -279,7 +279,7 @@ export function pengyController(g) {
   };
   const B_TIERS_Y = [-118, -188, -252],
     B_TIERS_R = [86, 68, 50],
-    D_WIDTHS = [440, 368, 300, 238];
+    D_WIDTHS = [440, 368, 300, 238, 190, 150, 118]; /* + narrower repeats for D layers 5-7 at tiers V-VII */
   const skillRow = i => SKILLS[i].t[S.tier - 1];
   const buffAOn = () => S.time < S.buffAUntil,
     buffSOn = () => S.time < S.buffSUntil;
@@ -307,6 +307,23 @@ export function pengyController(g) {
       return bx1 >= x0 && bx0 <= x1 && by1 >= y0 && by0 <= y1;
     });
     a.sort((a, b) => bossFirst && a.boss !== b.boss ? a.boss ? -1 : 1 : Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
+    return cap ? a.slice(0, cap) : a;
+  }
+  /* D only: the same box geometry extended BOTH directions (pack §14). */
+  function skillTargetsBoth(range, height, cap) {
+    const p = S.player,
+      x0 = p.x - range,
+      x1 = p.x + range,
+      y0 = p.y - height,
+      y1 = p.y;
+    let a = S.targets.filter(d => {
+      const bx0 = d.x - d.w / 2,
+        bx1 = d.x + d.w / 2,
+        by0 = d.y - d.h,
+        by1 = d.y;
+      return bx1 >= x0 && bx0 <= x1 && by1 >= y0 && by0 <= y1;
+    });
+    a.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
     return cap ? a.slice(0, cap) : a;
   }
   function targetsFor(i) {
@@ -660,7 +677,7 @@ export function pengyController(g) {
     if (!castGate(6)) return false;
     const row = skillRow(6),
       busy = row[4] * CADENCE[6],
-      targets = targetsFor(6);
+      targets = skillTargetsBoth(row[3], 195, row[2]); /* cast-time snapshot, both directions (pack) */
     const ctx = newCtx(6, targets, 0, 'drop', 22);
     ctx.fragSpeed = 330;
     ctx.fragR = 5.5;
@@ -670,17 +687,25 @@ export function pengyController(g) {
     ctx.noGround = true;
     const cx = clamp(S.player.x + S.player.face * 260, 300, g.zone.length - 300),
       baseY = floor(cx, S.player.y);
-    S.fx.push({
+    const fxD = {
       kind: 'd',
       t0: S.time,
-      dur: busy + 1.2,
+      dur: busy + 2.6,
       face: S.player.face,
       x: S.player.x,
       y: S.player.y,
       cx,
       baseY,
-      impact: busy - .9
-    });
+      tier: S.tier,
+      impact: busy - .9,
+      layers: S.tier /* layers = tier (4 at unlock tier IV) + single-layer topper */
+    };
+    buildDCollapse(fxD); /* deterministic fall/spread/rest plan, computed once at cast */
+    for (const b of fxD._col.bodies) {
+      schedule(fxD.impact + b.impactAt, () => spawnDImpact(fxD, b)); /* crumble & splat at each body's own impact */
+      schedule(fxD._col.clearAt + .05 + (b.i % 3) * .17, () => burst(b.restX, baseY - 10, 7, 'crumb', b.w * .5, 210, 4));
+    } /* remains keep crumbling as they clear */
+    S.fx.push(fxD);
     scheduleLines(6, targets, ctx, busy - .85, .075);
     schedule(busy - .9, () => {
       for (let k = 0; k < 7; k++) {
@@ -1125,6 +1150,137 @@ export function pengyController(g) {
       spawn('splat', b.restX + s * b.w * .2, fx.ty - 6, s * (130 + rnd() * 170), -(50 + rnd() * 130), 4.4 + rnd() * 2, .5 + rnd() * .3, 1150, .18, j % 2 ? '#e58bb0' : '#f3a9c7');
     for (const ch of b.chunks)
       spawn('chunk', b.restX + (rnd() - .5) * b.w * .35, fx.ty - b.h * b.squashY * .55, b.dir * (50 + rnd() * 130) + (rnd() - .5) * 70, -(170 + rnd() * 230), ch.r, 2.1 + rnd() * .5, 1500, .12, '', null, ch.cv);
+  }
+  /* ==== D tower geometry + collapse (pack §§19/22/25) ==== */
+  function dTowerGeom(fx) {
+    if (fx._geomD) return fx._geomD;
+    const tierScale = .90 + .08 * Math.min(fx.tier, 5);
+    let widths = D_WIDTHS.slice(0, fx.layers);
+    const hs = widths.map((w, k) => layerHOf(k, w * tierScale));
+    let tH = 0;
+    for (let k = 0; k < fx.layers; k++) tH += hs[k] * (k < fx.layers - 1 ? .86 : 1);
+    const availD = 440; /* full rounded layers are taller: shrink widths so tower + topper fit the venue band */
+    if (tH > availD) {
+      const fD = availD / tH;
+      widths = widths.map(w => w * fD);
+      for (let k = 0; k < fx.layers; k++) hs[k] = layerHOf(k, widths[k] * tierScale);
+    }
+    const baseY = fx.baseY + 6,
+      y0 = [];
+    let y = baseY;
+    for (let k = 0; k < fx.layers; k++) {
+      y0.push(y);
+      y -= k < fx.layers - 1 ? hs[k] * .86 : hs[k];
+    }
+    /* Single-layer topper (§22): the tower's final, smallest layer — the
+       narrow full rounded layer at ~60% of the top layer's width, seated
+       with the same .86 rim step, + a berry cluster. NOT the Royal Cake
+       asset (that lives only in Z step 8). */
+    const topperImg = LAYER_IMGS[2];
+    const topperW = widths[fx.layers - 1] * tierScale * .60,
+      topperH = assetH(topperImg, topperW);
+    return fx._geomD = {tierScale, widths, hs, baseY, y0, topY: y, topperImg, topperW, topperH, topperY0: y + hs[fx.layers - 1] * .14};
+  }
+  /* Venue tint baked INTO the layer sprite (source-atop, once per
+     img+tint) instead of a flat tint drawn over each layer. */
+  const TINT_CACHE = {};
+  function dTintFor(tier, k) {
+    return tier === 4 ? '#fff6e6' : tier === 5 ? (k % 2 ? '#f9c6dd' : '#cdeeda') : tier === 6 ? (k % 2 ? '#6b3a22' : '#c98a4b') : '#f6b8d0';
+  }
+  function tintedImg(img, tint) {
+    if (!img || !img.naturalWidth) return img;
+    const key = tint + '|' + img.src.slice(-28);
+    let cv = TINT_CACHE[key];
+    if (cv) return cv;
+    cv = bake(img.naturalWidth, img.naturalHeight, c => {
+      c.drawImage(img, 0, 0);
+      c.globalCompositeOperation = 'source-atop';
+      c.globalAlpha = .22;
+      c.fillStyle = tint;
+      c.fillRect(0, 0, img.naturalWidth, img.naturalHeight);
+    });
+    if (!cv) return img;
+    cv.naturalWidth = img.naturalWidth;
+    cv.naturalHeight = img.naturalHeight;
+    return TINT_CACHE[key] = cv;
+  }
+  const D_VEN = {
+    4: {cols: ['#fff3df', '#ffe3c2'], mat: 'cream'},
+    5: {cols: ['#f9c6dd', '#cdeeda'], mat: 'glaze'},
+    6: {cols: ['#6b3a22', '#c98a4b'], mat: 'tart'},
+    7: {cols: ['#f3a9c7', '#e58bb0'], mat: 'glaze'}
+  };
+  const D_VEN7EXTRA = ['#e5484d', '#7fb98e', '#f7d98b'];
+  function buildDCollapse(fx) {
+    if (fx._col) return fx._col;
+    const G = dTowerGeom(fx),
+      n = fx.layers + 1,
+      bodies = [];
+    const mk = (i, type, k, img, w, h, y0) => {
+      const h1 = D_HASH(i * 3 + fx.tier * 11 + 1),
+        h2 = D_HASH(i * 7 + fx.tier * 5 + 3);
+      const dir = D_HASH(i * 13 + fx.tier * 7 + 2) < .5 ? -1 : 1;
+      const mag = 24 + i * 36 + h1 * 34; /* higher bodies spread further — the topper flies furthest */
+      return {i, type, k, img, w, h, y0, dir, vx: dir * mag, detach: (n - 1 - i) * .055, /* top body (topper) detaches first, bottom last */
+        rotV: dir * (.32 + .15 * i + h2 * .3), squashY: .56 + .13 * h2, restX: fx.cx, restBottom: G.baseY, xImp: fx.cx, tFall: 0, tSlide: 0, support: -1, chunks: []};
+    };
+    for (let k = 0; k < fx.layers; k++) bodies.push(mk(k, 'layer', k, LAYER_IMGS[k], G.widths[k] * G.tierScale, G.hs[k], G.y0[k]));
+    bodies.push(mk(fx.layers, 'topper', fx.layers, G.topperImg, G.topperW, G.topperH, G.topperY0));
+    {
+      const cr = bodies[n - 1]; /* topper always flies AWAY from the caster, never back over her */
+      if (Math.sign(cr.vx) !== (fx.face || 1)) {
+        cr.dir *= -1;
+        cr.vx *= -1;
+        cr.rotV *= -1;
+      }
+    }
+    if (bodies.every(b => b.dir > 0)) {
+      const t = bodies[n - 2];
+      t.dir = -1;
+      t.vx *= -1;
+      t.rotV *= -1;
+    }
+    if (bodies.every(b => b.dir < 0)) {
+      const t = bodies[n - 2];
+      t.dir = 1;
+      t.vx *= -1;
+      t.rotV *= -1;
+    }
+    const restClamp = (b, v) => {
+      let r = clamp(v, b.w / 2 + 6, g.zone.length - b.w / 2 - 6); /* zone edges */
+      r = (fx.face || 1) > 0 ? Math.max(r, fx.x + 95) : Math.min(r, fx.x - 95);
+      return r;
+    }; /* never rest on the caster */
+    solveCollapseRests(bodies, fx.cx, G.baseY, restClamp);
+    let maxImpact = 0;
+    for (const b of bodies) maxImpact = Math.max(maxImpact, b.impactAt);
+    for (const b of bodies) {
+      const cw = Math.min(b.w * .30, 120),
+        chh = Math.min(b.h * .45, 90);
+      for (let c = 0; c < 3; c++) {
+        const cwid = cw * (.8 + D_HASH(b.i + c * 17) * .4),
+          chei = chh * (.8 + D_HASH(b.i + c * 23) * .4);
+        b.chunks.push({cv: bakeChunk(b.img, b.i * 3 + c, cwid, chei), r: Math.max(7, cwid / 4.6)});
+      }
+    }
+    return fx._col = {bodies, g: D_COLG, baseY: G.baseY, maxImpact, clearAt: fx.dur - .95};
+  }
+  function spawnDImpact(fx, b) {
+    /* crumble & splat at one body's own ground impact, venue-flavoured */
+    const ven = D_VEN[fx.tier] || D_VEN[7];
+    const cols = fx.tier === 7 ? ven.cols.concat(D_VEN7EXTRA) : ven.cols;
+    const c1 = cols[b.i % cols.length],
+      c2 = cols[(b.i + 1) % cols.length],
+      GROUND = fx.baseY;
+    spawnDecal(b.restX, GROUND, Math.min(120, b.w * .36), ven.mat, 3.6, true);
+    burst(b.restX, GROUND - 12, 9, 'drop', b.w * .5, 300, 5, c1);
+    burst(b.restX, GROUND - 10, 7, 'drop', b.w * .4, 240, 4.2, c2);
+    burst(b.restX, GROUND - 14, 8, 'crumb', b.w * .5, 230, 4);
+    if (b.type === 'topper') burst(b.restX, GROUND - 16, 5, 'berry', b.w * .5, 260, 4.6);
+    for (const s of [-1, 1]) for (let j = 0; j < 3; j++)
+      spawn('splat', b.restX + s * b.w * .2, GROUND - 6, s * (130 + rnd() * 170), -(50 + rnd() * 130), 4.4 + rnd() * 2, .5 + rnd() * .3, 1150, .18, j % 2 ? c2 : c1);
+    for (const ch of b.chunks)
+      spawn('chunk', b.restX + (rnd() - .5) * b.w * .35, GROUND - b.h * b.squashY * .55, b.dir * (50 + rnd() * 130) + (rnd() - .5) * 70, -(170 + rnd() * 230), ch.r, 2.1 + rnd() * .5, 1500, .12, '', null, ch.cv);
   }
   /* Sugarcraft: ONE pulled-sugar ribbon halo — glossy amber ring with a
      gentle undulation, the real whisk riding it slowly like a charm, a few
@@ -1927,68 +2083,154 @@ export function pengyController(g) {
     if (fx.kind === 'd') {
       const u = age / fx.dur,
         GROUND = fx.baseY;
-      /* towering stack: BOTTOM layer forms first, each upper layer only once
-         its support exists, overlapping the top edge below; crown last.
-         Then sway and topple in collapse. */
-      const formU = clamp(age / (fx.impact * .72), 0, 1);
-      const collapse = clamp((age - fx.impact) / .9, 0, 1);
-      const tierScale = .90 + .08 * tier,
-        widths = D_WIDTHS;
+      const bandA = smooth(clamp(age / .5, 0, 1)) * (u > .86 ? 1 - (u - .86) / .14 : 1);
+      /* D VENUE ARC (pack §§25/29): backgrounds are the GENERATED venue
+         bands (venue4-7) ONLY — the old palace/scenery fallbacks were
+         removed deliberately; if a band fails to decode, the band area
+         is a flat dark fill, never another asset. */
+      const bw = viewport.width * .94,
+        bx = viewport.left + (viewport.width - bw) / 2,
+        by = GROUND - 388,
+        bh = 430;
       ctx.save();
-      ctx.globalAlpha = u > .9 ? 1 - (u - .9) / .1 : 1;
-      let y = GROUND + 6;
-      for (let k = 0; k < 4; k++) {
-        const w = widths[k] * tierScale;
-        const h = layerHOf(k, w) * .78;
-        const ap = clamp((formU - k * .17) / .24, 0, 1); /* sequential bottom->top */
-        if (ap > 0) {
-          const grow = easeOutBack(ap);
-          const settle = wobble(Math.max(0, formU - k * .17 - .24) * 3);
-          const sway = Math.sin(S.time * 1.7 + k * 1.1) * (2.2 + collapse * 13) * (k + 1) * ap;
-          const topple = collapse * collapse * (k + 1) * .075 * (k % 2 ? 1 : -1);
-          const sink = collapse * h * .42;
-          if (k > 0) ctx.drawImage(SPR.shadow, fx.cx - w * .42, y - 8, w * .84, 18);
-          drawLayerBase(LAYER_IMGS[k], fx.cx + sway, y + sink, w, LAYER_CROP[k], ap, (1 + collapse * .14) * (1 + settle * .05), Math.max(.02, grow) * (1 - collapse * .34) * (1 - settle * .06), topple);
+      ctx.globalAlpha = bandA * .95;
+      ctx.beginPath();
+      ctx.rect(bx, by, bw, bh);
+      ctx.clip();
+      const vimg = fx.tier === 4 ? IMG.venue4 : fx.tier === 5 ? IMG.venue5 : fx.tier === 6 ? IMG.venue6 : IMG.venue7;
+      if (vimg && vimg.naturalWidth && vimg.complete !== false) {
+        const iw = vimg.naturalWidth,
+          ih = vimg.naturalHeight,
+          sc = Math.max(bw / iw, bh / ih);
+        ctx.drawImage(vimg, bx + (bw - iw * sc) / 2, by + (bh - ih * sc) / 2, iw * sc, ih * sc);
+        ctx.fillStyle = fx.tier === 4 ? 'rgba(60,45,25,.10)' : fx.tier === 5 ? 'rgba(80,30,60,.12)' : fx.tier === 6 ? 'rgba(60,32,8,.20)' : 'rgba(43,16,32,.20)';
+        ctx.fillRect(bx, by, bw, bh);
+      } else {
+        ctx.fillStyle = '#16111d';
+        ctx.fillRect(bx, by, bw, bh);
+      } /* venue band failed to decode: flat dark backdrop only */
+      ctx.restore();
+      /* towering stack: BOTTOM layer forms first, each upper layer only
+         once its support exists, painter's order, concentric on fx.cx.
+         At impact the tower COLLAPSES as physics bodies (fx._col). */
+      const formU = clamp(age / (fx.impact * .72), 0, 1);
+      const collapse = clamp((age - fx.impact) / .9, 0, 1); /* flood driver */
+      const G = dTowerGeom(fx),
+        widths = G.widths,
+        tierScale = G.tierScale;
+      const dTint = k => dTintFor(fx.tier, k);
+      ctx.save();
+      if (age < fx.impact) {
+        /* formation */
+        let y = GROUND + 6;
+        for (let k = 0; k < fx.layers; k++) {
+          const w = widths[k] * tierScale;
+          const h = G.hs[k];
+          const ap = clamp((formU - k * (.62 / Math.max(1, fx.layers))) / .24, 0, 1); /* sequential bottom->top */
+          if (ap > 0) {
+            const grow = easeOutBack(ap);
+            const settle = wobble(Math.max(0, formU - k * (.62 / Math.max(1, fx.layers)) - .24) * 3);
+            const sway = Math.sin(S.time * 1.7 + k * 1.1) * (1 - ap) * 2.2 * (k + 1) * ap; /* formation sway eases to exactly 0 — formed tower is perfectly concentric */
+            (fx._stackX = fx._stackX || [])[k] = fx.cx + sway;
+            fx._stackCx = fx.cx; /* test record */
+            drawLayerBase(tintedImg(LAYER_IMGS[k], dTint(k)), fx.cx + sway, y, w, LAYER_CROP[k], ap, (1 + settle * .05), Math.max(.02, grow) * (1 - settle * .06), 0);
+          }
+          y -= k < fx.layers - 1 ? h * .86 : h;
+        } /* rim step: upper layer's rounded underside rests on the lower layer's top */
+        const topperAp = clamp((formU - .74) / .26, 0, 1); /* topper only after the top layer */
+        if (topperAp > 0) {
+          ctx.drawImage(SPR.shadow, fx.cx - G.topperW * .4, G.topperY0 - 7, G.topperW * .8, 16);
+          fx._topperX = fx.cx + Math.sin(S.time * 1.7 + 4) * (1 - topperAp) * 3; /* topper sway eases to 0 as it settles */
+          const growT = Math.max(.02, easeOutBack(topperAp));
+          drawLayerBase(tintedImg(G.topperImg, dTint(fx.layers)), fx._topperX, G.topperY0, G.topperW, 1, topperAp, 1, growT, 0);
+          if (topperAp > .55) {
+            /* berry cluster on the topper */
+            const ba = clamp((topperAp - .55) / .45, 0, 1),
+              bxT = fx._topperX,
+              byT = G.topperY0 - G.topperH * growT;
+            drawAsset(IMG.strawberry, bxT, byT - 8, 30, Math.sin(S.time * 2.2) * .08, ba);
+            drawAsset(IMG.blueberry, bxT - G.topperW * .20, byT - 2, 17, .4, ba);
+            drawAsset(IMG.raspberry, bxT + G.topperW * .20, byT - 2, 18, -.3, ba);
+            drawAsset(IMG.blueberry, bxT + G.topperW * .09, byT + 1, 13, .9, ba);
+          }
         }
-        y -= (k < 3 ? h * .86 : h) * (1 - collapse * .40);
-      } /* upper base overlaps top edge below */
-      const crownW = 158 * tierScale;
-      const crownAp = clamp((formU - .74) / .26, 0, 1); /* crown only after top layer */
-      if (crownAp > 0) {
-        const crownH = assetH(IMG.royalCake, crownW);
-        ctx.drawImage(SPR.shadow, fx.cx - crownW * .4, y + crownH * .10 - 7, crownW * .8, 16);
-        drawAssetBase(IMG.royalCake, fx.cx + Math.sin(S.time * 1.7 + 4) * (3 + collapse * 52), y + crownH * .12 + collapse * 36, crownW, crownAp, /* sunk into top layer */
-        1 + collapse * .1, Math.max(.02, easeOutBack(crownAp)) * (1 - collapse * .3), collapse * collapse * .34);
+      } else {
+        /* COLLAPSE PHYSICS: every layer + topper is a falling body from
+           fx._col — gravity, outward spread, rotation, soft squash
+           landing (no bounce: cake), rest spread around the base, then
+           remains crumble flat into the ground (no fade, no sinking) */
+        const plan = buildDCollapse(fx),
+          ct = age - fx.impact;
+        const clearU = clamp((age - plan.clearAt) / .9, 0, 1);
+        for (const b of plan.bodies) {
+          /* painter's order: bottom layer first, topper last */
+          const st = colBodyState(b, ct, fx.cx, plan.g); /* shared body state (D + V collapse) */
+          let x = st.x,
+            yB = st.yB,
+            sx = st.sx,
+            sy = st.sy,
+            rot = st.rot;
+          if (st.pre) {
+            /* still stacked, trembling as its support goes */
+            const tr = clamp((st.lt + .12) / .12, 0, 1);
+            x += Math.sin(S.time * 46 + b.i * 3.1) * 1.3 * tr;
+            rot = Math.sin(S.time * 40 + b.i * 2.3) * .012 * tr;
+          } else if (st.air) {
+            /* ground shadow grows as it nears the floor */
+            const fd = b.restBottom - b.y0;
+            if (fd > 24) {
+              const pr = (yB - b.y0) / fd;
+              ctx.save();
+              ctx.globalAlpha = .10 + .26 * pr;
+              const sw = b.w * .8 * (.4 + .6 * pr);
+              ctx.drawImage(SPR.shadow, x - sw / 2, GROUND - 4, sw, 15);
+              ctx.restore();
+            }
+          } else if (clearU > 0) {
+            sy *= 1 - clearU * .92;
+            sx *= 1 + clearU * .18;
+          } /* crumble-clear: flattens into the ground line, bottom never leaves restBottom */
+          (fx._colDraw = fx._colDraw || [])[b.i] = {x, bottom: yB};
+          drawLayerBase(tintedImg(b.img, dTint(b.k)), x, yB, b.w, 1, 1, sx, Math.max(.03, sy), rot);
+          if (b.type === 'topper' && (st.pre || st.air)) {
+            /* berry cluster rides the topper until its impact */
+            const byT = yB - b.h * Math.max(.03, sy);
+            drawAsset(IMG.strawberry, x, byT - 8, 30, rot * .6, 1);
+            drawAsset(IMG.blueberry, x - b.w * .20, byT - 2, 17, .4, 1);
+            drawAsset(IMG.raspberry, x + b.w * .20, byT - 2, 18, -.3, 1);
+          }
+        }
       }
       ctx.restore();
       if (collapse > 0) {
         /* glaze flood with rolling front + drips */
-        const fw = easeOut(collapse) * W * .97;
+        const fw = easeOut(collapse) * 1280 * (.80 + .032 * fx.tier); /* Area Arc: flood footprint grows per tier */
         ctx.save();
         ctx.globalAlpha = (1 - collapse * .4) * .88;
         const gk = Math.round(fw / 32); /* flood gradient cached per width bucket */
         if (!FLOOD_GRAD || FLOOD_GRAD.k !== gk) {
-          const g = ctx.createLinearGradient(fx.cx - fw / 2, 0, fx.cx + fw / 2, 0);
-          g.addColorStop(0, 'rgba(246,184,208,0)');
-          g.addColorStop(.16, 'rgba(246,184,208,.95)');
-          g.addColorStop(.5, 'rgba(255,243,223,.98)');
-          g.addColorStop(.84, 'rgba(229,139,176,.95)');
-          g.addColorStop(1, 'rgba(229,139,176,0)');
-          FLOOD_GRAD = {
-            k: gk,
-            g
-          };
+          const gr = ctx.createLinearGradient(fx.cx - fw / 2, 0, fx.cx + fw / 2, 0);
+          const FC = fx.tier === 4 ? ['255,243,223', '246,230,200'] : fx.tier === 5 ? ['249,198,221', '205,238,218'] : fx.tier === 6 ? ['107,58,34', '201,138,75'] : ['246,184,208', '229,139,176'];
+          gr.addColorStop(0, 'rgba(' + FC[0] + ',0)');
+          gr.addColorStop(.16, 'rgba(' + FC[0] + ',.95)');
+          gr.addColorStop(.5, 'rgba(' + FC[0] + ',.98)');
+          gr.addColorStop(.84, 'rgba(' + FC[1] + ',.95)');
+          gr.addColorStop(1, 'rgba(' + FC[1] + ',0)');
+          FLOOD_GRAD = {k: gk * 10 + fx.tier, g: gr};
         }
         ctx.fillStyle = FLOOD_GRAD.g;
         ctx.beginPath();
         ctx.ellipse(fx.cx, GROUND - 5, fw / 2, 19 + collapse * 17, 0, 0, TAU);
         ctx.fill();
-        ctx.fillStyle = 'rgba(255,243,223,.95)';
         for (const side of [-1, 1]) {
-          const fxr = fx.cx + side * fw / 2;
-          ctx.beginPath();
-          ctx.ellipse(fxr, GROUND - 13 - collapse * 8, 20, 11 + collapse * 7, 0, 0, TAU);
-          ctx.fill();
+          const fxr = fx.cx + side * fw / 2,
+            fw2 = 46 + collapse * 26; /* rolling fronts = baked splats */
+          ctx.save();
+          ctx.translate(fxr, GROUND - 13 - collapse * 8);
+          ctx.scale(1, .42);
+          ctx.rotate(side * .35);
+          ctx.drawImage(SPLATS[fx.tier === 6 ? 'tart' : 'cream'][side > 0 ? 0 : 1], -fw2 / 2, -fw2 / 2, fw2, fw2);
+          ctx.restore();
         }
         ctx.restore();
         for (let i = 0; i < 9; i++) {
@@ -1997,7 +2239,7 @@ export function pengyController(g) {
         }
         for (let i = 0; i < 5; i++) {
           const bx = fx.cx + (i - 2) * fw * .17;
-          drawAsset(BERRIES[i % 3], bx, GROUND - 16 - Math.abs(Math.sin(collapse * 7 + i * 1.8)) * (1 - collapse) * 34, 34, spinRot(i, collapse, 6), 1 - collapse * .5);
+          drawAsset(BERRIES[i % 3], bx, GROUND - 16 - Math.abs(Math.sin(collapse * 7 + i * 1.8)) * (1 - collapse) * 34, 34, spinRot(i, collapse, 6), (1 - collapse * .5));
         }
       }
       return;
@@ -2220,17 +2462,7 @@ export function pengyController(g) {
   }
   function paintBackground(c) {
     start(c);
-    for (const f of S.fx) if (f.kind === 'd') {
-      const age = S.time - f.t0,
-        u = age / f.dur,
-        img = band();
-      if (img) {
-        c.globalAlpha = .92 * smooth(age / .5) * (u > .86 ? 1 - (u - .86) / .14 : 1);
-        c.drawImage(img, viewport.left, viewport.top, viewport.width, viewport.height);
-        c.globalAlpha = 1;
-      }
-      drawFx(f);
-    }
+    for (const f of S.fx) if (f.kind === 'd') drawFx(f); /* venue band is drawn inside the 'd' branch (pack §§25/29) */
     c.restore();
   }
   function paint(c, behind) {

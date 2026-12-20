@@ -66,7 +66,7 @@ export function skillsPanel(g,map){
   const {s}=g,points=sp(s),m=mobility(s)
   const row=i=>{
     if(i===7)return '<div class="motionNote"><button class="tile previewSkill" aria-label="Preview '+m.name+'" data-do="preview:7:'+Math.max(10,s.level)+'">'+skillArt(s.id,7)+'</button><div class="skillContent"><div class="skilltitle"><kbd>'+display(map.mobility)+'</kbd> <b class="kind">Movement</b> '+m.name+'</div><small class="skillDescription">'+m.note+'</small>'+(!m.ready?'<small>Unlocks at Lv. 10</small>':'')+(m.comboSteps?'<div class="comboMetrics">'+m.comboSteps.map((factor,i)=>'<div class="comboStep"><b>Combo '+(i+1)+'</b>'+skillMetrics(percent(spell({...s,level:Math.max(10,s.level)},6).power*factor),1,m.targets,0)+'</div>').join('')+'</div>':skillMetrics(m.damage?percent(m.damage):'—',m.damage?1:0,m.targets,m.baseInterval))+cooldownInfo(m.cooldown)+'<small>'+m.cost+' MP</small></div></div>'
-    const active=i!==6,locked=s.level<unlock(i)
+    const active=i!==6,locked=s.level<(s.id===7&&i===5?50:unlock(i)) /* Pengy's ulti unlocks at Lv50 (pack), not the generic 60 */
     const h=spell(locked?{...s,level:unlock(i),boosts:[0,0]}:s,i)
     if(locked&&(s.id===1||s.id===7))h.name=h.name.replace(/ [IV]+$/,'')
     const tile='<button class="tile previewSkill" aria-label="Preview '+h.name+'" data-do="preview:'+i+':'+Math.max(s.level,unlock(i))+'">'+skillArt(s.id,i)+'</button>'

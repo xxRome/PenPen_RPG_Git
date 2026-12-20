@@ -34,7 +34,7 @@ test('all 200 reference levels retain native budgets with approved power factors
 test('unlock, both directions, actual hit schedules, target caps and no old skill effects',()=>{
  for(const level of [1,9,10,19,20,29,30,39,40,59,60,99,100,149,150,200])for(const dir of [-1,1])for(const slot of [6,0,1,2,3,4,5,7]){
   const {g,add}=arena(level,dir);g.enemies=Array.from({length:30},(_,i)=>add(70+i*2,i===29));const calls=trace(g);const h=slot===7?mobility(g.s):spell(g.s,slot),mp=g.s.mp;
-  const ok=g.pengy.cast(slot);assert.equal(ok,level>=unlock(slot));if(!ok)continue;
+  const ok=g.pengy.cast(slot);assert.equal(ok,level>=(slot===5?50:unlock(slot)));if(!ok)continue; /* Pengy D unlocks at Lv50 (pack) */
   assert.equal(g.s.mp,mp-(slot===7?8:h.mp));const f=g.pengy.effects[0];assert.ok(f);assert.equal(g.visuals.length,0);assert.equal(g.player.shield,0);
   if([6,0,1,2,5].includes(slot)){const bDelay=.34+(Math.max(3,tierOf(level))-1)*.34+.42;advance(g,(slot===0?.5:slot===2?bDelay:h.delay)-.02);assert.equal(calls.length,0);advance(g,2);const expT=slot===6?Z_STEPS[0].cap:h.targets,expL=slot===6?Z_STEPS[0].lines:h.lines;assert.equal(new Set(calls.map(x=>x.m)).size,expT>30?30:expT);assert.equal(calls.length,Math.min(expT,30)*expL);for(const m of new Set(calls.map(x=>x.m))){const a=calls.filter(x=>x.m===m);const k=f.targets.indexOf(m),delay=slot===0?.5:slot===2?bDelay:h.delay;for(let j=0;j<a.length;j++){close(a[j].amount,h.power*h.weights[j]/h.weightSum*(m.boss&&slot===1?1.3:1));assert.ok(Math.abs(a[j].t-(delay+j*h.tick))<=dt+1e-7)}}}
   else{finish(g);assert.equal(calls.length,0)}
@@ -71,7 +71,7 @@ test('Roman suffix, table rows, locks, cooldowns and target range',()=>{
   const t=tierOf(l)-1
   for(const slot of [6,0,1,2,5,3,4,7]){
    const {g,add}=arena(l),h=slot===7?mobility(g.s):spell(g.s,slot)
-   if(l<unlock(slot)){assert.doesNotMatch(h.name,/ [IV]+$/);continue}
+   if(l<(slot===5?50:unlock(slot))){assert.doesNotMatch(h.name,/ [IV]+$/);continue} /* Pengy D unlocks at Lv50 (pack) */
    assert.ok(h.name.endsWith(' '+['I','II','III','IV','V','VI','VII'][t]))
    if(h.lines){const n=[6,0,1,2,5].indexOf(slot)*3;assert.deepEqual([h.lines,h.targets,h.range],rows[t].slice(n,n+3));g.enemies=[add(h.range+27)]}
    const f=cast(g,slot);assert.equal(f.targets.length,0)

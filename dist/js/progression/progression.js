@@ -411,6 +411,7 @@ function dispatchSpell(s,slot,stage=0,raw=false){
   if(s.id===5||s.id===6)return revisedSkill(h,s,stage);if(s.id===8)return pinkypenSkill(h,s,stage,slot===1?nativeSpell(s,5):null,slot===2?kitSpeedFactor(s,2):1);if(s.id!==7)return h;
   const out=pengySkill(h,s.level,stage);
   if(slot===6){const steps=Array.from({length:pengyStages(s.level)},(_,i)=>{const a=pengySkill(h,s.level,i),d=Z_STEPS[i];return {...a,step:i+1,baseDelay:a.baseInterval,lines:d.lines,targets:d.cap,range:d.range,power:a.percent*d.lines}});return {...out,combo:{steps:steps.length,range:out.range},comboSteps:steps}}
+  if(slot===5&&s.level>=50&&!out.rank)return {...out,rank:1}; /* Pengy's ulti unlocks at Lv50 (pack); the generic slot-5 stage table starts at 60 — power is already the unlock-level budget there, only the rank gate differs */
   return out;
 }
 export function spell(s,slot,stage=0){

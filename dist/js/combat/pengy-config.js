@@ -52,7 +52,7 @@ export const SKILLS = [{
   key: 'D',
   name: 'Palace of Sweetness',
   type: 'Ultimate',
-  unlock: 60,
+  unlock: 50, /* pack: D unlocks at Lv50 (Tier IV start), not 60 */
   t: [[0, 8, 15, 970, .859, 40, 32], [0, 8, 15, 970, .859, 40, 32], [0, 8, 15, 970, .859, 40, 32], [0, 8, 15, 970, .859, 40, 32], [0, 8, 15, 970, .859, 40, 32], [0, 12, 19, 1018, .859, 40, 32], [0, 12, 24, 1066, .859, 40, 32]]
 }, {
   key: 'C',
