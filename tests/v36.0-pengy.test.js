@@ -36,7 +36,7 @@ test('unlock, both directions, actual hit schedules, target caps and no old skil
   const {g,add}=arena(level,dir);g.enemies=Array.from({length:30},(_,i)=>add(70+i*2,i===29));const calls=trace(g);const h=slot===7?mobility(g.s):spell(g.s,slot),mp=g.s.mp;
   const ok=g.pengy.cast(slot);assert.equal(ok,level>=unlock(slot));if(!ok)continue;
   assert.equal(g.s.mp,mp-(slot===7?8:h.mp));const f=g.pengy.effects[0];assert.ok(f);assert.equal(g.visuals.length,0);assert.equal(g.player.shield,0);
-  if([6,0,1,2,5].includes(slot)){advance(g,(slot===0?.5:slot===2?.76:h.delay)-.02);assert.equal(calls.length,0);advance(g,2);const expT=slot===6?Z_STEPS[0].cap:h.targets,expL=slot===6?Z_STEPS[0].lines:h.lines;assert.equal(new Set(calls.map(x=>x.m)).size,expT>30?30:expT);assert.equal(calls.length,Math.min(expT,30)*expL);for(const m of new Set(calls.map(x=>x.m))){const a=calls.filter(x=>x.m===m);const k=f.targets.indexOf(m),delay=slot===0?.5:slot===2?.76+k*.03:h.delay;for(let j=0;j<a.length;j++){close(a[j].amount,h.power*h.weights[j]/h.weightSum*(m.boss&&slot===1?1.3:1));assert.ok(Math.abs(a[j].t-(delay+j*h.tick))<=dt+1e-7)}}}
+  if([6,0,1,2,5].includes(slot)){const bDelay=.34+(Math.max(3,tierOf(level))-1)*.34+.42;advance(g,(slot===0?.5:slot===2?bDelay:h.delay)-.02);assert.equal(calls.length,0);advance(g,2);const expT=slot===6?Z_STEPS[0].cap:h.targets,expL=slot===6?Z_STEPS[0].lines:h.lines;assert.equal(new Set(calls.map(x=>x.m)).size,expT>30?30:expT);assert.equal(calls.length,Math.min(expT,30)*expL);for(const m of new Set(calls.map(x=>x.m))){const a=calls.filter(x=>x.m===m);const k=f.targets.indexOf(m),delay=slot===0?.5:slot===2?bDelay:h.delay;for(let j=0;j<a.length;j++){close(a[j].amount,h.power*h.weights[j]/h.weightSum*(m.boss&&slot===1?1.3:1));assert.ok(Math.abs(a[j].t-(delay+j*h.tick))<=dt+1e-7)}}}
   else{finish(g);assert.equal(calls.length,0)}
  }
 })
@@ -65,8 +65,8 @@ test('exact original Pengy body and ultimate image SHA-256 hashes',()=>{
  const hash=p=>createHash('sha256').update(readFileSync(new URL(p,import.meta.url))).digest('hex');assert.equal(hash('../dist/assets/characters/bodies/p7.webp'),'d41f4e9970787b3ab638dec4c89bfbf3fc66eb07f4f95845dd00f79f12f62cf1');assert.equal(hash('../dist/assets/skills/pengy/materials/penthouse-ultimate.webp'),'8020ff0d3790f7405e68f170dc64932d50ed3e3e02d7f84f80204520b578858c');
 })
 test('Roman suffix, table rows, locks, cooldowns and target range',()=>{
- const rows=[[1,1,212,2,3,335,4,1,410,3,5,380,8,15,970],[1,1,212,2,3,335,4,1,410,3,5,380,8,15,970],[1,1,224,2,4,383,4,1,410,3,5,380,8,15,970],[2,2,272,4,6,575,6,1,602,4,7,476,8,15,970],[2,2,272,4,6,575,6,1,602,5,8,572,8,15,970],[2,2,284,6,8,623,9,1,650,7,11,620,12,19,1018],[3,3,296,8,10,671,12,1,698,10,14,668,12,24,1066]]
- const REC={0:[.673,.673,.673,.636,.636,.636,.636],1:[.774,.774,.774,.732,.732,.732,.732],2:[.572,.572,.572,.557,.541,.541,.541],3:[.404,.404,.404,.393,.382,.382,.382],4:[.404,.404,.404,.393,.382,.382,.382],5:[.859,.859,.859,.859,.859,.859,.859],6:[.673,.673,.673,.636,.636,.636,.636],7:[.56,.575,.59,.605,.62,.65,.68]}
+ const rows=[[1,1,212,2,3,335,4,1,410,3,5,380,8,15,970],[1,1,212,2,3,335,4,1,410,3,5,380,8,15,970],[1,1,224,2,4,383,4,1,410,3,5,380,8,15,970],[2,2,272,4,6,575,6,1,602,5,8,572,8,15,970],[2,2,272,4,6,575,6,1,602,5,8,572,8,15,970],[2,2,284,6,8,623,9,1,650,7,11,620,12,19,1018],[3,3,296,8,10,671,12,1,698,10,14,668,12,24,1066]]
+ const REC={0:[.673,.673,.673,.636,.636,.636,.636],1:[.774,.774,.774,.732,.732,.732,.732],2:[.572,.572,.572,.541,.541,.541,.541],3:[.404,.404,.404,.393,.382,.382,.382],4:[.404,.404,.404,.393,.382,.382,.382],5:[.859,.859,.859,.859,.859,.859,.859],6:[.673,.673,.673,.636,.636,.636,.636],7:[.56,.575,.59,.605,.62,.65,.68]}
  for(const l of [1,9,10,19,20,29,30,39,40,50,59,60,80,99,100,149,150]){
   const t=tierOf(l)-1
   for(const slot of [6,0,1,2,5,3,4,7]){
@@ -94,7 +94,7 @@ test('mark duration and first-contact consumption, buff factors and expiry',()=>
  const {g}=arena(),m=g.enemies[0]
  if(royal){cast(g,4);finish(g)}
  cast(g,3);finish(g);cast(g,builder)
- advance(g,builder===0?.5:.76);close(g.pengy.remaining(m),royal?9:6,.002);finish(g)
+ advance(g,builder===0?.5:2.8);close(g.pengy.remaining(m),royal?9:6,.002);if(builder===2)advance(g,.75);finish(g)
  const log=trace(g),h=spell(g.s,spender)
  cast(g,spender);advance(g,h.delay-.02);assert.ok(g.pengy.marked(m));advance(g,.04);assert.ok(!g.pengy.marked(m))
  close(log[0].amount,h.percent*1.15*(royal?1.18:1.1))

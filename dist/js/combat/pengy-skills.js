@@ -464,12 +464,6 @@ export function pengyController(g) {
   /* X — Pâtisserie Parade */
   // Keep the approved stagger and flight paths. Damage starts at each
   // target's first arrival, even if the next cast has already begun.
-  function volleyHits(i, targets, ctx, fx, tick) {
-    for (let n = 0; n < targets.length; n++) {
-      const pr = fx.projs[n];
-      scheduleLines(i, [targets[n]], ctx, pr.arrive, tick);
-    }
-  }
   function castX() {
     if (!castGate(1)) return false;
     const row = skillRow(1),
@@ -592,7 +586,7 @@ export function pengyController(g) {
     if (!castGate(3)) return false;
     const row = skillRow(3),
       busy = row[4] * CADENCE[3],
-      targets = targetsFor(3);
+      targets = skillTargets(row[3], 195, row[2]);
     const ctx = newCtx(3, targets, 0, 'shard', 12);
     ctx.mat = 'parade';
     ctx.splatScale = .85;
@@ -601,13 +595,15 @@ export function pengyController(g) {
       fx = {
         kind: 'b',
         t0: S.time,
-        dur: busy + 1.0,
+        dur: busy + 2.9,
         face: p.face,
         x: p.x - p.face * 86,
         y: p.y,
-        projs: []
-      };
-    const waves = 3;
+        projs: [],
+        tier: S.tier,
+        plantX: p.x - p.face * 86
+      }; /* stand PLANTED at the cast point while she walks away */
+    const waves = Math.max(3, S.tier); /* 3 at unlock tier III, +1 per tier to 7 at VII */
     for (let wv = 0; wv < waves; wv++) {
       const launch = .34 + wv * .34;
       const list = targets.length ? targets : [null, null, null];
@@ -624,7 +620,7 @@ export function pengyController(g) {
           seed: rnd() * TAU,
           fromTier: wv,
           sx: fx.x + p.face * (46 + wv * 16),
-          sy: p.y - [118, 188, 252][wv]
+          sy: p.y - [118, 188, 252][wv % 3] /* the stand has 3 tiers; waves cycle them (preview indexed [wv] — undefined past wave 3, pastries vanished) */
         });
         const mat = ['macaron', 'tart', 'petit'][(wv + k) % 3];
         schedule(launch + k * .03 + .42, () => {
@@ -634,7 +630,7 @@ export function pengyController(g) {
         });
       });
     }
-    volleyHits(3, targets, ctx, fx, .07);
+    scheduleLines(3, targets, ctx, .34 + (waves - 1) * .34 + .42, .07); /* lines land as the last wave launches (pack §30) */
     S.fx.push(fx);
     beginCast(3, busy, row[5]);
     return true;
@@ -1656,7 +1652,16 @@ export function pengyController(g) {
         ctx.rotate(sway);
         ctx.scale(pop, pop);
         ctx.drawImage(SPR.shadow, -104, -10, 208, 26);
-        drawAssetBase(IMG.stand, 0, 6, 202, 1);
+        if (fx.tier === 5 && IMG.clockCarousel) drawAssetBase(IMG.clockCarousel, 0, 6, 216, 1); /* V Clockwork Atelier carousel model */
+        else {
+          drawAssetBase(IMG.stand, 0, 6, 202, fx.tier === 7 ? .55 : 1); /* VII: stand turns translucent spirit base */
+          if (fx.tier === 4) drawAsset(IMG.canopy, 0, -238, 254, 0, 1); /* IV royal canopy */
+          if (fx.tier === 6) {
+            /* VI living vine legs (asset) */
+            for (const lx of [-64, 0, 64]) drawAsset(IMG.vine, lx + Math.sin(S.time * 2.2 + lx) * 8, 20, 32, Math.sin(S.time * 1.7 + lx) * .06, .92);
+          }
+          if (fx.tier === 7) drawAsset(IMG.spiritRing, 0, -120, 254, 0, .92); /* VII sugar-crystal ring */
+        }
         /* pastries orbiting each tier at different speeds, depth-scaled */
         const tiersY = B_TIERS_Y,
           tiersR = B_TIERS_R;
@@ -1667,12 +1672,9 @@ export function pengyController(g) {
           const depth = .72 + .4 * (Math.sin(a) * .5 + .5);
           drawPastry((i + k) % 3, ox, oy, 34 * depth, Math.sin(a * 2) * .16, i + k * 3, 1, fx.face || 1);
         }
-        ctx.strokeStyle = 'rgba(255,215,106,.5)';
-        ctx.lineWidth = 2;
         for (let k = 0; k < 3; k++) {
-          ctx.beginPath();
-          ctx.ellipse(0, tiersY[k] + 2, tiersR[k] + 8, 15, 0, 0, TAU);
-          ctx.stroke();
+          const gw = (tiersR[k] + 8) * 2; /* tier rings = gold ring assets, squashed to the tier ellipse */
+          drawAsset(IMG.goldRing, 0, tiersY[k] + 2, gw, 0, .55, 1, 34 / Math.max(1, gw * IMG.goldRing.naturalHeight / Math.max(1, IMG.goldRing.naturalWidth)));
         }
         ctx.restore();
         softAt(SPR.gold, fx.x, fx.y - 176, 126, .20 * fade);
