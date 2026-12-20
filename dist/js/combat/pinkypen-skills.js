@@ -862,7 +862,7 @@ export function pinkypenController(g){
       if(pr.phase==='lift'){
         const piece=imgReady(pr.piece)
         if(piece){const ph=54+pr.stage*12,pw=ph*imgAspect(pr.piece)
-          c.save(); c.globalAlpha=.9; c.translate(p.x+p.dir*44,p.y-118+Math.sin(now()*4)*4)
+          c.save(); c.globalAlpha=1; c.translate(p.x+p.dir*44,p.y-118+Math.sin(now()*4)*4) // v37.26: pieces solid, as in the preview
           c.drawImage(piece,-pw/2,-ph/2,pw,ph); c.restore()}
         c.save(); c.strokeStyle='rgba('+GOLD+',.5)'; c.setLineDash([5,5]); c.lineWidth=1.4
         c.beginPath(); c.moveTo(pr.x,pr.y); c.lineTo(pr.x+p.dir*180,pr.y+30); c.stroke(); c.restore()
@@ -876,7 +876,7 @@ export function pinkypenController(g){
         c.beginPath(); c.moveTo(f.x,f.y); c.lineTo(f.tx,f.ty); c.stroke()
       }else if(f.img){
         const img=imgReady(f.img)
-        if(img){const w=f.w||f.h*imgAspect(f.img);c.globalAlpha=.96;c.drawImage(img,f.x-w/2,f.book?f.y:f.y-f.h/2,w,f.h)}
+        if(img){const w=f.w||f.h*imgAspect(f.img);c.globalAlpha=1;c.drawImage(img,f.x-w/2,f.book?f.y:f.y-f.h/2,w,f.h)} // v37.26: pieces solid, as in the preview
       }
       c.restore()
     }
@@ -890,7 +890,7 @@ export function pinkypenController(g){
     if(buffA()){
       const img=imgReady('bishop')
       if(img){const a=now()*1.6,bh=62,bw=bh*imgAspect('bishop')
-        c.save(); c.globalAlpha=.92
+        c.save(); c.globalAlpha=1 // v37.26: pieces solid, as in the preview
         c.drawImage(img,p.x+Math.cos(a)*56-bw/2,p.y-86+Math.sin(a)*16-bh/2,bw,bh); c.restore()}
       c.save(); c.fillStyle='rgba('+GOLD+',.95)'; c.font='bold 13px system-ui'; c.textAlign='center'
       c.fillText('300 IQ',p.x,p.y-176); c.restore()
@@ -903,10 +903,11 @@ export function pinkypenController(g){
     for(const st of stamps){
       const u=st.t/st.max
       c.save(); c.globalAlpha=(1-u)*.55; c.translate(st.x,st.y)
-      if(st.fall){const img=imgReady(st.img);if(img){const k=Math.min(1,st.t/st.max),drop=easeIn(Math.min(1,k/.32)),ph=128+st.stage*28+st.tier*7,pw=ph/imgAspect(st.img);c.globalAlpha=.26*(1-k);c.drawImage(img,-pw/2,-(1-drop)*190-ph,pw,ph)}} // note: imgAspect is height/width in this kit — width = ph / imgAspect (preview: ph * naturalWidth/naturalHeight)
+      if(st.fall){const img=imgReady(st.img);if(img){const k=Math.min(1,st.t/st.max),drop=easeIn(Math.min(1,k/.32)),ph=128+st.stage*28+st.tier*7,pw=ph/imgAspect(st.img);c.globalAlpha=.6*(1-k);c.drawImage(img,-pw/2,-(1-drop)*190-ph,pw,ph)}} // v37.26: peak alpha raised .26 -> .6 per Jerome (preview's .26 read too faint in the bright game world); imgAspect is height/width in this kit — width = ph / imgAspect
       else if(st.square){c.strokeStyle='rgba('+LAV+',.9)';c.lineWidth=2;const r=20*st.scale*(1+u*.4);c.strokeRect(-r,-r*1.6,r*2,r*2)}
       else if(st.ghost){const img=imgReady('model');if(img){const h=96,w=h*imgAspect('model');c.globalAlpha=(1-u)*.4;c.save();c.translate(st.x,st.y);c.scale(st.dir||1,1);c.drawImage(img,-w/2,-h,w,h);c.restore()}}
-      else{const img=imgReady(st.img);if(img){const h=64*st.scale*(1-u*.25),w=h*imgAspect(st.img);c.drawImage(img,-w/2,-h,w,h)}}
+      else{const img=imgReady(st.img);if(img){if(['pawn','knight','rook','queen','king','bishop'].includes(st.img))c.globalAlpha=(1-u)*.85 // v37.26: piece stamps (Z landing flash, B/D finale kings) read solid; non-piece stamps keep the .55 preset
+        const h=64*st.scale*(1-u*.25),w=h*imgAspect(st.img);c.drawImage(img,-w/2,-h,w,h)}}
       c.restore()
     }
     // particles
