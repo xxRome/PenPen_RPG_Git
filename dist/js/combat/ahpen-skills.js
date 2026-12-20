@@ -679,7 +679,10 @@ export function ahpenController(g) {
       const zoneW = [560, 590, 640, 690, 740, 790, 840][T],
         cap = [2, 3, 4, 5, 6, 7, 9][T];
       const fieldX = clamp(c.origin.x + c.dir * (zoneW / 2 - 10 + 30), zoneW / 2 + 36, W - 52 - zoneW / 2);
-      const inZone = mobs.filter(m => Math.abs(m.x - fieldX) <= zoneW / 2 && Math.abs(m.y - c.origin.y) <= 140);
+      // v37.32 FIX B2: no vertical capture band — spec/preview test the
+      // horizontal zone only; platform mobs arc into the drum via the
+      // pull's y-lerp exactly like ground mobs.
+      const inZone = mobs.filter(m => Math.abs(m.x - fieldX) <= zoneW / 2);
       const boss = inZone.filter(m => m.boss).sort((a, b) => Math.abs(a.x - fieldX) - Math.abs(b.x - fieldX))[0] || null;
       const captives = inZone.filter(m => !m.boss).sort((a, b) => Math.abs(a.x - fieldX) - Math.abs(b.x - fieldX)).slice(0, cap).map((m, j) => {
         m.washHeld = true; // patrol freeze from capture until landing
@@ -855,6 +858,28 @@ export function ahpenController(g) {
     if (shots.length > 480) {/* keep live damaging arrows; cosmetic overload is culled by drawing only */}
     return a;
   }
+  // v37.32 FIX A: the pack's photorealistic hit plates (fx-burst /
+  // fx-flash / fx-shard) shipped in v37.10 and loaded into SPR but were
+  // never drawn — impactVisual kept the pre-pack procedural placeholder.
+  // Mirror of the preview's hitMob fxSpawn('burst', …): a burst plate per
+  // hit (30px light / 46px heavy, 0.22s / 0.32s), painted by
+  // impactVisual's plate branch. Capped like the preview (30 alive).
+  function burstPlate(x, y, heavy) {
+    let alive = 0;
+    for (const f of fx) if (f.plate) alive++;
+    if (alive >= 30) return;
+    fx.push({
+      i: 8,
+      plate: true,
+      x,
+      y,
+      start: t,
+      life: heavy ? .32 : .22,
+      size: heavy ? 46 : 30,
+      seed: ++serial,
+      rot: (rng(serial)() - .5) * .9
+    });
+  }
   function impact(x, y, c, sz) {
     if (c.i === 2) {
       stContact(x, y, c);
@@ -873,8 +898,10 @@ export function ahpenController(g) {
         stage: c.stage,
         dir: c.dir
       });
+      burstPlate(x, y, c.stage === 3); // stage 4 = the heavy hit
       return;
     }
+    if (c.i === 1) burstPlate(x, y, false);
     let r = rng(++serial + c.seed),
       n = c.i === 2 ? 4 : Math.min(27, 9 + c.tier * 3),
       s = c.sc * sz;
@@ -1515,6 +1542,7 @@ export function ahpenController(g) {
 
   // Solar Piercer: independent condensation and persistent contact field.
   function stContact(x, y, c) {
+    burstPlate(x, y, false); // v37.32 FIX A: V stream hits get the burst plate too
     let m = c.targets[0],
       key = m?.id ?? c.id,
       old = stContacts.get(key),
@@ -2276,6 +2304,48 @@ export function ahpenController(g) {
       i = f.source,
       j = f.stage || 0,
       dir = f.dir || 1;
+    if (f.plate) {
+      // v37.32 FIX A: preview hitMob burst plate — scale/rotation carry
+      // the motion (growth + spin), alpha envelope per the preview:
+      // ramp in over the first 20%, then (1-u)^1.25 out.
+      const im = SPR['fx-burst'];
+      if (sprReady(im)) {
+        const sc = f.size * (.5 + .8 * (1 - Math.pow(1 - q, 3)));
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot || 0);
+        ctx.globalAlpha = q < .2 ? q / .2 : Math.pow(1 - q, 1.25);
+        ctx.drawImage(im, -sc, -sc, sc * 2, sc * 2);
+        ctx.restore();
+      }
+      const fl = SPR['fx-flash'];
+      if (sprReady(fl) && q < .45) {
+        const fq = q / .45,
+          L = f.size * .8 * (.7 + .5 * (1 - Math.pow(1 - fq, 3)));
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot || 0);
+        ctx.globalAlpha = Math.pow(1 - fq, 1.4);
+        ctx.drawImage(fl, -L * .08, -L * .33, L, L * .703);
+        ctx.restore();
+      }
+      const sh = SPR['fx-shard'];
+      if (sprReady(sh)) {
+        const rr = rng(f.seed);
+        for (let k = 0; k < 3; k++) {
+          const a = rr() * TAU,
+            d = f.size * (.3 + q * 1.1),
+            ss = f.size * .34 * (1 - q * .5);
+          ctx.save();
+          ctx.translate(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d * .7);
+          ctx.rotate(a + q * 2.4 * (k % 2 ? 1 : -1));
+          ctx.globalAlpha = Math.pow(1 - q, 1.1) * .9;
+          ctx.drawImage(sh, -ss, -ss, ss * 2, ss * 2);
+          ctx.restore();
+        }
+      }
+      return;
+    }
     if (i === 0) {
       basicShock(f, q, s);
       return;
@@ -3146,14 +3216,21 @@ export function ahpenController(g) {
           cp.m.y = w.groundY;
         }
       }
-      if (w.boss && w.boss.hp > 0) { // dragged to the door, never hidden
-        const side = w.boss.x >= w.fieldX ? 1 : -1,
-          stopX = w.fieldX + side * (w.mw / 2 + w.boss.w / 2 - 6),
-          dx = stopX - w.boss.x;
-        if (Math.abs(dx) > 2) w.boss.x += Math.sign(dx) * Math.min(Math.abs(dx), 250 * dt);
-      }
     }
-    if (u >= .8 && w.boss) w.boss.washHeld = false;
+    // v37.32 FIX B1 (preview parity): the boss drag runs from deploy-end
+    // until EJECT (u 0.35 → 1.30, ~0.95s at 250px/s ≈ 237px of travel)
+    // and the boss is HELD at the door through the wash — previously it
+    // dragged only during the 0.45s pull window (~113px) and was
+    // released at wash start. Stop point keeps the preview's +8px gap
+    // at the door (was a 6px overlap).
+    if (w.boss && w.boss.hp > 0 && u >= .35 && u < 1.3) {
+      const side = w.boss.x >= w.fieldX ? 1 : -1,
+        stopX = w.fieldX + side * (w.mw / 2 + w.boss.w / 2 + 8),
+        dx = stopX - w.boss.x;
+      if (Math.abs(dx) > 2) w.boss.x += Math.sign(dx) * Math.min(Math.abs(dx), 250 * dt);
+    }
+    if (u >= 1.3 && w.boss) w.boss.washHeld = false; // released at eject, not at wash start
+    if (w.boss && w.boss.hp <= 0) w.boss.washHeld = false; // a boss killed by the ticks never stays held
     for (const cp of w.captives) { // a captive killed inside is released as a corpse at the drum
       if ((cp.state === 'drum' || cp.state === 'pull') && cp.m.hp <= 0) {
         cp.state = 'done';
