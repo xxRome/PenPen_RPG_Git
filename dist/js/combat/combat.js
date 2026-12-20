@@ -87,6 +87,7 @@ export function advance(g,dt){
     a.age+=dt
     const u=clamp(a.age/a.duration,0,1)
     if(a.type==='phantomPursuit')g.phantom.advance(a)
+    if(a.type==='voidStarfall')g.areaSkills.starfall.advance(a)
     if(a.type==='blink'){
       const w=Math.min(1,u*5,(1-u)*5)
       p.x=a.sx+(a.x-a.sx)*w;p.y=a.sy+(a.y-a.sy)*w
@@ -101,7 +102,10 @@ export function advance(g,dt){
   const pending=g.events;g.events=[]
   for(const e of pending)if(e.at<=g.time+1e-7)e.fn();else g.events.push(e)
   if(!p.action&&p.swap!=null){const id=p.swap;p.swap=null;g.select(id)}
-  return !!a
+  // v37.7: an action flagged freeMove (Void Starfall's rain phase) drives its
+  // own timeline in advance() but does NOT suppress normal movement — the
+  // player stays in control while it runs.
+  return !!a&&!a.freeMove
 }
 
 function cancelShots(g,radius,id=g.s.id){

@@ -26,7 +26,15 @@ export const VOIDSTEP_TIERS=[[10,200,220],[20,212,233],[50,248,272],[80,284,312]
 export const voidTier=level=>level<10?-1:tierOf(level)-2;
 export const pursuitDuration=(t,clock)=>t.duration*Math.max(.78,Math.min(1.20,clock/.48));
 
-export const MT_AREA=[[20,260,140,5,3,.50],[50,310,175,7,5,.56],[80,365,215,9,7,.62],[100,420,260,11,9,.69],[150,480,300,12,12,.75]];
+// v37.7: MT_AREA rows are now Void Starfall's table — [level, rectangle width,
+// rectangle height, targets, lines, nominal cast duration]. Widths are the
+// pack's x1.3 ladder (494/611/728/787/845), heights the frozen table
+// (175/216/274/315/364); the module itself lives in kujipen-starfall.js and
+// keeps its own copies — this table feeds spell()/panels metadata only.
+// The duration column is the deterministic layout's exact cast length
+// (max star land time + .04 gap + .30 dive), so spell().recovery matches the
+// real cast clock to float precision.
+export const MT_AREA=[[20,494,175,5,3,1.2141164595541343],[50,611,216,7,5,1.5102367377468182],[80,728,274,9,7,1.6376074408864953],[100,787,315,11,9,1.7180867335485892],[150,845,364,12,12,1.6443422254248437]];
 export const UL_AREA=[[60,350,220,12,8,.95],[80,400,255,14,9,.95],[100,450,290,16,10,.95],[150,550,360,20,12,.95]];
 export const areaTier=(level,slot)=>{const a=slot===2?MT_AREA:UL_AREA,i=a.findLastIndex(v=>level>=v[0]);return i<0?null:{i,level:a[i][0],range:a[i][1],height:a[i][2],targets:a[i][3],lines:a[i][4],lock:a[i][5]}};
 export const areaWeights=(slot,lines)=>Array.from({length:lines},(_,i)=>slot===5?(i===lines-1?2.5:i<Math.floor(lines*.30)?.45:1.2):i===lines-1?1.7:1);

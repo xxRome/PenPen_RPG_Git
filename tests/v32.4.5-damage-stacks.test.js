@@ -55,7 +55,7 @@ test('one cast has distinct stacks on different enemies and respawned enemy obje
 test('every class real basic attack and scheduled offensive skill keeps one stack per target per cast',()=>{
  for(let id=0;id<9;id++)for(const slot of [6,0,1,2,5]){
   const g=rehearsal(id,slot,150),skill=spell(g.s,slot),fx=g.visuals[0]
-  const seen=new Map(),end=id===8&&slot===2?4.8:id===7&&[0,2].includes(slot)?3:id===1?6:id===0?3.5:slot===6?1.6:skill.delay+(skill.lines-1)*skill.tick+.15
+  const seen=new Map(),end=id===8&&slot===2?4.8:id===2&&slot===2?2.6:id===7&&[0,2].includes(slot)?3:id===1?6:id===0?3.5:slot===6?1.6:skill.delay+(skill.lines-1)*skill.tick+.15 // v37.7: Void Starfall's VII collapse line pays at the collapse flash, .59s after the dive lands — the generic window would close before it
   for(let t=0;t<Math.ceil(end*120);t++){
    g.step(1/120,{})
    for(const f of hits(g)){
@@ -65,7 +65,7 @@ test('every class real basic attack and scheduled offensive skill keeps one stac
   }
   assert.ok(seen.size>0,`class ${id} slot ${slot}: no hits`)
   assert.equal(new Set([...seen.keys()].map(a=>a.order)).size,1,`class ${id} slot ${slot}: split cast`)
-  for(const lines of seen.values())if(id===1&&[2,5].includes(slot))assert.ok(lines.size>0&&lines.size<=skill.lines);else if(id===8&&slot===2)assert.ok(lines.size>=2,`class ${id} slot ${slot}: board hits land in strike pairs or heavier drops`);else assert.equal(lines.size,skill.combo?skill.comboSteps[0].lines:skill.lines,`class ${id} slot ${slot}: line count`)
+  for(const lines of seen.values())if(id===1&&[2,5].includes(slot))assert.ok(lines.size>0&&lines.size<=skill.lines);else if(id===2&&slot===2)assert.ok(lines.size>0&&lines.size<=skill.lines,'class 2 slot 2: Void Starfall rain share is per-target, but the dive/collapse finisher lines are single-target by design');else if(id===8&&slot===2)assert.ok(lines.size>=2,`class ${id} slot ${slot}: board hits land in strike pairs or heavier drops`);else assert.equal(lines.size,skill.combo?skill.comboSteps[0].lines:skill.lines,`class ${id} slot ${slot}: line count`)
  }
 })
 test('rapid repeated real melee basic casts overlap without concatenation',()=>{

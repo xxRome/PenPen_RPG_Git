@@ -202,6 +202,7 @@ export class Renderer{
     c.translate(-this.x+shakeX,floor+shakeY)
     if(g.s.id!==1)g.kit?.background(c,{left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})
     if(g.s.id===7)g.pengy.paintBackground(c)
+    if(g.s.id===2)g.areaSkills?.paintBackground?.(c,art) // v37.7: Void Starfall's nebula panel draws behind the actors
     if(g.s.id===4)g.dream?.paintBackground(c,{left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})
     this.environment(g)
     if(g.s.id===1)g.kit.background(c,{left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})

@@ -45,7 +45,7 @@ test('all nine classes, all five damaging slots and both directions retain hit c
     const durable=create(1e10),fragile=create(1)
     const skill=spell(durable.s,slot),expected=skill.combo?skill.comboSteps[0].lines:skill.lines
     for(const g of [durable,fragile]){g.patrol=()=>{};g.loot=()=>{}}
-    const duration=id===7&&[0,2].includes(slot)?3:id===1?6:id===0?3.6:slot===6?1.6:skill.delay+(skill.lines-1)*skill.tick+.3
+    const duration=id===7&&[0,2].includes(slot)?3:id===1?6:id===0?3.6:id===2&&slot===2?2.6:slot===6?1.6:skill.delay+(skill.lines-1)*skill.tick+.3 // v37.7: Starfall's collapse line lands .59s after the cast ends; the window must cover it in both runs
     const old=durable.s.total,before=0
     const a=capture(durable,duration),b=capture(fragile,duration),name=`class ${id}, slot ${slot}, dir ${dir}`
     assert.ok(a.lines.length>0,name)
@@ -57,7 +57,7 @@ test('all nine classes, all five damaging slots and both directions retain hit c
       const durable=groupTrace(a.lines).flat(),fragile=groupTrace(b.lines).flat()
       assert.ok(fragile.length>0&&fragile.every(t=>durable.includes(t)),name)
     }else assert.deepEqual(groupTrace(b.lines),groupTrace(a.lines),name)
-    for(const times of groupTrace(b.lines))if(id===1&&[2,5].includes(slot))assert.ok(times.length>0&&times.length<=expected);else if(id===8&&slot===2)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length);else assert.equal(times.length,expected,name)
+    for(const times of groupTrace(b.lines))if(id===1&&[2,5].includes(slot))assert.ok(times.length>0&&times.length<=expected);else if(id===2&&slot===2)assert.ok(times.length>0&&times.length<=expected,name+' (Starfall: rain share per target, finisher lines single-target)');else if(id===8&&slot===2)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length);else assert.equal(times.length,expected,name)
     assert.equal(fragile.s.total-before,groupTrace(b.lines).length,name)
     assert.equal(b.paid.length,groupTrace(b.lines).length,name)
     assert.equal(durable.s.total,old,name)

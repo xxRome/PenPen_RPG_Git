@@ -3,7 +3,11 @@ import {spell} from '../progression/progression.js';
 import {clamp} from '../core/data.js';
 import {PLAYER_H,center} from './kujipen-special-geometry.js';
 import {areaTier,areaWeights,areaTimes} from './kujipen-special-config.js';
+import {kujipenStarfall} from './kujipen-starfall.js';
 export function kujipenAreaSkills(g){
+ // v37.7: slot 2 (B) is Void Starfall now — its own module (kujipen-starfall.js).
+ // This controller keeps slot 5 (D, Event Horizon) until its own rework batch.
+ const starfall=kujipenStarfall(g);
  let kujipenRealisticMaterials={};
  const roman=['I','II','III','IV','V'], TAU=Math.PI*2;
  const palette=[
@@ -19,9 +23,10 @@ export function kujipenAreaSkills(g){
  const rnd=(i,s=0)=>{const n=Math.sin(i*127.1+s*311.7+1.23)*43758.5453;return n-Math.floor(n)};
  const mix=(a,b,t)=>a+(b-a)*t;
  const profile=slot=>areaTier(g.s.level,slot);
- const cd=slot=>slot===2?3:45;
- function name(slot){const t=profile(slot);return (slot===2?'Entropy Rift':'Event Horizon')+(t?' '+roman[t.i]:'')}
+ const cd=slot=>slot===2?starfall.cd():45;
+ function name(slot){if(slot===2)return starfall.name();const t=profile(slot);return 'Event Horizon'+(t?' '+roman[t.i]:'')}
  function cast(slot,input={}){
+   if(slot===2){if(!profile(2)){g.cue('Unlocks at level 20');return false;}return starfall.cast(spell(g.s,2));}
    const p=g.player,t=profile(slot),base=spell(g.s,slot);
    if(!t){g.cue('Unlocks at level '+(slot===2?20:60));return false;}
    if(g.s.id!==2||g.status!=='play'||p.action||p.motion||p.attack>1e-6||g.events.length||g.skillCD[slot]>1e-6||g.s.mp<base.mp)return false;
@@ -52,8 +57,8 @@ export function kujipenAreaSkills(g){
    }});
    effects.push(fx);if(effects.length>4)effects.shift();p.dir=dir;p.attack=t.lock+.012;p.cast=t.lock*.20;p.pendingSkill=null;g.s.attackCD=p.attack;g.s.mp-=base.mp;g.skillCD[slot]=cd(slot);g.started=true;g.emit('skill',slot);g.emit('save');return true;
  }
- function update(){for(let i=effects.length-1;i>=0;i--)if(g.time-effects[i].start>=effects[i].life)effects.splice(i,1);}
- function reset(){effects.length=0;}
+ function update(){starfall.update();for(let i=effects.length-1;i>=0;i--)if(g.time-effects[i].start>=effects[i].life)effects.splice(i,1);}
+ function reset(){starfall.reset();effects.length=0;}
  // Deterministic reusable procedural material tiles (no external art or per-frame image generation).
  const textures=new Map();
  // Smooth lattice noise, domain warped across four scales for turbulent clouds.
@@ -199,9 +204,10 @@ export function kujipenAreaSkills(g){
    }
    for(const hit of f.impacts){const a=g.time-hit.time;if(a<.22)sparks(c,hit.x,hit.y,a,p,k,hit.i+Math.round(hit.x),1,.22);}
  }
- function paint(c,art){kujipenRealisticMaterials=art||{};for(const f of effects){const a=g.time-f.start;if(a<0||a>=f.life)continue;c.save();c.globalCompositeOperation='source-over';if(f.slot===2)drawMT(c,f,a);else drawUL(c,f,a);c.restore();}}
- function paintWeapon(c,art){const f=effects.at(-1);if(!f||!art?.cast)return;const a=g.time-f.start,p=g.player;if(a<0||a>=f.t.lock||p.action||p.motion||g.twinFang.active)return;
+ function paint(c,art){kujipenRealisticMaterials=art||{};starfall.paint(c,art);for(const f of effects){const a=g.time-f.start;if(a<0||a>=f.life)continue;c.save();c.globalCompositeOperation='source-over';if(f.slot===2)drawMT(c,f,a);else drawUL(c,f,a);c.restore();}}
+ function paintBackground(c,art){starfall.paintBackground(c,art);}
+ function paintWeapon(c,art){if(starfall.active)return starfall.paintWeapon(c,art);const f=effects.at(-1);if(!f||!art?.cast)return;const a=g.time-f.start,p=g.player;if(a<0||a>=f.t.lock||p.action||p.motion||g.twinFang.active)return;
    const q=unit(a/f.t.lock),cutIndex=f.slot===2?Math.max(0,f.cuts.findLastIndex(cut=>a>=cut.at)):0,cut=f.cuts[cutIndex],phase=f.slot===2?unit((a-cut.at+.02)/(cut.sweep+.04)):q,ang=f.slot===2?(-1.42+2.75*smooth(phase))*(cutIndex%2?-1:1)+.18*Math.sin(cutIndex*2.4):-1.5+.65*Math.sin(q*Math.PI),reach=18+21*Math.sin(Math.PI*phase);c.save();c.translate(p.x+p.dir*(18+reach*Math.cos(ang)),p.y-32+reach*Math.sin(ang));c.scale(p.dir,1);c.rotate(ang-Math.atan2(-131,175));const scale=39/Math.hypot(175,131);c.scale(scale,scale);c.drawImage(art.cast,224,0,224,224,-12,-157,224,224);c.restore();}
- return {cast,update,reset,paint,paintWeapon,paintST,name,profile,cd,effects};
+ return {cast,update,reset,paint,paintBackground,paintWeapon,paintST,name,profile,cd,effects,starfall};
 }
 
