@@ -1855,6 +1855,18 @@ export function ahpenController(g) {
     ctx.translate(a.x, a.y);
     ctx.rotate(a.angle);
     ctx.lineCap = 'round';
+    /* Gradient cached per shot (v37.23 render fix): its endpoints depend
+       only on size + len, and len saturates within the first frames — it
+       was rebuilt per ribbon per frame. Rebuild only when the 16px len
+       bucket changes; canvas gradients paint in the transform in effect
+       at stroke time, so reuse across frames is pixel-identical. */
+    const lenB = Math.round(len / 16) * 16,
+      azKey = lenB * 4096 + Math.round(size * 16);
+    if (a._azKey !== azKey) {
+      a._azKey = azKey;
+      a._azGrad = grad(ctx, -size - lenB, 0, size * .16, 0, [[0, '#348aff00'], [.3, '#368fff55'], [.75, '#80dcffcc'], [1, '#dffaff00']]);
+    }
+    const g = a._azGrad;
     for (let j = 0; j < Math.max(1, Math.ceil((3 + Math.floor(tier / 2)) * intensity)); j++) {
       const side = j % 2 ? 1 : -1;
       ctx.beginPath();
@@ -1864,7 +1876,6 @@ export function ahpenController(g) {
           y = side * (size * .32 + Math.sin(u * 17 - age * 14 + j * 2) * size * .09) * Math.sin(Math.PI * u) ** .35;
         k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
       }
-      const g = grad(ctx, -size - len, 0, size * .16, 0, [[0, '#348aff00'], [.3, '#368fff55'], [.75, '#80dcffcc'], [1, '#dffaff00']]);
       ctx.strokeStyle = g;
       ctx.globalAlpha = .24 * intensity;
       ctx.lineWidth = 6;
@@ -2045,7 +2056,136 @@ export function ahpenController(g) {
     }
     drawBananaProjectile(a.x, a.y, a.angle, a.size, a.c.tier);
   }
+  /* Pre-baked basicShock sprites (v37.23 render fix): the shell sequence
+     and the wisp/flash/dust blobs are baked once to offscreen canvases —
+     the painter then only blits with the original timing/scale/alpha
+     envelopes. The bake mirrors the live construction exactly (same
+     gradient stops at envelope alpha 1, same wobbled path per u step);
+     per-frame globalAlpha re-applies the envelope. Headless -> null, and
+     basicShock falls back to the live construction (basicShockLive). */
+  const SHOCK_STEPS = 20,
+    SHOCK_R = 128,
+    SHOCK_C = 336;
+  let SHOCK_BAKE = null,
+    SHOCK_BAKE_TRIED = false;
+  function shockBlob(stops) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d'),
+      gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    for (const [p, col] of stops) gr.addColorStop(p, col);
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 64);
+    return c;
+  }
+  function shockBake() {
+    if (SHOCK_BAKE || SHOCK_BAKE_TRIED) return SHOCK_BAKE;
+    SHOCK_BAKE_TRIED = true;
+    if (typeof document === 'undefined') return null;
+    const frames = [];
+    for (let fi = 0; fi <= SHOCK_STEPS; fi++) {
+      const u = fi / SHOCK_STEPS,
+        c = document.createElement('canvas');
+      c.width = c.height = SHOCK_C;
+      const g = c.getContext('2d');
+      g.translate(SHOCK_C / 2, SHOCK_C / 2);
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, SHOCK_R * 1.15);
+      gr.addColorStop(0, 'rgba(220,242,255,0)');
+      gr.addColorStop(.60, 'rgba(190,220,240,0)');
+      gr.addColorStop(.79, 'rgba(166,205,230,.19)');
+      gr.addColorStop(.91, 'rgba(244,252,255,.65)');
+      gr.addColorStop(.97, 'rgba(194,226,245,.19)');
+      gr.addColorStop(1, 'rgba(190,220,240,0)');
+      g.fillStyle = gr;
+      g.beginPath();
+      for (let n = 0; n <= 96; n++) {
+        let th = n / 96 * TAU,
+          rr = SHOCK_R * 1.15 * (1 + (.02 + .12 * u * u) * Math.sin(th * 5 + u * 5) + (.015 + .07 * u) * Math.cos(th * 9 - u * 4));
+        let xx = Math.cos(th) * rr,
+          yy = Math.sin(th) * rr;
+        n ? g.lineTo(xx, yy) : g.moveTo(xx, yy);
+      }
+      g.closePath();
+      g.fill();
+      frames.push(c);
+    }
+    return SHOCK_BAKE = {
+      frames,
+      wisp: shockBlob([[0, 'rgba(222,239,247,.23)'], [1, 'rgba(222,239,247,0)']]),
+      flash: shockBlob([[0, 'rgba(255,255,245,1)'], [1, 'rgba(255,245,210,0)']]),
+      dust: shockBlob([[0, 'rgba(180,165,143,1)'], [1, 'rgba(180,165,143,0)']])
+    };
+  }
   function basicShock(f, q, s) {
+    const B = shockBake();
+    if (!B) return basicShockLive(f, q, s);
+    const stage = f.stage || 0,
+      dir = f.dir || 1,
+      fade = (1 - q) ** 1.65,
+      radius = (10 + q * (48 + stage * 24)) * Math.min(s, 3.4) * .3,
+      random = rng(f.seed);
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.scale(dir, 1);
+    // Expanding volumetric compression shell: pre-baked frame per u step,
+    // blitted under the original squash/offset with the envelope as alpha.
+    for (let k = 0; k < stage + 1; k++) {
+      let u = clamp((q - k * .075) / (1 - k * .075), 0, 1);
+      if (q < k * .075) continue;
+      let R = (9 + u * (48 + stage * 24)) * Math.min(s, 3.4) * .3,
+        a = Math.sin(Math.PI * clamp(u / .18, 0, .5)) * (1 - u) ** 1.8 / (1 + k * .45),
+        cx = u * R * .27;
+      ctx.save();
+      ctx.translate(cx, 0);
+      ctx.scale(.66 + u * .22, 1);
+      ctx.globalAlpha = a;
+      const D = SHOCK_C * R / SHOCK_R;
+      ctx.drawImage(B.frames[Math.round(u * SHOCK_STEPS)], -D / 2, -D / 2, D, D);
+      ctx.restore();
+    }
+    // Wisps: same seeded positions/sizes, soft blob sprite instead of a
+    // fresh radial gradient per wisp.
+    const wispA = fade * clamp((q - .12) / .28, 0, 1);
+    for (let k = 0; k < 12 + stage * 9; k++) {
+      let th = random() * TAU,
+        v = .45 + random() * .7,
+        rr = radius * v,
+        xx = Math.cos(th) * rr * .85 + q * radius * .3,
+        yy = Math.sin(th) * rr,
+        sz = (3 + random() * 8) * Math.min(s, 2) * .3 * (1 + q);
+      ctx.globalAlpha = wispA;
+      ctx.drawImage(B.wisp, xx - sz, yy - sz, sz * 2, sz * 2);
+    }
+    ctx.globalAlpha = 1;
+    if (q < .22) {
+      let a = (1 - q / .22) * .65,
+        R = (9 + stage * 4) * Math.min(s, 3) * .3;
+      ctx.globalAlpha = a;
+      ctx.drawImage(B.flash, -R, -R, R * 2, R * 2);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+    // Dust only when the contact is close to a walkable surface.
+    let floor = [...plat(), {
+      x: 0,
+      y: G,
+      w: W
+    }].filter(pl => f.x >= pl.x && f.x <= pl.x + pl.w && pl.y >= f.y).sort((a, b) => a.y - b.y)[0];
+    if (floor && floor.y - f.y < 95) {
+      const dustA = fade * clamp((q - .18) / .3, 0, 1);
+      ctx.save();
+      for (let k = 0; k < 5 + stage * 4; k++) {
+        let v = random(),
+          xx = f.x + dir * (q * (40 + stage * 20) * v * .3 + (k % 2 ? 1 : -1) * v * 6),
+          yy = floor.y - 3 - q * (5 + v * 15) * .3,
+          r = (5 + v * 10) * (1 + q) * .3;
+        ctx.globalAlpha = dustA;
+        ctx.drawImage(B.dust, xx - r, yy - r, r * 2, r * 2);
+      }
+      ctx.restore();
+    }
+  }
+  function basicShockLive(f, q, s) {
     const stage = f.stage || 0,
       dir = f.dir || 1,
       fade = (1 - q) ** 1.65,
