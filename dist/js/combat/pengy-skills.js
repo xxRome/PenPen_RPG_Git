@@ -473,13 +473,13 @@ export function pengyController(g) {
     if (!castGate(1)) return false;
     const row = skillRow(1),
       busy = row[4] * CADENCE[1],
-      targets = targetsFor(1);
+      targets = skillTargets(row[3], 195, row[2]);
     const ctx = newCtx(1, targets, 0, 'shard', 11);
     ctx.mat = 'parade';
     ctx.splatScale = .8;
     ctx.dir = 0;
     const p = S.player,
-      n = Math.max(5, row[1] + 2),
+      n = 4 + S.tier,
       fx = {
         kind: 'x',
         t0: S.time,
@@ -487,7 +487,9 @@ export function pengyController(g) {
         face: p.face,
         x: p.x,
         y: p.y,
-        projs: []
+        projs: [],
+        tier: S.tier,
+        live: 1
       };
     for (let j = 0; j < n; j++) {
       const d = targets.length ? targets[j % targets.length] : null;
@@ -511,7 +513,9 @@ export function pengyController(g) {
         }
       });else schedule(launch + flight, () => splatHit(tx, ty, ['macaron', 'tart', 'petit'][j % 3], .65, floor(tx, fx.y)));
     }
-    volleyHits(1, targets, ctx, fx, .075);
+    /* Pack: damage lines land on the fixed parade beat (.5s + line
+       tick), independent of each pastry's visual arrival. */
+    scheduleLines(1, targets, ctx, .5, .075);
     S.fx.push(fx);
     beginCast(1, busy, 0);
     return true;
@@ -734,6 +738,17 @@ export function pengyController(g) {
     if (S.time > S.comboUntil + 1e-8 && S.comboStage !== 0) {
       S.comboStage = 0;
     }
+    /* X live origins (pack movement ruling): each parade pastry
+       launches from Pengy's CURRENT position/facing at its stagger
+       tick; a facing flip mirrors the target around her. */
+    for (const f of S.fx) if (f.kind === 'x' && f.live) for (const pr of f.projs) {
+      if (pr.sx === undefined && S.time - f.t0 >= pr.launch) {
+        pr.sx = p.x + p.face * 30;
+        pr.sy = p.y - 64;
+        pr.faceAt = p.face;
+        if (p.face !== f.face) pr.tx = p.x + (pr.tx - f.x) * p.face;
+      }
+    }
     /* slide */
     if (S.slide) {
       const sl = S.slide,
@@ -870,10 +885,23 @@ export function pengyController(g) {
     }
     ctx.restore();
   }
-  function drawPastry(kind, x, y, size, rot, seed, pop) {
+  function drawPastry(kind, x, y, size, rot, seed, pop, face) {
     const img = kind === 0 ? MACARONS[Math.abs(seed * 7 | 0) % 3] : kind === 1 ? IMG.tart : IMG.petit;
     const wob = 1 + .05 * Math.sin(S.time * 11 + seed * 9);
+    /* Era dressing (pack §24/§26): VII spirit echo behind; II/IV faint
+       gilded ring BEHIND the pastry at x0.95, alpha .35 — never over it;
+       the pastry itself is always the hero. */
+    if (S.tier === 7) {
+      drawAsset(img, x - 5, y - 5, size * (pop || 1), rot, .38, 1, wob);
+      softAt(SPR.pink, x, y, size * .6, .30);
+    }
+    if (S.tier === 2 || S.tier === 4) drawAsset(IMG.goldRing, x, y, size * .95 * (pop || 1), 0, .35, 1, wob);
     drawAsset(img, x, y, size * (pop || 1), rot, 1, 1, wob);
+    ctx.save();
+    ctx.translate(x, y);
+    if (S.tier === 5) drawAsset(IMG.gear, -(face || 1) * size * .36, -size * .38, size * .35, S.time * 1.2, .95); /* V: small brass gear CHARM at the upper-rear corner */
+    else if (S.tier === 6) drawAsset(IMG.eyesSprig, 0, -size * .30, size * .66, 0, .95); /* VI living eyes + leaf sprig */
+    ctx.restore();
   }
   const PROJ_SCRATCH = {
     x: 0,
@@ -1442,7 +1470,7 @@ export function pengyController(g) {
           const ox = Math.cos(a) * tiersR[k],
             oy = tiersY[k] + Math.sin(a) * 13 - 12;
           const depth = .72 + .4 * (Math.sin(a) * .5 + .5);
-          drawPastry((i + k) % 3, ox, oy, 34 * depth, Math.sin(a * 2) * .16, i + k * 3, 1);
+          drawPastry((i + k) % 3, ox, oy, 34 * depth, Math.sin(a * 2) * .16, i + k * 3, 1, fx.face || 1);
         }
         ctx.strokeStyle = 'rgba(255,215,106,.5)';
         ctx.lineWidth = 2;
@@ -1464,13 +1492,12 @@ export function pengyController(g) {
         if (u >= 1) continue;
         projTrail(fx, pr, age);
         const pop = easeOutBack(clamp((age - pr.launch) / .15, 0, 1));
-        drawPastry(pr.kind, x, y, (52 + 6 * tier) * pop, spinRot(pr.seed, age - pr.launch, (pr.kind === 1 ? 8 : 13) * (fx.face || 1)), pr.seed, 1);
+        drawPastry(pr.kind, x, y, (52 + 6 * tier) * pop, spinRot(pr.seed, age - pr.launch, (pr.kind === 1 ? 8 : 13) * (fx.face || 1)), pr.seed, 1, fx.face || 1);
       }
-      if (fx.kind === 'x' && age < .45) {
-        const u = age / .45;
-        arcSlash(fx.x + fx.face * 24, fx.y - 58, fx.face, 82, u, '#f3a9c7', 9);
-        drawAsset(IMG.whisk, fx.x + fx.face * (20 + Math.cos(lerp(-1.4, .4, easeInOut(u))) * 66), fx.y - 60 + Math.sin(lerp(-1.4, .4, easeInOut(u))) * 66, 74, fx.face * .8, Math.sin(u * Math.PI), fx.face, 1);
-      }
+      if (fx.kind === 'x' && fx.tier === 7 && IMG.gate) drawAssetBase(IMG.gate, fx.x + fx.face * 86, fx.y + 2, 168, .92); /* VII delivery: sovereign gate is the parade origin, base on the ground line */
+      if (fx.kind === 'x' && age < .85)
+        /* opening whisk flick — same swing system as Z/V (pack §21) */
+        drawWhiskSwing(fx, age, 0, .45, fx.x + fx.face * 24, fx.y - 60, fx.face, 66, 74, 'x0', 'swing', age > .48 ? clamp(1 - (age - .48) / .22, 0, 1) : 1);
       return;
     }
     if (fx.kind === 'v') {
