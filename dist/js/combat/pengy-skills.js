@@ -42,7 +42,8 @@ export function pengyController(g) {
     MACARONS,
     BERRIES,
     LAYER_IMGS,
-    band
+    band,
+    bake
   } = materials();
   let ctx,
     base,
@@ -92,7 +93,7 @@ export function pengyController(g) {
   const assetH = (img, w) => img && img.naturalWidth ? w * img.naturalHeight / img.naturalWidth : w * .7;
   /* Pack §18: layers are FULL rounded cakes — never cropped; stacking is
      painter's order with a 0.86 rim step. */
-  const LAYER_CROP = [1, 1, 1, 1, 1];
+  const LAYER_CROP = [1, 1, 1, 1, 1, 1, 1, 1, 1];
   function drawLayerBase(img, x, yBase, w, crop, alpha, sx, sy, rot) {
     if (!img || !img.complete || !img.naturalWidth) {
       softAt(SPR.pink, x, yBase - w * .16, w * .45, (alpha === undefined ? 1 : alpha) * .45);
@@ -525,7 +526,7 @@ export function pengyController(g) {
     if (!castGate(2)) return false;
     const row = skillRow(2),
       busy = row[4] * CADENCE[2],
-      targets = targetsFor(2);
+      targets = skillTargets(row[3], 195, row[2], true);
     const p = S.player,
       d = targets[0] || null;
     const ctx = newCtx(2, targets, 0, 'drop', 26);
@@ -540,21 +541,28 @@ export function pengyController(g) {
     const impact = busy - .42,
       landingX = tx,
       landingY = ty;
-    S.fx.push({
+    const fxV = {
       kind: 'v',
       target: d,
       t0: S.time,
-      dur: busy + .8,
+      dur: busy + 3.0,
       face: p.face,
       x: p.x,
       y: p.y,
       tx,
       ty,
       impact,
-      layers: 3 + Math.min(2, S.tier - 1),
+      tier: S.tier,
+      layers: 2 + S.tier,
       squash: 0,
       landed: false
-    });
+    };
+    S.fx.push(fxV);
+    buildVCollapse(fxV); /* deterministic burst/spread/rest plan, computed once at cast */
+    for (const b of fxV._vcol.bodies) {
+      schedule(impact + .30 + b.impactAt, () => spawnVImpact(fxV, b)); /* crumble & splat at each layer's own landing */
+      schedule(impact + .30 + fxV._vcol.clearAt + .05 + (b.i % 3) * .17, () => burst(b.restX, ty - 10, 7, 'crumb', b.w * .5, 210, 4));
+    } /* remains keep crumbling as they clear */
     scheduleLines(2, targets, ctx, impact, .06);
     schedule(impact, () => {
       const tx = d ? d.x : landingX,
@@ -572,7 +580,8 @@ export function pengyController(g) {
         x: tx,
         y: ty - 4,
         r: 96,
-        col: '#ffd76a'
+        col: '#ffd76a',
+        mat: 'glaze'
       });
     });
     beginCast(2, busy, 0);
@@ -934,6 +943,192 @@ export function pengyController(g) {
       if (q.u >= 1) continue;
       softAt(SPR.pink, q.x, q.y, 7 - k * 1.4, .20 - k * .05);
     }
+  }
+  /* ==== Shared cake-collapse physics (pack §§18–20; V now, D reuses) ====
+     Deterministic: every body parameter hashes from (index, tier) — no
+     rnd in the plan, so tests can assert exact rest positions. Bodies
+     fall with gravity, may rest ON an already-landed body only when the
+     rider's centre sits in the support's middle ~44% at final rest x,
+     land soft (squash .56–.69, no bounce) and crumble flat into the
+     ground line — never an alpha fade. */
+  const D_HASH = n => {
+    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  const D_COLG = 2050,
+    D_FRICTION = 1500;
+  function bakeChunk(img, seedI, w, h) {
+    const bw = Math.max(10, Math.round(w)),
+      bh = Math.max(10, Math.round(h));
+    const cv = bake(bw, bh, c => {
+      if (!img || !img.naturalWidth) return;
+      const j = n => D_HASH(seedI * 7 + n * 13) - .5;
+      const pts = [[.06 + j(1) * .10, .30 + j(2) * .20], [.30 + j(3) * .15, .04], [.75 + j(4) * .12, .10 + j(5) * .15], [.97, .45 + j(6) * .20], [.80 + j(7) * .10, .90], [.35 + j(8) * .15, .97], [.05, .70 + j(9) * .15]];
+      c.beginPath();
+      pts.forEach((p, i) => {
+        i ? c.lineTo(p[0] * bw, p[1] * bh) : c.moveTo(p[0] * bw, p[1] * bh);
+      });
+      c.closePath();
+      c.clip();
+      const sw = img.naturalWidth,
+        sh = img.naturalHeight;
+      c.drawImage(img, sw * (.12 + .4 * D_HASH(seedI * 3 + 1)), sh * (.08 + .35 * D_HASH(seedI * 5 + 2)), sw * .58, sh * .58, 0, 0, bw, bh);
+      c.strokeStyle = 'rgba(120,60,40,.35)';
+      c.lineWidth = 2;
+      c.stroke();
+    });
+    if (cv) {
+      cv.naturalWidth = cv.width;
+      cv.naturalHeight = cv.height;
+    }
+    return cv;
+  }
+  function solveCollapseRests(bodies, cx, baseY, clampX) {
+    const fallT = b => {
+      const d = Math.max(1, b.restBottom - b.y0),
+        v0 = b.vy0 || 0;
+      return v0 ? (-v0 + Math.sqrt(v0 * v0 + 2 * D_COLG * d)) / D_COLG : Math.sqrt(2 * d / D_COLG);
+    };
+    for (const b of bodies) {
+      b.tFall = fallT(b);
+      b.xImp = cx + b.vx * b.tFall;
+      b.tSlide = Math.abs(b.vx) / D_FRICTION;
+      b.restX = clampX(b, b.xImp + b.vx * Math.abs(b.vx) / (2 * D_FRICTION));
+      b.impactAt = b.detach + b.tFall;
+    }
+    for (let iter = 0; iter < 2; iter++) {
+      const order = bodies.slice().sort((a, b) => a.impactAt - b.impactAt),
+        rested = [];
+      for (const b of order) {
+        let sup = baseY,
+          supI = -1;
+        for (const r of rested) {
+          const top = r.restBottom - r.h * r.squashY;
+          if (Math.abs(b.restX - r.restX) < (b.w + r.w) * .30 && top < sup && top > b.y0) {
+            sup = top;
+            supI = r.i;
+          }
+        }
+        b.restBottom = sup;
+        b.support = supI;
+        b.tFall = fallT(b);
+        b.xImp = cx + b.vx * b.tFall;
+        b.restX = clampX(b, b.xImp + b.vx * Math.abs(b.vx) / (2 * D_FRICTION));
+        b.impactAt = b.detach + b.tFall;
+        b.restRot = clamp(b.rotV * b.tFall, -.55, .55);
+        rested.push(b);
+      }
+    }
+    const sweep = bodies.slice().sort((a, b) => b.restBottom - a.restBottom || a.impactAt - b.impactAt),
+      valid = [];
+    for (const b of sweep) {
+      if (Math.abs(b.restBottom - baseY) > .5) {
+        const sup = valid.find(r => Math.abs(b.restBottom - (r.restBottom - r.h * r.squashY)) < 1.5 && Math.abs(b.restX - r.restX) < (b.w + r.w) * .30 && Math.abs(b.restX - r.restX) <= r.w * .22);
+        if (!sup) {
+          b.restBottom = baseY;
+          b.support = -1;
+          b.tFall = fallT(b);
+          b.xImp = cx + b.vx * b.tFall;
+          b.restX = clampX(b, b.xImp + b.vx * Math.abs(b.vx) / (2 * D_FRICTION));
+          b.impactAt = b.detach + b.tFall;
+          b.restRot = clamp(b.rotV * b.tFall, -.55, .55);
+        } else b.support = sup.i;
+      }
+      valid.push(b);
+    }
+  }
+  function colBodyState(b, ct, cx, grav) {
+    const lt = ct - b.detach;
+    if (lt < 0) return {pre: true, air: false, x: cx, yB: b.y0, rot: 0, sx: 1, sy: 1, st: 0, lt};
+    if (lt < b.tFall) return {pre: false, air: true, x: cx + b.vx * lt, yB: b.y0 + (b.vy0 || 0) * lt + .5 * grav * lt * lt, rot: b.rotV * lt, sx: 1, sy: 1, st: 0, lt};
+    const st = lt - b.tFall;
+    const x = st >= b.tSlide ? b.restX : b.xImp + b.vx * st - .5 * D_FRICTION * Math.sign(b.vx) * st * st;
+    const env = st < .10 ? easeOut(st / .10) : 1 - .12 * Math.sin(clamp((st - .10) / .28, 0, 1) * Math.PI);
+    const sy = 1 - (1 - b.squashY) * env,
+      sx = 1 + (1 - sy) * .55;
+    let rot = b.restRot;
+    if (st < .38) rot += Math.sin(st * 18 + b.i) * .03 * (1 - st / .38); /* settle shudder */
+    return {pre: false, air: false, x, yB: b.restBottom, rot, sx, sy, st, lt};
+  }
+  /* V stack geometry: computed once per cast, shared by the draw path
+     and the collapse plan (identical widths/heights/base as assembly). */
+  function vStackGeom(fx) {
+    if (fx._geom) return fx._geom;
+    const tierScale = .80 + .10 * Math.min(fx.tier, 5);
+    let widths = [262, 216, 172, 136, 104, 82, 64, 50, 38].slice(0, fx.layers);
+    let hs = widths.map((w, k) => layerHOf(k, w * tierScale));
+    let totalH = 0;
+    for (let k = 0; k < fx.layers; k++) totalH += hs[k] * (k < fx.layers - 1 ? .86 : 1);
+    const baseY = Math.min(fx.ty - 138, 452); /* assembly base (bottom of widest layer) */
+    const avail = Math.max(190, baseY - 58);
+    if (totalH > avail) {
+      const f = avail / totalH;
+      widths = widths.map(w => w * f);
+      hs = widths.map((w, k) => layerHOf(k, w * tierScale));
+      totalH = avail;
+    }
+    return fx._geom = {widths, hs, totalH, baseY, tierScale};
+  }
+  /* V collapse plan: bottom layer detaches first (shock climbs), bodies
+     start from the landed stack positions; higher layers burst further. */
+  function buildVCollapse(fx) {
+    if (fx._vcol) return fx._vcol;
+    const G = vStackGeom(fx),
+      groundY = fx.ty + 4,
+      bodies = [];
+    const y0 = [];
+    {
+      let y = groundY;
+      for (let k = 0; k < fx.layers; k++) {
+        y0.push(y);
+        y -= G.hs[k] * .86;
+      }
+    }
+    const mk = k => {
+      const h1 = D_HASH(k * 3 + fx.tier * 11 + 41),
+        h2 = D_HASH(k * 7 + fx.tier * 5 + 43);
+      const dir = k === 0 ? (D_HASH(k * 13 + fx.tier * 7 + 47) < .5 ? -1 : 1) : (k % 2 ? 1 : -1) * (D_HASH(k * 13 + fx.tier * 7 + 47) < .28 ? -1 : 1);
+      const mag = 30 + k * 34 + h1 * 36; /* higher layers burst further */
+      return {i: k, type: 'layer', k, img: LAYER_IMGS[k], w: G.widths[k] * G.tierScale, h: G.hs[k], y0: y0[k], dir, vx: dir * mag, vy0: -(26 + k * 22 + h2 * 20), detach: k * .045, rotV: dir * (.30 + .13 * k + h2 * .30), squashY: .56 + .13 * h2, restX: fx.tx, restBottom: groundY, xImp: fx.tx, tFall: 0, tSlide: 0, support: -1, chunks: []};
+    };
+    for (let k = 0; k < fx.layers; k++) bodies.push(mk(k));
+    if (bodies.length > 1 && bodies.every(b => b.dir > 0)) {
+      const t = bodies[bodies.length - 1];
+      t.dir = -1;
+      t.vx *= -1;
+      t.rotV *= -1;
+    }
+    if (bodies.length > 1 && bodies.every(b => b.dir < 0)) {
+      const t = bodies[bodies.length - 1];
+      t.dir = 1;
+      t.vx *= -1;
+      t.rotV *= -1;
+    }
+    solveCollapseRests(bodies, fx.tx, groundY, (b, v) => clamp(v, b.w / 2 + 6, g.zone.length - b.w / 2 - 6));
+    let maxImpact = 0;
+    for (const b of bodies) maxImpact = Math.max(maxImpact, b.impactAt);
+    for (const b of bodies) {
+      const cw = Math.min(b.w * .30, 120),
+        chh = Math.min(b.h * .45, 90);
+      for (let c = 0; c < 3; c++) {
+        const cwid = cw * (.8 + D_HASH(b.i + c * 17) * .4),
+          chei = chh * (.8 + D_HASH(b.i + c * 23) * .4);
+        b.chunks.push({cv: bakeChunk(b.img, b.i * 3 + c, cwid, chei), r: Math.max(7, cwid / 4.6)});
+      }
+    }
+    return fx._vcol = {bodies, g: D_COLG, baseY: groundY, maxImpact, clearAt: (fx.dur - .95) - (fx.impact + .30)}; /* clearAt in collapse-time terms */
+  }
+  function spawnVImpact(fx, b) {
+    /* crumble & splat at one layer's own landing */
+    spawnDecal(b.restX, fx.ty, Math.min(120, b.w * .36), 'glaze', 3.6, true);
+    burst(b.restX, fx.ty - 12, 9, 'drop', b.w * .5, 300, 5, '#f3a9c7');
+    burst(b.restX, fx.ty - 10, 7, 'drop', b.w * .4, 240, 4.2, '#fff3df');
+    burst(b.restX, fx.ty - 14, 8, 'crumb', b.w * .5, 230, 4);
+    if (fx.tier >= 3) burst(b.restX, fx.ty - 16, 2, 'berry', b.w * .4, 240, 4.6);
+    for (const s of [-1, 1]) for (let j = 0; j < 3; j++)
+      spawn('splat', b.restX + s * b.w * .2, fx.ty - 6, s * (130 + rnd() * 170), -(50 + rnd() * 130), 4.4 + rnd() * 2, .5 + rnd() * .3, 1150, .18, j % 2 ? '#e58bb0' : '#f3a9c7');
+    for (const ch of b.chunks)
+      spawn('chunk', b.restX + (rnd() - .5) * b.w * .35, fx.ty - b.h * b.squashY * .55, b.dir * (50 + rnd() * 130) + (rnd() - .5) * 70, -(170 + rnd() * 230), ch.r, 2.1 + rnd() * .5, 1500, .12, '', null, ch.cv);
   }
   /* Sugarcraft: ONE pulled-sugar ribbon halo — glossy amber ring with a
      gentle undulation, the real whisk riding it slowly like a charm, a few
@@ -1502,44 +1697,109 @@ export function pengyController(g) {
     }
     if (fx.kind === 'v') {
       const tierScale = .80 + .10 * tier;
-      if (!fx._geom) {
-        /* stack geometry is fixed per cast: compute once, not per frame */
-        let widths = [262, 216, 172, 136, 104].slice(0, fx.layers);
-        const layerH = k => layerHOf(k, widths[k] * tierScale) * .94;
-        let totalH = 0;
-        for (let k = 0; k < fx.layers; k++) totalH += layerH(k) * (k ? 0.86 : 1); /* layers overlap */
-        const baseY = Math.min(fx.ty - 138, 452); /* assembly base (bottom of widest layer) */
-        const avail = Math.max(190, baseY - 58);
-        if (totalH > avail) {
-          const f = avail / totalH;
-          widths = widths.map(w => w * f);
-          totalH = avail;
-        }
-        fx._geom = {
-          widths,
-          totalH,
-          baseY
-        };
+      /* era dressing (fx.tier = cast tier): IV glass cloche lifts off
+         before the drop, V clockwork arms place layers, VI living eyes,
+         VII sugar crystals construct above the target (NO hands) */
+      if (fx.tier === 7 && IMG.gate) drawAsset(IMG.gate, fx.tx, fx.ty - 330, 200, 0, .85);
+      if (fx.tier === 5) {
+        /* clockwork arms (asset): brass arms reach in from above */
+        for (const sd of [-1, 1])
+          drawAsset(IMG.clockArm, fx.tx + sd * 158, fx.ty - 248 + Math.sin(S.time * 1.4 + sd * 2) * 3, 208, sd * .12, .95, -sd, 1);
       }
-      const {
-        widths,
-        totalH,
-        baseY
-      } = fx._geom;
-      const layerH = k => layerHOf(k, widths[k] * tierScale) * .94;
+      if (fx.tier === 7) {
+        /* SUGAR CRYSTALS (pack §24): a ring of crystals orbits the
+           forming stack; as each layer descends, 3 swoop in beside /
+           beneath it and carry it down, then return to orbit. After
+           the drop they scatter into sugar motes. No hands anywhere. */
+        const G7 = vStackGeom(fx),
+          midY = G7.baseY - G7.totalH / 2;
+        const cIn = easeOut(clamp(age / .55, 0, 1));
+        const scatT = clamp((age - (fx.impact + .30)) / .55, 0, 1);
+        const NC = 7;
+        let guiding = 0;
+        const orbPos = i => {
+          const a = S.time * .85 + i * TAU / NC;
+          return {x: fx.tx + Math.cos(a) * 172, y: midY + Math.sin(a) * 56 + Math.sin(S.time * 1.8 + i * 1.7) * 4, depth: .78 + .30 * (Math.sin(a) * .5 + .5), a};
+        };
+        for (let i = 0; i < NC; i++) {
+          let {x, y, depth} = orbPos(i);
+          let rot = Math.sin(S.time * .9 + i * 2.1) * .24,
+            sc = 1;
+          if (scatT <= 0) for (let k = 0; k < fx.layers; k++) {
+            const ap = clamp((clamp(age / fx.impact, 0, 1) - k * .16) / .16, 0, 1);
+            if (ap <= 0 || ap >= 1) continue;
+            const ci = (k * 3) % NC,
+              cj = (k * 3 + 1) % NC,
+              ck = (k * 3 + 2) % NC;
+            if (i !== ci && i !== cj && i !== ck) continue;
+            const slot = i === ci ? -1 : i === cj ? 1 : 0;
+            let bot = G7.baseY;
+            for (let j = 0; j < k; j++) bot -= G7.hs[j] * .86;
+            const dropOff = (1 - easeOut(ap)) * 110,
+              lw = G7.widths[k] * G7.tierScale;
+            const gx = fx.tx + slot * (lw / 2 + 24),
+              gy = bot - G7.hs[k] * (slot === 0 ? .06 : .45) - dropOff;
+            const gg = smooth(clamp(ap / .30, 0, 1)) * smooth(clamp((1 - ap) / .18, 0, 1));
+            if (gg > 0.02) {
+              x = lerp(x, gx, gg);
+              y = lerp(y, gy, gg);
+              rot = lerp(rot, slot * .18, gg);
+              if (gg > .5) guiding++;
+            }
+          }
+          if (scatT > 0) {
+            const o0 = orbPos(i),
+              dd = easeOut(scatT) * 190;
+            x = o0.x + Math.cos(o0.a) * dd;
+            y = o0.y + Math.sin(o0.a) * .6 * dd - 14 * scatT;
+            sc *= 1 - scatT * .55;
+            rot += scatT * 2.2;
+          }
+          const al = .92 * cIn * (1 - scatT * .85);
+          if (al <= 0.01) continue;
+          const useCluster = i % 3 === 0;
+          drawAsset(useCluster ? IMG.crystalCluster : IMG.sugarCrystal, x, y, (useCluster ? 62 : 34) * depth * sc, rot, al);
+          fx._crystals = {orbit: NC, guiding, scattered: scatT > 0};
+          if (scatT > 0 && scatT < .6 && rnd() < .30)
+            spawn('spark', x + (rnd() - .5) * 22, y + (rnd() - .5) * 22, (rnd() - .5) * 36, -20 - rnd() * 26, 6 + rnd() * 5, .7, -24, 0, '', SPR.pink);
+          else if (scatT === 0 && rnd() < .05)
+            spawn('spark', x + (rnd() - .5) * 16, y + (rnd() - .5) * 16, (rnd() - .5) * 12, -14 - rnd() * 14, 5 + rnd() * 4, .8, -20, 0, '', SPR.gold);
+        }
+      }
+      if (fx.tier === 4 && age < fx.impact) {
+        /* royal dome = glass cloche (asset): covers the forming stack,
+           lifts off in the last .5s before the drop */
+        const G4 = vStackGeom(fx),
+          lift = age > fx.impact - .5 ? easeIn(clamp((age - (fx.impact - .5)) / .5, 0, 1)) * 200 : 0;
+        const clocheH = G4.totalH + 44,
+          clocheW = clocheH * IMG.cloche.naturalWidth / Math.max(1, IMG.cloche.naturalHeight);
+        drawAssetBase(IMG.cloche, fx.tx, G4.baseY + 8 - lift, clocheW, .96 * (1 - lift / 200 * .45));
+      }
+      /* whisk conduct (pack §21): a full flourish at cast, then a short
+         downward chop that releases the drop. Caster-side only. */
+      const wTier = Math.min(fx.tier, 5);
+      if (age < 1.30) drawWhiskSwing(fx, age, .10, .62, fx.x + fx.face * 24, fx.y - 60, fx.face, 80, 96 + 8 * wTier, 'v0', 'swing', age > .70 ? clamp(1 - (age - .70) / .28, 0, 1) : 1);
+      if (age > fx.impact - .42 && age < fx.impact + .20) drawWhiskSwing(fx, age, fx.impact - .42, .40, fx.x + fx.face * 24, fx.y - 60, fx.face, 74, 96 + 8 * wTier, 'v1', 'chop', age > fx.impact + .02 ? clamp(1 - (age - (fx.impact + .02)) / .16, 0, 1) : 1);
+      const {widths, totalH, baseY} = vStackGeom(fx); /* geometry shared with the collapse plan */
+      const layerH = k => layerHOf(k, widths[k] * tierScale);
       const drawStack = (cx, by, alpha, sqx, sqy, swayAmp, appearU) => {
         let y = by;
-        /* bottom layer forms first; each upper layer starts only once the one
-           below is mostly formed, sits overlapping its top edge, drawn after it */
+        /* bottom layer forms first; each upper layer starts only once
+           the one below is mostly formed. Stacking is painter's order
+           only (§18): full rounded sprites, rim step .86, no seams, no
+           contact-shadow plates. Formation sway eases to exactly 0 as
+           each layer settles — the formed stack is perfectly concentric. */
         for (let k = 0; k < fx.layers; k++) {
           const ap = appearU === undefined ? 1 : clamp((appearU - k * .16) / .16, 0, 1);
           const w = widths[k] * tierScale,
             h = layerH(k);
           if (ap > 0) {
-            const settle = wobble(Math.max(0, appearU === undefined ? 9 : appearU - k * .16 - .16) * 2.4);
+            const settle = wobble(Math.max(0, (appearU === undefined ? 9 : appearU - k * .16 - .16)) * 2.4);
             const dropOff = appearU === undefined ? 0 : (1 - easeOut(ap)) * 110;
-            const sway = Math.sin(S.time * 2.1 + k * 1.2) * swayAmp * (k + 1);
-            if (k > 0) ctx.drawImage(SPR.shadow, cx - w * .42, y - 7, w * .84, 16); /* contact shadow on layer below */
+            const sway = Math.sin(S.time * 2.1 + k * 1.2) * swayAmp * (k + 1) * (1 - ap);
+            (fx._stackX = fx._stackX || [])[k] = cx + sway;
+            fx._stackCx = cx; /* test record: drawn centre per layer */
+            (fx._layerPos = fx._layerPos || [])[k] = {x: cx + sway, y: y - dropOff - h / 2, w};
             drawLayerBase(LAYER_IMGS[k], cx + sway, y - dropOff, w, LAYER_CROP[k], alpha * ap, sqx * (1 + settle * .07), sqy * (1 - settle * .09), sway * .004);
           }
           y -= k < fx.layers - 1 ? h * .86 : h;
@@ -1551,28 +1811,34 @@ export function pengyController(g) {
         ctx.drawImage(SPR.shadow, fx.tx - widths[0] * tierScale * .6, fx.ty - 10, widths[0] * tierScale * 1.2 * (.45 + .55 * u), 26);
         const hang = u > .9 ? Math.sin((u - .9) / .1 * Math.PI) * 4 : 0; /* brief anticipation hang */
         const topY = drawStack(fx.tx, baseY - hang, 1, 1, 1, 1.6, u);
+        if (fx.tier === 6 && fx._layerPos) for (let k = 0; k < fx.layers; k++) {
+          const lp = fx._layerPos[k]; /* VI living eyes ride each layer (asset) */
+          if (lp) drawAsset(IMG.eyesSprig, lp.x, lp.y, Math.min(56, lp.w * .36), 0, .95);
+        }
         if (u > .62) {
-          /* glaze pours once the stack is formed */
+          /* glaze pours once the stack is formed: baked teardrop sprites
+             stretched along the strand (texture, not ellipses) */
           const gu = clamp((u - .62) / .20, 0, 1);
-          ctx.save();
-          ctx.fillStyle = 'rgba(246,184,208,.94)';
+          const glazeSpr = partSprite('drop', '#f6b8d0');
           for (let i = 0; i < 7; i++) {
             const fxOff = (i / 6 - .5) * widths[0] * tierScale * .86;
-            const len = totalH * (.35 + .6 * (i * 37 % 5) / 4) * easeOut(gu);
+            const len = totalH * (.35 + .6 * ((i * 37) % 5) / 4) * easeOut(gu);
+            if (len < 6) continue;
             const x = fx.tx + fxOff,
-              y0 = baseY - totalH + 8;
-            ctx.beginPath();
-            ctx.ellipse(x, y0 + len / 2, 4.6, len / 2, 0, 0, TAU);
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(x, y0 + len, 5.6, 0, TAU);
-            ctx.fill();
+              y0 = baseY - totalH + 8,
+              a = len / 56,
+              b = .24;
+            ctx.setTransform(0, a, -b, 0, x, y0 + len / 2); /* rotate +90deg: teardrop tip points down the strand */
+            ctx.globalAlpha = .94;
+            ctx.drawImage(glazeSpr, -28, -20);
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.globalAlpha = 1;
+            softAt(SPR.pink, x, y0 + len, 6.5, .85);
           }
-          ctx.restore();
           softAt(SPR.pink, fx.tx, topY, 96, .38);
         }
         if (u > .74) {
-          /* berries drop in with tiny bounce, pearls ring */
+          /* berries drop in with tiny bounce, pearls ring (assets) */
           const n = 5 + tier;
           for (let i = 0; i < n; i++) {
             const bu = clamp((u - .74 - i * .014) / .12, 0, 1);
@@ -1585,43 +1851,95 @@ export function pengyController(g) {
           }
           for (let i = 0; i < 9; i++) {
             const a = i / 9 * TAU + S.time * .5;
-            ctx.fillStyle = '#fff7fb';
-            ctx.beginPath();
-            ctx.arc(fx.tx + Math.cos(a) * widths[fx.layers - 1] * tierScale * .52, topY + 12 + Math.sin(a) * 8, 3.6, 0, TAU);
-            ctx.fill();
+            drawAsset(IMG.pearl, fx.tx + Math.cos(a) * widths[fx.layers - 1] * tierScale * .52, topY + 12 + Math.sin(a) * 8, 9.5, 0, .95);
           }
           if (u > .86) {
-            const gu = (u - .86) / .14; /* gleam sweep */
+            const gu = (u - .86) / .14; /* gleam sweep = soft glow sprite, no hard rect */
             softAt(SPR.gold, fx.tx, baseY - totalH * .55, 150, Math.sin(gu * Math.PI) * .5);
             ctx.save();
-            ctx.globalAlpha = Math.sin(gu * Math.PI) * .55;
-            ctx.fillStyle = '#fff';
+            ctx.globalAlpha = Math.sin(gu * Math.PI) * .5;
             ctx.translate(lerp(fx.tx - widths[0] * .4, fx.tx + widths[0] * .4, gu), baseY - totalH * .55);
             ctx.rotate(.5);
-            ctx.fillRect(-5, -totalH * .62, 10, totalH * 1.24);
+            ctx.drawImage(SPR.cream, -9, -totalH * .62, 18, totalH * 1.24);
             ctx.restore();
           }
         }
-      } else {
-        /* intact drop: accelerating fall from assembly height, deep squash */
+      } else if (age < fx.impact + .30) {
+        /* intact drop: accelerating fall, deep squash — the stack stays
+           WHOLE until ground contact */
         const du = age - fx.impact,
           fall = clamp(du / .30, 0, 1);
         const by = lerp(baseY, fx.ty + 4, easeIn(fall));
         const sq = fall >= 1 ? wobble((du - .30) * 1.25) : 0;
         const stretch = fall < 1 ? 1 + fall * .10 : 1 - sq * .22;
-        const alpha = du > 1.05 ? clamp(1 - (du - 1.05) / .45, 0, 1) : 1;
-        if (alpha > 0) {
-          const topY = drawStack(fx.tx, by, alpha, 1 + sq * .17, stretch, fall < 1 ? .7 : 0, undefined);
-          drawAsset(IMG.strawberry, fx.tx, topY - 12, 42, Math.sin(age * 5) * .1, alpha);
-          if (fall >= 1) {
-            ctx.save();
-            ctx.globalAlpha = alpha * .8;
-            ctx.fillStyle = '#f3a9c7';
-            ctx.beginPath();
-            ctx.ellipse(fx.tx, fx.ty - 2, widths[0] * tierScale * (.52 + clamp(du - .3, 0, .7) * .62), 12, 0, 0, TAU);
-            ctx.fill();
-            ctx.restore();
+        const topY = drawStack(fx.tx, by, 1, 1 + sq * .17, stretch, fall < 1 ? .7 : 0, undefined);
+        if (fx.tier === 6 && fx._layerPos) for (let k = 0; k < fx.layers; k++) {
+          const lp = fx._layerPos[k];
+          if (lp) drawAsset(IMG.eyesSprig, lp.x, lp.y, Math.min(56, lp.w * .36), 0, .95);
+        }
+        drawAsset(IMG.strawberry, fx.tx, topY - 12, 42, Math.sin(age * 5) * .1, 1);
+        if (fall >= 1) {
+          const swI = widths[0] * tierScale * (1.04 + clamp(du - .3, 0, .7) * 1.24); /* impact splash = baked splat */
+          ctx.save();
+          ctx.globalAlpha = .85;
+          ctx.translate(fx.tx, fx.ty - 2);
+          ctx.scale(1, .30);
+          ctx.drawImage(SPLATS.glaze[0], -swI / 2, -swI / 2, swI, swI);
+          ctx.restore();
+        }
+      } else {
+        /* COLLAPSE (pack §§19–20): at ground contact the stack bursts
+           apart with the shared collapse physics (fx._vcol) — every
+           layer a falling body: outward burst scaled by height, spin,
+           soft squash landing, sprite chunks + glaze splats, remains
+           crumble-clear into the ground line */
+        const plan = buildVCollapse(fx),
+          ct = age - (fx.impact + .30);
+        const clearU = clamp((ct - plan.clearAt) / .9, 0, 1);
+        if (ct < .35) {
+          const swC = widths[0] * tierScale * 2.28;
+          ctx.save();
+          ctx.globalAlpha = .85 * (1 - ct / .35);
+          ctx.translate(fx.tx, fx.ty - 2);
+          ctx.scale(1, .30);
+          ctx.drawImage(SPLATS.glaze[1], -swC / 2, -swC / 2, swC, swC);
+          ctx.restore();
+        }
+        let topSt = null;
+        for (const b of plan.bodies) {
+          /* painter's order: bottom layer first */
+          const st = colBodyState(b, ct, fx.tx, plan.g);
+          let sx = st.sx,
+            sy = st.sy,
+            rot = st.rot;
+          if (st.pre) {
+            /* not yet detached: stacked, trembling as the shock climbs */
+            const tr = clamp((st.lt + .12) / .12, 0, 1);
+            st.x += Math.sin(S.time * 46 + b.i * 3.1) * 1.3 * tr;
+            rot = Math.sin(S.time * 40 + b.i * 2.3) * .012 * tr;
+          } else if (st.air) {
+            const fd = b.restBottom - b.y0;
+            if (fd > 24) {
+              const pr = clamp((st.yB - b.y0) / fd, 0, 1); /* ground shadow grows as it nears the floor */
+              ctx.save();
+              ctx.globalAlpha = .10 + .26 * pr;
+              const sw = b.w * .8 * (.4 + .6 * pr);
+              ctx.drawImage(SPR.shadow, st.x - sw / 2, fx.ty - 4, sw, 15);
+              ctx.restore();
+            }
           }
+          if (clearU > 0) {
+            sy *= 1 - clearU * .92;
+            sx *= 1 + clearU * .18;
+          } /* crumble-clear: flattens into the ground line */
+          (fx._vcolDraw = fx._vcolDraw || [])[b.i] = {x: st.x, bottom: st.yB};
+          drawLayerBase(b.img, st.x, st.yB, b.w, 1, 1, sx, Math.max(.03, sy), rot);
+          if (b.i === plan.bodies.length - 1) topSt = {st, b, sy};
+        }
+        if (topSt) {
+          const {st, b} = topSt; /* strawberry topper rides the top layer down, then tumbles off beside it */
+          if (st.pre || st.air) drawAsset(IMG.strawberry, st.x, st.yB - b.h * st.sy - 12, 42, Math.sin(age * 5) * .1, 1);
+          else drawAsset(IMG.strawberry, b.restX + b.w * .34, b.restBottom - b.h * b.squashY * .35, 42, .55, Math.max(.1, 1 - clearU * .9));
         }
       }
       return;

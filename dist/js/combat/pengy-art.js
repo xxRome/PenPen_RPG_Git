@@ -272,7 +272,7 @@ export function materials() {
   /* real pastry sprites (generated, keyed to alpha); blit-only in the loop */
   const MACARONS = [IMG.macaron, IMG.macaronPistachio, IMG.macaronLemon];
   const BERRIES = [IMG.strawberry, IMG.raspberry, IMG.blueberry];
-  const LAYER_IMGS = [IMG.layerWide, IMG.layerMid, IMG.layerNarrow, IMG.layerNarrow, IMG.layerNarrow];
+  const LAYER_IMGS = [IMG.layerWide, IMG.layerMid, IMG.layerNarrow, IMG.layerNarrow, IMG.layerNarrow, IMG.layerNarrow, IMG.layerNarrow, IMG.layerNarrow, IMG.layerNarrow]; /* narrow repeats for V/D layers 4+ (pack §18) */
   const band = () => {
     if (!IMG.scenery.naturalWidth) return null;
     return cached.bandImage ??= bake(1280, 720, c => {
@@ -309,6 +309,7 @@ export function materials() {
     MACARONS,
     BERRIES,
     LAYER_IMGS,
-    band
+    band,
+    bake
   };
 }
