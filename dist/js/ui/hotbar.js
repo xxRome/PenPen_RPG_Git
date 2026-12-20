@@ -119,7 +119,7 @@ export class Hotbar{
     for(const counter of this.combo)if(counter.textContent!==comboText)counter.textContent=comboText
     // v37.2: combo/step text stays top-left; the cooldown number is a
     // separate centred element (see em.cd in style.css).
-    const motion=s.level<10?'Lv. 10':s.id===2?(g.voidstep.step===1?2:1)+'/2':s.id===5&&g.kit.gliding?g.kit.stage('C')+'/3':''
+    const motion=s.level<10?'Lv. 10':s.id===2?(g.voidstep.step>0&&g.voidstep.step<g.voidstep.maxSteps?g.voidstep.step+1:1)+'/'+g.voidstep.maxSteps:s.id===5&&g.kit.gliding?g.kit.stage('C')+'/3':''
     const motionCD=s.level>=10&&s.motionCD>0?String(Math.ceil(s.motionCD)):''
     for(const b of this.mobility){
       const counter=b.querySelector('em:not(.cd)'),cdEl=b.querySelector('em.cd')

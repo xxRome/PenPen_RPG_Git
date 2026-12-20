@@ -449,6 +449,7 @@ export class Adventure {
       const slot=p.pendingSkill;p.pendingSkill=null;special(this,slot,true)
       if(p.attack>0)return
     }
+    if(this.s.id===2&&input.mobilityHeld)this.voidstep.holdAdvance(input) // v37.6: holding C advances the Voidstep chain (paced .15s/step inside the controller; fresh presses stay unpaced)
     if(this.s.id===1){
       if(p.attack<=1e-6){
         if(input.barrage)special(this,1,true)

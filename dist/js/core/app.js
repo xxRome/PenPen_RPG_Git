@@ -291,7 +291,7 @@ function pressSkill(slot,source,key){
 }
 function clearInputs(){
   g?.kit?.release?.()
-  held.barrage=false;held.chaos=false;held.acousticMT1=false;held.acousticST=false;held.heldSlot=null
+  held.barrage=false;held.chaos=false;held.acousticMT1=false;held.acousticST=false;held.heldSlot=null;held.mobilityHeld=false
   keys.clear();pointers.clear();skillHolds.clear()
   for(const b of buttons){held[b.dataset.action]=false;b.classList.remove('held')}
 }
@@ -300,6 +300,7 @@ function refresh(){
   const active=new Set([...keys.values(),...pointers.values()])
   held.barrage=active.has('barrage');held.chaos=active.has('chaos');held.acousticMT1=active.has('acousticMT1');held.acousticST=active.has('acousticST')
   held.heldSlot=null;for(const v of skillHolds.values())held.heldSlot=v // most recently pressed held combo slot wins
+  held.mobilityHeld=active.has('mobility') // v37.6: game.js move() reads this to advance Kujipen's Voidstep chain while C is held
   if([0,1].includes(g.s.id)&&!held.barrage||g.s.id===5&&!held.acousticMT1||g.s.id===6&&!active.has('mobility'))g.kit?.release?.()
   if(active.has('left')||active.has('right')||active.has('down'))g.cancelHome()
   if(active.has('interact')&&!held.interact){

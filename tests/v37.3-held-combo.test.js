@@ -82,10 +82,12 @@ test('Penman palette covers the full shared ladder (Lv150 freeze regression)', (
   assert.ok(rows > visualTier(150), `palette rows ${rows} must cover visualTier 6`)
 })
 
-test('Voidstep paint clamps its 3 visual tiers (Lv50+ freeze regression)', () => {
+test('Voidstep paint maps its tiers onto 3 visual stages (Lv50+ freeze regression)', () => {
   assert.equal(voidTier(150), 5) // mechanical tiers run 0..5 on the shared ladder
   const src = readFileSync(new URL('../dist/js/combat/voidstep.js', import.meta.url), 'utf8')
-  assert.ok(src.includes('Math.min(f.i,2)'), 'paint must clamp f.i before indexing the 3-entry w/edge tables')
+  // v37.6: stages pair up [0,0,1,1,2,2]; floor(i/2) keeps vi in 0..2 for every
+  // tier, so the 3-entry w/edge tables can never be read out of range.
+  assert.ok(src.includes('Math.floor(f.i/2)'), 'paint must bound its visual stage before indexing the 3-entry w/edge tables')
 })
 
 test('Kujipen area palette covers drawUL\u2019s t.i+2 indexing (Lv150 freeze regression)', () => {

@@ -1,0 +1,93 @@
+// v37.6 (Kujipen pack batch 2): C Voidstep becomes the 5-step chain —
+// steps 1/2/3/4/5/5 across tiers II–VII, .6s window, .5s CD at chain end,
+// capsule hit test with an exact 10px rear bleed, diagonal rise/dive steps,
+// and hold-C advancement paced at .15s/step.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Adventure} from '../dist/js/core/game.js'
+
+function arena(level, mobXs = []) {
+  const g = new Adventure(null, () => {}, () => .99)
+  g.ensureLevel(level); g.select(2)
+  const src = g.enemies[0]
+  g.map = {...g.map, platforms: [], solids: [], coins: [], stamps: [], chests: []}
+  Object.assign(g.player, {x: 2400, y: 0, dir: 1, immune: 1e6, attack: 0, grounded: true, vy: 0})
+  g.enemies = mobXs.map(x => ({...src, id: 999, x, y: 0, base: 0, w: 74, hp: 1e13, max: 1e13, speed: 0, stun: 0, bound: 0, confused: 0, cool: 1e6}))
+  g.patrol = () => {}
+  g.s.mp = 1e9
+  return g
+}
+const frames = (g, seconds, input = {}) => { for (let i = 0; i < seconds * 120; i++) g.step(1 / 120, input) }
+
+test('chain length follows the ladder prefix: 1/2/3/4/5/5 steps at Lv10/20/50/80/100/150', () => {
+  const rows = [[10, 1], [20, 2], [50, 3], [80, 4], [100, 5], [150, 5]]
+  for (const [level, want] of rows) assert.equal(arena(level).voidstep.maxSteps, want, `Lv${level}`)
+})
+
+test('Tier IV runs exactly steps 1-3; the 4th press is refused, then the .5s CD releases', () => {
+  const g = arena(50)
+  g.player.x = 1200 // room to blink forward; at the arena wall a fresh cast is a refused zero-travel blink
+  assert.equal(g.mobility(), true); assert.equal(g.mobility(), true); assert.equal(g.mobility(), true)
+  assert.equal(g.voidstep.step, 3)
+  assert.equal(g.mobility(), false, 'chain is complete — no 4th step at tier IV')
+  frames(g, .6)
+  assert.equal(g.voidstep.step, 0)
+  assert.equal(g.mobility(), true, 'CD over — a fresh chain starts')
+})
+
+test('window lapse at .6s ends the chain and starts the .5s CD at the lapse', () => {
+  const g = arena(100)
+  assert.equal(g.mobility(), true)
+  frames(g, .7)
+  assert.equal(g.voidstep.step, 0, 'chain lapsed')
+  assert.equal(g.mobility(), false, 'still on the post-lapse CD')
+  frames(g, .45)
+  assert.equal(g.mobility(), true, 'CD (lapse + .5s) has passed')
+})
+
+test('rear bleed is exactly 10px: a mob 8px behind is hit, one 28px behind is not', () => {
+  const behind8 = arena(20, [2392])
+  assert.equal(behind8.mobility(), true)
+  assert.ok(behind8.enemies[0].hp < 1e13, 'mob 8px behind the start is inside the bleed')
+  const behind28 = arena(20, [2372])
+  assert.equal(behind28.mobility(), true)
+  assert.equal(behind28.enemies[0].hp, 1e13, 'mob 28px behind is outside the bleed — the cap does not leak')
+  const ahead = arena(20, [2500])
+  assert.equal(ahead.mobility(), true)
+  assert.ok(ahead.enemies[0].hp < 1e13, 'mob ahead in the corridor is hit')
+})
+
+test('steps 3/4/5: rise, dive to the floor, finisher — with the table distances', () => {
+  const g = arena(100)
+  g.player.dir = -1
+  assert.equal(g.mobility(), true); assert.equal(g.player.x, 2100) // step 1: 300
+  assert.equal(g.mobility(), true); assert.equal(g.player.x, 1770) // step 2: 330
+  assert.equal(g.mobility(), true) // step 3: 300 across, rise 64 + 4*4 = 80 at tier VI
+  assert.equal(g.player.x, 1470); assert.equal(g.player.y, -80)
+  assert.equal(g.player.grounded, false); assert.equal(g.player.vy, 0)
+  assert.equal(g.mobility(), true) // step 4: 330 across, dives back to the floor
+  assert.equal(g.player.x, 1140); assert.equal(g.player.y, 0); assert.equal(g.player.grounded, true)
+  assert.equal(g.mobility(), true) // step 5 finisher: 330 * 1.15 = 380
+  assert.equal(g.player.x, 760); assert.equal(g.voidstep.step, 5)
+  assert.equal(g.mobility(), false, 'chain complete')
+})
+
+test('holding C advances the chain paced at .15s/step, never faster', () => {
+  const g = arena(100)
+  g.player.dir = -1 // the full Lv100 chain travels 1,640px; blink left so the wall never truncates it
+  assert.equal(g.mobility(), true)
+  frames(g, .1, {mobilityHeld: true})
+  assert.equal(g.voidstep.step, 1, 'no advance before the .15s pace')
+  frames(g, .2, {mobilityHeld: true})
+  assert.ok(g.voidstep.step >= 2, 'advanced once the pace elapsed')
+  let peak = g.voidstep.step
+  for (let i = 0; i < 120; i++) { g.step(1 / 120, {mobilityHeld: true}); peak = Math.max(peak, g.voidstep.step) }
+  assert.equal(peak, 5, 'held C walks the whole chain to the finisher')
+})
+
+test('a zero-travel blink into a wall is refused', () => {
+  const g = arena(100)
+  Object.assign(g.player, {x: 36, dir: -1})
+  assert.equal(g.mobility(), false)
+  assert.equal(g.voidstep.step, 0)
+})

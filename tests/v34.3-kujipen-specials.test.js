@@ -35,16 +35,21 @@ test('Void Reaver haste clamp, aerial return, wall safety, recovery cancel and u
  const wall=arena();wall.map.solids=[{x:1550,y:-100,w:50,h:100}];wall.enemies[0].x=1620;wall.special(0);assert.ok(wall.phantom.active.x<1550);assert.ok(!wall.phantom.active.targets.some(t=>t.m===wall.enemies[0]));tick(wall,1);close(wall.player.x,1500)
  for(const level of [1,9,10]){const n=arena(level);if(level===10)n.s.mp=6;n.special(0);assert.equal(n.phantom.active,null)}
 })
-test('Voidstep tiers, two independently directed blinks, one hit per target, fixed cooldown and no extra lock',()=>{
+test('Voidstep tiers, chain steps with independent directions, one hit per target, fixed cooldown and no extra lock',()=>{
+ // v37.6: the 2-blink/2s-window Voidstep became the 5-step chain (.6s window).
  for(const level of [10,59,60,99,100,150,200])for(const dir of [-1,1]){
-  const g=arena(level,dir),t=VOIDSTEP_TIERS.findLast(t=>level>=t[0]),i=VOIDSTEP_TIERS.indexOf(t),seen=trace(g),power=spell(g.s,6).power*[.45,.51,.60,.675,.75,.83][i],mp=g.s.mp
-  assert.equal(g.mobility(),true);close(g.player.x,1500+dir*t[1]);assert.equal(g.voidstep.step,1);assert.equal(g.s.motionCD,0);assert.equal(g.player.attack,0);assert.equal(g.s.mp,mp-8);assert.equal(seen.size,[4,5,6,7,8,9][i]);for(const hits of seen.values()){assert.equal(hits.length,1);close(hits[0].amount,power)}
-  tick(g,.1);assert.equal(g.mobility({left:dir>0,right:dir<0}),true);close(g.player.x,1500+dir*(t[1]-t[2]));assert.equal(g.voidstep.step,2);close(g.s.motionCD,.5);assert.equal(g.s.mp,mp-16);assert.equal(g.mobility(),false);assert.equal(new Set(labels(g).map(f=>f.anchor.order)).size,2)
-  assert.ok([...seen.values()].flat().some(h=>Math.abs(h.amount-power*1.15)<1e-8));tick(g,.51);assert.equal(g.voidstep.step,0);assert.equal(g.mobility(),true)
+  const g=arena(level,dir),t=VOIDSTEP_TIERS.findLast(t=>level>=t[0]),i=VOIDSTEP_TIERS.indexOf(t),seen=trace(g),power=spell(g.s,6).power*[.45,.51,.60,.675,.75,.83][i],mp=g.s.mp,max=Math.min(5,1+i)
+  assert.equal(g.mobility(),true);close(g.player.x,1500+dir*t[1]);assert.equal(g.voidstep.step,1);assert.equal(g.player.attack,0);assert.equal(g.s.mp,mp-8);assert.equal(seen.size,[4,5,6,7,8,9][i]);for(const hits of seen.values()){assert.equal(hits.length,1);close(hits[0].amount,power)}
+  if(max===1){close(g.s.motionCD,.5);assert.equal(g.mobility(),false);tick(g,.51);assert.equal(g.voidstep.step,0);assert.equal(g.mobility(),true);continue}
+  assert.equal(g.s.motionCD,0)
+  tick(g,.1);assert.equal(g.mobility({left:dir>0,right:dir<0}),true);close(g.player.x,1500+dir*(t[1]-t[2]));assert.equal(g.voidstep.step,2);assert.equal(g.s.mp,mp-16)
+  assert.ok([...seen.values()].flat().some(h=>Math.abs(h.amount-power*1.15)<1e-8))
  }
+ // Lv20: the 2-step chain ends on the second blink — fixed .5s cooldown, then it releases.
+ const g=arena(20);g.mobility();g.mobility({left:true});assert.equal(g.voidstep.step,2);close(g.s.motionCD,.5);assert.equal(g.s.mp,10000-16);assert.equal(g.mobility(),false);assert.equal(new Set(labels(g).map(f=>f.anchor.order)).size,2);tick(g,.51);assert.equal(g.voidstep.step,0);assert.equal(g.mobility(),true)
 })
 test('Voidstep expiration, low MP, bounds, walls, aerial momentum and basic recovery safety',()=>{
- const g=arena(100);g.mobility();tick(g,2.01);assert.equal(g.voidstep.step,0);assert.ok(g.s.motionCD>0);assert.equal(g.mobility(),false);tick(g,.51);assert.equal(g.mobility(),true)
+ const g=arena(100);g.mobility();tick(g,.61);assert.equal(g.voidstep.step,0);assert.ok(g.s.motionCD>0);assert.equal(g.mobility(),false);tick(g,.51);assert.equal(g.mobility(),true) // v37.6: the chain window is the standard .6s (was a bespoke 2s)
  const air=arena(100,1,0,1e15,-312);Object.assign(air.player,{grounded:false,vy:-250,jumps:1});assert.equal(air.mobility(),true);close(air.player.y,-312);assert.equal(air.player.vy,-250);assert.equal(air.player.jumps,1)
  const wall=arena();wall.map.solids=[{x:1560,y:-100,w:30,h:100}];assert.equal(wall.mobility(),true);assert.ok(wall.player.x<1560)
  const bound=arena();bound.player.x=bound.zone.length-52;assert.equal(bound.mobility(),false);bound.player.dir=-1;assert.equal(bound.mobility(),true)
@@ -73,5 +78,5 @@ test('Chaos hold, expiry, dead-target line completion, no retargeting until a ne
  const lock=arena(19);lock.special(1);assert.equal(lock.chaosExecution.active,null)
 })
 test('new skill panels use Roman names, all combo rows and real coefficients; legacy damage animation untouched',()=>{
- const g=arena();const html=skillsPanel(g,defaults);assert.match(html,/Void Reaver VI/);assert.match(html,/Chaos Execution V/);assert.match(html,/Voidstep VII/);assert.equal(html.split('class="comboStep"').length-1,10);assert.match(html,/0\.5s/);for(const c of spell(g.s,1).comboSteps)assert.ok(html.includes(c.percent.toFixed(1)+'%</dd>'))
+ const g=arena();const html=skillsPanel(g,defaults);assert.match(html,/Void Reaver VI/);assert.match(html,/Chaos Execution V/);assert.match(html,/Voidstep VII/);assert.equal(html.split('class="comboStep"').length-1,13); // Z 4 + V 4 + Voidstep chain 5 (v37.6; was 2)assert.match(html,/0\.5s/);for(const c of spell(g.s,1).comboSteps)assert.ok(html.includes(c.percent.toFixed(1)+'%</dd>'))
 })
