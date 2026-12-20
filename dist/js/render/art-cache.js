@@ -25,7 +25,6 @@ export function sharedAssets(){
     ['sf-bg', 'assets/skills/kujipen/starfall-bg-lagoon-nebula.webp'],
     ['sf-tail', 'assets/skills/kujipen/xdeb-comettail.webp'],
     ...[['burst', 'star-burst'], ['fire', 'nebula-fireball'], ['star', 'collapse-star'], ['ring', 'shockwave-ring'], ['sing', 'singularity'], ['ember', 'ember-mote']].map(([k, f])=>[`mt2-${k}`, `assets/skills/kujipen/mt2-${f}.webp`]),
-    ...[1, 2, 3, 4].map(t=>[`mt2-trail-${t}`, `assets/skills/kujipen/mt2-trail-t${t}.webp`]),
     ...['stone', 'rock', 'boulder', 'asteroid', 'comet'].flatMap(k=>[0, 1].map(v=>[`xdeb-${k}-${v}`, `assets/skills/kujipen/xdeb-${k}-${v}.webp`])),
     ['tuna',artPath.equipment('tuna')],
     ...['top','bottom','hat',...Array.from({length:9},(_,i)=>'w'+i)].map(k=>['gear-'+k,artPath.equipment(k)]),
