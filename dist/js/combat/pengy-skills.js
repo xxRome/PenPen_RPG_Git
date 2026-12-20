@@ -1144,44 +1144,34 @@ export function pengyController(g) {
       rx = 86 * grow,
       ry = 25 * grow;
     if (!front) softAt(SPR.gold, cx, cy, 72 * grow, .10 * env);
-    const a0 = front ? 0 : Math.PI,
-      a1 = front ? Math.PI : TAU,
-      N = 14;
-    const path = dy => {
-      ctx.beginPath();
-      for (let k = 0; k <= N; k++) {
-        const a = a0 + (a1 - a0) * k / N;
-        const wob = 1 + .028 * Math.sin(a * 3 - S.time * 1.25);
-        const x = cx + Math.cos(a) * rx * wob,
-          y = cy + dy + Math.sin(a) * ry * wob;
-        k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-      }
-    };
+    /* pulled-sugar ring (asset, pack §§24/27): a real elliptical sugar
+       ring drawn in two clipped halves — back half behind Pengy, front
+       half over her feet. The regenerated asset is natively a flat
+       ellipse (band ~7% of diameter), so ringSy lands ~0.99 — near 1:1,
+       no donut squash. The old stroked ellipse paths are gone. */
+    const ringW = rx * 2 * 1.10,
+      ringNatH = ringW * IMG.sugarHalo.naturalHeight / Math.max(1, IMG.sugarHalo.naturalWidth);
+    const ringSy = (ry * 2 * .85) / Math.max(1, ringNatH);
     ctx.save();
-    ctx.lineCap = 'round';
-    ctx.globalAlpha = .30 * env;
-    ctx.strokeStyle = '#e89a4e';
-    ctx.lineWidth = 7;
-    path(0);
-    ctx.stroke(); /* translucent sugar body */
-    ctx.globalAlpha = .78 * env;
-    ctx.strokeStyle = '#f0aa5f';
-    ctx.lineWidth = 3.6;
-    path(0);
-    ctx.stroke(); /* glossy amber core */
-    ctx.globalAlpha = .75 * env;
-    ctx.strokeStyle = '#fff3df';
-    ctx.lineWidth = 1.3;
-    path(-1.6);
-    ctx.stroke(); /* cream highlight */
-    if (S.tier >= 3) {
-      ctx.globalAlpha = .45 * env;
-      ctx.strokeStyle = '#ffd76a';
-      ctx.lineWidth = 1;
-      path(2.2);
-      ctx.stroke();
-    } /* gold trim, higher tiers */
+    ctx.beginPath();
+    if (front) ctx.rect(cx - ringW / 2 - 10, cy, ringW + 20, ry + 22);
+    else ctx.rect(cx - ringW / 2 - 10, cy - ry - 22, ringW + 20, ry + 22);
+    ctx.clip();
+    drawAsset(IMG.sugarHalo, cx, cy, ringW, 0, .94 * env, 1, ringSy);
     ctx.restore();
+    if (S.tier === 5) {
+      /* V clockwork: small brass gears riding the ring (assets) */
+      for (let gi = 0; gi < 6; gi++) {
+        const ga = S.time * .8 + gi * TAU / 6;
+        if ((Math.sin(ga) >= 0) !== front) continue;
+        drawAsset(IMG.gear, cx + Math.cos(ga) * rx * 1.08, cy + Math.sin(ga) * ry * 1.08, 17, S.time * 1.6, .8 * env);
+      }
+    }
+    if (S.tier === 6 && !front) drawAsset(IMG.eyesSprig, cx - rx * .3 + 5, cy - 10, 27, 0, .9 * env); /* VI living sprig eyes on the ring */
+    if (S.tier === 7) {
+      softAt(SPR.pink, cx, cy - 16, 120 * grow, .20 * env); /* VII spirit mantle glow */
+      if (IMG.gate) drawAsset(IMG.gate, cx, p.y - 216, 120, 0, .55 * env); /* VII: mantle descends from a mini sovereign gate */
+    }
     /* whisk charm: slow circuit, upright-ish, depth-scaled */
     const a = S.time * .55,
       frontSide = Math.sin(a) >= 0;
@@ -1198,6 +1188,7 @@ export function pengyController(g) {
       const pulse = .5 + .5 * Math.sin(S.time * 1.7 + i * 2.4);
       softAt(SPR.gold, cx + Math.cos(a) * (rx + 7), cy + Math.sin(a) * (ry + 5) - 8, 4.5 + 2 * pulse, .30 * env * pulse);
     }
+    if (S.tier === 4 && front) drawAsset(IMG.crown, cx + rx * .62, cy - 18, 34, 0, .9 * env); /* IV crown charm beside the whisk */
   }
   function drawPlayer(fallback) {
     const p = S.player;
@@ -1211,27 +1202,20 @@ export function pengyController(g) {
       ctx.restore();
     }
     if (buffSOn()) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(246,184,208,.7)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y - 52, 64, 21, Math.sin(S.time * 2.2) * .14, 0, TAU);
-      ctx.stroke();
+      /* pearl orbit: real pearl assets carry the orbit — the stroked
+         ellipse path is gone (pack §24) */
+      const tiltO = Math.sin(S.time * 2.2) * .14,
+        cosT = Math.cos(tiltO),
+        sinT = Math.sin(tiltO);
       for (let i = 0; i < 7; i++) {
         const a = S.time * 2.6 + i * TAU / 7;
-        const x = p.x + Math.cos(a) * 64,
-          y = p.y - 52 + Math.sin(a) * 21 + Math.sin(S.time * 4 + i) * 2;
+        const ex = Math.cos(a) * 64,
+          ey = Math.sin(a) * 21;
+        const x = p.x + ex * cosT - ey * sinT,
+          y = p.y - 52 + ex * sinT + ey * cosT + Math.sin(S.time * 4 + i) * 2;
         const depth = .75 + .35 * Math.sin(a);
-        ctx.fillStyle = '#fff7fb';
-        ctx.beginPath();
-        ctx.arc(x, y, 4.4 * depth, 0, TAU);
-        ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,.9)';
-        ctx.beginPath();
-        ctx.arc(x - 1.4, y - 1.4, 1.5 * depth, 0, TAU);
-        ctx.fill();
+        drawAsset(IMG.pearl, x, y, 10.5 * depth, 0, .96);
       }
-      ctx.restore();
     }
     if (buffAOn()) drawSugarHalo(false);
     const sq = p.squash,
@@ -1258,26 +1242,22 @@ export function pengyController(g) {
     ctx.restore();
     if (buffAOn()) drawSugarHalo(true);
     if (buffSOn()) {
-      /* pearl crown, gentle bob */
+      /* royal icing crown (asset); era accents are assets too */
       ctx.save();
       ctx.translate(p.x, p.y - 128 + Math.sin(S.time * 2.6) * 2.4);
-      ctx.strokeStyle = '#ffd76a';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(0, 8, 30, Math.PI * 1.08, Math.PI * 1.92);
-      ctx.stroke();
-      for (let i = 0; i < 5; i++) {
-        const a = Math.PI * (1.12 + i * .19),
-          x = Math.cos(a) * 30,
-          y = 8 + Math.sin(a) * 30;
-        ctx.fillStyle = '#fff7fb';
-        ctx.beginPath();
-        ctx.arc(x, y, i === 2 ? 6 : 4.6, 0, TAU);
-        ctx.fill();
-        ctx.fillStyle = '#f3a9c7';
-        ctx.beginPath();
-        ctx.arc(x, y - 8, 2.6, 0, TAU);
-        ctx.fill();
+      if (S.tier === 7 && IMG.gate) drawAsset(IMG.gate, 0, -64, 96, 0, .6); /* VII: crown descends from a mini sovereign gate */
+      if (S.tier === 6) drawAsset(IMG.vine, 0, -40, 46, 1.25, .8); /* VI living vine draped over the crown */
+      drawAsset(IMG.crown, 0, -16, 80, 0, .98);
+      if (S.tier === 4) {
+        /* IV berry jewels */
+        drawAsset(IMG.strawberry, 0, -56, 17, 0, 1);
+        drawAsset(IMG.blueberry, -21, -44, 13, .4, 1);
+        drawAsset(IMG.blueberry, 21, -44, 13, -.4, 1);
+      }
+      if (S.tier === 5) {
+        /* V brass gear accents */
+        drawAsset(IMG.gear, -25, -38, 17, S.time * 1.5, .95);
+        drawAsset(IMG.gear, 25, -38, 17, -S.time * 1.5, .95);
       }
       ctx.restore();
     }
@@ -1297,29 +1277,27 @@ export function pengyController(g) {
         h = d.h * (1 - sq),
         w = d.w * (1 + sq);
       if (S.time < d.markUntil) {
-        /* Sugarcoat: glossy icing sheen + drips */
+        /* Sugarcoat: glossy icing sheen + piped-cream segments along
+           the top + baked droplet sprites (pack §24) */
         ctx.drawImage(SHEEN, d.x - w / 2, d.y - h, w, h);
-        ctx.fillStyle = 'rgba(246,184,208,.9)';
-        ctx.fillRect(d.x - w / 2, d.y - h, w, 7);
+        for (let i = 0; i < 3; i++) drawAsset(IMG.creamSeg, d.x - w / 2 + (i + .5) * w / 3, d.y - h + 4, w / 3 + 8, 0, .92);
+        const dripSpr = partSprite('drop', '#f6b8d0');
         for (let i = 0; i < 4; i++) {
           const x = d.x - w / 2 + 8 + i * (w - 16) / 3;
-          const dl = 9 + i % 2 * 7 + Math.sin(S.time * 2.6 + i * 1.7 + d.id) * 2.6; /* glaze slowly dripping */
-          ctx.beginPath();
-          ctx.ellipse(x, d.y - h + 4 + dl / 2, 4, dl / 2 + 3, 0, 0, TAU);
-          ctx.fill();
+          const dl = 9 + (i % 2) * 7 + Math.sin(S.time * 2.6 + i * 1.7 + d.id) * 2.6; /* glaze slowly dripping */
+          const a2 = (dl + 6) / 56;
+          transform(0, a2, -.30, 0, x, d.y - h + 4 + dl / 2);
+          ctx.drawImage(dripSpr, -28, -20);
+          transform(1, 0, 0, 1, 0, 0);
           const fall = (S.time * .55 + i * .27 + d.id * .13) % 1;
           if (fall < .8) {
             ctx.globalAlpha = .85 * (1 - fall / .8);
-            ctx.beginPath();
-            ctx.ellipse(x, d.y - h + 10 + fall * fall * (h - 24), 3, 4.6, 0, 0, TAU);
-            ctx.fill();
+            transform(0, .42, -.30, 0, x, d.y - h + 12 + fall * fall * (h - 24));
+            ctx.drawImage(dripSpr, -28, -20);
+            transform(1, 0, 0, 1, 0, 0);
             ctx.globalAlpha = 1;
           }
         }
-        ctx.fillStyle = 'rgba(255,255,255,.85)';
-        ctx.beginPath();
-        ctx.ellipse(d.x - w * .22, d.y - h * .72, w * .16, 4, -.5, 0, TAU);
-        ctx.fill();
         ctx.fillStyle = '#ffd9e9';
         ctx.font = 'bold 11px system-ui';
         ctx.textAlign = 'center';
@@ -1830,10 +1808,10 @@ export function pengyController(g) {
               y0 = baseY - totalH + 8,
               a = len / 56,
               b = .24;
-            ctx.setTransform(0, a, -b, 0, x, y0 + len / 2); /* rotate +90deg: teardrop tip points down the strand */
+            transform(0, a, -b, 0, x, y0 + len / 2); /* rotate +90deg: teardrop tip points down the strand (composed with the camera via transform()) */
             ctx.globalAlpha = .94;
             ctx.drawImage(glazeSpr, -28, -20);
-            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            transform(1, 0, 0, 1, 0, 0);
             ctx.globalAlpha = 1;
             softAt(SPR.pink, x, y0 + len, 6.5, .85);
           }
