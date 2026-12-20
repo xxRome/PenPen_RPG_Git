@@ -767,6 +767,7 @@ function tick(now){
   if(!modal.open&&!mapLoading&&!saveActions.blocked){
     // v37.10 hit-stop (Ah Pen pack §1): while g.hitStop is positive, game
     // time runs at x0.07; the hit-stop clock itself ticks in real time.
+    g.realTime=(g.realTime||0)+dt // v37.24: governor clock — the same real dt that ticks hit-stop down
     const hs=g.hitStop>0;if(hs)g.hitStop=Math.max(0,g.hitStop-dt)
     const sdt=dt*(hs?.07:1),frames=Math.ceil(sdt*120)
     for(let i=0;i<frames&&!mapLoading;i++)g.step(sdt/frames,held)

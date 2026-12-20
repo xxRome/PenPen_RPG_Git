@@ -52,6 +52,7 @@ export class Adventure {
     this.cooldowns=this.s.cooldowns
     this.skillCD=this.s.skillCD
     this.time=0;this.hitStop=0 // v37.10: hit-stop clock (Ah Pen pack §1) — app.js scales step dt to x0.07 while this is positive; only Ah Pen's kit requests it
+    this.realTime=0;this.hsLightAt=-Infinity;this.hsHeavyAt=-Infinity // v37.24: hit-stop governor clocks (real time, advanced by app.js tick)
     this.regeneration=newRegenClock()
     this.damageCastSequence=0
     this.load()
@@ -167,7 +168,7 @@ export class Adventure {
     const y=this.map.platforms.some(a=>a.y===s.y&&s.x>=a.x-5&&s.x<=a.x+a.w+5)?s.y:0
     this.player={x:clamp(s.x,36,this.zone.length-52),y,vx:0,vy:0,dir:1,grounded:true,
       jumps:2,shield:0,flash:0,immune:1.25,slap:0,attack:s.attackCD,cast:0,pistol:0,knock:0}
-    this.shots=[];this.effects=[];this.visuals=[];this.flashes=[];this.enemies=[];this.shake=0;this.events=[];this.combos=heroes.map(()=>0);this.playerTrail=[];this.hitStop=0
+    this.shots=[];this.effects=[];this.visuals=[];this.flashes=[];this.enemies=[];this.shake=0;this.events=[];this.combos=heroes.map(()=>0);this.playerTrail=[];this.hitStop=0;this.hsLightAt=-Infinity;this.hsHeavyAt=-Infinity
     this.twinFang=twinFang(this);this.acoustic=scoopenController(this);this.dream=penmanController(this);this._pengy=null;this.makeKit();if(s.id===7)s.boosts.fill(0)
     this.phantom=phantomPursuit(this);this.voidstep=voidstep(this);this.chaosExecution=chaosExecution(this);this.areaSkills=kujipenAreaSkills(this)
     this.started=false
@@ -217,7 +218,23 @@ export class Adventure {
       w:this.s.stage?137:182,cool:1.5,stun:0,hit:0,boss:true,aggro:false})
   }
   cue(text){this.emit('cue',text)}
-  requestHitStop(d){this.hitStop=Math.max(this.hitStop||0,d)} // overlapping hit-stops merge by max, never stack (pack §1)
+  /* Hit-stop governor (v37.24 — Jerome trialled this as the HS-EXP preview
+     build and approved promoting it): light stops (0.045s) fire at most
+     once per 0.15s of REAL time; heavy stops (0.12s) at most once per
+     0.35s — a heavy request inside its window downgrades to a light
+     request (itself subject to the light cap; a firing downgrade stamps
+     the light clock). Requests inside a window are dropped, never
+     queued. Merge-by-max unchanged. The governor clock is this.realTime,
+     advanced by app.js tick() with the same real dt that ticks hitStop
+     down. D's finale stop (0.15s) is set directly by the ulti and stays
+     outside this governor. */
+  requestHitStop(d){
+    const now=this.realTime||0
+    if(d>.045){ // heavy class
+      if(now-this.hsHeavyAt>=.35){this.hsHeavyAt=now;this.hitStop=Math.max(this.hitStop||0,d)}
+      else if(now-this.hsLightAt>=.15){this.hsLightAt=now;this.hitStop=Math.max(this.hitStop||0,.045)}
+    }else if(now-this.hsLightAt>=.15){this.hsLightAt=now;this.hitStop=Math.max(this.hitStop||0,d)}
+  }
   burst(x,y,color,n=12){
     for(let i=0;i<n;i++){
       const a=Math.random()*Math.PI*2,v=35+Math.random()*195

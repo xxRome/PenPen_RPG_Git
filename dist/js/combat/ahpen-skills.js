@@ -2601,7 +2601,7 @@ export function ahpenController(g) {
       u.finale.w = fin;
       if (fu >= 1) {
         u.landed = true;
-        g.requestHitStop(.15);
+        g.hitStop = Math.max(g.hitStop || 0, .15); // D finale stop: set directly, outside the hit-stop governor (as in the preview)
         const blast = [125, 150, 175, 200][T - 3];
         for (const m of mobs) if (Math.abs(m.x - u.fieldX) <= blast) lineDamage(f, m, f.lines - 1); // lineDamage skips washer-hidden mobs via alive()
         if (scorches.length >= 24) scorches.shift();
