@@ -484,11 +484,21 @@ export function pinkypenController(g){
     const geo=boardGeom(bs)
     if(bs.stage==='strikes'){
       const cols=B_COLS[bs.tr]
+      // v37.25: falling strike pieces (preview parity) — each piece spawns
+      // 190px above its column's board mid-depth point one fall-duration
+      // (32% of its 0.7s life) BEFORE the strike, so its easeIn drop lands
+      // on the same tick the strike's hits/dust/debris fire. Replaces the
+      // old static ground stamp (~74px, alpha <=.55, 0.3s — invisible).
+      if(bs.fxIdx===undefined)bs.fxIdx=0
+      if(bs.fxIdx<cols.length&&bs.t>=bs.nextAt-.224*bs.f){
+        const colW=geo.midW/8,fx=bs.cx-geo.midW/2+colW*(cols[bs.fxIdx]+.5)
+        stamps.push({img:['pawn','knight','rook','queen'][bs.fxIdx%4],x:fx,y:geo.midY,t:0,max:.7*bs.f,fall:1,stage:2+((bs.fxIdx+bs.tr)%4),tier:bs.tr})
+        bs.fxIdx++
+      }
       if(bs.idx<cols.length&&bs.t>=bs.nextAt){
         const colW=geo.midW/8,x=bs.cx-geo.midW/2+colW*(cols[bs.idx]+.5)
         const mobs=g.enemies.filter(m=>Math.abs(m.x-x)<=colW*.85&&Math.abs(m.y-bs.ground)<=110)
         for(const m of mobs)for(let i=0;i<2;i++)later(i*.05,()=>hit(m,h.percent,bCtx))
-        stamps.push({img:['pawn','knight','rook','queen'][bs.idx%4],x,y:bs.ground,t:0,max:.3,scale:1.15})
         spawnDust(x,bs.ground,7,44,.7); spawnDebris(x,bs.ground-2,bs.ground,3,'concrete',.8)
         bs.idx++; bs.nextAt+=.16*bs.f
       }
@@ -893,7 +903,8 @@ export function pinkypenController(g){
     for(const st of stamps){
       const u=st.t/st.max
       c.save(); c.globalAlpha=(1-u)*.55; c.translate(st.x,st.y)
-      if(st.square){c.strokeStyle='rgba('+LAV+',.9)';c.lineWidth=2;const r=20*st.scale*(1+u*.4);c.strokeRect(-r,-r*1.6,r*2,r*2)}
+      if(st.fall){const img=imgReady(st.img);if(img){const k=Math.min(1,st.t/st.max),drop=easeIn(Math.min(1,k/.32)),ph=128+st.stage*28+st.tier*7,pw=ph/imgAspect(st.img);c.globalAlpha=.26*(1-k);c.drawImage(img,-pw/2,-(1-drop)*190-ph,pw,ph)}} // note: imgAspect is height/width in this kit — width = ph / imgAspect (preview: ph * naturalWidth/naturalHeight)
+      else if(st.square){c.strokeStyle='rgba('+LAV+',.9)';c.lineWidth=2;const r=20*st.scale*(1+u*.4);c.strokeRect(-r,-r*1.6,r*2,r*2)}
       else if(st.ghost){const img=imgReady('model');if(img){const h=96,w=h*imgAspect('model');c.globalAlpha=(1-u)*.4;c.save();c.translate(st.x,st.y);c.scale(st.dir||1,1);c.drawImage(img,-w/2,-h,w,h);c.restore()}}
       else{const img=imgReady(st.img);if(img){const h=64*st.scale*(1-u*.25),w=h*imgAspect(st.img);c.drawImage(img,-w/2,-h,w,h)}}
       c.restore()
@@ -958,6 +969,7 @@ export function pinkypenController(g){
     get xPile(){return xPile},
     get chainStage(){return chainStage},
     get vSess(){return vSess},
+    get stamps(){return stamps},
     get bState(){return bState},
     get dState(){return dState},
     get cDash(){return cDash},

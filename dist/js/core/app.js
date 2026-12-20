@@ -283,7 +283,7 @@ function pressSkill(slot,source,key){
   if(slot==='empty')return
   if(typeof slot==='string'){g.use(slot);return}
   if(([0,1].includes(g.s.id)&&slot===0||[3,4,5,6,7].includes(g.s.id))&&(slot===0||slot===1)&&g.s.level>=unlock(slot)){source?.set(key,slot===0?'acousticMT1':'acousticST');const active=new Set([...keys.values(),...pointers.values()]);if(active.has('left'))g.player.dir=-1;else if(active.has('right'))g.player.dir=1}
-  if([0,1].includes(g.s.id)&&slot===1&&g.s.level>=20)source?.set(key,'barrage')
+  if([0,1,8].includes(g.s.id)&&slot===1&&g.s.level>=20)source?.set(key,'barrage') // v37.25: id 8 (Pinkypen) — her V cycle reads input.barrage as heldV; without this it never advanced past move 1
   if(g.s.id===2&&slot===1&&g.s.level>=20){source?.set(key,'chaos');const active=new Set([...keys.values(),...pointers.values()]);if(active.has('left'))g.player.dir=-1;else if(active.has('right'))g.player.dir=1}
   if(slot>=0&&slot<=2&&source)skillHolds.set(key,slot) // held combo slots auto-cast through their chain (game.js move)
   g.special(slot)
@@ -301,7 +301,7 @@ function refresh(){
   held.barrage=active.has('barrage');held.chaos=active.has('chaos');held.acousticMT1=active.has('acousticMT1');held.acousticST=active.has('acousticST')
   held.heldSlot=null;for(const v of skillHolds.values())held.heldSlot=v // most recently pressed held combo slot wins
   held.mobilityHeld=active.has('mobility') // v37.6: game.js move() reads this to advance Kujipen's Voidstep chain while C is held
-  if([0,1].includes(g.s.id)&&!held.barrage||g.s.id===5&&!held.acousticMT1||g.s.id===6&&!active.has('mobility'))g.kit?.release?.()
+  if([0,1].includes(g.s.id)&&!held.barrage||g.s.id===8&&!held.barrage||g.s.id===5&&!held.acousticMT1||g.s.id===6&&!active.has('mobility'))g.kit?.release?.()
   if(active.has('left')||active.has('right')||active.has('down'))g.cancelHome()
   if(active.has('interact')&&!held.interact){
     if(g.interact()){save();ui()}
