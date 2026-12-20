@@ -66,7 +66,7 @@ test('Laundry Cyclone capture, hidden wash ticks, eject landing stun and Banana 
 })
 test('Ah Pen original artwork matches the approved manifest',()=>{
  const rows=JSON.parse(readFileSync(new URL('../docs/ahpen-reference/manifest.json',import.meta.url)))
- assert.equal(rows.length,5) // v36.10: the corrupted kit body copy (skills/ahpen/ahpen.webp) was removed; Ah Pen's model is the canonical characters/bodies/p0.webp
+ assert.equal(rows.length,3) // v36.10: the corrupted kit body copy (skills/ahpen/ahpen.webp) was removed; Ah Pen's model is the canonical characters/bodies/p0.webp. v37.31 cleanup: the undecodable family-penah copy and corrupted tropical background (runtime-unused records) were removed at Jerome's direction; restorable from the v37.29 backups.
  for(const {path,sha256} of rows){
   const bytes=readFileSync(new URL('../dist/assets/skills/ahpen/'+path.split('/').at(-1),import.meta.url))
   assert.equal(createHash('sha256').update(bytes).digest('hex'),sha256)

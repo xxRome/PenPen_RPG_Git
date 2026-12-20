@@ -11,7 +11,6 @@ const SRC = {
   "macaron": "macaron-pink.webp",
   "macaronPistachio": "macaron-pistachio.webp",
   "sprite": "pengy-sprite.webp",
-  "scenery": "penthouse-scenery.webp",
   "petit": "petit-four.webp",
   "raspberry": "raspberry.webp",
   "royalCake": "royal-cake.webp",
@@ -273,30 +272,8 @@ export function materials() {
   const MACARONS = [IMG.macaron, IMG.macaronPistachio, IMG.macaronLemon];
   const BERRIES = [IMG.strawberry, IMG.raspberry, IMG.blueberry];
   const LAYER_IMGS = [IMG.layerWide, IMG.layerMid, IMG.layerNarrow, IMG.layerNarrow, IMG.layerNarrow, IMG.layerNarrow, IMG.layerNarrow, IMG.layerNarrow, IMG.layerNarrow]; /* narrow repeats for V/D layers 4+ (pack §18) */
-  const band = () => {
-    if (!IMG.scenery.naturalWidth) return null;
-    return cached.bandImage ??= bake(1280, 720, c => {
-      const w = 1280 * .94,
-        h = 430,
-        x = (1280 - w) / 2,
-        y = 64,
-        im = IMG.scenery;
-      const scale = Math.max(w / im.naturalWidth, h / im.naturalHeight);
-      const iw = im.naturalWidth * scale,
-        ih = im.naturalHeight * scale;
-      c.beginPath();
-      c.rect(x, y, w, h);
-      c.clip();
-      c.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
-      c.fillStyle = 'rgba(31,12,37,.20)';
-      c.fillRect(x, y, w, h);
-      const fade = c.createLinearGradient(0, y, 0, y + h);
-      for (const [stop, alpha] of [[0, 0], [.14, 1], [.86, 1], [1, 0]]) fade.addColorStop(stop, 'rgba(0,0,0,' + alpha + ')');
-      c.globalCompositeOperation = 'destination-in';
-      c.fillStyle = fade;
-      c.fillRect(x, y, w, h);
-    });
-  };
+  // v37.31 cleanup: the old penthouse-scenery band() fallback (retired by
+  // pack §29 in v37.21, uncalled since) and its SRC entry are removed.
   return cached = {
     IMG,
     SPR,
@@ -309,7 +286,6 @@ export function materials() {
     MACARONS,
     BERRIES,
     LAYER_IMGS,
-    band,
     bake
   };
 }
