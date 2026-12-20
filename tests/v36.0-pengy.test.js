@@ -41,7 +41,7 @@ test('unlock, both directions, actual hit schedules, target caps and no old skil
  }
 })
 test('Chantilly Glide uses full tier distance, trapezoid cadence, exact MP and cooldown, left/right and airborne',()=>{
- const distances=[570,620,620,670,830,940],levels=[10,20,30,60,100,150];for(let j=0;j<levels.length;j++)for(const dir of [-1,1]){
+ const distances=[520,620,620,720,830,940],levels=[10,20,30,60,100,150]; /* pack §14 C remap (tiers II,III,III,IV,VI,VII) */for(let j=0;j<levels.length;j++)for(const dir of [-1,1]){
   const {g}=arena(levels[j],dir);g.player.x=g.zone.length/2;const x=g.player.x;g.player.y=-250;g.player.grounded=false;g.player.vy=-150;const mp=g.s.mp,seen=trace(g),m=mobility(g.s);assert.equal(m.distance,distances[j]);assert.ok(g.mobility({[dir===1?'right':'left']:true}));assert.equal(g.s.mp,mp-8);assert.equal(g.s.motionCD,1);const f=g.pengy.effects[0];advance(g,m.baseInterval/2);close((g.player.x-x)*dir,distances[j]*slideProgress(g.time/m.baseInterval),1e-3);assert.equal(g.player.motion?.pengy,true);advance(g,1);close(g.player.x,x+dir*distances[j]);assert.ok(!g.player.motion);assert.equal(g.player.shield,0);assert.equal(seen.length,0);assert.ok(g.player.y<=0);
  }
 })
@@ -66,7 +66,7 @@ test('exact original Pengy body and ultimate image SHA-256 hashes',()=>{
 })
 test('Roman suffix, table rows, locks, cooldowns and target range',()=>{
  const rows=[[1,1,212,2,3,335,4,1,410,3,5,380,8,15,970],[1,1,212,2,3,335,4,1,410,3,5,380,8,15,970],[1,1,224,2,4,383,4,1,410,3,5,380,8,15,970],[2,2,272,4,6,575,6,1,602,5,8,572,8,15,970],[2,2,272,4,6,575,6,1,602,5,8,572,8,15,970],[2,2,284,6,8,623,9,1,650,7,11,620,12,19,1018],[3,3,296,8,10,671,12,1,698,10,14,668,12,24,1066]]
- const REC={0:[.673,.673,.673,.636,.636,.636,.636],1:[.774,.774,.774,.732,.732,.732,.732],2:[.572,.572,.572,.541,.541,.541,.541],3:[.404,.404,.404,.382,.382,.382,.382],4:[.404,.404,.404,.382,.382,.382,.382],5:[.859,.859,.859,.859,.859,.859,.859],6:[.673,.673,.673,.636,.636,.636,.636],7:[.56,.575,.59,.605,.62,.65,.68]}
+ const REC={0:[.673,.673,.673,.636,.636,.636,.636],1:[.774,.774,.774,.732,.732,.732,.732],2:[.572,.572,.572,.541,.541,.541,.541],3:[.404,.404,.404,.382,.382,.382,.382],4:[.404,.404,.404,.382,.382,.382,.382],5:[.859,.859,.859,.859,.859,.859,.859],6:[.673,.673,.673,.636,.636,.636,.636],7:[.56,.56,.59,.62,.62,.65,.68]}
  for(const l of [1,9,10,19,20,29,30,39,40,50,59,60,80,99,100,149,150]){
   const t=tierOf(l)-1
   for(const slot of [6,0,1,2,5,3,4,7]){

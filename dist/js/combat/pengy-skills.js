@@ -1349,8 +1349,17 @@ export function pengyController(g) {
   function drawPlayer(fallback) {
     const p = S.player;
     ctx.drawImage(SPR.shadow, p.x - 62, p.y - 9, 124, 24);
+    if (S.slide && S.tier === 7) {
+      /* VII spirit-cream carpet: piped-cream segments laid behind her (assets, not a rect) */
+      for (let ci = 0; ci < 5; ci++) drawAsset(IMG.creamSeg, p.x - S.slide.dir * (24 + ci * 38), p.y + 1, 46, 0, .5);
+      if (IMG.gate) drawAsset(IMG.gate, p.x - S.slide.dir * 210, p.y - 58, 110, 0, .7);
+    }
+    if (S.slide && S.tier === 5) /* V clockwork cream engine: brass gear (asset) */
+      drawAsset(IMG.gear, p.x - S.slide.dir * 52, p.y - 14, 34, S.time * 6, .95);
+    if (S.slide && S.tier === 4) /* IV gold runners: gold ring asset squashed thin under the dollop */
+      drawAsset(IMG.goldRing, p.x, p.y + 3, 120, 0, .8, 1, .13);
     if (S.slide) {
-      const w = 118 + Math.sin(S.time * 13) * 5; /* chantilly dollop she rides */
+      const w = (S.tier === 6 ? 132 : 118) + Math.sin(S.time * 13) * 5; /* chantilly dollop she rides; VI living wave is bigger */
       ctx.save();
       ctx.translate(p.x - S.slide.dir * 6, p.y + 4);
       ctx.rotate(S.slide.dir * .05);
@@ -2248,29 +2257,13 @@ export function pengyController(g) {
   function drawTrail(trail, alpha) {
     if (trail.length < 2) return;
     const n = trail.length;
-    /* soft cream underlay, batched into 4 width/alpha bands (was one stroke
-       per segment, up to ~51) so dollops read as one ribbon */
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = 'rgba(255,246,232,.9)';
-    for (let band = 0; band < 4; band++) {
-      const f0 = band / 4,
-        f1 = (band + 1) / 4,
-        fm = (f0 + f1) / 2;
-      ctx.globalAlpha = alpha * (.16 + .5 * fm);
-      ctx.lineWidth = Math.max(2, 30 * fm * fm);
-      ctx.beginPath();
-      let started = false;
-      for (let i = 1; i < n; i++) {
-        const f = i / n;
-        if (f < f0 || f > f1 + .001) continue;
-        if (!started) {
-          ctx.moveTo(trail[i - 1].x, trail[i - 1].y - 4);
-          started = true;
-        }
-        ctx.lineTo(trail[i].x, trail[i].y - 4);
-      }
-      if (started) ctx.stroke();
+    /* piped-cream underlay: textured cream-rope segments stamped along
+       the recorded path (pack §24 — replaces the batched stroke bands) */
+    for (let i = 1; i < n; i++) {
+      const f = i / n,
+        p0 = trail[i - 1],
+        p1 = trail[i];
+      drawAsset(IMG.creamSeg, (p0.x + p1.x) / 2, (p0.y + p1.y) / 2 - 4, 15 + 30 * f * f, Math.atan2(p1.y - p0.y, p1.x - p0.x), alpha * (.30 + .62 * f));
     }
     ctx.globalAlpha = 1;
     /* piped chantilly dollops: fresh peaks at the head, melting toward tail */

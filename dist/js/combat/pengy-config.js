@@ -59,7 +59,7 @@ export const SKILLS = [{
   name: 'Chantilly Glide',
   type: 'Mobility',
   unlock: 10,
-  t: [[520, .56, 1], [570, .575, 1], [620, .59, 1], [670, .605, 1], [720, .62, 1], [830, .65, 1], [940, .68, 1]]
+  t: [[520, .56, 1], [520, .56, 1], [620, .59, 1], [720, .62, 1], [720, .62, 1], [830, .65, 1], [940, .68, 1]] /* pack §14 remap: [old I, old I, old II, old III, old III, old IV, old V] */
 }];
 export const CADENCE = [null, 1.9, 3.6, 2.8, 1.6, 1.6, 3.5, 1]; /* heavy-hitter tempo, from v9 (V incl. its x1.5) */
 /* Pack §17: Z delay shortened 60% (x0.4) — busy per step =
