@@ -69,7 +69,19 @@ export function blessings(c,g,art){
       }
     }else if(id===2){
       if(!j){
-        ghost(v,-55,-13+sin(t*5)*7,hero.width,.97,0,true)
+        // v37.9 (parked #11, Jerome-directed): the Kuji Double clone is the
+        // p2 model itself with a source-atop rgba(22,15,48,0.30) darkening
+        // pass at flat 0.70 opacity — NOT the game's violet shade. It
+        // mirrors him from the position sample 90ms back, shifted 30px
+        // behind that sample's facing (offset shrinks only at the walls),
+        // feet on the same ground line. Falls back to the old shade ghost
+        // only if the clone canvas has not been built yet.
+        const tr=g.playerTrail||[];let sm=null;for(let i=tr.length-1;i>=0;i--){if(tr[i].t<=t-.09){sm=tr[i];break}}
+        if(!sm)sm={x:p.x,y:p.y,dir:p.dir}
+        const cloneImg=art.clone,cw=hero.width,ch=cloneImg?cw*cloneImg.height/Math.max(1,cloneImg.width):cw
+        const cloneX=Math.max(cw/2+36,Math.min((g.zone?.length||4000)-52-cw/2,sm.x-sm.dir*30))
+        if(cloneImg){c.save();c.translate((cloneX-p.x)*p.dir,sm.y-p.y+39-ch/2);c.scale(sm.dir*p.dir,1);c.globalAlpha=.70;c.drawImage(cloneImg,-cw/2,-ch/2,cw,ch);c.restore()}
+        else ghost(v,-55,-13+sin(t*5)*7,hero.width,.97,0,true)
         prop(v,'dagger',-36,-58,54,-.7)
         hoop(c,-47,-18,44,12,col,3,-.24)
       }else{

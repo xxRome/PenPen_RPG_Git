@@ -5,6 +5,7 @@ import {portals,eating} from './portals.js'
 import {clamp,dice} from '../core/data.js'
 import {paintStreet,streetPanorama} from './streets.js'
 import {statusArt,zzz,sprite} from './battle-art.js'
+import {paintEchoes} from '../combat/kujipen-echo.js'
 export {loadArt} from './art-cache.js'
 
 const TAU=Math.PI*2
@@ -250,7 +251,7 @@ export class Renderer{
     g.twinFang?.drawEffects(layer)
     drawFlashes(layer,g,art,this.x-130,this.x+w+130)
     g.twinFang?.drawRushes(layer,art)
-    if(g.s.id===2){g.phantom?.paint(layer,art);g.voidstep?.paint(layer,art);g.chaosExecution?.paint(layer,art);g.areaSkills?.paint(layer,art)}
+    if(g.s.id===2){g.phantom?.paint(layer,art);g.voidstep?.paint(layer,art);g.chaosExecution?.paint(layer,art);g.areaSkills?.paint(layer,art);paintEchoes(layer,g)}
     if(layer!==c){
       c.save();c.resetTransform()
       c.drawImage(this.fxBuffer,0,0,this.canvas.width,this.canvas.height)

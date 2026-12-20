@@ -4,6 +4,7 @@ import {spell} from '../progression/progression.js'
 import {contact} from './skill-effects.js'
 import {obstructed} from './projectiles.js'
 import {BASIC_COMBO_CONFIGS,basicEvolution,comboTiming} from './kujipen-combo-config.js'
+import {pushEcho} from './kujipen-echo.js'
 const PLAYER_H=64; // reference pose coordinate system
 // Reuse the loaded body sprites, tint once at reference resolution and orient
 // both towards the right. The live sprite itself is never modified.
@@ -105,6 +106,7 @@ export function twinFang(g){
      contact(g,fx,m,0);const flash=g.flashes.at(-1);flash.duration=0;
      // Cap accent bursts independently of the actual number of damage lines/targets.
      if(inst.impactFX&&inst.impactFX.length<3)inst.impactFX.push({x:m.x,y:m.y-m.w*.56,t:g.time,dir:inst.dir});
+     pushEcho(g,m.x,m.y-m.w*.56,inst.dir);
      for(let line=0;line<lines;line++)g.strike(m,inst.base.power*BASIC_COMBO_CONFIGS[inst.comboStep].linePower,0,inst.scale,false,inst.stats,inst.damageCast);
    }
    if(candidates.length)shake=Math.max(shake,[2,2.6,4.8,7.2][inst.comboStep-1]);

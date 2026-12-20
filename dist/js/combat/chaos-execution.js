@@ -3,6 +3,7 @@ import {spell,chaosSpeedFactor,hierBudget} from '../progression/progression.js';
 import {LOCKS,VISUAL_LIFE,POWER,SPACING,chaosTier} from './kujipen-special-config.js';
 import {obstructed} from './projectiles.js';
 import {PLAYER_H,center} from './kujipen-special-geometry.js';
+import {pushEcho} from './kujipen-echo.js';
 export function chaosExecution(g){
  const COMBO_WINDOW=1.2,COOLDOWN=0,MP_COST=14;
  let step=0,chainExpires=0,lockUntil=0,cooldownUntil=0,active=null,lockedTarget=null;const effects=[];
@@ -35,6 +36,7 @@ export function chaosExecution(g){
      if(target&&(cast.landed.has(target)||g.enemies.includes(target)&&target.hp>0&&!target.reserved)){
        if(target.hp>0){contact(g,fx,target,i);g.flashes.pop();}
        g.strike(target,amount,0,scale,false,stats,cast);
+       pushEcho(g,target.x,target.y-target.w*.55,dir);
      }
    }});
    return {x:impactX,y:impactY,beats};

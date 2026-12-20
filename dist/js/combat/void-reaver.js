@@ -3,6 +3,8 @@ import {clamp} from '../core/data.js';
 import {PURSUIT_TIERS,pursuitTier} from './kujipen-special-config.js';
 import {obstructed} from './projectiles.js';
 import {PLAYER_H,center,safeDash,afterimage} from './kujipen-special-geometry.js';
+import {TK,setTail} from './trail-kit.js';
+import {pushEcho} from './kujipen-echo.js';
 export function phantomPursuit(g){
  const effects=[];let active=null;
  const ease=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
@@ -18,6 +20,8 @@ export function phantomPursuit(g){
    // At higher tiers reserve some lines for the rift's collapse; never multiply the cast budget.
    a.first=t.level>=30?Math.ceil(t.lines*.60):t.lines;a.second=t.lines-a.first;
    a.fracture=makeFracture(a);a.collapseAt=null;a.sweeps=[[],[]];a.sampled=[phases.dashStart,phases.returnStart];a.bursts=[];a.burstCursor=0;
+   // v37.9: return-slide debris state (visual only, live blast sim below).
+   a.xr=PURSUIT_TIERS.indexOf(t);a.deb={debris:[],fx:[],blasts:[],debrisN:0,simT:0,lastBlastT:0,debInit:false,lastDebrisX:0,lastFrontX:0};
    active=a;effects.push(a);if(effects.length>3)effects.shift();
    g.s.mp-=skill.mp;g.cooldowns[g.s.id]=duration;p.attack=duration;g.s.attackCD=duration;p.cast=duration*.16;p.action=a;p.kujiSwing=null;p.knock=0;p.immune=Math.max(p.immune,duration+.16);g.started=true;g.emit('skill',0);g.emit('blink');g.emit('save');return true;
  }
@@ -27,6 +31,9 @@ export function phantomPursuit(g){
    if(m.hp>0){contact(g,fx,m,offset);g.flashes.pop();}
    for(let i=0;i<count;i++)g.strike(m,a.skill.power/a.t.lines*(m.boss?a.skill.move.boss||1:1),0,a.scale,false,a.stats,a.damageCast);
    a.impacts.push({x:m.x,y:center(m),t:g.time,collapse:offset>0});
+   pushEcho(g,m.x,center(m),a.dir);
+   // v37.9: return/collapse hit impacts are also debris blast sources.
+   if(offset>0)a.deb.blasts.push({x:m.x,h:Math.max(10,a.sy-center(m)),t:g.time,r:118,pow:330,done:false});
  }
  function advance(a){
    const p=g.player,u=clamp(a.age/a.duration,0,1),{dashStart,dashEnd,collapse,returnStart,returnEnd}=phases;
@@ -36,6 +43,13 @@ export function phantomPursuit(g){
    if(u<returnStart)p.x=a.sx+a.dir*a.span*a.progress;
    else p.x=a.x+(a.sx-a.x)*ease((u-returnStart)/(returnEnd-returnStart));
    p.y=a.sy;p.dir=a.dir;sampleWeapon(a,u);
+   // v37.9: debris spawns ONLY on the return slide, distance-paced per
+   // station passed; the travelling reave front detonates every ~80px of
+   // return travel (an impulse source at his live position).
+   {const B=a.deb;
+   if(u>=returnStart&&u<=returnEnd+.005){if(!B.debInit){B.debInit=true;B.lastDebrisX=p.x;B.lastFrontX=p.x;}let guard=0;
+    while(B.debris.length<XDEB[a.xr].cap&&Math.abs(p.x-B.lastDebrisX)>=XDEB[a.xr].int&&guard++<6){B.lastDebrisX+=Math.sign(p.x-B.lastDebrisX)*XDEB[a.xr].int;spawnDebris(a,B.lastDebrisX);}
+    if(Math.abs(p.x-B.lastFrontX)>=80){B.lastFrontX=p.x;B.blasts.push({x:p.x,h:26,t:g.time,r:104,pow:270,done:false});}}}
    if(u>=dashStart)for(const target of a.targets){if(!target.hit&&a.progress+1e-7>=target.at){target.hit=true;hit(a,target,a.first,0);}}
    if(a.t.level<60){if(u>=collapse&&!a.cut){a.cut=true;a.collapseAt=g.time;for(const target of a.targets)if(target.hit)hit(a,target,a.second,a.first);}}
    else if(u>=returnStart){
@@ -43,13 +57,80 @@ export function phantomPursuit(g){
      if(!a.cut){a.cut=true;a.collapseAt=g.time;a.ruptureNodes=cutNodes(a);}
      // Fixed spatial stations ignite as the return dash passes, including stations skipped by a simulation step.
      const count=[0,0,0,5,8,10][a.fracture.index];
-     while(a.burstCursor<count&&front<=1-a.burstCursor/(count-1)+1e-7){const f=1-a.burstCursor/(count-1),nodes=a.ruptureNodes;const node=nodes[Math.round(f*Math.max(0,nodes.length-1))];a.bursts.push({x:a.span*f,y:node?.y??0,t:g.time,i:a.burstCursor++});}
+     while(a.burstCursor<count&&front<=1-a.burstCursor/(count-1)+1e-7){const f=1-a.burstCursor/(count-1),nodes=a.ruptureNodes;const node=nodes[Math.round(f*Math.max(0,nodes.length-1))];a.bursts.push({x:a.span*f,y:node?.y??0,t:g.time,i:a.burstCursor++});
+      // Each rupture burst is also a debris blast (strongest impulse source).
+      a.deb.blasts.push({x:a.sx+a.dir*a.span*f,h:34-(node?.y??0),t:g.time,r:150,pow:430,done:false});}
      for(const target of a.targets)if(target.hit&&!target.returnHit&&front<=target.at+1e-7){target.returnHit=true;hit(a,target,a.second,a.first);}
    }
    if(u>=1){p.x=a.sx;p.y=a.sy;finish(a);}
  }
  function finish(a){const p=g.player;p.vy=a.vy;p.grounded=a.grounded;p.jumps=a.jumps;active=null;}
- function update(){for(let i=effects.length-1;i>=0;i--){const a=effects[i];if(g.time>a.start+a.duration+(a.t.level>=60?.20:.14))effects.splice(i,1);}}
+ // v37.9 return-slide debris (pack X section, parked #15/#16): per-rung
+ // kind/interval/cap/size ladder. Bodies are the GENERATED xdeb sprites;
+ // the baked xRock family remains only as a pre-load fallback.
+ const XDEB=[
+  {int:26,cap:14,s0:8,s1:13,kind:0},
+  {int:22,cap:20,s0:12,s1:19,kind:1},
+  {int:20,cap:26,s0:12,s1:27,kind:2},
+  {int:17,cap:32,s0:20,s1:28,kind:2},
+  {int:15,cap:38,s0:24,s1:34,kind:3},
+  {int:12,cap:46,s0:22,s1:32,kind:5}];
+ const XDEB_KIND={0:'stone',1:'rock',2:'boulder',3:'asteroid',5:'comet'};
+ function xSprite(art,v,kind){const im=art?.['xdeb-'+XDEB_KIND[kind]+'-'+(v%2)];return (im&&im.complete&&im.naturalWidth)?im:null;}
+ const xRockCache={};
+ function xRock(v,kind){const key=v+'_'+kind;if(xRockCache[key])return xRockCache[key];
+  const big=kind>=2,N=big?128:96,can=document.createElement('canvas');can.width=can.height=N;const c=can.getContext('2d'),cx=N/2,cy=N/2,R=N*.44,n=8+Math.floor(noise(v,kind*31+901)*3),pts=[];
+  for(let i=0;i<n;i++){const a=i/n*6.2832,rr=R*(.66+.40*noise(i,v*13+kind*7+902));pts.push([cx+Math.cos(a)*rr,cy+Math.sin(a)*rr]);}
+  const path=()=>{c.beginPath();pts.forEach((pt,i)=>i?c.lineTo(pt[0],pt[1]):c.moveTo(pt[0],pt[1]));c.closePath();};
+  path();const g0=c.createRadialGradient(cx-R*.34,cy-R*.38,R*.08,cx,cy,R*1.2);g0.addColorStop(0,'#414f6b');g0.addColorStop(.55,'#232d42');g0.addColorStop(1,'#0d1322');c.fillStyle=g0;c.fill();
+  c.save();path();c.clip();
+  for(let i=0;i<(big?10:8);i++){const bx=cx+(noise(i,v*7+911)-.5)*R*1.5,by=cy+(noise(i,v*7+913)-.5)*R*1.5,br=R*(.16+.30*noise(i,v*7+915));const bg=c.createRadialGradient(bx,by,0,bx,by,br);bg.addColorStop(0,i%3===0?'rgba(120,150,200,.20)':'rgba(2,4,10,.34)');bg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=bg;c.fillRect(cx-R,cy-R,R*2,R*2);}
+  for(let i=0;i<(big?4:3);i++){const bx=cx+(noise(i,v*11+921)-.5)*R*1.1,by=cy+(noise(i,v*11+923)-.5)*R*1.1,br=R*(.10+.12*noise(i,v*11+925));c.beginPath();c.arc(bx,by,br,0,6.2832);c.fillStyle='rgba(3,5,12,.5)';c.fill();c.beginPath();c.arc(bx-br*.25,by-br*.3,br*.8,0,6.2832);c.strokeStyle='rgba(150,180,230,.28)';c.lineWidth=1.1;c.stroke();}
+  if(kind===3){c.strokeStyle='#57b8ff';c.globalAlpha=.4;c.lineWidth=Math.max(1.2,N*.012);for(let j=0;j<3;j++){c.beginPath();let px=cx-R*.55+noise(j,v*3+931)*R*.3,py=cy+(noise(j,v*3+933)-.5)*R*.8;c.moveTo(px,py);for(let seg=0;seg<3;seg++){px+=R*.36;py+=(noise(seg+j*5,v*3+935)-.5)*R*.5;c.lineTo(px,py);}c.stroke();}c.globalAlpha=1;}
+  c.restore();
+  path();const lg=c.createLinearGradient(cx-R,cy-R,cx+R,cy+R);lg.addColorStop(0,'#eef6ff');lg.addColorStop(.32,'#7fa6c9');lg.addColorStop(.60,'rgba(90,130,190,.18)');lg.addColorStop(.82,'rgba(255,210,62,.6)');lg.addColorStop(1,'rgba(0,0,0,0)');c.strokeStyle=lg;c.lineWidth=big?3:2.4;c.stroke();
+  xRockCache[key]=can;return can;}
+ function spawnDebris(a,px){const spec=XDEB[a.xr],B=a.deb,k=B.debrisN++,n=(i,s)=>noise(k*3+i,s);
+  let kind=spec.kind,sz;
+  if(a.xr===2){const b=n(9,761)>.72;kind=b?2:1;sz=b?20+n(1,762)*7:12+n(1,762)*7;}
+  else sz=spec.s0+n(1,762)*(spec.s1-spec.s0);
+  // Live simulated state: x = world x, h = height above the dash ground
+  // line, vx/vh (vh up+), rot/vr. dissT/life are stamped by update() from
+  // the cast's blast schedule. The initial toss is modest — the return
+  // blasts do most of the throwing.
+  B.debris.push({x:px+a.dir*(12+n(3,764)*22),h:10+n(2,763)*30,
+   vx:a.dir*(14+n(4,765)*115)-a.dir*n(5,766)*26,vh:55+n(6,767)*135,
+   rot:n(8,769)*6.28,vr:(n(7,768)-.5)*11,kind,sz,t0:g.time,life:9e9,dissT:9e9,variant:k%2,hist:[],histT:-1,shed:0,shedN:0});}
+ function update(){for(let i=effects.length-1;i>=0;i--){const a=effects[i],B=a.deb;
+  // Debris live sim: radial blast impulses, gravity 520, air drag, ground
+  // bounces (restitution .46, contact friction), wall bounces, spin-out
+  // dissolve starting .5s after the last blast. Substeps <= 1/60.
+  if(B&&(B.debris.length||B.fx.length)){let dt=Math.min(.05,Math.max(0,g.time-(B.simT||g.time)));B.simT=g.time;const fdt=dt;
+   const dissAt=Math.max(a.start+a.duration,B.lastBlastT||0)+.5;
+   for(const d of B.debris){d.dissT=dissAt-d.t0;d.life=d.dissT+.38;}
+   for(const bl of B.blasts){if(bl.done||g.time<bl.t)continue;bl.done=true;B.lastBlastT=Math.max(B.lastBlastT||0,bl.t);
+    for(const d of B.debris){const dx=d.x-bl.x,dh=(d.h+d.sz*.3)-bl.h,dist=Math.hypot(dx,dh);if(dist>=bl.r)continue;
+     const f=bl.pow*(1-dist/bl.r)**1.25,ux=dx/Math.max(8,dist),uh=dh/Math.max(8,dist);
+     d.vx+=ux*f;d.vh+=uh*f;d.vr+=ux*f*.028*(d.variant?1:-1);}}
+   while(dt>0){const h=Math.min(dt,1/60);dt-=h;
+    for(const d of B.debris){const age=g.time-d.t0;if(age<0||age>d.life)continue;
+     d.vh-=520*h;const dr=Math.exp(-.5*h);d.vx*=dr;d.vh*=dr;
+     d.x+=d.vx*h;d.h+=d.vh*h;d.rot+=d.vr*h;
+     if(d.h<=0){d.h=0;if(d.vh<0){d.vh=-d.vh*.46;d.vx*=.74;d.vr*=.6;if(Math.abs(d.vh)<26)d.vh=0;}}
+     if(d.vh===0&&d.h===0){d.vx*=Math.exp(-2.6*h);d.vr*=Math.exp(-2.6*h);}
+     const minX=26,maxX=g.zone.length-40;
+     if(d.x<minX){d.x=minX;d.vx=Math.abs(d.vx)*.5;}else if(d.x>maxX){d.x=maxX;d.vx=-Math.abs(d.vx)*.5;}
+     if(age>d.dissT)d.vr+=Math.sign(d.vr||1)*7*h;}}
+   B.debris=B.debris.filter(d=>g.time-d.t0<d.life);
+   // Trails via the SHARED kit TK: sprite-ghost history (16ms / 8),
+   // speed-scaled material shedding into the pooled fx list (cap 240).
+   for(const d of B.debris){const age=g.time-d.t0;if(age<0||age>d.life)continue;
+    TK.sample(d,g.time);
+    if(age<d.dissT)TK.shed(B.fx,d,fdt,g.time,TK.CAP,1);}
+   B.fx=TK.stepFx(B.fx,fdt,g.time);
+   if(B.blasts.length>48)B.blasts=B.blasts.filter(b=>!b.done);}
+  const tailEnd=a.start+a.duration+(a.t.level>=60?.20:.14);
+  if(g.time>tailEnd&&!(B&&(B.debris.length||B.fx.length)))effects.splice(i,1);}}
  // Material study: brushed steel, ink, incandescent plasma, obsidian and fractured glass.
  // All textures are procedural, generated once; no external resources or per-frame pixel processing.
  const noise=(i,k)=>{const n=Math.sin(i*127.1+k*311.7)*43758.5453;return n-Math.floor(n)};
@@ -130,7 +211,7 @@ export function phantomPursuit(g){
  // Fast, narrow ejecta streaks give each station a distinct explosive impact.
  for(let j=0;j<6+tier*4;j++){const k=b.i*31+j,angle=noise(k,221)*Math.PI*2,dx=Math.cos(angle)*r,dy=Math.sin(angle)*v,dist=.18+.82*exp;const gr=c.createLinearGradient(dx*dist*.62,dy*dist*.62,dx*dist,dy*dist);gr.addColorStop(0,s.mid+'00');gr.addColorStop(.7,s.edge);gr.addColorStop(1,s.hot);c.globalAlpha=f**1.4;c.strokeStyle=gr;c.lineWidth=.8+tier*.5;c.beginPath();c.moveTo(dx*dist*.62,dy*dist*.62);c.lineTo(dx*dist,dy*dist);c.stroke();}
  c.globalCompositeOperation='source-over';const n=[5,8,11][tier];for(let j=0;j<n;j++){const k=b.i*19+j,sign=j%2?1:-1,x=(noise(k,72)-.5)*r*2.6*exp,y=sign*v*(.16+exp*(.5+noise(k,74))),size=(3+noise(k,75)*(5+tier*5))*(1-q*.35);c.save();c.translate(x,y);c.rotate(noise(k,76)*6.28+sign*q*3.6);c.globalAlpha=f**1.25;const gr=c.createLinearGradient(-size,-size,size,size);gr.addColorStop(0,s.hot);gr.addColorStop(.25,j%2?s.edge:'#d192ed');gr.addColorStop(.62,'#26324f');gr.addColorStop(1,'#080913');c.fillStyle=gr;c.strokeStyle=j%2?s.edge:'#d192ed';c.lineWidth=.7;c.beginPath();c.moveTo(0,-size*1.5);c.lineTo(size*.62,size*.38);c.lineTo(-size*.42,size);c.closePath();c.fill();c.stroke();c.restore();}c.restore();}}
- function paint(c,art){if(!effects.length)return;textures();for(const a of effects){const u=clamp((g.time-a.start)/a.duration,0,1),tail=clamp(1-Math.max(0,g.time-a.start-a.duration)/(a.t.level>=60?.20:.14),0,1);if(!tail)continue;const {index,style:s,nodes}=a.fracture,head=a.span*a.progress;c.save();c.translate(a.sx,a.sy-32);c.scale(a.dir,1);
+ function paint(c,art){if(!effects.length)return;textures();setTail(art?.['sf-tail']);for(const a of effects){const u=clamp((g.time-a.start)/a.duration,0,1),tail=clamp(1-Math.max(0,g.time-a.start-a.duration)/(a.t.level>=60?.20:.14),0,1),debAlive=a.deb&&((a.deb.debris&&a.deb.debris.some(d=>g.time-d.t0<d.life))||(a.deb.fx&&a.deb.fx.length));if(!tail&&!debAlive)continue;const {index,style:s,nodes}=a.fracture,head=a.span*a.progress;c.save();c.translate(a.sx,a.sy-32);c.scale(a.dir,1);
  if(u<phases.dashStart){c.globalAlpha=ease(u/phases.dashStart)*.8;c.strokeStyle=s.hot;c.lineWidth=1.2;c.beginPath();c.moveTo(-13,9);c.quadraticCurveTo(-18,-22,21,-11);c.stroke();}
  if(head>1){const collapse=a.collapseAt!=null&&a.second>0,q=collapse?clamp((g.time-a.collapseAt)/s.burst,0,1):0;
  const alpha=tail*(collapse?(1-q)**2:1),firstFade=clamp(1-Math.max(0,(u-phases.dashEnd)*a.duration)/.145,0,1),secondFade=clamp(1-Math.max(0,(u-phases.returnEnd)*a.duration)/.145,0,1);
@@ -138,6 +219,25 @@ export function phantomPursuit(g){
  if(u<phases.returnStart){for(let j=1;j<=3;j++){const x=head-j*22;if(x<=0)continue;c.globalAlpha=alpha*(.20-j*.04);c.fillStyle=index<2?'#cad7e2':s.mid;afterimage(c,art,x,0);}}
  c.globalAlpha=1;blade(c,a,a.sweeps[0],tail*firstFade**1.6,0);if(collapse)secondCut(c,a);blade(c,a,a.sweeps[1],tail*secondFade**1.6,1);}
 
+ // v37.9 return-slide debris: generated sprites in the live blast sim;
+ // dissolve = shrink + spin-out while still moving. NO line-stroke trails —
+ // motion reads through TK sprite-ghosts, material shedding (drawn behind
+ // the pieces) and the textured comet tail.
+ if(a.deb&&(a.deb.debris.length||a.deb.fx.length)){const B=a.deb,now=g.time,proj=(x,h)=>[(x-a.sx)*a.dir,32-h];
+  TK.paintFx(c,B.fx,now,proj);
+  for(const d of B.debris){const age=now-d.t0;if(age<0||age>d.life)continue;
+   const lx=(d.x-a.sx)*a.dir,ly=32-d.h,dissQ=clamp((age-d.dissT)/.38,0,1),pop=clamp(age/.06,0,1),sc=(.6+.4*pop)*(1-.42*dissQ),al=.95*(1-dissQ);
+   const dspd=Math.hypot(d.vx,d.vh),dI=TK.inten(dspd);
+   if(dI>.02&&d.hist&&d.hist.length>1){const gspr=xSprite(art,d.variant,d.kind)||xRock(d.variant,d.kind);
+    TK.ghosts(c,d,gspr,proj,dI,al,d.sz*(d.kind===5?1.05:1.14)*sc);}
+   c.save();c.translate(lx,ly);c.globalAlpha=al;
+   if(d.kind===5){
+    if(dspd>55)TK.cometTail(c,Math.atan2(-d.vh,d.vx*a.dir),Math.min(d.sz*4.4,Math.max(d.sz*.8,dspd*.16)),d.sz*(1.05+.25*dI)*sc,dI,al,now,d.variant*3.7+d.x*.01,d.variant*9.1);
+    c.rotate(d.rot);const spr=xSprite(art,d.variant,5)||xRock(d.variant,1),dw=d.sz*1.05*sc,dh=dw*spr.height/Math.max(1,spr.width);c.drawImage(spr,-dw/2,-dh/2,dw,dh);
+    c.save();c.globalCompositeOperation='lighter';const hg=c.createRadialGradient(0,0,0,0,0,d.sz*.85*sc);hg.addColorStop(0,'rgba(255,255,255,.9)');hg.addColorStop(.4,'rgba(255,201,60,.45)');hg.addColorStop(1,'rgba(255,201,60,0)');c.globalAlpha=.85*al;c.fillStyle=hg;c.beginPath();c.arc(0,0,d.sz*.85*sc,0,6.2832);c.fill();c.restore();}
+   else{const spr=xSprite(art,d.variant,d.kind)||xRock(d.variant,d.kind),dw=d.sz*1.14*sc,dh=dw*spr.height/Math.max(1,spr.width);c.rotate(d.rot);c.drawImage(spr,-dw/2,-dh/2,dw,dh);
+    if(d.kind===3){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=(.13+.06*Math.sin(now*7+d.variant*2.1))*al;const gw=dw*1.4,gh=dh*1.4;c.drawImage(spr,-gw/2,-gh/2,gw,gh);c.restore();}}
+   c.restore();}}
  c.restore();for(const hit of a.impacts){const q=(g.time-hit.t)/.125;if(q<0||q>=1)continue;const r=10+index*4+(hit.collapse?10:0);c.save();c.translate(hit.x,hit.y);c.scale(a.dir,1);c.globalCompositeOperation='lighter';for(let j=0;j<4+index;j++){const angle=(noise(j,103)-.5)*2.1,len=r*(.4+noise(j,104)),d=q*r*.7;c.globalAlpha=(1-q)**2;c.strokeStyle=j%3?s.hot:s.edge;c.lineWidth=j%3?1:1.6;c.beginPath();c.moveTo(Math.cos(angle)*d,Math.sin(angle)*d);c.lineTo(Math.cos(angle)*(d+len*(1-q)),Math.sin(angle)*(d+len*(1-q)));c.stroke();}c.restore();}}}
  function cancelRecovery(){if(!active||active.age/active.duration<phases.returnEnd)return false;g.player.action=null;finish(active);return true;}
  function reset(){active=null;effects.length=0;}

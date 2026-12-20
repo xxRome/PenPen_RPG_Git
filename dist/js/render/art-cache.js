@@ -26,6 +26,7 @@ export function sharedAssets(){
     ['sf-tail', 'assets/skills/kujipen/xdeb-comettail.webp'],
     ...[['burst', 'star-burst'], ['fire', 'nebula-fireball'], ['star', 'collapse-star'], ['ring', 'shockwave-ring'], ['sing', 'singularity'], ['ember', 'ember-mote']].map(([k, f])=>[`mt2-${k}`, `assets/skills/kujipen/mt2-${f}.webp`]),
     ...[1, 2, 3, 4].map(t=>[`mt2-trail-${t}`, `assets/skills/kujipen/mt2-trail-t${t}.webp`]),
+    ...['stone', 'rock', 'boulder', 'asteroid', 'comet'].flatMap(k=>[0, 1].map(v=>[`xdeb-${k}-${v}`, `assets/skills/kujipen/xdeb-${k}-${v}.webp`])),
     ['tuna',artPath.equipment('tuna')],
     ...['top','bottom','hat',...Array.from({length:9},(_,i)=>'w'+i)].map(k=>['gear-'+k,artPath.equipment(k)]),
     ...['hedge','tropics','chest','bench','bicycle','shelter'].map(n=>[n,artPath.scenery(n)]),
@@ -97,6 +98,17 @@ export class ArtCache{
       c.drawImage(this.art.p2,0,0,shade.width,shade.height)
       c.globalCompositeOperation='source-atop';c.fillStyle='#2a0645d9'
       c.fillRect(0,0,shade.width,shade.height);this.art.shade=shade;this.shared.add('shade')
+    }
+    // v37.9 (parked #11, Jerome-directed): Kuji Double's clone is NOT the
+    // violet shade — it is the p2 model itself with a source-atop
+    // rgba(22,15,48,0.30) darkening pass, drawn at flat 0.70 opacity.
+    if(typeof document!=='undefined'&&!this.art.clone&&this.art.p2){
+      const clone=document.createElement('canvas')
+      clone.width=160;clone.height=Math.round(160*this.art.p2.height/this.art.p2.width)
+      const cc=clone.getContext('2d')
+      cc.drawImage(this.art.p2,0,0,clone.width,clone.height)
+      cc.globalCompositeOperation='source-atop';cc.fillStyle='rgba(22,15,48,0.30)'
+      cc.fillRect(0,0,clone.width,clone.height);this.art.clone=clone;this.shared.add('clone')
     }
   }
   ready(id){return this.maps.get(id)?.ready===true}

@@ -167,7 +167,7 @@ export class Adventure {
     const y=this.map.platforms.some(a=>a.y===s.y&&s.x>=a.x-5&&s.x<=a.x+a.w+5)?s.y:0
     this.player={x:clamp(s.x,36,this.zone.length-52),y,vx:0,vy:0,dir:1,grounded:true,
       jumps:2,shield:0,flash:0,immune:1.25,slap:0,attack:s.attackCD,cast:0,pistol:0,knock:0}
-    this.shots=[];this.effects=[];this.visuals=[];this.flashes=[];this.enemies=[];this.shake=0;this.events=[];this.combos=heroes.map(()=>0)
+    this.shots=[];this.effects=[];this.visuals=[];this.flashes=[];this.enemies=[];this.shake=0;this.events=[];this.combos=heroes.map(()=>0);this.playerTrail=[]
     this.twinFang=twinFang(this);this.acoustic=scoopenController(this);this.dream=penmanController(this);this._pengy=null;this.makeKit();if(s.id===7)s.boosts.fill(0)
     this.phantom=phantomPursuit(this);this.voidstep=voidstep(this);this.chaosExecution=chaosExecution(this);this.areaSkills=kujipenAreaSkills(this)
     this.started=false
@@ -234,7 +234,7 @@ export class Adventure {
     if(this.player.action){this.player.swap=id;return}
     this.kit?.reset();this.twinFang.reset();if(this.s.id===7)this.pengy.reset();if(this.s.id===4){this.dream.reset();this.regeneration.penmanHP=0}if(this.s.id===3)this.acoustic.reset();if(this.s.id===2){this.phantom.reset();this.voidstep.reset();this.chaosExecution.reset();this.areaSkills.reset();this.events=this.events.filter(e=>e.kind!=='kujipenST'&&e.kind!=='kujipenArea')}this.player.pistol=0;this.player.pendingSkill=null
     this.visuals=this.visuals.filter(f=>!f.stat)
-    this.player.motion=null
+    this.player.motion=null;this.playerTrail=[]
     this.s.boosts.fill(0)
     this.s.id=id;this.makeKit();if(id===2){this.voidstep.reset();this.chaosExecution.reset()}this.recalculate()
     const p=this.player
@@ -609,6 +609,10 @@ export class Adventure {
     for(let i=0;i<2;i++)this.s.boosts[i]=Math.max(0,this.s.boosts[i]-dt)
     if(input.left||input.right||input.up||input.down||input.attack||input.jump||input.mobility)this.cancelHome()
     this.move(dt,input)
+    // v37.9: short position history — Kuji Double's clone mirrors the player
+    // from the sample 90ms back. Only the last ~0.3s is kept; select()/load()
+    // clear it so a clone never mirrors another hero or map.
+    const tr=this.playerTrail??(this.playerTrail=[]),pp=this.player;tr.push({x:pp.x,y:pp.y,dir:pp.dir,t:this.time});while(tr.length&&tr[0].t<this.time-.3)tr.shift()
     if(this.s.attackCD!==this.player.attack)this.emit('save')
     this.s.attackCD=this.player.attack
     for(const timers of this.respawnTimers){
