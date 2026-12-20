@@ -55,7 +55,7 @@ test('one cast has distinct stacks on different enemies and respawned enemy obje
 test('every class real basic attack and scheduled offensive skill keeps one stack per target per cast',()=>{
  for(let id=0;id<9;id++)for(const slot of [6,0,1,2,5]){
   const g=rehearsal(id,slot,150),skill=spell(g.s,slot),fx=g.visuals[0]
-  const seen=new Map(),end=id===8&&slot===2?4.8:id===2&&slot===2?2.6:id===7&&[0,2].includes(slot)?3:id===1?6:id===0?3.5:slot===6?1.6:skill.delay+(skill.lines-1)*skill.tick+.15 // v37.7: Void Starfall's VII collapse line pays at the collapse flash, .59s after the dive lands — the generic window would close before it
+  const seen=new Map(),end=id===8&&slot===2?4.8:id===2&&slot===2?2.6:id===2&&slot===5?4.2:id===7&&[0,2].includes(slot)?3:id===1?6:id===0?3.5:slot===6?1.6:skill.delay+(skill.lines-1)*skill.tick+.15 // v37.7: Void Starfall's VII collapse line pays at the collapse flash, .59s after the dive lands — the generic window would close before it. v37.8: Event Horizon's timeline runs to 3.8s with its final line at 2.87s
   for(let t=0;t<Math.ceil(end*120);t++){
    g.step(1/120,{})
    for(const f of hits(g)){

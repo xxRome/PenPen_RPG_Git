@@ -45,7 +45,7 @@ test('all nine classes, all five damaging slots and both directions retain hit c
     const durable=create(1e10),fragile=create(1)
     const skill=spell(durable.s,slot),expected=skill.combo?skill.comboSteps[0].lines:skill.lines
     for(const g of [durable,fragile]){g.patrol=()=>{};g.loot=()=>{}}
-    const duration=id===7&&[0,2].includes(slot)?3:id===1?6:id===0?3.6:id===2&&slot===2?2.6:slot===6?1.6:skill.delay+(skill.lines-1)*skill.tick+.3 // v37.7: Starfall's collapse line lands .59s after the cast ends; the window must cover it in both runs
+    const duration=id===7&&[0,2].includes(slot)?3:id===1?6:id===0?3.6:id===2&&slot===2?2.6:id===2&&slot===5?4.2:slot===6?1.6:skill.delay+(skill.lines-1)*skill.tick+.3 // v37.7: Starfall's collapse line lands .59s after the cast ends; the window must cover it in both runs. v37.8: Event Horizon's final line lands at 2.87s at Lv150
     const old=durable.s.total,before=0
     const a=capture(durable,duration),b=capture(fragile,duration),name=`class ${id}, slot ${slot}, dir ${dir}`
     assert.ok(a.lines.length>0,name)

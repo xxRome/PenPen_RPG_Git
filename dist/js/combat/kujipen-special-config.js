@@ -35,7 +35,11 @@ export const pursuitDuration=(t,clock)=>t.duration*Math.max(.78,Math.min(1.20,cl
 // (max star land time + .04 gap + .30 dive), so spell().recovery matches the
 // real cast clock to float precision.
 export const MT_AREA=[[20,494,175,5,3,1.2141164595541343],[50,611,216,7,5,1.5102367377468182],[80,728,274,9,7,1.6376074408864953],[100,787,315,11,9,1.7180867335485892],[150,845,364,12,12,1.6443422254248437]];
-export const UL_AREA=[[60,350,220,12,8,.95],[80,400,255,14,9,.95],[100,450,290,16,10,.95],[150,550,360,20,12,.95]];
+// v37.8: UL_AREA rows now hold Event Horizon's EFFECTIVE hitbox — the pack's
+// x1.2 ladder (range 420/480/540/660, height 264/306/348/432) — so spell()
+// metadata and the module read the same numbers (the module used to multiply
+// the old base rows by 1.2 at cast time in the preview).
+export const UL_AREA=[[60,420,264,12,8,.95],[80,480,306,14,9,.95],[100,540,348,16,10,.95],[150,660,432,20,12,.95]];
 export const areaTier=(level,slot)=>{const a=slot===2?MT_AREA:UL_AREA,i=a.findLastIndex(v=>level>=v[0]);return i<0?null:{i,level:a[i][0],range:a[i][1],height:a[i][2],targets:a[i][3],lines:a[i][4],lock:a[i][5]}};
 export const areaWeights=(slot,lines)=>Array.from({length:lines},(_,i)=>slot===5?(i===lines-1?2.5:i<Math.floor(lines*.30)?.45:1.2):i===lines-1?1.7:1);
 

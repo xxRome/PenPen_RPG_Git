@@ -331,6 +331,9 @@ export class Adventure {
     this.effects.push(f)
   }
   strike(m,amount,stun=0,scale=this.multiplier,reflected=false,stats=this.attackStats,cast=null){
+    // v37.8: Void Mark (Event Horizon's final line) — every Kujipen strike
+    // against a marked mob deals +20% while the mark lasts.
+    if(this.s.id===2&&m.voidMarkUntil>this.time)amount*=1.2
     const dead=m.hp<=0
     // Only a cast that actually contacted this target while alive may finish
     // its visual sequence. An untouched target killed before impact is a miss.
