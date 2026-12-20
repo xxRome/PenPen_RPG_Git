@@ -349,7 +349,8 @@ export function pinkypenController(g){
   }
 
   // ---------- V: Checkmate Sequence (keydown) ----------
-  let vSess=null,vFx=[],vCdUntil=0,heldV=false,vCtx=null
+  let vSess=null,vFx=[],vCdUntil=0,heldV=false,vCtx=null,vPending=null
+  const V_GRACE=1 // v37.28: seconds after a step ends during which a fresh V press resumes the sequence at the next step instead of restarting (Jerome plays V tap-per-step; value is Muse's call, flagged for his veto)
   const vTarget=()=>{
     const inWin=m=>{const dx=(m.x-p.x)*p.dir;return dx>=-28&&dx<=V_RANGE&&Math.abs(m.y-p.y)<=160}
     const list=g.enemies.filter(m=>m.hp>0&&inWin(m))
@@ -359,7 +360,22 @@ export function pinkypenController(g){
   function castV(){
     const h=spell(s,1)
     if(!h.rank){g.cue('Unlocks at level '+unlock(1));return false}
-    if(vSess)return true
+    if(vSess){vSess.stopAfter=false; return true} // v37.28: a fresh press during a move revives the sequence (release() had armed stopAfter on key-up)
+    if(vPending){ // v37.28: resume inside the grace window, bypassing the end-of-session cooldown
+      if(now()<vPending.until){
+        const target=vTarget()
+        if(target){
+          const resume=vPending; vPending=null
+          vCtx=newCtx()
+          recordFx({lines:h.lines,life:5.2,lock:h.recovery,events:[.64],targets:[{m:target}]})
+          vSess={target,move:resume.move,cycle:resume.cycle,t:0,dur:.8,stopAfter:false,hitDone:false}
+          spawnDust(target.x,target.y+6,4,50,.6)
+          startMove()
+          return true
+        }
+      }
+      vPending=null
+    }
     if(now()<vCdUntil)return false
     const target=vTarget()
     if(!target)return false
@@ -413,7 +429,11 @@ export function pinkypenController(g){
       for(let i=0;i<step.lines;i++)later(i*.05,()=>hit(target,step.percent,vCtx))
     }
   }
-  function endV(){
+  function endV(next){
+    // v37.28: an interrupted sequence leaves a resumable pending step for
+    // V_GRACE seconds; a completed finisher leaves none (a fresh cast at
+    // move 0 is the same thing the hold-cycle wrap would do).
+    vPending=next?{move:next.move,cycle:next.cycle,until:now()+V_GRACE}:null
     vSess=null; vCtx=null; vCdUntil=now()+.4
   }
   function updateV(dt){
@@ -443,9 +463,9 @@ export function pinkypenController(g){
     const contactFrac=vs.move===4?.86:[.8,.7,.75,.82][vs.move]||.8
     if(!vs.hitDone&&vs.t>=vs.dur*contactFrac){vs.hitDone=true;vHits()}
     if(vs.t>=vs.dur){
-      if(!vs.target){vs.target=vTarget(); if(!vs.target){endV();return}}
+      if(!vs.target){vs.target=vTarget(); if(!vs.target){endV(vs.move<4?{move:vs.move+1,cycle:vs.cycle}:null);return}}
       const released=!heldV
-      if(vs.move<4){vs.move++; if(released||vs.stopAfter){endV()}else startMove()}
+      if(vs.move<4){vs.move++; if(released||vs.stopAfter){endV({move:vs.move,cycle:vs.cycle})}else startMove()}
       else{ // finisher done: next cycle or end
         if(released||vs.stopAfter){endV()}
         else{vs.cycle++;vs.move=0;startMove()}
@@ -927,7 +947,7 @@ export function pinkypenController(g){
   }
   function reset(){
     releasePile()
-    vSess=null; vFx=[]; bState=null; dState=null
+    vSess=null; vPending=null; vFx=[]; bState=null; dState=null
     if(cDash&&p.motion?.pinkypenDrift)p.motion=null; cDash=null
     projectiles=[];particles=[];floaters=[];decals=[];stamps=[];fxRecords=[];bCtx=null
     busyUntil=0;chainStage=0;chainUntil=0;xCdUntil=0;wantChain=false
@@ -959,7 +979,7 @@ export function pinkypenController(g){
     comboNext(slot){
       if(slot===6)return chainStage+1
       if(slot===0)return xPhase==='idle'?1:2
-      if(slot===1)return vSess?vSess.move+1:1
+      if(slot===1)return vSess?vSess.move+1:(vPending&&now()<vPending.until?vPending.move+1:1) // v37.28: badge keeps showing the next step while the grace window is open
       return 1
     },
     get movementLocked(){return false},
@@ -970,6 +990,7 @@ export function pinkypenController(g){
     get xPile(){return xPile},
     get chainStage(){return chainStage},
     get vSess(){return vSess},
+    get vPending(){return vPending},
     get stamps(){return stamps},
     get bState(){return bState},
     get dState(){return dState},

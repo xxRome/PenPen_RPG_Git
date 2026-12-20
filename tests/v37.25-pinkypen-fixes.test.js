@@ -61,17 +61,23 @@ test('FIX 1 behaviour: V cycles through all 5 moves to the finisher through the 
   assert.equal(g.kit.vSess,null,'session ended after release')
 })
 
-test('FIX 1 control: without barrage (the pre-fix app.js for id 8) the cycle caps at move 1',()=>{
+test('FIX 1 control (updated v37.28): with no re-press at all the session ends after move 1 and stays ended',()=>{
+  // The original control stepped with heldSlot alone to reproduce the
+  // pre-v37.25 app.js. Since v37.28 a heldSlot auto-recast inside the
+  // grace window is a continuation by design, so that shape no longer
+  // isolates the bug. The invariant that matters now: no press at all,
+  // no continuation.
   const g=at(1,60)
   loneTarget(g)
   g.special(1)
   let maxMove=0
   for(let i=0;i<60*6;i++){
-    g.step(1/60,{heldSlot:1}) // heldSlot auto-recast alone, no barrage flag
+    g.step(1/60,{})
     const vs=g.kit.vSess
     if(vs)maxMove=Math.max(maxMove,vs.move)
   }
-  assert.ok(maxMove<=1,'sessions restart at move 0 and never pass move 1: max '+maxMove)
+  assert.equal(maxMove,0,'only move 0 ever played: max '+maxMove)
+  assert.equal(g.kit.vSess,null,'session stayed ended')
 })
 
 test('FIX 2: B strikes spawn falling pieces on the preview formula, landing on the strike tick',()=>{
