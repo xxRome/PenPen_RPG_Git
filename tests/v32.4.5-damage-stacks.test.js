@@ -65,7 +65,7 @@ test('every class real basic attack and scheduled offensive skill keeps one stac
   }
   assert.ok(seen.size>0,`class ${id} slot ${slot}: no hits`)
   assert.equal(new Set([...seen.keys()].map(a=>a.order)).size,1,`class ${id} slot ${slot}: split cast`)
-  for(const lines of seen.values())if(id===1&&[2,5].includes(slot))assert.ok(lines.size>0&&lines.size<=skill.lines);else if(id===2&&slot===2)assert.ok(lines.size>0&&lines.size<=skill.lines,'class 2 slot 2: Void Starfall rain share is per-target, but the dive/collapse finisher lines are single-target by design');else if(id===8&&slot===2)assert.ok(lines.size>=2,`class ${id} slot ${slot}: board hits land in strike pairs or heavier drops`);else assert.equal(lines.size,skill.combo?skill.comboSteps[0].lines:skill.lines,`class ${id} slot ${slot}: line count`)
+  for(const lines of seen.values())if(id===1&&[2,5].includes(slot))assert.ok(lines.size>0&&lines.size<=skill.lines);else if(id===2&&slot===2)assert.ok(lines.size>0&&lines.size<=skill.lines,'class 2 slot 2: Void Starfall rain share is per-target, but the dive/collapse finisher lines are single-target by design');else if(id===0&&slot===0)assert.ok(lines.size>0&&lines.size<=skill.lines,'class 0 slot 0: Heavenly Quiver dives distribute one per rain column over the field targets, so per-target line counts vary by design');else if(id===8&&slot===2)assert.ok(lines.size>=2,`class ${id} slot ${slot}: board hits land in strike pairs or heavier drops`);else assert.equal(lines.size,skill.combo?skill.comboSteps[0].lines:skill.lines,`class ${id} slot ${slot}: line count`)
  }
 })
 test('rapid repeated real melee basic casts overlap without concatenation',()=>{

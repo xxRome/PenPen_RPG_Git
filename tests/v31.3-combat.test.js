@@ -69,6 +69,7 @@ test('all nine Lv150 class skill budgets, line caps, target caps, SP and recover
   g.select(id)
   for(const [i,slot] of [0,1,2,5,6].entries()){
    if(id===2&&[0,1,2,5].includes(slot))continue // v34.3 exact reference configurations covered by v34.3 tests
+   if(id===0&&slot===0)continue // v37.10: Heavenly Quiver's dive lines/targets are pack-defined in the progression branch, covered by v34.2/v37.10 tests
    const [pct,lines,targets,interval]=skillTable[id][i],h=(g.kit?nativeSpell:spell)(g.s,slot)
    assert.equal(h.lines,lines);assert.equal(h.targets,targets);assert.ok(Math.abs(h.power-pct*lines*(id===7?[1.9,2.4,1.6,1.75,1.65][i]:1))<1e-8)
    assert.ok(Math.abs(h.baseInterval-(id===4&&slot===5?1.62:id===7?[.636,.732,.541,.859,.636][i]*[1.9,3.6,2.8,3.5,1.65][i]:interval))<1e-8)

@@ -4,7 +4,7 @@ function attack(name,motion,note,options={}){return {name,motion,note,...options
 function buff(name,stat,base,step){return {name,stat,base,step}}
 export const techniques=[
   [
-    attack('Crescent Tempest',1,'Fan banana crescents through the lane ahead.',{push:34}),
+    attack('Heavenly Quiver',1,'Raise a golden cloud that rains stunning bananas over a wide field.',{rain:true,stun:1.2}),
     attack('Solar Piercer',4,'Hold to stream golden bananas at one foe. Prioritises bosses. Costs MP per volley.',{boss:1.25,channel:true}),
     attack('Heavenly Quiver',0,'Launch a skyward volley. Falling bananas stun nearby enemies.',{rain:true,stun:1.2}),
     buff('Windrunner','speed',55,15),buff('Sovereign’s Quiver','guard',32,7),

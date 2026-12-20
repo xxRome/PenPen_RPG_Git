@@ -17,7 +17,7 @@ const clamp = (n, a, b) => Math.max(a, Math.min(b, n)),
   phase = (u, a, b) => clamp((u - a) / (b - a), 0, 1);
 const keys = ['z', 'x', 'v', 'b', 'a', 's', 'd', 'c'],
   unlocks = [1, 10, 20, 20, 20, 30, 60, 10],
-  names = ['Golden Fang', 'Crescent Tempest', 'Solar Piercer', 'Heavenly Quiver', 'Windrunner', 'Sovereign’s Quiver', 'Banana Kuji Kuji', 'Gale Recoil'];
+  names = ['Golden Fang', 'Heavenly Quiver', 'Solar Piercer', 'Heavenly Quiver', 'Windrunner', 'Sovereign’s Quiver', 'Banana Kuji Kuji', 'Gale Recoil'];
 const stages = ['Swift Fang', 'Twin Fang', 'Crescent Volley', 'Sovereign Fang'];
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 /* v36.10: no kit body override — Ah Pen renders from the canonical
@@ -33,6 +33,126 @@ const familySprites = [new URL('../../assets/skills/ahpen/family-ahpen.webp', im
 });
 const plantation = new Image();
 plantation.src = new URL('../../assets/skills/ahpen/tropical-background.webp', import.meta.url).href;
+/* v37.10 (Ah Pen pack): generated runtime sprites from the approved
+   preview — bows per tier, the tier-VII portal, the X cloud ladder and the
+   shared FX set. Protected sprites (p0, sacred banana, family) keep loading
+   from their repo paths above; nothing here re-encodes them. */
+const SPR = {};
+for (const [n, u] of Object.entries({
+  bow1: new URL('../../assets/skills/ahpen/bow1.webp', import.meta.url).href,
+  bow2: new URL('../../assets/skills/ahpen/bow2.webp', import.meta.url).href,
+  bow3: new URL('../../assets/skills/ahpen/bow3.webp', import.meta.url).href,
+  bow4: new URL('../../assets/skills/ahpen/bow4.webp', import.meta.url).href,
+  bow5: new URL('../../assets/skills/ahpen/bow5.webp', import.meta.url).href,
+  bow6: new URL('../../assets/skills/ahpen/bow6.webp', import.meta.url).href,
+  bow7: new URL('../../assets/skills/ahpen/bow7.webp', import.meta.url).href,
+  portal: new URL('../../assets/skills/ahpen/portal.webp', import.meta.url).href,
+  cloud1: new URL('../../assets/skills/ahpen/cloud1.webp', import.meta.url).href,
+  cloud2: new URL('../../assets/skills/ahpen/cloud2.webp', import.meta.url).href,
+  cloud3: new URL('../../assets/skills/ahpen/cloud3.webp', import.meta.url).href,
+  cloud4: new URL('../../assets/skills/ahpen/cloud4.webp', import.meta.url).href,
+  cloud5: new URL('../../assets/skills/ahpen/cloud5.webp', import.meta.url).href,
+  cloud6: new URL('../../assets/skills/ahpen/cloud6.webp', import.meta.url).href,
+  cloud7: new URL('../../assets/skills/ahpen/cloud7.webp', import.meta.url).href,
+  'fx-streak': new URL('../../assets/skills/ahpen/fx-streak.webp', import.meta.url).href,
+  'fx-headglow': new URL('../../assets/skills/ahpen/fx-headglow.webp', import.meta.url).href,
+  'fx-burst': new URL('../../assets/skills/ahpen/fx-burst.webp', import.meta.url).href,
+  'fx-shard': new URL('../../assets/skills/ahpen/fx-shard.webp', import.meta.url).href,
+  'fx-glow': new URL('../../assets/skills/ahpen/fx-glow.webp', import.meta.url).href,
+  'fx-mote': new URL('../../assets/skills/ahpen/fx-mote.webp', import.meta.url).href,
+  'fx-spark': new URL('../../assets/skills/ahpen/fx-spark.webp', import.meta.url).href,
+  'fx-dust': new URL('../../assets/skills/ahpen/fx-dust.webp', import.meta.url).href,
+  'fx-wind': new URL('../../assets/skills/ahpen/fx-wind.webp', import.meta.url).href,
+  'fx-flash': new URL('../../assets/skills/ahpen/fx-flash.webp', import.meta.url).href,
+  'fx-decal': new URL('../../assets/skills/ahpen/fx-decal.webp', import.meta.url).href,
+  'fx-swirl': new URL('../../assets/skills/ahpen/fx-swirl.webp', import.meta.url).href
+})) {
+  const im = new Image();
+  im.src = u;
+  SPR[n] = im;
+}
+const sprReady = im => im && im.complete && im.naturalWidth > 0;
+const easeOut = u => 1 - Math.pow(1 - clamp(u, 0, 1), 3);
+/* X cloud puff bake (preview round 14 port): each puff is the WHOLE cloud
+   bank seen through a soft irregular window, all in the same coordinate
+   space, so the formed bank reconstructs pixel-exact with no seams; an
+   eroded twin per puff drives the dissipation. Baked once per cloud image
+   and cached. Headless (node tests) -> null, painter falls back to the
+   plain bank sprite. */
+let SPECKT = null;
+function speckTile() {
+  if (SPECKT) return SPECKT;
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  for (let i = 0; i < 420; i++) {
+    const x = Math.random() * 128, y = Math.random() * 128, r = 2 + Math.random() * 7,
+      rg = g.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, 'rgba(0,0,0,.55)');
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rg;
+    g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  return SPECKT = c;
+}
+const PUFFCACHE = new Map();
+function bakeCloudPuffs(im) {
+  if (!sprReady(im) || typeof document === 'undefined') return null;
+  if (PUFFCACHE.has(im)) return PUFFCACHE.get(im);
+  const N = 8, puffs = [], W = Math.min(im.naturalWidth, 920), H = Math.round(W * im.naturalHeight / im.naturalWidth);
+  for (let i = 0; i < N; i++) {
+    const fx = (i + .5) / N,
+      mask = document.createElement('canvas');
+    mask.width = W;
+    mask.height = H;
+    const mg = mask.getContext('2d'),
+      band = mg.createRadialGradient(fx * W, H * .5, W * .05, fx * W, H * .5, W * .30);
+    band.addColorStop(0, 'rgba(255,255,255,.62)');
+    band.addColorStop(1, 'rgba(255,255,255,0)');
+    mg.fillStyle = band;
+    mg.fillRect(0, 0, W, H);
+    for (let b = 0; b < 4; b++) {
+      const bx = fx * W + (Math.random() - .5) * W * .13, by = H * (.32 + Math.random() * .36), br = W * (.13 + Math.random() * .09),
+        rg = mg.createRadialGradient(bx, by, br * .2, bx, by, br);
+      rg.addColorStop(0, 'rgba(255,255,255,.95)');
+      rg.addColorStop(1, 'rgba(255,255,255,0)');
+      mg.fillStyle = rg;
+      mg.fillRect(0, 0, W, H);
+    }
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const g = c.getContext('2d');
+    g.drawImage(im, 0, 0, W, H);
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(mask, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+    const e = document.createElement('canvas');
+    e.width = W;
+    e.height = H;
+    const eg = e.getContext('2d');
+    eg.filter = 'blur(1px)';
+    eg.drawImage(c, 0, 0);
+    eg.filter = 'none';
+    eg.globalCompositeOperation = 'destination-out';
+    eg.globalAlpha = .8;
+    eg.fillStyle = eg.createPattern(speckTile(), 'repeat');
+    eg.fillRect(0, 0, W, H);
+    eg.globalAlpha = 1;
+    eg.globalCompositeOperation = 'source-over';
+    const centre = Math.abs(i - (N - 1) / 2) / ((N - 1) / 2);
+    puffs.push({
+      c, e, fx,
+      oy: (Math.random() - .5) * .06,
+      dx: (i - (N - 1) / 2) * 10 + (Math.random() - .5) * 24,
+      dy: -8 - Math.random() * 22,
+      rot: (Math.random() - .5) * .16,
+      start: centre * .45
+    });
+  }
+  PUFFCACHE.set(im, puffs);
+  return puffs;
+}
 export function ahpenController(g) {
   const p = g.player,
     S = g.s,
@@ -73,13 +193,28 @@ export function ahpenController(g) {
     stContacts = new Map(),
     confetti = [],
     mobilityBananas = [];
+  // Pack §1 bow-visibility rule: the bow is drawn ONLY while a bow cast is
+  // active (state set by showBow at cast time) — never idle/walk/C/A/S/B/D.
+  let bowState = null,
+    portalState = null; // Z tier VII: the single portal at the bow's middle
+  function showBow(dur, scale = 1, angle = 0, kind = 'std') {
+    bowState = {
+      until: t + dur,
+      shownAt: t,
+      scale,
+      angle,
+      kind
+    };
+  }
   const wind = () => S.boosts[0] > 0,
     quiver = () => S.boosts[1] > 0;
   const stats = () => g.attackStats,
     skill = i => nativeSpell(S, slots[i]);
   const baseRecovery = (i, j = combo) => i === 0 ? [.30, .35, .40, .55][j] * (skill(0).recovery / skill(0).baseInterval) : skill(i).recovery;
   function recovery(i, j = combo) {
-    return Math.max(.12, baseRecovery(i, j) * (wind() ? .85 : 1));
+    // Pack §1/§7: while A is active, recovery x0.85 AND innate delays are
+    // divided by the x1.25 attack-speed factor.
+    return Math.max(.12, baseRecovery(i, j) * (wind() ? .85 : 1) / (wind() ? 1.25 : 1));
   }
   function rng(seed) {
     let v = seed | 0 || 1;
@@ -90,20 +225,33 @@ export function ahpenController(g) {
       return (v >>> 0) / 4294967296;
     };
   }
-  const alive = m => m && m.hp > 0 && !m.reserved && g.enemies.includes(m),
+  // Pack §1: a washer-hidden mob (batch 2 sets m.hidden) is excluded from
+  // ALL targeting and hit tests — alive() is the shared gate every skill
+  // routes through, and sync() rebuilds the mobs list from it.
+  const alive = m => m && m.hp > 0 && !m.reserved && !m.hidden && g.enemies.includes(m),
     center = m => ({
       x: m.x,
       y: m.y - m.w * .51
     }),
-    muzzle = (x = p.x, y = p.y, d = p.dir) => ({
-      x: x + d * 63,
-      y: y - 40
-    });
+    // Pack muzzle: (dir*46, -52); at tier VII the shared portal point
+    // (dir*158, -72) — used by V's greatbow and C's recoil banana.
+    muzzle = (x = p.x, y = p.y, d = p.dir) => tier() >= 6 ? {
+      x: x + d * 158,
+      y: y - 72,
+      portal: true
+    } : {
+      x: x + d * 46,
+      y: y - 52
+    };
   function eligible(i, s, origin = p, dir = p.dir) {
     let list = mobs.filter(m => {
       let dx = (m.x - origin.x) * dir,
         dy = m.y - origin.y;
-      return Math.hypot(m.x - origin.x, dy) <= s.range + m.w / 2 && (i === 0 || i === 1 || i === 2 ? dx >= -28 && Math.abs(dy) <= (i === 2 ? 180 : i === 1 ? Math.min(225, 70 + Math.max(0, dx) * .23) : 140) : true);
+      // Pack Z geometry (also X's rain targeting at range 900): forward
+      // with a ~10px rear bleed, distance measured to the mob's centre
+      // against (origin.y - 52).
+      if (i === 0) return dx >= -10 && Math.hypot(m.x - origin.x, (m.y - m.w * .51) - (origin.y - 52)) <= s.range + m.w / 2;
+      return Math.hypot(m.x - origin.x, dy) <= s.range + m.w / 2 && (i === 1 || i === 2 ? dx >= -28 && Math.abs(dy) <= (i === 2 ? 180 : Math.min(225, 70 + Math.max(0, dx) * .23)) : true);
     });
     list.sort((a, b) => Math.hypot(a.x - origin.x, a.y - origin.y) - Math.hypot(b.x - origin.x, b.y - origin.y));
     if (i === 2) list.sort((a, b) => Number(!!b.boss) - Number(!!a.boss));
@@ -126,7 +274,7 @@ export function ahpenController(g) {
         y: p.y
       },
       dir: p.dir,
-      power: s.power * (i === 0 ? [.85, 1, 1.15, 1.5][stage] : 1) * (q ? 1.15 : 1),
+      power: s.power * (i === 0 ? [.85, 1, 1, 1.5][stage] : 1) * (q ? 1.15 : 1),
       cast: g.beginDamageCast(),
       stats: {
         ...g.attackStats
@@ -139,7 +287,7 @@ export function ahpenController(g) {
       lines: s.lines,
       weights: s.weights,
       weightSum: s.weightSum || s.lines,
-      range: s.range,
+      range: i === 0 ? [480, 510, 540, 565, 590, 615, 640][T] : s.range, // pack §2: Z range by tier
       targets: [],
       start: t,
       dur: recovery(i, stage),
@@ -153,6 +301,8 @@ export function ahpenController(g) {
     if (!live && (!m || m.hp > 0 || !c.cast.landed.has(m))) return;
     const amount = c.power * (c.weights?.[line] ?? 1) / c.weightSum * fall * (m.boss ? c.bossBonus || 1 : 1);
     g.strike(m, amount, 0, c.mult, false, c.stats, c.cast);
+    // Pack §1 hit-stop: light 0.045s per projectile hit; Z stage 4 heavy 0.12s.
+    if (c.i === 0) g.requestHitStop(c.stage === 3 ? .12 : .045);else if (c.i === 1 || c.i === 2) g.requestHitStop(.045);
     if (!live) return;
     if ((c.i === 3 || c.i === 6) && line === c.lines - 1) m.stun = Math.max(m.stun, (m.boss ? .5 : 1) * (c.i === 3 ? 1.2 : 1.8));
     const o = center(m);
@@ -210,6 +360,8 @@ export function ahpenController(g) {
       move = {
         start: t,
         dur,
+        dist,
+        phaseDone: false,
         x: startX,
         end,
         dir: d,
@@ -257,14 +409,31 @@ export function ahpenController(g) {
       };
       c.move = move;
       fx.push(c);
-      let o = muzzle(p.x, p.y, -d);
+      // Pack §4: the recoil banana leaves from the shared muzzle (facing-
+      // based; at tier VII that is the portal point), flying backward
+      // along the corridor opposite the dash. Its targets are pre-assigned
+      // from the player (preview model), so the hit test is proximity to
+      // the banana's position — a segment test would skip targets the
+      // portal muzzle starts ahead of.
+      let o = muzzle(p.x, p.y, p.dir);
       c.hitSet = new Set();
       c.targets = eligible(0, c, p, -d).slice(0, 3);
       launch(c, o, {
         x: o.x - d * c.range,
         y: o.y
       }, .36, 1.1, {
-        sweep: (a, x0, y0, x1, y1) => pierce(c, a, x0, y0, x1, y1, 3, false)
+        sweep: (a, x0, y0, x, y) => {
+          for (const m of c.targets) {
+            if (c.hitSet.size >= 3) break;
+            if (c.hitSet.has(m) || !alive(m)) continue;
+            const z = center(m);
+            if (Math.hypot(z.x - x, z.y - y) <= m.w * .51 + a.size * .5) {
+              c.hitSet.add(m);
+              for (let l = 0; l < c.lines; l++) lineDamage(c, m, l, 1);
+            }
+          }
+          return c.hitSet.size >= 3;
+        }
       });
       say(names[i]);
       return true;
@@ -288,7 +457,15 @@ export function ahpenController(g) {
         group = eligible(i, c);
       c.targets = group.slice(0, limit);
       c.life = c.dur + .75;
-      let o = muzzle(c.origin.x, c.origin.y, c.dir),
+      const vii = tier() >= 6;
+      // Pack §2: at tier VII every banana of the step emerges from ONE
+      // portal at the bow's middle + 16px; below VII the origin is the
+      // bow muzzle. The VII bow is drawn x1.4 for Z only.
+      let o = vii ? {
+          x: c.origin.x + c.dir * 60,
+          y: c.origin.y - 58,
+          portal: true
+        } : muzzle(c.origin.x, c.origin.y, c.dir),
         launchAt = t + c.dur * .18,
         flight = .27 + Math.min(.20, c.range / 2600);
       c.arrowCount = n;
@@ -297,26 +474,50 @@ export function ahpenController(g) {
       c.hitSet = new Set();
       combo = (j + 1) % steps();
       comboUntil = t + c.dur + .7;
-      let spread = j === 2 ? .24 : j === 1 ? .11 : 0;
+      showBow(c.dur + .15, vii ? 1.4 : 1, j === 2 ? -.2 : 0, 'std');
+      if (vii) portalState = {
+        x: o.x,
+        y: o.y,
+        t0: t,
+        until: t + c.dur + 1.6,
+        r: 40
+      };
       for (let k = 0; k < n; k++) {
-        let angle = n === 1 ? 0 : (k / (n - 1) - .5) * 2 * spread,
-          aim = group[k % Math.max(1, Math.min(group.length, n))];
-        if (aim) {
-          let m = center(aim),
-            sameLane = Math.abs(aim.y - c.origin.y) < 25;
-          angle = sameLane ? 0 : Math.atan2(m.y - o.y, Math.max(8, (m.x - o.x) * c.dir));
-          if (j === 2) angle += (k - 2) * .105;else if (n > group.length && k >= group.length) angle += (k % 2 ? 1 : -1) * spread * .65;
-        }
-        let reach = c.range * .99,
-          end = {
-            x: o.x + c.dir * Math.cos(angle) * reach,
-            y: o.y + Math.sin(angle) * reach
-          };
-        if (j === 0 && !c.gold && aim) {
-          end = center(aim);
-        }
-        let dur = flight * clamp(Math.hypot(end.x - o.x, end.y - o.y) / reach, .14, 1);
         schedule(launchAt - t + k * .025, () => {
+          // Aim is re-evaluated at the release moment (pack §2); bananas
+          // without an assigned target fan inside the cone.
+          const live = eligible(0, c).slice(0, limit),
+            aim = live[k % Math.max(1, live.length)];
+          let end;
+          if (aim && (j === 0 || k < live.length)) {
+            // Target-locked: stage 1 (non-gold) stops at its single
+            // target; the other stages fly THROUGH the aim point to full
+            // reach so the sweep can spend the stage's target cap along
+            // the lane (the preview chains retargets to the same total).
+            if (j === 0 && !c.gold) end = center(aim);else if (Math.abs(aim.y - c.origin.y) < 25) {
+              // Same lane: fly flat at muzzle height so the sweep spends
+              // the cap along the lane instead of diving at the first
+              // target's centre and passing under the rest.
+              end = {
+                x: o.x + c.dir * c.range * .95,
+                y: o.y
+              };
+            } else {
+              const z = center(aim),
+                ang = Math.atan2(z.y - o.y, z.x - o.x);
+              end = {
+                x: o.x + Math.cos(ang) * c.range * .95,
+                y: o.y + Math.sin(ang) * c.range * .95
+              };
+            }
+          } else {
+            const a = n === 1 ? 0 : (k / (n - 1) - .5) * 2 * (j === 2 ? .24 : .11);
+            end = {
+              x: o.x + c.dir * Math.cos(a) * c.range * .95,
+              y: o.y + Math.sin(a) * c.range * .95
+            };
+          }
+          const dur = flight * clamp(Math.hypot(end.x - o.x, end.y - o.y) / (c.range * .95), .15, 1);
           p.recoil = .07;
           (c.releaseBursts ??= []).push({
             at: t,
@@ -325,46 +526,92 @@ export function ahpenController(g) {
             angle: Math.atan2(end.y - o.y, end.x - o.x),
             seed: c.seed * 101 + k
           });
-          launch(c, o, end, dur, [1, 1.15, 1.3, 3.5][j], {
+          const shot = launch(c, o, end, dur, [1, 1.15, 1.3, 3.5][j], {
             arc: j === 1 ? (k ? 1 : -1) * 15 : 0,
             sweep: (a, x0, y0, x1, y1) => pierce(c, a, x0, y0, x1, y1, limit, j === 0 && !c.gold)
           });
+          // VII: emerge 0.22s + hang 0.14s at the portal mouth, then fire.
+          if (vii) {
+            shot.start = t + .36;
+            shot.emerge = {
+              x: o.x,
+              y: o.y
+            };
+            shot.x = o.x;
+            shot.y = o.y;
+          }
         });
       }
       say(stages[j] + ' · ' + limit + ' target cap');
     } else if (i === 1) {
-      let group = eligible(i, c).slice(0, skill(i).targets + (c.gold ? 1 : 0));
-      c.targets = group;
-      c.life = c.dur + .9;
-      let o = muzzle(c.origin.x, c.origin.y, c.dir),
-        n = [0, 3, 5, 7, 10, 14, 20][c.tier];
-      c.arrowCount = n;
-      for (let k = 0; k < n; k++) {
-        let u = n === 1 ? .5 : k / (n - 1),
-          ang = (u - .5) * .48;
-        let end = {
-          x: o.x + c.dir * c.range * .92,
-          y: o.y + Math.tan(ang) * c.range
+      // Pack §3 — X Heavenly Quiver: golden cloud banana rain (replaces
+      // Crescent Tempest). Fresh-press single cast, CD 2.0s from cast
+      // start, cast lock = duration x0.3, movement never locked.
+      const T = c.tier,
+        ratio = skill(1).recovery / skill(1).baseInterval;
+      // The cast lock stays the spell recovery (repo clock contract);
+      // c.dur is the rain's own lifetime. Power/lines come from the
+      // progression branch: total = MT1 budget x1.38 over the dives.
+      c.dur = 2.35 * ratio / (wind() ? 1.25 : 1);
+      c.life = c.dur + .95; // cloud fully gone by dur + 0.95
+      const fieldW = [0, 590, 640, 690, 740, 790, 840][T],
+        fieldX = clamp(c.origin.x + c.dir * (fieldW / 2 - 10 + 30), fieldW / 2 + 36, W - 52 - fieldW / 2),
+        U = c.origin.y - 330 - scales[T] * 14,
+        cols = [0, 4, 5, 6, 7, 8, 9][T],
+        ground = [0, 3, 3, 3, 3, 4, 4][T],
+        targets = eligible(0, {
+          range: 900
+        }).slice(0, 6),
+        img = SPR['cloud' + (T + 1)];
+      c.targets = targets;
+      c.cloud = {
+        cx: fieldX,
+        fieldW,
+        U,
+        t0: t,
+        dur: c.dur,
+        formT0: t + c.dur * .10,
+        formLen: c.dur * .42,
+        dispT0: t + c.dur + .05,
+        dispLen: .85,
+        img,
+        puffs: bakeCloudPuffs(img)
+      };
+      showBow(c.dur * .3, 1.1, -Math.PI / 2, 'std'); // skyward gesture only; stowed while the rain continues
+      schedule(c.dur * .09, () => {
+        const m = muzzle();
+        c.flare = {
+          fx: m.x,
+          fy: m.y,
+          tx: fieldX,
+          ty: U - 46,
+          start: t,
+          dur: .38
         };
-        schedule(c.dur * .12 + k % 3 * c.dur * .20, () => launch(c, o, end, .32 + .07 * (k % 3), 1.1, {
-          arc: Math.sin(k * 2) * 16,
-          visual: true
-        }));
-      }
-      for (let l = 0; l < c.lines; l++) for (let m of group) {
-        let fire = c.dur * (.12 + .65 * l / Math.max(1, c.lines - 1));
-        schedule(fire, () => {
-          if (!alive(m) && !c.cast.landed.has(m)) return;
-          let z = center(m),
-            dur = clamp(Math.hypot(z.x - o.x, z.y - o.y) / 2150, .09, .4);
-          launch(c, o, z, dur, .72, {
-            arc: (l % 2 ? -1 : 1) * 14,
-            target: m,
-            onHit: () => lineDamage(c, m, l)
+      });
+      for (let ci = 0; ci < cols; ci++) {
+        const pt = {
+          x: fieldX - fieldW / 2 + fieldW * (cols === 1 ? .5 : ci / (cols - 1)),
+          y: U - 12 + (ci % 2) * 10
+        };
+        schedule(c.dur * (.56 + .32 * (cols === 1 ? 0 : ci / (cols - 1))), () => {
+          const tg = targets[ci % Math.max(1, targets.length)];
+          if (tg) launch(c, pt, center(tg), .23, 1.35, {
+            target: tg,
+            onHit: () => {
+              const was = alive(tg);
+              lineDamage(c, tg, 0);
+              if (was) tg.stun = Math.max(tg.stun || 0, tg.boss ? .6 : 1.2);
+            }
           });
+          const r = rng(c.seed * 31 + ci * 7);
+          for (let k = 0; k < ground; k++) schedule(k * .13, () => launch(c, pt, {
+            x: pt.x + (r() - .5) * 60,
+            y: 0
+          }, .3, 1.05, {}));
         });
       }
-      say(names[i]);
+      say(names[i] + ' ' + roman[T] + ' · rain cloud ×' + cols);
     } else if (i === 3) {
       c.targets = eligible(i, c).slice(0, skill(i).targets);
       c.dur = Math.max(2.35, c.dur);
@@ -661,7 +908,7 @@ export function ahpenController(g) {
     if (!cast(i)) return false;
     g.started = true;
     p.attack = S.attackCD = lock - t;
-    if (slot === 7) S.motionCD = 1;else if (slot < 6) table[slot] = i === 2 ? 0 : skill(i).cooldown;
+    if (slot === 7) S.motionCD = 1;else if (slot < 6) table[slot] = i === 2 ? 0 : i === 1 ? 2 : skill(i).cooldown; // pack §3: X cooldown is 2.0s from cast start
     g.emit(slot === 6 ? 'attack' : slot === 7 ? 'blink' : 'skill', slot);
     g.emit('save');
     return true;
@@ -673,9 +920,22 @@ export function ahpenController(g) {
     let u = clamp((t - m.start) / m.dur, 0, 1),
       oldX = p.x,
       oldY = p.y;
-    let flight = 2 * (540 + m.tier * 25) / 1640;
-    let v = clamp((t - m.start) / flight, 0, 1);
-    p.x = sweep(g, mix(m.x, m.end, 1 - (1 - v) ** 1.6) - p.x).x;
+    // Pack §4 (preview round-16 fix): the dash phase is a FIXED position
+    // profile — exactly dist over dur from the cast point, entry momentum
+    // discarded, no residual slide. (The old profile stretched travel
+    // over the whole airtime and landed short: 418px vs the 720 label.)
+    if (!m.phaseDone) {
+      const target = clamp(m.x + m.dir * m.dist * u, 36, W - 52);
+      p.x = sweep(g, target - p.x).x;
+      if (u >= 1) m.phaseDone = true;
+    } else {
+      // After the dash phase, held input walks him until landing.
+      const walk = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+      if (walk) {
+        p.x = sweep(g, walk * 240 * dt).x;
+        p.dir = walk;
+      }
+    }
     p.vx = 0;
     gravity(dt);
     if (p.vy > 0 && p.y > G - 24 && !p.ground) {
@@ -981,25 +1241,95 @@ export function ahpenController(g) {
     return c;
   }
   function drawBow(x, y, T, h, dir = 1, tension = 0, angle = 0, opacity = 1) {
+    // Pack: the bow is the generated bow<tier> sprite (string on the
+    // archer's side, convex back toward the target). Tier II's Mongolian
+    // recurve was generated facing right and must NOT be mirrored beyond
+    // the standard facing flip (preview round-9 regression).
+    const im = SPR['bow' + (T + 1)];
+    if (!sprReady(im)) return;
+    const w = h * im.naturalWidth / im.naturalHeight;
     ctx.save();
     ctx.globalAlpha *= clamp(opacity, 0, 1);
     ctx.translate(x, y);
     ctx.scale(dir, 1);
     ctx.rotate(angle);
-    ctx.drawImage(bowArt(T), -h * 140 / 680, -h / 2, h * 360 / 680, h);
-    let tx = h * 12 / 680,
-      ty = h * 272 / 680,
-      pull = -h * (.035 + .22 * clamp(tension, 0, 1));
-    path(ctx, null, q => {
-      q.moveTo(tx, -ty);
-      q.lineTo(pull, 0);
-      q.lineTo(tx, ty);
-    }, '#302820', Math.max(1, h * .009));
-    path(ctx, null, q => {
-      q.moveTo(tx, -ty);
-      q.lineTo(pull, 0);
-      q.lineTo(tx, ty);
-    }, '#fff1ce', Math.max(.6, h * .003));
+    ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
+  // Tier-VII portal (preview drawPortal port): fiery ring sprite rotating
+  // over a soft glow disc; scale 1 -> R = 46px.
+  function drawPortal(x, y, scale = 1) {
+    const im = SPR.portal;
+    if (!sprReady(im)) return;
+    const R = 46 * scale;
+    ctx.save();
+    ctx.translate(x, y);
+    if (sprReady(SPR['fx-glow'])) {
+      ctx.globalAlpha = .3;
+      ctx.drawImage(SPR['fx-glow'], -R * 1.35, -R * 1.35, R * 2.7, R * 2.7);
+      ctx.globalAlpha = 1;
+    }
+    ctx.rotate(t * 2.2);
+    ctx.drawImage(im, -R, -R, R * 2, R * 2);
+    ctx.restore();
+  }
+  // The pack's single bow draw: driven by bowState (set at cast time),
+  // positioned at the grip with the 0.07s raise/lower dip (motion only,
+  // never an alpha fade).
+  function drawBowState() {
+    if (!bowState) return;
+    if (t > bowState.until) {
+      bowState = null;
+      return;
+    }
+    const T = tier(),
+      im = SPR['bow' + (T + 1)];
+    if (!sprReady(im)) return;
+    const great = bowState.kind === 'great',
+      baseH = great ? (128 + T * 16) * 1.55 : 118 + scales[T] * 22,
+      h = baseH * (bowState.scale || 1),
+      w = h * im.naturalWidth / im.naturalHeight,
+      bx = p.x + p.dir * (great ? 58 : 44),
+      by = p.y - 58,
+      bk = Math.min(easeOut((t - bowState.shownAt) / .07), clamp((bowState.until - t) / .07, 0, 1));
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.scale(p.dir, 1);
+    ctx.translate(0, (1 - bk) * 9);
+    ctx.rotate((bowState.angle || 0) + (1 - bk) * .55);
+    if (T >= 5 && sprReady(SPR['fx-glow'])) {
+      ctx.globalAlpha = .35;
+      ctx.drawImage(SPR['fx-glow'], -w * .6, -h * .6, w * 1.2, h * 1.2);
+      ctx.globalAlpha = 1;
+    }
+    ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    ctx.restore();
+    if (T >= 6 && great) {
+      const m = muzzle();
+      drawPortal(m.x, m.y, 1.25);
+    }
+  }
+  function drawPortalState() {
+    if (!portalState) return;
+    if (t > portalState.until) {
+      portalState = null;
+      return;
+    }
+    const open = clamp((t - portalState.t0) / .18, 0, 1),
+      shut = clamp((portalState.until - t) / .25, 0, 1),
+      sc = easeOut(Math.min(open, shut)),
+      R = portalState.r * (.55 + .45 * sc);
+    if (R <= 1.5) return;
+    ctx.save();
+    ctx.globalAlpha = Math.min(open, shut);
+    ctx.translate(portalState.x, portalState.y);
+    if (sprReady(SPR['fx-glow'])) {
+      ctx.globalAlpha *= .3;
+      ctx.drawImage(SPR['fx-glow'], -R * 1.5, -R * 1.5, R * 3, R * 3);
+      ctx.globalAlpha = Math.min(open, shut);
+    }
+    ctx.rotate(t * 1.9);
+    if (sprReady(SPR.portal)) ctx.drawImage(SPR.portal, -R, -R, R * 2, R * 2);
     ctx.restore();
   }
 
@@ -1433,7 +1763,7 @@ export function ahpenController(g) {
     if (confetti.length > 700) confetti.splice(0, confetti.length - 700);
   }
   function emitMobilityBananas(m, dt, oldX, oldY = p.y) {
-    const T = m.tier,
+    const T = m.tier + 1, // pack §4 rates use the 1-based tier number
       rate = 12 + T * 7;
     m.bananaCarry += dt * rate;
     while (m.bananaCarry >= 1) {
@@ -1441,10 +1771,10 @@ export function ahpenController(g) {
       const r = Math.random,
         sz = 13 + T * 1.3 + r() * 8;
       mobilityBananas.push({
-        x: mix(oldX, p.x, r()) - m.dir * (55 + r() * 24),
-        y: mix(oldY, p.y, r()) - 25 - r() * 32,
-        vx: -Math.cos(m.angle) * (45 + r() * 100),
-        vy: -Math.sin(m.angle) * 70 - 25 - r() * 90,
+        x: p.x - m.dir * (55 + r() * 24),
+        y: p.y - 25 - r() * 32,
+        vx: -m.dir * (45 + r() * 100),
+        vy: -25 - r() * 90,
         age: 0,
         life: .48 + T * .055 + r() * .35,
         size: sz,
@@ -1728,6 +2058,13 @@ export function ahpenController(g) {
     ctx.restore();
   }
   function drawShot(a) {
+    // Tier-VII Z: the banana grows out of the portal mouth (emerge 0.22s)
+    // and hangs (0.14s) before its flight starts.
+    if (a.emerge && t < a.start) {
+      const grow = clamp((t - (a.start - .36)) / .22, 0, 1);
+      drawBananaProjectile(a.emerge.x, a.emerge.y, a.angle, a.size * (.3 + .7 * grow), a.c.tier);
+      return;
+    }
     drawWake(a);
     if (a.c.i === 0) fourthAzure(a);
     if (a.c.i === 2) {
@@ -1948,9 +2285,95 @@ export function ahpenController(g) {
       ctx.restore();
     }
   }
+  // X cast gather swirl (preview fxSpawn 'swirl' port): fx-swirl sprite
+  // rotating in while it shrinks; alpha carries only the final beat.
+  function drawSwirlFx(f) {
+    const im = SPR['fx-swirl'];
+    if (!sprReady(im)) return;
+    const u = clamp((t - f.start) / f.life, 0, 1),
+      sc = 58 * (1.3 - .78 * u * u);
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.rotate(f.seed + 1.2 * u + 5.5 * u * u);
+    ctx.globalAlpha = u < .75 ? .85 : Math.max(0, (1 - u) * 3.4);
+    ctx.drawImage(im, -sc, -sc, sc * 2, sc * 2);
+    ctx.restore();
+  }
+  // X cloud bank + seed flare (preview drawCloud port): puffs converge and
+  // swell while forming; dissipation erodes per puff, outer first, core
+  // last — no whole-bank fade, no split-in-two.
+  function drawCloudFx(f) {
+    const c = f.cloud;
+    if (!c) return;
+    // Gather swirl at the player during the opening beat (dur x0.09).
+    const swirlLife = Math.max(.16, c.dur * .09);
+    if (t - c.t0 < swirlLife) drawSwirlFx({
+      start: c.t0,
+      life: swirlLife,
+      x: f.origin.x,
+      y: f.origin.y - 120,
+      seed: f.seed
+    });
+    const form = easeOut((t - c.formT0) / c.formLen),
+      disp = clamp((t - c.dispT0) / c.dispLen, 0, 1),
+      w = c.fieldW * 1.04 * (.5 + .5 * form),
+      h = w * .30,
+      cx = c.cx - f.dir * (1 - form) * 36 + Math.sin(t * .6) * 5,
+      cy = c.U - h * .28 - (1 - form) * 30;
+    ctx.save();
+    ctx.globalAlpha = 1; // the cloud's beats are physical (form/erode) — never the drawFX tail fade
+    if (sprReady(SPR['fx-glow'])) {
+      ctx.globalAlpha = .34 * form * (1 - disp);
+      ctx.drawImage(SPR['fx-glow'], cx - w * .36, c.U - 16, w * .72, 52);
+      ctx.globalAlpha = 1;
+    }
+    if (c.puffs) {
+      for (const pf of c.puffs) {
+        const u = disp <= 0 ? 0 : clamp((disp - pf.start) / (1 - pf.start), 0, 1),
+          shrink = (1 - .22 * u) * (.9 + .1 * form),
+          sw2 = w * shrink,
+          sh2 = h * shrink,
+          px = cx + (pf.fx - .5) * w * .35 * (1 - form) + pf.dx * u,
+          py = cy + pf.oy * h + pf.dy * u - (1 - form) * 8;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(pf.rot * u);
+        if (u <= 0) ctx.drawImage(pf.c, -sw2 / 2, -sh2 / 2, sw2, sh2);else if (u < .5) {
+          ctx.globalAlpha = 1 - u * .7;
+          ctx.drawImage(pf.c, -sw2 / 2, -sh2 / 2, sw2, sh2);
+          ctx.globalAlpha = u * .75;
+          ctx.drawImage(pf.e, -sw2 / 2, -sh2 / 2, sw2, sh2);
+        } else {
+          ctx.globalAlpha = Math.max(0, (1 - u) * 1.7);
+          ctx.drawImage(pf.e, -sw2 / 2, -sh2 / 2, sw2, sh2);
+        }
+        ctx.restore();
+      }
+    } else if (sprReady(c.img)) ctx.drawImage(c.img, cx - w / 2, cy - h / 2, w, h);
+    ctx.restore();
+    if (f.flare) {
+      const fl = f.flare,
+        u = clamp((t - fl.start) / fl.dur, 0, 1),
+        fx2 = mix(fl.fx, fl.tx, u),
+        fy2 = mix(fl.fy, fl.ty, u * u);
+      ctx.save();
+      if (sprReady(SPR['fx-glow'])) ctx.drawImage(SPR['fx-glow'], fx2 - 17, fy2 - 17, 34, 34);
+      if (sprReady(SPR['fx-spark'])) {
+        ctx.translate(fx2, fy2);
+        ctx.rotate(u * 5);
+        ctx.drawImage(SPR['fx-spark'], -8, -8, 16, 16);
+      }
+      ctx.restore();
+      if (u >= 1) f.flare = null;
+    }
+  }
   function drawFX(f) {
     if (f.i === 8) {
       impactVisual(f);
+      return;
+    }
+    if (f.i === 10) {
+      drawSwirlFx(f);
       return;
     }
     let a = t - f.start,
@@ -1964,20 +2387,9 @@ export function ahpenController(g) {
     ctx.save();
     ctx.globalAlpha *= op;
     if (f.i === 0) {
-      let j = f.stage,
-        q = phase(u, .18, .95),
-        h = (100 + T * 11) * (j === 3 ? 1.35 : 1);
-      if (u < .9) drawBow(x + d * (60 - q * 8), y + (j === 2 ? Math.sin(q * Math.PI) * -12 : 0), T, h, d, (1 - phase(u, .18, .4)) * .95, j === 1 ? -.12 : j === 2 ? -.23 * Math.cos(q * Math.PI) : 0, 1);
       basicRelease(f);
     } else if (f.i === 1) {
-      if (u < .9) drawBow(x + d * 62, y, T, 118 + T * 10, d, Math.abs(Math.sin(u * 3 * Math.PI)), Math.sin(u * TAU) * .22, 1);
-      for (let k = 0; k < 3; k++) {
-        let q = phase(u, .12 + k * .2, .85 + k * .05);
-        if (q > 0 && q < 1) {
-          let dist = 80 + q * f.range * .72;
-          arcBand(x + d * dist, y, 35 * s + q * 50, 20 * s + q * 110, d === 1 ? 0 : Math.PI, 1.25, Math.sin(q * Math.PI) * .75, false);
-        }
-      }
+      drawCloudFx(f);
     } else if (f.i === 2 && channel?.c === f) {
       let m = channel.target,
         dd = alive(m) ? Math.sign(m.x - p.x) || p.dir : p.dir,
@@ -2078,9 +2490,7 @@ export function ahpenController(g) {
       }
       ctx.restore();
     } else if (f.i === 7) {
-      let m = f.move,
-        q = phase(a, 0, f.dur);
-      if (q < .45) drawBow(x + d * 60, y, T, 120 + T * 10, d, 1 - q / .45, .2, 1 - q / .45);
+      let m = f.move;
       for (let j = 1; j < m.wake.length; j++) {
         let A = m.wake[j - 1],
           B = m.wake[j],
@@ -2122,6 +2532,7 @@ export function ahpenController(g) {
     after,
     reset() {
       lock=combo=0;cd.fill(0);fx = [];
+      bowState=portalState=null;
       shots = [];
       events = [];
       particles = [];
@@ -2200,6 +2611,8 @@ export function ahpenController(g) {
         for (let f of fx) if (f.i !== 3 && f.i !== 6 && f.i !== 7) drawFX(f);
         drawSTContacts();
         drawConfetti();
+        drawPortalState();
+        drawBowState();
         for (let a of shots.slice(-480)) drawShot(a);
         for (let q of particles) {
           let a = clamp(1 - q.age / q.life, 0, 1);

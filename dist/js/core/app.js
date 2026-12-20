@@ -765,8 +765,11 @@ function tick(now){
   const dt=Math.min(.20,Math.max(0,(now-prevTime)/1000));prevTime=now
   if(modal.open&&preview)preview(dt)
   if(!modal.open&&!mapLoading&&!saveActions.blocked){
-    const frames=Math.ceil(dt*120)
-    for(let i=0;i<frames&&!mapLoading;i++)g.step(dt/frames,held)
+    // v37.10 hit-stop (Ah Pen pack §1): while g.hitStop is positive, game
+    // time runs at x0.07; the hit-stop clock itself ticks in real time.
+    const hs=g.hitStop>0;if(hs)g.hitStop=Math.max(0,g.hitStop-dt)
+    const sdt=dt*(hs?.07:1),frames=Math.ceil(sdt*120)
+    for(let i=0;i<frames&&!mapLoading;i++)g.step(sdt/frames,held)
     if(!mapLoading){view.frame(g,dt);ui(false,now)}
   }
   requestAnimationFrame(tick)

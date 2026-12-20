@@ -22,7 +22,7 @@ test('Golden Fang tiers, shared caps, damage and reset in both directions',()=>{
   for(let i=0;i<(level<10?2:level<20?3:4);i++){
    g.attack();const f=g.kit.effects.at(-1)
    assert.equal(f.stage,i);assert.equal(f.arrowCount,[1,2,5,1][i]);assert.equal(f.limit,[1,2,3,5][i])
-   close(f.power,h.power*[.85,1,1.15,1.5][i]);close(g.player.attack,spell(g.s,6,i).recovery)
+   close(f.power,h.power*[.85,1,1,1.5][i]);close(g.player.attack,spell(g.s,6,i).recovery) // v37.10 pack §2: stage powers are 85/100/100/150 (stage 3 was x1.15 in the old kit)
    advance(g,.68);assert.equal(f.hitSet.size,f.limit)
   }
   g.attack();advance(g,1.1);g.attack();assert.equal(g.kit.effects.at(-1).stage,0)

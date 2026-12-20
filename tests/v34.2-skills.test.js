@@ -24,7 +24,7 @@ test('all nine skill panels show complete consistent metrics including locked sk
   for(const field of fields)assert.equal(html.split(field+'</dt>').length-1,rows,`${id}/${level}/${field}`)
   assert.equal(html.split('class="skillDescription"').length-1,8)
   assert.equal(html.split('class="comboStep"').length-1,steps?steps:id===2?spell(g.s,6).combo.steps+4+mobility(g.s).comboSteps.length:[3,7].includes(id)?spell(g.s,6).combo.steps:id===4?5+spell(g.s,6).combo.steps:0) // id2: Z steps + V's 4 stages (rendered even while V is locked; spell() only populates comboSteps from Lv20) + the Voidstep chain (5 at the top tiers since v37.6, was a flat +6 with the old 2-blink C)
-  assert.equal(html.split('class="skillCooldown"').length-1,id===1?2:5)
+  assert.equal(html.split('class="skillCooldown"').length-1,id===1?2:id===0?6:5) // v37.10: X gained its real 2s cooldown, so Ah Pen's panel shows 6 cooldown rows
   assert.ok(!html.includes('NaN')&&!html.includes('undefined')&&!html.includes('Infinity'))
   if(level===1)assert.match(html,/Unlock-level stats/)
  }
@@ -48,7 +48,7 @@ test('Kujipen combo displays each actual per-step multiplier, lines, target cap 
  }
 })
 test('ranged max-stage profiles and cooldowns use deliberate class-specific values',()=>{
- const expected=[[[5,4,620],[8,12,600],[12,1,690],[12,15,550,5],[12,25,850,40]],[[2,5,1000],[5,14,960],[6,1,1104],[6,18,880,5.5],[9,28,1300,44]]]
+ const expected=[[[5,4,620],[9,6,600],[12,1,690],[12,15,550,5],[12,25,850,40]],[[2,5,1000],[5,14,960],[6,1,1104],[6,18,880,5.5],[9,28,1300,44]]] // v37.10: Ah Pen X (slot 0) is the cloud rain — 9 dive lines over 6 targets at tier VII
  for(let id=0;id<2;id++){const g=fresh(id);for(const [i,slot] of attacks.entries()){
   const h=nativeSpell(g.s,slot),row=expected[id][i];assert.deepEqual([h.lines,h.targets,Math.round(h.baseInterval*1000)],row.slice(0,3));if(row.length===4)assert.equal(h.cooldown,row[3]);assert.ok(h.power>0)
  }}
@@ -82,6 +82,13 @@ test('actual ranged attacks use displayed line count, shared target cap and per-
   for(let i=0;i<420;i++)g.step(1/120,{})
   if(id===1&&[2,5].includes(slot)){
     assert.ok(seen.size>0)
+    for(const amounts of seen.values())for(const amount of amounts)close(amount,h.percent)
+    continue
+  }
+  if(id===0&&slot===0){
+    // v37.10: Heavenly Quiver's dives distribute one per rain column over
+    // up to 6 field targets; every dive pays the displayed per-line power.
+    assert.ok(seen.size>0&&seen.size<=6,`${id}/${level}/${dir}/${slot}`)
     for(const amounts of seen.values())for(const amount of amounts)close(amount,h.percent)
     continue
   }

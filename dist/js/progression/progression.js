@@ -11,6 +11,7 @@ import {restoreBag} from './supplies.js'
 import {BASIC_COMBO_CONFIGS,basicEvolution,comboTiming} from '../combat/kujipen-combo-config.js'
 import {techniques,basics,buffLabels,stageAt,types,unlock} from './techniques.js'
 import {heroes,clamp} from '../core/data.js'
+import {tierOf} from './tiers.js'
 
 export const attributes=['Max HP','Max MP','Defense','Attack','Evasion']
 import {kitStats,restoreGear} from './gear.js'
@@ -348,6 +349,13 @@ function rawNativeSpell(s,slot){
   if(id===2&&slot===0&&r){const t=pursuitTier(s.level),duration=pursuitDuration(t,recovery),base=pursuitDuration(t,baseInterval);return {...info,name:'Void Reaver '+ROMAN.concat('VI')[PURSUIT_TIERS.indexOf(t)],note:'Dash through enemies and return to the starting point. Higher tiers split hits between the outward and return passes.',lines:t.lines,targets:t.targets,range:t.range,power:budget,percent:budget/t.lines,weights:Array(t.lines).fill(1),weightSum:t.lines,baseInterval:base,recovery:duration,cooldown:0,delay:duration*.16,tick:(duration*.89-duration*.16)/Math.max(1,t.lines-1)}}
   if(id===2&&slot===1&&r){const t=chaosTier(s.level),f=chaosSpeedFactor(s),stageCap=hierBudget(2,5,s.level).budget/1.25,comboSteps=t.lines.map((lines,i)=>{const total=budget*POWER[i]*(1+t.index*.12),scale=Math.min(1,stageCap/Math.max(1,total));return {step:i+1,lines,targets:1,range:t.range,percent:total*scale/lines,baseDelay:LOCKS[i]*f,recovery:LOCKS[i]*f,delay:.022,tick:SPACING[i]*f}});return {...info,name:'Chaos Execution '+t.roman,note:'Four-stage execution chain against one locked enemy; hold V to repeat. Resets after 1.2s. 14 MP per stage.',mp:14,combo:{...t,steps:4,targets:1},comboSteps,lines:t.lines[0],targets:1,range:t.range,power:budget,percent:comboSteps[0].percent,baseInterval:LOCKS[0]*f,recovery:LOCKS[0]*f,cooldown:0,delay:.022,tick:SPACING[0]*f,weights:Array(t.lines[0]).fill(1),weightSum:t.lines[0]}}
   if(id===2&&r&&(slot===2||slot===5)){const t=areaTier(s.level,slot),weights=slot===2?Array(t.lines).fill(1):areaWeights(slot,t.lines),weightSum=weights.reduce((a,b)=>a+b,0),hitTimes=areaTimes(slot,t);return {...info,name:slot===2?'Void Starfall '+ROMAN[t.i+2]:'Event Horizon '+ROMAN[t.i+3],note:slot===2?'Blink above a starfall rectangle centred on you, rain void objects on it while you move freely, then comet-dive back to where you cast. 1.5s cooldown.':'A singularity tears open, drags enemies to its core while tick lines land, then collapses — survivors are Void Marked for 6s, taking +20% from all your strikes.',lines:t.lines,targets:t.targets,range:t.range,power:budget,percent:budget/t.lines,weights,weightSum,baseInterval:t.lock+.012,recovery:t.lock+.012,cooldown:slot===2?1.5:45,delay:hitTimes[0],tick:(hitTimes.at(-1)-hitTimes[0])/(t.lines-1),hitTimes}}
+  // v37.10 (Ah Pen pack §3): X is the Heavenly Quiver cloud rain — one
+  // damage dive per rain column (lines = columns by tier), cycling over
+  // up to 6 targets. The cast's total power stays the MT1 budget (the
+  // v36.9 hierarchy factors read this slot's total to cap the basic, so
+  // inflating it would leak into Golden Fang's budget); the dives split
+  // it equally and carry the stun.
+  if(id===0&&slot===0&&r){const t=tierOf(s.level),cols=[4,4,5,6,7,8,9][t-1],power=budget;return {...info,name:'Heavenly Quiver '+ROMAN[t-1],note:'Raise a golden cloud that rains bananas over a wide field. Each dive stuns for 1.2s (0.6s on bosses). 2s cooldown.',lines:cols,targets:[3,3,4,6,6,6,6][t-1],range:900,power,percent:power/cols,weights:Array(cols).fill(1),weightSum:cols,cooldown:2,delay:recovery*.3,tick:0}} // targets keeps the baseline 3->6 growth (the kit cycles dives over up to 6 field targets at every tier)
   if(id===3&&SCOOP_SKILLS[slot]){
     const info2={...info,name:acousticName(s.level,slot),note:SCOOP_SKILLS[slot].desc,lines,targets,range,power:budget,percent:budget/lines,weights,weightSum,cooldown,tick,delay}
     if(basic){const comboSteps=acousticBasicSteps(s.level,info2);return {...info2,combo:{steps:comboSteps.length,range},comboSteps}}

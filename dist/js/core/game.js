@@ -51,7 +51,7 @@ export class Adventure {
     if(!valid)this.s.hp=this.maxHP
     this.cooldowns=this.s.cooldowns
     this.skillCD=this.s.skillCD
-    this.time=0
+    this.time=0;this.hitStop=0 // v37.10: hit-stop clock (Ah Pen pack §1) — app.js scales step dt to x0.07 while this is positive; only Ah Pen's kit requests it
     this.regeneration=newRegenClock()
     this.damageCastSequence=0
     this.load()
@@ -167,7 +167,7 @@ export class Adventure {
     const y=this.map.platforms.some(a=>a.y===s.y&&s.x>=a.x-5&&s.x<=a.x+a.w+5)?s.y:0
     this.player={x:clamp(s.x,36,this.zone.length-52),y,vx:0,vy:0,dir:1,grounded:true,
       jumps:2,shield:0,flash:0,immune:1.25,slap:0,attack:s.attackCD,cast:0,pistol:0,knock:0}
-    this.shots=[];this.effects=[];this.visuals=[];this.flashes=[];this.enemies=[];this.shake=0;this.events=[];this.combos=heroes.map(()=>0);this.playerTrail=[]
+    this.shots=[];this.effects=[];this.visuals=[];this.flashes=[];this.enemies=[];this.shake=0;this.events=[];this.combos=heroes.map(()=>0);this.playerTrail=[];this.hitStop=0
     this.twinFang=twinFang(this);this.acoustic=scoopenController(this);this.dream=penmanController(this);this._pengy=null;this.makeKit();if(s.id===7)s.boosts.fill(0)
     this.phantom=phantomPursuit(this);this.voidstep=voidstep(this);this.chaosExecution=chaosExecution(this);this.areaSkills=kujipenAreaSkills(this)
     this.started=false
@@ -217,6 +217,7 @@ export class Adventure {
       w:this.s.stage?137:182,cool:1.5,stun:0,hit:0,boss:true,aggro:false})
   }
   cue(text){this.emit('cue',text)}
+  requestHitStop(d){this.hitStop=Math.max(this.hitStop||0,d)} // overlapping hit-stops merge by max, never stack (pack §1)
   burst(x,y,color,n=12){
     for(let i=0;i<n;i++){
       const a=Math.random()*Math.PI*2,v=35+Math.random()*195
@@ -293,7 +294,7 @@ export class Adventure {
     if(out){this.recalculate();this.emit('save')}
     return out
   }
-  mobility(input={}){this.cancelHome();return this.s.id===2?this.voidstep.cast(input):this.s.id===4?this.dream.cast(7,input):this.s.id===8?this.kit.cast(7,input):moveSkill(this,input)}
+  mobility(input={}){this.cancelHome();return this.s.id===2?this.voidstep.cast(input):this.s.id===4?this.dream.cast(7,input):this.s.id===8?this.kit.cast(7,input):this.s.id===0?this.kit.cast(7,input):moveSkill(this,input)}
   xp(amount){
     if(!Number.isFinite(amount)||amount<=0)return
     const s=this.s;s.xp+=Math.min(amount,1e100)
