@@ -48,9 +48,17 @@ test('Gale Recoil lands on a crossed ledge, fires opposite travel and respects m
  assert.equal(g.enemies.filter(m=>m.hp<1e12).length,3)
  g.player.x=60;g.mobility({left:true});advance(g,1.4);assert.equal(g.player.x,36)
 })
-test('Heavenly Quiver portal targeting, stun and Banana Kuji Kuji cleanup',()=>{
- const g=arena();g.special(2);const f=g.kit.effects[0];assert.equal(f.portals.length,9)
- advance(g,2.4);assert.ok(g.enemies[0].stun>0);g.special(5);advance(g,6.5)
+test('Laundry Cyclone capture, hidden wash ticks, eject landing stun and Banana Kuji Kuji cleanup',()=>{
+ // v37.11: slot 2 is the pack's washer now — the v36.2 portal-rain
+ // assertions are superseded; the D cleanup half is unchanged.
+ const g=arena();g.special(2);const f=g.kit.effects[0];assert.ok(f.wash)
+ assert.ok(f.wash.captives.length>0);assert.ok(f.wash.captives.every(cp=>cp.m.washHeld))
+ advance(g,.95);assert.ok(f.wash.captives.every(cp=>cp.m.hidden)) // all inside the drum after the pull
+ const hpAtDrum=g.enemies[0].hp
+ advance(g,.4);assert.ok(g.enemies[0].hp<hpAtDrum) // wash ticks land while hidden
+ advance(g,.8);assert.ok(g.enemies[0].stun>0) // eject flight from the porthole lands ~2.0s; landing stun (0.25s)
+ assert.ok(f.wash.captives.every(cp=>!cp.m.hidden&&!cp.m.washHeld))
+ g.special(5);advance(g,6.5)
  assert.equal(g.kit.effects.length,0);assert.equal(g.kit.shots.length,0)
 })
 test('Ah Pen original artwork matches the approved manifest',()=>{

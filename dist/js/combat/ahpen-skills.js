@@ -17,7 +17,7 @@ const clamp = (n, a, b) => Math.max(a, Math.min(b, n)),
   phase = (u, a, b) => clamp((u - a) / (b - a), 0, 1);
 const keys = ['z', 'x', 'v', 'b', 'a', 's', 'd', 'c'],
   unlocks = [1, 10, 20, 20, 20, 30, 60, 10],
-  names = ['Golden Fang', 'Heavenly Quiver', 'Solar Piercer', 'Heavenly Quiver', 'Windrunner', 'Sovereign’s Quiver', 'Banana Kuji Kuji', 'Gale Recoil'];
+  names = ['Golden Fang', 'Heavenly Quiver', 'Solar Piercer', 'Laundry Cyclone', 'Windrunner', 'Sovereign’s Quiver', 'Banana Kuji Kuji', 'Gale Recoil'];
 const stages = ['Swift Fang', 'Twin Fang', 'Crescent Volley', 'Sovereign Fang'];
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 /* v36.10: no kit body override — Ah Pen renders from the canonical
@@ -65,7 +65,23 @@ for (const [n, u] of Object.entries({
   'fx-wind': new URL('../../assets/skills/ahpen/fx-wind.webp', import.meta.url).href,
   'fx-flash': new URL('../../assets/skills/ahpen/fx-flash.webp', import.meta.url).href,
   'fx-decal': new URL('../../assets/skills/ahpen/fx-decal.webp', import.meta.url).href,
-  'fx-swirl': new URL('../../assets/skills/ahpen/fx-swirl.webp', import.meta.url).href
+  'fx-swirl': new URL('../../assets/skills/ahpen/fx-swirl.webp', import.meta.url).href,
+  'wash-pail': new URL('../../assets/skills/ahpen/wash-pail.webp', import.meta.url).href,
+  'wash-small': new URL('../../assets/skills/ahpen/wash-small.webp', import.meta.url).href,
+  'wash-small-glass': new URL('../../assets/skills/ahpen/wash-small-glass.webp', import.meta.url).href,
+  'wash-big': new URL('../../assets/skills/ahpen/wash-big.webp', import.meta.url).href,
+  'wash-big-glass': new URL('../../assets/skills/ahpen/wash-big-glass.webp', import.meta.url).href,
+  'wash-ind': new URL('../../assets/skills/ahpen/wash-ind.webp', import.meta.url).href,
+  'wash-ind-glass': new URL('../../assets/skills/ahpen/wash-ind-glass.webp', import.meta.url).href,
+  'fx-bubble1': new URL('../../assets/skills/ahpen/fx-bubble1.webp', import.meta.url).href,
+  'fx-bubble2': new URL('../../assets/skills/ahpen/fx-bubble2.webp', import.meta.url).href,
+  'fx-bubble3': new URL('../../assets/skills/ahpen/fx-bubble3.webp', import.meta.url).href,
+  'fx-bubble4': new URL('../../assets/skills/ahpen/fx-bubble4.webp', import.meta.url).href,
+  'fx-jet': new URL('../../assets/skills/ahpen/fx-jet.webp', import.meta.url).href,
+  'fx-drop': new URL('../../assets/skills/ahpen/fx-drop.webp', import.meta.url).href,
+  'fx-mist': new URL('../../assets/skills/ahpen/fx-mist.webp', import.meta.url).href,
+  'fx-splash': new URL('../../assets/skills/ahpen/fx-splash.webp', import.meta.url).href,
+  'fx-suds': new URL('../../assets/skills/ahpen/fx-suds.webp', import.meta.url).href
 })) {
   const im = new Image();
   im.src = u;
@@ -251,7 +267,16 @@ export function ahpenController(g) {
       // with a ~10px rear bleed, distance measured to the mob's centre
       // against (origin.y - 52).
       if (i === 0) return dx >= -10 && Math.hypot(m.x - origin.x, (m.y - m.w * .51) - (origin.y - 52)) <= s.range + m.w / 2;
-      return Math.hypot(m.x - origin.x, dy) <= s.range + m.w / 2 && (i === 1 || i === 2 ? dx >= -28 && Math.abs(dy) <= (i === 2 ? 180 : Math.min(225, 70 + Math.max(0, dx) * .23)) : true);
+      if (i === 2) {
+        // Pack §5: V aims inside a narrow forward cone (half-angle by
+        // tier), 10px rear bleed, boss-priority sort below.
+        const cx = m.x - origin.x,
+          cy = (m.y - m.w * .51) - (origin.y - 52),
+          d = Math.hypot(cx, cy),
+          half = [2, 2, 2.2, 2.2, 2.5][tier() - 2] * Math.PI / 180;
+        return dx >= -10 && d <= s.range + m.w / 2 && Math.atan2(Math.abs(cy), dx) <= half + Math.atan2(m.w * .5, Math.max(60, d));
+      }
+      return Math.hypot(m.x - origin.x, dy) <= s.range + m.w / 2 && (i === 1 ? dx >= -28 && Math.abs(dy) <= Math.min(225, 70 + Math.max(0, dx) * .23) : true);
     });
     list.sort((a, b) => Math.hypot(a.x - origin.x, a.y - origin.y) - Math.hypot(b.x - origin.x, b.y - origin.y));
     if (i === 2) list.sort((a, b) => Number(!!b.boss) - Number(!!a.boss));
@@ -297,14 +322,16 @@ export function ahpenController(g) {
     return c;
   }
   function lineDamage(c, m, line = 0, fall = 1) {
-    const live = alive(m);
+    // A washer cast's own captives count as live for its ticks even
+    // though alive() excludes hidden mobs for every other purpose.
+    const live = alive(m) || !!(c.cast.washer && m.hidden && m.hp > 0);
     if (!live && (!m || m.hp > 0 || !c.cast.landed.has(m))) return;
     const amount = c.power * (c.weights?.[line] ?? 1) / c.weightSum * fall * (m.boss ? c.bossBonus || 1 : 1);
     g.strike(m, amount, 0, c.mult, false, c.stats, c.cast);
     // Pack §1 hit-stop: light 0.045s per projectile hit; Z stage 4 heavy 0.12s.
     if (c.i === 0) g.requestHitStop(c.stage === 3 ? .12 : .045);else if (c.i === 1 || c.i === 2) g.requestHitStop(.045);
     if (!live) return;
-    if ((c.i === 3 || c.i === 6) && line === c.lines - 1) m.stun = Math.max(m.stun, (m.boss ? .5 : 1) * (c.i === 3 ? 1.2 : 1.8));
+    if (c.i === 6 && line === c.lines - 1) m.stun = Math.max(m.stun, (m.boss ? .5 : 1) * 1.8); // v37.11: B's disable is the capture itself (+0.25s landing stun from the wash sim), not a tick stun
     const o = center(m);
     impact(o.x, o.y, c, c.i === 2 ? .43 : c.i === 0 && c.stage === 3 ? 1.2 : .68);
   }
@@ -613,77 +640,39 @@ export function ahpenController(g) {
       }
       say(names[i] + ' ' + roman[T] + ' · rain cloud ×' + cols);
     } else if (i === 3) {
-      c.targets = eligible(i, c).slice(0, skill(i).targets);
-      c.dur = Math.max(2.35, c.dur);
-      c.life = c.dur + .9;
-      c.bows = 3 + c.tier;
-      c.fieldX = clamp(c.origin.x + c.dir * Math.min(c.range * .30, 170), 170, W - 170);
-      c.fieldW = Math.min(W - 100, c.range * 1.43);
-      c.skyY = Math.max(view.top + 90, c.origin.y - 370 - c.sc * 14);
-      c.portals = Array.from({
-        length: c.bows
-      }, (_, j) => {
-        let q = j / (c.bows - 1);
-        return {
-          x: clamp(c.fieldX + (q - .5) * c.fieldW * .9, 70, W - 70),
-          y: c.skyY - 35 * Math.sin(q * Math.PI)
-        };
+      // Pack §6: Laundry Cyclone. Deploy 0.35 -> pull 0.45 -> wash 0.50
+      // (3 ticks) -> eject at 1.30 -> exit by 2.65. CD 4.0s from cast
+      // start (progression branch); the 0.3s deploy plant is the cast
+      // lock the repo clock allows (lock = spell recovery, as with X).
+      const T = c.tier;
+      c.cast.washer = true; // this cast's token may strike hidden captives
+      c.dur = 2.65;
+      c.life = 2.65;
+      const zoneW = [560, 590, 640, 690, 740, 790, 840][T],
+        cap = [2, 3, 4, 5, 6, 7, 9][T];
+      const fieldX = clamp(c.origin.x + c.dir * (zoneW / 2 - 10 + 30), zoneW / 2 + 36, W - 52 - zoneW / 2);
+      const inZone = mobs.filter(m => Math.abs(m.x - fieldX) <= zoneW / 2 && Math.abs(m.y - c.origin.y) <= 140);
+      const boss = inZone.filter(m => m.boss).sort((a, b) => Math.abs(a.x - fieldX) - Math.abs(b.x - fieldX))[0] || null;
+      const captives = inZone.filter(m => !m.boss).sort((a, b) => Math.abs(a.x - fieldX) - Math.abs(b.x - fieldX)).slice(0, cap).map((m, j) => {
+        m.washHeld = true; // patrol freeze from capture until landing
+        return {m, j, fromX: m.x, fromY: m.y, travel: clamp(.2 + Math.abs(m.x - fieldX) / 1400, .2, .42), state: 'pull', vx: 0, vy: 0};
       });
-      for (let j = 0; j < c.targets.length; j++) {
-        let m = c.targets[j],
-          z = c.portals[j % c.bows];
-        z.x = m.x;
-        z.y = Math.max(view.top + 55, Math.min(c.skyY, m.y - 180));
-      }
-      schedule(c.dur * .09, () => {
-        let o = {
-          x: c.origin.x + c.dir * 38,
-          y: c.origin.y - 80
-        };
-        p.recoil = .07;
-        launch(c, o, {
-          x: o.x,
-          y: Math.max(view.top + 18, c.skyY - 85)
-        }, c.dur * .25, 3.4, {});
+      if (boss) boss.washHeld = true;
+      c.wash = {
+        model: ['pail', 'pail', 'small', 'small', 'big', 'big', 'ind'][T],
+        mw: [118, 132, 142, 156, 176, 192, 228][T],
+        zoneW, fieldX, groundY: c.origin.y, captives, boss,
+        parts: [], bubbleAcc: 0, sprayAcc: 0, landed: false, ejected: false
+      };
+      // Wash ticks at wash-start (0.80) + 0.07 / +0.24 / +0.41.
+      for (let k = 0; k < 3; k++) schedule(.87 + k * .17, () => {
+        // 'done' inside the tick window means the captive died in the
+        // drum — its remaining ticks still land as overkill labels.
+        for (const cp of captives) if (cp.state !== 'fly') lineDamage(c, cp.m, k);
+        if (boss) lineDamage(c, boss, k);
+        washSuds(c);
       });
-      for (let l = 0; l < c.lines; l++) {
-        let fire = c.dur * (.56 + .32 * l / Math.max(1, c.lines - 1));
-        for (let j = 0; j < c.targets.length; j++) {
-          let m = c.targets[j],
-            o = c.portals[j % c.bows];
-          schedule(fire, () => {
-            if (!alive(m) && !c.cast.landed.has(m)) return;
-            let dest = center(m),
-              src = {
-                x: o.x,
-                y: o.y + 18
-              };
-            o.aim = Math.atan2(dest.y - src.y, dest.x - src.x);
-            o.shot = t;
-            launch(c, src, dest, .23, 1.35, {
-              target: m,
-              onHit: () => lineDamage(c, m, l)
-            });
-          });
-        }
-      }
-      for (let j = 0; j < c.portals.length; j++) {
-        let o = c.portals[j];
-        for (let k = 0; k < 3; k++) schedule(c.dur * (.57 + k * .13) + j * .012, () => {
-          let src = {
-              x: o.x,
-              y: o.y + 18
-            },
-            dest = {
-              x: clamp(o.x + (k - 1) * 24 * c.sc, 20, W - 20),
-              y: G - 15
-            };
-          o.aim = Math.atan2(dest.y - src.y, dest.x - src.x);
-          o.shot = t;
-          launch(c, src, dest, .35, 1.05, {});
-        });
-      }
-      say(names[i]);
+      say(names[i] + ' ' + roman[T]);
     } else if (i === 6) {
       c.targets = eligible(i, c).slice(0, skill(i).targets);
       c.dur = 3.25;
@@ -715,21 +704,29 @@ export function ahpenController(g) {
   function startChannel() {
     if (!pay(2)) return false;
     let c = snapshot(2);
-    c.targets = eligible(2, c).slice(0, 1);
+    // Pack §5: open-ended hold-stream (no fixed volley). Range by tier;
+    // interval = innate 0.045s / attack speed (A's x1.25 included).
+    c.range = [620, 660, 700, 740, 780][c.tier - 2];
+    c.bossBonus = 1; // boss-priority aim only — no boss damage bonus
+    c.interval = .045 * (skill(2).recovery / skill(2).baseInterval) / (wind() ? 1.25 : 1);
+    c.targets = eligible(2, c).slice(0, 1); // the opening shot's lock; aim is re-evaluated per shot after that
     c.life = c.dur + .35;
-    c.arrowCount = c.lines;
-    c.release = t;
     channel = {
       c,
       next: t,
-      index: 0,
-      until: t + c.dur,
-      target: c.targets[0] || null
+      index: 0
     };
     fx.push(c);
     lock = t + c.dur;
     cd[2] = lock;
-    say('Solar Piercer · hold V');
+    bowState = {
+      until: t + 9999,
+      shownAt: t,
+      scale: 1.8,
+      angle: 0,
+      kind: 'great'
+    };
+    say(names[2] + ' ' + roman[c.tier] + ' · rapid fire — hold V');
     fireChannel();
     return true;
   }
@@ -738,21 +735,22 @@ export function ahpenController(g) {
     let ch = channel,
       c = ch.c,
       i = ch.index++;
-    let m = ch.target,
-      dir = alive(m) ? Math.sign(m.x - p.x) || p.dir : p.dir,
+    // Aim is re-evaluated per shot: boss first, then nearest in the cone.
+    let m = eligible(2, c)[0] || null,
+      dir = m ? Math.sign(m.x - p.x) || p.dir : p.dir,
       o = muzzle(p.x, p.y, dir),
-      z = alive(m) ? center(m) : {
+      z = m ? center(m) : {
         x: o.x + dir * c.range,
         y: o.y
       };
-    ch.flight=clamp(Math.hypot(z.x-o.x,z.y-o.y)/2400,.07,.36);
-    launch(c, o, z, ch.flight, .78 + .14 * (i % 3), {
+    launch(c, o, z, clamp(Math.hypot(z.x - o.x, z.y - o.y) / 2400, .07, .36), 1.35, {
       target: m,
       onHit: () => {
-        if (m) lineDamage(c, m, i);
+        if (m) lineDamage(c, m, i % c.lines);
       }
     });
-    ch.next = c.start + ch.index * c.dur / c.lines;
+    ch.next += c.interval;
+    if (ch.next < t - c.interval) ch.next = t; // lag resync: never burst-fire to catch up
     stFlow = {
       start: stFlow && t - stFlow.last < .24 ? stFlow.start : t,
       last: t,
@@ -766,7 +764,9 @@ export function ahpenController(g) {
   }
   function stopChannel() {
     if (channel) {
-      channel = null; /* committed volley cost and recovery remain; no unlaunched hits */
+      channel = null;
+      // Pack §5: the greatbow stows over 0.16s, then it is gone.
+      if (bowState && bowState.kind === 'great') bowState.until = Math.min(bowState.until, t + .16);
     }
   }
   function schedule(delay, fn) {
@@ -968,22 +968,11 @@ export function ahpenController(g) {
       events.shift().fn();
     }
     if (channel) {
-      if (input.barrage === false) stopChannel();else if (channel.target && (!alive(channel.target) || Math.hypot(channel.target.x - p.x, channel.target.y - p.y) > channel.c.range + channel.target.w / 2)) {
-        // Preserve cosmetic overkill lines without launching another arrow.
-        const {c,target,index,flight}=channel
-        if(target.hp<=0&&c.cast.landed.has(target)){
-          for(let i=index;i<c.lines;i++){
-            const launchAt=Math.ceil((i*c.dur/c.lines-1e-7)/dt)*dt
-            schedule(c.start+launchAt+flight-t,()=>lineDamage(c,target,i))
-          }
-        }
-        stopChannel()
-      }else {
-        let ch = channel;
-        while (ch.index < ch.c.lines && ch.next <= t + 1e-7) fireChannel();
-        if (t >= ch.until - 1e-7) stopChannel();
-      }
+      // Pack §5: the stream runs while V is held and stops the frame it
+      // is released; aim and target are re-chosen on every shot.
+      if (input.barrage === false) stopChannel();else if (t >= channel.next - 1e-7) fireChannel();
     }
+    for (const f of fx) if (f.wash) updateWash(f, dt);
     let aliveShots = [];
     for (let a of shots) {
       let u = clamp((t - a.start) / a.dur, 0, 1);
@@ -2367,6 +2356,364 @@ export function ahpenController(g) {
       if (u >= 1) f.flare = null;
     }
   }
+  /* ---- B Laundry Cyclone (pack §6): scripted mob movement. Captives
+     are driven by the skill (pull arc -> hidden in the drum -> eject
+     arc -> exact ground landing); patrol skips them via m.washHeld /
+     m.hidden, the renderer skips hidden mobs, and strike() refuses
+     non-washer casts against them. ---- */
+  const WASH_DOOR = {
+    small: {fx: .495, fy: .500, r: .190},
+    big: {fx: .500, fy: .505, r: .185},
+    ind: {fx: .511, fy: .458, r: .236}
+  };
+  const mobImgCache = new Map();
+  function mobImage(m) {
+    if (!m.skin) return null;
+    let im = mobImgCache.get(m.skin);
+    if (!im) {
+      im = new Image();
+      im.src = new URL('../../assets/enemies/' + m.skin + '.webp', import.meta.url).href;
+      mobImgCache.set(m.skin, im);
+    }
+    return sprReady(im) ? im : null;
+  }
+  function washGeom(w) {
+    const im = SPR['wash-' + w.model],
+      h = sprReady(im) ? w.mw * im.naturalHeight / im.naturalWidth : w.mw;
+    return {h, x0: w.fieldX - w.mw / 2, y0: w.groundY - h};
+  }
+  function washDrum(w) {
+    const g = washGeom(w),
+      spec = WASH_DOOR[w.model];
+    if (!spec) return {x: w.fieldX, y: g.y0 + g.h * .475, r: w.mw * .3, rim: true};
+    return {x: g.x0 + w.mw * spec.fx, y: g.y0 + g.h * spec.fy, r: w.mw * spec.r, rim: false};
+  }
+  function washPart(f, part) {
+    if (f.wash.parts.length < 90) f.wash.parts.push(part);
+  }
+  function washSuds(c) {
+    if (!c.wash) return;
+    const drum = washDrum(c.wash),
+      r = rng(c.seed + 500 + c.wash.parts.length);
+    for (let k = 0; k < 4; k++) washPart(c, {
+      kind: 'suds',
+      x: drum.x + (r() - .5) * drum.r * 1.2,
+      y: drum.y - drum.r * .6,
+      vx: (r() - .5) * 22,
+      vy: -(24 + r() * 30),
+      age: 0,
+      life: .5 + r() * .35,
+      size: 10 + r() * 7,
+      seed: r() * 9
+    });
+  }
+  function washAmbient(f, dt) {
+    const w = f.wash,
+      drum = washDrum(w),
+      tierN = f.tier + 1,
+      r = rng(f.seed + 900 + Math.floor(t * 7));
+    w.bubbleAcc += dt * (5 + 1.7 * tierN);
+    while (w.bubbleAcc >= 1) {
+      w.bubbleAcc -= 1;
+      const a = r() * Math.PI * 2;
+      washPart(f, {
+        kind: 'bubble',
+        x: drum.x + Math.cos(a) * drum.r * .92,
+        y: drum.y + Math.sin(a) * drum.r * .92,
+        vx: Math.cos(a) * 9,
+        vy: -(16 + r() * 22),
+        age: 0,
+        life: 1.1 + r() * 1.1,
+        size: 6 + r() * 7,
+        spr: 1 + Math.floor(r() * 4),
+        seed: r() * 9
+      });
+    }
+    // Seam spray: fixed 0.17s accumulator, 82% per interval (pack-exact,
+    // not tier-scaled); only the droplet count scales with tier.
+    w.sprayAcc += dt;
+    while (w.sprayAcc >= .17) {
+      w.sprayAcc -= .17;
+      if (r() < .82) {
+        const n = Math.round((3 + r() * 3) * (.7 + .12 * tierN));
+        for (let k = 0; k < n; k++) washPart(f, {
+          kind: 'drop',
+          x: drum.x + f.dir * drum.r * .8,
+          y: drum.y + drum.r * .45,
+          vx: f.dir * (40 + r() * 95),
+          vy: -(30 + r() * 75),
+          age: 0,
+          life: 2,
+          size: 5 + r() * 3.5,
+          seed: r() * 9
+        });
+      }
+    }
+  }
+  function washEjectFx(f) {
+    const w = f.wash,
+      drum = washDrum(w),
+      tierN = f.tier + 1,
+      r = rng(f.seed + 300);
+    const drops = 16 + Math.floor(r() * 6) + tierN; // 23-29 leading droplets
+    for (let k = 0; k < drops; k++) washPart(f, {
+      kind: 'drop',
+      x: drum.x,
+      y: drum.y + (r() - .5) * drum.r,
+      vx: f.dir * (250 + r() * 280),
+      vy: -(30 + r() * 130),
+      age: 0,
+      life: 2,
+      size: 5 + r() * 4,
+      seed: r() * 9
+    });
+    const bubbles = 9 + Math.floor(r() * 4); // 9-12 bubbles ride out
+    for (let k = 0; k < bubbles; k++) washPart(f, {
+      kind: 'bubble',
+      x: drum.x + (r() - .5) * drum.r,
+      y: drum.y + (r() - .5) * drum.r,
+      vx: f.dir * (120 + r() * 180),
+      vy: -(50 + r() * 90),
+      age: 0,
+      life: .9 + r() * .8,
+      size: 6 + r() * 7,
+      spr: 1 + Math.floor(r() * 4),
+      seed: r() * 9
+    });
+  }
+  function updateWashParts(f, dt) {
+    const w = f.wash,
+      groundY = w.groundY;
+    w.parts = w.parts.filter(pt => {
+      pt.age += dt;
+      if (pt.age >= pt.life) {
+        if (pt.kind === 'bubble') { // bubbles end in a pop shedding droplet minis
+          for (let k = 0; k < 2; k++) washPart(f, {
+            kind: 'drop',
+            x: pt.x,
+            y: pt.y,
+            vx: (k ? 26 : -26) + pt.vx * .3,
+            vy: 12,
+            age: 0,
+            life: 2,
+            size: 3.5,
+            seed: pt.seed + k
+          });
+        }
+        return false;
+      }
+      if (pt.kind === 'bubble' || pt.kind === 'suds') {
+        pt.vy = Math.max(pt.vy - 26 * dt, -58);
+        pt.x += pt.vx * dt + Math.sin(pt.age * 5 + pt.seed) * 14 * dt;
+        pt.y += pt.vy * dt;
+      } else if (pt.kind === 'drop') {
+        pt.vy += 1250 * dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        if (pt.vy > 0 && pt.y >= groundY - 2) { // lands -> transient splash, no decal
+          washPart(f, {kind: 'splash', x: pt.x, y: groundY, vx: 0, vy: 0, age: 0, life: .22, size: pt.size * 1.7, seed: pt.seed});
+          return false;
+        }
+      } else if (pt.kind === 'dust') {
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vx *= Math.exp(-3 * dt);
+      }
+      return true;
+    });
+  }
+  function updateWash(f, dt) {
+    const w = f.wash,
+      u = t - f.start,
+      drum = washDrum(w);
+    if (u >= .35 && !w.landed) { // deploy landing dust burst
+      w.landed = true;
+      const r = rng(f.seed + 41);
+      for (let k = 0; k < 10; k++) washPart(f, {
+        kind: 'dust',
+        x: w.fieldX + (r() - .5) * w.mw,
+        y: w.groundY - 3,
+        vx: (r() - .5) * 130,
+        vy: -(12 + r() * 42),
+        age: 0,
+        life: .34 + r() * .18,
+        size: 9 + r() * 9,
+        seed: r() * 9
+      });
+    }
+    if (u >= .35 && u < .8) {
+      for (const cp of w.captives) {
+        if (cp.state !== 'pull') continue;
+        const q = clamp((u - .35) / cp.travel, 0, 1),
+          e = 1 - (1 - q) * (1 - q);
+        cp.m.x = mix(cp.fromX, drum.x, e);
+        cp.m.y = mix(cp.fromY, w.groundY, e) - Math.sin(q * Math.PI) * 34;
+        if (q >= 1) {
+          cp.state = 'drum';
+          cp.m.hidden = true;
+          cp.m.x = drum.x;
+          cp.m.y = w.groundY;
+        }
+      }
+      if (w.boss && w.boss.hp > 0) { // dragged to the door, never hidden
+        const side = w.boss.x >= w.fieldX ? 1 : -1,
+          stopX = w.fieldX + side * (w.mw / 2 + w.boss.w / 2 - 6),
+          dx = stopX - w.boss.x;
+        if (Math.abs(dx) > 2) w.boss.x += Math.sign(dx) * Math.min(Math.abs(dx), 250 * dt);
+      }
+    }
+    if (u >= .8 && w.boss) w.boss.washHeld = false;
+    for (const cp of w.captives) { // a captive killed inside is released as a corpse at the drum
+      if ((cp.state === 'drum' || cp.state === 'pull') && cp.m.hp <= 0) {
+        cp.state = 'done';
+        cp.m.hidden = false;
+        cp.m.washHeld = false;
+        cp.m.x = drum.x;
+        cp.m.y = w.groundY;
+      }
+    }
+    if (u >= .8 && u < 1.3) washAmbient(f, dt);
+    if (u >= 1.3 && !w.ejected) {
+      w.ejected = true;
+      for (const cp of w.captives) {
+        if (cp.state !== 'drum') continue;
+        cp.state = 'fly';
+        cp.m.hidden = false; // targetable again from the moment it leaves the drum
+        cp.vx = f.dir * (150 + cp.j * 52) + (rng(f.seed + cp.j * 13)() - .5) * 40;
+        cp.vy = -(330 + ((cp.j * 67) % 3) * 22);
+        cp.m.x = drum.x;
+        cp.m.y = drum.y;
+      }
+      washEjectFx(f);
+    }
+    if (w.ejected) for (const cp of w.captives) {
+      if (cp.state !== 'fly') continue;
+      cp.vy += 1730 * dt; // world gravity (game.js) — keeps the eject flight inside the pack's <=0.59s disable budget
+      cp.m.x = clamp(cp.m.x + cp.vx * dt, 30, W - 30);
+      cp.m.y += cp.vy * dt;
+      if (cp.vy > 0 && cp.m.y >= w.groundY) { // lands exactly on the ground line
+        cp.m.y = w.groundY;
+        cp.m.base = w.groundY;
+        cp.state = 'done';
+        cp.m.washHeld = false;
+        cp.m.stun = Math.max(cp.m.stun, .25);
+        const r = rng(f.seed + 700 + cp.j);
+        for (let k = 0; k < 3; k++) washPart(f, {
+          kind: 'drop',
+          x: cp.m.x + (r() - .5) * 22,
+          y: w.groundY - 4,
+          vx: (r() - .5) * 60,
+          vy: -(40 + r() * 60),
+          age: 0,
+          life: 2,
+          size: 4.5,
+          seed: r() * 9
+        });
+      }
+    }
+    updateWashParts(f, dt);
+  }
+  function drawWasher(f) {
+    const w = f.wash;
+    if (!w) return;
+    const im = SPR['wash-' + w.model];
+    if (!sprReady(im)) return;
+    ctx.globalAlpha = 1; // the exit is a physical rise-out, never the fx tail fade
+    const u = t - f.start,
+      g = washGeom(w),
+      drum = washDrum(w),
+      drop = u < .35 ? (1 - easeOut(u / .35)) * 280 : 0,
+      rise = u > 1.95 ? Math.pow((u - 1.95) / .7, 2) * 340 : 0,
+      yOff = -drop - rise,
+      gy = g.y0 + yOff,
+      dy = drum.y + yOff;
+    // Door open during the pull: a dark drum mouth.
+    if (u >= .35 && u < .8 && !drum.rim) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(16,20,28,.88)';
+      ctx.beginPath();
+      ctx.arc(drum.x, dy, drum.r, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.drawImage(im, g.x0, gy, w.mw, g.h);
+    // Captives tumbling visibly behind the glass at 0.55 alpha (wash only).
+    if (u >= .8 && u < 1.3) {
+      const inside = w.captives.filter(cp => cp.state === 'drum');
+      if (inside.length) {
+        ctx.save();
+        if (!drum.rim) {
+          ctx.beginPath();
+          ctx.arc(drum.x, dy, drum.r, 0, TAU);
+          ctx.clip();
+        }
+        inside.forEach((cp, k) => {
+          const mim = mobImage(cp.m);
+          if (!mim) return;
+          const a = u * 7.5 + k * 2.4,
+            rr = drum.rim ? 0 : drum.r * .42,
+            ix = drum.x + Math.cos(a) * rr + (drum.rim ? (k - (inside.length - 1) / 2) * w.mw * .17 : 0),
+            iy = (drum.rim ? gy + g.h * .475 - 8 : dy) + Math.sin(a * 1.3) * (drum.rim ? 3 : drum.r * .3),
+            mw2 = cp.m.w * .8,
+            mh2 = mw2 * mim.naturalHeight / mim.naturalWidth;
+          ctx.save();
+          ctx.translate(ix, iy);
+          ctx.rotate(drum.rim ? Math.sin(a) * .3 : a);
+          ctx.globalAlpha = .55;
+          ctx.drawImage(mim, -mw2 / 2, -mh2 / 2, mw2, mh2);
+          ctx.restore();
+        });
+        ctx.restore();
+      }
+    }
+    const glass = SPR['wash-' + w.model + '-glass'];
+    if (!drum.rim && sprReady(glass)) ctx.drawImage(glass, g.x0, gy, w.mw, g.h);
+    // Eject water jet from the door (0.3s).
+    if (u >= 1.3 && u < 1.6 && sprReady(SPR['fx-jet'])) {
+      const ju = (u - 1.3) / .3,
+        len = w.mw * 1.15;
+      ctx.save();
+      ctx.translate(drum.x, dy);
+      ctx.scale(f.dir, 1);
+      ctx.globalAlpha = Math.sin(ju * Math.PI) * .9;
+      ctx.drawImage(SPR['fx-jet'], 0, -w.mw * .26, len, w.mw * .52);
+      ctx.restore();
+    }
+    // Particles: bubbles / drops / splashes / suds / dust.
+    for (const pt of w.parts) {
+      const q = pt.age / pt.life;
+      if (pt.kind === 'bubble') {
+        const bim = SPR['fx-bubble' + pt.spr];
+        if (!sprReady(bim)) continue;
+        const s = pt.size * (.7 + .3 * q);
+        ctx.save();
+        ctx.globalAlpha = .82;
+        ctx.drawImage(bim, pt.x - s / 2, pt.y - s / 2 + yOff * .4, s, s);
+        ctx.restore();
+      } else if (pt.kind === 'drop') {
+        if (!sprReady(SPR['fx-drop'])) continue;
+        ctx.drawImage(SPR['fx-drop'], pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+      } else if (pt.kind === 'splash') {
+        if (!sprReady(SPR['fx-splash'])) continue;
+        ctx.save();
+        ctx.globalAlpha = .8 * (1 - q);
+        ctx.drawImage(SPR['fx-splash'], pt.x - pt.size, w.groundY - pt.size * .5, pt.size * 2, pt.size * .5);
+        ctx.restore();
+      } else if (pt.kind === 'suds') {
+        if (!sprReady(SPR['fx-suds'])) continue;
+        ctx.save();
+        ctx.globalAlpha = .75 * (1 - q * .4);
+        ctx.drawImage(SPR['fx-suds'], pt.x - pt.size / 2, pt.y - pt.size / 2 + yOff * .4, pt.size, pt.size);
+        ctx.restore();
+      } else if (pt.kind === 'dust') {
+        if (!sprReady(SPR['fx-dust'])) continue;
+        ctx.save();
+        ctx.globalAlpha = .5 * (1 - q);
+        ctx.drawImage(SPR['fx-dust'], pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+        ctx.restore();
+      }
+    }
+  }
   function drawFX(f) {
     if (f.i === 8) {
       impactVisual(f);
@@ -2390,55 +2737,8 @@ export function ahpenController(g) {
       basicRelease(f);
     } else if (f.i === 1) {
       drawCloudFx(f);
-    } else if (f.i === 2 && channel?.c === f) {
-      let m = channel.target,
-        dd = alive(m) ? Math.sign(m.x - p.x) || p.dir : p.dir,
-        aim = alive(m) ? Math.atan2(center(m).y - (p.y - 40), Math.abs(m.x - p.x)) : 0,
-        frac = phase(t, channel.next - f.dur / f.lines, channel.next);
-      drawSolarBow(p.x + dd * 64, p.y - 40, T, 128 + T * 16, dd, 1 - frac, aim);
     } else if (f.i === 3) {
-      let form = smooth(phase(u, .35, .55)),
-        fade = 1 - smooth(phase(u, .92, 1));
-      if (u < .22) drawBow(x + d * 38, y - 38, T, 135 + T * 12, d, 1 - smooth(phase(u, .09, .18)), -d * Math.PI / 2, 1 - smooth(phase(u, .16, .22)));
-      if (u > .30 && u < .55) {
-        let k = phase(u, .30, .55);
-        glow(x + d * 38, Math.max(view.top + 18, f.skyY - 85), 95 * s * k, '#f9dca0', .5 * (1 - k));
-        for (let j = 0; j < 6; j++) arcBand(x + d * 38, Math.max(view.top + 18, f.skyY - 85), Math.max(1, 110 * s * k), Math.max(1, 30 * s * k), j * TAU / 6, 1.3, 1 - k, true);
-      }
-      for (let j = 0; j < f.portals.length; j++) {
-        let {
-            x: bx,
-            y: by
-          } = f.portals[j],
-          v = smooth(phase(form, j / f.portals.length * .35, .65 + j / f.portals.length * .35)) * fade;
-        if (v <= 0) continue;
-        ctx.save();
-        ctx.translate(bx, by);
-        ctx.scale(v, v);
-        let r = Math.min(88, 35 + T * 8);
-        let g = ctx.createRadialGradient(0, 0, 2, 0, 0, r);
-        g.addColorStop(0, '#102339');
-        g.addColorStop(.65, '#244c69');
-        g.addColorStop(.84, '#a4e2ed');
-        g.addColorStop(.94, '#ffe4a3');
-        g.addColorStop(1, '#e8b64a00');
-        ell(ctx, 0, 0, r, r * .38, g);
-        for (let k = 0; k < 3; k++) arcBand(0, 0, r * (1 + k * .13), r * .38 * (1 + k * .13), 0, Math.PI, .55, true);
-        for (let k = 0; k < 12; k++) {
-          let ang = k * TAU / 12 + t * .8;
-          ell(ctx, Math.cos(ang) * r, Math.sin(ang) * r * .38, 2, 2, '#fff0bc');
-        }
-        ctx.restore();
-        let portal = f.portals[j],
-          target = f.targets[j],
-          dest = target && alive(target) ? center(target) : {
-            x: bx,
-            y: G - 15
-          },
-          aim = portal.aim ?? Math.atan2(dest.y - by - 18, dest.x - bx);
-        drawBow(bx, by + 18, T, Math.min(180, 85 + T * 13) * v, 1, .5 + .5 * Math.sin(u * TAU * 4 + j * .7), aim, v);
-        if (u > .56 && u < .92) airSheet(bx + Math.cos(aim) * 65, by + 18 + Math.sin(aim) * 65, aim, 65, 15 * s, .45, j + u * 20);
-      }
+      drawWasher(f);
     } else if (f.i === 4) {
       let q = phase(a, 0, f.life);
       for (let k = 0; k < 5 + T; k++) {
@@ -2531,6 +2831,12 @@ export function ahpenController(g) {
     },
     after,
     reset() {
+      // Release any washer captives before state is dropped (no stale
+      // hidden/held flags may survive a reset or map change).
+      for (const f of fx) if (f.wash) {
+        for (const cp of f.wash.captives) { cp.m.hidden = false; cp.m.washHeld = false; }
+        if (f.wash.boss) f.wash.boss.washHeld = false;
+      }
       lock=combo=0;cd.fill(0);fx = [];
       bowState=portalState=null;
       shots = [];

@@ -270,6 +270,7 @@ export class Renderer{
     drawSkills(c,g,art)
     if(g.s.id===3){acousticArt.paintBassBoost(c,g);acousticArt.paintResonanceBuff(c,g)}
     for(const m of g.enemies){
+      if(m.hidden)continue // v37.11: inside the washer drum — the kit draws captives behind the glass itself
       if(m.x+160<this.x||m.x-160>this.x+w)continue
       this.monster(m,t,g.zone.boss)
     }

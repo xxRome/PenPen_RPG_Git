@@ -1,0 +1,125 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Adventure} from '../dist/js/core/game.js'
+
+// v37.11 — Ah Pen pack batch 2: V Solar Piercer (hold-stream) and
+// B Laundry Cyclone (scripted pull / hidden wash / eject).
+function arena(level = 150, dir = 1, mobSpecs = []) {
+  const g = new Adventure(null, () => {}, () => .99)
+  g.ensureLevel(level)
+  g.s.mp = 1000
+  Object.assign(g.player, {x: 1600, y: 0, dir, grounded: true, immune: 1e6, attack: 0, vy: 0})
+  g.map = {...g.map, platforms: [], solids: [], coins: [], stamps: [], chests: []}
+  g.enemies = mobSpecs.map((s, i) => ({...g.enemies[0], x: 1600 + s.dx, id: i, y: 0, w: s.w || 80, hp: 1e12, max: 1e12, boss: !!s.boss, skin: g.enemies[0].skin}))
+  g.patrol = () => {}
+  g.loot = () => {}
+  return g
+}
+const step = (g, s, input = {}) => { for (let i = 0; i < Math.ceil(s * 120); i++) g.step(1 / 120, input) }
+const countStrikes = g => {
+  const hits = []
+  const strike = g.strike.bind(g)
+  g.strike = (m, ...rest) => { hits.push(m); return strike(m, ...rest) }
+  return hits
+}
+
+test('V: hold-stream fires at the 0.045s innate interval and stops the frame V is released', () => {
+  const g = arena(150, 1, [{dx: 300}])
+  const hits = countStrikes(g)
+  g.special(1)
+  step(g, 1.05, {barrage: true})
+  const during = hits.length
+  assert.ok(during >= 18 && during <= 28, `stream shots in 1.05s: ${during}`) // ~1 + 1.05/0.045 at ratio ~1
+  step(g, .6, {barrage: false}) // in-flight shots land and settle
+  const settled = hits.length
+  step(g, .6, {barrage: false})
+  assert.equal(hits.length, settled) // release stopped the firing — nothing new is launched
+  const g2 = arena(150, 1, [{dx: 300}])
+  const hits2 = countStrikes(g2)
+  g2.special(1)
+  step(g2, .1, {barrage: true})
+  step(g2, .5, {barrage: false})
+  assert.ok(hits2.length <= 3, `0.10s tap fired ${hits2.length}`) // pack: a short tap fires <= ~3
+})
+
+test('V: boss-priority aim, cone exclusion, tier-VII portal origin, no movement lock', () => {
+  const g = arena(150, 1, [{dx: 200}, {dx: 420, boss: true}])
+  const hits = countStrikes(g)
+  g.special(1)
+  step(g, .5, {barrage: true})
+  assert.ok(hits.length > 3 && hits.every(m => m.boss), 'every shot chose the boss over the nearer mob')
+  const g2 = arena(150, 1, [{dx: -160}]) // behind: outside the cone + rear bleed
+  const hits2 = countStrikes(g2)
+  g2.special(1)
+  step(g2, .5, {barrage: true})
+  assert.equal(hits2.length, 0)
+  const g3 = arena(150, 1, [{dx: 300}])
+  g3.special(1)
+  step(g3, .12, {barrage: true})
+  assert.ok(g3.kit.shots.length > 0)
+  for (const a of g3.kit.shots) { // tier VII origin is the portal point
+    assert.equal(a.from.x, 1600 + 158)
+    assert.equal(a.from.y, -72)
+  }
+  const g4 = arena(150, 1, [{dx: 300}])
+  g4.special(1)
+  step(g4, .5, {barrage: true, right: true})
+  assert.ok(g4.player.x > 1650, `player moved while streaming: ${g4.player.x}`) // V never locks movement
+})
+
+test('B: CD 4.0s, pull cap by tier, hidden captives untargetable by everything but the wash ticks', () => {
+  const g = arena(20, 1, Array.from({length: 8}, (_, i) => ({dx: 120 + i * 55}))) // tier III: cap 4
+  g.special(2)
+  assert.ok(Math.abs(g.skillCD[2] - 4) < .05, `skillCD ${g.skillCD[2]}`)
+  const f = g.kit.effects.find(e => e.i === 3)
+  assert.equal(f.wash.captives.length, 4)
+  step(g, .95)
+  const captive = f.wash.captives[0].m
+  assert.ok(captive.hidden)
+  const hp = captive.hp
+  const foreign = g.beginDamageCast()
+  g.strike(captive, 5000, 0, 1, false, {crit: 0}, foreign) // foreign cast cannot touch it
+  assert.equal(captive.hp, hp)
+  g.attack() // Z cannot target it either (shared eligibility excludes hidden)
+  step(g, .05) // still inside the gap before wash tick 2 (ticks at .87/1.04/1.21)
+  assert.equal(captive.hp, hp)
+  step(g, .35) // the remaining wash ticks are the washer's own — those DO land
+  assert.ok(captive.hp < hp)
+})
+
+test('B: boss is dragged to the door, never hidden, and takes exactly 3 ticks', () => {
+  const g = arena(150, 1, [{dx: 800, boss: true, w: 120}]) // in the zone but well short of the door stop point
+  const boss = g.enemies[0]
+  const hits = countStrikes(g)
+  const x0 = boss.x
+  g.special(2)
+  let sawHidden = false
+  for (let i = 0; i < Math.ceil(1.35 * 120); i++) { g.step(1 / 120, {}); if (boss.hidden) sawHidden = true }
+  assert.equal(sawHidden, false)
+  assert.ok(boss.x < x0 - 90, `boss dragged ${x0 - boss.x}px toward the door`)
+  assert.equal(hits.filter(m => m === boss).length, 3)
+  assert.equal(boss.washHeld, false)
+})
+
+test('B: eject lands captives exactly on the ground line, flags cleared, disable ~1.74s', () => {
+  const g = arena(150, 1, [{dx: 330}])
+  const m = g.enemies[0]
+  const t0 = g.time
+  g.special(2)
+  let landAt = 0
+  for (let i = 0; i < Math.ceil(2.6 * 120); i++) {
+    g.step(1 / 120, {})
+    if (!landAt && !m.washHeld && g.time > t0 + .5) landAt = g.time
+  }
+  assert.ok(landAt > 0, 'captive landed')
+  // The pack measures disable from the GRAB (pull start, cast + 0.35s
+  // deploy): pull .45 + wash <=.5 + flight <=.59 + stun .25 ~= 1.79 worst
+  // case, at/under D's 1.8s benchmark.
+  const disable = landAt - (t0 + .35) + .25
+  assert.ok(disable >= 1.4 && disable <= 1.85, `per-mob disable ${disable.toFixed(2)}s (pack: ~1.74s, D benchmark 1.8s)`)
+  assert.equal(m.y, 0)
+  assert.equal(m.base, 0)
+  assert.equal(m.hidden, false)
+  step(g, .4)
+  assert.equal(g.kit.effects.filter(e => e.i === 3).length, 0) // machine gone, no residue
+})

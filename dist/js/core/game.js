@@ -332,6 +332,9 @@ export class Adventure {
     this.effects.push(f)
   }
   strike(m,amount,stun=0,scale=this.multiplier,reflected=false,stats=this.attackStats,cast=null){
+    // v37.11: a washer-hidden mob takes exactly its wash ticks and nothing
+    // else — every other cast's strikes (and labels) bounce off the drum.
+    if(m.hidden&&!cast?.washer)return
     // v37.8: Void Mark (Event Horizon's final line) — every Kujipen strike
     // against a marked mob deals +20% while the mark lasts.
     if(this.s.id===2&&m.voidMarkUntil>this.time)amount*=1.2
@@ -478,7 +481,7 @@ export class Adventure {
       m.bound=Math.max(0,(m.bound||0)-dt)
       if(m.stun<=0)m.effect=null
       m.confused=Math.max(0,(m.confused||0)-dt)
-      if(m.stun>0||m.bindUntil>this.time||m.reserved){m.roamVelocity=0;continue}
+      if(m.stun>0||m.bindUntil>this.time||m.reserved||m.hidden||m.washHeld){m.roamVelocity=0;continue} // v37.11: washer captives are script-driven (hidden in the drum / held through pull + eject flight)
       // Ordinary mobs only pursue after taking player damage. Bosses keep
       // their original proximity activation as well as hit-triggered aggro.
       const nearby=Math.abs(p.x-m.x)<(m.boss?640:320)&&Math.abs(m.base-p.y)<130

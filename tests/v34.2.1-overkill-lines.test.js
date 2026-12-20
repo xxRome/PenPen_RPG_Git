@@ -56,8 +56,14 @@ test('all nine classes, all five damaging slots and both directions retain hit c
     if(id===8&&slot===2){
       const durable=groupTrace(a.lines).flat(),fragile=groupTrace(b.lines).flat()
       assert.ok(fragile.length>0&&fragile.every(t=>durable.includes(t)),name)
+    }else if(id===0&&slot===1){
+      // v37.11: Solar Piercer is a hold-stream, not a scheduled volley —
+      // once the fragile target dies the stream re-aims (here: no target),
+      // so the fragile trace is a prefix of the durable trace.
+      const durable=groupTrace(a.lines).flat(),fragile=groupTrace(b.lines).flat()
+      assert.ok(fragile.length>0&&fragile.every(t=>durable.includes(t)),name)
     }else assert.deepEqual(groupTrace(b.lines),groupTrace(a.lines),name)
-    for(const times of groupTrace(b.lines))if(id===1&&[2,5].includes(slot))assert.ok(times.length>0&&times.length<=expected);else if(id===2&&slot===2)assert.ok(times.length>0&&times.length<=expected,name+' (Starfall: rain share per target, finisher lines single-target)');else if(id===0&&slot===0)assert.ok(times.length>0&&times.length<=expected,name+' (Heavenly Quiver: dives distribute one per rain column over the field targets)');else if(id===8&&slot===2)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length);else assert.equal(times.length,expected,name)
+    for(const times of groupTrace(b.lines))if(id===1&&[2,5].includes(slot))assert.ok(times.length>0&&times.length<=expected);else if(id===2&&slot===2)assert.ok(times.length>0&&times.length<=expected,name+' (Starfall: rain share per target, finisher lines single-target)');else if(id===0&&slot===0)assert.ok(times.length>0&&times.length<=expected,name+' (Heavenly Quiver: dives distribute one per rain column over the field targets)');else if(id===0&&slot===1)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length,name+' (Solar Piercer stream: fragile run stops at the kill)');else if(id===8&&slot===2)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length);else assert.equal(times.length,expected,name)
     assert.equal(fragile.s.total-before,groupTrace(b.lines).length,name)
     assert.equal(b.paid.length,groupTrace(b.lines).length,name)
     assert.equal(durable.s.total,old,name)
@@ -81,7 +87,12 @@ test('all Kujipen combo steps preserve simultaneous impact lines on lethal targe
   }
 })
 
-test('scheduled lines continue after another attack kills a previously hit target but never a target killed before first impact',()=>{
+test('Solar Piercer stream labels stop at an external kill (no scheduled lines to continue)',()=>{
+  // v37.11: V is an open-ended hold-stream, not a scheduled volley. A
+  // target killed before the first impact takes no labels; a target
+  // killed after the first impact keeps only the labels of shots that
+  // were already in flight — the stream re-aims instead of paying out
+  // a fixed line schedule on the corpse.
   for(const hitFirst of [false,true]){
     const {g,m}=arena(0),skill=spell(g.s,1);g.special(1)
     if(hitFirst){while(!labels(g).length)step(g);assert.ok(m.hp>0)}
@@ -89,9 +100,9 @@ test('scheduled lines continue after another attack kills a previously hit targe
     g.strike(m,1e15,0,1,false,{crit:0},external)
     const result=capture(g,skill.delay+(skill.lines-1)*skill.tick+1)
     const own=result.lines.filter(f=>f.anchor.order!==external.order)
-    assert.equal(own.length,hitFirst?skill.lines:0)
+    if(hitFirst)assert.ok(own.length>=1&&own.length<=2,`in-flight labels ${own.length}`)
+    else assert.equal(own.length,0)
     assert.equal(g.s.total,before+1);assert.equal(result.paid.length,1)
-    if(hitFirst){for(let i=1;i<own.length;i++)assert.ok(Math.abs(own[i].spawnedAt-own[i-1].spawnedAt-skill.tick)<=dt+1e-7)}
   }
 })
 

@@ -48,7 +48,7 @@ test('Kujipen combo displays each actual per-step multiplier, lines, target cap 
  }
 })
 test('ranged max-stage profiles and cooldowns use deliberate class-specific values',()=>{
- const expected=[[[5,4,620],[9,6,600],[12,1,690],[12,15,550,5],[12,25,850,40]],[[2,5,1000],[5,14,960],[6,1,1104],[6,18,880,5.5],[9,28,1300,44]]] // v37.10: Ah Pen X (slot 0) is the cloud rain — 9 dive lines over 6 targets at tier VII
+ const expected=[[[5,4,620],[9,6,600],[12,1,690],[3,9,550,4],[12,25,850,40]],[[2,5,1000],[5,14,960],[6,1,1104],[6,18,880,5.5],[9,28,1300,44]]] // v37.10: Ah Pen X (slot 0) is the cloud rain — 9 dive lines over 6 targets at tier VII. v37.11: B (slot 2) is the Laundry Cyclone — 3 wash-tick lines, pull cap 9, 4s cooldown
  for(let id=0;id<2;id++){const g=fresh(id);for(const [i,slot] of attacks.entries()){
   const h=nativeSpell(g.s,slot),row=expected[id][i];assert.deepEqual([h.lines,h.targets,Math.round(h.baseInterval*1000)],row.slice(0,3));if(row.length===4)assert.equal(h.cooldown,row[3]);assert.ok(h.power>0)
  }}
@@ -83,6 +83,14 @@ test('actual ranged attacks use displayed line count, shared target cap and per-
   if(id===1&&[2,5].includes(slot)){
     assert.ok(seen.size>0)
     for(const amounts of seen.values())for(const amount of amounts)close(amount,h.percent)
+    continue
+  }
+  if(id===0&&slot===1){
+    // v37.11: Solar Piercer is an open-ended hold-stream — every shot
+    // pays the displayed per-line power at the stream's single target;
+    // the shot count follows hold time, not the volley line count.
+    assert.equal(seen.size,1,`${id}/${level}/${dir}/${slot}`)
+    for(const amounts of seen.values()){assert.ok(amounts.length>0);for(const amount of amounts)close(amount,h.percent)}
     continue
   }
   if(id===0&&slot===0){
