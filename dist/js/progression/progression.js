@@ -364,6 +364,10 @@ function rawNativeSpell(s,slot){
   // v37.11 (Ah Pen pack §6): B is the Laundry Cyclone — 3 wash ticks over
   // the pull cap for its tier, 4.0s cooldown from cast start.
   if(id===0&&slot===2&&r){const t=tierOf(s.level);return {...info,name:'Laundry Cyclone '+ROMAN[t-1],note:'Deploy a washing machine that vacuums enemies into the drum, washes them for three ticks and throws them back out. 4s cooldown.',lines:3,targets:[2,3,4,5,6,7,9][t-1],range:[560,590,640,690,740,790,840][t-1],power:budget,percent:budget/3,weights:[1,1,1],weightSum:3,cooldown:4,delay:recovery*.3,tick:0}} // delay/tick stay recovery-derived like X: the real tick times (0.87/1.04/1.21) are kit behaviour, beyond any cast clock
+  // v37.13 (Ah Pen pack §9): D is the Bedroom Barrage — pack cooldown
+  // 30s (the generic area formula gave 40). The v34.2 pair test's slot-5
+  // expectations are updated to the deliberate new ratio (x4/3).
+  if(id===0&&slot===5&&r){const t=tierOf(s.level);return {...info,name:'Banana Kuji Kuji '+ROMAN[t-1],note:'The whole family barrages the field with bedroom items from a giant bed, then Ah Pen’s own giant banana crashes down: heavy damage and a 1.8s stun (0.9s on bosses). 30s cooldown.',lines,targets,range,power:budget,percent:budget/lines,weights,weightSum,cooldown:30,delay:recovery*.3,tick:0}}
   if(id===3&&SCOOP_SKILLS[slot]){
     const info2={...info,name:acousticName(s.level,slot),note:SCOOP_SKILLS[slot].desc,lines,targets,range,power:budget,percent:budget/lines,weights,weightSum,cooldown,tick,delay}
     if(basic){const comboSteps=acousticBasicSteps(s.level,info2);return {...info2,combo:{steps:comboSteps.length,range},comboSteps}}

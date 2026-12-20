@@ -62,8 +62,15 @@ test('all nine classes, all five damaging slots and both directions retain hit c
       // so the fragile trace is a prefix of the durable trace.
       const durable=groupTrace(a.lines).flat(),fragile=groupTrace(b.lines).flat()
       assert.ok(fragile.length>0&&fragile.every(t=>durable.includes(t)),name)
+    }else if(id===0&&slot===5){
+      // v37.13: Bedroom Barrage rain lobs pick random targets, so the
+      // traces diverge by design; the schedule-driven finale (3.22s)
+      // lands on the same step in both runs — assert a shared label
+      // time at/after the finale age.
+      const durable=new Set(groupTrace(a.lines).flat()),fragile=groupTrace(b.lines).flat()
+      assert.ok(fragile.length>0&&fragile.some(t=>durable.has(t)&&parseFloat(t)>3),name)
     }else assert.deepEqual(groupTrace(b.lines),groupTrace(a.lines),name)
-    for(const times of groupTrace(b.lines))if(id===1&&[2,5].includes(slot))assert.ok(times.length>0&&times.length<=expected);else if(id===2&&slot===2)assert.ok(times.length>0&&times.length<=expected,name+' (Starfall: rain share per target, finisher lines single-target)');else if(id===0&&slot===0)assert.ok(times.length>0&&times.length<=expected,name+' (Heavenly Quiver: dives distribute one per rain column over the field targets)');else if(id===0&&slot===1)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length,name+' (Solar Piercer stream: fragile run stops at the kill)');else if(id===8&&slot===2)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length);else assert.equal(times.length,expected,name)
+    for(const times of groupTrace(b.lines))if(id===1&&[2,5].includes(slot))assert.ok(times.length>0&&times.length<=expected);else if(id===2&&slot===2)assert.ok(times.length>0&&times.length<=expected,name+' (Starfall: rain share per target, finisher lines single-target)');else if(id===0&&slot===0)assert.ok(times.length>0&&times.length<=expected,name+' (Heavenly Quiver: dives distribute one per rain column over the field targets)');else if(id===0&&slot===1)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length,name+' (Solar Piercer stream: fragile run stops at the kill)');else if(id===0&&slot===5)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length,name+' (Bedroom Barrage: random rain share per target + the finale line)');else if(id===8&&slot===2)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length);else assert.equal(times.length,expected,name)
     assert.equal(fragile.s.total-before,groupTrace(b.lines).length,name)
     assert.equal(b.paid.length,groupTrace(b.lines).length,name)
     assert.equal(durable.s.total,old,name)

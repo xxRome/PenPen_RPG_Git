@@ -7,7 +7,6 @@ import { displaceMob } from './mob-movement.js';
 const Image = globalThis.Image ?? class {},
   TAU = Math.PI * 2,
   artCache = new Map(),
-  sceneCache = new Map(),
   slots = [6, 0, 1, 2, 3, 4, 5, 7];
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n)),
   mix = (a, b, u) => a + (b - a) * u,
@@ -27,13 +26,16 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
    are never to be overridden by skill kits (Jerome's standing rule). */
 const bananaSprite = new Image();
 bananaSprite.src = new URL('../../assets/skills/ahpen/sacred-banana.png', import.meta.url).href;
-const familySprites = [new URL('../../assets/skills/ahpen/family-ahpen.webp', import.meta.url).href, new URL('../../assets/skills/ahpen/family-penah.webp', import.meta.url).href, new URL('../../assets/skills/ahpen/family-kujipen.webp', import.meta.url).href].map(src => {
+const avoSprite = new Image(); // protected repo asset (D's avocado rain item)
+avoSprite.src = new URL('../../assets/effects/moves/avo.webp', import.meta.url).href;
+// D's family cast (v37.13): Pen Ah's sprite is the canonical p1 body —
+// the repo's family-penah.webp copy is undecodable and must not be used.
+// The old tropical plantation backdrop is gone (Bedroom Barrage, §9).
+const familySprites = [new URL('../../assets/skills/ahpen/family-ahpen.webp', import.meta.url).href, new URL('../../assets/characters/bodies/p1.webp', import.meta.url).href, new URL('../../assets/skills/ahpen/family-kujipen.webp', import.meta.url).href, new URL('../../assets/skills/penah/family-scoopen-p3.webp', import.meta.url).href].map(src => {
   let im = new Image();
   im.src = src;
   return im;
 });
-const plantation = new Image();
-plantation.src = new URL('../../assets/skills/ahpen/tropical-background.webp', import.meta.url).href;
 /* v37.10 (Ah Pen pack): generated runtime sprites from the approved
    preview — bows per tier, the tier-VII portal, the X cloud ladder and the
    shared FX set. Protected sprites (p0, sacred banana, family) keep loading
@@ -89,7 +91,18 @@ for (const [n, u] of Object.entries({
   'human-spray': new URL('../../assets/skills/ahpen/human-spray.webp', import.meta.url).href,
   keycap1: new URL('../../assets/skills/ahpen/keycap1.webp', import.meta.url).href,
   keycap2: new URL('../../assets/skills/ahpen/keycap2.webp', import.meta.url).href,
-  keycap3: new URL('../../assets/skills/ahpen/keycap3.webp', import.meta.url).href
+  keycap3: new URL('../../assets/skills/ahpen/keycap3.webp', import.meta.url).href,
+  bedroom: new URL('../../assets/skills/ahpen/bedroom.webp', import.meta.url).href,
+  'item-pillow': new URL('../../assets/skills/ahpen/item-pillow.webp', import.meta.url).href,
+  'item-slipper': new URL('../../assets/skills/ahpen/item-slipper.webp', import.meta.url).href,
+  'item-mug': new URL('../../assets/skills/ahpen/item-mug.webp', import.meta.url).href,
+  'item-clock': new URL('../../assets/skills/ahpen/item-clock.webp', import.meta.url).href,
+  'item-duck': new URL('../../assets/skills/ahpen/item-duck.webp', import.meta.url).href,
+  'decal-dark0': new URL('../../assets/skills/ahpen/decal-dark0.webp', import.meta.url).href,
+  'decal-dark1': new URL('../../assets/skills/ahpen/decal-dark1.webp', import.meta.url).href,
+  'decal-dark2': new URL('../../assets/skills/ahpen/decal-dark2.webp', import.meta.url).href,
+  'decal-dark3': new URL('../../assets/skills/ahpen/decal-dark3.webp', import.meta.url).href,
+  'fx-shock': new URL('../../assets/skills/ahpen/fx-shock.webp', import.meta.url).href
 })) {
   const im = new Image();
   im.src = u;
@@ -222,6 +235,7 @@ export function ahpenController(g) {
   let bowState = null,
     portalState = null; // Z tier VII: the single portal at the bow's middle
   let summon = null; // Pack §7: the Kujikuji (Jerome) summon state
+  let scorches = []; // Pack §9: D finale scorch decals (kit-level pool, cap 24, 6s life, crumble ending)
   function showBow(dur, scale = 1, angle = 0, kind = 'std') {
     bowState = {
       until: t + dur,
@@ -382,6 +396,10 @@ export function ahpenController(g) {
     if (!Number.isInteger(i) || i < 0 || i > 7 || level < unlocks[i] || t < cd[i] - 1e-7 || move || channel || t < lock - 1e-7) {
       return false;
     }
+    // Pack §9 (preview castOK): while D is active, X/V/B and D itself are
+    // not castable. Z, A, S and C stay available, exactly as the preview's
+    // key handlers have them.
+    if ([1, 2, 3, 6].includes(i) && fx.some(f => f.i === 6)) return false;
     if (i === 2) {
       return startChannel();
     }
@@ -684,29 +702,52 @@ export function ahpenController(g) {
       });
       say(names[i] + ' ' + roman[T]);
     } else if (i === 6) {
-      c.targets = eligible(i, c).slice(0, skill(i).targets);
+      // Pack §9: Bedroom Barrage. The finale banana is SUMMONED at Ah
+      // Pen and THROWN by him at 0.60s — there is no sky bow anywhere.
+      const T = tier();
       c.dur = 3.25;
       c.life = 6.2;
-      lock = t + Math.max(recovery(i), 1.45);
+      lock = t + Math.max(recovery(i), 1.45); // repo clock contract (p.attack == spell recovery, floored at 1.45 for slot 5) — the pack's 0.5s plant is superseded by it, as with X/B in v37.10/v37.11; X/V/B stay blocked for the whole ulti via the cast() gate
       c.fieldX = clamp(c.origin.x + c.dir * 120, 280, W - 280);
-      for (let l = 0; l < c.lines; l++) {
-        let last = l === c.lines - 1,
-          fire = last ? 2.73 : .98 + l / Math.max(1, c.lines - 2) * 1.35;
-        for (let m of c.targets) {
-          schedule(fire, () => {
-            if (!alive(m) && !c.cast.landed.has(m)) return;
-            let o = {
-              x: m.x + (last ? 0 : Math.sin(l * 2.1) * 95),
-              y: Math.min(view.top + 100, m.y - 180)
-            };
-            launch(c, o, center(m), last ? .48 : .32, last ? 3.2 : 1.2, {
-              target: m,
-              onHit: () => lineDamage(c, m, l)
-            });
-          });
-        }
-      }
-      say(names[i]);
+      c.targets = [];
+      // The finale line carries the pack's 260 vs rain-156 ratio (x5/3).
+      c.weights = c.weights.map((w, idx) => idx === c.lines - 1 ? w * (260 / 156) : w);
+      c.weightSum = c.weights.reduce((a, b) => a + b, 0);
+      const comp = DCAST[T - 3],
+        n = comp.length,
+        backN = n > 8 ? Math.floor(n * .4) : 0,
+        frontN = n - backN,
+        r = rng(++serial);
+      c.actors = comp.map((kind, idx) => {
+        const back = idx >= frontN,
+          rowN = back ? backN : frontN,
+          ri = back ? idx - frontN : idx;
+        return {
+          kind,
+          back,
+          x: c.fieldX - 640 + 130 + (1280 - 260) * (rowN === 1 ? .5 : ri / (rowN - 1)) + (r() - .5) * 20,
+          scale: (kind === 'jerome' ? .78 + r() * .18 : .6 + r() * .3) * (back ? .85 : 1),
+          phase: r() * TAU,
+          toss: 0
+        };
+      });
+      c.ulti = {
+        fieldX: c.fieldX,
+        tier: T,
+        groundY: c.origin.y,
+        rained: 0,
+        rainAcc: 0,
+        lobAcc: 0,
+        lobLine: 0,
+        rand: rng(++serial * 7919 + 13),
+        items: [],
+        hefted: false,
+        thrown: null,
+        thrownGone: false,
+        finale: null,
+        landed: false
+      };
+      say(names[i] + ' ' + roman[T]);
     }
     trim();
     return true;
@@ -983,6 +1024,8 @@ export function ahpenController(g) {
       if (input.barrage === false) stopChannel();else if (t >= channel.next - 1e-7) fireChannel();
     }
     for (const f of fx) if (f.wash) updateWash(f, dt);
+    for (const f of fx) if (f.i === 6 && f.ulti) updateUlti(f, dt);
+    if (scorches.length) scorches = scorches.filter(sc => t < sc.until);
     updateSummon(dt);
     let aliveShots = [];
     for (let a of shots) {
@@ -1114,77 +1157,6 @@ export function ahpenController(g) {
         Y = y + Math.sin(a) * rad * .68;
       ell(ctx, X, Y, 1 + rr() * 1.5, 1 + rr(), j % 3 ? '#ffe8b0a0' : '#a1dcf1a0');
     }
-  }
-  const familyPlay = [[0, .15, .74, .15, 0], [1, .27, .76, .14, 1], [2, .36, .76, .075, 2], [0, .49, .64, .13, 3], [2, .57, .65, .065, 4], [1, .72, .73, .15, 5], [0, .85, .75, .15, 6], [2, .79, .82, .07, 7], [2, .20, .86, .075, 8], [1, .42, .89, .16, 9], [0, .59, .90, .17, 10], [2, .68, .89, .08, 11], [0, .32, .49, .085, 12], [1, .65, .48, .085, 13], [2, .54, .49, .045, 14]];
-  function drawFamilyPlay(x, y, w, h, a) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(x + w * .025, y + h * .035, w * .95, h * .93);
-    ctx.clip();
-    ctx.translate(x, y);
-    for (const [id, px, py, scale, j] of familyPlay.slice().sort((a, b) => a[2] - b[2])) {
-      let im = familySprites[id];
-      if (!im.complete || !im.naturalWidth) continue;
-      let k = a * 1.9 + j * 1.7,
-        sw = w * scale,
-        sh = sw * im.naturalHeight / im.naturalWidth,
-        xx = w * px + Math.sin(k * .65) * w * .012,
-        yy = h * py - Math.max(0, Math.sin(k)) * h * (id === 2 ? .025 : .013);
-      let dir = j % 2 ? -1 : 1;
-      ctx.save();
-      ctx.globalAlpha *= .95;
-      let shadow = ctx.createRadialGradient(xx, h * py, 0, xx, h * py, sw * .53);
-      shadow.addColorStop(0, '#16280c88');
-      shadow.addColorStop(1, '#16280c00');
-      ctx.save();
-      ctx.translate(xx, h * py);
-      ctx.scale(1, .22);
-      let g = ctx.createRadialGradient(0, 0, 0, 0, 0, sw * .53);
-      g.addColorStop(0, '#17260c88');
-      g.addColorStop(1, '#17260c00');
-      ctx.fillStyle=g;
-      ctx.fillRect(-sw * .55, -sw * .55, sw * 1.1, sw * 1.1);
-      ctx.restore();
-      ctx.translate(xx, yy);
-      ctx.scale(dir, 1);
-      ctx.rotate(Math.sin(k) * .07);
-      ctx.drawImage(im, -sw / 2, -sh, sw, sh);
-      if (bananaSprite.complete && bananaSprite.naturalWidth) {
-        let bw = sw * (id === 2 ? .95 : .65),
-          bh = bw * bananaSprite.naturalHeight / bananaSprite.naturalWidth;
-        ctx.save();
-        ctx.translate(sw * .25, -sh * .24);
-        ctx.rotate(Math.sin(k) * .22 - .2);
-        ctx.drawImage(bananaSprite, -bw / 2, -bh / 2, bw, bh);
-        ctx.restore();
-      }
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-  function scene(T) {
-    if (!plantation.complete || !plantation.naturalWidth) return null;
-    if (sceneCache.has(0)) return sceneCache.get(0);
-    let c = document.createElement('canvas');
-    c.width = 1186;
-    c.height = 667;
-    let g = c.getContext('2d'),
-      w = c.width,
-      h = c.height;
-    g.drawImage(plantation, 0, 0, w, h);
-    g.globalCompositeOperation = 'destination-in';
-    for (const [a, b, e] of [[w, 0, 35], [0, h, 28]]) {
-      let gg = g.createLinearGradient(0, 0, a, b),
-        d = e / (a || b);
-      gg.addColorStop(0, 'transparent');
-      gg.addColorStop(d, 'black');
-      gg.addColorStop(1 - d, 'black');
-      gg.addColorStop(1, 'transparent');
-      g.fillStyle = gg;
-      g.fillRect(0, 0, w, h);
-    }
-    sceneCache.set(0, c);
-    return c;
   }
   // New v12 artwork: independent skill choreography, cached forged bow and atmospheric materials.
   function bowArt(T) {
@@ -2367,6 +2339,225 @@ export function ahpenController(g) {
       if (u >= 1) f.flare = null;
     }
   }
+  /* ---- D Banana Kuji Kuji — Bedroom Barrage (pack §9). Cast lists and
+     item pools are the preview's DCAST/DPOOL tables verbatim (tiers
+     IV–VII, index = tier-3). ---- */
+  const DCAST = [
+    ['ahpen', 'penah', 'kuji', 'jerome'],
+    ['ahpen', 'jerome', 'penah', 'kuji', 'scoop', 'ahpen', 'jerome'],
+    ['ahpen', 'kuji', 'jerome', 'penah', 'scoop', 'ahpen', 'penah', 'kuji', 'scoop', 'ahpen', 'jerome'],
+    ['ahpen', 'jerome', 'penah', 'kuji', 'scoop', 'ahpen', 'penah', 'jerome', 'kuji', 'scoop', 'ahpen', 'penah', 'jerome', 'kuji', 'ahpen']
+  ];
+  const DPOOL = [
+    [['banana', 1]],
+    [['banana', .7], ['avo', .3]],
+    [['banana', .5], ['avo', .2], ['pillow', .1], ['slipper', .1], ['mug', .1]],
+    [['banana', .38], ['avo', .17], ['pillow', .11], ['slipper', .11], ['mug', .09], ['clock', .07], ['duck', .07]]
+  ];
+  const DITEMW = {avo: 27, pillow: 42, slipper: 36, mug: 27, clock: 31, duck: 31}; // draw widths; banana uses 42 + SCALES x 13
+  const DFAM = {ahpen: 0, penah: 1, kuji: 2, scoop: 3};
+  function dPickItem(T, rand) {
+    const row = DPOOL[T - 3];
+    let x = rand(),
+      acc = 0;
+    for (const [k, w] of row) {
+      acc += w;
+      if (x <= acc) return k;
+    }
+    return 'banana';
+  }
+  function actorDims(ac) {
+    if (ac.kind === 'jerome') {
+      const im = SPR['human-idle'],
+        h = 118 * ac.scale;
+      return {im, w: sprReady(im) ? h * im.naturalWidth / im.naturalHeight : 40, h};
+    }
+    const im = familySprites[DFAM[ac.kind]],
+      w = 96 * ac.scale;
+    return {im, w, h: im && im.naturalWidth ? w * im.naturalHeight / im.naturalWidth : w};
+  }
+  function actorHand(f, ac) {
+    const d = actorDims(ac);
+    return {x: ac.x, y: (f.ulti.groundY - (ac.back ? 34 : 0)) - d.h - 4};
+  }
+  function updateUlti(f, dt) {
+    const u = f.ulti,
+      age = t - f.start,
+      T = f.tier,
+      gy = u.groundY;
+    for (const ac of f.actors) if (ac.toss > 0) ac.toss -= dt;
+    if (age >= .45) u.hefted = true; // the heft beat (preview: player squash — the repo player pose has no squash channel; the throw itself carries the beat)
+    if (age >= .60 && !u.thrown && !u.thrownGone) {
+      const fin = [185, 230, 275, 320][T - 3],
+        bh = fin * bananaSprite.naturalHeight / Math.max(1, bananaSprite.naturalWidth);
+      u.thrown = {x: p.x, y: p.y - 34 - bh / 2, vy: -1750, rot: 0, t: 0, w: fin};
+    }
+    if (u.thrown) {
+      const th = u.thrown;
+      th.t += dt;
+      th.vy += 1400 * dt;
+      th.y += th.vy * dt;
+      th.x += clamp(u.fieldX - th.x, -200 * dt, 200 * dt); // drifts toward the fall point as it rises
+      th.rot += 8.5 * dt;
+      if (th.y < view.top - 260) { u.thrown = null; u.thrownGone = true; } // fully off-frame; it returns as the finale meteor
+    }
+    if (age > 1.35 && age < 3.3) {
+      // Visual rain: thrown round-robin from the cast's hands. The
+      // count is driven by window progress (not a raw accumulator) so
+      // every tier throws exactly its pack count by 3.25s.
+      const total = [26, 30, 34, 38][T - 3],
+        want = Math.floor(total * clamp((age - 1.35) / 1.9, 0, 1));
+      while (u.rained < want) {
+        const ac = f.actors[u.rained % f.actors.length];
+        u.rained++;
+        ac.toss = .3;
+        const hand = actorHand(f, ac),
+          rx = u.fieldX + (u.rand() - .5) * 1280 * [.7, .8, .9, 1][T - 3] + (u.rand() - .5) * 30,
+          item = dPickItem(T, u.rand);
+        u.items.push({
+          x0: hand.x,
+          y0: hand.y,
+          x1: rx,
+          t: 0,
+          dur: clamp(Math.hypot(rx - hand.x, gy - hand.y) / 1250, .5, .85),
+          arc: -((gy - hand.y) / 2 + 110 + u.rand() * 60),
+          item,
+          w: item === 'banana' ? 42 + scales[T] * 13 : DITEMW[item],
+          spin: u.rand() * TAU,
+          spinV: (u.rand() - .5) * 10,
+          landed: 0,
+          landT: 0
+        });
+      }
+      // Damage rain: ~7 lobs/s, a banana from a random cast member's
+      // hands to a random eligible target within 1200px (flight .48s).
+      if (age < 3.25) u.lobAcc += dt * 7;
+      while (u.lobAcc >= 1) {
+        u.lobAcc--;
+        const pool = mobs.filter(m => Math.abs(m.x - p.x) <= 1200);
+        if (!pool.length) break;
+        const tg = pool[Math.floor(u.rand() * pool.length)],
+          ac = f.actors[Math.floor(u.rand() * f.actors.length)];
+        ac.toss = .3;
+        const hand = actorHand(f, ac),
+          line = u.lobLine++ % Math.max(1, f.lines - 1);
+        launch(f, hand, center(tg), .48, 1.35, {target: tg, onHit: () => lineDamage(f, tg, line)});
+      }
+    }
+    for (const it of u.items) {
+      if (!it.landed) {
+        it.t += dt;
+        if (it.t >= it.dur) { it.landed = 1; it.landT = 0; }
+      } else it.landT += dt;
+    }
+    u.items = u.items.filter(it => !it.landed || it.landT < .8); // settle 0.8s as ground decals, then swept
+    if (age >= 2.5 && !u.finale) u.finale = {t: 0, y: -140};
+    if (u.finale && !u.landed) {
+      u.finale.t += dt;
+      const fu = clamp(u.finale.t / .72, 0, 1),
+        fin = [185, 230, 275, 320][T - 3],
+        fh = fin * bananaSprite.naturalHeight / Math.max(1, bananaSprite.naturalWidth);
+      u.finale.y = mix(-140, gy - fh / 2 + 8, fu * fu); // q^2 ease-in; lands 3.22s
+      u.finale.w = fin;
+      if (fu >= 1) {
+        u.landed = true;
+        g.requestHitStop(.15);
+        const blast = [125, 150, 175, 200][T - 3];
+        for (const m of mobs) if (Math.abs(m.x - u.fieldX) <= blast) lineDamage(f, m, f.lines - 1); // lineDamage skips washer-hidden mobs via alive()
+        if (scorches.length >= 24) scorches.shift();
+        scorches.push({x: u.fieldX, y: gy, r: blast * .7, born: t, until: t + 6});
+        impact(u.fieldX, gy - 10, f, 1.6);
+      }
+    }
+  }
+  function drawUltiScene(f) {
+    // Back pass: scorch decals (under everything) + the family cast.
+    for (const sc of scorches) {
+      const age = t - sc.born,
+        stage = Math.min(3, Math.floor(age / 6 * 4)),
+        im = SPR['decal-dark' + stage];
+      if (!sprReady(im)) continue;
+      const shrink = age > 5.4 ? 1 - (age - 5.4) / .6 * .25 : 1; // ends by crumbling away, not a fade
+      ctx.save();
+      ctx.translate(sc.x, sc.y);
+      ctx.drawImage(im, -sc.r * shrink, -sc.r * .36 * shrink, sc.r * 2 * shrink, sc.r * .72 * shrink);
+      ctx.restore();
+    }
+    const u = f.ulti;
+    if (!u) return;
+    for (const ac of f.actors) {
+      const d = actorDims(ac);
+      if (!sprReady(d.im)) continue;
+      const gy = u.groundY - (ac.back ? 34 : 0),
+        bob = Math.sin(t * 1.7 + ac.phase) * 2.5,
+        hop = ac.toss > 0 ? Math.sin((0.3 - ac.toss) / .3 * Math.PI) * 9 : 0;
+      ctx.save();
+      ctx.translate(ac.x, gy - bob - hop);
+      ctx.drawImage(d.im, -d.w / 2, -d.h, d.w, d.h);
+      ctx.restore();
+    }
+  }
+  function drawUltiFront(f) {
+    // Front pass: the thrown giant banana, rain items, the finale meteor
+    // and its shock rings. Barrage items fly trail-free (pack §9).
+    const u = f.ulti;
+    if (!u) return;
+    const age = t - f.start,
+      gy = u.groundY;
+    if (u.thrown && bananaSprite.complete && bananaSprite.naturalWidth) {
+      const th = u.thrown,
+        bh = th.w * bananaSprite.naturalHeight / bananaSprite.naturalWidth;
+      ctx.save();
+      ctx.translate(th.x, th.y);
+      ctx.rotate(th.rot);
+      ctx.drawImage(bananaSprite, -th.w / 2, -bh / 2, th.w, bh);
+      ctx.restore();
+    }
+    for (const it of u.items) {
+      const im = it.item === 'banana' ? bananaSprite : it.item === 'avo' ? avoSprite : SPR['item-' + it.item];
+      if (!im || !im.complete || !im.naturalWidth) continue;
+      const ih = it.w * im.naturalHeight / im.naturalWidth,
+        restY = gy - ih / 2 + 2; // items land ON the ground line, never below it
+      let x, y, rot;
+      if (!it.landed) {
+        const q = it.t / it.dur;
+        x = mix(it.x0, it.x1, q);
+        y = mix(it.y0, restY, q) + Math.sin(q * Math.PI) * it.arc;
+        rot = it.spin + it.spinV * it.t;
+      } else {
+        x = it.x1;
+        y = restY;
+        rot = it.spin;
+      }
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.drawImage(im, -it.w / 2, -ih / 2, it.w, ih);
+      ctx.restore();
+    }
+    if (u.finale && bananaSprite.complete && bananaSprite.naturalWidth) {
+      const fin = u.finale,
+        fh = (fin.w || 185) * bananaSprite.naturalHeight / bananaSprite.naturalWidth;
+      ctx.save();
+      ctx.translate(u.fieldX, fin.y);
+      ctx.drawImage(bananaSprite, -(fin.w || 185) / 2, -fh / 2, fin.w || 185, fh);
+      ctx.restore();
+    }
+    if (u.landed && age < 5.2) {
+      // Shock rings expand until 5.2s (two staggered fx-shock rings).
+      const blast = [125, 150, 175, 200][f.tier - 3];
+      for (let k = 0; k < 2; k++) {
+        const q = (age - 3.22 - k * .35) / 1.6;
+        if (q < 0 || q > 1 || !sprReady(SPR['fx-shock'])) continue;
+        const s = blast * (0.6 + q * 1.9);
+        ctx.save();
+        ctx.globalAlpha = (1 - q) * .85;
+        ctx.translate(u.fieldX, gy - 6);
+        ctx.drawImage(SPR['fx-shock'], -s, -s * .42, s * 2, s * .84);
+        ctx.restore();
+      }
+    }
+  }
   /* ---- A Kujikuji (pack §7): the Jerome summon. Locked chibi model at
      exactly 2.0x Ah Pen's drawn height (~72.3px -> 145px). He follows at
      a 78px anchor, lunge-smacks with his keyboard (5 RGB keycaps per
@@ -3003,42 +3194,7 @@ export function ahpenController(g) {
       // Pack §7/§8: A and S have no cast-flash of their own — the Jerome
       // summon and the persistent S orbit/swirl carry their visuals.
     } else if (f.i === 6) {
-      let cx = f.fieldX,
-        cy = view.top + H * .29,
-        form = smooth(phase(a, .05, .95)),
-        rel = phase(a, 1.1, 1.55),
-        fade = 1 - phase(a, 3.25, 5.4),
-        h = Math.min(460, 220 + s * 72);
-      ctx.save();
-      ctx.globalAlpha *= fade;
-      for (let k = 0; k < 9; k++) {
-        let an = k * TAU / 9 + a * .22;
-        arcBand(cx, cy, h * .48, h * .48, an, .24, form * .7, true);
-        let rr = h * .46;
-        drawBanana(cx + Math.cos(an) * rr, cy + Math.sin(an) * rr * .55, an, 30 + s * 8, form * (1 - rel));
-      }
-      drawBow(cx, cy, T, h, 1, form * (1 - rel), -Math.PI / 2, form);
-      if (a < 1.55 && a > .65) drawBananaProjectile(cx, cy - h * .32 - rel * H * .55, -Math.PI / 2, h * .7, T, form);
-      if (a > 1.35 && a < 3.25) {
-        for (let j = 0; j < 10 + T * 4; j++) {
-          let rr = rng(f.seed + j * 83),
-            q = phase(a, 1.35 + rr() * .9, 2.35 + rr() * .9),
-            xx = view.left + 70 + rr() * (view.width - 140);
-          if (q > 0 && q < 1) {
-            let yy = view.top - 60 + q * (H + 100);
-            airSheet(xx, yy - 75, Math.PI / 2, 100, 20 * s, .45, j, true);
-            drawBananaProjectile(xx, yy, Math.PI / 2, 42 + s * 13, T, .85);
-          }
-        }
-      }
-      if (a > 2.5) {
-        let q = phase(a, 2.5, 3.22);
-        if (q < 1) drawBananaProjectile(cx, mix(view.top + 20, f.origin.y - 38, q * q), Math.PI / 2, 140 + s * 45, T);else {
-          let e = phase(a, 3.22, 5.2);
-          for (let k = 0; k < 5; k++) arcBand(cx, f.origin.y - 12, (70 + e * 480) * (1 - k * .11), 20 + e * 45, -Math.PI / 2, Math.PI * .95, (1 - e) * .7, true);
-        }
-      }
-      ctx.restore();
+      drawUltiScene(f);
     } else if (f.i === 7) {
       let m = f.move;
       for (let j = 1; j < m.wake.length; j++) {
@@ -3090,6 +3246,7 @@ export function ahpenController(g) {
       lock=combo=0;cd.fill(0);fx = [];
       bowState=portalState=null;
       summon=null;
+      scorches=[];
       shots = [];
       events = [];
       particles = [];
@@ -3127,21 +3284,13 @@ export function ahpenController(g) {
       ctx = c;
       c.save();
       c.translate(v.left, v.top);
-      const W = v.width;
+      // Pack §9: while D is active the bedroom photo is the backdrop —
+      // drawn 1:1 (1280x720) centred on fieldX with its bed line (y=452
+      // in backdrop space) on the world ground line. It appears and
+      // leaves with the ulti; no fade.
       let ult = fx.filter(f => f.i === 6).at(-1);
-      if (ult) {
-        let a = t - ult.start,
-          op = clamp(Math.min(a / .42, (ult.life - a) / 1.25, 1), 0, 1);
-        ctx.save();
-        ctx.globalAlpha = op * .87;
-        let ww = W * .88,
-          hh = H * .88;
-        let bg = scene(ult.tier);
-        if (bg) {
-          ctx.drawImage(bg, (W - ww) / 2, (H - hh) / 2, ww, hh);
-          drawFamilyPlay((W - ww) / 2, (H - hh) / 2, ww, hh, a);
-        }
-        ctx.restore();
+      if (ult && sprReady(SPR.bedroom)) {
+        ctx.drawImage(SPR.bedroom, ult.fieldX - 640 - v.left, -v.top - 452, 1280, 720);
       }
       c.restore();
     },
@@ -3188,6 +3337,7 @@ export function ahpenController(g) {
         drawPortalState();
         drawBowState();
         drawSummon();
+        for (let f of fx) if (f.i === 6) drawUltiFront(f);
         for (let a of shots.slice(-480)) drawShot(a);
         for (let q of particles) {
           let a = clamp(1 - q.age / q.life, 0, 1);

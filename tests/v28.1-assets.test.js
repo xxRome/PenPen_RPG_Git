@@ -41,6 +41,11 @@ const expectedImages=()=>new Set([
   ...[...text('js/combat/penah-skills.js').matchAll(/['"]([a-z0-9-]+\.webp)['"]/gi)].map(m=>'assets/skills/penah/'+m[1]),
   ...[...text('js/combat/pinkypen-skills.js').matchAll(/['"]([a-z0-9-]+\.webp)['"]/gi)].map(m=>'assets/skills/pinkypen/'+m[1]),
   ...['pengu','pendy','ahpen'].flatMap(name=>[...text('js/combat/'+name+'-skills.js').matchAll(/(assets\/skills\/[^']+\.webp)'/g)].map(m=>m[1])),
+  // v37.13: two corrupt legacy files stay on disk as Jerome's records
+  // (the undecodable family-penah copy and the corrupted tropical
+  // background) — unreferenced since the pack replaced their uses, and
+  // still hash-pinned by the v36.2 artwork manifest.
+  'assets/skills/ahpen/family-penah.webp','assets/skills/ahpen/tropical-background.webp',
   ...[...text('js/combat/penman-skills.js').matchAll(/assetUrl\("([^"]+\.webp)"\)/g)].map(m=>'assets/skills/penman/'+m[1]),
   ...sharedAssets().filter(([k,url])=>url.startsWith('assets/effects/materials/')).map(([,url])=>url),
   ...sharedAssets().filter(([k,url])=>url.startsWith('assets/skills/kujipen/')).map(([,url])=>url), // v37.7: Void Starfall pack assets, registered in sharedAssets
@@ -58,7 +63,7 @@ test('all runtime WebP assets accounted for by static and dynamic references',()
   const expected=expectedImages()
   for(const p of expected)check(p)
   assert.deepEqual([...files].filter(p=>p.endsWith('.webp')).sort(),[...expected].sort())
-  assert.equal(expected.size,663) // v37.12: +7 Kujikuji summon sprites // v37.11: +16 Ah Pen washer sprites; v37.10: +27 pack sprites (bows/portal/clouds/FX, referenced from ahpen-skills.js); 613 through v37.9 (583 through v36.10, whose count removed the corrupted duplicate Ah Pen body copy; canonical model is characters/bodies/p0.webp)
+  assert.equal(expected.size,674) // v37.13: +11 Bedroom Barrage assets (the 2 corrupt retired files stay on disk, accounted above) // v37.11: +16 Ah Pen washer sprites; v37.10: +27 pack sprites (bows/portal/clouds/FX, referenced from ahpen-skills.js); 613 through v37.9 (583 through v36.10, whose count removed the corrupted duplicate Ah Pen body copy; canonical model is characters/bodies/p0.webp)
   assert.ok(![...files].some(p=>p.endsWith('.ttf')))
   check('assets/fonts/Nunito_700Bold.woff2');check('assets/fonts/OFL.txt')
 })

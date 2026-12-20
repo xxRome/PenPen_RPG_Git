@@ -48,7 +48,7 @@ test('Kujipen combo displays each actual per-step multiplier, lines, target cap 
  }
 })
 test('ranged max-stage profiles and cooldowns use deliberate class-specific values',()=>{
- const expected=[[[5,4,620],[9,6,600],[12,1,690],[3,9,550,4],[12,25,850,40]],[[2,5,1000],[5,14,960],[6,1,1104],[6,18,880,5.5],[9,28,1300,44]]] // v37.10: Ah Pen X (slot 0) is the cloud rain — 9 dive lines over 6 targets at tier VII. v37.11: B (slot 2) is the Laundry Cyclone — 3 wash-tick lines, pull cap 9, 4s cooldown
+ const expected=[[[5,4,620],[9,6,600],[12,1,690],[3,9,550,4],[12,25,850,30]],[[2,5,1000],[5,14,960],[6,1,1104],[6,18,880,5.5],[9,28,1300,44]]] // v37.10: Ah Pen X (slot 0) is the cloud rain — 9 dive lines over 6 targets at tier VII. v37.11: B (slot 2) is the Laundry Cyclone — 3 wash-tick lines, pull cap 9, 4s cooldown. v37.13: D (slot 5) is the Bedroom Barrage — pack cooldown 30s
  for(let id=0;id<2;id++){const g=fresh(id);for(const [i,slot] of attacks.entries()){
   const h=nativeSpell(g.s,slot),row=expected[id][i];assert.deepEqual([h.lines,h.targets,Math.round(h.baseInterval*1000)],row.slice(0,3));if(row.length===4)assert.equal(h.cooldown,row[3]);assert.ok(h.power>0)
  }}
@@ -64,13 +64,13 @@ test('ranged pair retains expected throughput budget at evolution milestones, al
   // v36.9: MT2 may also be RAISED to the MT1 x1.15 floor (MT2 > MT1 rule),
   // so its pair throughput may grow by up to that floor ratio per class;
   // every other slot's pair throughput still never grows.
-  const growCap=slot===2?Math.max(1,...rows.map((r,id)=>hierarchyFactor(r.s,2))):1+1e-7
+  const growCap=slot===2?Math.max(1,...rows.map((r,id)=>hierarchyFactor(r.s,2))):slot===5?4/3:1+1e-7 // v37.13: Ah Pen's D cooldown 40 -> 30 (pack) grows his slot-5 pair share by up to x4/3
   assert.ok(total<=before*growCap,`${level}/${slot} ${total/before}`)
   // v36.9: the ladder trims inverted skills hard (Ah Pen's basic mirror
   // total was ~2.7x his MT1; Pen Ah's MT1 out-totalled her MT2), so the
   // anti-gutting floor for MT1/Basic is .25; MT2 keeps the .70 floor.
-  if(slot===0||slot===6)assert.ok(total>=before*.25);else if(slot===2)assert.ok(total>=before*.70);else close(total,before)
-  if(slot===1){const ratio=after[0]/after[1];assert.ok(ratio>=.85&&ratio<=1.15,`${level}/${slot} pair ratio ${ratio}`)}else if(slot===5)close(after[0]/after[1],.95) // v37.12: the pair's ST equality was tuned against the old Windrunner buff model (12-16s/+speed stat). The pack's Kujikuji is a different buff (30s uptime, rate x1.4706 while active), so the buff-modelled pair now drifts within ~+/-11% by level (raw budgets unchanged) — bounded here, flagged to Jerome in the v37.12 report
+  if(slot===0||slot===6)assert.ok(total>=before*.25);else if(slot===2)assert.ok(total>=before*.70);else if(slot!==5)close(total,before) // v37.13: slot 5's total grows by the deliberate D cooldown change (bounded by the 4/3 growCap above)
+  if(slot===1){const ratio=after[0]/after[1];assert.ok(ratio>=.85&&ratio<=1.15,`${level}/${slot} pair ratio ${ratio}`)}else if(slot===5)close(after[0]/after[1],.95*4/3) // v37.12: the pair's ST equality was tuned against the old Windrunner buff model (12-16s/+speed stat). The pack's Kujikuji is a different buff (30s uptime, rate x1.4706 while active), so the buff-modelled pair now drifts within ~+/-11% by level (raw budgets unchanged) — bounded here, flagged to Jerome in the v37.12 report. v37.13: D's pack cooldown (30s vs the old 40s) scales Ah Pen's slot-5 rate by exactly 4/3
  }
 })
 test('actual ranged attacks use displayed line count, shared target cap and per-line power in both directions',()=>{
@@ -98,6 +98,15 @@ test('actual ranged attacks use displayed line count, shared target cap and per-
     // up to 6 field targets; every dive pays the displayed per-line power.
     assert.ok(seen.size>0&&seen.size<=6,`${id}/${level}/${dir}/${slot}`)
     for(const amounts of seen.values())for(const amount of amounts)close(amount,h.percent)
+    continue
+  }
+  if(id===0&&slot===5){
+    // v37.13: Bedroom Barrage — ~13 random rain lobs (rain line) plus the
+    // finale line (x5/3) on every mob inside the blast radius; there is
+    // no per-cast target cap. Every amount is one of the two line values.
+    const ws=(h.lines-1)+5/3,rain=h.power/ws,fin=rain*5/3
+    assert.ok(seen.size>0,`${id}/${level}/${dir}/${slot}`)
+    for(const amounts of seen.values())for(const amount of amounts)assert.ok(Math.abs(amount-rain)<=1e-6*Math.max(1,rain)||Math.abs(amount-fin)<=1e-6*Math.max(1,fin),`${id}/${level}/${dir}/${slot} amount ${amount}`)
     continue
   }
   assert.equal(seen.size,h.targets,`${id}/${level}/${dir}/${slot}`)
