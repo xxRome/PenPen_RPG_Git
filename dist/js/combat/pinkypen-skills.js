@@ -405,7 +405,7 @@ export function pinkypenController(g){
       for(const [ox,oy] of [[-130,-160],[130,-160],[-130,6],[130,6]])
         vFx.push({move:1,lance:true,x:tx+ox,y:ty+oy-40,tx,ty:ty-40,t:0,dur:vSess.dur*.7,h:0,contact:.7})
     }else if(idx===2){ // Rook File: ground ram
-      vFx.push({move:2,img:'rook',x:tx-dir*340,y:ty,tx,ty,t:0,dur:vSess.dur,h:ph,contact:.75,ground:true})
+      vFx.push({move:2,img:'rook',x:tx-dir*340,y:ty-ph/2,tx,ty,t:0,dur:vSess.dur,h:ph,contact:.75,ground:true}) // v37.29: centre raised h/2 so the rook's bottom (sprites are pad-free, measured) rides exactly on the target's ground line for the whole ram — was sunk h/2
     }else if(idx===3){ // Queen's Gambit: 8-way convergence, then queen dive
       for(let k=0;k<8;k++){
         const a=k/8*Math.PI*2
@@ -441,13 +441,13 @@ export function pinkypenController(g){
       f.t+=dt
       const u=Math.min(1,f.t/f.dur),m=vSess?.target
       if(f.orbit&&m){const a=f.phase+u*Math.PI*1.5;f.x=m.x+Math.cos(a)*92;f.y=m.y-92+Math.sin(a)*26}
-      else if(f.book){ if(u<.52){f.y=f.ty-330+Math.sin(now()*5)*4; if(Math.random()<.3)spawnDebris(f.x,f.y+f.h/2,f.ty,1,'paper',.7)} else {const k=(u-.52)/.48;f.y=(f.ty-330)+((f.ty-bottomOff(f.w,f.h,0,0))-(f.ty-330))*k*k} }
+      else if(f.book){ if(u<.52){f.y=f.ty-330+Math.sin(now()*5)*4; if(Math.random()<.3)spawnDebris(f.x,f.y+f.h/2,f.ty,1,'paper',.7)} else {const k=(u-.52)/.48;f.y=(f.ty-330)+((f.ty-f.h)-(f.ty-330))*k*k} } // v37.29: book is top-anchored in the painter, so the drop must end at ty-h for its bottom to land on the target's ground (was ty-h/2, sinking h/2)
       else if(f.lance||f.conv){f.x+=(f.tx-f.x)*dt*9;f.y+=(f.ty-f.y)*dt*9}
       else if(f.img){
-        const start=f.move===0?{x:f.tx-p.dir*150,y:f.ty-200}:f.move===2?{x:f.tx-p.dir*340,y:f.ty}:f.move===3?{x:f.tx+50,y:f.ty-270}:{x:f.tx,y:f.ty-215}
-        if(f.move===0){ if(u<.45){f.x=start.x+(f.tx-start.x)*(u/.45);f.y=start.y} else {f.x=f.tx;f.y=start.y+((f.ty-f.h*.55)-start.y)*easeIn((u-.45)/.55)} }
-        else if(f.move===2){f.x=start.x+(f.tx-p.dir*26-start.x)*easeOut(u);f.y=f.ty}
-        else if(f.move===3){const k=Math.max(0,(u-(f.delay||0))/(1-(f.delay||0)));f.x=start.x+(f.tx-start.x)*k;f.y=start.y+((f.ty-f.h*.55)-start.y)*easeIn(k)}
+        const start=f.move===0?{x:f.tx-p.dir*150,y:f.ty-200}:f.move===2?{x:f.tx-p.dir*340,y:f.ty-f.h/2}:f.move===3?{x:f.tx+50,y:f.ty-270}:{x:f.tx,y:f.ty-215}
+        if(f.move===0){ if(u<.45){f.x=start.x+(f.tx-start.x)*(u/.45);f.y=start.y} else {f.x=f.tx;f.y=start.y+((f.ty-f.h/2)-start.y)*easeIn((u-.45)/.55)} } // v37.29: dive ends with the knight's bottom on the target's ground (was floating .05h)
+        else if(f.move===2){f.x=start.x+(f.tx-p.dir*26-start.x)*easeOut(u);f.y=f.ty-f.h/2} // v37.29: bottom on the ground line for the whole ram
+        else if(f.move===3){const k=Math.max(0,(u-(f.delay||0))/(1-(f.delay||0)));f.x=start.x+(f.tx-start.x)*k;f.y=start.y+((f.ty-f.h/2)-start.y)*easeIn(k)} // v37.29: queen dive ends bottom-on-ground (was floating .05h)
         else{f.x=f.tx;f.y=f.ty-215+Math.sin(now()*3)*5}
       }
       if(!f.counted&&u>=f.contact){f.counted=true;if(f.img||f.book)spawnDust(f.x,f.ty+4,6,44,.6)}
@@ -991,6 +991,7 @@ export function pinkypenController(g){
     get chainStage(){return chainStage},
     get vSess(){return vSess},
     get vPending(){return vPending},
+    get vFx(){return vFx},
     get stamps(){return stamps},
     get bState(){return bState},
     get dState(){return dState},
