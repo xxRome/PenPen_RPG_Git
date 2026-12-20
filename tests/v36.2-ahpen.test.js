@@ -36,11 +36,14 @@ test('Solar Piercer commits MP once and preserves only launched shots on release
  assert.ok(g.enemies[2].hp<1e12);assert.equal(g.enemies[0].hp,1e12)
  g.s.mp=8;g.special(1);assert.equal(g.s.mp,8);assert.equal(g.kit.shots.length,0)
 })
-test('Windrunner movement, Quiver snapshots and class cleanup',()=>{
- const g=arena();g.special(3);advance(g,.5,{right:true});close(g.player.x,1450+355*.5*1.15)
+test('Kujikuji movement, Quiver snapshots and class cleanup',()=>{
+ // v37.12: A is the Jerome summon — Windrunner's +15% move speed is
+ // gone (pack §7: attack speed + recovery only), so he walks at 355.
+ const g=arena();g.special(3);advance(g,.5,{right:true});close(g.player.x,1450+355*.5)
  g.special(4);advance(g,.5);g.attack();const f=g.kit.effects.at(-1)
  close(f.size,3.4*1.25);close(f.power,nativeSpell(g.s,6).power*.85*1.15);assert.equal(f.limit,2)
- g.select(6);advance(g,1);assert.deepEqual(g.s.boosts,[0,0]);assert.ok(g.enemies.every(m=>m.hp===1e12))
+ g.select(6);advance(g,1);assert.deepEqual(g.s.boosts,[0,0])
+ const hpAfterSelect=g.enemies.map(m=>m.hp);advance(g,1);assert.deepEqual(g.enemies.map(m=>m.hp),hpAfterSelect) // Jerome is gone after the swap: no further summon damage
 })
 test('Gale Recoil lands on a crossed ledge, fires opposite travel and respects map bounds',()=>{
  const g=arena();g.map.platforms=[{x:600,w:520,y:-65}];assert.ok(g.mobility());assert.equal(g.s.mp,992)

@@ -486,7 +486,7 @@ export class Adventure {
       // their original proximity activation as well as hit-triggered aggro.
       const nearby=Math.abs(p.x-m.x)<(m.boss?640:320)&&Math.abs(m.base-p.y)<130
       const chasing=!m.confused&&(m.aggro||m.boss&&this.started&&nearby)
-      walkMob(m,p.x,dt,chasing)
+      walkMob(m,p.x,m.slowUntil>this.time?dt*.5:dt,chasing) // v37.12: Baygon slow (the preview's slow only damped knockback decay, which repo mobs don't have — movement slow is the repo equivalent)
       const dx=p.x-m.x
       const active=chasing&&Math.abs(dx)<(m.boss?640:320)&&Math.abs(m.base-p.y)<130
       const t=this.time+m.phase

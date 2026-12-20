@@ -3,6 +3,7 @@ import { tierOf, comboStepsForTier } from '../progression/tiers.js';
 import { mobility } from '../progression/classes.js';
 import { sweep, land } from './skill-motion.js';
 import { obstructed } from './projectiles.js';
+import { displaceMob } from './mob-movement.js';
 const Image = globalThis.Image ?? class {},
   TAU = Math.PI * 2,
   artCache = new Map(),
@@ -17,7 +18,7 @@ const clamp = (n, a, b) => Math.max(a, Math.min(b, n)),
   phase = (u, a, b) => clamp((u - a) / (b - a), 0, 1);
 const keys = ['z', 'x', 'v', 'b', 'a', 's', 'd', 'c'],
   unlocks = [1, 10, 20, 20, 20, 30, 60, 10],
-  names = ['Golden Fang', 'Heavenly Quiver', 'Solar Piercer', 'Laundry Cyclone', 'Windrunner', 'Sovereign’s Quiver', 'Banana Kuji Kuji', 'Gale Recoil'];
+  names = ['Golden Fang', 'Heavenly Quiver', 'Solar Piercer', 'Laundry Cyclone', 'Kujikuji', 'Sovereign’s Quiver', 'Banana Kuji Kuji', 'Gale Recoil'];
 const stages = ['Swift Fang', 'Twin Fang', 'Crescent Volley', 'Sovereign Fang'];
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 /* v36.10: no kit body override — Ah Pen renders from the canonical
@@ -81,7 +82,14 @@ for (const [n, u] of Object.entries({
   'fx-drop': new URL('../../assets/skills/ahpen/fx-drop.webp', import.meta.url).href,
   'fx-mist': new URL('../../assets/skills/ahpen/fx-mist.webp', import.meta.url).href,
   'fx-splash': new URL('../../assets/skills/ahpen/fx-splash.webp', import.meta.url).href,
-  'fx-suds': new URL('../../assets/skills/ahpen/fx-suds.webp', import.meta.url).href
+  'fx-suds': new URL('../../assets/skills/ahpen/fx-suds.webp', import.meta.url).href,
+  'human-idle': new URL('../../assets/skills/ahpen/human-idle.webp', import.meta.url).href,
+  'human-walk': new URL('../../assets/skills/ahpen/human-walk.webp', import.meta.url).href,
+  'human-smack': new URL('../../assets/skills/ahpen/human-smack.webp', import.meta.url).href,
+  'human-spray': new URL('../../assets/skills/ahpen/human-spray.webp', import.meta.url).href,
+  keycap1: new URL('../../assets/skills/ahpen/keycap1.webp', import.meta.url).href,
+  keycap2: new URL('../../assets/skills/ahpen/keycap2.webp', import.meta.url).href,
+  keycap3: new URL('../../assets/skills/ahpen/keycap3.webp', import.meta.url).href
 })) {
   const im = new Image();
   im.src = u;
@@ -213,6 +221,7 @@ export function ahpenController(g) {
   // active (state set by showBow at cast time) — never idle/walk/C/A/S/B/D.
   let bowState = null,
     portalState = null; // Z tier VII: the single portal at the bow's middle
+  let summon = null; // Pack §7: the Kujikuji (Jerome) summon state
   function showBow(dur, scale = 1, angle = 0, kind = 'std') {
     bowState = {
       until: t + dur,
@@ -292,14 +301,14 @@ export function ahpenController(g) {
       stage,
       tier: T,
       sc: scales[T],
-      size: scales[T] * (q ? 1.25 : 1),
+      size: scales[T] * (q && [0, 1, 2].includes(i) ? 1.25 : 1), // pack §8: gold size applies to Z/V/X only
       gold: q,
       origin: {
         x: p.x,
         y: p.y
       },
       dir: p.dir,
-      power: s.power * (i === 0 ? [.85, 1, 1, 1.5][stage] : 1) * (q ? 1.15 : 1),
+      power: s.power * (i === 0 ? [.85, 1, 1, 1.5][stage] : 1) * (q && [0, 1, 2].includes(i) ? 1.15 : 1), // pack §8: gold power applies to Z/V/X only
       cast: g.beginDamageCast(),
       stats: {
         ...g.attackStats
@@ -475,6 +484,7 @@ export function ahpenController(g) {
       S.boosts[i - 4] = skill(i).duration;
       c.life = 1.2;
       c.targets = [];
+      if (i === 4) spawnSummon(); // pack §7: A also summons Jerome
       say(names[i] + ' · ' + skill(i).duration + 's');
       return true;
     }
@@ -973,6 +983,7 @@ export function ahpenController(g) {
       if (input.barrage === false) stopChannel();else if (t >= channel.next - 1e-7) fireChannel();
     }
     for (const f of fx) if (f.wash) updateWash(f, dt);
+    updateSummon(dt);
     let aliveShots = [];
     for (let a of shots) {
       let u = clamp((t - a.start) / a.dur, 0, 1);
@@ -2356,6 +2367,255 @@ export function ahpenController(g) {
       if (u >= 1) f.flare = null;
     }
   }
+  /* ---- A Kujikuji (pack §7): the Jerome summon. Locked chibi model at
+     exactly 2.0x Ah Pen's drawn height (~72.3px -> 145px). He follows at
+     a 78px anchor, lunge-smacks with his keyboard (5 RGB keycaps per
+     connecting smack) and, from tier V, sprays Baygon. Despawn is a
+     physical jog off-screen — no fades anywhere. ---- */
+  const JEROME_H = 145;
+  const BUBBLE_LINES = ["Don't bully Ah Pen", 'kuji kuji kuruji', 'Ahpen Penah Penman Pendy Pengu\nPengy Kujipen Pinkypen Scoopen'];
+  function spawnSummon() {
+    summon = {
+      x: p.x - p.dir * 110,
+      groundY: p.y,
+      dir: p.dir,
+      pose: 'idle',
+      state: 'follow',
+      stateT: 0,
+      target: null,
+      nextSmack: 0,
+      nextSpray: 0,
+      sprayToken: null,
+      sprayTicks: 0,
+      parts: [],
+      mistAcc: 0,
+      bubbleAt: t + 1,
+      bubble: null,
+      lineIdx: 0,
+      leaving: false
+    };
+  }
+  function summonStrike(m, mult, token) {
+    g.strike(m, nativeSpell(S, 6).power * mult, 0, g.multiplier, false, {...g.attackStats}, token);
+  }
+  function sprayCone(j) {
+    return {x: j.x + j.dir * JEROME_H * .36, y: j.groundY - JEROME_H * .60, dir: j.dir, len: 470, slope: .38, base: 20};
+  }
+  function inSpray(j, m) {
+    const c = sprayCone(j),
+      rel = (m.x - c.x) * c.dir;
+    if (rel < 0 || rel > c.len) return false;
+    return Math.abs(center(m).y - c.y) <= c.base / 2 + rel * c.slope / 2 + m.w * .25;
+  }
+  function smackKeycaps(j, m) {
+    const r = rng(++serial);
+    for (let k = 0; k < 5; k++) {
+      if (j.parts.length >= 40) break;
+      j.parts.push({
+        kind: 'cap',
+        x: m.x + (r() - .5) * 22,
+        y: center(m).y + (r() - .5) * 12,
+        vx: (r() - .5) * 190,
+        vy: -(120 + r() * 170),
+        rot: r() * 6,
+        vr: (r() - .5) * 12,
+        spr: 1 + Math.floor(r() * 3),
+        age: 0,
+        state: 'fly'
+      });
+    }
+  }
+  function spawnMist(j) {
+    const c = sprayCone(j),
+      r = rng(++serial),
+      a = (r() - .5) * .38,
+      sp = 300 + r() * 220;
+    if (j.parts.length >= 60) return;
+    j.parts.push({kind: 'mist', x: c.x, y: c.y + (r() - .5) * 14, vx: c.dir * Math.cos(a) * sp, vy: Math.sin(a) * sp, age: 0, life: .45 + r() * .3, size: 24 + r() * 22});
+  }
+  function updateSummon(dt) {
+    const j = summon;
+    if (!j) return;
+    if (!wind() && !j.leaving) j.leaving = true;
+    // Parts tick in every state (keycaps settle even as he jogs off).
+    for (const pt of j.parts) {
+      if (pt.kind === 'mist') {
+        pt.age += dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 60 * dt; // pack mist gravity
+      } else if (pt.state === 'fly') {
+        pt.vy += 1250 * dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.rot += pt.vr * dt;
+        if (pt.vy > 0 && pt.y >= j.groundY - 4) {
+          pt.y = j.groundY - 4;
+          if (Math.abs(pt.vy) > 70) { pt.vy = -pt.vy * .42; pt.vx *= .6; } else { pt.state = 'rest'; pt.age = 0; }
+        }
+      } else if (pt.state === 'rest') {
+        pt.age += dt;
+        if (pt.age > .55) { pt.state = 'pop'; pt.age = 0; }
+      } else if (pt.state === 'pop') pt.age += dt;
+    }
+    j.parts = j.parts.filter(pt => pt.kind === 'mist' ? pt.age < pt.life : pt.state !== 'pop' || pt.age < .09);
+    if (j.leaving) {
+      j.dir = j.x < p.x ? -1 : j.x > p.x ? 1 : -p.dir;
+      j.x += j.dir * 430 * dt;
+      j.pose = 'walk';
+      if (Math.abs(j.x - p.x) > 950) summon = null;
+      return;
+    }
+    if (p.grounded) j.groundY = p.y;
+    const anchorX = p.x - p.dir * 78;
+    let moving = false;
+    if (j.state === 'follow') {
+      const gap = anchorX - j.x;
+      if (Math.abs(gap) > 900) j.x = p.x - p.dir * 760; // re-enter from off-view, never pops in mid-screen
+      else if (Math.abs(gap) > 4) {
+        const sp = Math.abs(gap) > 230 ? 430 : 265;
+        j.x += Math.sign(gap) * Math.min(Math.abs(gap), sp * dt);
+        j.dir = Math.sign(gap);
+        moving = true;
+      } else j.dir = p.dir;
+      let best = null,
+        bd = 250; // engagement radius (pack: connects at 240, not at 260)
+      for (const m of mobs) {
+        const d = Math.hypot(m.x - j.x, center(m).y - (j.groundY - 40));
+        if (d < bd) { bd = d; best = m; }
+      }
+      if (best && t >= j.nextSmack) {
+        j.target = best;
+        j.state = 'lunge';
+        j.stateT = 0;
+      } else if (tier() >= 4 && t >= j.nextSpray) {
+        const cand = mobs.find(m => {
+          const rel = (m.x - j.x) * p.dir;
+          return rel > 50 && rel < 510 && Math.abs(m.y - j.groundY) <= 170;
+        });
+        if (cand) {
+          j.dir = p.dir;
+          j.state = 'spray';
+          j.stateT = 0;
+          j.sprayTicks = 0;
+          j.sprayToken = g.beginDamageCast();
+        }
+      }
+    } else if (j.state === 'lunge') {
+      const m = j.target;
+      if (!alive(m) || j.stateT > .45) { // target gone or fled: abort, no swing
+        j.state = 'follow';
+        j.target = null;
+      } else {
+        j.dir = Math.sign(m.x - j.x) || j.dir;
+        const gap = Math.abs(m.x - j.x);
+        if (gap <= 92) { // planted in contact reach (125): the swing connects
+          j.state = 'swing';
+          j.stateT = 0;
+          summonStrike(m, .40, g.beginDamageCast());
+          smackKeycaps(j, m);
+          displaceMob(m, m.x + j.dir * 12); // small knockback (real displacement via the territory-safe helper)
+          j.nextSmack = t + .8;
+        } else {
+          j.x += j.dir * Math.min(gap - 90, 1100 * dt);
+          moving = true;
+        }
+      }
+    } else if (j.state === 'swing') {
+      if (j.stateT >= .38) { j.state = 'follow'; j.target = null; }
+    } else if (j.state === 'spray') {
+      while (j.sprayTicks < 3 && j.stateT >= j.sprayTicks * .2) { // ticks at 0 / .2 / .4 of the 0.6s spray
+        j.sprayTicks++;
+        for (const m of mobs) if (inSpray(j, m)) {
+          summonStrike(m, .12, j.sprayToken);
+          m.slowUntil = Math.max(m.slowUntil || 0, t + 1.2);
+          m.hit = .14; // twitch flinch
+        }
+      }
+      j.mistAcc += dt * 46;
+      while (j.mistAcc >= 1) { j.mistAcc -= 1; spawnMist(j); }
+      if (j.stateT >= .6) { j.state = 'follow'; j.nextSpray = t + 2.5; }
+    }
+    j.stateT += dt;
+    j.pose = j.state === 'swing' ? 'smack' : j.state === 'spray' ? 'spray' : moving ? 'walk' : 'idle';
+    if (!j.bubble && t >= j.bubbleAt) j.bubble = {idx: j.lineIdx++ % 3, until: t + 4.8};
+    if (j.bubble && t >= j.bubble.until) { j.bubble = null; j.bubbleAt = t + 1.5 + rng(++serial)() * 1.5; }
+  }
+  function drawSummon() {
+    const j = summon;
+    if (!j) return;
+    for (const pt of j.parts) {
+      if (pt.kind === 'mist') {
+        if (!sprReady(SPR['fx-mist'])) continue;
+        const s = pt.size * (.7 + pt.age * .8);
+        ctx.save();
+        ctx.globalAlpha = .55 * (1 - pt.age / pt.life);
+        ctx.drawImage(SPR['fx-mist'], pt.x - s / 2, pt.y - s / 2, s, s);
+        ctx.restore();
+      } else {
+        const im = SPR['keycap' + pt.spr];
+        if (!sprReady(im)) continue;
+        const s = pt.state === 'pop' ? 11 * Math.max(0, 1 - pt.age / .09) : 11;
+        if (s <= 0) continue;
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(pt.rot);
+        ctx.drawImage(im, -s / 2, -s / 2, s, s);
+        ctx.restore();
+      }
+    }
+    const pose = SPR['human-' + j.pose];
+    if (sprReady(pose)) {
+      const w = JEROME_H * pose.naturalWidth / pose.naturalHeight;
+      ctx.save();
+      ctx.translate(j.x, j.groundY);
+      ctx.scale(j.dir, 1);
+      ctx.drawImage(pose, -w / 2, -JEROME_H, w, JEROME_H);
+      ctx.restore();
+    }
+    if (j.bubble) drawBubble(j);
+  }
+  function drawBubble(j) {
+    const b = j.bubble,
+      lines = BUBBLE_LINES[b.idx].split('\n'),
+      remain = b.until - t,
+      scale = remain < .12 ? Math.max(0, remain / .12) : 1; // exits by shrink-pop
+    if (scale <= 0) return;
+    ctx.save();
+    ctx.font = '600 12px system-ui, sans-serif';
+    const bw = Math.max(...lines.map(l => ctx.measureText(l).width)) + 18,
+      bh = lines.length * 15 + 13,
+      headY = j.groundY - JEROME_H;
+    let bx = clamp(j.x - bw / 2, view.left + 6, view.left + view.width - bw - 6);
+    const by = headY - bh - 12;
+    ctx.translate(bx + bw / 2, by + bh);
+    ctx.scale(scale, scale);
+    ctx.translate(-bw / 2, -bh);
+    ctx.beginPath();
+    ctx.moveTo(8, 0);
+    ctx.arcTo(bw, 0, bw, bh, 8);
+    ctx.arcTo(bw, bh, 0, bh, 8);
+    ctx.arcTo(0, bh, 0, 0, 8);
+    ctx.arcTo(0, 0, bw, 0, 8);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(30,35,50,.45)';
+    ctx.stroke();
+    const tailX = clamp(j.x - bx, 14, bw - 14);
+    ctx.beginPath();
+    ctx.moveTo(tailX - 5, bh - 1);
+    ctx.lineTo(tailX + 5, bh - 1);
+    ctx.lineTo(clamp(j.x - bx, 6, bw - 6), bh + 10);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    ctx.fill();
+    ctx.fillStyle = '#23283b';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    lines.forEach((l, i) => ctx.fillText(l, bw / 2, 13 + i * 15));
+    ctx.restore();
+  }
   /* ---- B Laundry Cyclone (pack §6): scripted mob movement. Captives
      are driven by the skill (pull arc -> hidden in the drum -> eject
      arc -> exact ground landing); patrol skips them via m.washHeld /
@@ -2739,19 +2999,9 @@ export function ahpenController(g) {
       drawCloudFx(f);
     } else if (f.i === 3) {
       drawWasher(f);
-    } else if (f.i === 4) {
-      let q = phase(a, 0, f.life);
-      for (let k = 0; k < 5 + T; k++) {
-        let an = k * TAU / (5 + T) + a * 3;
-        arcBand(p.x + Math.cos(an) * 30, p.y - 42 + Math.sin(an) * 18, 50 + q * 100, 12 + s * 8, an, 1.4, (1 - q) * .65);
-      }
-    } else if (f.i === 5) {
-      let q = smooth(phase(a, 0, .45));
-      quiverArt(p.x - 95, p.y - 90, Math.min(1.8, .65 + s * .3) * q, op, T);
-      for (let k = 0; k < 6; k++) {
-        let an = k * TAU / 6 + a * 2;
-        arcBand(p.x, p.y - 40, 60 + q * 45, 30 + q * 12, an, .5, (1 - u) * .6, true);
-      }
+    } else if (f.i === 4 || f.i === 5) {
+      // Pack §7/§8: A and S have no cast-flash of their own — the Jerome
+      // summon and the persistent S orbit/swirl carry their visuals.
     } else if (f.i === 6) {
       let cx = f.fieldX,
         cy = view.top + H * .29,
@@ -2822,7 +3072,7 @@ export function ahpenController(g) {
       return !!move;
     },
     get running() {
-      return wind();
+      return false; // v37.12: the pack's A buff is attack speed + recovery only — Windrunner's move-speed bonus is gone
     },
     release: stopChannel,
     before(dt, input) {
@@ -2839,6 +3089,7 @@ export function ahpenController(g) {
       }
       lock=combo=0;cd.fill(0);fx = [];
       bowState=portalState=null;
+      summon=null;
       shots = [];
       events = [];
       particles = [];
@@ -2902,16 +3153,33 @@ export function ahpenController(g) {
         drawSTFlow();
         drawHurricaneAura();
         drawMobilityBananas();
+        if (quiver() && sprReady(SPR['fx-swirl'])) {
+          // Pack §8: rotating swirl disc behind Ah Pen while S is active.
+          ctx.save();
+          ctx.translate(p.x, p.y - 42);
+          ctx.rotate(t * .55);
+          ctx.globalAlpha = .5;
+          ctx.drawImage(SPR['fx-swirl'], -96, -96, 192, 192);
+          ctx.restore();
+        }
       } else {
-        if (wind() || quiver()) {
-          let r = wind() ? 72 : 58;
-          for (let j = 0; j < 3; j++) arcBand(p.x, p.y - 35, r, 16, t * 1.8 + j * TAU / 3, 1.2, .34);
-          if (quiver()) {
-            ring(p.x, p.y - 15, 69, .6, .17, '#edc46b', 1.5);
-            for (let j = 0; j < 3; j++) {
-              let a = t * 1.5 + j * TAU / 3;
-              drawBananaProjectile(p.x + Math.cos(a) * 74, p.y - 64 + Math.sin(a) * 18, a + Math.PI / 2, 39, tier(), .80);
-            }
+        if (quiver()) {
+          // Pack §8: 3 bananas orbit (radius 74, period ~3.14s -> w = 2
+          // rad/s) and the tier bow slung behind his shoulder as the
+          // quiver prop. (A's old rotating wind bands are deleted.)
+          for (let j = 0; j < 3; j++) {
+            let a = t * 2 + j * TAU / 3;
+            drawBananaProjectile(p.x + Math.cos(a) * 74, p.y - 64 + Math.sin(a) * 18, a + Math.PI / 2, 39, tier(), .85);
+          }
+          const bow = SPR['bow' + (tier() + 1)];
+          if (sprReady(bow)) {
+            const h = 74,
+              w = h * bow.naturalWidth / bow.naturalHeight;
+            ctx.save();
+            ctx.translate(p.x - p.dir * 26, p.y - 62);
+            ctx.rotate(p.dir * .5);
+            ctx.drawImage(bow, -w / 2, -h / 2, w, h);
+            ctx.restore();
           }
         }
         for (let f of fx) if (f.i !== 3 && f.i !== 6 && f.i !== 7) drawFX(f);
@@ -2919,6 +3187,7 @@ export function ahpenController(g) {
         drawConfetti();
         drawPortalState();
         drawBowState();
+        drawSummon();
         for (let a of shots.slice(-480)) drawShot(a);
         for (let q of particles) {
           let a = clamp(1 - q.age / q.life, 0, 1);

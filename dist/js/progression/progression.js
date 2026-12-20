@@ -336,7 +336,12 @@ function rawNativeSpell(s,slot){
   if(move?.stat){
     const value=move.base+move.step*step,duration=Math.round((12+step*2)*(1+bonus)*10)/10
     const cooldown=Math.round([0,0,0,24,28][slot]*(1-stats.cdr/100)*100)/100
-    return {...info,...(id===3&&slot===3&&r?{name:'Presto '+['I','II','III'][step]}:{}),value,duration,cooldown,delay:recovery*.30,note:'+'+value+'% '+buffLabels[move.stat]+' for '+compact(duration)+'s.'+(id===3&&slot===3?' Doubles the total pre-buff speed multiplier, capped at +300%.':'')+(['regen','mana'].includes(move.stat)?' Recovery is applied every 3s.':'')+(id===4&&slot===3?' Also restores '+(value/2)+'% max MP per second; excess HP healing feeds Rested.':''),range:148,lines:1,targets:0,power:0}
+    return {...info,...(id===3&&slot===3&&r?{name:'Presto '+['I','II','III'][step]}:{}),value,duration,cooldown,delay:recovery*.30,note:'+'+value+'% '+buffLabels[move.stat]+' for '+compact(duration)+'s.'+(id===3&&slot===3?' Doubles the total pre-buff speed multiplier, capped at +300%.':'')+(['regen','mana'].includes(move.stat)?' Recovery is applied every 3s.':'')+(id===4&&slot===3?' Also restores '+(value/2)+'% max MP per second; excess HP healing feeds Rested.':''),range:148,lines:1,targets:0,power:0,
+    // v37.12 (Ah Pen pack §7/§8): A summons Jerome (30s, CD 35); S is the
+    // gold empowerment (30s, CD 40). Pack base values, still scaled by
+    // the repo's SP duration bonus and CDR like every other buff.
+    ...(id===0&&slot===3?{name:'Kujikuji',duration:Math.round(30*(1+bonus)*10)/10,cooldown:Math.round(35*(1-stats.cdr/100)*100)/100,note:'Summon Jerome for 30s: he follows Ah Pen and smacks enemies with a gaming keyboard (Baygon spray from tier V). While he is here: 25% faster attacks, 15% shorter recovery.'}:{}),
+    ...(id===0&&slot===4?{name:'Sovereign’s Quiver',duration:Math.round(30*(1+bonus)*10)/10,cooldown:Math.round(40*(1-stats.cdr/100)*100)/100,note:'Golden empowerment for 30s: Z, V and X deal 15% more damage with 25% larger bananas, and Z targets one extra enemy.'}:{})}
   }
   const {lines,targets,interval,budget:baseBudget}=hierBudget(id,slot,s.level)
   const budget=baseBudget*(1+bonus),area=slot===5
@@ -385,7 +390,7 @@ function dispatchSpell(s,slot,stage=0,raw=false){
   if(s.id===1)return arsenal(h,s.level,stage)
   if(s.id===0){
     const haste=s.boosts[0]>0?.85:1,gold=s.boosts[1]>0
-    if(slot===3||slot===4)return {...h,value:15,note:(slot===3?'15% shorter recovery and 15% faster movement':'15% more projectile damage, 25% larger projectiles and one extra basic or MT1 target')+' for '+h.duration+'s.',recovery:h.recovery*haste}
+    if(slot===3||slot===4)return {...h,value:15,note:(slot===3?'Jerome fights beside you. While active: 25% faster attacks, 15% shorter recovery':'15% more projectile damage, 25% larger projectiles and one extra basic or MT1 target')+' for '+h.duration+'s.',recovery:h.recovery*haste}
     if(slot===6){
       const steps=[.30,.35,.40,.55].slice(0,s.level>=20?4:s.level>=10?3:2).map((baseDelay,j)=>{
         const power=h.power*[.85,1,1.15,1.5][j]*(gold?1.15:1)
