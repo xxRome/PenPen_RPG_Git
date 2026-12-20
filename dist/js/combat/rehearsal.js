@@ -15,7 +15,7 @@ export function rehearsal(id,slot,level,dir=1){
   const r=slot===7?([3,4,7].includes(id)?mobility(g.s).distance:id===2?([200,260,300][level>=100?2:level>=60?1:0]):250):h.combo?.range??h.range
   const offsets=id===1&&slot!==7?[.35,.47,.61,.73,.84]:id===3&&slot===6?[.24,.43,.63,.83]:id===2&&slot===2?[.2,.45,.7,.9]:[
     [.31,.62,.91],[.71],[-.8,-.34,.36,.81],[],[],[-.8,-.46,-.2,.24,.52,.83],
-    [2,6,7].includes(id)?[.67]:[.48,.88],
+    id===7?[.35]:[2,6].includes(id)?[.67]:[.48,.88], // v37.16: Pengy's step-1 Whisk Flick reaches only 120px (pack §15) — the dummy must stand inside the shortest step's range
     id===0?[.94,1.7]:id===1?[-.51,.54]:id===2?[.35,.6]:[6,7].includes(id)?[.79]:[]
   ][slot]
   const source=g.enemies

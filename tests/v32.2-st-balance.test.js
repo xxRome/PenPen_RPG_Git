@@ -13,7 +13,7 @@ test('stats displays actual basic attack seconds including class, training, gear
  const g=fresh();g.ensureLevel(150)
  for(let id=0;id<9;id++){
   g.select(id)
-  const check=()=>{const t=spell(g.s,6).recovery;close(t,id===1?.34:id===7?.636*1.65:recoveryInterval(heroes[id].rate,attackSpeed(g.s,values(g.s)))*(id===0?.30/.62:id===5?.79:id===6?.82:id===7?1.65:1));assert.ok(statsPanel(g).includes(`Attack Speed: <b>${t.toFixed(2)} Seconds</b>`));assert.match(statsPanel(g),/Lower seconds = faster attacks/);return t}
+  const check=()=>{const t=spell(g.s,6).recovery;close(t,id===1?.34:id===7?.636*.66:recoveryInterval(heroes[id].rate,attackSpeed(g.s,values(g.s)))*(id===0?.30/.62:id===5?.79:id===6?.82:id===7?1.65:1));assert.ok(statsPanel(g).includes(`Attack Speed: <b>${t.toFixed(2)} Seconds</b>`));assert.match(statsPanel(g),/Lower seconds = faster attacks/);return t}
   const base=check();const gear=createGear(g.s,template(4,null,150));gear.potential=3;gear.lines=['speed','speed','speed'];g.s.profiles[id].kit[4]=gear.id
   if(id===1||id===7)close(check(),base);else assert.ok(check()<base)
   const buff=techniques[id].findIndex(m=>m.stat==='speed');if(id===0){const before=check();g.s.boosts[0]=10;close(spell(g.s,6).recovery,before*.85);g.s.boosts[0]=0}else if(buff>=0){const before=check();g.s.boosts[buff-3]=10;assert.ok(check()<before);g.s.boosts[buff-3]=0}

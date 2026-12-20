@@ -1,7 +1,7 @@
 import {arsenal} from './penah.js'
 import {revisedSkill} from '../combat/revised-config.js'
 import {pinkypenSkill} from '../combat/pinkypen-config.js'
-import {pengySkill,stageCount as pengyStages} from '../combat/pengy-config.js'
+import {pengySkill,stageCount as pengyStages,Z_STEPS} from '../combat/pengy-config.js'
 import {nameOf as dreamName,comboFactors,dreamNotes} from '../combat/penman-config.js'
 import {SCOOP_SKILLS,acousticTier,acousticName,acousticBasicSteps} from '../combat/scoopen-config.js'
 import {areaTier,areaWeights,areaTimes,PURSUIT_TIERS,pursuitTier,pursuitDuration,chaosTier,LOCKS,POWER,SPACING,ROMAN} from '../combat/kujipen-special-config.js'
@@ -410,7 +410,7 @@ function dispatchSpell(s,slot,stage=0,raw=false){
   }
   if(s.id===5||s.id===6)return revisedSkill(h,s,stage);if(s.id===8)return pinkypenSkill(h,s,stage,slot===1?nativeSpell(s,5):null,slot===2?kitSpeedFactor(s,2):1);if(s.id!==7)return h;
   const out=pengySkill(h,s.level,stage);
-  if(slot===6){const steps=Array.from({length:pengyStages(s.level)},(_,i)=>{const a=pengySkill(h,s.level,i);return {...a,step:i+1,baseDelay:a.baseInterval}});return {...out,combo:{steps:steps.length,range:out.range},comboSteps:steps}}
+  if(slot===6){const steps=Array.from({length:pengyStages(s.level)},(_,i)=>{const a=pengySkill(h,s.level,i),d=Z_STEPS[i];return {...a,step:i+1,baseDelay:a.baseInterval,lines:d.lines,targets:d.cap,range:d.range,power:a.percent*d.lines}});return {...out,combo:{steps:steps.length,range:out.range},comboSteps:steps}}
   return out;
 }
 export function spell(s,slot,stage=0){

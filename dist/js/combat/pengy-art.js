@@ -17,7 +17,28 @@ const SRC = {
   "royalCake": "royal-cake.webp",
   "sponge": "sponge-slice.webp",
   "strawberry": "strawberry.webp",
-  "whisk": "whisk.webp"
+  "whisk": "whisk.webp",
+  "gate": "gate.webp",
+  "clockCarousel": "clockCarousel.webp",
+  "sugarCrystal": "sugar-crystal.webp",
+  "crystalCluster": "crystal-cluster.webp",
+  "cloche": "glass-cloche.webp",
+  "clockArm": "clockwork-arm.webp",
+  "eyesSprig": "eyes-sprig.webp",
+  "canopy": "canopy.webp",
+  "vine": "vine.webp",
+  "spiritRing": "crystal-ring.webp",
+  "goldRing": "gold-ring.webp",
+  "creamSeg": "cream-segment.webp",
+  "icingSwirl": "icing-swirl.webp",
+  "pearl": "pearl.webp",
+  "crown": "icing-crown.webp",
+  "gear": "brass-gear.webp",
+  "sugarHalo": "sugar-halo-ring.webp",
+  "venue4": "venue4-gen.webp",
+  "venue5": "venue5-gen.webp",
+  "venue6": "venue6-gen.webp",
+  "venue7": "venue7-gen.webp"
 };
 let cached;
 export function materials() {

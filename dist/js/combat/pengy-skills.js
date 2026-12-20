@@ -1,7 +1,7 @@
 import { spell } from '../progression/progression.js';
 import { obstructed } from './projectiles.js';
 import { materials } from './pengy-art.js';
-import { SKILLS, slots, tierOf, stageCount, CADENCE, Z_CADENCE, buffDur, slideProgress } from './pengy-config.js';
+import { SKILLS, slots, tierOf, stageCount, CADENCE, Z_CADENCE, Z_STEPS, buffDur, slideProgress } from './pengy-config.js';
 const W = 1280,
   GROUND = 0,
   TAU = Math.PI * 2;
@@ -90,9 +90,9 @@ export function pengyController(g) {
     ctx.restore();
   }
   const assetH = (img, w) => img && img.naturalWidth ? w * img.naturalHeight / img.naturalWidth : w * .7;
-  /* cake-layer assets are tall whole cakes; crop the glazed top portion so
-     they read as stackable layers without distortion */
-  const LAYER_CROP = [.58, .46, .48, .48, .48];
+  /* Pack §18: layers are FULL rounded cakes — never cropped; stacking is
+     painter's order with a 0.86 rim step. */
+  const LAYER_CROP = [1, 1, 1, 1, 1];
   function drawLayerBase(img, x, yBase, w, crop, alpha, sx, sy, rot) {
     if (!img || !img.complete || !img.naturalWidth) {
       softAt(SPR.pink, x, yBase - w * .16, w * .45, (alpha === undefined ? 1 : alpha) * .45);
@@ -288,6 +288,26 @@ export function pengyController(g) {
       fn
     });
   }
+  /* Pack §14 shared hitbox geometry: forward box from (player.x - 10px
+     rear bleed) extending range px forward, height 115 (Z) / 195 —
+     the same geometry the hit test and any overlay use. */
+  function skillTargets(range, height, cap, bossFirst) {
+    const p = S.player,
+      f = p.face >= 0 ? 1 : -1;
+    const x0 = f > 0 ? p.x - 10 : p.x - range,
+      x1 = f > 0 ? p.x + range : p.x + 10,
+      y0 = p.y - height,
+      y1 = p.y;
+    let a = S.targets.filter(d => {
+      const bx0 = d.x - d.w / 2,
+        bx1 = d.x + d.w / 2,
+        by0 = d.y - d.h,
+        by1 = d.y;
+      return bx1 >= x0 && bx0 <= x1 && by1 >= y0 && by0 <= y1;
+    });
+    a.sort((a, b) => bossFirst && a.boss !== b.boss ? a.boss ? -1 : 1 : Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
+    return cap ? a.slice(0, cap) : a;
+  }
   function targetsFor(i) {
     const row = skillRow(i),
       range = row[3],
@@ -359,17 +379,20 @@ export function pengyController(g) {
     S.busyUntil = S.time + busy;
     if (cd) S.cooldowns[i] = S.time + cd;
   }
-  /* Z — Pastry Atelier combo */
+  /* Z — Pastry Atelier combo (pack §15: 8 unique steps, prefix by tier;
+     per-step range/cap/lines from Z_STEPS, shared box geometry) */
   function castZ() {
     if (!castGate(0)) return false;
     if (S.time > S.comboUntil + 1e-8) S.comboStage = 0;
-    const stage = S.comboStage,
+    const stepIdx = S.comboStage,
+      stage = stepIdx,
+      def = Z_STEPS[stage],
       row = skillRow(0),
       busy = row[4] * Z_CADENCE[stage];
-    const targets = targetsFor(0);
-    const ctx = newCtx(0, targets, stage, ['cream', 'shard', 'crumb', 'drop'][stage], [10, 14, 16, 20][stage]);
-    ctx.mat = ['cream', 'macaron', 'sponge', 'glaze'][stage];
-    ctx.splatScale = [.85, .9, 1, 1.55][stage];
+    const targets = skillTargets(def.range, 115, def.cap);
+    const ctx = newCtx(0, targets, stepIdx, 'crumb', 14);
+    ctx.mat = def.mat;
+    ctx.splatScale = def.splat;
     if (stage === 0) ctx.dir = S.player.face;else ctx.dir = 0;
     const p = S.player,
       fx = {
@@ -380,26 +403,45 @@ export function pengyController(g) {
         face: p.face,
         x: p.x,
         y: p.y,
-        projs: []
+        projs: [],
+        tier: S.tier
       };
-    const travel = [.24, .34, .38, .46][stage];
-    if (targets.length) for (const d of targets) fx.projs.push({
+    const travel = def.travel;
+    if (stage === 3) {
+      /* Petit Four Trio: scatter fan, 60ms stagger */
+      const base = targets[0] || null;
+      for (let k = 0; k < 3; k++) {
+        const tx = base ? base.x + (k - 1) * 36 : p.x + p.face * (170 + k * 30),
+          ty = base ? base.y - base.h * .55 : p.y - 52 + (k - 1) * 10;
+        fx.projs.push({
+          d: base,
+          tx,
+          ty,
+          arrive: travel + k * .06,
+          launch: k * .06,
+          seed: k * 2.1
+        });
+      }
+    } else if (targets.length) for (const d of targets) fx.projs.push({
       d,
       tx: d.x,
       ty: d.y - d.h * .55,
-      arrive: travel
-    });else {
-      const tx = p.x + p.face * Math.min(row[3], 300);
+      arrive: travel,
+      launch: 0
+    });
+    else {
+      const tx = p.x + p.face * Math.min(def.range, 300);
       fx.projs.push({
         d: null,
         tx,
         ty: p.y - 52,
-        arrive: travel
+        arrive: travel,
+        launch: 0
       });
-      schedule(travel, () => splatHit(tx, fx.y - 52, ctx.mat, ctx.splatScale, floor(tx, fx.y), ctx.dir));
+      schedule(travel, () => splatHit(tx, p.y - 52, ctx.mat, ctx.splatScale, floor(tx, fx.y), ctx.dir));
     }
-    scheduleLines(0, targets, ctx, travel, .07);
-    if (stage === stageCount(S.level) - 1 && targets.length) schedule(travel, () => {
+    for (const d of targets) for (let j = 0; j < def.lines; j++) schedule(travel + j * .07, () => hitLine(0, d, ctx, j));
+    if (stepIdx === stageCount(S.level) - 1 && targets.length) schedule(travel, () => {
       for (const d of targets) if (S.targets.includes(d)) S.fx.push({
         kind: 'ring',
         t0: S.time,
@@ -407,12 +449,14 @@ export function pengyController(g) {
         x: d.x,
         y: d.y - 4,
         r: 52,
-        col: '#f3a9c7'
+        col: '#f3a9c7',
+        mat: 'glaze',
+        variant: 1
       });
     });
     S.fx.push(fx);
     beginCast(0, busy, row[5]);
-    S.comboStage = (stage + 1) % stageCount(S.level);
+    S.comboStage = (stepIdx + 1) % stageCount(S.level);
     S.comboUntil = S.time + busy + .6;
     return true;
   }
@@ -1131,19 +1175,128 @@ export function pengyController(g) {
     ctx.globalAlpha = 1;
   }
   let FLOOD_GRAD = null; /* D gradients: created once, reused */
+  /* ---- whisk swing (pack §21): real swing mechanics, no cartoon swoosh.
+     Anticipation pull-back, smoothstep whip, follow-through overshoot; the
+     drawn angle LAGS the swing angle (wire flex); motion smear = echoes of
+     the whisk sprite itself; trail = tip-path cream segments + droplets
+     shed at the whip point. Shared by Z step 1, X's flick and V. ---- */
+  const WHISK_TIP = {
+    x: .36,
+    y: .40
+  };
+  function whiskAngle(u, mode) {
+    u = clamp(u, 0, 1);
+    if (mode === 'chop') {
+      if (u < .30) return lerp(-.35, -.78, easeOut(u / .30));
+      const v = (u - .30) / .70;
+      let a = lerp(-.78, 1.02, smooth(v));
+      if (v > .74) a += Math.sin((v - .74) / .26 * Math.PI) * .10;
+      return a;
+    }
+    if (u < .22) return lerp(-1.15, -1.52, easeOut(u / .22));
+    const v = (u - .22) / .78;
+    let a = lerp(-1.52, .55, smooth(v));
+    if (v > .72) a += Math.sin((v - .72) / .28 * Math.PI) * .13;
+    return a;
+  }
+  function creamTrail(x0, y0, x1, y1, lift, alpha) {
+    /* piped-cream trail: textured segments stamped along the arc */
+    for (let k = 0; k <= 7; k++) {
+      const u = k / 7,
+        x = lerp(x0, x1, u),
+        y = lerp(y0, y1, u) - Math.sin(u * Math.PI) * lift;
+      const u2 = Math.min(1, u + .09),
+        x2 = lerp(x0, x1, u2),
+        y2 = lerp(y0, y1, u2) - Math.sin(u2 * Math.PI) * lift;
+      drawAsset(IMG.creamSeg, x, y, 13 + 15 * u, Math.atan2(y2 - y, x2 - x), alpha * (.35 + .65 * u));
+    }
+  }
+  function drawWhiskSwing(fx, age, t0, dur, hx, hy, face, R, w, key, mode, alpha) {
+    const img = IMG.whisk;
+    if (!img || !img.complete || !img.naturalWidth) return;
+    const u = (age - t0) / dur,
+      a = whiskAngle(u, mode);
+    const avel = u >= 1 ? 0 : (whiskAngle(Math.min(1, u + .012), mode) - whiskAngle(Math.max(0, u - .012), mode)) / (.024 * dur);
+    const lag = clamp(avel * .030, -.26, .26);
+    const rotP = face * (a + .85 - lag);
+    const wx = hx + face * Math.cos(a) * R,
+      wy = hy + Math.sin(a) * R;
+    const h = w * img.naturalHeight / img.naturalWidth;
+    const speedF = clamp(Math.abs(avel) / 8.5, 0, 1);
+    const rec = fx._whisk || (fx._whisk = {
+      peak: 0,
+      trail: 0
+    });
+    if (speedF > rec.peak) rec.peak = speedF;
+    const lx = face * WHISK_TIP.x * w,
+      ly = WHISK_TIP.y * h;
+    const tipX = wx + Math.cos(rotP) * lx - Math.sin(rotP) * ly,
+      tipY = wy + Math.sin(rotP) * lx + Math.cos(rotP) * ly;
+    fx._wt = fx._wt || {};
+    const hist = fx._wt[key] || (fx._wt[key] = []);
+    if (u >= 0 && u <= 1) {
+      hist.push({
+        x: tipX,
+        y: tipY,
+        t: S.time
+      });
+      if (hist.length > 14) hist.shift();
+    }
+    fx._wtShed = fx._wtShed || {};
+    if (!fx._wtShed[key] && u > .34 && u < .8) {
+      fx._wtShed[key] = 1;
+      const tvx = -face * Math.sin(a) * avel,
+        tvy = Math.cos(a) * avel,
+        tl = Math.hypot(tvx, tvy) || 1;
+      for (let j = 0; j < 6; j++) spawn('drop', tipX, tipY, tvx / tl * (90 + rnd() * 110) + (rnd() - .5) * 60, tvy / tl * (90 + rnd() * 110) - 40 - rnd() * 60, 3.6 + rnd() * 2, .55 + rnd() * .35, 980, .22, j % 2 ? '#fff3df' : '#f3a9c7');
+    }
+    if (speedF > .35) for (let e = 1; e <= 2; e++) {
+      const ea = a - avel * dur * .030 * e,
+        erot = face * (ea + .85 - lag * 1.3);
+      drawAsset(img, hx + face * Math.cos(ea) * R, hy + Math.sin(ea) * R, w, erot, (e === 1 ? .26 : .13) * speedF * (alpha === undefined ? 1 : alpha), face * (1 + .10 * speedF), 1 - .06 * speedF);
+    }
+    drawAsset(img, wx, wy, w, rotP, alpha, face * (1 + .13 * speedF), 1 - .05 * speedF);
+    softAt(SPR.cream, tipX, tipY, 12 + 7 * speedF, (.35 + .30 * speedF) * (alpha === undefined ? 1 : alpha));
+    while (hist.length && S.time - hist[0].t > .34) hist.shift();
+    if (hist.length > rec.trail) rec.trail = hist.length;
+    if (hist.length > 1) {
+      for (let i = 0; i < hist.length; i++) {
+        const f = hist.length < 2 ? 1 : i / (hist.length - 1);
+        const ageP = clamp(1 - (S.time - hist[i].t) / .34, 0, 1);
+        if (ageP <= 0) continue;
+        const p0 = hist[Math.max(0, i - 1)],
+          p1 = hist[Math.min(hist.length - 1, i + 1)];
+        drawAsset(IMG.creamSeg, hist[i].x, hist[i].y, 9 + 19 * Math.pow(f, 1.5), Math.atan2(p1.y - p0.y, p1.x - p0.x), ageP * .8 * (alpha === undefined ? 1 : alpha));
+      }
+    }
+  }
   function drawFx(fx) {
     const age = S.time - fx.t0,
       tier = S.tier;
     if (fx.kind === 'ring') {
-      const u = age / fx.dur;
-      ctx.save();
-      ctx.globalAlpha = (1 - u) * .9;
-      ctx.strokeStyle = fx.col;
-      ctx.lineWidth = 5 * (1 - u) + 1.5;
-      ctx.beginPath();
-      ctx.ellipse(fx.x, fx.y, fx.r * easeOut(u), fx.r * .30 * easeOut(u), 0, 0, TAU);
-      ctx.stroke();
-      ctx.restore();
+      const u = age / fx.dur,
+        e = easeOut(u);
+      if (fx.puff) {
+        /* double jump: whipped-cream dollop puff, not a stroked ring */
+        const w = fx.r * 2 * (.5 + .7 * e);
+        ctx.save();
+        ctx.globalAlpha = (1 - u) * .9;
+        ctx.translate(fx.x, fx.y);
+        ctx.scale(1, .62);
+        ctx.drawImage(DOLLOPS[0], -w / 2, -w * .78, w, w * .78);
+        ctx.restore();
+      } else {
+        /* impact ring = expanding baked pastry splat (pack §24) */
+        const spr = SPLATS[fx.mat || 'glaze'][fx.variant || 0],
+          w = fx.r * 2 * (.35 + .85 * e);
+        ctx.save();
+        ctx.globalAlpha = (1 - u) * .95;
+        ctx.translate(fx.x, fx.y);
+        ctx.scale(1, .34);
+        ctx.rotate(fx.rot || 0);
+        ctx.drawImage(spr, -w / 2, -w / 2, w, w);
+        ctx.restore();
+      }
       return;
     }
     if (fx.kind === 'trail') {
@@ -1185,46 +1338,50 @@ export function pengyController(g) {
       return;
     }
     if (fx.kind === 'z') {
-      const p = S.player;
-      if (fx.stage === 0) {
-        /* whisk: anticipation pull-back, then sweeping release */
-        const u = clamp(age / .52, 0, 1);
-        const sweep = u < .22 ? lerp(-1.15, -1.5, easeOut(u / .22)) : lerp(-1.5, .55, easeInOut((u - .22) / .78));
-        const a = sweep,
-          lag = sweep - .38 * Math.sin(clamp((u - .22) / .78, 0, 1) * Math.PI);
-        arcSlash(fx.x + fx.face * 26, fx.y - 58, fx.face, 90 + 10 * tier, clamp((u - .18) / .7, 0, 1), '#f6b8d0', 11);
-        const wx = fx.x + fx.face * (24 + Math.cos(a) * 80),
-          wy = fx.y - 60 + Math.sin(a) * 80;
-        const lx = fx.x + fx.face * (24 + Math.cos(lag) * 92),
-          ly = fx.y - 60 + Math.sin(lag) * 92;
-        ribbon(lx, ly, wx, wy, 16, 8, 'rgba(255,243,223,.92)', Math.sin(Math.PI * clamp(u, 0, 1)) * .95, S.time * 7); /* cream ribbon lags the whisk */
-        drawAsset(IMG.whisk, wx, wy, 96 + 8 * tier, fx.face * (a + .85), 1, fx.face, 1);
-      }
+      const vtier = Math.min(S.tier, 5); /* visual scale caps at Tier V (pack §14) */
+      if (fx.stage === 0)
+        /* Whisk Flick: real swing mechanics + tip-path trail (pack §21) */
+        drawWhiskSwing(fx, age, 0, .52, fx.x + fx.face * 24, fx.y - 60, fx.face, 80, 96 + 8 * vtier, 'z0', 'swing', 1);
       for (const pr of fx.projs) {
         const u = clamp(age / pr.arrive, 0, 1);
         const sx = fx.x + fx.face * 46,
           sy = fx.y - 70;
-        if (fx.stage === 3) {
-          /* royal cake: lob, hang, accelerating drop, squash settle */
-          const size = 118 + 13 * tier;
+        if (fx.stage === 7 || fx.stage === 6) {
+          /* drop steps: Entremet Drop (6) / Royal Cake Finisher (7, from the sovereign gate at VII) */
+          const size = fx.stage === 7 ? 118 + 13 * vtier : 96 + 10 * vtier;
           if (u < 1) {
             const x = lerp(sx, pr.tx, easeOut(u) * .35 + u * .65);
             const hangY = pr.ty - 196;
             const cy = u < .5 ? lerp(sy, hangY, easeOut(u * 2)) - Math.sin(u * 2 * Math.PI) * 26 : u < .62 ? hangY + Math.sin((u - .5) / .12 * Math.PI) * 5 : lerp(hangY, pr.ty - size * .42, easeIn((u - .62) / .38));
             ctx.drawImage(SPR.shadow, pr.tx - size * .55, pr.ty - 9, size * 1.1 * (.4 + .6 * u), 22);
-            if (tier >= 4) softAt(SPR.gold, x, cy, 74, .32);
-            drawAsset(IMG.royalCake, x, cy, size, Math.sin(age * 4.2) * .045 * (1 - u), 1, 1, 1 + .03 * Math.sin(age * 9));
+            if (vtier >= 4) softAt(SPR.gold, x, cy, 74, .32);
+            if (fx.stage === 7 && IMG.gate) drawAsset(IMG.gate, pr.tx, pr.ty - 268, 190, 0, .9); /* VII delivery: sovereign sugar-gate is the drop origin */
+            if (fx.stage === 7) drawAsset(IMG.royalCake, x, cy, size, Math.sin(age * 4.2) * .045 * (1 - u), 1, 1, 1 + .03 * Math.sin(age * 9));
+            else {
+              const wA = size * .92,
+                wB = size * .70,
+                wC = size * .48,
+                yA = cy + size * .40,
+                yB = yA - layerHOf(0, wA) * .86,
+                yC = yB - layerHOf(1, wB) * .86;
+              fx._stackX = [x, x, x];
+              fx._stackCx = x; /* all three layers share the drop centre x */
+              drawLayerBase(LAYER_IMGS[0], x, yA, wA, 1, 1);
+              drawLayerBase(LAYER_IMGS[1], x, yB, wB, 1, 1);
+              drawLayerBase(LAYER_IMGS[2], x, yC, wC, 1, 1);
+            }
           } else {
             const su = age - pr.arrive;
             if (su < .5) {
               const sq = wobble(su * 1.15);
-              drawAssetBase(IMG.royalCake, pr.tx, pr.ty + 4, size, 1 - su * 1.7, 1 + sq * .16, 1 - sq * .20);
+              if (fx.stage === 7) drawAssetBase(IMG.royalCake, pr.tx, pr.ty + 4, size, 1 - su * 1.7, 1 + sq * .16, 1 - sq * .20);
+              else drawAssetBase(IMG.layerWide, pr.tx, pr.ty + 4, size * .9, 1 - su * 1.7, 1 + sq * .16, 1 - sq * .20);
+              const swS = size * (1 + su * 2.3); /* landing splash = baked splat texture */
               ctx.save();
-              ctx.globalAlpha = (1 - su * 2) * .8;
-              ctx.fillStyle = '#f3a9c7';
-              ctx.beginPath();
-              ctx.ellipse(pr.tx, pr.ty - 2, size * (.5 + su * 1.15), 11, 0, 0, TAU);
-              ctx.fill();
+              ctx.globalAlpha = (1 - su * 2) * .85;
+              ctx.translate(pr.tx, pr.ty - 2);
+              ctx.scale(1, .30);
+              ctx.drawImage(SPLATS.glaze[1], -swS / 2, -swS / 2, swS, swS);
               ctx.restore();
             }
           }
@@ -1237,12 +1394,28 @@ export function pengyController(g) {
         const pop = easeOutBack(clamp(age / .16, 0, 1));
         if (fx.stage === 1) {
           /* macaron spin with damping + wobble */
-          ribbon(sx, sy, x, y, 22, 4, 'rgba(246,184,208,.6)', .5, S.time * 8);
-          drawAsset(MACARONS[tier % 3], x, y, (62 + 7 * tier) * pop, spinRot(0, age, 15 * fx.face), 1, 1, 1 + .07 * Math.sin(age * 16));
+          creamTrail(sx, sy, x, y, 22, .55);
+          drawAsset(MACARONS[vtier % 3], x, y, (62 + 7 * vtier) * pop, spinRot(0, age, 15 * fx.face), 1, 1, 1 + .07 * Math.sin(age * 16));
+        } else if (fx.stage === 3) {
+          /* petit four trio cube, crumb trail */
+          softAt(SPR.cream, x, y, 30, .30);
+          drawAsset(IMG.petit, x, y, (46 + 5 * vtier) * pop, spinRot(pr.seed || 0, age, 9 * fx.face), 1);
+        } else if (fx.stage === 4) {
+          /* tart disc: flat spinning disc, berry shatter on hit */
+          softAt(SPR.berry, x, y, 34, .26);
+          drawAsset(IMG.tart, x, y, (72 + 7 * vtier) * pop, spinRot(.3, age, 17 * fx.face), 1, 1, .52);
+        } else if (fx.stage === 5) {
+          /* strawberry arc + orbiting berry satellites */
+          softAt(SPR.berry, x, y, 36, .30);
+          drawAsset(IMG.strawberry, x, y, (58 + 6 * vtier) * pop, spinRot(.2, age, 6 * fx.face), 1);
+          for (let b = 0; b < 3; b++) {
+            const ba = age * 7 + b * TAU / 3;
+            drawAsset(BERRIES[b], x + Math.cos(ba) * 30, y + Math.sin(ba) * 16, 22, ba, 1);
+          }
         } else if (fx.stage === 2) {
           /* sponge slice tumbles, cream trail */
           softAt(SPR.cream, x, y, 38, .32);
-          drawAsset(IMG.sponge, x, y, (80 + 8 * tier) * pop, spinRot(.4, age, 7.5 * fx.face), 1, 1, 1 + .04 * Math.sin(age * 13));
+          drawAsset(IMG.sponge, x, y, (80 + 8 * vtier) * pop, spinRot(.4, age, 7.5 * fx.face), 1, 1, 1 + .04 * Math.sin(age * 13));
         }
       }
       return;

@@ -27,8 +27,8 @@ test('converted classes all read the shared ladder (no private tier functions)',
 })
 
 test('combo steps: +1 per tier above unlock, capped at the full list', () => {
-  // Pengy Z: full 4 stages, base 2 at tier I.
-  assert.deepEqual([1, 10, 20, 50, 150].map(lv => stageCount(lv)), [2, 3, 4, 4, 4])
+  // Pengy Z (pack §15): full 8 unique steps, base 2 at tier I, +1 per tier.
+  assert.deepEqual([1, 10, 20, 50, 150].map(lv => stageCount(lv)), [2, 3, 4, 5, 8])
   // Pinkypen Z: full 5 stages, base 2 at tier I.
   assert.deepEqual([1, 10, 20, 50, 150].map(lv => zMaxStage(lv)), [2, 3, 4, 5, 5])
   // Pen Ah basic: full 4 steps, base 2 at tier I.

@@ -11,7 +11,10 @@ export const SKILLS = [{
   name: 'Pastry Atelier',
   type: 'Basic',
   unlock: 1,
-  t: [[0, 1, 1, 212, .673, .673, 0], [0, 1, 1, 218, .673, .673, 0], [0, 1, 1, 224, .673, .673, 0], [0, 2, 2, 248, .655, .655, 0], [0, 2, 2, 272, .636, .636, 0], [0, 2, 2, 284, .636, .636, 0], [0, 3, 3, 296, .636, .636, 0]]
+  /* Pack §14 rows exact; col[5] is the cast-gate cooldown, also x0.4
+     (0.269/0.254) so the per-step cadence, not the gate, sets the
+     held-Z repeat interval (pack §17). */
+  t: [[0, 1, 1, 212, .673, .269, 0], [0, 1, 1, 212, .673, .269, 0], [0, 1, 1, 224, .673, .269, 0], [0, 2, 2, 272, .636, .254, 0], [0, 2, 2, 272, .636, .254, 0], [0, 2, 2, 284, .636, .254, 0], [0, 3, 3, 296, .636, .254, 0]]
 }, {
   key: 'X',
   name: 'Pâtisserie Parade',
@@ -56,12 +59,29 @@ export const SKILLS = [{
   t: [[520, .56, 1], [570, .575, 1], [620, .59, 1], [670, .605, 1], [720, .62, 1], [830, .65, 1], [940, .68, 1]]
 }];
 export const CADENCE = [null, 1.9, 3.6, 2.8, 1.6, 1.6, 3.5, 1]; /* heavy-hitter tempo, from v9 (V incl. its x1.5) */
-export const Z_CADENCE = [1.65, 1.75, 1.95, 2.10];
+/* Pack §17: Z delay shortened 60% (x0.4) — busy per step =
+   row recovery x Z_CADENCE[step] / attack speed. */
+export const Z_CADENCE = [.66, .70, .78, .82, .80, .84, .88, .92];
+/* Pack §15: Z's 8 UNIQUE steps, designed backwards from Tier VII.
+   Steps per tier = tier + 1 (prefix). dmg is the per-target total
+   multiplier (percent of the basic budget) for that step; the current
+   tier's FINAL step applies Sugarcoat. Royal Cake visual only at
+   step 8 / Tier VII, dropping from the sovereign sugar-gate. */
+export const Z_STEPS = [
+  {name: 'Whisk Flick', lines: 1, cap: 2, range: 120, dmg: 85, mat: 'cream', splat: .85, travel: .24},
+  {name: 'Macaron Spin', lines: 1, cap: 2, range: 260, dmg: 95, mat: 'macaron', splat: .9, travel: .34},
+  {name: 'Sponge Tumble', lines: 2, cap: 3, range: 240, dmg: 70, mat: 'sponge', splat: 1, travel: .38},
+  {name: 'Petit Four Trio', lines: 3, cap: 3, range: 200, dmg: 60, mat: 'petit', splat: .8, travel: .30},
+  {name: 'Tart Disc', lines: 2, cap: 4, range: 300, dmg: 95, mat: 'tart', splat: 1.05, travel: .36},
+  {name: 'Strawberry Arc', lines: 3, cap: 4, range: 320, dmg: 80, mat: 'sponge', splat: 1, travel: .40},
+  {name: 'Entremet Drop', lines: 3, cap: 5, range: 330, dmg: 110, mat: 'glaze', splat: 1.3, travel: .46},
+  {name: 'Royal Cake Finisher', lines: 4, cap: 6, range: 340, dmg: 130, mat: 'glaze', splat: 1.55, travel: .46}
+];
 export const buffDur = lv => Math.min(16, 12 + Math.max(0, Math.floor((lv - 20) / 20)) * 2);
-export const stageCount = lv => comboStepsForTier(4, tierOf(lv), 1, 2);
+export const stageCount = lv => comboStepsForTier(8, tierOf(lv), 1, 2);
 export const names = SKILLS.map(s => s.name);
 export const title = (i, l) => names[i] + (l < SKILLS[i].unlock ? '' : ' ' + ROMAN[tierOf(l) - 1]);
-export const notes = ['Whisk, macaron, layered sponge and royal cake. The last unlocked step applies Sugarcoat. Resets 600ms after recovery.', 'Staggered pastry arcs apply Sugarcoat. Hold to repeat.', 'Build, glaze and drop a layered cake. Prioritizes a boss and consumes Sugarcoat. Hold to repeat.', 'A gilded stand launches three waves of pastries and applies Sugarcoat.', 'Deal 15% more damage.', 'Sugarcoat lasts 9s and boosts marked finishers by 18%.', 'Collapse a ceremonial cake and consume Sugarcoat on marked enemies.', 'Glide over piped cream on the ground or in midair. Deals no damage.'];
+export const notes = ['Eight-step pastry chain: whisk, macaron, sponge, petit fours, tart, strawberry, entremet, royal cake. The current final step applies Sugarcoat. Resets 600ms after recovery.', 'Staggered pastry arcs apply Sugarcoat. Hold to repeat.', 'Build, glaze and drop a layered cake. Prioritizes a boss and consumes Sugarcoat. Hold to repeat.', 'A gilded stand launches three waves of pastries and applies Sugarcoat.', 'Deal 15% more damage.', 'Sugarcoat lasts 9s and boosts marked finishers by 18%.', 'Collapse a ceremonial cake and consume Sugarcoat on marked enemies.', 'Glide over piped cream on the ground or in midair. Deals no damage.'];
 export const slideDistance = l => SKILLS[7].t[tierOf(l) - 1][0];
 export const slideDuration = l => SKILLS[7].t[tierOf(l) - 1][1];
 export const cadence = (i, step = 0) => i === 0 ? Z_CADENCE[step] : CADENCE[i];
@@ -79,9 +99,13 @@ export function pengySkill(h, level, stage = 0) {
   const i = slots.indexOf(h.slot);
   const [, lines, targets, range, baseRecovery, cooldown, mp] = SKILLS[i].t[tierOf(level) - 1];
   const recovery = baseRecovery * cadence(i, stage);
-  const power = h.power * [Z_CADENCE[stage], 1.9, 2.4, 1.6, 1, 1, 1.75][i];
+  /* Z damage (pack §15): each step's per-target total is the basic
+     budget x the step's dmg%; power is set so percent (= power / row
+     lines) x step lines lands exactly on that total. */
+  const stepDef = i === 0 ? Z_STEPS[Math.min(stage, Z_STEPS.length - 1)] : null;
+  const power = stepDef ? h.power * (stepDef.dmg / 100) * (lines / stepDef.lines) : h.power * [0, 1.9, 2.4, 1.6, 1, 1, 1.75][i];
   const duration = buffDur(level);
-  const delay = [[.24, .34, .38, .46][stage], .42, recovery - .42, .76, 0, 0, recovery - .85][i];
+  const delay = [stepDef ? stepDef.travel : 0, .42, recovery - .42, .76, 0, 0, recovery - .85][i];
   return {
     ...h,
     name: title(i, level),

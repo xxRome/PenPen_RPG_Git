@@ -6,7 +6,7 @@ import {Adventure} from '../dist/js/core/game.js'
 import {spell,nativeSpell,values,unlock,attackSpeed,recoveryInterval} from '../dist/js/progression/progression.js'
 import {mobility} from '../dist/js/progression/classes.js'
 import {createGear,template} from '../dist/js/progression/gear.js'
-import {slideProgress, tierOf} from '../dist/js/combat/pengy-config.js'
+import {slideProgress, tierOf, Z_STEPS, Z_CADENCE} from '../dist/js/combat/pengy-config.js'
 const ref=JSON.parse(readFileSync(new URL('../docs/pengy-reference/native-baseline-v35.1.json',import.meta.url)))
 const dt=1/120,close=(a,b,e=1e-7)=>assert.ok(Math.abs(a-b)<=e*Math.max(1,Math.abs(b)),`${a} != ${b}`)
 const advance=(g,seconds,input={})=>{for(let i=0;i<Math.ceil(seconds/dt);i++)g.step(dt,input)}
@@ -24,8 +24,10 @@ test('all 200 reference levels retain native budgets with approved power factors
  for(let level=1;level<=200;level++){
   const s={...g.s,level,boosts:[0,0]};for(const [slotString,refBase] of Object.entries(ref[level].skills)){
    const slot=+slotString;if(slot===7)continue;const h=spell(s,slot);const base={power:nativeSpell(s,slot).power};
-   close(h.power,base.power*factors[slot]);close(h.recovery,h.baseRecovery*timing[slot]);
-   if(slot===6){const n=level<10?2:level<20?3:4;assert.equal(h.combo.steps,n);for(let i=0;i<n;i++){close(h.comboSteps[i].power,base.power*[1.65,1.75,1.95,2.1][i]);close(h.comboSteps[i].recovery,h.baseRecovery*[1.65,1.75,1.95,2.1][i])}}
+   /* Pack §15: Z stage-0 power = basic x step dmg% / row lines; recovery = base x Z_CADENCE[0] (x0.4 gate, §17). */
+   const rowLines=[1,1,1,2,2,2,3][tierOf(level)-1];
+   close(h.power,base.power*(slot===6?(Z_STEPS[0].dmg/100)*rowLines/Z_STEPS[0].lines:factors[slot]));close(h.recovery,h.baseRecovery*(slot===6?Z_CADENCE[0]:timing[slot]));
+   if(slot===6){const n=tierOf(level)+1;assert.equal(h.combo.steps,n);for(let i=0;i<n;i++){close(h.comboSteps[i].power,base.power*(Z_STEPS[i].dmg/100));close(h.comboSteps[i].recovery,h.baseRecovery*Z_CADENCE[i])}}
   }
  }
 })
@@ -34,7 +36,7 @@ test('unlock, both directions, actual hit schedules, target caps and no old skil
   const {g,add}=arena(level,dir);g.enemies=Array.from({length:30},(_,i)=>add(70+i*2,i===29));const calls=trace(g);const h=slot===7?mobility(g.s):spell(g.s,slot),mp=g.s.mp;
   const ok=g.pengy.cast(slot);assert.equal(ok,level>=unlock(slot));if(!ok)continue;
   assert.equal(g.s.mp,mp-(slot===7?8:h.mp));const f=g.pengy.effects[0];assert.ok(f);assert.equal(g.visuals.length,0);assert.equal(g.player.shield,0);
-  if([6,0,1,2,5].includes(slot)){advance(g,(slot===0?.42:slot===2?.76:h.delay)-.02);assert.equal(calls.length,0);advance(g,2);assert.equal(new Set(calls.map(x=>x.m)).size,h.targets>30?30:h.targets);assert.equal(calls.length,Math.min(h.targets,30)*h.lines);for(const m of new Set(calls.map(x=>x.m))){const a=calls.filter(x=>x.m===m);const k=f.targets.indexOf(m),delay=slot===0?.42+k*.085+(70+k*2)/1400:slot===2?.76+k*.03:h.delay;for(let j=0;j<a.length;j++){close(a[j].amount,h.power*h.weights[j]/h.weightSum*(m.boss&&slot===1?1.3:1));assert.ok(Math.abs(a[j].t-(delay+j*h.tick))<=dt+1e-7)}}}
+  if([6,0,1,2,5].includes(slot)){advance(g,(slot===0?.42:slot===2?.76:h.delay)-.02);assert.equal(calls.length,0);advance(g,2);const expT=slot===6?Z_STEPS[0].cap:h.targets,expL=slot===6?Z_STEPS[0].lines:h.lines;assert.equal(new Set(calls.map(x=>x.m)).size,expT>30?30:expT);assert.equal(calls.length,Math.min(expT,30)*expL);for(const m of new Set(calls.map(x=>x.m))){const a=calls.filter(x=>x.m===m);const k=f.targets.indexOf(m),delay=slot===0?.42+k*.085+(70+k*2)/1400:slot===2?.76+k*.03:h.delay;for(let j=0;j<a.length;j++){close(a[j].amount,h.power*h.weights[j]/h.weightSum*(m.boss&&slot===1?1.3:1));assert.ok(Math.abs(a[j].t-(delay+j*h.tick))<=dt+1e-7)}}}
   else{finish(g);assert.equal(calls.length,0)}
  }
 })
@@ -63,8 +65,8 @@ test('exact original Pengy body and ultimate image SHA-256 hashes',()=>{
  const hash=p=>createHash('sha256').update(readFileSync(new URL(p,import.meta.url))).digest('hex');assert.equal(hash('../dist/assets/characters/bodies/p7.webp'),'d41f4e9970787b3ab638dec4c89bfbf3fc66eb07f4f95845dd00f79f12f62cf1');assert.equal(hash('../dist/assets/skills/pengy/materials/penthouse-ultimate.webp'),'8020ff0d3790f7405e68f170dc64932d50ed3e3e02d7f84f80204520b578858c');
 })
 test('Roman suffix, table rows, locks, cooldowns and target range',()=>{
- const rows=[[1,1,212,2,3,335,4,1,410,3,5,380,8,15,970],[1,1,218,2,4,359,4,1,410,3,5,380,8,15,970],[1,1,224,2,4,383,4,1,410,3,5,380,8,15,970],[2,2,248,3,5,479,5,1,506,4,7,476,8,15,970],[2,2,272,4,6,575,6,1,602,5,8,572,8,15,970],[2,2,284,6,8,623,9,1,650,7,11,620,12,19,1018],[3,3,296,8,10,671,12,1,698,10,14,668,12,24,1066]]
- const REC={0:[.673,.673,.673,.655,.636,.636,.636],1:[.774,.774,.774,.753,.732,.732,.732],2:[.572,.572,.572,.557,.541,.541,.541],3:[.404,.404,.404,.393,.382,.382,.382],4:[.404,.404,.404,.393,.382,.382,.382],5:[.859,.859,.859,.859,.859,.859,.859],6:[.673,.673,.673,.655,.636,.636,.636],7:[.56,.575,.59,.605,.62,.65,.68]}
+ const rows=[[1,1,212,2,3,335,4,1,410,3,5,380,8,15,970],[1,1,212,2,4,359,4,1,410,3,5,380,8,15,970],[1,1,224,2,4,383,4,1,410,3,5,380,8,15,970],[2,2,272,3,5,479,5,1,506,4,7,476,8,15,970],[2,2,272,4,6,575,6,1,602,5,8,572,8,15,970],[2,2,284,6,8,623,9,1,650,7,11,620,12,19,1018],[3,3,296,8,10,671,12,1,698,10,14,668,12,24,1066]]
+ const REC={0:[.673,.673,.673,.655,.636,.636,.636],1:[.774,.774,.774,.753,.732,.732,.732],2:[.572,.572,.572,.557,.541,.541,.541],3:[.404,.404,.404,.393,.382,.382,.382],4:[.404,.404,.404,.393,.382,.382,.382],5:[.859,.859,.859,.859,.859,.859,.859],6:[.673,.673,.673,.636,.636,.636,.636],7:[.56,.575,.59,.605,.62,.65,.68]}
  for(const l of [1,9,10,19,20,29,30,39,40,50,59,60,80,99,100,149,150]){
   const t=tierOf(l)-1
   for(const slot of [6,0,1,2,5,3,4,7]){
@@ -73,7 +75,7 @@ test('Roman suffix, table rows, locks, cooldowns and target range',()=>{
    assert.ok(h.name.endsWith(' '+['I','II','III','IV','V','VI','VII'][t]))
    if(h.lines){const n=[6,0,1,2,5].indexOf(slot)*3;assert.deepEqual([h.lines,h.targets,h.range],rows[t].slice(n,n+3));g.enemies=[add(h.range+27)]}
    const f=cast(g,slot);assert.equal(f.targets.length,0)
-   close(f.dur,REC[slot][t]*[1.9,3.6,2.8,1.6,1.6,3.5,1.65,1][slot])
+   close(f.dur,REC[slot][t]*[1.9,3.6,2.8,1.6,1.6,3.5,.66,1][slot])
    if(slot<6){close(g.skillCD[slot],[0,0,5,24,28,40][slot]);assert.equal(h.mp,[7,9,14,15,18,32][slot])}
    if(slot===3||slot===4)close(g.s.boosts[slot-3],l<40?12:l<60?14:16)
   }
@@ -81,10 +83,10 @@ test('Roman suffix, table rows, locks, cooldowns and target range',()=>{
 })
 test('combo wrap, final Sugarcoat, hold and 600ms grace after recovery',()=>{
  for(const l of [1,9,10,19,20,150]){
- const {g}=arena(l),n=l<10?2:l<20?3:4
+ const {g}=arena(l),n=tierOf(l)+1
  for(let j=0;j<n;j++){assert.equal(cast(g,6).step,j);finish(g);assert.equal(g.pengy.marked(g.enemies[0]),j===n-1)}
  assert.equal(g.pengy.combo,0);const f=cast(g,6);advance(g,f.dur+.585);assert.equal(g.pengy.combo,1);advance(g,.02);assert.equal(g.pengy.combo,0)
- advance(g,1.3,{attack:true});assert.equal(g.pengy.effects.at(-1).step,1)
+ advance(g,.5,{attack:true});assert.equal(g.pengy.effects.at(-1).step,1)
  }
 })
 test('mark duration and first-contact consumption, buff factors and expiry',()=>{
