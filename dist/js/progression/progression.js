@@ -396,12 +396,21 @@ function dispatchSpell(s,slot,stage=0,raw=false){
 export function spell(s,slot,stage=0){
   return dispatchSpell(s,slot,stage)
 }
+// v37.5 (Kujipen pack batch 1, parked #3): hero 2's buff ladders run the full
+// I–VII ladder — A echo 26/34/42/50/58, S speed 90/110/130/150/170 across
+// tiers III–VII. stagesBySlot[3]/[4] cap every class at Lv50, so hero 2 reads
+// his own rungs here; extending the shared table would inflate the other
+// classes' buffs at Lv80+. SP/stage ranks elsewhere keep the shared table.
+const KUJI_BUFF_RUNGS={3:[20,50,80,100,150],4:[30,50,80,100,150]};
 export function buffValue(s,stat){
   if(s.id===0||s.id===1||s.id===7)return 0;
   for(let i=0;i<2;i++){
     if(s.boosts[i]<=0)continue
     const move=techniques[s.id][i+3]
-    if(move.stat===stat)return move.base+move.step*(rank(s,i+3)-1)
+    if(move.stat===stat){
+      const r=s.id===2?KUJI_BUFF_RUNGS[i+3].filter(l=>l<=s.level).length:rank(s,i+3)
+      return move.base+move.step*(r-1)
+    }
   }
   return 0
 }

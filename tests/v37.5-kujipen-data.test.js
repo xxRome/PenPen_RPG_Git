@@ -1,0 +1,50 @@
+// v37.5 (Kujipen pack batch 1 — data alignment): Z/X/V tables audited against
+// the implementation MD (they already match; locked here), and Kujipen's buff
+// ladders extended past the shared Lv50 cap (parked #3) without touching the
+// shared stagesBySlot table other classes read.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {buffValue} from '../dist/js/progression/progression.js'
+import {basicEvolution} from '../dist/js/combat/kujipen-combo-config.js'
+import {pursuitTier, chaosTier} from '../dist/js/combat/kujipen-special-config.js'
+
+test('Z Twin Fang table matches the MD (steps/targets/range per tier)', () => {
+  const rows = [[1, 2, 2, 180], [10, 3, 3, 220], [20, 4, 4, 260], [50, 4, 4, 305], [80, 4, 5, 350], [100, 4, 5, 395], [150, 4, 6, 440]]
+  for (const [level, steps, targets, range] of rows) {
+    const e = basicEvolution(level)
+    assert.deepEqual([e.steps, e.targets, e.range], [steps, targets, range], `Lv${level}`)
+  }
+})
+
+test('X Void Reaver table matches the MD (lines/targets/range per tier)', () => {
+  const rows = [[10, 2, 4, 255], [20, 3, 5, 310], [50, 4, 6, 365], [80, 6, 8, 430], [100, 9, 10, 505], [150, 12, 12, 580]]
+  for (const [level, lines, targets, range] of rows) {
+    const t = pursuitTier(level)
+    assert.deepEqual([t.lines, t.targets, t.range], [lines, targets, range], `Lv${level}`)
+  }
+})
+
+test('V Chaos Execution table matches the MD (4 stages, lines/range per tier)', () => {
+  const rows = [[20, [2, 3, 4, 5], 220], [50, [3, 4, 5, 6], 248], [80, [4, 5, 6, 8], 280], [100, [5, 6, 8, 10], 315], [150, [6, 8, 10, 12], 348]]
+  for (const [level, lines, range] of rows) {
+    const t = chaosTier(level)
+    assert.deepEqual([t.lines, t.range], [lines, range], `Lv${level}`)
+  }
+})
+
+test('A Kuji Double echo runs 26/34/42/50/58 across tiers III–VII', () => {
+  const rows = [[20, 26], [50, 34], [80, 42], [100, 50], [150, 58]]
+  for (const [level, want] of rows)
+    assert.equal(buffValue({id: 2, level, boosts: [1, 0]}, 'echo'), want, `Lv${level}`)
+})
+
+test('S Lightning Feet speed runs 90/110/130/150/170 across tiers III–VII', () => {
+  const rows = [[30, 90], [50, 110], [80, 130], [100, 150], [150, 170]]
+  for (const [level, want] of rows)
+    assert.equal(buffValue({id: 2, level, boosts: [0, 1]}, 'speed'), want, `Lv${level}`)
+})
+
+test('the shared buff cap is untouched for other classes (Penman guard at Lv150)', () => {
+  // stagesBySlot[4] = [30,40,50] → rank 3 → 50 + 7×2 = 64, as before v37.5.
+  assert.equal(buffValue({id: 4, level: 150, boosts: [0, 1]}, 'guard'), 64)
+})
