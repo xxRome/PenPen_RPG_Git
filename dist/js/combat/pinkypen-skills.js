@@ -294,9 +294,10 @@ export function pinkypenController(g){
       const hx=from.x+(destX-from.x)*u
       const hy=from.y+(ground-26-from.y)*u*u-Math.sin(u*Math.PI)*36
       xHeap.x=hx; xHeap.y=hy
+      const os=1-.4*u // v37.33 (§7 phase-join continuity): the heap tightening ramps 1 -> .6 over the flight — starting at .6 snapped piled mobs up to ~30px on the first throw frame
       for(let i=0;i<xPile.length;i++){
         const m=xPile[i]; if(!m)continue
-        m.x=hx+xHeap.offs[i].dx*.6; m.y=hy+xHeap.offs[i].dy*.6; m.stun=Math.max(m.stun,.25)
+        m.x=hx+xHeap.offs[i].dx*os; m.y=hy+xHeap.offs[i].dy*os; m.stun=Math.max(m.stun,.25)
       }
       for(const m of g.enemies){
         if(m.hp<=0||xPile.includes(m)||xPassed.has(m))continue

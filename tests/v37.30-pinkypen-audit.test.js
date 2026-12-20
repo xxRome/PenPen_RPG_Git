@@ -45,6 +45,34 @@ test('Z settle bottom is on the ground from the impact frame itself, at every ti
   }
 })
 
+test('X hold->throw join is continuous (v37.33, orchestrator §7): no single-frame snap when the heap launches',()=>{
+  const g=at(1,60)
+  const mobs=g.enemies.filter(e=>!e.boss).slice(0,5)
+  mobs.forEach((m,i)=>Object.assign(m,{x:g.player.x+140+i*40,y:g.player.y,hp:1e12,max:1e12}))
+  for(const e of g.enemies)if(!mobs.includes(e))Object.assign(e,{x:g.player.x-1500,y:e.y})
+  g.player.dir=1
+  g.kit.cast(0)
+  const prev=new Map(); let joinStep=-1,worstAtJoin=0,worstInFlight=0,step=0
+  for(let i=0;i<60*4;i++){
+    g.step(1/60,{})
+    step++
+    if(g.kit.xPhase==='throw'&&joinStep<0)joinStep=step
+    if(joinStep>0){
+      let worst=0
+      for(const m of mobs){const p0=prev.get(m); if(p0)worst=Math.max(worst,Math.hypot(m.x-p0.x,m.y-p0.y))}
+      if(step<=joinStep+1)worstAtJoin=Math.max(worstAtJoin,worst)
+      else if(step<=joinStep+4)worstInFlight=Math.max(worstInFlight,worst)
+    }
+    for(const m of mobs)prev.set(m,{x:m.x,y:m.y})
+    if(joinStep>0&&step>joinStep+4)break
+  }
+  assert.ok(joinStep>0,'throw happened')
+  // the join must be no jumpier than the flight itself (pre-fix the join
+  // spiked to ~30px against a ~12px/step flight; the heap's own speed is
+  // legitimate motion, a one-frame offset snap is not)
+  assert.ok(worstAtJoin<=worstInFlight+3,'join displacement '+worstAtJoin.toFixed(1)+'px vs flight '+worstInFlight.toFixed(1)+'px/step')
+})
+
 test('B falling objects are anchored on the ground from their impact frame too',()=>{
   const g=at(1,150); loneTarget(g,300)
   g.kit.cast(2) // B collapse drops + finale fall via spawnFall
