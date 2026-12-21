@@ -254,6 +254,7 @@ summary{cursor:pointer;color:#165884}
 #shortcuts kbd{right:2px;top:0;color:#fff1ae;border-color:#a4bbd2}
 #shortcuts b:not(:empty){position:absolute;top:-12px;left:1px;font-size:12px;background:#e84560;padding:0 5px;border:1.5px solid #ffe48e;border-radius:18px}
 #toast{top:max(155px,19dvh);z-index:1}
+#trainingHud{position:absolute;top:calc(max(155px,19dvh) + 56px);left:50%;translate:-50% 0;color:white;font-size:1.05rem;text-shadow:0 2px 2px #162341;padding:7px 18px;background:#14532deb;border:1px solid #a7f3c9;border-radius:18px;max-width:90%;width:max-content;text-align:center;z-index:1}
 #credit{position:absolute;bottom:2px;left:var(--left);font:11px Arial;color:white;text-shadow:0 1px 3px #111,0 1px 3px #111}
 #party{
   --size:clamp(37px,calc((100dvh - var(--rail-top) - var(--rail-end) - 81px) / 9),58px);

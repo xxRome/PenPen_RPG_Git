@@ -1,3 +1,11 @@
+# PenPen RPG v38.04 — Training line gets its own HUD popup
+
+The training dummy's countdown and live "Dummy up! · seconds left · Damage" readout now display on their own dedicated HUD line below the shared toast, so they no longer overwrite (or get overwritten by) the skill-name and target-count cues that use the toast. The final training result still reports through the toast and the Training Grounds panel.
+
+# PenPen RPG v38.03 — Hougang Village panorama
+
+Hougang Village gets a proper panorama at last: the old Google Street View photo strip (4860×850, with people, cars and a watermark baked in) is replaced by an illustrated 4000×2250 panorama built to the map generation standard, exactly matching the map's 4000-unit length and rendered world-anchored (backgroundHeight 2250) instead of through the old cropped-strip renderer. The scene keeps the real place recognisable — the white/grey/yellow multi-storey carparks either side of Neighbourhood N6 Park, its engraved stone, the sheltered walkway and a new small entrance road — with standardised lighting, aligned green guardrails, and four parked cars (black Hyundai i30 on black 5-spoke rims, black Toyota Wish on black rims, silver 2019 Toyota Prius, grey Hyundai Kona EV), each with a PenPen driver. All nine PenPens also appear once each in the background, composited from their exact in-game models. The town layout, platform heights and all home services are unchanged; the three manifest guard tests gained a commented Hougang allowlist entry for this authorised change. Full suite: 489 tests, 443 pass, 0 fail.
+
 # PenPen RPG v38.02 — Live training dummy
 
 The Training Grounds at Hougang Village now spawn a live training dummy in the world, replacing the offline benchmark simulation. Set a duration (5–60 seconds) and a dummy type (normal or boss), confirm, and after a 5-second countdown a static, unlimited-HP dummy appears on the platform above the grounds. Damage dealt to it is captured for exactly that duration — with a live running total shown while you fight — and the final damage dealt (plus DPS, highest line and crit rate) is displayed when the window ends. No EXP, loot or save state is affected.

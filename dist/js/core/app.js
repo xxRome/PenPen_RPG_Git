@@ -26,7 +26,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v38.02' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v38.04' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -34,7 +34,7 @@ const set=(id,value)=>{const el=$(id);if(el.textContent!==String(value))el.textC
 const keys=new Map(),pointers=new Map(),held={},skillHolds=new Map() // v37.3: key/pointer id -> held combo slot (0/1/2) for hold-to-cast
 let preview=null,bookOffset=0
 let mapLine='NE'
-let workshop=gearState(),training=trainingSettings(),trainingToastKey='',trainingResultShown=null,buyItem=null
+let workshop=gearState(),training=trainingSettings(),trainingResultShown=null,buyItem=null
 let buttons,hotbar,quick=readQuick(null,heroes)
 let g,view,chosen,menu,toastTimer,canSave=true,dirty=false,prevTime,uiId,uiZone,uiLine,sound=true,ctx
 const hudRefresh=new HudRefresh()
@@ -233,15 +233,20 @@ function ui(force=true,now=performance.now()){
   updateGateHint()
   const s=g.s
   if(!hudRefresh.due(now,s,force))return
-  // v38.02: training-dummy session toasts — countdown seconds, the live
-  // window, and the final damage report.
-  const td=g.trainingDummy
+  // v38.02/38.03: the training-dummy session line (countdown + "Dummy
+  // up" timer/damage) lives on its OWN HUD element, separate from the
+  // shared toast that carries skill-name / target-count cues; only the
+  // final result uses the toast.
+  const td=g.trainingDummy,th=$('trainingHud')
   if(td){
-    const key=td.phase+':'+Math.ceil(td.t)
-    if(key!==trainingToastKey){trainingToastKey=key;cue(td.phase==='countdown'?'Training dummy in '+Math.ceil(td.t)+'…':'Dummy up! '+Math.ceil(td.t)+'s left · Damage: '+compact(td.damage))}
-  }else if(g.trainingResult&&g.trainingResult!==trainingResultShown){
-    trainingResultShown=g.trainingResult;trainingToastKey=''
-    cue('Training complete — Damage dealt: '+compact(g.trainingResult.damage)+' ('+compact(Math.round(g.trainingResult.dps))+' DPS)',6000)
+    const msg=td.phase==='countdown'?'Training dummy in '+Math.ceil(td.t)+'…':'Dummy up! '+Math.ceil(td.t)+'s left · Damage: '+compact(td.damage)
+    if(th.hidden||th.textContent!==msg){th.textContent=msg;th.hidden=false}
+  }else{
+    if(!th.hidden)th.hidden=true
+    if(g.trainingResult&&g.trainingResult!==trainingResultShown){
+      trainingResultShown=g.trainingResult
+      cue('Training complete — Damage dealt: '+compact(g.trainingResult.damage)+' ('+compact(Math.round(g.trainingResult.dps))+' DPS)',6000)
+    }
   }
   const h=g.hero
   const returning=g.homeTimer>0
@@ -598,7 +603,7 @@ sheet.onclick=e=>{
   if(act==='importSave'){const input=$('saveFileInput');input.value='';input.click();return}
   if(act==='resume'||act==='cancel'){closeMenu()}
   else if(act==='restHome'){g.restHome();ui();openMenu('home')}
-  else if(act==='trainingSpawn'&&g.zone.home){if(g.startTrainingDummy({duration:training.duration,boss:training.type==='boss'})){trainingToastKey='';closeMenu();cue('Training dummy in 5…')}}
+  else if(act==='trainingSpawn'&&g.zone.home){if(g.startTrainingDummy({duration:training.duration,boss:training.type==='boss'}))closeMenu()}
   else if(act==='contractClaim'){g.claimContract();openMenu('board')}
   else if(act==='contractCancel'){g.cancelContract();openMenu('board')}
   else if(act==='backToSkills'){openMenu('skills');modal.scrollTop=bookOffset}
