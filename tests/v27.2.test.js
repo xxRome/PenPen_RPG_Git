@@ -6,7 +6,7 @@ import {stages,route,home,coast,last,indexOf,lock,canRide,firstClear,stop,neighb
 import {xpCost,mobXP,mobHP,bossHP,xpGap,oldXpCost} from '../dist/js/progression/balance.js'
 import {layout,locals,dice} from '../dist/js/core/data.js'
 import {blankStop} from '../dist/js/world/journey.js'
-import {runTraining,trainingSettings} from '../dist/js/world/home.js'
+import {trainingSettings} from '../dist/js/world/home.js'
 import {rehearsal} from '../dist/js/combat/rehearsal.js'
 import {unlock} from '../dist/js/progression/progression.js'
 import {routePanel} from '../dist/js/ui/guide.js'
@@ -188,8 +188,17 @@ test('home facilities, training and board leave live resources intact',()=>{
   assert.equal(h.enemies.length,0);assert.ok(h.zone.nodes.some(n=>n.service==='training'))
   h.s.hp=1;h.s.mp=0
   assert.ok(h.restHome());assert.equal(h.s.hp,h.maxHP);assert.equal(h.s.mp,h.maxMP)
-  const before=JSON.stringify(h.s),result=runTraining(h.s,{...trainingSettings(),level:30,count:5})
-  assert.ok(result.damage>0);assert.ok(result.dps>0);assert.equal(JSON.stringify(h.s),before)
+  // v38.02: the training grounds spawn a live dummy (the offline sim is
+  // retired) — run a full session and confirm the save is untouched.
+  const before=JSON.stringify(h.s)
+  assert.ok(h.startTrainingDummy({duration:5,boss:false}))
+  for(let i=0;i<5.2*120;i++)h.step(1/120,{})
+  const dummy=h.enemies.find(m=>m.dummy)
+  assert.ok(dummy&&dummy.hp>1e199)
+  h.strike(dummy,500,0,1,false,{crit:0,critDamage:150})
+  for(let i=0;i<5.2*120;i++)h.step(1/120,{})
+  assert.ok(h.trainingResult&&h.trainingResult.damage>0);assert.ok(h.trainingResult.dps>0)
+  assert.equal(JSON.stringify(h.s),before)
   assert.ok(h.startContract(coast,'hunt'));assert.ok(!h.startContract(coast,'boss'))
   assert.ok(!h.claimContract());h.s.contract.count=30;const tuna=h.s.tuna
   assert.ok(h.claimContract());assert.ok(h.s.tuna>tuna);assert.equal(h.s.contract,null)

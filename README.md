@@ -1,3 +1,7 @@
+# PenPen RPG v38.02 — Live training dummy
+
+The Training Grounds at Hougang Village now spawn a live training dummy in the world, replacing the offline benchmark simulation. Set a duration (5–60 seconds) and a dummy type (normal or boss), confirm, and after a 5-second countdown a static, unlimited-HP dummy appears on the platform above the grounds. Damage dealt to it is captured for exactly that duration — with a live running total shown while you fight — and the final damage dealt (plus DPS, highest line and crit rate) is displayed when the window ends. No EXP, loot or save state is affected.
+
 # PenPen RPG v38 — Universal progression and combo timing
 
 v38 aligns ordinary combo reset timing, progression metadata and legacy tier switches. See Version v38.md.

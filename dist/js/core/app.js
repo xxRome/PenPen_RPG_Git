@@ -1,7 +1,7 @@
 import {skillTitle} from '../progression/tiers.js'
 import {activeSector} from '../world/circle.js'
 import {artPath} from './asset-paths.js'
-import {trainingSettings,trainingPanel,runTraining,boardPanel} from '../world/home.js'
+import {trainingSettings,trainingPanel,boardPanel} from '../world/home.js'
 import {openDiskSave} from '../save/disk-save.js'
 import {SaveActions} from '../save/save-actions.js'
 import {MAX_SAVE_BYTES,portableSave,parsePortableSave,downloadPortableSave} from '../save/portable-save.js'
@@ -26,7 +26,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v38.01' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v38.02' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -34,7 +34,7 @@ const set=(id,value)=>{const el=$(id);if(el.textContent!==String(value))el.textC
 const keys=new Map(),pointers=new Map(),held={},skillHolds=new Map() // v37.3: key/pointer id -> held combo slot (0/1/2) for hold-to-cast
 let preview=null,bookOffset=0
 let mapLine='NE'
-let workshop=gearState(),training=trainingSettings(),trainingResult=null,buyItem=null
+let workshop=gearState(),training=trainingSettings(),trainingToastKey='',trainingResultShown=null,buyItem=null
 let buttons,hotbar,quick=readQuick(null,heroes)
 let g,view,chosen,menu,toastTimer,canSave=true,dirty=false,prevTime,uiId,uiZone,uiLine,sound=true,ctx
 const hudRefresh=new HudRefresh()
@@ -151,9 +151,9 @@ function play(type){
     o.connect(amp);amp.connect(ctx.destination);o.start(at);o.stop(at+.34)
   })
 }
-function cue(msg){
+function cue(msg,ms=1750){
   set('toast',msg);$('toast').classList.add('show')
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1750)
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),ms)
 }
 function onEvent(kind,v){
   if(kind==='cue')cue(v)
@@ -233,6 +233,16 @@ function ui(force=true,now=performance.now()){
   updateGateHint()
   const s=g.s
   if(!hudRefresh.due(now,s,force))return
+  // v38.02: training-dummy session toasts — countdown seconds, the live
+  // window, and the final damage report.
+  const td=g.trainingDummy
+  if(td){
+    const key=td.phase+':'+Math.ceil(td.t)
+    if(key!==trainingToastKey){trainingToastKey=key;cue(td.phase==='countdown'?'Training dummy in '+Math.ceil(td.t)+'…':'Dummy up! '+Math.ceil(td.t)+'s left · Damage: '+compact(td.damage))}
+  }else if(g.trainingResult&&g.trainingResult!==trainingResultShown){
+    trainingResultShown=g.trainingResult;trainingToastKey=''
+    cue('Training complete — Damage dealt: '+compact(g.trainingResult.damage)+' ('+compact(Math.round(g.trainingResult.dps))+' DPS)',6000)
+  }
   const h=g.hero
   const returning=g.homeTimer>0
   set('homeLabel',returning?'Home '+Math.ceil(g.homeTimer)+'s':g.zone.home?'Rest at home':homeDiscovered(s)?'Go home':'Home locked')
@@ -359,7 +369,6 @@ function openMenu(kind,{autosave=true,notice=''}={}){
   // Preserve a just-purchased selection when viewing gear from the store.
   if((kind==='market'&&menu!=='market')||(['gear','bag'].includes(kind)&&!['gear','bag','market'].includes(menu)))workshop=gearState()
   if(kind==='classes'&&menu!=='classes')chosen=g.s.id
-  if(kind==='training'&&menu!=='training')trainingResult=null
   if(kind!=='guide')waiting=null
   if(kind!==menu){workshop.confirm=false;workshop.quickPreview=null;workshop.quickOpen=false;workshop.view='list';workshop.message=''}
   preview=null;menu=kind;clearInputs();if(autosave)save()
@@ -372,7 +381,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
       action('restHome','Recover HP / MP',true)+action('gear','Enhancement workshop')+action('training','Training grounds')+action('board','Adventure board')+
       action('classes','Family')+action('stats','Stats')+action('map','Travel')+'</div>')
   }else if(kind==='training'){
-    show('Training grounds',trainingPanel(g,training,trainingResult))
+    show('Training grounds',trainingPanel(g,training,g.trainingDummy,g.trainingResult))
   }else if(kind==='board'){
     show('Adventure board',boardPanel(g))
   }else if(kind==='gear'){
@@ -456,9 +465,9 @@ sheet.onchange=e=>{
   if(e.target.id==='saveFileInput'){const file=e.target.files?.[0];if(file)void importSaveFile(file);return}
   const trainingKey=e.target.dataset.training
   if(trainingKey&&Object.hasOwn(training,trainingKey)){
-    training[trainingKey]=['level','count','duration'].includes(trainingKey)?Number(e.target.value):e.target.value
-    if(trainingKey==='level')training.level=Math.max(1,Math.min(10000,Math.floor(training.level)||1))
-    trainingResult=null;openMenu('training');return
+    training[trainingKey]=trainingKey==='duration'?Number(e.target.value):e.target.value
+    if(trainingKey==='duration')training.duration=Math.max(5,Math.min(60,Math.floor(training.duration)||30))
+    openMenu('training');return
   }
   const field=e.target.dataset.gear
   if(field&&Object.hasOwn(workshop,field)){
@@ -533,7 +542,7 @@ async function importSaveFile(file){
     if(!await persistSave(true,snapshot))throw Error('Could not save imported progress. Current adventure retained.')
     g=imported.candidate;g.emit=onEvent
     map=imported.keys;quick=imported.quick;sound=imported.sound
-    workshop=gearState();training=trainingSettings();trainingResult=null
+    workshop=gearState();training=trainingSettings()
     preview=null;waiting=null;uiId=null;uiZone=null;uiLine=null;pendingMenu=null
     syncKeys();view.reset=true;loaded=true;notice='Save imported successfully.'
   }catch(err){
@@ -589,7 +598,7 @@ sheet.onclick=e=>{
   if(act==='importSave'){const input=$('saveFileInput');input.value='';input.click();return}
   if(act==='resume'||act==='cancel'){closeMenu()}
   else if(act==='restHome'){g.restHome();ui();openMenu('home')}
-  else if(act==='trainingRun'&&g.zone.home){trainingResult=runTraining(g.s,training);openMenu('training')}
+  else if(act==='trainingSpawn'&&g.zone.home){if(g.startTrainingDummy({duration:training.duration,boss:training.type==='boss'})){trainingToastKey='';closeMenu();cue('Training dummy in 5…')}}
   else if(act==='contractClaim'){g.claimContract();openMenu('board')}
   else if(act==='contractCancel'){g.cancelContract();openMenu('board')}
   else if(act==='backToSkills'){openMenu('skills');modal.scrollTop=bookOffset}

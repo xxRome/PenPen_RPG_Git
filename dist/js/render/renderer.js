@@ -390,7 +390,7 @@ export class Renderer{
     statusArt(c,this.art,m,t,h)
     if(!this.preview&&(m.hp<m.max||m.boss)){
       const width=m.boss?172:64,top=y-h-(m.boss?53:24)
-      if(m.boss)label(c,x,top-9,bossName,21)
+      if(m.boss&&bossName)label(c,x,top-9,bossName,21) // v38.02: boss-flagged mobs in nameless zones (the training dummy) skip the name label
       c.fillStyle='#422740';c.beginPath();c.roundRect(x-width/2-2,top,width+4,10,5);c.fill()
       c.fillStyle='#fa5678';c.beginPath();c.roundRect(x-width/2,top+2,width*m.hp/m.max,6,3);c.fill()
     }

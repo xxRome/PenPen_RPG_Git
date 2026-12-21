@@ -51,7 +51,8 @@ export class Adventure {
     if(!valid)this.s.hp=this.maxHP
     this.cooldowns=this.s.cooldowns
     this.skillCD=this.s.skillCD
-    this.time=0;this.hitStop=0 // v37.10: hit-stop clock (Ah Pen pack §1) — app.js scales step dt to x0.07 while this is positive; only Ah Pen's kit requests it
+    this.time=0;this.hitStop=0;this.trainingDummy=null;this.trainingResult=null // v38.02: live training-dummy session (Hougang Village training grounds)
+    // v37.10: hit-stop clock (Ah Pen pack §1) — app.js scales step dt to x0.07 while this is positive; only Ah Pen's kit requests it
     this.realTime=0;this.hsLightAt=-Infinity;this.hsHeavyAt=-Infinity // v37.24: hit-stop governor clocks (real time, advanced by app.js tick)
     this.regeneration=newRegenClock()
     this.damageCastSequence=0
@@ -364,10 +365,10 @@ export class Adventure {
     const dmg=Math.round(amount*scale*(critical?stats.critDamage/100:1)*(!reflected&&m.bound>0?1.5:1)*(!reflected&&m.boss?(stats.bossFactor??1):1))
     if(dead){this.damageLine(m,dmg,critical,reflected,cast);return}
     cast?.landed.add(m)
-    this.onTrainingHit?.(Math.min(dmg,m.hp),critical)
+    this.onTrainingHit?.(Math.min(dmg,m.hp),critical,m)
     if(dmg>0)m.aggro=true
     m.hp=Math.max(0,m.hp-dmg)
-    if(m.boss) this.s.bossHP=m.hp
+    if(m.boss&&!m.dummy) this.s.bossHP=m.hp // v38.02: a boss training dummy never touches the save's boss tracker
     m.hit=.14
     m.stun=Math.max(m.stun,stun*(m.boss?.38:1))
     const x=m.x,y=m.y-m.w*.6
@@ -496,6 +497,54 @@ export class Adventure {
         special(this,1,true)
       }
     }else if([0,3,4,5,6,7].includes(this.s.id)&&(input.acousticST||input.acousticMT1)){if(p.attack<=1e-6){this.cancelHome();special(this,input.acousticST?1:0,true)}}else if(input.chaos&&this.s.id===2){if(p.attack<=1e-6)this.chaosExecution.cast(input)}else if(input.heldSlot!=null&&p.attack<=1e-6){this.cancelHome();special(this,input.heldSlot,true)}else if(input.attack)this.attack() // v37.3: held combo slot auto-casts through its chain at the recovery clock
+  }
+  // v38.02: live training dummy (replaces the old offline benchmark sim).
+  // Configure at the Hougang Village training grounds -> 5s countdown ->
+  // a static, unlimited-HP dummy (normal or boss) spawns on the platform
+  // above the grounds -> damage dealt to it is captured for the chosen
+  // duration -> the total is reported. No XP, loot or save state changes.
+  startTrainingDummy({duration=30,boss=false}={}){
+    if(!this.zone.home)return false
+    this.endTrainingDummy(false)
+    this.trainingResult=null
+    this.trainingDummy={phase:'countdown',t:5,duration:Math.max(5,Math.min(60,Math.round(duration)||30)),boss:!!boss,damage:0,lines:0,crits:0,highest:0,mob:null,x:0,y:0}
+    return true
+  }
+  endTrainingDummy(record=true){
+    const s=this.trainingDummy
+    if(!s)return
+    if(s.mob)this.enemies=this.enemies.filter(m=>m!==s.mob)
+    if(this.onTrainingHit&&s.mob)this.onTrainingHit=null
+    if(record&&s.phase==='active')this.trainingResult={damage:s.damage,lines:s.lines,crits:s.crits,highest:s.highest,seconds:s.duration,boss:s.boss,dps:s.damage/s.duration}
+    this.trainingDummy=null
+  }
+  tickTrainingDummy(dt){
+    const s=this.trainingDummy
+    if(!s)return
+    if(!this.zone.home){this.endTrainingDummy(false);return}
+    if(s.phase==='countdown'){
+      s.t-=dt
+      if(s.t>0)return
+      const node=(this.zone.nodes||[]).find(n=>n.service==='training'),x=node?node.x:this.player.x
+      const platform=(this.map.platforms||[]).filter(a=>a.y<0&&x>=a.x&&x<=a.x+a.w).sort((a,b)=>b.y-a.y)[0]
+      const y=platform?platform.y:0
+      // The home zone has no roaming mobs of its own — borrow a skin from
+      // the first campaign stage (normal: its first mob; boss: its guardian).
+      const donor=stages.find(z=>z&&(z.mobs||[]).length)
+      const mob={id:'training-dummy',x,y,base:y,anchor:x,left:x,right:x,dir:-1,speed:0,roamVelocity:0,roamState:'idle',roamTime:1e9,roamTarget:x,roamSpeed:0,roamSeed:1,roamTurn:0,
+        hp:1e200,max:1e200,baseHP:1e200,expectedHP:1e200,boss:s.boss,elite:false,dummy:true,aggro:false,stun:0,hit:0,cool:100,bound:0,confused:0,
+        hidden:false,washHeld:false,reserved:false,skin:s.boss?(donor?.guardian||donor?.mobs?.[0]):donor?.mobs?.[0],seed:92835,spark:.5,style:s.boss?4:0,phase:0,w:s.boss?137:72,territory:{left:x,right:x}}
+      this.enemies.push(mob)
+      s.mob=mob;s.x=x;s.y=y;s.phase='active';s.t=s.duration
+      this.onTrainingHit=(amount,crit,m)=>{if(m===s.mob){s.damage+=amount;s.lines++;s.crits+=crit?1:0;s.highest=Math.max(s.highest,amount)}}
+      return
+    }
+    // active: keep the dummy exactly where it spawned (static — its base
+    // never moves; patrol's idle bob writes m.y for every mob alike)
+    if(!s.mob||!this.enemies.includes(s.mob)){this.endTrainingDummy(false);return}
+    s.mob.x=s.x;s.mob.base=s.y;s.mob.stun=0;s.mob.aggro=false // inert: never chases, never shoots back
+    s.t-=dt
+    if(s.t<=0)this.endTrainingDummy(true)
   }
   patrol(dt){
     const p=this.player,z=Math.min(4,Math.round(this.zone.difficulty??0))
@@ -626,7 +675,7 @@ export class Adventure {
   }
   step(dt,input={}){
     if(this.status!=='play')return
-    this.time+=dt;this.shake=Math.max(0,this.shake-dt*35)
+    this.time+=dt;this.tickTrainingDummy(dt);this.shake=Math.max(0,this.shake-dt*35)
     for(const k of ['immune','flash','attack','slap','shield','cast','pistol'])
       this.player[k]=Math.max(0,this.player[k]-dt)
     if(this.skillCD.some(Boolean)||this.cooldowns.some(Boolean))this.emit('save')
