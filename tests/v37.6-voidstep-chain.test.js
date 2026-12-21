@@ -45,13 +45,13 @@ test('window lapse at .6s ends the chain and starts the .5s CD at the lapse', ()
   assert.equal(g.mobility(), true, 'CD (lapse + .5s) has passed')
 })
 
-test('rear bleed is exactly 10px: a mob 8px behind is hit, one 28px behind is not', () => {
+test('rear bleed is half the body width: a mob 8px behind is hit, one 35px behind is not', () => {
   const behind8 = arena(20, [2392])
   assert.equal(behind8.mobility(), true)
   assert.ok(behind8.enemies[0].hp < 1e13, 'mob 8px behind the start is inside the bleed')
-  const behind28 = arena(20, [2372])
-  assert.equal(behind28.mobility(), true)
-  assert.equal(behind28.enemies[0].hp, 1e13, 'mob 28px behind is outside the bleed — the cap does not leak')
+  const behind35 = arena(20, [2365])
+  assert.equal(behind35.mobility(), true)
+  assert.equal(behind35.enemies[0].hp, 1e13, 'mob 35px behind is outside the bleed — the cap does not leak')
   const ahead = arena(20, [2500])
   assert.equal(ahead.mobility(), true)
   assert.ok(ahead.enemies[0].hp < 1e13, 'mob ahead in the corridor is hit')

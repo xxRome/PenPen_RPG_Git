@@ -104,7 +104,8 @@ export function updateShots(g,dt){
       for(const m of g.enemies){
         if(m.hp<=0||m.reserved||!canHit(b,m)||b.onlyTarget&&m!==b.target)continue
         const w=m.w*.48+b.size*.4,h=m.w*.5+b.size*.46,cy=m.y-m.w*.46
-        const t=sweep(b.x,b.y,dx,dy,m.x-w,cy-h,m.x+w,cy+h)
+        const overlap=(b.acoustic||b.dream)&&b.bodyX!=null&&b.age<=dt&&Math.abs(m.x-b.bodyX)<=g.hero.width/2&&Math.abs(cy-b.y)<=h&&!obstructed(g.map,b.bodyX,b.y,m.x-b.bodyX,cy-b.y)
+        const t=overlap?0:sweep(b.x,b.y,dx,dy,m.x-w,cy-h,m.x+w,cy+h)
         if(t<=wall)hits.push({m,t})
       }
       hits.sort((a,b)=>a.t-b.t||a.m.id-b.m.id)

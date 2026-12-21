@@ -13,7 +13,7 @@ export function phantomPursuit(g){
    const p=g.player,t=pursuitTier(g.s.level);if(!t||active)return false;
    const duration=skill.recovery,dir=p.dir;
    const x=p.x,y=p.y,end=safeDash(g,x,y,dir,t.range),span=Math.abs(end-x);
-   const targets=g.enemies.filter(m=>span>0&&m.hp>0&&!m.reserved&&(m.x-x)*dir>=-8&&(m.x-x)*dir<=span+m.w/2&&Math.abs(center(m)-(y-PLAYER_H/2))<=t.height&&!obstructed(g.map,x,y-32,m.x-x,center(m)-(y-32)))
+   const targets=g.enemies.filter(m=>span>0&&m.hp>0&&!m.reserved&&(m.x-x)*dir>= -g.hero.width/2&&(m.x-x)*dir<=span+m.w/2&&Math.abs(center(m)-(y-PLAYER_H/2))<=t.height&&!obstructed(g.map,x,y-32,m.x-x,center(m)-(y-32)))
       .sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,t.targets)
       .map(m=>({m,at:clamp((m.x-x)*dir/Math.max(1,span),0,1),hit:false}));
    const a={type:'phantomPursuit',duration,age:0,sx:x,sy:y,x:end,y,dir,t,skill,start:g.time,targets,span,cut:false,impacts:[],progress:0,scale:g.multiplier,stats:g.attackStats,damageCast:g.beginDamageCast(),vy:p.vy,grounded:p.grounded,jumps:p.jumps};

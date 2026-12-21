@@ -69,8 +69,8 @@ test('held-Z step gaps at Tier VII sit in the pack 0.425-0.592s band',()=>{
  for(const gap of gaps)assert.ok(gap>=.40&&gap<=.62,`gap ${gap}`);
 })
 
-test('rear bleed: mob 8px behind is hit by Whisk Flick, mob 40px behind is not',()=>{
- const {g,add}=arena(1);g.enemies=[add(-8),add(-40)];
+test('rear bleed: mob 8px behind is hit by Whisk Flick, mob 120px behind is not',()=>{
+ const {g,add}=arena(1);g.enemies=[add(-8),add(-120)];
  const log=trace(g);castZ(g);advance(g,.6);
  const hit=new Set(log.map(x=>x.m));
  assert.ok(hit.has(g.enemies[0]),'bleed mob hit');

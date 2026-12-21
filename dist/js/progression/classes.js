@@ -21,7 +21,7 @@ export const classes=paths.map(([role,weapon,mobility,names])=>({role,weapon,mob
 export const magic=classes.map(c=>['Mage','Special','Psychic'].includes(c.role))
 export const tier=level=>tiers.filter(l=>l<=level).length-1
 export const title=(s,id=s.id)=>classes[id].names[tier(s.level)]
-export const milestones=['Basic attack','First MT, mobility, basic II and +4% attack speed','Second buff, stronger MT and +5 pp critical rate','Ultimate, +6% speed and +8 pp critical damage','Continued combat training','Advanced combat training']
+export const milestones=['Basic attack','First MT, mobility, basic II and +4% attack speed','Second buff and +5 pp critical rate','Ultimate, +6% speed and +8 pp critical damage','Continued combat training','Advanced combat training']
 export const motionNotes=[
   'Leap in the chosen direction or backward and shoot opposite the leap.','Blast back and up, hitting nearby enemies.',
   'Blink horizontally twice within two seconds.','Blast a subwoofer downward to launch up and forward.',

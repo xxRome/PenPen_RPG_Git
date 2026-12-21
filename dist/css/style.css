@@ -1216,3 +1216,14 @@ dialog:has(.manageGear){width:min(96vw,1080px);height:min(94dvh,780px);max-heigh
   .manageGear .bagItemName{font-size:.77rem}
   .manageGear .bagItemMeta{font-size:.68rem}
 }
+
+/* Reserve the top left for combo, mobility and buff readouts.
+   Quick actions already use the bottom left for their shortcut number. */
+#hotbar button:has(em:not(.cd):not(:empty)) .skillType{
+  inset:auto auto 3% 3%;
+  font-size:clamp(7px,16cqw,10px)
+}
+#actions button:has(em:not(.cd):not(:empty)) .skillType{
+  top:20px;
+  font-size:clamp(7px,15cqw,10px)
+}

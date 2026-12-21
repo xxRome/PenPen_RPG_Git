@@ -162,7 +162,7 @@ export function penguController(g) {
     }
   }
   function hitTargets(i, q) {
-    let a = g.enemies.filter(eligible).filter(m => Math.hypot(m.x - player.x, m.y - player.y) <= q.range && (i > 2 || (m.x - player.x) * player.dir >= -28));
+    let a = g.enemies.filter(eligible).filter(m => Math.hypot(m.x - player.x, m.y - player.y) <= q.range && (i > 2 || (m.x - player.x) * player.dir >= -g.hero.width/2));
     a.sort((a, b) => (i === 2 ? Number(!!b.boss) - Number(!!a.boss) : 0) || Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y) || a.id - b.id);
     return a.slice(0, q.targets);
   }

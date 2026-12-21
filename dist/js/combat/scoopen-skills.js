@@ -205,7 +205,7 @@ function acousticController(g){
     const localSpeed=speakerShot?speed*.78:speed*(opts.speedMul||1);
     const localStage=speakerShot?4:(stage===3?Math.min(4,comboPitch+1):stage);
     const size=speakerShot?(78+tier*5):(stage===1?38:(stage===2?42:48));
-    g.shoot({x,y,dir:facing,vx:Math.cos(angle)*localSpeed,vy:Math.sin(angle)*localSpeed,icon:'tune',pierce:speakerShot,size,fx,amount:power/lines,lines,damageCast,range:speakerShot?Math.max(h.range,320):(hop?hopRange+18:h.range),limit:speakerShot?Math.max(2,Math.min(h.targets,5)):1,targetLimit:targetCap,castTargets,attackStats:stats,scale,acoustic:true,acousticK:k,pitch:speakerShot?3:comboPitch,stage:localStage,part:hop,beat,accent,seed:seed*17+hop+seedOffset,scripted:!!hop||speakerShot,noAim:speakerShot,onlyTarget:!!hop&&!speakerShot,target,turn:speakerShot?0:15,speakerShot,
+    g.shoot({x,y,bodyX:hop?null:f.x,dir:facing,vx:Math.cos(angle)*localSpeed,vy:Math.sin(angle)*localSpeed,icon:'tune',pierce:speakerShot,size,fx,amount:power/lines,lines,damageCast,range:speakerShot?Math.max(h.range,320):(hop?hopRange+18:h.range),limit:speakerShot?Math.max(2,Math.min(h.targets,5)):1,targetLimit:targetCap,castTargets,attackStats:stats,scale,acoustic:true,acousticK:k,pitch:speakerShot?3:comboPitch,stage:localStage,part:hop,beat,accent,seed:seed*17+hop+seedOffset,scripted:!!hop||speakerShot,noAim:speakerShot,onlyTarget:!!hop&&!speakerShot,target,turn:speakerShot?0:15,speakerShot,
      onHit:m=>{
       const ox=m.x,oy=cy(m);f.hits.push({m,x:ox,y:oy,time:g.time,last:true,part:hop});
       if(!bounce||speakerShot||castTargets.size>=targetCap)return;
@@ -221,7 +221,7 @@ function acousticController(g){
    return true;
   }
   // Preserve original target rules, original per-line weights and fixed CDR budgets.
-  const group=g.enemies.filter(m=>alive(m)&&Math.hypot(m.x-p.x,m.y-p.y)<=h.range&&((slot!==0&&slot!==1)||(m.x-p.x)*dir>=-28)).sort((a,b)=>slot===1?(Number(!!b.boss)-Number(!!a.boss)||Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)):Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,h.targets);
+  const group=g.enemies.filter(m=>alive(m)&&Math.hypot(m.x-p.x,m.y-p.y)<=h.range&&((slot!==0&&slot!==1)||(m.x-p.x)*dir>= -g.hero.width/2)).sort((a,b)=>slot===1?(Number(!!b.boss)-Number(!!a.boss)||Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)):Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,h.targets);
   f.group=group;f.focus=group[0]||null;f.tx=f.focus?f.focus.x:p.x+dir*Math.min(h.range*.65,270);f.ty=f.focus?cy(f.focus):f.y;f.times=Array.from({length:h.lines},(_,i)=>h.delay+i*h.tick);f.finalAt=f.times.at(-1);const scale=g.multiplier,stats=g.attackStats;
   for(let i=0;i<h.lines;i++){
    const last=i===h.lines-1,at=f.times[i];schedule(g.time+at,()=>{

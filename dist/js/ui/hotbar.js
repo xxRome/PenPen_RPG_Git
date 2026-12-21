@@ -1,3 +1,4 @@
+import {skillTitle} from '../progression/tiers.js'
 import {artPath} from '../core/asset-paths.js'
 import {compact} from '../core/numbers.js'
 import {items,recoveryLabel} from '../progression/supplies.js'
@@ -31,12 +32,14 @@ export function basicComboText(g){
   return cur+'/'+max
 }
 export function slotComboText(g,slot){
-  const s=g.s,max=comboMax(s,slot)
+  const s=g.s
+  if(s.level<unlock(slot))return ''
+  const max=comboMax(s,slot)
   if(max<2)return ''
   if(s.id===1&&slot===0)return g.kit.xCounter
   if(s.id===8&&slot===0)return g.kit?g.kit.comboNext(0)+'/'+max:''
   if(s.id===8&&slot===1)return g.kit?g.kit.comboNext(1)+'/'+max:''
-  if(s.id===2&&slot===1){const c=g.chaosExecution;return (c.active?c.step:nextStep(c.step,max))+'/'+max}
+  if(s.id===2&&slot===1){const c=g.chaosExecution;return nextStep(c.step,max)+'/'+max}
   if(s.id===4)return nextStep(g.dream.comboStage(slot),max)+'/'+max
   if(s.id===5&&slot===1)return g.kit.stage('V')+'/'+max
   if(s.id===6)return g.kit.comboStage(slot)+'/'+max
@@ -64,10 +67,10 @@ export class Hotbar{
   sync(g,map,pair){
     this.id=g.s.id;this.level=g.s.level
     this.basic.innerHTML=skillArt(g.s.id,6)
-    this.basic.parentElement.title=spell(g.s,6).name
+    this.basic.parentElement.title=skillTitle(spell(g.s,6).name,g.s.level,true)
     for(const b of this.mobility){
       b.querySelector('.art').innerHTML=skillArt(g.s.id,7)
-      b.title=mobility(g.s).name+' ('+display(map.mobility)+')'+(g.s.id===1?' · '+mobility(g.s).note:'')
+      b.title=skillTitle(mobility(g.s).name,g.s.level,g.s.level>=10)+' ('+display(map.mobility)+')'+(g.s.id===1?' · '+mobility(g.s).note:'')
       b.classList.toggle('sealed',g.s.level<10)
     }
     for(const b of this.items)b.querySelector('kbd').textContent=display(map['potion'+b.dataset.item])
@@ -100,7 +103,7 @@ export class Hotbar{
       }
       b.dataset.skill=slot
       const h=spell(g.s,slot)
-      const label=(extra?'Extra shortcut · ':quick!=null?'Touch skill '+(+quick+1)+' · ':'')+h.name
+      const label=(extra?'Extra shortcut · ':quick!=null?'Touch skill '+(+quick+1)+' · ':'')+skillTitle(h.name,g.s.level,!!h.rank)
       const hint=h.rank?h.mp+' MP · '+(h.cooldown?h.cooldown+'s':h.move.channel?'hold':'no cooldown'):'Unlocks at level '+unlock(slot)
       b.title=label+' ('+key+') · '+hint+' · '+h.note
       b.setAttribute('aria-label',label+' · '+hint)
@@ -119,7 +122,7 @@ export class Hotbar{
     for(const counter of this.combo)if(counter.textContent!==comboText)counter.textContent=comboText
     // v37.2: combo/step text stays top-left; the cooldown number is a
     // separate centred element (see em.cd in style.css).
-    const motion=s.level<10?'Lv. 10':s.id===2?(g.voidstep.step>0&&g.voidstep.step<g.voidstep.maxSteps?g.voidstep.step+1:1)+'/'+g.voidstep.maxSteps:s.id===5&&g.kit.gliding?g.kit.stage('C')+'/3':''
+    const motion=s.level<10?'Lv. 10':s.id===2?(g.voidstep.step>0&&g.voidstep.step<g.voidstep.maxSteps?g.voidstep.step+1:1)+'/'+g.voidstep.maxSteps:s.id===5?g.kit.stage('C')+'/3':''
     const motionCD=s.level>=10&&s.motionCD>0?String(Math.ceil(s.motionCD)):''
     for(const b of this.mobility){
       const counter=b.querySelector('em:not(.cd)'),cdEl=b.querySelector('em.cd')
@@ -135,7 +138,7 @@ export class Hotbar{
       const slot=+b.dataset.skill
       const cd=Math.ceil(g.skillCD[slot])
       const active=slot===3||slot===4?Math.ceil(s.boosts[slot-3]):0
-      const text=active?'↑ '+compact(active):slot<2?slotComboText(g,slot):''
+      const text=active?'↑ '+compact(active):s.id===1&&slot===1&&g.kit.state.vHold?'×'+g.kit.state.vHold.volleys:slot<2?slotComboText(g,slot):''
       b.classList.toggle('buffed',!!active)
       const counter=b.querySelector('em:not(.cd)'),cdEl=b.querySelector('em.cd')
       if(counter.textContent!==text)counter.textContent=text

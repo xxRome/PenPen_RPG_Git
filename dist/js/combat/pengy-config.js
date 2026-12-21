@@ -52,7 +52,7 @@ export const SKILLS = [{
   key: 'D',
   name: 'Palace of Sweetness',
   type: 'Ultimate',
-  unlock: 50, /* pack: D unlocks at Lv50 (Tier IV start), not 60 */
+  unlock: 60,
   t: [[0, 8, 15, 970, .859, 40, 32], [0, 8, 15, 970, .859, 40, 32], [0, 8, 15, 970, .859, 40, 32], [0, 8, 15, 970, .859, 40, 32], [0, 8, 15, 970, .859, 40, 32], [0, 12, 19, 1018, .859, 40, 32], [0, 12, 24, 1066, .859, 40, 32]]
 }, {
   key: 'C',
@@ -80,7 +80,7 @@ export const Z_STEPS = [
   {name: 'Entremet Drop', lines: 3, cap: 5, range: 330, dmg: 110, mat: 'glaze', splat: 1.3, travel: .46},
   {name: 'Royal Cake Finisher', lines: 4, cap: 6, range: 340, dmg: 130, mat: 'glaze', splat: 1.55, travel: .46}
 ];
-export const buffDur = lv => Math.min(16, 12 + Math.max(0, Math.floor((lv - 20) / 20)) * 2);
+export const buffDur = lv => lv>=80?16:lv>=50?14:12;
 export const stageCount = lv => comboStepsForTier(8, tierOf(lv), 1, 2);
 export const names = SKILLS.map(s => s.name);
 export const title = (i, l) => names[i] + (l < SKILLS[i].unlock ? '' : ' ' + ROMAN[tierOf(l) - 1]);

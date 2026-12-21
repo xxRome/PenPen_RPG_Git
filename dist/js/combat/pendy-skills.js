@@ -189,12 +189,12 @@ export function pendyController(g) {
   }
   function inTempest(m, x, y, dir, range) {
     const d = (m.x - x) * dir;
-    return d >= -m.w * .2 && Math.abs(m.x - x) <= range && Math.abs(cy(m) - y) <= tempestHalfHeight(d, range);
+    return d >= -g.hero.width/2 && Math.abs(m.x - x) <= range && Math.abs(cy(m) - y) <= tempestHalfHeight(d, range);
   }
   function selectTargets(k, h) {
     const p = state.player;
     const area = k === 'B' || k === 'D';
-    let list = state.mobs.filter(m => isAlive(m) && (k === 'X' ? inTempest(m, p.x, py(), p.dir, h.range) : Math.abs(m.x - p.x) <= h.range && Math.abs(cy(m) - py()) <= (k === 'D' ? 520 : k === 'B' ? 245 : 112) && (area || (m.x - p.x) * p.dir >= -m.w * .2)));
+    let list = state.mobs.filter(m => isAlive(m) && (k === 'X' ? inTempest(m, p.x, py(), p.dir, h.range) : Math.abs(m.x - p.x) <= h.range && Math.abs(cy(m) - py()) <= (k === 'D' ? 520 : k === 'B' ? 245 : 112) && (area || (m.x - p.x) * p.dir >= -g.hero.width/2)));
     list.sort((a, b) => k === 'V' && a.boss !== b.boss ? a.boss ? -1 : 1 : Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
     return list.slice(0, h.targets);
   }

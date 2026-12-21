@@ -313,11 +313,11 @@ export function ahpenController(g) {
       let dx = (m.x - origin.x) * dir,
         dy = m.y - origin.y;
       // Pack Z geometry (also X's rain targeting at range 900): forward
-      // with a ~10px rear bleed, distance measured to the mob's centre
+      // including body overlap, distance measured to the mob's centre
       // against (origin.y - 52).
-      if (i === 0 && !trap) return dx >= -10 && Math.hypot(m.x - origin.x, (m.y - m.w * .51) - (origin.y - 52)) <= s.range + m.w / 2;
+      if (i === 0 && !trap) return dx >= -g.hero.width/2 && Math.hypot(m.x - origin.x, (m.y - m.w * .51) - (origin.y - 52)) <= s.range + m.w / 2;
       if (i === 0 || i === 2) return trapHit(i, s, origin, dir, m); // §1 trapezoid (Z opt-in via trap, V always)
-      return Math.hypot(m.x - origin.x, dy) <= s.range + m.w / 2 && (i === 1 ? dx >= -28 && Math.abs(dy) <= Math.min(225, 70 + Math.max(0, dx) * .23) : true);
+      return Math.hypot(m.x - origin.x, dy) <= s.range + m.w / 2 && (i === 1 ? dx >= -g.hero.width/2 && Math.abs(dy) <= Math.min(225, 70 + Math.max(0, dx) * .23) : true);
     });
     list.sort((a, b) => Math.hypot(a.x - origin.x, a.y - origin.y) - Math.hypot(b.x - origin.x, b.y - origin.y));
     return list;
@@ -725,7 +725,7 @@ export function ahpenController(g) {
       // v37.32 FIX B2: no vertical capture band — spec/preview test the
       // horizontal zone only; platform mobs arc into the drum via the
       // pull's y-lerp exactly like ground mobs.
-      const inZone = mobs.filter(m => Math.abs(m.x - fieldX) <= zoneW / 2);
+      const inZone = mobs.filter(m => Math.abs(m.x - fieldX) <= zoneW / 2 || Math.abs(m.x-c.origin.x)<=g.hero.width/2);
       const boss = inZone.filter(m => m.boss).sort((a, b) => Math.abs(a.x - fieldX) - Math.abs(b.x - fieldX))[0] || null;
       const captives = inZone.filter(m => !m.boss).sort((a, b) => Math.abs(a.x - fieldX) - Math.abs(b.x - fieldX)).slice(0, cap).map((m, j) => {
         m.washHeld = true; // patrol freeze from capture until landing

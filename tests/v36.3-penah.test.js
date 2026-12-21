@@ -46,7 +46,7 @@ test('Arsenal unlocks, panel names, model boundaries and stage unlocks',()=>{
 test('Avocado Rush held stages, exact penetration, first target and intended rocket radii',()=>{
  for(const [t,lv] of levels.entries())for(const dir of [-1,1]){
  const g=arena(lv,dir)
- g.enemies.push({...g.enemies[0],x:1400-dir*40,id:25})
+ g.enemies.push({...g.enemies[0],x:1400-dir*61,id:25})
  g.attack();run(g,lv===10?1.15:1.74,{attack:true});run(g,1.45)
  const shots=[...g.rounds]
  const counts=[[1,3,3],[1,4,3],[2,5,4],[2,6,5],[3,8,6]][t]

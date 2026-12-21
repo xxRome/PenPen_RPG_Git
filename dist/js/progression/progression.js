@@ -11,7 +11,7 @@ import {restoreBag} from './supplies.js'
 import {BASIC_COMBO_CONFIGS,basicEvolution,comboTiming} from '../combat/kujipen-combo-config.js'
 import {techniques,basics,buffLabels,stageAt,types,unlock} from './techniques.js'
 import {heroes,clamp} from '../core/data.js'
-import {tierOf} from './tiers.js'
+import {tierOf,TIER_BOUNDS} from './tiers.js'
 
 export const attributes=['Max HP','Max MP','Defense','Attack','Evasion']
 import {kitStats,restoreGear} from './gear.js'
@@ -141,7 +141,8 @@ const originalSkillTable=[[[75,10,12,0.65],[95,16,1,0.65],[100,12,15,5],[200,16,
 export const MAX_DAMAGE_LINES=12
 const slots={0:0,1:1,2:2,5:3,6:4}
 const attackSlots=[0,1,2,5,6]
-const stageLevels=[1,10,20,30,40,50,60,100,150]
+const stageLevels=[1,...TIER_BOUNDS]
+const budgetLevel=(slot,level)=>Math.max(level>=unlock(slot)?unlock(slot):1,stageLevels.findLast(l=>l<=level)??1)
 const interpolate=(level,start)=>Math.max(0,Math.min(1,(level-start)/(150-start)))
 export const spBonus=points=>.5*points/(points+60)
 export const recoveryInterval=(base,speed)=>Math.max(.18,base/(1+speed/100))
@@ -176,7 +177,7 @@ const areaRole=[1,1.14,.88,.95,1.22,1.06,1.04,1.16,.82]
 export const ST_BALANCE=Object.freeze({boost:1.10,mt1DpsLead:1.20,mt2CastLead:1.15})
 const budgetCache=new Map()
 function balancedBudgets(slot,level){
-  const stage=stageLevels.filter(l=>l<=level).at(-1)??1
+  const stage=budgetLevel(slot,level)
   // Only ST varies with actual level between 20 and 50 (boss modifier ramp).
   const bossLevel=slot===1?Math.min(50,Math.max(20,level)):stage
   const key=slot+':'+stage+':'+bossLevel
@@ -207,7 +208,7 @@ function balancedBudgets(slot,level){
   // because the boss modifier ramps between Lv20 and 50, while MT is constant
   // within a stage. Never let the ST bonus require nerfing an earlier stage.
   if((slot===0||slot===2)&&stage>=20){
-    const first=balancedBudgets(1,stage),last=balancedBudgets(1,stage<50?stage+9:stage)
+    const first=balancedBudgets(1,stage),last=balancedBudgets(1,stage===20?49:stage)
     for(let id=0;id<result.length;id++){
       const st=Math.min(first[id].budget,last[id].budget)
       // At any shared haste, ST recovery / MT1 recovery <= 1.15.
@@ -229,13 +230,14 @@ const rangedBudgetCache=new Map()
 function rangedBudget(id,slot,level){
   const old=balancedBudgets(slot,level)
   if(id>1)return old[id]
-  const stage=stageLevels.filter(l=>l<=level).at(-1)??1
+  const stage=budgetLevel(slot,level)
   const key=[id,slot,stage,slot===1?Math.min(50,Math.max(20,level)):stage].join(':')
   if(rangedBudgetCache.has(key))return rangedBudgetCache.get(key)
   const t=interpolate(stage,unlock(slot)),training=stage>=60?10:stage>=10?4:0
   const fixed=slot===2||slot===5
   const weight=(i,targets)=>slot===1?bossFactor(i,Math.min(50,Math.max(20,level)))*(techniques[i][slot].boss||1):slot===6?1:Math.sqrt(targets)
-  const buffRank=stageAt(stage,3),buff=techniques[0][3]
+  // Preserve the original ranged budget calibration at the matching tier anchors.
+  const buffRank=stage>=50?3:stage>=20?1:0,buff=techniques[0][3]
   const uptime=buffRank?(12+2*(buffRank-1))/24:0
   const haste=buffRank?buff.base+buff.step*(buffRank-1):0
   const hasteFactor=clock=>fixed?1:1+uptime*(recoveryInterval(clock,training)/recoveryInterval(clock,Math.min(300,training+haste))-1)
@@ -249,7 +251,7 @@ function rangedBudget(id,slot,level){
   const ratio=slot===1||slot===6?1:.95
   let budget=total*(id===0?ratio:1)/(1+ratio)*period/weight(id,targets)/(id===0?hasteFactor(baseCastInterval(id,slot)):1)
   if((slot===0||slot===2)&&stage>=20){
-    const st=Math.min(rangedBudget(id,1,stage).budget,rangedBudget(id,1,stage<50?stage+9:stage).budget)
+    const st=Math.min(rangedBudget(id,1,stage).budget,rangedBudget(id,1,stage===20?49:stage).budget)
     const divisor=slot===0?ST_BALANCE.mt1DpsLead*baseCastInterval(id,1)/baseCastInterval(id,0):ST_BALANCE.mt2CastLead
     budget=Math.min(budget,st/divisor)
   }
@@ -264,7 +266,7 @@ function rangedBudget(id,slot,level){
 // Ulti reads raw ST), so there are no cycles.
 const hierCache=new Map()
 export function hierBudget(id,slot,level){
-  const stage=stageLevels.filter(l=>l<=level).at(-1)??1
+  const stage=budgetLevel(slot,level)
   const bossLevel=slot===1?Math.min(50,Math.max(20,level)):stage
   const key=id+':'+slot+':'+stage+':'+bossLevel
   if(hierCache.has(key))return hierCache.get(key)
@@ -328,13 +330,13 @@ export function nativeSpell(s,slot){
 }
 function rawNativeSpell(s,slot){
   const id=s.id,h=heroes[id],r=rank(s,slot),basic=slot===6,move=basic?null:techniques[id][slot]
-  const cap=skillLevelCap(s,slot),points=Math.min(cap,profile(s).learned[slot]||0),bonus=spBonus(points),step=Math.max(0,r-1)
+  const cap=skillLevelCap(s,slot),points=Math.min(cap,profile(s).learned[slot]||0),bonus=spBonus(points),step=move?.stat&&id!==2?Math.min(2,Math.max(0,r-1)):Math.max(0,r-1)
   const stats=values(s),baseInterval=baseCastInterval(id,slot)
   const recovery=recoveryInterval(baseInterval,attackSpeed(s,stats))
   const info={slot,rank:r,points,cap,bonus,type:types[slot],name:id===4?dreamName(s.level,slot):basic?basics[id]:move.name,
     move,icon:h.icon,note:id===4?dreamNotes[slot]:basic?h.basic:move.note,mp:[7,9,14,15,18,32,0][slot],baseInterval,recovery}
   if(move?.stat){
-    const value=move.base+move.step*step,duration=Math.round((12+step*2)*(1+bonus)*10)/10
+    const value=move.base+move.step*step,duration=Math.round((12+Math.min(step,2)*2)*(1+bonus)*10)/10
     const cooldown=Math.round([0,0,0,24,28][slot]*(1-stats.cdr/100)*100)/100
     return {...info,...(id===3&&slot===3&&r?{name:'Presto '+['I','II','III'][step]}:{}),value,duration,cooldown,delay:recovery*.30,note:'+'+value+'% '+buffLabels[move.stat]+' for '+compact(duration)+'s.'+(id===3&&slot===3?' Doubles the total pre-buff speed multiplier, capped at +300%.':'')+(['regen','mana'].includes(move.stat)?' Recovery is applied every 3s.':'')+(id===4&&slot===3?' Also restores '+(value/2)+'% max MP per second; excess HP healing feeds Rested.':''),range:148,lines:1,targets:0,power:0,
     // v37.12 (Ah Pen pack §7/§8): A summons Jerome (30s, CD 35); S is the
@@ -345,7 +347,9 @@ function rawNativeSpell(s,slot){
   }
   const {lines,targets,interval,budget:baseBudget}=hierBudget(id,slot,s.level)
   const budget=baseBudget*(1+bonus),area=slot===5
-  const range=basic?h.reach+Math.min(100,step*12):(area?970:ranges[id][slot])+Math.min(360,step*48)
+  // Preserve final reach and the Lv50 anchor when folding the old 30/40 steps into 50.
+  const reachStep=area?step:step+(s.level>=50?2:0)
+  const range=basic?h.reach+Math.min(100,reachStep*12):area?970+step*32:ranges[id][slot]+Math.min(360,reachStep*48)
   const cooldown=basic?recovery:slot===2||area?Math.round(interval*(1-stats.cdr/100)*100)/100:0
   const weights=Array.from({length:lines},(_,i)=>(1+i*(move?.ramp||0))*(i===lines-1?(move?.final||1):1))
   const weightSum=weights.reduce((a,b)=>a+b,0)
@@ -411,25 +415,19 @@ function dispatchSpell(s,slot,stage=0,raw=false){
   if(s.id===5||s.id===6)return revisedSkill(h,s,stage);if(s.id===8)return pinkypenSkill(h,s,stage,slot===1?nativeSpell(s,5):null,slot===2?kitSpeedFactor(s,2):1);if(s.id!==7)return h;
   const out=pengySkill(h,s.level,stage);
   if(slot===6){const steps=Array.from({length:pengyStages(s.level)},(_,i)=>{const a=pengySkill(h,s.level,i),d=Z_STEPS[i];return {...a,step:i+1,baseDelay:a.baseInterval,lines:d.lines,targets:d.cap,range:d.range,power:a.percent*d.lines}});return {...out,combo:{steps:steps.length,range:out.range},comboSteps:steps}}
-  if(slot===5&&s.level>=50&&!out.rank)return {...out,rank:1}; /* Pengy's ulti unlocks at Lv50 (pack); the generic slot-5 stage table starts at 60 — power is already the unlock-level budget there, only the rank gate differs */
   return out;
 }
 export function spell(s,slot,stage=0){
   return dispatchSpell(s,slot,stage)
 }
-// v37.5 (Kujipen pack batch 1, parked #3): hero 2's buff ladders run the full
-// I–VII ladder — A echo 26/34/42/50/58, S speed 90/110/130/150/170 across
-// tiers III–VII. stagesBySlot[3]/[4] cap every class at Lv50, so hero 2 reads
-// his own rungs here; extending the shared table would inflate the other
-// classes' buffs at Lv80+. SP/stage ranks elsewhere keep the shared table.
-const KUJI_BUFF_RUNGS={3:[20,50,80,100,150],4:[30,50,80,100,150]};
+// Kujipen has five buff strengths. Other native buffs cap at three.
 export function buffValue(s,stat){
   if(s.id===0||s.id===1||s.id===7)return 0;
   for(let i=0;i<2;i++){
     if(s.boosts[i]<=0)continue
     const move=techniques[s.id][i+3]
     if(move.stat===stat){
-      const r=s.id===2?KUJI_BUFF_RUNGS[i+3].filter(l=>l<=s.level).length:rank(s,i+3)
+      const r=Math.min(s.id===2?5:3,rank(s,i+3))
       return move.base+move.step*(r-1)
     }
   }

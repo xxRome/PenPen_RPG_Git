@@ -13,7 +13,7 @@ export function chaosExecution(g){
  const tier=()=>chaosTier(g.s.level);
  function chooseTarget(dir,profile){
    const p=g.player,cy=p.y-PLAYER_H/2;
-   return g.enemies.filter(m=>m.hp>0&&!m.reserved&&(m.x-p.x)*dir>=-32&&Math.abs(m.x-p.x)<=profile.range+m.w/2&&Math.abs(center(m)-cy)<=profile.height&&!obstructed(g.map,p.x,cy,m.x-p.x,center(m)-cy))
+   return g.enemies.filter(m=>m.hp>0&&!m.reserved&&(m.x-p.x)*dir>= -g.hero.width/2&&Math.abs(m.x-p.x)<=profile.range+m.w/2&&Math.abs(center(m)-cy)<=profile.height&&!obstructed(g.map,p.x,cy,m.x-p.x,center(m)-cy))
      .sort((a,b)=>Number(!!b.boss)-Number(!!a.boss)||Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0]||null;
  }
  function reset(){step=0;chainExpires=0;lockUntil=0;cooldownUntil=0;lockedTarget=null;active=null;effects.length=0;g.skillCD[1]=0;}

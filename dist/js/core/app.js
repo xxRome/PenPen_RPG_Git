@@ -1,3 +1,4 @@
+import {skillTitle} from '../progression/tiers.js'
 import {activeSector} from '../world/circle.js'
 import {artPath} from './asset-paths.js'
 import {trainingSettings,trainingPanel,runTraining,boardPanel} from '../world/home.js'
@@ -25,7 +26,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v37.39' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v37.40' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -499,7 +500,7 @@ function previewSkill(slot,level,id=g.s.id,dir=1){
   menu='preview'
   level=Math.max(level,unlock(slot))
   const sample={...g.s,id,level}
-  const name=i=>i===7?mobility(sample).name:spell(sample,i).name
+  const name=i=>skillTitle(i===7?mobility(sample).name:spell(sample,i).name,level,level>=unlock(i))
   const key=i=>display(map[i===6?'attack':i===7?'mobility':'skill'+i])
   const action=(i,l,who=id,d=dir)=>'data-do="preview:'+i+':'+l+':'+who+':'+d+'"'
   const choices=[6,0,2,1,3,4,5,7].map(i=>

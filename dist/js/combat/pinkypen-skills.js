@@ -135,7 +135,7 @@ export function pinkypenController(g){
     for(const m of g.enemies){
       if(m.hp<=0)continue
       const dx=(m.x-p.x)*pr.dir
-      if(dx>=-32&&Math.abs(m.y-p.y)<120&&dx<best){best=dx;target=m}
+      if(dx>= -g.hero.width/2&&Math.abs(m.y-p.y)<120&&Math.abs(dx)<best){best=Math.abs(dx);target=m}
     }
     const inRange=target&&best<=step.range+160
     pr.destX=inRange?target.x:p.x+pr.dir*step.range*.62
@@ -206,7 +206,7 @@ export function pinkypenController(g){
   // ---------- X: Psychic Grab ----------
   function xTargets(){
     const tr=tier(),cap=X_CAP[tr]
-    const inWin=m=>{const dx=(m.x-p.x)*p.dir;return dx>=-28&&dx<=GRAB_RANGE&&Math.abs(m.y-p.y)<=130}
+    const inWin=m=>{const dx=(m.x-p.x)*p.dir;return dx>= -g.hero.width/2&&dx<=GRAB_RANGE&&Math.abs(m.y-p.y)<=130}
     const mobs=g.enemies.filter(m=>m.hp>0&&!m.boss&&inWin(m)).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x)).slice(0,cap)
     const boss=g.enemies.filter(m=>m.hp>0&&m.boss&&inWin(m)).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0]||null
     return {mobs,boss}
@@ -353,7 +353,7 @@ export function pinkypenController(g){
   let vSess=null,vFx=[],vCdUntil=0,heldV=false,vCtx=null,vPending=null
   const V_GRACE=1 // v37.28: seconds after a step ends during which a fresh V press resumes the sequence at the next step instead of restarting (Jerome plays V tap-per-step; value is Muse's call, flagged for his veto)
   const vTarget=()=>{
-    const inWin=m=>{const dx=(m.x-p.x)*p.dir;return dx>=-28&&dx<=V_RANGE&&Math.abs(m.y-p.y)<=160}
+    const inWin=m=>{const dx=(m.x-p.x)*p.dir;return dx>= -g.hero.width/2&&dx<=V_RANGE&&Math.abs(m.y-p.y)<=160}
     const list=g.enemies.filter(m=>m.hp>0&&inWin(m))
     list.sort((a,b)=>(Number(!!b.boss)-Number(!!a.boss))||Math.abs(a.x-p.x)-Math.abs(b.x-p.x))
     return list[0]||null
@@ -619,14 +619,14 @@ export function pinkypenController(g){
     spawnDust(p.x+dir*30,p.y-130,12,150,1) // gathering sparkle as the skyline set assembles
     const objs=set.map((obj,i)=>mk(obj,i))
     objs.push(mk('hdb',set.length,true))
-    dState={t:0,objs,cx,dir,tr,f:spdF(5),finaleLaunched:false,lastImpact:-9,chunks:[],rubbleSettledAt:0,percent:h.percent,ctx:newCtx()}
+    dState={t:0,objs,origin:p.x,nearest:dir>0?objs[0]:objs[set.length-1],cx,dir,tr,f:spdF(5),finaleLaunched:false,lastImpact:-9,chunks:[],rubbleSettledAt:0,percent:h.percent,ctx:newCtx()}
     return true
   }
   function ultiImpact(pr){
     pr.phase='done'
     if(pr.finale){shatterFinale(pr);return}
     const percent=dState.percent*2.0
-    const mobs=g.enemies.filter(m=>Math.abs(m.x-pr.tx)<=70&&Math.abs(m.y-pr.ground)<=100)
+    const mobs=g.enemies.filter(m=>(Math.abs(m.x-pr.tx)<=70||(pr===dState.nearest&&(m.x-dState.origin)*dState.dir>=-g.hero.width/2&&(m.x-pr.tx)*dState.dir<=0))&&Math.abs(m.y-pr.ground)<=100)
     for(const m of mobs)for(let i=0;i<3;i++)later(i*.02,()=>hit(m,percent,dState.ctx))
     spawnDust(pr.tx,pr.ground,16,90,1); spawnDebris(pr.tx,pr.ground-4,pr.ground,8,'dirt',1)
     decal(pr.tx,pr.ground,150)
@@ -980,7 +980,7 @@ export function pinkypenController(g){
     comboNext(slot){
       if(slot===6)return chainStage+1
       if(slot===0)return xPhase==='idle'?1:2
-      if(slot===1)return vSess?vSess.move+1:(vPending&&now()<vPending.until?vPending.move+1:1) // v37.28: badge keeps showing the next step while the grace window is open
+      if(slot===1)return vSess?(vSess.move+1)%5+1:(vPending&&now()<vPending.until?vPending.move+1:1) // v37.28: badge keeps showing the next step while the grace window is open
       return 1
     },
     get movementLocked(){return false},

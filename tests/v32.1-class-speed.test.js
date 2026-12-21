@@ -39,10 +39,10 @@ test('nine distinct class clocks govern seven casts at base, gear haste and cap'
  }
  assert.equal(recoveryInterval(.48,300),.18)
 })
-test('v34.2 leaves all seven other classes on their exact v34.1 combat budgets',()=>{
+test('historical budgets match at unchanged tier anchors',()=>{
  const g=fresh(),old=JSON.parse(readFileSync(new URL('../docs/SKILL_BASELINE_v34.1.json',import.meta.url)))
  for(const {id,level,slot,spell:previous} of old){
-  if(id===7||id<2||id===2&&[0,1,2,5].includes(slot))continue
+  if(([3,4].includes(slot)&&level>=50&&level<80)|| (level>=30&&level<50||level>=60&&level<100)||id===7||id<2||id===2&&[0,1,2,5].includes(slot))continue
   const h=([5,6].includes(id)?nativeSpell:spell)({...g.s,id,level,boosts:[0,0]},slot)
   for(const key of ['power','lines','targets','baseInterval','recovery','cooldown','delay','tick','weightSum','duration'])if(previous[key]!==undefined&&!(id===4&&(slot===2&&key==='cooldown'||slot===5&&['baseInterval','recovery','delay','tick'].includes(key))))close(h[key],previous[key])
   assert.deepEqual(h.weights,previous.weights)

@@ -20,7 +20,6 @@ const fights={
 }
 const tutorial={
   buangkok:['loot','Open a chest','Collect a supply chest and inspect your equipment with U. Allocate AP using J.'],
-  sengkang:['combo','Finish a combo','Hold basic attack for three strikes. Use food and drinks when needed.'],
   punggol:['attack','Try basic attack','Face a monster and hold Attack. Attacks follow your facing direction.'],
   coast:['jump','Jump once','Move with Left/Right and jump. Jump again in mid-air for extra height. Hold Attack to hunt.']
 }

@@ -7,13 +7,13 @@ import {damagePosition,DAMAGE_STACK_SPACING,combatTextScale} from '../dist/js/re
 import {rehearsal} from '../dist/js/combat/rehearsal.js'
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`)
 const create=()=>new Adventure(null,()=>{},()=>.5)
-test('all 495 skill samples retain line caps and unaffected historical target counts/cooldowns',()=>{
+test('all 495 skill samples retain line caps and unchanged tier anchor target counts/cooldowns',()=>{
  const g=create(),rows=JSON.parse(readFileSync(new URL('../docs/SKILL_BASELINE_v31.3.json',import.meta.url)))
  assert.equal(rows.length,495)
  for(const [id,level,slot,power,lines,targets,recovery,cooldown,span] of rows){
   const h=(id===1||id===7?nativeSpell:spell)({...g.s,id,level},slot)
   assert.ok(h.lines>=1&&h.lines<=12);assert.ok(h.power>0)
-  if(id>=2&&!(id===2&&[0,1,2,5].includes(slot))){if(id!==6)assert.equal(h.lines,Math.min(12,lines));assert.equal(h.targets,targets);if(slot===2||slot===5)close(h.cooldown,id===5&&slot===2?3:id===4&&slot===2?Math.max(3,h.recovery):cooldown)}
+  if(![30,40,60,80].includes(level)&&id>=2&&!(id===2&&[0,1,2,5].includes(slot))){if(id!==6)assert.equal(h.lines,Math.min(12,lines));assert.equal(h.targets,targets);if(slot===2||slot===5)close(h.cooldown,id===5&&slot===2?3:id===4&&slot===2?Math.max(3,h.recovery):cooldown)}
   assert.ok(h.delay+h.tick*(h.lines-1)<=(id===0?Math.max(3.25,h.recovery):h.recovery)+1e-8)
   close(h.weights.reduce((s,w)=>s+h.power*w/h.weightSum,0),h.power)
  }

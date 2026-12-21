@@ -14,3 +14,9 @@ export const tierRoman = tier => ROMAN[tier - 1]
 // above unlock, capped when the full list is complete.
 export const comboStepsForTier = (full, tier, unlockTier, base) =>
   Math.min(full, base + Math.max(0, tier - unlockTier))
+
+// Display the global tier, even when a kit uses a shorter local artwork table.
+export function skillTitle(name,level,ready){
+  const base=name.replace(/ [IV]+$/, '')
+  return ready?base+' '+tierRoman(tierOf(level)):base
+}

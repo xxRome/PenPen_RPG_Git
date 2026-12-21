@@ -1717,7 +1717,7 @@ export function penahController(g) {
   }
   function targetsAhead(range) {
     const p = S.player;
-    return contacts().filter(d => (d.x - p.x) * p.face > 0 && Math.abs(d.x - p.x) < (range || 1000)).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
+    return contacts().filter(d => (d.x - p.x) * p.face >= -g.hero.width/(2*scale)-1e-8 && Math.abs(d.x - p.x) < (range || 1000)).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
   }
   function pickTarget(list, i) {
     return list.length ? list[i % list.length] : null;
@@ -1732,7 +1732,7 @@ export function penahController(g) {
   }
   function targetsInFront(range) {
     const p = S.player;
-    return contacts().filter(d => (d.x - p.x) * p.face > 0 && Math.abs(d.x - p.x) < (range || 980)).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
+    return contacts().filter(d => (d.x - p.x) * p.face >= -g.hero.width/(2*scale)-1e-8 && Math.abs(d.x - p.x) < (range || 980)).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
   }
   const firstTarget = range => targetsInFront(range)[0] || null;
   function dummyPoint(d) {
@@ -6516,10 +6516,10 @@ export function penahController(g) {
       return locked();
     },
     get counter() {
-      return S.vHold ? 'V ×' + S.vHold.volleys : (S.chains.Z || zMax() * (S.activeKey === 'Z') || 1) + '/' + zMax();
+      return (S.chains.Z+1) + '/' + zMax();
     },
     get xCounter() {
-      return (S.chains.X || 2 * (S.activeKey === 'X') || 1) + '/2';
+      return (S.chains.X+1) + '/2';
     },
     pose(c) {
       const h = S.player.hop,

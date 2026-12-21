@@ -1,3 +1,4 @@
+import {TIER_BOUNDS} from './tiers.js'
 // One row per PenPen, in save order. Slots are first MT, boss, second MT,
 // first and second buffs, area finisher. Motions select hand-drawn poses.
 function attack(name,motion,note,options={}){return {name,motion,note,...options}}
@@ -63,10 +64,8 @@ export const techniques=[
 ]
 export const basics=['Golden Fang','Avocado Rush','Twin Fang Combo','Sound Check','Pillow Toss','Silk Waltz','Flipper Assault','Pastry Atelier','Calculated Throw']
 export const buffLabels={speed:'attack speed',guard:'damage reduction',crit:'critical chance',power:'damage',regen:'max HP per second',mana:'max MP per second',reflect:'damage reflected',echo:'extra shadow damage',sugarcraft:'damage',icing:'marked finisher bonus'}
-export const stagesBySlot=[
-  [10,20,30,40,50,60,100,150],[20,30,40,50,60,100,150],[20,30,40,50,60,100,150],
-  [20,40,50],[30,40,50],[60,100,150],[1,10,20,30,40,50,60,100,150]
-]
+// Unlock is the first usable row. All later upgrades follow the global ladder.
+export const stagesBySlot=[10,20,20,20,30,60,1].map(start=>[start,...TIER_BOUNDS.filter(level=>level>start)])
 export const types=['MT1','ST','MT2','Buff','Buff','AOE','Basic']
 export const unlock=slot=>slot===7?10:stagesBySlot[slot]?.[0]??Infinity
 export function stageAt(level,slot){

@@ -12,18 +12,18 @@ function arena(level=150,dir=1){
 const trace=g=>{let out=[];const native=g.strike.bind(g);g.strike=(m,amount,...args)=>{out.push({m,amount,t:g.time});native(m,amount,...args)};return out}
 const castD=g=>{g.s.mp=g.maxMP;assert.equal(g.pengy.cast(5),true);return g.pengy.fx.find(f=>f.kind==='d')}
 
-test('pack §14 D rows exact and unlock is Lv50 (not 60)',()=>{
- assert.equal(SKILLS[6].unlock,50);
+test('pack §14 D rows exact and unlock is the shared Lv60',()=>{
+ assert.equal(SKILLS[6].unlock,60);
  const rows=SKILLS[6].t;
  for(let k=0;k<5;k++)assert.deepEqual(rows[k].slice(1),[8,15,970,.859,40,32],`tier ${k+1}`);
  assert.deepEqual(rows[5].slice(1),[12,19,1018,.859,40,32]);
  assert.deepEqual(rows[6].slice(1),[12,24,1066,.859,40,32]);
 })
 
-test('D cast is refused at Lv49 and allowed at Lv50',()=>{
- const low=arena(49);low.g.s.mp=low.g.maxMP;
+test('D cast is refused at Lv59 and allowed at Lv60',()=>{
+ const low=arena(59);low.g.s.mp=low.g.maxMP;
  assert.equal(low.g.pengy.cast(5),false);
- const ok=arena(50);castD(ok.g);
+ const ok=arena(60);castD(ok.g);
 })
 
 test('D fx: layers = tier, dur = busy + 2.6, damage lines land at busy - .85 + j x .075',()=>{

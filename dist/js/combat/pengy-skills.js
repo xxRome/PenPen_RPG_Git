@@ -289,14 +289,14 @@ export function pengyController(g) {
       fn
     });
   }
-  /* Pack §14 shared hitbox geometry: forward box from (player.x - 10px
+  /* Pack §14 shared hitbox geometry: forward box from (player.x - half body width
      rear bleed) extending range px forward, height 115 (Z) / 195 —
      the same geometry the hit test and any overlay use. */
   function skillTargets(range, height, cap, bossFirst) {
     const p = S.player,
       f = p.face >= 0 ? 1 : -1;
-    const x0 = f > 0 ? p.x - 10 : p.x - range,
-      x1 = f > 0 ? p.x + range : p.x + 10,
+    const x0 = f > 0 ? p.x - g.hero.width/2 : p.x - range,
+      x1 = f > 0 ? p.x + range : p.x + g.hero.width/2,
       y0 = p.y - height,
       y1 = p.y;
     let a = S.targets.filter(d => {
@@ -336,7 +336,7 @@ export function pengyController(g) {
         dy = Math.abs(d.y - p.y);
       if (Math.hypot(dx, d.y - p.y) > range + d.w / 2) return false;
       if (i === 6) return true; /* ulti: both directions */
-      return dx * p.face >= -32 && dy < (i === 0 ? 115 : 195);
+      return dx * p.face >= -g.hero.width/2 && dy < (i === 0 ? 115 : 195);
     });
     a.sort((a, b) => i === 2 && a.boss !== b.boss ? a.boss ? -1 : 1 : Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
     return a.slice(0, cap);

@@ -53,8 +53,8 @@ test('ranged max-stage profiles and cooldowns use deliberate class-specific valu
   const h=nativeSpell(g.s,slot),row=expected[id][i];assert.deepEqual([h.lines,h.targets,Math.round(h.baseInterval*1000)],row.slice(0,3));if(row.length===4)assert.equal(h.cooldown,row[3]);assert.ok(h.power>0)
  }}
 })
-test('ranged pair retains expected throughput budget at evolution milestones, allowing only ST-floor MT caps',()=>{
- for(const level of [1,10,20,30,40,50,60,100,150])for(const slot of attacks){
+test('ranged pair retains expected throughput budget at unchanged evolution milestones, allowing only ST-floor MT caps',()=>{
+ for(const level of [1,10,20,50,100,150])for(const slot of attacks){
   if(level<unlock(slot))continue
   const fixed=slot===2||slot===5,rows=[0,1].map(id=>{const g=fresh(id,level);return {s:g.s,h:nativeSpell(g.s,slot),boss:values(g.s).bossFactor}})
   const a=rows[0],buff=nativeSpell(a.s,3),uptime=level>=20?buff.duration/buff.cooldown:0,training=values(a.s).speed

@@ -20,8 +20,8 @@ test('pack §14 A/S rows exact: recovery .404 (I-III) / .382 (IV-VII), CD 24/28,
  }
 })
 
-test('buff durations step 12s / 14s / 16s at Lv20 / 40 / 60 for both buffs (pack §28 correction)',()=>{
- for(const [lv,dur] of [[20,12],[39,12],[40,14],[59,14],[60,16],[150,16]]){
+test('buff durations step 12s / 14s / 16s at Lv20 / 50 / 80 for both buffs (shared tiers)',()=>{
+ for(const [lv,dur] of [[20,12],[49,12],[50,14],[79,14],[80,16],[150,16]]){
   assert.equal(buffDur(lv),dur,`Lv${lv}`);
   const {g}=arena(lv);
   for(const slot of [3,4]){const h=spell(g.s,slot);assert.equal(h.duration,dur,`Lv${lv} slot ${slot}`);assert.equal(h.cooldown,slot===3?24:28)}

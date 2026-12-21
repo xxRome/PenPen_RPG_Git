@@ -36,13 +36,11 @@ export function voidstep(g){
  if(n>=max)ready=g.time+.5;else{expires=g.time+.6;nextStepAt=g.time+.15;ready=g.time;}
  g.s.motionCD=Math.max(0,ready-g.time);
  // Capsule hit test around the actual blink segment (start centre -> dest
- // centre), so the diagonal steps hit what they cross. The ~10px rear bleed
- // is a hard gate on the raw projection (t >= -10): a mob 8px behind is
- // hit, one 28px behind is not, and the round cap cannot leak past it.
+ // centre), allowing contact up to the back of the player.
  const cy=y-PLAYER_H/2,destCy=destY-PLAYER_H/2, hits=[];
  const cast=g.beginDamageCast(),base=spell(g.s,6),power=base.power*[.45,.51,.60,.675,.75,.83][i]*STEP_FACTOR[n-1];
  const hh=[48,53,58,63,68,73][i]*STEP_HALF[n-1],dx=dest-x,dy=destCy-cy,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,cand=[];
- for(const m of g.enemies){if(m.hp<=0||m.reserved)continue;const rx=m.x-x,ry=center(m)-cy,t=rx*ux+ry*uy;if(t<-10)continue;const ct=Math.min(Math.max(t,0),len);if(Math.hypot(m.x-(x+ux*ct),center(m)-(cy+uy*ct))>hh)continue;cand.push({m,t});}
+ for(const m of g.enemies){if(m.hp<=0||m.reserved)continue;const rx=m.x-x,ry=center(m)-cy,t=rx*ux+ry*uy;if(t< -g.hero.width/2)continue;const ct=Math.min(Math.max(t,0),len);if(Math.hypot(m.x-(x+ux*ct),center(m)-(cy+uy*ct))>hh)continue;cand.push({m,t});}
  cand.sort((a,b)=>a.t-b.t);
  for(const {m} of cand.slice(0,[4,5,6,7,8,9][i])){
    contact(g,{id:2,rank:base.rank,tier:i,basic:true,dir,x,y:cy,lines:1,combo:0},m,0);g.flashes.pop();
