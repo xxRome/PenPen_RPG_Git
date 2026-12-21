@@ -236,6 +236,8 @@ export function ahpenController(g) {
     portalState = null; // Z tier VII: the single portal at the bow's middle
   let summon = null; // Pack §7: the Kujikuji (Jerome) summon state
   let scorches = []; // Pack §9: D finale scorch decals (kit-level pool, cap 24, 6s life, crumble ending)
+  let winds = [], // v37.36: C Gale Recoil wind streaks (preview S.winds: life .8, len 70)
+    dustDecals = []; // v37.36: fx-decal dust decals from X ground strikes (cap 24, 6s life)
   function showBow(dur, scale = 1, angle = 0, kind = 'std') {
     bowState = {
       until: t + dur,
@@ -426,6 +428,7 @@ export function ahpenController(g) {
         angle: d === 1 ? 0 : Math.PI,
         airborne: true
       };
+      winds.push({x: p.x, y: p.y - 40, dir: d, start: t, life: .8, len: 70}); // v37.36: preview pushes one wind streak per dash
       p.vy = -(540 + T * 25);
       p.grounded=p.ground = false;
       p.jumps = 1;
@@ -502,6 +505,9 @@ export function ahpenController(g) {
       S.boosts[i - 4] = skill(i).duration;
       c.life = 1.2;
       c.targets = [];
+      // v37.36 (blocker #6): fx-mote gather motes on buff casts, mirroring
+      // the preview's castA mote burst (8 motes rising around the player).
+      for (let j = 0; j < 8; j++) particles.push({x: p.x, y: p.y - 46, vx: (Math.random() - .5) * 30, vy: -40 - Math.random() * 60, g: -40, age: 0, life: .5, sz: 3, kind: 3, color: '#ffe5a0'});
       if (i === 4) spawnSummon(); // pack §7: A also summons Jerome
       say(names[i] + ' · ' + skill(i).duration + 's');
       return true;
@@ -660,10 +666,20 @@ export function ahpenController(g) {
             }
           });
           const r = rng(c.seed * 31 + ci * 7);
-          for (let k = 0; k < ground; k++) schedule(k * .13, () => launch(c, pt, {
-            x: pt.x + (r() - .5) * 60,
-            y: 0
-          }, .3, 1.05, {}));
+          for (let k = 0; k < ground; k++) schedule(k * .13, () => {
+            const gx = pt.x + (r() - .5) * 60;
+            launch(c, pt, {
+              x: gx,
+              y: 0
+            }, .3, 1.05, {
+              // v37.36: ground strikes leave an fx-decal dust decal
+              // (preview: projectile ground impact -> decal r26, 6s).
+              onHit: () => {
+                dustDecals.push({x: gx, y: 0, start: t, life: 6, r: 26});
+                if (dustDecals.length > 24) dustDecals.shift();
+              }
+            });
+          });
         });
       }
       say(names[i] + ' ' + roman[T] + ' · rain cloud ×' + cols);
@@ -1053,6 +1069,8 @@ export function ahpenController(g) {
     for (const f of fx) if (f.wash) updateWash(f, dt);
     for (const f of fx) if (f.i === 6 && f.ulti) updateUlti(f, dt);
     if (scorches.length) scorches = scorches.filter(sc => t < sc.until);
+    if (winds.length) winds = winds.filter(w => t - w.start < w.life);
+    if (dustDecals.length) dustDecals = dustDecals.filter(d => t - d.start < d.life);
     updateSummon(dt);
     let aliveShots = [];
     for (let a of shots) {
@@ -1166,8 +1184,21 @@ export function ahpenController(g) {
     ctx.drawImage(bananaArt(), -size * .5, -size * .3118811881, size, size * .6237623762);
     ctx.restore();
   }
-  function drawBananaProjectile(x, y, a, size, T, alpha = 1) {
+  function drawBananaProjectile(x, y, a, size, T, alpha = 1, glow = false, gold = false) {
     if (!bananaSprite.complete || !bananaSprite.naturalWidth) return;
+    // v37.36 (blocker #6): fx-headglow blit behind flying bananas, mirroring
+    // the preview's drawBanana — 'lighter', size x1.4 (x1.7 gold), alpha
+    // .4 (.75 gold). Projectiles only; props/orbit bananas pass glow=false.
+    if (glow && sprReady(SPR['fx-headglow'])) {
+      const gw = size * (gold ? 1.7 : 1.4);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = (gold ? .75 : .4) * alpha;
+      ctx.translate(x, y);
+      ctx.rotate(a);
+      ctx.drawImage(SPR['fx-headglow'], -gw / 2, -gw / 2, gw, gw);
+      ctx.restore();
+    }
     ctx.save();
     ctx.globalAlpha *= alpha;
     ctx.translate(x, y);
@@ -2068,21 +2099,51 @@ export function ahpenController(g) {
     }
     ctx.restore();
   }
+  // v37.36 (blocker #6): fx-streak ribbon along a shot's recorded trail,
+  // mirroring the preview's drawRibbon — the photographed plasma streak
+  // textured along the flight history, 'lighter', height and alpha
+  // tapering to ~0 at the tail (physical tail taper, no straight cut).
+  function drawStreakRibbon(a) {
+    const im = SPR['fx-streak'];
+    if (!sprReady(im) || !a.trail || a.trail.length < 3) return;
+    const pts = a.trail, np = pts.length, cum = [0];
+    let total = 0;
+    for (let i = 1; i < np; i++) { total += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); cum[i] = total; }
+    if (total < 6) return;
+    const step = shots.length > 16 ? 4 : shots.length > 9 ? 3 : 2,
+      iw = im.naturalWidth, ih = im.naturalHeight, hs = clamp(a.size / 160, .5, 1.9);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < np - 1; i += step) {
+      const j = Math.min(np - 1, i + step), dx = pts[j].x - pts[i].x, dy = pts[j].y - pts[i].y, seg = Math.hypot(dx, dy);
+      if (seg < 1) continue;
+      const f0 = cum[i] / total, f1 = cum[j] / total,
+        h = (2.5 + 10.5 * hs) * (.03 + .97 * Math.pow(f1, .75));
+      ctx.save();
+      ctx.globalAlpha = (.02 + .62 * Math.pow(f1, .8)) * (a.c.gold ? 1 : .8);
+      ctx.translate((pts[i].x + pts[j].x) / 2, (pts[i].y + pts[j].y) / 2);
+      ctx.rotate(Math.atan2(dy, dx));
+      ctx.drawImage(im, f0 * iw, 0, Math.max(1, (f1 - f0) * iw), ih, -seg * .68, -h / 2, seg * 1.36, h);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
   function drawShot(a) {
     // Tier-VII Z: the banana grows out of the portal mouth (emerge 0.22s)
     // and hangs (0.14s) before its flight starts.
     if (a.emerge && t < a.start) {
       const grow = clamp((t - (a.start - .36)) / .22, 0, 1);
-      drawBananaProjectile(a.emerge.x, a.emerge.y, a.angle, a.size * (.3 + .7 * grow), a.c.tier);
+      drawBananaProjectile(a.emerge.x, a.emerge.y, a.angle, a.size * (.3 + .7 * grow), a.c.tier, 1, true, a.c.gold);
       return;
     }
+    drawStreakRibbon(a); // preview draws the ribbon for every projectile
     drawWake(a);
     if (a.c.i === 0) fourthAzure(a);
     if (a.c.i === 2) {
       hurricaneRibbons(a);
       stProjectileParticles(a);
     }
-    drawBananaProjectile(a.x, a.y, a.angle, a.size, a.c.tier);
+    drawBananaProjectile(a.x, a.y, a.angle, a.size, a.c.tier, 1, true, a.c.gold);
   }
   /* Pre-baked basicShock sprites (v37.23 render fix): the shell sequence
      and the wisp/flash/dust blobs are baked once to offscreen canvases —
@@ -2762,7 +2823,12 @@ export function ahpenController(g) {
         const s = blast * (0.6 + q * 1.9);
         ctx.save();
         ctx.globalAlpha = (1 - q) * .85;
-        ctx.translate(u.fieldX, gy - 6);
+        // v37.36 (blocker #2, preview parity): the fx-shock plate's bright
+        // ring centre sits at .37 of the sprite height (preview measurement),
+        // so a box-centre anchor floats the ring ~.109*s above the ground,
+        // growing as it expands (~60px at full tier-VII size). Anchor so the
+        // RING CENTRE rides gy+3 at every radius: ty = gy + 3 + .109*s.
+        ctx.translate(u.fieldX, gy + 3 + s * .109);
         ctx.drawImage(SPR['fx-shock'], -s, -s * .42, s * 2, s * .84);
         ctx.restore();
       }
@@ -3438,6 +3504,15 @@ export function ahpenController(g) {
     get shots() {
       return shots;
     },
+    get particles() {
+      return particles;
+    },
+    get winds() {
+      return winds;
+    },
+    get dustDecals() {
+      return dustDecals;
+    },
     get combo() {
       return combo;
     },
@@ -3464,6 +3539,8 @@ export function ahpenController(g) {
       bowState=portalState=null;
       summon=null;
       scorches=[];
+      winds=[];
+      dustDecals=[];
       shots = [];
       events = [];
       particles = [];
@@ -3515,6 +3592,17 @@ export function ahpenController(g) {
       ctx = c;
       c.save();
       if (back) {
+        // v37.36: fx-decal dust decals lie on the ground, under everything
+        // (preview drawDecals envelope: shrink 20%, alpha .6*(1-u^2), 6s).
+        for (const d of dustDecals) {
+          const u = (t - d.start) / d.life, im = SPR['fx-decal'];
+          if (u < 0 || u >= 1 || !sprReady(im)) continue;
+          const w = d.r * 2 * (1 - u * .2), h = w * .26;
+          ctx.save();
+          ctx.globalAlpha = .6 * (1 - u * u);
+          ctx.drawImage(im, d.x - w / 2, d.y + 5 - h / 2, w, h);
+          ctx.restore();
+        }
         for (let f of fx) if (f.i === 3 || f.i === 6 || f.i === 7) drawFX(f);
         drawSTFlow();
         drawHurricaneAura();
@@ -3549,6 +3637,18 @@ export function ahpenController(g) {
           }
         }
         for (let f of fx) if (f.i !== 3 && f.i !== 6 && f.i !== 7) drawFX(f);
+        // v37.36: C wind streaks (preview: sway + fade, alpha (1-u)*.6).
+        for (const w of winds) {
+          const age = t - w.start, im = SPR['fx-wind'];
+          if (age < 0 || age >= w.life || !sprReady(im)) continue;
+          ctx.save();
+          ctx.translate(w.x, w.y + Math.sin(age * 20) * 4);
+          ctx.rotate(Math.sin(age * 13) * .06);
+          if (w.dir > 0) ctx.scale(-1, 1);
+          ctx.globalAlpha = (1 - age / w.life) * .6;
+          ctx.drawImage(im, 0, -9, w.len, w.len * .28 + 8);
+          ctx.restore();
+        }
         drawSTContacts();
         drawConfetti();
         drawPortalState();
@@ -3560,7 +3660,10 @@ export function ahpenController(g) {
           let a = clamp(1 - q.age / q.life, 0, 1);
           ctx.save();
           ctx.globalAlpha = a;
-          if (q.kind === 2) drawBanana(q.x, q.y, q.age * 8 + q.vx * .01, Math.max(12, q.sz * 4));else if (q.kind === 1) ell(ctx, q.x, q.y, q.sz * .5, q.sz * .5, q.color);else streak(q.x, q.y, q.x - q.vx * .027, q.y - q.vy * .027, q.sz * .52, a, q.color);
+          if (q.kind === 3) { // v37.36: fx-mote glow sprite (preview mote envelope)
+            const u = clamp(q.age / q.life, 0, 1), pop = Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.12)), .7), sz = q.sz * pop * (1 - u * .55) * 2.7, im = SPR['fx-mote'];
+            if (sprReady(im)) ctx.drawImage(im, q.x - sz / 2, q.y - sz / 2, sz, sz);
+          } else if (q.kind === 2) drawBanana(q.x, q.y, q.age * 8 + q.vx * .01, Math.max(12, q.sz * 4));else if (q.kind === 1) ell(ctx, q.x, q.y, q.sz * .5, q.sz * .5, q.color);else streak(q.x, q.y, q.x - q.vx * .027, q.y - q.vy * .027, q.sz * .52, a, q.color);
           ctx.restore();
         }
       }
