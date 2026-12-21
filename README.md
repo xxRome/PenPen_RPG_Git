@@ -1,3 +1,7 @@
+# PenPen RPG v38.16 — Ah Pen: X zone rework, stacked lines, washer parity
+
+Ah Pen's X is a true zone skill now: the homing dive volley (which secretly carried all of X's damage while the rain did nothing) is deleted, and the falling bananas themselves strike — straight down shuffled columns across the whole zone, hitting every mob in the column, ground and platform rows alike, with a short 0.3s strike stun. Every Ah Pen hit lands as stacked damage lines (Z 2/3, X 3, washer tick 2, D rain 2, D finale 5, smack 2, recoil 2; V exempt) with totals exactly unchanged. The washing machine deploys 20% closer, and its wash ticks now hit with a soap pulse — bubbles, suds and droplets instead of explosion plates.
+
 # PenPen RPG v38.15 — Dynamic rows, spawns rematched to platforms
 
 Combat map rows no longer line up in columns: alternate tiers are staggered a few percent of the map length and the widest bars (62%+) split into two with a gap, in the MapleStory style. Mob spawns are rematched to the new geometry — patrol lanes derive from the platforms, so every mob walks the platform it stands on — while per-map populations, thinned counts on the four density maps, elite counts and chest placement are all unchanged (guard baselines regenerated for the 39 combat maps under dated authorization in the guard tests; existing saves see at most a one-cycle respawn-timer shuffle). The v38.14 safe platforms are untouched and remain spawn-free.

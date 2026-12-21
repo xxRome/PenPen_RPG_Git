@@ -36,7 +36,10 @@ test('A: CD 35 / duration 30, Jerome lunges and smacks a mob 240px away but igno
   assert.ok(Math.abs(g.skillCD[3] - 35) < .05, `A cooldown ${g.skillCD[3]}`)
   step(g, 2.5)
   const basic = nativeSpell(g.s, 6).power
-  assert.ok(hits.some(h => close(h.amount, basic * .40)), `smack (basic x0.40) landed: ${hits.map(h => Math.round(h.amount))}`)
+  // Round 32: the smack lands as 2 stacked lines of basic x0.20 (total
+  // still exactly basic x0.40 — split, never multiplied).
+  assert.ok(hits.filter(h => close(h.amount, basic * .20)).length >= 2, `smack lines (basic x0.20 x2) landed: ${hits.map(h => Math.round(h.amount))}`)
+  assert.ok(!hits.some(h => close(h.amount, basic * .40)), 'no single full-size smack line')
   const g2 = arena(20, 1, [{dx: 192}]) // 270px from Jerome: outside the 250 engagement
   const hits2 = recordStrikes(g2)
   g2.special(3)
@@ -93,9 +96,9 @@ test('S: CD 40 / duration 30; gold scales Z and X by x1.15 and Z cap +1, but nev
   step(g, .7) // let the buff cast's own lock expire before attacking
   g.attack() // Z stage 1 with gold: power x.85 x1.15, cap 1 + 1 = 2 targets
   step(g, .8)
-  // A Z hit pays the cast's line set on its target (per-line = power /
-  // weightSum), so count distinct mobs struck at the gold line amount.
-  const zMobs = new Set(hits.filter(h => close(h.amount, basic * .85 * 1.15 / 5)).map(h => h.m))
+  // Round 32: a Z stage-1 hit lands as 2 stacked lines, so count
+  // distinct mobs struck at the gold stacked-line amount.
+  const zMobs = new Set(hits.filter(h => close(h.amount, basic * .85 * 1.15 / 2)).map(h => h.m))
   assert.equal(zMobs.size, 2)
   const g2 = arena(150, 1, [{dx: 300}, {dx: 380}, {dx: 460}, {dx: 540}, {dx: 620}, {dx: 700}, {dx: 780}])
   const hits2 = recordStrikes(g2)
@@ -104,6 +107,6 @@ test('S: CD 40 / duration 30; gold scales Z and X by x1.15 and Z cap +1, but nev
   g2.special(2) // B ticks must NOT inherit gold (pack §8 scopes gold to Z/V/X)
   step(g2, 1.35)
   const budget = nativeSpell(g2.s, 2).power
-  assert.ok(hits2.length >= 3)
-  assert.ok(hits2.every(h => close(h.amount, budget / 3)), `B ticks at budget/3, got ${hits2.map(h => Math.round(h.amount))} vs ${Math.round(budget / 3)}`)
+  assert.ok(hits2.length >= 6)
+  assert.ok(hits2.every(h => close(h.amount, budget / 6)), `B ticks at budget/3 split into 2 lines of budget/6, got ${hits2.map(h => Math.round(h.amount))} vs ${Math.round(budget / 6)}`)
 })

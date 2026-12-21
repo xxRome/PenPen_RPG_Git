@@ -87,8 +87,8 @@ test('B: CD 4.0s, pull cap by tier, hidden captives untargetable by everything b
   assert.ok(captive.hp < hp)
 })
 
-test('B: boss is dragged to the door, never hidden, and takes exactly 3 ticks', () => {
-  const g = arena(150, 1, [{dx: 800, boss: true, w: 120}]) // in the zone but well short of the door stop point
+test('B: boss is dragged to the door, never hidden, and takes exactly 3 ticks (2 lines each)', () => {
+  const g = arena(150, 1, [{dx: 700, boss: true, w: 120}]) // in the round-33 zone (front edge +772) but well short of the door stop point
   const boss = g.enemies[0]
   const hits = countStrikes(g)
   const x0 = boss.x
@@ -97,7 +97,7 @@ test('B: boss is dragged to the door, never hidden, and takes exactly 3 ticks', 
   for (let i = 0; i < Math.ceil(1.35 * 120); i++) { g.step(1 / 120, {}); if (boss.hidden) sawHidden = true }
   assert.equal(sawHidden, false)
   assert.ok(boss.x < x0 - 90, `boss dragged ${x0 - boss.x}px toward the door`)
-  assert.equal(hits.filter(m => m === boss).length, 3)
+  assert.equal(hits.filter(m => m === boss).length, 6) // round 32: 3 ticks x 2 stacked lines
   assert.equal(boss.washHeld, false)
 })
 

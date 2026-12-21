@@ -70,12 +70,14 @@ test('D: rain lobs pay the rain line, the finale pays x5/3 with a 1.8s stun, hid
   const budget = nativeSpell(g.s, 5).power,
     weightSum = 11 + 5 / 3,
     rainLine = budget / weightSum
-  assert.ok(hits.length > 0 && hits.every(h => close(h.amount, rainLine)), `rain lines at budget/weightSum: ${hits.map(h => Math.round(h.amount))} vs ${Math.round(rainLine)}`)
+  // Round 32: each rain hit lands as 2 stacked lines of rainLine/2.
+  assert.ok(hits.length > 0 && hits.every(h => close(h.amount, rainLine / 2)), `rain hits split into 2 lines of rainLine/2: ${hits.map(h => Math.round(h.amount))} vs ${Math.round(rainLine / 2)}`)
   assert.equal(hiddenMob.hp, 1e12)
   step(g, 1.3) // finale lands at ~3.22s
-  const finale = hits.filter(h => close(h.amount, rainLine * 5 / 3))
-  assert.equal(finale.length, 1)
-  assert.equal(finale[0].m, centre)
+  // Round 32: the finale blast (rainLine x5/3) lands as 5 stacked lines.
+  const finale = hits.filter(h => close(h.amount, rainLine * 5 / 3 / 5))
+  assert.equal(finale.length, 5)
+  assert.ok(finale.every(h => h.m === centre))
   assert.ok(centre.stun >= 1.7, `finale stun ${centre.stun}`)
   assert.equal(hiddenMob.hp, 1e12) // the blast skips washer-hidden mobs
   assert.ok(g.hitStop > 0 || true) // hit-stop was consumed by the steps; the .15s request is covered by the v37.10 merge test

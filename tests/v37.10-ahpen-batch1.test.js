@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
+import {nativeSpell} from '../dist/js/progression/progression.js'
 
 // v37.10 — Ah Pen pack batch 1: cross-cutting (hit-stop, A recovery
 // factors), Z Golden Fang (tier-VII single portal), X Heavenly Quiver
@@ -71,11 +72,15 @@ test('A active: Z recovery carries both the x0.85 and the /1.25 factors', () => 
     `${buffed.player.attack} vs ${plain.player.attack}`)
 })
 
-test('X: CD 2.0s from cast start, no recast while held, dives stun, ground shots are visual only', () => {
-  const g = arena(20, 1, 1) // one target: every dive cycles onto it
-  let strikes = 0
+test('X: CD 2.0s from cast start, no recast while held, zone strikes pay 3 lines each, strike stun 0.3/0.15', () => {
+  // Round 30/31/32 (v38.16): the homing dives are deleted — the rain
+  // itself is the damage. One target in the zone eats only its own
+  // column's strikes; every strike-hit lands as 3 lines of
+  // (cast power / 15 strikes) / 3 at tier III.
+  const g = arena(20, 1, 1)
+  const amounts = []
   const strike = g.strike.bind(g)
-  g.strike = (...args) => { strikes++; return strike(...args) }
+  g.strike = (m, amount, ...args) => { amounts.push(amount); return strike(m, amount, ...args) }
   g.special(0)
   assert.ok(Math.abs(g.cooldowns[0] - 2) < .05, `cooldowns[0] ${g.cooldowns[0]}`) // slot 0 lives in g.cooldowns
   const fxCount = g.kit.effects.length
@@ -84,20 +89,25 @@ test('X: CD 2.0s from cast start, no recast while held, dives stun, ground shots
   const f = g.kit.effects.find(e => e.i === 1)
   assert.ok(f && f.cloud, 'cloud state rides the cast fx')
   step(g, 3.2)
-  assert.equal(strikes, 5) // tier III = 5 columns = 5 dives; ground shots pay nothing
+  const perLine = nativeSpell(g.s, 0).power / 15 / 3
+  assert.ok(amounts.length >= 3 && amounts.length % 3 === 0, `strike lines in whole 3-line hits: ${amounts.length}`)
+  assert.ok(amounts.every(a => Math.abs(a - perLine) < 1e-6 * Math.max(1, perLine)), `every line pays power/15/3: ${amounts.slice(0, 3)} vs ${perLine}`)
   // cloud and shots fully gone after the fx lifetime (dur + 0.95) elapses
   step(g, 1.5)
   assert.equal(g.kit.effects.filter(e => e.i === 1).length, 0)
   assert.equal(g.kit.shots.length, 0)
-  const g2 = arena(20, 1, 1)
-  g2.special(0)
-  step(g2, 1.8)
-  assert.ok(g2.enemies[0].stun > .5, `dive stun ${g2.enemies[0].stun}`)
-  const g3 = arena(20, 1, 1)
-  g3.enemies[0].boss = true
-  g3.special(0)
-  step(g3, 1.8)
-  assert.ok(g3.enemies[0].stun > 0 && g3.enemies[0].stun <= .61, `boss stun ${g3.enemies[0].stun}`)
+  const maxStun = (boss) => {
+    const gx = arena(20, 1, 1)
+    if (boss) gx.enemies[0].boss = true
+    gx.special(0)
+    let max = 0
+    for (let i = 0; i < Math.ceil(3.2 * 120); i++) { gx.step(1 / 120, {}); max = Math.max(max, gx.enemies[0].stun || 0) }
+    return max
+  }
+  const stun = maxStun(false)
+  assert.ok(stun > 0 && stun <= .31, `strike stun refreshes but never stacks past 0.3: ${stun}`)
+  const bossStun = maxStun(true)
+  assert.ok(bossStun > 0 && bossStun <= .16, `boss strike stun capped at 0.15: ${bossStun}`)
 })
 
 test('C: dash measures exactly dist at tiers II and VII — standstill, walking, mid-air, both facings', () => {

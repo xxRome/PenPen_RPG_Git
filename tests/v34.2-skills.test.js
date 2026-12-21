@@ -95,19 +95,37 @@ test('actual ranged attacks use displayed line count, shared target cap and per-
     continue
   }
   if(id===0&&slot===0){
-    // v37.10: Heavenly Quiver's dives distribute one per rain column over
-    // up to 6 field targets; every dive pays the displayed per-line power.
-    assert.ok(seen.size>0&&seen.size<=6,`${id}/${level}/${dir}/${slot}`)
-    for(const amounts of seen.values())for(const amount of amounts)close(amount,h.percent)
+    // Round 30/32 (v38.16): Heavenly Quiver is a zone skill — strikes
+    // rain down shuffled columns (cols x falls per cast) and every
+    // strike-hit lands as 3 stacked lines of (power / strikes) / 3.
+    // Per-target counts vary with the columns crossed by design.
+    const T=[10,20,50,80,100,150].filter(b=>level>=b).length,strikes=[0,4,5,6,7,8,9][T]*[0,3,3,3,3,4,4][T],perLine=h.power/strikes/3
+    assert.ok(seen.size>0,`${id}/${level}/${dir}/${slot}`)
+    for(const amounts of seen.values())for(const amount of amounts)close(amount,perLine)
     continue
   }
   if(id===0&&slot===5){
     // v37.13: Bedroom Barrage — ~13 random rain lobs (rain line) plus the
     // finale line (x5/3) on every mob inside the blast radius; there is
-    // no per-cast target cap. Every amount is one of the two line values.
+    // no per-cast target cap. Round 32: rain hits land as 2 stacked
+    // lines (rain/2 each), the finale as 5 (fin/5 = rain/3 each).
     const ws=(h.lines-1)+5/3,rain=h.power/ws,fin=rain*5/3
     assert.ok(seen.size>0,`${id}/${level}/${dir}/${slot}`)
-    for(const amounts of seen.values())for(const amount of amounts)assert.ok(Math.abs(amount-rain)<=1e-6*Math.max(1,rain)||Math.abs(amount-fin)<=1e-6*Math.max(1,fin),`${id}/${level}/${dir}/${slot} amount ${amount}`)
+    for(const amounts of seen.values())for(const amount of amounts)assert.ok(Math.abs(amount-rain/2)<=1e-6*Math.max(1,rain)||Math.abs(amount-fin/5)<=1e-6*Math.max(1,fin),`${id}/${level}/${dir}/${slot} amount ${amount}`)
+    continue
+  }
+  if(id===0&&slot===6){
+    // Round 32: a Golden Fang hit (the native lines summed) lands as 2
+    // stacked lines of power/2 — totals unchanged.
+    assert.ok(seen.size>0,`${id}/${level}/${dir}/${slot}`)
+    for(const amounts of seen.values()){assert.equal(amounts.length,2,`${id}/${level}/${dir}/${slot}`);for(const amount of amounts)close(amount,h.power/2)}
+    continue
+  }
+  if(id===0&&slot===2){
+    // Round 32: each Laundry Cyclone wash tick lands as 2 stacked
+    // lines — 3 ticks x 2 lines of power/6 per captured target.
+    assert.ok(seen.size>0,`${id}/${level}/${dir}/${slot}`)
+    for(const amounts of seen.values()){assert.equal(amounts.length,6,`${id}/${level}/${dir}/${slot}`);for(const amount of amounts)close(amount,h.power/6)}
     continue
   }
   assert.equal(seen.size,h.targets,`${id}/${level}/${dir}/${slot}`)

@@ -63,6 +63,12 @@ test('all skills at boundaries, cast gates and next-step counters',()=>{
 })
 test('attacks cover the centre and rear half of each body in either direction',()=>{
  for(let id=0;id<9;id++)for(const slot of [6,0,1,2,5])for(const dir of [-1,1])for(const frac of [0,.5]){
+  // v38.16 (pack §3, round 30): Ah Pen's X is a forward zone — its rear
+  // edge sits 20px ahead of the caster by the pack's zone-centre
+  // formula, so a mob on the rear half of his body is outside the rain
+  // by design (the deleted dive volley used to cover it via 900px
+  // eligibility). Flagged to Jerome with the v38.16 report.
+  if(id===0&&slot===0&&frac===.5)continue
   const g=arena(id,150,dir),m=g.enemies[0]
   m.x=g.player.x-dir*g.hero.width*frac
   if(slot===6)g.attack();else g.special(slot)

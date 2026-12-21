@@ -46,11 +46,13 @@ test('FIX A: Z hits spawn burst plates (light stages, heavy stage 4)', () => {
   assert.ok(seen.has('46/0.32'), 'stage-4 hit spawned the heavy 46px/0.32s plate')
 })
 
-test('FIX A: X dive hits and V stream hits spawn burst plates', () => {
+test('FIX A: X strike hits and V stream hits spawn burst plates', () => {
+  // Round 30 (v38.16): the homing dives are deleted — X damage now
+  // comes from the zone strikes, whose line-1 hits spawn the plates.
   const gx = arena(150, 1, [{dx: 300}])
   gx.special(0)
-  step(gx, 2.2, {})
-  assert.ok(plates(gx).length >= 1, 'an X hit spawned a burst plate')
+  const seen = watchPlates(gx, 3.2)
+  assert.ok([...seen].some(s => s.startsWith('30/')), 'an X strike hit spawned a burst plate')
   const gv = arena(150, 1, [{dx: 300}])
   gv.special(1)
   step(gv, .8, {barrage: true})
@@ -58,8 +60,10 @@ test('FIX A: X dive hits and V stream hits spawn burst plates', () => {
   assert.ok(plates(gv).length <= 30, 'plate cap (30, preview parity) respected')
 })
 
-test('FIX B1: tier-VII boss at dx +800 is dragged to the door and held until eject', () => {
-  const g = arena(150, 1, [{dx: 800, boss: true, w: 120}])
+test('FIX B1: tier-VII boss at dx +700 is dragged to the door and held until eject', () => {
+  // dx +700 (was +800): round 33 (v38.16) moved the machine 20% closer,
+  // so the zone's front edge is now at +772 — +800 is outside it.
+  const g = arena(150, 1, [{dx: 700, boss: true, w: 120}])
   const boss = g.enemies[0]
   g.special(2)
   const wash = () => g.kit.effects.find(f => f.wash)?.wash
@@ -88,13 +92,15 @@ test('FIX B2: a mob one platform row up (dy -156) inside the zone is captured an
   assert.equal(m.y, 0, 'ejected captive lands on the ground line')
 })
 
-test('FIX B: horizontal zone edges are unchanged (spec-exact, both facings)', () => {
+test('FIX B: horizontal zone edges are the round-33 edges (spec-exact, both facings)', () => {
+  // Round 33 (v38.16): centre offset 352 at VII, half-width 420 — the
+  // front edge sits at +772 (the pre-round-33 edge was +860).
   for (const dir of [1, -1]) {
-    const inside = arena(150, dir, [{dx: dir * 860}])
+    const inside = arena(150, dir, [{dx: dir * 772}])
     inside.special(2)
     step(inside, .9)
     assert.equal(inside.enemies[0].hidden, true, `dir ${dir}: front-edge mob captured`)
-    const outside = arena(150, dir, [{dx: dir * 861}])
+    const outside = arena(150, dir, [{dx: dir * 773}])
     outside.special(2)
     step(outside, .9)
     assert.ok(!outside.enemies[0].hidden, `dir ${dir}: 1px past the front edge not captured`)

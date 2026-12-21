@@ -85,16 +85,16 @@ test('movement exemption: run + C dash cover full distance on real time during h
   assert.ok(Math.abs(travelled - 720) <= 6, `dash travelled ${travelled.toFixed(1)}px under hit-stop (spec 720)`);
 });
 
-test('X cloud: U anchor is the round-26 lowered column; dive targets stop at the underside', () => {
+test('X cloud: U anchor is the round-26 lowered column; the rain starts at the underside', () => {
   const g = arena(20, 1, [{dx: 300}]); // tier III: (330 + 1.25*14) * .75 = 260.6
   g.kit.cast(0);
   const f = g.kit.effects.find(e => e.i === 1);
   assert.ok(Math.abs(f.cloud.U - (-(330 + 1.25 * 14) * .75)) < .01, `cloud U ${f.cloud.U}`);
-  const g2 = arena(20, 1, [{dx: 300, y: -312}, {dx: 380}]); // one mob on the 2nd platform row (centre above U), one on the ground
+  const g2 = arena(20, 1, [{dx: 300, y: -312}, {dx: 380}]); // one mob on the 2nd platform row (body above U), one on the ground
   g2.kit.cast(0);
   step(g2, 3.5);
-  assert.equal(g2.enemies[0].hp, 1e12, 'mob above the cloud underside is never dive-targeted');
-  assert.ok(g2.enemies[1].hp < 1e12, 'ground mob dive-targeted as before');
+  assert.equal(g2.enemies[0].hp, 1e12, 'mob above the cloud underside is never struck — strikes fall from U down');
+  assert.ok(g2.enemies[1].hp < 1e12, 'ground mob struck by the zone rain');
 });
 
 test('left-facing flip-Y lives in the shared banana painter, gated to heading projectiles', () => {

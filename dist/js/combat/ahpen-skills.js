@@ -362,19 +362,49 @@ export function ahpenController(g) {
     };
     return c;
   }
-  function lineDamage(c, m, line = 0, fall = 1) {
+  function lineDamage(c, m, line = 0, fall = 1, part = null) {
     // A washer cast's own captives count as live for its ticks even
     // though alive() excludes hidden mobs for every other purpose.
     const live = alive(m) || !!(c.cast.washer && m.hidden && m.hp > 0);
     if (!live && (!m || m.hp > 0 || !c.cast.landed.has(m))) return;
-    const amount = c.power * (c.weights?.[line] ?? 1) / c.weightSum * fall * (m.boss ? c.bossBonus || 1 : 1);
+    // Round 32 (Batch 7): `part` carries the stacked-line split — frac
+    // overrides the native-line share (X zone strikes), scale is this
+    // line's share of the hit, quiet lines deal damage only (no second
+    // hit-stop request, no second burst, no repeated side effects).
+    // line < 0 means the hit carries the cast's whole power (Z impacts:
+    // the native lines summed, re-split by the §1 table in pierce()).
+    const share = part?.frac != null ? c.power * part.frac : c.power * (line < 0 ? c.weightSum : c.weights?.[line] ?? 1) / c.weightSum;
+    const amount = share * (part?.scale ?? 1) * fall * (m.boss ? c.bossBonus || 1 : 1);
     g.strike(m, amount, 0, c.mult, false, c.stats, c.cast);
+    if (part?.quiet) return;
     // Pack §1 hit-stop: light 0.045s per projectile hit; Z stage 4 heavy 0.12s.
     if (c.i === 0) g.requestHitStop(c.stage === 3 ? .12 : .045);else if (c.i === 1 || c.i === 2) g.requestHitStop(.045);
     if (!live) return;
-    if (c.i === 6 && line === c.lines - 1) m.stun = Math.max(m.stun, (m.boss ? .5 : 1) * 1.8); // v37.11: B's disable is the capture itself (+0.25s landing stun from the wash sim), not a tick stun
+    if (c.i === 6 && line === c.lines - 1) m.stun = Math.max(m.stun, (m.boss ? .5 : 1) * 1.8); // D finale stun (line 1 of the split only — quiet lines returned above)
+    if (part?.stun) m.stun = Math.max(m.stun || 0, (m.boss ? .5 : 1) * part.stun); // round 31: X strike stun, refresh-never-stack
     const o = center(m);
-    impact(o.x, o.y, c, c.i === 2 ? .43 : c.i === 0 && c.stage === 3 ? 1.2 : .68);
+    if (part?.soap) soapPulse(c, o.x, o.y); // round 34: washer ticks hit with soap, never the burst kit
+    else impact(o.x, o.y, c, c.i === 2 ? .43 : c.i === 0 && c.stage === 3 ? 1.2 : .68);
+  }
+  // Pack §1 round 32: one HIT lands as n stacked damage lines — line 1
+  // immediately (the full hit: burst plate + the hit's ONE hit-stop
+  // request + side effects), the rest quiet at +0.055s steps. Lines
+  // 1..n-1 carry 1/n of the hit, the last carries the remainder, so a
+  // hit's lines sum to exactly the hit's power — split, never multiply.
+  function splitHit(c, m, line, fall, n, opts = {}) {
+    if (n <= 1) {
+      lineDamage(c, m, line, fall, Object.keys(opts).length ? opts : null);
+      return;
+    }
+    lineDamage(c, m, line, fall, {
+      ...opts,
+      scale: 1 / n
+    });
+    for (let k = 1; k < n; k++) schedule(.055 * k, () => lineDamage(c, m, line, fall, {
+      ...opts,
+      scale: k === n - 1 ? 1 - (n - 1) / n : 1 / n,
+      quiet: true
+    }));
   }
   function segmentHit(x0, y0, x1, y1, m) {
     let z = center(m),
@@ -399,7 +429,9 @@ export function ahpenController(g) {
       let k = c.hitSet.size;
       c.hitSet.add(m);
       let fall = c.i === 0 && (c.stage === 1 || c.stage === 2) ? Math.pow(.9, k) : 1;
-      for (let l = 0; l < c.lines; l++) lineDamage(c, m, l, fall);
+      // Round 32: the impact's total (the native lines summed) lands as
+      // the §1 stacked lines — 2 per hit, 3 for Z stage 4.
+      splitHit(c, m, -1, fall, c.stage === 3 ? 3 : 2);
       if (stopFirst) return true;
     }
     return false;
@@ -505,7 +537,7 @@ export function ahpenController(g) {
             const z = center(m);
             if (Math.hypot(z.x - x, z.y - y) <= m.w * .51 + a.size * .5) {
               c.hitSet.add(m);
-              for (let l = 0; l < c.lines; l++) lineDamage(c, m, l, 1);
+              splitHit(c, m, 0, 1, 2); // round 32: C's recoil hit lands as 2 stacked lines (total unchanged)
             }
           }
           return c.hitSet.size >= 3;
@@ -636,8 +668,8 @@ export function ahpenController(g) {
       const T = c.tier,
         ratio = skill(1).recovery / skill(1).baseInterval;
       // The cast lock stays the spell recovery (repo clock contract);
-      // c.dur is the rain's own lifetime. Power/lines come from the
-      // progression branch: total = MT1 budget x1.38 over the dives.
+      // c.dur is the rain's own lifetime. The cast's power is the
+      // carried budget, redistributed over the zone strikes below.
       c.dur = 2.35 * ratio / (wind() ? 1.25 : 1);
       c.life = c.dur + .95; // cloud fully gone by dur + 0.95
       const fieldW = [0, 590, 640, 690, 740, 790, 840][T],
@@ -647,13 +679,7 @@ export function ahpenController(g) {
         U = c.origin.y - (330 + scales[T] * 14) * .75,
         cols = [0, 4, 5, 6, 7, 8, 9][T],
         ground = [0, 3, 3, 3, 3, 4, 4][T],
-        // The rain zone's top edge IS the cloud underside: mobs above U
-        // (high platform rows) are outside the zone and never dive-targeted.
-        targets = eligible(0, {
-          range: 900
-        }).filter(m => center(m).y >= U).slice(0, 6),
         img = SPR['cloud' + (T + 1)];
-      c.targets = targets;
       c.cloud = {
         cx: fieldX,
         fieldW,
@@ -679,35 +705,79 @@ export function ahpenController(g) {
           dur: .38
         };
       });
-      for (let ci = 0; ci < cols; ci++) {
-        const pt = {
-          x: fieldX - fieldW / 2 + fieldW * (cols === 1 ? .5 : ci / (cols - 1)),
-          y: U - 12 + (ci % 2) * 10
-        };
-        schedule(c.dur * (.56 + .32 * (cols === 1 ? 0 : ci / (cols - 1))), () => {
-          const tg = targets[ci % Math.max(1, targets.length)];
-          if (tg) launch(c, pt, center(tg), .23, 1.35, {
-            target: tg,
-            onHit: () => {
-              const was = alive(tg);
-              lineDamage(c, tg, 0);
-              if (was) tg.stun = Math.max(tg.stun || 0, tg.boss ? .6 : 1.2);
-            }
-          });
-          const r = rng(c.seed * 31 + ci * 7);
-          for (let k = 0; k < ground; k++) schedule(k * .13, () => {
-            const gx = pt.x + (r() - .5) * 60;
-            launch(c, pt, {
-              x: gx,
-              y: 0
-            }, .3, 1.05, {
-              // v37.36: ground strikes leave an fx-decal dust decal
-              // (preview: projectile ground impact -> decal r26, 6s).
-              onHit: () => {
-                dustDecals.push({x: gx, y: 0, start: t, life: 6, r: 26});
-                if (dustDecals.length > 24) dustDecals.shift();
+      // Round 30/31 REWORK (Batch 7, §3 rewritten): X is a ZONE skill.
+      // The homing damage-dive volley is DELETED — it carried 100% of
+      // the old X's damage while the falling rain was power-0 (preview
+      // measure-r30). Now the falling bananas ARE the damage: strikes
+      // rain straight down shuffled columns across the full zone width,
+      // each column hitting EVERY mob it crosses (ground + platform
+      // rows). Per-strike power = the cast's carried budget / strikes,
+      // so the cast total is unchanged (cols x 138 in pack units); a
+      // lone target eats only its own column's strikes — the zone
+      // shape Jerome approved, not a funnel to "fix".
+      const falls = [0, 3, 3, 3, 3, 4, 4][T], // falls per column, tiers I..VII (I unused)
+        strikes = cols * falls,
+        // Dedicated per-cast seeded RNG: the slot shuffle must not
+        // perturb the shared PRNG stream.
+        slotRng = rng(c.seed * 131 + 7),
+        order = Array.from({
+          length: strikes
+        }, (_, k) => k);
+      for (let k = strikes - 1; k > 0; k--) {
+        const j = Math.floor(slotRng() * (k + 1));
+        [order[k], order[j]] = [order[j], order[k]];
+      }
+      const slotW = fieldW / strikes;
+      for (let k = 0; k < strikes; k++) {
+        const slot = order[k];
+        // Strikes span duration x0.52 -> x0.99; nothing spawns after.
+        schedule(c.dur * (.52 + .47 * (strikes === 1 ? 0 : k / (strikes - 1))), () => {
+          const sx = fieldX - fieldW / 2 + slotW * (slot + .5) + (slotRng() - .5) * slotW * .6;
+          launch(c, {
+            x: sx,
+            y: U
+          }, {
+            x: sx,
+            y: 0
+          }, Math.max(.05, (0 - U) / 1500), 1.05, {
+            // Straight fall at 1500px/s: from.x == to.x, so the shot's
+            // x never changes (the straight-fall invariant). The sweep
+            // tests the fall column: every live mob whose body crosses
+            // it is struck once by this banana, rows stacked included.
+            sweep: (a, x0, y0, x1, y1) => {
+              const hitSet = a.hitSet ??= new Set(),
+                r = 15 * c.sc,
+                segLo = Math.min(y0, y1),
+                segHi = Math.max(y0, y1);
+              for (const m of g.enemies) {
+                // Iterate g.enemies, not the sync-filtered mobs list:
+                // a mob this cast already landed on keeps eating the
+                // column's strikes as overkill labels after death (the
+                // repo's scheduled-lines invariant); a mob killed by
+                // anything else is skipped.
+                if (hitSet.has(m) || (!alive(m) && !c.cast.landed.has(m))) continue;
+                if (Math.abs(m.x - sx) > m.w / 2 + r) continue;
+                if (segHi < m.y - m.w * 1.02 || segLo > m.y) continue;
+                hitSet.add(m);
+                splitHit(c, m, 0, 1, 3, {
+                  frac: 1 / strikes,
+                  stun: .3
+                });
               }
-            });
+              return false;
+            },
+            // v37.36: ground strikes leave an fx-decal dust decal
+            // (preview: projectile ground impact -> decal r26, 6s).
+            onHit: () => {
+              dustDecals.push({
+                x: sx,
+                y: 0,
+                start: t,
+                life: 6,
+                r: 26
+              });
+              if (dustDecals.length > 24) dustDecals.shift();
+            }
           });
         });
       }
@@ -723,7 +793,12 @@ export function ahpenController(g) {
       c.life = 2.65;
       const zoneW = [560, 590, 640, 690, 740, 790, 840][T],
         cap = [2, 3, 4, 5, 6, 7, 9][T];
-      const fieldX = clamp(c.origin.x + c.dir * (zoneW / 2 - 10 + 30), zoneW / 2 + 36, W - 52 - zoneW / 2);
+      // Round 33 (Batch 7): the machine deploys 20% closer — centre
+      // offset (zoneW/2 + 20) x0.8 = 240/252/272/292/312/332/352 by
+      // tier; the whole zone shifts with it (widths/caps unchanged).
+      // Deliberate: at tier VII the rear edge sits 68px BEHIND the
+      // player, so a mob just behind him is captured.
+      const fieldX = clamp(c.origin.x + c.dir * (zoneW / 2 + 20) * .8, zoneW / 2 + 8, W - zoneW / 2 - 8);
       // v37.32 FIX B2: no vertical capture band — spec/preview test the
       // horizontal zone only; platform mobs arc into the drum via the
       // pull's y-lerp exactly like ground mobs.
@@ -744,8 +819,14 @@ export function ahpenController(g) {
       for (let k = 0; k < 3; k++) schedule(.87 + k * .17, () => {
         // 'done' inside the tick window means the captive died in the
         // drum — its remaining ticks still land as overkill labels.
-        for (const cp of captives) if (cp.state !== 'fly') lineDamage(c, cp.m, k);
-        if (boss) lineDamage(c, boss, k);
+        // Round 32 + 34: each tick lands as 2 stacked lines with the
+        // SOAP hit pulse (bubbles/suds/droplets) — never the burst kit.
+        for (const cp of captives) if (cp.state !== 'fly') splitHit(c, cp.m, k, 1, 2, {
+          soap: true
+        });
+        if (boss) splitHit(c, boss, k, 1, 2, {
+          soap: true
+        });
         washSuds(c);
       });
       say(names[i] + ' ' + roman[T]);
@@ -2776,7 +2857,7 @@ export function ahpenController(g) {
         ac.toss = .3;
         const hand = actorHand(f, ac),
           line = u.lobLine++ % Math.max(1, f.lines - 1);
-        launch(f, hand, center(tg), .48, 1.35, {target: tg, onHit: () => lineDamage(f, tg, line)});
+        launch(f, hand, center(tg), .48, 1.35, {target: tg, onHit: () => splitHit(f, tg, line, 1, 2)}); // round 32: D rain shots land as 2 stacked lines
       }
     }
     for (const it of u.items) {
@@ -2802,7 +2883,7 @@ export function ahpenController(g) {
         u.landed = true;
         g.hitStop = Math.max(g.hitStop || 0, .15); // D finale stop: set directly, outside the hit-stop governor (as in the preview)
         const blast = [125, 150, 175, 200][T - 3];
-        for (const m of mobs) if (Math.abs(m.x - u.fieldX) <= blast) lineDamage(f, m, f.lines - 1); // lineDamage skips washer-hidden mobs via alive()
+        for (const m of mobs) if (Math.abs(m.x - u.fieldX) <= blast) splitHit(f, m, f.lines - 1, 1, 5); // round 32: the finale blast lands as 5 stacked lines // lineDamage skips washer-hidden mobs via alive()
         if (scorches.length >= 24) scorches.shift();
         scorches.push({x: u.fieldX, y: gy, r: blast * .7, born: t, until: t + 6});
         impact(u.fieldX, gy - 10, f, 1.6);
@@ -2933,6 +3014,15 @@ export function ahpenController(g) {
   function summonStrike(m, mult, token) {
     g.strike(m, nativeSpell(S, 6).power * mult, 0, g.multiplier, false, {...g.attackStats}, token);
   }
+  // Round 32: the keyboard smack lands as 2 stacked lines (half now,
+  // the remainder at +0.055s) — total unchanged. Baygon ticks keep the
+  // single-line summonStrike (DoT ticks stay 1 line).
+  function smackHit(m, token) {
+    const total = nativeSpell(S, 6).power * .40,
+      stats = {...g.attackStats};
+    g.strike(m, total / 2, 0, g.multiplier, false, stats, token);
+    schedule(.055, () => g.strike(m, total - total / 2, 0, g.multiplier, false, stats, token));
+  }
   function sprayCone(j) {
     return {x: j.x + j.dir * JEROME_H * .36, y: j.groundY - JEROME_H * .60, dir: j.dir, len: 470, slope: .38, base: 20};
   }
@@ -3047,7 +3137,7 @@ export function ahpenController(g) {
         if (gap <= 92) { // planted in contact reach (125): the swing connects
           j.state = 'swing';
           j.stateT = 0;
-          summonStrike(m, .40, g.beginDamageCast());
+          smackHit(m, g.beginDamageCast());
           smackKeycaps(j, m);
           displaceMob(m, m.x + j.dir * 12); // small knockback (real displacement via the territory-safe helper)
           j.nextSmack = t + .8;
@@ -3184,7 +3274,51 @@ export function ahpenController(g) {
     return {x: g.x0 + w.mw * spec.fx, y: g.y0 + g.h * spec.fy, r: w.mw * spec.r, rim: false};
   }
   function washPart(f, part) {
-    if (f.wash.parts.length < 90) f.wash.parts.push(part);
+    if (f.wash.parts.length < 160) f.wash.parts.push(part);
+  }
+  // Round 34 (Batch 7): the wash tick's hit effect is a SOAP pulse at
+  // the hit point — 3 bubbles (fx-bubble1-4, float up and pop) + 2 foam
+  // suds (fx-suds) + 2 droplets (fx-drop, arcing down to land as
+  // fx-splash). fx-burst / fx-flash / fx-shard are FORBIDDEN on wash
+  // ticks; this replaces impact() for tick hits only (skin only —
+  // damage, lines, timing unchanged).
+  function soapPulse(c, x, y) {
+    if (!c.wash) return;
+    const r = rng(++serial);
+    for (let k = 0; k < 3; k++) washPart(c, {
+      kind: 'bubble',
+      x: x + (r() - .5) * 26,
+      y: y + (r() - .5) * 18,
+      vx: (r() - .5) * 18,
+      vy: -(26 + r() * 26),
+      age: 0,
+      life: .8 + r() * .5,
+      size: 6 + r() * 6,
+      spr: 1 + Math.floor(r() * 4),
+      seed: r() * 9
+    });
+    for (let k = 0; k < 2; k++) washPart(c, {
+      kind: 'suds',
+      x: x + (r() - .5) * 22,
+      y: y - 4 + (r() - .5) * 12,
+      vx: (r() - .5) * 22,
+      vy: -(20 + r() * 24),
+      age: 0,
+      life: .5 + r() * .3,
+      size: 9 + r() * 6,
+      seed: r() * 9
+    });
+    for (let k = 0; k < 2; k++) washPart(c, {
+      kind: 'drop',
+      x: x + (r() - .5) * 20,
+      y,
+      vx: (r() - .5) * 60,
+      vy: -(40 + r() * 60),
+      age: 0,
+      life: 2,
+      size: 4.5 + r() * 3,
+      seed: r() * 9
+    });
   }
   function washSuds(c) {
     if (!c.wash) return;
