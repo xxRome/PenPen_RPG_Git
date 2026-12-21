@@ -447,15 +447,22 @@ export class Adventure {
     if(advance(this,dt))return
     if(motion===true){this.kit.after(input);return}
     const p=this.player,dir=Number(!!input.right)-Number(!!input.left)
+    // Ah Pen pack §1 round 24 (movement exemption): during hit-stop the
+    // player's own locomotion — run x-integration and gravity/jump —
+    // integrates on REAL dt (this.realDt, set by app.js); everything
+    // else in the step (mobs, projectiles, skill/cooldown clocks,
+    // knockback, motion dashes) stays on the scaled dt. With no
+    // hit-stop active realDt === dt and nothing changes.
+    const rdt=this.realDt??dt
     if(!motion){
       if(dir&&!p.motion?.pengy){this.started=true;p.dir=dir}
       p.vx=dir*this.hero.speed*(this.kit?.running?1.15:1)
-      p.x=clamp(p.x+(p.motion?dash(this,dt):(p.vx+p.knock)*dt),36,this.zone.length-52)
+      p.x=clamp(p.x+(p.motion?dash(this,dt):p.vx*rdt+p.knock*dt),36,this.zone.length-52)
     }
     p.knock*=Math.exp(-10*dt)
     if(motion!=='hover'){
       const prev=p.y
-      p.vy+=1730*dt;p.y+=p.vy*dt
+      p.vy+=1730*rdt;p.y+=p.vy*rdt
       let floor=0
       for(const a of this.map.platforms){
         if(prev<=a.y&&p.x>a.x-5&&p.x<a.x+a.w+5)floor=Math.min(floor,a.y)

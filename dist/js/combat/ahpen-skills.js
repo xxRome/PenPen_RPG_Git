@@ -284,27 +284,42 @@ export function ahpenController(g) {
       x: x + d * 46,
       y: y - 52
     };
-  function eligible(i, s, origin = p, dir = p.dir) {
+  // Pack §1 aiming (rounds 25/27/28, settled by Jerome 2026-12-21): ONE
+  // shared trapezoid geometry drives Z/V eligibility, aim and hits. Near
+  // edge = the model height (72.3px) at the shot origin; far heights are
+  // the round-28 table (round-27 x 1.10); the rear box reaches 10px
+  // behind the model's back edge with a +-48px same-level band.
+  const TRAP_NEAR = 36.1,
+    TRAP_Z_FAR = [153.3, 158.0, 183.4, 188.3, 215.9, 221.7, 252.4],
+    TRAP_V_FAR = [0, 0, 127.1, 130.2, 138.7, 142.0, 154.4];
+  function trapHit(i, s, origin, dir, m) {
+    const T = tier(), // 0-based (kit convention): tables index [T]
+      // Shot origin: the muzzle; tier VII Z uses its own portal mouth
+      // (dir*60, -58) while V's VII portal is the shared muzzle (158, -72).
+      o = i === 0 && T === 6 ? {x: origin.x + dir * 60, y: origin.y - 58} : muzzle(origin.x, origin.y, dir),
+      range = s.range,
+      farHalf = (i === 0 ? TRAP_Z_FAR[T] : TRAP_V_FAR[T]) / 2,
+      c = center(m),
+      dx = (c.x - o.x) * dir,
+      dy = c.y - o.y,
+      rear = T === 6 ? (i === 2 ? 224 : 126) : 112; // rear reach from the shot origin (spec §1)
+    if (dx >= 0) return dx <= range + m.w / 2 && Math.abs(dy) <= TRAP_NEAR + Math.min(dx, range) * (farHalf - TRAP_NEAR) / range;
+    // Rear box: body-reach rule (centre within rear + half the mob's
+    // width), same-level band only — platform rows behind never qualify.
+    return dx >= -rear - m.w / 2 && Math.abs(dy) <= 48;
+  }
+  function eligible(i, s, origin = p, dir = p.dir, trap = false) {
     let list = mobs.filter(m => {
       let dx = (m.x - origin.x) * dir,
         dy = m.y - origin.y;
       // Pack Z geometry (also X's rain targeting at range 900): forward
       // with a ~10px rear bleed, distance measured to the mob's centre
       // against (origin.y - 52).
-      if (i === 0) return dx >= -10 && Math.hypot(m.x - origin.x, (m.y - m.w * .51) - (origin.y - 52)) <= s.range + m.w / 2;
-      if (i === 2) {
-        // Pack §5: V aims inside a narrow forward cone (half-angle by
-        // tier), 10px rear bleed, boss-priority sort below.
-        const cx = m.x - origin.x,
-          cy = (m.y - m.w * .51) - (origin.y - 52),
-          d = Math.hypot(cx, cy),
-          half = [2, 2, 2.2, 2.2, 2.5][tier() - 2] * Math.PI / 180;
-        return dx >= -10 && d <= s.range + m.w / 2 && Math.atan2(Math.abs(cy), dx) <= half + Math.atan2(m.w * .5, Math.max(60, d));
-      }
+      if (i === 0 && !trap) return dx >= -10 && Math.hypot(m.x - origin.x, (m.y - m.w * .51) - (origin.y - 52)) <= s.range + m.w / 2;
+      if (i === 0 || i === 2) return trapHit(i, s, origin, dir, m); // §1 trapezoid (Z opt-in via trap, V always)
       return Math.hypot(m.x - origin.x, dy) <= s.range + m.w / 2 && (i === 1 ? dx >= -28 && Math.abs(dy) <= Math.min(225, 70 + Math.max(0, dx) * .23) : true);
     });
     list.sort((a, b) => Math.hypot(a.x - origin.x, a.y - origin.y) - Math.hypot(b.x - origin.x, b.y - origin.y));
-    if (i === 2) list.sort((a, b) => Number(!!b.boss) - Number(!!a.boss));
     return list;
   }
   function snapshot(i, stage = 0) {
@@ -369,7 +384,10 @@ export function ahpenController(g) {
   }
   function pierce(c, a, x0, y0, x1, y1, limit, stopFirst) {
     if (c.hitSet.size >= limit) return false;
-    let list = (c.i === 7 ? c.targets : eligible(0, c, c.origin, c.dir)).filter(m => alive(m) && !c.hitSet.has(m)).map(m => ({
+    // §1 FIRST-CONTACT: hits are decided by the swept body test along the
+    // projectile's actual path — every live mob is a candidate (a mob
+    // that walked into the lane mid-flight is hit), nearest contact first.
+    let list = (c.i === 7 ? c.targets : mobs).filter(m => alive(m) && !c.hitSet.has(m)).map(m => ({
       m,
       u: segmentHit(x0, y0, x1, y1, m)
     })).filter(z => z.u !== null).sort((a, b) => a.u - b.u);
@@ -515,7 +533,7 @@ export function ahpenController(g) {
     if (i === 0) {
       let n = [1, 2, 5, 1][j],
         limit = [1, 2, 3, 5][j] + (c.gold ? 1 : 0),
-        group = eligible(i, c);
+        group = eligible(i, c, p, p.dir, true); // §1 trapezoid eligibility (Z)
       c.targets = group.slice(0, limit);
       c.life = c.dur + .75;
       const vii = tier() >= 6;
@@ -547,10 +565,15 @@ export function ahpenController(g) {
         schedule(launchAt - t + k * .025, () => {
           // Aim is re-evaluated at the release moment (pack §2); bananas
           // without an assigned target fan inside the cone.
-          const live = eligible(0, c).slice(0, limit),
+          const live = eligible(0, c, p, p.dir, true).slice(0, limit),
             aim = live[k % Math.max(1, live.length)];
           let end;
-          if (aim && (j === 0 || k < live.length)) {
+          if (aim && (center(aim).x - o.x) * c.dir < 0) {
+            // §1 rear box: the assigned target is behind the muzzle — the
+            // banana flies straight to it (point-blank rear shot); the
+            // sweep resolves it first, as the shooter's nearest target.
+            end = center(aim);
+          } else if (aim && (j === 0 || k < live.length)) {
             // Target-locked: stage 1 (non-gold) stops at its single
             // target; the other stages fly THROUGH the aim point to full
             // reach so the sweep can spend the stage's target cap along
@@ -617,12 +640,16 @@ export function ahpenController(g) {
       c.life = c.dur + .95; // cloud fully gone by dur + 0.95
       const fieldW = [0, 590, 640, 690, 740, 790, 840][T],
         fieldX = clamp(c.origin.x + c.dir * (fieldW / 2 - 10 + 30), fieldW / 2 + 36, W - 52 - fieldW / 2),
-        U = c.origin.y - 330 - scales[T] * 14,
+        // §3 round 26: the whole cloud column lowered 25% — one anchor U
+        // drives the bank draw, rain origins, flare and the hitbox top.
+        U = c.origin.y - (330 + scales[T] * 14) * .75,
         cols = [0, 4, 5, 6, 7, 8, 9][T],
         ground = [0, 3, 3, 3, 3, 4, 4][T],
+        // The rain zone's top edge IS the cloud underside: mobs above U
+        // (high platform rows) are outside the zone and never dive-targeted.
         targets = eligible(0, {
           range: 900
-        }).slice(0, 6),
+        }).filter(m => center(m).y >= U).slice(0, 6),
         img = SPR['cloud' + (T + 1)];
       c.targets = targets;
       c.cloud = {
@@ -777,9 +804,8 @@ export function ahpenController(g) {
     // Pack §5: open-ended hold-stream (no fixed volley). Range by tier;
     // interval = innate 0.045s / attack speed (A's x1.25 included).
     c.range = [620, 660, 700, 740, 780][c.tier - 2];
-    c.bossBonus = 1; // boss-priority aim only — no boss damage bonus
     c.interval = .045 * (skill(2).recovery / skill(2).baseInterval) / (wind() ? 1.25 : 1);
-    c.targets = eligible(2, c).slice(0, 1); // the opening shot's lock; aim is re-evaluated per shot after that
+    c.targets = eligible(2, c).slice(0, 1); // the opening shot's aim; re-evaluated per shot (§1 first-contact — boss-priority removed)
     c.life = c.dur + .35;
     channel = {
       c,
@@ -800,12 +826,34 @@ export function ahpenController(g) {
     fireChannel();
     return true;
   }
+  // §1 FIRST-CONTACT for the V stream: the shot flies to its frozen
+  // endpoint and the swept body test along its path decides the hit —
+  // the first mob touched absorbs the shot (cap 1, no pierce). A lane
+  // mob in front of a boss is hit; the boss behind it is not.
+  function vContact(c, x0, y0, x1, y1, line) {
+    let best = null,
+      bu = Infinity;
+    for (const m of mobs) {
+      if (!alive(m)) continue;
+      const u = segmentHit(x0, y0, x1, y1, m);
+      if (u !== null && u < bu) {
+        bu = u;
+        best = m;
+      }
+    }
+    if (!best) return false;
+    c.targets = [best]; // contact FX anchor follows the mob actually hit
+    lineDamage(c, best, line);
+    return true;
+  }
   function fireChannel() {
     if (!channel) return;
     let ch = channel,
       c = ch.c,
       i = ch.index++;
-    // Aim is re-evaluated per shot: boss first, then nearest in the cone.
+    // Aim re-evaluated per shot: the NEAREST eligible target in the §1
+    // trapezoid (rear box included), frozen at release — no centre-lock
+    // tracking in flight, no boss-priority.
     let m = eligible(2, c)[0] || null,
       dir = m ? Math.sign(m.x - p.x) || p.dir : p.dir,
       o = muzzle(p.x, p.y, dir),
@@ -814,10 +862,7 @@ export function ahpenController(g) {
         y: o.y
       };
     launch(c, o, z, clamp(Math.hypot(z.x - o.x, z.y - o.y) / 2400, .07, .36), 1.35, {
-      target: m,
-      onHit: () => {
-        if (m) lineDamage(c, m, i % c.lines);
-      }
+      sweep: (a, x0, y0, x1, y1) => vContact(c, x0, y0, x1, y1, i % c.lines)
     });
     ch.next += c.interval;
     if (ch.next < t - c.interval) ch.next = t; // lag resync: never burst-fire to catch up
@@ -1011,7 +1056,13 @@ export function ahpenController(g) {
     sync();
     let m = move;
     if (!m) return false;
-    let u = clamp((t - m.start) / m.dur, 0, 1),
+    // §1 round 24 movement exemption: the dash profile clock, its
+    // displacement and its vertical physics run on REAL time during
+    // hit-stop (g.realDt, set by app.js); the world (kit t, skill
+    // clocks, the mini-emitter below) stays on the scaled clock.
+    const rdt = g.realDt ?? dt;
+    m.age = (m.age || 0) + rdt;
+    let u = clamp(m.age / m.dur, 0, 1),
       oldX = p.x,
       oldY = p.y;
     // Pack §4 (preview round-16 fix): the dash phase is a FIXED position
@@ -1026,12 +1077,12 @@ export function ahpenController(g) {
       // After the dash phase, held input walks him until landing.
       const walk = (input.right ? 1 : 0) - (input.left ? 1 : 0);
       if (walk) {
-        p.x = sweep(g, walk * 240 * dt).x;
+        p.x = sweep(g, walk * 240 * rdt).x;
         p.dir = walk;
       }
     }
     p.vx = 0;
-    gravity(dt);
+    gravity(rdt);
     if (p.vy > 0 && p.y > G - 24 && !p.ground) {
       p.vy = Math.min(p.vy, 180 + Math.max(0, G - p.y) * 8);
     }
@@ -1203,6 +1254,11 @@ export function ahpenController(g) {
     ctx.globalAlpha *= alpha;
     ctx.translate(x, y);
     ctx.rotate(a);
+    // §1 round 24: a heading banana flying left (past +-90deg) renders
+    // upside-down under pure rotation — flip Y after the rotate so it is
+    // mirrored right-side-up. Tumbling draws (orbit bananas) opt out via
+    // glow=false AND are not heading projectiles; shots always flip.
+    if (glow && Math.cos(a) < 0) ctx.scale(1, -1);
     ctx.drawImage(bananaSprite, -size * .95, -size * bananaSprite.naturalHeight / bananaSprite.naturalWidth / 2, size, size * bananaSprite.naturalHeight / bananaSprite.naturalWidth);
     ctx.restore();
   }

@@ -25,7 +25,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v37.38' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v37.39' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -771,6 +771,7 @@ function tick(now){
     g.realTime=(g.realTime||0)+dt // v37.24: governor clock — the same real dt that ticks hit-stop down
     const hs=g.hitStop>0;if(hs)g.hitStop=Math.max(0,g.hitStop-dt)
     const sdt=dt*(hs?.07:1),frames=Math.ceil(sdt*120)
+    g.realDt=dt/Math.max(1,frames) // Ah Pen pack §1 round 24: per-substep REAL dt — player locomotion integrates on this during hit-stop; the world steps on sdt
     for(let i=0;i<frames&&!mapLoading;i++)g.step(sdt/frames,held)
     if(!mapLoading){view.frame(g,dt);ui(false,now)}
   }

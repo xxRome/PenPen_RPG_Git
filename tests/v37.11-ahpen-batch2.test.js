@@ -42,13 +42,13 @@ test('V: hold-stream fires at the 0.045s innate interval and stops the frame V i
   assert.ok(hits2.length <= 3, `0.10s tap fired ${hits2.length}`) // pack: a short tap fires <= ~3
 })
 
-test('V: boss-priority aim, cone exclusion, tier-VII portal origin, no movement lock', () => {
+test('V: first-contact aim (v37.39 §1 port — boss-priority superseded), rear-box limit, tier-VII portal origin, no movement lock', () => {
   const g = arena(150, 1, [{dx: 200}, {dx: 420, boss: true}])
   const hits = countStrikes(g)
   g.special(1)
   step(g, .5, {barrage: true})
-  assert.ok(hits.length > 3 && hits.every(m => m.boss), 'every shot chose the boss over the nearer mob')
-  const g2 = arena(150, 1, [{dx: -160}]) // behind: outside the cone + rear bleed
+  assert.ok(hits.length > 3 && hits.every(m => !m.boss), 'first-contact: the lane mob absorbs every shot; the boss behind it is never hit')
+  const g2 = arena(150, 1, [{dx: -160}]) // behind, beyond the tier-VII rear box (centre 318px behind the portal mouth > 224 + w/2)
   const hits2 = countStrikes(g2)
   g2.special(1)
   step(g2, .5, {barrage: true})

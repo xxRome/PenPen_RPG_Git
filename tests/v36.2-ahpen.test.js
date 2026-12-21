@@ -29,11 +29,16 @@ test('Golden Fang tiers, shared caps, damage and reset in both directions',()=>{
  }
 })
 test('Solar Piercer commits MP once and preserves only launched shots on release',()=>{
+ // v37.39 §1 port: no target-lock — the opening shot's aim is frozen at
+ // release and first-contact decides the hit (boss-priority superseded).
  const g=arena();g.enemies[2].boss=true
- g.special(1);assert.equal(g.s.mp,991);assert.equal(g.kit.shots[0].target,g.enemies[2])
+ g.special(1);assert.equal(g.s.mp,991);assert.equal(g.kit.shots[0].target,null)
  g.kit.release();advance(g,1)
  assert.equal(g.effects.filter(f=>f.kind==='damage').length,0)
- assert.ok(g.enemies[2].hp<1e12);assert.equal(g.enemies[0].hp,1e12)
+ // First contact from the tier-VII portal mouth: enemies[1]'s body
+ // overlaps the spawn point, so it absorbs the shot — enemies[0] (the
+ // aim target, behind it) and the boss are both untouched.
+ assert.ok(g.enemies[1].hp<1e12);assert.equal(g.enemies[0].hp,1e12);assert.equal(g.enemies[2].hp,1e12)
  g.s.mp=8;g.special(1);assert.equal(g.s.mp,8);assert.equal(g.kit.shots.length,0)
 })
 test('Kujikuji movement, Quiver snapshots and class cleanup',()=>{
