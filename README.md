@@ -1,3 +1,7 @@
+# PenPen RPG v38.15 — Dynamic rows, spawns rematched to platforms
+
+Combat map rows no longer line up in columns: alternate tiers are staggered a few percent of the map length and the widest bars (62%+) split into two with a gap, in the MapleStory style. Mob spawns are rematched to the new geometry — patrol lanes derive from the platforms, so every mob walks the platform it stands on — while per-map populations, thinned counts on the four density maps, elite counts and chest placement are all unchanged (guard baselines regenerated for the 39 combat maps under dated authorization in the guard tests; existing saves see at most a one-cycle respawn-timer shuffle). The v38.14 safe platforms are untouched and remain spawn-free.
+
 # PenPen RPG v38.14 — Safe platforms + inactive portal removal
 
 Every combat map gains spawn-free safe platforms, MapleStory-style: a low perch and a high sanctuary on unsized maps, and gap ledges on existing tiers for the sized pilot/sector maps whose geometry contracts are pinned — 104 new platforms across 39 maps, with not a single existing spawn, elite slot, chest or coin count moved. The eight decorative transfer gates that only ever said "Coming later" (Newton and Bugis at Little India, Somerset and City Hall at Dhoby Ghaut, Telok Ayer and Fort Canning at Chinatown, Tiong Bahru and Tanjong Pagar at Outram Park) are removed, and the guide's "Coming later" section goes with them. Layout and density guard hashes were regenerated for the changed maps under dated authorization comments in the guard tests.

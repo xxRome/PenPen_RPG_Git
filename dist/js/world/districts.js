@@ -92,6 +92,26 @@ export function district(z){
     // other row patterns and terrain style distinct.
     while(rows.length<z.platformLevels)rows.push([30,70])
   }
+  if(!town){
+    // v38.15 dynamic rows (Jerome approved the spawn rematch): stagger
+    // alternate tiers and split the widest bars so combat layouts stop
+    // lining up in columns. Spawns are derived from these rows by
+    // fillLanes below, so patrols match the new geometry; per-map
+    // population totals are formula-fixed and unchanged. Work on copies,
+    // never the shared pattern/record arrays.
+    rows=rows.map((row,level)=>{
+      const off=level%2?4:-2,out=[]
+      for(let j=0;j<row.length;j+=2){
+        let s=row[j]+off,e=row[j+1]+off
+        if(s<1){e+=1-s;s=1}
+        if(e>99){s-=e-99;e=99}
+        const w=e-s
+        if(w>=62){const gap=w>=75?7:6,half=(w-gap)/2;out.push(s,Math.round(s+half),Math.round(s+half)+gap,e)}
+        else out.push(s,e)
+      }
+      return out
+    })
+  }
   for(const [level,row] of rows.entries()){
     for(let j=0;j<row.length;j+=2){
       const flip=!town&&length%2===1
