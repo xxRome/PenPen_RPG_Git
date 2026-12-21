@@ -726,7 +726,7 @@ export function ahpenController(g) {
       const T = tier();
       c.dur = 3.25;
       c.life = 6.2;
-      lock = t + Math.max(recovery(i), 1.45); // repo clock contract (p.attack == spell recovery, floored at 1.45 for slot 5) — the pack's 0.5s plant is superseded by it, as with X/B in v37.10/v37.11; X/V/B stay blocked for the whole ulti via the cast() gate
+      lock = t + .5; // v37.37: Jerome's call (2026-12-21) — D uses the pack's 0.5s plant, not the repo clock's 1.45s floor; X/V/B stay blocked for the whole ulti via the cast() gate regardless
       c.fieldX = clamp(c.origin.x + c.dir * 120, 280, W - 280);
       c.targets = [];
       // The finale line carries the pack's 260 vs rain-156 ratio (x5/3).
