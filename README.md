@@ -1,3 +1,7 @@
+# PenPen RPG v38.08 — Ah Pen's ulti finale anchored to him
+
+Bedroom Barrage's finale meteor no longer falls from a fixed world height. The old start point sat below the landing point whenever Ah Pen cast from a platform, so the giant banana travelled upwards to reach the field; the fall is now anchored to his ground line (660px above it) and always drops onto the field, from any height. A regression test samples the fall from the ground and from two platform heights and asserts it never rises.
+
 # PenPen RPG v38.07 — No long-press menu or text selection on touch devices
 
 Press-and-hold on tablet/mobile no longer summons the right-click/context menu anywhere in the game (the block previously covered only the play screen; it is now document-wide, including menus and overlays), and iOS's long-press callout is disabled via -webkit-touch-callout. Text selection was already off globally and stays off, with the buy-quantity and gear-search inputs keeping their deliberate text-editing exception.

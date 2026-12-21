@@ -2689,6 +2689,7 @@ export function ahpenController(g) {
     [['banana', .38], ['avo', .17], ['pillow', .11], ['slipper', .11], ['mug', .09], ['clock', .07], ['duck', .07]]
   ];
   const DITEMW = {avo: 27, pillow: 42, slipper: 36, mug: 27, clock: 31, duck: 31}; // draw widths; banana uses 42 + SCALES x 13
+  const FINALE_DROP = 660; // v38.08: the finale meteor falls this far above the field's ground line
   const DFAM = {ahpen: 0, penah: 1, kuji: 2, scoop: 3};
   function dPickItem(T, rand) {
     const row = DPOOL[T - 3];
@@ -2785,13 +2786,17 @@ export function ahpenController(g) {
       } else it.landT += dt;
     }
     u.items = u.items.filter(it => !it.landed || it.landT < .8); // settle 0.8s as ground decals, then swept
-    if (age >= 2.5 && !u.finale) u.finale = {t: 0, y: -140};
+    // v38.08: the meteor's fall is anchored to Ah Pen's ground line (gy),
+    // not a fixed world height — the old fixed -140 start sat BELOW the
+    // landing point whenever he cast from a platform (gy < -140), so the
+    // finale banana "fell" upwards to reach the field.
+    if (age >= 2.5 && !u.finale) u.finale = {t: 0, y: gy - FINALE_DROP, y0: gy - FINALE_DROP};
     if (u.finale && !u.landed) {
       u.finale.t += dt;
       const fu = clamp(u.finale.t / .72, 0, 1),
         fin = [185, 230, 275, 320][T - 3],
         fh = fin * bananaSprite.naturalHeight / Math.max(1, bananaSprite.naturalWidth);
-      u.finale.y = mix(-140, gy - fh / 2 + 8, fu * fu); // q^2 ease-in; lands 3.22s
+      u.finale.y = mix(u.finale.y0, gy - fh / 2 + 8, fu * fu); // q^2 ease-in; lands 3.22s
       u.finale.w = fin;
       if (fu >= 1) {
         u.landed = true;
