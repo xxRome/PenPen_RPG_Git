@@ -620,7 +620,7 @@ export function pinkypenController(g){
     spawnDust(p.x+dir*30,p.y-130,12,150,1) // gathering sparkle as the skyline set assembles
     const objs=set.map((obj,i)=>mk(obj,i))
     objs.push(mk('hdb',set.length,true))
-    dState={t:0,objs,origin:p.x,nearest:dir>0?objs[0]:objs[set.length-1],cx,dir,tr,f:spdF(5),finaleLaunched:false,lastImpact:-9,chunks:[],rubbleSettledAt:0,percent:h.percent,ctx:newCtx()}
+    dState={t:0,objs,origin:p.x,groundY:p.y,nearest:dir>0?objs[0]:objs[set.length-1],cx,dir,tr,f:spdF(5),finaleLaunched:false,lastImpact:-9,chunks:[],rubbleSettledAt:0,percent:h.percent,ctx:newCtx()}
     return true
   }
   function ultiImpact(pr){
@@ -960,13 +960,16 @@ export function pinkypenController(g){
       if(!dState)return
       const img=imgReady('skyline')
       c.save()
-      if(img&&view){const bw=view.width,bh=bw*imgAspect('skyline')
-        c.globalAlpha=.85; c.drawImage(img,view.left,view.top+view.height*.34,bw,bh)}
+      // v38.11: anchored to the cast point (dState.cx, dState.groundY) —
+      // the skyline and its grid used to be glued to the viewport.
+      const bw=1600,bx=dState.cx-bw/2,gy=dState.groundY
+      if(img){const bh=bw*imgAspect('skyline')
+        c.globalAlpha=.85; c.drawImage(img,bx,gy-bh,bw,bh)}
       c.globalAlpha=.07; c.strokeStyle='rgba('+LAV+',1)'; c.lineWidth=1
-      if(view)for(let i=0;i<9;i++){const gx=view.left+i*view.width/8
-        c.beginPath(); c.moveTo(gx,view.top); c.lineTo(gx,view.top+view.height*.3); c.stroke()
-        const gy=view.top+i*view.height*.3/8
-        c.beginPath(); c.moveTo(view.left,gy); c.lineTo(view.left+view.width,gy); c.stroke()}
+      for(let i=0;i<9;i++){const gx=bx+i*bw/8
+        c.beginPath(); c.moveTo(gx,gy-560); c.lineTo(gx,gy-260); c.stroke()
+        const gy2=gy-560+i*300/8
+        c.beginPath(); c.moveTo(bx,gy2); c.lineTo(bx+bw,gy2); c.stroke()}
       c.restore()
     },
     pose(c){if(vSess){c.translate(0,-15);return true}return false},

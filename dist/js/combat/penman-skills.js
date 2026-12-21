@@ -118,7 +118,7 @@ function dreamScene(t,k){
  if(im.complete&&im.naturalWidth&&cloudArt.every(a=>a.complete&&a.naturalWidth))cinematicCache.set(key,can);return can;
 }
 function paintDreamRealm(c,f,age,time,view){
- const t=f.realm,k=f.k,scale=Math.min(1,view.width/[800,1010,1190,1348][t],view.height/[450,510,565,620][t]),w=[800,1010,1190,1348][t]*scale,h=[450,510,565,620][t]*scale,x=clamp(f.x,view.left+w/2,view.left+view.width-w/2),base=clamp(f.foot,view.top+h,view.top+view.height),top=base-h,form=E(age/.38),out=1-U((age-f.finalAt-.16)/.85),a=form*out;
+ const t=f.realm,k=f.k,scale=Math.min(1,view.width/[800,1010,1190,1348][t],view.height/[450,510,565,620][t]),w=[800,1010,1190,1348][t]*scale,h=[450,510,565,620][t]*scale,x=f.x,base=f.foot,top=base-h,form=E(age/.38),out=1-U((age-f.finalAt-.16)/.85),a=form*out; // v38.11: anchored to the cast point (f.x, f.foot) — the old view clamps made the realm slide along the screen edge when the camera moved
  if(age<0||a<=0)return;
  scope(c,()=>{c.globalAlpha=a*.96;c.drawImage(dreamScene(t,k),x-w/2,top,w,h)});
  // Fine animated dust and softly shifting shafts: scenery stays behind combat.

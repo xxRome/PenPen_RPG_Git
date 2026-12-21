@@ -3648,11 +3648,13 @@ export function ahpenController(g) {
       c.translate(v.left, v.top);
       // Pack §9: while D is active the bedroom photo is the backdrop —
       // drawn 1:1 (1280x720) centred on fieldX with its bed line (y=452
-      // in backdrop space) on the world ground line. It appears and
+      // in backdrop space) on the ULTI's ground line (v38.11: anchored to
+      // where Ah Pen cast it — ult.groundY — not the world ground line,
+      // so from a platform the room sits at his level). It appears and
       // leaves with the ulti; no fade.
       let ult = fx.filter(f => f.i === 6).at(-1);
       if (ult && sprReady(SPR.bedroom)) {
-        ctx.drawImage(SPR.bedroom, ult.fieldX - 640 - v.left, -v.top - 452, 1280, 720);
+        ctx.drawImage(SPR.bedroom, ult.fieldX - 640 - v.left, ult.ulti.groundY - 452 - v.top, 1280, 720);
       }
       c.restore();
     },

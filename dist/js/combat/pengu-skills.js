@@ -1,7 +1,7 @@
 import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 import { nativeSpell } from '../progression/progression.js';
 import { mobility } from '../progression/classes.js';
-import { sweep, land, scene as viewportScene } from './skill-motion.js';
+import { sweep, land } from './skill-motion.js';
 const Image = globalThis.Image ?? class {};
 import { clamp } from '../core/data.js';
 import { displaceMob } from './mob-movement.js';
@@ -1648,7 +1648,16 @@ export function penguController(g) {
       top = v.top;
       W = 1348;
       H = 758;
-      viewportScene(c, v, drawScene);
+      // v38.11: the scenery plate is anchored to the cast point — a
+      // 1348x758 world box centred on (f.x, f.y - 260) — instead of
+      // filling the viewport wherever the camera goes.
+      const f = fx.findLast(x => x.i === 6);
+      if (f) {
+        c.save();
+        c.translate(f.x - W / 2, f.y - 260 - H / 2);
+        drawScene();
+        c.restore();
+      }
       W = v.width;
       H = v.height;
     },

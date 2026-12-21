@@ -2,7 +2,7 @@ import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 import { nativeSpell, values } from '../progression/progression.js';
 import { tierOf } from '../progression/tiers.js';
 import { mobility } from '../progression/classes.js';
-import { sweep, land, scene as viewportScene } from './skill-motion.js';
+import { sweep, land } from './skill-motion.js';
 const Image = globalThis.Image ?? class {};
 
 // Ported from the approved Ribbon Dancer arena. Native enemy objects own
@@ -1403,10 +1403,23 @@ export function pendyController(g) {
       petals(c, tx, ty, r * 1.55, r * 1.15, impact, fade * .85, 35 + k * 6, f.id + 400, true);
     }
   }
+  // v38.11: the D garden scene is anchored to the cast point — a
+  // 1348x758 world box centred on (f.x, f.foot - 260) — instead of
+  // filling the viewport wherever the camera goes.
+  const SCENE_W = 1348,
+    SCENE_H = 758;
+  const sceneOrigin = f => ({x: f.x - SCENE_W / 2, y: f.foot - 260 - SCENE_H / 2});
+  function castScene(c, f, draw) {
+    const o = sceneOrigin(f);
+    c.save();
+    c.translate(o.x, o.y);
+    draw();
+    c.restore();
+  }
   function eternalSakura(c, f, age, a, back) {
     // Keep blooms circular in portrait. Only the garden plate uses aspect-fill.
-    const W = back ? 1348 : view.width,
-      H = back ? 758 : view.height;
+    const W = SCENE_W,
+      H = SCENE_H;
     const k = f.tier,
       p = U(age / f.lock),
       tail = Math.max(0, age - f.lock),
@@ -1476,8 +1489,9 @@ export function pendyController(g) {
       if (q < .42) {
         for (const target of f.targets) {
           if (!isAlive(target.m)) continue;
-          const xx = target.m.x - view.left,
-            yy = cy(target.m) - view.top;
+          const so = sceneOrigin(f),
+            xx = target.m.x - so.x,
+            yy = cy(target.m) - so.y;
           sakuraCrest(c, xx, yy, (55 + k * 9) * (.55 + E(q / .25)), rot, a * (1 - U(q / .42)) * .67, k);
           snapBurst(c, xx, yy, 75 + k * 10, q, k, id + target.m.id, a * .55);
         }
@@ -2003,15 +2017,12 @@ export function pendyController(g) {
     release: endTempest,
     background(c, v) {
       view = v;
-      for (const f of state.effects) if (f.k === 'D') viewportScene(c, v, () => effect(c, f, true));
+      for (const f of state.effects) if (f.k === 'D') castScene(c, f, () => effect(c, f, true));
     },
     paint(c, back) {
       scope(c, () => {
         for (const f of state.effects) {
-          if (f.k !== 'D') effect(c, f, back);else if (!back) scope(c, () => {
-            c.translate(view.left, view.top);
-            effect(c, f);
-          });
+          if (f.k !== 'D') effect(c, f, back);else if (!back) castScene(c, f, () => effect(c, f));
         }
         paintTempest(c, back);
         playerBuff(c, back);

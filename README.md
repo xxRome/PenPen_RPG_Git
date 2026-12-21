@@ -1,3 +1,7 @@
+# PenPen RPG v38.11 — Skill backgrounds anchored to the cast point
+
+Every skill backdrop now stays where it was cast instead of following the camera or sitting at a fixed world spot: Ah Pen's bedroom backdrop rests its bed line on the ulti's own ground line (platform casts included), Pinkypen's Cityfall skyline and grid stand on her cast field, Pengy's venue band centres on the tower's cast point, Penman's dream realm no longer slides along the screen edge, and Pendy's sakura garden and Pengu's scenery plate render as world boxes centred on the cast point. Kujipen's Event Horizon and Starfall backdrops were already cast-anchored and are unchanged.
+
 # PenPen RPG v38.10 — Universal loadouts for all PenPens
 
 All equipment slots are now shared like the weapon: equip a jacket, belt, gloves — anything — once, and every PenPen wears it; replace it and the old piece leaves every kit at once (which also settles the stale "Equipped" marks from v38.09 for good). On load, your selected PenPen's kit becomes the shared kit for the whole family; other pieces stay in the shared inventory with their enhancements intact. Buttons and labels now say "Equip for all" / "All PenPens" everywhere.

@@ -2098,8 +2098,10 @@ export function pengyController(g) {
          bands (venue4-7) ONLY — the old palace/scenery fallbacks were
          removed deliberately; if a band fails to decode, the band area
          is a flat dark fill, never another asset. */
+      // v38.11: the band is anchored to the cast point (fx.cx), not
+      // centred on the viewport — the tower already stands on fx.cx.
       const bw = viewport.width * .94,
-        bx = viewport.left + (viewport.width - bw) / 2,
+        bx = fx.cx - bw / 2,
         by = GROUND - 388,
         bh = 430;
       ctx.save();
