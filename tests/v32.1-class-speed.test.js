@@ -42,9 +42,9 @@ test('nine distinct class clocks govern seven casts at base, gear haste and cap'
 test('historical budgets match at unchanged tier anchors',()=>{
  const g=fresh(),old=JSON.parse(readFileSync(new URL('../docs/SKILL_BASELINE_v34.1.json',import.meta.url)))
  for(const {id,level,slot,spell:previous} of old){
-  if(([3,4].includes(slot)&&level>=50&&level<80)|| (level>=30&&level<50||level>=60&&level<100)||id===7||id<2||id===2&&[0,1,2,5].includes(slot))continue
+  if(([3,4].includes(slot)&&level>=50&&level<80)|| (level>=30&&level<50||level>=60&&level<100)||id===7||id<2||id===4||id===2&&[0,1,2,5].includes(slot))continue // id4 (v38.17): Penman's budgets flow from the pack ladders through the shipped hierarchy normalizer — the v34.1 baseline predates the rework; per-cast totals are asserted by v35.2/v38.17 instead
   const h=([5,6].includes(id)?nativeSpell:spell)({...g.s,id,level,boosts:[0,0]},slot)
-  for(const key of ['power','lines','targets','baseInterval','recovery','cooldown','delay','tick','weightSum','duration'])if(previous[key]!==undefined&&!(id===4&&(slot===2&&key==='cooldown'||slot===5&&['baseInterval','recovery','delay','tick'].includes(key))))close(h[key],previous[key])
+  for(const key of ['power','lines','targets','baseInterval','recovery','cooldown','delay','tick','weightSum','duration'])if(previous[key]!==undefined&&!(id===4&&(slot===2&&['cooldown','lines'].includes(key)||slot===5&&['baseInterval','recovery','delay','tick','lines'].includes(key))))close(h[key],previous[key]) // id4 lines (v38.17): B waves / D lines are pack-ladder values now
   assert.deepEqual(h.weights,previous.weights)
  }
 })

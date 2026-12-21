@@ -2,7 +2,7 @@ import {arsenal} from './penah.js'
 import {revisedSkill} from '../combat/revised-config.js'
 import {pinkypenSkill} from '../combat/pinkypen-config.js'
 import {pengySkill,stageCount as pengyStages,Z_STEPS} from '../combat/pengy-config.js'
-import {nameOf as dreamName,comboFactors,dreamNotes} from '../combat/penman-config.js'
+import {nameOf as dreamName,comboFactors,dreamNotes,PENMAN_B_WAVES,PENMAN_D_LINES,PENMAN_BUFF_DURATION} from '../combat/penman-config.js'
 import {SCOOP_SKILLS,acousticTier,acousticName,acousticBasicSteps} from '../combat/scoopen-config.js'
 import {areaTier,areaWeights,areaTimes,PURSUIT_TIERS,pursuitTier,pursuitDuration,chaosTier,LOCKS,POWER,SPACING,ROMAN} from '../combat/kujipen-special-config.js'
 import {compact} from '../core/numbers.js'
@@ -339,6 +339,9 @@ function rawNativeSpell(s,slot){
     const value=move.base+move.step*step,duration=Math.round((12+Math.min(step,2)*2)*(1+bonus)*10)/10
     const cooldown=Math.round([0,0,0,24,28][slot]*(1-stats.cdr/100)*100)/100
     return {...info,...(id===3&&slot===3&&r?{name:'Presto '+['I','II','III'][step]}:{}),value,duration,cooldown,delay:recovery*.30,note:'+'+value+'% '+buffLabels[move.stat]+' for '+compact(duration)+'s.'+(id===3&&slot===3?' Doubles the total pre-buff speed multiplier, capped at +300%.':'')+(['regen','mana'].includes(move.stat)?' Recovery is applied every 3s.':'')+(id===4&&slot===3?' Also restores '+(value/2)+'% max MP per second; excess HP healing feeds Rested.':''),range:148,lines:1,targets:0,power:0,
+    // v38.17 (Penman pack §1.1): A/S durations follow the tier ladder
+    // (12/14/16/18/20 s at tiers III-VII), not the SP-rank ladder.
+    ...(id===4&&(slot===3||slot===4)?{duration:Math.round((PENMAN_BUFF_DURATION[tierOf(s.level)-1]||12)*(1+bonus)*10)/10}:{}),
     // v37.12 (Ah Pen pack §7/§8): A summons Jerome (30s, CD 35); S is the
     // gold empowerment (30s, CD 40). Pack base values, still scaled by
     // the repo's SP duration bonus and CDR like every other buff.
@@ -379,8 +382,12 @@ function rawNativeSpell(s,slot){
   }
   if(id===4){
     const factors=comboFactors(s.level,slot),cd=slot===2?Math.max(3,recovery):cooldown;
-    const result={...info,lines,targets,range,power:budget,percent:budget/lines,weights,weightSum,cooldown:cd,tick,delay};
-    if(slot===5)return {...result,recovery:1.62,baseInterval:1.62,delay:.65,tick:.94/Math.max(1,lines-1)};
+    // v38.17 (Penman pack §1.1/§6/§9): B is waves (2-6 by tier, not a
+    // combo); D's line count follows the tier ladder (4/6/8/10).
+    const penTier=tierOf(s.level);
+    const penLines=slot===2?(PENMAN_B_WAVES[penTier-1]||lines):slot===5?(PENMAN_D_LINES[penTier]??lines):lines;
+    const result={...info,lines:penLines,targets,range,power:budget,percent:budget/Math.max(1,penLines),weights,weightSum,cooldown:cd,tick,delay};
+    if(slot===5)return {...result,recovery:1.62,baseInterval:1.62,delay:.65,tick:.94/Math.max(1,result.lines-1)};
     if(factors){const comboSteps=factors.map((factor,i)=>{const n=basic?Math.min(12,lines+i):lines;return {step:i+1,lines:n,targets,range,percent:budget*factor/n,...(!basic?{minPercent:budget*factor*Math.min(...weights)/weightSum,maxPercent:budget*factor*Math.max(...weights)/weightSum}:{}),baseDelay:baseInterval*factor,recovery:recovery*factor,delay:delay*factor,tick:tick*factor}});return {...result,combo:{steps:factors.length,range},comboSteps}}
     return result;
   }

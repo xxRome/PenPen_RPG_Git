@@ -1,3 +1,7 @@
+# PenPen RPG v38.17 — Penman rework Batch 1: Rev 3 ladders, pack assets, cone helper
+
+Penman's rework lands in batches. Batch 1 is the cross-cutting foundation: the Rev 3 step ladders (Z chains now run 2–7 steps, X 2–6, V 3–7 as prefix chains of the Tier-VII sequence; Dreamfall's falls follow the wave ladder 2–6 and Eternal Slumber's lines the 4/6/8/10 ladder; Restorative Dreams and Dream Sanctuary durations follow the tier ladder 12–20 s), the combo window on real elapsed time so hit-stop can no longer stretch a chain, all 42 pack artwork files placed and hash-verified against the pack manifest (protected sprites verified byte-exact, untouched), and the shared ±4° cone helper that Z's eligibility, aim and overlay will all consume. B's held-recast routing was verified end-to-end in the controls layer — no change needed.
+
 # PenPen RPG v38.16 — Ah Pen: X zone rework, stacked lines, washer parity
 
 Ah Pen's X is a true zone skill now: the homing dive volley (which secretly carried all of X's damage while the rain did nothing) is deleted, and the falling bananas themselves strike — straight down shuffled columns across the whole zone, hitting every mob in the column, ground and platform rows alike, with a short 0.3s strike stun. Every Ah Pen hit lands as stacked damage lines (Z 2/3, X 3, washer tick 2, D rain 2, D finale 5, smack 2, recoil 2; V exempt) with totals exactly unchanged. The washing machine deploys 20% closer, and its wash ticks now hit with a soap pulse — bubbles, suds and droplets instead of explosion plates.

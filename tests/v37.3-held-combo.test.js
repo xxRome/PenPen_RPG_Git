@@ -49,9 +49,9 @@ test('held X advances the combo chain instead of repeating step 1', () => {
   // Pengu X: full 4-step chain cycles and wraps.
   const pengu = hold(6, 0)
   for (const step of ['2/4', '3/4', '4/4', '1/4']) assert.ok(pengu.moves.includes(step), `Pengu X missing ${step}: ${pengu.moves}`)
-  // Penman X: 2-step chain alternates.
+  // Penman X: Rev 3 ladder — the full 6-step chain cycles and wraps (v38.17).
   const penman = hold(4, 0)
-  assert.ok(penman.moves.includes('2/2') && penman.moves.includes('1/2'), `Penman X did not alternate: ${penman.moves}`)
+  for (const step of ['2/6', '3/6', '4/6', '5/6', '6/6', '1/6']) assert.ok(penman.moves.includes(step), `Penman X missing ${step}: ${penman.moves}`)
   // Pinkypen X: previously had no held path at all; now advances and wraps.
   const pinky = hold(8, 0)
   assert.ok(pinky.casts >= 3, `Pinkypen X casts ${pinky.casts}`)

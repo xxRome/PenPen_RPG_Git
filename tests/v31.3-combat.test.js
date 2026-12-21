@@ -75,6 +75,7 @@ test('all nine Lv150 class skill budgets, line caps, target caps, SP and recover
    if(id===2&&[0,1,2,5].includes(slot))continue // v34.3 exact reference configurations covered by v34.3 tests
    if(id===0&&slot===0)continue // v37.10: Heavenly Quiver's dive lines/targets are pack-defined in the progression branch, covered by v34.2/v37.10 tests
    if(id===0&&slot===2)continue // v37.11: Laundry Cyclone's 3 wash ticks / pull cap are pack-defined in the progression branch, covered by v34.2/v37.11 tests
+   if(id===4&&(slot===2||slot===5))continue // v38.17: Penman B waves (2-6) and D lines (4/6/8/10) are pack-ladder-defined in the progression branch, covered by v38.17-penman-batch1 tests; budget totals unchanged
    const [pct,lines,targets,interval]=skillTable[id][i],h=(g.kit?nativeSpell:spell)(g.s,slot)
    assert.equal(h.lines,lines);assert.equal(h.targets,targets);assert.ok(Math.abs(h.power-pct*lines*(id===7?[1.9,2.4,1.6,1.75,.85*3][i]:1))<1e-8)
    assert.ok(Math.abs(h.baseInterval-(id===4&&slot===5?1.62:id===7?[.636,.732,.541,.859,.636][i]*[1.9,3.6,2.8,3.5,.66][i]:interval))<1e-8)

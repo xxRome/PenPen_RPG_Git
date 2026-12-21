@@ -1,5 +1,5 @@
 import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
-import {DREAM,tierOf,nameOf,visualTier,comboFactors,DREAM_WARP_DIST} from './penman-config.js'
+import {DREAM,tierOf,nameOf,visualTier,comboFactors,penmanStepCount,DREAM_WARP_DIST} from './penman-config.js'
 import {displaceMob} from './mob-movement.js'
 // Extracted from the approved Penman arena; asset URLs and dependencies injected.
 // Browser module; production integration must adapt map bounds, camera, lifecycle and controls.
@@ -10,6 +10,19 @@ export function createPenmanSkills({spell, contact: nativeContact, obstructed,
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const U=v=>clamp(v,0,1),E=v=>1-(1-U(v))**3,TAU=Math.PI*2,R=(i,j=0)=>{let a=Math.sin(i*127.1+j*311.7+7.19)*43758.5453;return a-Math.floor(a)};
 function scope(c,fn){c.save();try{fn()}finally{c.restore()}}
+// v38.17 (pack §1.11): ONE shared cone helper for Penman Z — eligibility,
+// the aim solution and any overlay all consume this geometry. Point cone
+// ±4°, 10 px rear bleed; the aim is cast-time dispersion only (the
+// preview has no assist at all; spec allows ≤2°, preview wins).
+const Z_RANGE=[380,410,440,460,480,500,520],Z_HALF=4*Math.PI/180,Z_BLEED=10;
+function coneGeo(x,y,dir,range,half=Z_HALF){const tan=Math.tan(half);return {x,y,dir,range,half,
+ contains(mx,my,r=0){const dx=(mx-x)*dir;if(dx<-Z_BLEED-r)return false;return Math.abs(my-y)<=Math.max(0,dx)*tan+r},
+ targets(list,cyOf){return list.filter(m=>this.contains(m.x,cyOf(m),m.w*.5))}}}
+const zDispersion=rnd=>(rnd()*2-1)*Z_HALF;
+// v38.17: pack artwork (Penman pack §1.10 register; skies/clouds reuse
+// the repo materials below, byte-identical per the register).
+const loadArt=uri=>{const im=typeof Image==='undefined'?{}:new Image();im.src=uri;return im};
+const packArt={'fx-backdrop3':loadArt(assetUrl("fx-backdrop3.webp")),'fx-backdrop4':loadArt(assetUrl("fx-backdrop4.webp")),'fx-backdrop5':loadArt(assetUrl("fx-backdrop5.webp")),'fx-backdrop6':loadArt(assetUrl("fx-backdrop6.webp")),'fx-backdrop7':loadArt(assetUrl("fx-backdrop7.webp")),'fx-bubble':loadArt(assetUrl("fx-bubble.webp")),'fx-chair':loadArt(assetUrl("fx-chair.webp")),'fx-cotton':loadArt(assetUrl("fx-cotton.webp")),'fx-dome-s':loadArt(assetUrl("fx-dome-s.webp")),'fx-dream-cloud':loadArt(assetUrl("fx-dream-cloud.webp")),'fx-dust':loadArt(assetUrl("fx-dust.webp")),'fx-feather':loadArt(assetUrl("fx-feather.webp")),'fx-fin-bed4':loadArt(assetUrl("fx-fin-bed4.webp")),'fx-fin-bed5':loadArt(assetUrl("fx-fin-bed5.webp")),'fx-fin-bed6':loadArt(assetUrl("fx-fin-bed6.webp")),'fx-fin-bed7':loadArt(assetUrl("fx-fin-bed7.webp")),'fx-fin-rift':loadArt(assetUrl("fx-fin-rift.webp")),'fx-fin-shaft':loadArt(assetUrl("fx-fin-shaft.webp")),'fx-portal':loadArt(assetUrl("fx-portal.webp")),'fx-realm4':loadArt(assetUrl("fx-realm4.webp")),'fx-realm5':loadArt(assetUrl("fx-realm5.webp")),'fx-realm6':loadArt(assetUrl("fx-realm6.webp")),'fx-realm7':loadArt(assetUrl("fx-realm7.webp")),'fx-rest-pillow':loadArt(assetUrl("fx-rest-pillow.webp")),'fx-restPillow3':loadArt(assetUrl("fx-restPillow3.webp")),'fx-restPillow5':loadArt(assetUrl("fx-restPillow5.webp")),'fx-restPillow6':loadArt(assetUrl("fx-restPillow6.webp")),'fx-restPillow7':loadArt(assetUrl("fx-restPillow7.webp")),'fx-rift':loadArt(assetUrl("fx-rift.webp")),'fx-shadow':loadArt(assetUrl("fx-shadow.webp")),'fx-spark':loadArt(assetUrl("fx-spark.webp")),'fx-trail':loadArt(assetUrl("fx-trail.webp")),'fx-wardrobe':loadArt(assetUrl("fx-wardrobe.webp")),'fx-wool':loadArt(assetUrl("fx-wool.webp")),'bedframe-brass':loadArt(assetUrl("bedframe-brass.webp")),'bolster-embroidered':loadArt(assetUrl("bolster-embroidered.webp")),'celestial-bed':loadArt(assetUrl("celestial-bed.webp")),'grand-bed-canopy':loadArt(assetUrl("grand-bed-canopy.webp")),'mattress-piped':loadArt(assetUrl("mattress-piped.webp")),'pillow-plain':loadArt(assetUrl("pillow-plain.webp")),'sofa-crafted':loadArt(assetUrl("sofa-crafted.webp")),'twin-embroidered':loadArt(assetUrl("twin-embroidered.webp"))};
 const P=[['#e8e6e2','#a9adb9','#626a84','#f8f5e9','#b7b4cc'],['#e8e5ef','#aaa5c5','#626584','#fff7ec','#cbb7d8'],['#e0dcee','#9f92bf','#595579','#ffe9c6','#adcae4'],['#e1e5f6','#a8a2d9','#414b75','#f6d5a7','#a6d9de'],['#e8e0f4','#a99bce','#39365e','#ffe2b2','#9fcde4'],['#eee5f9','#b1a3db','#303451','#ffe7b8','#9cdcd9'],['#f4ecfc','#bdaae8','#232344','#fff0c0','#8fe3d4']]; // v37.3: 7th row — visualTier() follows the shared I–VII ladder since v37.1, so Lv150 (index 6) indexed past the old 6-row palette and froze the game on Penman's first gateway paint
 const fabricCache=new Map();
 function fabric(k,type){const key=k+':'+type;if(fabricCache.has(key))return fabricCache.get(key);const c=document.createElement('canvas');c.width=288;c.height=176;const x=c.getContext('2d'),p=P[k];x.translate(144,88);
@@ -181,17 +194,22 @@ function nightmareVFX(c,f,age,time,x,y,back,overlap=1){
 function dreamController(g){const effects=[],{contact}=({contact: nativeContact});let rested=0,restUntil=0,serial=0,shieldHitAt=-Infinity;const combos={6:{step:0,expiry:0},0:{step:0,expiry:0},1:{step:0,expiry:0}},drowsy=new Map();
 
  const alive=m=>m&&g.enemies.includes(m)&&m.hp>0&&!m.reserved,cy=m=>m.y-m.w*.46;
- const count=(slot=6)=>slot===6?g.s.level<10?2:3:slot===0?2:3,stage=(slot=6)=>g.time<combos[slot].expiry?combos[slot].step:0;
+ // v38.17 (pack §1.1/§1.3): step counts come from the Rev 3 ladders;
+ // the combo window is cycle + 1,200 ms of REAL elapsed time — the
+ // world-clock expiry alone would stretch inside hit-stop, so a chain
+ // is dead when EITHER clock passes its deadline (headless runs, where
+ // realTime is frozen, are governed by the world clock as before).
+ const count=(slot=6)=>penmanStepCount(g.s.level,slot),stage=(slot=6)=>g.time<combos[slot].expiry&&(g.realTime||0)<(combos[slot].expiryReal??Infinity)?combos[slot].step:0;
  function recordOverheal(excess){if(g.s.id!==4||excess<=0)return;rested=Math.min(g.maxHP*.12,rested+excess*.5);restUntil=g.time+8;}
  function absorb(amount){if(g.s.id!==4)return 0;if(g.time>=restUntil)rested=0;rested=Math.min(rested,g.maxHP*.12);const n=Math.min(amount,rested);rested-=n;if(amount>0)shieldHitAt=g.time;return n}
- function reset(){effects.length=0;rested=0;restUntil=0;shieldHitAt=-Infinity;for(const c of Object.values(combos)){c.step=0;c.expiry=0;}for(const m of drowsy.keys()){if(m.effect==='sleep'){m.stun=0;m.effect=null;}}drowsy.clear();g.events=g.events.filter(e=>e.kind!=='penman');g.shots=g.shots.filter(b=>!b.dream);}
+ function reset(){effects.length=0;rested=0;restUntil=0;shieldHitAt=-Infinity;for(const c of Object.values(combos)){c.step=0;c.expiry=0;c.expiryReal=0;}for(const m of drowsy.keys()){if(m.effect==='sleep'){m.stun=0;m.effect=null;}}drowsy.clear();g.events=g.events.filter(e=>e.kind!=='penman');g.shots=g.shots.filter(b=>!b.dream);}
  const schedule=(at,fn)=>g.events.push({kind:'penman',at,fn});
  function sleep(m,duration){if(!alive(m))return;m.stun=Math.max(m.stun,duration*(m.boss?.5:1));m.effect='sleep';drowsy.set(m,{stacks:0,expiry:g.time+duration+3,resist:g.time+m.stun+3});}
  function lull(m,f){if(!alive(m)||f.lulled.has(m))return;f.lulled.add(m);const old=drowsy.get(m);if(m.effect==='sleep'&&m.stun>0||old&&g.time<old.resist)return;const n=(old&&g.time<old.expiry?old.stacks:0)+1;if(n>=3)sleep(m,.8);else drowsy.set(m,{stacks:n,expiry:g.time+5,resist:0})}
  function cast(slot,input={}){const s=g.s,p=g.player,l=s.level,k=visualTier(l),tier=tierOf(l,slot);if(tier<0){g.cue('Unlocks at level '+DREAM[slot][1][0]);return false}if(s.id!==4||g.status!=='play'||p.action||p.motion||(slot!==7&&p.attack>1e-6))return false;
  if(slot===7){const x=p.x,y=p.y,dir=input.left?-1:input.right?1:p.dir,vertical=input.up?-1:input.down?1:0,distance=DREAM_WARP_DIST[tier];if(s.motionCD>0||p.airMove)return false;if(s.mp<8){g.cue('Need 8 MP');return false;}const dest=clamp(x+dir*distance,36,g.zone.length-52);let endY=y;if(vertical){const options=[...g.map.platforms,{x:0,y:0,w:g.zone.length}].filter(a=>(a.y-y)*vertical>8&&Math.abs(a.y-y)<=distance+95&&x>=a.x&&x<=a.x+a.w).sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y));if(!options.length)return false;endY=options[0].y;}const endX=vertical?x:dest;if(obstructed(g.map,x,y-32,endX-x,endY-y))return false;p.x=endX;p.y=endY;p.dir=dir;if(vertical){p.vy=0;p.grounded=true;p.jumps=2;}else if(p.grounded&&p.y<0&&!g.map.platforms.some(a=>a.y===p.y&&p.x>=a.x&&p.x<=a.x+a.w)){p.grounded=false;p.jumps=1;}s.x=p.x;s.y=p.y;s.motionCD=1;s.mp-=8;p.knock=0;g.started=true;g.emit('blink');g.emit('save');effects.push({slot,k,tier,x,y:y-32,dx:p.x,dy:p.y-32,start:g.time,life:.76,seed:++serial});return true;}
  const h=spell(s,slot),cd=slot===0?g.cooldowns:g.skillCD,key=slot===0?s.id:slot;if((slot!==6&&cd[key]>1e-6)||s.mp<h.mp)return false;const dir=input.left?-1:input.right?1:p.dir,chain=combos[slot],st=chain?stage(slot)%count(slot)+1:0,finalBasic=slot===6&&st===count(),weights=comboFactors(l,slot)??[1],factor=chain?weights[st-1]:1,lock=h.recovery*factor;
- p.dir=dir;p.attack=lock;p.cast=lock*.25;s.attackCD=lock;s.mp-=h.mp;p.pendingSkill=null;if(slot!==6)cd[key]=slot===2?Math.max(3,lock):h.cooldown||lock;if(chain){chain.step=st;chain.expiry=g.time+lock+COMBO_RESET_SECONDS;}g.emit(slot===6?'attack':'skill',slot);g.emit('save');
+ p.dir=dir;p.attack=lock;p.cast=lock*.25;s.attackCD=lock;s.mp-=h.mp;p.pendingSkill=null;if(slot!==6)cd[key]=slot===2?Math.max(3,lock):h.cooldown||lock;if(chain){chain.step=st;chain.expiry=g.time+lock+COMBO_RESET_SECONDS;chain.expiryReal=(g.realTime||0)+lock+COMBO_RESET_SECONDS;}g.emit(slot===6?'attack':'skill',slot);g.emit('save');
  const f={slot,k,tier,stage:st,dir,x:p.x,y:p.y-PLAYER_H*.54,foot:p.y,start:g.time,life:lock+.75,lock,range:h.range,seed:++serial,hits:[],beats:[],group:[],lines:h.lines,lulled:new Set()};effects.push(f);
  if(slot===3||slot===4){s.boosts[slot-3]=h.duration;g.emit('save');return true;}
  const fx={id:4,action:slot,basic:slot===6,rank:h.rank,tier:k,lines:h.lines,dir,x:f.x,y:f.y},stats=g.attackStats,scale=g.multiplier,damageCast=g.beginDamageCast();
@@ -261,5 +279,5 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
 }
 
 
-return {DREAM,tierOf,nameOf,visualTier,dreamController,ready:()=>Promise.all([...cloudArt,...dreamFamily,...cinematicSky].map(im=>typeof im.decode==='function'?im.decode():Promise.resolve()))};
+return {DREAM,tierOf,nameOf,visualTier,dreamController,coneGeo,Z_RANGE,Z_HALF,Z_BLEED,packArt,ready:()=>Promise.all([...cloudArt,...dreamFamily,...cinematicSky,...Object.values(packArt)].map(im=>typeof im.decode==='function'?im.decode():Promise.resolve()))};
 }

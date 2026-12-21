@@ -13,7 +13,7 @@ test('all 495 skill samples retain line caps and unchanged tier anchor target co
  for(const [id,level,slot,power,lines,targets,recovery,cooldown,span] of rows){
   const h=(id===1||id===7?nativeSpell:spell)({...g.s,id,level},slot)
   assert.ok(h.lines>=1&&h.lines<=12);assert.ok(h.power>0)
-  if(![30,40,60,80].includes(level)&&id>=2&&!(id===2&&[0,1,2,5].includes(slot))){if(id!==6)assert.equal(h.lines,Math.min(12,lines));assert.equal(h.targets,targets);if(slot===2||slot===5)close(h.cooldown,id===5&&slot===2?3:id===4&&slot===2?Math.max(3,h.recovery):cooldown)}
+  if(![30,40,60,80].includes(level)&&id>=2&&!(id===2&&[0,1,2,5].includes(slot))){if(id!==6&&!(id===4&&(slot===2||slot===5)))assert.equal(h.lines,Math.min(12,lines));assert.equal(h.targets,targets);if(slot===2||slot===5)close(h.cooldown,id===5&&slot===2?3:id===4&&slot===2?Math.max(3,h.recovery):cooldown)} // id4 slots 2/5 (v38.17): B waves and D lines follow the Penman pack tier ladders, not the v31.3 baseline
   assert.ok(h.delay+h.tick*(h.lines-1)<=(id===0?Math.max(3.25,h.recovery):h.recovery)+1e-8)
   close(h.weights.reduce((s,w)=>s+h.power*w/h.weightSum,0),h.power)
  }
