@@ -33,8 +33,8 @@ test('every evolution and both facing directions produce approved steps, target 
   g.attack();assert.equal(g.twinFang.current,1)
  }
 })
-test('individual presses, hold-to-chain, fixed gap and reset 550ms after recovery',()=>{
- const g=setup();g.attack();const a=g.twinFang.active;g.attack();assert.equal(g.twinFang.active,a);ready(g);advance(g,.30);g.attack();assert.equal(g.twinFang.current,2);ready(g);advance(g,.56);assert.equal(g.twinFang.current,0);g.attack();assert.equal(g.twinFang.current,1)
+test('individual presses, hold-to-chain, fixed gap and reset 1200ms after recovery',()=>{
+ const g=setup();g.attack();const a=g.twinFang.active;g.attack();assert.equal(g.twinFang.active,a);ready(g);advance(g,.30);g.attack();assert.equal(g.twinFang.current,2);ready(g);advance(g,1.21);assert.equal(g.twinFang.current,0);g.attack();assert.equal(g.twinFang.current,1)
  const h=setup();const seen=[];for(let i=0;i<280;i++){tick(h,1,{attack:true});const step=h.twinFang.active?.comboStep;if(step&&step!==seen.at(-1))seen.push(step)}assert.deepEqual(seen.slice(0,5),[1,2,3,4,1])
 })
 test('haste scales choreography only to the approved 0.76 floor; gaps never shrink',()=>{
@@ -54,5 +54,5 @@ test('boss, kill, skill transition, mobility cancellation and hero switch do not
  const k=setup(1,1,0,1);k.enemies[0].hp=1;k.attack();advance(k,.2);assert.equal(k.s.total,1);assert.equal(k.effects.filter(f=>f.kind==='damage').length,1)
 })
 test('combo skill panel describes line counts, while shared SP still scales the provisional multiplier',()=>{
- const g=setup(150);const a=spell(g.s,6);assert.equal(a.comboSteps.length,4);g.train(6,20);const b=spell(g.s,6);assert.ok(b.comboSteps[0].percent>a.comboSteps[0].percent);assert.deepEqual(b.comboSteps.map(x=>x.lines),[1,2,4,5]);assert.equal(b.name,'Twin Fang Combo')
+ const g=setup(150);const a=spell(g.s,6);assert.equal(a.comboSteps.length,4);g.train(6,20);const b=spell(g.s,6);assert.ok(b.comboSteps[0].percent>a.comboSteps[0].percent);assert.deepEqual(b.comboSteps.map(x=>x.lines),[1,2,4,5]);assert.equal(b.name,'Twin Fang Combo VII')
 })

@@ -71,7 +71,7 @@ test('Chaos Execution all tiers, exact per-stage coefficients, beat timing, atta
 })
 test('Chaos hold, expiry, dead-target line completion, no retargeting until a new chain, MP exhaustion and switch cleanup',()=>{
  const g=arena(150);const stages=[];for(let i=0;i<180;i++){g.step(dt,{chaos:true});const a=g.chaosExecution.active;if(a&&!stages.includes(a))stages.push(a)}assert.deepEqual(stages.slice(0,5).map(a=>a.stage),[1,2,3,4,1]);assert.ok(g.s.mp<10000)
- const h=arena();h.special(1);tick(h,1.21);h.special(1);assert.equal(h.chaosExecution.active.stage,1)
+ const h=arena();h.special(1);tick(h,1.65);h.special(1);assert.equal(h.chaosExecution.active.stage,1)
  const k=arena(150,1,3,1),seen=trace(k);k.special(1);ready(k);assert.equal(k.s.total,1);assert.equal(labels(k).length,6);k.special(1);ready(k);assert.equal(k.s.total,1);assert.equal(seen.size,1)
  const mp=arena();mp.s.mp=13;mp.special(1);assert.equal(mp.chaosExecution.active,null);mp.s.mp=14;mp.special(1);assert.equal(mp.s.mp,0);ready(mp);mp.special(1);assert.equal(mp.chaosExecution.active.stage,1)
  const s=arena();s.special(1);s.select(0);tick(s,.5);assert.equal(s.chaosExecution.active,null);assert.equal(labels(s).length,0)

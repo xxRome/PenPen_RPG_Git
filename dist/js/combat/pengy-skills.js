@@ -1,3 +1,4 @@
+import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 import { spell } from '../progression/progression.js';
 import { obstructed } from './projectiles.js';
 import { materials } from './pengy-art.js';
@@ -475,7 +476,7 @@ export function pengyController(g) {
     S.fx.push(fx);
     beginCast(0, busy, row[5]);
     S.comboStage = (stepIdx + 1) % stageCount(S.level);
-    S.comboUntil = S.time + busy + .6;
+    S.comboUntil = S.time + busy + COMBO_RESET_SECONDS;
     return true;
   }
   /* X — Pâtisserie Parade */
@@ -1427,7 +1428,7 @@ export function pengyController(g) {
       ctx.restore();
     }
     if (S.comboStage > 0 && S.time < S.comboUntil) {
-      const remain = clamp((S.comboUntil - S.time) / .6, 0, 1);
+      const remain = clamp((S.comboUntil - S.time) / COMBO_RESET_SECONDS, 0, 1);
       ctx.fillStyle = 'rgba(255,255,255,.18)';
       ctx.fillRect(p.x - 34, p.y - 150, 68, 5);
       ctx.fillStyle = '#ffd76a';

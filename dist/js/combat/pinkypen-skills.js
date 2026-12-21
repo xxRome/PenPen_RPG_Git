@@ -1,3 +1,4 @@
+import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 // Pinkypen (hero 8) bespoke skill controller — Calculated Throw, Psychic
 // Grab, Checkmate Sequence, Board Collapse, Grandmaster's Eye,
 // Accelerated Mind, Cityfall Checkmate, Castling Drift.
@@ -117,7 +118,7 @@ export function pinkypenController(g){
     chainStage=(stage+1)%max
     const speedScale=step.baseInterval?step.recovery/step.baseInterval:1
     const lift=st.lift*(buffS()? .88:1),lock=(lift+st.rec)*speedScale
-    busyUntil=now()+lock; p.attack=Math.max(p.attack,lock); chainUntil=busyUntil+.6
+    busyUntil=now()+Math.max(lock,step.recovery); p.attack=Math.max(p.attack,lock); chainUntil=busyUntil+COMBO_RESET_SECONDS
     const obj=st.obj||st.objs[tr],w=zWidth(stage,tr),hgt=w*imgAspect(obj)
     spawnDust(p.x-p.dir*44,p.y-20,3,30,.6)
     p.attack=Math.max(p.attack,step.recovery)
@@ -351,7 +352,7 @@ export function pinkypenController(g){
 
   // ---------- V: Checkmate Sequence (keydown) ----------
   let vSess=null,vFx=[],vCdUntil=0,heldV=false,vCtx=null,vPending=null
-  const V_GRACE=1 // v37.28: seconds after a step ends during which a fresh V press resumes the sequence at the next step instead of restarting (Jerome plays V tap-per-step; value is Muse's call, flagged for his veto)
+  const V_GRACE=COMBO_RESET_SECONDS // v37.28: seconds after a step ends during which a fresh V press resumes the sequence at the next step instead of restarting (Jerome plays V tap-per-step; value is Muse's call, flagged for his veto)
   const vTarget=()=>{
     const inWin=m=>{const dx=(m.x-p.x)*p.dir;return dx>= -g.hero.width/2&&dx<=V_RANGE&&Math.abs(m.y-p.y)<=160}
     const list=g.enemies.filter(m=>m.hp>0&&inWin(m))

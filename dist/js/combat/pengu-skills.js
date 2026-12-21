@@ -1,3 +1,4 @@
+import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 import { nativeSpell } from '../progression/progression.js';
 import { mobility } from '../progression/classes.js';
 import { sweep, land, scene as viewportScene } from './skill-motion.js';
@@ -292,7 +293,7 @@ export function penguController(g) {
     g.emit('save');
     if (comb) {
       comb.stage = (stage + 1) % count(i, level);
-      comb.expires = t + duration + [1, 1.2, 1.5][i];
+      comb.expires = t + duration + COMBO_RESET_SECONDS;
       if (!comb.stage) comb.target = null;
     }
     cue((emp ? 'EMPOWERED · ' : '') + (stageNames[i]?.[stage] ?? names[i]));

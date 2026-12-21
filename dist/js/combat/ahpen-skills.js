@@ -1,3 +1,4 @@
+import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 import { nativeSpell } from '../progression/progression.js';
 import { tierOf, comboStepsForTier } from '../progression/tiers.js';
 import { mobility } from '../progression/classes.js';
@@ -219,7 +220,7 @@ export function ahpenController(g) {
 
     held = new Set(),
     combo = 0,
-    comboUntil = 0,
+    comboUntil = 0, comboRecoveryEnd = 0,
     lock = 0,
     cd = Array(8).fill(0),
     channel = null,
@@ -552,7 +553,8 @@ export function ahpenController(g) {
       c.release = launchAt;
       c.hitSet = new Set();
       combo = (j + 1) % steps();
-      comboUntil = t + c.dur + .7;
+      comboRecoveryEnd = t + c.dur;
+      comboUntil = comboRecoveryEnd + COMBO_RESET_SECONDS;
       showBow(c.dur + .15, vii ? 1.4 : 1, j === 2 ? -.2 : 0, 'std');
       if (vii) portalState = {
         x: o.x,
@@ -1053,6 +1055,11 @@ export function ahpenController(g) {
     return true;
   }
   function before(dt, input) {
+    // Recovery remains on the world clock; only the subsequent grace uses real time.
+    if (combo && g.time > comboRecoveryEnd && g.time <= comboUntil) {
+      const graceFraction = dt > 0 ? Math.min(1, (g.time - comboRecoveryEnd) / dt) : 0;
+      comboUntil -= Math.max(0, (g.realDt ?? dt) - dt) * graceFraction;
+    }
     sync();
     let m = move;
     if (!m) return false;
@@ -3591,7 +3598,7 @@ export function ahpenController(g) {
         for (const cp of f.wash.captives) { cp.m.hidden = false; cp.m.washHeld = false; }
         if (f.wash.boss) f.wash.boss.washHeld = false;
       }
-      lock=combo=0;cd.fill(0);fx = [];
+      lock=combo=comboUntil=comboRecoveryEnd=0;cd.fill(0);fx = [];
       bowState=portalState=null;
       summon=null;
       scorches=[];

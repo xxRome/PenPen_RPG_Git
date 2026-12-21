@@ -19,7 +19,7 @@ export const CHAOS_TIERS=[
    {level:100,lines:[5,6,8,10],range:315,height:120,accent:'#994cbb',edge:'#53338d',hot:'#c2a0eb',void:'#170f23'},
    {level:150,lines:[6,8,10,12],range:348,height:132,accent:'#a045b2',edge:'#4f439c',hot:'#b8a4ee',void:'#120b1c'}
  ];
-export const chaosTier=level=>{const i=CHAOS_TIERS.findLastIndex(t=>level>=t.level);return i<0?null:{index:i,roman:ROMAN[i],...CHAOS_TIERS[i]}};
+export const chaosTier=level=>{const i=CHAOS_TIERS.findLastIndex(t=>level>=t.level);return i<0?null:{index:i,roman:ROMAN[tierOf(level)-1],...CHAOS_TIERS[i]}};
 // v37.1: Voidstep on the shared ladder — one row per tier II..VII,
 // distances interpolated between the old 10/60/100 anchors (+150 row).
 export const VOIDSTEP_TIERS=[[10,200,220],[20,212,233],[50,248,272],[80,284,312],[100,300,330],[150,330,363]];

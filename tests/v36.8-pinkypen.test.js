@@ -99,14 +99,14 @@ test('X auto-throws at hold expiry and whiffs safely with no targets',()=>{
 
 test('spell data carries the new kit names and combo steps',()=>{
   const g=at(1,60)
-  assert.equal(spell(g.s,6).name,'Calculated Throw')
+  assert.equal(spell(g.s,6).name,'Calculated Throw IV')
   assert.equal(spell(g.s,6).comboSteps.length,5)
-  assert.equal(spell(g.s,0).name,'Psychic Grab')
-  assert.equal(spell(g.s,1).name,'Checkmate Sequence')
-  assert.equal(spell(g.s,2).name,'Board Collapse')
+  assert.equal(spell(g.s,0).name,'Psychic Grab IV')
+  assert.equal(spell(g.s,1).name,'Checkmate Sequence IV')
+  assert.equal(spell(g.s,2).name,'Board Collapse IV')
   assert.equal(spell(g.s,2).cooldown,6)
-  assert.equal(spell(g.s,3).name,"Grandmaster's Eye")
-  assert.equal(spell(g.s,5).name,'Cityfall Checkmate')
+  assert.equal(spell(g.s,3).name,"Grandmaster's Eye IV")
+  assert.equal(spell(g.s,5).name,'Cityfall Checkmate IV')
 })
 
 // ---- Batch 2: V Checkmate Sequence + B Board Collapse ----

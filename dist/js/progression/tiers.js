@@ -6,6 +6,7 @@
 export const TIER_BOUNDS = [10, 20, 50, 80, 100, 150]
 export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII']
 export const MAX_TIER = 7
+export const COMBO_RESET_SECONDS = 1.2
 export const tierOf = level => 1 + TIER_BOUNDS.filter(b => level >= b).length
 export const tierRoman = tier => ROMAN[tier - 1]
 // Combo steps are developed backwards (Jerome's rule): the full step list

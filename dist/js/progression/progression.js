@@ -11,7 +11,7 @@ import {restoreBag} from './supplies.js'
 import {BASIC_COMBO_CONFIGS,basicEvolution,comboTiming} from '../combat/kujipen-combo-config.js'
 import {techniques,basics,buffLabels,stageAt,types,unlock} from './techniques.js'
 import {heroes,clamp} from '../core/data.js'
-import {tierOf,TIER_BOUNDS} from './tiers.js'
+import {tierOf,TIER_BOUNDS,skillTitle} from './tiers.js'
 
 export const attributes=['Max HP','Max MP','Defense','Attack','Evasion']
 import {kitStats,restoreGear} from './gear.js'
@@ -418,7 +418,8 @@ function dispatchSpell(s,slot,stage=0,raw=false){
   return out;
 }
 export function spell(s,slot,stage=0){
-  return dispatchSpell(s,slot,stage)
+  const h=dispatchSpell(s,slot,stage)
+  return {...h,name:skillTitle(h.name,s.level,s.level>=unlock(slot))}
 }
 // Kujipen has five buff strengths. Other native buffs cap at three.
 export function buffValue(s,stat){

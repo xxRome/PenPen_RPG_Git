@@ -1,6 +1,6 @@
-# PenPen RPG v37.43 — Version marker correction
+# PenPen RPG v38 — Universal progression and combo timing
 
-The pause-menu version marker now reads v37.43 (it had lagged at v37.40 through v37.41–v37.42). No gameplay changes.
+v38 aligns ordinary combo reset timing, progression metadata and legacy tier switches. See Version v38.md.
 
 # PenPen RPG v37.42 — README brought current
 

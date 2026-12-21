@@ -55,7 +55,7 @@ test('tap-pause-tap: five taps with 0.5s gaps walk the whole sequence to the fin
       assert.ok(g.kit.vPending,'grace pending after tap '+(tap+1))
       assert.equal(g.kit.vPending.move,tap+1,'pending is the next step')
       assert.equal(g.kit.comboNext(1),tap+2,'hotbar badge still shows the next step during grace')
-      idle(g,30) // 0.5s gap — inside the 1.0s window
+      idle(g,30) // 0.5s gap — inside the 1.2s window
     }
   }
   assert.deepEqual(seen,[0,1,2,3,4],'taps advanced 1,2,3,4,5 (finisher)')
@@ -68,7 +68,7 @@ test('a gap beyond the grace window resets to step 1',()=>{
   tapDown(g); tapUp(g)
   runOutMove(g)
   assert.ok(g.kit.vPending,'pending armed')
-  idle(g,75) // 1.25s — beyond the 1.0s window (and past the .4s end cooldown)
+  idle(g,75) // 1.25s — beyond the 1.2s window (and past the .4s end cooldown)
   tapDown(g); tapUp(g)
   assert.ok(g.kit.vSess,'fresh session started')
   assert.equal(g.kit.vSess.move,0,'reset to step 1 after the window expired')

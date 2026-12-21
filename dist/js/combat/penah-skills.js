@@ -1,3 +1,5 @@
+import { DIRECT_AIM_PROFILES, penAhModelTier, penAhDirectStats } from '../progression/penah.js';
+import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 import { spell, nativeSpell } from '../progression/progression.js';
 import { tierOf, comboStepsForTier } from '../progression/tiers.js';
 const cache = new Map();
@@ -1145,41 +1147,7 @@ export function penahController(g) {
   const HELIS = ['UH-1 Huey', 'AH-1 Cobra', 'AH-64 Apache', 'AH-1Z Viper', 'RAH-66 Comanche'];
   const SHOTGUN_ACTION = ['pump', 'pump', 'pump', 'semi', 'auto'];
   /* X pellets/bullets x penetration per skill tier (Jerome approved). */
-  const X_STATS = {
-    stage1: [{
-      b: 6,
-      pen: 1
-    }, {
-      b: 7,
-      pen: 2
-    }, {
-      b: 8,
-      pen: 2
-    }, {
-      b: 9,
-      pen: 3
-    }, {
-      b: 12,
-      pen: 3
-    }],
-    stage2: [{
-      b: 8,
-      pen: 2
-    }, {
-      b: 10,
-      pen: 2
-    }, {
-      b: 12,
-      pen: 3
-    }, {
-      b: 14,
-      pen: 3
-    }, {
-      b: 18,
-      pen: 4
-    }]
-  };
-  const xStats = (stage, tier) => X_STATS[stage === 0 ? 'stage1' : 'stage2'][tier == null ? skillTier() : tier];
+  const xStats = (stage, tier) => { const a=penAhDirectStats(0,stage,S.level,tier ?? skillTier()); return {b:a.projectileCount,pen:a.penetration}; };
   const shotgunName = () => SHOTGUNS[skillTier()];
   const heliName = () => HELIS[skillTier()];
   const HELI_LOADOUT = [{
@@ -1371,17 +1339,6 @@ export function penahController(g) {
     return ' (' + z.shotgun.mm + 'mm · ' + z.shotgun.w + 'px)';
   };
   const LEVELS = [1, 10, 20, 30, 40, 60, 80, 100, 150];
-  const QMAP = {
-    1: 0,
-    10: 0,
-    20: 1,
-    30: 1,
-    40: 1,
-    60: 2,
-    80: 2,
-    100: 2,
-    150: 3
-  };
   const SKILLS = [{
     key: 'Z',
     name: 'Avocado Rush',
@@ -1427,8 +1384,8 @@ export function penahController(g) {
      its current skill tier in Roman numerals (T1=I..T5=V), e.g.
      "Pink Crossfire III". Weapon/heli model names are equipment labels,
      shown separately. Locked skills show name + unlock level (no Roman). */
-  const TIER_ROMAN = ['I', 'II', 'III', 'IV', 'V'];
-  const tierRoman = lv => TIER_ROMAN[skillTier(lv)];
+  const TIER_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+  const tierRoman = lv => TIER_ROMAN[tierOf(lv)-1];
   const skillDisplayName = (k, lv) => {
     const sk = typeof k === 'string' ? SKILLS.find(x => x.key === k) : k;
     const level = lv == null ? S.level : lv;
@@ -1455,64 +1412,7 @@ export function penahController(g) {
   const Z_TIMES = [.34, .46, .52, .55];
   /* Z bullets x penetration per skill tier (Jerome 2026-12-18: T1 handgun hits
      2 mobs, SMG 3, scale up). Rocket: 1 rocket, explosion radius px. */
-  const Z_STATS = [[{
-    b: 1,
-    pen: 2
-  }, {
-    b: 1,
-    pen: 3
-  }, {
-    b: 2,
-    pen: 3
-  }, {
-    b: 2,
-    pen: 4
-  }, {
-    b: 3,
-    pen: 5
-  }], /* handgun */
-  [{
-    b: 3,
-    pen: 3
-  }, {
-    b: 4,
-    pen: 3
-  }, {
-    b: 5,
-    pen: 4
-  }, {
-    b: 6,
-    pen: 4
-  }, {
-    b: 8,
-    pen: 5
-  }], /* SMG */
-  [null, {
-    b: 3,
-    pen: 3
-  }, {
-    b: 4,
-    pen: 5
-  }, {
-    b: 5,
-    pen: 6
-  }, {
-    b: 6,
-    pen: 8
-  }], /* rifle T2-T5 */
-  [null, {
-    r: 90
-  }, {
-    r: 115
-  }, {
-    r: 140
-  }, {
-    r: 170
-  }]]; /* rocket radius */
-  // v37.0: rifle/rocket rows start at model index 1 (their stages debut
-  // after tier I); on the new ladder stage 3 arrives at tier II where
-  // skillTier() is still 0, so fall back to the stage's first entry.
-  const zStats = (stage, tier) => Z_STATS[stage][tier == null ? skillTier() : tier] ?? Z_STATS[stage].find(s => s);
+  const zStats = (stage, tier) => { const a=penAhDirectStats(6,stage,S.level,tier ?? skillTier()); return stage===3?{r:Math.round(a.blastRadius*114/120)}:{b:a.projectileCount,pen:a.penetration}; };
   const Z_FIRE = [[.09], [.08, .125, .17, .215, .26], [.09, .16, .23], [.15]];
   const Z_LABEL = ['PISTOL', 'SMG', 'RIFLE', 'ROCKET'];
   /* Z effect scale by weapon size (Jerome: realistic, smaller arms = smaller
@@ -1684,24 +1584,24 @@ export function penahController(g) {
       cCooldownUntil: 0
     };
   }
-  const q = () => QMAP[S.level] ?? (S.level < 20 ? 0 : S.level < 60 ? 1 : S.level < 150 ? 2 : 3);
-  /* SKILL TIERS (separate from combo count): T1 Lv1-19, T2 Lv20-59, T3 Lv60-99,
+  const q = () => [0, 0, 1, 2, 2, 2, 3][tierOf(S.level) - 1];
+  /* SKILL TIERS (separate from combo count): T1 Lv1-19, T2 Lv20-49, T3 Lv50-99,
      T4 Lv100-149, T5 Lv150+. Gun models upgrade by skill tier:
      Handgun M85/Glock 17/SIG 1911/Desert Eagle/Laugo Alien;
-     SMG UZI/MP5/MP7/P90/Kriss Vector; Rifle (Z stage 3, Lv20+) M2 Carbine/M16/SCAR-L/XM8 at T2-T5;
-     Rocket (Z stage 4, Lv40+) Panzerfaust/RPG-7/AT4/Javelin at T2-T5.
+     SMG UZI/MP5/MP7/P90/Kriss Vector; Rifle (Z stage 3, Lv10+) M2 Carbine/M16/SCAR-L/XM8 at T2-T5;
+     Rocket (Z stage 4, Lv20+) Panzerfaust/RPG-7/AT4/Javelin at T2-T5.
      Combo count zMax() is independent. */
   // v37.0: the shared 7-rung ladder mapped onto Pen Ah's 5 model/stat
   // rungs (repeats at tiers II and V), so every ladder array below keeps
   // its existing indexing; model/stat upgrades land at 20/50/100/150.
-  const skillTier = (lv = S.level) => [0, 0, 1, 2, 2, 3, 4][tierOf(lv) - 1];
+  const skillTier = (lv = S.level) => penAhModelTier(lv);
   const pistolName = () => PISTOLS[skillTier()];
   const smgName = () => SMGS[skillTier()];
   const rifleName = () => RIFLES[Math.max(1, skillTier())];
   const rocketName = () => zMax() >= 4 ? ROCKETS[Math.max(1, skillTier())] : null;
   const zMax = () => comboStepsForTier(4, tierOf(S.level), 1, 2);
-  const COMBO_WINDOW = 0.6; /* s of inactivity after a combo cast finishes before chain resets to stage 1 */
-  const X_STAGE1_LOCKOUT = 0.40; /* s from X stage 1 (shotgun) cast start until stage 2 (heli) can trigger (Jerome 2026-12-18: ~400ms delay); X pressed during it is buffered. COMBO_WINDOW (600ms inactivity) still runs after the cast finishes. */
+  const COMBO_WINDOW = COMBO_RESET_SECONDS; /* s of inactivity after a combo cast finishes before chain resets to stage 1 */
+  const X_STAGE1_LOCKOUT = 0.40; /* s from X stage 1 (shotgun) cast start until stage 2 (heli) can trigger (Jerome 2026-12-18: ~400ms delay); X pressed during it is buffered. COMBO_WINDOW (1200ms inactivity) still runs after the cast finishes. */
   /* Double jump, exact game values (dist/js/core/game.js): grounded jumps=2,
      1st vy=-824, air vy=-755 (91.6%), gravity 1730, ring r=42 '#fffada'. */
   const JUMP_VY = -824,
@@ -1736,16 +1636,9 @@ export function penahController(g) {
   }
   const firstTarget = range => targetsInFront(range)[0] || null;
   // Ground-relative trapezoids; dimensions are in preview coordinates.
-  const directAimProfiles = [
-    [980, 1.5], // Z1 pistol
-    [784, 2.2], // Z2 SMG
-    [1470, 1.3], // Z3 rifle
-    [1274, 1.8], // Z4 rocket
-    [588, 2.2] // X1 shotgun
-  ];
   function directTargets(profile, face) {
     const p = S.player;
-    const [range, farHeight] = directAimProfiles[profile];
+    const [range, farHeight] = DIRECT_AIM_PROFILES[profile];
     const rear = g.hero.width / (2 * scale);
     const height = (g.hero.height || g.hero.width) / scale;
     const centerY = p.y - height / 2;
@@ -4449,7 +4342,7 @@ export function penahController(g) {
     SRC_Q = q();
     SRC_TIER = skillTier();
     SRC_LVL = S.level;
-    SRC_L = S.level >= 60 ? 4 : 0;
+    SRC_L = tierOf(S.level) >= 4 ? 4 : 0;
   }
   function SRC_sprite(i, x, y, w) {
     const im = SRC_IMGS[i];

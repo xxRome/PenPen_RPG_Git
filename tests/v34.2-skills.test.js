@@ -21,7 +21,8 @@ function setup(id,level,count=35,dir=1){
 test('all nine skill panels show complete consistent metrics including locked skills, buffs, mobility and correct combo step count',()=>{
  for(const level of [1,10,20,150])for(let id=0;id<9;id++){
   const g=fresh(id,level),html=skillsPanel(g,defaults),steps=id===1?spell(g.s,6).combo.steps+2:id===0?spell(g.s,6).combo.steps:id===5?6:id===6?spell(g.s,6).combo.steps+spell(g.s,0).combo.steps+3:id===8?spell(g.s,6).combo.steps+spell(g.s,0).combo.steps+spell(g.s,1).combo.steps:0,rows=steps?8+steps-(id===0?1:[1,5].includes(id)?2:3):id===2?11+spell(g.s,6).combo.steps+(mobility(g.s).comboSteps.length-2):[3,7].includes(id)?7+spell(g.s,6).combo.steps:id===4?10+spell(g.s,6).combo.steps:8 // id2 rows track the Voidstep chain length (v37.6: 1 step at Lv1-19, 5 at the top; the constant assumed the old 2)
-  for(const field of fields)assert.equal(html.split(field+'</dt>').length-1,rows,`${id}/${level}/${field}`)
+  for(const field of fields){const alternate={'Damage per line':'Base damage reference','Number of lines':'Projectiles','Mob Count':'Penetration / area'}[field];assert.equal(html.split(field+'</dt>').length-1+(alternate?html.split(alternate+'</dt>').length-1:0),rows,`${id}/${level}/${field}`)}
+  if(id===1)assert.equal(html.split('Base damage reference</dt>').length-1,steps)
   assert.equal(html.split('class="skillDescription"').length-1,8)
   assert.equal(html.split('class="comboStep"').length-1,steps?steps:id===2?spell(g.s,6).combo.steps+4+mobility(g.s).comboSteps.length:[3,7].includes(id)?spell(g.s,6).combo.steps:id===4?5+spell(g.s,6).combo.steps:0) // id2: Z steps + V's 4 stages (rendered even while V is locked; spell() only populates comboSteps from Lv20) + the Voidstep chain (5 at the top tiers since v37.6, was a flat +6 with the old 2-blink C)
   assert.equal(html.split('class="skillCooldown"').length-1,id===1?2:id===0?6:5) // v37.10: X gained its real 2s cooldown, so Ah Pen's panel shows 6 cooldown rows

@@ -1,3 +1,4 @@
+import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 import {clamp} from '../core/data.js'
 import {tierOf} from '../progression/tiers.js'
 import {spell} from '../progression/progression.js'
@@ -228,7 +229,7 @@ export function twinFang(g){
    const {duration,recovery}=comboTiming(step,base.recovery);
    const range=evolution.range*cfg.reach;
    const inst={comboStep:step,dir:p.dir,tier,evolution,range,base,stats:g.attackStats,scale:g.multiplier,start:g.time,duration,recovery,lines:cfg.lines,impact:cfg.impact,damageCast:g.beginDamageCast(),targets:new Set(),impactFX:tier>=3||step>=3?[]:null};
-   active=inst;readyAt=g.time+recovery;expires=readyAt+.55;
+   active=inst;readyAt=g.time+recovery;expires=readyAt+COMBO_RESET_SECONDS;
    p.attack=recovery;p.cast=duration;g.s.attackCD=p.attack;g.started=true;g.combos[2]++;g.emit('save');if(g.combos[2]%3===0)g.lesson('combo');
    poseX=step===4?.94:step===3?1.05:.98;poseY=step===4?1.07:step===3?.94:1.02;
    if(tier>=5&&step===4)launchAhPenSmash(inst);

@@ -25,7 +25,7 @@ test('Golden Fang tiers, shared caps, damage and reset in both directions',()=>{
    close(f.power,h.power*[.85,1,1,1.5][i]);close(g.player.attack,spell(g.s,6,i).recovery) // v37.10 pack §2: stage powers are 85/100/100/150 (stage 3 was x1.15 in the old kit)
    advance(g,.68);assert.equal(f.hitSet.size,f.limit)
   }
-  g.attack();advance(g,1.1);g.attack();assert.equal(g.kit.effects.at(-1).stage,0)
+  g.attack();advance(g,2);g.attack();assert.equal(g.kit.effects.at(-1).stage,0)
  }
 })
 test('Solar Piercer commits MP once and preserves only launched shots on release',()=>{

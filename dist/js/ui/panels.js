@@ -53,13 +53,13 @@ function lineDamage(h){
   const min=Math.min(...amounts),max=Math.max(...amounts)
   return Math.abs(max-min)<1e-8?percent(min):percent(min)+'–'+percent(max)
 }
-function skillMetrics(damage,lines,targets,delay){
-  const entries=[['Damage per line',damage],['Number of lines',lines],['Mob Count',targets===null?'All in reach':targets],['Base Delay (ms)',Math.round(delay*1000)]]
+function skillMetrics(damage,lines,targets,delay,projectile=false){
+  const entries=[[projectile?'Base damage reference':'Damage per line',damage],[projectile?'Projectiles':'Number of lines',lines],[projectile?'Penetration / area':'Mob Count',targets===null?'All in reach':targets],['Base Delay (ms)',Math.round(delay*1000)]]
   return '<dl class="skillMetrics">'+entries.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'
 }
 function cooldownInfo(seconds){return seconds?'<small class="skillCooldown">Cooldown: <b>'+compact(seconds,2)+'s</b></small>':''}
 function skillDetails(h){
-  if(h.combo)return '<div class="comboMetrics">'+h.comboSteps.map(a=>'<div class="comboStep"><b>Combo '+a.step+'</b>'+skillMetrics(a.minPercent!==undefined&&Math.abs(a.maxPercent-a.minPercent)>1e-8?percent(a.minPercent)+'–'+percent(a.maxPercent):percent(a.percent),a.lines,a.targets,a.baseDelay)+'</div>').join('')+'</div>'
+  if(h.combo)return '<div class="comboMetrics">'+h.comboSteps.map(a=>'<div class="comboStep"><b>Combo '+a.step+'</b>'+skillMetrics(a.minPercent!==undefined&&Math.abs(a.maxPercent-a.minPercent)>1e-8?percent(a.minPercent)+'–'+percent(a.maxPercent):percent(a.percent),a.projectileCount??a.lines,a.penetration??a.targets,a.baseDelay,a.projectileCount!==undefined)+(a.blastRadius?'<small>Blast radius: '+Math.round(a.blastRadius)+' px</small>':'')+(Number.isFinite(a.range)?'<small>Range: '+Math.round(a.range)+' px</small>':'')+(Number.isFinite(a.recovery)?'<small> · Recovery: '+compact(a.recovery,2)+'s</small>':'')+'</div>').join('')+'</div>'
   const buff=!!h.move?.stat
   return skillMetrics(lineDamage(h),buff?0:h.lines,h.targets,h.baseInterval)+(h.slot===6?'':cooldownInfo(h.cooldown))
 }
@@ -73,7 +73,7 @@ export function skillsPanel(g,map){
     h.name=skillTitle(h.name,s.level,!locked)
     const tile='<button class="tile previewSkill" aria-label="Preview '+h.name+'" data-do="preview:'+i+':'+Math.max(s.level,unlock(i))+'">'+skillArt(s.id,i)+'</button>'
     const heading='<div class="skilltitle"><kbd>'+display(map[active?'skill'+i:'attack'])+'</kbd> <b class="kind">'+h.type+'</b> '+h.name+'</div>'
-    const description=s.id===2&&h.combo&&i===6?'Chain banana stabs, downward and rising slashes, and an overhead cleave as combos unlock. Resets 550ms after recovery.':h.note
+    const description=s.id===2&&h.combo&&i===6?'Chain banana stabs, downward and rising slashes, and an overhead cleave as combos unlock. Resets 1.2s after recovery.':h.note
     const body=heading+'<small class="skillDescription">'+description+'</small>'+(locked?'<small>Unlocks at Lv. '+unlock(i)+' · Unlock-level stats</small>':'')+skillDetails(h)+(active?'<small>'+h.mp+' MP</small>':'')
     if(locked)return '<div class="locked">'+tile+'<div class="skillContent">'+body+'</div></div>'
     const available=skillSpendable(s,i)
@@ -84,7 +84,7 @@ export function skillsPanel(g,map){
   }
   return '<div class="summary"><span>'+g.hero.name+' · '+title(s)+'<small>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</small></span><b>'+compact(points)+' SP left</b></div>'+
     '<p class="fine">All nine PenPens share SP by skill slot. Skills evolve automatically; SP increases damage or buff duration. Max allocates up to your character level or available SP. Use − to refund.</p>'+
-    (s.id===4?'<p class="notice">Dream Mage · Separate Z, X and V combos reset 1.1s after recovery. Rested absorbs mitigated damage; Drowsiness stacks expire after 5s, with 3s resistance after sleep.</p>':'')+
+    (s.id===4?'<p class="notice">Dream Mage · Separate Z, X and V combos reset 1.2s after recovery. Rested absorbs mitigated damage; Drowsiness stacks expire after 5s, with 3s resistance after sleep.</p>':'')+
     (s.id===5?'<p class="notice">Flow '+g.kit.flow+'/10. At 6 stacks gain 5 points of attack speed. At 9 gain 10 points and 10% damage. The third Crimson Embrace and Eternal Sakura spend up to three Seals for 6% each.</p>':s.id===6?'<p class="notice">Momentum '+g.kit.momentum+'/5. At five stacks empower Judgment’s third stage by 20% or Undertow and Sovereignty by 15%.</p>':s.id===7?'<p class="notice">Final Z, X and B apply Sugarcoat for 6s. V and D consume it for 10% extra damage. Royal Icing raises these to 9s and 18%. Sugarcraft grants 15% more damage.</p>':'')+
     pathPanel(s,s.id)+
     '<p class="previewHint">Tap a skill icon to preview its upgrades. Damage per line is a percentage of Attack, including SP but before critical hits, buffs and target modifiers. A range indicates unequal hits. Base Delay is the time between casts before attack-speed bonuses (movement duration for mobility). Cooldown includes equipment reduction where applicable. Chaos Execution uses fixed stage delays; Voidstep uses a fixed 0.5s cooldown.</p>'+

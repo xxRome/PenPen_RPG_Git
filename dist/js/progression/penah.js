@@ -3,6 +3,18 @@
 // values anchor at tiers I / III / V / VI / VII; rungs II and IV are
 // interpolated so every ladder level (10/20/50/80/100/150) upgrades.
 import {tierOf, tierRoman, comboStepsForTier} from './tiers.js'
+export const DIRECT_AIM_PROFILES = Object.freeze([[980,1.5],[784,2.2],[1470,1.3],[1274,1.8],[588,2.2]].map(Object.freeze))
+export const penAhModelTier = lv => [0,0,1,2,2,3,4][tierOf(lv)-1]
+// Model-indexed projectile counts and per-projectile penetration. Keep the
+// existing damage-budget rows separate: changing those would rebalance combat.
+const Z_DIRECT = [[[1,2],[1,3],[2,3],[2,4],[3,5]],[[3,3],[4,3],[5,4],[6,4],[8,5]],[[3,3],[3,3],[4,5],[5,6],[6,8]]]
+const X_DIRECT = [[[6,1],[7,2],[8,2],[9,3],[12,3]],[[8,2],[10,2],[12,3],[14,3],[18,4]]]
+export function penAhDirectStats(slot,step,level,model=penAhModelTier(level)){
+  const m=model
+  if(slot===6&&step===3)return {projectileCount:1,blastRadius:[90,90,115,140,170][m]*120/114}
+  const row=(slot===6?Z_DIRECT:X_DIRECT)[step][m]
+  return {projectileCount:row[0],penetration:row[1]}
+}
 export const arsenalTier = lv => tierOf(lv) - 1
 export function rocketHop(level, role) {
   const T = tierOf(level), ready = level >= 10
@@ -25,7 +37,8 @@ export function arsenal(h, level, stage) {
     ].slice(0, comboStepsForTier(4, T, 1, 2)) : [
       stats([6, 7, 7, 8, 8, 9, 12][t], [1, 2, 2, 2, 2, 3, 3][t], .40),
       stats([8, 10, 12, 14, 16, 19, 28][t], [2, 2, 2, 3, 3, 3, 4][t], 2.2, 2)]
-    return {...(steps[stage] || steps[0]), range: 980, comboSteps: steps, combo: {steps: steps.length, range: 980}}
+    const rows=steps.map((row,i)=>({...row,...penAhDirectStats(slot,i,level),range:(slot===6?DIRECT_AIM_PROFILES[i][0]:i===0?DIRECT_AIM_PROFILES[4][0]:1050)*120/114}))
+    return {...(rows[stage] || rows[0]), comboSteps: rows, combo: {steps: rows.length, range: rows[0].range}}
   }
   if (slot === 1) return {...stats([2, 2, 2, 4, 5, 6, 7][t], 1, [1.2, 1.2, 1.2, 1.18, 1.05, .95, 1.1][t]), range: 1050}
   if (slot === 2) return {...stats([3, 3, 3, 7, 10, 16, 10][t], 'AoE', [3.3, 3.3, 3.3, 3.3, 3.4, 3.5, 3.8][t]), range: 1050}

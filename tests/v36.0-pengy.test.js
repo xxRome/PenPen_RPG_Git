@@ -81,11 +81,11 @@ test('Roman suffix, table rows, locks, cooldowns and target range',()=>{
   }
  }
 })
-test('combo wrap, final Sugarcoat, hold and 600ms grace after recovery',()=>{
+test('combo wrap, final Sugarcoat, hold and 1200ms grace after recovery',()=>{
  for(const l of [1,9,10,19,20,150]){
  const {g}=arena(l),n=tierOf(l)+1
  for(let j=0;j<n;j++){assert.equal(cast(g,6).step,j);finish(g);assert.equal(g.pengy.marked(g.enemies[0]),j===n-1)}
- assert.equal(g.pengy.combo,0);const f=cast(g,6);advance(g,f.dur+.585);assert.equal(g.pengy.combo,1);advance(g,.02);assert.equal(g.pengy.combo,0)
+ assert.equal(g.pengy.combo,0);const f=cast(g,6);advance(g,f.dur+1.185);assert.equal(g.pengy.combo,1);advance(g,.02);assert.equal(g.pengy.combo,0)
  advance(g,.5,{attack:true});assert.equal(g.pengy.effects.at(-1).step,1)
  }
 })

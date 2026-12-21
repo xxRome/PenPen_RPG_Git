@@ -1,3 +1,4 @@
+import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 import { nativeSpell, values } from '../progression/progression.js';
 import { tierOf } from '../progression/tiers.js';
 import { mobility } from '../progression/classes.js';
@@ -30,7 +31,7 @@ const skills = [{
   type: 'Basic',
   slot: 6,
   unlock: 1,
-  stages: [1, 10, 20, 30, 60, 100, 150],
+  stages: [1, 10, 20, 50, 80, 100, 150],
   combos: 3,
   factors: [.79, .96, 1.25],
   desc: 'Clockwise ribbon swing: north-west → overhead → forward → south-west (mirrored when facing left). Follow-through sweep → outward whip that continues from the second sweep, with a forceful spiralling snap. A light advancing step → flowing dash → sharp whip lunge with recoil; the ribbon roots travel with Pendy. Later tiers add finer strands and sakura glints without increasing thickness. Applies one seal and Flow per successful cast.'
@@ -40,7 +41,7 @@ const skills = [{
   type: 'MT1',
   slot: 0,
   unlock: 10,
-  stages: [10, 20, 30, 60, 100, 150],
+  stages: [10, 20, 50, 80, 100, 150],
   combos: 1,
   factors: [1],
   desc: 'Hold X to extend a long forward cone of spinning silk ribbons, widening toward the far end, with tip width increasing by 6% per evolution tier (30% at Lv 150), and continuously attack at full reach. A continuous sakura vortex, blooming flowers and petal streams surround the thin ribbons. Each damage cycle uses native MP, damage and recovery; release to stop and retract.'
@@ -50,17 +51,17 @@ const skills = [{
   type: 'ST',
   slot: 1,
   unlock: 20,
-  stages: [20, 30, 60, 100, 150],
+  stages: [20, 50, 80, 100, 150],
   combos: 3,
   factors: [.78, .98, 1.24],
-  desc: 'Deploy sweeping ribbons → weave the same silk into crossing figure-eights → reshape into a grand sakura pattern, tighten and whip. Ribbons remain visible during the 1.1s combo window; follow-ups inherit their current pose, with no relaunch. Boss priority, single target; finisher consumes seals and binds.'
+  desc: 'Deploy sweeping ribbons → weave the same silk into crossing figure-eights → reshape into a grand sakura pattern, tighten and whip. Ribbons remain visible during the 1.2s combo window; follow-ups inherit their current pose, with no relaunch. Boss priority, single target; finisher consumes seals and binds.'
 }, {
   key: 'B',
   name: 'Thousand Ribbons',
   type: 'MT2',
   slot: 2,
   unlock: 20,
-  stages: [20, 30, 60, 100, 150],
+  stages: [20, 50, 80, 100, 150],
   combos: 1,
   factors: [1],
   desc: 'Petals gather; silk descends, weaves, contracts and snaps across nearby platforms. Bilateral area attack. 3s cooldown, applies seals and entanglement.'
@@ -70,7 +71,7 @@ const skills = [{
   type: 'Buff 1',
   slot: 3,
   unlock: 20,
-  stages: [20, 40, 50],
+  stages: [20, 50, 80],
   combos: 1,
   factors: [1],
   desc: 'Continuous flowing dance. +15/20/25 percentage points attack speed, +1 Flow per successful offensive cast while active.'
@@ -80,7 +81,7 @@ const skills = [{
   type: 'Buff 2',
   slot: 4,
   unlock: 30,
-  stages: [30, 40, 50],
+  stages: [30, 50, 80],
   combos: 1,
   factors: [1],
   desc: 'Woven translucent silk barrier. Native guard 38/47/56% and +5/8/11 percentage points evasion. Press Receive hit to inspect recoil.'
@@ -100,7 +101,7 @@ const skills = [{
   type: 'Mobility',
   slot: 7,
   unlock: 10,
-  stages: [10, 60, 100, 150],
+  stages: [10, 50, 100, 150],
   combos: 3,
   factors: [1, .98, .96],
   desc: 'Three aerial steps: rise forward → glide horizontally in midair → glide forward and descend onto terrain. Recast within 0.45s after steps 1–2; late presses buffer the next step. 8 MP per cast. Left/right chooses direction; interrupted chains fall naturally.'
@@ -159,7 +160,7 @@ export function pendyController(g) {
   const flowSpeed = () => state.flow >= 9 ? 10 : state.flow >= 6 ? 5 : 0,
     flowDamage = () => state.flow >= 9 ? 1.1 : 1;
   const springSpeed = () => buffOn('A') ? 15 + 5 * (rank('A') - 1) : 0;
-  const rank = k => Math.max(1, byKey[k].stages.filter(l => l <= level()).length);
+  const rank = k => Math.max(1, Math.min(byKey[k].stages.length, tierOf(level()) - tierOf(byKey[k].unlock) + 1));
   const GLIDE_DURATIONS = [.25, .23, .38],
     GLIDE_SCALES = [.92, 1.06, 1.18],
     GLIDE_LINK = .45;
@@ -244,7 +245,7 @@ export function pendyController(g) {
     s.attackCD = p.attack = lock;
     state.combo[k] = {
       next: step % h.skill.combos + 1,
-      until: now + lock + (k === 'C' ? GLIDE_LINK : 1.1)
+      until: now + lock + (k === 'C' ? GLIDE_LINK : COMBO_RESET_SECONDS)
     };
     const list = selectTargets(k, h),
       target = list[0];

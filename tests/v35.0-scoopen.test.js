@@ -34,7 +34,7 @@ test('Sound Check stages, normalized budget, speaker release, projectile target 
    assert.ok([...counts.values()].every(n=>n===j));assert.ok(counts.size<=h.comboSteps[j-1].targets)
    recover(g)
   }
-  advance(g,.81);assert.equal(g.acoustic.basicStage,0);g.attack();assert.equal(g.acoustic.basicStage,1)
+  advance(g,1.21);assert.equal(g.acoustic.basicStage,0);g.attack();assert.equal(g.acoustic.basicStage,1)
  }
 })
 test('quavers share a cast set, two launches 45ms apart, no target repeats within a cast',()=>{

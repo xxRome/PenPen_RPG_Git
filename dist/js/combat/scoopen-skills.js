@@ -1,3 +1,4 @@
+import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 // Dependency adapter around the exact approved preview source.
 // Pass production engine functions and sizes; create once per game world.
 export function createScoopenSkills({spell, contact, obstructed, clamp, worldWidth, PLAYER_H=64, MOB_W=74, BOSS_H=99, ROMANS=['I','II','III','IV','V','VI','VII','VIII','IX','X'], TEXTURE_DATA}) {
@@ -184,7 +185,7 @@ function acousticController(g){
   const dir=input.left?-1:input.right?1:p.dir;
   const count=basicCount(),stage=slot===6?(basicStage()%count)+1:0;
   const recovery=slot===6?h.recovery*normalised([.72,.88,1.08,1.32],stage,count):h.recovery;
-  if(slot===6){basicStep=stage;basicExpires=g.time+recovery+.8;}
+  if(slot===6){basicStep=stage;basicExpires=g.time+recovery+COMBO_RESET_SECONDS;}
   p.dir=dir;p.pendingSkill=null;p.attack=recovery;p.cast=recovery*.25;s.attackCD=p.attack;s.mp-=h.mp;g.started=true;
   if(slot!==6)cds[cdkey]=h.cooldown||h.recovery;
   const beat=(++beatCount-1)%8+1,accent=slot!==0&&(beat===4||beat===8),serial=++serialCast,seed=slot===0?1703+tier*31:serial,fx={id:3,action:slot,basic:slot===6,rank:Math.min(10,h.rank),tier:k,lines:h.lines,dir,x:p.x,y:p.y-PLAYER_H*.54};

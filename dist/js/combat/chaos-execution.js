@@ -1,3 +1,4 @@
+import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 import {contact} from './skill-effects.js';
 import {spell,chaosSpeedFactor,hierBudget} from '../progression/progression.js';
 import {LOCKS,VISUAL_LIFE,POWER,SPACING,chaosTier} from './kujipen-special-config.js';
@@ -5,7 +6,7 @@ import {obstructed} from './projectiles.js';
 import {PLAYER_H,center} from './kujipen-special-geometry.js';
 import {pushEcho} from './kujipen-echo.js';
 export function chaosExecution(g){
- const COMBO_WINDOW=1.2,COOLDOWN=0,MP_COST=14;
+ const COMBO_WINDOW=COMBO_RESET_SECONDS,COOLDOWN=0,MP_COST=14;
  let step=0,chainExpires=0,lockUntil=0,cooldownUntil=0,active=null,lockedTarget=null;const effects=[];
  const clamp01=v=>Math.max(0,Math.min(1,v));
  const ease=t=>1-(1-clamp01(t))**3;
@@ -51,7 +52,7 @@ export function chaosExecution(g){
    const next=step&&now()<chainExpires?Math.min(4,step+1):1;
    const dir=input.left?-1:input.right?1:p.dir;
    p.dir=dir;p.attack=LOCKS[next-1]*chaosSpeedFactor(g.s);p.cast=p.attack*.22;g.s.attackCD=p.attack;g.s.mp-=MP_COST;g.started=true;g.emit('skill',1);g.emit('save');
-   step=next;lockUntil=now()+LOCKS[next-1]*chaosSpeedFactor(g.s);chainExpires=next<4?now()+COMBO_WINDOW:0;
+   step=next;lockUntil=now()+LOCKS[next-1]*chaosSpeedFactor(g.s);chainExpires=next<4?lockUntil+COMBO_WINDOW:0;
    const target=next===1?chooseTarget(dir,profile):(lockedTarget&&g.enemies.includes(lockedTarget)&&lockedTarget.hp>0&&!lockedTarget.reserved&&Math.abs(lockedTarget.x-p.x)<=profile.range+lockedTarget.w/2&&Math.abs(lockedTarget.y-p.y)<=profile.height&&!obstructed(g.map,p.x,p.y-32,lockedTarget.x-p.x,center(lockedTarget)-(p.y-32))?lockedTarget:null);
    lockedTarget=target;const impact=strikeStage(next,profile,target,dir);
    effects.push({start:now(),life:VISUAL_LIFE[next-1]+profile.index*.014,stage:next,tier:profile.index,roman:profile.roman,dir,

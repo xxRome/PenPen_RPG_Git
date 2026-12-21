@@ -1,3 +1,4 @@
+import {tierOf} from '../progression/tiers.js';
 export const BASIC_COMBO_CONFIGS=Object.freeze({
  1:{duration:260,gap:65,reach:.72,linePower:.35,lines:1,impact:.34},
  2:{duration:320,gap:75,reach:.84,linePower:.50,lines:2,impact:.43},
@@ -13,7 +14,7 @@ export const BASIC_EVOLUTIONS=Object.freeze([
  {level:100,steps:4,targets:5,range:395,height:144,style:'Void Crescent'},
  {level:150,steps:4,targets:6,range:440,height:158,style:'Eclipse Fang'}
 ]);
-export const basicEvolution=level=>BASIC_EVOLUTIONS.findLast(e=>level>=e.level)||BASIC_EVOLUTIONS[0];
+export const basicEvolution=level=>BASIC_EVOLUTIONS[tierOf(level)-1];
 
 // Same clamped haste and fixed breathing gaps as the approved preview.
 export function comboTiming(step,baseRecovery){

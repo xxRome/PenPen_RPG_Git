@@ -59,9 +59,9 @@ test('Avocado Rush held stages, exact penetration, first target and intended roc
  if(t){assert.equal(blast.radius,[0,90,115,140,170][t]);assert.equal(blast.targetId,0)}
  if(t===4){const j=shots.at(-1);assert.equal(j.kind,'javelin');assert.ok(j.apex.y<j.y1-300);close(j.dur,1.45,.03)}
  }
- for(const gap of [.59,.61]){
+ for(const gap of [1.19,1.21]){
  const g=arena();g.attack();run(g,.34+gap);g.attack()
- assert.equal(g.kit.state.comboStage,gap<.6?1:0)
+ assert.equal(g.kit.state.comboStage,gap<1.2?1:0)
  }
 })
 test('Buffered Crossfire fires at 400ms, shotgun and helicopter loadouts survive movement',()=>{
