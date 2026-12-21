@@ -1,3 +1,7 @@
+# PenPen RPG v38.07 — No long-press menu or text selection on touch devices
+
+Press-and-hold on tablet/mobile no longer summons the right-click/context menu anywhere in the game (the block previously covered only the play screen; it is now document-wide, including menus and overlays), and iOS's long-press callout is disabled via -webkit-touch-callout. Text selection was already off globally and stays off, with the buy-quantity and gear-search inputs keeping their deliberate text-editing exception.
+
 # PenPen RPG v38.06 — Hougang v11 panorama + splash, PenPen Armoury rename, storefront artwork
 
 Hougang Village gets its v11 panorama (realistic base, the PenPens on the far sidewalk, a car-occlusion pass, Kujipen scaled down and clear of the tree) and a matching refreshed splash image cropped from it. The Decathlon weapon shop is renamed to the PenPen Armoury across the portals, world data and field guide, with the map layout and mob-density baselines regenerated for the change. Shops and home services also get real artwork: nine new storefront images (hawker stall, kopi & teh, armoury, uniqlo, family home, enhancement workshop, training grounds, adventure board, Tampines rest area) are now drawn fitted to the shop front, with the previous code-drawn fronts kept as fallback.

@@ -6,7 +6,7 @@
   --pad:clamp(16px,2vw,36px);--bottom:clamp(24px,4.3vh,55px);
   font-family:Nunito,sans-serif;background:#19314d;color:white;font-synthesis:weight
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 [hidden]{display:none!important}
 html,body,#screen,#world,#hud,#splash{margin:0;width:100%;height:100%;overflow:hidden}
 html,body{overscroll-behavior:none}

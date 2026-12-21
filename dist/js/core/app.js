@@ -26,7 +26,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v38.06' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v38.07' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -745,6 +745,11 @@ function bind(){
   }
   document.addEventListener('pointerdown',audioOn,{passive:true})
   $('screen').oncontextmenu=e=>e.preventDefault()
+  // v38.07: kill the long-press context menu document-wide (tablet/mobile
+  // press-and-hold "right-click"), not just on #screen — menus, splash and
+  // overlays included. Text selection is already off via the global
+  // user-select rule; -webkit-touch-callout:none covers iOS's callout.
+  document.addEventListener('contextmenu',e=>e.preventDefault())
   for(const b of buttons){
     b.onpointerdown=e=>{
       if(modal.open||e.button!==0)return
