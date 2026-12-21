@@ -45,6 +45,8 @@ test('S Lightning Feet speed runs 90/110/130/150/170 across tiers III–VII', ()
 })
 
 test('the shared buff cap is untouched for other classes (Penman guard at Lv150)', () => {
-  // stagesBySlot[4] = [30,40,50] → rank 3 → 50 + 7×2 = 64, as before v37.5.
-  assert.equal(buffValue({id: 4, level: 150, boosts: [0, 1]}, 'guard'), 64)
+  // v38.20 (Penman pack §8): Penman's guard deliberately follows the
+  // tier ladder — 50 + 7×(7−3) = 78 at tier VII — superseding the old
+  // rank-3 value of 64. The shared 85% hurt() cap is unchanged.
+  assert.equal(buffValue({id: 4, level: 150, boosts: [0, 1]}, 'guard'), 78)
 })

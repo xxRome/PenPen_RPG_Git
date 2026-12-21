@@ -209,7 +209,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  const count=(slot=6)=>penmanStepCount(g.s.level,slot),stage=(slot=6)=>g.time<combos[slot].expiry&&(g.realTime||0)<(combos[slot].expiryReal??Infinity)?combos[slot].step:0;
  function recordOverheal(excess){if(g.s.id!==4||excess<=0)return;rested=Math.min(g.maxHP*.12,rested+excess*.5);restUntil=g.time+8;}
  function absorb(amount){if(g.s.id!==4)return 0;if(g.time>=restUntil)rested=0;rested=Math.min(rested,g.maxHP*.12);const n=Math.min(amount,rested);rested-=n;if(amount>0)shieldHitAt=g.time;return n}
- function reset(){effects.length=0;parts.length=0;debris.length=0;warpPending=false;backdrop=null;rested=0;restUntil=0;shieldHitAt=-Infinity;for(const c of Object.values(combos)){c.step=0;c.expiry=0;c.expiryReal=0;}for(const m of drowsy.keys()){if(m.effect==='sleep'){m.stun=0;m.effect=null;}}drowsy.clear();g.events=g.events.filter(e=>e.kind!=='penman');g.shots=g.shots.filter(b=>!b.dream);}
+ function reset(){effects.length=0;parts.length=0;debris.length=0;warpPending=false;backdrop=null;pillow=null;pendy=null;glyphs.length=0;rested=0;restUntil=0;shieldHitAt=-Infinity;for(const c of Object.values(combos)){c.step=0;c.expiry=0;c.expiryReal=0;}for(const m of drowsy.keys()){if(m.effect==='sleep'){m.stun=0;m.effect=null;}}drowsy.clear();g.events=g.events.filter(e=>e.kind!=='penman');g.shots=g.shots.filter(b=>!b.dream);}
  const schedule=(at,fn)=>g.events.push({kind:'penman',at,fn});
  function sleep(m,duration){if(!alive(m))return;m.stun=Math.max(m.stun,duration*(m.boss?.5:1));m.effect='sleep';drowsy.set(m,{stacks:0,expiry:g.time+duration+3,resist:g.time+m.stun+3});}
  function lull(m,f){if(!alive(m)||f.lulled.has(m))return;f.lulled.add(m);const old=drowsy.get(m);if(m.effect==='sleep'&&m.stun>0||old&&g.time<old.resist)return;const n=(old&&g.time<old.expiry?old.stacks:0)+1;if(n>=3)sleep(m,.8);else drowsy.set(m,{stacks:n,expiry:g.time+5,resist:0})}
@@ -239,6 +239,11 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  const B_BAND=[395,440,484,529,573],B_DIM=[.60,.62,.62,.50,.55];
  let backdrop=null;
  function sleepFall(m,duration){if(!alive(m))return;if(m.effect==='sleep'&&m.stun>0)return;sleep(m,duration)}
+ // v38.20 (pack §7/§8): buff visuals are state-driven for the whole
+ // buff — A's rest pillow (rung captured at cast) + gold Zzz glyphs,
+ // S's Pendy thought-bubble with eased-lag follow.
+ let pillow=null,pendy=null;const glyphs=[];let zzzAt=0,zzzSide=1;
+ const PILLOW_ART={3:'fx-restPillow3',4:'fx-rest-pillow',5:'fx-restPillow5',6:'fx-restPillow6',7:'fx-restPillow7'};
  function cast(slot,input={}){const s=g.s,p=g.player,l=s.level,k=visualTier(l),tier=tierOf(l,slot);if(tier<0){g.cue('Unlocks at level '+DREAM[slot][1][0]);return false}if(s.id!==4||g.status!=='play'||p.action||p.motion||(slot!==7&&p.attack>1e-6))return false;
  if(slot===7){const x=p.x,y=p.y,dir=input.left?-1:input.right?1:p.dir,vertical=input.up?-1:input.down?1:0,distance=DREAM_WARP_DIST[tier];if(warpPending||s.motionCD>0||p.airMove)return false;if(s.mp<8){g.cue('Need 8 MP');return false;}const dest=clamp(x+dir*distance,36,g.zone.length-52);let endY=y;if(vertical){const options=[...g.map.platforms,{x:0,y:0,w:g.zone.length}].filter(a=>(a.y-y)*vertical>8&&Math.abs(a.y-y)<=distance+95&&x>=a.x&&x<=a.x+a.w).sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y));if(!options.length)return false;endY=options[0].y;}const endX=vertical?x:dest;if(obstructed(g.map,x,y-32,endX-x,endY-y))return false;
   // v38.18 (pack §10): sleep-warp — 0.25 s droop with the direction
@@ -254,7 +259,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  if(slot===1){const ax=p.x-560,ay=p.y-180;const eligible=g.enemies.filter(m=>alive(m)&&m.x+m.w/2>=ax&&m.x-m.w/2<=ax+1120&&m.y>=ay&&m.y-m.w*1.02<=ay+180);eligible.sort((a,b)=>Number(!!b.boss)-Number(!!a.boss)||Math.abs(a.x-p.x)-Math.abs(b.x-p.x));vTarget=eligible[0]||null;if(!vTarget){g.cue('Lucid Nightmare — no target in range');return false}}
  p.dir=dir;p.attack=lock;p.cast=lock*.25;s.attackCD=lock;s.mp-=h.mp;p.pendingSkill=null;if(slot!==6)cd[key]=slot===2?Math.max(3,lock):h.cooldown||lock;if(chain){chain.step=st;chain.expiry=g.time+lock+COMBO_RESET_SECONDS;chain.expiryReal=(g.realTime||0)+lock+COMBO_RESET_SECONDS;}g.emit(slot===6?'attack':'skill',slot);g.emit('save');
  const f={slot,k,tier,stage:st,dir,x:p.x,y:p.y-PLAYER_H*.54,foot:p.y,start:g.time,life:lock+.75,lock,range:h.range,seed:++serial,hits:[],beats:[],group:[],lines:h.lines,lulled:new Set()};effects.push(f);
- if(slot===3||slot===4){s.boosts[slot-3]=h.duration;g.emit('save');return true;}
+ if(slot===3||slot===4){s.boosts[slot-3]=h.duration;if(slot===3){pillow={rung:k+1,start:g.time,x:p.x-p.dir*60,side:p.dir,hop:null,out:0};zzzAt=g.time+.5;zzzSide=1}else{pendy={start:g.time,x:p.x,y:p.y-PLAYER_H-40,out:0,popped:false}}g.emit('save');return true;}
  const fx={id:4,action:slot,basic:slot===6,rank:h.rank,tier:k,lines:h.lines,dir,x:f.x,y:f.y},stats=g.attackStats,scale=g.multiplier,damageCast=g.beginDamageCast();
  const dist=m=>Math.hypot(m.x-p.x,m.y-p.y),hit=(m,n,amount)=>{if(!alive(m)){if(m.hp<=0&&damageCast.landed.has(m))g.strike(m,amount,0,scale,false,stats,damageCast);return false;}contact(g,fx,m,n);g.strike(m,amount,0,scale,false,stats,damageCast);f.hits.push({x:m.x,y:cy(m),time:g.time,i:n});return true};
  if(slot===6){ // v38.18 (pack §3): the 7-step prefix chain — real-item
@@ -328,15 +333,30 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
    if(d.rest>0){d.rest+=dt;if(d.rest>=d.restFor){debris.splice(i,1);spawnPart('feather',d.x,d.groundY-6,{vx:0,vy:-12,life:.5,size:16,alpha:.6})}continue}
    d.vy+=1500*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.rot+=d.vr*dt;
    if(d.y+d.h/2>=d.groundY){d.y=d.groundY-d.h/2;if(Math.abs(d.vy)>150){d.vy=-d.vy*.32;d.vx*=.7;d.vr*=.5}else{d.rest=1e-4;d.vy=0;d.vx=0;d.vr=0;d.rot=Math.round(d.rot/Math.PI)*Math.PI}}}
+  // Buff visual state (pack §7/§8): pillow ease-follow with a facing
+  // hop (never slides through Penman), gold Zzz spawner, Pendy lag.
+  const p=g.player;
+  if(g.s.boosts[0]>0){if(!pillow)pillow={rung:visualTier(g.s.level)+1,start:g.time,x:p.x-p.dir*60,side:p.dir,hop:null,out:0};
+   if(pillow.hop){pillow.hop.t+=dt;const hu=U(pillow.hop.t/.3);pillow.x=pillow.hop.from+(pillow.hop.to-pillow.hop.from)*hu;if(hu>=1){pillow.x=pillow.hop.to;pillow.side=p.dir;pillow.hop=null}}
+   else if(p.dir!==pillow.side){pillow.hop={from:pillow.x,to:p.x-p.dir*60,t:0}}
+   else pillow.x+=(p.x-p.dir*60-pillow.x)*Math.min(1,dt*10);
+   if(g.time>=zzzAt&&glyphs.length<3){glyphs.push({x:p.x+zzzSide*16,y:p.y-PLAYER_H-4,side:zzzSide,t:0,scale:(1+(pillow.rung-3)*.05)});zzzSide*=-1;zzzAt=g.time+.72+R(glyphs.length,pillow.rung)*.29}
+  }else if(pillow){if(!pillow.capped){pillow.capped=true;for(const q of glyphs)q.life=Math.min(1.6,q.t+.35)}pillow.out+=dt;if(pillow.out>=.6)pillow=null}
+  for(let i=glyphs.length-1;i>=0;i--){const q=glyphs[i];q.t+=dt;if(q.t>=(q.life||1.6))glyphs.splice(i,1)}
+  if(g.s.boosts[1]>0){if(!pendy)pendy={start:g.time,x:p.x,y:p.y-PLAYER_H-40,out:0,popped:false};pendy.x+=(p.x-pendy.x)*Math.min(1,dt*5);pendy.y+=((p.y-PLAYER_H-40+Math.sin(g.time*2)*4)-pendy.y)*Math.min(1,dt*5)}
+  else if(pendy){if(!pendy.popped){pendy.popped=true;softPuff(pendy.x,pendy.y,'pillow',.5,pendy.start)}pendy.out+=dt;if(pendy.out>=.45)pendy=null}
   // Z projectiles shed feathers as they fly (pack §3, Z-3).
   for(const b of g.shots)if(b.dream==='z'&&(b.shedAt??0)<=g.time){b.shedAt=g.time+.07;spawnPart('feather',b.x,b.y,{vx:-b.vx*.05,vy:8,life:.6,size:15,rot:R(b.seed,g.time*10)*TAU,vr:1.5,grav:26,drag:2,alpha:.7})}
  }
  function nightmareOverlap(f){const next=effects.find(n=>n.slot===1&&n.seed>f.seed);return next?1-U((g.time-next.start)/.20):1;}
- function paintBackground(c,view={left:0,top:-FLOOR,width:g.zone.length,height:FLOOR}){if(backdrop){const im=featheredBackdrop(packArt['fx-backdrop'+backdrop.tier]);if(im?.naturalWidth||im?.width){const fadeIn=E((g.time-backdrop.start)/.45),fadeOut=backdrop.outAt?1-U((g.time-backdrop.outAt)/.9):1,a=fadeIn*fadeOut*backdrop.dim;if(a>0){const bw=1600,bh=backdrop.band,bx=backdrop.x-bw/2+(backdrop.tier>=6?Math.sin((g.time-backdrop.start)*.3)*3:0),iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,sc=Math.max(bw/iw,bh/ih),dw=iw*sc,dh=ih*sc;scope(c,()=>{c.globalAlpha=a;c.beginPath();c.rect(backdrop.x-bw/2,backdrop.top,bw,bh);c.clip();c.drawImage(im,bx+(bw-dw)/2,backdrop.top+(bh-dh)/2,dw,dh)})}}}
+ function paintBackground(c,view={left:0,top:-FLOOR,width:g.zone.length,height:FLOOR}){if(pillow){const im=packArt[PILLOW_ART[pillow.rung]];if(im?.naturalWidth){const p=g.player,age=g.time-pillow.start,w=112,h=w*im.naturalHeight/im.naturalWidth;let yOff=age<.38?-14*(1-E(age/.38)):0,sq=age>=.3&&age<.5?.86:1,alpha=1,sc=1;if(pillow.hop)yOff-=15*Math.sin(Math.PI*U(pillow.hop.t/.3));if(pillow.out>0){const ou=U(pillow.out/.6);yOff+=10*ou;sc=1-.3*ou;alpha=1-ou}
+   if(pillow.rung>=7){const cl=packArt['fx-dream-cloud'];if(cl?.naturalWidth)scope(c,()=>{c.globalAlpha=alpha;c.drawImage(cl,pillow.x-69,p.y-138*cl.naturalHeight/cl.naturalWidth,138,138*cl.naturalHeight/cl.naturalWidth)})}
+   scope(c,()=>{c.translate(pillow.x,p.y+yOff-(pillow.rung>=7?31:0));c.scale(sc/Math.max(.5,sq),sc*sq);c.globalAlpha=alpha;c.drawImage(im,-w/2,-h,w,h)})}}
+ if(backdrop){const im=featheredBackdrop(packArt['fx-backdrop'+backdrop.tier]);if(im?.naturalWidth||im?.width){const fadeIn=E((g.time-backdrop.start)/.45),fadeOut=backdrop.outAt?1-U((g.time-backdrop.outAt)/.9):1,a=fadeIn*fadeOut*backdrop.dim;if(a>0){const bw=1600,bh=backdrop.band,bx=backdrop.x-bw/2+(backdrop.tier>=6?Math.sin((g.time-backdrop.start)*.3)*3:0),iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,sc=Math.max(bw/iw,bh/ih),dw=iw*sc,dh=ih*sc;scope(c,()=>{c.globalAlpha=a;c.beginPath();c.rect(backdrop.x-bw/2,backdrop.top,bw,bh);c.clip();c.drawImage(im,bx+(bw-dw)/2,backdrop.top+(bh-dh)/2,dw,dh)})}}}
  for(const f of effects)if(f.slot===5)paintDreamRealm(c,f,g.time-f.start,g.time,view);for(const f of effects)if(f.slot===1){const pt=f.points[0],x=alive(pt?.m)?pt.m.x:f.tx,y=alive(pt?.m)?cy(pt.m):f.ty;nightmareVFX(c,f,g.time-f.start,g.time,x,y,true,nightmareOverlap(f));}}
  function paint(c){for(const f of effects){const age=g.time-f.start,k=f.k;if(age<0||age>=f.life)continue;const seed=f.seed,done=!!f.beats?.length&&f.beats.length===f.lines,last=done?g.time-f.beats.at(-1).time:-1;
   if(f.slot===7){const q=U(age/f.life),a=Math.min(E(age/.09),1-U((age-.22)/.54)),r=[30,34,37,41,45,56][f.tier];for(const [x,y] of [[f.x,f.y],[f.dx,f.dy]]){dreamGateway(c,x,y-10,r,k,age,a,f.tier);cloud(c,x,y+20,r*2.6,r*.7,k,(1-q)*.70,seed);for(let i=0;i<4+k;i++)feather(c,x+(R(i,seed)-.5)*r*3,y-50*q+R(i,3)*30,11+k,i+q*2,k,(1-q)*.8)}continue}
-  if(f.slot===3||f.slot===4){if(age<.55){const a=1-U(age/.55);halo(c,f.x,f.foot-4,16+(64+k*10)*E(age/.45),.32,k,a*.67,seed);dreamDust(c,f.x,f.y,95,100,k,a*.7,age,seed);}continue}
+  if(f.slot===3||f.slot===4)continue; // v38.20: A/S visuals live in the buff state paint (pillow / bubble / Pendy), not the cast record
   if(f.slot===6){for(const fl of f.falls||[]){const u=(age-fl.at)/fl.dur;if(u<0||u>1)continue;const im=packArt[fl.img];if(!im?.naturalWidth)continue;const ih=fl.w*im.naturalHeight/im.naturalWidth,D=fl.rift?470:300,bottom=-D*(1-u*u),sh=packArt['fx-shadow'];
     if(fl.rift){const pi=packArt['fx-portal'];if(pi?.naturalWidth)scope(c,()=>{c.translate(fl.x,-D-26);c.rotate(age*.4);c.globalAlpha=.85;c.scale(1,.34);c.drawImage(pi,-75,-75,150,150)})}
     if(sh?.naturalWidth)scope(c,()=>{c.globalAlpha=.18+.4*u;c.drawImage(sh,fl.x-fl.w*.5,-8,fl.w,16)});
@@ -378,11 +398,21 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   scope(c,()=>{c.translate(b.x,b.y);c.rotate(b.dream==='bolster'?b.age*4*b.dir:a);c.drawImage(im,-w/2,-hh/2,w,hh)})}
  for(const d of debris){const dz=d.rest>0?U((d.rest-(d.restFor-.3))/.3):0;scope(c,()=>{c.translate(d.x,d.y+7*dz);c.rotate(d.rot);const sc=1-.18*dz;c.scale(sc,sc);c.drawImage(d.img,d.sx,d.sy,d.sw,d.sh,-d.w/2,-d.h/2,d.w,d.h)})}
  for(const q of parts){const im=packArt['fx-'+q.kind];if(!im?.naturalWidth)continue;const u=q.age/q.life;scope(c,()=>{c.translate(q.x,q.y);c.rotate(q.rot);c.globalAlpha=q.alpha*(1-u*u);const s=q.size*(q.kind==='spark'?.6+.4*u:1);c.drawImage(im,-s/2,-s/2,s,s*im.naturalHeight/im.naturalWidth)})}
- const k=visualTier(g.s.level),p=g.player;if(g.s.boosts[0]>0){const a=g.time*1.2,y=p.y-100+Math.sin(a)*3;cloud(c,p.x,y+18,67+k*5,26,k,.55,121);crescent(c,p.x,y,14+k*2,k,.95);dreamDust(c,p.x,y+8,68+k*6,42,k,.7,g.time,83);for(let j=0;j<3;j++){const t=a+j*TAU/3;dreamStar(c,p.x+Math.cos(t)*34,y+Math.sin(t)*12,3+k*.45,k,.75,t)}const q=g.time%1;halo(c,p.x,p.y-4,30+q*34,.32,k,.48*(1-q),5);}
- if(g.s.boosts[1]>0||rested>0){const elapsed=g.time-shieldHitAt,pulse=elapsed>=0&&elapsed<.42?Math.sin(elapsed/.42*Math.PI)*.09:0,r=(44+k*3)*(1-pulse);dreamBubble(c,p.x,p.y-32,r,k,g.s.boosts[1]>0?.80:.55,g.time);if(rested>0)halo(c,p.x,p.y-32,r+4,1.1,k,.30+rested/(g.maxHP*.12)*.25,2);if(pulse>0)halo(c,p.x,p.y-32,r+24*E(elapsed/.42),1.1,k,(1-elapsed/.42)*.76,4);}
+ const k=visualTier(g.s.level),p=g.player;
+ // v38.20 (pack §7): A's gold Zzz — warm gold, bold upright, glowing;
+ // never the lavender italic of mob Sleep.
+ for(const q of glyphs){const u=q.t/1.6,rise=48*E(u),sc=q.scale*(u<.8?.6+.4*(u/.8):1-(u-.8)/.2*.6),a=u<.8?1:1-(u-.8)/.2;scope(c,()=>{c.translate(q.x+q.side*14*u+Math.sin(u*5+q.side)*3,q.y-rise);c.globalAlpha=Math.max(0,a)*.95;try{c.shadowColor='#ffd98a';c.shadowBlur=7}catch{}c.fillStyle='#ffd98a';c.font=`bold ${Math.round(15*sc)}px Verdana, sans-serif`;c.textAlign='center';c.fillText('Zzz',0,0)})}
+ if(g.s.boosts[1]>0||rested>0){const elapsed=g.time-shieldHitAt,pulse=elapsed>=0&&elapsed<.42?Math.sin(elapsed/.42*Math.PI)*.09:0,r=(44+k*3)*(1-pulse);
+  if(g.s.boosts[1]>0){const bub=packArt['fx-bubble'];if(bub?.naturalWidth){const d=(124+6*Math.sin(g.time*2))*(1+pulse);scope(c,()=>{c.translate(p.x,p.y-38);c.globalAlpha=.55;c.drawImage(bub,-d/2,-d/2,d,d)})}else{const dome=packArt['fx-dome-s'];if(dome?.naturalWidth){const dw=(124+6*Math.sin(g.time*2))*(1+pulse),dh=dw*dome.naturalHeight/dome.naturalWidth;scope(c,()=>{c.globalAlpha=.95;try{c.globalCompositeOperation='screen'}catch{}c.drawImage(dome,p.x-dw/2,p.y-dh,dw,dh)})}else dreamBubble(c,p.x,p.y-32,r,k,.80,g.time)}}
+  else if(rested>0)dreamBubble(c,p.x,p.y-32,r,k,.55,g.time);
+  if(rested>0)halo(c,p.x,p.y-32,r+4,1.1,k,.30+rested/(g.maxHP*.12)*.25,2);if(pulse>0)halo(c,p.x,p.y-32,r+24*E(elapsed/.42),1.1,k,(1-elapsed/.42)*.76,4);}
+ // v38.20 (pack §8): Pendy thought-bubble — repo sprite 05, never flipped.
+ if(pendy){const cl=packArt['fx-dream-cloud'],sprite=dreamFamily[5],mat=E(Math.min(1,(g.time-pendy.start)/.25)),pop=pendy.out>0?1+ .15*U(pendy.out/.2):1,alpha=pendy.out>0?1-U(pendy.out/.45):mat,bob=Math.sin(g.time*2)*4;
+  if(cl?.naturalWidth){for(const [tw,tox] of [[26,.55],[16,.8]])scope(c,()=>{c.translate(p.x+(pendy.x-p.x)*tox,(p.y-PLAYER_H-6)+(pendy.y+26-(p.y-PLAYER_H-6))*tox);c.globalAlpha=.5*alpha;c.drawImage(cl,-tw/2,-tw*cl.naturalHeight/cl.naturalWidth/2,tw,tw*cl.naturalHeight/cl.naturalWidth)})}
+  scope(c,()=>{c.translate(pendy.x,pendy.y+bob);c.scale(mat*pop,mat*pop);c.globalAlpha=alpha;if(cl?.naturalWidth)c.drawImage(cl,-43,-86*cl.naturalHeight/cl.naturalWidth/2,86,86*cl.naturalHeight/cl.naturalWidth);if(sprite?.complete&&sprite.naturalWidth){const sw=48,sh=sw*sprite.naturalHeight/sprite.naturalWidth;c.save();c.rotate(Math.sin(g.time*1.6)*.05);const bs=1+.03*Math.sin(g.time*2.4);c.scale(bs,bs);c.drawImage(sprite,-sw/2,-sh/2,sw,sh);c.restore();if(cl?.naturalWidth){c.globalAlpha=alpha*.16;c.drawImage(cl,-43,-86*cl.naturalHeight/cl.naturalWidth/2,86,86*cl.naturalHeight/cl.naturalWidth)}}})}
  for(const m of g.enemies){const d=drowsy.get(m),asleep=m.effect==='sleep'&&m.stun>0;if(asleep||d?.stacks){const n=asleep?3:d.stacks;for(let j=0;j<n;j++){const q=(g.time*.62+j*.29)%1;scope(c,()=>{c.fillStyle='#e4d7f6';c.font=`italic bold ${12+j*3}px Georgia`;c.globalAlpha=.75*Math.sin(q*Math.PI);c.fillText(j===2?'Z':'z',m.x+8+j*8+Math.sin(q*TAU)*7,cy(m)-m.w*.54-q*37)})}}}
  }
- return {cast,update,reset,recordOverheal,paint,paintBackground,effects,absorb,get rested(){return rested},get stage(){return stage()},get count(){return count()},comboStage:stage,comboCount:count,getDrowsy:m=>drowsy.get(m)?.stacks||0,get parts(){return parts},get debris(){return debris},get backdrop(){return backdrop},fallTargets};
+ return {cast,update,reset,recordOverheal,paint,paintBackground,effects,absorb,get rested(){return rested},get stage(){return stage()},get count(){return count()},comboStage:stage,comboCount:count,getDrowsy:m=>drowsy.get(m)?.stacks||0,get parts(){return parts},get debris(){return debris},get backdrop(){return backdrop},get pillow(){return pillow},get pendy(){return pendy},get glyphs(){return glyphs},fallTargets};
 }
 
 

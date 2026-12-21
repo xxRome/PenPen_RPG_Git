@@ -1,3 +1,4 @@
+22-12-2026 v38.20 - Penman rework Batch 4: Restorative Dreams pillow, Dream Sanctuary bubble
 22-12-2026 v38.19 - Penman rework Batch 3: Lucid Nightmare arcs, Dreamfall furniture rain
 22-12-2026 v38.18 - Penman rework Batch 2: Pillow Toss chain, Counting PenPen parade, sleep-warp
 22-12-2026 v38.17 - Penman rework Batch 1: Rev 3 ladders, pack assets, cone helper

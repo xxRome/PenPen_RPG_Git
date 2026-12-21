@@ -342,6 +342,11 @@ function rawNativeSpell(s,slot){
     // v38.17 (Penman pack §1.1): A/S durations follow the tier ladder
     // (12/14/16/18/20 s at tiers III-VII), not the SP-rank ladder.
     ...(id===4&&(slot===3||slot===4)?{duration:Math.round((PENMAN_BUFF_DURATION[tierOf(s.level)-1]||12)*(1+bonus)*10)/10}:{}),
+    // v38.20 (Penman pack §7/§8): A regen and S guard follow the tier
+    // ladder too — A 4/5/6/7/8 %/s, S 50/57/64/71/78 % at tiers III-VII
+    // (the generic rank ladder caps both at rank 3).
+    ...(id===4&&slot===3?{value:4+(tierOf(s.level)-3)}:{}),
+    ...(id===4&&slot===4?{value:50+7*(tierOf(s.level)-3)}:{}),
     // v37.12 (Ah Pen pack §7/§8): A summons Jerome (30s, CD 35); S is the
     // gold empowerment (30s, CD 40). Pack base values, still scaled by
     // the repo's SP duration bonus and CDR like every other buff.
@@ -435,6 +440,11 @@ export function buffValue(s,stat){
     if(s.boosts[i]<=0)continue
     const move=techniques[s.id][i+3]
     if(move.stat===stat){
+      // v38.20 (Penman pack §7/§8): the live buff values follow the
+      // tier ladder, matching spell() — A regen 4-8 %/s, S guard
+      // 50-78 % at tiers III-VII (rank ladder would cap at 6 / 64).
+      if(s.id===4&&stat==='regen')return 4+(tierOf(s.level)-3)
+      if(s.id===4&&stat==='guard')return 50+7*(tierOf(s.level)-3)
       const r=Math.min(s.id===2?5:3,rank(s,i+3))
       return move.base+move.step*(r-1)
     }
