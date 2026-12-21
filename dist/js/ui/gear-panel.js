@@ -45,11 +45,11 @@ export function itemDetails(s,o,v,equipped=false){
     return '<strong>'+labels[key]+'</strong><span><b>'+sum+'</b> ('+[base,scrolled,starred].map(n=>compact(n)).join(' : ')+' : '+pot+')</span>'
   }).join('')
   const actions=v.confirm?'<section class="saleConfirm"><p>Sell this item permanently for '+compact(sellPrice(o))+' Tuna?</p><div class="gearButtons">'+button('sell','Confirm sale')+button('cancel','Keep item')+'</div></section>':
-    '<div class="gearButtons itemActions">'+button('equip',used?(o.slot===0?'Unequip for all':'Unequip'):eligible(s,o)?(o.slot===0?'Equip for all':'Equip'):'Requires Lv. '+compact(o.level),!eligible(s,o),true)+
+    '<div class="gearButtons itemActions">'+button('equip',used?'Unequip for all':eligible(s,o)?'Equip for all':'Requires Lv. '+compact(o.level),!eligible(s,o),true)+
     (equipped?button('slot:'+o.slot,'Find replacement'):button('confirm','Sell · '+compact(sellPrice(o))+' Tuna',!!refs.length||!!o.pending))+'</div>'
   return actions+compare(s,o)+'<h3 class="detailHeading">Item stats</h3><div class="statFormat">Total (Base : Scrolled : Starred : Potential)</div><div class="ledger itemLedger">'+stats+'</div>'+
     '<section class="gearInfo"><h3>Potential · '+tierLabel(o.potential)+'</h3>'+lineList(o,o.lines)+'</section>'+
-    '<p class="fine">'+(refs.length?'Equipped by '+(o.slot===0&&refs.length===heroes.length?'all PenPens':refs.map(i=>heroes[i].name).join(', ')):'In shared inventory')+' · '+o.failed+' recoverable points'+(quickSellProtected(s,o)?' · Protected from quick sell':'')+'</p>'+
+    '<p class="fine">'+(refs.length?'Equipped by '+(refs.length===heroes.length?'all PenPens':refs.map(i=>heroes[i].name).join(', ')):'In shared inventory')+' · '+o.failed+' recoverable points'+(quickSellProtected(s,o)?' · Protected from quick sell':'')+'</p>'+
     '<details class="gearHelp"><summary>How item stats work</summary><p class="fine">Potential percentages apply to the character’s combined stats; percentage points and regen are separate bonuses. Regen rates quoted per 5 seconds are prorated to the 3-second recovery tick.</p></details>'
 
 }
@@ -91,7 +91,7 @@ function potential(s,o){
 const pages={item:itemDetails,scrolls,stars,potential}
 export function workshop(s,o,v,equipped=false){
   if(!o)return '<div class="bagEmpty">Select an item to inspect its stats and enhancements.</div>'
-  return '<div class="focusGear">'+img(artKey(o),58)+'<div>'+rarity(o)+' · Lv. '+compact(o.level)+' · #'+compact(o.id)+'<h3>'+itemName(o)+'</h3><small>'+category(o)+' · '+(o.slot?'Individual loadout':'All PenPens')+'</small></div></div>'+
+  return '<div class="focusGear">'+img(artKey(o),58)+'<div>'+rarity(o)+' · Lv. '+compact(o.level)+' · #'+compact(o.id)+'<h3>'+itemName(o)+'</h3><small>'+category(o)+' · All PenPens</small></div></div>'+
     '<div class="gearProgress"><span>★ '+o.stars+' / '+maxStars(o)+' stars</span><span>'+available(o)+' / '+maxPoints(o)+' scroll points</span><span>'+tierLabel(o.potential)+'</span></div><div class="gearTabs">'+Object.entries({item:'Details',scrolls:'Scrolls',stars:'Stars',potential:'Potential'}).map(([k,t])=>button('tab:'+k,t,false,v.tab===k)).join('')+'</div>'+
     (o.pending&&v.tab!=='potential'?button('tab:potential','Choose pending roll'):'')+pages[v.tab](s,o,v,equipped)
 }
@@ -175,7 +175,7 @@ export function inventoryPanel(g,map,v){
 export function gearStore(g,receipt=''){
   const {s,vendor}=g
   if(!['weapon','clothing'].includes(vendor))return ''
-  const description=vendor==='weapon'?'Shared weapons · equip once for all PenPens':'Tops, bottoms, hats, gloves, shoes and belts for the whole family'
+  const description=vendor==='weapon'?'Shared weapons · equip once for all PenPens':'Shared clothing & accessories · equip once for all PenPens'
   const rows=shop(s).map((t,i)=>!sellsGear(vendor,t)?'':'<div class="stockGear">'+img(artKey(t))+
     '<div>Lv. '+compact(t.level)+' · '+itemName(t)+'<small>'+summary(baseStats(t))+'</small></div>'+
     button('buy:'+i,compact(price(t))+' Tuna',s.tuna<price(t))+'</div>').join('')

@@ -175,11 +175,10 @@ export function operate(s,action,id,args=[],rng=Math.random,vendor=null){
   const result=message=>({item:o,message})
   if(action==='equip'&&eligible(s,o)){
     const removing=kit[o.slot]===id
-    if(o.slot===0){
-      // One shared weapon ID, mirrored into legacy kit slots for save compatibility.
-      for(const p of s.profiles)p.kit[0]=removing?null:id
-    }else kit[o.slot]=removing?null:id
-    return result((removing?'Unequipped ':'Equipped ')+itemName(o)+(o.slot===0?' for all PenPens':''))
+    // v38.10: universal loadouts — every slot is shared like the weapon:
+    // one kit entry, mirrored into all profiles.
+    for(const p of s.profiles)p.kit[o.slot]=removing?null:id
+    return result((removing?'Unequipped ':'Equipped ')+itemName(o)+' for all PenPens')
   }
   if(action==='sell'&&!references(s,o).length&&!o.pending){
     s.tuna+=sellPrice(o);s.gear.splice(s.gear.indexOf(o),1)
@@ -248,6 +247,7 @@ export function restoreGear(s,legacy){
     s.profiles.forEach(p=>{p.kit=[weapon,...armor,...Array(slots.length-4).fill(null)]})
     s.sharedWeaponVersion=1
     s.accessorySlotsVersion=1
+    s.universalLoadoutVersion=1
     return
   }
   const registry=new Map()
@@ -311,10 +311,13 @@ export function restoreGear(s,legacy){
       return o?.slot===slot?o.id:null
     })
   })
-  // Keep the selected PenPen's equipped weapon (including an empty slot).
-  // Other previously equipped weapons remain in inventory, with upgrades intact.
-  const shared=s.profiles[s.id]?.kit[0]??null
-  for(const p of s.profiles)p.kit[0]=shared
+  // v38.10: universal loadouts (Jerome's call) — the selected PenPen's
+  // whole kit is the shared kit, mirrored to every profile (this was
+  // weapon-only before). Other previously equipped items remain in
+  // inventory, with upgrades intact.
+  const sharedKit=s.profiles[s.id]?.kit??[]
+  for(const p of s.profiles)p.kit=slots.map((_,slot)=>sharedKit[slot]??null)
   s.sharedWeaponVersion=1
   s.accessorySlotsVersion=1
+  s.universalLoadoutVersion=1
 }

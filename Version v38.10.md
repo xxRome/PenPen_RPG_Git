@@ -1,3 +1,4 @@
+21-12-2026 v38.10 - Universal loadouts for all PenPens
 21-12-2026 v38.09 - Bag Equipped mark is per current PenPen
 21-12-2026 v38.08 - Ah Pen ulti finale anchored to his ground line
 21-12-2026 v38.07 - Disable long-press menu and text selection on touch devices

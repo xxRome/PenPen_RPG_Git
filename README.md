@@ -1,3 +1,7 @@
+# PenPen RPG v38.10 — Universal loadouts for all PenPens
+
+All equipment slots are now shared like the weapon: equip a jacket, belt, gloves — anything — once, and every PenPen wears it; replace it and the old piece leaves every kit at once (which also settles the stale "Equipped" marks from v38.09 for good). On load, your selected PenPen's kit becomes the shared kit for the whole family; other pieces stay in the shared inventory with their enhancements intact. Buttons and labels now say "Equip for all" / "All PenPens" everywhere.
+
 # PenPen RPG v38.09 — Bag "Equipped" mark now means your current PenPen
 
 Armour is an individual loadout (only the weapon is shared by all PenPens), and older saves put the same armour in every hero's kit — so a piece you replaced on your active PenPen kept showing "Equipped" in the shared bag because the other PenPens still had it in their kits. The bag mark is now truthful per hero: "Equipped" only when your current PenPen wears the item, "On others" when only other PenPens wear it (the item detail still names exactly who wears it). No loadouts or save data changed.

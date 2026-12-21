@@ -36,7 +36,7 @@ test('all three new types can be purchased, dropped, equipped, enhanced, rerolle
   const idx=shop(s).findIndex(o=>o.slot===slot&&o.level===150)
   assert.ok(idx>=0);assert.ok(sellsGear('clothing',shop(s)[idx]));assert.ok(!sellsGear('weapon',shop(s)[idx]))
   const o=g.gearAction('buy',idx).item;assert.equal(o.slot,slot);assert.ok(g.gearAction('equip',o.id));assert.equal(s.profiles[0].kit[slot],o.id)
-  assert.ok(s.profiles.slice(1).every((p,i)=>p.kit[slot]===before[i+1][slot]))
+  assert.ok(s.profiles.every(p=>p.kit[slot]===o.id)) // v38.10: universal loadouts — equipping mirrors to all PenPens
   assert.ok(quickSellProtected(s,o));assert.equal(g.gearAction('sell',o.id),null)
   assert.ok(g.gearAction('scroll',o.id,['defense',0,0]));assert.equal(o.spent,1)
   while(o.spent<maxPoints(o))assert.ok(g.gearAction('scroll',o.id,['defense',0,2]))
