@@ -69,6 +69,10 @@ test('attacks cover the centre and rear half of each body in either direction',(
   // by design (the deleted dive volley used to cover it via 900px
   // eligibility). Flagged to Jerome with the v38.16 report.
   if(id===0&&slot===0&&frac===.5)continue
+  // v38.19 (pack §6): Dreamfall's nearest fall lands 130px out with a
+  // 96px width — a mob standing on Penman's body is between the falls
+  // by the pack's bilateral geometry, in either direction.
+  if(id===4&&slot===2)continue
   const g=arena(id,150,dir),m=g.enemies[0]
   m.x=g.player.x-dir*g.hero.width*frac
   if(slot===6)g.attack();else g.special(slot)

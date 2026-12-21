@@ -150,7 +150,7 @@ function nightmareArc(c,x,y,r,aspect,angle,start,end,k,a,width=2){
  scope(c,()=>{c.translate(x,y);c.rotate(angle);c.scale(1,aspect);const gr=c.createLinearGradient(-r,-r,r,r);gr.addColorStop(0,'#c1b7ea00');gr.addColorStop(.23,P[k][4]+'85');gr.addColorStop(.52,'#fff0d5');gr.addColorStop(.78,P[k][1]+'a0');gr.addColorStop(1,'#c1b7ea00');c.globalAlpha=U(a);c.strokeStyle=gr;c.lineCap='round';c.lineWidth=width;c.beginPath();c.arc(0,0,r,start,end);c.stroke();c.globalAlpha*=.28;c.lineWidth=width*3.5;c.stroke()});
 }
 function nightmareVFX(c,f,age,time,x,y,back,overlap=1){
- if(age<0||age>=f.life)return;const k=f.k,s=f.stage,seed=f.seed;
+ if(age<0||age>=f.life)return;const k=f.k,s=f.visStage||f.stage,seed=f.seed;
  const radius=(68+k*12)*[.94,1.30,1.56][s-1],first=f.times[0],end=f.finalAt;
  const beat=f.beats.at(-1),pulse=beat?Math.exp(-Math.max(0,time-beat.time)*18):0;
  const tail=Math.max(0,age-end),done=age>=end,form=E(age/Math.max(.07,Math.min(.19,first))),fade=overlap*form*(1-U(tail/(s===3?.68:.46)));
@@ -191,6 +191,13 @@ function nightmareVFX(c,f,age,time,x,y,back,overlap=1){
  }
 }
 
+
+// v38.19 (pack §6): B backdrop plates are cover-fit into the captured
+// band with both edges feathered — bake the alpha feather once per
+// plate (runtime mask equivalent) instead of per frame.
+const backdropCache=new Map();
+function featheredBackdrop(img){if(!img?.naturalWidth||typeof document==='undefined')return img;if(backdropCache.has(img))return backdropCache.get(img);const can=document.createElement('canvas');can.width=img.naturalWidth;can.height=img.naturalHeight;const c=can.getContext('2d');c.drawImage(img,0,0);c.globalCompositeOperation='destination-out';for(const [y0,y1] of [[0,can.height*.16],[can.height,can.height*.84]]){const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,Math.min(y0,y1),can.width,can.height*.16)}backdropCache.set(img,can);return can}
+
 function dreamController(g){const effects=[],{contact}=({contact: nativeContact});let rested=0,restUntil=0,serial=0,shieldHitAt=-Infinity;const combos={6:{step:0,expiry:0},0:{step:0,expiry:0},1:{step:0,expiry:0}},drowsy=new Map();
 
  const alive=m=>m&&g.enemies.includes(m)&&m.hp>0&&!m.reserved,cy=m=>m.y-m.w*.46;
@@ -202,7 +209,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  const count=(slot=6)=>penmanStepCount(g.s.level,slot),stage=(slot=6)=>g.time<combos[slot].expiry&&(g.realTime||0)<(combos[slot].expiryReal??Infinity)?combos[slot].step:0;
  function recordOverheal(excess){if(g.s.id!==4||excess<=0)return;rested=Math.min(g.maxHP*.12,rested+excess*.5);restUntil=g.time+8;}
  function absorb(amount){if(g.s.id!==4)return 0;if(g.time>=restUntil)rested=0;rested=Math.min(rested,g.maxHP*.12);const n=Math.min(amount,rested);rested-=n;if(amount>0)shieldHitAt=g.time;return n}
- function reset(){effects.length=0;parts.length=0;debris.length=0;warpPending=false;rested=0;restUntil=0;shieldHitAt=-Infinity;for(const c of Object.values(combos)){c.step=0;c.expiry=0;c.expiryReal=0;}for(const m of drowsy.keys()){if(m.effect==='sleep'){m.stun=0;m.effect=null;}}drowsy.clear();g.events=g.events.filter(e=>e.kind!=='penman');g.shots=g.shots.filter(b=>!b.dream);}
+ function reset(){effects.length=0;parts.length=0;debris.length=0;warpPending=false;backdrop=null;rested=0;restUntil=0;shieldHitAt=-Infinity;for(const c of Object.values(combos)){c.step=0;c.expiry=0;c.expiryReal=0;}for(const m of drowsy.keys()){if(m.effect==='sleep'){m.stun=0;m.effect=null;}}drowsy.clear();g.events=g.events.filter(e=>e.kind!=='penman');g.shots=g.shots.filter(b=>!b.dream);}
  const schedule=(at,fn)=>g.events.push({kind:'penman',at,fn});
  function sleep(m,duration){if(!alive(m))return;m.stun=Math.max(m.stun,duration*(m.boss?.5:1));m.effect='sleep';drowsy.set(m,{stacks:0,expiry:g.time+duration+3,resist:g.time+m.stun+3});}
  function lull(m,f){if(!alive(m)||f.lulled.has(m))return;f.lulled.add(m);const old=drowsy.get(m);if(m.effect==='sleep'&&m.stun>0||old&&g.time<old.resist)return;const n=(old&&g.time<old.expiry?old.stacks:0)+1;if(n>=3)sleep(m,.8);else drowsy.set(m,{stacks:n,expiry:g.time+5,resist:0})}
@@ -225,6 +232,13 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   if(!f.hitSet.has(m)){if(f.hitSet.size>=12)return;f.hitSet.add(m)}mc.hits.add(m);contact(g,f.fx,m,0);g.strike(m,f.stepAmt/f.roster,0,g.multiplier,false,g.attackStats,f.cast);f.hits.push({x:m.x,y:cy(m),time:g.time,i:0});sparkBurst(m.x,cy(m),.8);
   if(f.finalStep){lull(m,f);if(!m.boss&&m.hp>0&&!f.pushed.has(m)){f.pushed.add(m);displaceMob(m,m.x+f.dir*56)}}}
  let warpPending=false;
+ // v38.19 (pack §6): Dreamfall pieces cycle in this order; the chair
+ // draws at x0.6 of the fall width, the wardrobe at x0.82 (hit width
+ // stays the full fall width, as in the preview).
+ const B_PIECES=[{img:'fx-chair',scale:.6,mat:'chair',material:'hard'},{img:'sofa-crafted',scale:1,mat:'sofa',material:'soft'},{img:'mattress-piped',scale:1,mat:'mattress',material:'soft'},{img:'bedframe-brass',scale:1,mat:'bedframe',material:'hard'},{img:'fx-wardrobe',scale:.82,mat:'wardrobe',material:'hard'},{img:'grand-bed-canopy',scale:1,mat:'grand',material:'grand'}];
+ const B_BAND=[395,440,484,529,573],B_DIM=[.60,.62,.62,.50,.55];
+ let backdrop=null;
+ function sleepFall(m,duration){if(!alive(m))return;if(m.effect==='sleep'&&m.stun>0)return;sleep(m,duration)}
  function cast(slot,input={}){const s=g.s,p=g.player,l=s.level,k=visualTier(l),tier=tierOf(l,slot);if(tier<0){g.cue('Unlocks at level '+DREAM[slot][1][0]);return false}if(s.id!==4||g.status!=='play'||p.action||p.motion||(slot!==7&&p.attack>1e-6))return false;
  if(slot===7){const x=p.x,y=p.y,dir=input.left?-1:input.right?1:p.dir,vertical=input.up?-1:input.down?1:0,distance=DREAM_WARP_DIST[tier];if(warpPending||s.motionCD>0||p.airMove)return false;if(s.mp<8){g.cue('Need 8 MP');return false;}const dest=clamp(x+dir*distance,36,g.zone.length-52);let endY=y;if(vertical){const options=[...g.map.platforms,{x:0,y:0,w:g.zone.length}].filter(a=>(a.y-y)*vertical>8&&Math.abs(a.y-y)<=distance+95&&x>=a.x&&x<=a.x+a.w).sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y));if(!options.length)return false;endY=options[0].y;}const endX=vertical?x:dest;if(obstructed(g.map,x,y-32,endX-x,endY-y))return false;
   // v38.18 (pack §10): sleep-warp — 0.25 s droop with the direction
@@ -233,6 +247,11 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   warpPending=true;s.mp-=8;p.attack=Math.max(p.attack,.25);effects.push({slot,k,tier,x,y:y-32,dx:endX,dy:endY-32,start:g.time,life:1.05,seed:++serial,droop:true});
   schedule(g.time+.25,()=>{warpPending=false;if(obstructed(g.map,x,y-32,endX-x,endY-y))return;p.x=endX;p.y=endY;p.dir=dir;if(vertical){p.vy=0;p.grounded=true;p.jumps=2;}else if(p.grounded&&p.y<0&&!g.map.platforms.some(a=>a.y===p.y&&p.x>=a.x&&p.x<=a.x+a.w)){p.grounded=false;p.jumps=1;}s.x=p.x;s.y=p.y;s.motionCD=1;p.knock=0;g.started=true;g.emit('blink');g.emit('save');});return true;}
  const h=spell(s,slot),cd=slot===0?g.cooldowns:g.skillCD,key=slot===0?s.id:slot;if((slot!==6&&cd[key]>1e-6)||s.mp<h.mp)return false;const dir=input.left?-1:input.right?1:p.dir,chain=combos[slot],st=chain?stage(slot)%count(slot)+1:0,finalBasic=slot===6&&st===count(),weights=comboFactors(l,slot)??[1],factor=chain?weights[st-1]:1,lock=h.recovery*factor;
+ // v38.19 (pack §5): V eligibility is the declared player-anchored
+ // area box, checked BEFORE anything is committed — a whiff consumes
+ // no step, resource or cooldown and does not advance the combo.
+ let vTarget=null;
+ if(slot===1){const ax=p.x-560,ay=p.y-180;const eligible=g.enemies.filter(m=>alive(m)&&m.x+m.w/2>=ax&&m.x-m.w/2<=ax+1120&&m.y>=ay&&m.y-m.w*1.02<=ay+180);eligible.sort((a,b)=>Number(!!b.boss)-Number(!!a.boss)||Math.abs(a.x-p.x)-Math.abs(b.x-p.x));vTarget=eligible[0]||null;if(!vTarget){g.cue('Lucid Nightmare — no target in range');return false}}
  p.dir=dir;p.attack=lock;p.cast=lock*.25;s.attackCD=lock;s.mp-=h.mp;p.pendingSkill=null;if(slot!==6)cd[key]=slot===2?Math.max(3,lock):h.cooldown||lock;if(chain){chain.step=st;chain.expiry=g.time+lock+COMBO_RESET_SECONDS;chain.expiryReal=(g.realTime||0)+lock+COMBO_RESET_SECONDS;}g.emit(slot===6?'attack':'skill',slot);g.emit('save');
  const f={slot,k,tier,stage:st,dir,x:p.x,y:p.y-PLAYER_H*.54,foot:p.y,start:g.time,life:lock+.75,lock,range:h.range,seed:++serial,hits:[],beats:[],group:[],lines:h.lines,lulled:new Set()};effects.push(f);
  if(slot===3||slot===4){s.boosts[slot-3]=h.duration;g.emit('save');return true;}
@@ -265,9 +284,26 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   f.marchers=ids.map((id,i)=>({id,big:st===6&&(id===6||id===7),x:clamp(p.x-dir*i*spacing,30,g.zone.length-30),h:0,vy:0,phase:'crouch',pt:0,dir,born:f.start+i*.16,spawned:false,hits:new Set(),done:false,seed:f.seed+i}));
   f.roster=n;f.stepAmt=h.power*factor;f.hitSet=new Set();f.pushed=new Set();f.finalStep=st===count(0);f.fx=fx;f.cast=damageCast;f.life=(n-1)*.16+3.4;
   return true;}
+ if(slot===1){ // v38.19 (pack §5): Lucid Nightmare — one eligible
+  // target, step-count arcs of amt/step, first contact at 45.5% of
+  // the cycle, finisher +5% heal, linger-amended visual life.
+  const stepAmt=h.power*factor,finalStep=st===count(1);f.target=vTarget;f.group=[vTarget];f.points=[{m:vTarget,x:vTarget.x,y:cy(vTarget),foot:vTarget.y}];f.tx=vTarget.x;f.ty=cy(vTarget);f.visStage=finalStep?3:(st<=2?1:2);f.stepAmt=stepAmt;
+  f.times=Array.from({length:st},(_,i)=>lock*.455+i*lock*.0545);f.finalAt=f.times.at(-1);f.life=Math.max(.25+(st-1)*.03+(finalStep?.58:.52),f.finalAt+.35);
+  for(let i=0;i<st;i++){const last=i===st-1;schedule(g.time+f.times[i],()=>{f.beats.push({i,time:g.time});if(hit(vTarget,i,stepAmt/st)){lull(vTarget,f);if(last&&finalStep)g.heal(Math.ceil(g.maxHP*.05))}})}
+  return true;}
+ if(slot===2){ // v38.19 (pack §6): Dreamfall — not a combo; bilateral
+  // furniture falls, distinct-target cap 16, final wave Sleep 2.1 s
+  // with the §12c no-refresh guard, shared tier backdrop instance.
+  const waves=h.lines,stepAmt=h.power;f.waves=waves;f.stepAmt=stepAmt;f.hitSet=new Set();f.falls=[];f.times=[];
+  const band=B_BAND[clamp(k-2,0,4)],holdUntil=g.time+(waves-1)*.22+1.7;
+  if(!backdrop||backdrop.tier!==k){backdrop={tier:k,x:p.x,bottom:p.y,top:p.y-band,band,dim:B_DIM[clamp(k-2,0,4)],start:g.time,holdUntil,outAt:0}}else{backdrop.holdUntil=Math.max(backdrop.holdUntil,holdUntil);if(backdrop.outAt){backdrop.outAt=0;backdrop.start=Math.min(backdrop.start,g.time-.45)}}
+  f.backdrop=backdrop;
+  for(let wi=0;wi<waves;wi++){const piece=B_PIECES[wi],side=wi%2?1:-1,hitW=96+wi*10,drawW=hitW*piece.scale,x=clamp(p.x+side*(130+Math.floor(wi/2)*95),70,g.zone.length-70),at=wi*.22+.24,dur=.5,final=wi===waves-1;const fall={x,w:hitW,drawW,img:piece.img,mat:piece.mat,material:piece.material,at,dur,final,startY:-(300+wi*36)};f.falls.push(fall);f.times.push(at+dur);
+   schedule(g.time+at+dur,()=>{f.beats.push({i:wi,time:g.time});const targets=fallTargets(x,hitW,99);for(const m of targets){if(!f.hitSet.has(m)&&f.hitSet.size>=16)continue;if(hit(m,wi,stepAmt/waves)){f.hitSet.add(m);if(final)sleepFall(m,2.1)}}softPuff(x,-6,piece.mat,1,f.seed+wi);const im=packArt[piece.img],ih=im?.naturalWidth?drawW*im.naturalHeight/im.naturalWidth:48;spawnDebris(im,x,0,drawW,ih,piece.material,f.seed+wi);if(piece.material!=='soft')for(let d=0;d<4;d++)spawnPart('dust',x+(R(d,f.seed+wi)-.5)*hitW*.7,2,{vx:(R(d,f.seed+wi+3)-.5)*60,vy:-8,life:.45,size:30,alpha:.5})});}
+  f.finalAt=f.times.at(-1);f.life=f.finalAt+1.8;return true;}
  for(let i=0;i<h.lines;i++){const last=i===h.lines-1;schedule(g.time+f.times[i],()=>{f.beats.push({i,time:g.time});let struck=false;for(const m of f.group){if(!hit(m,i,h.power*factor*h.weights[i]/h.weightSum))continue;if(last){if(slot===2||slot===5)sleep(m,h.move.stun);else lull(m,f);if(slot===0&&!m.boss&&m.hp>0)displaceMob(m,m.x+f.dir*(h.move.push||0));}struck=true;}if(last&&slot===1&&st===count(1)&&struck)g.heal(Math.ceil(g.maxHP*.05));if(last&&slot===5)g.heal(Math.ceil(g.maxHP*.24));})}return true;
  }
- function update(){rested=Math.min(rested,g.maxHP*.12);if(g.time>=restUntil)rested=0;for(const [m,d] of drowsy)if(!alive(m)||g.time>=Math.max(d.expiry,d.resist))drowsy.delete(m);for(let i=effects.length-1;i>=0;i--)if(g.time-effects[i].start>=effects[i].life)effects.splice(i,1)
+ function update(){if(backdrop){if(!backdrop.outAt&&g.time>=backdrop.holdUntil)backdrop.outAt=g.time;if(backdrop.outAt&&g.time>=backdrop.outAt+.9)backdrop=null}rested=Math.min(rested,g.maxHP*.12);if(g.time>=restUntil)rested=0;for(const [m,d] of drowsy)if(!alive(m)||g.time>=Math.max(d.expiry,d.resist))drowsy.delete(m);for(let i=effects.length-1;i>=0;i--)if(g.time-effects[i].start>=effects[i].life)effects.splice(i,1)
   const dt=Math.min(.05,Math.max(0,g.time-lastT));lastT=g.time;if(dt<=0)return;
   // Marcher sim (pack §4): CROUCH -> AIR -> LAND leaps, per-marcher hits.
   for(const f of effects)if(f.marchers)for(const mc of f.marchers){if(mc.done)continue;if(g.time<mc.born)continue;
@@ -296,7 +332,8 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   for(const b of g.shots)if(b.dream==='z'&&(b.shedAt??0)<=g.time){b.shedAt=g.time+.07;spawnPart('feather',b.x,b.y,{vx:-b.vx*.05,vy:8,life:.6,size:15,rot:R(b.seed,g.time*10)*TAU,vr:1.5,grav:26,drag:2,alpha:.7})}
  }
  function nightmareOverlap(f){const next=effects.find(n=>n.slot===1&&n.seed>f.seed);return next?1-U((g.time-next.start)/.20):1;}
- function paintBackground(c,view={left:0,top:-FLOOR,width:g.zone.length,height:FLOOR}){for(const f of effects)if(f.slot===5)paintDreamRealm(c,f,g.time-f.start,g.time,view);for(const f of effects)if(f.slot===1){const pt=f.points[0],x=alive(pt?.m)?pt.m.x:f.tx,y=alive(pt?.m)?cy(pt.m):f.ty;nightmareVFX(c,f,g.time-f.start,g.time,x,y,true,nightmareOverlap(f));}}
+ function paintBackground(c,view={left:0,top:-FLOOR,width:g.zone.length,height:FLOOR}){if(backdrop){const im=featheredBackdrop(packArt['fx-backdrop'+backdrop.tier]);if(im?.naturalWidth||im?.width){const fadeIn=E((g.time-backdrop.start)/.45),fadeOut=backdrop.outAt?1-U((g.time-backdrop.outAt)/.9):1,a=fadeIn*fadeOut*backdrop.dim;if(a>0){const bw=1600,bh=backdrop.band,bx=backdrop.x-bw/2+(backdrop.tier>=6?Math.sin((g.time-backdrop.start)*.3)*3:0),iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,sc=Math.max(bw/iw,bh/ih),dw=iw*sc,dh=ih*sc;scope(c,()=>{c.globalAlpha=a;c.beginPath();c.rect(backdrop.x-bw/2,backdrop.top,bw,bh);c.clip();c.drawImage(im,bx+(bw-dw)/2,backdrop.top+(bh-dh)/2,dw,dh)})}}}
+ for(const f of effects)if(f.slot===5)paintDreamRealm(c,f,g.time-f.start,g.time,view);for(const f of effects)if(f.slot===1){const pt=f.points[0],x=alive(pt?.m)?pt.m.x:f.tx,y=alive(pt?.m)?cy(pt.m):f.ty;nightmareVFX(c,f,g.time-f.start,g.time,x,y,true,nightmareOverlap(f));}}
  function paint(c){for(const f of effects){const age=g.time-f.start,k=f.k;if(age<0||age>=f.life)continue;const seed=f.seed,done=!!f.beats?.length&&f.beats.length===f.lines,last=done?g.time-f.beats.at(-1).time:-1;
   if(f.slot===7){const q=U(age/f.life),a=Math.min(E(age/.09),1-U((age-.22)/.54)),r=[30,34,37,41,45,56][f.tier];for(const [x,y] of [[f.x,f.y],[f.dx,f.dy]]){dreamGateway(c,x,y-10,r,k,age,a,f.tier);cloud(c,x,y+20,r*2.6,r*.7,k,(1-q)*.70,seed);for(let i=0;i<4+k;i++)feather(c,x+(R(i,seed)-.5)*r*3,y-50*q+R(i,3)*30,11+k,i+q*2,k,(1-q)*.8)}continue}
   if(f.slot===3||f.slot===4){if(age<.55){const a=1-U(age/.55);halo(c,f.x,f.foot-4,16+(64+k*10)*E(age/.45),.32,k,a*.67,seed);dreamDust(c,f.x,f.y,95,100,k,a*.7,age,seed);}continue}
@@ -311,22 +348,16 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
    continue}
   else if(f.slot===1){const pt=f.points[0],x=alive(pt?.m)?pt.m.x:f.tx,y=alive(pt?.m)?cy(pt.m):f.ty;nightmareVFX(c,f,age,g.time,x,y,false,nightmareOverlap(f));}
   else if(f.slot===2){
-   const pts=f.points.length?f.points:[{x:f.x+f.dir*Math.min(f.range*.55,180),y:f.y,foot:f.foot}],types=[['mattress','chair'],['sofa','bed'],['bed','wardrobe'],['canopy','sofa'],['canopy','wardrobe','sofa']][f.tier];
-   // A shared dream mist pools behind the falling furniture; impact waves follow the original hit times.
-   const a=E(age/.12)*(1-U((age-f.finalAt)/.60)),span=Math.min(f.range*2,1050);cloud(c,f.x,f.foot-15,span*.65,42+k*9,k,a*.23,seed);dreamDust(c,f.x,f.y-72,span*.75,135+k*18,k,a*.45,age,seed);
-   for(const [idx,pt] of pts.slice(0,7).entries()){
-    const x=alive(pt.m)?pt.m.x:pt.x,y=alive(pt.m)?cy(pt.m):pt.y,n=Math.min(types.length,f.times.length),sz=135+k*19;
-    for(let j=0;j<n;j++){
-     const at=f.times[Math.round(j*(f.times.length-1)/Math.max(1,n-1))],wind=Math.max(.045,Math.min(.38,at+.03)),u=(age-at+wind)/wind;
-     if(u<0||u>1.36)continue;
-     const alpha=1-U((u-1)/.36),drop=(1-U(u)**2)*(150+k*23),xx=x+(j%2?1:-1)*12,pa=E(u/.16)*(1-U((u-.69)/.60));
-     dreamfallPortal(c,xx,y-150-k*23,sz*.43,k,age,pa*.88,seed+j);dreamfallTrail(c,xx,y,drop,sz,k,u,alpha,seed+j+idx*11);
-     cloud(c,xx,y-drop-15,sz*.83,48+k*4,k,alpha*.42,seed+j);
-     const kind=types[(idx+j)%types.length];if(kind==='bed'||kind==='canopy')bed(c,xx,y-drop-12,sz,k,alpha,.09*(1-U(u)),1-.12*E((u-.92)/.08),kind==='canopy');else furniture(c,kind,xx,y-drop,sz,k,.12*(1-U(u)),alpha,1-.14*E((u-.92)/.08));
-     if(u>=1)dreamfallBurst(c,xx,y,age-at,k,sz*.82,seed+j+idx*13);
-    }
+   for(const fl of f.falls||[]){const im=packArt[fl.img];if(!im?.naturalWidth)continue;const ih=fl.drawW*im.naturalHeight/im.naturalWidth,riftY=f.foot+fl.startY+24,riftAt=fl.at-.24,impact=fl.at+fl.dur,sh=packArt['fx-shadow'],rift=packArt['fx-rift'];
+    if(age>=riftAt&&age<impact+.15){const ra=Math.min(E((age-riftAt)/.12),1-U((age-impact)/.15)),rw=fl.w*1.9*(fl.final?1.3:1);
+     if(fl.final)scope(c,()=>{const g2=c.createLinearGradient(0,riftY,0,f.foot);g2.addColorStop(0,'rgba(255,232,178,.28)');g2.addColorStop(1,'rgba(255,232,178,0)');c.globalAlpha=ra;c.fillStyle=g2;c.fillRect(fl.x-fl.drawW*.35,riftY,fl.drawW*.7,f.foot-riftY)});
+     if(rift?.naturalWidth)scope(c,()=>{c.translate(fl.x,riftY);c.globalAlpha=.9*ra;c.drawImage(rift,-rw/2,-rw*rift.naturalHeight/rift.naturalWidth/2,rw,rw*rift.naturalHeight/rift.naturalWidth)})}
+    if(age>=riftAt&&age<fl.at){scope(c,()=>{c.translate(fl.x,riftY);try{c.filter='brightness(.22)'}catch{}c.globalAlpha=.92;c.drawImage(im,-fl.drawW/2,-ih/2,fl.drawW,ih);try{c.filter='none'}catch{}})}
+    else if(age>=fl.at&&age<=impact){const u=U((age-fl.at)/fl.dur),bottom=fl.startY*(1-u*u),tr=packArt['fx-trail'];
+     if(sh?.naturalWidth)scope(c,()=>{c.globalAlpha=.16+.42*u;c.drawImage(sh,fl.x-fl.drawW*.55,-8,fl.drawW*1.1,16)});
+     if(tr?.naturalWidth)for(let j=1;j<=2;j++)scope(c,()=>{c.translate(fl.x,f.foot+bottom-ih-j*ih*.4);c.globalAlpha=.16;c.drawImage(tr,-fl.drawW/2,-ih/2,fl.drawW,ih)});
+     scope(c,()=>{c.translate(fl.x,f.foot+bottom-ih/2);c.rotate(.07*(1-u));c.scale(1,age>=impact-.02?.88:1);c.drawImage(im,-fl.drawW/2,-ih/2,fl.drawW,ih)})}
    }
-   if(done&&last>=0&&last<.65){const q=U(last/.65);halo(c,f.x,f.foot-7,30+span*.46*E(q),.23,k,(1-q)*.65,seed);cloud(c,f.x,f.foot-13,span*.65*E(q),55+k*8,k,(1-q)*.45,seed);}
   }
   else if(f.slot===5){
    const t=f.realm,form=E(age/.35),out=1-U((age-f.finalAt)/.9),cx=clamp(f.x,110,g.zone.length-110);
@@ -351,7 +382,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  if(g.s.boosts[1]>0||rested>0){const elapsed=g.time-shieldHitAt,pulse=elapsed>=0&&elapsed<.42?Math.sin(elapsed/.42*Math.PI)*.09:0,r=(44+k*3)*(1-pulse);dreamBubble(c,p.x,p.y-32,r,k,g.s.boosts[1]>0?.80:.55,g.time);if(rested>0)halo(c,p.x,p.y-32,r+4,1.1,k,.30+rested/(g.maxHP*.12)*.25,2);if(pulse>0)halo(c,p.x,p.y-32,r+24*E(elapsed/.42),1.1,k,(1-elapsed/.42)*.76,4);}
  for(const m of g.enemies){const d=drowsy.get(m),asleep=m.effect==='sleep'&&m.stun>0;if(asleep||d?.stacks){const n=asleep?3:d.stacks;for(let j=0;j<n;j++){const q=(g.time*.62+j*.29)%1;scope(c,()=>{c.fillStyle='#e4d7f6';c.font=`italic bold ${12+j*3}px Georgia`;c.globalAlpha=.75*Math.sin(q*Math.PI);c.fillText(j===2?'Z':'z',m.x+8+j*8+Math.sin(q*TAU)*7,cy(m)-m.w*.54-q*37)})}}}
  }
- return {cast,update,reset,recordOverheal,paint,paintBackground,effects,absorb,get rested(){return rested},get stage(){return stage()},get count(){return count()},comboStage:stage,comboCount:count,getDrowsy:m=>drowsy.get(m)?.stacks||0,get parts(){return parts},get debris(){return debris},fallTargets};
+ return {cast,update,reset,recordOverheal,paint,paintBackground,effects,absorb,get rested(){return rested},get stage(){return stage()},get count(){return count()},comboStage:stage,comboCount:count,getDrowsy:m=>drowsy.get(m)?.stacks||0,get parts(){return parts},get debris(){return debris},get backdrop(){return backdrop},fallTargets};
 }
 
 
