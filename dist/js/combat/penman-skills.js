@@ -212,7 +212,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  // world-clock expiry alone would stretch inside hit-stop, so a chain
  // is dead when EITHER clock passes its deadline (headless runs, where
  // realTime is frozen, are governed by the world clock as before).
- const count=(slot=6)=>penmanStepCount(g.s.level,slot),stage=(slot=6)=>g.time<combos[slot].expiry&&(g.realTime||0)<(combos[slot].expiryReal??Infinity)?combos[slot].step:0;
+ const count=(slot=6)=>penmanStepCount(g.s.level,slot),stage=(slot=6)=>{const c=combos[slot];return c&&g.time<c.expiry&&(g.realTime||0)<(c.expiryReal??Infinity)?c.step:0};
  function recordOverheal(excess){if(g.s.id!==4||excess<=0)return;rested=Math.min(g.maxHP*.12,rested+excess*.5);restUntil=g.time+8;}
  function absorb(amount){if(g.s.id!==4)return 0;if(g.time>=restUntil)rested=0;rested=Math.min(rested,g.maxHP*.12);const n=Math.min(amount,rested);rested-=n;if(amount>0)shieldHitAt=g.time;return n}
  function reset(){effects.length=0;parts.length=0;debris.length=0;warpPending=false;backdrop=null;pillow=null;pendy=null;glyphs.length=0;rested=0;restUntil=0;shieldHitAt=-Infinity;for(const c of Object.values(combos)){c.step=0;c.expiry=0;c.expiryReal=0;}for(const m of drowsy.keys()){if(m.effect==='sleep'){m.stun=0;m.effect=null;}}drowsy.clear();g.events=g.events.filter(e=>e.kind!=='penman');g.shots=g.shots.filter(b=>!b.dream);}
