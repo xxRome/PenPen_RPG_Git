@@ -29,7 +29,6 @@ const SRC = {
   "spiritRing": "crystal-ring.webp",
   "goldRing": "gold-ring.webp",
   "creamSeg": "cream-segment.webp",
-  "icingSwirl": "icing-swirl.webp",
   "pearl": "pearl.webp",
   "crown": "icing-crown.webp",
   "gear": "brass-gear.webp",
