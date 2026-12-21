@@ -1,3 +1,7 @@
+# PenPen RPG v37.43 — Version marker correction
+
+The pause-menu version marker now reads v37.43 (it had lagged at v37.40 through v37.41–v37.42). No gameplay changes.
+
 # PenPen RPG v37.42 — README brought current
 
 Documentation only: this README now covers every release since v37.4 (entries below). No gameplay changes. From here on the README is updated with every push, alongside the changelog file and the in-game version marker.
