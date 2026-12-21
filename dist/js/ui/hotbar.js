@@ -57,6 +57,7 @@ export function buildBar(){
 }
 export class Hotbar{
   constructor(hud,game){
+    this.attackArt=hud.querySelector('#actions #attack .art')
     this.basic=hud.querySelector('#hotbar .basic .art')
     this.combo=[...hud.querySelectorAll('#hotbar .basic .comboCount,#actions #attack .comboCount')]
     this.mobility=[...hud.querySelectorAll('[data-action=mobility]')]
@@ -66,7 +67,7 @@ export class Hotbar{
   }
   sync(g,map,pair){
     this.id=g.s.id;this.level=g.s.level
-    this.basic.innerHTML=skillArt(g.s.id,6)
+    this.attackArt.innerHTML=this.basic.innerHTML=skillArt(g.s.id,6)
     this.basic.parentElement.title=skillTitle(spell(g.s,6).name,g.s.level,true)
     for(const b of this.mobility){
       b.querySelector('.art').innerHTML=skillArt(g.s.id,7)

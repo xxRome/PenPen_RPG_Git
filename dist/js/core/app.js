@@ -26,7 +26,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v38' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v38.01' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -260,7 +260,7 @@ function ui(force=true,now=performance.now()){
     $('track').innerHTML=track.map(id=>'<i class="'+(id===s.stage?'activeStop':'')+'"></i>').join('')
     ;[...$('track').children].forEach((el,i)=>el.classList.toggle('on',!!stop(s,track[i])))
   }
-  set('lv','Lv. '+compact(s.level));set('hp',compact(s.hp)+' / '+compact(g.maxHP));set('xp',compact(s.xp)+' / '+compact(g.threshold))
+  set('lv','Lv. '+compact(s.level));set('hp',compact(s.hp)+' / '+compact(g.maxHP));set('xp',Math.floor(100*s.xp/Math.max(1,g.threshold))+'% '+compact(s.xp)+' / '+compact(g.threshold))
   set('mp',compact(Math.floor(s.mp))+' / '+compact(g.maxMP))
   const energy=(s.mp/g.maxMP*100).toFixed(1)+'%'
   if($('mpBar').style.width!==energy)$('mpBar').style.width=energy

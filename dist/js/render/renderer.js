@@ -147,6 +147,10 @@ export class Renderer{
     this.dock=dock
     this.canvas=canvas;this.art=art;this.c=canvas.getContext('2d',{alpha:false})
     this.resize()
+    if(dock && typeof ResizeObserver!=='undefined'){
+      this.dockObserver=new ResizeObserver(()=>this.measureDock())
+      this.dockObserver.observe(dock)
+    }
     const r=dice(38)
     this.motes=Array.from({length:68},()=>[r(),r(),r(),r()])
   }
@@ -156,10 +160,22 @@ export class Renderer{
     el.width=Math.round(w*dpr);el.height=Math.round(h*dpr)
     this.scale=el.width/this.w
     this.cssScale=w/this.w
-    // The camera follows the viewport, independently of the control layout.
-    this.floorY=this.h*.85
-    this.dockBounds=this.dock?.getBoundingClientRect()
+    this.measureDock()
     this.reset=true;this.terrain=new Map()
+  }
+  measureDock(){
+    this.floorY=this.h*.85
+    if(!this.dock?.getBoundingClientRect)return
+    this.dockBounds=this.dock.getBoundingClientRect()
+    const layout=getComputedStyle(this.dock).getPropertyValue('--touch-layout').trim()
+    if(!layout||!this.dockBounds.height)return
+    // Clear the stacked controls. Limit camera lift on shallow landscape screens.
+    const bar=this.dock.querySelector('#hotbar')
+    if(!bar)return
+    const top=bar.getBoundingClientRect().top-this.canvas.getBoundingClientRect().top
+    const wrapped=bar.offsetHeight>60
+    const minFloor=layout==='stack' ? .53 : wrapped ? .57 : .73
+    this.floorY=clamp((top-7)/this.cssScale,this.h*minFloor,this.h*.85)
   }
   // Fade only the small patch of controls covering the PenPen at map edges
   // or on tall screens. Touch targets stay in place.
