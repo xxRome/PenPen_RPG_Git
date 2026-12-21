@@ -288,7 +288,7 @@ export class Renderer{
     for(const m of g.enemies){
       if(m.hidden)continue // v37.11: inside the washer drum — the kit draws captives behind the glass itself
       if(m.x+160<this.x||m.x-160>this.x+w)continue
-      this.monster(m,t,g.zone.boss)
+      this.monster(m,t,g.zone.boss,g.map.platforms)
     }
     this.plush(g)
     this.foreground(g)
@@ -368,9 +368,12 @@ export class Renderer{
       shine(c,x+10,y-11,Math.max(0,7*Math.sin(t*3+i*3)),'#fff')
     })
   }
-  monster(m,t,bossName){
+  monster(m,t,bossName,platforms=[]){
     const c=this.c,w=m.w,x=m.x,y=m.y,img=this.art[m.skin],h=w*img.height/img.width
-    shadow(c,x,m.base,w*.66)
+    // v38.12: on a platform, the shadow sits mid-surface (x+15 on the
+    // stand line); on the street it keeps the plain anchor.
+    const onPlat=platforms.some(q=>m.base===q.y&&x>=q.x&&x<=q.x+q.w)
+    shadow(c,onPlat?x+15:x,m.base,w*.66)
     c.save();c.translate(x,y-h*.5)
 
     if(m.reaction)hitPose(c,m,t,h)
@@ -416,7 +419,7 @@ export class Renderer{
     const y=combo?p.y:p.y-hop+4-(p.action?.type==='nap'?27:0)
     let ground=0
     for(const q of g.map.platforms)if(p.x>q.x&&p.x<q.x+q.w&&p.y<=q.y)ground=Math.min(q.y,ground)
-    shadow(c,p.x,ground,w*.66)
+    shadow(c,ground<0?p.x+15:p.x,ground,w*.66) // v38.12: mid-surface on platforms
     if(p.action?.type==='nap')sprite(c,a.pillow,p.x,p.y-18,122)
     if(g.s.id===7)g.pengy.body(c,img)
     else {

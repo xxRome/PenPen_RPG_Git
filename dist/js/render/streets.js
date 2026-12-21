@@ -7,6 +7,10 @@ function box(c,x,y,w,h,fill,r=0) {
   if(r){c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
   else c.fillRect(x,y,w,h)
 }
+function mixHex(a,b,t){
+  const pa=[1,3,5].map(i=>parseInt(a.slice(i,i+2),16)),pb=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16))
+  return '#'+pa.map((v,i)=>Math.round(v+(pb[i]-v)*t).toString(16).padStart(2,'0')).join('')
+}
 function gradient(c,y,h,...colors){
   const f=c.createLinearGradient(0,y,0,y+h)
   colors.forEach((color,i)=>f.addColorStop(i/(colors.length-1),color))
@@ -186,41 +190,50 @@ export function paintStreet(g,c,art,left,right,height){
         bazaar:['#d64651','#823140','#ffb441'],river:['#874562','#432557','#ff96d7']
       }[theme]
       c.save()
+      // v38.12: 3D slab (Jerome's platform redesign, mock v12) — top
+      // surface parallelogram (near edge y+6, far edge y-30, slant +33),
+      // right end face parallelogram (both verticals exactly 21px, top
+      // and bottom edges on the slant), front face y+6..y+27. No left
+      // cap. Render-only: stand line y, physics and hitboxes unchanged.
       c.shadowColor='#24173766';c.shadowBlur=7;c.shadowOffsetY=5
-      box(c,x-3,y,w+6,28,edge,7)
+      c.fillStyle=mixHex(face,glint,.45)
+      c.beginPath();c.moveTo(x,y+6);c.lineTo(x+w,y+6);c.lineTo(x+w+33,y-30);c.lineTo(x+33,y-30);c.closePath();c.fill()
       c.shadowColor='transparent'
-      box(c,x-4,y-3,w+8,9,glint,4)
-      box(c,x,y+5,w,16,face,3)
+      box(c,x+33,y-30,w,3,glint)
+      c.fillStyle=edge
+      c.beginPath();c.moveTo(x+w,y+6);c.lineTo(x+w+33,y-30);c.lineTo(x+w+33,y-9);c.lineTo(x+w,y+27);c.closePath();c.fill()
+      box(c,x,y+6,w,21,face)
+      box(c,x,y+24,w,3,edge)
       const n=Math.floor(w/25)
       for(let j=0;j<n;j++){
         const px=x+j*w/n
         if(['market','bazaar','riverside','street'].includes(theme)){
-          box(c,px,y+4,w/n,24,j%2?glint:face,6)
-          if(theme==='bazaar'&&j%2)box(c,px+8,y+26,6,9,'#ffcd52',3)
+          box(c,px,y+6,w/n,21,j%2?glint:face,6)
+          if(theme==='bazaar'&&j%2)box(c,px+8,y+25,6,9,'#ffcd52',3)
         }else{
-          box(c,px+2,y+6,w/n-4,5,'#ffffff45',2)
-          box(c,px+7,y+15,9,4,edge,2)
+          box(c,px+2,y+7,w/n-4,5,'#ffffff45',2)
+          box(c,px+7,y+16,9,4,edge,2)
           if((theme==='river'||theme==='heritage')&&j%3===0){
-            box(c,px+8,y+22,4,10,edge)
-            box(c,px+3,y+31,14,18,'#ff544b',6)
-            box(c,px+6,y+32,5,13,'#ffce48')
+            box(c,px+8,y+21,4,10,edge)
+            box(c,px+3,y+30,14,18,'#ff544b',6)
+            box(c,px+6,y+31,5,13,'#ffce48')
           }
         }
       }
-      if(theme==='digital')for(let dx=10;dx+35<w;dx+=48)box(c,x+dx,y+19,35,3,'#61fdff',1)
-      if(theme==='track')for(let dx=5;dx<w-4;dx+=35)box(c,x+dx,y+5,4,15,'#fef7df')
+      if(theme==='digital')for(let dx=10;dx+35<w;dx+=48)box(c,x+dx,y+20,35,3,'#61fdff',1)
+      if(theme==='track')for(let dx=5;dx<w-4;dx+=35)box(c,x+dx,y+6,4,15,'#fef7df')
       if(theme==='railway')for(let dx=4;dx<w-10;dx+=34)box(c,x+dx,y+6,9,18,'#b69365',2)
       if(theme==='park'||theme==='kampong'||theme==='garden'){
         for(let dx=8;dx<w-7;dx+=14){
-          box(c,x+dx,y-6,7,6,dx%3?'#629245':'#85b944',3)
-          if(dx%5===0||theme==='garden'&&dx%3===0)box(c,x+dx,y-9,6,6,theme==='garden'?'#f59ae9':'#ffe298',2)
+          box(c,x+dx,y,7,6,dx%3?'#629245':'#85b944',3)
+          if(dx%5===0||theme==='garden'&&dx%3===0)box(c,x+dx,y-3,6,6,theme==='garden'?'#f59ae9':'#ffe298',2)
         }
       }
-      if(theme==='harbour')for(let dx=12;dx+38<w;dx+=56)box(c,x+dx,y+8,36,6,'#d2f8ff',2)
+      if(theme==='harbour')for(let dx=12;dx+38<w;dx+=56)box(c,x+dx,y+9,36,6,'#d2f8ff',2)
       if(theme==='walkway'||theme==='mall'){
         for(const off of [18,w-50]){
-          box(c,x+off,y+24,34,8,edge,4)
-          box(c,x+off+7,y+30,20,7,face,3)
+          box(c,x+off,y+23,34,8,edge,4)
+          box(c,x+off+7,y+29,20,7,face,3)
         }
       }
       c.restore()

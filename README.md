@@ -1,3 +1,7 @@
+# PenPen RPG v38.12 — 3D platform redesign
+
+Platforms are now code-drawn 3D slabs: a slanted top surface you stand "in" (near edge just below the stand line, far edge raised, glint line along the back), a parallelogram end face on the right, and the themed front face below — no new assets, and gameplay is untouched (same stand lines, physics and hitboxes). Every per-theme decoration survived the move — market stripes, bazaar charms, river/heritage lanterns, digital light strips, grass tufts and flowers on the surface lip — and actor shadows now sit mid-surface when a PenPen or mob stands on a platform.
+
 # PenPen RPG v38.11 — Skill backgrounds anchored to the cast point
 
 Every skill backdrop now stays where it was cast instead of following the camera or sitting at a fixed world spot: Ah Pen's bedroom backdrop rests its bed line on the ulti's own ground line (platform casts included), Pinkypen's Cityfall skyline and grid stand on her cast field, Pengy's venue band centres on the tower's cast point, Penman's dream realm no longer slides along the screen edge, and Pendy's sakura garden and Pengu's scenery plate render as world boxes centred on the cast point. Kujipen's Event Horizon and Starfall backdrops were already cast-anchored and are unchanged.

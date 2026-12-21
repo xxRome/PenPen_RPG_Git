@@ -1,3 +1,4 @@
+22-12-2026 v38.12 - 3D platform redesign
 21-12-2026 v38.11 - Skill backgrounds anchored to the cast point
 21-12-2026 v38.10 - Universal loadouts for all PenPens
 21-12-2026 v38.09 - Bag Equipped mark is per current PenPen
