@@ -133,6 +133,12 @@ function dreamScene(t,k){
 function paintDreamRealm(c,f,age,time,view){
  const t=f.realm,k=f.k,scale=Math.min(1,view.width/[800,1010,1190,1348][t],view.height/[450,510,565,620][t]),w=[800,1010,1190,1348][t]*scale,h=[450,510,565,620][t]*scale,x=f.x,base=f.foot,top=base-h,form=E(age/.38),out=1-U((age-f.finalAt-.16)/.85),a=form*out; // v38.11: anchored to the cast point (f.x, f.foot) — the old view clamps made the realm slide along the screen edge when the camera moved
  if(age<0||a<=0)return;
+ if(f.epic){ // v38.21 (pack §9.1): the pack realm plate cover-fits the
+  // 960x620 zone; fadeIn 0.8 s, dissolve over the final 1.0 s of T.
+  const im=packArt['fx-realm'+(t+4)];if(!im?.naturalWidth)return;const bw=960,bh=620,bx=f.x-bw/2,btop=f.foot-bh,ea=E(age/.8)*(age>f.T-1?1-U((age-(f.T-1))/1):1);if(ea<=0)return;const sc=Math.max(bw/im.naturalWidth,bh/im.naturalHeight),dw=im.naturalWidth*sc,dh=im.naturalHeight*sc;
+  scope(c,()=>{c.globalAlpha=ea*.96;c.beginPath();c.rect(bx,btop,bw,bh);c.clip();c.drawImage(im,bx+(bw-dw)/2,btop+(bh-dh)/2,dw,dh)});
+  for(let j=0;j<42;j++){const tw=(R(j,73)+age*(.05+.03*R(j,21)))%1,sx=f.x+(R(j,29)-.5)*bw*.92,sy=btop+bh*(.08+.6*tw);dreamStar(c,sx,sy,1+R(j,31)*2.4,k,ea*(.25+.5*Math.sin(tw*Math.PI)),age*.2+j)}
+  cloud(c,f.x,f.foot-8,300,44,k,ea*.4,17);return}
  scope(c,()=>{c.globalAlpha=a*.96;c.drawImage(dreamScene(t,k),x-w/2,top,w,h)});
  // Fine animated dust and softly shifting shafts: scenery stays behind combat.
  for(let j=0;j<3+t;j++){const xx=x+(j-(2+t)/2)*w/(4+t),drift=Math.sin(age*.85+j)*23;scope(c,()=>{const g=c.createLinearGradient(xx,top+35,xx+drift,base);g.addColorStop(0,'#e4dcfa00');g.addColorStop(.30,'#e6deff28');g.addColorStop(1,'#efdfff00');c.globalAlpha=a*.72;c.fillStyle=g;c.beginPath();c.moveTo(xx-5,top+35);c.lineTo(xx+8,top+35);c.lineTo(xx+drift+70,base);c.lineTo(xx+drift-70,base);c.closePath();c.fill()})}
@@ -306,6 +312,25 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   for(let wi=0;wi<waves;wi++){const piece=B_PIECES[wi],side=wi%2?1:-1,hitW=96+wi*10,drawW=hitW*piece.scale,x=clamp(p.x+side*(130+Math.floor(wi/2)*95),70,g.zone.length-70),at=wi*.22+.24,dur=.5,final=wi===waves-1;const fall={x,w:hitW,drawW,img:piece.img,mat:piece.mat,material:piece.material,at,dur,final,startY:-(300+wi*36)};f.falls.push(fall);f.times.push(at+dur);
    schedule(g.time+at+dur,()=>{f.beats.push({i:wi,time:g.time});const targets=fallTargets(x,hitW,99);for(const m of targets){if(!f.hitSet.has(m)&&f.hitSet.size>=16)continue;if(hit(m,wi,stepAmt/waves)){f.hitSet.add(m);if(final)sleepFall(m,2.1)}}softPuff(x,-6,piece.mat,1,f.seed+wi);const im=packArt[piece.img],ih=im?.naturalWidth?drawW*im.naturalHeight/im.naturalWidth:48;spawnDebris(im,x,0,drawW,ih,piece.material,f.seed+wi);if(piece.material!=='soft')for(let d=0;d<4;d++)spawnPart('dust',x+(R(d,f.seed+wi)-.5)*hitW*.7,2,{vx:(R(d,f.seed+wi+3)-.5)*60,vy:-8,life:.45,size:30,alpha:.5})});}
   f.finalAt=f.times.at(-1);f.life=f.finalAt+1.8;return true;}
+ if(slot===5){ // v38.21 (pack §9): Eternal Slumber — epic timeline.
+  // Realm + escalating rain in three sub-waves, storm-rift finale bed
+  // on a single anchor, bomb shockwave, Sleep 2.4 s, +24% heal, all
+  // on the finale impact frame at 0.74*T.
+  const T=[4.2,4.8,5.4,6][f.realm],lines=h.lines,amt=h.power,p1e=.55*T,finImpact=.74*T,finDur=clamp(.13*T,.55,.8),finStart=finImpact-finDur;
+  f.epic=true;f.T=T;f.gatherAt=p1e;f.finStart=finStart;f.finImpact=finImpact;f.finalAt=finImpact;f.life=T;f.dLock=1.6;f.hitSet=new Set();f.falls=[];
+  const g1=Math.max(1,Math.round(lines*.2)),g3=Math.max(1,Math.round(lines*.45)),g2=Math.max(1,lines-g1-g3),groups=[g1,g2,g3],swStart=[.8,.8+.34*(p1e-.8),.8+.68*(p1e-.8)];
+  let idx=0;const rainTimes=[];
+  groups.forEach((cnt,gi)=>{const stag=cnt>1?clamp((p1e-.15-swStart[gi])/(cnt-1),.1,.24):0;
+   for(let j=0;j<cnt;j++,idx++){const impact=swStart[gi]+j*stag,x=clamp(p.x+((idx+.5)/lines*760-380)+(R(idx,f.seed)-.5)*44,70,g.zone.length-70),piece=idx%3===0?{img:'fx-chair',mat:'chair',material:'hard',scale:.6}:{img:'sofa-crafted',mat:'sofa',material:'soft',scale:1},hitW=84,drawW=hitW*piece.scale,at=impact-.5;const fall={x,w:hitW,drawW,img:piece.img,mat:piece.mat,material:piece.material,at,dur:.5,final:false,startY:-(320+R(idx,f.seed+3)*140)};f.falls.push(fall);rainTimes.push(impact);
+    schedule(g.time+impact,()=>{f.beats.push({i:idx,time:g.time});for(const m of fallTargets(x,hitW,25)){if(hit(m,idx,amt/lines))f.hitSet.add(m)}softPuff(x,-6,piece.mat,1,f.seed+idx);const im=packArt[piece.img],ih=im?.naturalWidth?drawW*im.naturalHeight/im.naturalWidth:44;spawnDebris(im,x,0,drawW,ih,piece.material,f.seed+idx)});}});
+  f.times=rainTimes;
+  const finImg='fx-fin-bed'+(f.realm+4),finDrawn=[210,238,268,302][f.realm];
+  f.finale={x:p.x,drawW:finDrawn,img:finImg,at:finStart,dur:finDur};
+  f.falls.push({x:p.x,w:210,drawW:finDrawn,img:finImg,mat:'grand',material:'grand',at:finStart,dur:finDur,final:true,startY:-470});
+  schedule(g.time+finImpact,()=>{f.beats.push({i:lines,time:g.time});for(const m of fallTargets(p.x,210,25)){if(hit(m,lines,amt*.5)){f.hitSet.add(m);sleepFall(m,2.4)}}g.heal(Math.ceil(g.maxHP*.24));if(typeof g.hitStop==='number')g.hitStop=Math.max(g.hitStop,.12);
+   softPuff(p.x,-8,'grand',1.4,f.seed+99);const im=packArt[finImg],ih=im?.naturalWidth?finDrawn*im.naturalHeight/im.naturalWidth:66;spawnDebris(im,p.x,0,finDrawn,ih,'grand',f.seed+99);
+   for(let d=0;d<22;d++){const side=d%2?1:-1;spawnPart(d%3?'dust':'feather',p.x+side*20,2,{vx:side*(180+R(d,f.seed+7)*340),vy:-(10+R(d,f.seed+8)*40),life:.7+R(d,f.seed+9)*.4,size:d%3?44:20,rot:R(d,f.seed+10)*TAU,vr:2,grav:d%3?60:26,drag:1.4,alpha:.85})}});
+  return true;}
  for(let i=0;i<h.lines;i++){const last=i===h.lines-1;schedule(g.time+f.times[i],()=>{f.beats.push({i,time:g.time});let struck=false;for(const m of f.group){if(!hit(m,i,h.power*factor*h.weights[i]/h.weightSum))continue;if(last){if(slot===2||slot===5)sleep(m,h.move.stun);else lull(m,f);if(slot===0&&!m.boss&&m.hp>0)displaceMob(m,m.x+f.dir*(h.move.push||0));}struck=true;}if(last&&slot===1&&st===count(1)&&struck)g.heal(Math.ceil(g.maxHP*.05));if(last&&slot===5)g.heal(Math.ceil(g.maxHP*.24));})}return true;
  }
  function update(){if(backdrop){if(!backdrop.outAt&&g.time>=backdrop.holdUntil)backdrop.outAt=g.time;if(backdrop.outAt&&g.time>=backdrop.outAt+.9)backdrop=null}rested=Math.min(rested,g.maxHP*.12);if(g.time>=restUntil)rested=0;for(const [m,d] of drowsy)if(!alive(m)||g.time>=Math.max(d.expiry,d.resist))drowsy.delete(m);for(let i=effects.length-1;i>=0;i--)if(g.time-effects[i].start>=effects[i].life)effects.splice(i,1)
@@ -380,16 +405,33 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
    }
   }
   else if(f.slot===5){
-   const t=f.realm,form=E(age/.35),out=1-U((age-f.finalAt)/.9),cx=clamp(f.x,110,g.zone.length-110);
-   for(let i=0;i<3+t;i++){
-    const at=.66+i*.90/Math.max(1,2+t),u=(age-at+.42)/.42;if(u<0||u>1.45)continue;
-    const x=clamp(cx+Math.cos(i*2.399)*Math.min(300,90+t*55),80,g.zone.length-80),drop=(1-U(u)**2)*(140+t*34),y=f.y-drop,a=1-U((u-1)/.45),sz=105+t*24;
-    cloud(c,x,y-24,sz,48,k,a*.36,seed+i);dreamfallPortal(c,x,f.y-140-t*34,sz*.43,k,age,E(u/.15)*(1-U((u-.78)/.60))*.65,seed+i);
-    if(i%2)furniture(c,'sofa',x,y,sz,k,.14*(1-U(u)),a*.92);else bed(c,x,y,sz*1.15,k,a*.92,0,1-.1*E((u-.9)/.1),t>=2);
-    if(u>=1)dreamfallBurst(c,x,f.y,age-at,k,sz,seed+i);
+   if(f.epic){
+    // Gathering darkening (D-6), capped at 0.26, lifts at impact.
+    if(age>=f.gatherAt&&age<f.finImpact)scope(c,()=>{c.globalAlpha=.26*U((age-f.gatherAt)/.5);c.fillStyle='#0a0820';c.fillRect(f.x-480,f.foot-620,960,620)});
+    // Storm rift + moonbeam shaft (D-7/D-8) through the gathering and descent.
+    if(age>=f.gatherAt&&age<f.finImpact){const rw=380+f.realm*110,ri=packArt['fx-fin-rift'],shaft=packArt['fx-fin-shaft'],rcy=f.foot-470+40;
+     if(shaft?.naturalWidth)scope(c,()=>{c.globalAlpha=.5*U((age-f.gatherAt)/.4);try{c.globalCompositeOperation='lighter'}catch{}const sw=f.finale.drawW*1.25,sh2=f.foot-rcy;c.drawImage(shaft,f.x-sw/2,rcy,sw,sh2)});
+     if(ri?.naturalWidth)for(const [sp,rr,al] of [[.14,1,.9],[-.3,.78,.75]])scope(c,()=>{c.translate(f.x,rcy);c.rotate(age*sp);c.globalAlpha=al;c.drawImage(ri,-rw*rr/2,-rw*rr/2,rw*rr,rw*rr)})}
+    for(const fl of f.falls||[]){const im=packArt[fl.img];if(!im?.naturalWidth)continue;const ih=fl.drawW*im.naturalHeight/im.naturalWidth,riftAt=fl.at-.5,impact=fl.at+fl.dur,sh=packArt['fx-shadow'];
+     if(fl.final){ // D-9/D-10: ONE bed entity — it materialises inside
+      // the rift at the descent start line (bottom anchored at -470)
+      // and descends from that same anchor; the bottom edge has a
+      // single source for its whole life, so the join cannot jump.
+      const emStart=f.finStart-Math.max(.5,f.finStart-.5*f.T);
+      if(age>=emStart&&age<=impact){let bottom,alpha;if(age<f.finStart){const e=U((age-emStart)/(f.finStart-emStart));bottom=-470;alpha=.25+.75*e;scope(c,()=>{c.translate(fl.x,f.foot+bottom-ih/2);try{c.filter=e<.7?'brightness(.35)':'none'}catch{}c.globalAlpha=alpha;c.drawImage(im,-fl.drawW/2,-ih/2,fl.drawW,ih);try{c.filter='none'}catch{}})}
+       else{const u=U((age-fl.at)/fl.dur);bottom=-470*(1-u*u);if(sh?.naturalWidth)scope(c,()=>{c.globalAlpha=.16+.42*u;c.drawImage(sh,fl.x-fl.drawW*.55,-8,fl.drawW*1.1,16)});scope(c,()=>{c.translate(fl.x,f.foot+bottom-ih/2);c.drawImage(im,-fl.drawW/2,-ih/2,fl.drawW,ih)})}}
+      continue}
+     const rift=packArt['fx-rift'];
+     if(age>=riftAt&&age<impact&&rift?.naturalWidth){const rw=fl.w*1.9,ra=Math.min(E((age-riftAt)/.12),1-U((age-impact)/.15));scope(c,()=>{c.translate(fl.x,f.foot+fl.startY+24);c.globalAlpha=.9*ra;c.drawImage(rift,-rw/2,-rw*rift.naturalHeight/rift.naturalWidth/2,rw,rw*rift.naturalHeight/rift.naturalWidth)})}
+     if(age>=fl.at&&age<=impact){const u=U((age-fl.at)/fl.dur),bottom=fl.startY*(1-u*u),tr=packArt['fx-trail'];
+      if(sh?.naturalWidth)scope(c,()=>{c.globalAlpha=.16+.42*u;c.drawImage(sh,fl.x-fl.drawW*.55,-8,fl.drawW*1.1,16)});
+      if(tr?.naturalWidth)for(let j=1;j<=2;j++)scope(c,()=>{c.translate(fl.x,f.foot+bottom-ih-j*ih*.4);c.globalAlpha=.16;c.drawImage(tr,-fl.drawW/2,-ih/2,fl.drawW,ih)});
+      scope(c,()=>{c.translate(fl.x,f.foot+bottom-ih/2);c.rotate(.07*(1-u));c.drawImage(im,-fl.drawW/2,-ih/2,fl.drawW,ih)})}
+    }
+    // Bomb shockwave front (D-11): a dust wall rolling outward along
+    // the ground, losing height as it expands — physics, not a ring fade.
+    if(age>=f.finImpact&&age<f.finImpact+1.1){const q=(age-f.finImpact)/1.1,front=480*(1-Math.exp(-q*3.2)),hh=64*(1-q)*(1-q)+6;for(const side of [-1,1]){cloud(c,f.x+side*front,f.foot-6,120,hh,k,(1-q)*.5,seed+(side>0?3:4));cloud(c,f.x+side*front*.55,f.foot-4,90,hh*.6,k,(1-q)*.35,seed+(side>0?5:6))}}
    }
-   for(const b of f.beats.slice(-4)){const z=g.time-b.time;if(z>=0&&z<.60){const q=U(z/.60);halo(c,cx,f.foot-8,24+Math.min(f.range,420+t*100)*E(q),.26,k,(1-q)*.46,seed+b.i);}}
-   if(done&&last>=0&&last<.9){const q=U(last/.9),fade=1-q;cloud(c,cx,f.y-38,230+t*145,90+t*30,k,fade*.56,seed);for(let j=0;j<3+t;j++){const z=last-j*.09;if(z>=0&&z<.65){halo(c,cx,f.foot-12,40+(430+t*100)*E(z/.65),.28,k,(1-z/.65)*.64,seed+j);dreamDust(c,cx,f.y-35,310+t*140,160,k,(1-z/.65)*.52,z,seed+j)}}}
   }
   const recent=new Map();for(const h of f.hits)if(g.time-h.time<.52)recent.set(h.x,h);for(const h of [...recent.values()].slice(-15))impact(c,h.x,h.y,g.time-h.time,k,45+k*10+(f.slot===5?28:0),seed+(h.i||0));
  }

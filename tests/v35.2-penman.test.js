@@ -50,8 +50,9 @@ test('Dreamfall and Eternal Slumber preserve bilateral targets, cooldowns, nativ
   if(slot===2){ // v38.19 (pack §6): Dreamfall — bilateral falls, CD 3, only the final wave sleeps (2.1 s / 1.05 s boss)
    assert.equal(f.waves,[0,0,2,3,4,5,6][[10,20,50,80,100,150].filter(b=>l>=b).length]);assert.ok(f.falls.some(fl=>fl.x<g.player.x));assert.ok(f.falls.some(fl=>fl.x>g.player.x));near(g.skillCD[2],3);assert.ok(g.dream.backdrop,'backdrop captured at cast');
    advance(g,f.finalAt+dt);const fin=f.falls.at(-1),slept=g.enemies.filter(m=>Math.abs(m.x-fin.x)<=fin.w/2+14&&m.y===0);assert.ok(slept.length>0,'a mob stands in the final column');for(const m of slept){assert.equal(m.effect,'sleep');near(m.stun,2.1*(m.boss?.5:1),.2)}continue}
-  assert.ok(f.group.some(m=>m.x<g.player.x));assert.ok(f.group.some(m=>m.x>g.player.x));near(g.skillCD[slot],h.cooldown);near(f.lock,1.62);near(f.times[0],.65);near(f.finalAt,h.lines===1?.65:1.59);assert.equal(f.realm,l<80?0:l<100?1:l<150?2:3);advance(g,f.finalAt+dt);for(const m of f.group){assert.equal(m.effect,'sleep');near(m.stun,h.move.stun*(m.boss?.5:1),.025)}}
- const g=setup();g.enemies=[];g.s.hp=g.maxHP*.3;const start=g.s.hp;g.special(5);advance(g,1.7);assert.equal(g.s.hp,start+Math.ceil(g.maxHP*.24))
+  assert.ok(f.group.some(m=>m.x<g.player.x));assert.ok(f.group.some(m=>m.x>g.player.x));near(g.skillCD[slot],h.cooldown);near(f.lock,1.62);assert.equal(f.realm,l<80?0:l<100?1:l<150?2:3); // v38.21 (pack §9): epic timeline — rain starts at 0.8 s, finale impact at 0.74*T, Sleep 2.4 s in the finale box only
+  near(f.times[0],.8,.02);near(f.finalAt,.74*[4.2,4.8,5.4,6][f.realm],.02);advance(g,f.finalAt+dt);const finSlept=f.group.filter(m=>Math.abs(m.x-f.x)<=119&&m.y===0);assert.ok(finSlept.length>0);for(const m of finSlept){assert.equal(m.effect,'sleep');near(m.stun,2.4*(m.boss?.5:1),.2)}}
+ const g=setup();g.enemies=[];g.s.hp=g.maxHP*.3;const start=g.s.hp;g.special(5);advance(g,4.6);assert.equal(g.s.hp,start+Math.ceil(g.maxHP*.24)) // v38.21: the +24% heal lands on the finale frame (0.74*T = 4.44 s at Lv150)
 })
 test('Rested cap, expiry, active-class gating and guard-before-shield mitigation',()=>{
  const g=setup();g.s.hp=g.maxHP;g.heal(g.maxHP);near(g.dream.rested,g.maxHP*.12);g.player.immune=0;g.threat=1;g.s.boosts[1]=10;const before=g.s.hp;const reduced=Math.max(1,Math.round(10*Math.max(.15,(1-g.stats.reduction)*(1-spell(g.s,4).value/100))));g.hurt(g.player.x-30,10);assert.equal(g.s.hp,before);near(g.dream.rested,g.maxHP*.12-reduced);assert.ok(g.player.immune>0);advance(g,8.1);assert.equal(g.dream.rested,0);g.heal(g.maxHP);g.select(0);assert.equal(g.dream.rested,0);g.heal(g.maxHP);assert.equal(g.dream.rested,0)
@@ -76,6 +77,7 @@ test('Penman damage lines finish on lethal targets without additional rewards or
   for(let i=0;i<Math.ceil((f.finalAt+.15)/dt);i++){g.step(dt,{});for(const d of g.effects)if(d.kind==='damage')seen.add(d)}
   if(slot===1){assert.equal(g.s.total,1,'V step 1: one arc, one kill');assert.equal(seen.size,1);assert.ok(f.group.every(m=>m.hp===0&&m.effect!=='sleep'));continue}
   if(slot===2){assert.equal(g.s.total,f.hitSet.size,'B kills exactly the mobs its falls touched');assert.ok(seen.size>=1);assert.ok(g.enemies.filter(m=>m.hp===0).every(m=>m.effect!=='sleep'));continue}
+  if(slot===5){assert.equal(g.s.total,f.hitSet.size,'D kills exactly the mobs its falls touched');assert.ok(seen.size>=1);assert.ok(g.enemies.filter(m=>m.hp===0).every(m=>m.effect!=='sleep'));continue}
   assert.equal(g.s.total,f.group.length);assert.equal(seen.size,f.group.length*f.lines);assert.ok(f.group.every(m=>m.hp===0&&m.effect!=='sleep'));}
 })
 test('Held X/V, low MP, CDR and death use native control/lock paths',()=>{

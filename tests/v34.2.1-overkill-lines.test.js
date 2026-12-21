@@ -45,7 +45,8 @@ test('all nine classes, all five damaging slots and both directions retain hit c
     const durable=create(1e10),fragile=create(1)
     const skill=spell(durable.s,slot),expected=skill.combo?skill.comboSteps[0].lines:skill.lines
     for(const g of [durable,fragile]){g.patrol=()=>{};g.loot=()=>{}}
-    const duration=id===4&&slot===2?2.2:id===7&&slot===2?3.6: // v38.19: Dreamfall's waves land over 1.84s (pack §6)
+    const duration=id===4&&slot===5?4.7:id===4&&slot===2?2.2: // v38.21: D's finale lands at 0.74*T = 4.44s at Lv150 (pack §9)
+    id===7&&slot===2?3.6: // v38.19: Dreamfall's waves land over 1.84s (pack §6)
     id===7&&slot===0?3:id===1?6:id===0?3.6:id===2&&slot===2?2.6:id===2&&slot===5?4.2:slot===6?1.6:skill.delay+(skill.lines-1)*skill.tick+.3 // v37.7: Starfall's collapse line lands .59s after the cast ends; the window must cover it in both runs. v37.8: Event Horizon's final line lands at 2.87s at Lv150. v37.19: Pengy B's lines land as the last carousel wave launches — the final line is at 3.43s at Lv150
     const old=durable.s.total,before=0
     const a=capture(durable,duration),b=capture(fragile,duration),name=`class ${id}, slot ${slot}, dir ${dir}`
@@ -62,6 +63,12 @@ test('all nine classes, all five damaging slots and both directions retain hit c
       // whatever stands in their column at fall time. Once the fragile
       // target dies it leaves the field, so its landed labels are a
       // prefix of the durable run's (same treatment as the V stream).
+      const durable=groupTrace(a.lines).flat(),fragile=groupTrace(b.lines).flat()
+      assert.ok(fragile.length>0&&fragile.every(t=>durable.includes(t)),name)
+    }else if(id===4&&slot===5){
+      // v38.21: Eternal Slumber's falls only strike standing targets —
+      // once the fragile target dies it leaves the fall columns, so its
+      // landed labels are a prefix of the durable run's.
       const durable=groupTrace(a.lines).flat(),fragile=groupTrace(b.lines).flat()
       assert.ok(fragile.length>0&&fragile.every(t=>durable.includes(t)),name)
     }else if(id===4&&slot===2){
@@ -91,7 +98,7 @@ test('all nine classes, all five damaging slots and both directions retain hit c
       const durable=new Set(groupTrace(a.lines).flat()),fragile=groupTrace(b.lines).flat()
       assert.ok(fragile.length>0&&fragile.some(t=>durable.has(t)&&parseFloat(t)>3),name)
     }else assert.deepEqual(groupTrace(b.lines),groupTrace(a.lines),name)
-    for(const times of groupTrace(b.lines))if(id===1&&[2,5].includes(slot))assert.ok(times.length>0&&times.length<=expected);else if(id===2&&slot===2)assert.ok(times.length>0&&times.length<=expected,name+' (Starfall: rain share per target, finisher lines single-target)');else if(id===0&&slot===6)assert.equal(times.length,2,name+' (Golden Fang: hits land as 2 stacked lines, pack round 32)');else if(id===0&&slot===2)assert.equal(times.length,6,name+' (Laundry Cyclone: 3 wash ticks x 2 stacked lines)');else if(id===0&&slot===0)assert.ok(times.length>0&&times.length%3===0,name+' (Heavenly Quiver zone strikes: per-target lines = strikes crossed x 3 stacked lines, round 30/32)');else if(id===0&&slot===1)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length,name+' (Solar Piercer stream: fragile run stops at the kill)');else if(id===0&&slot===5)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length,name+' (Bedroom Barrage: random rain share per target + the finale line)');else if(id===8&&slot===2)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length);else if(id===4&&slot===6)assert.equal(times.length,1,name+' (Pillow Toss: one projectile, one line, full step amount — pack §3)');else if(id===4&&slot===0)assert.ok(times.length>=1&&times.length<=2,name+' (Counting PenPen step 1: the 2 marchers each pay their split share once)');else if(id===4&&slot===1)assert.equal(times.length,1,name+' (Lucid Nightmare step 1: exactly 1 arc — pack §5)');else if(id===4&&slot===2)assert.ok(times.length>=1&&times.length<=6,name+' (Dreamfall: per-target lines = waves whose columns crossed it — pack §6)');else assert.equal(times.length,expected,name)
+    for(const times of groupTrace(b.lines))if(id===1&&[2,5].includes(slot))assert.ok(times.length>0&&times.length<=expected);else if(id===2&&slot===2)assert.ok(times.length>0&&times.length<=expected,name+' (Starfall: rain share per target, finisher lines single-target)');else if(id===0&&slot===6)assert.equal(times.length,2,name+' (Golden Fang: hits land as 2 stacked lines, pack round 32)');else if(id===0&&slot===2)assert.equal(times.length,6,name+' (Laundry Cyclone: 3 wash ticks x 2 stacked lines)');else if(id===0&&slot===0)assert.ok(times.length>0&&times.length%3===0,name+' (Heavenly Quiver zone strikes: per-target lines = strikes crossed x 3 stacked lines, round 30/32)');else if(id===0&&slot===1)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length,name+' (Solar Piercer stream: fragile run stops at the kill)');else if(id===0&&slot===5)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length,name+' (Bedroom Barrage: random rain share per target + the finale line)');else if(id===8&&slot===2)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length);else if(id===4&&slot===6)assert.equal(times.length,1,name+' (Pillow Toss: one projectile, one line, full step amount — pack §3)');else if(id===4&&slot===0)assert.ok(times.length>=1&&times.length<=2,name+' (Counting PenPen step 1: the 2 marchers each pay their split share once)');else if(id===4&&slot===1)assert.equal(times.length,1,name+' (Lucid Nightmare step 1: exactly 1 arc — pack §5)');else if(id===4&&slot===2)assert.ok(times.length>=1&&times.length<=6,name+' (Dreamfall: per-target lines = waves whose columns crossed it — pack §6)');else if(id===4&&slot===5)assert.ok(times.length>=1&&times.length<=expected+1,name+' (Eternal Slumber: rain falls that crossed it, plus the finale line — pack §9)');else assert.equal(times.length,expected,name)
     assert.equal(fragile.s.total-before,groupTrace(b.lines).length,name)
     assert.equal(b.paid.length,groupTrace(b.lines).length,name)
     assert.equal(durable.s.total,old,name)
