@@ -1,3 +1,71 @@
+# PenPen RPG v37.42 — README brought current
+
+Documentation only: this README now covers every release since v37.4 (entries below). No gameplay changes. From here on the README is updated with every push, alongside the changelog file and the in-game version marker.
+
+# PenPen RPG v37.41 — Pen Ah trapezoid hitboxes
+
+Pen Ah's direct-fire weapons (Z pistol/SMG/rifle/rocket and the X shotgun) aim through per-weapon ground-relative trapezoids that widen from her drawn height at the muzzle to a weapon-specific far height, with a half-body-width rear allowance — replacing the old flat 980px front list.
+
+# PenPen RPG v37.40 — Cross-class test & fix pass
+
+Full test suite fully green for the first time (480 tests, 0 failures). Mobs overlapping the player's body are now targetable/capturable across all classes; damage-budget stage anchors aligned to the shared I–VII tier ladder; locked skills no longer show combo badges; Kujipen ST counter fixed; skill names display the global tier; package version synced.
+
+# PenPen RPG v37.39 — Ah Pen aiming port
+
+Z and V aiming ported to the settled trapezoid + first-contact system: one shared trapezoid (model-height near edge, per-tier far heights, rear box behind the model) drives eligibility, aim and hits; V's boss-priority aim removed — projectiles hit the first mob they touch. Player locomotion and the C dash run on real time during hit-stop; left-flying bananas render mirrored instead of upside-down; the X rain cloud sits 25% lower with its hitbox top on the cloud underside.
+
+# PenPen RPG v37.37–v37.38 — Ah Pen Bedroom Barrage cast lock
+
+D's cast lock shortened from the standard 1.45s recovery to the pack's 0.5s, so follow-up skills resume sooner after the ulti (X/V/B remain blocked while the barrage runs).
+
+# PenPen RPG v37.36 — Ah Pen effect plates wired
+
+The five loaded-but-undrawn fx plates (streak ribbons, head glow, cast motes, dash wind, ground decals) are now drawn, per the preview; the D finale shockwave ring is anchored to the ground line instead of floating.
+
+# PenPen RPG v37.34–v37.35 — Five-class bug sweep
+
+Full audit of the five implemented classes (Kujipen, Ah Pen, Pengy, Pinkypen, Pen Ah). Two dead assets removed (Kujipen MT2 trail registrations, a Pengy icing swirl); the remaining classes verified clean, including a runtime loaded-vs-drawn check across all nine heroes with zero errors.
+
+# PenPen RPG v37.33 — Pinkypen X phase-join fix
+
+The X hold→throw transition no longer snaps piled mobs for one frame; the heap tightening now ramps over the flight. Pinkypen confirmed conformant on the Rev 2 aiming, asset-usage and hit-stop lenses.
+
+# PenPen RPG v37.32 — Ah Pen hit effects & washer pull
+
+Every Z/X/V hit now spawns the photorealistic burst plate (with flash/shard accents) that shipped loaded but undrawn. The B washer's boss drag now runs to the eject point instead of stalling mid-cycle, its stop gap matches the preview, and capture is horizontal-zone-only.
+
+# PenPen RPG v37.31 — Repo cleanup
+
+Removed three redundant/corrupt assets (two undecodable Ah Pen backgrounds, one retired Pengy scenery + its dead code). A full audit verified 696/701 assets in use; the apparent-unused remainder were dynamic-path false positives.
+
+# PenPen RPG v37.30 — Pinkypen full tier audit
+
+All eight Pinkypen skills exercised across seven levels (180 checks): one real fix — Z and falling-piece impact sprites were anchored without their impact squash, floating for exactly one frame. Everything else passed.
+
+# PenPen RPG v37.25–v37.29 — Pinkypen V & B fixes
+
+V combo now advances under hold (barrage key registration fixed) and resumes within a 1s grace window after a tap interruption; B's falling chess pieces implemented per the preview; piece opacity raised for readability; V pieces land exactly on the ground line (rook/knight/queen/book anchor fixes). Pause menu now shows the game version (v37.27).
+
+# PenPen RPG v37.24 — Hit-stop governor
+
+Hit-stop requests are rationed on a real-time governor (light stops at most once per 0.15s, heavy per 0.35s with downgrade), ending the V-hold movement pulsing: frozen duty 52.5% → 27.3%, hits per 4s hold 42 → 63.
+
+# PenPen RPG v37.23 — Ah Pen render fixes
+
+The basic-attack shock effect is pre-baked to offscreen frames and the stage-4 gradient is cached per shot — same visuals, less per-frame cost.
+
+# PenPen RPG v37.16–v37.22 — Pengy Confectionery Sovereign pack
+
+Pengy's approved pastry kit implemented: Sugarcoat marks (X/B/Z-final), mark-consuming V and D, Sugarcraft buff, venue finales, pastry-splat hit effects, pooled particles. D unlocks at Lv50. The old spirit-hands mechanic is removed entirely.
+
+# PenPen RPG v37.10–v37.15 — Ah Pen pack
+
+Ah Pen's personally-steered rework: Golden Fang 4-stage chain, Heavenly Quiver cloud rain, Solar Piercer hold-stream, Laundry Cyclone (real pull, hidden wash, eject), Kujikuji Jerome summon, Sovereign's Quiver, Bedroom Barrage with Ah Pen throwing the finale banana himself, and the 720px Gale Recoil dash — all behind the shared tier ladder.
+
+# PenPen RPG v37.5–v37.9 — Kujipen pack
+
+Kujipen's slim pack implemented: buff ladders, Voidstep 5-step chain with exact rear bleed, Void Starfall, Event Horizon with a real pull and the Void Mark (+20% damage taken, applied centrally), Void Reaver return debris, and the Kuji Double clone.
+
 # PenPen RPG v37.4 — Repo cleanup
 
 Personal save files (`savefile/*.json`, `savefile/*.bak`) are no longer tracked in git and are covered by `.gitignore`; local disk saves beside the game are unaffected. Version markers standardised on the current release across package.json, this README and the changelog file. No gameplay changes — v37.3 (held-combo casting + Lv150 freeze fixes), v37.2 (centred cooldown display), v37.1/v37.0 (shared I–VII tier ladder) are detailed in the changelog (`Version v37.4.md`).
