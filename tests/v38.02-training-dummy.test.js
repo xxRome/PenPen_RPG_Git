@@ -39,6 +39,7 @@ test('flow: 5s countdown, dummy spawns on the platform above the grounds, static
   step(g, 1);
   const d = g.enemies.find(m => m.dummy);
   assert.ok(d, 'dummy spawned after the countdown');
+  assert.equal(typeof d.id, 'number', 'dummy id must be numeric — kits do arithmetic on m.id (v38.05)');
   assert.equal(d.x, 2950);
   assert.equal(d.base, -164, 'on the first platform above the training grounds');
   assert.equal(d.boss, false);

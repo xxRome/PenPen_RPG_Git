@@ -1,3 +1,4 @@
+21-12-2026 v38.05 - Fix Pendy ST finisher freeze on the training dummy
 21-12-2026 v38.04 - Training dummy readout on its own HUD line
 21-12-2026 v38.03 - Hougang Village panorama
 21-12-2026 v38.02 - Live training dummy at Hougang Village

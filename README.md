@@ -1,3 +1,7 @@
+# PenPen RPG v38.05 — Pendy ST finisher freeze on the training dummy fixed
+
+The training dummy's id was a string, and several kits do arithmetic on mob ids for visual seeds — Pendy's bound-ribbon draw turned it into NaN, throwing a non-finite canvas gradient error every frame while the dummy was bound by her ST finisher, which froze the frame loop. The dummy now uses a numeric id (-901, clear of wave and boss ids), with a regression assertion in the training-dummy tests. Verified live: two full Crimson Embrace cycles against the dummy with zero page errors.
+
 # PenPen RPG v38.04 — Training line gets its own HUD popup
 
 The training dummy's countdown and live "Dummy up! · seconds left · Damage" readout now display on their own dedicated HUD line below the shared toast, so they no longer overwrite (or get overwritten by) the skill-name and target-count cues that use the toast. The final training result still reports through the toast and the Training Grounds panel.

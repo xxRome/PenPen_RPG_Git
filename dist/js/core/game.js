@@ -531,7 +531,10 @@ export class Adventure {
       // The home zone has no roaming mobs of its own — borrow a skin from
       // the first campaign stage (normal: its first mob; boss: its guardian).
       const donor=stages.find(z=>z&&(z.mobs||[]).length)
-      const mob={id:'training-dummy',x,y,base:y,anchor:x,left:x,right:x,dir:-1,speed:0,roamVelocity:0,roamState:'idle',roamTime:1e9,roamTarget:x,roamSpeed:0,roamSeed:1,roamTurn:0,
+      // Numeric id: kits do arithmetic on m.id (seeds, sort keys) — a
+      // string id NaN-poisoned Pendy's bound-ribbon draw and froze the
+      // frame loop (v38.05 fix). -901 clears wave ids (>= 0) and boss (-1).
+      const mob={id:-901,x,y,base:y,anchor:x,left:x,right:x,dir:-1,speed:0,roamVelocity:0,roamState:'idle',roamTime:1e9,roamTarget:x,roamSpeed:0,roamSeed:1,roamTurn:0,
         hp:1e200,max:1e200,baseHP:1e200,expectedHP:1e200,boss:s.boss,elite:false,dummy:true,aggro:false,stun:0,hit:0,cool:100,bound:0,confused:0,
         hidden:false,washHeld:false,reserved:false,skin:s.boss?(donor?.guardian||donor?.mobs?.[0]):donor?.mobs?.[0],seed:92835,spark:.5,style:s.boss?4:0,phase:0,w:s.boss?137:72,territory:{left:x,right:x}}
       this.enemies.push(mob)
