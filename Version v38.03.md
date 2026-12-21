@@ -1,3 +1,4 @@
+21-12-2026 v38.03 - Hougang Village panorama
 21-12-2026 v38.02 - Live training dummy at Hougang Village
 21-12-2026 v38.01 - Compact HUD and portrait camera
 21-12-2026 v38

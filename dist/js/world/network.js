@@ -122,7 +122,7 @@ function circleArea(record,dtl=false){
 }
 // The first fourteen IDs belong to v15 saves. Append maps without reordering them.
 export const stages=[
-  area('NE14','hougang',5340,'street',{home:true,town:true}),
+  area('NE14','hougang',5333,'street',{home:true,town:true,backgroundHeight:2250}),
   area('','central',4250,'market',{local:true}),
   area('NE16','sengkang',5760,'walkway'),
   area('NE17','punggol',4970,'water'),
