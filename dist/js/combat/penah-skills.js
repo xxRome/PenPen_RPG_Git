@@ -1735,6 +1735,28 @@ export function penahController(g) {
     return contacts().filter(d => (d.x - p.x) * p.face >= -g.hero.width/(2*scale)-1e-8 && Math.abs(d.x - p.x) < (range || 980)).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
   }
   const firstTarget = range => targetsInFront(range)[0] || null;
+  // Ground-relative trapezoids; dimensions are in preview coordinates.
+  const directAimProfiles = [
+    [980, 1.5], // Z1 pistol
+    [784, 2.2], // Z2 SMG
+    [1470, 1.3], // Z3 rifle
+    [1274, 1.8], // Z4 rocket
+    [588, 2.2] // X1 shotgun
+  ];
+  function directTargets(profile, face) {
+    const p = S.player;
+    const [range, farHeight] = directAimProfiles[profile];
+    const rear = g.hero.width / (2 * scale);
+    const height = (g.hero.height || g.hero.width) / scale;
+    const centerY = p.y - height / 2;
+    return contacts().filter(d => {
+      const dx = (d.x - p.x) * face;
+      if (dx < -rear - 1e-8 || dx > range) return false;
+      const t = Math.max(0, dx) / range;
+      const halfHeight = height * (1 + (farHeight - 1) * t) / 2;
+      return Math.abs(d.y - d.h / 2 - centerY) <= halfHeight + 1e-8;
+    }).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
+  }
   function dummyPoint(d) {
     return d ? {
       x: d.x,
@@ -2360,7 +2382,7 @@ export function penahController(g) {
       schedule(0.15, () => {
         const p = S.player,
           m = muzzlePoint('launcher', face, p.x, p.y, S.time);
-        const target = firstTarget(980);
+        const target = directTargets(3, face)[0] || null;
         S.lastTargetId = target ? target.id : null;
         const fx = zFx(3, tier);
         if (tier === 4) {
@@ -2411,7 +2433,7 @@ export function penahController(g) {
       schedule(startT + i * interval, () => {
         const p = S.player,
           m = muzzlePoint(kinds[stage], face, p.x, p.y, S.time);
-        const line = targetsInFront(980),
+        const line = directTargets(stage, face),
           target = line[0] || null;
         S.lastTargetId = target ? target.id : null;
         const penTargets = line.slice(0, st.pen);
@@ -2469,7 +2491,7 @@ export function penahController(g) {
         schedule(0.16 + v * 0.08, () => {
           const p = S.player,
             m = muzzlePoint('shotgun', face, p.x, p.y, S.time);
-          const line = targetsInFront(980),
+          const line = directTargets(4, face),
             target = line[0] || null;
           S.lastTargetId = target ? target.id : null;
           const penTargets = line.slice(0, st.pen);
