@@ -32,6 +32,11 @@ export function sharedAssets(){
     // Storefront artwork (2026-12-21): image fronts replace the code-drawn
     // shops in portals.js, which falls back to drawing when a key is absent.
     ...[['shop-hawker','hawker'],['shop-kopi','kopi-teh'],['shop-armoury','penpen-armoury'],['shop-uniqlo','uniqlo'],['shop-home','family-home'],['shop-enhance','enhancement-workshop'],['shop-training','training-grounds'],['shop-board','adventure-board'],['shop-rest','tampines-rest-area']].map(([k,f])=>[k,artPath.shop(f)]),
+    // Platform top-surface textures (2026-12-22): generated tiles drawn
+    // sheared onto the v38.12 slabs in streets.js, which falls back to
+    // the flat top fill when a key is absent. No top-track tile: no map
+    // uses the track theme (palette entry only).
+    ...['plaza','digital','park','heritage','railway','market','harbour','street','mall','campus','water','riverside','river','garden','bazaar','walkway','kampong'].map(t=>['platform-top-'+t,artPath.platform('top-'+t)]),
     ...Array.from({length:9},(_,i)=>['p'+i,artPath.body(i)]),
     // Rehearsal uses the Punggol Coast encounter, irrespective of current map.
     ...enemyAssets(stages[coast]),

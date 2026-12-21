@@ -1,3 +1,7 @@
+# PenPen RPG v38.13 — Textured platform top surfaces
+
+The 3D slabs' top surfaces now wear generated texture tiles — brick for street, stone pavers for garden/park, dark circuit panels for digital, and 14 more themes (17 in all) — tiled horizontally at native scale and sheared with the surface's slant, never stretched. Front faces, end caps and decorations stay flat palette colours as designed, and any theme whose texture hasn't loaded (or the palette-only track theme) keeps the flat mixed top fill as its fallback.
+
 # PenPen RPG v38.12 — 3D platform redesign
 
 Platforms are now code-drawn 3D slabs: a slanted top surface you stand "in" (near edge just below the stand line, far edge raised, glint line along the back), a parallelogram end face on the right, and the themed front face below — no new assets, and gameplay is untouched (same stand lines, physics and hitboxes). Every per-theme decoration survived the move — market stripes, bazaar charms, river/heritage lanterns, digital light strips, grass tufts and flowers on the surface lip — and actor shadows now sit mid-surface when a PenPen or mob stands on a platform.

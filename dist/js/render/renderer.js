@@ -196,6 +196,13 @@ export class Renderer{
     for(const k of ['tropics','hedge','bench','bicycle','shelter']){
       this.scenery[k]=tinted(this.art[k],g.zone.tint)
     }
+    // v38.13: platform top-surface textures pass through untinted (the
+    // tiles' colours are the approved ones); streets.js falls back to
+    // the flat top fill when a key is absent.
+    for(const t of ['plaza','digital','park','heritage','railway','market','harbour','street','mall','campus','water','riverside','river','garden','bazaar','walkway','kampong']){
+      const pic=this.art['platform-top-'+t]
+      if(pic)this.scenery['platform-top-'+t]=pic
+    }
     this.stage=g.s.stage;this.terrain.clear()
   }
   frame(g,dt){

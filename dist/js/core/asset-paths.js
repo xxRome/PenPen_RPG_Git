@@ -10,6 +10,7 @@ export const artPath=Object.freeze({
   enemy:key=>image('enemies',key),
   scenery:key=>image('scenery',key),
   shop:key=>image('shops',key),
+  platform:key=>image('platforms',key),
   atlas:key=>image('effects/atlases',key),
   move:key=>image('effects/moves',key),
   ability:(id,slot)=>image('icons/abilities',id+'-'+slot),

@@ -199,6 +199,19 @@ export function paintStreet(g,c,art,left,right,height){
       c.fillStyle=mixHex(face,glint,.45)
       c.beginPath();c.moveTo(x,y+6);c.lineTo(x+w,y+6);c.lineTo(x+w+33,y-30);c.lineTo(x+33,y-30);c.closePath();c.fill()
       c.shadowColor='transparent'
+      // v38.13: generated top-surface texture (Jerome-approved tiles) —
+      // clipped to the surface parallelogram, sheared with it and tiled
+      // horizontally (1024x256 tile scaled to the 36px surface depth =
+      // 144px per repeat, never stretched). The flat fill above stays
+      // as the fallback when a texture is missing or not loaded yet.
+      const topTex=art['platform-top-'+theme]
+      if(topTex&&topTex.width){
+        c.save()
+        c.beginPath();c.moveTo(x,y+6);c.lineTo(x+w,y+6);c.lineTo(x+w+33,y-30);c.lineTo(x+33,y-30);c.closePath();c.clip()
+        c.translate(x+33,y-30);c.transform(1,0,-33/36,1,0,0)
+        for(let tx=0;tx<w;tx+=144)c.drawImage(topTex,tx,0,144,36)
+        c.restore()
+      }
       box(c,x+33,y-30,w,3,glint)
       c.fillStyle=edge
       c.beginPath();c.moveTo(x+w,y+6);c.lineTo(x+w+33,y-30);c.lineTo(x+w+33,y-9);c.lineTo(x+w,y+27);c.closePath();c.fill()
