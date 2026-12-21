@@ -41,13 +41,14 @@ test('55 unaffected v31.2 layouts and all artwork unchanged',()=>{
  for(const id of activeMapIds){
   if([9,3,2,8].includes(id))continue // v33.1 authorized spawn-only change, covered by v33.1 test
   if(id===0)continue // v38.03 authorized Hougang Village panorama: length 4005→4000 + backgroundHeight 2250
+  // PenPen Armoury rename authorized 2026-12-21: layout hashes for the 18 town maps updated in docs/MAP_LAYOUT_HASHES_v31.2.json
   const z=stages[id]
   const data={id,level:z.level,bg:z.bg,length:z.length,exits:z.exits,nodes:z.nodes,map:layout(id)}
   assert.equal(createHash('sha256').update(JSON.stringify(data)).digest('hex'),old[id],z.name)
  }
  const manifest=read('docs/MANIFEST_v31.2.json')
  const files=Array.isArray(manifest)?manifest:manifest.files
- for(const f of files.filter(x=>x.path.startsWith('dist/assets/')||x.path==='Play PenPen RPG.bat')){if(/^dist\/assets\/icons\/abilities\/[01567]-[0-7]\.webp$/.test(f.path))continue;if(f.path==='dist/assets/maps/panoramas/hougang-panorama.webp')continue; /* v38.03 authorized Hougang Village panorama */ const actual=f.path.endsWith('.bat')?createHash('sha256').update(readFileSync(f.path,'utf8').replace(/\r?\n/g,'\r\n')).digest('hex'):hash(f.path);assert.equal(actual,f.sha256,f.path)}
+ for(const f of files.filter(x=>x.path.startsWith('dist/assets/')||x.path==='Play PenPen RPG.bat')){if(/^dist\/assets\/icons\/abilities\/[01567]-[0-7]\.webp$/.test(f.path))continue;if(f.path==='dist/assets/maps/panoramas/hougang-panorama.webp')continue; /* v38.03 authorized Hougang Village panorama */ if(f.path==='dist/assets/maps/splash/hougang.webp')continue; /* 2026-12-21 authorized Hougang splash refresh from the v11 panorama */ const actual=f.path.endsWith('.bat')?createHash('sha256').update(readFileSync(f.path,'utf8').replace(/\r?\n/g,'\r\n')).digest('hex'):hash(f.path);assert.equal(actual,f.sha256,f.path)}
 })
 test('exponential XP, increasing grinding time, calibrated map budget and round scaling',()=>{
  assert.equal(xpCost(1),100);assert.equal(xpCost(2),105)

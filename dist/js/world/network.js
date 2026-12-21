@@ -98,7 +98,7 @@ function area(code,bg,length,theme,options={}){
       return {...n,x:Math.round((column+1)*length/(signs.length+2)),y:column%2?-328:-492}
     })
     const stores=[['hp','Hawker stall'],['mp','Drinks stall']]
-    if(bg!=='little')stores.push(['weapon','Decathlon'],['clothing','Uniqlo'])
+    if(bg!=='little')stores.push(['weapon','PenPen Armoury'],['clothing','Uniqlo'])
     stores.forEach(([shop,name],i)=>zone.nodes.push({
       shop,name,x:Math.round(length/2+(i-(stores.length-1)/2)*300),y:0
     }))

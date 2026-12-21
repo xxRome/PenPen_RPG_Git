@@ -9,6 +9,7 @@ export const artPath=Object.freeze({
   panorama:key=>image('maps/panoramas',key+'-panorama'),
   enemy:key=>image('enemies',key),
   scenery:key=>image('scenery',key),
+  shop:key=>image('shops',key),
   atlas:key=>image('effects/atlases',key),
   move:key=>image('effects/moves',key),
   ability:(id,slot)=>image('icons/abilities',id+'-'+slot),

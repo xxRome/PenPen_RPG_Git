@@ -48,6 +48,7 @@ const expectedImages=()=>new Set([
   ...[...text('js/combat/penman-skills.js').matchAll(/assetUrl\("([^"]+\.webp)"\)/g)].map(m=>'assets/skills/penman/'+m[1]),
   ...sharedAssets().filter(([k,url])=>url.startsWith('assets/effects/materials/')).map(([,url])=>url),
   ...sharedAssets().filter(([k,url])=>url.startsWith('assets/skills/kujipen/')).map(([,url])=>url), // v37.7: Void Starfall pack assets, registered in sharedAssets
+  ...sharedAssets().filter(([k,url])=>url.startsWith('assets/shops/')).map(([,url])=>url), // 2026-12-21: storefront artwork pack, registered in sharedAssets
   ...['top','bottom','hat','gloves','shoes','belt','tuna','pien','scroll','recovery','star',...heroes.map((_,i)=>'w'+i)].map(artPath.equipment)
 ])
 test('all case-sensitive HTML/CSS and JS import paths resolve',()=>{
@@ -62,7 +63,7 @@ test('all runtime WebP assets accounted for by static and dynamic references',()
   const expected=expectedImages()
   for(const p of expected)check(p)
   assert.deepEqual([...files].filter(p=>p.endsWith('.webp')).sort(),[...expected].sort())
-  assert.equal(expected.size,687) // v37.35 sweep: -1 Pengy icing-swirl (SRC entry loaded it every session, never drawn or composed anywhere) // v37.34 sweep: -4 Kujipen mt2-trail plates (registered in v37.7, never read by any code — falls ghost with their body sprites) // v37.31 cleanup: -3 (2 corrupt retired Ah Pen files removed at Jerome's direction + Pengy's retired penthouse-scenery) // v37.16: +21 Pengy pack sprites (gate/clockCarousel/crystals/cloche/venues etc., referenced from pengy-art.js) // v37.13: +11 Bedroom Barrage assets // v37.11: +16 Ah Pen washer sprites; v37.10: +27 pack sprites (bows/portal/clouds/FX, referenced from ahpen-skills.js); 613 through v37.9 (583 through v36.10, whose count removed the corrupted duplicate Ah Pen body copy; canonical model is characters/bodies/p0.webp)
+  assert.equal(expected.size,696) // 2026-12-21: +9 storefront artwork files (assets/shops/) // v37.35 sweep: -1 Pengy icing-swirl (SRC entry loaded it every session, never drawn or composed anywhere) // v37.34 sweep: -4 Kujipen mt2-trail plates (registered in v37.7, never read by any code — falls ghost with their body sprites) // v37.31 cleanup: -3 (2 corrupt retired Ah Pen files removed at Jerome's direction + Pengy's retired penthouse-scenery) // v37.16: +21 Pengy pack sprites (gate/clockCarousel/crystals/cloche/venues etc., referenced from pengy-art.js) // v37.13: +11 Bedroom Barrage assets // v37.11: +16 Ah Pen washer sprites; v37.10: +27 pack sprites (bows/portal/clouds/FX, referenced from ahpen-skills.js); 613 through v37.9 (583 through v36.10, whose count removed the corrupted duplicate Ah Pen body copy; canonical model is characters/bodies/p0.webp)
   assert.ok(![...files].some(p=>p.endsWith('.ttf')))
   check('assets/fonts/Nunito_700Bold.woff2');check('assets/fonts/OFL.txt')
 })

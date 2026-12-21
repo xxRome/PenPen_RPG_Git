@@ -29,6 +29,9 @@ export function sharedAssets(){
     ['tuna',artPath.equipment('tuna')],
     ...['top','bottom','hat',...Array.from({length:9},(_,i)=>'w'+i)].map(k=>['gear-'+k,artPath.equipment(k)]),
     ...['hedge','tropics','chest','bench','bicycle','shelter'].map(n=>[n,artPath.scenery(n)]),
+    // Storefront artwork (2026-12-21): image fronts replace the code-drawn
+    // shops in portals.js, which falls back to drawing when a key is absent.
+    ...[['shop-hawker','hawker'],['shop-kopi','kopi-teh'],['shop-armoury','penpen-armoury'],['shop-uniqlo','uniqlo'],['shop-home','family-home'],['shop-enhance','enhancement-workshop'],['shop-training','training-grounds'],['shop-board','adventure-board'],['shop-rest','tampines-rest-area']].map(([k,f])=>[k,artPath.shop(f)]),
     ...Array.from({length:9},(_,i)=>['p'+i,artPath.body(i)]),
     // Rehearsal uses the Punggol Coast encounter, irrespective of current map.
     ...enemyAssets(stages[coast]),

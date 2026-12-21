@@ -1,3 +1,7 @@
+# PenPen RPG v38.06 — Hougang v11 panorama + splash, PenPen Armoury rename, storefront artwork
+
+Hougang Village gets its v11 panorama (realistic base, the PenPens on the far sidewalk, a car-occlusion pass, Kujipen scaled down and clear of the tree) and a matching refreshed splash image cropped from it. The Decathlon weapon shop is renamed to the PenPen Armoury across the portals, world data and field guide, with the map layout and mob-density baselines regenerated for the change. Shops and home services also get real artwork: nine new storefront images (hawker stall, kopi & teh, armoury, uniqlo, family home, enhancement workshop, training grounds, adventure board, Tampines rest area) are now drawn fitted to the shop front, with the previous code-drawn fronts kept as fallback.
+
 # PenPen RPG v38.05 — Pendy ST finisher freeze on the training dummy fixed
 
 The training dummy's id was a string, and several kits do arithmetic on mob ids for visual seeds — Pendy's bound-ribbon draw turned it into NaN, throwing a non-finite canvas gradient error every frame while the dummy was bound by her ST finisher, which froze the frame loop. The dummy now uses a numeric id (-901, clear of wave and boss ids), with a regression assertion in the training-dummy tests. Verified live: two full Crimson Embrace cycles against the dummy with zero page errors.

@@ -99,8 +99,19 @@ function entrance(c,a,g,{x,y,step,code}){
   }
   c.restore()
 }
+// Storefront artwork (2026-12-21): draw the approved image front, fitted
+// inside the classic 296x196 shop box and anchored to the street. Returns
+// false when the artwork has not loaded, so callers keep the code-drawn front.
+function shopfront(c,img){
+  if(!img||!img.width)return false
+  let w=296,h=w*img.height/img.width
+  if(h>196){h=196;w=h*img.width/img.height}
+  c.drawImage(img,-w/2,-h,w,h)
+  return true
+}
 // Keep the storefronts below the first walkway, 164 pixels above the street.
 function hawker(c,a,drinks){
+  if(shopfront(c,a[drinks?'shop-kopi':'shop-hawker']))return
   const trim=drinks?'#137f8a':'#c43f32',ink=drinks?'#094859':'#733524'
   tile(c,-117,-135,234,134,ink,6,'#442639')
   tile(c,-109,-110,218,76,'#412e39',2)
@@ -118,6 +129,7 @@ function hawker(c,a,drinks){
   text(c,drinks?'Drinks · MP':'Food · HP',-12,17,'#fffbce')
 }
 function outfitter(c,a,clothing,id){
+  if(shopfront(c,a[clothing?'shop-uniqlo':'shop-armoury']))return
   const tint=clothing?'#e52b38':'#0861ca',frame=clothing?'#762635':'#18396e'
   tile(c,-123,-150,246,148,frame,6,'#28354e')
   tile(c,-117,-109,234,103,clothing?'#ffd9aa':'#96dbfa',3)
@@ -136,7 +148,7 @@ function outfitter(c,a,clothing,id){
   }
   tile(c,-130,-156,260,46,tint,7,'#fff9eb')
   tile(c,-123,-112,246,5,'#ffe5ad',2)
-  text(c,clothing?'UNIQLO':'DECATHLON',-124,25)
+  text(c,clothing?'UNIQLO':'PENPEN ARMOURY',-124,25)
   tile(c,-115,-30,230,28,frame,3)
   text(c,clothing?'Tops · Bottoms · Hats':'Universal weapons',-10,17)
 }
@@ -166,6 +178,8 @@ export function portals(view,g){
     if(node.shop==='hp'||node.shop==='mp')hawker(c,a,node.shop==='mp')
     else if(node.shop)outfitter(c,a,node.shop==='clothing',g.s.id)
     else if(node.service){
+      const artKey={rest:node.name==='Tampines Rest Area'?'shop-rest':'shop-home',gear:'shop-enhance',training:'shop-training',board:'shop-board'}[node.service]
+      if(shopfront(c,a[artKey])){c.restore();continue}
       const colors={rest:'#b66c39',gear:'#336c93',training:'#70618e',board:'#47775c'}
       const tint=colors[node.service]
       tile(c,-121,-137,242,136,'#493d43',7,'#293746')
