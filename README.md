@@ -1,3 +1,7 @@
+# PenPen RPG v38.09 — Bag "Equipped" mark now means your current PenPen
+
+Armour is an individual loadout (only the weapon is shared by all PenPens), and older saves put the same armour in every hero's kit — so a piece you replaced on your active PenPen kept showing "Equipped" in the shared bag because the other PenPens still had it in their kits. The bag mark is now truthful per hero: "Equipped" only when your current PenPen wears the item, "On others" when only other PenPens wear it (the item detail still names exactly who wears it). No loadouts or save data changed.
+
 # PenPen RPG v38.08 — Ah Pen's ulti finale anchored to him
 
 Bedroom Barrage's finale meteor no longer falls from a fixed world height. The old start point sat below the landing point whenever Ah Pen cast from a platform, so the giant banana travelled upwards to reach the field; the fall is now anchored to his ground line (660px above it) and always drops onto the field, from any height. A regression test samples the fall from the ground and from two platform heights and asserts it never rises.
