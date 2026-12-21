@@ -63,6 +63,13 @@ test('all nine classes, all five damaging slots and both directions retain hit c
       // prefix of the durable run's (same treatment as the V stream).
       const durable=groupTrace(a.lines).flat(),fragile=groupTrace(b.lines).flat()
       assert.ok(fragile.length>0&&fragile.every(t=>durable.includes(t)),name)
+    }else if(id===4&&slot===0){
+      // v38.18: Counting PenPen marchers hit on contact — once the
+      // fragile target dies, later marchers land overkill strikes on
+      // it only while it remains in their path; the fragile trace is
+      // a prefix of the durable run's.
+      const durable=groupTrace(a.lines).flat(),fragile=groupTrace(b.lines).flat()
+      assert.ok(fragile.length>0&&fragile.every(t=>durable.includes(t)),name)
     }else if(id===0&&slot===1){
       // v37.11: Solar Piercer is a hold-stream, not a scheduled volley —
       // once the fragile target dies the stream re-aims (here: no target),
@@ -77,7 +84,7 @@ test('all nine classes, all five damaging slots and both directions retain hit c
       const durable=new Set(groupTrace(a.lines).flat()),fragile=groupTrace(b.lines).flat()
       assert.ok(fragile.length>0&&fragile.some(t=>durable.has(t)&&parseFloat(t)>3),name)
     }else assert.deepEqual(groupTrace(b.lines),groupTrace(a.lines),name)
-    for(const times of groupTrace(b.lines))if(id===1&&[2,5].includes(slot))assert.ok(times.length>0&&times.length<=expected);else if(id===2&&slot===2)assert.ok(times.length>0&&times.length<=expected,name+' (Starfall: rain share per target, finisher lines single-target)');else if(id===0&&slot===6)assert.equal(times.length,2,name+' (Golden Fang: hits land as 2 stacked lines, pack round 32)');else if(id===0&&slot===2)assert.equal(times.length,6,name+' (Laundry Cyclone: 3 wash ticks x 2 stacked lines)');else if(id===0&&slot===0)assert.ok(times.length>0&&times.length%3===0,name+' (Heavenly Quiver zone strikes: per-target lines = strikes crossed x 3 stacked lines, round 30/32)');else if(id===0&&slot===1)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length,name+' (Solar Piercer stream: fragile run stops at the kill)');else if(id===0&&slot===5)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length,name+' (Bedroom Barrage: random rain share per target + the finale line)');else if(id===8&&slot===2)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length);else assert.equal(times.length,expected,name)
+    for(const times of groupTrace(b.lines))if(id===1&&[2,5].includes(slot))assert.ok(times.length>0&&times.length<=expected);else if(id===2&&slot===2)assert.ok(times.length>0&&times.length<=expected,name+' (Starfall: rain share per target, finisher lines single-target)');else if(id===0&&slot===6)assert.equal(times.length,2,name+' (Golden Fang: hits land as 2 stacked lines, pack round 32)');else if(id===0&&slot===2)assert.equal(times.length,6,name+' (Laundry Cyclone: 3 wash ticks x 2 stacked lines)');else if(id===0&&slot===0)assert.ok(times.length>0&&times.length%3===0,name+' (Heavenly Quiver zone strikes: per-target lines = strikes crossed x 3 stacked lines, round 30/32)');else if(id===0&&slot===1)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length,name+' (Solar Piercer stream: fragile run stops at the kill)');else if(id===0&&slot===5)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length,name+' (Bedroom Barrage: random rain share per target + the finale line)');else if(id===8&&slot===2)assert.ok(times.length>0&&times.length<=groupTrace(a.lines).flat().length);else if(id===4&&slot===6)assert.equal(times.length,1,name+' (Pillow Toss: one projectile, one line, full step amount — pack §3)');else if(id===4&&slot===0)assert.ok(times.length>=1&&times.length<=2,name+' (Counting PenPen step 1: the 2 marchers each pay their split share once)');else assert.equal(times.length,expected,name)
     assert.equal(fragile.s.total-before,groupTrace(b.lines).length,name)
     assert.equal(b.paid.length,groupTrace(b.lines).length,name)
     assert.equal(durable.s.total,old,name)

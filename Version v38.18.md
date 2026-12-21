@@ -1,3 +1,4 @@
+22-12-2026 v38.18 - Penman rework Batch 2: Pillow Toss chain, Counting PenPen parade, sleep-warp
 22-12-2026 v38.17 - Penman rework Batch 1: Rev 3 ladders, pack assets, cone helper
 22-12-2026 v38.16 - Ah Pen: X zone rework, stacked lines, washer parity
 22-12-2026 v38.15 - Dynamic rows, spawns rematched to platforms

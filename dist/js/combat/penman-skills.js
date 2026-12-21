@@ -202,41 +202,113 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  const count=(slot=6)=>penmanStepCount(g.s.level,slot),stage=(slot=6)=>g.time<combos[slot].expiry&&(g.realTime||0)<(combos[slot].expiryReal??Infinity)?combos[slot].step:0;
  function recordOverheal(excess){if(g.s.id!==4||excess<=0)return;rested=Math.min(g.maxHP*.12,rested+excess*.5);restUntil=g.time+8;}
  function absorb(amount){if(g.s.id!==4)return 0;if(g.time>=restUntil)rested=0;rested=Math.min(rested,g.maxHP*.12);const n=Math.min(amount,rested);rested-=n;if(amount>0)shieldHitAt=g.time;return n}
- function reset(){effects.length=0;rested=0;restUntil=0;shieldHitAt=-Infinity;for(const c of Object.values(combos)){c.step=0;c.expiry=0;c.expiryReal=0;}for(const m of drowsy.keys()){if(m.effect==='sleep'){m.stun=0;m.effect=null;}}drowsy.clear();g.events=g.events.filter(e=>e.kind!=='penman');g.shots=g.shots.filter(b=>!b.dream);}
+ function reset(){effects.length=0;parts.length=0;debris.length=0;warpPending=false;rested=0;restUntil=0;shieldHitAt=-Infinity;for(const c of Object.values(combos)){c.step=0;c.expiry=0;c.expiryReal=0;}for(const m of drowsy.keys()){if(m.effect==='sleep'){m.stun=0;m.effect=null;}}drowsy.clear();g.events=g.events.filter(e=>e.kind!=='penman');g.shots=g.shots.filter(b=>!b.dream);}
  const schedule=(at,fn)=>g.events.push({kind:'penman',at,fn});
  function sleep(m,duration){if(!alive(m))return;m.stun=Math.max(m.stun,duration*(m.boss?.5:1));m.effect='sleep';drowsy.set(m,{stacks:0,expiry:g.time+duration+3,resist:g.time+m.stun+3});}
  function lull(m,f){if(!alive(m)||f.lulled.has(m))return;f.lulled.add(m);const old=drowsy.get(m);if(m.effect==='sleep'&&m.stun>0||old&&g.time<old.resist)return;const n=(old&&g.time<old.expiry?old.stacks:0)+1;if(n>=3)sleep(m,.8);else drowsy.set(m,{stacks:n,expiry:g.time+5,resist:0})}
+ // v38.18 (pack §1.5/§1.6/§3): sprite particles + break-apart debris,
+ // shared by Z now and B/D in later batches. Particles are sprite
+ // draws (soft mixes / spark bursts), never code shapes.
+ const parts=[],debris=[];let partSerial=0,lastT=g.time;
+ const PART_CAP=480,DEBRIS_CAP=140;
+ function spawnPart(kind,x,y,o={}){if(parts.length>=PART_CAP)parts.shift();parts.push({kind,x,y,vx:o.vx||0,vy:o.vy||0,age:0,life:o.life||.6,size:o.size||20,rot:o.rot||0,vr:o.vr||0,grav:o.grav||0,drag:o.drag||0,seed:++partSerial,alpha:o.alpha??1})}
+ const SOFT_MIX={pillow:{feather:5,cotton:3,wool:1,dust:1},mattress:{feather:2,cotton:4,wool:3,dust:2},sofa:{feather:2,cotton:4,wool:3,dust:3},bolster:{feather:2,cotton:3,wool:3,dust:2},bedframe:{feather:3,cotton:2,wool:1,dust:5},grand:{feather:5,cotton:4,wool:2,dust:4}};
+ function softPuff(x,y,material,scale=1,seed=0){const mix=SOFT_MIX[material]||SOFT_MIX.pillow;for(const [kind,n0] of Object.entries(mix)){const n=Math.max(1,Math.round(n0*scale));for(let i=0;i<n;i++){const a=R(i*3+kind.length,seed)*TAU,d=(kind==='dust'?26:12)+R(i,seed+2)*40;spawnPart(kind,x+Math.cos(a)*d*.4,y+Math.sin(a)*d*.25,{vx:Math.cos(a)*Math.min(76,d),vy:Math.sin(a)*d*.5-(kind==='feather'?14:4),life:kind==='dust'?.45:.75+R(i,seed+5)*.35,size:kind==='feather'?23:kind==='dust'?34:30,rot:R(i,seed+7)*TAU,vr:(R(i,seed+9)-.5)*2.4,grav:kind==='feather'?26:kind==='dust'?0:12,drag:2.2,alpha:.9})}}}
+ function sparkBurst(x,y,scale=1){spawnPart('spark',x,y,{life:.3,size:110*scale,alpha:.95});for(let i=0;i<4;i++)spawnPart('dust',x+(R(i,3)-.5)*30,y+6,{vx:(R(i,4)-.5)*40,vy:-6,life:.4,size:26,alpha:.5})}
+ function spawnDebris(img,x,groundY,w,h,material,seed=0){if(!img?.naturalWidth)return;const n=material==='grand'?6:material==='hard'?4:3;const cols=Math.max(1,Math.ceil(Math.sqrt(n*w/Math.max(1,h)))),rows=Math.ceil(n/cols);let made=0;for(let r=0;r<rows&&made<n;r++)for(let c=0;c<cols&&made<n;c++,made++){if(debris.length>=DEBRIS_CAP)debris.shift();const pw=w/cols,ph=h/rows;debris.push({img,sx:img.naturalWidth*c/cols,sy:img.naturalHeight*r/rows,sw:img.naturalWidth/cols,sh:img.naturalHeight/rows,x:x-w/2+c*pw+pw/2,y:groundY-h+r*ph+ph/2,w:pw,h:ph,vx:(c-(cols-1)/2)*90+(R(made,seed)-.5)*60,vy:-(120+R(made,seed+1)*130),rot:(R(made,seed+2)-.5)*.6,vr:(R(made,seed+3)-.5)*5,age:0,rest:0,restFor:.7+R(made,seed+4)*.4,groundY})}}
+ // Ground-zone fall hit test (pack §1.4/§1.13): box anchored to the
+ // ground line ({x-w/2, GROUND-46, w, 46} padded 14) — mobs standing
+ // on platforms are above it and are never hit by falls.
+ function fallTargets(x,w,cap,exclude){return g.enemies.filter(m=>alive(m)&&!exclude?.has(m)&&m.x+m.w/2>=x-w/2-14&&m.x-m.w/2<=x+w/2+14&&m.y>=-60&&m.y-m.w*1.02<=14).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,cap)}
+ const FAMILY_ASPECT=[1.546,1.509,1.208,0.878,1.584,1.391,1.25,1.25,0.944];
+ function marcherHit(f,mc,m){if(!alive(m)){if(m.hp<=0&&f.cast.landed.has(m))g.strike(m,f.stepAmt/f.roster,0,g.multiplier,false,g.attackStats,f.cast);return}
+  if(!f.hitSet.has(m)){if(f.hitSet.size>=12)return;f.hitSet.add(m)}mc.hits.add(m);contact(g,f.fx,m,0);g.strike(m,f.stepAmt/f.roster,0,g.multiplier,false,g.attackStats,f.cast);f.hits.push({x:m.x,y:cy(m),time:g.time,i:0});sparkBurst(m.x,cy(m),.8);
+  if(f.finalStep){lull(m,f);if(!m.boss&&m.hp>0&&!f.pushed.has(m)){f.pushed.add(m);displaceMob(m,m.x+f.dir*56)}}}
+ let warpPending=false;
  function cast(slot,input={}){const s=g.s,p=g.player,l=s.level,k=visualTier(l),tier=tierOf(l,slot);if(tier<0){g.cue('Unlocks at level '+DREAM[slot][1][0]);return false}if(s.id!==4||g.status!=='play'||p.action||p.motion||(slot!==7&&p.attack>1e-6))return false;
- if(slot===7){const x=p.x,y=p.y,dir=input.left?-1:input.right?1:p.dir,vertical=input.up?-1:input.down?1:0,distance=DREAM_WARP_DIST[tier];if(s.motionCD>0||p.airMove)return false;if(s.mp<8){g.cue('Need 8 MP');return false;}const dest=clamp(x+dir*distance,36,g.zone.length-52);let endY=y;if(vertical){const options=[...g.map.platforms,{x:0,y:0,w:g.zone.length}].filter(a=>(a.y-y)*vertical>8&&Math.abs(a.y-y)<=distance+95&&x>=a.x&&x<=a.x+a.w).sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y));if(!options.length)return false;endY=options[0].y;}const endX=vertical?x:dest;if(obstructed(g.map,x,y-32,endX-x,endY-y))return false;p.x=endX;p.y=endY;p.dir=dir;if(vertical){p.vy=0;p.grounded=true;p.jumps=2;}else if(p.grounded&&p.y<0&&!g.map.platforms.some(a=>a.y===p.y&&p.x>=a.x&&p.x<=a.x+a.w)){p.grounded=false;p.jumps=1;}s.x=p.x;s.y=p.y;s.motionCD=1;s.mp-=8;p.knock=0;g.started=true;g.emit('blink');g.emit('save');effects.push({slot,k,tier,x,y:y-32,dx:p.x,dy:p.y-32,start:g.time,life:.76,seed:++serial});return true;}
+ if(slot===7){const x=p.x,y=p.y,dir=input.left?-1:input.right?1:p.dir,vertical=input.up?-1:input.down?1:0,distance=DREAM_WARP_DIST[tier];if(warpPending||s.motionCD>0||p.airMove)return false;if(s.mp<8){g.cue('Need 8 MP');return false;}const dest=clamp(x+dir*distance,36,g.zone.length-52);let endY=y;if(vertical){const options=[...g.map.platforms,{x:0,y:0,w:g.zone.length}].filter(a=>(a.y-y)*vertical>8&&Math.abs(a.y-y)<=distance+95&&x>=a.x&&x<=a.x+a.w).sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y));if(!options.length)return false;endY=options[0].y;}const endX=vertical?x:dest;if(obstructed(g.map,x,y-32,endX-x,endY-y))return false;
+  // v38.18 (pack §10): sleep-warp — 0.25 s droop with the direction
+  // locked at cast (input frozen, gravity still applies), teleport and
+  // cooldown at droop end, obstruction re-validated at arrival.
+  warpPending=true;s.mp-=8;p.attack=Math.max(p.attack,.25);effects.push({slot,k,tier,x,y:y-32,dx:endX,dy:endY-32,start:g.time,life:1.05,seed:++serial,droop:true});
+  schedule(g.time+.25,()=>{warpPending=false;if(obstructed(g.map,x,y-32,endX-x,endY-y))return;p.x=endX;p.y=endY;p.dir=dir;if(vertical){p.vy=0;p.grounded=true;p.jumps=2;}else if(p.grounded&&p.y<0&&!g.map.platforms.some(a=>a.y===p.y&&p.x>=a.x&&p.x<=a.x+a.w)){p.grounded=false;p.jumps=1;}s.x=p.x;s.y=p.y;s.motionCD=1;p.knock=0;g.started=true;g.emit('blink');g.emit('save');});return true;}
  const h=spell(s,slot),cd=slot===0?g.cooldowns:g.skillCD,key=slot===0?s.id:slot;if((slot!==6&&cd[key]>1e-6)||s.mp<h.mp)return false;const dir=input.left?-1:input.right?1:p.dir,chain=combos[slot],st=chain?stage(slot)%count(slot)+1:0,finalBasic=slot===6&&st===count(),weights=comboFactors(l,slot)??[1],factor=chain?weights[st-1]:1,lock=h.recovery*factor;
  p.dir=dir;p.attack=lock;p.cast=lock*.25;s.attackCD=lock;s.mp-=h.mp;p.pendingSkill=null;if(slot!==6)cd[key]=slot===2?Math.max(3,lock):h.cooldown||lock;if(chain){chain.step=st;chain.expiry=g.time+lock+COMBO_RESET_SECONDS;chain.expiryReal=(g.realTime||0)+lock+COMBO_RESET_SECONDS;}g.emit(slot===6?'attack':'skill',slot);g.emit('save');
  const f={slot,k,tier,stage:st,dir,x:p.x,y:p.y-PLAYER_H*.54,foot:p.y,start:g.time,life:lock+.75,lock,range:h.range,seed:++serial,hits:[],beats:[],group:[],lines:h.lines,lulled:new Set()};effects.push(f);
  if(slot===3||slot===4){s.boosts[slot-3]=h.duration;g.emit('save');return true;}
  const fx={id:4,action:slot,basic:slot===6,rank:h.rank,tier:k,lines:h.lines,dir,x:f.x,y:f.y},stats=g.attackStats,scale=g.multiplier,damageCast=g.beginDamageCast();
  const dist=m=>Math.hypot(m.x-p.x,m.y-p.y),hit=(m,n,amount)=>{if(!alive(m)){if(m.hp<=0&&damageCast.landed.has(m))g.strike(m,amount,0,scale,false,stats,damageCast);return false;}contact(g,fx,m,n);g.strike(m,amount,0,scale,false,stats,damageCast);f.hits.push({x:m.x,y:cy(m),time:g.time,i:n});return true};
- if(slot===6){const lines=Math.min(12,Math.max(1,h.lines)+(st-1)),cap=h.targets;f.lines=lines;fx.lines=lines;
-  if(st<3){const speed=st===2?650:810;f.life=h.range/speed+.75;const targets=new Set();g.shoot({bodyX:f.x,x:f.x+dir*24,y:f.y,vx:dir*speed,vy:0,dir,size:st===2?56:48,range:h.range,icon:'pillow',pierce:true,limit:cap,targetLimit:cap,castTargets:targets,amount:h.power*factor/lines,lines,fx,scale,attackStats:stats,damageCast,dream:true,k,stage:st,seed:f.seed,onHit:m=>{f.hits.push({x:m.x,y:cy(m),time:g.time});lull(m,f);if(finalBasic&&!f.healed){f.healed=true;g.heal(Math.ceil(g.maxHP*.02))}}});return true;}
-  // Two falling manifestations share the existing total basic budget and target cap.
-  f.group=g.enemies.filter(m=>alive(m)&&(m.x-f.x)*dir>= -g.hero.width/2&&dist(m)<=h.range).sort((a,b)=>dist(a)-dist(b)).slice(0,cap);const first=f.group[0];f.tx=first?first.x:clamp(f.x+dir*h.range*.50,50,g.zone.length-50);f.ty=first?cy(first):f.y;f.points=f.group.map(m=>({m,x:m.x,y:cy(m)}));f.times=Array.from({length:lines},(_,i)=>lock*(i<Math.ceil(lines/2)?.40:.88));f.finalAt=f.times.at(-1);f.life=f.finalAt+.7;
-  for(let n=0;n<lines;n++)schedule(g.time+f.times[n],()=>{f.beats.push({i:n,time:g.time});for(const m of f.group)if(hit(m,n,h.power*factor/lines)){if(n===lines-1)lull(m,f);if(!f.healed){f.healed=true;g.heal(Math.ceil(g.maxHP*.02))}}});return true;}
+ if(slot===6){ // v38.18 (pack §3): the 7-step prefix chain — real-item
+  // ladder, cone-frozen projectiles, ground falls with break-apart.
+  const stepAmt=h.power*factor,cap=h.targets;f.stepAmt=stepAmt;
+  const zSide=m=>{lull(m,f);g.requestHitStop(st>=6?.06:.04);if(finalBasic&&!f.healed){f.healed=true;g.heal(Math.ceil(g.maxHP*.02))}};
+  const zHit=(m,amt)=>{if(!hit(m,0,amt))return false;zSide(m);return true};
+  if(st===1||st===2||st===4){const defs=st===1?[{img:'pillow-plain',w:64,speed:810,mat:'pillow'}]:st===2?[{img:'mattress-piped',w:96,speed:650,mat:'mattress'}]:[{img:'twin-embroidered',w:64,speed:810,mat:'pillow'},{img:'twin-embroidered',w:64,speed:810,mat:'pillow'}];
+   f.life=Z_RANGE[k]/810+.8;
+   for(const [j,d] of defs.entries()){const a=zDispersion(()=>R(f.seed,j*7+1));g.shoot({bodyX:f.x,x:f.x+dir*24,y:f.y,vx:dir*d.speed*Math.cos(a),vy:d.speed*Math.sin(a),dir,size:d.w,range:Z_RANGE[k],icon:'pillow',pierce:true,limit:cap,targetLimit:cap,castTargets:new Set(),amount:stepAmt,lines:1,fx,scale,attackStats:stats,damageCast,dream:'z',k,stage:st,seed:f.seed+j,zImg:d.img,zMat:d.mat,noAim:true,turn:0,cone:4,onHit:m=>{zSide(m);softPuff(m.x,cy(m),d.mat,.55,f.seed)}})}
+   return true;}
+  if(st===5){f.life=Z_RANGE[k]/330+.8;for(let j=0;j<2;j++)g.shoot({bodyX:f.x,x:f.x+dir*24,y:-18,vx:dir*330,vy:0,dir,size:56,range:Z_RANGE[k],icon:'pillow',pierce:true,limit:cap,targetLimit:cap,castTargets:new Set(),amount:stepAmt*.6,lines:1,fx,scale,attackStats:stats,damageCast,dream:'bolster',k,stage:st,seed:f.seed+j,zImg:'bolster-embroidered',zMat:'bolster',noAim:true,turn:0,cone:4,onHit:m=>{zSide(m);softPuff(m.x,cy(m),'bolster',.55,f.seed)}});return true;}
+  const fallDef=st===3?{img:'sofa-crafted',w:146,mat:'sofa',material:'soft'}:st===6?{img:'bedframe-brass',w:150,mat:'bedframe',material:'hard'}:{img:k>=6?'celestial-bed':'grand-bed-canopy',w:190,mat:'grand',material:'grand'};
+  const cone=coneGeo(f.x,f.y,dir,Z_RANGE[k]),near=cone.targets(g.enemies.filter(alive),cy).sort((a,b)=>Math.abs(a.x-f.x)-Math.abs(b.x-f.x))[0];
+  const fallX=st===3?clamp(p.x+dir*(240+st*22),60,g.zone.length-60):near?near.x:clamp(p.x+dir*(240+st*22),60,g.zone.length-60);
+  const dur=st===7&&k>=6?.7:.55,spawnAt=lock*.15;f.falls=[{x:fallX,w:fallDef.w,img:fallDef.img,mat:fallDef.mat,material:fallDef.material,at:spawnAt,dur,rift:st===7&&k>=6}];f.finalAt=spawnAt+dur;f.life=f.finalAt+1.6;
+  schedule(g.time+spawnAt+dur,()=>{f.beats.push({i:0,time:g.time});for(const m of fallTargets(fallX,fallDef.w,6))zHit(m,stepAmt);softPuff(fallX,-6,fallDef.mat,1,f.seed);const im=packArt[fallDef.img];spawnDebris(im,fallX,0,fallDef.w,fallDef.w*(im?.naturalWidth?im.naturalHeight/im.naturalWidth:.4),fallDef.material,f.seed)});
+  return true;}
  f.group=g.enemies.filter(m=>alive(m)&&dist(m)<=h.range&&((slot!==0&&slot!==1)||(m.x-p.x)*dir>= -g.hero.width/2)).sort((a,b)=>(slot===1?Number(!!b.boss)-Number(!!a.boss):0)||dist(a)-dist(b)).slice(0,h.targets);
  f.points=f.group.map(m=>({m,x:m.x,y:cy(m),foot:m.y}));f.tx=f.points[0]?.x??clamp(f.x+dir*f.range*.5,40,g.zone.length-40);f.ty=f.points[0]?.y??f.y;
  // Native line distribution, same damage budget averaged across each combo.
  f.times=Array.from({length:h.lines},(_,i)=>(h.delay+i*h.tick)*factor);if(slot===5){f.realm=l<80?0:l<100?1:l<150?2:3;f.times=Array.from({length:h.lines},(_,i)=>.65+(.94)*i/Math.max(1,h.lines-1));p.attack=1.62;s.attackCD=1.62;f.lock=1.62;}
  f.finalAt=f.times.at(-1);f.life=Math.max(f.life,f.finalAt+(slot===5?1.05:.72));
- if(slot===0){f.summons=2+tier+(st===2?1:0);f.travel=lock*.52;f.summonStarts=Array.from({length:f.summons},(_,i)=>lock*.43*i/Math.max(1,f.summons-1));f.times=Array.from({length:h.lines},(_,i)=>lock*.43*i/Math.max(1,h.lines-1)+f.travel);f.finalAt=f.times.at(-1);f.life=Math.max(f.life,f.finalAt+.45);
- for(let i=0;i<h.lines;i++){const last=i===h.lines-1,launch=f.times[i]-f.travel;schedule(g.time+f.times[i],()=>{f.beats.push({i,time:g.time})});for(const pt of f.points){const fraction=U(((pt.x-f.x)*dir-22)/Math.max(1,f.range-22)),at=launch+Math.max(.045,f.travel*fraction);schedule(g.time+at,()=>{const m=pt.m;if(!hit(m,i,h.power*factor*h.weights[i]/h.weightSum))return;if(last){lull(m,f);if(!m.boss&&m.hp>0)displaceMob(m,m.x+dir*(h.move.push||0))}})}}return true;}
- for(let i=0;i<h.lines;i++){const last=i===h.lines-1;schedule(g.time+f.times[i],()=>{f.beats.push({i,time:g.time});let struck=false;for(const m of f.group){if(!hit(m,i,h.power*factor*h.weights[i]/h.weightSum))continue;if(last){if(slot===2||slot===5)sleep(m,h.move.stun);else lull(m,f);if(slot===0&&!m.boss&&m.hp>0)displaceMob(m,m.x+f.dir*(h.move.push||0));}struck=true;}if(last&&slot===1&&st===3&&struck)g.heal(Math.ceil(g.maxHP*.05));if(last&&slot===5)g.heal(Math.ceil(g.maxHP*.24));})}return true;
+ if(slot===0){ // v38.18 (pack §4/§12): the leaping parade — cumulative
+  // roster, per-marcher leap boxes, cap 12, final-step push + Drowsiness.
+  const ROSTER=[2,8,0,3,1,4,5,6,7],n=[2,4,5,6,7,9][st-1],ids=ROSTER.slice(0,n),behind=(dir>0?p.x:g.zone.length-p.x)+60,spacing=n>1?Math.min(44,Math.max(14,behind/(n-1))):44;
+  f.marchers=ids.map((id,i)=>({id,big:st===6&&(id===6||id===7),x:clamp(p.x-dir*i*spacing,30,g.zone.length-30),h:0,vy:0,phase:'crouch',pt:0,dir,born:f.start+i*.16,spawned:false,hits:new Set(),done:false,seed:f.seed+i}));
+  f.roster=n;f.stepAmt=h.power*factor;f.hitSet=new Set();f.pushed=new Set();f.finalStep=st===count(0);f.fx=fx;f.cast=damageCast;f.life=(n-1)*.16+3.4;
+  return true;}
+ for(let i=0;i<h.lines;i++){const last=i===h.lines-1;schedule(g.time+f.times[i],()=>{f.beats.push({i,time:g.time});let struck=false;for(const m of f.group){if(!hit(m,i,h.power*factor*h.weights[i]/h.weightSum))continue;if(last){if(slot===2||slot===5)sleep(m,h.move.stun);else lull(m,f);if(slot===0&&!m.boss&&m.hp>0)displaceMob(m,m.x+f.dir*(h.move.push||0));}struck=true;}if(last&&slot===1&&st===count(1)&&struck)g.heal(Math.ceil(g.maxHP*.05));if(last&&slot===5)g.heal(Math.ceil(g.maxHP*.24));})}return true;
  }
- function update(){rested=Math.min(rested,g.maxHP*.12);if(g.time>=restUntil)rested=0;for(const [m,d] of drowsy)if(!alive(m)||g.time>=Math.max(d.expiry,d.resist))drowsy.delete(m);for(let i=effects.length-1;i>=0;i--)if(g.time-effects[i].start>=effects[i].life)effects.splice(i,1)}
+ function update(){rested=Math.min(rested,g.maxHP*.12);if(g.time>=restUntil)rested=0;for(const [m,d] of drowsy)if(!alive(m)||g.time>=Math.max(d.expiry,d.resist))drowsy.delete(m);for(let i=effects.length-1;i>=0;i--)if(g.time-effects[i].start>=effects[i].life)effects.splice(i,1)
+  const dt=Math.min(.05,Math.max(0,g.time-lastT));lastT=g.time;if(dt<=0)return;
+  // Marcher sim (pack §4): CROUCH -> AIR -> LAND leaps, per-marcher hits.
+  for(const f of effects)if(f.marchers)for(const mc of f.marchers){if(mc.done)continue;if(g.time<mc.born)continue;
+   if(!mc.spawned){mc.spawned=true;softPuff(mc.x,-4,'pillow',.5,mc.seed)}
+   // Preview-exact lifetime (2.6 s, dissolve at expiry). NOTE: the
+   // pack MD's §12e figures (+700 not hit, reach ≈668) do not match
+   // the preview's own code — the code's lead marcher travels ≈709 px
+   // in 2.6 s. Per the pack's own rule the preview wins; the
+   // discrepancy is reported to Jerome (see v38.18 notes).
+   if(g.time-mc.born>=2.6){mc.done=true;softPuff(mc.x,-mc.h-14,'pillow',.7,mc.seed);continue}
+   const crouchT=mc.big?.12:.07;
+   if(mc.phase==='crouch'){mc.pt+=dt;if(mc.pt>=crouchT){mc.phase='air';mc.vy=mc.big?330:470;mc.pt=0}}
+   else if(mc.phase==='air'){mc.vy-=(mc.big?1500:2100)*dt;mc.h+=mc.vy*dt;mc.x=clamp(mc.x+(mc.big?273:360)*mc.dir*dt,24,g.zone.length-24);
+    if(mc.h<=0&&mc.vy<0){mc.h=0;mc.phase='land';mc.pt=0;spawnPart('dust',mc.x,0,{vx:0,vy:-4,life:.35,size:mc.big?40:28,alpha:.55})}}
+   else if(mc.phase==='land'){mc.pt+=dt;if(mc.pt>=crouchT){mc.phase='crouch';mc.pt=0}}
+   // Contact is tested in every phase: the leap box sits on the ground
+   // through crouch/land, so a marcher never steps over a mob.
+   if(mc.spawned&&!mc.done){const mw=mc.big?93:62,mh=mw/FAMILY_ASPECT[mc.id];
+    for(const m of g.enemies){if(mc.hits.has(m))continue;if(m.x+m.w/2<mc.x-mw/2||m.x-m.w/2>mc.x+mw/2)continue;if(m.y<-mc.h-mh||m.y-m.w*1.02>-mc.h)continue;marcherHit(f,mc,m)}}}
+  for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.age+=dt;if(q.age>=q.life){parts.splice(i,1);continue}const dr=1/(1+q.drag*dt);q.vx*=dr;q.vy=q.vy*dr+q.grav*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=q.vr*dt;if(q.y>0&&q.kind!=='dust'){q.y=0;q.vy=0}}
+  for(let i=debris.length-1;i>=0;i--){const d=debris[i];d.age+=dt;
+   if(d.rest>0){d.rest+=dt;if(d.rest>=d.restFor){debris.splice(i,1);spawnPart('feather',d.x,d.groundY-6,{vx:0,vy:-12,life:.5,size:16,alpha:.6})}continue}
+   d.vy+=1500*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.rot+=d.vr*dt;
+   if(d.y+d.h/2>=d.groundY){d.y=d.groundY-d.h/2;if(Math.abs(d.vy)>150){d.vy=-d.vy*.32;d.vx*=.7;d.vr*=.5}else{d.rest=1e-4;d.vy=0;d.vx=0;d.vr=0;d.rot=Math.round(d.rot/Math.PI)*Math.PI}}}
+  // Z projectiles shed feathers as they fly (pack §3, Z-3).
+  for(const b of g.shots)if(b.dream==='z'&&(b.shedAt??0)<=g.time){b.shedAt=g.time+.07;spawnPart('feather',b.x,b.y,{vx:-b.vx*.05,vy:8,life:.6,size:15,rot:R(b.seed,g.time*10)*TAU,vr:1.5,grav:26,drag:2,alpha:.7})}
+ }
  function nightmareOverlap(f){const next=effects.find(n=>n.slot===1&&n.seed>f.seed);return next?1-U((g.time-next.start)/.20):1;}
  function paintBackground(c,view={left:0,top:-FLOOR,width:g.zone.length,height:FLOOR}){for(const f of effects)if(f.slot===5)paintDreamRealm(c,f,g.time-f.start,g.time,view);for(const f of effects)if(f.slot===1){const pt=f.points[0],x=alive(pt?.m)?pt.m.x:f.tx,y=alive(pt?.m)?cy(pt.m):f.ty;nightmareVFX(c,f,g.time-f.start,g.time,x,y,true,nightmareOverlap(f));}}
  function paint(c){for(const f of effects){const age=g.time-f.start,k=f.k;if(age<0||age>=f.life)continue;const seed=f.seed,done=!!f.beats?.length&&f.beats.length===f.lines,last=done?g.time-f.beats.at(-1).time:-1;
   if(f.slot===7){const q=U(age/f.life),a=Math.min(E(age/.09),1-U((age-.22)/.54)),r=[30,34,37,41,45,56][f.tier];for(const [x,y] of [[f.x,f.y],[f.dx,f.dy]]){dreamGateway(c,x,y-10,r,k,age,a,f.tier);cloud(c,x,y+20,r*2.6,r*.7,k,(1-q)*.70,seed);for(let i=0;i<4+k;i++)feather(c,x+(R(i,seed)-.5)*r*3,y-50*q+R(i,3)*30,11+k,i+q*2,k,(1-q)*.8)}continue}
   if(f.slot===3||f.slot===4){if(age<.55){const a=1-U(age/.55);halo(c,f.x,f.foot-4,16+(64+k*10)*E(age/.45),.32,k,a*.67,seed);dreamDust(c,f.x,f.y,95,100,k,a*.7,age,seed);}continue}
-  if(f.slot===6){if(f.stage===3){const pts=f.points.length?f.points:[{x:f.tx,y:f.ty}];const n=Math.min(2,f.times.length);for(let j=0;j<n;j++){const at=f.times[j?f.times.length-1:0],wind=Math.min(.35,at),u=(age-at+wind)/Math.max(.01,wind);if(u<0||u>1.38)continue;const alpha=1-U((u-1)/.38);for(const pt of pts.slice(0,6)){const x=alive(pt.m)?pt.m.x:pt.x,y=alive(pt.m)?cy(pt.m):pt.y,drop=(1-U(u)**2)*(118+k*20);if(k>=1)halo(c,x,y-118-k*20,44+k*9,.32,k,alpha*.62,seed+j);cloud(c,x,y-drop-20,100+k*20,54,k,alpha*.58,seed+j);furniture(c,j?'frame':'sofa',x,y-drop,145+k*15,k,(j?.22:-.18)*(1-U(u)),alpha,1-.14*E((u-.9)/.10)+.14*E((u-1.1)/.18));}}}
-   for(const h of f.hits)impact(c,h.x,h.y,g.time-h.time,k,34+f.stage*10+k*5,seed);continue}
-  if(f.slot===0){const order=[0,1,2,3,4,5,6,7,8],n=f.summons,portalA=(1-U((age-f.summonStarts.at(-1))/.27))*E(age/.11);if(k>=2)dreamGateway(c,f.x+f.dir*22,f.y,29+k*3,k,age,portalA,k>=4?2:1);for(let i=0;i<n;i++){const u=(age-f.summonStarts[i])/f.travel;if(u<0||u>1.18)continue;const q=U(u),leader=f.stage===2&&i===n-1,sz=(leader?100+k*17:57+k*8),x=f.x+f.dir*(22+q*(f.range-22)),y=f.y-12-Math.abs(Math.sin(q*Math.PI*(2+i%2)))*(20+k*3);const a=Math.min(E(u/.1),1-U((u-.94)/.24));cloud(c,x-f.dir*sz*.28,y+sz*.15,sz*1.4,sz*.48,k,a*.60,seed+i);paradePen(c,x,y,sz,k,leader?4:order[(i+f.stage-1)%9],f.dir,q,a,seed+i);if(k>=1)dreamDust(c,x-f.dir*sz*.55,y,sz,sz*.64,k,a*.6,age,seed+i);if(leader&&k>=3)halo(c,x,y+sz*.23,sz*.51,.45,k,a*.5,seed);} }
+  if(f.slot===6){for(const fl of f.falls||[]){const u=(age-fl.at)/fl.dur;if(u<0||u>1)continue;const im=packArt[fl.img];if(!im?.naturalWidth)continue;const ih=fl.w*im.naturalHeight/im.naturalWidth,D=fl.rift?470:300,bottom=-D*(1-u*u),sh=packArt['fx-shadow'];
+    if(fl.rift){const pi=packArt['fx-portal'];if(pi?.naturalWidth)scope(c,()=>{c.translate(fl.x,-D-26);c.rotate(age*.4);c.globalAlpha=.85;c.scale(1,.34);c.drawImage(pi,-75,-75,150,150)})}
+    if(sh?.naturalWidth)scope(c,()=>{c.globalAlpha=.18+.4*u;c.drawImage(sh,fl.x-fl.w*.5,-8,fl.w,16)});
+    scope(c,()=>{c.translate(fl.x,bottom-ih/2);c.rotate(.06*(1-u));c.drawImage(im,-fl.w/2,-ih/2,fl.w,ih)})}
+   continue}
+  if(f.slot===0){for(const mc of f.marchers||[]){if(mc.done||!mc.spawned)continue;const im=dreamFamily[mc.id];if(!im?.complete||!im.naturalWidth)continue;const mw=mc.big?93:62,mh=mw*im.naturalHeight/im.naturalWidth,ct=mc.big?.12:.07,sq=mc.phase==='air'?1:mc.phase==='crouch'?.85+.15*U(mc.pt/ct):.88,sh=packArt['fx-shadow'];
+    if(sh?.naturalWidth)scope(c,()=>{c.globalAlpha=.3*(1-mc.h/160);c.drawImage(sh,mc.x-mw*.45,-7,mw*.9,13)});
+    scope(c,()=>{c.translate(mc.x,-mc.h-mh/2);c.scale(mc.dir,1);if([1,5,7].includes(mc.id))c.scale(-1,1);c.rotate(mc.phase==='air'?clamp(mc.vy*.00012,-.14,.14):0);c.scale(1/Math.max(.5,sq),sq);c.drawImage(im,-mw/2,-mh/2,mw,mh)})}
+   continue}
   else if(f.slot===1){const pt=f.points[0],x=alive(pt?.m)?pt.m.x:f.tx,y=alive(pt?.m)?cy(pt.m):f.ty;nightmareVFX(c,f,age,g.time,x,y,false,nightmareOverlap(f));}
   else if(f.slot===2){
    const pts=f.points.length?f.points:[{x:f.x+f.dir*Math.min(f.range*.55,180),y:f.y,foot:f.foot}],types=[['mattress','chair'],['sofa','bed'],['bed','wardrobe'],['canopy','sofa'],['canopy','wardrobe','sofa']][f.tier];
@@ -270,12 +342,16 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   }
   const recent=new Map();for(const h of f.hits)if(g.time-h.time<.52)recent.set(h.x,h);for(const h of [...recent.values()].slice(-15))impact(c,h.x,h.y,g.time-h.time,k,45+k*10+(f.slot===5?28:0),seed+(h.i||0));
  }
- for(const b of g.shots)if(b.dream){const k=b.k,w=(b.stage===2?114:78)+k*10,trail=Math.min(b.age*b.speed,95+k*12),a=Math.atan2(b.vy,b.vx);scope(c,()=>{c.translate(b.x,b.y);c.rotate(a);cloud(c,-trail*.55,0,Math.max(8,trail),25+k*5,k,.55,b.seed);for(let i=0;i<2+k;i++){const d=trail*(i+1)/(3+k);feather(c,-d,Math.sin(i*2+b.age*10)*17,11+k,-i,k,.65*(1-d/Math.max(1,trail)));if(k>=1)dreamStar(c,-d,Math.cos(i*2+b.age*5)*18,2+k*.4,k,.44)}if(b.stage===2)furniture(c,'mattress',0,0,w,k,b.age*1.7,.98);else pillow(c,0,0,w,k,0,b.age*2.4,1)})}
+ for(const b of g.shots)if(b.dream==='z'||b.dream==='bolster'){const im=packArt[b.zImg];if(!im?.naturalWidth)continue;const w=b.size,hh=w*im.naturalHeight/im.naturalWidth,a=Math.atan2(b.vy,b.vx),tr=packArt['fx-trail'];
+  if(tr?.naturalWidth)for(let j=1;j<=3;j++)scope(c,()=>{c.translate(b.x-Math.cos(a)*j*w*.5,b.y-Math.sin(a)*j*w*.5);c.rotate(a);c.globalAlpha=.20-.05*j;c.drawImage(tr,-w*.5,-hh*.5,w,hh)});
+  scope(c,()=>{c.translate(b.x,b.y);c.rotate(b.dream==='bolster'?b.age*4*b.dir:a);c.drawImage(im,-w/2,-hh/2,w,hh)})}
+ for(const d of debris){const dz=d.rest>0?U((d.rest-(d.restFor-.3))/.3):0;scope(c,()=>{c.translate(d.x,d.y+7*dz);c.rotate(d.rot);const sc=1-.18*dz;c.scale(sc,sc);c.drawImage(d.img,d.sx,d.sy,d.sw,d.sh,-d.w/2,-d.h/2,d.w,d.h)})}
+ for(const q of parts){const im=packArt['fx-'+q.kind];if(!im?.naturalWidth)continue;const u=q.age/q.life;scope(c,()=>{c.translate(q.x,q.y);c.rotate(q.rot);c.globalAlpha=q.alpha*(1-u*u);const s=q.size*(q.kind==='spark'?.6+.4*u:1);c.drawImage(im,-s/2,-s/2,s,s*im.naturalHeight/im.naturalWidth)})}
  const k=visualTier(g.s.level),p=g.player;if(g.s.boosts[0]>0){const a=g.time*1.2,y=p.y-100+Math.sin(a)*3;cloud(c,p.x,y+18,67+k*5,26,k,.55,121);crescent(c,p.x,y,14+k*2,k,.95);dreamDust(c,p.x,y+8,68+k*6,42,k,.7,g.time,83);for(let j=0;j<3;j++){const t=a+j*TAU/3;dreamStar(c,p.x+Math.cos(t)*34,y+Math.sin(t)*12,3+k*.45,k,.75,t)}const q=g.time%1;halo(c,p.x,p.y-4,30+q*34,.32,k,.48*(1-q),5);}
  if(g.s.boosts[1]>0||rested>0){const elapsed=g.time-shieldHitAt,pulse=elapsed>=0&&elapsed<.42?Math.sin(elapsed/.42*Math.PI)*.09:0,r=(44+k*3)*(1-pulse);dreamBubble(c,p.x,p.y-32,r,k,g.s.boosts[1]>0?.80:.55,g.time);if(rested>0)halo(c,p.x,p.y-32,r+4,1.1,k,.30+rested/(g.maxHP*.12)*.25,2);if(pulse>0)halo(c,p.x,p.y-32,r+24*E(elapsed/.42),1.1,k,(1-elapsed/.42)*.76,4);}
  for(const m of g.enemies){const d=drowsy.get(m),asleep=m.effect==='sleep'&&m.stun>0;if(asleep||d?.stacks){const n=asleep?3:d.stacks;for(let j=0;j<n;j++){const q=(g.time*.62+j*.29)%1;scope(c,()=>{c.fillStyle='#e4d7f6';c.font=`italic bold ${12+j*3}px Georgia`;c.globalAlpha=.75*Math.sin(q*Math.PI);c.fillText(j===2?'Z':'z',m.x+8+j*8+Math.sin(q*TAU)*7,cy(m)-m.w*.54-q*37)})}}}
  }
- return {cast,update,reset,recordOverheal,paint,paintBackground,effects,absorb,get rested(){return rested},get stage(){return stage()},get count(){return count()},comboStage:stage,comboCount:count,getDrowsy:m=>drowsy.get(m)?.stacks||0};
+ return {cast,update,reset,recordOverheal,paint,paintBackground,effects,absorb,get rested(){return rested},get stage(){return stage()},get count(){return count()},comboStage:stage,comboCount:count,getDrowsy:m=>drowsy.get(m)?.stacks||0,get parts(){return parts},get debris(){return debris},fallTargets};
 }
 
 
