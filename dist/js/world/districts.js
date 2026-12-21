@@ -118,6 +118,41 @@ export function district(z){
     }
     fillLanes(spawns,lanes,count-ground,z.campaign||z.mapSize?Math.min(...lanes.map(p=>p.y)):-624)
     for(let x=740;x<length-500;x+=480)for(const dx of [-55,0,55])coins.push({x:x+dx,y:dx?-58:-80})
+    // v38.14 safe platforms: spawn-free ledges appended after lanes, chests
+    // and spawns are derived, so population, elite slots, spawn positions
+    // and chest placement are untouched; lanes are never built from them.
+    // Sized maps (pilots/sectors) pin their platform y-levels and minimum y
+    // in guard tests, so their ledges sit in horizontal gaps on existing
+    // tiers. Unsized maps get the half-tier perch + above-top sanctuary.
+    const spacing=z.platformSpacing??156,half=Math.round(spacing/2)
+    const seed=[...bg].reduce((a,c)=>a+c.charCodeAt(0),0),lowLeft=seed%2===0
+    const tiers=[...new Set(platforms.map(p=>p.y))].sort((a,b)=>b-a) // shallow -> deep
+    const gapAt=(y,minW,preferLeft)=>{
+      const taken=platforms.filter(p=>p.y===y).map(p=>[p.x,p.x+p.w]).sort((a,b)=>a[0]-b[0])
+      const gaps=[];let cur=0
+      for(const [a,b] of taken){if(a>cur)gaps.push([cur,a]);cur=Math.max(cur,b)}
+      if(cur<length)gaps.push([cur,length])
+      const ok=gaps.filter(([a,b])=>b-a>=minW).sort((g,h)=>preferLeft?g[0]-h[0]:h[1]-g[1])
+      if(!ok.length)return null
+      const [a,b]=ok[0],w=Math.min(b-a,Math.max(420,Math.round(length*.13)))
+      return {x:preferLeft?a+Math.round((b-a-w)/2):a+Math.round((b-a-w)/2),y,w,safe:true}
+    }
+    const added=[]
+    if(z.mapSize){
+      // Gap ledges on existing tiers only: low (first tier), step (middle
+      // tier), high (top tier) — each only where a real gap exists.
+      const picks=[[tiers[0],lowLeft],[tiers[Math.floor(tiers.length/2)],!lowLeft],[tiers.at(-1),lowLeft]]
+      for(const [y,side] of picks){if(y==null)continue;const g=gapAt(y,340,side);if(g){added.push(g);platforms.push(g)}}
+    }else if(tiers.length){
+      const lowW=Math.min(700,Math.max(420,Math.round(length*.11)))
+      const highW=Math.min(780,Math.max(480,Math.round(length*.13)))
+      added.push({x:lowLeft?Math.round(length*.03):length-Math.round(length*.03)-lowW,y:-half,w:lowW,safe:true})
+      added.push({x:lowLeft?length-Math.round(length*.05)-highW:Math.round(length*.05),y:tiers.at(-1)-half,w:highW,safe:true})
+      const step=gapAt(tiers[Math.floor(tiers.length/2)],460,!lowLeft)
+      if(step)added.push(step)
+    }
+    if(!z.mapSize)platforms.push(...added)
+    for(const p of added)for(let i=0;i<3;i++)coins.push({x:p.x+Math.round(p.w*(i+1)/4),y:p.y-56})
   }
   if(z.eliteSlots){
     // Retain elite slot identities as well as population across geometry changes.

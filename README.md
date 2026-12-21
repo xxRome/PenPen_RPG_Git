@@ -1,3 +1,7 @@
+# PenPen RPG v38.14 — Safe platforms + inactive portal removal
+
+Every combat map gains spawn-free safe platforms, MapleStory-style: a low perch and a high sanctuary on unsized maps, and gap ledges on existing tiers for the sized pilot/sector maps whose geometry contracts are pinned — 104 new platforms across 39 maps, with not a single existing spawn, elite slot, chest or coin count moved. The eight decorative transfer gates that only ever said "Coming later" (Newton and Bugis at Little India, Somerset and City Hall at Dhoby Ghaut, Telok Ayer and Fort Canning at Chinatown, Tiong Bahru and Tanjong Pagar at Outram Park) are removed, and the guide's "Coming later" section goes with them. Layout and density guard hashes were regenerated for the changed maps under dated authorization comments in the guard tests.
+
 # PenPen RPG v38.13 — Textured platform top surfaces
 
 The 3D slabs' top surfaces now wear generated texture tiles — brick for street, stone pavers for garden/park, dark circuit panels for digital, and 14 more themes (17 in all) — tiled horizontally at native scale and sheared with the surface's slant, never stretched. Front faces, end caps and decorations stay flat palette colours as designed, and any theme whose texture hasn't loaded (or the palette-only track theme) keeps the flat mixed top fill as its fallback.

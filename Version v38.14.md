@@ -1,3 +1,4 @@
+22-12-2026 v38.14 - Safe platforms + inactive portal removal
 22-12-2026 v38.13 - Textured platform top surfaces
 22-12-2026 v38.12 - 3D platform redesign
 21-12-2026 v38.11 - Skill backgrounds anchored to the cast point

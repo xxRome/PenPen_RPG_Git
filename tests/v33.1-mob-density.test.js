@@ -20,6 +20,7 @@ test('four requested populations rounded once; all other map data and all terrai
   for(const id of activeMapIds){
     if(id===0)continue // v38.03 authorized Hougang Village panorama: length 4005→4000 + backgroundHeight 2250
     // PenPen Armoury rename authorized 2026-12-21: zone hashes for the 18 town maps updated in docs/MOB_DENSITY_BASELINE_v33.json
+    // v38.14 authorized 2026-12-22: terrain hashes for the 39 combat maps (safe platforms added, spawns untouched), zone hashes for Little India/Dhoby Ghaut/Chinatown/Outram Park and spawn hashes for the 3 patrolled towns (inactive transfer gates removed) updated in docs/MOB_DENSITY_BASELINE_v33.json
     const {spawns,...terrain}=layout(id),old=baseline[id]
     const z=stages[id],prior=expected.has(id)?{...z,target:pacing(z.level).quota,grindPlan:{...z.grindPlan,quota:pacing(z.level).quota}}:z
     if(z.bg==='sengkang'){assert.equal(z.lesson,undefined);prior.lesson=['combo','Finish a combo','Hold basic attack for three strikes. Use food and drinks when needed.']}

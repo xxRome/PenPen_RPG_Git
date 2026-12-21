@@ -42,6 +42,7 @@ test('55 unaffected v31.2 layouts and all artwork unchanged',()=>{
   if([9,3,2,8].includes(id))continue // v33.1 authorized spawn-only change, covered by v33.1 test
   if(id===0)continue // v38.03 authorized Hougang Village panorama: length 4005→4000 + backgroundHeight 2250
   // PenPen Armoury rename authorized 2026-12-21: layout hashes for the 18 town maps updated in docs/MAP_LAYOUT_HASHES_v31.2.json
+  // v38.14 authorized 2026-12-22: layout hashes for the 39 combat maps (safe platforms added) and the 4 towns whose inactive transfer gates were removed, updated in docs/MAP_LAYOUT_HASHES_v31.2.json
   const z=stages[id]
   const data={id,level:z.level,bg:z.bg,length:z.length,exits:z.exits,nodes:z.nodes,map:layout(id)}
   assert.equal(createHash('sha256').update(JSON.stringify(data)).digest('hex'),old[id],z.name)
