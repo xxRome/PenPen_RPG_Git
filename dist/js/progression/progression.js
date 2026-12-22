@@ -7,7 +7,7 @@ import {A_TABLE as PENGU_A_TABLE,S_TABLE as PENGU_S_TABLE} from '../combat/pengu
 import {SCOOP_SKILLS,acousticTier,acousticName,acousticBasicSteps} from '../combat/scoopen-config.js'
 import {areaTier,areaWeights,areaTimes,PURSUIT_TIERS,pursuitTier,pursuitDuration,chaosTier,LOCKS,POWER,SPACING,ROMAN} from '../combat/kujipen-special-config.js'
 import {compact} from '../core/numbers.js'
-import {restoreBalance,referenceAttack} from './balance.js'
+import {restoreBalance} from './balance.js'
 import {restoreBag} from './supplies.js'
 import {BASIC_COMBO_CONFIGS,basicEvolution,comboTiming} from '../combat/kujipen-combo-config.js'
 import {techniques,basics,buffLabels,stageAt,types,unlock} from './techniques.js'
@@ -79,26 +79,20 @@ export function restore(s){
   s.hp=Math.min(s.hp,v.hp)
   s.version=saveVersion
 }
-export const growth=n=>1+.11*n+.0016*n*n
 export function values(s){
   const n=s.level-1,[hp,mp,def,atk,eva]=profile(s).stats
   const {flat,lines}=kitStats(s),t=tier(s.level)
   const stat=(k,base)=>Math.round((base+(flat[k]||0))*(1+(lines[k]||0)/100))
-  const rawBase=100*growth(n)
-  const raw=rawBase+15*s.power+.045*100*atk*(1+.012*n)
-  // Anchor denominator unchanged from the pre-v38.33 build (rawBase +
-  // 4.5n(1+.012n) + rawBase*.25): the character-side Attack anchor is NOT
-  // re-tuned by the formula change.
-  const referenceRaw=rawBase*1.25+4.5*n*(1+.012*n)
-  // v38.33 (xxRome formula): Base Damage IS the Attack stat. Equipment
-  // Attack adds into it directly (flat Attack from every item, 1:1 — no
-  // hidden rescale), and Attack % Potential multiplies TOTAL WEAPON ATTACK
-  // only (weapon base + scroll Attack + star Attack), never the character
-  // anchor or armour Attack. Potential lines are summed across the kit and
-  // applied once to the weapon subtotal (provisional stacking rule).
+  // Attack simplification (xxRome, 2026-12-23): Attack is a plain sum a
+  // player can verify — 40 x Level + 20 x Attack AP + 15 x Attack charms
+  // (s.power) + gear. No mob-HP anchor, no growth curve, no hidden
+  // expected-build denominator. Gear Attack adds in 1:1 (flat Attack from
+  // every item), and Attack % Potential multiplies TOTAL WEAPON ATTACK only
+  // (weapon base + scroll Attack + star Attack). Potential lines are summed
+  // across the kit and applied once to the weapon subtotal.
   const atkD=attackDetail(s)
   const gearAttack=(atkD.flat-atkD.weapon)+atkD.weapon+weaponPotentialBonus(atkD.weapon,atkD.pct)
-  const totalAttack=Math.max(1,Math.round(referenceAttack(s.level)*raw/referenceRaw+gearAttack))
+  const totalAttack=Math.max(1,Math.round(40*s.level+20*atk+15*s.power+gearAttack))
   const defense=stat('defense',2*n+5*def),evasion=stat('evasion',n+4*eva)
   return {
     hp:stat('hp',100+14*n+.22*n*n+20*s.vitality+hp*(18+.35*n)),
@@ -113,6 +107,15 @@ export function values(s){
     bossFactor:bossFactor(s.id,s.level),
     multiplier:totalAttack/100
   }
+}
+// The player-verifiable Attack build-up, in the panel's terms. total is
+// exactly values(s).attack (same rounding), so the breakdown always sums
+// to the displayed Attack.
+export function attackBreakdown(s){
+  const atkD=attackDetail(s),weaponBonus=weaponPotentialBonus(atkD.weapon,atkD.pct)
+  const level=40*s.level,ap=20*profile(s).stats[3],charms=15*s.power,flat=atkD.flat-atkD.weapon
+  return {level,ap,charms,flat,weapon:atkD.weapon,weaponPct:atkD.pct,weaponBonus,
+    total:Math.max(1,Math.round(level+ap+charms+flat+atkD.weapon+weaponBonus))}
 }
 // A reversible change of maxima must round-trip without refilling either bar.
 export function rebase(s,old,next){
@@ -387,8 +390,10 @@ function rawNativeSpell(s,slot){
   // Skill-numbers rework (xxRome, 2026-12-22, LOCAL ONLY): lines, targets,
   // range, interval and the delay/tick fractions come from the class's
   // numbers file (dist/js/skill-numbers/) at the current stage row; the
-  // per-line % is Skill Lv x Rate % x class multiplier, where Skill Lv is
-  // the in-game Skill Lv (1 on unlock + SP points spent). This replaces
+  // per-line % is (Base % + (Skill Lv - 1) x Rate %) x class multiplier,
+  // where Skill Lv is the in-game Skill Lv (1 on unlock + SP points
+  // spent) and Base % is the 40% base offset stored per module in the
+  // numbers files (Balancing, xxRome 2026-12-23). This replaces
   // the solver interpolation (originalBudget/balancedBudgets/hierBudget)
   // and the SP spBonus damage curve for damaging skills; spBonus still
   // scales buff durations above. The old solver functions remain below
@@ -403,7 +408,7 @@ function rawNativeSpell(s,slot){
   const mod=skillModule(id,slot)
   // A locked slot has no Skill Lv (info.skillLv = 0); its spell preview
   // is computed at the Skill Lv it will have on unlock, 1.
-  const newPercent=(mod?.rate!=null)?(skillLv||1)*mod.rate*classMultiplier(id):0
+  const newPercent=(mod?.rate!=null)?((mod.base??0)+((skillLv||1)-1)*mod.rate)*classMultiplier(id):0
   const budget=newPercent*lines,area=slot===5
   const range=nRow.solverRange??nRow.range
   const cooldown=basic?recovery:slot===2||area?Math.round(interval*(1-stats.cdr/100)*100)/100:0

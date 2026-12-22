@@ -11,7 +11,6 @@ export const downtownAreas=Object.freeze([
     "mapSize": "A",
     "theme": "heritage",
     "quota": 24,
-    "population": 110,
     "hp": 2000000,
     "bossHP": 19000000,
     "species": [
@@ -70,7 +69,6 @@ export const downtownAreas=Object.freeze([
     "mapSize": "B",
     "theme": "heritage",
     "quota": 24,
-    "population": 112,
     "hp": 2180000,
     "bossHP": 20710000,
     "species": [
@@ -139,7 +137,6 @@ export const downtownAreas=Object.freeze([
     "mapSize": "B",
     "theme": "park",
     "quota": 24,
-    "population": 114,
     "hp": 2380000,
     "bossHP": 22610000,
     "species": [
@@ -208,7 +205,6 @@ export const downtownAreas=Object.freeze([
     "mapSize": "A",
     "theme": "plaza",
     "quota": 24,
-    "population": 116,
     "hp": 2590000,
     "bossHP": 24600000,
     "species": [
@@ -267,7 +263,6 @@ export const downtownAreas=Object.freeze([
     "mapSize": "A",
     "theme": "digital",
     "quota": 24,
-    "population": 118,
     "hp": 2820000,
     "bossHP": 26790000,
     "species": [
@@ -326,7 +321,6 @@ export const downtownAreas=Object.freeze([
     "mapSize": "B",
     "theme": "market",
     "quota": 24,
-    "population": 120,
     "hp": 3080000,
     "bossHP": 29260000,
     "species": [
@@ -395,7 +389,6 @@ export const downtownAreas=Object.freeze([
     "mapSize": "A",
     "theme": "riverside",
     "quota": 24,
-    "population": 122,
     "hp": 3350000,
     "bossHP": 31820000,
     "species": [
@@ -454,7 +447,6 @@ export const downtownAreas=Object.freeze([
     "mapSize": "A",
     "theme": "street",
     "quota": 24,
-    "population": 124,
     "hp": 3660000,
     "bossHP": 34770000,
     "species": [
@@ -513,7 +505,6 @@ export const downtownAreas=Object.freeze([
     "mapSize": "B",
     "theme": "railway",
     "quota": 24,
-    "population": 126,
     "hp": 3990000,
     "bossHP": 37900000,
     "species": [
@@ -582,7 +573,6 @@ export const downtownAreas=Object.freeze([
     "mapSize": "B",
     "theme": "railway",
     "quota": 24,
-    "population": 128,
     "hp": 4340000,
     "bossHP": 41230000,
     "species": [
@@ -651,7 +641,6 @@ export const downtownAreas=Object.freeze([
     "mapSize": "B",
     "theme": "digital",
     "quota": 24,
-    "population": 130,
     "hp": 4730000,
     "bossHP": 44940000,
     "species": [
@@ -720,7 +709,6 @@ export const downtownAreas=Object.freeze([
     "mapSize": "A",
     "theme": "street",
     "quota": 24,
-    "population": 132,
     "hp": 5160000,
     "bossHP": 49020000,
     "species": [
@@ -779,7 +767,6 @@ export const downtownAreas=Object.freeze([
     "mapSize": "A",
     "theme": "water",
     "quota": 24,
-    "population": 134,
     "hp": 5630000,
     "bossHP": 53480000,
     "species": [
@@ -838,7 +825,6 @@ export const downtownAreas=Object.freeze([
     "mapSize": "B",
     "theme": "mall",
     "quota": 0,
-    "population": 0,
     "hp": 0,
     "bossHP": 0,
     "species": [],
@@ -898,7 +884,6 @@ export const downtownAreas=Object.freeze([
     "mapSize": "A",
     "theme": "digital",
     "quota": 24,
-    "population": 138,
     "hp": 6680000,
     "bossHP": 63460000,
     "species": [
@@ -957,7 +942,6 @@ export const downtownAreas=Object.freeze([
     "mapSize": "B",
     "theme": "plaza",
     "quota": 24,
-    "population": 140,
     "hp": 7280000,
     "bossHP": 69160000,
     "species": [

@@ -35,7 +35,7 @@ export function roster(seed,stage,count){
   }
   return Array.from({length:count},(_,i)=>cards[i%cards.length])
 }
-export const layout=index=>district(stages[index])
+export const layout=index=>district(stages[index],index)
 export const clamp = (x,low,high)=>Math.max(low,Math.min(high,x))
 export function dice(seed) {
   let v=seed>>>0

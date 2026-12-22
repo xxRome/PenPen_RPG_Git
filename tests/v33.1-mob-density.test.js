@@ -7,21 +7,31 @@ import {layout,dice} from '../dist/js/core/data.js'
 import {Adventure} from '../dist/js/core/game.js'
 import {blankStop} from '../dist/js/world/journey.js'
 import {pacing} from '../dist/js/progression/balance.js'
+import {mobMaxFor} from '../dist/js/world/mob-spawns.js'
 const baseline=JSON.parse(readFileSync(new URL('../docs/MOB_DENSITY_BASELINE_v33.json',import.meta.url)))
 const hash=o=>createHash('sha256').update(JSON.stringify(o)).digest('hex')
-const expected=new Map([[9,23],[3,33],[2,44],[8,23]])
+// Mob-spawns pass (xxRome, 2026-12-23): the sparse-slot maps are the ones
+// whose tuned count in mob-spawns.js sits below their elite-slot namespace
+// (Sengkang 63->35 in this pass; Punggol Coast now builds directly at 23
+// and is hash-pinned like every other map below).
+const expected=new Map([[2,35],[3,33],[8,23]])
 const fresh=()=>new Adventure(null,()=>{},dice(71))
 function at(id,extra={}){
   const s=fresh().s;Object.assign(s,blankStop(),{stage:id,level:stages[id].level,finished:true},extra)
   return new Adventure(s,()=>{},dice(71))
 }
-test('four requested populations rounded once; all other map data and all terrain unchanged',()=>{
+test('mob counts come from mob-spawns.js; resampled maps keep slot IDs; all other map data and all terrain unchanged',()=>{
   assert.equal(activeMapIds.length,59)
   for(const id of activeMapIds){
+    assert.equal(layout(id).spawns.length,mobMaxFor(id),stages[id].name)
     if(id===0)continue // v38.03 authorized Hougang Village panorama: length 4005→4000 + backgroundHeight 2250
     // PenPen Armoury rename authorized 2026-12-21: zone hashes for the 18 town maps updated in docs/MOB_DENSITY_BASELINE_v33.json
     // v38.14 authorized 2026-12-22: terrain hashes for the 39 combat maps (safe platforms added, spawns untouched), zone hashes for Little India/Dhoby Ghaut/Chinatown/Outram Park and spawn hashes for the 3 patrolled towns (inactive transfer gates removed) updated in docs/MOB_DENSITY_BASELINE_v33.json
     // v38.15 authorized 2026-12-22: dynamic rows (stagger + wide-bar splits) with spawns rematched to platforms — spawn hashes and the four pinned spawn arrays regenerated in docs/MOB_DENSITY_BASELINE_v33.json; per-map populations, thinned counts and elite counts unchanged
+    // Mob HP rework (xxRome, 2026-12-23): zone hashes regenerated in docs/MOB_DENSITY_BASELINE_v33.json — stage mobHealth/bossHealth now come from the level-based TTK formula (mobHP/bossHP in balance.js); terrain and spawn hashes verified unchanged
+    // XP system (xxRome, 2026-12-23): zone hashes regenerated again — stage mobXP is now the direct formula mobXP(level), clearXP is 0 and grindPlan is deleted; terrain and spawn hashes verified unchanged
+    // Mob HP gentle bend (xxRome, 2026-12-23): zone hashes regenerated again — mobHP coefficient bends past Lv50 (8 + 0.12 x (L-50), 20 at Lv150), so only Lv>50 zone hashes moved; Lv<=50 zone hashes, terrain and spawn hashes verified unchanged
+    // Mob-spawns pass (xxRome, 2026-12-23): per-map counts now live in dist/js/world/mob-spawns.js (MAP_MOB_MAX by stage ID, tuned per map; record population fields and the old original/x1.4/densityScale rules deleted) — zone hashes regenerated for the campaign maps (population field removed from zones), spawn hashes and the resampled maps' spawn arrays regenerated where counts or build counts moved; terrain hashes verified unchanged for every map except id 0, already stale from v38.03 and skipped above
     const {spawns,...terrain}=layout(id),old=baseline[id]
     const z=stages[id],prior=expected.has(id)?{...z,target:pacing(z.level).quota,grindPlan:{...z.grindPlan,quota:pacing(z.level).quota}}:z
     if(z.bg==='sengkang'){assert.equal(z.lesson,undefined);prior.lesson=['combo','Finish a combo','Hold basic attack for three strikes. Use food and drinks when needed.']}

@@ -1,0 +1,91 @@
+// Mob spawn counts (xxRome, 2026-12-23) — the ONE place that decides how
+// many mobs each map holds and how fast they come back. Edit a number
+// here to retune a map; districts.js, game.js and journey.js all read
+// from this file and nowhere else.
+//
+// The two multipliers at the top are global tuning knobs:
+// - SPAWN_RATE_MULTIPLIER scales every map's max mob count:
+//   effective count = round(base count x SPAWN_RATE_MULTIPLIER).
+// - SPAWN_TIMER_MULTIPLIER scales every respawn wait:
+//   effective wait = base wait x SPAWN_TIMER_MULTIPLIER (regular mob 4s,
+//   elite 30s). NOTE the direction: a SMALLER timer multiplier means
+//   mobs come back FASTER (shorter waits); a larger one slows respawns.
+// Both ship at 1.0, where this file changes nothing by itself — the
+// per-map base counts below are the tuned values.
+//
+// MAP_MOB_MAX is keyed by STAGE ID (the persistent save key), never by
+// name or station code: names/codes duplicate across lines (Serangoon,
+// Dhoby Ghaut, Chinatown and MacPherson each appear more than once, and
+// Hougang Central has no code). Towns/hubs with no hunting are 0.
+export const SPAWN_RATE_MULTIPLIER=1.0
+export const SPAWN_TIMER_MULTIPLIER=1.0
+export const MAP_MOB_MAX=Object.freeze({
+  // North East Line
+  0:0, // Hougang Village (home town)
+  1:43, // Hougang Central
+  2:35, // Sengkang
+  3:33, // Punggol
+  4:0, // Serangoon (NEL town)
+  5:17, // Little India
+  6:0, // Dhoby Ghaut (NEL town)
+  7:29, // Clarke Quay
+  8:23, // Buangkok
+  9:23, // Punggol Coast
+  10:30, // Boon Keng
+  11:17, // Chinatown (NEL)
+  12:30, // Outram Park
+  13:0, // HarbourFront (NEL town)
+  // Circle Line
+  14:48, // Bras Basah
+  15:62, // Esplanade
+  16:67, // Promenade
+  17:71, // Stadium
+  19:64, // Paya Lebar
+  20:45, // MacPherson (CCL)
+  21:57, // Bishan
+  23:57, // Botanic Gardens
+  24:44, // Holland Village
+  25:66, // Buona Vista
+  26:68, // one-north
+  27:71, // Kent Ridge
+  28:59, // Haw Par Villa
+  29:60, // Labrador Park
+  31:82, // Marina Bay
+  32:86, // Bayfront
+  33:69, // HarbourFront CCL
+  34:60, // Keppel
+  35:65, // Telok Blangah
+  36:60, // Pasir Panjang
+  37:44, // Lorong Chuan
+  38:65, // Serangoon CCL
+  39:68, // Tai Seng
+  40:50, // Mountbatten
+  41:72, // Nicoll Highway
+  42:70, // Dhoby Ghaut CCL
+  43:74, // City Hall
+  44:78, // Raffles Place
+  45:90, // Downtown
+  // Downtown Line
+  46:90, // Telok Ayer
+  47:100, // Chinatown DTL
+  48:100, // Fort Canning
+  49:90, // Bencoolen
+  50:90, // Jalan Besar
+  51:100, // Bendemeer
+  52:90, // Geylang Bahru
+  53:90, // Mattar
+  54:100, // MacPherson DTL
+  55:100, // Ubi
+  56:100, // Kaki Bukit
+  57:90, // Bedok North
+  58:90, // Bedok Reservoir
+  59:0, // Tampines (safe hub)
+  60:90, // Upper Changi
+  61:100, // Expo
+})
+// Effective max mobs alive on a map: its tuned base count scaled by the
+// global rate multiplier. Unknown/retired stage IDs hold no mobs.
+export const mobMaxFor=id=>Math.round((MAP_MOB_MAX[id]??0)*SPAWN_RATE_MULTIPLIER)
+// Effective respawn wait in seconds after a kill: 4s for a regular mob,
+// 30s for an elite, scaled by the global timer multiplier.
+export const respawnWait=elite=>(elite?30:4)*SPAWN_TIMER_MULTIPLIER

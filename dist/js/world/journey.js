@@ -1,4 +1,5 @@
 import {legacyCircleIds,activeSector,nextSector} from './circle.js'
+import {SPAWN_TIMER_MULTIPLIER} from './mob-spawns.js'
 import {bossDelay,bossHP,roundHP} from '../progression/balance.js'
 import {stages,orientation,home,coast,stop,neighbor,last,local,firstClear,homeDiscovered,lock,circleStarted} from './network.js'
 
@@ -12,7 +13,7 @@ export function snapshot(s,id=s.stage,legacy=false){
   const {cleared,found,opened,bossHP,lessonDone}=s
   const respawns={}
   for(const [k,v] of Object.entries(s.respawns||{})){
-    if(/^\d{1,4}$/.test(k)&&Number.isFinite(v)&&v>0)respawns[k]=Math.min(30,v)
+    if(/^\d{1,4}$/.test(k)&&Number.isFinite(v)&&v>0)respawns[k]=Math.min(30*SPAWN_TIMER_MULTIPLIER,v)
   }
   const zone=stages[id]
   const hasBoss=!!zone?.boss
@@ -37,7 +38,9 @@ function restoreStop(value,id,old,s){
     const newMax=Math.round(8*Math.round(90+22*(z.level-1)+1.2*(z.level-1)**2)*roundScale)
     if(oldMax>0)record.bossHP=Math.max(1,Math.round(newMax*Math.min(1,record.bossHP/oldMax)))
   }
-  if(s.balanceVersion!==4&&record.bossHP>0){
+  // balanceVersion 4 put saves on the current boss-HP scale; 5 (the XP
+  // curve migration) keeps that scale, so only pre-4 saves rescale here.
+  if(!(s.balanceVersion>=4)&&record.bossHP>0){
     const z=stages[id],n=7*(Math.max(1,s.round||1)-1)
     const oldScale=(1+.11*n+.0016*n*n)*(1+2.4*n/(n+20))*(1+.20*n/45)
     const legacyHP=8*Math.round(90+22*(z.level-1)+1.2*(z.level-1)**2)

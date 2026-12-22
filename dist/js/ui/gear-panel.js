@@ -50,7 +50,7 @@ export function itemDetails(s,o,v,equipped=false){
   return actions+compare(s,o)+'<h3 class="detailHeading">Item stats</h3><div class="statFormat">Total (Base : Scrolled : Starred : Potential)</div><div class="ledger itemLedger">'+stats+'</div>'+
     '<section class="gearInfo"><h3>Potential · '+tierLabel(o.potential)+'</h3>'+lineList(o,o.lines)+'</section>'+
     '<p class="fine">'+(refs.length?'Equipped by '+(refs.length===heroes.length?'all PenPens':refs.map(i=>heroes[i].name).join(', ')):'In shared inventory')+' · '+o.failed+' recoverable points'+(quickSellProtected(s,o)?' · Protected from quick sell':'')+'</p>'+
-    '<details class="gearHelp"><summary>How item stats work</summary><p class="fine">Attack % Potential applies to total weapon Attack only (weapon base + scrolls + stars); Potential percentages for other stats apply to that stat’s combined character and equipment total. Percentage points and regen are separate bonuses. Regen rates quoted per 5 seconds are prorated to the 3-second recovery tick.</p></details>'
+    '<details class="gearHelp"><summary>How item stats work</summary><p class="fine">Weapon base Attack = 75 × item level × rarity. Scrolls and stars add a percentage of that weapon base. Attack % Potential applies to total weapon Attack only (weapon base + scrolls + stars); Potential percentages for other stats apply to that stat’s combined character and equipment total. Percentage points and regen are separate bonuses. Regen rates quoted per 5 seconds are prorated to the 3-second recovery tick.</p></details>'
 
 }
 function scrolls(s,o,v){

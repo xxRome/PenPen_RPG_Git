@@ -1,4 +1,4 @@
-import {rewardXpGap as xpGap,mobHP,bossHP,mapRewards} from '../progression/balance.js'
+import {mobHP,bossHP,mobXP,pacing} from '../progression/balance.js'
 import {stations} from './nel.js'
 import {circleAreas} from './circle.js'
 import {downtownAreas,downtownEndLevel} from './downtown-line.js'
@@ -111,11 +111,11 @@ function area(code,bg,length,theme,options={}){
   return zone
 }
 function circleArea(record,dtl=false){
-  const {code,bg,length,theme,level,quota,population,hp,bossHP:bossHealth,species,rows,styles,landmarks}=record
+  const {code,bg,length,theme,level,quota,hp,bossHP:bossHealth,species,rows,styles,landmarks}=record
   const milestone=level+2
   const clearXP=0
   return area(code,bg,length,theme,{...(dtl?{dtl:true,platformSpacing:156}:{}),circle:!dtl,campaign:true,level,milestone,
-    target:quota,population,mobHealth:hp,bossHealth,clearXP,platformRows:rows,styles,landmarks,
+    target:quota,mobHealth:hp,bossHealth,clearXP,platformRows:rows,styles,landmarks,
     difficulty:2+level/10,mobs:record.skins??species.map((_,i)=>bg+(i+1)),
     guardian:record.safeHub?null:record.guardian??bg+'5',boss:record.boss,town:!!record.town,
     ...(record.safeHub?{safeHub:true,clearXP:0}: {})})
@@ -189,11 +189,14 @@ for(const id of [...route,...campaign]){
   z.bossHealth=z.boss?bossHP(z.level):0
   z.completionLevel=end
   if(combat){
-    const plan=mapRewards(z.level,end,!!z.boss)
-    z.mobXP=plan.xp;z.clearXP=plan.firstBonus;z.grindPlan=plan
+    // XP system (xxRome, 2026-12-23): mob XP is a direct function of the
+    // zone (mob) level — no budget/pacing derivation, and no first-clear
+    // bonus (boss x10 absorbs it), so clearXP is always 0. Kill quotas
+    // still come from pacing(), unchanged in this pass.
+    z.mobXP=mobXP(z.level);z.clearXP=0
     if(z.boss){
-      z.target=['coast','punggol','sengkang','buangkok'].includes(z.bg)?Math.ceil(plan.quota/2):plan.quota
-      if(z.target!==plan.quota)z.grindPlan={...plan,quota:z.target}
+      const quota=pacing(z.level).quota
+      z.target=['coast','punggol','sengkang','buangkok'].includes(z.bg)?Math.ceil(quota/2):quota
     }
   }
 }

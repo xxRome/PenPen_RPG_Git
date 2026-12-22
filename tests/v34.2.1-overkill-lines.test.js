@@ -210,3 +210,23 @@ test('respawn with same spawn ID is not treated as original target by delayed vi
   assert.equal(cast.landed.has(replacement),false)
   assert.equal(cast.targets.get(m).lines.length,2)
 })
+
+test('minimum-1 damage floor: sub-1 lines deal exactly 1, normal lines unchanged',()=>{
+  // Base-offset/floor pass (Balancing, xxRome 2026-12-23): the floor sits
+  // in strike() after every multiplier. A line computing to 0.4 must deal
+  // exactly 1; a line computing to 17.3 must still deal exactly 17.
+  const {g,m}=arena(0,1)
+  const stats={...g.attackStats,crit:0}
+  const hp0=m.hp
+  g.strike(m,0.4,0,1,false,stats,g.beginDamageCast()) // amount x scale = 0.4 -> rounds to 0 without the floor
+  assert.equal(hp0-m.hp,1)
+  const hp1=m.hp
+  g.strike(m,17.3,0,1,false,stats,g.beginDamageCast())
+  assert.equal(hp1-m.hp,17)
+  const hp2=m.hp
+  g.strike(m,0.01,0,1,false,stats,g.beginDamageCast()) // fractional follower/tick-style line
+  assert.equal(hp2-m.hp,1)
+  const z=arena(0,1),zm=z.m,zhp=zm.hp
+  z.g.strike(zm,0,0,1,false,{...z.g.attackStats,crit:0},z.g.beginDamageCast()) // zero-amount touch: not a damage line, stays 0 (v33 aggro contract)
+  assert.equal(zhp-zm.hp,0); assert.equal(zm.aggro,false)
+})

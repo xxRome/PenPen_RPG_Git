@@ -16,7 +16,7 @@ import {mobTerritory,walkMob,initRoaming} from '../combat/mob-movement.js'
 import {DAMAGE_LIFETIME} from '../combat/damage-text.js'
 import {contact,visualTier,stepEffects} from '../combat/skill-effects.js'
 import {compact} from './numbers.js'
-import {xpCost,mobXP,mobHP,bossHP,bossDelay,roundHP,roundDamage,preparationXP} from '../progression/balance.js'
+import {xpCost,mobXP,mobHP,bossHP,bossDelay,roundHP,roundDamage} from '../progression/balance.js'
 import {moveSkill,dash} from '../combat/motion.js'
 import {launchShot,updateShots} from '../combat/projectiles.js'
 import {title,tiers} from '../progression/classes.js'
@@ -26,7 +26,8 @@ import {migrate,items,consume} from '../progression/supplies.js'
 import {neighbor,home,last,orientation,lock,canRide,stop,firstClear,homeDiscovered,activeMapIds,sectorComplete} from '../world/network.js'
 import {legacyCircleIds} from '../world/circle.js'
 import {blankStop,snapshot,newJourney,restoreJourney,nextObjective} from '../world/journey.js'
-import {buffValue,restore,values,rebase,saveVersion,distribute,learn,growth,spell} from '../progression/progression.js'
+import {respawnWait} from '../world/mob-spawns.js'
+import {buffValue,restore,values,rebase,saveVersion,distribute,learn,spell} from '../progression/progression.js'
 import {basic,special,advance} from '../combat/combat.js'
 import {heroes,stages,layout,dice,clamp,roster} from './data.js'
 
@@ -135,7 +136,10 @@ export class Adventure {
     if(s.finished||s.stage!==last||s.level<50)return
     s.finished=true
     this.cue('North East Line complete! CCL: HarbourFront combat district unlocked.')
-    this.emit('won');this.emit('save')
+    // No 'won'/'arrival' popup here (xxRome, 2026-12-23): the new-round
+    // prompt may only appear when every map is complete (canReborn via
+    // 'rebornReady'), never for merely finishing the NEL at HarbourFront.
+    this.emit('save')
   }
   // Fixed optional contracts. Rewards are paid once, by an explicit claim at home.
   startContract(id,kind){
@@ -374,7 +378,22 @@ export class Adventure {
     // bossFactor layers are NOT in xxRome's formula — retained unchanged
     // pending his call (flagged in the v38.33 report); removing either
     // would shift bound/boss damage by a third or more overnight.
-    const dmg=Math.round(amount*scale*(critical?stats.critDamage/100:1)*(!reflected&&m.bound>0?1.5:1)*(!reflected&&m.boss?(stats.bossFactor??1):1))
+    // Minimum-1 damage floor (Balancing, xxRome 2026-12-23: "floor rule
+    // still needed just in case"): every player-dealt damage line deals
+    // at least 1, applied here — the single finalisation point every
+    // player line passes through (basics, skills, combo steps, summons/
+    // followers, per-tick DoT lines) — AFTER all multipliers above
+    // (Skill %, crit, class multiplier via scale, boss factor, bound).
+    // It is a floor, not a rounding change: a line computing to 0.4
+    // deals 1; a line computing to 17.3 is unchanged. A line computing
+    // to exactly 0 (a zero-amount touch) stays 0 — it is not a damage
+    // line, and zero-damage touches must not aggro (v33 contract). With
+    // the 40% base offset in skill scaling, Lv1 damage no longer rounds
+    // to 0 in normal play — the floor exists for edge cases the offset
+    // does not cover (tiny-% future skills, fractional follower/tick
+    // damage, debuffed states), so no player damage hit can deal 0.
+    const rawLine=amount*scale*(critical?stats.critDamage/100:1)*(!reflected&&m.bound>0?1.5:1)*(!reflected&&m.boss?(stats.bossFactor??1):1)
+    const dmg=rawLine>0?Math.max(1,Math.round(rawLine)):0
     if(dead){this.damageLine(m,dmg,critical,reflected,cast);return}
     cast?.landed.add(m)
     this.onTrainingHit?.(Math.min(dmg,m.hp),critical,m)
@@ -393,10 +412,14 @@ export class Adventure {
     }
     if(m.hp)return
     if(this.s.id!==7)this.burst(x,y,'#fff591',22)
-    const baseXP=!m.boss&&this.zone.bg==='downtown'&&this.s.bossCleared&&this.s.level>=108&&this.s.level<120?preparationXP:(this.zone.mobXP??mobXP(this.zone.level))
+    // XP system (xxRome, 2026-12-23): mob XP is a direct function of the
+    // mob's level (zone.mobXP = mobXP(zone level)); boss x10 absorbs the
+    // deleted first-clear bonus, elite x2.5. The old downtown preparationXP
+    // bridge is gone — it existed only because the pacing-derived downtown
+    // mob XP was ~1; zone-level XP now pays properly at every level.
+    const baseXP=this.zone.mobXP??mobXP(this.zone.level)
     const newFirstClear=!!m.boss&&!this.s.bossCleared
-    const firstBonus=newFirstClear&&this.s.round===1?(this.zone.clearXP??0):0
-    const exp=Math.round((m.boss?8:m.elite?2.4:1)*baseXP*roundHP(this.s.round))+firstBonus
+    const exp=Math.round((m.boss?10:m.elite?2.5:1)*baseXP*roundHP(this.s.round))
     this.s.total++;this.xp(exp)
     const contract=this.s.contract
     if(contract?.map===this.s.stage&&((contract.kind==='boss')===!!m.boss))contract.count=Math.min(m.boss?1:30,contract.count+1)
@@ -407,7 +430,7 @@ export class Adventure {
     ]})
     if(drop||pien)this.float(x,y-68,(pien?'+1 Pien · ':'')+drop,'#92ffee',21)
     if(!m.boss){
-      this.s.respawns[m.id]=m.elite?30:4
+      this.s.respawns[m.id]=respawnWait(m.elite)
       if(!this.s.cleared.includes(m.id))this.s.cleared.push(m.id)
       const was=this.goal
       if(this.zone.target)this.s.killCount=Math.min(this.zone.target,this.s.killCount+1)

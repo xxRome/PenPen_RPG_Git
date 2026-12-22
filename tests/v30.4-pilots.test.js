@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {stages,layout} from '../dist/js/core/data.js'
 import {mapSizes} from '../dist/js/world/network.js'
+import {MAP_MOB_MAX} from '../dist/js/world/mob-spawns.js'
 import {Adventure} from '../dist/js/core/game.js'
 import {blankStop} from '../dist/js/world/journey.js'
 import {streetPanorama,campaignPanoramaFrame} from '../dist/js/render/streets.js'
@@ -46,7 +47,8 @@ test('pilot dimensions, landmark counts, population, elite, loot and supporting 
     assert.equal(z.mapSize,key);assert.equal(z.landmarks.length,key==='D'?2:3)
     assert.equal(new Set(m.platforms.map(p=>p.y)).size,size.levels)
     assert.deepEqual(dimensions(readFileSync(new URL('dist/'+artPath.panorama(z.bg),root))),[size.length,size.height])
-    assert.equal(m.spawns.length,+id===9?Math.round(prior.population*.5):prior.population);assert.equal(m.spawns.filter(p=>p.elite).length,prior.elite)
+    // Mob-spawns pass (xxRome, 2026-12-23): counts are pinned to MAP_MOB_MAX in dist/js/world/mob-spawns.js, the single source of truth (the old per-map population values, incl. the coast x0.5 thinning, are gone).
+    assert.equal(m.spawns.length,MAP_MOB_MAX[+id]);assert.equal(m.spawns.filter(p=>p.elite).length,prior.elite)
     assert.equal(m.coins.length,prior.coins);assert.equal(m.chests.length,prior.chests);assert.equal(m.stamps,undefined)
     for(const p of m.platforms)assert.ok(p.x>=0&&p.x+p.w<=z.length&&p.w>0)
     const supported=({x,y})=>y===0||m.platforms.some(p=>p.y===y&&p.x<=x&&x<=p.x+p.w)

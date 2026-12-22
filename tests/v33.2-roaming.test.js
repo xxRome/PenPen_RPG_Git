@@ -41,7 +41,10 @@ test('every map spawn roams within its original supporting territory, including 
       n++
     }
   }
-  assert.ok(n>4000)
+  // Mob-spawns pass (xxRome, 2026-12-23): the floor tracks the tuned
+  // totals in dist/js/world/mob-spawns.js (3,572 spawns game-wide, down
+  // from 4,000+ under the old per-record populations).
+  assert.ok(n>3500)
 })
 test('damage overrides both spawn and idle pauses, with no combat RNG consumed by roaming',()=>{
   let draws=0;const g=fresh(()=>{draws++;return .9}),m=g.enemies.find(e=>e.base===0&&!e.elite)

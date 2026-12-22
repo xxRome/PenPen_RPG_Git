@@ -8,18 +8,37 @@ import {defaults,readQuick} from '../dist/js/ui/controls.js'
 import {parsePortableSave,portableSave} from '../dist/js/save/portable-save.js'
 const prefs={...defaults},quick=readQuick(null,heroes)
 const copy=v=>JSON.parse(JSON.stringify(v))
-test('Lv1–10 requirements halved, higher levels unchanged; migration preserves XP fraction once',()=>{
- for(let l=1;l<=200;l++)assert.equal(xpCost(l),l<=10?Math.round(previousXpCost(l)/2):previousXpCost(l))
+test('XP cost is coeff(L) x L^2 + 100; balanceVersion 5 migration preserves XP fraction once',()=>{
+ // XP system (xxRome, 2026-12-23) replaces the halved 1.05^L curve pinned
+ // here before. priorXpCost below reconstructs that old live curve (the
+ // 1.05 curve, halved at Lv<=10) exactly as balance.js keeps it internally.
+ const priorXpCost=l=>l<=10?Math.round(previousXpCost(l)/2):previousXpCost(l)
+ for(let l=1;l<=200;l++)assert.equal(xpCost(l),(l<=50?160:160+2*(l-50))*l*l+100)
  for(const level of [1,5,10,11,150]){
-  const g=new Adventure(null);g.ensureLevel(level);const s=copy(g.s);delete s.earlyXPVersion;s.xp=Math.floor(previousXpCost(level)*.75)
-  const h=new Adventure(s),expected=level<=10?Math.floor(Math.floor(previousXpCost(level)*.75)/previousXpCost(level)*xpCost(level)):Math.floor(previousXpCost(level)*.75)
-  assert.equal(h.s.xp,expected);assert.equal(h.s.level,level);assert.equal(h.s.earlyXPVersion,1)
+  // A current live save: balanceVersion 4, earlyXPVersion 1, xp already in
+  // prior-curve units at 75% progress. Migration rescales the fraction
+  // into the new curve, keeps the level, and runs exactly once.
+  const g=new Adventure(null);g.ensureLevel(level);const s=copy(g.s)
+  s.balanceVersion=4;s.earlyXPVersion=1;s.xp=Math.floor(priorXpCost(level)*.75)
+  const h=new Adventure(s),expected=Math.floor(Math.floor(priorXpCost(level)*.75)/priorXpCost(level)*xpCost(level))
+  assert.equal(h.s.xp,expected);assert.equal(h.s.level,level);assert.equal(h.s.balanceVersion,5);assert.equal(h.s.earlyXPVersion,1)
   assert.equal(new Adventure(copy(h.s)).s.xp,expected)
  }
+ // A v4 save that never got the Lv<=10 early-XP fix holds xp in unhalved
+ // previousXpCost units; it converts through the prior curve first.
+ const g=new Adventure(null);g.ensureLevel(5);const s=copy(g.s)
+ s.balanceVersion=4;delete s.earlyXPVersion;s.xp=Math.floor(previousXpCost(5)*.75)
+ const h=new Adventure(s),step=Math.floor(Math.floor(previousXpCost(5)*.75)/previousXpCost(5)*priorXpCost(5))
+ assert.equal(h.s.xp,Math.floor(step/priorXpCost(5)*xpCost(5)));assert.equal(h.s.level,5);assert.equal(h.s.balanceVersion,5)
 })
-test('early kill requirements halved without changing original mob population or XP',()=>{
- for(const [id,quota,count,xp] of [[9,11,23,9],[3,14,33,8],[2,17,44,7],[8,21,23,10]]){
-  const z=stages[id];assert.equal(z.target,quota);assert.equal(z.grindPlan.quota,quota);assert.equal(z.target,Math.ceil(pacing(z.level).quota/2));assert.equal(layout(id).spawns.length,count);assert.equal(z.mobXP,xp)
+test('early kill quotas unchanged; mob XP is now the direct level formula',()=>{
+ // XP values were the old mapRewards derivation (9/8/7/10) before the
+ // 2026-12-23 XP system; zone mobXP is now mobXP(zone level) = 2L^2 + 10.
+ // grindPlan (the mapRewards record) is deleted; quota assertions stand.
+ // Mob-spawns pass (xxRome, 2026-12-23): Sengkang's tuned count is 35 in
+ // dist/js/world/mob-spawns.js (was 44 under the old density thinning).
+ for(const [id,quota,count,xp] of [[9,11,23,12],[3,14,33,28],[2,17,35,60],[8,21,23,108]]){
+  const z=stages[id];assert.equal(z.target,quota);assert.equal(z.target,Math.ceil(pacing(z.level).quota/2));assert.equal(layout(id).spawns.length,count);assert.equal(z.mobXP,xp)
   const g=new Adventure(null);Object.assign(g.s,{stage:id,killCount:quota+5});const h=new Adventure(copy(g.s));assert.equal(h.s.killCount,quota);assert.ok(h.goal)
  }
  for(const z of stages.filter(Boolean))if(z.boss&&![9,3,2,8].includes(stages.indexOf(z)))assert.equal(z.target,pacing(z.level).quota)

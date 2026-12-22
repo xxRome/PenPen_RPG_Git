@@ -1,3 +1,4 @@
+import {mobMaxFor} from './mob-spawns.js'
 // Compact hunting routes. Each row contains pairs of left and right edges
 // in hundredths of the map width, from street level upwards.
 const routes=[
@@ -12,12 +13,6 @@ const patterns={
   hougang:0,central:2,sengkang:1,punggol:4,quay:3,buangkok:5,coast:2,boonkeng:0,
   bras:1,esplanade:4,stadium:0,dakota:5,holland:2,onenorth:3,kent:4,hawpar:5,labrador:1,cantonment:2
 }
-// Preserve the original populations through Hougang Central. The remaining
-// combat maps and the two market hubs get 40% more monsters, rounded once.
-const original={hougang:60,central:43,buangkok:30,sengkang:63,punggol:55,coast:45,
-  little:12,chinatown:12,outram:54,quay:48,boonkeng:43,bras:45,esplanade:48,stadium:55,dakota:53,
-  holland:58,onenorth:63,kent:58,hawpar:65,labrador:65,cantonment:50}
-
 function fillLanes(spawns,lanes,count,eliteY=-624){
   const rows=lanes.map(p=>({...p,count:0}))
   for(let i=0;i<count;i++){
@@ -31,7 +26,7 @@ function fillLanes(spawns,lanes,count,eliteY=-624){
     }
   }
 }
-function marketLanes(map,z){
+function marketLanes(map,z,count){
   // Patrol only clear ledge segments. Keep shops, transfer landings,
   // transfer landings and both street entrances safe.
   const lanes=[]
@@ -43,13 +38,15 @@ function marketLanes(map,z){
     }
     if(x+w-30>start+105)lanes.push({x:start,y,w:x+w-30-start})
   }
-  if(lanes.length)fillLanes(map.spawns,lanes,z.population??Math.round(original[z.bg]*1.4),z.campaign?Math.min(...lanes.map(p=>p.y)):z.combat?-492:-624)
+  if(lanes.length)fillLanes(map.spawns,lanes,count,z.campaign?Math.min(...lanes.map(p=>p.y)):z.combat?-492:-624)
 }
-// Keep the original spawn namespace (including elite IDs and saved timers).
-// Thin each physical lane proportionally, keeping at least one spawn per lane.
-const densityScale=Object.freeze({coast:.5,punggol:.6,sengkang:.7,buangkok:.75})
-function thinSpawns(map,scale){
-  const target=Math.round(map.spawns.length*scale),groups=new Map()
+// Resample a built spawn list down to the map's tuned count from
+// mob-spawns.js. Each physical lane shrinks proportionally, keeping at
+// least one spawn per lane and every elite in its lane, so kept spawns
+// (elites included) retain their original slot IDs and saved respawn
+// timers stay bound to them.
+function thinSpawns(map,target){
+  const groups=new Map()
   for(const [slot,spawn] of map.spawns.entries()){
     const lane=spawn.y===0?'ground':map.platforms.findIndex(p=>p.y===spawn.y&&spawn.x>=p.x&&spawn.x<=p.x+p.w)
     if(!groups.has(lane))groups.set(lane,[])
@@ -81,9 +78,15 @@ function thinSpawns(map,scale){
   }
   map.spawns=selected.sort((a,b)=>a.slot-b.slot)
 }
-export function district(z){
+export function district(z,id){
   const {bg,length,town}=z
   const map={platforms:[],spawns:[],coins:[],chests:[]}
+  // Mob counts come only from mob-spawns.js, keyed by stage ID (xxRome,
+  // 2026-12-23). Elite slot IDs are authored against a denser namespace
+  // than some tuned counts, so build at whichever is larger and resample
+  // down to the tuned count (per-lane proportional, elites first).
+  const target=mobMaxFor(id)
+  const build=Math.max(target,...(z.eliteSlots??[]).map(slot=>slot+1))
   const {platforms,spawns,coins,chests}=map
   let rows=z.platformRows??(town?[[6,48,52,94],[8,47,53,92],[10,46,54,90]]:routes[patterns[bg]])
   if(z.platformLevels!=null){
@@ -96,8 +99,8 @@ export function district(z){
     // v38.15 dynamic rows (xxRome approved the spawn rematch): stagger
     // alternate tiers and split the widest bars so combat layouts stop
     // lining up in columns. Spawns are derived from these rows by
-    // fillLanes below, so patrols match the new geometry; per-map
-    // population totals are formula-fixed and unchanged. Work on copies,
+    // fillLanes below, so patrols match the new geometry; per-map mob
+    // totals come from mob-spawns.js and are unchanged. Work on copies,
     // never the shared pattern/record arrays.
     rows=rows.map((row,level)=>{
       const off=level%2?4:-2,out=[]
@@ -125,9 +128,9 @@ export function district(z){
   if(town){
     // A transfer always has supporting ledges directly underneath it.
     chests.push({x:Math.round(length*.34),y:-(z.platformSpacing??164)})
-    if(z.mobs.length)marketLanes(map,z)
+    if(z.mobs.length)marketLanes(map,z,build)
   }else{
-    const count=z.population??Math.round(original[bg]*(z.circle||['boonkeng','quay'].includes(bg)?1.4:1))
+    const count=build
     const ground=Math.max((z.spawnQuota??z.target)+1,Math.round(count*.23))
     fillLanes(spawns,[{x:595,y:0,w:length-1190}],ground)
     const lanes=platforms.map(p=>({...p,x:p.x+25,w:p.w-50}))
@@ -139,7 +142,7 @@ export function district(z){
     fillLanes(spawns,lanes,count-ground,z.campaign||z.mapSize?Math.min(...lanes.map(p=>p.y)):-624)
     for(let x=740;x<length-500;x+=480)for(const dx of [-55,0,55])coins.push({x:x+dx,y:dx?-58:-80})
     // v38.14 safe platforms: spawn-free ledges appended after lanes, chests
-    // and spawns are derived, so population, elite slots, spawn positions
+    // and spawns are derived, so mob counts, elite slots, spawn positions
     // and chest placement are untouched; lanes are never built from them.
     // Sized maps (pilots/sectors) pin their platform y-levels and minimum y
     // in guard tests, so their ledges sit in horizontal gaps on existing
@@ -175,7 +178,7 @@ export function district(z){
     for(const p of added)for(let i=0;i<3;i++)coins.push({x:p.x+Math.round(p.w*(i+1)/4),y:p.y-56})
   }
   if(z.eliteSlots){
-    // Retain elite slot identities as well as population across geometry changes.
+    // Retain elite slot identities as well as mob counts across geometry changes.
     const elites=new Set(z.eliteSlots)
     spawns.forEach((spawn,i)=>{spawn.elite=elites.has(i)})
   }else if(z.mapSize&&!town){
@@ -198,6 +201,6 @@ export function district(z){
     }
     coins.splice(0,coins.length,...Array.from({length:z.coinCount},(_,i)=>candidates[Math.floor(i*candidates.length/z.coinCount)]))
   }
-  if(Object.hasOwn(densityScale,bg))thinSpawns(map,densityScale[bg])
+  if(spawns.length>target)thinSpawns(map,target)
   return map
 }

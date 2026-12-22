@@ -11,7 +11,6 @@ export const circleAreas=Object.freeze([
     "theme": "harbour",
     "level": 50,
     "quota": 20,
-    "population": 52,
     "hp": 25000,
     "bossHP": 200000,
     "species": [
@@ -56,7 +55,6 @@ export const circleAreas=Object.freeze([
     "theme": "railway",
     "level": 52,
     "quota": 21,
-    "population": 54,
     "hp": 35000,
     "bossHP": 280000,
     "species": [
@@ -101,7 +99,6 @@ export const circleAreas=Object.freeze([
     "theme": "park",
     "level": 54,
     "quota": 22,
-    "population": 56,
     "hp": 45000,
     "bossHP": 360000,
     "species": [
@@ -148,7 +145,6 @@ export const circleAreas=Object.freeze([
     "theme": "harbour",
     "level": 56,
     "quota": 23,
-    "population": 60,
     "hp": 55000,
     "bossHP": 460000,
     "species": [
@@ -198,7 +194,6 @@ export const circleAreas=Object.freeze([
     "theme": "market",
     "level": 58,
     "quota": 24,
-    "population": 62,
     "hp": 67000,
     "bossHP": 600000,
     "species": [
@@ -244,7 +239,6 @@ export const circleAreas=Object.freeze([
     "length": 5520,
     "theme": "heritage",
     "quota": 24,
-    "population": 66,
     "hp": 85000,
     "bossHP": 760000,
     "species": [
@@ -295,7 +289,6 @@ export const circleAreas=Object.freeze([
     "length": 5350,
     "theme": "campus",
     "quota": 24,
-    "population": 68,
     "hp": 115000,
     "bossHP": 1080000,
     "species": [
@@ -346,7 +339,6 @@ export const circleAreas=Object.freeze([
     "length": 5480,
     "theme": "digital",
     "quota": 24,
-    "population": 70,
     "hp": 133000,
     "bossHP": 1240000,
     "species": [
@@ -397,7 +389,6 @@ export const circleAreas=Object.freeze([
     "length": 5350,
     "theme": "plaza",
     "quota": 24,
-    "population": 66,
     "hp": 150000,
     "bossHP": 1410000,
     "species": [
@@ -451,7 +442,6 @@ export const circleAreas=Object.freeze([
     "length": 5200,
     "theme": "bazaar",
     "quota": 24,
-    "population": 72,
     "hp": 170000,
     "bossHP": 1600000,
     "species": [
@@ -504,7 +494,6 @@ export const circleAreas=Object.freeze([
     "length": 5500,
     "theme": "garden",
     "quota": 24,
-    "population": 74,
     "hp": 195000,
     "bossHP": 1850000,
     "species": [
@@ -558,7 +547,6 @@ export const circleAreas=Object.freeze([
     "length": 5500,
     "theme": "park",
     "quota": 24,
-    "population": 76,
     "hp": 220000,
     "bossHP": 2100000,
     "species": [
@@ -612,7 +600,6 @@ export const circleAreas=Object.freeze([
     "length": 5450,
     "theme": "campus",
     "quota": 24,
-    "population": 76,
     "hp": 240000,
     "bossHP": 2320000,
     "species": [
@@ -665,7 +652,6 @@ export const circleAreas=Object.freeze([
     "length": 5500,
     "theme": "mall",
     "quota": 24,
-    "population": 78,
     "hp": 270000,
     "bossHP": 2560000,
     "species": [
@@ -719,7 +705,6 @@ export const circleAreas=Object.freeze([
     "length": 5650,
     "theme": "digital",
     "quota": 24,
-    "population": 80,
     "hp": 300000,
     "bossHP": 2850000,
     "species": [
@@ -770,7 +755,6 @@ export const circleAreas=Object.freeze([
     "length": 5600,
     "theme": "market",
     "quota": 24,
-    "population": 82,
     "hp": 340000,
     "bossHP": 3250000,
     "species": [
@@ -824,7 +808,6 @@ export const circleAreas=Object.freeze([
     "length": 5750,
     "theme": "plaza",
     "quota": 24,
-    "population": 84,
     "hp": 365000,
     "bossHP": 3500000,
     "species": [
@@ -879,7 +862,6 @@ export const circleAreas=Object.freeze([
     "mapSize": "B",
     "theme": "market",
     "quota": 24,
-    "population": 86,
     "hp": 400000,
     "bossHP": 3850000,
     "species": [
@@ -932,7 +914,6 @@ export const circleAreas=Object.freeze([
     "mapSize": "C",
     "theme": "park",
     "quota": 24,
-    "population": 88,
     "hp": 440000,
     "bossHP": 4200000,
     "species": [
@@ -989,7 +970,6 @@ export const circleAreas=Object.freeze([
     "mapSize": "C",
     "theme": "railway",
     "quota": 24,
-    "population": 90,
     "hp": 480000,
     "bossHP": 4600000,
     "species": [
@@ -1046,7 +1026,6 @@ export const circleAreas=Object.freeze([
     "mapSize": "C",
     "theme": "plaza",
     "quota": 24,
-    "population": 92,
     "hp": 525000,
     "bossHP": 5000000,
     "species": [
@@ -1105,7 +1084,6 @@ export const circleAreas=Object.freeze([
     "mapSize": "A",
     "theme": "river",
     "quota": 24,
-    "population": 94,
     "hp": 575000,
     "bossHP": 5500000,
     "species": [
@@ -1158,7 +1136,6 @@ export const circleAreas=Object.freeze([
     "mapSize": "B",
     "theme": "heritage",
     "quota": 24,
-    "population": 96,
     "hp": 625000,
     "bossHP": 6000000,
     "species": [
@@ -1212,7 +1189,6 @@ export const circleAreas=Object.freeze([
     "mapSize": "C",
     "theme": "plaza",
     "quota": 24,
-    "population": 98,
     "hp": 685000,
     "bossHP": 6550000,
     "species": [
@@ -1271,7 +1247,6 @@ export const circleAreas=Object.freeze([
     "mapSize": "A",
     "theme": "heritage",
     "quota": 24,
-    "population": 100,
     "hp": 750000,
     "bossHP": 7150000,
     "species": [
@@ -1326,7 +1301,6 @@ export const circleAreas=Object.freeze([
     "mapSize": "C",
     "theme": "plaza",
     "quota": 24,
-    "population": 102,
     "hp": 820000,
     "bossHP": 7800000,
     "species": [
@@ -1385,7 +1359,6 @@ export const circleAreas=Object.freeze([
     "mapSize": "C",
     "theme": "harbour",
     "quota": 24,
-    "population": 104,
     "hp": 900000,
     "bossHP": 8550000,
     "species": [
@@ -1444,7 +1417,6 @@ export const circleAreas=Object.freeze([
     "mapSize": "C",
     "theme": "park",
     "quota": 24,
-    "population": 106,
     "hp": 985000,
     "bossHP": 9350000,
     "species": [
@@ -1503,7 +1475,6 @@ export const circleAreas=Object.freeze([
     "mapSize": "C",
     "theme": "digital",
     "quota": 24,
-    "population": 108,
     "hp": 1080000,
     "bossHP": 10200000,
     "species": [

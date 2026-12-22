@@ -11,34 +11,45 @@ export function oldXpCost(level){
     costs.push(Math.min(Number.MAX_VALUE,Math.round(costs.at(-1)*1.3)))
   return costs[level]??Number.MAX_VALUE
 }
-// v31.3 balancing. HP anchors are level based, not tied to the active map.
-const hpAnchors=[[1,90],[3,139],[5,197],[7,265],[12,477],[19,875],[24,1231],[32,1925],[38,3800],[42,6500],[50,25000],[52,35000],[54,45000],[56,55000],[58,67000],[60,85000],[62,115000],[64,133000],[66,150000],[68,170000],[70,195000],[72,220000],[74,240000],[76,270000],[78,300000],[80,340000],[82,365000],[84,400000],[86,440000],[88,480000],[90,525000],[92,575000],[94,625000],[96,685000],[98,750000],[100,820000],[102,900000],[104,985000],[106,1080000],[120,2000000],[122,2180000],[124,2380000],[126,2590000],[128,2820000],[130,3080000],[132,3350000],[134,3660000],[136,3990000],[138,4340000],[140,4730000],[142,5160000],[144,5630000],[148,6680000],[150,7280000]]
+// Mob HP / TTK (xxRome, 2026-12-23): HP is tied to the MOB's level, with a
+// target time-to-kill that ramps from 3.0s at Lv1 to ~8.0s at Lv150.
+// Player DPM grows ~quadratically (Attack linear in level x Skill % linear
+// in Skill Lv), so mob HP is quadratic in L with the TTK ramp on top. The
+// coefficient 8 was verified against measured reference-build rotation
+// kill times (headless casts, 2026-12-23): implied coefficients 6.5 / 5.8 /
+// 8.4 at Lv10/20/50 — on target. At Lv80+ measured DPS grows super-
+// quadratically (ulti unlock at 60 + tier line growth; implied coefficient
+// 31-42), so flat 8 left late-game TTK at ~1.5s instead of 5.6-8.0s.
+// GENTLE BEND (xxRome, 2026-12-23, chosen over a full bend, with Boss x60
+// kept): the coefficient stays 8 up to Lv50, then grows +0.12 per level,
+// reaching 20 at Lv150. This keeps boss TTK on its ~87s design (~80s
+// measured at Lv150) while accepting mob TTK ~3.8s at Lv150 — short of
+// the 8s ramp top, deliberately: a full bend to the ramp would push
+// boss TTK to ~170s. Lv <= 50 values are unchanged from flat 8.
+export const ttkTarget=level=>3+(Math.max(1,level)-1)/30
+const mobHpCoeff=level=>level<=50?8:8+0.12*(level-50)
+export const mobHP=level=>{const l=Math.max(1,level);return Math.max(10,Math.round(mobHpCoeff(l)*l*l*ttkTarget(l)/3))}
+// Boss HP is a FIXED x60 of the same-level mob HP at every level (replaces
+// the old sliding 8-155 boss factor). Boss TTK ~ 60 x mob TTK / ~5.5 (ST
+// skills deal ~5.5x basic DPM): ~33s at Lv1 rising to ~87s at Lv150.
+export const bossHP=level=>mobHP(level)*60
 export const previousXpCost=level=>Math.min(1e100,Math.round(200*Math.pow(1.05,Math.max(0,level-1))))
-export const xpCost=level=>level<=10?Math.round(previousXpCost(level)/2):previousXpCost(level)
+// The v38.37 live curve (the 1.05 curve, halved at Lv<=10), retained solely
+// so restoreBalance can rescale pre-v5 saves onto the current curve.
+const priorXpCost=level=>level<=10?Math.round(previousXpCost(level)/2):previousXpCost(level)
+// XP system (xxRome, 2026-12-23): kills-per-level is the design knob.
+// XP to level = coeff(L) x L^2 + 100, where coeff is 160 up to Lv50
+// (~80 kills per level — the grindier pace) and grows +2 per level past
+// Lv50, reaching 360 at Lv150 (~180 kills), because AoE multi-kills make
+// raw kills cheaper in time/effort at high level even as TTK rises.
+// Mob XP is a direct function of the MOB's level: 2L^2 + 10 (monotone —
+// the old pacing-derived 9 -> 7 dip is gone). Boss XP = 10x mob XP, which
+// absorbs the deleted first-clear bonus; elite XP = 2.5x mob XP.
+const xpCoeff=level=>level<=50?160:160+2*(level-50)
+export const xpCost=level=>{const l=Math.max(1,level);return xpCoeff(l)*l*l+100}
+export const mobXP=level=>{const l=Math.max(1,level);return 2*l*l+10}
 export const legacyXpCost=level=>Math.min(Number.MAX_SAFE_INTEGER,200+30*(Math.max(1,level)-1))
-export function referenceHP(level){
-  const l=Math.max(1,level)
-  for(let i=1;i<hpAnchors.length;i++){
-    const [b,h]=hpAnchors[i],[a,prev]=hpAnchors[i-1]
-    if(l<=b)return Math.round(prev*Math.pow(h/prev,(l-a)/(b-a)))
-  }
-  return Math.min(1e100,Math.round(hpAnchors.at(-1)[1]*Math.pow(1.045,l-150)))
-}
-// Durable patrols temper the much larger multi-target budgets. Reference Attack
-// continues to use the original curve so increasing HP actually changes pacing.
-const hpFactor=level=>level<12?1+.5*(level-1)/11:level<50?1.5+.5*(level-12)/38:Math.min(2.6,2+.6*(level-50)/100)
-export const mobHP=level=>Math.round(referenceHP(level)*hpFactor(level))
-// More durable bosses than regular patrols, based on increasing skill throughput.
-const bossFactors=[[1,8],[12,10.5],[32,27],[50,26],[80,56],[106,90],[120,98],[150,155]]
-export const bossHP=level=>{
-  let factor=bossFactors.at(-1)[1]
-  for(let i=1;i<bossFactors.length;i++){
-    const [b,h]=bossFactors[i],[a,prev]=bossFactors[i-1]
-    if(level<=b){factor=prev+(h-prev)*Math.max(0,(level-a)/(b-a));break}
-  }
-  return Math.round(referenceHP(level)*factor)
-}
-export const referenceAttack=level=>Math.max(1,referenceHP(level)*(level<50?.20-.15*(level-1)/49:.05))
+
 export const roundHP=round=>Math.min(1e100,1.8**Math.max(0,round-1))
 export const roundDamage=round=>Math.min(1e100,1.3**Math.max(0,round-1))
 // Calibrated from nine-class moving-map tests. These are estimates, not timers.
@@ -69,28 +80,26 @@ const sumXP=(from,to,cost)=>{
   return total
 }
 export const xpGap=(from,to)=>sumXP(from,to,xpCost)
-// Reward amounts remain calibrated to the original curve. Lowering an XP threshold
-// must not silently lower the reward earned for the same enemy or objective.
-export const rewardXpGap=(from,to)=>sumXP(from,to,previousXpCost)
-export function mapRewards(level,next,hasBoss=true){
-  const p=pacing(level),budget=rewardXpGap(level,next),kills=Math.round(p.minutes*p.rate)
-  const firstBonus=hasBoss?Math.floor(budget*.05):0
-  const xp=Math.max(1,Math.ceil((budget-firstBonus)/(kills+(hasBoss?8:0))))
-  return {...p,budget,kills,xp,firstBonus}
-}
-export const mobXP=level=>mapRewards(level,level+2).xp
-export const preparationXP=Math.ceil(xpGap(108,120)/(13*pacing(106).rate))
-export const bossDelay=zone=>zone.campaign||zone.circle?480:300
-export const bossMultiplier=8
+// Boss respawn cooldown: flat 120s for every zone (xxRome, 2026-12-23 —
+// was 480s campaign/circle, 300s elsewhere; the special case is deleted).
+export const bossDelay=zone=>120
 export function restoreBalance(s){
-  const cost=xpCost(s.level)
-  if(s.balanceVersion!==4){
-    const was=s.balanceVersion===3?legacyXpCost(s.level):s.balanceVersion===2?oldXpCost(s.level):s.balanceVersion?previous(s.level):patrolScale(s.level)
-    s.xp=Math.floor(Math.max(0,s.xp)/was*cost)
-    s.balanceVersion=4
-  }else if(s.earlyXPVersion!==1&&s.level<=10){
-    s.xp=Math.floor(Math.max(0,s.xp)/previousXpCost(s.level)*cost)
+  if(s.balanceVersion!==5){
+    // Bring xp onto the previous live curve first, using the exact
+    // pre-existing conversions (older curves -> priorXpCost; the Lv<=10
+    // early-XP fix for v4 saves still on the unhalved curve), then rescale
+    // once, proportionally, into the current curve: the player keeps their
+    // level and their fraction of progress toward the next one.
+    if(s.balanceVersion!==4){
+      const was=s.balanceVersion===3?legacyXpCost(s.level):s.balanceVersion===2?oldXpCost(s.level):s.balanceVersion?previous(s.level):patrolScale(s.level)
+      s.xp=Math.floor(Math.max(0,s.xp)/was*priorXpCost(s.level))
+    }else if(s.earlyXPVersion!==1&&s.level<=10){
+      s.xp=Math.floor(Math.max(0,s.xp)/previousXpCost(s.level)*priorXpCost(s.level))
+    }
+    s.xp=Math.floor(Math.max(0,s.xp)/priorXpCost(s.level)*xpCost(s.level))
+    s.balanceVersion=5
   }
   s.earlyXPVersion=1
+  const cost=xpCost(s.level)
   s.xp=Math.max(0,Math.min(s.xp,cost-1))
 }

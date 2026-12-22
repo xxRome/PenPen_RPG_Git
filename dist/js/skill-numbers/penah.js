@@ -2,10 +2,15 @@
 // Standing rule (xxRome, 2026-12-22): any FUTURE skill's numbers module is
 // added to its class's file in dist/js/skill-numbers/, nowhere else — not in
 // a controller, not in progression.js, not in a new config file.
-// Damage per line = Base Damage x (Skill Lv x Rate %), where Skill Lv is
-// the in-game Skill Lv: 1 on unlock + 1 per SP point spent in the slot
-// (learned[slot]); a locked skill has no Skill Lv. Rate % was calibrated
-// so Skill Lv 151 (Lv150, max SP) reproduces the pre-rework Lv150 %.
+// Damage per line = Base Damage x (Base % + (Skill Lv - 1) x Rate %),
+// where Skill Lv is the in-game Skill Lv: 1 on unlock + 1 per SP point
+// spent in the slot (learned[slot]); a locked skill has no Skill Lv.
+// Base-offset scaling (Balancing, xxRome 2026-12-23): Base % = 40% of
+// the skill's anchored % at the 35%-rebalance reference (Skill Lv 100,
+// the old Rate x 100), and Rate % is recalibrated (old Rate x 60/99) so
+// Skill % at Skill Lv 100 equals the anchored % exactly. At Skill Lv
+// 151 the curve reaches ~1.31x the anchor (old linear: 1.51x) — that
+// lower max-SP endgame is accepted by design, not a bug.
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -26,7 +31,8 @@ export const SKILLS={
   "name": "Pink Crossfire",
   "type": "MT1",
   "unlock": 10,
-  "rate": 1.74633,
+  "base": 69.8532,
+  "rate": 1.058382,
   "mp": 7,
   "stages": [
    {
@@ -180,8 +186,9 @@ export const SKILLS={
   "steps": [
    {
     "step": 1,
-    "rate": 0.727638,
-    "percentAtMaxSkillLv": 109.873324,
+    "base": 29.10552,
+    "rate": 0.440993,
+    "percentAtMaxSkillLv": 95.25447,
     "lines": 12,
     "targets": 3,
     "range": 618.947368,
@@ -194,8 +201,9 @@ export const SKILLS={
    },
    {
     "step": 2,
-    "rate": 0.311844,
-    "percentAtMaxSkillLv": 47.088568,
+    "base": 12.47376,
+    "rate": 0.188996,
+    "percentAtMaxSkillLv": 40.82316,
     "lines": 28,
     "targets": 4,
     "range": 1105.263158,
@@ -214,7 +222,8 @@ export const SKILLS={
   "name": "Family Volley",
   "type": "ST",
   "unlock": 20,
-  "rate": 2.726115,
+  "base": 109.0446,
+  "rate": 1.652191,
   "mp": 9,
   "stages": [
    {
@@ -354,7 +363,8 @@ export const SKILLS={
   "name": "Skyfall",
   "type": "MT2",
   "unlock": 20,
-  "rate": 4.569819,
+  "base": 182.79276,
+  "rate": 2.769587,
   "mp": 14,
   "stages": [
    {
@@ -727,7 +737,8 @@ export const SKILLS={
   "name": "Fleet Command",
   "type": "AOE",
   "unlock": 60,
-  "rate": 107.337856,
+  "base": 4293.51424,
+  "rate": 65.053246,
   "mp": 32,
   "stages": [
    {
@@ -843,7 +854,8 @@ export const SKILLS={
   "name": "Avocado Rush",
   "type": "Basic",
   "unlock": 1,
-  "rate": 0.681332,
+  "base": 27.25328,
+  "rate": 0.412928,
   "mp": 0,
   "stages": [
    {
@@ -997,8 +1009,9 @@ export const SKILLS={
   "steps": [
    {
     "step": 1,
-    "rate": 0.454221,
-    "percentAtMaxSkillLv": 68.587403,
+    "base": 18.16884,
+    "rate": 0.275285,
+    "percentAtMaxSkillLv": 59.46159,
     "lines": 3,
     "targets": 5,
     "range": 1031.578947,
@@ -1011,8 +1024,9 @@ export const SKILLS={
    },
    {
     "step": 2,
-    "rate": 0.170333,
-    "percentAtMaxSkillLv": 25.720276,
+    "base": 6.81332,
+    "rate": 0.103232,
+    "percentAtMaxSkillLv": 22.29812,
     "lines": 8,
     "targets": 5,
     "range": 825.263158,
@@ -1025,8 +1039,9 @@ export const SKILLS={
    },
    {
     "step": 3,
-    "rate": 0.22711,
-    "percentAtMaxSkillLv": 34.293702,
+    "base": 9.0844,
+    "rate": 0.137642,
+    "percentAtMaxSkillLv": 29.7307,
     "lines": 6,
     "targets": 8,
     "range": 1547.368421,
@@ -1039,8 +1054,9 @@ export const SKILLS={
    },
    {
     "step": 4,
-    "rate": 1.362664,
-    "percentAtMaxSkillLv": 205.76221,
+    "base": 54.50656,
+    "rate": 0.825857,
+    "percentAtMaxSkillLv": 178.38511,
     "lines": 1,
     "targets": "AoE",
     "range": 1341.052632,
