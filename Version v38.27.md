@@ -1,3 +1,4 @@
+22-12-2026 v38.27 - Pengu Glacier Batch 1: water foundation + Flipper Assault (Z) rework
 22-12-2026 v38.26 - Ah Pen Batch 8: two-follower Kujikuji (Xxrome + the girl, anchor discipline, both ladders, renames)
 22-12-2026 v38.25 - Pinkypen delta Batch 3: full-kit regression sweep
 22-12-2026 v38.24 - Pinkypen delta Batch 2: Cityfall staging (pull-in, hover cascade, high HDB hover)

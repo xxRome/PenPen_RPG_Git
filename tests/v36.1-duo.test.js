@@ -60,11 +60,16 @@ test('Pengu lunge and recoil, all stages, both directions and independent wave c
      m.x=x+dir*100
      const f=fire(g,6);let peak=0
      while(g.player.attack>1e-6){g.step(1/120);peak=Math.max(peak,(g.player.x-x)*dir)}
-     close(peak,[12,20,34,30][i],.06)
-     close((g.player.x-x)*dir,[10,16,28,22][i])
+     // v38.27 (Pengu pack): Z movement is now the pack's — stage 1 steps in
+     // 24px, stage 2 sweeps in place, stage 3 is the 300-unit water roll,
+     // stage 4 plants. The legacy lunge/recoil table is retired.
+     close(peak,[24,0,300,0][i],.06)
+     close((g.player.x-x)*dir,[24,0,300,0][i])
      assert.equal(f.stage,i)
    }
-   assert.equal(hits.length,5)
+   // Tier VII line counts per stage on a target at +100: 2 (shock) + 2
+   // (lead + trailing blade) + 1 (roll) + 3 (rise/collapse/burst) = 8.
+   assert.equal(hits.length,8)
    for(let i=0;i<4;i++){
      const f=fire(g,0);assert.equal(f.lines,2+i);finish(g)
    }
@@ -76,6 +81,7 @@ test('Pengu ST boss lock, lost target reset and weighted empowered finisher',()=
  const boss={...m,id:1000,x:m.x+20,boss:true}
  g.enemies.push(boss)
  for(let i=0;i<3;i++){fire(g,6);finish(g)}
+ m.x=g.player.x+100;boss.x=m.x+20 // v38.27: the Z roll carries Pengu 300 units forward — re-place the targets in V's lock zone
  const a=fire(g,1);assert.equal(a.group[0],boss);finish(g)
  g.enemies.reverse()
  const b=fire(g,1);assert.equal(b.group[0],boss);finish(g)
@@ -91,7 +97,8 @@ test('Sumo Spirit, Momentum expiry, B and D phase allocation and landing',()=>{
    fire(g,3);finish(g);assert.equal(buffValue(g.s,'power'),45)
    for(let n=0;n<3;n++){m.x=g.player.x+90;fire(g,6);finish(g)}
    assert.equal(g.kit.momentum,4)
-   fire(g,0);finish(g)
+   m.x=g.player.x+90;fire(g,0);finish(g) // v38.27: keep the target in range after the Z roll
+   m.x=g.player.x+90
    const f=fire(g,slot)
    assert.equal(f.emp,true);assert.equal(f.plan.length,slot===2?8:12)
    close(f.total,nativeSpell(g.s,slot).power*1.15)

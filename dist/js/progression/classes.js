@@ -13,7 +13,7 @@ const paths=[
   ['Special','Headphones','Bass Boost','Student DJ|Scoopen Sound Cadet|Scoopen Beat Scholar|Scoopen Bass Professor|Scoopen Audio Maestro|Scoopen Supreme Chancellor'],
   ['Mage','Bedding','Dream Warp','Napcaster|Pillow Cleric|Pillow Priest|Pillow Bishop|Pillow Saint|Grand Pillow Saint'],
   ['Mage','Ribbon Wand','Petal Glide','Ribbonmancer|Ribbon Witch|Ribbon Sorceress|Ribbon Archmage|Ribbon Tempest|Pendy Ribbon Dancer'],
-  ['Warrior','Sumo Gauntlets','Tidal Rush','Pengu Fighter|Pengu Wrestler|Pengu Sumo|Pengu Rikishi|Pengu Yokozuna|Pengu Tidal Yokozuna'],
+  ['Warrior','Ice Gauntlets','Pengu Slide','Pengu Fighter|Pengu Wrestler|Pengu Brawler|Pengu Glacier|Pengu Berg|Pengu Glacier Brawler'],
   ['Warrior','Pastry Utensils','Chantilly Glide','Pengy Pastry Apprentice|Pengy Pâtissière|Pengy Cake Artisan|Pengy Dessert Royal|Pengy Confectionery Master|Pengy Confectionery Sovereign'],
   ['Psychic','ESP Core','Castling Drift','Pinky Psychic|Pinky Telekinetic|Pinky Mind Adept|Pinky Gravity Master|Pinky ESP Grandmaster|Pinky Singularity Master']
 ]

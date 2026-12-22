@@ -6,6 +6,8 @@ const Image = globalThis.Image ?? class {};
 import { clamp } from '../core/data.js';
 import { displaceMob } from './mob-movement.js';
 import { comboSpec, splitPhases, slots, names, unlocks, count, getTier } from './revised-config.js';
+import { tierOf, tsOf, Z_DUR, zChainAt, Z_LINES, Z_EXTRA_W, Z_PUSH, zCap, REAR } from './pengu-config.js';
+import { createWater, poke as waterPoke } from './pengu-physics.js';
 // Original iteration 6 atlases and water materials shared between encounters.
 const PI = Math.PI,
   TAU = 2 * PI,
@@ -103,6 +105,15 @@ for (const a of Object.values(WATER_ART)) {
 }
 const front = new Image();
 front.src = new URL('../../assets/characters/portraits/pengu-front.webp', import.meta.url).href;
+// v38.27 (Glacier Brawler pack): pack sprites under assets/skills/pengu/glacier/.
+// The canonical player model (characters/bodies/p6.webp) is never referenced here.
+const GLACIER = {};
+for (const file of ['cone.webp', 'impact.webp', 'smearTex.webp', 'foam.webp', 'wakeTex.webp', 'waterCol.webp', 'dropTex.webp', 'mistTex.webp', 'glintTex.webp', 'shadowSoft.webp', 'snowTrailTex.webp', 'frostrim.webp']) {
+  const im = new Image();
+  im.src = new URL('../../assets/skills/pengu/glacier/' + file, import.meta.url).href;
+  GLACIER[file.replace('.webp', '')] = im;
+}
+const SPR = {cone: [560, 289], impact: [270, 235], smearTex: [256, 59], foam: [540, 109], wakeTex: [768, 192], waterCol: [256, 503], dropTex: [49, 160], mistTex: [84, 83], glintTex: [384, 20], shadowSoft: [256, 128], snowTrailTex: [256, 64], frostrim: [216, 294]};
 const blendCanvas = new Map();
 export function penguController(g) {
   const s = g.s,
@@ -132,6 +143,8 @@ export function penguController(g) {
     seed = 0,
     serial = 0;
   const cue = str => g.cue(str);
+  const water = createWater({wakeTex: GLACIER.wakeTex, dropTex: GLACIER.dropTex, mistTex: GLACIER.mistTex});
+  let wetFeedAt = -1;
   const eligible = m => m.hp > 0 && !m.reserved;
   function native(i) {
     return i === 7 ? mobility(s) : nativeSpell(s, slots[i]);
@@ -212,6 +225,120 @@ export function penguController(g) {
     if (f.i === 7) {
       push(m, 115, f.dir);
       stun(m, .35, .38);
+    }
+  }
+  // ---- v38.27: Glacier Z (Flipper Assault) — preview port, spec tables ----
+  const ivHit = (m, x0, x1) => m.x + m.w / 2 >= Math.min(x0, x1) && m.x - m.w / 2 <= Math.max(x0, x1);
+  function zTargets(f, x0, x1, hitSet) {
+    return g.enemies.filter(eligible).filter(m => !hitSet.has(m) && Math.abs(m.y - f.gy) <= 60 && ivHit(m, x0, x1))
+      .sort((a, b) => Math.abs(a.x - player.x) - Math.abs(b.x - player.x) || a.id - b.id).slice(0, zCap(level));
+  }
+  function strikeZ(m, f, share, line) {
+    g.strike(m, f.total * share, 0, f.scale, false, f.stats, f.cast);
+    f.contactAt = t;
+    burst(m.x, m.y - m.w * .45, f.dir, .8 + f.tierN * .07, f.id * 131 + line * 17 + m.id, 16, f);
+    if (!f.momDone) { f.momDone = true; gain(1); }
+  }
+  function castZ(f, spec) {
+    const tier = tierOf(level), ts = tsOf(level), k = spec.baseInterval > 0 ? spec.recovery / spec.baseInterval : 1;
+    Object.assign(f, {kind: 'z', tierN: tier, ts, k, dur: Z_DUR[f.stage] * k, gy: player.y, total: spec.power, momDone: false, ended: false, diss: false, hit2: new Set(), lineSets: [new Set(), new Set(), new Set()]});
+    f.life = f.dur + .5;
+    s.attackCD = player.attack = f.dur;
+    combo[0].expires = t + f.dur + COMBO_RESET_SECONDS; // Rev 3: the 1,200ms window runs from the actual cast end, not the headline recovery
+    action = f;
+    water.windSet();
+    const d = f.dir, px = f.x, gy = f.gy;
+    const shares = f.stage === 0 ? (tier >= 7 ? [1 / 1.5, .5 / 1.5] : [1]) : f.stage === 1 ? (tier >= 4 ? [1 / 1.6, .6 / 1.6] : [1]) : f.stage === 3 ? (tier >= 6 ? [1 / 2.8, 1 / 2.8, .8 / 2.8] : [.5, .5]) : [1];
+    f.shares = shares;
+    if (f.stage === 1) {
+      const a = px + d * 30, b = px + d * (104 + 235 * ts + 70);
+      f.patch = water.newPatch(Math.min(a, b), Math.max(a, b), gy, 2.4);
+      water.addWet(Math.min(a, b), Math.max(a, b), gy);
+    } else if (f.stage === 2) {
+      const a = Math.min(px, px + d * 380) - 200, b = Math.max(px, px + d * 380) + 40;
+      f.patch = water.newPatch(a, b, gy, 2.4);
+      water.addWet(a, b, gy);
+    } else if (f.stage === 3) {
+      const cx = px + d * 228;
+      f.cx = cx; f.cx2 = cx + d * 62;
+      f.patch = water.newPatch(cx - 190 * ts, cx + 250 * ts, gy, 2.4);
+      water.addWet(cx - 190 * ts, cx + 250 * ts, gy);
+      const pulse = (centre, r, line) => {
+        for (const m of zTargets(f, player.x - d * REAR, centre + d * r, f.lineSets[line])) { f.lineSets[line].add(m); strikeZ(m, f, shares[line], line); push(m, Z_PUSH[3], d); }
+      };
+      schedule(t + .33 * k, () => { waterPoke(f.patch, f.cx, 30, 62); pulse(f.cx, 118 * ts, 0); });
+      schedule(t + .66 * k, () => { waterPoke(f.patch, f.cx2, 48, 74); if (tier >= 4) waterPoke(f.patch, f.cx2, 26, 70); pulse(f.cx2, 140 * ts, 1); });
+      if (tier >= 6) schedule(t + .80 * k, () => { waterPoke(f.patch, f.cx2, 55, 80); pulse(f.cx2, 150 * ts, 2); });
+    } else if (f.stage === 0) {
+      // Stage-1 lines are a fixed volley: targets are captured at cast so
+      // the water shock still pays its line on a target the first line
+      // killed (repo overkill rule).
+      const lineTargets = zTargets(f, px - d * REAR, px + d * (96 + 168 * ts), f.hit);
+      for (const m of lineTargets) f.hit.add(m);
+      schedule(t + .25 * k, () => {
+        for (const m of lineTargets) { strikeZ(m, f, shares[0], 0); push(m, Z_PUSH[0], d); }
+        for (let j = 0; j < 16; j++) water.spawnDrop(px + d * (60 + rnd(j, f.seed) * 140), gy - 30 - rnd(j, 7) * 60, gy, d * (60 + rnd(j, 3) * 160), -40 - rnd(j, 5) * 120, 1.6 + rnd(j, 9) * 1.8);
+      });
+      if (tier >= 7) {
+        const sx = px + d * (96 + 84 * ts);
+        const shockTargets = zTargets(f, sx - 70 * ts, sx + 70 * ts, f.lineSets[1]);
+        for (const m of shockTargets) f.lineSets[1].add(m);
+        schedule(t + .43 * k, () => {
+          const p = water.newPatch(sx - 80 * ts, sx + 80 * ts, gy, 1.5);
+          waterPoke(p, sx, 44, 52);
+          for (const m of shockTargets) strikeZ(m, f, shares[1], 1);
+          for (let j = 0; j < 16; j++) water.spawnDrop(sx + (rnd(j, 11) - .5) * 90, gy - 20, gy, (rnd(j, 13) - .5) * 120, -160 - rnd(j, 17) * 160, 1.8 + rnd(j, 19) * 1.6);
+        });
+      }
+    }
+    return true;
+  }
+  function zTick() {
+    for (const f of fx) {
+      if (f.kind !== 'z' || f.ended) continue;
+      const age = t - f.start, k = f.k, d = f.dir, ts = f.ts;
+      if (f.stage === 1) {
+        const edge = out(sat((age - .2 * k) / (.3 * k))) * 235 * ts;
+        if (edge > 4 && age < .56 * k && f.patch) waterPoke(f.patch, player.x + d * (104 + edge), 12 + 20 * Math.sin(PI * sat((age - .2 * k) / (.3 * k))), 44);
+        for (const m of zTargets(f, player.x - d * REAR, player.x + d * (104 + edge), f.hit)) { f.hit.add(m); strikeZ(m, f, f.shares[0], 0); push(m, Z_PUSH[1], d); }
+        if (f.tierN >= 4) {
+          const e2 = out(sat((age - .33 * k) / (.3 * k))) * 235 * ts * .7;
+          if (e2 > 0) for (const m of zTargets(f, player.x - d * REAR, player.x + d * (104 + e2), f.hit2)) { f.hit2.add(m); strikeZ(m, f, f.shares[1], 1); push(m, Z_PUSH[1], d); }
+        }
+        if (age > .2 * k && age < .56 * k && Math.random() < .85) { // combo-2 jet: continuous particle splash at the travelling head (the 'sweep' sprite form is retired)
+          const hx = player.x + d * (104 + edge), hy = f.gy - 82 * ts;
+          water.spawnDrop(hx, hy, f.gy, d * (170 + Math.random() * 200), -60 - Math.random() * 120, 2 + Math.random() * 2);
+          water.spawnDrop(hx, f.gy - 6, f.gy, d * (40 + Math.random() * 90), -140 - Math.random() * 130, 2.4 + Math.random() * 2);
+          if (Math.random() < .5) water.spawnDrop(hx, hy + 10, f.gy, d * (90 + Math.random() * 120), -20 - Math.random() * 60, 4 + Math.random() * 2);
+        }
+        if (!f.diss && age >= .56 * k) {
+          f.diss = true;
+          const n = f.tierN >= 5 ? 16 : f.tierN >= 3 ? 13 : 11;
+          for (let j = 0; j < n; j++) water.spawnDrop(player.x + d * (104 + rnd(j, f.seed) * 200 * ts), f.gy - 40 - rnd(j, 3) * 50, f.gy, d * (40 + rnd(j, 5) * 120), -30 - rnd(j, 7) * 90, 1.5 + rnd(j, 9) * 1.7);
+        }
+      } else if (f.stage === 2) {
+        const p = sat((age - .11 * k) / (.7 * k));
+        if (p > 0 && p < 1) {
+          const th = 2 * PI * ease(p < .5 ? 2 * p * p : 1 - ((-2 * p + 2) ** 2) / 2), ext = (Math.abs(300 * Math.cos(th)) + Math.abs(131.25 * Math.sin(th))) / 2;
+          f.ext = ext;
+          if (f.patch) waterPoke(f.patch, player.x - d * ext * .55, 14, 36);
+          for (const m of zTargets(f, player.x - d * (ext + 10), player.x + d * (ext + 4), f.hit)) { f.hit.add(m); strikeZ(m, f, 1, 0); push(m, Z_PUSH[2], d); }
+          if (Math.random() < .5) water.spawnDrop(player.x - d * ext * .6, f.gy - 24, f.gy, -d * (30 + Math.random() * 70), -50 - Math.random() * 70, 1.4 + Math.random() * 1.4);
+        }
+        if (!f.landedFx && age >= .81 * k) {
+          f.landedFx = true;
+          if (f.tierN >= 5 && f.patch) waterPoke(f.patch, player.x + d * 40, 34, 66);
+        }
+      } else if (f.stage === 3 && f.patch) {
+        const H = 200 * ts; let zwX, zwH, zwS;
+        if (age < .33 * k) { const u = age / (.33 * k); zwH = H * out(u); zwX = f.cx - d * 10 * ts; zwS = 47 * ts; }
+        else if (age < .56 * k) { zwH = H; zwX = f.cx + d * 38 * ts * ((age - .33 * k) / (.23 * k)); zwS = 47 * ts; }
+        else if (age < .80 * k) { const u = sat((age - .56 * k) / (.24 * k)), ck = u * u * u * (u * (u * 6 - 15) + 10); zwH = H * (1 - .55 * ck); zwX = f.cx + d * (38 + 24 * ck) * ts; zwS = 47 * ts * (1 + .30 * ck); }
+        else if (age < .89 * k) { zwH = H * .45 * (1 - (age - .80 * k) / (.09 * k)); zwX = f.cx2; zwS = 47 * ts * 1.3; }
+        if (zwH > 1) f.patch.drives = [{x: zwX, h: zwH, sigma: zwS, f: d, asym: [.70, 1.38], rough: zwH * 1.2}];
+        else if (age >= .89 * k) f.patch.drives = null;
+        if (age > .1 * k && age < .85 * k && Math.random() < .6) water.spawnDrop(zwX + d * zwS * .85, f.gy - Math.max(24, zwH) * .92, f.gy, d * (50 + Math.random() * 110), -40 - Math.random() * 80, 1.5 + Math.random() * 1.6);
+      }
     }
   }
   function cast(slot, input = {}) {
@@ -320,6 +447,7 @@ export function penguController(g) {
       action = f;
       return true;
     }
+    if (i === 0) return castZ(f, spec);
     if (i === 0) {
       f.dest = clamp(f.x + f.dir * BASIC_MOTION[stage].end, 36, WORLD - 52);
       f.contacts = [];
@@ -412,6 +540,23 @@ export function penguController(g) {
       return 'gravity';
     }
     player.dir = a.dir;
+    if (a.kind === 'z') {
+      const age = t - a.start, k = a.k;
+      if (a.stage === 0 && age < .2 * k) player.x = sweep(g, a.x + a.dir * 24 * out(Math.min(1, age / (.16 * k))) - player.x).x;
+      if (a.stage === 2) {
+        const p = sat((age - .11 * k) / (.7 * k)), e = p < .5 ? 2 * p * p : 1 - ((-2 * p + 2) ** 2) / 2;
+        if (age >= .81 * k) player.x = sweep(g, a.x + a.dir * 300 - player.x).x;
+        else if (p > 0) player.x = sweep(g, a.x + a.dir * 300 * e - player.x).x;
+      }
+      if (!a.ended && age >= zChainAt(a.stage, a.tierN) * k && (input.attack || input.heldSlot === 6)) {
+        a.ended = true;
+        player.attack = 0;
+        combo[0].expires = t + COMBO_RESET_SECONDS;
+        if (a.patch && a.stage === 3) a.patch.drives = null;
+        action = null;
+      } else if (age >= a.dur - 1e-8) action = null;
+      return 'gravity';
+    }
     if (a.i === 0) {
       player.x = sweep(g, a.x + a.dir * basicOffset(a.stage, u) - player.x).x;
       return 'gravity';
@@ -741,6 +886,7 @@ export function penguController(g) {
   }
   // Optional synthesized audio; no network assets and no effect on simulation timing.
   function drawFX(f) {
+    if (f.kind) return; // v38.27+: pack-port casts draw in paintPack()
     let a = t - f.start,
       u = a / f.dur,
       v = sat(u),
@@ -1567,6 +1713,78 @@ export function penguController(g) {
     }
     ctx.restore();
   }
+  function drawSwing(f) {
+    const age = t - f.start, k = f.k, d = f.dir, ts = f.ts, gy = f.gy, root = player.x;
+    const isS1 = f.stage === 0, t0 = (isS1 ? .15 : .2) * k, t1 = Math.min(age, (isS1 ? .5 : .56) * k);
+    if (age < t0 || t1 <= t0) return;
+    const fadeDur = f.ended ? .3 : .135, fade = 1 - sat((age - (isS1 ? .5 : .56) * k) / (fadeDur * k));
+    if (fade <= 0) return;
+    const tip = tt => {
+      if (isS1) {
+        const p = sat((tt - .15 * k) / (.17 * k)), q = 1 - p;
+        return {x: root + d * (q * q * 36 + 2 * q * p * (150 + 60 * ts) + p * p * (150 + 88 * ts)), y: gy + (q * q * -140 + 2 * q * p * -(178 + 13 * ts) + p * p * -70), u: p};
+      }
+      const p = sat((tt - .2 * k) / (.3 * k)), e = out(p) * 235 * ts;
+      return {x: root + d * (104 + e), y: gy - 82 * ts + 9 * ts * Math.sin(PI * p), u: p};
+    };
+    const band = isS1 ? (8 + (96 + 168 * ts) * .055) * 1.6 : (10 + (104 + 235 * ts) * .048) * 1.25 * 1.5;
+    const pts = [];
+    for (let tt = t0; tt <= t1; tt += .008) pts.push(tip(tt));
+    if (!pts.length) return;
+    const L = [], R = [];
+    pts.forEach((P, i) => {
+      const Q = pts[Math.min(pts.length - 1, i + 1)], Pm = pts[Math.max(0, i - 1)];
+      let tx = Q.x - Pm.x, ty = Q.y - Pm.y; const len = Math.hypot(tx, ty) || 1; tx /= len; ty /= len;
+      const wdt = band * Math.pow(Math.sin(PI * clamp(P.u, .02, .98)), .6) / 2;
+      L.push([P.x - ty * wdt, P.y + tx * wdt]); R.push([P.x + ty * wdt, P.y - tx * wdt]);
+    });
+    ctx.save();
+    ctx.globalAlpha = fade * .95;
+    const gr = ctx.createLinearGradient(root, gy - 190 * ts, root, gy);
+    gr.addColorStop(0, 'rgba(245,252,255,.97)'); gr.addColorStop(.28, 'rgba(127,205,255,.90)'); gr.addColorStop(.7, 'rgba(64,150,225,.58)'); gr.addColorStop(1, 'rgba(43,110,190,0)');
+    ctx.fillStyle = gr; ctx.shadowColor = 'rgba(120,200,255,.85)'; ctx.shadowBlur = 13 + f.tierN * 2;
+    ctx.beginPath();
+    L.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    R.reverse().forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0; ctx.clip();
+    const tex = GLACIER[isS1 ? 'smearTex' : 'foam'];
+    if (tex.naturalWidth) { ctx.globalAlpha = fade * (isS1 ? .22 : .68); const tw = isS1 ? 170 : 250; for (let x = Math.min(root, pts.at(-1).x) - 20; x < Math.max(root, pts.at(-1).x) + 20; x += tw) ctx.drawImage(tex, x, gy - 200 * ts, tw, tw * (isS1 ? 59 / 256 : 109 / 540)); }
+    ctx.restore();
+    const hd = pts.at(-1);
+    if (GLACIER.glintTex.naturalWidth) { ctx.save(); ctx.globalAlpha = fade * .9; ctx.translate(hd.x, hd.y); ctx.rotate(d * .2); ctx.drawImage(GLACIER.glintTex, -23 * ts, -3, 46 * ts, 6); ctx.restore(); }
+  }
+  function paintPack(back) {
+    if (back) {
+      water.drawWet(ctx);
+      for (const p of water.patches) water.drawPatch(ctx, p, .95, p.stops);
+      water.drawRipples(ctx);
+      return;
+    }
+    for (const f of fx) {
+      if (f.kind !== 'z') continue;
+      const age = t - f.start, k = f.k, d = f.dir, ts = f.ts;
+      if (f.stage <= 1) drawSwing(f);
+      else if (f.stage === 2) {
+        if (GLACIER.snowTrailTex.naturalWidth && age > .11 * k && age < 1.1 * k) {
+          ctx.save(); ctx.globalAlpha = .30 * (1 - sat((age - .11 * k) / k));
+          const x0 = Math.min(f.x, player.x), x1 = Math.max(f.x, player.x);
+          if (x1 - x0 > 8) ctx.drawImage(GLACIER.snowTrailTex, x0, f.gy - 12, x1 - x0, 12);
+          ctx.restore();
+        }
+        if (age >= .81 * k && age < .81 * k + .3 && GLACIER.cone.naturalWidth) {
+          const u = (age - .81 * k) / .3, lx = f.x + d * 300;
+          ctx.save(); ctx.globalAlpha = (1 - u) * .9; ctx.translate(lx + d * 150, f.gy); ctx.scale(d, 1);
+          ctx.drawImage(GLACIER.cone, -130 * ts, -126 * ts, 260 * ts, 134 * ts); ctx.restore();
+        }
+      } else if (f.stage === 3 && f.tierN >= 4 && age > .56 * k && age < .95 * k && GLACIER.frostrim.naturalWidth) {
+        const u = sat((age - .56 * k) / (.39 * k));
+        ctx.save(); ctx.globalAlpha = .5 * (1 - u * .35); ctx.translate(f.cx2, f.gy + 5); ctx.scale(d, 1);
+        ctx.drawImage(GLACIER.frostrim, -54 * ts, -42 * ts, 108 * ts, 42 * ts); ctx.restore();
+      }
+    }
+    water.drawDrops(ctx);
+  }
   function pose(c, h) {
     let f = fx.findLast(a => a.start <= t && t - a.start < a.dur),
       u = f ? sat((t - f.start) / f.dur) : 0,
@@ -1575,6 +1793,15 @@ export function penguController(g) {
       rot = 0;
     if (f) {
       let pulse = Math.sin(u * PI);
+      if (f.kind === 'z' && f.stage === 2) {
+        const age = t - f.start, k = f.k, p = sat((age - .11 * k) / (.7 * k)), e = p < .5 ? 2 * p * p : 1 - ((-2 * p + 2) ** 2) / 2;
+        if (age < .11 * k) { const q = age / (.11 * k); scaleY = 1 - .08 * q; scaleX = 1 + .08 * q; }
+        else if (age < .81 * k) rot = f.dir * 2 * PI * e;
+        else if (age < 1.01 * k) { const q = out((age - .81 * k) / (.2 * k)); scaleY = .86 + .14 * q; scaleX = 1.12 - .12 * q; }
+        c.translate(0, h / 2 - (age >= .11 * k && age < .81 * k ? Math.abs(Math.sin(2 * PI * e)) * h * .16 : 0));
+        c.scale(scaleX, scaleY); c.rotate(rot); c.translate(0, -h / 2);
+        return true;
+      }
       if (f.i === 0) {
         let pose = basicPose(f, u);
         scaleX = pose.sx;
@@ -1639,6 +1866,9 @@ export function penguController(g) {
     update(dt) {
       t = g.time;
       updateFluid(dt);
+      water.step(dt);
+      zTick();
+      if (t - wetFeedAt > .12) { wetFeedAt = t; for (const p of water.patches) water.addWet(p.x0, p.x1, p.gy); }
       fx = fx.filter(f => t - f.start < f.life);
       particles = particles.filter(p => t - p.start < p.life);
     },
@@ -1668,11 +1898,13 @@ export function penguController(g) {
         drawGroundWater();
         for (const f of fx) if (f.i === 7) drawSurfWake(f);
         drawFluidTrails();
+        paintPack(true);
         if (momentum) aura();
         if (activeBuff(0)) aura(true);
         if (activeBuff(1)) aura(false, true);
       } else {
         for (const f of fx) drawFX(f);
+        paintPack(false);
         drawParticles();
         drawFallingWater();
       }
@@ -1689,6 +1921,7 @@ export function penguController(g) {
       fx = [];
       particles = [];
       momentum = spirit = 0;
+      water.clear();
       clearFluid();
       g.events = g.events.filter(e => e.kind !== 'pengu');
       s.boosts.fill(0);

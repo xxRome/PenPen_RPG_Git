@@ -42,12 +42,12 @@ export const techniques=[
     {...buff('Silken Aegis','guard',38,9),note:'Gain 38/47/56% guard and 5/8/11 percentage points of evasion.'},
     attack('Eternal Sakura',8,'Open the garden, consume Seals and bind nearby enemies for 3s.')
   ],[
-    attack('Tidal Palm',4,'Send up to four successive wave attacks forward.'),
-    attack('Yokozuna’s Judgment',1,'Lock one target for three stages. The final strike hits twice as hard.',{final:2}),
-    attack('Seismic Undertow',6,'Slam down and erupt geysers. Stuns for 1.3s, plus 0.4s when empowered.'),
-    {...buff('Sumo Spirit','power',29,8),note:'Boost power and gain extra Momentum every third successful builder.'},
-    {...buff('Unshakable Stance','guard',45,8),note:'Water armor grants guard and reduces knockback by 75%.'},
-    attack('Leviathan Sovereignty',8,'Descend with a giant tuna. Stuns for 1.6s, plus 0.5s when empowered.',{slam:true})
+    attack('Floe Rush',4,'Send up to four successive wave attacks forward: small, medium, large, tsunami.'),
+    attack('Glacial Judgment',1,'Lock one target for a water chain. The final strike hits twice as hard.',{final:2}),
+    attack('Floe Breaker',6,'Leap-slam and erupt ice geysers one by one, near to far. Stuns for 1.3s, plus 0.4s when empowered.'),
+    {...buff('Glacier Heart','power',29,8),note:'Boost power and gain extra Momentum every third successful builder.'},
+    {...buff('Berg Stance','guard',45,8),note:'An ice shell grants guard and reduces knockback by 75%.'},
+    attack('Leviathan Sovereignty',8,'A giant seafood dish bursts through the ice and Pengu rides it down. Stuns for 1.6s, plus 0.5s when empowered.',{slam:true})
   ],[
     attack('Pâtisserie Parade',1,'Staggered pastry barrage applies Sugarcoat.'),
     attack('Royal Entremet',4,'Construct and drop a tiered cake on one boss-priority target.',{boss:1.3}),

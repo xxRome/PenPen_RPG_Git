@@ -1,7 +1,7 @@
 import {tierOf, comboStepsForTier} from '../progression/tiers.js';
 export const keys = ['Z', 'X', 'V', 'B', 'A', 'S', 'D', 'C'],
   slots = [6, 0, 1, 2, 3, 4, 5, 7],
-  names = ['Flipper Assault', 'Tidal Palm', 'Yokozuna’s Judgment', 'Seismic Undertow', 'Sumo Spirit', 'Unshakable Stance', 'Leviathan Sovereignty', 'Tidal Rush'],
+  names = ['Flipper Assault', 'Floe Rush', 'Glacial Judgment', 'Floe Breaker', 'Glacier Heart', 'Berg Stance', 'Leviathan Sovereignty', 'Pengu Slide'],
   unlocks = [1, 10, 20, 20, 20, 30, 60, 10],
   // v37.1: per-skill tier thresholds re-levelled onto the shared ladder
   // (progression/tiers.js): the old 30s fold into the 50 rung.
@@ -14,7 +14,9 @@ export function comboSpec(i, stage, q, level) {
   return {
     power: q.power * w[stage] / mean(w),
     recovery: q.recovery * r[stage] / mean(r),
-    lines: [[1, 1, 1, 2], [2, 3, 4, 5], [2, 6, 3]][i][stage]
+    // v38.27 (Pengu pack): Z's line table is tier-aware (water shock at VII,
+    // trailing blade from IV, water burst from VI) per pengu-config Z_LINES.
+    lines: i === 0 ? [tierOf(level) >= 7 ? 2 : 1, tierOf(level) >= 4 ? 2 : 1, 1, tierOf(level) >= 6 ? 3 : 2][stage] : [[2, 3, 4, 5], [2, 6, 3]][i - 1][stage]
   };
 }
 export function splitPhases(n, weights, times) {
