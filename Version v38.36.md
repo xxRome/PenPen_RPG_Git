@@ -1,3 +1,4 @@
+22-12-2026 v38.36 - Pendy B (Thousand Ribbons) frame-cost fix: run-merged ribbon shading + baked-stamp petals (render only, no numbers/mechanics changes)
 22-12-2026 v38.35 - Pendy ladder cleanup: A/S buffs scale to tier VII, Z combo flow smoothing, rear-rule hitboxes for forward attacks
 22-12-2026 v38.34 - UI text alignment for the simplified damage formula (no formula or numbers changes)
 22-12-2026 v38.33 - Jerome's simplified damage formula (calculation engine + Attack build)

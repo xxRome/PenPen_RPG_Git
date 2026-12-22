@@ -650,8 +650,14 @@ export function pendyController(g) {
         phase = (rnd(i, seed + 8) + age * (.22 + rnd(i, seed + 1) * .5)) % 1,
         rad = burst ? .12 + .88 * E(age / .60) : .25 + .75 * rnd(i, seed + 2);
       const xx = x + Math.cos(ang + age * (burst ? .15 : .9)) * rx * rad + Math.sin(phase * TAU + i) * 11,
-        yy = y + Math.sin(ang + age * .55) * ry * rad + (burst ? -age * 34 : phase * 28 - 14);
-      petal(c, xx, yy, 3 + rnd(i, seed + 4) * 7, ang + age * (1.5 + rnd(i, seed + 5)), age, a * (.45 + .55 * rnd(i, seed + 7)), i);
+        yy = y + Math.sin(ang + age * .55) * ry * rad + (burst ? -age * 34 : phase * 28 - 14),
+        size = 3 + rnd(i, seed + 4) * 7;
+      // Baked-stamp petal (B frame-cost fix): the sprite is rasterised
+      // from petal() itself, so position, angle, flutter and alpha are
+      // the live values — only the per-petal gradient + bezier + stroke
+      // construction is replaced by one drawImage. Stamp r maps back to
+      // petal size (sprite petal is drawn at ~0.95 x r).
+      sakuraStamp(c, xx, yy, size * 1.053, ang + age * (1.5 + rnd(i, seed + 5)), a * (.45 + .55 * rnd(i, seed + 7)), 0, .40 + .60 * Math.abs(Math.cos(age * 3 + i)));
     }
   }
   // Cached blossoms/petals for richer, bounded effects across every skill.
@@ -758,15 +764,30 @@ export function pendyController(g) {
     });
     scope(c, () => {
       c.globalAlpha = U(a);
-      for (let i = 0; i < detail; i++) {
+      // Segment shading, run-merged (B frame-cost fix): brightness is
+      // quantised to 3-point steps and consecutive segments sharing a
+      // (face, brightness) run are filled as ONE strip with ONE gradient
+      // instead of a gradient + fill + stroke per segment — at tier VII
+      // Thousand Ribbons alone built ~7,500 gradients per frame. The
+      // strip polygon is the exact union of the run's segment quads, the
+      // gradient uses the run's middle segment cross-line, and the run
+      // outline keeps the old .6 seam stroke. Brightness steps of 3 are
+      // ~1% lightness — below the antialias noise between segments.
+      c.lineWidth = .6;
+      let runStart = 0;
+      const segKey = i => {
         const l = left[i],
-          r = right[i],
-          l2 = left[i + 1],
-          r2 = right[i + 1];
-        const sheen = Math.pow(Math.max(0, Math.cos(l.ang - .65)), 5),
+          sheen = Math.pow(Math.max(0, Math.cos(l.ang - .65)), 5),
           back = l.normal < 0;
-        const bright = back ? 42 + sheen * 25 : 61 + sheen * 28;
-        const g = c.createLinearGradient(l.x, l.y, r.x, r.y);
+        return (back ? 'b' : 'f') + Math.round((back ? 42 + sheen * 25 : 61 + sheen * 28) / 3);
+      };
+      const flushRun = end => {
+        const mid = left[Math.floor((runStart + end - 1) / 2)],
+          mr = right[Math.floor((runStart + end - 1) / 2)],
+          sheen = Math.pow(Math.max(0, Math.cos(mid.ang - .65)), 5),
+          back = mid.normal < 0,
+          bright = Math.round((back ? 42 + sheen * 25 : 61 + sheen * 28) / 3) * 3;
+        const g = c.createLinearGradient(mid.x, mid.y, mr.x, mr.y);
         g.addColorStop(0, `hsl(${hue} ${baseSat}% ${Math.max(21, bright - 24)}%)`);
         g.addColorStop(.16, `hsl(${hue} ${baseSat}% ${Math.min(93, bright + 9)}%)`);
         g.addColorStop(.43, `hsl(${hue - 6} ${baseSat - 7}% ${Math.min(97, bright + 19)}%)`);
@@ -774,16 +795,24 @@ export function pendyController(g) {
         g.addColorStop(1, `hsl(${hue + 3} ${baseSat - 10}% ${Math.max(24, bright - 22)}%)`);
         c.fillStyle = g;
         c.beginPath();
-        c.moveTo(l.x, l.y);
-        c.lineTo(l2.x, l2.y);
-        c.lineTo(r2.x, r2.y);
-        c.lineTo(r.x, r.y);
+        c.moveTo(left[runStart].x, left[runStart].y);
+        for (let i = runStart + 1; i <= end; i++) c.lineTo(left[i].x, left[i].y);
+        for (let i = end; i >= runStart; i--) c.lineTo(right[i].x, right[i].y);
         c.closePath();
         c.fill(); // shared boundary hides antialias gaps
         c.strokeStyle = `hsl(${hue} ${baseSat}% ${bright}%)`;
-        c.lineWidth = .6;
         c.stroke();
+      };
+      let runKey = segKey(0);
+      for (let i = 1; i < detail; i++) {
+        const key = segKey(i);
+        if (key !== runKey) {
+          flushRun(i);
+          runStart = i;
+          runKey = key;
+        }
       }
+      flushRun(detail);
       for (const [edge, col] of [[left, k >= 2 ? pal[2] : '#ffcfdd'], [right, k >= 2 ? '#f9c79d' : '#a6406a']]) {
         c.strokeStyle = col;
         c.lineWidth = k >= 2 ? 1.25 : .8;
