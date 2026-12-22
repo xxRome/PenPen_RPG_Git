@@ -1,3 +1,4 @@
+22-12-2026 v38.33 - Jerome's simplified damage formula (calculation engine + Attack build)
 22-12-2026 v38.32 - Pengu Glacier Batch 6: full-kit gate (rework complete)
 22-12-2026 v38.31 - Pengu Glacier Batch 5: Leviathan Sovereignty (D)
 22-12-2026 v38.30 - Pengu Glacier Batch 4: Glacier Heart (A) + Berg Stance (S) + Pengu Slide (C)

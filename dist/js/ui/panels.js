@@ -26,7 +26,7 @@ export function statsPanel(g){
     return '<div class="statline"><div><b>'+a+'</b><small>'+notes[i]+'</small></div><strong>'+compact(values[i])+'</strong>'+
       '<div class="steps">'+btn(-5)+btn(-1)+'<span>'+compact(n)+'</span>'+spendAll('stat',i,a,points)+btn(1)+btn(5)+'</div></div>'
   }).join('')
-  return '<div class="summary"><span>'+g.hero.name+' · Lv. '+compact(s.level)+'<small>'+'Damage × '+compact(g.multiplier,2)+'</small></span><b>'+compact(points)+' AP left</b></div>'+
+  return '<div class="summary"><span>'+g.hero.name+' · Lv. '+compact(s.level)+'<small>'+'Base Damage '+compact(g.baseDamage)+'</small></span><b>'+compact(points)+' AP left</b></div>'+
     '<p class="fine">Earn 5 attribute points per level. All nine PenPens share one allocation. Attack AP increases unified Attack; equipment remains individual. Use − to refund points. HP and MP keep their current percentage.</p>'+
     (s.id===7?'<p class="notice">Confectionery Sovereign · Retains 20% mitigation after defense. Sugarcoat enhances finishers.</p>':'')+
     (s.id===4?'<p class="notice">Dream Mage · 50% of excess healing becomes Rested (max 12% HP, 8s). Three Drowsiness stacks cause sleep; bosses sleep for half as long.</p>':'')+
@@ -36,7 +36,7 @@ export function statsPanel(g){
     (s.id===7?'<p class="fine">Pastry Atelier combo recovery: '+spell(s,6).comboSteps.map(a=>a.recovery.toFixed(2)+'s').join(' / ')+'.</p>':'')+
     (s.id===2?'<p class="fine">Twin Fang Combo uses the displayed attack-speed reference with step-specific motion and fixed gaps: '+spell(s,6).comboSteps.map(a=>a.recovery.toFixed(2)+'s').join(' / ')+'.</p>':'')+
     '<p class="fine">Critical rate and damage show totals. HP and MP regenerate together every 3 seconds. These extra regeneration amounts exclude base MP recovery and active buffs. Equipment Potential rates are quoted per 5 seconds and prorated to each tick. Attack Speed is the time between basic attacks (including equipment, training and active speed buffs). Lower seconds = faster attacks. Class base: '+g.hero.rate.toFixed(2)+' seconds.</p>'+
-    '<details><summary>How stats scale</summary><p>Level growth and attribute points apply first, then equipment, scrolls and stars. Matching Potential percentages add together before multiplication. Class training and secondary bonuses apply up to their caps.</p>'+
+    '<details><summary>How stats scale</summary><p>Level growth and attribute points apply first, then equipment, scrolls and stars. Matching Potential percentages add together before multiplication. Class training and secondary bonuses apply up to their caps.</p><p>Base Damage is your Attack stat: skill damage per line = Base Damage × Skill %, and a critical line multiplies that line by your Critical Damage. Equipment Attack adds into Attack directly; Attack % Potential multiplies total weapon Attack only (weapon base + scrolls + stars). Scroll and star Attack gains round up, minimum +1.</p>'+
     '<p>Boss damage multiplier: '+compact(v.bossFactor,2)+'×. Critical rate caps at 100%, total critical damage at 300%, attack speed bonuses at +300% (minimum cast interval 0.18 seconds) and cooldown reduction at 50%. Defense and evasion have diminishing returns.</p>'+
     '<p>Legacy charms retained · '+compact(s.power)+' attack charms and +'+compact(20*s.vitality)+' HP.</p></details>'+
     '<div class="menu"><button data-do="resetAP">Refund all AP</button><button data-do="skills">Skills</button><button data-do="resume">Resume</button></div>'

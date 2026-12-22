@@ -68,7 +68,12 @@ export class Adventure {
   train(i,n){if(learn(this.s,i,n))this.emit('save')}
   thresholdAt(level){return xpCost(level)}
   get threshold(){return this.thresholdAt(this.s.level)}
-  get multiplier(){return this.stats.multiplier*(1+(buffValue(this.s,'power')+buffValue(this.s,'echo'))/100)}
+  // v38.33 (Jerome formula): Base Damage = the Attack stat, displayed as a
+  // plain number. Buffs fold into Base Damage BEFORE Skill %: flat buffs
+  // add onto it, % buffs multiply it. (No flat Attack buff exists yet —
+  // buffValue(s,'attack') is the fold-in point and is 0 today.)
+  get baseDamage(){return (this.stats.attack+buffValue(this.s,'attack'))*(1+(buffValue(this.s,'power')+buffValue(this.s,'echo'))/100)}
+  get multiplier(){return this.baseDamage/100}
   get attackStats(){
     const extra=buffValue(this.s,'crit')
     return extra?{...this.stats,crit:Math.min(100,this.stats.crit+extra)}:this.stats
@@ -354,7 +359,8 @@ export class Adventure {
     // else — every other cast's strikes (and labels) bounce off the drum.
     if(m.hidden&&!cast?.washer)return
     // v37.8: Void Mark (Event Horizon's final line) — every Kujipen strike
-    // against a marked mob deals +20% while the mark lasts.
+    // against a marked mob deals +20% while the mark lasts. (Kit-specific
+    // layer outside Jerome's core formula — retained, flagged in v38.33.)
     if(this.s.id===2&&m.voidMarkUntil>this.time)amount*=1.2
     const dead=m.hp<=0
     // Only a cast that actually contacted this target while alive may finish
@@ -362,6 +368,12 @@ export class Adventure {
     if(dead&&!cast?.landed.has(m))return
     // Cosmetic overkill rolls never consume the injected gameplay/loot RNG.
     const critical=!reflected&&(dead?cast.visualRandom():this.random())*100<stats.crit
+    // v38.33 (Jerome formula): per line = Base Damage x Skill % (amount is
+    // the line's Skill % share; scale = baseDamage/100). Crit Damage %
+    // applies on top of that line only. The bound x1.5 and per-class
+    // bossFactor layers are NOT in Jerome's formula — retained unchanged
+    // pending his call (flagged in the v38.33 report); removing either
+    // would shift bound/boss damage by a third or more overnight.
     const dmg=Math.round(amount*scale*(critical?stats.critDamage/100:1)*(!reflected&&m.bound>0?1.5:1)*(!reflected&&m.boss?(stats.bossFactor??1):1))
     if(dead){this.damageLine(m,dmg,critical,reflected,cast);return}
     cast?.landed.add(m)

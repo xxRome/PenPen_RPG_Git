@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
 import {values} from '../dist/js/progression/progression.js'
-import {template,createGear,baseStats,operate,starPercent,maxStars,maxPoints,available,starQuote,scrollQuote,scrollKeys,itemStats,statBreakdown,referenceIncome,price,potentialCost,maxPotential,findGear,quickSellProtected} from '../dist/js/progression/gear.js'
+import {template,createGear,baseStats,operate,starPercent,maxStars,maxPoints,available,starQuote,scrollQuote,scrollKeys,itemStats,statBreakdown,referenceIncome,price,potentialCost,maxPotential,findGear,quickSellProtected,enhanceAttackBonus} from '../dist/js/progression/gear.js'
 import {rollQuality,lootTables} from '../dist/js/progression/loot.js'
 import {workshop,gearState} from '../dist/js/ui/gear-panel.js'
 const fresh=level=>{const g=new Adventure(null);g.ensureLevel(level);g.s.tuna=1e9;g.s.pien=1000;return g}
@@ -25,7 +25,7 @@ test('star failure at 31 consumes only Tuna, no pity, success at less than 2%, c
  const wallet=s.tuna;assert.equal(operate(s,'star',o.id,[],()=>0),null);assert.equal(s.tuna,wallet)
  assert.deepEqual(findGear(new Adventure(clone(s)).s,o.id),o)
 })
-test('scroll strength stores exact percentages even when early display rounds to zero; combined stats are rounded once',()=>{
+test('scroll strength stores exact percentages even when early display rounds to zero; combined stats are rounded once (Attack excepted since v38.33: ceil/min-+1 per component)',()=>{
  const {s}=fresh(150)
  for(let slot=0;slot<7;slot++)for(const level of [1,30,150]){
   const o=add(s,slot,level,2),base=baseStats(o),key=scrollKeys(o)[0]
@@ -34,7 +34,7 @@ test('scroll strength stores exact percentages even when early display rounds to
   assert.equal(o.scrollBps[key],600*maxPoints(o));assert.equal(available(o),0)
   assert.equal(operate(s,'scroll',o.id,[key,2,2],()=>0),null)
   while(o.stars<maxStars(o))assert.ok(operate(s,'star',o.id,[],()=>0))
-  for(const [k,b] of Object.entries(base))assert.equal(itemStats(o).flat[k],b+Math.round(b*((o.scrollBps[k]||0)+100*starPercent(o.stars))/10000))
+  for(const [k,b] of Object.entries(base))assert.equal(itemStats(o).flat[k],k==='attack'?b+enhanceAttackBonus(b,o.scrollBps[k]||0)+enhanceAttackBonus(b,100*starPercent(o.stars)):b+Math.round(b*((o.scrollBps[k]||0)+100*starPercent(o.stars))/10000)) // v38.33: Attack scroll/star components are each ceil/min-+1 (Jerome formula); other stats keep the combined round-once
   for(const r of statBreakdown(o))assert.equal(r.total,r.base+r.scrolled+r.starred)
  }
 })

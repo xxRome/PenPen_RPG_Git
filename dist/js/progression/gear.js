@@ -66,8 +66,13 @@ export function starPercent(n){
 }
 const scrollBasis=(o,k)=>o.scrollBps?.[k]||0
 const roundedBonus=(base,bps)=>Math.round(base*bps/10000)
-export const scrollBonus=o=>Object.fromEntries(Object.entries(baseStats(o)).map(([k,v])=>[k,roundedBonus(v,scrollBasis(o,k))]))
-export const starBonus=(o,n=o.stars)=>Object.fromEntries(Object.entries(baseStats(o)).map(([k,v])=>[k,
+// v38.33 (Jerome formula): scroll/star ATTACK gains round UP (ceil) with a
+// minimum of +1 — an enhancement can never give 0 Attack. Other stats keep
+// the combined round-once rule. Examples: 3% of 30 = 0.9 -> 1; 10% of 35 =
+// 3.5 -> 4.
+export const enhanceAttackBonus=(base,bps)=>bps>0?Math.max(1,Math.ceil(base*bps/10000)):0
+export const scrollBonus=o=>Object.fromEntries(Object.entries(baseStats(o)).map(([k,v])=>[k,k==='attack'?enhanceAttackBonus(v,scrollBasis(o,k)):roundedBonus(v,scrollBasis(o,k))]))
+export const starBonus=(o,n=o.stars)=>Object.fromEntries(Object.entries(baseStats(o)).map(([k,v])=>[k,k==='attack'?enhanceAttackBonus(v,starPercent(n)*100):
   roundedBonus(v,scrollBasis(o,k)+starPercent(n)*100)-roundedBonus(v,scrollBasis(o,k))]))
 function add(to,key,value){to[key]=(to[key]||0)+value}
 export function itemStats(o){
@@ -108,6 +113,26 @@ export function kitStats(s){
   }
   return {flat,lines}
 }
+// v38.33 (Jerome formula): the Attack build-up split values() needs —
+// flat = every equipped item's flat Attack (base + scroll + star), weapon =
+// the weapon item's flat Attack subtotal alone (base + scroll + star),
+// pct = the kit's Attack % Potential lines summed.
+export function attackDetail(s){
+  let flat=0,weapon=0,pct=0
+  for(const id of s.profiles[s.id].kit){
+    if(!id)continue
+    const o=findGear(s,id)
+    if(!eligible(s,o))continue
+    const stats=itemStats(o)
+    flat+=stats.flat.attack||0
+    if(o.slot===0)weapon+=stats.flat.attack||0
+    pct+=stats.lines.attack||0
+  }
+  return {flat,weapon,pct}
+}
+// Attack % Potential multiplies TOTAL WEAPON ATTACK only (weapon base +
+// scroll Attack + star Attack) — never character or armour Attack.
+export const weaponPotentialBonus=(weaponFlat,pct)=>weaponFlat*pct/100
 export const strengths=['Minor','Major','Superior']
 export const grades=['Risky','Standard','Guaranteed']
 export const scrollKeys=o=>Object.keys(baseStats(o))
@@ -115,7 +140,10 @@ export function scrollQuote(o,key,strength,grade){
   if(!scrollKeys(o).includes(key)||!Number.isInteger(strength)||!Number.isInteger(grade)||!grades[grade]||!strengths[strength])return null
   const percent=[2,4,6][strength],bps=percent*100,base=baseStats(o)[key]
   const before=scrollBasis(o,key)+starPercent(o.stars||0)*100
-  return {key,percent,bps,amount:roundedBonus(base,before+bps)-roundedBonus(base,before),points:1,
+  // v38.33: an Attack scroll's quoted gain is the scroll component's own
+  // ceil/min-+1 delta (stars are a separate additive component now).
+  const amount=key==='attack'?enhanceAttackBonus(base,scrollBasis(o,key)+bps)-enhanceAttackBonus(base,scrollBasis(o,key)):roundedBonus(base,before+bps)-roundedBonus(base,before)
+  return {key,percent,bps,amount,points:1,
     cost:tunaFor(o,(16/2.2)*(strength+1)/3*[.35,1,2.2][grade]),chance:[.3,.6,1][grade]}
 }
 export const recoveryCost=o=>tunaFor(o,6)

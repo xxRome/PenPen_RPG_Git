@@ -15,7 +15,7 @@ import {heroes,clamp} from '../core/data.js'
 import {tierOf,TIER_BOUNDS,skillTitle} from './tiers.js'
 
 export const attributes=['Max HP','Max MP','Defense','Attack','Evasion']
-import {kitStats,restoreGear} from './gear.js'
+import {kitStats,restoreGear,attackDetail,weaponPotentialBonus} from './gear.js'
 import {magic,tier} from './classes.js'
 export {magic}
 export const typeOf=id=>magic[id]?'Magic':'Physical'
@@ -83,13 +83,21 @@ export function values(s){
   const n=s.level-1,[hp,mp,def,atk,eva]=profile(s).stats
   const {flat,lines}=kitStats(s),t=tier(s.level)
   const stat=(k,base)=>Math.round((base+(flat[k]||0))*(1+(lines[k]||0)/100))
-  // Scale raw weapon/AP units together so flat equipment remains meaningful.
-  const commonWeapon=5*(1+.055*n+.0009*n*n)
   const rawBase=100*growth(n)
   const raw=rawBase+15*s.power+.045*100*atk*(1+.012*n)
-  const weaponWeight=rawBase*.25/commonWeapon
-  const referenceRaw=rawBase+4.5*n*(1+.012*n)+commonWeapon*weaponWeight
-  const totalAttack=Math.max(1,Math.round(referenceAttack(s.level)*(raw+(flat.attack||0)*weaponWeight)/referenceRaw*(1+(lines.attack||0)/100)))
+  // Anchor denominator unchanged from the pre-v38.33 build (rawBase +
+  // 4.5n(1+.012n) + rawBase*.25): the character-side Attack anchor is NOT
+  // re-tuned by the formula change.
+  const referenceRaw=rawBase*1.25+4.5*n*(1+.012*n)
+  // v38.33 (Jerome formula): Base Damage IS the Attack stat. Equipment
+  // Attack adds into it directly (flat Attack from every item, 1:1 — no
+  // hidden rescale), and Attack % Potential multiplies TOTAL WEAPON ATTACK
+  // only (weapon base + scroll Attack + star Attack), never the character
+  // anchor or armour Attack. Potential lines are summed across the kit and
+  // applied once to the weapon subtotal (provisional stacking rule).
+  const atkD=attackDetail(s)
+  const gearAttack=(atkD.flat-atkD.weapon)+atkD.weapon+weaponPotentialBonus(atkD.weapon,atkD.pct)
+  const totalAttack=Math.max(1,Math.round(referenceAttack(s.level)*raw/referenceRaw+gearAttack))
   const defense=stat('defense',2*n+5*def),evasion=stat('evasion',n+4*eva)
   return {
     hp:stat('hp',100+14*n+.22*n*n+20*s.vitality+hp*(18+.35*n)),

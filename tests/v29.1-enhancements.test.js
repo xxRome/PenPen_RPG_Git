@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
-import {potentials,pool,slots,template,createGear,scrollQuote,operate,available,maxPoints,maxStars,referenceIncome,starPercent,starQuote,baseStats,starBonus,itemStats,findGear,quickSellProtected} from '../dist/js/progression/gear.js'
+import {potentials,pool,slots,template,createGear,scrollQuote,operate,available,maxPoints,maxStars,referenceIncome,starPercent,starQuote,baseStats,starBonus,itemStats,findGear,quickSellProtected,enhanceAttackBonus} from '../dist/js/progression/gear.js'
 import {workshop,gearState} from '../dist/js/ui/gear-panel.js'
 const clone=x=>JSON.parse(JSON.stringify(x))
 const fresh=()=>{const g=new Adventure(null);g.ensureLevel(200);g.s.tuna=1e9;g.s.pien=100;return g}
@@ -21,7 +21,7 @@ test('all scroll strengths and grades consume one point, preserve price and amou
   const g=fresh(),s=g.s
   for(let strength=0;strength<3;strength++)for(let grade=0;grade<3;grade++){
     const o=add(g),q=scrollQuote(o,'attack',strength,grade)
-    assert.deepEqual(q,{key:'attack',points:1,percent:[2,4,6][strength],bps:[200,400,600][strength],amount:Math.round(baseStats(o).attack*[2,4,6][strength]/100),cost:Math.round(referenceIncome(o.level)*(16/2.2)*(strength+1)/3*[.35,1,2.2][grade]/60),chance:[.3,.6,1][grade]})
+    assert.deepEqual(q,{key:'attack',points:1,percent:[2,4,6][strength],bps:[200,400,600][strength],amount:enhanceAttackBonus(baseStats(o).attack,[200,400,600][strength]),cost:Math.round(referenceIncome(o.level)*(16/2.2)*(strength+1)/3*[.35,1,2.2][grade]/60),chance:[.3,.6,1][grade]}) // v38.33 (Jerome formula): the quoted Attack scroll gain is ceil with minimum +1, not round-once
     assert.ok(operate(s,'scroll',o.id,['attack',strength,grade],()=>0));assert.equal(o.spent,1);assert.equal(o.scrollBps.attack,q.bps)
     assert.equal(available(o),maxPoints(o)-1);assert.ok(quickSellProtected(s,o))
     const reloaded=new Adventure(clone(s));assert.deepEqual(findGear(reloaded.s,o.id),o)
@@ -37,7 +37,7 @@ test('weapon and armor use cumulative rising percentage star bonuses and dynamic
   for(const level of [1,10,20,50,100,150,200,400,1000])for(let q=0;q<6;q++)for(let slot=0;slot<7;slot++){
     const o=add(g,slot,level,q),max=maxStars(o)
     assert.equal(max,3+Math.floor(level/12.5))
-    for(let n=0;n<=max;n++)for(const [k,b] of Object.entries(baseStats(o)))assert.equal(starBonus(o,n)[k],Math.round(b*starPercent(n)/100))
+    for(let n=0;n<=max;n++)for(const [k,b] of Object.entries(baseStats(o)))assert.equal(starBonus(o,n)[k],k==='attack'?enhanceAttackBonus(b,starPercent(n)*100):Math.round(b*starPercent(n)/100)) // v38.33: star Attack gains are ceil/min-+1; other stats keep round-once
   }
   const o=add(g);o.stars=2
   assert.match(workshop(g.s,o,{...gearState(),tab:'stars'}),/Gain on success · \+1% base stats/)
