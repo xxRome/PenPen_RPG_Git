@@ -71,20 +71,20 @@ const skills = [{
   type: 'Buff 1',
   slot: 3,
   unlock: 20,
-  stages: [20, 50, 80],
+  stages: [20, 50, 80, 100, 150],
   combos: 1,
   factors: [1],
-  desc: 'Continuous flowing dance. +15/20/25 percentage points attack speed, +1 Flow per successful offensive cast while active.'
+  desc: 'Continuous flowing dance. +15/20/25/30/35 percentage points attack speed (tiers III–VII), +1 Flow per successful offensive cast while active.'
 }, {
   key: 'S',
   name: 'Silken Aegis',
   type: 'Buff 2',
   slot: 4,
   unlock: 30,
-  stages: [30, 50, 80],
+  stages: [30, 50, 80, 100, 150],
   combos: 1,
   factors: [1],
-  desc: 'Woven translucent silk barrier. Native guard 38/47/56% and +5/8/11 percentage points evasion. Press Receive hit to inspect recoil.'
+  desc: 'Woven translucent silk barrier. Native guard 38/47/56/65/74% and +5/8/11/14/17 percentage points evasion (tiers III–VII). Press Receive hit to inspect recoil.'
 }, {
   key: 'D',
   name: 'Eternal Sakura',
@@ -101,7 +101,7 @@ const skills = [{
   type: 'Mobility',
   slot: 7,
   unlock: 10,
-  stages: [10, 50, 100, 150],
+  stages: [10, 20, 50, 80, 100, 150],
   combos: 3,
   factors: [1, .98, .96],
   desc: 'Three aerial steps: rise forward → glide horizontally in midair → glide forward and descend onto terrain. Recast within 0.45s after steps 1–2; late presses buffer the next step. 8 MP per cast. Left/right chooses direction; interrupted chains fall naturally.'
@@ -188,14 +188,18 @@ export function pendyController(g) {
   function tempestHalfHeight(distance, range) {
     return 24 + (112 * tempestTipScale() - 24) * U(distance / Math.max(1, range));
   }
+  // Rear rule (in-game standard, same as Pengu's REAR): forward-facing
+  // attacks stay eligible until 135px behind the player's centre —
+  // body half 125 + ~10px rear margin — not just the sprite's half width.
+  const REAR = 135;
   function inTempest(m, x, y, dir, range) {
     const d = (m.x - x) * dir;
-    return d >= -g.hero.width/2 && Math.abs(m.x - x) <= range && Math.abs(cy(m) - y) <= tempestHalfHeight(d, range);
+    return d >= -REAR && Math.abs(m.x - x) <= range && Math.abs(cy(m) - y) <= tempestHalfHeight(d, range);
   }
   function selectTargets(k, h) {
     const p = state.player;
     const area = k === 'B' || k === 'D';
-    let list = state.mobs.filter(m => isAlive(m) && (k === 'X' ? inTempest(m, p.x, py(), p.dir, h.range) : Math.abs(m.x - p.x) <= h.range && Math.abs(cy(m) - py()) <= (k === 'D' ? 520 : k === 'B' ? 245 : 112) && (area || (m.x - p.x) * p.dir >= -g.hero.width/2)));
+    let list = state.mobs.filter(m => isAlive(m) && (k === 'X' ? inTempest(m, p.x, py(), p.dir, h.range) : Math.abs(m.x - p.x) <= h.range && Math.abs(cy(m) - py()) <= (k === 'D' ? 520 : k === 'B' ? 245 : 112) && (area || (m.x - p.x) * p.dir >= -REAR)));
     list.sort((a, b) => k === 'V' && a.boss !== b.boss ? a.boss ? -1 : 1 : Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
     return list.slice(0, h.targets);
   }
@@ -295,10 +299,14 @@ export function pendyController(g) {
         last: 0
       };
     }
-    if (k === 'Z' && step === 2) state.lastSweep = f;
-    if (k === 'Z' && step === 3) {
-      const prev = state.lastSweep;
-      if (prev) {
+    if (k === 'Z') {
+      // Combo-flow smoothing (Pendy ladder cleanup): EVERY follow-up step inherits the
+      // previous step's ribbon pose, not just step 3 — step 2 used to hard-
+      // restart from step 1's arc. The previous effect is marked replaced
+      // (same model as V's vReplaced) so one ribbon morphs through the
+      // chain instead of two unrelated ribbons cross-fading.
+      const prev = state.lastZ;
+      if (step > 1 && prev && prev.step === step - 1) {
         const elapsed = now - prev.start;
         f.prevZ = {
           id: prev.id,
@@ -308,11 +316,15 @@ export function pendyController(g) {
           range: prev.range,
           tier: prev.tier,
           flow: prev.flow,
+          foot: prev.foot,
           age: elapsed,
           p: U(elapsed / prev.lock),
           alpha: E(elapsed / .055) * (1 - U(Math.max(0, elapsed - prev.lock) / Math.max(.01, prev.life - prev.lock)))
         };
+        prev.zReplaced = true;
       }
+      state.lastZ = f;
+      if (step === 2) state.lastSweep = f;
     }
     if (k === 'V' && step > 1) {
       const prev = [...state.effects].reverse().find(e => e.k === 'V' && e.step === step - 1 && !e.vReplaced);
@@ -1116,6 +1128,31 @@ export function pendyController(g) {
     return canvas;
   }
 
+  // Step 1's rotating arc, as a shared centreline: step 2's morph starts
+  // from this pose (evaluated on the previous step's snapshot), so the
+  // chain reads as one ribbon changing shape, not a new ribbon spawning.
+  function waltzSwingPoint(f, p, age, u, offset = 0) {
+    const k = f.tier,
+      L = Math.min(f.range, 392 + k * 24) * (f.flow >= 3 ? 1.1 : 1),
+      progress = U((p - .06) / .94),
+      swing = progress * progress * (3 - 2 * progress),
+      theta = -Math.PI * .75 + swing * Math.PI * 1.5,
+      base = 120 + k * 8,
+      front = Math.max(base, L * .90),
+      up = 116 + k * 7,
+      down = Math.min(up, Math.max(28, f.foot - f.y - 4)),
+      lag = .63 + .055 * k,
+      ang = theta - lag * (1 - u) * Math.sin(Math.PI * u * .5) + offset,
+      cs = Math.cos(ang),
+      sn = Math.sin(ang),
+      rx = base + (front - base) * Math.max(0, cs) ** 1.5,
+      ry = sn < 0 ? up : down,
+      rad = u * (.92 + .08 * E(p / .15));
+    return {
+      x: f.x + f.dir * (cs * rx * rad + 6 * (1 - u)),
+      y: f.y + sn * ry * rad + Math.sin(Math.PI * u) * Math.sin(age * 8 + u * TAU) * k * .7
+    };
+  }
   // Shared centreline: the third attack inherits the preceding sweep, including its tip and cloth twist.
   function waltzSweep(f, p, u, echo = false) {
     const k = f.tier,
@@ -1515,8 +1552,9 @@ export function pendyController(g) {
     let tx = f.targets[0] && isAlive(f.targets[0].m) ? f.targets[0].m.x : f.tx,
       ty = f.targets[0] && isAlive(f.targets[0].m) ? cy(f.targets[0].m) : f.ty;
     if (f.k === 'V' && f.vReplaced) return;
+    if (f.k === 'Z' && f.zReplaced) return;
     if (f.k === 'Z' && f.step === 2 && state.effects.some(e => e.k === 'Z' && e.prevZ?.id === f.id)) return;
-    if (a <= 0 && !(f.k === 'Z' && f.step === 3 && f.prevZ) && !(f.k === 'V' && embraceAlpha(f, state.time) > 0)) return;
+    if (a <= 0 && !(f.k === 'Z' && f.step >= 2 && f.prevZ) && !(f.k === 'V' && embraceAlpha(f, state.time) > 0)) return;
     const end = f.lock * .94,
       hit = age - end;
     if (f.k === 'D') {
@@ -1559,26 +1597,7 @@ export function pendyController(g) {
         thin = w * (s === 3 ? 1.02 : 1),
         coil = Math.max(0, 1 - E((p - .84) / .16));
       if (s === 1) {
-        const progress = U((p - .06) / .94),
-          swing = progress * progress * (3 - 2 * progress),
-          theta = -Math.PI * .75 + swing * Math.PI * 1.5;
-        const base = 120 + k * 8,
-          front = Math.max(base, L * .90),
-          up = 116 + k * 7,
-          down = Math.min(up, Math.max(28, f.foot - y - 4)),
-          lag = .63 + .055 * k;
-        const sweepPoint = (u, offset = 0) => {
-          const ang = theta - lag * (1 - u) * Math.sin(Math.PI * u * .5) + offset,
-            cs = Math.cos(ang),
-            sn = Math.sin(ang),
-            rx = base + (front - base) * Math.max(0, cs) ** 1.5,
-            ry = sn < 0 ? up : down,
-            rad = u * (.92 + .08 * E(p / .15));
-          return {
-            x: x + dir * (cs * rx * rad + 6 * (1 - u)),
-            y: y + sn * ry * rad + Math.sin(Math.PI * u) * Math.sin(age * 8 + u * TAU) * k * .7
-          };
-        };
+        const sweepPoint = (u, offset = 0) => waltzSwingPoint(f, p, age, u, offset);
         ribbon(c, u => sweepPoint(u), 10, k, a, age * 5.4 + 1.1, seed, 90);
         if (k >= 2) {
           scope(c, () => {
@@ -1605,11 +1624,25 @@ export function pendyController(g) {
           }
         }
       } else if (s === 2) {
-        const crest = Math.max(20, length * .94);
-        ribbon(c, u => waltzSweep(f, p, u), 10, k, a, age * 8.9 + .7, seed + 29, 88);
-        if (k >= 1) ribbon(c, u => waltzSweep(f, p, u, true), 6.8, k, a * .46, age * 8.3 + 1.4, seed + 41, 74);
-        petals(c, x + dir * (crest * .78), y - 24, 50 + crest * .15, 42 + k * 4, age, a * .72, 10 + k * 2, seed + 3);
-        glow(c, x + dir * (crest * .55), y - 58, 34 + k * 6, '#fff1f6', a * .13);
+        const crest = Math.max(20, length * .94),
+          prior = f.prevZ,
+          // Morph out of step 1's final arc pose over the first 16% of
+          // this step (same wind-blend shape as step 3's whip handover).
+          blend = prior ? E(p / .16) : 1,
+          op = prior ? mix(prior.alpha, 1, E(p / .14)) * (1 - U(tail / Math.max(.01, f.life - f.lock))) : a,
+          sweepPath = (u, echo = false) => {
+            const q = waltzSweep(f, p, u, echo);
+            if (!prior || blend >= 1) return q;
+            const s1 = waltzSwingPoint(prior, prior.p, prior.age + age, u);
+            return {
+              x: mix(s1.x, q.x, blend),
+              y: mix(s1.y, q.y, blend)
+            };
+          };
+        ribbon(c, u => sweepPath(u), 10, k, op, age * 8.9 + .7, seed + 29, 88);
+        if (k >= 1) ribbon(c, u => sweepPath(u, true), 6.8, k, op * .46, age * 8.3 + 1.4, seed + 41, 74);
+        petals(c, x + dir * (crest * .78), y - 24, 50 + crest * .15, 42 + k * 4, age, op * .72, 10 + k * 2, seed + 3);
+        glow(c, x + dir * (crest * .55), y - 58, 34 + k * 6, '#fff1f6', op * .13);
       } else {
         const prior = f.prevZ,
           opacity = prior ? mix(prior.alpha, 1, E(p / .14)) * (1 - U(tail / Math.max(.01, f.life - f.lock))) : a,
@@ -2032,6 +2065,7 @@ export function pendyController(g) {
     reset() {
       state.flow = 0;
       state.lastSweep = null;
+      state.lastZ = null;
       state.combo = {};
       state.effects = [];
       state.glideHoverUntil = 0;

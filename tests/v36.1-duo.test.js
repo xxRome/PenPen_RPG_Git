@@ -164,8 +164,8 @@ test('Tempest checks live cone membership, stops on release and repeats at nativ
 })
 test('Flow, Spring, guard and evasion, three-Seal cap and natural decay',()=>{
  const {g,m}=arena(5)
- fire(g,3);finish(g);assert.equal(buffValue(g.s,'speed'),25)
- fire(g,4);finish(g);close(g.kit.evade,.11);assert.equal(buffValue(g.s,'guard'),56)
+ fire(g,3);finish(g);assert.equal(buffValue(g.s,'speed'),35) // Pendy ladder cleanup: A/S follow the tier ladder to VII (was capped 25/56/.11 at Lv50)
+ fire(g,4);finish(g);close(g.kit.evade,.17);assert.equal(buffValue(g.s,'guard'),74)
  for(let i=0;i<5;i++){fire(g,6);finish(g)}
  assert.equal(g.kit.flow,10);assert.equal(m.seals,3)
  const f=fire(g,5);close(f.budget,nativeSpell(g.s,5).power*1.1);finish(g)

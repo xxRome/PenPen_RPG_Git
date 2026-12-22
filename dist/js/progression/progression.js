@@ -363,6 +363,13 @@ function rawNativeSpell(s,slot){
     // (the generic rank ladder caps both at rank 3).
     ...(id===4&&slot===3?{value:4+(tierOf(s.level)-3)}:{}),
     ...(id===4&&slot===4?{value:50+7*(tierOf(s.level)-3)}:{}),
+    // Pendy ladder cleanup: A/S values and durations follow the
+    // tier ladder too — A speed 15/20/25/30/35 pp, S guard 38/47/56/65/74%,
+    // durations 12/14/16/18/20 s at tiers III-VII (the generic rank ladder
+    // caps both at rank 3 / Lv50). S evasion (+5/8/11/14/17 pp) is applied
+    // by the Pendy controller from the same tier rung.
+    ...(id===5&&slot===3?{value:15+5*Math.max(0,tierOf(s.level)-3),duration:Math.round(([0,0,12,14,16,18,20][tierOf(s.level)-1]||12)*(1+bonus)*10)/10,note:'+'+(15+5*Math.max(0,tierOf(s.level)-3))+'% attack speed for '+compact(Math.round(([0,0,12,14,16,18,20][tierOf(s.level)-1]||12)*(1+bonus)*10)/10)+'s. While active, Flow gains are doubled.'}:{}),
+    ...(id===5&&slot===4?{value:38+9*Math.max(0,tierOf(s.level)-3),duration:Math.round(([0,0,12,14,16,18,20][tierOf(s.level)-1]||12)*(1+bonus)*10)/10,note:'Gain '+(38+9*Math.max(0,tierOf(s.level)-3))+'% guard and '+(5+3*Math.max(0,tierOf(s.level)-3))+' percentage points of evasion for '+compact(Math.round(([0,0,12,14,16,18,20][tierOf(s.level)-1]||12)*(1+bonus)*10)/10)+'s.'}:{}),
     // v37.12 (Ah Pen pack §7/§8): A summons Jerome (30s, CD 35); S is the
     // gold empowerment (30s, CD 40). Pack base values, still scaled by
     // the repo's SP duration bonus and CDR like every other buff.
@@ -464,6 +471,11 @@ export function buffValue(s,stat){
       // v38.30 (Pengu pack): live Glacier Heart / Berg Stance values follow
       // the same tier ladders as spell(), not the rank-3 cap.
       if(s.id===6){const penguLive=stat==='power'?PENGU_A_TABLE[tierOf(s.level)]?.pct:stat==='guard'?PENGU_S_TABLE[tierOf(s.level)]?.dr:null;if(penguLive!=null)return penguLive}
+      // Pendy ladder cleanup: live Dance of Spring / Silken Aegis
+      // values follow the tier ladder, matching spell() — A speed
+      // 15-35 pp, S guard 38-74% at tiers III-VII (rank ladder capped both).
+      if(s.id===5&&stat==='speed')return 15+5*Math.max(0,tierOf(s.level)-3)
+      if(s.id===5&&stat==='guard')return 38+9*Math.max(0,tierOf(s.level)-3)
       const r=Math.min(s.id===2?5:3,rank(s,i+3))
       return move.base+move.step*(r-1)
     }

@@ -38,8 +38,8 @@ export const techniques=[
     attack('Sakura Tempest',1,'Hold to channel a widening cone of petals. Each cycle costs MP.'),
     attack('Crimson Embrace',7,'Weave three patterns around one foe. The final bloom consumes Seals and binds for 2.5s.'),
     attack('Thousand Ribbons',2,'Snap ribbons across nearby platforms. Applies Seals and binds for 2s.'),
-    {...buff('Dance of Spring','speed',15,5),note:'Gain 15/20/25 percentage points of attack speed and double Flow gains.'},
-    {...buff('Silken Aegis','guard',38,9),note:'Gain 38/47/56% guard and 5/8/11 percentage points of evasion.'},
+    {...buff('Dance of Spring','speed',15,5),note:'Gain 15/20/25/30/35 percentage points of attack speed (tiers III–VII) and double Flow gains.'},
+    {...buff('Silken Aegis','guard',38,9),note:'Gain 38/47/56/65/74% guard and 5/8/11/14/17 percentage points of evasion (tiers III–VII).'},
     attack('Eternal Sakura',8,'Open the garden, consume Seals and bind nearby enemies for 3s.')
   ],[
     attack('Floe Rush',4,'Send up to four successive wave attacks forward: small, medium, large, tsunami.'),
