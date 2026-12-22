@@ -351,7 +351,7 @@ function rawNativeSpell(s,slot){
     // gold empowerment (30s, CD 40). Pack base values, still scaled by
     // the repo's SP duration bonus and CDR like every other buff.
     ...(id===0&&slot===3?{name:'Kujikuji',duration:Math.round(30*(1+bonus)*10)/10,cooldown:Math.round(35*(1-stats.cdr/100)*100)/100,note:'Summon Jerome for 30s: he follows Ah Pen and smacks enemies with a gaming keyboard (Baygon spray from tier V). While he is here: 25% faster attacks, 15% shorter recovery.'}:{}),
-    ...(id===0&&slot===4?{name:'Sovereign’s Quiver',duration:Math.round(30*(1+bonus)*10)/10,cooldown:Math.round(40*(1-stats.cdr/100)*100)/100,note:'Golden empowerment for 30s: Z, V and X deal 15% more damage with 25% larger bananas, and Z targets one extra enemy.'}:{})}
+    ...(id===0&&slot===4?{name:'bananananana',duration:Math.round(30*(1+bonus)*10)/10,cooldown:Math.round(40*(1-stats.cdr/100)*100)/100,note:'Golden empowerment for 30s: Z, V and X deal 15% more damage with 25% larger bananas, and Z targets one extra enemy.'}:{})}
   }
   const {lines,targets,interval,budget:baseBudget}=hierBudget(id,slot,s.level)
   const budget=baseBudget*(1+bonus),area=slot===5
@@ -375,7 +375,7 @@ function rawNativeSpell(s,slot){
   if(id===0&&slot===0&&r){const t=tierOf(s.level),cols=[4,4,5,6,7,8,9][t-1],power=budget;return {...info,name:'Heavenly Quiver '+ROMAN[t-1],note:'Raise a golden cloud that rains bananas over a wide field. Each dive stuns for 1.2s (0.6s on bosses). 2s cooldown.',lines:cols,targets:[3,3,4,6,6,6,6][t-1],range:900,power,percent:power/cols,weights:Array(cols).fill(1),weightSum:cols,cooldown:2,delay:recovery*.3,tick:0}} // targets keeps the baseline 3->6 growth (the kit cycles dives over up to 6 field targets at every tier)
   // v37.11 (Ah Pen pack §6): B is the Laundry Cyclone — 3 wash ticks over
   // the pull cap for its tier, 4.0s cooldown from cast start.
-  if(id===0&&slot===2&&r){const t=tierOf(s.level);return {...info,name:'Laundry Cyclone '+ROMAN[t-1],note:'Deploy a washing machine that vacuums enemies into the drum, washes them for three ticks and throws them back out. 4s cooldown.',lines:3,targets:[2,3,4,5,6,7,9][t-1],range:[560,590,640,690,740,790,840][t-1],power:budget,percent:budget/3,weights:[1,1,1],weightSum:3,cooldown:4,delay:recovery*.3,tick:0}} // delay/tick stay recovery-derived like X: the real tick times (0.87/1.04/1.21) are kit behaviour, beyond any cast clock
+  if(id===0&&slot===2&&r){const t=tierOf(s.level);return {...info,name:'Washing hehe '+ROMAN[t-1],note:'Deploy a washing machine that vacuums enemies into the drum, washes them for three ticks and throws them back out. 4s cooldown.',lines:3,targets:[2,3,4,5,6,7,9][t-1],range:[560,590,640,690,740,790,840][t-1],power:budget,percent:budget/3,weights:[1,1,1],weightSum:3,cooldown:4,delay:recovery*.3,tick:0}} // delay/tick stay recovery-derived like X: the real tick times (0.87/1.04/1.21) are kit behaviour, beyond any cast clock
   // v37.13 (Ah Pen pack §9): D is the Bedroom Barrage — pack cooldown
   // 30s (the generic area formula gave 40). The v34.2 pair test's slot-5
   // expectations are updated to the deliberate new ratio (x4/3).

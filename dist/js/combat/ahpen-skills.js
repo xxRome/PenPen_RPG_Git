@@ -18,7 +18,7 @@ const clamp = (n, a, b) => Math.max(a, Math.min(b, n)),
   phase = (u, a, b) => clamp((u - a) / (b - a), 0, 1);
 const keys = ['z', 'x', 'v', 'b', 'a', 's', 'd', 'c'],
   unlocks = [1, 10, 20, 20, 20, 30, 60, 10],
-  names = ['Golden Fang', 'Heavenly Quiver', 'Solar Piercer', 'Laundry Cyclone', 'Kujikuji', 'Sovereign’s Quiver', 'Banana Kuji Kuji', 'Gale Recoil'];
+  names = ['Golden Fang', 'Heavenly Quiver', 'Banana PewPew', 'Washing hehe', 'Kujikuji', 'bananananana', 'Banana Kuji Kuji', 'Gale Recoil'];
 const stages = ['Swift Fang', 'Twin Fang', 'Crescent Volley', 'Sovereign Fang'];
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 /* v36.10: no kit body override — Ah Pen renders from the canonical
@@ -90,6 +90,22 @@ for (const [n, u] of Object.entries({
   'human-walk': new URL('../../assets/skills/ahpen/human-walk.webp', import.meta.url).href,
   'human-smack': new URL('../../assets/skills/ahpen/human-smack.webp', import.meta.url).href,
   'human-spray': new URL('../../assets/skills/ahpen/human-spray.webp', import.meta.url).href,
+  'girl-idle': new URL('../../assets/skills/ahpen/girl-idle.webp', import.meta.url).href,
+  'girl-walk': new URL('../../assets/skills/ahpen/girl-walk.webp', import.meta.url).href,
+  'girl-smack': new URL('../../assets/skills/ahpen/girl-smack.webp', import.meta.url).href,
+  'girl-throw': new URL('../../assets/skills/ahpen/girl-throw.webp', import.meta.url).href,
+  'sum-iphone': new URL('../../assets/skills/ahpen/sum-iphone.webp', import.meta.url).href,
+  'sum-thinkpad': new URL('../../assets/skills/ahpen/sum-thinkpad.webp', import.meta.url).href,
+  'sum-snaredrum': new URL('../../assets/skills/ahpen/sum-snaredrum.webp', import.meta.url).href,
+  'sum-drumset': new URL('../../assets/skills/ahpen/sum-drumset.webp', import.meta.url).href,
+  'sum-cymbal': new URL('../../assets/skills/ahpen/sum-cymbal.webp', import.meta.url).href,
+  'sum-snare': new URL('../../assets/skills/ahpen/sum-snare.webp', import.meta.url).href,
+  'sum-hihat': new URL('../../assets/skills/ahpen/sum-hihat.webp', import.meta.url).href,
+  'aid-bigplaster': new URL('../../assets/skills/ahpen/aid-bigplaster.webp', import.meta.url).href,
+  'aid-bigbandage': new URL('../../assets/skills/ahpen/aid-bigbandage.webp', import.meta.url).href,
+  'aid-bigsyringe': new URL('../../assets/skills/ahpen/aid-bigsyringe.webp', import.meta.url).href,
+  'aid-monitor': new URL('../../assets/skills/ahpen/aid-monitor.webp', import.meta.url).href,
+  'aid-bed': new URL('../../assets/skills/ahpen/aid-bed.webp', import.meta.url).href,
   keycap1: new URL('../../assets/skills/ahpen/keycap1.webp', import.meta.url).href,
   keycap2: new URL('../../assets/skills/ahpen/keycap2.webp', import.meta.url).href,
   keycap3: new URL('../../assets/skills/ahpen/keycap3.webp', import.meta.url).href,
@@ -235,7 +251,10 @@ export function ahpenController(g) {
   // active (state set by showBow at cast time) — never idle/walk/C/A/S/B/D.
   let bowState = null,
     portalState = null; // Z tier VII: the single portal at the bow's middle
-  let summon = null; // Pack §7: the Kujikuji (Jerome) summon state
+  let summon = null; // Pack §7: the Kujikuji followers — Xxrome (behind)
+  let girl = null; // the girl (front anchor, rounds 35-41)
+  let thrown = []; // thrown items + drumset debris (rounds 39-41)
+  let penBubble = null; // Ah Pen's own 'kuji??' bubble while A is active
   let scorches = []; // Pack §9: D finale scorch decals (kit-level pool, cap 24, 6s life, crumble ending)
   let winds = [], // v37.36: C Gale Recoil wind streaks (preview S.winds: life .8, len 70)
     dustDecals = []; // v37.36: fx-decal dust decals from X ground strikes (cap 24, 6s life)
@@ -2983,42 +3002,39 @@ export function ahpenController(g) {
       }
     }
   }
-  /* ---- A Kujikuji (pack §7): the Jerome summon. Locked chibi model at
-     exactly 2.0x Ah Pen's drawn height (~72.3px -> 145px). He follows at
-     a 78px anchor, lunge-smacks with his keyboard (5 RGB keycaps per
-     connecting smack) and, from tier V, sprays Baygon. Despawn is a
-     physical jog off-screen — no fades anywhere. ---- */
+  /* ---- A Kujikuji (pack §7, rounds 35-41): TWO followers. Xxrome
+     (locked chibi model, exactly 2.0x Ah Pen's drawn height) holds the
+     -78px behind anchor; the girl (0.90x his height, GIRL_W draw-time
+     width factor) holds the +78px FRONT anchor. ANCHOR DISCIPLINE: no
+     lunge, no chase — melee fires only at contact reach (~125px + the
+     mob's near-half-width allowance); the ~138-250px band is a dead
+     zone by design. Both followers carry melee + ranged at every tier:
+     honest ballistic throws (swept first contact, else the ground-
+     impact hit; one hit per item; no homing), and at tier V Xxrome's
+     ranged slot IS the Baygon spray. Preview powers translate at full
+     strength (power N = N% of the Z spell power, Jerome's directive). ---- */
   const JEROME_H = 145;
+  const GIRL_H = 130.5, GIRL_W = .748;
   const BUBBLE_LINES = ["Don't bully Ah Pen", 'kuji kuji kuruji', 'Ahpen Penah Penman Pendy Pengu\nPengy Kujipen Pinkypen Scoopen'];
+  const GIRL_LINES = ['kuji kuji', 'Shakebubu bing bong bing bong', 'Ah Pen! Pen Ah!'];
+  const XX_THROW = {2: {spr: 'sum-iphone', power: 25, cd: 1.6, w: 28, vr: 9}, 3: {spr: 'sum-thinkpad', power: 40, cd: 2.0, w: 100, vr: 5}, 5: {spr: 'sum-snaredrum', power: 70, cd: 2.2, w: 72, vr: 4}, 6: {spr: 'sum-drumset', power: 100, cd: 2.5, w: 140, vr: 1.5, crash: true}};
+  const GIRL_THROW = {2: {spr: 'aid-bigplaster', power: 25, cd: 1.6, w: 84, vr: 6}, 3: {spr: 'aid-bigbandage', power: 30, cd: 1.7, w: 72, vr: 6}, 4: {spr: 'aid-bigsyringe', power: 40, cd: 1.8, w: 88, vr: 6}, 5: {spr: 'aid-monitor', power: 55, cd: 2.0, w: 52, vr: .6, tip: .7}, 6: {spr: 'aid-bed', power: 70, cd: 2.2, w: 124, vr: 1.2, tip: .85, thud: true}};
+  function mkFollower(kind, x) {
+    return {kind, x, groundY: p.y, dir: p.dir, pose: 'idle', state: 'follow', stateT: 0, target: null, struck: false, released: false, nextSmack: 0, nextRanged: 0, nextSpray: 0, sprayToken: null, sprayTicks: 0, mistAcc: 0, parts: [], bubbleAt: t + (kind === 'girl' ? 1.6 : 1), bubble: null, lineIdx: 0, leaving: false};
+  }
   function spawnSummon() {
-    summon = {
-      x: p.x - p.dir * 110,
-      groundY: p.y,
-      dir: p.dir,
-      pose: 'idle',
-      state: 'follow',
-      stateT: 0,
-      target: null,
-      nextSmack: 0,
-      nextSpray: 0,
-      sprayToken: null,
-      sprayTicks: 0,
-      parts: [],
-      mistAcc: 0,
-      bubbleAt: t + 1,
-      bubble: null,
-      lineIdx: 0,
-      leaving: false
-    };
+    summon = mkFollower('xx', p.x - p.dir * 110); // walks in to the -78 anchor
+    girl = mkFollower('girl', p.x + p.dir * 150); // settles to the +78 front anchor
+    penBubble = {at: t + 1.2, bubble: null};
   }
   function summonStrike(m, mult, token) {
     g.strike(m, nativeSpell(S, 6).power * mult, 0, g.multiplier, false, {...g.attackStats}, token);
   }
-  // Round 32: the keyboard smack lands as 2 stacked lines (half now,
-  // the remainder at +0.055s) — total unchanged. Baygon ticks keep the
-  // single-line summonStrike (DoT ticks stay 1 line).
-  function smackHit(m, token) {
-    const total = nativeSpell(S, 6).power * .40,
+  // Every summon hit except Baygon ticks lands as 2 stacked lines (half
+  // now, the remainder at +0.055s) — totals are the full translated
+  // power, split, never multiplied (round 32).
+  function summonHit(m, mult, token) {
+    const total = nativeSpell(S, 6).power * mult,
       stats = {...g.attackStats};
     g.strike(m, total / 2, 0, g.multiplier, false, stats, token);
     schedule(.055, () => g.strike(m, total - total / 2, 0, g.multiplier, false, stats, token));
@@ -3036,18 +3052,7 @@ export function ahpenController(g) {
     const r = rng(++serial);
     for (let k = 0; k < 5; k++) {
       if (j.parts.length >= 40) break;
-      j.parts.push({
-        kind: 'cap',
-        x: m.x + (r() - .5) * 22,
-        y: center(m).y + (r() - .5) * 12,
-        vx: (r() - .5) * 190,
-        vy: -(120 + r() * 170),
-        rot: r() * 6,
-        vr: (r() - .5) * 12,
-        spr: 1 + Math.floor(r() * 3),
-        age: 0,
-        state: 'fly'
-      });
+      j.parts.push({kind: 'cap', x: m.x + (r() - .5) * 22, y: center(m).y + (r() - .5) * 12, vx: (r() - .5) * 190, vy: -(120 + r() * 170), rot: r() * 6, vr: (r() - .5) * 12, spr: 1 + Math.floor(r() * 3), age: 0, state: 'fly'});
     }
   }
   function spawnMist(j) {
@@ -3058,12 +3063,101 @@ export function ahpenController(g) {
     if (j.parts.length >= 60) return;
     j.parts.push({kind: 'mist', x: c.x, y: c.y + (r() - .5) * 14, vx: c.dir * Math.cos(a) * sp, vy: Math.sin(a) * sp, age: 0, life: .45 + r() * .3, size: 24 + r() * 22});
   }
-  function updateSummon(dt) {
-    const j = summon;
-    if (!j) return;
-    if (!wind() && !j.leaving) j.leaving = true;
-    // Parts tick in every state (keycaps settle even as he jogs off).
-    for (const pt of j.parts) {
+  function releaseItem(f) {
+    const spec = (f.kind === 'girl' ? GIRL_THROW : XX_THROW)[tier()];
+    if (!spec) return;
+    const im = SPR[spec.spr],
+      h = sprReady(im) ? spec.w * im.naturalHeight / im.naturalWidth : spec.w,
+      H = f.kind === 'girl' ? GIRL_H : JEROME_H,
+      sx = f.x + f.dir * 20,
+      sy = f.groundY - H * .62,
+      m = alive(f.target) ? f.target : null,
+      txp = m ? m.x : f.x + f.dir * 330,
+      typ = m ? m.y : f.groundY,
+      dx = txp - sx,
+      T = clamp(Math.abs(dx) / 560, .42, .8) * (spec.crash || spec.tip ? 1.15 : 1),
+      G = 1500;
+    thrown.push({spr: spec.spr, w: spec.w, h, x: sx, y: sy, vx: dx / T, vy: (typ - sy - .5 * G * T * T) / T, rot: 0, vr: spec.vr * (f.dir > 0 ? 1 : -1), power: spec.power, token: g.beginDamageCast(), gy: typ, phase: 'fly', hitDone: false, bounced: false, age: 0, restFor: spec.tip ?? .6, tip: spec.tip ?? 0, crash: !!spec.crash, thud: !!spec.thud, tipDir: 1});
+    f.nextRanged = t + spec.cd;
+  }
+  function landItem(it) {
+    if (it.crash) { // the drumset breaks apart: dust + 3 loose pieces, no hits
+      burstPlate(it.x, it.gy-8, true);
+      const r = rng(++serial);
+      for (const [spr, w, vx] of [['sum-cymbal', 46, 190], ['sum-snare', 48, -70], ['sum-hihat', 40, 90]]) {
+        const im = SPR[spr];
+        thrown.push({spr, w, h: sprReady(im) ? w * im.naturalHeight / im.naturalWidth : w, x: it.x + (r() - .5) * 30, y: it.gy - 16, vx: vx * (r() > .5 ? 1 : -1), vy: -(140 + r() * 130), rot: r() * 3, vr: (r() - .5) * 10, power: 0, token: null, gy: it.gy, phase: 'debris', hitDone: true, bounced: false, age: 0, restFor: 0, tip: 0, crash: false, thud: false, tipDir: 1});
+      }
+      it.phase = 'gone';
+      return;
+    }
+    if (it.thud) burstPlate(it.x, it.gy-6, true);
+    if (it.tip) { it.phase = 'rest'; it.age = 0; it.vx *= .25; return; }
+    if (!it.bounced && Math.abs(it.vy) > 260) { it.bounced = true; it.vy = -it.vy * .35; it.vx *= .55; return; }
+    it.phase = 'rest';
+    it.age = 0;
+  }
+  function updateThrown(dt) {
+    for (const it of thrown) {
+      if (it.phase === 'fly' || it.phase === 'debris') {
+        it.vy += (it.phase === 'debris' ? 1250 : 1500) * dt;
+        it.x += it.vx * dt;
+        it.y += it.vy * dt;
+        it.rot += it.vr * dt;
+        if (it.phase === 'fly' && !it.hitDone) {
+          for (const m of mobs) {
+            if (m.hidden) continue;
+            const c = center(m);
+            if (Math.hypot(m.x - it.x, c.y - it.y) <= m.w * .55 + Math.min(it.w, it.h) * .5) {
+              it.hitDone = true;
+              summonHit(m, it.power / 100, it.token);
+              burstPlate(it.x, it.y, false);
+              it.vx = 0;
+              it.vy = Math.max(it.vy, 60); // momentum killed: the item drops
+              break;
+            }
+          }
+        }
+        if (it.y + it.h / 2 >= it.gy) {
+          it.y = it.gy - it.h / 2;
+          if (it.phase === 'debris') {
+            if (!it.bounced && Math.abs(it.vy) > 70) { it.bounced = true; it.vy = -it.vy * .42; it.vx *= .6; }
+            else { it.phase = 'rest'; it.age = 0; }
+          } else {
+            if (!it.hitDone) { // ground-impact hit: the ground-row mob in the landing band
+              it.hitDone = true;
+              let bm = null, bd = 1e9;
+              for (const m of mobs) {
+                if (m.hidden || Math.abs(m.y - it.gy) > 100) continue;
+                const d = Math.abs(m.x - it.x);
+                if (d <= it.w / 2 + m.w / 2 && d < bd) { bd = d; bm = m; }
+              }
+              if (bm) { summonHit(bm, it.power / 100, it.token); burstPlate(it.x, it.gy-6, false); }
+            }
+            landItem(it);
+          }
+        }
+      } else if (it.phase === 'rest') {
+        it.age += dt;
+        if (it.tip) { it.x += it.vx * dt; it.vx *= Math.max(0, 1 - dt * 6); } // the bed slides to a stop
+        else it.rot += (Math.round(it.rot / (Math.PI * 2)) * Math.PI * 2 - it.rot) * Math.min(1, dt * 10); // spin settles to the nearest full turn
+        if (it.age >= (it.tip ? it.restFor : .6)) {
+          if (it.tip) { it.phase = 'tip'; it.age = 0; it.tipDir = it.vx >= 0 ? 1 : -1; if (!it.tipDir) it.tipDir = 1; }
+          else it.phase = 'gone';
+        }
+      } else if (it.phase === 'tip') {
+        it.age += dt;
+        it.rot = it.tipDir * (Math.PI / 2) * (1 - Math.pow(1 - Math.min(1, it.age / .3), 2));
+        if (it.age >= .36) it.phase = 'gone';
+      }
+    }
+    thrown = thrown.filter(it => it.phase !== 'gone');
+  }
+  function followerHitY(f) { return f.groundY - 40; }
+  function updateFollower(f, dt) {
+    if (!f) return false;
+    if (!wind() && !f.leaving) f.leaving = true;
+    for (const pt of f.parts) {
       if (pt.kind === 'mist') {
         pt.age += dt;
         pt.x += pt.vx * dt;
@@ -3074,8 +3168,8 @@ export function ahpenController(g) {
         pt.x += pt.vx * dt;
         pt.y += pt.vy * dt;
         pt.rot += pt.vr * dt;
-        if (pt.vy > 0 && pt.y >= j.groundY - 4) {
-          pt.y = j.groundY - 4;
+        if (pt.vy > 0 && pt.y >= f.groundY - 4) {
+          pt.y = f.groundY - 4;
           if (Math.abs(pt.vy) > 70) { pt.vy = -pt.vy * .42; pt.vx *= .6; } else { pt.state = 'rest'; pt.age = 0; }
         }
       } else if (pt.state === 'rest') {
@@ -3083,93 +3177,157 @@ export function ahpenController(g) {
         if (pt.age > .55) { pt.state = 'pop'; pt.age = 0; }
       } else if (pt.state === 'pop') pt.age += dt;
     }
-    j.parts = j.parts.filter(pt => pt.kind === 'mist' ? pt.age < pt.life : pt.state !== 'pop' || pt.age < .09);
-    if (j.leaving) {
-      j.dir = j.x < p.x ? -1 : j.x > p.x ? 1 : -p.dir;
-      j.x += j.dir * 430 * dt;
-      j.pose = 'walk';
-      if (Math.abs(j.x - p.x) > 950) summon = null;
-      return;
+    f.parts = f.parts.filter(pt => pt.kind === 'mist' ? pt.age < pt.life : pt.state !== 'pop' || pt.age < .09);
+    if (f.leaving) {
+      f.dir = f.x < p.x ? -1 : f.x > p.x ? 1 : -p.dir;
+      f.x += f.dir * 430 * dt;
+      f.pose = 'walk';
+      f.stateT += dt;
+      return Math.abs(f.x - p.x) <= 950;
     }
-    if (p.grounded) j.groundY = p.y;
-    const anchorX = p.x - p.dir * 78;
+    if (p.grounded) f.groundY = p.y;
+    const anchorX = f.kind === 'girl' ? p.x + p.dir * 78 : p.x - p.dir * 78;
     let moving = false;
-    if (j.state === 'follow') {
-      const gap = anchorX - j.x;
-      if (Math.abs(gap) > 900) j.x = p.x - p.dir * 760; // re-enter from off-view, never pops in mid-screen
-      else if (Math.abs(gap) > 4) {
+    if (f.state === 'follow') {
+      const gap = anchorX - f.x;
+      if (Math.abs(gap) > 900) f.x = p.x + (f.kind === 'girl' ? p.dir : -p.dir) * 760; // re-enter from off-view on the anchor side
+      else if (Math.abs(gap) > 2) {
         const sp = Math.abs(gap) > 230 ? 430 : 265;
-        j.x += Math.sign(gap) * Math.min(Math.abs(gap), sp * dt);
-        j.dir = Math.sign(gap);
+        f.x += Math.sign(gap) * Math.min(Math.abs(gap), sp * dt);
+        f.dir = Math.sign(gap);
         moving = true;
-      } else j.dir = p.dir;
-      let best = null,
-        bd = 250; // engagement radius (pack: connects at 240, not at 260)
+      } else f.dir = p.dir;
+      // Decision order: contact smack -> band action (250-480) -> nothing.
+      let best = null, bd = 1e9;
       for (const m of mobs) {
-        const d = Math.hypot(m.x - j.x, center(m).y - (j.groundY - 40));
-        if (d < bd) { bd = d; best = m; }
+        if (m.hidden) continue;
+        const d = Math.hypot(m.x - f.x, center(m).y - followerHitY(f));
+        if (d <= 125 + m.w * .25 && d < bd) { bd = d; best = m; }
       }
-      if (best && t >= j.nextSmack) {
-        j.target = best;
-        j.state = 'lunge';
-        j.stateT = 0;
-      } else if (tier() >= 4 && t >= j.nextSpray) {
-        const cand = mobs.find(m => {
-          const rel = (m.x - j.x) * p.dir;
-          return rel > 50 && rel < 510 && Math.abs(m.y - j.groundY) <= 170;
-        });
-        if (cand) {
-          j.dir = p.dir;
-          j.state = 'spray';
-          j.stateT = 0;
-          j.sprayTicks = 0;
-          j.sprayToken = g.beginDamageCast();
-        }
-      }
-    } else if (j.state === 'lunge') {
-      const m = j.target;
-      if (!alive(m) || j.stateT > .45) { // target gone or fled: abort, no swing
-        j.state = 'follow';
-        j.target = null;
+      if (best && t >= f.nextSmack) {
+        f.target = best;
+        f.state = 'swing';
+        f.stateT = 0;
+        f.struck = false;
+        f.dir = Math.sign(best.x - f.x) || f.dir;
       } else {
-        j.dir = Math.sign(m.x - j.x) || j.dir;
-        const gap = Math.abs(m.x - j.x);
-        if (gap <= 92) { // planted in contact reach (125): the swing connects
-          j.state = 'swing';
-          j.stateT = 0;
-          smackHit(m, g.beginDamageCast());
-          smackKeycaps(j, m);
-          displaceMob(m, m.x + j.dir * 12); // small knockback (real displacement via the territory-safe helper)
-          j.nextSmack = t + .8;
-        } else {
-          j.x += j.dir * Math.min(gap - 90, 1100 * dt);
-          moving = true;
+        const sprayTier = f.kind === 'xx' && tier() === 4,
+          ready = sprayTier ? t >= f.nextSpray : t >= f.nextRanged;
+        if (ready) {
+          let bb = null, bbd = 1e9;
+          for (const m of mobs) {
+            if (m.hidden) continue;
+            const d = Math.hypot(m.x - f.x, center(m).y - followerHitY(f));
+            if (d >= 250 && d <= 480 && d < bbd) { bbd = d; bb = m; }
+          }
+          if (bb) {
+            f.target = bb;
+            f.stateT = 0;
+            f.dir = Math.sign(bb.x - f.x) || f.dir;
+            if (sprayTier) {
+              f.state = 'spray';
+              f.sprayTicks = 0;
+              f.sprayToken = g.beginDamageCast();
+            } else {
+              f.state = 'throw';
+              f.released = false;
+            }
+          }
         }
       }
-    } else if (j.state === 'swing') {
-      if (j.stateT >= .38) { j.state = 'follow'; j.target = null; }
-    } else if (j.state === 'spray') {
-      while (j.sprayTicks < 3 && j.stateT >= j.sprayTicks * .2) { // ticks at 0 / .2 / .4 of the 0.6s spray
-        j.sprayTicks++;
-        for (const m of mobs) if (inSpray(j, m)) {
-          summonStrike(m, .12, j.sprayToken);
+    } else if (f.state === 'swing') {
+      const dur = f.kind === 'girl' ? .34 : .38,
+        strikeAt = f.kind === 'girl' ? .17 : .18;
+      if (!f.struck && f.stateT >= strikeAt) {
+        f.struck = true;
+        f.nextSmack = t + (f.kind === 'girl' ? .9 : .8);
+        const m = f.target;
+        if (alive(m) && Math.hypot(m.x - f.x, center(m).y - followerHitY(f)) <= 125 + m.w * .25 + 14) {
+          if (f.kind === 'girl') summonHit(m, .30, g.beginDamageCast());
+          else {
+            summonHit(m, .40, g.beginDamageCast());
+            smackKeycaps(f, m);
+            displaceMob(m, m.x + f.dir * 12); // small knockback
+          }
+        }
+      }
+      if (f.stateT >= dur) { f.state = 'follow'; f.target = null; }
+    } else if (f.state === 'throw') {
+      const dur = f.kind === 'girl' ? .34 : .38,
+        relAt = f.kind === 'girl' ? .17 : .18;
+      if (!f.released && f.stateT >= relAt) { f.released = true; releaseItem(f); }
+      if (f.stateT >= dur) { f.state = 'follow'; f.target = null; }
+    } else if (f.state === 'spray') {
+      while (f.sprayTicks < 3 && f.stateT >= f.sprayTicks * .2) { // ticks at 0 / .2 / .4 of the 0.6s spray
+        f.sprayTicks++;
+        for (const m of mobs) if (inSpray(f, m)) {
+          summonStrike(m, .12, f.sprayToken);
           m.slowUntil = Math.max(m.slowUntil || 0, t + 1.2);
           m.hit = .14; // twitch flinch
         }
       }
-      j.mistAcc += dt * 46;
-      while (j.mistAcc >= 1) { j.mistAcc -= 1; spawnMist(j); }
-      if (j.stateT >= .6) { j.state = 'follow'; j.nextSpray = t + 2.5; }
+      f.mistAcc += dt * 46;
+      while (f.mistAcc >= 1) { f.mistAcc -= 1; spawnMist(f); }
+      if (f.stateT >= .6) { f.state = 'follow'; f.nextSpray = t + 2.5; }
     }
-    j.stateT += dt;
-    j.pose = j.state === 'swing' ? 'smack' : j.state === 'spray' ? 'spray' : moving ? 'walk' : 'idle';
-    if (!j.bubble && t >= j.bubbleAt) j.bubble = {idx: j.lineIdx++ % 3, until: t + 4.8};
-    if (j.bubble && t >= j.bubble.until) { j.bubble = null; j.bubbleAt = t + 1.5 + rng(++serial)() * 1.5; }
+    f.stateT += dt;
+    f.pose = f.state === 'swing' || f.state === 'throw' && f.kind === 'xx' ? 'smack' : f.state === 'throw' ? 'throw' : f.state === 'spray' ? 'spray' : moving ? 'walk' : 'idle';
+    const lines = f.kind === 'girl' ? GIRL_LINES : BUBBLE_LINES;
+    if (!f.bubble && t >= f.bubbleAt) f.bubble = {idx: f.lineIdx++ % lines.length, until: t + 4.8};
+    if (f.bubble && t >= f.bubble.until) { f.bubble = null; f.bubbleAt = t + 1.5 + rng(++serial)() * 1.5; }
+    return true;
   }
-  function drawSummon() {
-    const j = summon;
-    if (!j) return;
-    for (const pt of j.parts) {
+  function updateSummon(dt) {
+    if (summon && !updateFollower(summon, dt)) summon = null;
+    if (girl && !updateFollower(girl, dt)) girl = null;
+    updateThrown(dt);
+    if (!summon) penBubble = null; // Ah Pen's bubble pops with the despawn
+    else if (penBubble) {
+      if (!penBubble.bubble && t >= penBubble.at) penBubble.bubble = {until: t + 4.8};
+      if (penBubble.bubble && t >= penBubble.bubble.until) { penBubble.bubble = null; penBubble.at = t + 1.5 + rng(++serial)() * 1.5; }
+    }
+  }
+  function drawBubble(x, groundY, H, lines, b) {
+    const remain = b.until - t,
+      scale = remain < .12 ? Math.max(0, remain / .12) : 1; // exits by shrink-pop
+    if (scale <= 0) return;
+    ctx.save();
+    ctx.font = '600 12px system-ui, sans-serif';
+    const bw = Math.max(...lines.map(l => ctx.measureText(l).width)) + 18,
+      bh = lines.length * 15 + 13,
+      headY = groundY - H;
+    let bx = clamp(x - bw / 2, view.left + 6, view.left + view.width - bw - 6);
+    const by = headY - bh - 12;
+    ctx.translate(bx + bw / 2, by + bh);
+    ctx.scale(scale, scale);
+    ctx.translate(-bw / 2, -bh);
+    ctx.beginPath();
+    ctx.moveTo(8, 0);
+    ctx.arcTo(bw, 0, bw, bh, 8);
+    ctx.arcTo(bw, bh, 0, bh, 8);
+    ctx.arcTo(0, bh, 0, 0, 8);
+    ctx.arcTo(0, 0, bw, 0, 8);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(30,35,50,.45)';
+    ctx.stroke();
+    const tailX = clamp(x - bx, 14, bw - 14);
+    ctx.beginPath();
+    ctx.moveTo(tailX - 5, bh - 1);
+    ctx.lineTo(tailX + 5, bh - 1);
+    ctx.lineTo(clamp(x - bx, 6, bw - 6), bh + 10);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    ctx.fill();
+    ctx.fillStyle = '#23283b';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    lines.forEach((l, i) => ctx.fillText(l, bw / 2, 13 + i * 15));
+    ctx.restore();
+  }
+  function drawFollower(f) {
+    for (const pt of f.parts) {
       if (pt.kind === 'mist') {
         if (!sprReady(SPR['fx-mist'])) continue;
         const s = pt.size * (.7 + pt.age * .8);
@@ -3189,57 +3347,34 @@ export function ahpenController(g) {
         ctx.restore();
       }
     }
-    const pose = SPR['human-' + j.pose];
+    const pose = SPR[(f.kind === 'girl' ? 'girl-' : 'human-') + f.pose];
     if (sprReady(pose)) {
-      const w = JEROME_H * pose.naturalWidth / pose.naturalHeight;
+      const H = f.kind === 'girl' ? GIRL_H : JEROME_H,
+        w = H * pose.naturalWidth / pose.naturalHeight * (f.kind === 'girl' ? GIRL_W : 1);
       ctx.save();
-      ctx.translate(j.x, j.groundY);
-      ctx.scale(j.dir, 1);
-      ctx.drawImage(pose, -w / 2, -JEROME_H, w, JEROME_H);
+      ctx.translate(f.x, f.groundY);
+      ctx.scale(f.dir, 1);
+      ctx.drawImage(pose, -w / 2, -H, w, H);
       ctx.restore();
     }
-    if (j.bubble) drawBubble(j);
+    if (f.bubble) {
+      const lines = (f.kind === 'girl' ? GIRL_LINES : BUBBLE_LINES)[f.bubble.idx].split('\n');
+      drawBubble(f.x, f.groundY, f.kind === 'girl' ? GIRL_H : JEROME_H, lines, f.bubble);
+    }
   }
-  function drawBubble(j) {
-    const b = j.bubble,
-      lines = BUBBLE_LINES[b.idx].split('\n'),
-      remain = b.until - t,
-      scale = remain < .12 ? Math.max(0, remain / .12) : 1; // exits by shrink-pop
-    if (scale <= 0) return;
-    ctx.save();
-    ctx.font = '600 12px system-ui, sans-serif';
-    const bw = Math.max(...lines.map(l => ctx.measureText(l).width)) + 18,
-      bh = lines.length * 15 + 13,
-      headY = j.groundY - JEROME_H;
-    let bx = clamp(j.x - bw / 2, view.left + 6, view.left + view.width - bw - 6);
-    const by = headY - bh - 12;
-    ctx.translate(bx + bw / 2, by + bh);
-    ctx.scale(scale, scale);
-    ctx.translate(-bw / 2, -bh);
-    ctx.beginPath();
-    ctx.moveTo(8, 0);
-    ctx.arcTo(bw, 0, bw, bh, 8);
-    ctx.arcTo(bw, bh, 0, bh, 8);
-    ctx.arcTo(0, bh, 0, 0, 8);
-    ctx.arcTo(0, 0, bw, 0, 8);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(255,255,255,.95)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(30,35,50,.45)';
-    ctx.stroke();
-    const tailX = clamp(j.x - bx, 14, bw - 14);
-    ctx.beginPath();
-    ctx.moveTo(tailX - 5, bh - 1);
-    ctx.lineTo(tailX + 5, bh - 1);
-    ctx.lineTo(clamp(j.x - bx, 6, bw - 6), bh + 10);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(255,255,255,.95)';
-    ctx.fill();
-    ctx.fillStyle = '#23283b';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    lines.forEach((l, i) => ctx.fillText(l, bw / 2, 13 + i * 15));
-    ctx.restore();
+  function drawSummon() {
+    if (summon) drawFollower(summon);
+    if (girl) drawFollower(girl);
+    for (const it of thrown) {
+      const im = SPR[it.spr];
+      if (!sprReady(im)) continue;
+      ctx.save();
+      ctx.translate(it.x, it.y);
+      ctx.rotate(it.rot);
+      ctx.drawImage(im, -it.w / 2, -it.h / 2, it.w, it.h);
+      ctx.restore();
+    }
+    if (penBubble && penBubble.bubble) drawBubble(p.x, p.y, 72.3, ['kuji??'], penBubble.bubble);
   }
   /* ---- B Laundry Cyclone (pack §6): scripted mob movement. Captives
      are driven by the skill (pull arc -> hidden in the drum -> eject
@@ -3712,6 +3847,18 @@ export function ahpenController(g) {
     get winds() {
       return winds;
     },
+    get summon() {
+      return summon;
+    },
+    get girl() {
+      return girl;
+    },
+    get thrown() {
+      return thrown;
+    },
+    get penBubble() {
+      return penBubble;
+    },
     get dustDecals() {
       return dustDecals;
     },
@@ -3740,6 +3887,9 @@ export function ahpenController(g) {
       lock=combo=comboUntil=comboRecoveryEnd=0;cd.fill(0);fx = [];
       bowState=portalState=null;
       summon=null;
+      girl=null;
+      thrown=[];
+      penBubble=null;
       scorches=[];
       winds=[];
       dustDecals=[];

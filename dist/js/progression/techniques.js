@@ -6,9 +6,9 @@ function buff(name,stat,base,step){return {name,stat,base,step}}
 export const techniques=[
   [
     attack('Heavenly Quiver',1,'Raise a golden cloud that rains stunning bananas over a wide field.',{rain:true,stun:1.2}),
-    attack('Solar Piercer',4,'Hold to stream golden bananas. Prioritises bosses.',{boss:1.25,channel:true}), // boss:1.25 is the budget solver's ST-pair tuning weight; the kit itself applies no boss damage bonus (pack §5)
-    attack('Laundry Cyclone',0,'Deploy a washing machine that vacuums enemies into the drum, washes them for three ticks and throws them back out.',{}),
-    buff('Kujikuji','speed',55,15),buff('Sovereign’s Quiver','guard',32,7),
+    attack('Banana PewPew',4,'Hold to stream golden bananas. Prioritises bosses.',{boss:1.25,channel:true}), // boss:1.25 is the budget solver's ST-pair tuning weight; the kit itself applies no boss damage bonus (pack §5)
+    attack('Washing hehe',0,'Deploy a washing machine that vacuums enemies into the drum, washes them for three ticks and throws them back out.',{}),
+    buff('Kujikuji','speed',55,15),buff('bananananana','guard',32,7),
     attack('Banana Kuji Kuji',8,'Call a meteor shower of bananas that leaves enemies dazed.',{stun:1.8})
   ],[
     attack('Pink Crossfire',1,'Fire a shotgun, then press again after 400ms for a helicopter strafe. Move freely during the flyby.'),

@@ -25,54 +25,64 @@ const recordStrikes = g => {
 }
 const close = (a, b) => Math.abs(a - b) < Math.max(1, Math.abs(b) * 1e-6)
 
-test('A: CD 35 / duration 30, Jerome lunges and smacks a mob 240px away but ignores one at 270px', () => {
-  // Distances are Jerome-relative: he anchors 78px behind Ah Pen, so a
-  // mob at player-dx D is D + 78 from him. Tier III (Lv20) keeps Baygon
-  // out of both cases.
-  const g = arena(20, 1, [{dx: 162}]) // 240px from Jerome
+test('A: CD 35 / duration 30; anchor discipline — no lunge: a mob 200px from Xxrome draws no smack, contact mobs are smacked from the anchor (Batch 8)', () => {
+  const g = arena(20, 1, [{dx: -278}]) // 200px behind Xxrome's anchor: the dead zone
   const hits = recordStrikes(g)
   g.special(3)
   assert.equal(g.s.boosts[0], 30)
   assert.ok(Math.abs(g.skillCD[3] - 35) < .05, `A cooldown ${g.skillCD[3]}`)
-  step(g, 2.5)
   const basic = nativeSpell(g.s, 6).power
-  // Round 32: the smack lands as 2 stacked lines of basic x0.20 (total
-  // still exactly basic x0.40 — split, never multiplied).
-  assert.ok(hits.filter(h => close(h.amount, basic * .20)).length >= 2, `smack lines (basic x0.20 x2) landed: ${hits.map(h => Math.round(h.amount))}`)
-  assert.ok(!hits.some(h => close(h.amount, basic * .40)), 'no single full-size smack line')
-  const g2 = arena(20, 1, [{dx: 192}]) // 270px from Jerome: outside the 250 engagement
+  step(g, 1) // spawn walk-in first (110px out, spec'd) — the probe is the settled anchor
+  let anchorDrift = 0
+  for (let i = 0; i < 180; i++) {
+    g.step(1 / 120, {})
+    const sm = g.kit.summon
+    if (sm) {
+      assert.notEqual(sm.state, 'swing', 'Xxrome never swings at a dead-zone mob')
+      anchorDrift = Math.max(anchorDrift, Math.abs(sm.x - (g.player.x - 78)))
+    }
+  }
+  assert.ok(anchorDrift <= 3.5, `Xxrome holds his anchor (drift ${anchorDrift.toFixed(1)}px)`)
+  assert.ok(!hits.some(h => close(h.amount, basic * .20)), 'no Xxrome smack lines (basic x0.20) on the dead-zone mob')
+  // Contact probe: a mob 108px from Xxrome and 48px from the girl is
+  // smacked by BOTH from their anchors (2 lines each, totals x0.40/x0.30).
+  const g2 = arena(20, 1, [{dx: 30}])
   const hits2 = recordStrikes(g2)
   g2.special(3)
-  step(g2, 1.6)
-  assert.equal(hits2.length, 0)
+  step(g2, 2)
+  assert.ok(hits2.filter(h => close(h.amount, basic * .20)).length >= 2, 'Xxrome smack: 2 lines of basic x0.20')
+  assert.ok(hits2.filter(h => close(h.amount, basic * .15)).length >= 2, 'girl broom: 2 lines of basic x0.15')
+  assert.ok(!hits2.some(h => close(h.amount, basic * .40)), 'no single full-size smack line (split, never multiplied)')
 })
 
-test('A: Jerome follows Ah Pen and engages a distant mob only after arriving', () => {
+test('A: the followers trail Ah Pen and engage only on arrival', () => {
   const g = arena(150, 1, [{dx: 1000}])
   const hits = recordStrikes(g)
   g.special(3)
   step(g, 1, {}) // still ~1000px away: no engagement yet
   assert.equal(hits.length, 0)
-  step(g, 3.2, {right: true}) // Ah Pen walks right; Jerome follows at his anchor and smacks on arrival
-  assert.ok(hits.length > 0, 'Jerome followed and smacked')
+  step(g, 3.2, {right: true}) // Ah Pen walks right; the pair follows and engages on arrival
+  assert.ok(hits.length > 0, 'the followers followed and engaged')
 })
 
-test('A: Baygon spray from tier V — 3 ticks of x0.12 + slow inside the cone, nothing at tier III', () => {
-  const g = arena(80, 1, [{dx: 400}]) // 478 from Jerome: outside smack range, inside the spray cone
+test('A: Baygon is the tier-V ranged answer — 3 ticks of x0.12 + slow; at tier III the band is answered by throws, never spray', () => {
+  const g = arena(80, 1, [{dx: 400}]) // 478 from Xxrome: inside the 250-480 band
   const hits = recordStrikes(g)
   const m = g.enemies[0]
   g.special(3)
-  step(g, 1)
+  step(g, 1.2)
   const basic = nativeSpell(g.s, 6).power
-  const spray = hits.filter(h => h.m === m)
+  const spray = hits.filter(h => h.m === m && close(h.amount, basic * .12))
   assert.equal(spray.length, 3)
-  assert.ok(spray.every(h => close(h.amount, basic * .12)))
   assert.ok((m.slowUntil || 0) > g.time, 'spray slow applied')
-  const g2 = arena(20, 1, [{dx: 400}]) // tier III: no Baygon yet (and 478 > 250, so no smack either)
+  const g2 = arena(20, 1, [{dx: 400}]) // tier III: iPhone / plaster throws answer the band
   const hits2 = recordStrikes(g2)
+  const basic2 = nativeSpell(g2.s, 6).power
   g2.special(3)
   step(g2, 2)
-  assert.equal(hits2.length, 0)
+  const tight = (a, b) => Math.abs(a - b) < .05 // close()'s 1.0 floor cannot separate x0.12 ticks from x0.125 lines at this level
+  assert.ok(!hits2.some(h => tight(h.amount, basic2 * .12)), 'no spray ticks at tier III')
+  assert.ok(hits2.filter(h => tight(h.amount, basic2 * .125)).length >= 2, 'tier III throws land (2 lines of basic x0.125)')
 })
 
 test('A: washer-hidden mobs are never targeted by Jerome', () => {
