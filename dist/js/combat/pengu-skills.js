@@ -6,8 +6,8 @@ const Image = globalThis.Image ?? class {};
 import { clamp } from '../core/data.js';
 import { displaceMob } from './mob-movement.js';
 import { comboSpec, splitPhases, slots, names, unlocks, count, getTier } from './revised-config.js';
-import { tierOf, tsOf, Z_DUR, zChainAt, Z_LINES, Z_EXTRA_W, Z_PUSH, zCap, REAR, X_DUR, X_CHAIN, xLines, XRANGE_T, XHEAD_W, XCREST_H, XSIGMA, XDAMP, XSPRAY, X_CAP, X_PUSH, X_WINDUP } from './pengu-config.js';
-import { createWater, poke as waterPoke, patchMaxY, SURF_DX } from './pengu-physics.js';
+import { tierOf, tsOf, Z_DUR, zChainAt, Z_LINES, Z_EXTRA_W, Z_PUSH, zCap, REAR, X_DUR, X_CHAIN, xLines, XRANGE_T, XHEAD_W, XCREST_H, XSIGMA, XDAMP, XSPRAY, X_CAP, X_PUSH, X_WINDUP, V_SEQ, V_DUR, V_LINES, VZONE_T, V_STRIKES0, vStage2Scales, V_PUSH, B_DUR, B_LAND, B_RANGE, B_CAP, B_PUSH, B_STUN, B_STUN_EMP, B_SWEEP_V, B_TABLE, bFreezePhase, BFORM } from './pengu-config.js';
+import { createWater, poke as waterPoke, patchMaxY, SURF_DX, hash1 } from './pengu-physics.js';
 // Original iteration 6 atlases and water materials shared between encounters.
 const PI = Math.PI,
   TAU = 2 * PI,
@@ -23,7 +23,7 @@ const PI = Math.PI,
     return n - Math.floor(n);
   },
   rom = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-const stageNames = [['Crushing Slap', 'Riptide Sweep', 'Body Breaker', 'Tidal Breaker'], ['Small Wave', 'Medium Wave', 'Large Wave', 'Tsunami'], ['Crushing Palm', 'Hundred Palms', 'Yokozuna’s Judgment']]; // v38.28: X stage names per the pack (XSTAGES)
+const stageNames = [['Crushing Slap', 'Riptide Sweep', 'Body Breaker', 'Tidal Breaker'], ['Small Wave', 'Medium Wave', 'Large Wave', 'Tsunami'], ['Crushing Palm', 'Hundred Palms', 'Glacial Judgment']]; // v38.28: X stage names per the pack (XSTAGES) // v38.29: V finisher renamed per the pack
 const SCENE_ART = [new URL('../../assets/skills/pengu/scenery/ultimate-lv60.webp', import.meta.url).href, new URL('../../assets/skills/pengu/scenery/ultimate-lv80.webp', import.meta.url).href, new URL('../../assets/skills/pengu/scenery/ultimate-lv100.webp', import.meta.url).href, new URL('../../assets/skills/pengu/scenery/ultimate-lv150.webp', import.meta.url).href].map(src => {
   const i = new Image();
   i.src = src;
@@ -108,12 +108,12 @@ front.src = new URL('../../assets/characters/portraits/pengu-front.webp', import
 // v38.27 (Glacier Brawler pack): pack sprites under assets/skills/pengu/glacier/.
 // The canonical player model (characters/bodies/p6.webp) is never referenced here.
 const GLACIER = {};
-for (const file of ['cone.webp', 'impact.webp', 'smearTex.webp', 'foam.webp', 'wakeTex.webp', 'waterCol.webp', 'dropTex.webp', 'mistTex.webp', 'glintTex.webp', 'shadowSoft.webp', 'snowTrailTex.webp', 'frostrim.webp', 'auroraBand.webp', 'snow.webp']) {
+for (const file of ['cone.webp', 'impact.webp', 'smearTex.webp', 'foam.webp', 'wakeTex.webp', 'waterCol.webp', 'dropTex.webp', 'mistTex.webp', 'glintTex.webp', 'shadowSoft.webp', 'snowTrailTex.webp', 'frostrim.webp', 'auroraBand.webp', 'snow.webp', 'flipper.webp', 'crown.webp', 'ringTex.webp', 'sheet.webp', 'sheet2.webp', 'sheetBand.webp', 'crackLine.webp', 'crackWeb.webp', 'geyser.webp', 'geyserSlush.webp', 'spikes.webp', 'pillarCarved.webp', 'spirePressure.webp', 'ridgeGlacier.webp', 'shardS.webp', 'shardM.webp', 'shardL.webp']) {
   const im = new Image();
   im.src = new URL('../../assets/skills/pengu/glacier/' + file, import.meta.url).href;
   GLACIER[file.replace('.webp', '')] = im;
 }
-const SPR = {cone: [560, 289], impact: [270, 235], smearTex: [256, 59], foam: [540, 109], wakeTex: [768, 192], waterCol: [256, 503], dropTex: [49, 160], mistTex: [84, 83], glintTex: [384, 20], shadowSoft: [256, 128], snowTrailTex: [256, 64], frostrim: [216, 294], auroraBand: [1024, 126], snow: [512, 472]};
+const SPR = {cone: [560, 289], impact: [270, 235], smearTex: [256, 59], foam: [540, 109], wakeTex: [768, 192], waterCol: [256, 503], dropTex: [49, 160], mistTex: [84, 83], glintTex: [384, 20], shadowSoft: [256, 128], snowTrailTex: [256, 64], frostrim: [216, 294], auroraBand: [1024, 126], snow: [512, 472], flipper: [270, 263], crown: [459, 202], ringTex: [576, 236], sheet: [560, 133], sheet2: [560, 133], sheetBand: [560, 72], crackLine: [744, 135], crackWeb: [156, 294], geyser: [186, 348], geyserSlush: [200, 375], spikes: [351, 349], pillarCarved: [200, 515], spirePressure: [165, 470], ridgeGlacier: [344, 138], shardS: [44, 40], shardM: [68, 72], shardL: [98, 108]};
 const blendCanvas = new Map();
 export function penguController(g) {
   const s = g.s,
@@ -428,6 +428,196 @@ export function penguController(g) {
       }
     }
   }
+  // ---- v38.29: Glacier V (Glacial Judgment) — lock-on ST chain ----
+  let vmark = null; // {target, pulse, gy} — the foam water mark on the locked target
+  function disperseVMark() {
+    if (!vmark) return;
+    for (let j = 0; j < 6; j++) water.spawnDrop(vmark.target.x + (rnd(j, 31) - .5) * vmark.target.w, vmark.gy - 14, vmark.gy, (rnd(j, 37) - .5) * 320, -120 - rnd(j, 41) * 160, 1.5 + rnd(j, 43) * 1.4, .34);
+    vmark = null;
+  }
+  function vZoneScan(tier) {
+    const range = VZONE_T[tier], d = player.dir, px = player.x;
+    const lo = d > 0 ? px - REAR : px - range, hi = d > 0 ? px + range : px + REAR;
+    return g.enemies.filter(eligible).filter(m => Math.abs(m.y - player.y) <= 216 && ivHit(m, lo, hi))
+      .sort((a, b) => Number(!!b.boss) - Number(!!a.boss) || Math.abs(a.x - px) - Math.abs(b.x - px) || a.id - b.id)[0] ?? null;
+  }
+  function vLockValid(m, tier) {
+    if (!m || !g.enemies.includes(m) || !eligible(m)) return false;
+    const d = player.dir;
+    const behind = d > 0 ? m.x + m.w / 2 < player.x - REAR : m.x - m.w / 2 > player.x + REAR;
+    return !behind && Math.abs(m.x - player.x) <= VZONE_T[tier] + 100;
+  }
+  function castV(f, spec) {
+    const tier = tierOf(level), ts = tsOf(level), k = spec.baseInterval > 0 ? spec.recovery / spec.baseInterval : 1;
+    const seq = V_SEQ(tier);
+    // NB: the generic combo advance wraps the final stage to 0 and nulls
+    // combo[2].target before castV runs — the locked target survives on
+    // f.group, which the preamble filled with the locked target.
+    let pvStage = seq[f.stage], target = combo[2].target ?? f.group[0] ?? null;
+    if (f.stage === 0 || !vLockValid(target, tier)) {
+      target = vZoneScan(tier);
+      if (target && f.stage !== 0) { // lock lost at a stage boundary: the chain resets and this press is a stage-0 cast
+        pvStage = 0;
+        combo[2].stage = 1 % seq.length;
+        if (f.emp) { momentum = 5; f.emp = false; lastMom = t; } // the Judgment cast never happened — refund the empowerment
+      }
+      if (target) combo[2].target = target;
+    }
+    if (!target) { // no cast (preview rule): refund the generic preamble and say why
+      s.mp += native(2).mp; g.skillCD[1] = 0; player.attack = 0; s.attackCD = 0;
+      fx.splice(fx.indexOf(f), 1);
+      combo[2].stage = 0; combo[2].target = null; combo[2].expires = -1;
+      disperseVMark();
+      cue('Glacial Judgment — no target within lock range.');
+      return true;
+    }
+    Object.assign(f, {kind: 'v', pvStage, tierN: tier, ts, k, dur: V_DUR[pvStage] * k, target, lines: spec.lines, total: spec.power * (f.emp && pvStage === 2 ? 1.2 : 1), momDone: !!(f.emp && pvStage === 2), gy: target.y});
+    f.life = f.dur + .6;
+    s.attackCD = player.attack = f.dur;
+    combo[2].expires = t + f.dur + COMBO_RESET_SECONDS;
+    action = f;
+    vmark = {target, pulse: 0, gy: target.y};
+    const lines = V_LINES(pvStage, tier);
+    const strikeV = (line, share, pushAmt) => {
+      const m = target;
+      // Repo overkill rule (impact() semantics): a line still pays on a
+      // target this cast already landed on, even if it has since died and
+      // been removed; a target removed before any line landed aborts the
+      // stage cleanly (preview rule).
+      const live = g.enemies.includes(m) && eligible(m);
+      if (!live && (m.hp > 0 || !f.cast.landed.has(m))) return;
+      g.strike(m, f.total * share, 0, f.scale, false, f.stats, f.cast);
+      if (!live) return;
+      f.contactAt = t;
+      burst(m.x, m.y - m.w * .45, f.dir, .8 + tier * .07, f.id * 139 + line * 17 + m.id, 14, f);
+      if (pushAmt) push(m, pushAmt, f.dir);
+      if (!f.momDone) { f.momDone = true; gain(1); }
+      if (vmark && vmark.target === m) vmark.pulse = .3;
+    };
+    if (pvStage === 0) {
+      V_STRIKES0.forEach((at, j) => schedule(t + at * k, () => {
+        strikeV(j, 1 / lines, V_PUSH[0]);
+        f.flipFx = {side: j === 0 ? 1 : -1, at: t, scale: 1};
+        for (let n = 0; n < 5; n++) water.spawnDrop(target.x + (rnd(n, f.seed) - .5) * target.w, target.y - 30, target.y, (rnd(n, 3) - .5) * 160, -60 - rnd(n, 5) * 120, 1.5 + rnd(n, 7) * 1.5);
+      }));
+    } else if (pvStage === 1) {
+      for (let j = 0; j < lines; j++) schedule(t + (.3 + .11 * j) * k, () => {
+        strikeV(j, 1 / lines, V_PUSH[1]);
+        f.flipFx = {side: j % 2 ? -1 : 1, at: t, scale: .58};
+        for (let n = 0; n < 2; n++) water.spawnDrop(target.x + (rnd(n, f.seed + j) - .5) * target.w, target.y - 30, target.y, (rnd(n, 3) - .5) * 140, -50 - rnd(n, 5) * 100, 1.3 + rnd(n, 7) * 1.3);
+      });
+    } else {
+      const scales = vStage2Scales(tier), sum = scales.reduce((a, b) => a + b, 0);
+      schedule(t + .14 * k, () => strikeV(0, scales[0] / sum, 0));
+      if (tier >= 6) schedule(t + .7 * k, () => strikeV(1, scales[1] / sum, 0));
+      schedule(t + (tier >= 6 ? 1.15 : .9) * k, () => {
+        strikeV(scales.length - 1, scales[scales.length - 1] / sum, V_PUSH[2]);
+        f.burstFx = {x: target.x, gy: target.y, at: t, w: (f.emp ? 320 : 240) * ts, ringR: 150 * ts * (f.emp ? 1.2 : 1), aurora: f.emp || tier >= 7};
+        for (let n = 0; n < 6; n++) water.spawnDrop(target.x + (rnd(n, f.seed) - .5) * 60, target.y - 24, target.y, (n % 2 ? 1 : -1) * (120 + rnd(n, 3) * 160), -80 - rnd(n, 5) * 90, 1.6 + rnd(n, 7) * 1.5, .42);
+        vmark = null; // the burst consumes the mark silently
+      });
+    }
+    return true;
+  }
+  // ---- v38.29: Glacier B (Floe Breaker) — leap-slam + one-by-one eruption sweep ----
+  function castB(f, spec) {
+    const tier = tierOf(level), ts = tsOf(level), k = spec.baseInterval > 0 ? spec.recovery / spec.baseInterval : 1;
+    const table = B_TABLE(tier), d = f.dir, px = player.x;
+    const lo = d > 0 ? px - 10 : px - B_RANGE * ts, hi = d > 0 ? px + B_RANGE * ts : px + 10;
+    const cands = g.enemies.filter(eligible).filter(m => Math.abs(m.y - player.y) <= 60 && ivHit(m, lo, hi) && (m.x - px) * d > -10)
+      .sort((a, b) => (a.x - px) * d - (b.x - px) * d || a.id - b.id);
+    let landX = cands.length ? cands[0].x : px + d * 220;
+    if (Math.abs(landX - px) < 120) landX = px + d * 120;
+    landX = clamp(landX, 110, g.zone.length - 110);
+    const rowLen = B_RANGE * ts, colW = rowLen / table.cols;
+    Object.assign(f, {kind: 'b', tierN: tier, ts, k, dur: B_DUR * k, gy: player.y, leapFrom: px, landX, rowLen, colW, cols: table.cols, linesN: table.lines, lines: table.lines, phases: table.phases, total: spec.power * (f.emp ? 1.15 : 1), momDone: !!f.emp, targetsHit: new Set(), lineHit: new Map(), virtX: new Map(), geysers: [], shards: [], webs: [], landedFx: false, ridgeShattered: 0, colDone: new Set()});
+    f.life = f.dur + 2.4;
+    s.attackCD = player.attack = f.dur;
+    action = f;
+    water.windSet();
+    return true;
+  }
+  const bLineOfCol = (f, ci) => { for (let j = 0; j < f.linesN; j++) if (ci >= Math.floor(j * f.cols / f.linesN) && ci < Math.floor((j + 1) * f.cols / f.linesN)) return j; return f.linesN - 1; };
+  const bPhaseOf = (f, line) => Math.min(f.phases - 1, Math.floor(line * f.phases / f.linesN));
+  function bTick() {
+    for (const f of fx) {
+      if (f.kind !== 'b') continue;
+      const age = t - f.start, k = f.k, d = f.dir, ts = f.ts, form = BFORM[f.tierN];
+      if (!f.landedFx && age >= B_LAND * k) { // landing beat: crown splash + rim spray + shard burst
+        f.landedFx = true;
+        f.crownFx = {at: t};
+        for (let j = 0; j < 3; j++) f.shards.push({x: f.landX + (rnd(j, f.seed) - .5) * 90, y: f.gy - 12, vx: d * (30 + rnd(j, 3) * 90), vy: -120 - rnd(j, 5) * 110, at: t, art: ['shardS', 'shardM', 'shardS'][j], rot: rnd(j, 7) * 3});
+      }
+      for (let ci = 0; ci < f.cols; ci++) {
+        if (f.colDone.has(ci)) continue;
+        const spawnT = (B_LAND + (ci + .5) * f.colW / (B_SWEEP_V * 1000)) * k;
+        if (age < spawnT) continue;
+        f.colDone.add(ci);
+        const cx = f.landX + d * (ci + .5) * f.colW, line = bLineOfCol(f, ci), phase = bPhaseOf(f, line);
+        const freeze = f.emp || phase >= bFreezePhase(f.tierN);
+        const isRidge = f.tierN >= 7 && phase === f.phases - 1 && freeze;
+        // hit: this column's band at its eruption moment; column 0 also tests the landing interval + bleed
+        const band = [f.landX + d * ci * f.colW, f.landX + d * (ci + 1) * f.colW];
+        const landLo = f.landX - 120 - (d > 0 ? 10 : 0), landHi = f.landX + 120 + (d < 0 ? 10 : 0);
+        const seen = f.lineHit.get(line) ?? new Set(); f.lineHit.set(line, seen);
+        const inBand = m => Math.abs(m.y - f.gy) <= 60 && (ivHit(m, band[0], band[1]) || (ci === 0 && m.x - m.w / 2 <= landHi && m.x + m.w / 2 >= landLo));
+        const targets = g.enemies.filter(eligible).filter(inBand);
+        // Repo overkill rule: a later line still pays on a target this cast
+        // already landed on, even if it has since died and been removed
+        // (cast.landed is a WeakSet — f.targetsHit is the iterable record).
+        // Membership is tested at the target's virtual position: where this
+        // cast's own pushes have carried it (a corpse is not pushed, but the
+        // durable trace reaches the next band only via that push).
+        for (const m of [...f.targetsHit]) {
+          if (seen.has(m) || (g.enemies.includes(m) && eligible(m))) continue;
+          const vx = f.virtX.get(m);
+          if (!inBand(vx === undefined ? m : {...m, x: vx})) continue;
+          seen.add(m);
+          g.strike(m, f.total / f.linesN, 0, f.scale, false, f.stats, f.cast);
+          f.virtX.set(m, (vx ?? m.x) + d * B_PUSH);
+        }
+        for (const m of targets) {
+          if (seen.has(m)) continue;
+          if (!f.targetsHit.has(m) && f.targetsHit.size >= B_CAP) continue;
+          seen.add(m); f.targetsHit.add(m);
+          g.strike(m, f.total / f.linesN, 0, f.scale, false, f.stats, f.cast);
+          f.contactAt = t;
+          burst(m.x, m.y - m.w * .45, d, .9 + f.tierN * .07, f.id * 141 + line * 17 + m.id, 15, f);
+          push(m, B_PUSH, d);
+          // Virtual position for overkill band tests: a live mob's real
+          // (clamped) position; a mob killed by this hit keeps the position
+          // the push WOULD have carried it to (push() skips corpses, but
+          // the durable trace reaches the next band only via that push).
+          f.virtX.set(m, m.hp > 0 ? m.x : (f.virtX.get(m) ?? m.x) + (m.boss ? 0 : d * B_PUSH));
+          stun(m, f.emp ? B_STUN_EMP : B_STUN);
+          if (!f.momDone) { f.momDone = true; momentum = Math.min(5, momentum + 2); lastMom = t; } // +2 Momentum, no Spirit tick from B (pack rule)
+        }
+        // breakthrough: spring patch + verlet droplets + shard ejecta (+ fracture web at VI+)
+        const bp = water.newPatch(cx - 72 * ts, cx + 72 * ts, f.gy, 1.0);
+        waterPoke(bp, cx, 11, 30);
+        for (let j = 0; j < 5; j++) water.spawnDrop(cx + (rnd(j, f.seed + ci) - .5) * 40, f.gy - 14, f.gy, (rnd(j, 3) - .5) * 150, -(85 + rnd(j, 5) * 135), 1.5 + rnd(j, 7) * 1.6);
+        for (let j = 0; j < 2; j++) f.shards.push({x: cx, y: f.gy - 10, vx: (rnd(j, ci + 3) - .5) * 160, vy: -110 - rnd(j, ci + 5) * 90, at: t, art: j ? 'shardM' : 'shardS', rot: rnd(j, ci + 7) * 3});
+        if (f.tierN >= 6) f.webs.push({cx, at: t});
+        f.geysers.push({ci, cx, born: t, freeze, ridge: isRidge, line, phase, shattered: false});
+      }
+      // Tier VII ridge group: once every final-phase slice stands and 150ms
+      // has passed since the last spawn, all slices shatter in one tick.
+      if (f.tierN >= 7 && !f.ridgeShattered) {
+        const ridge = f.geysers.filter(gz => gz.ridge);
+        const expected = f.cols - Math.floor(Math.ceil((f.phases - 1) * f.linesN / f.phases) * f.cols / f.linesN);
+        if (ridge.length >= expected && ridge.every(gz => t - gz.born >= .43)) {
+          f.ridgeShattered = t;
+          for (const gz of ridge) for (let j = 0; j < 3; j++) f.shards.push({x: gz.cx + (rnd(j, gz.ci) - .5) * f.colW, y: f.gy - 90 - rnd(j, 3) * 80, vx: (rnd(j, 5) - .5) * 200, vy: -60 - rnd(j, 7) * 120, at: t, art: ['shardM', 'shardL', 'shardM'][j], rot: rnd(j, 11) * 3});
+        }
+      }
+      for (const gz of f.geysers) { // form shatter beats (non-ridge)
+        if (!gz.freeze || gz.ridge || gz.shattered || t - gz.born < .6) continue;
+        gz.shattered = true;
+        const arts = form.form === 'spikes' ? ['shardS', 'shardM', 'shardS'] : ['shardS', 'shardM', 'shardL'];
+        for (let j = 0; j < arts.length; j++) f.shards.push({x: gz.cx + (rnd(j, gz.ci) - .5) * 50, y: f.gy - form.fh * .5, vx: (rnd(j, 3) - .5) * 180, vy: -80 - rnd(j, 5) * 110, at: t, art: arts[j], rot: rnd(j, 7) * 3});
+      }
+    }
+  }
   function cast(slot, input = {}) {
     level = s.level;
     t = g.time;
@@ -464,7 +654,7 @@ export function penguController(g) {
     }
     if (i !== 7 && i !== 4 && i !== 5 && !group.length) group = hitTargets(i, q);
     if (i === 2 && stage === 0) comb.target = group[0] ?? null;
-    const emp = momentum === 5 && (i === 3 || i === 6 || i === 2 && stage === 2);
+    const emp = momentum === 5 && (i === 3 || i === 6 || (i === 2 && V_SEQ(tierOf(level))[stage] === 2)); // v38.29: V empowers on its Judgment stage, which is chain position 1 below Tier IV
     if (emp) {
       momentum = 0;
       lastMom = t;
@@ -510,7 +700,7 @@ export function penguController(g) {
       comb.expires = t + duration + COMBO_RESET_SECONDS;
       if (!comb.stage) comb.target = null;
     }
-    cue((emp ? 'EMPOWERED · ' : '') + (stageNames[i]?.[stage] ?? names[i]));
+    cue((emp ? 'EMPOWERED · ' : '') + (i === 2 ? ['Crushing Palm', 'Hundred Palms', 'Glacial Judgment'][V_SEQ(tierOf(level))[stage]] : stageNames[i]?.[stage] ?? names[i]));
     if (i === 4 || i === 5) {
       s.boosts[i - 4] = q.duration;
       if (i === 4) spirit = 0;
@@ -536,6 +726,8 @@ export function penguController(g) {
     }
     if (i === 0) return castZ(f, spec);
     if (i === 1) return castX(f, spec);
+    if (i === 2) return castV(f, spec);
+    if (i === 3) return castB(f, spec);
     if (i === 0) {
       f.dest = clamp(f.x + f.dir * BASIC_MOTION[stage].end, 36, WORLD - 52);
       f.contacts = [];
@@ -626,6 +818,23 @@ export function penguController(g) {
       a.dest = player.x = sweep(g, advance).x;
       a.stop = Math.abs(player.x - a.old) + 1e-6 < Math.abs(advance);
       return 'gravity';
+    }
+    if (a.kind === 'v') { // Glacial Judgment: movement is FREE — the stage completes on its locked target
+      if (t - a.start >= a.dur - 1e-8) action = null;
+      return false;
+    }
+    if (a.kind === 'b') { // Floe Breaker: free during anticipation and after landing; the leap itself is the somersault
+      const age = t - a.start, k = a.k;
+      if (age >= .35 * k && age < .9 * k) {
+        const p = sat((age - .35 * k) / (.55 * k)), e = p < .5 ? 2 * p * p : 1 - ((-2 * p + 2) ** 2) / 2;
+        player.x = sweep(g, a.leapFrom + (a.landX - a.leapFrom) * e - player.x).x;
+        player.y = a.gy - Math.sin(p * PI) * 150 * a.ts;
+        player.grounded = false; player.vy = 0;
+        return true;
+      }
+      if (age >= .9 * k && !a.landed) { a.landed = true; player.x = sweep(g, a.landX - player.x).x; player.y = a.gy; player.grounded = true; }
+      if (age >= a.dur - 1e-8) action = null;
+      return false;
     }
     if (a.kind === 'x') { // Floe Rush: movement is FREE for the whole cast — origin/facing/surface were captured at cast
       const age = t - a.start;
@@ -1855,6 +2064,49 @@ export function penguController(g) {
   }
   function paintPack(back) {
     if (back) {
+      for (const f of fx) { // B: the ice sheet (anticipation segment, then the row) and the racing crackLine
+        if (f.kind !== 'b') continue;
+        const age = t - f.start, k = f.k, d = f.dir, ts = f.ts, form = BFORM[f.tierN], sheetArt = GLACIER[form.sheet];
+        if (sheetArt.naturalWidth && age < (B_DUR + 1) * k) {
+          const segW = 340 * ts, fadeOut = 1 - sat((age / k - B_DUR) / 1);
+          ctx.save();
+          if (age < .35 * k) { // anticipation segment fades in under Pengu
+            ctx.globalAlpha = .09 + .91 * sat(age / (.16 * k));
+            ctx.drawImage(sheetArt, f.leapFrom - segW / 2, f.gy - 8, segW, 46);
+          } else {
+            ctx.globalAlpha = sat((age - .35 * k) / (.12 * k)) * fadeOut;
+            const x0 = Math.min(f.leapFrom, f.landX), x1 = Math.max(f.leapFrom, f.landX) + f.rowLen;
+            for (let x = x0, i = 0; x < x1; x += segW * .95, i++) {
+              ctx.save(); ctx.translate(x + segW / 2, f.gy - 8); if ((d < 0) !== (i % 2 === 0)) ctx.scale(-1, 1);
+              ctx.drawImage(sheetArt, -segW / 2, 0, segW, 46 * (0.94 + hash1(i + f.seed) * .12)); ctx.restore();
+            }
+            if (form.sheet === 'sheet' && age >= B_LAND * k && GLACIER.sheet2.naturalWidth) { // landing texture crossfade (band tiers never swap)
+              ctx.globalAlpha = sat((age - B_LAND * k) / (.2 * k)) * fadeOut;
+              for (let x = x0, i = 0; x < x1; x += segW * .95, i++) {
+                ctx.save(); ctx.translate(x + segW / 2, f.gy - 8); if ((d < 0) !== (i % 2 === 0)) ctx.scale(-1, 1);
+                ctx.drawImage(GLACIER.sheet2, -segW / 2, 0, segW, 46 * (0.94 + hash1(i + f.seed) * .12)); ctx.restore();
+              }
+            }
+          }
+          ctx.restore();
+        }
+        if (age >= B_LAND * k && age / k < 2.6 && GLACIER.crackLine.naturalWidth) { // linear crack plate racing the sweep, world-anchored 470px segments
+          const pk = age / k, len = clamp((pk - B_LAND) * B_SWEEP_V * 1000, 0, f.rowLen);
+          const st = sat((pk - 1.9) / .5), sink = 2 * st + 3 * sat((pk - 2.1) / .5), alpha = .85 - .63 * sat((pk - 2.1) / .3);
+          const drawn = len * (1 - .06 * st) * (1 - .08 * sat((pk - 2.1) / .5));
+          ctx.save();
+          ctx.globalAlpha = Math.max(.22, alpha);
+          ctx.beginPath();
+          if (d > 0) ctx.rect(f.landX, f.gy - 60, drawn, 70); else ctx.rect(f.landX - drawn, f.gy - 60, drawn, 70);
+          ctx.clip();
+          for (let i = 0; i * 470 < f.rowLen + 470; i++) {
+            const vv = hash1(i + 29 + f.seed), segH = 470 * (SPR.crackLine[1] / SPR.crackLine[0]) * (.9 + .2 * vv);
+            ctx.save(); ctx.translate(f.landX + d * i * 470 + d * 235, f.gy - segH + 8 + sink + vv * 3 - 1.5); if ((d < 0) !== (i % 2 === 0)) ctx.scale(-1, 1);
+            ctx.drawImage(GLACIER.crackLine, -245, 0, 490, segH); ctx.restore();
+          }
+          ctx.restore();
+        }
+      }
       water.drawWet(ctx);
       // Tier VII: aurora band behind a tall live X surface (never behind the settling wake)
       const live = fx.find(f => f.kind === 'x' && !f.ended && f.surf && water.patches.includes(f.surf));
@@ -1867,7 +2119,131 @@ export function penguController(g) {
       water.drawRipples(ctx);
       return;
     }
+    // V: water mark on the locked target (hidden while the Judgment column is up)
+    if (vmark && vmark.target && g.enemies.includes(vmark.target) && GLACIER.foam.naturalWidth) {
+      const colUp = fx.some(f => f.kind === 'v' && f.pvStage === 2 && t - f.start < (f.tierN >= 6 ? 1.15 : .9) * f.k);
+      if (!colUp) {
+        const m = vmark.target, w = (m.w + 46) * (1 + .18 * (vmark.pulse / .3));
+        ctx.save(); ctx.globalAlpha = .92; ctx.drawImage(GLACIER.foam, m.x - w / 2, vmark.gy - 13, w, 20); ctx.restore();
+      }
+    }
     for (const f of fx) {
+      if (f.kind === 'v') {
+        const age = t - f.start, k = f.k, ts = f.ts, m = f.target;
+        if (f.flipFx && t - f.flipFx.at < .18 && GLACIER.flipper.naturalWidth && g.enemies.includes(m)) { // flipper strike + impact accent
+          const u = (t - f.flipFx.at) / .18, s = 118 * f.flipFx.scale * (0.7 + 0.3 * ts);
+          ctx.save(); ctx.globalAlpha = .95 * (1 - u * .4); ctx.translate(m.x + f.flipFx.side * (m.w / 2 + 16), f.gy - 64); ctx.scale(f.flipFx.side, 1); ctx.rotate(-.5 + u * .9);
+          ctx.drawImage(GLACIER.flipper, -s / 2, -s * .49, s, s * (SPR.flipper[1] / SPR.flipper[0])); ctx.restore();
+          if (t - f.flipFx.at < .12 && GLACIER.impact.naturalWidth) { ctx.save(); ctx.globalAlpha = .8 * (1 - (t - f.flipFx.at) / .12); ctx.drawImage(GLACIER.impact, m.x - 45 * ts, f.gy - 96 * ts, 90 * ts, 78 * ts); ctx.restore(); }
+        }
+        if (f.pvStage === 2 && g.enemies.includes(m)) { // the living water column
+          const shatterAt = (f.tierN >= 6 ? 1.15 : .9) * k;
+          if (age < shatterAt && GLACIER.waterCol.naturalWidth) {
+            const surge = out(sat(age / (.14 * k))), sc = (f.emp ? 1.25 : 1) * (.72 + .28 * surge);
+            let ew = (m.w + 46) * sc, eh = (m.w * 1.1 + 32) * sc * (.35 + .65 * surge);
+            if (f.tierN >= 6) { const pk = sat(((age / k) - .5) / .65); ew *= 1 + .05 * pk; eh *= 1 - .07 * pk; }
+            const img = GLACIER.waterCol, SEG = 14;
+            for (let layer = 0; layer < 2; layer++) {
+              ctx.save(); ctx.globalAlpha = layer ? .42 : .96;
+              for (let i = 0; i < SEG; i++) {
+                const v = i / SEG, prof = .86 + .16 * Math.sin(v * PI * .85) + (v < .10 ? (0.10 - v) * 2.6 * .14 : 0) + (v > .90 ? (v - .90) * 2.2 * .14 : 0);
+                const rip = .045 * Math.sin(v * 23 + (layer ? 3 : 0) + t * 4) * ew * .1;
+                const sw = ew * prof * (layer ? 1.02 : 1.30), sh = eh / SEG + 1;
+                const sy = (1 - v - 1 / SEG) * img.naturalHeight + (layer ? (t * 60) % (img.naturalHeight * .16) : (t * 100) % (img.naturalHeight * .16));
+                ctx.drawImage(img, 0, clamp(sy, 0, img.naturalHeight - img.naturalHeight / SEG), img.naturalWidth, img.naturalHeight / SEG, m.x - sw / 2 + rip, f.gy - eh + v * eh, sw, sh);
+              }
+              ctx.restore();
+            }
+            for (let j = 0; j < 6; j++) { // crown droplets on individual ballistic cycles
+              const cyc = ((t * 1000 + j * 173) % 640) / 640, dx = Math.sin(j * 2.4) * ew * .3, dy = -cyc * 46 + cyc * cyc * 60;
+              if (GLACIER.dropTex.naturalWidth) { ctx.save(); ctx.globalAlpha = .8 * (1 - cyc * .5); ctx.drawImage(GLACIER.dropTex, m.x + dx - 5, f.gy - eh + dy, 10, 30); ctx.restore(); }
+            }
+          }
+        }
+        if (f.burstFx && t - f.burstFx.at < .52) { // burst: crown splash + expanding ring (ringTex plate)
+          const u = (t - f.burstFx.at) / .52, bw = f.burstFx.w;
+          if (GLACIER.crown.naturalWidth) { ctx.save(); ctx.globalAlpha = .95 * (1 - u); ctx.drawImage(GLACIER.crown, f.burstFx.x - bw / 2, f.burstFx.gy - bw * (SPR.crown[1] / SPR.crown[0]) * (0.4 + 0.6 * u), bw, bw * (SPR.crown[1] / SPR.crown[0])); ctx.restore(); }
+          if (t - f.burstFx.at < .45 && GLACIER.ringTex.naturalWidth) {
+            const ru = (t - f.burstFx.at) / .45, rr = f.burstFx.ringR * (1 - (1 - ru) ** 3);
+            ctx.save(); ctx.globalAlpha = .85 * (1 - ru); if (f.burstFx.aurora) ctx.globalCompositeOperation = 'lighter';
+            ctx.drawImage(GLACIER.ringTex, f.burstFx.x - rr, f.burstFx.gy - Math.min(rr * .30 + 10, 210) - 8, rr * 2, Math.min(rr * .30 + 10, 210) * (SPR.ringTex[1] / SPR.ringTex[0]) + 16); ctx.restore();
+          }
+        }
+        continue;
+      }
+      if (f.kind === 'b') {
+        const age = t - f.start, k = f.k, d = f.dir, ts = f.ts, form = BFORM[f.tierN];
+        // pre-cues: each column's form tip breaks the surface 135ms before it erupts
+        for (let ci = 0; ci < f.cols; ci++) {
+          if (f.colDone.has(ci)) continue;
+          const spawnT = (B_LAND + (ci + .5) * f.colW / (B_SWEEP_V * 1000)) * k, cueAge = age - (spawnT - .135 * k);
+          if (cueAge < 0 || cueAge > .135 * k) continue;
+          const art = GLACIER[form.form]; if (!art.naturalWidth) continue;
+          const cx = f.landX + d * (ci + .5) * f.colW, q = out(cueAge / (.135 * k)), tremble = Math.sin(cueAge * 850) * 1.1 * q;
+          ctx.save(); ctx.beginPath(); ctx.rect(cx - form.fw / 2 - 4, f.gy - form.fh * .16 * q - 2, form.fw + 8, form.fh * .16 * q + 4); ctx.clip();
+          ctx.drawImage(art, 0, 0, art.naturalWidth, art.naturalHeight * .3, cx - form.fw / 2 + tremble, f.gy - form.fh, form.fw, form.fh);
+          ctx.restore();
+        }
+        if (f.crownFx && t - f.crownFx.at < .56 && GLACIER.crown.naturalWidth) { // landing crown splash
+          const u = (t - f.crownFx.at) / .56, w = 250 * ts * out(Math.min(1, (t - f.crownFx.at) / .15));
+          ctx.save(); ctx.globalAlpha = .95 * (1 - u); ctx.drawImage(GLACIER.crown, f.landX - w / 2, f.gy - w * (SPR.crown[1] / SPR.crown[0]), w, w * (SPR.crown[1] / SPR.crown[0])); ctx.restore();
+          if (GLACIER.snow.naturalWidth) { const sw2 = (f.tierN >= 4 ? 300 : 210) * ts; ctx.save(); ctx.globalAlpha = .6 * (1 - u); ctx.drawImage(GLACIER.snow, f.landX - sw2 / 2, f.gy - 40, sw2, 36); ctx.restore(); }
+        }
+        for (const wfx of f.webs) if (t - wfx.at < .18 && GLACIER.crackWeb.naturalWidth) { // Tier VI+ fracture webs strike in
+          const u = (t - wfx.at) / .18;
+          ctx.save(); ctx.globalAlpha = .27 + .48 * u; ctx.translate(wfx.cx, f.gy); ctx.scale(.94 + .06 * u, .94 + .06 * u);
+          ctx.drawImage(GLACIER.crackWeb, -(f.colW + 36) / 2, -196, f.colW + 36, 196); ctx.restore();
+        }
+        for (const gz of f.geysers) { // eruption bodies, freeze crawls, standing forms, ridge slices
+          const life = t - gz.born, body = GLACIER[form.body];
+          const finalSpan = f.tierN >= 7 ? {from: Math.floor(Math.ceil((f.phases - 1) * f.linesN / f.phases) * f.cols / f.linesN)} : null;
+          if (gz.ridge) {
+            if (!f.ridgeShattered && GLACIER.ridgeGlacier.naturalWidth) {
+              const n = f.cols - finalSpan.from, img = GLACIER.ridgeGlacier;
+              ctx.drawImage(img, (gz.ci - finalSpan.from) / n * img.naturalWidth, 0, img.naturalWidth / n, img.naturalHeight, gz.cx - f.colW / 2, f.gy - 185, f.colW + 1, 185);
+            }
+            continue;
+          }
+          if (life < .62 && body.naturalWidth) { // clip-rise emergence, then slump/drain
+            const rise = life < .125 ? 1 + 2.70158 * ((life / .125) ** 1.3 - 1) ** 3 + 1.70158 * ((life / .125) ** 1.3 - 1) ** 2 : 1;
+            let sinkK = 0;
+            if (gz.freeze && life >= .43) sinkK = sat((life - .43) / .09);
+            else if (!gz.freeze && life >= .47) sinkK = sat((life - .47) / .15);
+            ctx.save(); ctx.beginPath(); ctx.rect(gz.cx - form.bw / 2, f.gy - form.bh, form.bw, form.bh); ctx.clip();
+            ctx.globalAlpha = gz.freeze && life >= .43 ? 1 - sinkK : 1;
+            ctx.drawImage(body, gz.cx - form.bw / 2, f.gy - form.bh + (1 - Math.max(0, rise)) * form.bh + sinkK * form.bh * .55, form.bw, form.bh);
+            ctx.restore();
+          }
+          if (gz.freeze && !gz.shattered) { // freeze crawl reveals the form base->tip inside the column, then it stands
+            const art = GLACIER[form.form];
+            if (art.naturalWidth && life >= .23) {
+              const frz = sat((life - .23) / .2);
+              ctx.save(); ctx.beginPath(); ctx.rect(gz.cx - form.fw / 2, f.gy - form.fh * frz, form.fw, form.fh * frz); ctx.clip();
+              ctx.drawImage(art, gz.cx - form.fw / 2, f.gy - form.fh, form.fw, form.fh); ctx.restore();
+              if (frz < 1 && GLACIER.glintTex.naturalWidth) { ctx.save(); ctx.globalAlpha = .9 * (1 - frz); ctx.drawImage(GLACIER.glintTex, gz.cx - form.fw / 2, f.gy - form.fh * frz - 3, form.fw, 6); ctx.restore(); }
+            }
+          }
+          if (f.tierN === 4 && life >= .47 && life < 1.47 && GLACIER.snow.naturalWidth) { // Tier IV slush pile decal
+            ctx.save(); ctx.globalAlpha = .8 * Math.min(1, (life - .47) / .15) * (life > 1.2 ? 1 - (life - 1.2) / .27 : 1);
+            ctx.drawImage(GLACIER.snow, gz.cx - 95 * ts / 2, f.gy - 16, 95 * ts, 18); ctx.restore();
+          }
+        }
+        if (f.ridgeShattered && t - f.ridgeShattered < 1.7) { // embedded shard field + aurora afterglow along the row
+          const u = (t - f.ridgeShattered) / 1.7, from = Math.floor(Math.ceil((f.phases - 1) * f.linesN / f.phases) * f.cols / f.linesN);
+          ctx.save(); ctx.globalAlpha = .9 * Math.min(1, (t - f.ridgeShattered) / .12) * (1 - u * .5);
+          for (let ci = from; ci < f.cols; ci++) { const art = GLACIER[ci % 2 ? 'shardL' : 'shardM']; if (art.naturalWidth) ctx.drawImage(art, f.landX + d * (ci + .5) * f.colW - 24, f.gy - 26 - hash1(ci * 3) * 14, 48, 44); }
+          ctx.restore();
+          if (t - f.ridgeShattered < 1.3 && GLACIER.auroraBand.naturalWidth) { ctx.save(); ctx.globalAlpha = .3 * (1 - (t - f.ridgeShattered) / 1.3); ctx.drawImage(GLACIER.auroraBand, Math.min(f.landX, f.landX + d * f.rowLen), f.gy - 150, f.rowLen, 90); ctx.restore(); }
+        }
+        for (const sh of f.shards) { // ballistic shard ejecta
+          const age2 = t - sh.at; if (age2 < 0 || age2 > .55) continue;
+          const art = GLACIER[sh.art]; if (!art.naturalWidth) continue;
+          const x = sh.x + sh.vx * age2, y = sh.y + sh.vy * age2 + 620 * age2 * age2;
+          ctx.save(); ctx.globalAlpha = 1 - age2 / .55; ctx.translate(x, y); ctx.rotate(sh.rot + age2 * 4);
+          ctx.drawImage(art, -14, -13, 28, 26); ctx.restore();
+        }
+        continue;
+      }
       if (f.kind === 'x' && f.breakFx && t - f.breakFx.at < .3 && GLACIER.snow.naturalWidth) { // doBreak white spray puff
         const u = (t - f.breakFx.at) / .3;
         ctx.save(); ctx.globalAlpha = .55 * (1 - u); ctx.translate(f.breakFx.x, f.gy - 26);
@@ -1923,6 +2299,22 @@ export function penguController(g) {
         f.poseNow = {sx, sy, rt};
         c.translate(0, h / 2); c.scale(sx, sy); c.rotate(f.dir * rt); c.translate(0, -h / 2);
         return true;
+      }
+      if (f.kind === 'v') { // strike poses peak on each contact; Tier VI+ Judgment adds the lean-in press
+        const age = t - f.start, k = f.k;
+        let ox = 0;
+        if (f.pvStage === 2 && f.tierN >= 6) { const pk = sat(((age / k) - .5) / .36) * (age / k > .86 ? 1 - sat(((age / k) - .86) / .12) : 1); ox = f.dir * 12 * pk; }
+        const contacts = f.pvStage === 0 ? V_STRIKES0 : f.pvStage === 1 ? Array.from({length: V_LINES(1, f.tierN)}, (_, j) => .3 + .11 * j) : [.14];
+        let pulse = 0; for (const ct of contacts) pulse = Math.max(pulse, Math.max(0, 1 - Math.abs(age / k - ct) / .09));
+        c.translate(ox, h / 2); c.scale(1 + .07 * pulse, 1 - .05 * pulse); c.translate(0, -h / 2);
+        return true;
+      }
+      if (f.kind === 'b') { // anticipation crouch -> somersault (rotation locked to leap progress) -> settle squash
+        const age = t - f.start, k = f.k;
+        if (age < .35 * k) { const q = sat(age / (.35 * k)); c.translate(0, h / 2); c.scale(1 + .08 * q, 1 - .12 * q); c.translate(0, -h / 2); return true; }
+        if (age < .9 * k) { const p = sat((age - .35 * k) / (.55 * k)), e = p < .5 ? 2 * p * p : 1 - ((-2 * p + 2) ** 2) / 2; c.translate(0, h / 2); c.rotate(f.dir * B_TABLE(f.tierN).rolls * 2 * PI * e); c.translate(0, -h / 2); return true; }
+        if (age < 1.1 * k) { const q = sat((age - .9 * k) / (.2 * k)); c.translate(0, h / 2); c.scale(1 + .18 * (1 - q), .82 + .18 * q); c.translate(0, -h / 2); return true; }
+        return false;
       }
       if (f.i === 0) {
         let pose = basicPose(f, u);
@@ -1991,6 +2383,11 @@ export function penguController(g) {
       water.step(dt);
       zTick();
       xTick();
+      bTick();
+      if (vmark) { // the water mark disperses when the chain window lapses with no V cast live
+        vmark.pulse = Math.max(0, vmark.pulse - dt);
+        if (!fx.some(f => f.kind === 'v') && t > combo[2].expires) disperseVMark();
+      }
       if (t - wetFeedAt > .12) { wetFeedAt = t; for (const p of water.patches) water.addWet(p.x0, p.x1, p.gy); }
       fx = fx.filter(f => t - f.start < f.life);
       particles = particles.filter(p => t - p.start < p.life);
@@ -2044,6 +2441,8 @@ export function penguController(g) {
       fx = [];
       particles = [];
       momentum = spirit = 0;
+      vmark = null;
+      lastSurf = null;
       water.clear();
       clearFluid();
       g.events = g.events.filter(e => e.kind !== 'pengu');

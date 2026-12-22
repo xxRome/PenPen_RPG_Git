@@ -82,11 +82,11 @@ test('Pengu ST boss lock, lost target reset and weighted empowered finisher',()=
  g.enemies.push(boss)
  for(let i=0;i<3;i++){fire(g,6);finish(g)}
  m.x=g.player.x+100;boss.x=m.x+20 // v38.27: the Z roll carries Pengu 300 units forward — re-place the targets in V's lock zone
- const a=fire(g,1);assert.equal(a.group[0],boss);finish(g)
+ const a=fire(g,1);assert.equal(a.target,boss);finish(g) // v38.29: V locks boss-first in its zone and keeps the lock across the chain
  g.enemies.reverse()
- const b=fire(g,1);assert.equal(b.group[0],boss);finish(g)
- const c=fire(g,1);assert.equal(c.emp,true);assert.deepEqual(c.plan.map(x=>x.w),[.25,.25,.5])
- close(c.total,nativeSpell(g.s,1).power*1.2*1.2);finish(g)
+ const b=fire(g,1);assert.equal(b.target,boss);finish(g)
+ const c=fire(g,1);assert.equal(c.emp,true);assert.deepEqual(spell(g.s,1).comboSteps[2].weights,[1,1,2]) // Judgment's final line is double-weighted
+ close(c.total,spell(g.s,1,2).power*1.2);finish(g) // empowered finisher: stage power x1.2, all 5 Momentum consumed
  assert.equal(g.kit.momentum,0)
  fire(g,1);finish(g);g.enemies=[m]
  assert.equal(fire(g,1).stage,0)
@@ -100,11 +100,13 @@ test('Sumo Spirit, Momentum expiry, B and D phase allocation and landing',()=>{
    m.x=g.player.x+90;fire(g,0);finish(g) // v38.27: keep the target in range after the Z roll
    m.x=g.player.x+90
    const f=fire(g,slot)
-   assert.equal(f.emp,true);assert.equal(f.plan.length,slot===2?8:12)
+   assert.equal(f.emp,true);assert.equal(slot===2?f.linesN:f.plan.length,slot===2?8:12) // v38.29: B's line count lives on linesN (growth table), D keeps its phase plan until Batch 5
    close(f.total,nativeSpell(g.s,slot).power*1.15)
    step(g,f.dur*(slot===2?.43:.57)+.001)
-   assert.equal(g.player.grounded,true);close(g.player.y,0);finish(g)
-   assert.equal(g.kit.momentum,0);assert.ok(m.stun>1)
+   assert.equal(g.player.grounded,true);close(g.player.y,0)
+   if(slot===2)assert.ok(m.stun>1) // v38.29: B's stun lands with the eruption (1.7s empowered) — asserted mid-cast; the pack geometry hits the landing target on line 0 only, so the legacy post-drain stun window no longer applies
+   finish(g)
+   assert.equal(g.kit.momentum,0);if(slot===5)assert.ok(m.stun>1)
  }
  const {g}=arena(6);fire(g,2);finish(g);assert.equal(g.kit.momentum,2)
  step(g,6);assert.equal(g.kit.momentum,1);step(g,2);assert.equal(g.kit.momentum,0)

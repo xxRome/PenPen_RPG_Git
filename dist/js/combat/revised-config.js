@@ -18,7 +18,7 @@ export function comboSpec(i, stage, q, level) {
     // trailing blade from IV, water burst from VI) per pengu-config Z_LINES.
     // v38.28 (Pengu pack): X's line table is tier-aware too (X_LINES in
     // pengu-config: chain totals 5/9/14/15/16/17 at tiers II..VII).
-    lines: i === 0 ? [tierOf(level) >= 7 ? 2 : 1, tierOf(level) >= 4 ? 2 : 1, 1, tierOf(level) >= 6 ? 3 : 2][stage] : i === 1 ? [[0, 2, 2, 2, 3, 3, 3], [0, 3, 3, 3, 3, 3, 4], [0, 0, 4, 4, 4, 4, 4], [0, 0, 0, 5, 5, 6, 6]][stage][Math.max(2, tierOf(level)) - 1] : [2, 6, 3][stage]
+    lines: i === 0 ? [tierOf(level) >= 7 ? 2 : 1, tierOf(level) >= 4 ? 2 : 1, 1, tierOf(level) >= 6 ? 3 : 2][stage] : i === 1 ? [[0, 2, 2, 2, 3, 3, 3], [0, 3, 3, 3, 3, 3, 4], [0, 0, 4, 4, 4, 4, 4], [0, 0, 0, 5, 5, 6, 6]][stage][Math.max(2, tierOf(level)) - 1] : stage === 0 ? 2 : tierOf(level) < 4 ? (tierOf(level) >= 6 ? 3 : 2) : stage === 1 ? (tierOf(level) >= 5 ? 6 : 4) : (tierOf(level) >= 6 ? 3 : 2) // v38.29: V lines by chain step (step 1 is the Judgment finisher below Tier IV)
   };
 }
 export function splitPhases(n, weights, times) {
@@ -41,7 +41,7 @@ export function splitPhases(n, weights, times) {
 export const getTier = (i, level) => Math.max(0, tiers[i].filter(v => v <= level).length - 1),
   // Combo steps follow the shared backwards rule: base steps at the
   // unlock tier, +1 per tier, capped at the full list (4 / 4 / 3).
-  count = (i, level) => i === 0 ? comboStepsForTier(4, tierOf(level), 1, 2) : i === 1 ? comboStepsForTier(4, tierOf(level), 2, 2) : i === 2 ? 3 : 1; // v38.28: X stage ladder per the pack — II:2, III:3, IV+:4 stages
+  count = (i, level) => i === 0 ? comboStepsForTier(4, tierOf(level), 1, 2) : i === 1 ? comboStepsForTier(4, tierOf(level), 2, 2) : i === 2 ? (tierOf(level) >= 4 ? 3 : 2) : 1; // v38.28: X stage ladder per the pack — II:2, III:3, IV+:4 stages // v38.29: V stage sequence per the pack — [0,2] at Tier III, [0,1,2] from IV
 export function revisedSkill(h, s, stage) {
   const i = slots.indexOf(h.slot),
     level = s.level;
@@ -70,7 +70,7 @@ export function revisedSkill(h, s, stage) {
           lines
         } = q);
         weights = Array(lines).fill(1);
-        if (i === 2 && j === 2) weights[2] = 2;
+        if (i === 2 && j === count(i, level) - 1) weights[lines - 1] = 2; // v38.29: the Judgment step's final line is double-weighted wherever the step sits in the chain (step 2 from Tier IV, step 1 at Tier III)
       } else {
         lines = i === 3 ? 4 + getTier(i, level) : [5, 7, 9, 12][getTier(i, level)];
         recovery = Math.max(recovery, i === 3 ? 1.08 : 1.65);

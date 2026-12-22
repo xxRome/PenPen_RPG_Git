@@ -73,6 +73,10 @@ test('attacks cover the centre and rear half of each body in either direction',(
   // 96px width — a mob standing on Penman's body is between the falls
   // by the pack's bilateral geometry, in either direction.
   if(id===4&&slot===2)continue
+  // v38.29 (pack §2.4): Floe Breaker's select zone is forward with only a
+  // 10px rear bleed and the leap always travels forward — a mob on the
+  // rear half of Pengu's body is not a B target by the pack's geometry.
+  if(id===6&&slot===2&&frac===.5)continue
   const g=arena(id,150,dir),m=g.enemies[0]
   m.x=g.player.x-dir*g.hero.width*frac
   if(slot===6)g.attack();else g.special(slot)

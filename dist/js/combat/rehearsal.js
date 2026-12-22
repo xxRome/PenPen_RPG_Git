@@ -13,7 +13,7 @@ export function rehearsal(id,slot,level,dir=1){
   g.map={...g.map,platforms:[],chests:[],coins:[]}
   const h=slot===7?null:spell(g.s,slot)
   const r=slot===7?([3,4,7].includes(id)?mobility(g.s).distance:id===2?mobility(g.s).distance:250):h.combo?.range??h.range
-  const offsets=id===1&&slot!==7?[.35,.47,.61,.73,.84]:id===3&&slot===6?[.24,.43,.63,.83]:id===2&&slot===2?[.2,.45,.7,.9]:[
+  const offsets=id===1&&slot!==7?[.35,.47,.61,.73,.84]:id===3&&slot===6?[.24,.43,.63,.83]:id===2&&slot===2?[.2,.45,.7,.9]:id===6&&slot===1?[.5]:[
     [.31,.62,.91],[.71],[-.8,-.34,.36,.81],[],[],[-.8,-.46,-.2,.24,.52,.83],
     id===7?[.35]:[2,6].includes(id)?[.67]:[.48,.88], // v37.16: Pengy's step-1 Whisk Flick reaches only 120px (pack §15) — the dummy must stand inside the shortest step's range
     id===0?[.94,1.7]:id===1?[-.51,.54]:id===2?[.35,.6]:[6,7].includes(id)?[.79]:[]
