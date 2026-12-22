@@ -72,6 +72,12 @@ export const B_CD=6
 export const D_SETS={4:['tank','mrt'],5:['rock','taxi','tank','mrt'],6:['rock','taxi','tank','mrt'],7:['rock','taxi','bus','tank','mrt']}
 export const D_FLY={rock:.40,taxi:.44,bus:.52,tank:.48,mrt:.56}
 export const D_CD=30
+// v38.24 (delta pack §5): D staging — props are pulled in from off-screen
+// behind her, assemble in a hover cascade, then slam near-straight. The
+// HDB finale rises to a high hover (bottom edge 430 px above the ground
+// line) before its slam. Damage/sets/durations are unchanged.
+export const D_HOVER=[[150,268],[212,312],[274,356],[336,400],[398,444],[430,330]]
+export const D_PULL_DUR=.38,D_PULL_STAGGER=.05,D_LAUNCH0=.80,D_LAUNCH_STEP=.095,D_RISE_DUR=.55,D_FINALE_HOVER_LIFT=430
 
 // C Castling Drift (distance/cooldown also live in classes.js mobility()).
 export const C_DIST=[285,308,330,353,375,420,465],C_CD=[2.12,2.03,1.94,1.85,1.76,1.58,1.40]

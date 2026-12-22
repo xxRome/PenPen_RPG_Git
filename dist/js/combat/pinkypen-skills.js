@@ -13,7 +13,7 @@ import {safeDash} from './kujipen-special-geometry.js'
 import {tierOf,TIER_SCALE,BOT_PAD,BASE_W,Z_STAGES,zMaxStage,zWidth,zSplash,
   X_CAP,X_LAND_LINES,GRAB_RANGE,GRAB_LIFT,HOLD_WINDOW,HOLD_H,CLUSTER_OFF,X_TICK_EVERY,X_TICK_FRAC,SMASH_SPLASH,SMASH_TRAVEL,
   V_MOVES,V_LINES,V_MULT,V_BOOK,V_BOOK_H,V_RANGE,B_COLS,B_DROP_OBJ,B_FINALE,
-  D_SETS,D_FLY,D_CD,C_DIST,C_CD} from './pinkypen-config.js'
+  D_SETS,D_FLY,D_CD,D_HOVER,D_PULL_DUR,D_PULL_STAGGER,D_LAUNCH0,D_LAUNCH_STEP,D_RISE_DUR,D_FINALE_HOVER_LIFT,C_DIST,C_CD} from './pinkypen-config.js'
 
 const FILES={iphone18:'iphone18.webp',thinkpad:'thinkpad.webp',nzxt:'nzxt-h5.webp',rock:'rock.webp',taxi:'taxi.webp',bus:'bus.webp',
   tank:'tank.webp',mrt:'mrt.webp',hdb:'hdb.webp',pawn:'pawn.webp',knight:'knight.webp',rook:'rook.webp',queen:'queen.webp',king:'king.webp',
@@ -608,21 +608,29 @@ export function pinkypenController(g){
     if(tr<3)return false // sets begin at tier III (Lv60 unlock is tier III)
     s.mp-=h.mp; g.skillCD[5]=D_CD; g.started=true
     p.attack=Math.max(p.attack,h.recovery)
-    recordFx({lines:3,life:4.4,lock:h.recovery,events:[.98,1.15,1.32,1.40,1.55,2.56]})
     const dir=p.dir,cx=p.x+dir*330,set=D_SETS[tr]
     const mk=(obj,i,finale=false)=>{
       const w=Math.min(obj==='hdb'?620:obj==='mrt'?520:obj==='tank'?460:420,BASE_W[obj]*TIER_SCALE[tr]*(finale?1.02:.80))
-      const hh=w*imgAspect(obj)
+      const hh=w*imgAspect(obj),pad=BOT_PAD[obj]||0
       const tx=finale?cx:cx+(i-(set.length-1)/2)*105
       const ground=groundAt(tx,p.y)
-      return {kind:'ulti',obj,w,h:hh,pad:BOT_PAD[obj]||0,finale,
-        sx:p.x+dir*(-170+i*74),sy:p.y-252+i*36,x:p.x+dir*-240,y:-420,
-        tx,ground,cyEnd:ground-bottomOff(w,hh,0,BOT_PAD[obj]||0),
-        launched:false,flyT:0,dur:(finale?.74:D_FLY[obj])*spdF(5),phase:'stage',ghosts:[],ghostAt:0,rot:0}
+      // v38.24 staging: start resting off-screen behind her at ground
+      // level, yank in to the hover cascade slot (arena-clamped).
+      const startX=p.x-dir*(560+i*110),startGround=groundAt(startX,p.y)
+      const hov=D_HOVER[Math.min(i,D_HOVER.length-1)]
+      const hx=Math.max(w*.3,Math.min(g.zone.length-w*.3,p.x-dir*hov[0]))
+      const hy=Math.max(p.y-720,Math.min(p.y-hh*.25,p.y-hov[1]))
+      return {kind:'ulti',obj,w,h:hh,pad,finale,
+        sx:startX,sy:startGround-bottomOff(w,hh,0,pad),x:startX,y:startGround-bottomOff(w,hh,0,pad),
+        hx,hy,pullAt:i*D_PULL_STAGGER,
+        riseTo:finale?{x:tx,y:(ground-D_FINALE_HOVER_LIFT)-bottomOff(w,hh,0,pad)}:null,riseT:0,
+        tx,ground,cyEnd:ground-bottomOff(w,hh,0,pad),
+        launched:false,flyT:0,dur:(finale?.74:D_FLY[obj])*spdF(5),phase:'pull',ghosts:[],ghostAt:0,rot:0}
     }
-    spawnDust(p.x+dir*30,p.y-130,12,150,1) // gathering sparkle as the skyline set assembles
     const objs=set.map((obj,i)=>mk(obj,i))
     objs.push(mk('hdb',set.length,true))
+    const f5=spdF(5),streetImp=objs.filter(o=>!o.finale).map((o,i)=>(D_LAUNCH0+i*D_LAUNCH_STEP+D_FLY[o.obj])*f5)
+    recordFx({lines:3,life:(Math.max(...streetImp)+.30+.74)*f5+2.6,lock:h.recovery,events:[...streetImp,(Math.max(...streetImp)+.30+.74)*f5]})
     dState={t:0,objs,origin:p.x,groundY:p.y,nearest:dir>0?objs[0]:objs[set.length-1],cx,dir,tr,f:spdF(5),finaleLaunched:false,lastImpact:-9,chunks:[],rubbleSettledAt:0,percent:h.percent,ctx:newCtx()}
     return true
   }
@@ -664,31 +672,41 @@ export function pinkypenController(g){
   function updateD(dt){
     if(!dState)return
     const ds=dState; ds.t+=dt
+    const easeInOut=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2
     for(const pr of ds.objs){
-      if(pr.phase==='stage'){
-        const u=easeOut(Math.min(1,ds.t/.48))
-        pr.x=(p.x+ds.dir*-240)+((pr.sx)-(p.x+ds.dir*-240))*u
-        pr.y=-420+(pr.sy+420)*u
+      if(pr.phase==='pull'){
+        const u=easeOut(Math.max(0,Math.min(1,(ds.t-pr.pullAt)/D_PULL_DUR)))
+        pr.x=pr.sx+(pr.hx-pr.sx)*u
+        pr.y=pr.sy+(pr.hy-pr.sy)*u-Math.sin(u*Math.PI)*46 // the -46 px yank arc
+        if(u>0&&u<1&&Math.random()<.5)spawnDust(pr.x,pr.sy+pr.h/2,1,pr.w*.3,.4)
+        if(u>=1){pr.phase=pr.finale?'rise':'hover';pr.riseT=0}
+      }else if(pr.phase==='hover'){
+        pr.x=pr.hx; pr.y=pr.hy+Math.sin(ds.t*13.8+ds.objs.indexOf(pr)*2.1)*5 // levitation bob ~2.2 Hz
+      }else if(pr.phase==='rise'){
+        pr.riseT+=dt
+        const u=easeInOut(Math.min(1,pr.riseT/D_RISE_DUR))
+        pr.x=pr.hx+(pr.riseTo.x-pr.hx)*u; pr.y=pr.hy+(pr.riseTo.y-pr.hy)*u
+        if(u>=1)pr.phase='hoverHigh'
+      }else if(pr.phase==='hoverHigh'){
+        pr.x=pr.riseTo.x; pr.y=pr.riseTo.y+Math.sin(ds.t*13.8)*5
       }else if(pr.phase==='fly'){
         pr.flyT+=dt
-        const k=Math.min(1,pr.flyT/pr.dur),u=.16*k+.84*Math.pow(k,2.25)
-        const a=(1-u)*(1-u),b=2*(1-u)*u,c=u*u
-        const cxp=(pr.sx+pr.tx)/2,cyp=Math.min(pr.sy,pr.cyEnd)-200
-        const nx=a*pr.sx+b*cxp+c*pr.tx,ny=a*pr.sy+b*cyp+c*pr.cyEnd
-        pr.rot=clamp(Math.atan2(ny-pr.y,Math.abs(nx-pr.x)+.001)*Math.sign(nx-pr.x||ds.dir),-.6,.6)*(1-u)
+        const k=Math.min(1,pr.flyT/pr.dur),u=Math.pow(k,1.7) // steep near-straight slam, accelerating
+        const nx=pr.sx+(pr.tx-pr.sx)*u,ny=pr.sy+(pr.cyEnd-pr.sy)*u-Math.sin(Math.PI*k)*18
+        pr.rot=Math.max(-.6,Math.min(.6,Math.atan2(pr.cyEnd-pr.sy,Math.abs(pr.tx-pr.sx)+.001)*Math.sign(pr.tx-pr.sx||ds.dir)))*(1-u)
         if(ds.t>=pr.ghostAt){pr.ghostAt=ds.t+.04;pr.ghosts.push({x:pr.x,y:pr.y,rot:pr.rot});if(pr.ghosts.length>2)pr.ghosts.shift()}
         pr.x=nx; pr.y=ny
         if(Math.random()<.5)spawnDust(pr.x,pr.y+pr.h/2,1,pr.w*.35,.4)
-        if(k>=1||(u>.8&&pr.y+bottomOff(pr.w,pr.h,pr.rot,pr.pad)>=pr.ground)){pr.y=pr.cyEnd;pr.rot=0;ultiImpact(pr)}
+        if(k>=1){pr.x=pr.tx;pr.y=pr.cyEnd;pr.rot=0;ultiImpact(pr)}
       }
     }
     const street=ds.objs.filter(o=>!o.finale)
     street.forEach((pr,i)=>{
-      const at=(.58+i*.095)*ds.f
-      if(pr.phase==='stage'&&ds.t>=at){pr.phase='fly';pr.flyT=0;pr.sx=pr.x;pr.sy=pr.y}
+      const at=(D_LAUNCH0+i*D_LAUNCH_STEP)*ds.f
+      if(pr.phase==='hover'&&ds.t>=at){pr.phase='fly';pr.flyT=0;pr.sx=pr.x;pr.sy=pr.y}
     })
     const fin=ds.objs.find(o=>o.finale)
-    if(!ds.finaleLaunched&&street.every(o=>o.phase==='done')&&ds.t>=ds.lastImpact+.30*ds.f){
+    if(!ds.finaleLaunched&&fin.phase==='hoverHigh'&&street.every(o=>o.phase==='done')&&ds.t>=ds.lastImpact+.30*ds.f){
       ds.finaleLaunched=true; fin.phase='fly'; fin.flyT=0; fin.sx=fin.x; fin.sy=fin.y
     }
     // rubble chunks
@@ -718,23 +736,7 @@ export function pinkypenController(g){
   function paintD(c,back){
     if(!dState)return
     const ds=dState
-    if(back){ // gold calculation curves + reticles while staging/launching
-      if(ds.stage!=='rubble'){
-        c.save(); c.strokeStyle='rgba('+GOLD+',.55)'; c.lineWidth=1.4; c.setLineDash([6,6])
-        for(const pr of ds.objs){
-          if(pr.phase==='done')continue
-          c.beginPath(); c.moveTo(pr.x,pr.y)
-          c.quadraticCurveTo((pr.x+pr.tx)/2,Math.min(pr.y,pr.cyEnd)-200,pr.tx,pr.cyEnd); c.stroke()
-          c.setLineDash([]); c.strokeStyle='rgba('+LAV+',.8)'
-          c.beginPath(); c.ellipse(pr.tx,pr.ground-3,26,7,0,0,7); c.stroke()
-          c.setLineDash([6,6]); c.strokeStyle='rgba('+GOLD+',.55)'
-        }
-        c.restore()
-      }
-      return
-    }
-    for(const pr of ds.objs){
-      if(pr.phase==='done')continue
+    const drawProp=pr=>{
       for(const gh of pr.ghosts){
         const img=imgReady(pr.obj)
         if(img){c.save();c.globalAlpha=.16;c.translate(gh.x,gh.y);c.rotate(gh.rot);c.drawImage(img,-pr.w/2,-pr.h/2,pr.w,pr.h);c.restore()}
@@ -744,6 +746,30 @@ export function pinkypenController(g){
       if(img)c.drawImage(img,-pr.w/2,-pr.h/2,pr.w,pr.h)
       c.restore()
     }
+    if(back){ // straight slam guides + reticles, and the pull/hover/rise
+      // assembly itself — staged props live in the BACK layer behind
+      // Pinkypen (delta §5); the finale rides deepest of all.
+      if(ds.stage!=='rubble'){
+        c.save(); c.strokeStyle='rgba('+GOLD+',.55)'; c.lineWidth=1.4; c.setLineDash([6,6])
+        for(const pr of ds.objs){
+          if(pr.phase==='done'||pr.phase==='pull')continue
+          c.beginPath(); c.moveTo(pr.x,pr.y); c.lineTo(pr.tx,pr.cyEnd); c.stroke()
+          c.setLineDash([]); c.strokeStyle='rgba('+LAV+',.8)'
+          c.beginPath(); c.ellipse(pr.tx,pr.ground-3,26,7,0,0,7); c.stroke()
+          c.setLineDash([6,6]); c.strokeStyle='rgba('+GOLD+',.55)'
+        }
+        c.restore()
+      }
+      const staged=ds.objs.filter(o=>['pull','hover','rise','hoverHigh'].includes(o.phase))
+      for(const pr of staged.filter(o=>o.finale))drawProp(pr) // finale deepest
+      for(const pr of staged.filter(o=>!o.finale))drawProp(pr)
+      for(const pr of staged){ // lavender grip glow while gathering
+        c.save(); c.strokeStyle='rgba('+LAV+',.35)'; c.lineWidth=2
+        c.beginPath(); c.ellipse(pr.x,pr.y,pr.w*.55,pr.h*.55,0,0,7); c.stroke(); c.restore()
+      }
+      return
+    }
+    for(const pr of ds.objs)if(pr.phase==='fly')drawProp(pr)
     const fin=ds.objs.find(o=>o.finale)
     if(fin&&fin.phase==='fly'){ // king descends in sync with the HDB
       const img=imgReady('king'),u=Math.min(1,fin.flyT/fin.dur)
