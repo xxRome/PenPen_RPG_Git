@@ -46,7 +46,7 @@ test('skill-slot combo readouts at rest cover every combo skill',()=>{
     [2,19,1,''],[2,20,1,'1/4'],[2,150,1,'1/4'],     // Kujipen Chaos Execution
     [4,1,0,''],[4,1,1,''],                    // Penman X and V
     [5,1,1,''],[5,150,1,'1/3'],                  // Pendy Crimson Embrace
-    [6,1,0,''],[6,30,0,'1/2'],[6,60,0,'1/3'],   // Pengu Tidal Palm
+    [6,1,0,''],[6,30,0,'1/3'],[6,60,0,'1/4'],   // Pengu Floe Rush (v38.28 pack ladder: III:3 stages, IV:4)
     [6,1,1,''],[6,150,1,'1/3'],                  // Pengu Yokozuna's Judgment
   ]
   for(const [id,level,slot,want] of cases)

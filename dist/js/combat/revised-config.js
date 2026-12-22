@@ -16,7 +16,9 @@ export function comboSpec(i, stage, q, level) {
     recovery: q.recovery * r[stage] / mean(r),
     // v38.27 (Pengu pack): Z's line table is tier-aware (water shock at VII,
     // trailing blade from IV, water burst from VI) per pengu-config Z_LINES.
-    lines: i === 0 ? [tierOf(level) >= 7 ? 2 : 1, tierOf(level) >= 4 ? 2 : 1, 1, tierOf(level) >= 6 ? 3 : 2][stage] : [[2, 3, 4, 5], [2, 6, 3]][i - 1][stage]
+    // v38.28 (Pengu pack): X's line table is tier-aware too (X_LINES in
+    // pengu-config: chain totals 5/9/14/15/16/17 at tiers II..VII).
+    lines: i === 0 ? [tierOf(level) >= 7 ? 2 : 1, tierOf(level) >= 4 ? 2 : 1, 1, tierOf(level) >= 6 ? 3 : 2][stage] : i === 1 ? [[0, 2, 2, 2, 3, 3, 3], [0, 3, 3, 3, 3, 3, 4], [0, 0, 4, 4, 4, 4, 4], [0, 0, 0, 5, 5, 6, 6]][stage][Math.max(2, tierOf(level)) - 1] : [2, 6, 3][stage]
   };
 }
 export function splitPhases(n, weights, times) {
@@ -39,7 +41,7 @@ export function splitPhases(n, weights, times) {
 export const getTier = (i, level) => Math.max(0, tiers[i].filter(v => v <= level).length - 1),
   // Combo steps follow the shared backwards rule: base steps at the
   // unlock tier, +1 per tier, capped at the full list (4 / 4 / 3).
-  count = (i, level) => i === 0 ? comboStepsForTier(4, tierOf(level), 1, 2) : i === 1 ? comboStepsForTier(4, tierOf(level), 3, 2) : i === 2 ? 3 : 1;
+  count = (i, level) => i === 0 ? comboStepsForTier(4, tierOf(level), 1, 2) : i === 1 ? comboStepsForTier(4, tierOf(level), 2, 2) : i === 2 ? 3 : 1; // v38.28: X stage ladder per the pack — II:2, III:3, IV+:4 stages
 export function revisedSkill(h, s, stage) {
   const i = slots.indexOf(h.slot),
     level = s.level;

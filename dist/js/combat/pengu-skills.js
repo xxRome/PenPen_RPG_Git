@@ -6,8 +6,8 @@ const Image = globalThis.Image ?? class {};
 import { clamp } from '../core/data.js';
 import { displaceMob } from './mob-movement.js';
 import { comboSpec, splitPhases, slots, names, unlocks, count, getTier } from './revised-config.js';
-import { tierOf, tsOf, Z_DUR, zChainAt, Z_LINES, Z_EXTRA_W, Z_PUSH, zCap, REAR } from './pengu-config.js';
-import { createWater, poke as waterPoke } from './pengu-physics.js';
+import { tierOf, tsOf, Z_DUR, zChainAt, Z_LINES, Z_EXTRA_W, Z_PUSH, zCap, REAR, X_DUR, X_CHAIN, xLines, XRANGE_T, XHEAD_W, XCREST_H, XSIGMA, XDAMP, XSPRAY, X_CAP, X_PUSH, X_WINDUP } from './pengu-config.js';
+import { createWater, poke as waterPoke, patchMaxY, SURF_DX } from './pengu-physics.js';
 // Original iteration 6 atlases and water materials shared between encounters.
 const PI = Math.PI,
   TAU = 2 * PI,
@@ -23,7 +23,7 @@ const PI = Math.PI,
     return n - Math.floor(n);
   },
   rom = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-const stageNames = [['Crushing Slap', 'Riptide Sweep', 'Body Breaker', 'Tidal Breaker'], ['Breaking Palm', 'Twin Current', 'Tsunami Palm', 'Grand Tidal Breaker'], ['Crushing Palm', 'Hundred Palms', 'Yokozuna’s Judgment']];
+const stageNames = [['Crushing Slap', 'Riptide Sweep', 'Body Breaker', 'Tidal Breaker'], ['Small Wave', 'Medium Wave', 'Large Wave', 'Tsunami'], ['Crushing Palm', 'Hundred Palms', 'Yokozuna’s Judgment']]; // v38.28: X stage names per the pack (XSTAGES)
 const SCENE_ART = [new URL('../../assets/skills/pengu/scenery/ultimate-lv60.webp', import.meta.url).href, new URL('../../assets/skills/pengu/scenery/ultimate-lv80.webp', import.meta.url).href, new URL('../../assets/skills/pengu/scenery/ultimate-lv100.webp', import.meta.url).href, new URL('../../assets/skills/pengu/scenery/ultimate-lv150.webp', import.meta.url).href].map(src => {
   const i = new Image();
   i.src = src;
@@ -108,12 +108,12 @@ front.src = new URL('../../assets/characters/portraits/pengu-front.webp', import
 // v38.27 (Glacier Brawler pack): pack sprites under assets/skills/pengu/glacier/.
 // The canonical player model (characters/bodies/p6.webp) is never referenced here.
 const GLACIER = {};
-for (const file of ['cone.webp', 'impact.webp', 'smearTex.webp', 'foam.webp', 'wakeTex.webp', 'waterCol.webp', 'dropTex.webp', 'mistTex.webp', 'glintTex.webp', 'shadowSoft.webp', 'snowTrailTex.webp', 'frostrim.webp']) {
+for (const file of ['cone.webp', 'impact.webp', 'smearTex.webp', 'foam.webp', 'wakeTex.webp', 'waterCol.webp', 'dropTex.webp', 'mistTex.webp', 'glintTex.webp', 'shadowSoft.webp', 'snowTrailTex.webp', 'frostrim.webp', 'auroraBand.webp', 'snow.webp']) {
   const im = new Image();
   im.src = new URL('../../assets/skills/pengu/glacier/' + file, import.meta.url).href;
   GLACIER[file.replace('.webp', '')] = im;
 }
-const SPR = {cone: [560, 289], impact: [270, 235], smearTex: [256, 59], foam: [540, 109], wakeTex: [768, 192], waterCol: [256, 503], dropTex: [49, 160], mistTex: [84, 83], glintTex: [384, 20], shadowSoft: [256, 128], snowTrailTex: [256, 64], frostrim: [216, 294]};
+const SPR = {cone: [560, 289], impact: [270, 235], smearTex: [256, 59], foam: [540, 109], wakeTex: [768, 192], waterCol: [256, 503], dropTex: [49, 160], mistTex: [84, 83], glintTex: [384, 20], shadowSoft: [256, 128], snowTrailTex: [256, 64], frostrim: [216, 294], auroraBand: [1024, 126], snow: [512, 472]};
 const blendCanvas = new Map();
 export function penguController(g) {
   const s = g.s,
@@ -341,6 +341,93 @@ export function penguController(g) {
       }
     }
   }
+  // ---- v38.28: Glacier X (Floe Rush) — 4-stage wave combo, spring-chain surface ----
+  let lastSurf = null;
+  const XPOSE = [ // [windup, wuSx, wuSy, wuRot, pushSx, pushSy, pushRot, peak, release] (seconds at k=1)
+    [.15, .96, 1.03, -.06, 1.06, .95, .09, .24, .40],
+    [.17, .95, 1.04, -.08, 1.08, .94, .11, .26, .44],
+    [.20, .93, 1.06, -.10, 1.11, .92, .14, .30, .52],
+    [.23, .90, 1.10, -.13, 1.15, .89, .19, .34, .64]];
+  const waveStageHs = fr => { // crest lifecycle RISE/PEAK/CRASH/SUBSIDE, crossfade in each stage's last 30%
+    const E = [.30, .62, .88], H = [.86, 1, .94, .60];
+    let i = 0; while (i < 3 && fr > E[i]) i++;
+    const x0 = i === 0 ? 0 : E[i - 1], x1 = i === 3 ? 1 : E[i], u = sat((fr - x0) / Math.max(1e-6, x1 - x0));
+    return u > .7 && i < 3 ? lerp(H[i], H[i + 1], (u - .7) / .3) : H[i];
+  };
+  function strikeX(m, f, line) {
+    g.strike(m, f.total / f.lines, 0, f.scale, false, f.stats, f.cast);
+    f.contactAt = t;
+    burst(m.x, m.y - m.w * .45, f.dir, .8 + f.tierN * .07, f.id * 137 + line * 17 + m.id, 16, f);
+    if (!f.momDone) { f.momDone = true; gain(1); }
+  }
+  function castX(f, spec) {
+    const tier = tierOf(level), ts = tsOf(level), k = spec.baseInterval > 0 ? spec.recovery / spec.baseInterval : 1;
+    const stage = f.stage, lines = xLines(stage, tier), range = XRANGE_T[tier], hw = XHEAD_W[stage] * ts;
+    Object.assign(f, {kind: 'x', tierN: tier, ts, k, dur: X_DUR[stage] * k, gy: player.y, ox: player.x, origin: player.x + f.dir * 110, total: spec.power, lines, fired: 0, targetsHit: new Set(), momDone: false, spent: false, spendAt: 0, ended: false, waveDist: 0});
+    f.life = f.dur + .5;
+    s.attackCD = player.attack = f.dur;
+    combo[1].expires = t + f.dur + COMBO_RESET_SECONDS; // 1,200ms window from the actual cast end
+    const x0 = Math.min(f.origin, f.origin + f.dir * (range + hw + 30)), x1 = Math.max(f.origin, f.origin + f.dir * (range + hw + 30));
+    let surf = null;
+    if (lastSurf && water.patches.includes(lastSurf.patch) && lastSurf.gy === f.gy && lastSurf.dir === f.dir && lastSurf.tier === tier && Math.abs(lastSurf.ox - f.ox) <= 1 && lastSurf.patch.x0 <= x0 + 1 && lastSurf.patch.x1 >= x1 - 1) surf = lastSurf.patch; // xSurfAdopt: chained cast reuses the live surface
+    if (!surf) { surf = water.newPatch(x0, x1, f.gy, f.dur + 2.6, SURF_DX); surf.surf = true; }
+    surf.damp = XDAMP[stage];
+    surf.max = Math.max(surf.max, (water.time - surf.birth) + f.dur + 2.6);
+    if (tier >= 7) surf.stops = [[0, 'rgba(198,240,255,0.95)'], [.55, 'rgba(112,192,240,0.88)'], [1, 'rgba(38,102,168,0.92)']];
+    f.surf = surf;
+    lastSurf = {patch: surf, ox: f.ox, dir: f.dir, gy: f.gy, tier};
+    // pose carry: a chain-started cast blends its first 130ms from the previous stage's end pose
+    const prev = fx[fx.length - 2];
+    if (prev && prev.kind === 'x' && prev.poseNow && t - prev.start - prev.dur < .1) f.carryPose = prev.poseNow;
+    action = f;
+    water.windSet();
+    return true;
+  }
+  function xTick() {
+    for (const f of fx) {
+      if (f.kind !== 'x' || f.ended) continue;
+      const age = t - f.start, k = f.k, d = f.dir, ts = f.ts, stage = f.stage;
+      const range = XRANGE_T[f.tierN], hw = XHEAD_W[stage] * ts;
+      const p = sat((age - X_WINDUP * k) / ((X_DUR[stage] - .3) * k));
+      const dist = (1 - (1 - p) ** 1.5) * range; // xPace: rendered front == hit front
+      f.waveDist = dist;
+      const front = f.origin + d * dist;
+      while (f.fired < f.lines && dist >= range * (f.fired + .5) / f.lines) {
+        const line = f.fired++;
+        // Lines test at their logical fire point (the travel threshold),
+        // not the frame-overshot front — the bleed gate (threshold < head
+        // width) must not depend on the step rate.
+        const lineDist = range * (line + .5) / f.lines, lineFront = f.origin + d * lineDist;
+        const targets = g.enemies.filter(eligible).filter(m => Math.abs(m.y - f.gy) <= 60 && (ivHit(m, lineFront, lineFront + d * hw) || (lineDist < hw && ivHit(m, f.ox - d * REAR, f.origin))))
+          .sort((a, b) => Math.abs(a.x - front) - Math.abs(b.x - front) || a.id - b.id);
+        for (const m of targets) {
+          if (!f.targetsHit.has(m) && f.targetsHit.size >= X_CAP) continue;
+          f.targetsHit.add(m);
+          strikeX(m, f, line);
+          push(m, X_PUSH, d);
+        }
+        if (f.fired === f.lines && !f.spent) { // doBreak: the wave is spent, bursting at the front
+          f.spent = true; f.spendAt = t; f.breakFx = {x: front, at: t};
+          const n = stage === 3 ? 20 : 12;
+          for (let j = 0; j < n; j++) water.spawnDrop(front + d * rnd(j, f.seed) * hw * .5, f.gy - 20 - rnd(j, 3) * 60, f.gy, d * (30 + rnd(j, 5) * 130), -60 - rnd(j, 7) * 130, 1.6 + rnd(j, 9) * 1.9);
+        }
+      }
+      if (f.surf && !water.patches.includes(f.surf)) { // settled out from under the cast — rebuild at rest
+        const x0 = Math.min(f.origin, f.origin + d * (range + hw + 30)), x1 = Math.max(f.origin, f.origin + d * (range + hw + 30));
+        f.surf = water.newPatch(x0, x1, f.gy, f.dur + 2.6, SURF_DX); f.surf.surf = true; f.surf.damp = XDAMP[stage];
+      }
+      if (f.surf) {
+        const fr = range > 0 ? dist / range : 0;
+        const pop = .55 + .45 * out(sat((age - X_WINDUP * k) / (.14 * k)));
+        let hh = XCREST_H[stage] * ts * waveStageHs(fr) * pop, sg = XSIGMA[stage] * ts;
+        if (f.spent) { const sk = sat((t - f.spendAt) / .13); hh *= 1 - .52 * sk; sg *= 1 + .28 * sk; }
+        f.surf.drives = [{x: front, h: hh, sigma: sg, f: d, asym: [.80, 1.28], rough: hh * 1.35}];
+        f.crestH = hh;
+        if (!f.spent && age > X_WINDUP * k && Math.random() < XSPRAY[stage]) water.spawnDrop(front + d * hw * .3, f.gy - hh * .85, f.gy, d * (40 + Math.random() * 90), -30 - Math.random() * 70, 1.4 + Math.random() * 1.6);
+        if (age >= f.dur) f.surf.drives = null;
+      }
+    }
+  }
   function cast(slot, input = {}) {
     level = s.level;
     t = g.time;
@@ -448,6 +535,7 @@ export function penguController(g) {
       return true;
     }
     if (i === 0) return castZ(f, spec);
+    if (i === 1) return castX(f, spec);
     if (i === 0) {
       f.dest = clamp(f.x + f.dir * BASIC_MOTION[stage].end, 36, WORLD - 52);
       f.contacts = [];
@@ -538,6 +626,17 @@ export function penguController(g) {
       a.dest = player.x = sweep(g, advance).x;
       a.stop = Math.abs(player.x - a.old) + 1e-6 < Math.abs(advance);
       return 'gravity';
+    }
+    if (a.kind === 'x') { // Floe Rush: movement is FREE for the whole cast — origin/facing/surface were captured at cast
+      const age = t - a.start;
+      if (!a.ended && age >= X_CHAIN[a.stage] * a.k && input.heldSlot === 0) {
+        a.ended = true;
+        player.attack = 0;
+        combo[1].expires = t + COMBO_RESET_SECONDS;
+        if (a.surf) a.surf.drives = null;
+        action = null;
+      } else if (age >= a.dur - 1e-8) { if (a.surf) a.surf.drives = null; action = null; }
+      return false;
     }
     player.dir = a.dir;
     if (a.kind === 'z') {
@@ -1757,11 +1856,23 @@ export function penguController(g) {
   function paintPack(back) {
     if (back) {
       water.drawWet(ctx);
-      for (const p of water.patches) water.drawPatch(ctx, p, .95, p.stops);
+      // Tier VII: aurora band behind a tall live X surface (never behind the settling wake)
+      const live = fx.find(f => f.kind === 'x' && !f.ended && f.surf && water.patches.includes(f.surf));
+      if (live && live.tierN >= 7 && patchMaxY(live.surf) > 170 && GLACIER.auroraBand.naturalWidth) {
+        ctx.save(); ctx.globalAlpha = .15;
+        ctx.drawImage(GLACIER.auroraBand, live.surf.x0, live.gy - patchMaxY(live.surf) - 60, live.surf.x1 - live.surf.x0, 126);
+        ctx.restore();
+      }
+      for (const p of water.patches) water.drawPatch(ctx, p, p.surf ? .97 : .95, p.stops);
       water.drawRipples(ctx);
       return;
     }
     for (const f of fx) {
+      if (f.kind === 'x' && f.breakFx && t - f.breakFx.at < .3 && GLACIER.snow.naturalWidth) { // doBreak white spray puff
+        const u = (t - f.breakFx.at) / .3;
+        ctx.save(); ctx.globalAlpha = .55 * (1 - u); ctx.translate(f.breakFx.x, f.gy - 26);
+        ctx.drawImage(GLACIER.snow, -46 - 20 * u, -40 - 14 * u, 92 + 40 * u, 84 + 28 * u); ctx.restore();
+      }
       if (f.kind !== 'z') continue;
       const age = t - f.start, k = f.k, d = f.dir, ts = f.ts;
       if (f.stage <= 1) drawSwing(f);
@@ -1800,6 +1911,17 @@ export function penguController(g) {
         else if (age < 1.01 * k) { const q = out((age - .81 * k) / (.2 * k)); scaleY = .86 + .14 * q; scaleX = 1.12 - .12 * q; }
         c.translate(0, h / 2 - (age >= .11 * k && age < .81 * k ? Math.abs(Math.sin(2 * PI * e)) * h * .16 : 0));
         c.scale(scaleX, scaleY); c.rotate(rot); c.translate(0, -h / 2);
+        return true;
+      }
+      if (f.kind === 'x') { // xPoseAt: windup -> push -> peak -> release, easeInOut ramps; chain carry blends the first 130ms
+        const age = t - f.start, k = f.k, P = XPOSE[f.stage], eio = q => q < .5 ? 2 * q * q : 1 - ((-2 * q + 2) ** 2) / 2;
+        let sx, sy, rt;
+        if (age < P[0] * k) { const q = eio(sat(age / (P[0] * k))); sx = lerp(1, P[1], q); sy = lerp(1, P[2], q); rt = lerp(0, P[3], q); }
+        else if (age < P[7] * k) { const q = eio(sat((age - P[0] * k) / ((P[7] - P[0]) * k))); sx = lerp(P[1], P[4], q); sy = lerp(P[2], P[5], q); rt = lerp(P[3], P[6], q); }
+        else { const q = eio(sat((age - P[7] * k) / ((P[8] - P[7]) * k))); sx = lerp(P[4], 1, q); sy = lerp(P[5], 1, q); rt = lerp(P[6], 0, q) + .02 * Math.sin((age - P[7] * k) * 9) * (1 - q); }
+        if (f.carryPose && age < .13) { const q = age / .13; sx = lerp(f.carryPose.sx, sx, q); sy = lerp(f.carryPose.sy, sy, q); rt = lerp(f.carryPose.rt, rt, q); }
+        f.poseNow = {sx, sy, rt};
+        c.translate(0, h / 2); c.scale(sx, sy); c.rotate(f.dir * rt); c.translate(0, -h / 2);
         return true;
       }
       if (f.i === 0) {
@@ -1868,6 +1990,7 @@ export function penguController(g) {
       updateFluid(dt);
       water.step(dt);
       zTick();
+      xTick();
       if (t - wetFeedAt > .12) { wetFeedAt = t; for (const p of water.patches) water.addWet(p.x0, p.x1, p.gy); }
       fx = fx.filter(f => t - f.start < f.life);
       particles = particles.filter(p => t - p.start < p.life);

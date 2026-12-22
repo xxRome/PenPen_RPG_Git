@@ -6,7 +6,7 @@ import {tierOf} from '../progression/tiers.js';
 // timings, geometry and buff ladders. Times are in seconds (preview ms/1000).
 export {tierOf};
 export const TS = [0, .85, .95, 1.05, 1.15, 1.25, 1.35, 1.45];
-export const tsOf = level => TS[tierOf(level) - 1];
+export const tsOf = level => TS[tierOf(level)]; // TS is 1-based (index 0 unused): tier VII = 1.45
 export const PENGU_NAMES = ['Flipper Assault', 'Floe Rush', 'Glacial Judgment', 'Floe Breaker', 'Glacier Heart', 'Berg Stance', 'Leviathan Sovereignty', 'Pengu Slide'];
 export const BODY_HALF = 125, REAR_MARGIN = 10, REAR = BODY_HALF + REAR_MARGIN; // rear line = centre - facing*135
 // --- Z Flipper Assault (basic, slot 6, index 0) ---

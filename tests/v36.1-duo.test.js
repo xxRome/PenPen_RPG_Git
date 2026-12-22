@@ -48,7 +48,7 @@ test('all unlocked attack stages retain native mean budget and line weights over
        if(id===5)assert.deepEqual(a.weights,base.weights)
      }
      if(id===6&&slot===6)assert.equal(steps.length,level>=20?4:level>=10?3:2)
-     if(id===6&&slot===0)assert.equal(steps.length,level>=80?4:level>=50?3:2)
+     if(id===6&&slot===0)assert.equal(steps.length,level>=50?4:level>=20?3:2) // v38.28: pack X ladder — II:2, III:3, IV+:4 stages
    }
  }
 })
@@ -71,7 +71,7 @@ test('Pengu lunge and recoil, all stages, both directions and independent wave c
    // (lead + trailing blade) + 1 (roll) + 3 (rise/collapse/burst) = 8.
    assert.equal(hits.length,8)
    for(let i=0;i<4;i++){
-     const f=fire(g,0);assert.equal(f.lines,2+i);finish(g)
+     const f=fire(g,0);assert.equal(f.lines,[3,4,4,6][i]);finish(g) // v38.28: Tier VII X line counts per stage (X_LINES)
    }
    assert.equal(g.kit.momentum,5)
  }
