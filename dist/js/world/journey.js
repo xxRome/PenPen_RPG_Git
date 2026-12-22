@@ -24,7 +24,7 @@ export function snapshot(s,id=s.stage,legacy=false){
     bossHP:hasBoss&&Number.isFinite(bossHP)&&bossHP>0&&!remaining?bossHP:null,lessonDone:lessonDone===true}
 }
 export function newJourney(){
-  return {...blankStop(),version:3,campaignVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
+  return {...blankStop(),version:3,campaignVersion:1,dtlForkVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
 }
 // v1 supplies and station indices are first converted by supplies.migrate.
 // A v2 reach index is historical evidence only, never a v3 travel permission.
@@ -70,8 +70,39 @@ export function restoreCampaign(s){
   }
   s.campaignVersion=1
 }
+// v40.00 DTL fork migration: City Hall (43) and Raffles Place (44) were
+// removed from the CCL. Their stop records archive into legacyCcl exactly
+// like other retired IDs (never treated as visits or clears again); a
+// player standing on a removed map relocates to Bayfront (or the nearest
+// surviving stop behind it) with their current-stop state archived, so no
+// save breaks or soft-locks. Downtown (45) and the east IDs kept their
+// save identity — only their levels/line changed, handled by lock().
+const removedForkIds=[43,44]
+export function restoreDtlFork(s){
+  if(s.dtlForkVersion===1)return
+  const archive={}
+  for(const id of removedForkIds){
+    if(s.stage===id){
+      const fields=['respawns','cleared','found','opened','lessonDone','bossHP','bossCleared','bossRespawn','x','y','line']
+      archive[id]=Object.fromEntries(fields.filter(k=>Object.hasOwn(s,k)).map(k=>[k,s[k]]))
+    }else if(s.stops?.[id])archive[id]=s.stops[id]
+    if(s.stops)delete s.stops[id]
+  }
+  if(Object.keys(archive).length){
+    const prior=s.legacyCcl?.records??{}
+    s.legacyCcl={round:s.round,records:{...prior,...archive},contract:removedForkIds.includes(s.contract?.map)?null:(s.legacyCcl?.contract??null)}
+  }
+  if(removedForkIds.includes(s.contract?.map))s.contract=null
+  if(removedForkIds.includes(s.stage)){
+    const id=s.stops?.[32]?32:s.stops?.[31]?31:last
+    Object.assign(s,blankStop(),s.stops?.[id]??{},{stage:id,x:405,y:0,line:'CC'})
+    if(s.stops)delete s.stops[id]
+  }
+  s.dtlForkVersion=1
+}
 export function restoreJourney(s){
   restoreCampaign(s)
+  restoreDtlFork(s)
   const legacy=s.version===2,old=!s.nelVersion
   const records={}
   for(const [id,value] of Object.entries(s.stops||{})){
@@ -189,7 +220,8 @@ export function nextObjective(g){
     if(!s.finished)return 'Complete the NEL'
     return circleStarted(s)?'Explore Circle Line':'CCL · HarbourFront combat district'
   }
-  if(z.campaign)return z.right!=null?'Right · '+stages[z.right].name+(lock(s,1)?' · '+lock(s,1):''):s.level>=z.milestone?z.dtl?'Downtown Line complete':'Sector '+activeSector+' complete'+(nextSector?' · Sector '+nextSector.sector+' coming later':''):'Reach Lv. '+z.milestone
+  if(z.hub)return 'DTL portals · West from Lv. 120 · East at Lv. 160 with DTL West cleared'
+  if(z.campaign)return z.right!=null?'Right · '+stages[z.right].name+(lock(s,1)?' · '+lock(s,1):''):s.level>=z.milestone?z.branch==='west'?'DTL West complete · East fork waits at Bayfront':z.dtl?'Downtown Line complete':'Sector '+activeSector+' complete'+(nextSector?' · Sector '+nextSector.sector+' coming later':''):'Reach Lv. '+z.milestone
   if(z.circle||s.line==='CC')return 'Circle Line · Choose exit'
   const dest=stages[z.right]
   if(dest){

@@ -1,7 +1,7 @@
 import {mobHP,bossHP,mobXP,pacing} from '../progression/balance.js'
 import {stations} from './nel.js'
 import {circleAreas} from './circle.js'
-import {downtownAreas,downtownEndLevel} from './downtown-line.js'
+import {dtlWestAreas,dtlEastAreas,dtlEndLevel} from './downtown-line.js'
 
 export const lines={NE:'#8829ad',CC:'#da7400',DT:'#1257a7',NS:'#cd2438',EW:'#008354'}
 export const mobNames={}, streetMobs={}
@@ -62,7 +62,7 @@ const pilotMaps=Object.freeze({
   little:{size:'D',coins:32,landmarks:['Tekka Centre','Sri Veeramakaliamman Temple']}
 })
 function area(code,bg,length,theme,options={}){
-  const record=stations.find(v=>v.code===code)??circleAreas.find(v=>v.code===code)??downtownAreas.find(v=>v.code===code)
+  const record=stations.find(v=>v.code===code)??circleAreas.find(v=>v.code===code)??dtlWestAreas.find(v=>v.code===code)??dtlEastAreas.find(v=>v.code===code)
   const [target=0,difficulty=0,guardian,boss,mobs=[]]=fights[bg]||[]
   const previousLength=Math.round(length*.75),pilot=pilotMaps[bg],size=(options.dtl?dtlMapSizes:mapSizes)[record.mapSize??pilot?.size]
   length=size?.length??previousLength
@@ -117,8 +117,12 @@ function circleArea(record,dtl=false){
   return area(code,bg,length,theme,{...(dtl?{dtl:true,platformSpacing:156}:{}),circle:!dtl,campaign:true,level,milestone,
     target:quota,mobHealth:hp,bossHealth,clearXP,platformRows:rows,styles,landmarks,
     difficulty:2+level/10,mobs:record.skins??species.map((_,i)=>bg+(i+1)),
-    guardian:record.safeHub?null:record.guardian??bg+'5',boss:record.boss,town:!!record.town,
-    ...(record.safeHub?{safeHub:true,clearXP:0}: {})})
+    // v40.00: explicit line/branch tagging on every campaign map; fork maps
+    // are blankBackground (no panorama/thumbnail assets until the art pass);
+    // a map with no boss (hubs) has no guardian skin to load.
+    line:record.line??(dtl?'DT':'CC'),branch:record.branch??null,blankBackground:!!record.blankBackground,
+    guardian:record.boss?(record.guardian??bg+'5'):null,boss:record.boss,town:!!record.town,
+    ...(record.safeHub?{safeHub:true,clearXP:0}: {}),...(record.hub?{hub:true}: {})})
 }
 // The first fourteen IDs belong to v15 saves. Append maps without reordering them.
 export const stages=[
@@ -139,14 +143,23 @@ export const stages=[
  ]
 // Sparse IDs are deliberate: never recycle a retired station or save key.
 for(const record of circleAreas)stages[record.id]=circleArea(record)
-for(const record of downtownAreas)stages[record.id]=circleArea(record,true)
+for(const record of dtlWestAreas)stages[record.id]=circleArea(record,true)
+for(const record of dtlEastAreas)stages[record.id]=circleArea(record,true)
 export const activeMapIds=Object.freeze(Object.keys(stages).map(Number))
 export const indexOf=code=>{const exact=stages.findIndex(z=>z?.code===code);return exact>=0?exact:stages.findIndex(z=>z?.codes.includes(code))}
 export const route=stations.map(s=>indexOf(s.code))
+// v40.00 branch-aware campaign: CCL ends at the Bayfront hub (id 32); the
+// two DTL forks are separate neighbour chains entered via Bayfront portals.
+// `campaign` remains the union of all three branches for completion checks
+// (sectorComplete / Reborn iterate every campaign boss).
 export const circle=Object.freeze(circleAreas.map(z=>z.id))
-export const downtown=Object.freeze(downtownAreas.map(z=>z.id))
-export const campaign=Object.freeze([...circle,...downtown])
-export const fullCampaignEndLevel=downtownEndLevel
+export const dtlWest=Object.freeze(dtlWestAreas.map(z=>z.id))
+export const dtlEast=Object.freeze(dtlEastAreas.map(z=>z.id))
+export const campaign=Object.freeze([...circle,...dtlWest,...dtlEast])
+export const bayfront=circle.at(-1)
+export const branchOf=id=>circle.includes(id)?'ccl':dtlWest.includes(id)?'west':dtlEast.includes(id)?'east':null
+export const branchChain=id=>{const b=branchOf(id);return b==='west'?dtlWest:b==='east'?dtlEast:b==='ccl'?circle:null}
+export const fullCampaignEndLevel=dtlEndLevel
 export const ccCode=z=>z.codes.find(c=>c.startsWith('CC'))
 export const circleSkips={}
 export const home=indexOf('NE14'),local=indexOf(''),coast=indexOf('NE18'),last=indexOf('NE1')
@@ -168,19 +181,36 @@ for(const id of route){
 const entrance=stages[last]
 // Use the old transfer landing, supported by the existing town ledges.
 entrance.exits.push({x:Math.round(entrance.length*.25),y:-328,step:2,dest:circle[0],code:'CC29',name:'HarbourFront CCL'})
-for(const [pos,id] of campaign.entries()){
-  const z=stages[id]
-  z.left=pos?campaign[pos-1]:last
-  z.right=campaign[pos+1]
-  z.outbound=1
-  z.exits=[]
-  z.exits.push({x:244,y:0,step:-1,name:stages[z.left].name})
-  if(z.right!=null)z.exits.push({x:z.length-176,y:0,step:1,name:stages[z.right].name})
+// Per-branch neighbour chains (v40.00): each branch chains internally; the
+// CCL chain enters from NEL HarbourFront, both DTL chains enter from the
+// Bayfront hub. Bayfront itself has no right exit — the forks are portals.
+for(const chain of [circle,dtlWest,dtlEast]){
+  for(const [pos,id] of chain.entries()){
+    const z=stages[id]
+    z.left=pos?chain[pos-1]:(chain===circle?last:bayfront)
+    z.right=chain[pos+1]
+    z.outbound=1
+    z.exits=[]
+    z.exits.push({x:244,y:0,step:-1,name:stages[z.left].name})
+    if(z.right!=null)z.exits.push({x:z.length-176,y:0,step:1,name:stages[z.right].name})
+  }
+}
+// Bayfront hub (v40.00): full services — the 4 town shops from area(), the
+// Marina Bay Sands rest building (unique foreground asset, drawn by
+// portals.js; MBS is deliberately NOT also a Bayfront background landmark
+// in game terms — it is the hub's Family Home equivalent) — plus the two
+// DTL fork portals, each showing its lock state via lock().
+{
+  const z=stages[bayfront]
+  z.restArea=true;z.restName='Marina Bay Sands'
+  z.nodes.push({service:'rest',name:'Marina Bay Sands',mbs:true,x:1250,y:0})
+  z.exits.push({x:800,y:0,step:2,dest:dtlWest[0],code:'DT15',name:'Promenade DTL'})
+  z.exits.push({x:3300,y:0,step:3,dest:dtlEast[0],code:'DT17',name:'Downtown'})
 }
 // Derive the live combat economy without changing geometry or stable station records.
 for(const id of [...route,...campaign]){
   const z=stages[id],next=stages[z.right]?.level??(z.campaign?z.milestone:z.level)
-  const end=z.bg==='downtown'?108:next
+  const end=next
   const combat=!!z.mobs.length
   z.spawnQuota=z.target
   z.legacyMobHealth=z.mobHealth
@@ -226,14 +256,28 @@ export function lock(s,step){
   if(to.campaign){
     if(!s.finished)return 'Complete NEL at HarbourFront'
     if(stop(s,id))return ''
-    const pos=campaign.indexOf(id)
-    if(pos===0){if(s.stage!==last)return 'Enter CCL via HarbourFront'}
+    // Branch-aware gating (v40.00): each fork gates from its own entry.
+    const chain=branchChain(id),pos=chain.indexOf(id),branch=branchOf(id)
+    if(branch==='east'&&pos===0){
+      // Downtown (DECIDED by xxRome): west fork complete (Bukit Panjang
+      // quota + boss first-clear) AND Lv160, entered only via Bayfront's
+      // east portal. The portal names whichever requirement is missing.
+      if(s.stage!==bayfront)return 'Enter DTL East via Bayfront'
+      const end=stages[dtlWest.at(-1)],endStop=stop(s,dtlWest.at(-1))
+      if(!endStop||endStop.killCount<end.target)return 'Complete the '+end.name+' quota'
+      if(!firstClear(endStop))return 'Defeat '+end.boss
+      return s.level<to.level?'Requires Lv. '+to.level:''
+    }
+    if(pos===0){
+      if(branch==='west'){if(s.stage!==bayfront)return 'Enter DTL West via Bayfront'}
+      else if(s.stage!==last)return 'Enter CCL via HarbourFront'
+    }
     else {
-      const prev=stages[campaign[pos-1]]
+      const prev=stages[chain[pos-1]]
       if(s.stage!==prev.id)return 'Enter via '+prev.name
       if(prev.boss&&!firstClear(s))return 'Defeat '+prev.boss
     }
-    if(pos>0&&!campaign.slice(0,pos).every(i=>stages[i].boss?firstClear(stop(s,i)):!!stop(s,i)))return 'Complete earlier campaign maps'
+    if(pos>0&&!chain.slice(0,pos).every(i=>stages[i].boss?firstClear(stop(s,i)):!!stop(s,i)))return 'Complete earlier campaign maps'
     return s.level<to.level?'Requires Lv. '+to.level:''
   }
   if(stop(s,id))return ''

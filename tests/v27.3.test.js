@@ -70,7 +70,7 @@ test('new supplies, unchanged key semantics, swapped HUD positions',()=>{
   assert.equal((html.match(/id="hpBar"/g)||[]).length,1)
 })
 test('same-level shared build survives Reborn and panel text reflects shared AP/SP',()=>{
-  const g=fresh();g.ensureLevel(152);g.allocate(3,20);g.train(0,7)
+  const g=fresh();g.ensureLevel(194);g.allocate(3,20);g.train(0,7) // v40.00: Reborn level is 194 (was 152)
   assert.match(statsPanel(g),/All nine PenPens share one allocation/)
   assert.match(skillsPanel(g,defaults),/All nine PenPens share SP by skill slot/)
   const saved=structuredClone(profile(g.s))

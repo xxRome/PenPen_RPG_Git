@@ -31,7 +31,10 @@ test('legacy four-slot saves expand losslessly; new accessory slots empty; reloa
  assert.ok(new Adventure(null).s.profiles.every(p=>p.kit.length===7&&p.kit.slice(4).every(v=>v===null)))
 })
 test('all three new types can be purchased, dropped, equipped, enhanced, rerolled, reloaded and sold safely',()=>{
- const g=fresh(),s=g.s;g.random=()=>0;const before=s.profiles.map(p=>p.kit.slice());s.stage=59;s.line='DT';g.load();const vendor=g.zone.nodes.find(n=>n.shop==='clothing');assert.ok(vendor);Object.assign(g.player,{x:vendor.x,y:vendor.y,grounded:true,action:null,motion:null});assert.equal(g.vendor,'clothing')
+ // v40.00: the fixture town is Buona Vista (CCL, Lv66) — Tampines moved
+ // to Lv188 in the DTL East re-level, above this fixture's Lv150, and its
+ // services gate would (correctly) stay shut.
+ const g=fresh(),s=g.s;g.random=()=>0;const before=s.profiles.map(p=>p.kit.slice());s.stage=25;s.line='CC';g.load();const vendor=g.zone.nodes.find(n=>n.shop==='clothing');assert.ok(vendor);Object.assign(g.player,{x:vendor.x,y:vendor.y,grounded:true,action:null,motion:null});assert.equal(g.vendor,'clothing')
  for(let slot=4;slot<7;slot++){
   const idx=shop(s).findIndex(o=>o.slot===slot&&o.level===150)
   assert.ok(idx>=0);assert.ok(sellsGear('clothing',shop(s)[idx]));assert.ok(!sellsGear('weapon',shop(s)[idx]))

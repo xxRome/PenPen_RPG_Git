@@ -1,6 +1,10 @@
 // Ordered campaign sectors. Only entries in circleAreas are playable. IDs are
 // persistent save keys, independent of route position. Add later sectors here,
 // retaining their old IDs where applicable and allocating new IDs above 36.
+// v40.00: City Hall (43) and Raffles Place (44) removed (IDs retired, never
+// reused — they return as NSL/EWL maps with new IDs); Downtown (45) moved to
+// the DTL East fork in downtown-line.js; Bayfront (32) is now the last CCL
+// map and a mob-free interchange hub for both DTL forks.
 export const circleAreas=Object.freeze([
   {
     "id": 33,
@@ -134,7 +138,12 @@ export const circleAreas=Object.freeze([
     "styles": [
       1,
       2
-    ]
+    ],
+    "skins": [
+      "telok-blangah-1",
+      "telok-blangah-2"
+    ],
+    "guardian": "telok-blangah-boss"
   },
   {
     "id": 29,
@@ -1176,8 +1185,7 @@ export const circleAreas=Object.freeze([
     ],
     "guardian": "bras-sector4-boss",
     "town": false
-  }
-,
+  },
   {
     "id": 42,
     "name": "Dhoby Ghaut CCL",
@@ -1234,118 +1242,6 @@ export const circleAreas=Object.freeze([
       "dhoby-cc-sector5-2"
     ],
     "guardian": "dhoby-cc-sector5-boss",
-    "town": true
-  },
-  {
-    "id": 43,
-    "name": "City Hall",
-    "code": "NS25",
-    "level": 98,
-    "sector": 5,
-    "bg": "cityhall",
-    "length": 4000,
-    "mapSize": "A",
-    "theme": "heritage",
-    "quota": 24,
-    "hp": 750000,
-    "bossHP": 7150000,
-    "species": [
-      "Heritage Statue Golem",
-      "Gallery Frame Mimic"
-    ],
-    "boss": "Civic Guardian",
-    "landmarks": [
-      "National Gallery",
-      "St Andrew’s Cathedral",
-      "Raffles City"
-    ],
-    "rows": [
-      [
-        6,
-        48,
-        52,
-        94
-      ],
-      [
-        10,
-        47,
-        53,
-        90
-      ],
-      [
-        14,
-        46,
-        54,
-        86
-      ]
-    ],
-    "styles": [
-      1,
-      0
-    ],
-    "skins": [
-      "cityhall-sector5-1",
-      "cityhall-sector5-2"
-    ],
-    "guardian": "cityhall-sector5-boss",
-    "town": true
-  },
-  {
-    "id": 44,
-    "name": "Raffles Place",
-    "code": "NS26",
-    "level": 100,
-    "sector": 5,
-    "bg": "raffles",
-    "length": 4000,
-    "mapSize": "C",
-    "theme": "plaza",
-    "quota": 24,
-    "hp": 820000,
-    "bossHP": 7800000,
-    "species": [
-      "Briefcase Mimic",
-      "Gold Coin Sprite"
-    ],
-    "boss": "Bull Market Sovereign",
-    "landmarks": [
-      "UOB Plaza",
-      "One Raffles Place",
-      "Fullerton Hotel"
-    ],
-    "rows": [
-      [
-        8,
-        45,
-        55,
-        92
-      ],
-      [
-        15,
-        47,
-        53,
-        85
-      ],
-      [
-        10,
-        44,
-        56,
-        90
-      ],
-      [
-        27,
-        73
-      ]
-    ],
-    "styles": [
-      1,
-      0
-    ],
-    "skins": [
-      "raffles-sector5-1",
-      "raffles-sector5-2"
-    ],
-    "guardian": "raffles-sector5-boss",
     "town": true
   },
   {
@@ -1416,16 +1312,11 @@ export const circleAreas=Object.freeze([
     "length": 4000,
     "mapSize": "C",
     "theme": "park",
-    "quota": 24,
-    "hp": 985000,
-    "bossHP": 9350000,
-    "species": [
-      "Supertree Spirit",
-      "Crystal Lotus Sprite"
-    ],
-    "boss": "Skyline Empress",
+    "quota": 0,
+    "hp": 0,
+    "bossHP": 0,
+    "species": [],
     "landmarks": [
-      "Marina Bay Sands",
       "ArtScience Museum",
       "Supertree Grove"
     ],
@@ -1457,74 +1348,14 @@ export const circleAreas=Object.freeze([
       1,
       0
     ],
-    "skins": [
-      "bayfront-sector5-1",
-      "bayfront-sector5-2"
-    ],
-    "guardian": "bayfront-sector5-boss",
-    "town": true
-  },
-  {
-    "id": 45,
-    "name": "Downtown",
-    "code": "DT17",
-    "level": 106,
-    "sector": 5,
-    "bg": "downtown",
-    "length": 4000,
-    "mapSize": "C",
-    "theme": "digital",
-    "quota": 24,
-    "hp": 1080000,
-    "bossHP": 10200000,
-    "species": [
-      "Financial Terminal Bot",
-      "Stock Chart Sprite"
-    ],
-    "boss": "Market Overlord",
-    "landmarks": [
-      "Marina Bay Financial Centre",
-      "Asia Square",
-      "One Raffles Quay"
-    ],
-    "rows": [
-      [
-        7,
-        44,
-        56,
-        93
-      ],
-      [
-        15,
-        85
-      ],
-      [
-        8,
-        43,
-        57,
-        92
-      ],
-      [
-        28,
-        72
-      ]
-    ],
-    "styles": [
-      0,
-      2
-    ],
-    "skins": [
-      "downtown-sector5-1",
-      "downtown-sector5-2"
-    ],
-    "guardian": "downtown-sector5-boss",
-    "town": false
+    "town": true,
+    "hub": true
   }
 ])
 export const futureSectors=Object.freeze([])
 export const campaignEndLevel=circleAreas.at(-1).level+2
 export const activeSector=Math.max(...circleAreas.map(z=>z.sector??1))
 export const nextSector=futureSectors.find(z=>z.sector>activeSector)
-export const retiredCircleIds=Object.freeze([18,22,30])
+export const retiredCircleIds=Object.freeze([18,22,30,43,44])
 // Old CCL IDs remain valid for migration, including temporarily inactive areas.
 export const legacyCircleIds=Object.freeze(Array.from({length:19},(_,i)=>i+14))

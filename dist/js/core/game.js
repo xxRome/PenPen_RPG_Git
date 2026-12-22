@@ -24,7 +24,7 @@ import {operate} from '../progression/gear.js'
 import {reward} from '../progression/loot.js'
 import {migrate,items,consume} from '../progression/supplies.js'
 import {neighbor,home,last,orientation,lock,canRide,stop,firstClear,homeDiscovered,activeMapIds,sectorComplete} from '../world/network.js'
-import {legacyCircleIds} from '../world/circle.js'
+import {legacyCircleIds,retiredCircleIds} from '../world/circle.js'
 import {blankStop,snapshot,newJourney,restoreJourney,nextObjective} from '../world/journey.js'
 import {respawnWait} from '../world/mob-spawns.js'
 import {buffValue,restore,values,rebase,saveVersion,distribute,learn,spell} from '../progression/progression.js'
@@ -40,7 +40,7 @@ export class Adventure {
     this.random=random
     this.emit=emit
     save=migrate(save)
-    const valid=[2,3,4,saveVersion].includes(save?.version) && Number.isInteger(save.stage) && (stages[save.stage]||!save.campaignVersion&&legacyCircleIds.includes(save.stage)) &&
+    const valid=[2,3,4,saveVersion].includes(save?.version) && Number.isInteger(save.stage) && (stages[save.stage]||retiredCircleIds.includes(save.stage)||!save.campaignVersion&&legacyCircleIds.includes(save.stage)) &&
       (save.version!==2||save.stage<8) && Number.isInteger(save.id) && heroes[save.id] &&
       [save.cleared,save.found,save.opened].every(Array.isArray) &&
       ['hp','level','xp','x','seed','total','round'].every(k=>Number.isFinite(save[k]))&&
@@ -110,7 +110,6 @@ export class Adventure {
   }
   get progress(){
     if(this.zone.lesson&&!this.s.lessonDone||this.node?.shop)return ''
-    if(this.zone.bg==='downtown'&&this.unlocked&&this.s.level>=108&&this.s.level<120)return 'DTL preparation · Lv'+this.s.level+' / 120'
     if(this.zone.boss&&!this.unlocked)return this.goal?'':this.s.killCount+' / '+this.zone.target
     return this.s.bossRespawn>0?'Boss returns '+Math.ceil(this.s.bossRespawn)+'s':''
   }
@@ -160,9 +159,9 @@ export class Adventure {
     this.s.contract=null;this.emit('save');return true
   }
   restHome(){
-    if(!this.zone.home&&!this.zone.safeHub)return false
+    if(!this.zone.home&&!this.zone.safeHub&&!this.zone.restArea)return false
     this.s.hp=this.maxHP;this.s.mp=this.maxMP
-    this.emit('heal');this.emit('save');this.cue(this.zone.home?'Rested at home · HP and MP restored':'Tampines Rest Area · HP and MP restored')
+    this.emit('heal');this.emit('save');this.cue(this.zone.home?'Rested at home · HP and MP restored':(this.zone.restName??'Tampines Rest Area')+' · HP and MP restored')
     return true
   }
   makeKit(){

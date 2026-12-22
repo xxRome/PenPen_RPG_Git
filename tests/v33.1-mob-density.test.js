@@ -21,7 +21,8 @@ function at(id,extra={}){
   return new Adventure(s,()=>{},dice(71))
 }
 test('mob counts come from mob-spawns.js; resampled maps keep slot IDs; all other map data and all terrain unchanged',()=>{
-  assert.equal(activeMapIds.length,59)
+  assert.equal(activeMapIds.length,72)
+  // v40.00 authorized 2026-12-23: zone hashes regenerated in docs/MOB_DENSITY_BASELINE_v33.json — campaign zones gained explicit line/branch/blankBackground tags; Bayfront became a mob-free hub (spawns 86 -> 0); CCL chain re-linked (31/42 exits); Telok Blangah re-keyed (telok-blangah-*); DTL East re-levelled (45-61) and DTL West added (62-76). Terrain and spawn hashes for every pre-v40 map outside that set verified byte-identical during regeneration.
   for(const id of activeMapIds){
     assert.equal(layout(id).spawns.length,mobMaxFor(id),stages[id].name)
     if(id===0)continue // v38.03 authorized Hougang Village panorama: length 4005→4000 + backgroundHeight 2250

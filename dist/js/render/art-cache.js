@@ -13,7 +13,9 @@ const enemyAssets=z=>[...new Set([...z.mobs,...(z.guardian?[z.guardian]:[])])].m
 export function mapAssets(id){
   const z=stages[id]
   if(!z)throw new RangeError('Unknown map '+id)
-  return [[z.bg,artPath.panorama(z.bg)],...enemyAssets(z)]
+  // Blank-background maps (the v40.00 DTL forks) have no panorama file at
+  // all — streets.js paints the grey blank instead of loading one.
+  return [...(z.blankBackground?[]:[[z.bg,artPath.panorama(z.bg)]]),...enemyAssets(z)]
 }
 export function sharedAssets(){
   return [

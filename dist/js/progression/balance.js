@@ -55,19 +55,26 @@ export const roundDamage=round=>Math.min(1e100,1.3**Math.max(0,round-1))
 // Calibrated from nine-class moving-map tests. These are estimates, not timers.
 // Use the observed median as the initial reference rate.
 const rateAnchors=[[1,19],[12,52],[32,84],[50,54],[80,91],[106,159],[120,149],[150,232]]
+// v40.00: anchors extended to Lv192 (DTL East) on the 120->150 slope
+// (~2.77/min per level), so quotas keep growing past 150 instead of
+// flattening at the Lv150 values.
+const rateAnchorsExtended=[...rateAnchors,[170,287],[192,348]]
 export function pacing(level){
-  let rate=rateAnchors.at(-1)[1]
-  for(let i=1;i<rateAnchors.length;i++){
-    const [b,h]=rateAnchors[i],[a,prev]=rateAnchors[i-1]
+  const anchors=level>150?rateAnchorsExtended:rateAnchors
+  let rate=anchors.at(-1)[1]
+  for(let i=1;i<anchors.length;i++){
+    const [b,h]=anchors[i],[a,prev]=anchors[i-1]
     if(level<=b){rate=prev+(h-prev)*Math.max(0,(level-a)/(b-a));break}
   }
   rate=Math.max(15,Math.round(rate))
   let minutes=2,bossSeconds=level<20?18:25,minimum=level<20?20:25
   if(level>=50){
-    const i=Math.min(9,Math.max(0,Math.floor((level-50)/10)-(level>=110?1:0)))
-    minutes=[2.5,3,3.5,4,4.5,5,5.5,6,6.5,7][i]
-    minimum=[40,55,70,90,110,135,160,190,220,250][i]
-    bossSeconds=[35,40,45,52,57,67,72,77,82,90][i]
+    const i=Math.max(0,Math.floor((level-50)/10)-(level>=110?1:0))
+    // Past the Lv150 table (i>9) the three series keep their last steps:
+    // +0.5 min, +30 minimum, +5 boss seconds per 10 levels.
+    minutes=i<=9?[2.5,3,3.5,4,4.5,5,5.5,6,6.5,7][i]:7+.5*(i-9)
+    minimum=i<=9?[40,55,70,90,110,135,160,190,220,250][i]:250+30*(i-9)
+    bossSeconds=i<=9?[35,40,45,52,57,67,72,77,82,90][i]:90+5*(i-9)
   }
   // Count actual defeats (not weighted EXP equivalents); elite kills count once.
   const quota=Math.max(minimum,Math.round(minutes*rate*.55))

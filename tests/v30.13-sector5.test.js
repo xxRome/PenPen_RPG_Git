@@ -48,7 +48,9 @@ test('v30.12.1 Bras Basah save continues to Dhoby Ghaut without resetting progre
  assert.ok(go(g,1));assert.equal(g.s.stage,42);assert.equal(g.s.tuna,s.tuna);assert.equal(g.s.pien,s.pien);assert.ok(firstClear(stop(g.s,14)));assert.equal(stop(g.s,14).bossRespawn,120);assert.equal(g.s.bossCleared,false)
 })
 test('Reborn at former endpoint is blocked, even with every former map and boss cleared',()=>{
- const g=new Adventure(completeSave());assert.equal(g.visited,43);assert.equal(g.canReborn,false);assert.equal(g.replay(),false)
+ // v40.00: completeSave's id<=45 fixture now spans 41 active maps (City
+ // Hall 43 / Raffles Place 44 removed; Downtown 45 still counts).
+ const g=new Adventure(completeSave());assert.equal(g.visited,41);assert.equal(g.canReborn,false);assert.equal(g.replay(),false)
 })
 test('reactivated legacy Marina Bay and Bayfront IDs do not grant new campaign visits',()=>{
  for(const id of [31,32]){const s=completeSave(14);delete s.campaignVersion;s.stage=id;s.bossCleared=true;const g=new Adventure(s);assert.equal(g.s.stage,last);assert.ok(g.s.legacyCcl.records[id]);assert.equal(stop(g.s,id),undefined);assert.equal(canRide(g.s,id),false);assert.equal(g.canReborn,false)}

@@ -245,11 +245,13 @@ test.skip('CCL boss respawns after eight minutes, without repeating first clear'
   assert.equal(c.s.pien,p+1)
 })
 test('Reborn resets boss and map flags but preserves character progression',()=>{
-  const g=make();g.ensureLevel(152)
+  // v40.00: Reborn now requires Lv194 (DTL East terminus 192 + 2) and all
+  // 72 maps / 56 bosses, so the fixture levels to 194 instead of 152.
+  const g=make();g.ensureLevel(194)
   for(const i of Object.keys(stages).map(Number))if(i!==g.s.stage)g.s.stops[i]={...blankStop(),bossCleared:!!stages[i].boss}
   g.s.tuna=888;g.s.pien=3
   assert.ok(g.canReborn);assert.ok(g.replay())
-  assert.equal(g.s.stage,coast);assert.equal(g.s.level,152);assert.equal(g.s.round,2)
+  assert.equal(g.s.stage,coast);assert.equal(g.s.level,194);assert.equal(g.s.round,2)
   assert.equal(g.s.tuna,888);assert.equal(g.s.pien,3);assert.equal(g.s.bossCleared,false)
   assert.equal(Object.keys(g.s.stops).length,0);assert.equal(g.s.contract,null)
 })

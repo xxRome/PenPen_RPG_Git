@@ -1,0 +1,167 @@
+// v40.00 DTL forks: replaces the deleted v31.0 DTL tests. Pins the fork
+// structure from dtl-completion-plan.md + dtl-fork-map-layouts.md
+// (CONFIRMED by xxRome, 2026-12-23): CCL cleanup, Bayfront hub, DTL West
+// (62-76, Lv120-150), DTL East re-level (45-61, Lv160-192), branch-aware
+// locks, retired-ID save migration, Reborn over the union of both forks.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {stages,layout,dice} from '../dist/js/core/data.js'
+import {circle,dtlWest,dtlEast,campaign,activeMapIds,fullCampaignEndLevel,lock,neighbor,stop,firstClear,canRide,branchOf,bayfront} from '../dist/js/world/network.js'
+import {retiredCircleIds} from '../dist/js/world/circle.js'
+import {Adventure} from '../dist/js/core/game.js'
+import {blankStop} from '../dist/js/world/journey.js'
+import {routePanel} from '../dist/js/ui/guide.js'
+import {mapAssets} from '../dist/js/render/art-cache.js'
+import {mobMaxFor} from '../dist/js/world/mob-spawns.js'
+import {pacing,mobHP,bossHP} from '../dist/js/progression/balance.js'
+
+const fresh=()=>new Adventure(null,()=>{},dice(71))
+function go(g,step){const e=g.zone.exits.find(x=>x.step===step);assert.ok(e,'exit step '+step+' on '+g.zone.name);Object.assign(g.player,{x:e.x,y:e.y,grounded:true,action:null,motion:null});return g.interact()}
+function saveAt(id,level,extra={}){
+  const s=fresh().s
+  return Object.assign(s,blankStop(),{stage:id,level,xp:0,x:1000,y:0,finished:true,returned:true,...extra})
+}
+
+test('fork structure: 72 maps, 56 bosses, CCL ends at Bayfront, IDs 43/44 retired',()=>{
+  assert.equal(activeMapIds.length,72)
+  assert.equal(circle.length,26);assert.equal(circle.at(-1),32)
+  assert.deepEqual(dtlWest,Array.from({length:15},(_,i)=>62+i))
+  assert.deepEqual(dtlEast,Array.from({length:17},(_,i)=>45+i))
+  assert.equal(campaign.length,58)
+  assert.equal(campaign.filter(id=>stages[id].boss).length,56)
+  assert.equal(fullCampaignEndLevel,194)
+  for(const id of retiredCircleIds)assert.equal(stages[id],undefined)
+  assert.deepEqual(JSON.parse(readFileSync(new URL('../dist/campaign-map-ids.json',import.meta.url),'utf8')).active,activeMapIds)
+  for(const id of campaign){const z=stages[id];assert.ok(z.line&&z.branch!==undefined,z.name)}
+  for(const id of dtlWest){assert.equal(stages[id].line,'DT');assert.equal(stages[id].branch,'west')}
+  for(const id of dtlEast){assert.equal(stages[id].line,'DT');assert.equal(stages[id].branch,'east')}
+  for(const id of circle){assert.equal(stages[id].line,'CC')}
+})
+
+test('fork levels, sizes, populations and blank backgrounds match the layouts doc',()=>{
+  const westLevels=[120,122,124,126,128,130,132,134,136,138,140,142,144,146,150]
+  const westSizes=['B','A','A','B','A','A','B','A','A','B','A','A','A','A','B']
+  dtlWest.forEach((id,i)=>{const z=stages[id]
+    assert.equal(z.level,westLevels[i],z.name);assert.equal(z.mapSize,westSizes[i],z.name)
+    assert.equal(z.blankBackground,true,z.name);assert.equal(z.length,4000)
+    assert.equal(z.platformLevels,westSizes[i]==='B'?6:4,z.name)
+    assert.equal(mobMaxFor(id),westSizes[i]==='B'?100:90,z.name)
+    assert.equal(layout(id).spawns.length,mobMaxFor(id),z.name)
+    assert.equal(z.mobs.length,2,z.name);assert.ok(z.boss,z.name)
+    assert.equal(z.mobHealth,mobHP(z.level));assert.equal(z.bossHealth,bossHP(z.level))
+    assert.equal(neighbor(id,-1),i?dtlWest[i-1]:bayfront,z.name)
+    assert.equal(neighbor(id,1),dtlWest[i+1]??-1,z.name)
+  })
+  const eastLevels=[160,162,164,166,168,170,172,174,176,178,180,182,184,186,188,190,192]
+  dtlEast.forEach((id,i)=>{const z=stages[id]
+    assert.equal(z.level,eastLevels[i],z.name);assert.equal(z.blankBackground,true,z.name)
+    assert.equal(neighbor(id,-1),i?dtlEast[i-1]:bayfront,z.name)
+    assert.equal(neighbor(id,1),dtlEast[i+1]??-1,z.name)
+    if(z.safeHub){assert.equal(z.boss,null);assert.equal(z.mobs.length,0);assert.equal(layout(id).spawns.length,0)}
+    else{assert.equal(z.mobs.length,2,z.name);assert.equal(layout(id).spawns.length,mobMaxFor(id),z.name)}
+  })
+  // Downtown converted from CCL size C to DTL Type A.
+  assert.equal(stages[45].mapSize,'A');assert.equal(stages[45].platformLevels,4);assert.equal(stages[45].backgroundHeight,2250)
+  // No fork map loads a panorama asset; every referenced enemy asset key
+  // is a real file (checked exhaustively by v28.1-assets).
+  for(const id of [...dtlWest,...dtlEast])assert.ok(!mapAssets(id).some(([k])=>k===stages[id].bg),stages[id].name)
+})
+
+test('Bayfront is a mob-free full-service hub with two lockable DTL portals',()=>{
+  const z=stages[bayfront]
+  assert.equal(z.boss,undefined);assert.equal(z.mobs.length,0);assert.equal(z.target,0)
+  assert.equal(mobMaxFor(bayfront),0);assert.equal(layout(bayfront).spawns.length,0)
+  assert.equal(z.nodes.filter(n=>n.shop).length,4)
+  const rest=z.nodes.find(n=>n.service==='rest')
+  assert.ok(rest&&rest.mbs&&rest.name==='Marina Bay Sands')
+  assert.equal(z.right,undefined)
+  assert.deepEqual(z.exits.filter(e=>e.dest).map(e=>[e.dest,e.code]),[[62,'DT15'],[45,'DT17']])
+  // Rest works at the hub.
+  const s=saveAt(bayfront,104);const g=new Adventure(structuredClone(s),()=>{},dice(71))
+  g.s.hp=1;g.s.mp=0;assert.ok(g.restHome());assert.equal(g.s.hp,g.maxHP);assert.equal(g.s.mp,g.maxMP)
+  // CCL chain re-linked: Dhoby Ghaut CCL -> Marina Bay -> Bayfront.
+  assert.equal(neighbor(42,1),31);assert.equal(neighbor(31,1),32);assert.equal(neighbor(32,-1),31)
+})
+
+test('Bugis keeps town-style combat: 4 shops AND mobs/boss/quota',()=>{
+  const z=stages[63]
+  assert.ok(z.town&&z.boss);assert.equal(z.nodes.filter(n=>n.shop).length,4)
+  const spawns=layout(63).spawns
+  assert.equal(spawns.length,90);assert.ok(spawns.every(p=>p.y<0)) // ledges only, street stays clear
+})
+
+test('west portal gates on Bayfront + Lv120; east portal on west clear + Lv160',()=>{
+  // At Bayfront below Lv120 the west portal names the level.
+  let g=new Adventure(structuredClone(saveAt(bayfront,110)),()=>{},dice(71))
+  assert.match(lock(g.s,2),/Requires Lv\. 120/)
+  g=new Adventure(structuredClone(saveAt(bayfront,120)),()=>{},dice(71))
+  assert.equal(lock(g.s,2),'')
+  // East portal before the west fork is touched: quota message first.
+  assert.match(lock(g.s,3),/Complete the Bukit Panjang quota/)
+  // Quota met but boss not cleared.
+  const s=saveAt(bayfront,160);s.stops[76]={...blankStop(),killCount:stages[76].target,bossCleared:false}
+  g=new Adventure(structuredClone(s),()=>{},dice(71))
+  assert.match(lock(g.s,3),/Defeat Bukit Panjang Placeholder Boss/)
+  // Both west conditions met but under Lv160.
+  const s2=saveAt(bayfront,155);s2.stops[76]={...blankStop(),killCount:stages[76].target,bossCleared:true}
+  g=new Adventure(structuredClone(s2),()=>{},dice(71))
+  assert.match(lock(g.s,3),/Requires Lv\. 160/)
+  // All conditions met: portal opens, and only from Bayfront.
+  const s3=saveAt(bayfront,160);s3.stops[76]={...blankStop(),killCount:stages[76].target,bossCleared:true}
+  g=new Adventure(structuredClone(s3),()=>{},dice(71))
+  assert.equal(lock(g.s,3),'')
+  assert.ok(go(g,3));assert.equal(g.s.stage,45);assert.equal(g.s.line,'DT')
+  const elsewhere=new Adventure(structuredClone(saveAt(62,160,{stops:{76:{...blankStop(),killCount:stages[76].target,bossCleared:true}}})),()=>{},dice(71))
+  assert.equal(neighbor(62,-1),bayfront) // west chain walks back to the hub, never straight into Downtown
+})
+
+test('retired-map saves migrate: stops archived, stage relocated, nothing wiped',()=>{
+  for(const stage of [43,44]){
+    // Simulate a genuine pre-v40 save: no dtlForkVersion flag yet.
+    const s=saveAt(stage,100);delete s.dtlForkVersion;s.stops[32]={...blankStop(),bossCleared:true};s.stops[stage-1]={...blankStop(),bossCleared:true}
+    const g=new Adventure(structuredClone(s),()=>{},dice(71))
+    assert.equal(g.s.stage,32) // relocated to Bayfront (visited)
+    assert.equal(stop(g.s,43),undefined);assert.equal(stop(g.s,44),undefined)
+    assert.ok(g.s.legacyCcl.records[stage]) // archived, not deleted
+    assert.equal(g.s.dtlForkVersion,1)
+    assert.equal(g.s.level,100) // progress untouched
+  }
+  // A pre-v40 Downtown save keeps its stage and boss progress at the new level.
+  const s=saveAt(45,108);s.line='CC';s.bossCleared=true
+  const g=new Adventure(structuredClone(s),()=>{},dice(71))
+  assert.equal(g.s.stage,45);assert.equal(g.s.line,'DT');assert.ok(firstClear(g.s))
+  assert.equal(canRide(g.s,45),false) // current stage is not a ride target
+})
+
+test('route panel shows DTL West and DTL East as separate sections',()=>{
+  const g=new Adventure(structuredClone(saveAt(bayfront,104)),()=>{},dice(71))
+  const panel=routePanel(g,'DT')
+  assert.match(panel,/DTL West · Lv120–150/)
+  assert.match(panel,/DTL East · Lv160–192/)
+  assert.match(panel,/Downtown Line · \d+ \/ 32 maps/)
+  assert.ok(!panel.includes('telok-ayer-panorama'))
+})
+
+test('pacing quotas keep growing past Lv150 (anchors extended to 192)',()=>{
+  assert.ok(pacing(160).quota>pacing(150).quota)
+  assert.ok(pacing(192).quota>pacing(180).quota)
+  assert.equal(pacing(150).quota,893) // Lv<=150 values unchanged
+})
+
+test('Reborn needs every map visited, every boss cleared and Lv194',()=>{
+  const stops=Object.fromEntries(activeMapIds.filter(i=>i!==61).map(i=>[i,{...blankStop(),bossCleared:!!stages[i].boss,killCount:stages[i].target||0}]))
+  const s=saveAt(61,194,{stops});s.bossCleared=true
+  const g=new Adventure(structuredClone(s),()=>{},dice(71))
+  assert.equal(g.visited,72);assert.ok(g.canReborn)
+  const low=new Adventure(structuredClone(s),()=>{},dice(71));low.s.level=193;assert.equal(low.canReborn,false)
+  for(const id of activeMapIds.filter(i=>i!==61)){
+    const h=new Adventure(structuredClone(s),()=>{},dice(71));delete h.s.stops[id]
+    assert.equal(h.canReborn,false,'missing visit '+id)
+  }
+  for(const id of campaign.filter(id=>stages[id].boss&&id!==61)){
+    const h=new Adventure(structuredClone(s),()=>{},dice(71));stop(h.s,id).bossCleared=false;stop(h.s,id).bossHP=null
+    assert.equal(h.canReborn,false,'missing boss '+id)
+  }
+  assert.ok(g.replay());assert.equal(g.s.round,2);assert.equal(g.s.level,194)
+})

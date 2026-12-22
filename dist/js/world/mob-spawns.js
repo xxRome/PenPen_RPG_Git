@@ -51,7 +51,7 @@ export const MAP_MOB_MAX=Object.freeze({
   28:59, // Haw Par Villa
   29:60, // Labrador Park
   31:82, // Marina Bay
-  32:86, // Bayfront
+  32:0, // Bayfront (v40.00: mob-free DTL interchange hub)
   33:69, // HarbourFront CCL
   34:60, // Keppel
   35:65, // Telok Blangah
@@ -62,10 +62,9 @@ export const MAP_MOB_MAX=Object.freeze({
   40:50, // Mountbatten
   41:72, // Nicoll Highway
   42:70, // Dhoby Ghaut CCL
-  43:74, // City Hall
-  44:78, // Raffles Place
+  // (43 City Hall and 44 Raffles Place removed in v40.00 — IDs retired.)
+  // Downtown Line East (via Bayfront east portal; 90 Type A / 100 Type B)
   45:90, // Downtown
-  // Downtown Line
   46:90, // Telok Ayer
   47:100, // Chinatown DTL
   48:100, // Fort Canning
@@ -82,6 +81,22 @@ export const MAP_MOB_MAX=Object.freeze({
   59:0, // Tampines (safe hub)
   60:90, // Upper Changi
   61:100, // Expo
+  // Downtown Line West (via Bayfront west portal; 90 Type A / 100 Type B)
+  62:100, // Promenade DTL
+  63:90, // Bugis
+  64:90, // Rochor
+  65:100, // Little India DTL
+  66:90, // Newton
+  67:90, // Stevens
+  68:100, // Botanic Gardens DTL
+  69:90, // Tan Kah Kee
+  70:90, // Sixth Avenue
+  71:100, // King Albert Park
+  72:90, // Beauty World
+  73:90, // Hume
+  74:90, // Hillview
+  75:90, // Cashew
+  76:100, // Bukit Panjang
 })
 // Effective max mobs alive on a map: its tuned base count scaled by the
 // global rate multiplier. Unknown/retired stage IDs hold no mobs.
