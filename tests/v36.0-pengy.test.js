@@ -97,7 +97,7 @@ test('mark duration and first-contact consumption, buff factors and expiry',()=>
  advance(g,builder===0?.5:2.8);close(g.pengy.remaining(m),royal?9:6,.002);if(builder===2)advance(g,.75);finish(g)
  const log=trace(g),h=spell(g.s,spender)
  cast(g,spender);advance(g,h.delay-.02);assert.ok(g.pengy.marked(m));advance(g,.04);assert.ok(!g.pengy.marked(m))
- close(log[0].amount,h.percent*1.15*(royal?1.18:1.1))
+ close(log[0].amount,h.percent*1.525*(royal?1.18:1.1)) // Rebalanced 35pct: Sugarcraft snapshot is +52.5% (was +15%)
  advance(g,17);cast(g,6);advance(g,.3);close(log.at(-1).amount,spell(g.s,6).percent)
  }
 })

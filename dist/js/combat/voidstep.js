@@ -38,7 +38,7 @@ export function voidstep(g){
  // Capsule hit test around the actual blink segment (start centre -> dest
  // centre), allowing contact up to the back of the player.
  const cy=y-PLAYER_H/2,destCy=destY-PLAYER_H/2, hits=[];
- const cast=g.beginDamageCast(),base=spell(g.s,6),power=base.power*[.45,.51,.60,.675,.75,.83][i]*STEP_FACTOR[n-1];
+ const cast=g.beginDamageCast(),base=spell(g.s,6),power=base.power*[.236,.267,.314,.353,.393,.435][i]*STEP_FACTOR[n-1];
  const hh=[48,53,58,63,68,73][i]*STEP_HALF[n-1],dx=dest-x,dy=destCy-cy,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,cand=[];
  for(const m of g.enemies){if(m.hp<=0||m.reserved)continue;const rx=m.x-x,ry=center(m)-cy,t=rx*ux+ry*uy;if(t< -g.hero.width/2)continue;const ct=Math.min(Math.max(t,0),len);if(Math.hypot(m.x-(x+ux*ct),center(m)-(cy+uy*ct))>hh)continue;cand.push({m,t});}
  cand.sort((a,b)=>a.t-b.t);

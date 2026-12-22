@@ -94,7 +94,7 @@ test('Pengu ST boss lock, lost target reset and weighted empowered finisher',()=
 test('Sumo Spirit, Momentum expiry, B and D phase allocation and landing',()=>{
  for(const slot of [2,5]){
    const {g,m}=arena(6)
-   fire(g,3);finish(g);assert.equal(buffValue(g.s,'power'),45)
+   fire(g,3);finish(g);assert.equal(buffValue(g.s,'power'),60) // Rebalanced 35pct: Glacier Heart tier-VII pct 45 -> 60
    for(let n=0;n<3;n++){m.x=g.player.x+90;fire(g,6);finish(g)}
    assert.equal(g.kit.momentum,4)
    m.x=g.player.x+90;fire(g,0);finish(g) // v38.27: keep the target in range after the Z roll
@@ -164,7 +164,7 @@ test('Tempest checks live cone membership, stops on release and repeats at nativ
 })
 test('Flow, Spring, guard and evasion, three-Seal cap and natural decay',()=>{
  const {g,m}=arena(5)
- fire(g,3);finish(g);assert.equal(buffValue(g.s,'speed'),35) // Pendy ladder cleanup: A/S follow the tier ladder to VII (was capped 25/56/.11 at Lv50)
+ fire(g,3);finish(g);assert.equal(buffValue(g.s,'speed'),33) // Dance of Spring rebalance (Balancing, 2026-12-22): flat +30% as a x1.30 multiplier — buffValue returns the pp-equivalent against the unbuffed speed stat (30 + 0.3 x 10 at Lv150 no-gear); S still follows the tier ladder to VII
  fire(g,4);finish(g);close(g.kit.evade,.17);assert.equal(buffValue(g.s,'guard'),74)
  for(let i=0;i<5;i++){fire(g,6);finish(g)}
  assert.equal(g.kit.flow,10);assert.equal(m.seals,3)

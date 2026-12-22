@@ -21,7 +21,7 @@ test('approved seven evolution tiers and all combo step data',()=>{
 })
 test('every evolution and both facing directions produce approved steps, target caps and independent damage stacks',()=>{
  for(const level of [1,10,20,30,60,100,150,200])for(const dir of [-1,1]){
-  const g=setup(level,dir);const evo=basicEvolution(level)
+  const g=setup(level,dir);g.s.sharedBuild.learned={6:level};const evo=basicEvolution(level) // skill-numbers rework: max Skill Lv
   for(let i=1;i<=evo.steps;i++){
    g.attack();const a=g.twinFang.active;assert.equal(a.comboStep,i);assert.equal(a.dir,dir);assert.equal(g.visuals.length,0);assert.equal(g.events.length,1)
    const {damage,before}=hit(g);assert.equal(damage.length,evo.targets*BASIC_COMBO_CONFIGS[i].lines)
@@ -49,9 +49,9 @@ test('spectral progression is visual only, with the expected rush and cleave var
  for(const level of [60,100,150]){const g=setup(level);for(let step=1;step<=4;step++){g.attack();const a=g.twinFang.active;if(step===4&&level>=100)assert.equal(a.smash.kind,'smash');const {damage}=hit(g);assert.equal(damage.length,a.lines*a.evolution.targets);const kinds=g.twinFang.rushes.map(r=>r.kind);if(level===60)assert.equal(kinds.length,0);if(level>=100&&step===3)assert.ok(kinds.includes('rush'));if(level===150&&step===3)assert.ok(kinds.includes('penRise'));if(level===150&&step===4)assert.ok(kinds.includes('penRush'));ready(g)}advance(g,1);assert.equal(g.twinFang.rushes.length,0);assert.equal(g.twinFang.effects.length,0)}
 })
 test('boss, kill, skill transition, mobility cancellation and hero switch do not duplicate damage',()=>{
- const g=setup(150,1,0,2);g.enemies[0].boss=true;g.enemies[0].w=137;g.attack();assert.equal(hit(g).damage.length,2);ready(g);g.special(0);assert.equal(g.twinFang.active,null);assert.ok(g.phantom.active);advance(g,1);g.player.attack=0;g.attack();g.jump();assert.equal(g.mobility(),false);advance(g,.2);assert.equal(g.mobility(),true);advance(g,.5);assert.equal(g.twinFang.active,null)
+ const g=setup(150,1,0,2);g.s.sharedBuild.learned={6:150,0:150}; // skill-numbers rework: max Skill Lvg.enemies[0].boss=true;g.enemies[0].w=137;g.attack();assert.equal(hit(g).damage.length,2);ready(g);g.special(0);assert.equal(g.twinFang.active,null);assert.ok(g.phantom.active);advance(g,1);g.player.attack=0;g.attack();g.jump();assert.equal(g.mobility(),false);advance(g,.2);assert.equal(g.mobility(),true);advance(g,.5);assert.equal(g.twinFang.active,null)
  const h=setup();h.attack();h.select(0);advance(h,.5);assert.equal(h.effects.filter(f=>f.kind==='damage').length,0);assert.equal(h.twinFang.current,0)
- const k=setup(1,1,0,1);k.enemies[0].hp=1;k.attack();advance(k,.2);assert.equal(k.s.total,1);assert.equal(k.effects.filter(f=>f.kind==='damage').length,1)
+ const k=setup(1,1,0,1);k.s.sharedBuild.learned={6:1}; // skill-numbers rework: max Skill Lv (cap 1 at Lv1)k.enemies[0].hp=1;k.attack();advance(k,.2);assert.equal(k.s.total,1);assert.equal(k.effects.filter(f=>f.kind==='damage').length,1)
 })
 test('combo skill panel describes line counts, while shared SP still scales the provisional multiplier',()=>{
  const g=setup(150);const a=spell(g.s,6);assert.equal(a.comboSteps.length,4);g.train(6,20);const b=spell(g.s,6);assert.ok(b.comboSteps[0].percent>a.comboSteps[0].percent);assert.deepEqual(b.comboSteps.map(x=>x.lines),[1,2,4,5]);assert.equal(b.name,'Twin Fang Combo VII')

@@ -130,7 +130,7 @@ test('V traps a target, cycles piece moves while held, ends after release',()=>{
   assert.ok(m.hp<hp0,'knight fork hit on contact')
   assert.ok(g.kit.vSess,'session alive while held')
   steps(g,300,{barrage:true}) // ~5s: full cycle incl. book finisher
-  assert.ok(m.hp<hp0-3000,'multiple moves + finisher landed: '+Math.round(m.hp))
+  assert.ok(m.hp<hp0-500,'multiple moves + finisher landed: '+Math.round(m.hp)) // Rebalanced 35pct: V rate cut to x0.128 of before (D-cap coupling), so the Lv60 cycle damage floor drops from 3000 to 500; behaviour assertions unchanged
   for(let i=0;i<70&&g.kit.vSess;i++)g.step(1/60,{}) // released: current move finishes, session ends
   assert.equal(g.kit.vSess,null,'session ended after release')
   // v37.28: a mid-cycle interruption leaves a grace pending, so an

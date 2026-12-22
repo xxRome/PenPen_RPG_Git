@@ -1,5 +1,5 @@
 // Shared realistic-trail kit (TK) — built ONCE, shared by X Void Reaver's
-// return debris and B Void Starfall's falling objects (Jerome 2026-12-20:
+// return debris and B Void Starfall's falling objects (xxRome 2026-12-20:
 // port the MT1 trail system to MT2 as a shared system, not a fork).
 // Sprite-ghost streaks from a sampled position history (speed-gated),
 // material shedding into a capped pool (dust for stone/rock/boulder,

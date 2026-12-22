@@ -3,6 +3,12 @@ import { nativeSpell, values } from '../progression/progression.js';
 import { tierOf } from '../progression/tiers.js';
 import { mobility } from '../progression/classes.js';
 import { sweep, land } from './skill-motion.js';
+import { SKILLS as PENDY_NUMBERS } from '../skill-numbers/pendy.js';
+// Dance of Spring rebalance (Balancing, xxRome 2026-12-22, LOCAL ONLY):
+// the A buff's attack-speed percent is stored in skill-numbers/pendy.js
+// (A module buff.base) — flat +30% at every tier, applied as a x1.30
+// multiplier on the cast clock (see springSpeed below).
+const SPRING_PCT = PENDY_NUMBERS[3].buff.base;
 const Image = globalThis.Image ?? class {};
 
 // Ported from the approved Ribbon Dancer arena. Native enemy objects own
@@ -74,7 +80,7 @@ const skills = [{
   stages: [20, 50, 80, 100, 150],
   combos: 1,
   factors: [1],
-  desc: 'Continuous flowing dance. +15/20/25/30/35 percentage points attack speed (tiers III–VII), +1 Flow per successful offensive cast while active.'
+  desc: 'Continuous flowing dance. +30% attack speed while active (flat at every tier), and double Flow gains.'
 }, {
   key: 'S',
   name: 'Silken Aegis',
@@ -159,7 +165,11 @@ export function pendyController(g) {
     py = () => state.player.y - 32;
   const flowSpeed = () => state.flow >= 9 ? 10 : state.flow >= 6 ? 5 : 0,
     flowDamage = () => state.flow >= 9 ? 1.1 : 1;
-  const springSpeed = () => buffOn('A') ? 15 + 5 * (rank('A') - 1) : 0;
+  // springSpeed feeds the ADDITIVE speed total in the cast lock /
+  // basicRecovery, so it returns the pp-equivalent of the x1.30
+  // multiplier against the unbuffed total (gear speed + Flow speed):
+  // contribution C = pct*(1+T/100) gives 1+(T+C)/100 = 1.3*(1+T/100).
+  const springSpeed = () => buffOn('A') ? SPRING_PCT + SPRING_PCT * (values(s).speed + flowSpeed()) / 100 : 0;
   const rank = k => Math.max(1, Math.min(byKey[k].stages.length, tierOf(level()) - tierOf(byKey[k].unlock) + 1));
   const GLIDE_DURATIONS = [.25, .23, .38],
     GLIDE_SCALES = [.92, 1.06, 1.18],

@@ -42,13 +42,13 @@ test('Solar Piercer commits MP once and preserves only launched shots on release
  g.s.mp=8;g.special(1);assert.equal(g.s.mp,8);assert.equal(g.kit.shots.length,0)
 })
 test('Kujikuji movement, Quiver snapshots and class cleanup',()=>{
- // v37.12: A is the Jerome summon — Windrunner's +15% move speed is
+ // v37.12: A is the xxRome summon — Windrunner's +15% move speed is
  // gone (pack §7: attack speed + recovery only), so he walks at 355.
  const g=arena();g.special(3);advance(g,.5,{right:true});close(g.player.x,1450+355*.5)
  g.special(4);advance(g,.5);g.attack();const f=g.kit.effects.at(-1)
  close(f.size,3.4*1.25);close(f.power,nativeSpell(g.s,6).power*.85*1.15);assert.equal(f.limit,2)
  g.select(6);advance(g,1);assert.deepEqual(g.s.boosts,[0,0])
- const hpAfterSelect=g.enemies.map(m=>m.hp);advance(g,1);assert.deepEqual(g.enemies.map(m=>m.hp),hpAfterSelect) // Jerome is gone after the swap: no further summon damage
+ const hpAfterSelect=g.enemies.map(m=>m.hp);advance(g,1);assert.deepEqual(g.enemies.map(m=>m.hp),hpAfterSelect) // xxRome is gone after the swap: no further summon damage
 })
 test('Gale Recoil lands on a crossed ledge, fires opposite travel and respects map bounds',()=>{
  const g=arena();g.map.platforms=[{x:600,w:520,y:-65}];assert.ok(g.mobility());assert.equal(g.s.mp,992)
@@ -71,7 +71,7 @@ test('Laundry Cyclone capture, hidden wash ticks, eject landing stun and Banana 
 })
 test('Ah Pen original artwork matches the approved manifest',()=>{
  const rows=JSON.parse(readFileSync(new URL('../docs/ahpen-reference/manifest.json',import.meta.url)))
- assert.equal(rows.length,3) // v36.10: the corrupted kit body copy (skills/ahpen/ahpen.webp) was removed; Ah Pen's model is the canonical characters/bodies/p0.webp. v37.31 cleanup: the undecodable family-penah copy and corrupted tropical background (runtime-unused records) were removed at Jerome's direction; restorable from the v37.29 backups.
+ assert.equal(rows.length,3) // v36.10: the corrupted kit body copy (skills/ahpen/ahpen.webp) was removed; Ah Pen's model is the canonical characters/bodies/p0.webp. v37.31 cleanup: the undecodable family-penah copy and corrupted tropical background (runtime-unused records) were removed at xxRome's direction; restorable from the v37.29 backups.
  for(const {path,sha256} of rows){
   const bytes=readFileSync(new URL('../dist/assets/skills/ahpen/'+path.split('/').at(-1),import.meta.url))
   assert.equal(createHash('sha256').update(bytes).digest('hex'),sha256)

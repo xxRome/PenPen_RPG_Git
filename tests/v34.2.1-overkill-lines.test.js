@@ -22,7 +22,7 @@ const capture=(g,seconds)=>{
 const snapshot=g=>structuredClone(g.s)
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`)
 function arena(id=0,level=150,dir=1,hp=1e12){
-  const g=new Adventure(null,()=>{},()=>.99);g.ensureLevel(level);g.select(id)
+  const g=new Adventure(null,()=>{},()=>.99);g.ensureLevel(level);g.select(id);g.s.sharedBuild.learned={0:150,1:150,2:150,3:150,4:150,5:150,6:150} // skill-numbers rework: max Skill Lv (calibration anchor)
   const m={...g.enemies[0],id:100,x:1400+dir*100,y:0,base:0,w:74,hp,max:hp,stun:0,bound:0,confused:0,speed:0,aggro:false,reserved:false}
   Object.assign(g.player,{x:1400,y:0,dir,immune:100,attack:0,grounded:true,vy:0})
   g.map={...g.map,platforms:[],solids:[],coins:[],stamps:[],chests:[]}

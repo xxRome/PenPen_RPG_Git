@@ -69,6 +69,7 @@ test('V: first-contact aim (v37.39 §1 port — boss-priority superseded), rear-
 
 test('B: CD 4.0s, pull cap by tier, hidden captives untargetable by everything but the wash ticks', () => {
   const g = arena(20, 1, Array.from({length: 8}, (_, i) => ({dx: 120 + i * 55}))) // tier III: cap 4
+  g.s.sharedBuild.learned = {2: 20} // skill-numbers rework: wash ticks are measured at max Skill Lv for the level; at Skill Lv 1 the reworked B % rounds the tick damage to 0
   g.special(2)
   assert.ok(Math.abs(g.skillCD[2] - 4) < .05, `skillCD ${g.skillCD[2]}`)
   const f = g.kit.effects.find(e => e.i === 3)

@@ -8,7 +8,7 @@ import {defaults} from '../dist/js/ui/controls.js'
 const dt=1/120
 const close=(a,b,tol=1e-7)=>assert.ok(Math.abs(a-b)<=tol*Math.max(1,Math.abs(b)),`${a} != ${b}`)
 function arena(level=150,dir=1,count=16,hp=1e15,y=0){
- const g=new Adventure(null,()=>{},()=>.99);g.ensureLevel(level);g.select(2)
+ const g=new Adventure(null,()=>{},()=>.99);g.ensureLevel(level);g.select(2);g.s.sharedBuild.learned={0:level,1:level,2:level,5:level} // skill-numbers rework: max Skill Lv per slot
  const src=g.enemies[0];g.zone={...g.zone,length:4000};g.map={...g.map,platforms:y<0?[{x:100,y,w:3700}]:[],solids:[],coins:[],stamps:[],chests:[]}
  Object.assign(g.player,{x:1500,y,dir,immune:1e6,attack:0,grounded:true,vy:0,jumps:2});g.enemies=Array.from({length:count},(_,i)=>({...src,id:100+i,x:1500+dir*(45+i*8),y,base:y,w:74,hp,max:hp,speed:0,stun:0,bound:0,confused:0,aggro:false,reserved:false,boss:false}));g.patrol=()=>{};g.loot=()=>{};g.effects=[];g.s.mp=10000;return g
 }
@@ -38,7 +38,7 @@ test('Void Reaver haste clamp, aerial return, wall safety, recovery cancel and u
 test('Voidstep tiers, chain steps with independent directions, one hit per target, fixed cooldown and no extra lock',()=>{
  // v37.6: the 2-blink/2s-window Voidstep became the 5-step chain (.6s window).
  for(const level of [10,59,60,99,100,150,200])for(const dir of [-1,1]){
-  const g=arena(level,dir),t=VOIDSTEP_TIERS.findLast(t=>level>=t[0]),i=VOIDSTEP_TIERS.indexOf(t),seen=trace(g),power=spell(g.s,6).power*[.45,.51,.60,.675,.75,.83][i],mp=g.s.mp,max=Math.min(5,1+i)
+  const g=arena(level,dir),t=VOIDSTEP_TIERS.findLast(t=>level>=t[0]),i=VOIDSTEP_TIERS.indexOf(t),seen=trace(g),power=spell(g.s,6).power*[.236,.267,.314,.353,.393,.435][i],mp=g.s.mp,max=Math.min(5,1+i)
   assert.equal(g.mobility(),true);close(g.player.x,1500+dir*t[1]);assert.equal(g.voidstep.step,1);assert.equal(g.player.attack,0);assert.equal(g.s.mp,mp-8);assert.equal(seen.size,[4,5,6,7,8,9][i]);for(const hits of seen.values()){assert.equal(hits.length,1);close(hits[0].amount,power)}
   if(max===1){close(g.s.motionCD,.5);assert.equal(g.mobility(),false);tick(g,.51);assert.equal(g.voidstep.step,0);assert.equal(g.mobility(),true);continue}
   assert.equal(g.s.motionCD,0)

@@ -7,7 +7,7 @@ const {enhanceAttackBonus, weaponPotentialBonus, attackDetail, template, createG
 const {values} = await import('../dist/js/progression/progression.js')
 const {referenceAttack} = await import('../dist/js/progression/balance.js')
 
-// Jerome's simplified damage formula (approved 2026-12-22, applied v38.33):
+// xxRome's simplified damage formula (approved 2026-12-22, applied v38.33):
 // Base Damage = Attack stat; per line = Base Damage x Skill %; Crit Damage %
 // applies per line on top. The tests below pin his worked examples EXACTLY.
 

@@ -9,6 +9,7 @@ import {Adventure} from '../dist/js/core/game.js'
 function arena(level, mobXs = []) {
   const g = new Adventure(null, () => {}, () => .99)
   g.ensureLevel(level); g.select(2)
+  g.s.sharedBuild.learned={0:150,1:150,2:150,3:150,4:150,5:150,6:150} // skill-numbers rework: tests run at max Skill Lv (calibration anchor)
   const src = g.enemies[0]
   g.map = {...g.map, platforms: [], solids: [], coins: [], stamps: [], chests: []}
   Object.assign(g.player, {x: 2400, y: 0, dir: 1, immune: 1e6, attack: 0, grounded: true, vy: 0})

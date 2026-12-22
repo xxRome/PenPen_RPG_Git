@@ -14,6 +14,7 @@ const dt = 1 / 120
 function arena(level = 150, dir = 1, mobSpecs = [{dx: 330}]) {
   const g = new Adventure(null, () => {}, () => .99)
   g.ensureLevel(level)
+  g.s.sharedBuild.learned={0:150,1:150,2:150,5:150,6:150} // skill-numbers rework: tests run at max Skill Lv (calibration anchor)
   g.s.mp = 1000
   Object.assign(g.player, {x: 2400, y: 0, dir, grounded: true, immune: 1e6, attack: 0, vy: 0})
   g.map = {...g.map, platforms: [], solids: [], coins: [], stamps: [], chests: []}
@@ -103,7 +104,7 @@ test('12(h) girl sprite bytes are the pack un-narrowed encodes (width lives in t
   assert.ok(/GIRL_W = \.748/.test(src) && /GIRL_W/.test(src.split('drawFollower')[1] || ''), 'GIRL_W applied at draw time')
 })
 
-test('12(i) damage stays high: the VII drumset lands 2 lines totalling the full Z power (x1.00)', () => {
+test('12(i) damage stays high: the VII drumset lands 2 lines totalling x1.10 of the Z power', () => { // Rebalanced 35pct: follower throw powers x1.10 for the A 1.70 factor
   const g = arena(150, 1, [{dx: 330}])
   const hits = []
   const strike = g.strike.bind(g)
@@ -111,6 +112,6 @@ test('12(i) damage stays high: the VII drumset lands 2 lines totalling the full 
   const basic = nativeSpell(g.s, 6).power
   g.special(3)
   step(g, 3)
-  const drum = hits.filter(a => Math.abs(a - basic * .5) < .05)
-  assert.ok(drum.length >= 2, `drumset lines at basic x0.50 (saw ${hits.map(a => Math.round(a))})`)
+  const drum = hits.filter(a => Math.abs(a - basic * .55) < .05)
+  assert.ok(drum.length >= 2, `drumset lines at basic x0.55 (saw ${hits.map(a => Math.round(a))})`)
 })

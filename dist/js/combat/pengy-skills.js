@@ -368,7 +368,7 @@ export function pengyController(g) {
       markDuration: buffSOn() ? 9 : 6,
       contacted: new Set(),
       stage: stage || 0,
-      dmgMul: buffAOn() ? 1.15 : 1,
+      dmgMul: buffAOn() ? 1.525 : 1, /* Sugarcraft +52.5% (Rebalanced 35pct, 2026-12-23): mirrors skill-numbers/pengy.js A buff base 52.5 */
       /* Sugarcraft snapshot at cast */
       markBonus: buffSOn() ? .18 : .10,
       /* Royal Icing raises finisher bonus */

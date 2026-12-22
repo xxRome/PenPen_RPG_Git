@@ -106,7 +106,7 @@ export class ArtCache{
       c.globalCompositeOperation='source-atop';c.fillStyle='#2a0645d9'
       c.fillRect(0,0,shade.width,shade.height);this.art.shade=shade;this.shared.add('shade')
     }
-    // v37.9 (parked #11, Jerome-directed): Kuji Double's clone is NOT the
+    // v37.9 (parked #11, xxRome-directed): Kuji Double's clone is NOT the
     // violet shade — it is the p2 model itself with a source-atop
     // rgba(22,15,48,0.30) darkening pass, drawn at flat 0.70 opacity.
     if(typeof document!=='undefined'&&!this.art.clone&&this.art.p2){

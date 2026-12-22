@@ -2459,7 +2459,7 @@ export function penguController(g) {
       ctx.save(); ctx.translate(cx, f.gy - heave + sink); if (hash1(i * 3 + f.seed) > .5) ctx.scale(-1, 1);
       ctx.drawImage(art, -segW / 2, -46 * shy, segW, 46 * shy * (0.94 + hash1(i + f.seed) * .12));
       ctx.restore();
-      if (f.slammed && GLACIER.crackTex.naturalWidth) { // post-slam heavy-crack overlays REMAIN (Jerome's call), alpha 0.5, D-only consumer
+      if (f.slammed && GLACIER.crackTex.naturalWidth) { // post-slam heavy-crack overlays REMAIN (xxRome's call), alpha 0.5, D-only consumer
         ctx.save(); ctx.globalAlpha = .5;
         ctx.drawImage(GLACIER.crackTex, 0, 110, 384, 150, cx - segW * .46, f.gy - segW * .21 + sink, segW * .92, segW * .42);
         ctx.restore();

@@ -20,7 +20,7 @@ const close = (a, b, e = .02) => assert.ok(Math.abs(a - b) <= e, `${a} !~= ${b}`
 
 // ---------- A/S progression ladders (pack tier tables, not the rank-3 cap) ----------
 test('A/S buff values follow the 5-rung pack tier ladders', () => {
-  const levels = [20, 50, 80, 100, 150], aVals = [29, 33, 37, 41, 45], sVals = [45, 49, 53, 57, 61], durs = [12, 13, 14, 15, 16]
+  const levels = [20, 50, 80, 100, 150], aVals = [39, 44, 49, 55, 60], sVals = [45, 49, 53, 57, 61], durs = [12, 13, 14, 15, 16] // Rebalanced 35pct: Glacier Heart pct ladder scaled for the A 1.45 factor
   levels.forEach((lv, i) => {
     const g = arena(lv, 1, [])
     g.s.boosts = [1, 0]

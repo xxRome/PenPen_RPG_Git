@@ -4,7 +4,7 @@ import {Adventure} from '../dist/js/core/game.js'
 import {references, operate, createGear, template, restoreGear} from '../dist/js/progression/gear.js'
 import {inventoryPanel} from '../dist/js/ui/gear-panel.js'
 
-// v38.10 — universal loadouts (Jerome's call, 2026-12-21): every slot is
+// v38.10 — universal loadouts (xxRome's call, 2026-12-21): every slot is
 // shared like the weapon. Equipping writes the same kit entry for all
 // nine PenPens; on load, the selected PenPen's kit is mirrored to all
 // profiles. This also resolves the v38.09 complaint for real: a replaced

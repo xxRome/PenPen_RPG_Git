@@ -24,7 +24,7 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 /* v36.10: no kit body override — Ah Pen renders from the canonical
    characters/bodies/p0.webp like every other PenPen. The old kit copy
    (skills/ahpen/ahpen.webp) had a corrupted bottom strip. PenPen models
-   are never to be overridden by skill kits (Jerome's standing rule). */
+   are never to be overridden by skill kits (xxRome's standing rule). */
 const bananaSprite = new Image();
 bananaSprite.src = new URL('../../assets/skills/ahpen/sacred-banana.png', import.meta.url).href;
 const avoSprite = new Image(); // protected repo asset (D's avocado rain item)
@@ -304,7 +304,7 @@ export function ahpenController(g) {
       x: x + d * 46,
       y: y - 52
     };
-  // Pack §1 aiming (rounds 25/27/28, settled by Jerome 2026-12-21): ONE
+  // Pack §1 aiming (rounds 25/27/28, settled by xxRome 2026-12-21): ONE
   // shared trapezoid geometry drives Z/V eligibility, aim and hits. Near
   // edge = the model height (72.3px) at the shot origin; far heights are
   // the round-28 table (round-27 x 1.10); the rear box reaches 10px
@@ -578,7 +578,7 @@ export function ahpenController(g) {
       // v37.36 (blocker #6): fx-mote gather motes on buff casts, mirroring
       // the preview's castA mote burst (8 motes rising around the player).
       for (let j = 0; j < 8; j++) particles.push({x: p.x, y: p.y - 46, vx: (Math.random() - .5) * 30, vy: -40 - Math.random() * 60, g: -40, age: 0, life: .5, sz: 3, kind: 3, color: '#ffe5a0'});
-      if (i === 4) spawnSummon(); // pack §7: A also summons Jerome
+      if (i === 4) spawnSummon(); // pack §7: A also summons xxRome
       say(names[i] + ' · ' + skill(i).duration + 's');
       return true;
     }
@@ -733,7 +733,7 @@ export function ahpenController(g) {
       // rows). Per-strike power = the cast's carried budget / strikes,
       // so the cast total is unchanged (cols x 138 in pack units); a
       // lone target eats only its own column's strikes — the zone
-      // shape Jerome approved, not a funnel to "fix".
+      // shape xxRome approved, not a funnel to "fix".
       const falls = [0, 3, 3, 3, 3, 4, 4][T], // falls per column, tiers I..VII (I unused)
         strikes = cols * falls,
         // Dedicated per-cast seeded RNG: the slot shuffle must not
@@ -855,7 +855,7 @@ export function ahpenController(g) {
       const T = tier();
       c.dur = 3.25;
       c.life = 6.2;
-      lock = t + .5; // v37.37: Jerome's call (2026-12-21) — D uses the pack's 0.5s plant, not the repo clock's 1.45s floor; X/V/B stay blocked for the whole ulti via the cast() gate regardless
+      lock = t + .5; // v37.37: xxRome's call (2026-12-21) — D uses the pack's 0.5s plant, not the repo clock's 1.45s floor; X/V/B stay blocked for the whole ulti via the cast() gate regardless
       c.fieldX = clamp(c.origin.x + c.dir * 120, 280, W - 280);
       c.targets = [];
       // The finale line carries the pack's 260 vs rain-156 ratio (x5/3).
@@ -874,7 +874,7 @@ export function ahpenController(g) {
           kind,
           back,
           x: c.fieldX - 640 + 130 + (1280 - 260) * (rowN === 1 ? .5 : ri / (rowN - 1)) + (r() - .5) * 20,
-          scale: (kind === 'jerome' ? .78 + r() * .18 : .6 + r() * .3) * (back ? .85 : 1),
+          scale: (kind === 'xxRome' ? .78 + r() * .18 : .6 + r() * .3) * (back ? .85 : 1),
           phase: r() * TAU,
           toss: 0
         };
@@ -2777,10 +2777,10 @@ export function ahpenController(g) {
      item pools are the preview's DCAST/DPOOL tables verbatim (tiers
      IV–VII, index = tier-3). ---- */
   const DCAST = [
-    ['ahpen', 'penah', 'kuji', 'jerome'],
-    ['ahpen', 'jerome', 'penah', 'kuji', 'scoop', 'ahpen', 'jerome'],
-    ['ahpen', 'kuji', 'jerome', 'penah', 'scoop', 'ahpen', 'penah', 'kuji', 'scoop', 'ahpen', 'jerome'],
-    ['ahpen', 'jerome', 'penah', 'kuji', 'scoop', 'ahpen', 'penah', 'jerome', 'kuji', 'scoop', 'ahpen', 'penah', 'jerome', 'kuji', 'ahpen']
+    ['ahpen', 'penah', 'kuji', 'xxRome'],
+    ['ahpen', 'xxRome', 'penah', 'kuji', 'scoop', 'ahpen', 'xxRome'],
+    ['ahpen', 'kuji', 'xxRome', 'penah', 'scoop', 'ahpen', 'penah', 'kuji', 'scoop', 'ahpen', 'xxRome'],
+    ['ahpen', 'xxRome', 'penah', 'kuji', 'scoop', 'ahpen', 'penah', 'xxRome', 'kuji', 'scoop', 'ahpen', 'penah', 'xxRome', 'kuji', 'ahpen']
   ];
   const DPOOL = [
     [['banana', 1]],
@@ -2802,7 +2802,7 @@ export function ahpenController(g) {
     return 'banana';
   }
   function actorDims(ac) {
-    if (ac.kind === 'jerome') {
+    if (ac.kind === 'xxRome') {
       const im = SPR['human-idle'],
         h = 118 * ac.scale;
       return {im, w: sprReady(im) ? h * im.naturalWidth / im.naturalHeight : 40, h};
@@ -3012,13 +3012,13 @@ export function ahpenController(g) {
      honest ballistic throws (swept first contact, else the ground-
      impact hit; one hit per item; no homing), and at tier V Xxrome's
      ranged slot IS the Baygon spray. Preview powers translate at full
-     strength (power N = N% of the Z spell power, Jerome's directive). ---- */
-  const JEROME_H = 145;
+     strength (power N = N% of the Z spell power, xxRome's directive). ---- */
+  const xxRome_H = 145;
   const GIRL_H = 130.5, GIRL_W = .748;
   const BUBBLE_LINES = ["Don't bully Ah Pen", 'kuji kuji kuruji', 'Ahpen Penah Penman Pendy Pengu\nPengy Kujipen Pinkypen Scoopen'];
   const GIRL_LINES = ['kuji kuji', 'Shakebubu bing bong bing bong', 'Ah Pen! Pen Ah!'];
-  const XX_THROW = {2: {spr: 'sum-iphone', power: 25, cd: 1.6, w: 28, vr: 9}, 3: {spr: 'sum-thinkpad', power: 40, cd: 2.0, w: 100, vr: 5}, 5: {spr: 'sum-snaredrum', power: 70, cd: 2.2, w: 72, vr: 4}, 6: {spr: 'sum-drumset', power: 100, cd: 2.5, w: 140, vr: 1.5, crash: true}};
-  const GIRL_THROW = {2: {spr: 'aid-bigplaster', power: 25, cd: 1.6, w: 84, vr: 6}, 3: {spr: 'aid-bigbandage', power: 30, cd: 1.7, w: 72, vr: 6}, 4: {spr: 'aid-bigsyringe', power: 40, cd: 1.8, w: 88, vr: 6}, 5: {spr: 'aid-monitor', power: 55, cd: 2.0, w: 52, vr: .6, tip: .7}, 6: {spr: 'aid-bed', power: 70, cd: 2.2, w: 124, vr: 1.2, tip: .85, thud: true}};
+  const XX_THROW = {2: {spr: 'sum-iphone', power: 27.5, cd: 1.6, w: 28, vr: 9}, 3: {spr: 'sum-thinkpad', power: 44, cd: 2.0, w: 100, vr: 5}, 5: {spr: 'sum-snaredrum', power: 77, cd: 2.2, w: 72, vr: 4}, 6: {spr: 'sum-drumset', power: 110, cd: 2.5, w: 140, vr: 1.5, crash: true}};
+  const GIRL_THROW = {2: {spr: 'aid-bigplaster', power: 27.5, cd: 1.6, w: 84, vr: 6}, 3: {spr: 'aid-bigbandage', power: 33, cd: 1.7, w: 72, vr: 6}, 4: {spr: 'aid-bigsyringe', power: 44, cd: 1.8, w: 88, vr: 6}, 5: {spr: 'aid-monitor', power: 60.5, cd: 2.0, w: 52, vr: .6, tip: .7}, 6: {spr: 'aid-bed', power: 77, cd: 2.2, w: 124, vr: 1.2, tip: .85, thud: true}}; /* throw powers x1.10 in the Rebalanced 35pct pass (2026-12-23), with the melee mults below */
   function mkFollower(kind, x) {
     return {kind, x, groundY: p.y, dir: p.dir, pose: 'idle', state: 'follow', stateT: 0, target: null, struck: false, released: false, nextSmack: 0, nextRanged: 0, nextSpray: 0, sprayToken: null, sprayTicks: 0, mistAcc: 0, parts: [], bubbleAt: t + (kind === 'girl' ? 1.6 : 1), bubble: null, lineIdx: 0, leaving: false};
   }
@@ -3040,7 +3040,7 @@ export function ahpenController(g) {
     schedule(.055, () => g.strike(m, total - total / 2, 0, g.multiplier, false, stats, token));
   }
   function sprayCone(j) {
-    return {x: j.x + j.dir * JEROME_H * .36, y: j.groundY - JEROME_H * .60, dir: j.dir, len: 470, slope: .38, base: 20};
+    return {x: j.x + j.dir * xxRome_H * .36, y: j.groundY - xxRome_H * .60, dir: j.dir, len: 470, slope: .38, base: 20};
   }
   function inSpray(j, m) {
     const c = sprayCone(j),
@@ -3068,7 +3068,7 @@ export function ahpenController(g) {
     if (!spec) return;
     const im = SPR[spec.spr],
       h = sprReady(im) ? spec.w * im.naturalHeight / im.naturalWidth : spec.w,
-      H = f.kind === 'girl' ? GIRL_H : JEROME_H,
+      H = f.kind === 'girl' ? GIRL_H : xxRome_H,
       sx = f.x + f.dir * 20,
       sy = f.groundY - H * .62,
       m = alive(f.target) ? f.target : null,
@@ -3243,9 +3243,9 @@ export function ahpenController(g) {
         f.nextSmack = t + (f.kind === 'girl' ? .9 : .8);
         const m = f.target;
         if (alive(m) && Math.hypot(m.x - f.x, center(m).y - followerHitY(f)) <= 125 + m.w * .25 + 14) {
-          if (f.kind === 'girl') summonHit(m, .30, g.beginDamageCast());
+          if (f.kind === 'girl') summonHit(m, .33, g.beginDamageCast());
           else {
-            summonHit(m, .40, g.beginDamageCast());
+            summonHit(m, .44, g.beginDamageCast());
             smackKeycaps(f, m);
             displaceMob(m, m.x + f.dir * 12); // small knockback
           }
@@ -3261,7 +3261,7 @@ export function ahpenController(g) {
       while (f.sprayTicks < 3 && f.stateT >= f.sprayTicks * .2) { // ticks at 0 / .2 / .4 of the 0.6s spray
         f.sprayTicks++;
         for (const m of mobs) if (inSpray(f, m)) {
-          summonStrike(m, .12, f.sprayToken);
+          summonStrike(m, .132, f.sprayToken);
           m.slowUntil = Math.max(m.slowUntil || 0, t + 1.2);
           m.hit = .14; // twitch flinch
         }
@@ -3349,7 +3349,7 @@ export function ahpenController(g) {
     }
     const pose = SPR[(f.kind === 'girl' ? 'girl-' : 'human-') + f.pose];
     if (sprReady(pose)) {
-      const H = f.kind === 'girl' ? GIRL_H : JEROME_H,
+      const H = f.kind === 'girl' ? GIRL_H : xxRome_H,
         w = H * pose.naturalWidth / pose.naturalHeight * (f.kind === 'girl' ? GIRL_W : 1);
       ctx.save();
       ctx.translate(f.x, f.groundY);
@@ -3359,7 +3359,7 @@ export function ahpenController(g) {
     }
     if (f.bubble) {
       const lines = (f.kind === 'girl' ? GIRL_LINES : BUBBLE_LINES)[f.bubble.idx].split('\n');
-      drawBubble(f.x, f.groundY, f.kind === 'girl' ? GIRL_H : JEROME_H, lines, f.bubble);
+      drawBubble(f.x, f.groundY, f.kind === 'girl' ? GIRL_H : xxRome_H, lines, f.bubble);
     }
   }
   function drawSummon() {
@@ -3811,7 +3811,7 @@ export function ahpenController(g) {
     } else if (f.i === 3) {
       drawWasher(f);
     } else if (f.i === 4 || f.i === 5) {
-      // Pack §7/§8: A and S have no cast-flash of their own — the Jerome
+      // Pack §7/§8: A and S have no cast-flash of their own — the xxRome
       // summon and the persistent S orbit/swirl carry their visuals.
     } else if (f.i === 6) {
       drawUltiScene(f);

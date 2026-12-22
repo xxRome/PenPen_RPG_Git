@@ -1,7 +1,8 @@
+23-12-2026 v38.37 - Balancing overhaul: skill-numbers folder (one numbers file per class, Skill Lv x Rate % scaling, class multipliers 1.00), 35% DPM rebalance to the Rebalanced 35pct table at Lv100/max-SP, Pen Ah A/S swap (A = Ah Pen Assist, S = Supply Drop) + Rocket Hop blast 38%, Scoopen Presto and Pendy Dance of Spring attack speed +30%, repo-wide Jerome -> xxRome rename
 22-12-2026 v38.36 - Pendy B (Thousand Ribbons) frame-cost fix: run-merged ribbon shading + baked-stamp petals (render only, no numbers/mechanics changes)
 22-12-2026 v38.35 - Pendy ladder cleanup: A/S buffs scale to tier VII, Z combo flow smoothing, rear-rule hitboxes for forward attacks
 22-12-2026 v38.34 - UI text alignment for the simplified damage formula (no formula or numbers changes)
-22-12-2026 v38.33 - Jerome's simplified damage formula (calculation engine + Attack build)
+22-12-2026 v38.33 - xxRome's simplified damage formula (calculation engine + Attack build)
 22-12-2026 v38.32 - Pengu Glacier Batch 6: full-kit gate (rework complete)
 22-12-2026 v38.31 - Pengu Glacier Batch 5: Leviathan Sovereignty (D)
 22-12-2026 v38.30 - Pengu Glacier Batch 4: Glacier Heart (A) + Berg Stance (S) + Pengu Slide (C)

@@ -342,7 +342,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
    // pack MD's §12e figures (+700 not hit, reach ≈668) do not match
    // the preview's own code — the code's lead marcher travels ≈709 px
    // in 2.6 s. Per the pack's own rule the preview wins; the
-   // discrepancy is reported to Jerome (see v38.18 notes).
+   // discrepancy is reported to xxRome (see v38.18 notes).
    if(g.time-mc.born>=2.6){mc.done=true;softPuff(mc.x,-mc.h-14,'pillow',.7,mc.seed);continue}
    const crouchT=mc.big?.12:.07;
    if(mc.phase==='crouch'){mc.pt+=dt;if(mc.pt>=crouchT){mc.phase='air';mc.vy=mc.big?330:470;mc.pt=0}}

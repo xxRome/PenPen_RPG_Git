@@ -34,7 +34,7 @@ test('scroll strength stores exact percentages even when early display rounds to
   assert.equal(o.scrollBps[key],600*maxPoints(o));assert.equal(available(o),0)
   assert.equal(operate(s,'scroll',o.id,[key,2,2],()=>0),null)
   while(o.stars<maxStars(o))assert.ok(operate(s,'star',o.id,[],()=>0))
-  for(const [k,b] of Object.entries(base))assert.equal(itemStats(o).flat[k],k==='attack'?b+enhanceAttackBonus(b,o.scrollBps[k]||0)+enhanceAttackBonus(b,100*starPercent(o.stars)):b+Math.round(b*((o.scrollBps[k]||0)+100*starPercent(o.stars))/10000)) // v38.33: Attack scroll/star components are each ceil/min-+1 (Jerome formula); other stats keep the combined round-once
+  for(const [k,b] of Object.entries(base))assert.equal(itemStats(o).flat[k],k==='attack'?b+enhanceAttackBonus(b,o.scrollBps[k]||0)+enhanceAttackBonus(b,100*starPercent(o.stars)):b+Math.round(b*((o.scrollBps[k]||0)+100*starPercent(o.stars))/10000)) // v38.33: Attack scroll/star components are each ceil/min-+1 (xxRome formula); other stats keep the combined round-once
   for(const r of statBreakdown(o))assert.equal(r.total,r.base+r.scrolled+r.starred)
  }
 })

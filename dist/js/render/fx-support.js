@@ -69,7 +69,7 @@ export function blessings(c,g,art){
       }
     }else if(id===2){
       if(!j){
-        // v37.9 (parked #11, Jerome-directed): the Kuji Double clone is the
+        // v37.9 (parked #11, xxRome-directed): the Kuji Double clone is the
         // p2 model itself with a source-atop rgba(22,15,48,0.30) darkening
         // pass at flat 0.70 opacity — NOT the game's violet shade. It
         // mirrors him from the position sample 90ms back, shifted 30px

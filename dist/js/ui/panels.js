@@ -79,11 +79,11 @@ export function skillsPanel(g,map){
     const available=skillSpendable(s,i)
     const btn=d=>adjust('skill',i,d,(d>0?'Raise ':'Lower ')+h.name,d>0?!available:!h.points)
     const cast=active?'<button class="cast" data-do="cast:'+i+'" '+((i?g.skillCD[i]:g.cooldowns[s.id])>0||s.mp<h.mp||g.player.action||g.player.motion?'disabled':'')+'>Cast</button>':''
-    return '<div class="skillline">'+tile+'<div class="skillContent">'+body+'<small>Skill Lv. '+h.points+' / '+h.cap+(h.points===h.cap?' · MAX':'')+'</small></div>'+
+    return '<div class="skillline">'+tile+'<div class="skillContent">'+body+'<small>Skill Lv. '+(h.skillLv??(h.points+1))+' / '+(h.cap+1)+(h.points===h.cap?' · MAX':'')+'</small></div>'+
       '<div class="steps">'+btn(-1)+spendAll('skill',i,h.name,available)+btn(1)+cast+'</div></div>'
   }
   return '<div class="summary"><span>'+g.hero.name+' · '+title(s)+'<small>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</small></span><b>'+compact(points)+' SP left</b></div>'+
-    '<p class="fine">All nine PenPens share SP by skill slot. Skills evolve automatically; SP increases damage or buff duration. Max allocates up to your character level or available SP. Use − to refund.</p>'+
+    '<p class="fine">All nine PenPens share SP by skill slot. Skills evolve automatically; Skill Lv is 1 on unlock and rises +1 per SP spent in it — damage scales with Skill Lv (Skill Lv x Rate %), and SP also lengthens buffs. Max allocates up to your character level or available SP. Use − to refund.</p>'+
     (s.id===4?'<p class="notice">Dream Mage · Separate Z, X and V combos reset 1.2s after recovery. Rested absorbs mitigated damage; Drowsiness stacks expire after 5s, with 3s resistance after sleep.</p>':'')+
     (s.id===5?'<p class="notice">Flow '+g.kit.flow+'/10. At 6 stacks gain 5 points of attack speed. At 9 gain 10 points and 10% damage. The third Crimson Embrace and Eternal Sakura spend up to three Seals for 6% each.</p>':s.id===6?'<p class="notice">Momentum '+g.kit.momentum+'/5. At five stacks empower Judgment’s third stage by 20% or Undertow and Sovereignty by 15%.</p>':s.id===7?'<p class="notice">Final Z, X and B apply Sugarcoat for 6s. V and D consume it for 10% extra damage. Royal Icing raises these to 9s and 18%. Sugarcraft grants 15% more damage.</p>':'')+
     pathPanel(s,s.id)+

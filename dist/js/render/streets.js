@@ -190,7 +190,7 @@ export function paintStreet(g,c,art,left,right,height){
         bazaar:['#d64651','#823140','#ffb441'],river:['#874562','#432557','#ff96d7']
       }[theme]
       c.save()
-      // v38.12: 3D slab (Jerome's platform redesign, mock v12) — top
+      // v38.12: 3D slab (xxRome's platform redesign, mock v12) — top
       // surface parallelogram (near edge y+6, far edge y-30, slant +33),
       // right end face parallelogram (both verticals exactly 21px, top
       // and bottom edges on the slant), front face y+6..y+27. No left
@@ -199,7 +199,7 @@ export function paintStreet(g,c,art,left,right,height){
       c.fillStyle=mixHex(face,glint,.45)
       c.beginPath();c.moveTo(x,y+6);c.lineTo(x+w,y+6);c.lineTo(x+w+33,y-30);c.lineTo(x+33,y-30);c.closePath();c.fill()
       c.shadowColor='transparent'
-      // v38.13: generated top-surface texture (Jerome-approved tiles) —
+      // v38.13: generated top-surface texture (xxRome-approved tiles) —
       // clipped to the surface parallelogram, sheared with it and tiled
       // horizontally (1024x256 tile scaled to the 36px surface depth =
       // 144px per repeat, never stretched). The flat fill above stays

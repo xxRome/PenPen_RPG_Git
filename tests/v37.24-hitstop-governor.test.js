@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
 
-// v37.24 — hit-stop governor (Jerome, HS-EXP preview trial approved):
+// v37.24 — hit-stop governor (xxRome, HS-EXP preview trial approved):
 // light stops (0.045s) fire at most once per 0.15s of real time; heavy
 // stops (0.12s) at most once per 0.35s, downgrading to a light request
 // inside the window. Requests inside a window are dropped, never

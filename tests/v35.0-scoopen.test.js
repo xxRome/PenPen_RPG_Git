@@ -9,7 +9,7 @@ import {defaults} from '../dist/js/ui/controls.js'
 const dt=1/120,levels=[1,10,20,30,60,80,100,150,200]
 const near=(a,b,tol=1e-7)=>assert.ok(Math.abs(a-b)<tol,`${a} != ${b}`)
 function setup(level=150,dir=1,hp=1e12){
- const g=new Adventure(null,()=>{},()=>.99);g.ensureLevel(level);g.select(3)
+ const g=new Adventure(null,()=>{},()=>.99);g.ensureLevel(level);g.select(3);g.s.sharedBuild.learned={0:150,1:150,2:150,3:150,4:150,5:150,6:150} // skill-numbers rework: max Skill Lv (calibration anchor)
  Object.assign(g.player,{x:1400,y:0,dir,immune:1e6,attack:0,grounded:true,vy:0})
  g.map={...g.map,platforms:[],solids:[],coins:[],stamps:[],chests:[]};g.patrol=()=>{};g.loot=()=>{}
  const m=g.enemies[0];g.enemies=Array.from({length:9},(_,i)=>({...m,id:100+i,x:1400+dir*(90+i*55),y:0,base:0,w:74,hp,max:hp,speed:0,stun:0,bound:0,reserved:false}))
@@ -62,10 +62,13 @@ test('X/V/B/D preserve native damage, hit schedules, cooldown and lethal visuals
   assert.equal(seen.size,h.lines*lf.group.length);assert.equal(lethal.s.total,lf.group.length)
  }
 })
-test('Presto doubles pre-buff speed within 300% cap; Blue Refrain and Bass Boost preserve native timers and physics',()=>{
+test('Presto multiplies pre-buff speed by 1.30 within 300% cap; Blue Refrain and Bass Boost preserve native timers and physics',()=>{
  for(const level of levels){
   const g=setup(level)
-  if(level>=20){const h=spell(g.s,3),speed=values(g.s).speed;g.special(3);assert.equal(h.value,100);near(g.s.boosts[0],h.duration);assert.equal(attackSpeed(g.s,values(g.s)),Math.min(300,100+2*speed));assert.equal(attackSpeed(g.s,{speed:200}),300);recover(g)}
+  // xxRome rebalance 2026-12-22: Presto is a flat +30% attack speed — the
+  // pre-buff speed multiplier (1 + speed/100) x 1.30, pct stored in
+  // skill-numbers/scoopen.js (A module buff.base). No more doubling.
+  if(level>=20){const h=spell(g.s,3),speed=values(g.s).speed;g.special(3);assert.equal(h.value,30);near(g.s.boosts[0],h.duration);assert.equal(attackSpeed(g.s,values(g.s)),Math.min(300,speed+30*(100+speed)/100));assert.equal(attackSpeed(g.s,{speed:200}),290);assert.equal(attackSpeed(g.s,{speed:300}),300);recover(g)}
   if(level>=30){const h=spell(g.s,4);g.special(4);near(g.s.boosts[1],h.duration);assert.ok(h.value>=5);recover(g)}
   if(level>=10){const m=mobility(g.s),x=g.player.x;g.s.mp=g.maxMP;const mp=g.s.mp;assert.ok(g.mobility());near(g.s.mp,mp-8);near(g.player.vy,-m.rise);near(g.s.motionCD,1);assert.ok(!g.mobility());advance(g,.36);near(g.player.x-x,m.distance,1e-5);assert.equal(g.visuals.find(f=>f.path).duration,.69);assert.ok(g.player.y<0);advance(g,.4);assert.ok(!g.visuals.some(f=>f.path))}
  }

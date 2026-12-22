@@ -1,4 +1,4 @@
-// v37.39 — Ah Pen aiming/feel port (preview rounds 24-28, Jerome approved
+// v37.39 — Ah Pen aiming/feel port (preview rounds 24-28, xxRome approved
 // 2026-12-21): (1) §1 trapezoid + rear box + FIRST-CONTACT for Z/V
 // (boss-priority superseded), (2) movement exemption — locomotion and
 // the C dash run on real time during hit-stop, (3) left-facing banana
@@ -15,6 +15,12 @@ function arena(level, dir = 1, mobs = [{dx: 300}]) {
   const g = new Adventure(null, () => {}, () => .99);
   g.ensureLevel(level);
   g.select(0);
+  // Skill-numbers rework: casts are measured at max Skill Lv for the
+  // level (SP preset, as in the other kit suites); at Skill Lv 1 the
+  // reworked entry-level % rounds to 0 damage and hit geometry cannot
+  // be observed through HP. The Lv1 trapezoid case still cannot reach
+  // 1 damage even maxed — flagged in the rework report.
+  g.s.sharedBuild.learned = {0: level, 1: level, 2: level, 5: level, 6: level};
   g.s.mp = 1e9;
   Object.assign(g.player, {x: 1600, y: 0, dir, immune: 1e6, attack: 0, grounded: true, vy: 0});
   g.map = {...g.map, platforms: [], solids: [], coins: [], stamps: [], chests: []};

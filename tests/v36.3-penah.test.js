@@ -33,7 +33,7 @@ test('Arsenal unlocks, panel names, model boundaries and stage unlocks',()=>{
  const html=skillsPanel(g,defaults)
  for(const [slot,min] of [10,20,20,20,30,60,1,10].entries()){
  const h=slot===7?mobility(g.s):spell(g.s,slot)
- const name=['Pink Crossfire','Family Volley','Skyfall','Supply Drop','Ah Pen Assist','Fleet Command','Avocado Rush','Rocket Hop'][slot]
+ const name=['Pink Crossfire','Family Volley','Skyfall','Ah Pen Assist','Supply Drop','Fleet Command','Avocado Rush','Rocket Hop'][slot]
  assert.equal(h.name,name+(lv>=min?' '+['I','II','III','IV','V','VI','VII'][T-1]:''))
  assert.ok(html.includes(h.name))
  if(lv<min){assert.equal(g.kit.cast(slot),false);assert.ok(!html.includes(name+' I'))}
@@ -105,12 +105,12 @@ test('Skyfall and Fleet deploy prescribed loadouts, release movement and enforce
 test('Supply and Assist cadence, refresh, resources and expiry',()=>{
  for(const [i,lv] of levels.slice(1).entries()){
  const g=arena(lv),s=g.kit.state;g.s.hp=5;g.s.mp=60
- g.special(3);run(g,.5);g.special(4);run(g,1.2)
+ g.special(4);run(g,.5);g.special(3);run(g,1.2)
  assert.equal(s.supply.drops,1);assert.equal(s.assist.volleys,1)
- close(s.supply.interval,[8,7,6,5][i]);close(s.assist.interval,[2,1.7,1.4,1.1][i])
+ close(s.supply.interval,[8,7,6,5][i]);close(s.assist.interval,[1.62,1.38,1.14,0.89][i]) // Rebalanced 35pct: Assist volley intervals tightened x1/1.233 for the A 1.26 factor
  close(s.supply.dur,[25,30,35,45][i]);close(s.assist.dur,[20,25,30,40][i])
  run(g,5);assert.ok(s.supply.heals&&s.supply.grenades&&g.s.hp>5&&g.s.mp>27)
- g.s.mp=100;g.special(3);run(g,.5);g.special(4)
+ g.s.mp=100;g.special(4);run(g,.5);g.special(3)
  assert.equal(s.supply.refreshes,1);assert.equal(s.assist.refreshes,1)
  g.enemies=[];run(g,53);assert.equal(s.supply,null);assert.equal(s.assist,null);assert.equal(s.crates.length,0)
  }
@@ -149,7 +149,7 @@ test('Rocket Hop catches a real ledge and permits a drop and air jump',()=>{
 })
 test('Support pack survives a turn, and switching class cancels every pending hit',()=>{
  const g=arena();g.enemies.push({...g.enemies[0],id:99,x:1000})
- g.special(4);run(g,1.5,{left:true})
+ g.special(3);run(g,1.5,{left:true})
  assert.ok(g.trace.length>=3&&g.trace.every(([id])=>id!==99))
  g.special(5);run(g,1);const count=g.trace.length
  g.select(0);run(g,6);assert.equal(g.trace.length,count)

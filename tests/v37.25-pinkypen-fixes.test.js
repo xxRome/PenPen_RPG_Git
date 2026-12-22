@@ -54,7 +54,7 @@ test('FIX 1 behaviour: V cycles through all 5 moves to the finisher through the 
   }
   assert.equal(maxMove,4,'reached the Checkmate finisher (move 4), not stuck at move 1')
   assert.ok(sawCycle,'finisher completed and a new cycle began while still held')
-  assert.ok(m.hp<hp0-3000,'moves + finisher dealt damage: '+Math.round(hp0-m.hp))
+  assert.ok(m.hp<hp0-500,'moves + finisher dealt damage: '+Math.round(hp0-m.hp)) // Rebalanced 35pct: V rate x0.128 (D-cap coupling) — Lv60 cycle damage floor 3000 -> 500
   // key released: refresh() drops barrage (and calls kit.release());
   // the current move finishes, then the session ends.
   for(let i=0;i<70&&g.kit.vSess;i++)g.step(1/60,{})

@@ -65,6 +65,7 @@ test('D: rain lobs pay the rain line, the finale pays x5/3 with a 1.8s stun, hid
   const g = arena(150, 1, [{dx: 120}, {dx: 120, hidden: true}, {dx: 900}])
   const [centre, hiddenMob, far] = g.enemies
   const hits = recordStrikes(g)
+  g.s.sharedBuild.learned = {5: 150} // skill-numbers rework: rain/finale line amounts are Skill Lv x Rate %; measured at max Skill Lv (the calibration anchor) — at Skill Lv 1 the amounts fall below the close() resolution
   g.special(5)
   step(g, 2.2) // rain window: lobs land on eligible targets (centre + far are within 1200)
   const budget = nativeSpell(g.s, 5).power,

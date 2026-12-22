@@ -26,7 +26,7 @@ test('level up expands cap immediately; shared allocation and max buttons follow
  const g=fresh(60),s=g.s
  g.train(0,999);assert.equal(spell(s,0).points,60);assert.equal(sp(s),117)
  const html=skillsPanel(g,defaults)
- assert.match(html,/Skill Lv\. 60 \/ 60 · MAX/)
+ assert.match(html,/Skill Lv\. 61 \/ 61 · MAX/)
  assert.match(html,/data-do="skill:0:0"[^>]*disabled/)
  assert.match(html,/data-do="skill:0:1"[^>]*disabled/)
  assert.match(html,/data-do="skill:1:60"[^>]*>Max/)

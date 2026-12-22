@@ -13,6 +13,7 @@ import {BASIC_COMBO_CONFIGS,basicEvolution,comboTiming} from '../combat/kujipen-
 import {techniques,basics,buffLabels,stageAt,types,unlock} from './techniques.js'
 import {heroes,clamp} from '../core/data.js'
 import {tierOf,TIER_BOUNDS,skillTitle} from './tiers.js'
+import {skillModule,stageRow as numbersStageRow,classMultiplier} from '../skill-numbers/index.js'
 
 export const attributes=['Max HP','Max MP','Defense','Attack','Evasion']
 import {kitStats,restoreGear,attackDetail,weaponPotentialBonus} from './gear.js'
@@ -89,7 +90,7 @@ export function values(s){
   // 4.5n(1+.012n) + rawBase*.25): the character-side Attack anchor is NOT
   // re-tuned by the formula change.
   const referenceRaw=rawBase*1.25+4.5*n*(1+.012*n)
-  // v38.33 (Jerome formula): Base Damage IS the Attack stat. Equipment
+  // v38.33 (xxRome formula): Base Damage IS the Attack stat. Equipment
   // Attack adds into it directly (flat Attack from every item, 1:1 — no
   // hidden rescale), and Attack % Potential multiplies TOTAL WEAPON ATTACK
   // only (weapon base + scroll Attack + star Attack), never the character
@@ -334,15 +335,18 @@ export function hierarchyFactor(s,slot){
   return 1
 }
 export function nativeSpell(s,slot){
-  const raw=rawNativeSpell(s,slot)
-  return scaleSpell(raw,hierarchyFactor(s,slot))
+  // Skill-numbers rework: the v36.9 hierarchy clamp no longer rescales
+  // spells — the Rate % formula in rawNativeSpell IS the damage rule now
+  // (hierarchyFactor remains exported for legacy tests/reference only).
+  return rawNativeSpell(s,slot)
 }
 function rawNativeSpell(s,slot){
   const id=s.id,h=heroes[id],r=rank(s,slot),basic=slot===6,move=basic?null:techniques[id][slot]
   const cap=skillLevelCap(s,slot),points=Math.min(cap,profile(s).learned[slot]||0),bonus=spBonus(points),step=move?.stat&&id!==2?Math.min(2,Math.max(0,r-1)):Math.max(0,r-1)
   const stats=values(s),baseInterval=baseCastInterval(id,slot)
   const recovery=recoveryInterval(baseInterval,attackSpeed(s,stats))
-  const info={slot,rank:r,points,cap,bonus,type:types[slot],name:id===4?dreamName(s.level,slot):basic?basics[id]:move.name,
+  const skillLv=r?1+points:0
+  const info={slot,rank:r,points,skillLv,cap,bonus,type:types[slot],name:id===4?dreamName(s.level,slot):basic?basics[id]:move.name,
     move,icon:h.icon,note:id===4?dreamNotes[slot]:basic?h.basic:move.note,mp:[7,9,14,15,18,32,0][slot],baseInterval,recovery}
   if(move?.stat){
     const value=move.base+move.step*step,duration=Math.round((12+Math.min(step,2)*2)*(1+bonus)*10)/10
@@ -353,7 +357,7 @@ function rawNativeSpell(s,slot){
     const penguBuff=id===6&&(slot===3||slot===4)?(slot===3?PENGU_A_TABLE[tierOf(s.level)]:PENGU_S_TABLE[tierOf(s.level)]):null
     const penguValue=penguBuff?(slot===3?penguBuff.pct:penguBuff.dr):value
     const penguDuration=penguBuff?Math.round(penguBuff.dur*(1+bonus)*10)/10:duration
-    return {...info,...(id===3&&slot===3&&r?{name:'Presto '+['I','II','III'][step]}:{}),value,duration,cooldown,delay:recovery*.30,note:'+'+value+'% '+buffLabels[move.stat]+' for '+compact(duration)+'s.'+(id===3&&slot===3?' Doubles the total pre-buff speed multiplier, capped at +300%.':'')+(['regen','mana'].includes(move.stat)?' Recovery is applied every 3s.':'')+(id===4&&slot===3?' Also restores '+(value/2)+'% max MP per second; excess HP healing feeds Rested.':''),range:148,lines:1,targets:0,power:0,
+    return {...info,...(id===3&&slot===3&&r?{name:'Presto '+['I','II','III'][step]}:{}),value,duration,cooldown,delay:recovery*.30,note:'+'+value+'% '+buffLabels[move.stat]+' for '+compact(duration)+'s.'+(id===3&&slot===3?' Multiplies the total pre-buff speed multiplier by '+(1+prestoSpeedPct()/100).toFixed(2)+', capped at +300%.':'')+(['regen','mana'].includes(move.stat)?' Recovery is applied every 3s.':'')+(id===4&&slot===3?' Also restores '+(value/2)+'% max MP per second; excess HP healing feeds Rested.':''),range:148,lines:1,targets:0,power:0,
     ...(penguBuff?{value:penguValue,duration:penguDuration,note:slot===3?`+${penguValue}% damage for ${compact(penguDuration)}s. Every third successful Z, X or V builder hit grants +1 Momentum.`:`${penguValue}% damage reduction and 75% less knockback for ${compact(penguDuration)}s.`}:{}),
     // v38.17 (Penman pack §1.1): A/S durations follow the tier ladder
     // (12/14/16/18/20 s at tiers III-VII), not the SP-rank ladder.
@@ -363,29 +367,56 @@ function rawNativeSpell(s,slot){
     // (the generic rank ladder caps both at rank 3).
     ...(id===4&&slot===3?{value:4+(tierOf(s.level)-3)}:{}),
     ...(id===4&&slot===4?{value:50+7*(tierOf(s.level)-3)}:{}),
-    // Pendy ladder cleanup: A/S values and durations follow the
-    // tier ladder too — A speed 15/20/25/30/35 pp, S guard 38/47/56/65/74%,
-    // durations 12/14/16/18/20 s at tiers III-VII (the generic rank ladder
-    // caps both at rank 3 / Lv50). S evasion (+5/8/11/14/17 pp) is applied
-    // by the Pendy controller from the same tier rung.
-    ...(id===5&&slot===3?{value:15+5*Math.max(0,tierOf(s.level)-3),duration:Math.round(([0,0,12,14,16,18,20][tierOf(s.level)-1]||12)*(1+bonus)*10)/10,note:'+'+(15+5*Math.max(0,tierOf(s.level)-3))+'% attack speed for '+compact(Math.round(([0,0,12,14,16,18,20][tierOf(s.level)-1]||12)*(1+bonus)*10)/10)+'s. While active, Flow gains are doubled.'}:{}),
+    // Pendy ladder cleanup: S values and A/S durations follow the
+    // tier ladder too — S guard 38/47/56/65/74%, durations 12/14/16/18/20 s
+    // at tiers III-VII (the generic rank ladder caps both at rank 3 / Lv50).
+    // S evasion (+5/8/11/14/17 pp) is applied by the Pendy controller from
+    // the same tier rung. A speed is NOT laddered any more: Dance of
+    // Spring rebalance (Balancing, xxRome 2026-12-22, LOCAL ONLY) — flat
+    // +30% attack speed at every tier, percent stored in
+    // skill-numbers/pendy.js (A module buff.base), applied as a x1.30
+    // multiplier on the cast clock (see buffValue / springSpeed).
+    ...(id===5&&slot===3?{value:skillModule(5,3).buff.base,duration:Math.round(([0,0,12,14,16,18,20][tierOf(s.level)-1]||12)*(1+bonus)*10)/10,note:'+'+skillModule(5,3).buff.base+'% attack speed for '+compact(Math.round(([0,0,12,14,16,18,20][tierOf(s.level)-1]||12)*(1+bonus)*10)/10)+'s. While active, Flow gains are doubled.'}:{}),
     ...(id===5&&slot===4?{value:38+9*Math.max(0,tierOf(s.level)-3),duration:Math.round(([0,0,12,14,16,18,20][tierOf(s.level)-1]||12)*(1+bonus)*10)/10,note:'Gain '+(38+9*Math.max(0,tierOf(s.level)-3))+'% guard and '+(5+3*Math.max(0,tierOf(s.level)-3))+' percentage points of evasion for '+compact(Math.round(([0,0,12,14,16,18,20][tierOf(s.level)-1]||12)*(1+bonus)*10)/10)+'s.'}:{}),
-    // v37.12 (Ah Pen pack §7/§8): A summons Jerome (30s, CD 35); S is the
+    // v37.12 (Ah Pen pack §7/§8): A summons xxRome (30s, CD 35); S is the
     // gold empowerment (30s, CD 40). Pack base values, still scaled by
     // the repo's SP duration bonus and CDR like every other buff.
-    ...(id===0&&slot===3?{name:'Kujikuji',duration:Math.round(30*(1+bonus)*10)/10,cooldown:Math.round(35*(1-stats.cdr/100)*100)/100,note:'Summon Jerome for 30s: he follows Ah Pen and smacks enemies with a gaming keyboard (Baygon spray from tier V). While he is here: 25% faster attacks, 15% shorter recovery.'}:{}),
+    ...(id===0&&slot===3?{name:'Kujikuji',duration:Math.round(30*(1+bonus)*10)/10,cooldown:Math.round(35*(1-stats.cdr/100)*100)/100,note:'Summon xxRome for 30s: he follows Ah Pen and smacks enemies with a gaming keyboard (Baygon spray from tier V). While he is here: 25% faster attacks, 15% shorter recovery.'}:{}),
     ...(id===0&&slot===4?{name:'bananananana',duration:Math.round(30*(1+bonus)*10)/10,cooldown:Math.round(40*(1-stats.cdr/100)*100)/100,note:'Golden empowerment for 30s: Z, V and X deal 15% more damage with 25% larger bananas, and Z targets one extra enemy.'}:{})}
   }
-  const {lines,targets,interval,budget:baseBudget}=hierBudget(id,slot,s.level)
-  const budget=baseBudget*(1+bonus),area=slot===5
-  // Preserve final reach and the Lv50 anchor when folding the old 30/40 steps into 50.
-  const reachStep=area?step:step+(s.level>=50?2:0)
-  const range=basic?h.reach+Math.min(100,reachStep*12):area?970+step*32:ranges[id][slot]+Math.min(360,reachStep*48)
+  // Skill-numbers rework (xxRome, 2026-12-22, LOCAL ONLY): lines, targets,
+  // range, interval and the delay/tick fractions come from the class's
+  // numbers file (dist/js/skill-numbers/) at the current stage row; the
+  // per-line % is Skill Lv x Rate % x class multiplier, where Skill Lv is
+  // the in-game Skill Lv (1 on unlock + SP points spent). This replaces
+  // the solver interpolation (originalBudget/balancedBudgets/hierBudget)
+  // and the SP spBonus damage curve for damaging skills; spBonus still
+  // scales buff durations above. The old solver functions remain below
+  // only as legacy exports (hierarchyFactor / skillTable reference).
+  const nRow=numbersStageRow(id,slot,r)||{lines:1,targets:1,range:0,cooldown:0}
+  // The RAW spell's lines/targets/range are the numbers file's solver
+  // values (the pre-rework generic spell values); the stage row's
+  // lines/targets/range are the final dispatched spell's, which the
+  // dispatch layers (arsenal / revisedSkill / pengySkill / pinkypenSkill)
+  // re-derive from their own tables in the numbers files, as before.
+  const lines=nRow.solverLines??nRow.lines,targets=nRow.solverTargets??nRow.targets,interval=nRow.solverCooldown??nRow.cooldown
+  const mod=skillModule(id,slot)
+  // A locked slot has no Skill Lv (info.skillLv = 0); its spell preview
+  // is computed at the Skill Lv it will have on unlock, 1.
+  const newPercent=(mod?.rate!=null)?(skillLv||1)*mod.rate*classMultiplier(id):0
+  const budget=newPercent*lines,area=slot===5
+  const range=nRow.solverRange??nRow.range
   const cooldown=basic?recovery:slot===2||area?Math.round(interval*(1-stats.cdr/100)*100)/100:0
   const weights=Array.from({length:lines},(_,i)=>(1+i*(move?.ramp||0))*(i===lines-1?(move?.final||1):1))
   const weightSum=weights.reduce((a,b)=>a+b,0)
-  const delay=basic?(id===6?recovery*.2375:0):recovery*windFraction(id,slot,move)
-  const tick=lines>1?(recovery*.94-delay)/(lines-1):0
+  // Raw delay/tick come from the numbers file's rawDelayFrac/rawTickFrac
+  // (the pre-rework generic wind-up formula, stored per stage): the raw
+  // spell's delay + (solverLines-1) x tick = 0.94 x recovery by
+  // construction, as before. Dispatch layers (arsenal, revisedSkill,
+  // pengySkill, pinkypenSkill, Ah Pen's absolute schedules) override
+  // delay/tick for the final spell() exactly as they did pre-rework.
+  const delay=recovery*(nRow.rawDelayFrac??windFraction(id,slot,move))
+  const tick=recovery*(nRow.rawTickFrac??0)
   if(id===2&&slot===0&&r){const t=pursuitTier(s.level),duration=pursuitDuration(t,recovery),base=pursuitDuration(t,baseInterval);return {...info,name:'Void Reaver '+ROMAN.concat('VI')[PURSUIT_TIERS.indexOf(t)],note:'Dash through enemies and return to the starting point. Higher tiers split hits between the outward and return passes.',lines:t.lines,targets:t.targets,range:t.range,power:budget,percent:budget/t.lines,weights:Array(t.lines).fill(1),weightSum:t.lines,baseInterval:base,recovery:duration,cooldown:0,delay:duration*.16,tick:(duration*.89-duration*.16)/Math.max(1,t.lines-1)}}
   if(id===2&&slot===1&&r){const t=chaosTier(s.level),f=chaosSpeedFactor(s),stageCap=hierBudget(2,5,s.level).budget/1.25,comboSteps=t.lines.map((lines,i)=>{const total=budget*POWER[i]*(1+t.index*.12),scale=Math.min(1,stageCap/Math.max(1,total));return {step:i+1,lines,targets:1,range:t.range,percent:total*scale/lines,baseDelay:LOCKS[i]*f,recovery:LOCKS[i]*f,delay:.022,tick:SPACING[i]*f}});return {...info,name:'Chaos Execution '+t.roman,note:'Four-stage execution chain against one locked enemy; hold V to repeat. Resets after 1.2s. 14 MP per stage.',mp:14,combo:{...t,steps:4,targets:1},comboSteps,lines:t.lines[0],targets:1,range:t.range,power:budget,percent:comboSteps[0].percent,baseInterval:LOCKS[0]*f,recovery:LOCKS[0]*f,cooldown:0,delay:.022,tick:SPACING[0]*f,weights:Array(t.lines[0]).fill(1),weightSum:t.lines[0]}}
   if(id===2&&r&&(slot===2||slot===5)){const t=areaTier(s.level,slot),weights=slot===2?Array(t.lines).fill(1):areaWeights(slot,t.lines),weightSum=weights.reduce((a,b)=>a+b,0),hitTimes=areaTimes(slot,t);return {...info,name:slot===2?'Void Starfall '+ROMAN[t.i+2]:'Event Horizon '+ROMAN[t.i+3],note:slot===2?'Blink above a starfall rectangle centred on you, rain void objects on it while you move freely, then comet-dive back to where you cast. 1.5s cooldown.':'A singularity tears open, drags enemies to its core while tick lines land, then collapses — survivors are Void Marked for 6s, taking +20% from all your strikes.',lines:t.lines,targets:t.targets,range:t.range,power:budget,percent:budget/t.lines,weights,weightSum,baseInterval:t.lock+.012,recovery:t.lock+.012,cooldown:slot===2?1.5:45,delay:hitTimes[0],tick:(hitTimes.at(-1)-hitTimes[0])/(t.lines-1),hitTimes}}
@@ -425,7 +456,7 @@ function rawNativeSpell(s,slot){
   const comboSteps=combo?Array.from({length:combo.steps},(_,i)=>{
     const c=BASIC_COMBO_CONFIGS[i+1];return {step:i+1,lines:c.lines,percent:budget*c.linePower,range:combo.range*c.reach,targets:combo.targets,baseDelay:comboTiming(i+1,.48).recovery,...comboTiming(i+1,recovery)}
   }):null
-  return {...info,lines,targets,range,power:budget,percent:budget/lines,weights,weightSum,cooldown,tick,delay,...(combo?{combo,comboSteps}:{})}
+  return {...info,lines,targets,range,solverRange:nRow.solverRange??range,power:budget,percent:budget/lines,weights,weightSum,cooldown,tick,delay,...(combo?{combo,comboSteps}:{})}
 }
 // Pengy retains the underlying native budget and rank calculations.
 function dispatchSpell(s,slot,stage=0,raw=false){
@@ -433,7 +464,7 @@ function dispatchSpell(s,slot,stage=0,raw=false){
   if(s.id===1)return arsenal(h,s.level,stage)
   if(s.id===0){
     const haste=s.boosts[0]>0?.85:1,gold=s.boosts[1]>0
-    if(slot===3||slot===4)return {...h,value:15,note:(slot===3?'Jerome fights beside you. While active: 25% faster attacks, 15% shorter recovery':'15% more projectile damage, 25% larger projectiles and one extra basic or MT1 target')+' for '+h.duration+'s.',recovery:h.recovery*haste}
+    if(slot===3||slot===4)return {...h,value:15,note:(slot===3?'xxRome fights beside you. While active: 25% faster attacks, 15% shorter recovery':'15% more projectile damage, 25% larger projectiles and one extra basic or MT1 target')+' for '+h.duration+'s.',recovery:h.recovery*haste}
     if(slot===6){
       const steps=[.30,.35,.40,.55].slice(0,s.level>=20?4:s.level>=10?3:2).map((baseDelay,j)=>{
         const power=h.power*[.85,1,1.15,1.5][j]*(gold?1.15:1)
@@ -447,7 +478,7 @@ function dispatchSpell(s,slot,stage=0,raw=false){
     const delay=slot===1?.07:slot===5?.98:slot===2?1.546:h.delay
     return {...h,delay,tick,power,percent:power/h.lines,recovery,targets:h.targets+Number(slot===0&&gold)}
   }
-  if(s.id===5||s.id===6)return revisedSkill(h,s,stage);if(s.id===8)return pinkypenSkill(h,s,stage,slot===1?nativeSpell(s,5):null,slot===2?kitSpeedFactor(s,2):1);if(s.id!==7)return h;
+  if(s.id===5||s.id===6)return revisedSkill(h,s,stage);if(s.id===8)return pinkypenSkill(h,s,stage,slot===1?nativeSpell({...s,sharedBuild:{...s.sharedBuild,learned:{...profile(s).learned,5:skillLevelCap(s,5)}}},5):null,slot===2?kitSpeedFactor(s,2):1);if(s.id!==7)return h;
   const out=pengySkill(h,s.level,stage);
   if(slot===6){const steps=Array.from({length:pengyStages(s.level)},(_,i)=>{const a=pengySkill(h,s.level,i),d=Z_STEPS[i];return {...a,step:i+1,baseDelay:a.baseInterval,lines:d.lines,targets:d.cap,range:d.range,power:a.percent*d.lines}});return {...out,combo:{steps:steps.length,range:out.range},comboSteps:steps}}
   return out;
@@ -471,10 +502,16 @@ export function buffValue(s,stat){
       // v38.30 (Pengu pack): live Glacier Heart / Berg Stance values follow
       // the same tier ladders as spell(), not the rank-3 cap.
       if(s.id===6){const penguLive=stat==='power'?PENGU_A_TABLE[tierOf(s.level)]?.pct:stat==='guard'?PENGU_S_TABLE[tierOf(s.level)]?.dr:null;if(penguLive!=null)return penguLive}
-      // Pendy ladder cleanup: live Dance of Spring / Silken Aegis
-      // values follow the tier ladder, matching spell() — A speed
-      // 15-35 pp, S guard 38-74% at tiers III-VII (rank ladder capped both).
-      if(s.id===5&&stat==='speed')return 15+5*Math.max(0,tierOf(s.level)-3)
+      // Pendy ladder cleanup: live Silken Aegis values follow the tier
+      // ladder, matching spell() — S guard 38-74% at tiers III-VII.
+      // Dance of Spring rebalance (Balancing, xxRome 2026-12-22, LOCAL
+      // ONLY): flat +30% attack speed at every tier as a MULTIPLIER
+      // (x1.30 on the cast clock), percent stored in
+      // skill-numbers/pendy.js (A module buff.base). buffValue feeds
+      // the ADDITIVE attackSpeed() total, so return the pp-equivalent
+      // of x1.30 against the unbuffed speed stat: with total S and
+      // contribution C = pct*(1+S/100), 1+(S+C)/100 = (1+pct/100)(1+S/100).
+      if(s.id===5&&stat==='speed'){const pct=skillModule(5,3).buff.base;return pct+pct*values(s).speed/100}
       if(s.id===5&&stat==='guard')return 38+9*Math.max(0,tierOf(s.level)-3)
       const r=Math.min(s.id===2?5:3,rank(s,i+3))
       return move.base+move.step*(r-1)
@@ -482,7 +519,18 @@ export function buffValue(s,stat){
   }
   return 0
 }
-export const attackSpeed=(s,stats)=>Math.min(300,s.id===3&&s.boosts[0]>0?100+2*stats.speed:stats.speed+buffValue(s,'speed'))
+// Scoopen Presto rebalance (xxRome, 2026-12-22): while buff-1 is active,
+// Presto multiplies Scoopen's total pre-buff speed multiplier
+// (1 + speed/100) by 1 + pct/100 — a flat +% attack speed, nothing more.
+// The pct is the single source of the effect and lives in the A module of
+// dist/js/skill-numbers/scoopen.js (buff.base, currently 30). The generic
+// buffValue('speed') path is NOT used for Scoopen while Presto is active,
+// so the effect can never double-apply.
+function prestoSpeedPct(){return skillModule(3,3)?.buff?.base??30}
+export const attackSpeed=(s,stats)=>{
+  if(s.id===3&&s.boosts[0]>0){const pct=prestoSpeedPct();return Math.min(300,stats.speed+pct*(100+stats.speed)/100)}
+  return Math.min(300,stats.speed+buffValue(s,'speed'))
+}
 // v36.9: Chaos Execution's stage locks/spacing scale with attack speed like
 // every other skill's recovery/tick. Factor is the speed-adjusted recovery
 // over the raw base interval for Kujipen's ST clock, floored at 0.45.
@@ -494,6 +542,7 @@ export const kitSpeedFactor=(s,slot)=>{const base=baseCastInterval(s.id,slot);re
 // it agrees with the spells players actually cast.
 const tableSave=id=>({id,level:150,boosts:[0,0],power:0,vitality:0,sharedBuild:{stats:[0,0,0,0,0],learned:{}},profiles:Array.from({length:9},()=>({kit:[]})),gear:[]})
 export const skillTable=heroes.map((_,id)=>attackSlots.map(slot=>{
-  const r=hierBudget(id,slot,150),f=hierarchyFactor(tableSave(id),slot)
-  return [r.budget*f/r.lines,r.lines,r.targets,baseCastInterval(id,slot)]
+  const sv=tableSave(id);sv.sharedBuild={stats:[0,0,0,0,0],learned:{[slot]:150}}
+  const sp=nativeSpell(sv,slot)
+  return [sp.percent,sp.lines,sp.targets,baseCastInterval(id,slot)]
 }))

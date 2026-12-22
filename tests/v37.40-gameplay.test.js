@@ -12,7 +12,7 @@ const ladder=[1,10,20,50,80,100,150]
 const unlocks=[10,20,20,20,30,60,1,10]
 function arena(id,lv,dir){
  const g=new Adventure(null,()=>{},()=>.99)
- g.ensureLevel(lv);g.select(id);g.s.mp=5000
+ g.ensureLevel(lv);g.select(id);g.s.sharedBuild.learned={0:lv,1:lv,2:lv,3:lv,4:lv,5:lv,6:lv};g.s.mp=5000 // skill-numbers rework: max Skill Lv
  Object.assign(g.player,{x:1400,y:0,grounded:true,dir,immune:20})
  g.patrol=g.loot=()=>{}
  g.enemies=[{...g.enemies[0],x:1400+dir*100,y:0,base:0,w:52,hp:1e12,max:1e12}]
@@ -67,7 +67,7 @@ test('attacks cover the centre and rear half of each body in either direction',(
   // edge sits 20px ahead of the caster by the pack's zone-centre
   // formula, so a mob on the rear half of his body is outside the rain
   // by design (the deleted dive volley used to cover it via 900px
-  // eligibility). Flagged to Jerome with the v38.16 report.
+  // eligibility). Flagged to xxRome with the v38.16 report.
   if(id===0&&slot===0&&frac===.5)continue
   // v38.19 (pack §6): Dreamfall's nearest fall lands 130px out with a
   // 96px width — a mob standing on Penman's body is between the falls

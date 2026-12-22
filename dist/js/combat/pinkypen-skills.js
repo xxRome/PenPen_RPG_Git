@@ -355,7 +355,7 @@ export function pinkypenController(g){
 
   // ---------- V: Checkmate Sequence (keydown) ----------
   let vSess=null,vFx=[],vCdUntil=0,heldV=false,vCtx=null,vPending=null
-  const V_GRACE=COMBO_RESET_SECONDS // v37.28: seconds after a step ends during which a fresh V press resumes the sequence at the next step instead of restarting (Jerome plays V tap-per-step; value is Muse's call, flagged for his veto)
+  const V_GRACE=COMBO_RESET_SECONDS // v37.28: seconds after a step ends during which a fresh V press resumes the sequence at the next step instead of restarting (xxRome plays V tap-per-step; value is Muse's call, flagged for his veto)
   const vTarget=()=>{
     const inWin=m=>{const dx=(m.x-p.x)*p.dir;return dx>= -g.hero.width/2&&dx<=V_RANGE&&Math.abs(m.y-p.y)<=160}
     const list=g.enemies.filter(m=>m.hp>0&&inWin(m))
@@ -967,7 +967,7 @@ export function pinkypenController(g){
     for(const st of stamps){
       const u=st.t/st.max
       c.save(); c.globalAlpha=(1-u)*.55; c.translate(st.x,st.y)
-      if(st.fall){const img=imgReady(st.img);if(img){const k=Math.min(1,st.t/st.max),drop=easeIn(Math.min(1,k/.32)),ph=128+st.stage*28+st.tier*7,pw=ph/imgAspect(st.img);c.globalAlpha=.6*(1-k);c.drawImage(img,-pw/2,-(1-drop)*190-ph,pw,ph)}} // v37.26: peak alpha raised .26 -> .6 per Jerome (preview's .26 read too faint in the bright game world); imgAspect is height/width in this kit — width = ph / imgAspect
+      if(st.fall){const img=imgReady(st.img);if(img){const k=Math.min(1,st.t/st.max),drop=easeIn(Math.min(1,k/.32)),ph=128+st.stage*28+st.tier*7,pw=ph/imgAspect(st.img);c.globalAlpha=.6*(1-k);c.drawImage(img,-pw/2,-(1-drop)*190-ph,pw,ph)}} // v37.26: peak alpha raised .26 -> .6 per xxRome (preview's .26 read too faint in the bright game world); imgAspect is height/width in this kit — width = ph / imgAspect
       else if(st.square){c.strokeStyle='rgba('+LAV+',.9)';c.lineWidth=2;const r=20*st.scale*(1+u*.4);c.strokeRect(-r,-r*1.6,r*2,r*2)}
       else if(st.ghost){const img=imgReady('model');if(img){const h=96,w=h*imgAspect('model');c.globalAlpha=(1-u)*.4;c.save();c.translate(st.x,st.y);c.scale(st.dir||1,1);c.drawImage(img,-w/2,-h,w,h);c.restore()}}
       else{const img=imgReady(st.img);if(img){if(['pawn','knight','rook','queen','king','bishop'].includes(st.img))c.globalAlpha=(1-u)*.85 // v37.26: piece stamps (Z landing flash, B/D finale kings) read solid; non-piece stamps keep the .55 preset

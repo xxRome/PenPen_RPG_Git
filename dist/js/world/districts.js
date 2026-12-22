@@ -93,7 +93,7 @@ export function district(z){
     while(rows.length<z.platformLevels)rows.push([30,70])
   }
   if(!town){
-    // v38.15 dynamic rows (Jerome approved the spawn rematch): stagger
+    // v38.15 dynamic rows (xxRome approved the spawn rematch): stagger
     // alternate tiers and split the widest bars so combat layouts stop
     // lining up in columns. Spawns are derived from these rows by
     // fillLanes below, so patrols match the new geometry; per-map

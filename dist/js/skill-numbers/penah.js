@@ -1,0 +1,1335 @@
+// SKILL NUMBERS — the ONE place this class's skill numbers live.
+// Standing rule (xxRome, 2026-12-22): any FUTURE skill's numbers module is
+// added to its class's file in dist/js/skill-numbers/, nowhere else — not in
+// a controller, not in progression.js, not in a new config file.
+// Damage per line = Base Damage x (Skill Lv x Rate %), where Skill Lv is
+// the in-game Skill Lv: 1 on unlock + 1 per SP point spent in the slot
+// (learned[slot]); a locked skill has no Skill Lv. Rate % was calibrated
+// so Skill Lv 151 (Lv150, max SP) reproduces the pre-rework Lv150 %.
+// Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
+// (stage = stageAt(character level, slot)); they do NOT use the Rate
+// formula. Combo skills: each step is its own child module under `steps`;
+// a field unset on a step inherits from the parent skill module.
+// delayFrac/tickFrac are delay/tick as a fraction of the cast's recovery
+// (the absolute anchor values are in delay/tick); controllers read the
+// spell() values derived from these, so animations track these numbers.
+// solverLines/solverRange keep the pre-rework generic solver's lines and
+// range for the two kits whose overrides consumed them (Pen Ah's arsenal
+// tick spacing, Pinkypen's combo-step range) — value-identical to before.
+// Stage 0 rows (where present) are the locked, pre-unlock spell() values.
+export const CLASS_ID=1;
+export const CLASS_NAME="Pen Ah";
+export const SKILLS={
+ "0": {
+  "key": "X",
+  "slot": 0,
+  "name": "Pink Crossfire",
+  "type": "MT1",
+  "unlock": 10,
+  "rate": 1.74633,
+  "mp": 7,
+  "stages": [
+   {
+    "stage": 0,
+    "level": 1,
+    "lines": 6,
+    "targets": 1,
+    "range": 618.947368,
+    "baseInterval": 0.4,
+    "recovery": 0.4,
+    "delay": 0.192,
+    "tick": 0.7104,
+    "delayFrac": 0.48,
+    "tickFrac": 1.776,
+    "cooldown": 0,
+    "mp": 7,
+    "solverLines": 2,
+    "solverRange": 455,
+    "rawDelayFrac": 0.2,
+    "rawTickFrac": 0.74,
+    "solverTargets": 3,
+    "solverCooldown": 0
+   },
+   {
+    "stage": 1,
+    "level": 10,
+    "lines": 7,
+    "targets": 2,
+    "range": 618.947368,
+    "baseInterval": 0.4,
+    "recovery": 0.4,
+    "delay": 0.184615,
+    "tick": 0.683077,
+    "delayFrac": 0.461538,
+    "tickFrac": 1.707692,
+    "cooldown": 0,
+    "mp": 7,
+    "solverLines": 2,
+    "solverRange": 455,
+    "rawDelayFrac": 0.2,
+    "rawTickFrac": 0.74,
+    "solverTargets": 3,
+    "solverCooldown": 0
+   },
+   {
+    "stage": 2,
+    "level": 20,
+    "lines": 7,
+    "targets": 2,
+    "range": 618.947368,
+    "baseInterval": 0.4,
+    "recovery": 0.4,
+    "delay": 0.184615,
+    "tick": 0.683077,
+    "delayFrac": 0.461538,
+    "tickFrac": 1.707692,
+    "cooldown": 0,
+    "mp": 7,
+    "solverLines": 2,
+    "solverRange": 503,
+    "rawDelayFrac": 0.2,
+    "rawTickFrac": 0.74,
+    "solverTargets": 4,
+    "solverCooldown": 0
+   },
+   {
+    "stage": 3,
+    "level": 50,
+    "lines": 8,
+    "targets": 2,
+    "range": 618.947368,
+    "baseInterval": 0.4,
+    "recovery": 0.4,
+    "delay": 0.184615,
+    "tick": 0.341538,
+    "delayFrac": 0.461538,
+    "tickFrac": 0.853846,
+    "cooldown": 0,
+    "mp": 7,
+    "solverLines": 3,
+    "solverRange": 647,
+    "rawDelayFrac": 0.2,
+    "rawTickFrac": 0.37,
+    "solverTargets": 6,
+    "solverCooldown": 0
+   },
+   {
+    "stage": 4,
+    "level": 80,
+    "lines": 8,
+    "targets": 2,
+    "range": 618.947368,
+    "baseInterval": 0.4,
+    "recovery": 0.4,
+    "delay": 0.174545,
+    "tick": 0.215273,
+    "delayFrac": 0.436364,
+    "tickFrac": 0.538182,
+    "cooldown": 0,
+    "mp": 7,
+    "solverLines": 4,
+    "solverRange": 695,
+    "rawDelayFrac": 0.2,
+    "rawTickFrac": 0.246667,
+    "solverTargets": 9,
+    "solverCooldown": 0
+   },
+   {
+    "stage": 5,
+    "level": 100,
+    "lines": 9,
+    "targets": 3,
+    "range": 618.947368,
+    "baseInterval": 0.4,
+    "recovery": 0.4,
+    "delay": 0.174545,
+    "tick": 0.215273,
+    "delayFrac": 0.436364,
+    "tickFrac": 0.538182,
+    "cooldown": 0,
+    "mp": 7,
+    "solverLines": 4,
+    "solverRange": 743,
+    "rawDelayFrac": 0.2,
+    "rawTickFrac": 0.246667,
+    "solverTargets": 10,
+    "solverCooldown": 0
+   },
+   {
+    "stage": 6,
+    "level": 150,
+    "lines": 12,
+    "targets": 3,
+    "range": 618.947368,
+    "baseInterval": 0.4,
+    "recovery": 0.4,
+    "delay": 0.174545,
+    "tick": 0.161455,
+    "delayFrac": 0.436364,
+    "tickFrac": 0.403636,
+    "cooldown": 0,
+    "mp": 7,
+    "solverLines": 5,
+    "solverRange": 791,
+    "rawDelayFrac": 0.2,
+    "rawTickFrac": 0.185,
+    "solverTargets": 14,
+    "solverCooldown": 0
+   }
+  ],
+  "steps": [
+   {
+    "step": 1,
+    "rate": 0.727638,
+    "percentAtMaxSkillLv": 109.873324,
+    "lines": 12,
+    "targets": 3,
+    "range": 618.947368,
+    "delay": 0.174545,
+    "tick": 0.161455,
+    "recovery": 0.4,
+    "baseDelay": 0.4,
+    "baseInterval": 0.4,
+    "cooldown": 0
+   },
+   {
+    "step": 2,
+    "rate": 0.311844,
+    "percentAtMaxSkillLv": 47.088568,
+    "lines": 28,
+    "targets": 4,
+    "range": 1105.263158,
+    "delay": 0.174545,
+    "tick": 0.161455,
+    "recovery": 2.2,
+    "baseDelay": 2.2,
+    "baseInterval": 2.2,
+    "cooldown": 0
+   }
+  ]
+ },
+ "1": {
+  "key": "V",
+  "slot": 1,
+  "name": "Family Volley",
+  "type": "ST",
+  "unlock": 20,
+  "rate": 2.726115,
+  "mp": 9,
+  "stages": [
+   {
+    "stage": 0,
+    "level": 1,
+    "lines": 2,
+    "targets": 1,
+    "range": 1050,
+    "baseInterval": 1.2,
+    "recovery": 1.2,
+    "delay": 0.3864,
+    "tick": 0.21712,
+    "delayFrac": 0.322,
+    "tickFrac": 0.180933,
+    "cooldown": 0,
+    "mp": 9,
+    "solverLines": 4,
+    "solverRange": 705,
+    "rawDelayFrac": 0.35,
+    "rawTickFrac": 0.196667,
+    "solverTargets": 1,
+    "solverCooldown": 0
+   },
+   {
+    "stage": 1,
+    "level": 20,
+    "lines": 2,
+    "targets": 1,
+    "range": 1050,
+    "baseInterval": 1.2,
+    "recovery": 1.2,
+    "delay": 0.371538,
+    "tick": 0.208769,
+    "delayFrac": 0.309615,
+    "tickFrac": 0.173974,
+    "cooldown": 0,
+    "mp": 9,
+    "solverLines": 4,
+    "solverRange": 705,
+    "rawDelayFrac": 0.35,
+    "rawTickFrac": 0.196667,
+    "solverTargets": 1,
+    "solverCooldown": 0
+   },
+   {
+    "stage": 2,
+    "level": 50,
+    "lines": 4,
+    "targets": 1,
+    "range": 1050,
+    "baseInterval": 1.18,
+    "recovery": 1.18,
+    "delay": 0.371538,
+    "tick": 0.208769,
+    "delayFrac": 0.314863,
+    "tickFrac": 0.176923,
+    "cooldown": 0,
+    "mp": 9,
+    "solverLines": 4,
+    "solverRange": 849,
+    "rawDelayFrac": 0.35,
+    "rawTickFrac": 0.196667,
+    "solverTargets": 1,
+    "solverCooldown": 0
+   },
+   {
+    "stage": 3,
+    "level": 80,
+    "lines": 5,
+    "targets": 1,
+    "range": 1050,
+    "baseInterval": 1.05,
+    "recovery": 1.05,
+    "delay": 0.351273,
+    "tick": 0.148036,
+    "delayFrac": 0.334545,
+    "tickFrac": 0.140987,
+    "cooldown": 0,
+    "mp": 9,
+    "solverLines": 5,
+    "solverRange": 897,
+    "rawDelayFrac": 0.35,
+    "rawTickFrac": 0.1475,
+    "solverTargets": 1,
+    "solverCooldown": 0
+   },
+   {
+    "stage": 4,
+    "level": 100,
+    "lines": 6,
+    "targets": 1,
+    "range": 1050,
+    "baseInterval": 0.95,
+    "recovery": 0.95,
+    "delay": 0.351273,
+    "tick": 0.148036,
+    "delayFrac": 0.369761,
+    "tickFrac": 0.155828,
+    "cooldown": 0,
+    "mp": 9,
+    "solverLines": 5,
+    "solverRange": 945,
+    "rawDelayFrac": 0.35,
+    "rawTickFrac": 0.1475,
+    "solverTargets": 1,
+    "solverCooldown": 0
+   },
+   {
+    "stage": 5,
+    "level": 150,
+    "lines": 7,
+    "targets": 1,
+    "range": 1050,
+    "baseInterval": 1.1,
+    "recovery": 1.1,
+    "delay": 0.351273,
+    "tick": 0.118429,
+    "delayFrac": 0.319339,
+    "tickFrac": 0.107663,
+    "cooldown": 0,
+    "mp": 9,
+    "solverLines": 6,
+    "solverRange": 993,
+    "rawDelayFrac": 0.35,
+    "rawTickFrac": 0.118,
+    "solverTargets": 1,
+    "solverCooldown": 0
+   }
+  ],
+  "special": {
+   "channel": true
+  }
+ },
+ "2": {
+  "key": "B",
+  "slot": 2,
+  "name": "Skyfall",
+  "type": "MT2",
+  "unlock": 20,
+  "rate": 4.569819,
+  "mp": 14,
+  "stages": [
+   {
+    "stage": 0,
+    "level": 1,
+    "lines": 3,
+    "targets": "AoE",
+    "range": 1050,
+    "baseInterval": 3.3,
+    "recovery": 3.3,
+    "delay": 0.539,
+    "tick": 0.1441,
+    "delayFrac": 0.163333,
+    "tickFrac": 0.043667,
+    "cooldown": 0,
+    "mp": 14,
+    "solverLines": 3,
+    "solverRange": 510,
+    "rawDelayFrac": 0.6125,
+    "rawTickFrac": 0.16375,
+    "solverTargets": 5,
+    "solverCooldown": 5.5
+   },
+   {
+    "stage": 1,
+    "level": 20,
+    "lines": 3,
+    "targets": "AoE",
+    "range": 1050,
+    "baseInterval": 3.3,
+    "recovery": 3.3,
+    "delay": 0.518269,
+    "tick": 0.138558,
+    "delayFrac": 0.157051,
+    "tickFrac": 0.041987,
+    "cooldown": 0,
+    "mp": 14,
+    "solverLines": 3,
+    "solverRange": 510,
+    "rawDelayFrac": 0.6125,
+    "rawTickFrac": 0.16375,
+    "solverTargets": 5,
+    "solverCooldown": 5.5
+   },
+   {
+    "stage": 2,
+    "level": 50,
+    "lines": 7,
+    "targets": "AoE",
+    "range": 1050,
+    "baseInterval": 3.3,
+    "recovery": 3.3,
+    "delay": 0.518269,
+    "tick": 0.092372,
+    "delayFrac": 0.157051,
+    "tickFrac": 0.027991,
+    "cooldown": 0,
+    "mp": 14,
+    "solverLines": 4,
+    "solverRange": 654,
+    "rawDelayFrac": 0.6125,
+    "rawTickFrac": 0.109167,
+    "solverTargets": 8,
+    "solverCooldown": 5.5
+   },
+   {
+    "stage": 3,
+    "level": 80,
+    "lines": 10,
+    "targets": "AoE",
+    "range": 1050,
+    "baseInterval": 3.4,
+    "recovery": 3.4,
+    "delay": 0.49,
+    "tick": 0.087333,
+    "delayFrac": 0.144118,
+    "tickFrac": 0.025686,
+    "cooldown": 0,
+    "mp": 14,
+    "solverLines": 4,
+    "solverRange": 702,
+    "rawDelayFrac": 0.6125,
+    "rawTickFrac": 0.109167,
+    "solverTargets": 11,
+    "solverCooldown": 5.5
+   },
+   {
+    "stage": 4,
+    "level": 100,
+    "lines": 16,
+    "targets": "AoE",
+    "range": 1050,
+    "baseInterval": 3.5,
+    "recovery": 3.5,
+    "delay": 0.49,
+    "tick": 0.0655,
+    "delayFrac": 0.14,
+    "tickFrac": 0.018714,
+    "cooldown": 0,
+    "mp": 14,
+    "solverLines": 5,
+    "solverRange": 750,
+    "rawDelayFrac": 0.6125,
+    "rawTickFrac": 0.081875,
+    "solverTargets": 13,
+    "solverCooldown": 5.5
+   },
+   {
+    "stage": 5,
+    "level": 150,
+    "lines": 10,
+    "targets": "AoE",
+    "range": 1050,
+    "baseInterval": 3.8,
+    "recovery": 3.8,
+    "delay": 0.49,
+    "tick": 0.0524,
+    "delayFrac": 0.128947,
+    "tickFrac": 0.013789,
+    "cooldown": 0,
+    "mp": 14,
+    "solverLines": 6,
+    "solverRange": 798,
+    "rawDelayFrac": 0.6125,
+    "rawTickFrac": 0.0655,
+    "solverTargets": 18,
+    "solverCooldown": 5.5
+   }
+  ]
+ },
+ "3": {
+  "key": "A",
+  "slot": 3,
+  "name": "Ah Pen Assist",
+  "type": "Buff",
+  "unlock": 20,
+  "buff": {
+   "stat": "guard",
+   "base": 40,
+   "step": 8
+  },
+  "mp": 18,
+  "stages": [
+   {
+    "stage": 0,
+    "level": 1,
+    "lines": 1,
+    "targets": 0,
+    "range": 148,
+    "baseInterval": 0.4,
+    "recovery": 0.4,
+    "delay": 0.18,
+    "delayFrac": 0.45,
+    "tickFrac": 0,
+    "cooldown": 0,
+    "mp": 18,
+    "value": 40,
+    "duration": 20,
+    "solverLines": null,
+    "solverRange": null
+   },
+   {
+    "stage": 1,
+    "level": 20,
+    "value": 40,
+    "duration": 20,
+    "cooldown": 0,
+    "baseInterval": 0.4,
+    "recovery": 0.4,
+    "delay": 0.173077,
+    "mp": 18,
+    "range": 148,
+    "lines": 1,
+    "targets": 0,
+    "solverLines": null,
+    "solverRange": null
+   },
+   {
+    "stage": 2,
+    "level": 50,
+    "value": 48,
+    "duration": 23,
+    "cooldown": 0,
+    "baseInterval": 0.4,
+    "recovery": 0.4,
+    "delay": 0.173077,
+    "mp": 18,
+    "range": 148,
+    "lines": 1,
+    "targets": 0,
+    "solverLines": null,
+    "solverRange": null
+   },
+   {
+    "stage": 3,
+    "level": 80,
+    "value": 56,
+    "duration": 25,
+    "cooldown": 0,
+    "baseInterval": 0.4,
+    "recovery": 0.4,
+    "delay": 0.163636,
+    "mp": 18,
+    "range": 148,
+    "lines": 1,
+    "targets": 0,
+    "solverLines": null,
+    "solverRange": null
+   },
+   {
+    "stage": 4,
+    "level": 100,
+    "value": 56,
+    "duration": 30,
+    "cooldown": 0,
+    "baseInterval": 0.4,
+    "recovery": 0.4,
+    "delay": 0.163636,
+    "mp": 18,
+    "range": 148,
+    "lines": 1,
+    "targets": 0,
+    "solverLines": null,
+    "solverRange": null
+   },
+   {
+    "stage": 5,
+    "level": 150,
+    "value": 56,
+    "duration": 40,
+    "cooldown": 0,
+    "baseInterval": 0.4,
+    "recovery": 0.4,
+    "delay": 0.163636,
+    "mp": 18,
+    "range": 148,
+    "lines": 1,
+    "targets": 0,
+    "solverLines": null,
+    "solverRange": null
+   }
+  ],
+  "special": {
+   "stat": "guard",
+   "base": 40,
+   "step": 8
+  }
+ },
+ "4": {
+  "key": "S",
+  "slot": 4,
+  "name": "Supply Drop",
+  "type": "Buff",
+  "unlock": 30,
+  "buff": {
+   "stat": "regen",
+   "base": 3,
+   "step": 1
+  },
+  "mp": 15,
+  "stages": [
+   {
+    "stage": 0,
+    "level": 1,
+    "lines": 1,
+    "targets": 0,
+    "range": 148,
+    "baseInterval": 0.4,
+    "recovery": 0.4,
+    "delay": 0.18,
+    "delayFrac": 0.45,
+    "tickFrac": 0,
+    "cooldown": 0,
+    "mp": 15,
+    "value": 3,
+    "duration": 25,
+    "solverLines": null,
+    "solverRange": null
+   },
+   {
+    "stage": 1,
+    "level": 30,
+    "value": 3,
+    "duration": 25,
+    "cooldown": 0,
+    "baseInterval": 0.4,
+    "recovery": 0.4,
+    "delay": 0.173077,
+    "mp": 15,
+    "range": 148,
+    "lines": 1,
+    "targets": 0,
+    "solverLines": null,
+    "solverRange": null
+   },
+   {
+    "stage": 2,
+    "level": 50,
+    "value": 4,
+    "duration": 28,
+    "cooldown": 0,
+    "baseInterval": 0.4,
+    "recovery": 0.4,
+    "delay": 0.173077,
+    "mp": 15,
+    "range": 148,
+    "lines": 1,
+    "targets": 0,
+    "solverLines": null,
+    "solverRange": null
+   },
+   {
+    "stage": 3,
+    "level": 80,
+    "value": 5,
+    "duration": 30,
+    "cooldown": 0,
+    "baseInterval": 0.4,
+    "recovery": 0.4,
+    "delay": 0.163636,
+    "mp": 15,
+    "range": 148,
+    "lines": 1,
+    "targets": 0,
+    "solverLines": null,
+    "solverRange": null
+   },
+   {
+    "stage": 4,
+    "level": 100,
+    "value": 5,
+    "duration": 35,
+    "cooldown": 0,
+    "baseInterval": 0.4,
+    "recovery": 0.4,
+    "delay": 0.163636,
+    "mp": 15,
+    "range": 148,
+    "lines": 1,
+    "targets": 0,
+    "solverLines": null,
+    "solverRange": null
+   },
+   {
+    "stage": 5,
+    "level": 150,
+    "value": 5,
+    "duration": 45,
+    "cooldown": 0,
+    "baseInterval": 0.4,
+    "recovery": 0.4,
+    "delay": 0.163636,
+    "mp": 15,
+    "range": 148,
+    "lines": 1,
+    "targets": 0,
+    "solverLines": null,
+    "solverRange": null
+   }
+  ],
+  "special": {
+   "stat": "regen",
+   "base": 3,
+   "step": 1
+  }
+ },
+ "5": {
+  "key": "D",
+  "slot": 5,
+  "name": "Fleet Command",
+  "type": "AOE",
+  "unlock": 60,
+  "rate": 107.337856,
+  "mp": 32,
+  "stages": [
+   {
+    "stage": 0,
+    "level": 1,
+    "lines": 14,
+    "targets": "AoE",
+    "range": 1150,
+    "baseInterval": 3.9,
+    "recovery": 3.9,
+    "delay": 0.936,
+    "tick": 0.040857,
+    "delayFrac": 0.24,
+    "tickFrac": 0.010476,
+    "cooldown": 30,
+    "mp": 32,
+    "solverLines": 8,
+    "solverRange": 970,
+    "rawDelayFrac": 0.72,
+    "rawTickFrac": 0.031429,
+    "solverTargets": 15,
+    "solverCooldown": 44
+   },
+   {
+    "stage": 1,
+    "level": 60,
+    "lines": 14,
+    "targets": "AoE",
+    "range": 1150,
+    "baseInterval": 3.9,
+    "recovery": 3.9,
+    "delay": 0.850909,
+    "tick": 0.037143,
+    "delayFrac": 0.218182,
+    "tickFrac": 0.009524,
+    "cooldown": 30,
+    "mp": 32,
+    "solverLines": 8,
+    "solverRange": 970,
+    "rawDelayFrac": 0.72,
+    "rawTickFrac": 0.031429,
+    "solverTargets": 15,
+    "solverCooldown": 44
+   },
+   {
+    "stage": 2,
+    "level": 80,
+    "lines": 12,
+    "targets": "AoE",
+    "range": 1150,
+    "baseInterval": 4.1,
+    "recovery": 4.1,
+    "delay": 0.850909,
+    "tick": 0.037143,
+    "delayFrac": 0.207539,
+    "tickFrac": 0.009059,
+    "cooldown": 30,
+    "mp": 32,
+    "solverLines": 8,
+    "solverRange": 1002,
+    "rawDelayFrac": 0.72,
+    "rawTickFrac": 0.031429,
+    "solverTargets": 18,
+    "solverCooldown": 44
+   },
+   {
+    "stage": 3,
+    "level": 100,
+    "lines": 10,
+    "targets": "AoE",
+    "range": 1150,
+    "baseInterval": 4.3,
+    "recovery": 4.3,
+    "delay": 0.850909,
+    "tick": 0.037143,
+    "delayFrac": 0.197886,
+    "tickFrac": 0.008638,
+    "cooldown": 30,
+    "mp": 32,
+    "solverLines": 8,
+    "solverRange": 1034,
+    "rawDelayFrac": 0.72,
+    "rawTickFrac": 0.031429,
+    "solverTargets": 21,
+    "solverCooldown": 44
+   },
+   {
+    "stage": 4,
+    "level": 150,
+    "lines": 41,
+    "targets": "AoE",
+    "range": 1150,
+    "baseInterval": 4.6,
+    "recovery": 4.6,
+    "delay": 0.850909,
+    "tick": 0.0325,
+    "delayFrac": 0.18498,
+    "tickFrac": 0.007065,
+    "cooldown": 30,
+    "mp": 32,
+    "solverLines": 9,
+    "solverRange": 1066,
+    "rawDelayFrac": 0.72,
+    "rawTickFrac": 0.0275,
+    "solverTargets": 28,
+    "solverCooldown": 44
+   }
+  ]
+ },
+ "6": {
+  "key": "Z",
+  "slot": 6,
+  "name": "Avocado Rush",
+  "type": "Basic",
+  "unlock": 1,
+  "rate": 0.681332,
+  "mp": 0,
+  "stages": [
+   {
+    "stage": 1,
+    "level": 1,
+    "lines": 1,
+    "targets": 2,
+    "range": 1031.578947,
+    "baseInterval": 0.34,
+    "recovery": 0.34,
+    "delay": 0,
+    "tick": 0,
+    "delayFrac": 0,
+    "tickFrac": 0,
+    "cooldown": 0,
+    "mp": 0,
+    "solverLines": 1,
+    "solverRange": 470,
+    "rawDelayFrac": 0,
+    "rawTickFrac": 0,
+    "solverTargets": 1,
+    "solverCooldown": 0
+   },
+   {
+    "stage": 2,
+    "level": 10,
+    "lines": 1,
+    "targets": 2,
+    "range": 1031.578947,
+    "baseInterval": 0.34,
+    "recovery": 0.34,
+    "delay": 0,
+    "tick": 0,
+    "delayFrac": 0,
+    "tickFrac": 0,
+    "cooldown": 0,
+    "mp": 0,
+    "solverLines": 1,
+    "solverRange": 482,
+    "rawDelayFrac": 0,
+    "rawTickFrac": 0,
+    "solverTargets": 1,
+    "solverCooldown": 0
+   },
+   {
+    "stage": 3,
+    "level": 20,
+    "lines": 1,
+    "targets": 3,
+    "range": 1031.578947,
+    "baseInterval": 0.34,
+    "recovery": 0.34,
+    "delay": 0,
+    "tick": 0,
+    "delayFrac": 0,
+    "tickFrac": 0,
+    "cooldown": 0,
+    "mp": 0,
+    "solverLines": 1,
+    "solverRange": 494,
+    "rawDelayFrac": 0,
+    "rawTickFrac": 0,
+    "solverTargets": 2,
+    "solverCooldown": 0
+   },
+   {
+    "stage": 4,
+    "level": 50,
+    "lines": 2,
+    "targets": 3,
+    "range": 1031.578947,
+    "baseInterval": 0.34,
+    "recovery": 0.34,
+    "delay": 0,
+    "tick": 0,
+    "delayFrac": 0,
+    "tickFrac": 0,
+    "cooldown": 0,
+    "mp": 0,
+    "solverLines": 1,
+    "solverRange": 530,
+    "rawDelayFrac": 0,
+    "rawTickFrac": 0,
+    "solverTargets": 2,
+    "solverCooldown": 0
+   },
+   {
+    "stage": 5,
+    "level": 80,
+    "lines": 2,
+    "targets": 3,
+    "range": 1031.578947,
+    "baseInterval": 0.34,
+    "recovery": 0.34,
+    "delay": 0,
+    "tick": 0.854545,
+    "delayFrac": 0,
+    "tickFrac": 2.513369,
+    "cooldown": 0,
+    "mp": 0,
+    "solverLines": 2,
+    "solverRange": 542,
+    "rawDelayFrac": 0,
+    "rawTickFrac": 0.94,
+    "solverTargets": 3,
+    "solverCooldown": 0
+   },
+   {
+    "stage": 6,
+    "level": 100,
+    "lines": 2,
+    "targets": 4,
+    "range": 1031.578947,
+    "baseInterval": 0.34,
+    "recovery": 0.34,
+    "delay": 0,
+    "tick": 0.854545,
+    "delayFrac": 0,
+    "tickFrac": 2.513369,
+    "cooldown": 0,
+    "mp": 0,
+    "solverLines": 2,
+    "solverRange": 554,
+    "rawDelayFrac": 0,
+    "rawTickFrac": 0.94,
+    "solverTargets": 4,
+    "solverCooldown": 0
+   },
+   {
+    "stage": 7,
+    "level": 150,
+    "lines": 3,
+    "targets": 5,
+    "range": 1031.578947,
+    "baseInterval": 0.34,
+    "recovery": 0.34,
+    "delay": 0,
+    "tick": 0.854545,
+    "delayFrac": 0,
+    "tickFrac": 2.513369,
+    "cooldown": 0,
+    "mp": 0,
+    "solverLines": 2,
+    "solverRange": 566,
+    "rawDelayFrac": 0,
+    "rawTickFrac": 0.94,
+    "solverTargets": 5,
+    "solverCooldown": 0
+   }
+  ],
+  "steps": [
+   {
+    "step": 1,
+    "rate": 0.454221,
+    "percentAtMaxSkillLv": 68.587403,
+    "lines": 3,
+    "targets": 5,
+    "range": 1031.578947,
+    "delay": 0,
+    "tick": 0.854545,
+    "recovery": 0.34,
+    "baseDelay": 0.34,
+    "baseInterval": 0.34,
+    "cooldown": 0
+   },
+   {
+    "step": 2,
+    "rate": 0.170333,
+    "percentAtMaxSkillLv": 25.720276,
+    "lines": 8,
+    "targets": 5,
+    "range": 825.263158,
+    "delay": 0,
+    "tick": 0.854545,
+    "recovery": 0.46,
+    "baseDelay": 0.46,
+    "baseInterval": 0.46,
+    "cooldown": 0
+   },
+   {
+    "step": 3,
+    "rate": 0.22711,
+    "percentAtMaxSkillLv": 34.293702,
+    "lines": 6,
+    "targets": 8,
+    "range": 1547.368421,
+    "delay": 0,
+    "tick": 0.854545,
+    "recovery": 0.52,
+    "baseDelay": 0.52,
+    "baseInterval": 0.52,
+    "cooldown": 0
+   },
+   {
+    "step": 4,
+    "rate": 1.362664,
+    "percentAtMaxSkillLv": 205.76221,
+    "lines": 1,
+    "targets": "AoE",
+    "range": 1341.052632,
+    "delay": 0,
+    "tick": 0.854545,
+    "recovery": 0.55,
+    "baseDelay": 0.55,
+    "baseInterval": 0.55,
+    "cooldown": 0
+   }
+  ]
+ },
+ "7": {
+  "key": "C",
+  "slot": 7,
+  "name": "Rocket Hop",
+  "type": "Mobility",
+  "unlock": 10,
+  "mp": 8,
+  "stages": [
+   {
+    "stage": 1,
+    "level": 1,
+    "distance": 273.684211,
+    "cooldown": 2,
+    "cost": 8,
+    "damage": 101.5,
+    "targets": null,
+    "baseInterval": 0.55,
+    "ready": false
+   },
+   {
+    "stage": 2,
+    "level": 10,
+    "distance": 315.789474,
+    "cooldown": 1.9,
+    "cost": 8,
+    "damage": 101.5,
+    "targets": null,
+    "baseInterval": 0.585,
+    "ready": true
+   },
+   {
+    "stage": 3,
+    "level": 20,
+    "distance": 357.894737,
+    "cooldown": 1.8,
+    "cost": 8,
+    "damage": 101.5,
+    "targets": null,
+    "baseInterval": 0.62,
+    "ready": true
+   },
+   {
+    "stage": 4,
+    "level": 50,
+    "distance": 405.263158,
+    "cooldown": 1.7,
+    "cost": 8,
+    "damage": 101.5,
+    "targets": null,
+    "baseInterval": 0.65,
+    "ready": true
+   },
+   {
+    "stage": 5,
+    "level": 80,
+    "distance": 452.631579,
+    "cooldown": 1.6,
+    "cost": 8,
+    "damage": 101.5,
+    "targets": null,
+    "baseInterval": 0.68,
+    "ready": true
+   },
+   {
+    "stage": 6,
+    "level": 100,
+    "distance": 547.368421,
+    "cooldown": 1.4,
+    "cost": 8,
+    "damage": 101.5,
+    "targets": null,
+    "baseInterval": 0.74,
+    "ready": true
+   },
+   {
+    "stage": 7,
+    "level": 150,
+    "distance": 652.631579,
+    "cooldown": 1.2,
+    "cost": 8,
+    "damage": 101.5,
+    "targets": null,
+    "baseInterval": 0.82,
+    "ready": true
+   }
+  ]
+ }
+};
+export const EXTRA={
+ "DIRECT_AIM_PROFILES": [
+  [
+   980,
+   1.5
+  ],
+  [
+   784,
+   2.2
+  ],
+  [
+   1470,
+   1.3
+  ],
+  [
+   1274,
+   1.8
+  ],
+  [
+   588,
+   2.2
+  ]
+ ],
+ "DIRECT_STATS": {
+  "0": {
+   "0": [
+    {
+     "projectileCount": 6,
+     "penetration": 1
+    },
+    {
+     "projectileCount": 7,
+     "penetration": 2
+    },
+    {
+     "projectileCount": 8,
+     "penetration": 2
+    },
+    {
+     "projectileCount": 9,
+     "penetration": 3
+    },
+    {
+     "projectileCount": 12,
+     "penetration": 3
+    }
+   ],
+   "1": [
+    {
+     "projectileCount": 8,
+     "penetration": 2
+    },
+    {
+     "projectileCount": 10,
+     "penetration": 2
+    },
+    {
+     "projectileCount": 12,
+     "penetration": 3
+    },
+    {
+     "projectileCount": 14,
+     "penetration": 3
+    },
+    {
+     "projectileCount": 18,
+     "penetration": 4
+    }
+   ]
+  },
+  "6": {
+   "0": [
+    {
+     "projectileCount": 1,
+     "penetration": 2
+    },
+    {
+     "projectileCount": 1,
+     "penetration": 3
+    },
+    {
+     "projectileCount": 2,
+     "penetration": 3
+    },
+    {
+     "projectileCount": 2,
+     "penetration": 4
+    },
+    {
+     "projectileCount": 3,
+     "penetration": 5
+    }
+   ],
+   "1": [
+    {
+     "projectileCount": 3,
+     "penetration": 3
+    },
+    {
+     "projectileCount": 4,
+     "penetration": 3
+    },
+    {
+     "projectileCount": 5,
+     "penetration": 4
+    },
+    {
+     "projectileCount": 6,
+     "penetration": 4
+    },
+    {
+     "projectileCount": 8,
+     "penetration": 5
+    }
+   ],
+   "2": [
+    {
+     "projectileCount": 3,
+     "penetration": 3
+    },
+    {
+     "projectileCount": 3,
+     "penetration": 3
+    },
+    {
+     "projectileCount": 4,
+     "penetration": 5
+    },
+    {
+     "projectileCount": 5,
+     "penetration": 6
+    },
+    {
+     "projectileCount": 6,
+     "penetration": 8
+    }
+   ],
+   "3": [
+    {
+     "projectileCount": 1,
+     "blastRadius": 94.73684210526316
+    },
+    {
+     "projectileCount": 1,
+     "blastRadius": 94.73684210526316
+    },
+    {
+     "projectileCount": 1,
+     "blastRadius": 121.05263157894737
+    },
+    {
+     "projectileCount": 1,
+     "blastRadius": 147.3684210526316
+    },
+    {
+     "projectileCount": 1,
+     "blastRadius": 178.94736842105263
+    }
+   ]
+  }
+ },
+ "ROCKET_HOP": {
+  "damage": 101.5,
+  "distance": [
+   260,
+   300,
+   340,
+   385,
+   430,
+   520,
+   620
+  ],
+  "cooldown": [
+   2,
+   1.9,
+   1.8,
+   1.7,
+   1.6,
+   1.4,
+   1.2
+  ],
+  "baseInterval": [
+   0.55,
+   0.585,
+   0.62,
+   0.65,
+   0.68,
+   0.74,
+   0.82
+  ]
+ }
+};

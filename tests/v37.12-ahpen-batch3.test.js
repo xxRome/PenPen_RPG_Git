@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
 import {nativeSpell} from '../dist/js/progression/progression.js'
 
-// v37.12 — Ah Pen pack batch 3: A Kujikuji (Jerome summon) and
+// v37.12 — Ah Pen pack batch 3: A Kujikuji (xxRome summon) and
 // S Sovereign's Quiver (gold empowerment scoped to Z/V/X).
 function arena(level = 150, dir = 1, mobSpecs = []) {
   const g = new Adventure(null, () => {}, () => .99)
@@ -24,6 +24,7 @@ const recordStrikes = g => {
   return hits
 }
 const close = (a, b) => Math.abs(a - b) < Math.max(1, Math.abs(b) * 1e-6)
+const sig = (a, b) => Math.abs(a - b) <= Math.abs(b) * 0.02 // strike-amount signature matcher: relative, because at low levels the amounts are < 1 and close()'s absolute floor of 1 swallows every signature (the A tests below were unpassable with close() for this reason)
 
 test('A: CD 35 / duration 30; anchor discipline — no lunge: a mob 200px from Xxrome draws no smack, contact mobs are smacked from the anchor (Batch 8)', () => {
   const g = arena(20, 1, [{dx: -278}]) // 200px behind Xxrome's anchor: the dead zone
@@ -43,16 +44,17 @@ test('A: CD 35 / duration 30; anchor discipline — no lunge: a mob 200px from X
     }
   }
   assert.ok(anchorDrift <= 3.5, `Xxrome holds his anchor (drift ${anchorDrift.toFixed(1)}px)`)
-  assert.ok(!hits.some(h => close(h.amount, basic * .20)), 'no Xxrome smack lines (basic x0.20) on the dead-zone mob')
+  assert.ok(!hits.some(h => sig(h.amount, basic * .22)), 'no Xxrome smack lines (basic x0.22) on the dead-zone mob')
   // Contact probe: a mob 108px from Xxrome and 48px from the girl is
-  // smacked by BOTH from their anchors (2 lines each, totals x0.40/x0.30).
+  // smacked by BOTH from their anchors (2 lines each, totals x0.44/x0.33).
+  // Rebalanced 35pct (2026-12-23): follower melee mults x1.10 (0.40->0.44, 0.30->0.33) for the A 1.70 factor.
   const g2 = arena(20, 1, [{dx: 30}])
   const hits2 = recordStrikes(g2)
   g2.special(3)
   step(g2, 2)
-  assert.ok(hits2.filter(h => close(h.amount, basic * .20)).length >= 2, 'Xxrome smack: 2 lines of basic x0.20')
-  assert.ok(hits2.filter(h => close(h.amount, basic * .15)).length >= 2, 'girl broom: 2 lines of basic x0.15')
-  assert.ok(!hits2.some(h => close(h.amount, basic * .40)), 'no single full-size smack line (split, never multiplied)')
+  assert.ok(hits2.filter(h => sig(h.amount, basic * .22)).length >= 2, 'Xxrome smack: 2 lines of basic x0.22')
+  assert.ok(hits2.filter(h => sig(h.amount, basic * .165)).length >= 2, 'girl broom: 2 lines of basic x0.165')
+  assert.ok(!hits2.some(h => sig(h.amount, basic * .44)), 'no single full-size smack line (split, never multiplied)')
 })
 
 test('A: the followers trail Ah Pen and engage only on arrival', () => {
@@ -65,14 +67,14 @@ test('A: the followers trail Ah Pen and engage only on arrival', () => {
   assert.ok(hits.length > 0, 'the followers followed and engaged')
 })
 
-test('A: Baygon is the tier-V ranged answer — 3 ticks of x0.12 + slow; at tier III the band is answered by throws, never spray', () => {
+test('A: Baygon is the tier-V ranged answer — 3 ticks of x0.132 + slow; at tier III the band is answered by throws, never spray', () => {
   const g = arena(80, 1, [{dx: 400}]) // 478 from Xxrome: inside the 250-480 band
   const hits = recordStrikes(g)
   const m = g.enemies[0]
   g.special(3)
   step(g, 1.2)
   const basic = nativeSpell(g.s, 6).power
-  const spray = hits.filter(h => h.m === m && close(h.amount, basic * .12))
+  const spray = hits.filter(h => h.m === m && sig(h.amount, basic * .132)) // Rebalanced 35pct: spray tick x0.12 -> x0.132 (follower x1.10)
   assert.equal(spray.length, 3)
   assert.ok((m.slowUntil || 0) > g.time, 'spray slow applied')
   const g2 = arena(20, 1, [{dx: 400}]) // tier III: iPhone / plaster throws answer the band
@@ -80,12 +82,12 @@ test('A: Baygon is the tier-V ranged answer — 3 ticks of x0.12 + slow; at tier
   const basic2 = nativeSpell(g2.s, 6).power
   g2.special(3)
   step(g2, 2)
-  const tight = (a, b) => Math.abs(a - b) < .05 // close()'s 1.0 floor cannot separate x0.12 ticks from x0.125 lines at this level
-  assert.ok(!hits2.some(h => tight(h.amount, basic2 * .12)), 'no spray ticks at tier III')
-  assert.ok(hits2.filter(h => tight(h.amount, basic2 * .125)).length >= 2, 'tier III throws land (2 lines of basic x0.125)')
+  const tight = (a, b) => Math.abs(a - b) <= Math.abs(b) * 0.02 // relative: the old absolute .05 window cannot separate x0.132 ticks from x0.1375 lines at this level's sub-1 amounts either
+  assert.ok(!hits2.some(h => tight(h.amount, basic2 * .132)), 'no spray ticks at tier III')
+  assert.ok(hits2.filter(h => tight(h.amount, basic2 * .1375)).length >= 2, 'tier III throws land (2 lines of basic x0.1375)')
 })
 
-test('A: washer-hidden mobs are never targeted by Jerome', () => {
+test('A: washer-hidden mobs are never targeted by xxRome', () => {
   const g = arena(150, 1, [{dx: 200}])
   const m = g.enemies[0]
   m.hidden = true

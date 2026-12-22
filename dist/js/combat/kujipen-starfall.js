@@ -17,9 +17,9 @@ import {TK, setTail} from './trail-kit.js';
 export function kujipenStarfall(g) {
  const ESC = [1, 1.35, 1.65, 2, 3.1]; // explosion visual scale by ladder rung III..VII
  const VRAD = [34, 46, 68, 90, 127]; // burst visual radius by rung = hitbox fringe + star-hit delivery radius
- // [level, targets, lines] — CD 1.5s (halved from Entropy Rift's 3s, Jerome 2026-12-20), MP 14 (spell table).
+ // [level, targets, lines] — CD 1.5s (halved from Entropy Rift's 3s, xxRome 2026-12-20), MP 14 (spell table).
  const MT = [[20, 5, 3], [50, 7, 5], [80, 9, 7], [100, 11, 9], [150, 12, 12]];
- const WIDTH = [494, 611, 728, 787, 845], HEIGHTS = [175, 216, 274, 315, 364]; // widths = old [380,470,560,605,650] x1.3 (+15% per side, Jerome 2026-12-20); heights frozen at the pre-widen values
+ const WIDTH = [494, 611, 728, 787, 845], HEIGHTS = [175, 216, 274, 315, 364]; // widths = old [380,470,560,605,650] x1.3 (+15% per side, xxRome 2026-12-20); heights frozen at the pre-widen values
  const WAVES = [1, 2, 2, 3, 3], STARS = [10, 18, 23, 27, 30]; // rain waves + total falling stars by rung
  const RISE = .24, FALL = .36, DIVE = .30, GAP = [0, .28, .24, .20, .20], STAG = .035; // timeline constants (s); FALL is a legacy constant — per-rung fall times are FALL_T
  const FALL_T = [.30, .36, .46, .44, .34]; // per-rung fall duration: stones fast/light, boulders slowest/heaviest, comets fast again
@@ -67,7 +67,7 @@ export function kujipenStarfall(g) {
  // Hitbox test: the mob's centre test point (mx,my) counts as inside when its
  // radius (rm = mob width*0.3) reaches the dilated rectangle.
  function insideRect(R, mx, my, rm) { return mx >= R.x0 - R.fringe - rm && mx <= R.x1 + R.fringe + rm && my >= -R.fringe - rm && my <= R.H + R.fringe + rm; }
- // ONE continuous void tear along his actual movement path (Jerome 2026-12-20
+ // ONE continuous void tear along his actual movement path (xxRome 2026-12-20
  // correction — not separate mini-openings): samples laid every TEAR_STEP px of
  // travel from the same position sources (scripted rise/dive positions, real
  // position during the free-move rain); standing still lays nothing; a >160px

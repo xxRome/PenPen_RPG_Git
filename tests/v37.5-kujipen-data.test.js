@@ -32,8 +32,8 @@ test('V Chaos Execution table matches the MD (4 stages, lines/range per tier)', 
   }
 })
 
-test('A Kuji Double echo runs 26/34/42/50/58 across tiers III–VII', () => {
-  const rows = [[20, 26], [50, 34], [80, 42], [100, 50], [150, 58]]
+test('A Kuji Double echo runs 39/47/55/63/71 across tiers III–VII', () => {
+  const rows = [[20, 39], [50, 47], [80, 55], [100, 63], [150, 71]] // Rebalanced 35pct: echo base 26 -> 39 for the A 1.55 factor
   for (const [level, want] of rows)
     assert.equal(buffValue({id: 2, level, boosts: [1, 0]}, 'echo'), want, `Lv${level}`)
 })

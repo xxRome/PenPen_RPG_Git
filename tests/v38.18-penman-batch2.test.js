@@ -71,7 +71,7 @@ test('§12d: one X cast damages at most 12 distinct mobs', () => {
 })
 
 test('§12e: per-marcher geometry — lead reach and the rear train (preview code is ground truth)', () => {
-  // DISCREPANCY (reported to Jerome): the pack MD claims lead reach
+  // DISCREPANCY (reported to xxRome): the pack MD claims lead reach
   // ≈+668 with +700 not hit, but the preview's own marcher code
   // (LEAP_NORM vx 360, life 2.6 s) travels ≈709 px — a 74 px mob at
   // +700 IS clipped. Per the pack rule "preview wins over the MD",

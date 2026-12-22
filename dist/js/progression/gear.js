@@ -66,7 +66,7 @@ export function starPercent(n){
 }
 const scrollBasis=(o,k)=>o.scrollBps?.[k]||0
 const roundedBonus=(base,bps)=>Math.round(base*bps/10000)
-// v38.33 (Jerome formula): scroll/star ATTACK gains round UP (ceil) with a
+// v38.33 (xxRome formula): scroll/star ATTACK gains round UP (ceil) with a
 // minimum of +1 — an enhancement can never give 0 Attack. Other stats keep
 // the combined round-once rule. Examples: 3% of 30 = 0.9 -> 1; 10% of 35 =
 // 3.5 -> 4.
@@ -113,7 +113,7 @@ export function kitStats(s){
   }
   return {flat,lines}
 }
-// v38.33 (Jerome formula): the Attack build-up split values() needs —
+// v38.33 (xxRome formula): the Attack build-up split values() needs —
 // flat = every equipped item's flat Attack (base + scroll + star), weapon =
 // the weapon item's flat Attack subtotal alone (base + scroll + star),
 // pct = the kit's Attack % Potential lines summed.
@@ -339,7 +339,7 @@ export function restoreGear(s,legacy){
       return o?.slot===slot?o.id:null
     })
   })
-  // v38.10: universal loadouts (Jerome's call) — the selected PenPen's
+  // v38.10: universal loadouts (xxRome's call) — the selected PenPen's
   // whole kit is the shared kit, mirrored to every profile (this was
   // weapon-only before). Other previously equipped items remain in
   // inventory, with upgrades intact.

@@ -10,6 +10,7 @@ import {mobility} from '../dist/js/progression/classes.js'
 function arena(level = 150, dir = 1, mobSpecs = []) {
   const g = new Adventure(null, () => {}, () => .99)
   g.ensureLevel(level)
+  g.s.sharedBuild.learned={0:150,1:150,2:150,3:150,4:150,5:150,6:150} // skill-numbers rework: max Skill Lv (calibration anchor)
   g.s.mp = 1000
   Object.assign(g.player, {x: 1600, y: 0, dir, grounded: true, immune: 1e6, attack: 0, vy: 0})
   g.map = {...g.map, platforms: [], solids: [], coins: [], stamps: [], chests: []}

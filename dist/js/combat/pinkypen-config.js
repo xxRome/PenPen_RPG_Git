@@ -6,27 +6,21 @@
 // Damage bases come from the native spell budget; the tables here carry
 // the MD's line counts, multipliers, sizes and timings.
 import {tierOf as sharedTierOf, ROMAN as SHARED_ROMAN, comboStepsForTier} from '../progression/tiers.js'
+import {EXTRA} from '../skill-numbers/pinkypen.js';
 export const tierOf=sharedTierOf
 export const ROMAN=SHARED_ROMAN
-export const TIER_SCALE=[0,.90,.95,1,1.04,1.08,1.16,1.26]
+export const TIER_SCALE=EXTRA.TIER_SCALE;
 
 // Bottom transparent-pad fraction per object (preview OBJ_PAD /
 // ULTI_BOT_PAD measurements): used so a sprite's *visible* bottom is what
 // touches the ground, never its transparent padding.
-export const BOT_PAD={iphone18:0,thinkpad:0,nzxt:0,rock:0,taxi:.007,bus:0,tank:.006,mrt:.017,hdb:0,
-  pawn:0,knight:0,rook:0,queen:0,king:0,bishop:0,textbook:0,encyclopedias:0,bookshelf:0,library:0}
+export const BOT_PAD=EXTRA.BOT_PAD;
 
 // One base width per object everywhere it appears (MD proportional table).
-export const BASE_W={iphone18:66,thinkpad:131,nzxt:121,rock:172,taxi:300,bus:390,tank:440,mrt:510,hdb:470}
+export const BASE_W=EXTRA.BASE_W;
 
 // Z Calculated Throw stages. Stage 1's object is the tech ladder by tier.
-export const Z_STAGES=[
-  {piece:'pawn',objs:{1:'iphone18',2:'iphone18',3:'thinkpad',4:'thinkpad',5:'nzxt',6:'nzxt',7:'nzxt'},lines:2,mult:1,splash:88,lift:.20,rec:.08,note:'e4',word:''},
-  {piece:'knight',obj:'taxi',lines:3,mult:1.3,splash:114,lift:.24,rec:.10,note:'Nf3',word:''},
-  {piece:'rook',obj:'bus',lines:3,mult:1.65,splash:142,lift:.28,rec:.12,note:'Re1',word:'CRASH!'},
-  {piece:'queen',obj:'tank',lines:4,mult:2.15,splash:170,lift:.32,rec:.14,note:'Qh5',word:''},
-  {piece:'king',obj:'mrt',lines:5,mult:2.7,splash:210,lift:.38,rec:.20,note:'Kg1',word:'SMASH!'},
-]
+export const Z_STAGES=EXTRA.Z_STAGES;
 export const zMaxStage=level=>comboStepsForTier(5,tierOf(level),1,2)
 export const zCaps={mrt:620,tank:560,bus:520}
 export const zWidth=(stage,tier)=>{
@@ -39,12 +33,12 @@ export const zSplash=(stage,tier)=>Math.min(290,Z_STAGES[stage].splash*[.97,.985
 // X Psychic Grab. v38.23 (delta pack §4): cap +2/tier, cluster above
 // the player, Psychic Crush DoT while held, diagonal ground smash,
 // and NO cooldown — X is gated only by its own cycle and 7 MP.
-export const X_CAP=[0,6,6,7,8,9,9,10]
-export const X_LAND_LINES=[0,2,2,2,3,3,3,4]
-export const GRAB_RANGE=580,GRAB_LIFT=.45,HOLD_WINDOW=1.2
-export const HOLD_H=258
-export const CLUSTER_OFF=[[0,0],[-52,-6],[52,-6],[-26,-56],[26,-56],[-80,-48],[80,-48],[0,-108],[-54,-102],[54,-102]]
-export const X_TICK_EVERY=.4,X_TICK_FRAC=.30,SMASH_SPLASH=95
+export const X_CAP=EXTRA.X_CAP;
+export const X_LAND_LINES=EXTRA.X_LAND_LINES;
+export const GRAB_RANGE=EXTRA.GRAB_RANGE;
+export const HOLD_H=EXTRA.HOLD_H;
+export const CLUSTER_OFF=EXTRA.CLUSTER_OFF;
+export const X_TICK_EVERY=EXTRA.X_TICK_EVERY;
 export const SMASH_TRAVEL=i=>200+(i%5)*34+Math.floor(i/5)*22
 
 // V Checkmate Sequence.
@@ -55,34 +49,33 @@ export const V_MOVES=[
   {piece:'queen',name:"Queen's Gambit",note:'Qh5+'},
   {piece:'king',name:'Checkmate',note:'#'},
 ]
-export const V_LINES=[0,0,2,2,3,3,3,4]        // per move, by tier (unlocks at III)
-export const V_MULT=[1.55,1.57,1.60,1.66,1.72,1.88,2.35]
-export const V_BOOK={3:'textbook',4:'encyclopedias',5:'bookshelf',6:'library',7:'library'}
-export const V_BOOK_H={3:240,4:282,5:342,6:402,7:402}
-export const V_RANGE=900
+export const V_LINES=EXTRA.V_LINES;
+export const V_MULT=EXTRA.V_MULT;
+export const V_BOOK=EXTRA.V_BOOK;
+export const V_BOOK_H=EXTRA.V_BOOK_H;
+export const V_RANGE=EXTRA.V_RANGE;
 
 // B Board Collapse.
-export const B_COLS={3:[1,3,4,6],4:[0,2,5,7,3],5:[0,2,5,7,3],6:[0,2,4,6,1,5],7:[0,1,3,4,6,7,2,5]}
-export const B_DROP_OBJ={3:'rock',4:'rock',5:'rock',6:'taxi',7:'tank'}
-export const B_FINALE={3:{obj:'tank',lines:4,mult:2.2,scale:.85},4:{obj:'mrt',lines:4,mult:2.2,scale:.85},
-  5:{obj:'mrt',lines:4,mult:2.2,scale:.85},6:{obj:'hdb',lines:5,mult:2.8,scale:1},7:{obj:'hdb',lines:5,mult:2.8,scale:1}}
-export const B_CD=6
+export const B_COLS=EXTRA.B_COLS;
+export const B_DROP_OBJ=EXTRA.B_DROP_OBJ;
+export const B_FINALE=EXTRA.B_FINALE;
+export const B_CD=EXTRA.B_CD;
 
 // D Cityfall Checkmate.
-export const D_SETS={4:['tank','mrt'],5:['rock','taxi','tank','mrt'],6:['rock','taxi','tank','mrt'],7:['rock','taxi','bus','tank','mrt']}
-export const D_FLY={rock:.40,taxi:.44,bus:.52,tank:.48,mrt:.56}
-export const D_CD=30
+export const D_SETS=EXTRA.D_SETS;
+export const D_FLY=EXTRA.D_FLY;
+export const D_CD=EXTRA.D_CD;
 // v38.24 (delta pack §5): D staging — props are pulled in from off-screen
 // behind her, assemble in a hover cascade, then slam near-straight. The
 // HDB finale rises to a high hover (bottom edge 430 px above the ground
 // line) before its slam. Damage/sets/durations are unchanged.
-export const D_HOVER=[[150,268],[212,312],[274,356],[336,400],[398,444],[430,330]]
-export const D_PULL_DUR=.38,D_PULL_STAGGER=.05,D_LAUNCH0=.80,D_LAUNCH_STEP=.095,D_RISE_DUR=.55,D_FINALE_HOVER_LIFT=430
+export const D_HOVER=EXTRA.D_HOVER;
+export const D_PULL_DUR=EXTRA.D_PULL_DUR;
 
 // C Castling Drift (distance/cooldown also live in classes.js mobility()).
-export const C_DIST=[285,308,330,353,375,420,465],C_CD=[2.12,2.03,1.94,1.85,1.76,1.58,1.40]
+export const C_DIST=EXTRA.C_DIST;
 
-const stepBase=(h,extra)=>({range:h.range,targets:99,baseDelay:0,delay:0,tick:0,...extra})
+const stepBase=(h,extra)=>({range:h.solverRange??h.range,targets:99,baseDelay:0,delay:0,tick:0,...extra})
 
 // Spell-data override for hero 8, in the arsenal/revisedSkill pattern:
 // nativeSpell supplies rank/mp/budget; this supplies the kit's names,
@@ -129,11 +122,22 @@ export function pinkypenSkill(h,s,stage=0,ulti5=null,spdF2=1){
   }
   if(slot===2)return {...h,name:'Board Collapse',cooldown:B_CD,lines:2,delay:.35*spdF2,tick:.16*spdF2,targets:99,recovery:4.6,
     note:'A perspective chessboard strikes column by column, collapses into falling objects, and finishes with a heavy drop.'}
-  if(slot===3)return {...h,name:"Grandmaster's Eye",value:35,duration:30,cooldown:30,
-    note:'+35% critical chance for 30s. 300 IQ.'}
+  if(slot===3)return {...h,name:"Grandmaster's Eye",value:69.4,duration:30,cooldown:30,
+    note:'+69.4% critical chance for 30s. 300 IQ.'}
   if(slot===4)return {...h,name:'Accelerated Mind',value:26,duration:30,cooldown:30,
     note:'Faster movement and Z lifts, with afterimages, for 30s. IQ UP.'}
   if(slot===5)return {...h,name:'Cityfall Checkmate',cooldown:D_CD,lines:3,delay:.93,tick:.05,targets:99,recovery:2.7,
     note:'The street set rains from the sky, finished by an HDB block that shatters on the ground.'}
   return h
 }
+
+export const GRAB_LIFT=EXTRA.GRAB_LIFT;
+export const HOLD_WINDOW=EXTRA.HOLD_WINDOW;
+export const X_TICK_FRAC=EXTRA.X_TICK_FRAC;
+export const SMASH_SPLASH=EXTRA.SMASH_SPLASH;
+export const D_PULL_STAGGER=EXTRA.D_PULL_STAGGER;
+export const D_LAUNCH0=EXTRA.D_LAUNCH0;
+export const D_LAUNCH_STEP=EXTRA.D_LAUNCH_STEP;
+export const D_RISE_DUR=EXTRA.D_RISE_DUR;
+export const D_FINALE_HOVER_LIFT=EXTRA.D_FINALE_HOVER_LIFT;
+export const C_CD=EXTRA.C_CD;

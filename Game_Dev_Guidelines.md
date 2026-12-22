@@ -6,7 +6,7 @@
 
 ## 1. Authority and scope
 
-These guidelines govern development of PenPen RPG. Read them before changing the repository. The approved skill design specifications and standalone previews govern class-specific creative design and choreography. The latest repository governs existing implementation. Explicit instructions from Jerome override these guidelines; report conflicts rather than silently choosing between incompatible requirements.
+These guidelines govern development of PenPen RPG. Read them before changing the repository. The approved skill design specifications and standalone previews govern class-specific creative design and choreography. The latest repository governs existing implementation. Explicit instructions from xxRome override these guidelines; report conflicts rather than silently choosing between incompatible requirements.
 
 MUST denotes a mandatory requirement; SHOULD denotes a default that may be departed from with a documented reason. Do not treat proposed infrastructure as already implemented.
 
@@ -19,7 +19,7 @@ MUST denotes a mandatory requirement; SHOULD denotes a default that may be depar
 - DEV-05: MUST update the displayed game version and version changelog together. Preserve changelog history; document any file deletions or renames explicitly.
 - DEV-06: MUST preserve hosting configuration, Windows launcher `Play PenPen RPG.bat`, root `savefile/` convention, save compatibility, HUD, menus and mobile controls unless explicitly instructed otherwise.
 - DEV-07: MUST exclude personal saves, credentials, temporary files, caches, unnecessary masters and generated test artifacts from release overlays. Preserve launcher functionality and Windows-compatible line endings where required.
-- DEV-08: Jerome controls commits and pushes unless he explicitly authorizes otherwise. Deliver changed files, including new regression tests, and a deletion/rename manifest where applicable. Never force-push or rewrite history without explicit authorization.
+- DEV-08: xxRome controls commits and pushes unless he explicitly authorizes otherwise. Deliver changed files, including new regression tests, and a deletion/rename manifest where applicable. Never force-push or rewrite history without explicit authorization.
 - DEV-09: MUST verify that applying the overlay to the stated baseline reproduces the tested build. Keep a recoverable baseline.
 
 ## 3. Shared skill progression
@@ -71,7 +71,7 @@ These are the shared progression standards and supersede older evolution schedul
 
 ## 5. Assets, rendering and performance
 
-- ART-01: MUST use supplied approved sprites exactly as provided when the specification requires it. Do not redraw, resize or recompress unnecessarily. Ask Jerome for masters or re-exports if needed.
+- ART-01: MUST use supplied approved sprites exactly as provided when the specification requires it. Do not redraw, resize or recompress unnecessarily. Ask xxRome for masters or re-exports if needed.
 - ART-02: SHOULD prioritize perceived in-game quality over raw pixel count. Preserve character identity, approved visual progression and choreography.
 - ART-03: SHOULD preload/cache frequently used assets and avoid repeated image decoding, unnecessary per-frame allocations and expensive repeated drawing operations.
 - ART-04: MUST bound particles, projectiles, decals, summons and scheduled effects; every temporary effect needs a lifetime and cleanup path. Respect class-specific caps and adaptive quality rules.
@@ -138,7 +138,7 @@ Every release report MUST include:
 - Confirmed bugs: reproduction, root cause, fix and regression evidence.
 - Requested changes that are not bugs, and any balance or design decisions made without explicit direction.
 - Test commands, environment, counts, failures, skips and baseline comparisons.
-- Remaining suspected bugs, questions requiring Jerome's confirmation, deviations from specifications and untested areas.
+- Remaining suspected bugs, questions requiring xxRome's confirmation, deviations from specifications and untested areas.
 - Installation instructions, save/hosting compatibility and whether anything was committed or pushed.
 
 Do not report an unexecuted test as passed. Do not imply exhaustive bug freedom. A successful automated suite does not prove full campaign stability or physical-device performance.

@@ -1,4 +1,4 @@
-// v37.36 — blocker decisions #2 + #6 (Jerome, 2026-12-21):
+// v37.36 — blocker decisions #2 + #6 (xxRome, 2026-12-21):
 // #6: the five remaining fx plates (fx-streak / fx-headglow / fx-mote /
 // fx-wind / fx-decal) shipped in v37.10 and were loaded but never drawn.
 // They are now wired per the preview's usage: streak ribbons + head glow
@@ -73,7 +73,7 @@ test('#2 D shock ring anchor puts the ring centre on the ground', () => {
   assert.ok(!SRC.includes('gy - 6'), 'old floating box-centre anchor gone');
 });
 
-test('#8 D cast lock is the pack 0.5s plant (Jerome, 2026-12-21)', () => {
+test('#8 D cast lock is the pack 0.5s plant (xxRome, 2026-12-21)', () => {
   const g = arena(150);
   assert.equal(g.kit.cast(5), true); // spell slot 5 = D Bedroom Barrage
   assert.ok(Math.abs(g.player.attack - .5) < 1e-6, `player recovery after D = ${g.player.attack}, expected .5`);

@@ -14,19 +14,19 @@ export const techniques=[
     attack('Pink Crossfire',1,'Fire a shotgun, then press again after 400ms for a helicopter strafe. Move freely during the flyby.'),
     attack('Family Volley',4,'Hold to fire synchronized volleys with family. Prioritizes a boss ahead.',{channel:true}),
     attack('Skyfall',2,'Radio an airstrike over the enemies ahead. Move after the call.'),
-    buff('Supply Drop','regen',3,1),buff('Ah Pen Assist','guard',40,8),
+    buff('Ah Pen Assist','guard',40,8),buff('Supply Drop','regen',3,1), // Pen Ah A/S swapped 2026-12-22 (A = summon/damage, S = utility); both buffs are kit-driven — penah-skills/arsenal override these native entries in game and panel alike
     attack('Fleet Command',0,'Call the fleet to bombard the captured zone. Move after the salute.')
   ],[
     attack('Void Reaver',1,'Dash through enemies and return to the starting point.',{pace:.8}),
     attack('Chaos Execution',2,'Four-stage execution chain against a single enemy.',{final:2}),
     attack('Phantom Crossing',4,'Flash through nearby shadows and return to your starting point.',{blink:true}),
-    buff('Kuji Double','echo',26,8),buff('Lightning Feet','speed',90,20),
+    buff('Kuji Double','echo',39,8),buff('Lightning Feet','speed',90,20),
     attack('Black Sun',8,'Collapse an eclipse into crossing cuts. Double the last strike.',{final:2})
   ],[
     attack('Sonic Resonance',0,'Short-lived forward-travelling compression fronts.',{stun:1.1,status:'phones'}),
     attack('Perfect Frequency',1,'Focused harmonic beam against one foe, prioritising bosses.',{ramp:.1}),
     attack('Bass Drop',6,'Radial bass pulses disperse incoming shots.',{clear:true}),
-    buff('Presto','speed',100,0),buff('Blue Refrain','mana',5,2),
+    buff('Presto','speed',30,0),buff('Blue Refrain','mana',5,2),
     attack('Supersonic Concert',8,'Summon a concert venue and damage nearby enemies with bass pulses.',{clear:true,stun:1,status:'phones'})
   ],[
     attack('Counting PenPen',4,'Two-stage plush parade, applying Drowsiness and pushing regular enemies.',{push:56}),
@@ -38,7 +38,7 @@ export const techniques=[
     attack('Sakura Tempest',1,'Hold to channel a widening cone of petals. Each cycle costs MP.'),
     attack('Crimson Embrace',7,'Weave three patterns around one foe. The final bloom consumes Seals and binds for 2.5s.'),
     attack('Thousand Ribbons',2,'Snap ribbons across nearby platforms. Applies Seals and binds for 2s.'),
-    {...buff('Dance of Spring','speed',15,5),note:'Gain 15/20/25/30/35 percentage points of attack speed (tiers III–VII) and double Flow gains.'},
+    {...buff('Dance of Spring','speed',30,0),note:'Gain 30% attack speed (flat at every tier) and double Flow gains.'},
     {...buff('Silken Aegis','guard',38,9),note:'Gain 38/47/56/65/74% guard and 5/8/11/14/17 percentage points of evasion (tiers III–VII).'},
     attack('Eternal Sakura',8,'Open the garden, consume Seals and bind nearby enemies for 3s.')
   ],[
@@ -52,13 +52,13 @@ export const techniques=[
     attack('Pâtisserie Parade',1,'Staggered pastry barrage applies Sugarcoat.'),
     attack('Royal Entremet',4,'Construct and drop a tiered cake on one boss-priority target.',{boss:1.3}),
     attack('Grand Dessert Carousel',3,'Rotating luxury pastry stand applies Sugarcoat.'),
-    buff('Sugarcraft','sugarcraft',15,0),buff('Royal Icing','icing',18,0),
+    buff('Sugarcraft','sugarcraft',52.5,0),buff('Royal Icing','icing',18,0),
     attack('Palace of Sweetness',8,'Penthouse cake descent consumes Sugarcoat.')
   ],[
     attack('Psychic Grab',1,'Lift mobs ahead into a cluster, then throw the whole pile.',{}),
     attack('Checkmate Sequence',1,'Hold to trap one target while chess pieces attack in their movement patterns.',{}),
     attack('Board Collapse',8,'A perspective chessboard strikes, collapses and drops a finale piece.',{}),
-    buff("Grandmaster's Eye",'crit',35,0),buff('Accelerated Mind','speed',26,0),
+    buff("Grandmaster's Eye",'crit',69.4,0),buff('Accelerated Mind','speed',26,0),
     attack('Cityfall Checkmate',8,'Rain the street set from the sky, finished by a falling HDB block.',{})
   ]
 ]

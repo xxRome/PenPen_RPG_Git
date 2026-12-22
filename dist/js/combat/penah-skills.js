@@ -1,4 +1,5 @@
 import { DIRECT_AIM_PROFILES, penAhModelTier, penAhDirectStats } from '../progression/penah.js';
+import { EXTRA as PENAH_EXTRA } from '../skill-numbers/penah.js';
 import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 import { spell, nativeSpell } from '../progression/progression.js';
 import { tierOf, comboStepsForTier } from '../progression/tiers.js';
@@ -47,7 +48,7 @@ export function penahController(g) {
     precision: 0,
     rail: 0
   };
-  /* Real-life weapon scale (Jerome 2026-12-18): XM8 838mm = its existing
+  /* Real-life weapon scale (xxRome 2026-12-18): XM8 838mm = its existing
      215px display width (base, unchanged); every Z sprite width =
      real length mm x PX_PER_MM. Heights keep sprite aspect; grip fractions
      unchanged; muzzle len/dy recomputed by the *_MUZZLE formulas below. */
@@ -277,7 +278,7 @@ export function penahController(g) {
     return im;
   });
   const rocketIdx = () => Math.max(0, Math.min(3, skillTier() - 1));
-  /* X MT1 Pink Crossfire (Jerome approved 2026-12-18): 2-combo all tiers,
+  /* X MT1 Pink Crossfire (xxRome approved 2026-12-18): 2-combo all tiers,
      stage 1 shotgun -> stage 2 heli strafe. T5 3rd stage recorded only.
      Shotgun sprites: generated ultra-realistic pink+white+yellow, facing
      right, black keyed to alpha, trimmed, 720px WebP; real lengths scaled
@@ -344,12 +345,12 @@ export function penahController(g) {
     const im = spriteFile(s.src);
     return im;
   });
-  /* Heli/vehicle sprites: generated REALISTIC-ANIME style (Jerome
+  /* Heli/vehicle sprites: generated REALISTIC-ANIME style (xxRome
      2026-12-18: vehicles realistic-anime, guns ultra-realistic),
      pink+white+bit yellow, side view facing right, rotor in frame,
      900px WebP. Display width = rotor span, growing by tier 340->420px.
      gunx/guny = gun muzzle fraction, hubx/huby = rotor hub (blur overlay).
-     Loadout escalates by tier (Jerome): T1 LMG only; T2 minigun + 2 light
+     Loadout escalates by tier (xxRome): T1 LMG only; T2 minigun + 2 light
      rockets; T3 chain-gun + 4 Hydra; T4 20mm + 4 Hydra + 1 Hellfire;
      T5 autocannon + 6 Hydra salvo + 2 Hellfire + 2 Stinger. */
   const HELI_SPRITES = [{
@@ -397,7 +398,7 @@ export function penahController(g) {
     const im = spriteFile(s.src);
     return im;
   });
-  /* V ST Family Volley (Jerome approved 2026-12-18, unlock Lv20 = T2+):
+  /* V ST Family Volley (xxRome approved 2026-12-18, unlock Lv20 = T2+):
      sniper/railgun sprites generated ultra-realistic pink+white+yellow,
      facing right, black keyed, 900px WebP; real lengths at XM8 scale
      (railgun ~1300mm prototype estimate). Index = skillTier-1:
@@ -523,37 +524,39 @@ export function penahController(g) {
     speaker: 2
   }];
   const vStats = tier => V_STATS[Math.max(0, Math.min(3, (tier == null ? skillTier() : tier) - 1))];
-  /* S Buff2 Ah Pen Assist (Jerome 2026-12-18: Ah Pen lasts longer,
-     throwing bananas around; unlock Lv30 = T2+): exact in-game Ah Pen
+  /* A Buff1 Ah Pen Assist (xxRome 2026-12-18: Ah Pen lasts longer,
+     throwing bananas around; unlock Lv20 = T2+; moved from S to A in
+     the 2026-12-22 A/S standardisation swap, stats unchanged): exact in-game Ah Pen
      (p0) hovers beside/behind Pen Ah for the whole buff, spring-follow,
      periodically throws exact head bananas at the first target in front
      (else nearest pack). Recast refreshes duration. Index = tier-1. */
-  const S_STATS = [{
+  const A_STATS = [{
     dur: 20,
-    interval: 2.0,
+    interval: 1.62,
     per: 1,
-    label: '1 banana / 2.0s'
+    label: '1 banana / 1.62s'
   }, {
     dur: 25,
-    interval: 1.7,
+    interval: 1.38,
     per: 1,
     doubleEvery: 3,
-    label: '1 banana / 1.7s, double every 3rd'
+    label: '1 banana / 1.38s, double every 3rd'
   }, {
     dur: 30,
-    interval: 1.4,
+    interval: 1.14,
     per: 2,
-    label: '2 bananas / 1.4s'
+    label: '2 bananas / 1.14s'
   }, {
     dur: 40,
-    interval: 1.1,
+    interval: 0.89,
     per: 3,
     bigEvery: 5,
-    label: '3-banana spread / 1.1s, big banana every 5th'
-  }];
-  const sStats = tier => S_STATS[Math.max(0, Math.min(3, (tier == null ? skillTier() : tier) - 1))];
-  /* A Buff1 Supply Drop (Jerome chose 2026-12-18, fully replaces the old Buff1;
-     unlock Lv20 = T2+): periodic supply crate parachutes down near Pen Ah,
+    label: '3-banana spread / 0.89s, big banana every 5th'
+  }]; /* intervals tightened x1/1.233 in the Rebalanced 35pct pass (2026-12-23) to hit the Assist A factor; damage per banana is unchanged */
+  const aStats = tier => A_STATS[Math.max(0, Math.min(3, (tier == null ? skillTier() : tier) - 1))];
+  /* S Buff2 Supply Drop (xxRome chose 2026-12-18, originally Buff1;
+     moved from A to S in the 2026-12-22 A/S standardisation swap,
+     stats unchanged; unlock Lv30 = T2+): periodic supply crate parachutes down near Pen Ah,
      lands, opens (heal/MP + ammo sparkle) and lobs a grenade into the
      front pack. Crate sprites generated REALISTIC-ANIME sheet
      (pink+white+bit yellow, black bg) -> component-cropped, alpha keyed,
@@ -583,7 +586,7 @@ export function penahController(g) {
     const im = spriteFile(sp.src);
     return im;
   });
-  const A_STATS = [{
+  const S_STATS = [{
     dur: 25,
     interval: 8,
     radius: 60,
@@ -612,18 +615,18 @@ export function penahController(g) {
     mp: 280,
     label: 'dropship pod / 5s \u00b7 grenade 110px AoE'
   }];
-  const aStats = tier => A_STATS[Math.max(0, Math.min(3, (tier == null ? skillTier() : tier) - 1))];
+  const sStats = tier => S_STATS[Math.max(0, Math.min(3, (tier == null ? skillTier() : tier) - 1))];
   const supplyCrateName = tier => SUPPLY_SPRITES[Math.max(0, Math.min(3, (tier == null ? skillTier() : tier) - 1))].name;
-  /* V keydown cycle (Jerome 2026-12-18): hold V to keep volleying;
+  /* V keydown cycle (xxRome 2026-12-18): hold V to keep volleying;
      start-to-start delay by tier (bolt tiers slower, Barrett fastest,
      railgun charges each cycle). Tap = one volley. */
-  /* B MT2 Skyfall (design 2026-12-18, Jerome: "your call", unlock Lv20
+  /* B MT2 Skyfall (design 2026-12-18, xxRome: "your call", unlock Lv20
      = T2+): Pen Ah radios in an airstrike, marker smoke flares on the
      front pack, aircraft flies across dropping/firing. Aircraft sprites
      generated REALISTIC-ANIME (vehicles rule), pink+white+bit yellow,
      side view facing right, black keyed, 900px WebP. Index = skillTier-1:
      T2 Sopwith Camel, T3 P-51 Mustang, T4 A-10 Thunderbolt II,
-     T5 B-2 Spirit. Display widths 255/288/315/348px (~33% smaller, Jerome 2026-12-18). */
+     T5 B-2 Spirit. Display widths 255/288/315/348px (~33% smaller, xxRome 2026-12-18). */
   const PLANE_SPRITES = [{
     w: 255,
     h: 255 * 438 / 900,
@@ -685,7 +688,7 @@ export function penahController(g) {
      1280px q78 for lag) fades in behind actors, fleet sails in the
      background layer (slightly translucent for depth), barrage hits the
      front pack, backdrop fades out. Ships/jet generated REALISTIC-ANIME
-     (vehicles rule; Jerome: slightly lower definition to avoid lag —
+     (vehicles rule; xxRome: slightly lower definition to avoid lag —
      720px WebP q78 sprites, reused across tiers), pink+white+bit yellow,
      side view facing right, black keyed. Anchors: gunx/guny turret
      muzzle, msx/msy missile launcher, water = waterline fraction. */
@@ -1146,7 +1149,7 @@ export function penahController(g) {
   const SHOTGUNS = ['Winchester 1897', 'Ithaca 37', 'Remington 870', 'Benelli M4', 'AA-12'];
   const HELIS = ['UH-1 Huey', 'AH-1 Cobra', 'AH-64 Apache', 'AH-1Z Viper', 'RAH-66 Comanche'];
   const SHOTGUN_ACTION = ['pump', 'pump', 'pump', 'semi', 'auto'];
-  /* X pellets/bullets x penetration per skill tier (Jerome approved). */
+  /* X pellets/bullets x penetration per skill tier (xxRome approved). */
   const xStats = (stage, tier) => { const a=penAhDirectStats(0,stage,S.level,tier ?? skillTier()); return {b:a.projectileCount,pen:a.penetration}; };
   const shotgunName = () => SHOTGUNS[skillTier()];
   const heliName = () => HELIS[skillTier()];
@@ -1361,13 +1364,13 @@ export function penahController(g) {
     unlock: 20
   }, {
     key: 'A',
-    name: 'Supply Drop',
-    type: 'Buff 1 · 25-45s',
+    name: 'Ah Pen Assist',
+    type: 'Buff 1 · 20-40s',
     unlock: 20
   }, {
     key: 'S',
-    name: 'Ah Pen Assist',
-    type: 'Buff 2 · 20-40s',
+    name: 'Supply Drop',
+    type: 'Buff 2 · 25-45s',
     unlock: 30
   }, {
     key: 'D',
@@ -1380,7 +1383,7 @@ export function penahController(g) {
     type: 'Mobility · CD 2.0-1.2s',
     unlock: 10
   }];
-  /* Naming rule (Jerome 2026-12-18): each skill has ONE name, displayed with
+  /* Naming rule (xxRome 2026-12-18): each skill has ONE name, displayed with
      its current skill tier in Roman numerals (T1=I..T5=V), e.g.
      "Pink Crossfire III". Weapon/heli model names are equipment labels,
      shown separately. Locked skills show name + unlock level (no Roman). */
@@ -1410,12 +1413,12 @@ export function penahController(g) {
     return z ? ' (' + z.mm + 'mm · ' + z.w + 'px)' : '';
   };
   const Z_TIMES = [.34, .46, .52, .55];
-  /* Z bullets x penetration per skill tier (Jerome 2026-12-18: T1 handgun hits
+  /* Z bullets x penetration per skill tier (xxRome 2026-12-18: T1 handgun hits
      2 mobs, SMG 3, scale up). Rocket: 1 rocket, explosion radius px. */
   const zStats = (stage, tier) => { const a=penAhDirectStats(6,stage,S.level,tier ?? skillTier()); return stage===3?{r:Math.round(a.blastRadius*114/120)}:{b:a.projectileCount,pen:a.penetration}; };
   const Z_FIRE = [[.09], [.08, .125, .17, .215, .26], [.09, .16, .23], [.15]];
   const Z_LABEL = ['PISTOL', 'SMG', 'RIFLE', 'ROCKET'];
-  /* Z effect scale by weapon size (Jerome: realistic, smaller arms = smaller
+  /* Z effect scale by weapon size (xxRome: realistic, smaller arms = smaller
      flashes/hits, bigger weapons = larger effects), growing slightly per tier.
      flash/tracerW/tracerLen/glow/particles/spark/casing/smoke/recoil/impact. */
   const Z_FX = [{
@@ -1601,7 +1604,7 @@ export function penahController(g) {
   const rocketName = () => zMax() >= 4 ? ROCKETS[Math.max(1, skillTier())] : null;
   const zMax = () => comboStepsForTier(4, tierOf(S.level), 1, 2);
   const COMBO_WINDOW = COMBO_RESET_SECONDS; /* s of inactivity after a combo cast finishes before chain resets to stage 1 */
-  const X_STAGE1_LOCKOUT = 0.40; /* s from X stage 1 (shotgun) cast start until stage 2 (heli) can trigger (Jerome 2026-12-18: ~400ms delay); X pressed during it is buffered. COMBO_WINDOW (1200ms inactivity) still runs after the cast finishes. */
+  const X_STAGE1_LOCKOUT = 0.40; /* s from X stage 1 (shotgun) cast start until stage 2 (heli) can trigger (xxRome 2026-12-18: ~400ms delay); X pressed during it is buffered. COMBO_WINDOW (1200ms inactivity) still runs after the cast finishes. */
   /* Double jump, exact game values (dist/js/core/game.js): grounded jumps=2,
      1st vy=-824, air vy=-755 (91.6%), gravity 1730, ring r=42 '#fffada'. */
   const JUMP_VY = -824,
@@ -1622,7 +1625,7 @@ export function penahController(g) {
   function pickTarget(list, i) {
     return list.length ? list[i % list.length] : null;
   }
-  /* Jerome targeting: always the FIRST target right in front (nearest mob in
+  /* xxRome targeting: always the FIRST target right in front (nearest mob in
      facing direction); penetration continues through mobs behind it. */
   // Keep cosmetic overkill lines for enemies already hit by this cast.
   function contacts() {
@@ -2541,7 +2544,7 @@ export function penahController(g) {
           });
         });
       }
-      /* Tier ordnance (Jerome): unguided rockets to front-pack ground points,
+      /* Tier ordnance (xxRome): unguided rockets to front-pack ground points,
          Hellfire/Stinger homing to captured pack targets. Launch from stub
          wing / rail position on the heli; target pack captured at cast time,
          so free movement during stage 2 does not disturb it. */
@@ -3144,10 +3147,10 @@ export function penahController(g) {
       });
     }
   }
-  function castA() {
+  function castS() {
     const face = S.player.face,
       tier = skillTier(),
-      st = aStats(tier),
+      st = sStats(tier),
       p = S.player;
     /* brief radio cast 0.4s, then free movement whole buff */
     S.telegraphs.push({
@@ -3166,7 +3169,7 @@ export function penahController(g) {
       a.until = S.time + st.dur;
       a.refreshes++;
       if (a.nextDrop > S.time + st.interval) a.nextDrop = S.time + Math.min(st.interval, 1.0);
-      setMsg(skillDisplayName('A') + ' refreshed · ' + st.dur + 's · ' + st.label);
+      setMsg(skillDisplayName('S') + ' refreshed · ' + st.dur + 's · ' + st.label);
       return;
     }
     S.supply = {
@@ -3183,7 +3186,7 @@ export function penahController(g) {
       grenadeHits: 0,
       refreshes: 0
     };
-    setMsg(skillDisplayName('A') + ' · ' + supplyCrateName(tier) + ' · ' + st.dur + 's · ' + st.label + ' · recast refreshes');
+    setMsg(skillDisplayName('S') + ' · ' + supplyCrateName(tier) + ' · ' + st.dur + 's · ' + st.label + ' · recast refreshes');
   }
   function supplyDropCrate() {
     const a = S.supply;
@@ -3215,7 +3218,7 @@ export function penahController(g) {
     a.drops++;
   }
   function supplyOpen(crate) {
-    const st = aStats(crate.tier),
+    const st = sStats(crate.tier),
       p = S.player;
     crate.openT = S.time;
     if (S.supply) S.supply.heals++;
@@ -3330,10 +3333,10 @@ export function penahController(g) {
     S.crates = S.crates.filter(c => !(c.landed && S.time - c.landT > 2.6));
     if (a && S.time > a.until + 0.55 && !S.crates.length) S.supply = null;
   }
-  function castS() {
+  function castA() {
     const face = S.player.face,
       tier = skillTier(),
-      st = sStats(tier),
+      st = aStats(tier),
       p = S.player;
     /* brief wave/radio 0.4s cast lock, then free movement whole buff */
     S.telegraphs.push({
@@ -3353,7 +3356,7 @@ export function penahController(g) {
       a.until = S.time + st.dur;
       a.refreshes++;
       if (a.nextThrow > S.time + st.interval) a.nextThrow = S.time + Math.min(st.interval, 0.9);
-      setMsg(skillDisplayName('S') + ' refreshed · Ah Pen stays ' + st.dur + 's · ' + st.label);
+      setMsg(skillDisplayName('A') + ' refreshed · Ah Pen stays ' + st.dur + 's · ' + st.label);
       burst(a.x, a.y - 40, 8, {
         speed: 110,
         life: 0.45,
@@ -3384,7 +3387,7 @@ export function penahController(g) {
       throwT: -9,
       phase: Math.random() * 6.28
     };
-    setMsg(skillDisplayName('S') + ' · Ah Pen assist ' + st.dur + 's · ' + st.label + ' · recast refreshes');
+    setMsg(skillDisplayName('A') + ' · Ah Pen assist ' + st.dur + 's · ' + st.label + ' · recast refreshes');
     burst(ax, ay - 38, 10, {
       speed: 120,
       life: 0.5,
@@ -3406,7 +3409,7 @@ export function penahController(g) {
       ...a.source,
       cast: g.beginDamageCast()
     };
-    const st = sStats(a.tier);
+    const st = aStats(a.tier);
     a.volleys++;
     a.throwT = S.time;
     let count = st.per;
@@ -3798,6 +3801,11 @@ export function penahController(g) {
     p.vy = 0;
     const hLaunchY = p.y;
     schedule(p.hop.crouch, () => {
+      /* launch blast damage: every enemy within 175px of the launch point takes
+         EXTRA.ROCKET_HOP.damage % (skill-numbers/penah.js) — mirrors the motion.js
+         mobility blast for this skill. */
+      const blastCast = g.beginDamageCast();
+      for (const e of g.enemies) if (e.hp > 0 && Math.hypot(e.x / scale - p.hop.fromX, GROUND + e.y / scale - p.hop.fromY) < 175 / scale) g.strike(e, PENAH_EXTRA.ROCKET_HOP.damage, 0, g.multiplier, false, g.attackStats, blastCast);
       /* launch: exhaust blast + ground dust, no rings */
       for (const nz of hopNozzles(p.hop, p.x, p.y)) {
         smoke(nz.x, nz.y, 5 + tier * 2, {
@@ -4315,7 +4323,7 @@ export function penahController(g) {
     ctx.lineCap = 'round';
     ctx.stroke();
   }
-  /* ===== EXACT ASSETS from Jerome's penah_skills_preview_polished.html =====
+  /* ===== EXACT ASSETS from xxRome's penah_skills_preview_polished.html =====
      Raster data URIs below are copied byte-for-byte from the source file.
      Procedural art functions (SRC_*) are copied from the source with only
      namespace/time/level variable adaptation; geometry and colours unchanged. */
@@ -5294,7 +5302,7 @@ export function penahController(g) {
       ctx.textAlign = 'center';
       ctx.font = '800 14px system-ui';
       ctx.fillStyle = '#7ee787';
-      ctx.fillText(skillDisplayName('A') + ' · ' + remain.toFixed(1) + 's', x, y);
+      ctx.fillText(skillDisplayName('S') + ' · ' + remain.toFixed(1) + 's', x, y);
       const bw = 104;
       ctx.fillStyle = 'rgba(255,255,255,.18)';
       ctx.fillRect(x - bw / 2, y + 6, bw, 5);
@@ -5764,7 +5772,7 @@ export function penahController(g) {
       ctx.textAlign = 'center';
       ctx.font = '800 14px system-ui';
       ctx.fillStyle = '#ffd34c';
-      ctx.fillText(skillDisplayName('S') + ' · ' + remain.toFixed(1) + 's', x, y - sp.h - 26);
+      ctx.fillText(skillDisplayName('A') + ' · ' + remain.toFixed(1) + 's', x, y - sp.h - 26);
       const bw = 104;
       ctx.fillStyle = 'rgba(255,255,255,.18)';
       ctx.fillRect(x - bw / 2, y - sp.h - 20, bw, 5);
@@ -6297,7 +6305,7 @@ export function penahController(g) {
       mult: g.multiplier,
       cast: g.beginDamageCast()
     };
-    if (slot === 3) {
+    if (slot === 4) {
       current.fallback = {
         x: clamp(S.player.x + S.player.face * 560, 36 / scale, right()),
         y: S.player.y - 12
@@ -6331,8 +6339,8 @@ export function penahController(g) {
     if (slot === 7 ? g.s.motionCD > 1e-6 || g.s.mp < 8 : g.skillCD[slot] > 1e-6 || g.s.mp < spell(g.s, slot).mp) return false;
     S.level = g.s.level;
     if (!cast(key)) return false;
-    if (slot === 3) S.supply.source = current;
-    if (slot === 4) {
+    if (slot === 4) S.supply.source = current;
+    if (slot === 3) {
       const front = targetsInFront(1050);
       current.targets = front.length ? front : S.dummies.slice().sort((a, b) => Math.abs(a.x - S.player.x) - Math.abs(b.x - S.player.x));
       S.assist.source = current;

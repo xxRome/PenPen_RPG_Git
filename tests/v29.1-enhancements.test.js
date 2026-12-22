@@ -21,7 +21,7 @@ test('all scroll strengths and grades consume one point, preserve price and amou
   const g=fresh(),s=g.s
   for(let strength=0;strength<3;strength++)for(let grade=0;grade<3;grade++){
     const o=add(g),q=scrollQuote(o,'attack',strength,grade)
-    assert.deepEqual(q,{key:'attack',points:1,percent:[2,4,6][strength],bps:[200,400,600][strength],amount:enhanceAttackBonus(baseStats(o).attack,[200,400,600][strength]),cost:Math.round(referenceIncome(o.level)*(16/2.2)*(strength+1)/3*[.35,1,2.2][grade]/60),chance:[.3,.6,1][grade]}) // v38.33 (Jerome formula): the quoted Attack scroll gain is ceil with minimum +1, not round-once
+    assert.deepEqual(q,{key:'attack',points:1,percent:[2,4,6][strength],bps:[200,400,600][strength],amount:enhanceAttackBonus(baseStats(o).attack,[200,400,600][strength]),cost:Math.round(referenceIncome(o.level)*(16/2.2)*(strength+1)/3*[.35,1,2.2][grade]/60),chance:[.3,.6,1][grade]}) // v38.33 (xxRome formula): the quoted Attack scroll gain is ceil with minimum +1, not round-once
     assert.ok(operate(s,'scroll',o.id,['attack',strength,grade],()=>0));assert.equal(o.spent,1);assert.equal(o.scrollBps.attack,q.bps)
     assert.equal(available(o),maxPoints(o)-1);assert.ok(quickSellProtected(s,o))
     const reloaded=new Adventure(clone(s));assert.deepEqual(findGear(reloaded.s,o.id),o)
