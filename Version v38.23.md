@@ -1,3 +1,4 @@
+22-12-2026 v38.23 - Pinkypen delta Batch 1: Psychic Grab rework (cluster, crush DoT, diagonal smash, no cooldown)
 22-12-2026 v38.22 - Penman rework Batch 6: verification gate
 22-12-2026 v38.21 - Penman rework Batch 5: Eternal Slumber epic timeline
 22-12-2026 v38.20 - Penman rework Batch 4: Restorative Dreams pillow, Dream Sanctuary bubble

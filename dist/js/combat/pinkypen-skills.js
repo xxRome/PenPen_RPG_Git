@@ -11,7 +11,7 @@ import {clamp} from '../core/data.js'
 import {displaceMob} from './mob-movement.js'
 import {safeDash} from './kujipen-special-geometry.js'
 import {tierOf,TIER_SCALE,BOT_PAD,BASE_W,Z_STAGES,zMaxStage,zWidth,zSplash,
-  X_CAP,X_LAND_LINES,GRAB_DX,GRAB_DY,GRAB_RANGE,GRAB_LIFT,HOLD_WINDOW,THROW_DIST,THROW_TIME,THROW_CD,
+  X_CAP,X_LAND_LINES,GRAB_RANGE,GRAB_LIFT,HOLD_WINDOW,HOLD_H,CLUSTER_OFF,X_TICK_EVERY,X_TICK_FRAC,SMASH_SPLASH,SMASH_TRAVEL,
   V_MOVES,V_LINES,V_MULT,V_BOOK,V_BOOK_H,V_RANGE,B_COLS,B_DROP_OBJ,B_FINALE,
   D_SETS,D_FLY,D_CD,C_DIST,C_CD} from './pinkypen-config.js'
 
@@ -63,7 +63,7 @@ export function pinkypenController(g){
   let projectiles=[],particles=[],floaters=[],decals=[],stamps=[]
   let emaDt=16,emitScale=1
   // X state
-  let xPhase='idle',xT=0,xPile=[],xBoss=null,xFrom=[],xCdUntil=0,xBuffered=false,xHeap=null,xPassed=new Set(),xCtx=null
+  let xPhase='idle',xT=0,xPile=[],xBoss=null,xFrom=[],xBuffered=false,xSmash=[],xTicks=0,xHitSet=new Set(),xBossHit=false,xRings=[],xCtx=null
   const tier=()=>tierOf(s.level)
   const now=()=>g.time
   // Landing surface for aimed drops: the platform nearest the reference
@@ -213,21 +213,26 @@ export function pinkypenController(g){
     return {mobs,boss}
   }
   function clusterPos(i){
-    return {x:p.x+p.dir*GRAB_DX+(i%3-1)*38,y:p.y+GRAB_DY-Math.floor(i/3)*52}
+    const o=CLUSTER_OFF[i]||CLUSTER_OFF[0]
+    return {x:p.x+o[0],y:p.y-HOLD_H+o[1]}
+  }
+  function smashTarget(i,m){
+    const ground=xFrom[i]?xFrom[i].y:p.y
+    return {lx:Math.max(46,Math.min(g.zone.length-46,m.x+p.dir*SMASH_TRAVEL(i))),ly:ground}
   }
   function castX(){
     const h=spell(s,0)
     if(!h.rank){g.cue('Unlocks at level '+unlock(0));return false}
     if(xPhase==='lift'){xBuffered=true;return true}
-    if(xPhase==='hold'){doThrow();return true}
-    if(xPhase!=='idle'||now()<xCdUntil)return false
+    if(xPhase==='hold'){doSmash();return true}
+    if(xPhase!=='idle')return false // v38.23: no cooldown — a fresh grab may start the moment the previous smash finishes
     if(s.mp<h.mp){g.cue('Need '+h.mp+' MP');return false}
     const {mobs,boss}=xTargets()
     if(!mobs.length&&!boss)return false
     s.mp-=h.mp; g.started=true
     xCtx=newCtx(); p.attack=Math.max(p.attack,h.recovery)
     recordFx({lines:h.lines,life:2.6,lock:h.recovery,events:[GRAB_LIFT]})
-    xPile=mobs; xBoss=boss; xFrom=mobs.map(m=>({x:m.x,y:m.y})); xPhase='lift'; xT=0; xBuffered=false
+    xPile=mobs; xBoss=boss; xFrom=mobs.map(m=>({x:m.x,y:m.y})); xPhase='lift'; xT=0; xBuffered=false; xTicks=0; xHitSet=new Set(); xBossHit=false
     for(const m of mobs){m.grabbed=true;m.stun=Math.max(m.stun,GRAB_LIFT+.3);spawnDust(m.x,m.y+16,2,26,.5)}
     for(const f of xFrom)stamps.push({img:null,x:f.x,y:f.y,t:0,max:.4,scale:.7,square:true})
     return true
@@ -238,49 +243,52 @@ export function pinkypenController(g){
     if(xBoss){const lines=2+tier();for(let i=0;i<lines;i++)later(i*.06,()=>hit(xBoss,h.percent,xCtx))}
     if(xBoss)spawnDebris(xBoss.x,xBoss.y-10,xBoss.y,8,'concrete')
   }
-  function doThrow(){
+  function crushTick(){
+    const h=spell(s,0)
+    // Psychic Crush: 30% of the per-line landing percent (percent x 1.6).
+    for(const m of xPile){if(!m||m.hp<=0)continue;hit(m,h.percent*1.6*X_TICK_FRAC,xCtx);xRings.push({kind:'constrict',m,t:0,max:.22})}
+  }
+  function doSmash(){
     const h=spell(s,0)
     p.attack=Math.max(p.attack,h.recovery)
-    recordFx({lines:X_LAND_LINES[tier()],life:1.1,lock:h.recovery,events:[THROW_TIME]})
-    xPhase='throw'; xT=0; xPassed=new Set()
-    const destX=p.x+p.dir*(GRAB_DX+THROW_DIST)
-    xHeap={from:{x:p.x+p.dir*GRAB_DX,y:p.y+GRAB_DY},destX,ground:groundAt(destX,p.y),
-      offs:xPile.map((m,i)=>{const c=clusterPos(i);return {dx:c.x-(p.x+p.dir*GRAB_DX),dy:c.y-(p.y+GRAB_DY)}})}
-    xCdUntil=now()+THROW_CD
-    floater(p.x+p.dir*GRAB_DX,p.y+GRAB_DY-70,['e4','Nf3','Re1','Qh5','Kg1'][tier()-1],'rgba('+GOLD+',1)',15)
+    xSmash=xPile.map((m,i)=>{const {lx,ly}=smashTarget(i,m),dist=Math.hypot(lx-m.x,ly-m.y)
+      return {m,sx:m.x,sy:m.y,lx,ly,dur:Math.max(.18,Math.min(.34,dist/1600)),t:0,landed:false}})
+    recordFx({lines:X_LAND_LINES[tier()],life:1.1,lock:h.recovery,events:[Math.max(...xSmash.map(it=>it.dur),.2)]})
+    xPhase='smash'; xT=0
+    floater(p.x,p.y-HOLD_H-96,['e4','Nf3','Re1','Qh5','Kg1','Kg1','Kg1'][tier()-1],'rgba('+GOLD+',1)',15)
   }
-  function landThrow(){
-    const h=spell(s,0),tr=tier(),lines=X_LAND_LINES[tr],{destX,ground}=xHeap
-    const held=new Set(xPile)
-    const splash=g.enemies.filter(m=>m.hp>0&&m!==xBoss&&Math.abs(m.x-destX)<=150&&Math.abs(m.y-ground)<=100)
-    for(const m of splash){
-      const mult=held.has(m)?1.6:1.3 // per landing line: percent * mult
-      for(let i=0;i<lines;i++)later(i*.06,()=>hit(m,h.percent*mult,xCtx))
+  function landItem(it){
+    const h=spell(s,0),lines=X_LAND_LINES[tier()],m=it.m
+    if(m){m.grabbed=false;m.x=it.lx;m.y=it.ly;m.stun=Math.max(m.stun,.35)
+      for(let i=0;i<lines;i++)later(i*.06,()=>hit(m,h.percent*1.6,xCtx))}
+    xRings.push({kind:'shock',x:it.lx,ground:it.ly,t:0,max:.38},{kind:'flash',x:it.lx,ground:it.ly,t:0,max:.09})
+    spawnDust(it.lx,it.ly,12,92,1); spawnDebris(it.lx,it.ly-4,it.ly,6,'dirt',1); decal(it.lx,it.ly,90)
+    // Bystanders within 95 px take the lines at x1.3, once each per smash.
+    for(const mm of g.enemies){
+      if(mm.hp<=0||mm.boss||xPile.includes(mm)||xHitSet.has(mm))continue
+      if(Math.abs(mm.x-it.lx)<=SMASH_SPLASH&&Math.abs(mm.y-it.ly)<=100){xHitSet.add(mm);for(let i=0;i<lines;i++)later(i*.06,()=>hit(mm,h.percent*1.3,xCtx))}
     }
-    spawnDust(destX,ground,20,120,1.1); spawnDebris(destX,ground-4,ground,9,'dirt',1)
-    decal(destX,ground,190)
-    for(let i=0;i<xPile.length;i++){
-      const m=xPile[i]; if(!m)continue
-      m.grabbed=false; m.x=destX+((i%3)-1)*30; m.y=groundAt(m.x,ground); m.stun=Math.max(m.stun,.35)
-    }
-    if(xBoss&&Math.abs(xBoss.x-destX)<=170){
+    // A boss within 170 px of a landing point takes the lines at x1.6, once.
+    if(xBoss&&!xBossHit&&Math.abs(xBoss.x-it.lx)<=170){
+      xBossHit=true
       for(let i=0;i<lines;i++)later(i*.06,()=>hit(xBoss,h.percent*1.6,xCtx))
       if(xBoss.territory)displaceMob(xBoss,xBoss.x+p.dir*60)
       spawnDebris(xBoss.x,xBoss.y-10,xBoss.y,7,'concrete')
     }
-    xPile=[]; xBoss=null; xHeap=null; xPhase='idle'
+    if(xSmash.every(x=>x.landed)){xPile=[];xBoss=null;xSmash=[];xPhase='idle'}
   }
   function updateX(dt){
+    for(let i=xRings.length-1;i>=0;i--){xRings[i].t+=dt;if(xRings[i].t>=xRings[i].max)xRings.splice(i,1)}
     if(xPhase==='lift'){
       xT+=dt/spdF(0)
       const u=easeOut(Math.min(1,xT/GRAB_LIFT))
       xPile=xPile.filter(m=>m.hp>0&&g.enemies.includes(m))
       for(let i=0;i<xPile.length;i++){
         const m=xPile[i],f=xFrom[i],c=clusterPos(i)
-        m.x=f.x+(c.x-f.x)*u; m.y=f.y+(c.y-f.y)*u; m.stun=Math.max(m.stun,.25)
+        m.x=f.x+(c.x-f.x)*u; m.y=f.y+(c.y-f.y)*u-Math.sin(u*Math.PI)*36; m.stun=Math.max(m.stun,.25)
         if(Math.random()<.3)spawnDust(m.x,m.y+20,1,20,.4)
       }
-      if(xT>=GRAB_LIFT){liftHits(); if(xBuffered){doThrow()}else{xPhase='hold';xT=0}}
+      if(xT>=GRAB_LIFT){liftHits(); if(xBuffered){doSmash()}else{xPhase='hold';xT=0}}
     }else if(xPhase==='hold'){
       xT+=dt
       xPile=xPile.filter(m=>m.hp>0&&g.enemies.includes(m))
@@ -288,29 +296,24 @@ export function pinkypenController(g){
         const m=xPile[i],c=clusterPos(i)
         m.x=c.x+Math.sin(now()*9+i*2)*3; m.y=c.y+Math.cos(now()*7+i)*3; m.stun=Math.max(m.stun,.25)
       }
-      if(xT>=HOLD_WINDOW)doThrow()
-    }else if(xPhase==='throw'){
-      xT+=dt/spdF(0)
-      const u=Math.min(1,xT/THROW_TIME),{from,destX,ground}=xHeap
-      const hx=from.x+(destX-from.x)*u
-      const hy=from.y+(ground-26-from.y)*u*u-Math.sin(u*Math.PI)*36
-      xHeap.x=hx; xHeap.y=hy
-      const os=1-.4*u // v37.33 (§7 phase-join continuity): the heap tightening ramps 1 -> .6 over the flight — starting at .6 snapped piled mobs up to ~30px on the first throw frame
-      for(let i=0;i<xPile.length;i++){
-        const m=xPile[i]; if(!m)continue
-        m.x=hx+xHeap.offs[i].dx*os; m.y=hy+xHeap.offs[i].dy*os; m.stun=Math.max(m.stun,.25)
+      // Crush ticks at 0.4 / 0.8 / 1.2 s — the 1.2 s tick is processed
+      // before the expiry smash in the same frame (pack §4.1).
+      while(xTicks<3&&xT>=(xTicks+1)*X_TICK_EVERY){xTicks++;crushTick()}
+      if(xT>=HOLD_WINDOW)doSmash()
+    }else if(xPhase==='smash'){
+      for(const it of xSmash){
+        if(it.landed)continue
+        it.t+=dt/spdF(0)
+        const u=Math.min(1,it.t/it.dur),e=u*u // ease-in: the diagonal accelerates into the ground
+        it.m.x=it.sx+(it.lx-it.sx)*e; it.m.y=it.sy+(it.ly-it.sy)*e; it.m.stun=Math.max(it.m.stun,.25)
+        if(Math.random()<.6)spawnDust(it.m.x,it.m.y+14,1,26,.4)
+        if(u>=1){it.landed=true;landItem(it)}
       }
-      for(const m of g.enemies){
-        if(m.hp<=0||xPile.includes(m)||xPassed.has(m))continue
-        if(Math.abs(m.x-hx)<72&&Math.abs(m.y-hy)<86){xPassed.add(m);hit(m,spell(s,0).percent,xCtx)}
-      }
-      if(Math.random()<.7)spawnDust(hx,hy+16,1,40,.5)
-      if(u>=1)landThrow()
     }
   }
   function releasePile(){
     for(const m of xPile){if(m){m.grabbed=false;m.stun=Math.min(m.stun,.2)}}
-    xPile=[]; xBoss=null; xHeap=null; xPhase='idle'; xCtx=null
+    xPile=[]; xBoss=null; xSmash=[]; xRings=[]; xPhase='idle'; xCtx=null
   }
 
 
@@ -862,17 +865,30 @@ export function pinkypenController(g){
       return
     }
     // X grip lines + cluster UI
-    if(xPhase==='lift'||xPhase==='hold'){
+    if(xPhase==='lift'||xPhase==='hold'||xPhase==='smash'){
       c.save(); c.strokeStyle='rgba('+LAV+',.55)'; c.lineWidth=1.6
       for(const m of xPile){c.beginPath();c.moveTo(p.x+p.dir*22,p.y-74);c.lineTo(m.x,m.y-14);c.stroke()}
       c.restore()
       if(xPhase==='hold'){
-        const cx=p.x+p.dir*GRAB_DX,cy=p.y+GRAB_DY-58,u=Math.max(0,1-xT/HOLD_WINDOW)
+        const cx=p.x,cy=p.y-HOLD_H-58,u=Math.max(0,1-xT/HOLD_WINDOW)
         c.save(); c.fillStyle='rgba('+GOLD+',.95)'; c.font='bold 13px system-ui'; c.textAlign='center'
-        c.fillText('X again: THROW!',cx,cy-12)
+        c.fillText('X again: SMASH!',cx,cy-12)
         c.fillStyle='rgba(0,0,0,.45)'; c.fillRect(cx-34,cy-6,68,5)
         c.fillStyle='rgba('+GOLD+',.9)'; c.fillRect(cx-34,cy-6,68*u,5); c.restore()
+        // Landing telegraph over the hold's last 0.35 s (pack §4.1).
+        if(xT>HOLD_WINDOW-.35)for(let i=0;i<xPile.length;i++){const {lx,ly}=smashTarget(i,xPile[i]),q=(xT-(HOLD_WINDOW-.35))/.35
+          c.save(); c.globalAlpha=.25+.45*q; c.strokeStyle='rgba('+LAV+',.9)'; c.lineWidth=2
+          c.beginPath(); c.ellipse(lx,ly-2,26-10*q,7-2*q,0,0,7); c.stroke(); c.restore()}
       }
+    }
+    // X rings: crush constrict / landing shock + flash
+    for(const r of xRings){
+      const u=r.t/r.max
+      c.save()
+      if(r.kind==='constrict'&&r.m){c.strokeStyle='rgba(216,162,255,'+(0.85*(1-u))+')'; c.lineWidth=2.2; c.beginPath(); c.ellipse(r.m.x,r.m.y-20,30-13*u,20-8*u,0,0,7); c.stroke()}
+      else if(r.kind==='shock'){c.strokeStyle='rgba(216,162,255,'+(0.7*(1-u))+')'; c.lineWidth=3-2*u; c.beginPath(); c.ellipse(r.x,r.ground-2,12+52*u,4+9*u,0,0,7); c.stroke()}
+      else if(r.kind==='flash'){c.fillStyle='rgba(255,240,255,'+(0.5*(1-u))+')'; c.beginPath(); c.ellipse(r.x,r.ground-3,30,8,0,0,7); c.fill()}
+      c.restore()
     }
     // projectiles (Z objects + settle)
     for(const pr of projectiles){
@@ -952,7 +968,7 @@ export function pinkypenController(g){
     vSess=null; vPending=null; vFx=[]; bState=null; dState=null
     if(cDash&&p.motion?.pinkypenDrift)p.motion=null; cDash=null
     projectiles=[];particles=[];floaters=[];decals=[];stamps=[];fxRecords=[];bCtx=null
-    busyUntil=0;chainStage=0;chainUntil=0;xCdUntil=0;wantChain=false
+    busyUntil=0;chainStage=0;chainUntil=0;wantChain=false
   }
   return {
     cast,update,paint,reset,

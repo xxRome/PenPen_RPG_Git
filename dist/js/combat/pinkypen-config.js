@@ -36,10 +36,16 @@ export const zWidth=(stage,tier)=>{
 // Splash grows ~0.97 -> 1.33 across tiers, capped at 290 (MD).
 export const zSplash=(stage,tier)=>Math.min(290,Z_STAGES[stage].splash*[.97,.985,1,1.04,1.08,1.19,1.33][tier-1])
 
-// X Psychic Grab.
-export const X_CAP=[0,4,4,5,6,7,7,8]
+// X Psychic Grab. v38.23 (delta pack §4): cap +2/tier, cluster above
+// the player, Psychic Crush DoT while held, diagonal ground smash,
+// and NO cooldown — X is gated only by its own cycle and 7 MP.
+export const X_CAP=[0,6,6,7,8,9,9,10]
 export const X_LAND_LINES=[0,2,2,2,3,3,3,4]
-export const GRAB_DX=215,GRAB_DY=-272,GRAB_RANGE=580,GRAB_LIFT=.45,HOLD_WINDOW=1.2,THROW_DIST=340,THROW_TIME=.52,THROW_CD=2.5
+export const GRAB_RANGE=580,GRAB_LIFT=.45,HOLD_WINDOW=1.2
+export const HOLD_H=258
+export const CLUSTER_OFF=[[0,0],[-52,-6],[52,-6],[-26,-56],[26,-56],[-80,-48],[80,-48],[0,-108],[-54,-102],[54,-102]]
+export const X_TICK_EVERY=.4,X_TICK_FRAC=.30,SMASH_SPLASH=95
+export const SMASH_TRAVEL=i=>200+(i%5)*34+Math.floor(i/5)*22
 
 // V Checkmate Sequence.
 export const V_MOVES=[
@@ -93,7 +99,7 @@ export function pinkypenSkill(h,s,stage=0,ulti5=null,spdF2=1){
     const thrown=stepBase(h,{step:2,lines,percent:power*1.6/lines})
     return {...h,name:'Psychic Grab',lines,percent:power/lines,range:GRAB_RANGE,targets:X_CAP[tier],
       combo:{steps:2,range:GRAB_RANGE},comboSteps:[grab,thrown],
-      note:'Grab: lift up to '+X_CAP[tier]+' mobs ahead into a cluster. Throw: press again (or wait) to fling the pile; '+lines+' landing lines.'}
+      note:'Grab: lift up to '+X_CAP[tier]+' mobs ahead into a cluster above you; Psychic Crush ticks while held. Smash: press again (or wait) to slam the pile diagonally into the ground; '+lines+' landing lines. No cooldown.'}
   }
   if(slot===1){
     const lines=V_LINES[tier]||2

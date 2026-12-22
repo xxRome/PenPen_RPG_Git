@@ -45,7 +45,7 @@ test('Z settle bottom is on the ground from the impact frame itself, at every ti
   }
 })
 
-test('X hold->throw join is continuous (v37.33, orchestrator §7): no single-frame snap when the heap launches',()=>{
+test('X hold->smash join is continuous (v37.33, orchestrator §7): no single-frame snap when the pile launches (v38.23: throw replaced by the diagonal smash)',()=>{
   const g=at(1,60)
   const mobs=g.enemies.filter(e=>!e.boss).slice(0,5)
   mobs.forEach((m,i)=>Object.assign(m,{x:g.player.x+140+i*40,y:g.player.y,hp:1e12,max:1e12}))
@@ -56,7 +56,7 @@ test('X hold->throw join is continuous (v37.33, orchestrator §7): no single-fra
   for(let i=0;i<60*4;i++){
     g.step(1/60,{})
     step++
-    if(g.kit.xPhase==='throw'&&joinStep<0)joinStep=step
+    if(g.kit.xPhase==='smash'&&joinStep<0)joinStep=step
     if(joinStep>0){
       let worst=0
       for(const m of mobs){const p0=prev.get(m); if(p0)worst=Math.max(worst,Math.hypot(m.x-p0.x,m.y-p0.y))}
@@ -66,7 +66,7 @@ test('X hold->throw join is continuous (v37.33, orchestrator §7): no single-fra
     for(const m of mobs)prev.set(m,{x:m.x,y:m.y})
     if(joinStep>0&&step>joinStep+4)break
   }
-  assert.ok(joinStep>0,'throw happened')
+  assert.ok(joinStep>0,'smash happened')
   // the join must be no jumpier than the flight itself (pre-fix the join
   // spiked to ~30px against a ~12px/step flight; the heap's own speed is
   // legitimate motion, a one-frame offset snap is not)

@@ -8,12 +8,13 @@ import {rehearsal} from '../dist/js/combat/rehearsal.js'
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`)
 const create=()=>new Adventure(null,()=>{},()=>.5)
 test('all 495 skill samples retain line caps and unchanged tier anchor target counts/cooldowns',()=>{
+// id8 slot 0 targets (v38.23): X grab cap +2/tier per the delta pack — targets are the new cap table, not the v31.3 baseline.
  const g=create(),rows=JSON.parse(readFileSync(new URL('../docs/SKILL_BASELINE_v31.3.json',import.meta.url)))
  assert.equal(rows.length,495)
  for(const [id,level,slot,power,lines,targets,recovery,cooldown,span] of rows){
   const h=(id===1||id===7?nativeSpell:spell)({...g.s,id,level},slot)
   assert.ok(h.lines>=1&&h.lines<=12);assert.ok(h.power>0)
-  if(![30,40,60,80].includes(level)&&id>=2&&!(id===2&&[0,1,2,5].includes(slot))){if(id!==6&&!(id===4&&(slot===2||slot===5)))assert.equal(h.lines,Math.min(12,lines));assert.equal(h.targets,targets);if(slot===2||slot===5)close(h.cooldown,id===5&&slot===2?3:id===4&&slot===2?Math.max(3,h.recovery):cooldown)} // id4 slots 2/5 (v38.17): B waves and D lines follow the Penman pack tier ladders, not the v31.3 baseline
+  if(![30,40,60,80].includes(level)&&id>=2&&!(id===2&&[0,1,2,5].includes(slot))){if(id!==6&&!(id===4&&(slot===2||slot===5)))assert.equal(h.lines,Math.min(12,lines));if(!(id===8&&slot===0))assert.equal(h.targets,targets);if(slot===2||slot===5)close(h.cooldown,id===5&&slot===2?3:id===4&&slot===2?Math.max(3,h.recovery):cooldown)} // id4 slots 2/5 (v38.17): B waves and D lines follow the Penman pack tier ladders, not the v31.3 baseline
   assert.ok(h.delay+h.tick*(h.lines-1)<=(id===0?Math.max(3.25,h.recovery):h.recovery)+1e-8)
   close(h.weights.reduce((s,w)=>s+h.power*w/h.weightSum,0),h.power)
  }

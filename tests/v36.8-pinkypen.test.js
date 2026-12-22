@@ -54,32 +54,37 @@ test('Z damage lands on object arrival, not on cast, and the object rests exactl
   assert.equal(g.kit.effects.length,0,'particles drained')
 })
 
-test('X grab lifts mobs to the cluster, throw lands the pile ~555px ahead, cooldown runs from throw',()=>{
+test('X grab lifts mobs to the overhead cluster, smash lands them diagonally ahead, NO cooldown (v38.23 delta §4)',()=>{
   const g=at(1,60)
   const mobs=g.enemies.filter(e=>e.hp>0&&!e.boss).slice(0,3)
   assert.ok(mobs.length>=2,'need mobs')
   mobs.forEach((m,i)=>Object.assign(m,{x:g.player.x+140+i*70,y:g.player.y,hp:100000,max:100000}))
   g.player.dir=1
-  const hp0=mobs.map(m=>m.hp)
+  const hp0=mobs.map(m=>m.hp),gy0=mobs.map(m=>m.y)
   assert.ok(g.kit.cast(0))
   assert.equal(g.kit.xPhase,'lift')
   steps(g,30) // 0.5s > 0.45s lift
   for(const m of mobs){
-    assert.ok(Math.abs(m.x-(g.player.x+215))<60,'mob clustered ahead: '+m.x)
+    assert.ok(Math.abs(m.x-g.player.x)<95,'mob clustered overhead: '+(m.x-g.player.x))
     assert.ok(m.y<g.player.y-200,'mob lifted high: '+m.y)
   }
   assert.equal(g.kit.xPhase,'hold')
   assert.ok(mobs.some((m,i)=>m.hp<hp0[i]),'lift hit line applied')
   const px=g.player.x
-  assert.ok(g.kit.cast(0)) // manual throw
-  assert.equal(g.kit.xPhase,'throw')
+  assert.ok(g.kit.cast(0)) // manual smash
+  assert.equal(g.kit.xPhase,'smash')
   steps(g,36)
   assert.equal(g.kit.xPhase,'idle')
-  for(const m of mobs){
-    assert.ok(Math.abs(m.x-(px+555))<110,'pile landed ahead: '+m.x+' vs '+(px+555))
-    assert.ok(Math.abs(m.y-mobs[0].y)<2,'pile settled together on the landing surface: '+m.y)
-  }
-  assert.equal(g.kit.cast(0),false,'cooldown blocks instant recast')
+  for(const m of mobs)assert.ok(m.x-px>=130&&m.x-px<=430,'smashed mob landed diagonally ahead: '+(m.x-px))
+  steps(g,90)
+  // The pack's ground rule: a smashed mob may hover/bob with its own mob
+  // physics afterwards, but it must never end up BELOW the ground line.
+  // (Impact-frame exactness is pinned in v38.23 on a flat map.)
+  for(const m of mobs)assert.ok(m.y<=0.5,'smashed mob never below the ground line: '+m.y)
+  // v38.23: the 2.5 s cooldown is gone — a fresh grab starts immediately.
+  g.s.mp=g.maxMP
+  assert.ok(g.kit.cast(0),'no cooldown: instant recast accepted')
+  assert.equal(g.kit.xPhase,'lift')
 })
 
 test('X auto-throws at hold expiry and whiffs safely with no targets',()=>{
@@ -87,8 +92,8 @@ test('X auto-throws at hold expiry and whiffs safely with no targets',()=>{
   const m=g.enemies.find(e=>e.hp>0&&!e.boss)
   Object.assign(m,{x:g.player.x+200,y:g.player.y,hp:100000,max:100000}); g.player.dir=1
   assert.ok(g.kit.cast(0))
-  steps(g,30+130) // lift + full 1.2s hold + throw flight
-  assert.equal(g.kit.xPhase,'idle','auto-throw completed the cycle')
+  steps(g,30+130) // lift + full 1.2s hold + smash flight
+  assert.equal(g.kit.xPhase,'idle','auto-smash completed the cycle')
   const g2=at(1,60)
   for(const e of g2.enemies)Object.assign(e,{x:g2.player.x-900,y:e.y}) // everything behind
   g2.player.dir=1
