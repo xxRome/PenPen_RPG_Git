@@ -27,7 +27,7 @@ export function statsPanel(g){
       '<div class="steps">'+btn(-5)+btn(-1)+'<span>'+compact(n)+'</span>'+spendAll('stat',i,a,points)+btn(1)+btn(5)+'</div></div>'
   }).join('')
   return '<div class="summary"><span>'+g.hero.name+' · Lv. '+compact(s.level)+'<small>'+'Base Damage '+compact(g.baseDamage)+'</small></span><b>'+compact(points)+' AP left</b></div>'+
-    '<p class="fine">Earn 5 attribute points per level. All nine PenPens share one allocation. Attack AP increases unified Attack; equipment remains individual. Use − to refund points. HP and MP keep their current percentage.</p>'+
+    '<p class="fine">Earn 5 attribute points per level. All nine PenPens share one allocation. Attack AP increases unified Attack; equipment is shared too — one universal loadout equips all nine PenPens at once. Use − to refund points. HP and MP keep their current percentage.</p>'+
     (s.id===7?'<p class="notice">Confectionery Sovereign · Retains 20% mitigation after defense. Sugarcoat enhances finishers.</p>':'')+
     (s.id===4?'<p class="notice">Dream Mage · 50% of excess healing becomes Rested (max 12% HP, 8s). Three Drowsiness stacks cause sleep; bosses sleep for half as long.</p>':'')+
     body+'<h3 class="minorTitle">Combat stats</h3><div class="secondary">'+secondary.map(k=>
@@ -87,7 +87,7 @@ export function skillsPanel(g,map){
     (s.id===4?'<p class="notice">Dream Mage · Separate Z, X and V combos reset 1.2s after recovery. Rested absorbs mitigated damage; Drowsiness stacks expire after 5s, with 3s resistance after sleep.</p>':'')+
     (s.id===5?'<p class="notice">Flow '+g.kit.flow+'/10. At 6 stacks gain 5 points of attack speed. At 9 gain 10 points and 10% damage. The third Crimson Embrace and Eternal Sakura spend up to three Seals for 6% each.</p>':s.id===6?'<p class="notice">Momentum '+g.kit.momentum+'/5. At five stacks empower Judgment’s third stage by 20% or Undertow and Sovereignty by 15%.</p>':s.id===7?'<p class="notice">Final Z, X and B apply Sugarcoat for 6s. V and D consume it for 10% extra damage. Royal Icing raises these to 9s and 18%. Sugarcraft grants 15% more damage.</p>':'')+
     pathPanel(s,s.id)+
-    '<p class="previewHint">Tap a skill icon to preview its upgrades. Damage per line is a percentage of Attack, including SP but before critical hits, buffs and target modifiers. A range indicates unequal hits. Base Delay is the time between casts before attack-speed bonuses (movement duration for mobility). Cooldown includes equipment reduction where applicable. Chaos Execution uses fixed stage delays; Voidstep uses a fixed 0.5s cooldown.</p>'+
+    '<p class="previewHint">Tap a skill icon to preview its upgrades. Damage per line = Base Damage (= Attack) × Skill %, including SP but before critical hits, buffs and target modifiers. A range indicates unequal hits. Base Delay is the time between casts before attack-speed bonuses (movement duration for mobility). Cooldown includes equipment reduction where applicable. Chaos Execution uses fixed stage delays; Voidstep uses a fixed 0.5s cooldown.</p>'+
     '<div class="skillbook">'+[6,0,2,1,3,4,5,7].map(row).join('')+'</div>'+
     '<div class="menu"><button data-do="resetSP">Refund all shared SP</button><button data-do="classes">Family</button><button data-do="resume">Resume</button></div>'
 }
