@@ -100,7 +100,7 @@ test('Sumo Spirit, Momentum expiry, B and D phase allocation and landing',()=>{
    m.x=g.player.x+90;fire(g,0);finish(g) // v38.27: keep the target in range after the Z roll
    m.x=g.player.x+90
    const f=fire(g,slot)
-   assert.equal(f.emp,true);assert.equal(slot===2?f.linesN:f.plan.length,slot===2?8:12) // v38.29: B's line count lives on linesN (growth table), D keeps its phase plan until Batch 5
+   assert.equal(f.emp,true);assert.equal(f.linesN,slot===2?8:12) // v38.29: B's line count lives on linesN (growth table) // v38.31: D's line count lives on linesN too (pack line table 5/7/9/12)
    close(f.total,nativeSpell(g.s,slot).power*1.15)
    step(g,f.dur*(slot===2?.43:.57)+.001)
    assert.equal(g.player.grounded,true);close(g.player.y,0)

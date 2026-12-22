@@ -80,13 +80,19 @@ test('Pendy: D garden scene box is anchored to the cast point', () => {
   assert.ok(!translates(ctx).some(t => t[0] === VIEW.left && t[1] === VIEW.top), 'no viewport-anchored translate')
 })
 
-test('Pengu: D scenery box is anchored to the cast point', () => {
+test('Pengu: D aurora plate is anchored to the slam point (v38.31 aurora model)', () => {
   const g = arena(6, 150, 1600, -164, [])
   g.special(5)
   const ctx = recorder()
   g.kit.background(ctx, VIEW)
-  assert.ok(translates(ctx).some(t => t[0] === 1600 - 674 && t[1] === -164 - 639),
-    `scene translated to the cast box, got ${JSON.stringify(translates(ctx).slice(0, 4))}`)
+  // Tier VII: the auroraSky plate spans the two-way D area (2 * 1066 * TS(150)=1.45)
+  // centred on the slam point, its base at the cast ground line (+30).
+  const w2 = 2 * 1066 * 1.45, h2 = w2 * (417 / 1344)
+  const tr = translates(ctx).find(t => Math.abs(t[0] - (1600 - w2 / 2)) <= 13 && Math.abs(t[1] - (-164 - h2 + 30)) < 1)
+  assert.ok(tr, `aurora translated to the slam-anchored box, got ${JSON.stringify(translates(ctx).slice(0, 4))}`)
+  const img = images(ctx).find(c => Math.abs(c[4] - w2) < 1)
+  assert.ok(img, 'aurora plate drawn at area width')
+  assert.ok(!translates(ctx).some(t => t[0] === VIEW.left && t[1] === VIEW.top), 'no viewport-anchored translate')
 })
 
 test('Pengy venue band and Penman dream realm: source anchors', () => {
