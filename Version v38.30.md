@@ -1,3 +1,4 @@
+22-12-2026 v38.30 - Pengu Glacier Batch 4: Glacier Heart (A) + Berg Stance (S) + Pengu Slide (C)
 22-12-2026 v38.29 - Pengu Glacier Batch 3: Glacial Judgment (V) + Floe Breaker (B)
 22-12-2026 v38.28 - Pengu Glacier Batch 2: Floe Rush (X) wave combo
 22-12-2026 v38.27 - Pengu Glacier Batch 1: water foundation + Flipper Assault (Z) rework

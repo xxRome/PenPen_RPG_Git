@@ -6,7 +6,7 @@ const Image = globalThis.Image ?? class {};
 import { clamp } from '../core/data.js';
 import { displaceMob } from './mob-movement.js';
 import { comboSpec, splitPhases, slots, names, unlocks, count, getTier } from './revised-config.js';
-import { tierOf, tsOf, Z_DUR, zChainAt, Z_LINES, Z_EXTRA_W, Z_PUSH, zCap, REAR, X_DUR, X_CHAIN, xLines, XRANGE_T, XHEAD_W, XCREST_H, XSIGMA, XDAMP, XSPRAY, X_CAP, X_PUSH, X_WINDUP, V_SEQ, V_DUR, V_LINES, VZONE_T, V_STRIKES0, vStage2Scales, V_PUSH, B_DUR, B_LAND, B_RANGE, B_CAP, B_PUSH, B_STUN, B_STUN_EMP, B_SWEEP_V, B_TABLE, bFreezePhase, BFORM } from './pengu-config.js';
+import { tierOf, tsOf, Z_DUR, zChainAt, Z_LINES, Z_EXTRA_W, Z_PUSH, zCap, REAR, X_DUR, X_CHAIN, xLines, XRANGE_T, XHEAD_W, XCREST_H, XSIGMA, XDAMP, XSPRAY, X_CAP, X_PUSH, X_WINDUP, V_SEQ, V_DUR, V_LINES, VZONE_T, V_STRIKES0, vStage2Scales, V_PUSH, B_DUR, B_LAND, B_RANGE, B_CAP, B_PUSH, B_STUN, B_STUN_EMP, B_SWEEP_V, B_TABLE, bFreezePhase, BFORM, A_TABLE, S_TABLE, A_CAST, S_CAST, SFORM, CRACK_SEAL, C_TIP, C_POP, C_DUR_MAX, C_CD, C_PUSH, C_STUN, C_MELT, C_BUDGET, C_ICE_H, C_ICE_LEAD, C_ICE_FORM, C_ICE_REAR } from './pengu-config.js';
 import { createWater, poke as waterPoke, patchMaxY, SURF_DX, hash1 } from './pengu-physics.js';
 // Original iteration 6 atlases and water materials shared between encounters.
 const PI = Math.PI,
@@ -108,12 +108,12 @@ front.src = new URL('../../assets/characters/portraits/pengu-front.webp', import
 // v38.27 (Glacier Brawler pack): pack sprites under assets/skills/pengu/glacier/.
 // The canonical player model (characters/bodies/p6.webp) is never referenced here.
 const GLACIER = {};
-for (const file of ['cone.webp', 'impact.webp', 'smearTex.webp', 'foam.webp', 'wakeTex.webp', 'waterCol.webp', 'dropTex.webp', 'mistTex.webp', 'glintTex.webp', 'shadowSoft.webp', 'snowTrailTex.webp', 'frostrim.webp', 'auroraBand.webp', 'snow.webp', 'flipper.webp', 'crown.webp', 'ringTex.webp', 'sheet.webp', 'sheet2.webp', 'sheetBand.webp', 'crackLine.webp', 'crackWeb.webp', 'geyser.webp', 'geyserSlush.webp', 'spikes.webp', 'pillarCarved.webp', 'spirePressure.webp', 'ridgeGlacier.webp', 'shardS.webp', 'shardM.webp', 'shardL.webp']) {
+for (const file of ['cone.webp', 'impact.webp', 'smearTex.webp', 'foam.webp', 'wakeTex.webp', 'waterCol.webp', 'dropTex.webp', 'mistTex.webp', 'glintTex.webp', 'shadowSoft.webp', 'snowTrailTex.webp', 'frostrim.webp', 'auroraBand.webp', 'snow.webp', 'flipper.webp', 'crown.webp', 'ringTex.webp', 'sheet.webp', 'sheet2.webp', 'sheetBand.webp', 'crackLine.webp', 'crackWeb.webp', 'geyser.webp', 'geyserSlush.webp', 'spikes.webp', 'pillarCarved.webp', 'spirePressure.webp', 'ridgeGlacier.webp', 'shardS.webp', 'shardM.webp', 'shardL.webp', 'frostField.webp', 'moteTex.webp', 'moteAur.webp', 'berg.webp', 'wallLashed.webp', 'wallCarved.webp', 'wallPressure.webp', 'wallRampart.webp', 'wallVein.webp', 'crackSeal.webp', 'crackA.webp', 'sheetFoamT.webp']) {
   const im = new Image();
   im.src = new URL('../../assets/skills/pengu/glacier/' + file, import.meta.url).href;
   GLACIER[file.replace('.webp', '')] = im;
 }
-const SPR = {cone: [560, 289], impact: [270, 235], smearTex: [256, 59], foam: [540, 109], wakeTex: [768, 192], waterCol: [256, 503], dropTex: [49, 160], mistTex: [84, 83], glintTex: [384, 20], shadowSoft: [256, 128], snowTrailTex: [256, 64], frostrim: [216, 294], auroraBand: [1024, 126], snow: [512, 472], flipper: [270, 263], crown: [459, 202], ringTex: [576, 236], sheet: [560, 133], sheet2: [560, 133], sheetBand: [560, 72], crackLine: [744, 135], crackWeb: [156, 294], geyser: [186, 348], geyserSlush: [200, 375], spikes: [351, 349], pillarCarved: [200, 515], spirePressure: [165, 470], ridgeGlacier: [344, 138], shardS: [44, 40], shardM: [68, 72], shardL: [98, 108]};
+const SPR = {cone: [560, 289], impact: [270, 235], smearTex: [256, 59], foam: [540, 109], wakeTex: [768, 192], waterCol: [256, 503], dropTex: [49, 160], mistTex: [84, 83], glintTex: [384, 20], shadowSoft: [256, 128], snowTrailTex: [256, 64], frostrim: [216, 294], auroraBand: [1024, 126], snow: [512, 472], flipper: [270, 263], crown: [459, 202], ringTex: [576, 236], sheet: [560, 133], sheet2: [560, 133], sheetBand: [560, 72], crackLine: [744, 135], crackWeb: [156, 294], geyser: [186, 348], geyserSlush: [200, 375], spikes: [351, 349], pillarCarved: [200, 515], spirePressure: [165, 470], ridgeGlacier: [344, 138], shardS: [44, 40], shardM: [68, 72], shardL: [98, 108], frostField: [440, 164], moteTex: [93, 96], moteAur: [89, 96], berg: [420, 258], wallLashed: [560, 234], wallCarved: [560, 246], wallPressure: [560, 385], wallRampart: [560, 350], wallVein: [480, 300], crackSeal: [192, 185], crackA: [432, 207], sheetFoamT: [315, 68]};
 const blendCanvas = new Map();
 export function penguController(g) {
   const s = g.s,
@@ -151,7 +151,10 @@ export function penguController(g) {
   }
   const SURF_MAX = 5,
     SURF_WAKE = .55;
-  const surfSpeed = q => q.distance * 1.55;
+  // v38.30: Pengu Slide speed follows the pack budget ladder — budget x
+  // (460/252) game units/s (548-639 by tier, ~2x walk), not the generic
+  // mobility distance.
+  const surfSpeed = q => C_BUDGET[tierOf(level)] * (460 / 252);
   function endSurf(f, reason) {
     if (!f || f.i !== 7 || f.ended != null) return;
     f.ended = t;
@@ -160,6 +163,18 @@ export function penguController(g) {
     f.dest = player.x;
     f.endY = player.y;
     f.endDir = player.dir;
+    // v38.30: slide end — the wake takes its final pokes and drains through
+    // the springs, and the ice patch converts to ONE world-anchored remnant
+    // that sink-melts over C_MELT. The 1s cooldown starts at slide end.
+    if (f.wakePatch) {
+      const p = f.wakePatch;
+      p.drives = null;
+      for (const u of [.25, .5, .75]) waterPoke(p, lerp(p.x0, p.x1, u), 10, 46);
+      for (let j = 0; j < 10; j++) water.spawnDrop(player.x + (rnd(j, f.seed) - .5) * 120, player.y - 10, player.y, (rnd(j, 3) - .5) * 160, -60 - rnd(j, 5) * 110, 1.5 + rnd(j, 7) * 1.5);
+      if (cWakePatch === p) cWakePatch = null;
+    }
+    const lead = C_ICE_LEAD * out(f.formP || 0), ra = player.x - f.dir * C_ICE_REAR, rb = player.x + f.dir * (150 + lead);
+    cRemnant = {x0: Math.min(ra, rb), x1: Math.max(ra, rb), y: player.y, dir: f.dir, at: t};
     action = null;
     s.motionCD = f.cooldown;
     g.emit('save');
@@ -167,12 +182,21 @@ export function penguController(g) {
   function activeBuff(j) {
     return s.boosts[j] > 0;
   }
-  function gain(n) {
+  // v38.30: A/S/C visual + reactive state. Spirit ticks only on the first
+  // landed hit of a Z/X/V builder cast (pack rule) — B and C gain Momentum
+  // through gain(n, false) and never tick the counter.
+  let aBuffStart = -Infinity, aExpireAt = -Infinity, aCrust = 0, aChips = [], spiritMotes = [], aMotes = [], shedFx = [], guardFx = [], prevBoosts = [0, 0];
+  let sExpireAt = -Infinity, sCracks = [], sChips = [], sVeinFlashAt = -Infinity, sShudderAt = -Infinity;
+  let cRemnant = null, cWakePatch = null;
+  const flipperAnchors = () => [{x: player.x - player.dir * 58 * tsOf(level), y: player.y - 52}, {x: player.x + player.dir * 58 * tsOf(level), y: player.y - 52}];
+  function gain(n, spiritTick = true) {
     momentum = Math.min(5, momentum + n);
     lastMom = t;
-    if (activeBuff(0) && ++spirit === 3) {
+    if (spiritTick && activeBuff(0) && ++spirit === 3) {
       momentum = Math.min(5, momentum + 1);
       spirit = 0;
+      const a = flipperAnchors()[1];
+      spiritMotes.push({x0: a.x, y0: a.y, x1: player.x, y1: player.y - 150, at: t});
     }
   }
   function hitTargets(i, q) {
@@ -220,7 +244,7 @@ export function penguController(g) {
     burst(m.x, m.y - m.w * .45, f.dir, Math.min(1.6, .7 + f.tier * .12 + (f.emp ? .3 : 0)), f.id * 97 + line * 17 + m.id, f.i === 0 ? [15, 22, 30, 38][f.stage] : 28, f);
     if (!f.landed) {
       f.landed = true;
-      if (!f.emp && f.i !== 6) gain(f.i === 3 ? 2 : 1);
+      if (!f.emp && f.i !== 6) gain(f.i === 3 ? 2 : 1, f.i === 0 || f.i === 1 || f.i === 2);
     }
     if (f.i === 7) {
       push(m, 115, f.dir);
@@ -618,6 +642,62 @@ export function penguController(g) {
       }
     }
   }
+  // ---- v38.30: Glacier A (Glacier Heart) + S (Berg Stance) — pack buff casts ----
+  function onBuffExpire(j) {
+    const ts = tsOf(level);
+    if (j === 0) { // A expiry: crack-apart chips off each flipper anchor + ring contraction (aExpireAt)
+      aExpireAt = t;
+      for (const a of flipperAnchors()) for (let n = 0; n < 6; n++) aChips.push({x: a.x, y: a.y, vx: (rnd(n, seed * 7 + 1) - .5) * 220, vy: -50 - rnd(n, 3) * 120, at: t, art: n % 3 ? 'shardS' : 'shardM', rot: rnd(n, 5) * 3});
+    } else { // S expiry: chips + per-strip powder (painted off sExpireAt); cracks die with the wall
+      sExpireAt = t;
+      sCracks = [];
+      const sw = Math.min(300 * ts, 420);
+      for (let n = 0; n < 6; n++) sChips.push({x: player.x + (rnd(n, 7) - .5) * sw, y: player.y - 30 - rnd(n, 3) * 60, vx: (rnd(n, 11) - .5) * 180, vy: -40 - rnd(n, 13) * 100, at: t, art: n % 3 ? 'shardS' : 'shardM', rot: rnd(n, 17) * 3});
+    }
+  }
+  function castBuff(f, spec) {
+    const tier = tierOf(level), ts = tsOf(level), k = spec.baseInterval > 0 ? spec.recovery / spec.baseInterval : 1;
+    const isA = f.i === 4, table = isA ? A_TABLE[tier] : S_TABLE[tier];
+    Object.assign(f, {kind: isA ? 'a' : 's', tierN: tier, ts, k, dur: (isA ? A_CAST : S_CAST) * k, gy: player.y, table, breathDone: false, rimDone: false, activated: false});
+    f.life = f.dur + 1;
+    s.attackCD = player.attack = f.dur;
+    action = f;
+    water.windSet();
+    schedule(t + f.dur, () => { // the buff timer starts at cast END (pack rule); cooldown already runs from cast start
+      if (f.activated) return;
+      f.activated = true;
+      s.boosts[f.i - 4] = native(f.i).duration;
+      prevBoosts[f.i - 4] = s.boosts[f.i - 4];
+      if (f.i === 4) { // cast-end crystalline ting: 3 shardS chips off each flipper anchor
+        spirit = 0;
+        aBuffStart = t;
+        for (const a of flipperAnchors()) for (let j = 0; j < 3; j++) aChips.push({x: a.x, y: a.y, vx: (rnd(j, f.seed) - .5) * 150, vy: -50 - rnd(j, 3) * 80, at: t, art: 'shardS', rot: rnd(j, 5) * 3});
+      }
+    });
+    return true;
+  }
+  // S reactive armour, wired to the repo damage intake: game.js calls
+  // kit.hit() right after a hit lands (hurtDir already set). The preview's
+  // DR/KB math already lives in game.js (buffValue guard + KB x0.25); this
+  // hook carries the visuals: shell crack decal (+ V+ fork), the guard
+  // front objects as previewed (snow puff at +facing*118, impact at
+  // +facing*104), VI+ chip ejecta toward the attacker, VII vein flash.
+  function hit() {
+    t = g.time;
+    if (!activeBuff(1)) return;
+    const tier = tierOf(level), ts = tsOf(level);
+    const crack = {fx: .15 + rnd(sCracks.length + 1, seed * 31 + 7) * .7, fy: .30 + rnd(sCracks.length + 1, seed * 41 + 13) * .55, at: t, sev: 1, fork: false, forkAt: 0};
+    if (tier >= 5) for (const o of sCracks) if (!o.fork && Math.abs(o.fx - crack.fx) < .22 && Math.abs(o.fy - crack.fy) < .28) { o.fork = true; o.forkAt = t; break; }
+    sCracks.push(crack);
+    if (sCracks.length > 5) sCracks.shift(); // crack cap 5, oldest dropped
+    sVeinFlashAt = t;
+    sShudderAt = t;
+    guardFx.push({at: t, dir: player.dir, x: player.x, gy: player.y, ts});
+    if (tier >= 6) {
+      const hd = player.hurtDir || player.dir;
+      for (let j = 0; j < 4; j++) sChips.push({x: player.x + hd * 90, y: player.y - 60, vx: hd * (80 + rnd(j, 3) * 110), vy: -30 - rnd(j, 5) * 80, at: t, art: 'shardS', rot: rnd(j, 7) * 3});
+    }
+  }
   function cast(slot, input = {}) {
     level = s.level;
     t = g.time;
@@ -628,6 +708,7 @@ export function penguController(g) {
     const q = native(i),
       cost = i === 7 ? q.cost : q.mp;
     if (s.mp < cost || (i === 7 ? !player.grounded || s.motionCD > 0 : slot < 6 && cd[key] > 0)) return false;
+    if ((i === 4 && activeBuff(0)) || (i === 5 && activeBuff(1))) return false; // v38.30: a buff press while that buff is active does nothing (pack rule)
     if (i === 7) player.dir = Number(!!input.right) - Number(!!input.left) || player.dir;
     let stage = 0,
       group = [],
@@ -701,15 +782,22 @@ export function penguController(g) {
       if (!comb.stage) comb.target = null;
     }
     cue((emp ? 'EMPOWERED · ' : '') + (i === 2 ? ['Crushing Palm', 'Hundred Palms', 'Glacial Judgment'][V_SEQ(tierOf(level))[stage]] : stageNames[i]?.[stage] ?? names[i]));
-    if (i === 4 || i === 5) {
-      s.boosts[i - 4] = q.duration;
-      if (i === 4) spirit = 0;
-      return true;
-    }
+    if (i === 4 || i === 5) return castBuff(f, spec);
     if (i === 7) {
       f.power = q.damage;
       f.speed = surfSpeed(q);
-      f.cooldown = q.cooldown;
+      f.cooldown = C_CD;
+      f.tierN = tierOf(level);
+      f.ts = tsOf(level);
+      f.k = 1;
+      f.formP = 0;
+      f.slideDir = player.dir;
+      f.releaseQueued = false;
+      f.puffs = [];
+      f.glows = [];
+      f.lastBow = f.lastSpeck = f.lastRear = f.lastGlow = t;
+      f.wakePatch = water.newPatch(player.x - 230, player.x + 230, player.y, SURF_MAX + C_TIP + 1.2);
+      cWakePatch = f.wakePatch;
       f.wake = [{
         x: player.x,
         y: player.y,
@@ -719,7 +807,8 @@ export function penguController(g) {
       f.lastWake = t;
       f.lastSpray = t;
       f.ended = null;
-      f.life = SURF_MAX + SURF_WAKE + .2;
+      f.life = SURF_MAX + C_TIP + SURF_WAKE + .2;
+      f.dur = SURF_MAX + C_TIP;
       f.dest = player.x;
       action = f;
       return true;
@@ -805,18 +894,38 @@ export function penguController(g) {
     const u = sat((t - a.start) / a.dur);
     player.vx = 0;
     if (a.i === 7) {
+      // v38.30 Pengu Slide phases: TIP (280ms, in place) -> SLIDE (<=5s,
+      // pack speed) -> POP (180ms pose via endSurf). Releasing during the
+      // tip queues the pop: the tip always completes, no half-cancelled
+      // states. The slide clock (and its 5s cap) starts at slide start.
+      const elapsed = t - a.start;
+      a.old = player.x;
       if (!input.mobility) {
+        if (elapsed < C_TIP) { a.releaseQueued = true; return 'gravity'; }
         endSurf(a);
         return false;
       }
-      const elapsed = t - a.start,
-        step = Math.min(dt, Math.max(0, SURF_MAX - elapsed + dt));
-      player.dir = Number(!!input.right) - Number(!!input.left) || player.dir;
+      if (a.releaseQueued && elapsed >= C_TIP) { endSurf(a); return false; }
+      if (elapsed < C_TIP) return 'gravity';
+      const slideElapsed = elapsed - C_TIP,
+        step = Math.min(dt, Math.max(0, C_DUR_MAX - slideElapsed + dt));
+      const newDir = Number(!!input.right) - Number(!!input.left) || player.dir;
+      if (newDir !== a.slideDir) { // steering reversal: skid burst + the ice front re-crystallises at 0.35
+        a.slideDir = newDir;
+        a.formP = .35;
+        burst(player.x, player.y - 10, -newDir, .9, a.seed + Math.floor(t * 10), 6, a);
+        for (let j = 0; j < 2; j++) aChips.push({x: player.x, y: player.y - 14, vx: -newDir * (50 + rnd(j, 3) * 70), vy: -60 - rnd(j, 5) * 60, at: t, art: 'shardS', rot: rnd(j, 7) * 3});
+      }
+      player.dir = newDir;
       a.dir = player.dir;
-      a.old = player.x;
-      const advance = a.dir * a.speed * lerp(.46, 1, out(elapsed / .38)) * step;
+      a.formP = Math.min(1, (a.formP || 0) + dt / C_ICE_FORM);
+      const advance = a.dir * a.speed * lerp(.46, 1, out(slideElapsed / .38)) * step;
       a.dest = player.x = sweep(g, advance).x;
       a.stop = Math.abs(player.x - a.old) + 1e-6 < Math.abs(advance);
+      return 'gravity';
+    }
+    if (a.kind === 'a' || a.kind === 's') { // buff casts: movement locked for the cast only
+      if (t - a.start >= a.dur - 1e-8) action = null;
       return 'gravity';
     }
     if (a.kind === 'v') { // Glacial Judgment: movement is FREE — the stage completes on its locked target
@@ -888,25 +997,50 @@ export function penguController(g) {
       if (elapsed >= a.dur * .2) a.releaseY ??= player.y;
       if (elapsed >= a.dur - 1e-8) action = null;
     } else if (a.i === 7) {
-      for (const m of g.enemies.filter(eligible)) if (!a.hit.has(m) && Math.abs(m.y - player.y) <= 112 && m.x >= Math.min(old, player.x) - 102 && m.x <= Math.max(old, player.x) + 102) {
-        a.hit.add(m);
-        impact(m, a, a.power, 0);
+      // v38.30: hits are contact-timed against cGeom — the body interval
+      // (rear -160 / nose +180 around the centre, facing-relative) at both
+      // the frame's start and end positions; once per target per activation
+      // across tip, slide and reversals (a.hit). Tip-phase contact counts.
+      if (elapsed >= C_TIP) {
+        for (const m of g.enemies.filter(eligible)) if (!a.hit.has(m) && Math.abs(m.y - player.y) <= 112 && (ivHit(m, old - a.dir * 160, old + a.dir * 180) || ivHit(m, player.x - a.dir * 160, player.x + a.dir * 180))) {
+          a.hit.add(m);
+          impact(m, a, a.power, 0);
+        }
+        // Spring-patch wake: three positional servos (rear contact / belly
+        // / tail); sliding out of a segment or changing surface hands off
+        // to a fresh segment while the old one rings down behind him.
+        if (a.wakePatch) {
+          const rear = player.x - a.dir * 138;
+          if (rear < a.wakePatch.x0 + 26 || rear > a.wakePatch.x1 - 26 || a.wakePatch.gy !== player.y) {
+            a.wakePatch.drives = null;
+            a.wakePatch = water.newPatch(player.x - 230, player.x + 230, player.y, Math.max(.5, C_DUR_MAX + C_TIP - elapsed + 1));
+            cWakePatch = a.wakePatch;
+            a.formP = Math.min(a.formP || 0, .30); // landing on a new surface re-opens formation at 0.30
+          }
+          a.wakePatch.drives = [{x: player.x - a.dir * 138, h: 17, sigma: 40}, {x: player.x - a.dir * 40, h: 12, sigma: 46}, {x: player.x - a.dir * 195, h: 14, sigma: 44}];
+          water.addWet(player.x - 165, player.x + 195, player.y);
+        }
+        if (t - a.lastBow >= .052) { // bow spray: 2 verlet droplets off the nose + occasional snow puff
+          a.lastBow = t;
+          const d = a.dir;
+          water.spawnDrop(player.x + d * (142 + rnd(1, a.seed) * 20), player.y - 14, player.y, d * (70 + rnd(2, a.seed) * 130), -(26 + rnd(3, a.seed) * 58), 2.6 + rnd(4, a.seed) * 2.6);
+          water.spawnDrop(player.x + d * 138, player.y - 10, player.y, -d * (26 + rnd(5, a.seed) * 40), -(20 + rnd(6, a.seed) * 40), 2.2 + rnd(7, a.seed) * 2.2);
+          if (Math.random() < .5) a.puffs.push({x: player.x + d * 150, y: player.y - 16, at: t, size: 52 * a.ts});
+        }
+        if (t - a.lastSpeck >= .046) { // freezing-front crystal specks at the crystallising lead
+          a.lastSpeck = t;
+          water.spawnDrop(player.x + a.dir * (144 + C_ICE_LEAD * out(a.formP || 0) + rnd(2, a.seed + 9) * 22), player.y - 6, player.y, a.dir * 20, -30, 1.1, .3);
+        }
+        if (a.tierN >= 6 && t - a.lastRear >= .044) { // VI+ rear droplet spray
+          a.lastRear = t;
+          for (let j = 0; j < 2; j++) water.spawnDrop(player.x - a.dir * (146 - j * 6), player.y - 30, player.y, -a.dir * ((j ? 80 : 120) + rnd(j, a.seed + 13) * (j ? 80 : 120)), -20 - rnd(j, a.seed + 15) * 40, 1.6 + rnd(j, a.seed + 17) * 1.4);
+        }
+        if (a.tierN >= 7 && t - a.lastGlow >= .7) { // VII aurora afterglow strip over the trail
+          a.lastGlow = t;
+          a.glows.push({x0: player.x - a.dir * 440, x1: player.x - a.dir * 165, at: t});
+        }
       }
-      if (t - a.lastWake >= .048 || elapsed >= SURF_MAX) {
-        a.wake.push({
-          x: player.x,
-          y: player.y,
-          at: t,
-          dir: player.dir
-        });
-        a.lastWake = t;
-        if (a.wake.length > 120) a.wake.shift();
-      }
-      if (t - a.lastSpray > .13) {
-        burst(player.x - player.dir * 64, player.y - 15, -player.dir, .48 + a.tier * .08, a.seed + Math.floor(elapsed * 100), 5, a);
-        a.lastSpray = t;
-      }
-      if (a.stop || elapsed >= SURF_MAX - 1e-8) endSurf(a);
+      if (a.stop || elapsed - C_TIP >= C_DUR_MAX - 1e-8) endSurf(a);
     }
   }
   function path(g, fn, fill, stroke, width = 1) {
@@ -963,6 +1097,17 @@ export function penguController(g) {
       });
     }
     if (particles.length > 950) particles.splice(0, particles.length - 950);
+    // v38.30: Glacier Heart hit-material shed — while A is active, landed
+    // hits shed by tier (35% chance): III snow puff, IV 2 shardS chips,
+    // V 3 droplets, VI 3 shardS chips, VII a short spiritmote.
+    if (owner && owner.i !== 4 && activeBuff(0) && Math.random() >= .65) {
+      const tier = tierOf(level);
+      if (tier === 3) shedFx.push({x, y, at: t, size: 90 * tsOf(level)});
+      else if (tier === 4) for (let j = 0; j < 2; j++) aChips.push({x, y, vx: (rnd(j, s) - .5) * 160, vy: -40 - rnd(j, 3) * 70, at: t, art: 'shardS', rot: rnd(j, 5) * 3});
+      else if (tier === 5) for (let j = 0; j < 3; j++) water.spawnDrop(x + (rnd(j, s) - .5) * 30, y - 6, owner.gy ?? player.y, (rnd(j, 3) - .5) * 120, -50 - rnd(j, 5) * 80, 1.4 + rnd(j, 7) * 1.3);
+      else if (tier === 6) for (let j = 0; j < 3; j++) aChips.push({x, y, vx: (rnd(j, s) - .5) * 180, vy: -40 - rnd(j, 3) * 80, at: t, art: 'shardS', rot: rnd(j, 5) * 3});
+      else if (tier >= 7) spiritMotes.push({x0: x, y0: y, x1: player.x, y1: player.y - 120, at: t});
+    }
   }
   function groundBurst(x, y, tier, s, owner = null) {
     for (let j = 0; j < 62 + tier * 12; j++) {
@@ -1259,7 +1404,7 @@ export function penguController(g) {
           geyser(xx, floor, (120 + Math.abs(v) * 9 + rnd(j, f.seed) * 80) * amp, 22 + 5 * k, progress, tail * .85, f.seed + j);
         }
       }
-    } else if (f.i === 4 || f.i === 5) {
+    } else if ((f.i === 4 || f.i === 5) && f.kind !== 'a' && f.kind !== 's') {
       let q = sat(u);
       let alpha = tail * Math.sin(Math.min(1, u / 1.3) * PI);
       if (f.i === 4) {
@@ -2062,6 +2207,236 @@ export function penguController(g) {
     const hd = pts.at(-1);
     if (GLACIER.glintTex.naturalWidth) { ctx.save(); ctx.globalAlpha = fade * .9; ctx.translate(hd.x, hd.y); ctx.rotate(d * .2); ctx.drawImage(GLACIER.glintTex, -23 * ts, -3, 46 * ts, 6); ctx.restore(); }
   }
+  // ---- v38.30 buff/slide paint helpers (A ring+field, S shell, C ice) ----
+  function drawSWall(x, gy, tier, ts, riseFn, sink = 0) {
+    const form = SFORM[tier];
+    if (!form) return null;
+    const art = GLACIER[form];
+    if (!art || !art.naturalWidth) return null;
+    const sw = Math.min(300 * ts, 420), sh = sw * art.naturalHeight / art.naturalWidth, plates = S_TABLE[tier].plates;
+    const stripW = sw / plates, srcW = art.naturalWidth / plates;
+    const jx = t - sShudderAt < .11 ? Math.sin(t * 95) * 2.2 * (1 - (t - sShudderAt) / .11) : 0;
+    for (let p = 0; p < plates; p++) {
+      const rise = riseFn(p), sx = x - sw / 2 + p * stripW + jx;
+      ctx.save(); ctx.beginPath(); ctx.rect(sx, gy - sh, stripW + 1, sh); ctx.clip();
+      ctx.drawImage(art, p * srcW, 0, srcW, art.naturalHeight, sx, gy - sh * rise + sink, stripW + 1, sh);
+      ctx.restore();
+    }
+    return {sw, sh};
+  }
+  function drawSRim(x, gy, ts, rimA, tier) {
+    if (!GLACIER.crackA.naturalWidth || rimA <= 0) return;
+    const w = 190 * ts, h = 95 * ts * Math.max(.35, rimA);
+    ctx.save(); ctx.globalAlpha = tier >= 7 ? .95 : .7;
+    ctx.drawImage(GLACIER.crackA, x - w / 2, gy - h, w, h);
+    ctx.restore();
+  }
+  function drawBuffBack() {
+    const ts = tsOf(level), tier = tierOf(level);
+    // A: ground ring (cast-in / buffed / expiry contraction), VII frost field, VI frost stubs
+    const castA = fx.find(f => f.kind === 'a');
+    let ringK = 0, ringX = player.x, ringGy = player.y;
+    if (activeBuff(0)) ringK = Math.max(aCrust, .25);
+    else if (castA) { ringK = sat((t - castA.start) / castA.dur); ringX = castA.x; ringGy = castA.gy; }
+    else if (t - aExpireAt < .2) ringK = 1 - (t - aExpireAt) / .2;
+    if (ringK > 0 && GLACIER.ringTex.naturalWidth) {
+      const rr = 150 * ts * (1 + .03 * Math.sin(t * 2.6)) * Math.max(.06, ringK);
+      ctx.save(); ctx.globalAlpha = .8;
+      ctx.drawImage(GLACIER.ringTex, ringX - rr, ringGy - 2 - .6 * rr, rr * 2, .6 * rr);
+      ctx.restore();
+      if (tier >= 7 && activeBuff(0) && GLACIER.frostField.naturalWidth) {
+        const spread = out(sat((t - aBuffStart) / .6)), fr = 150 * ts * spread, fh = fr * 2 * (164 / 440) * .78;
+        ctx.save(); ctx.globalAlpha = .88;
+        ctx.drawImage(GLACIER.frostField, ringX - fr, ringGy - fh, fr * 2, fh);
+        ctx.restore();
+      }
+      if (tier >= 6 && activeBuff(0) && GLACIER.spikes.naturalWidth) {
+        ctx.save(); ctx.globalAlpha = .7 * aCrust;
+        for (const o of [-.62, 0, .62]) ctx.drawImage(GLACIER.spikes, ringX + o * 150 * ts - 27 * ts, ringGy - 40 * ts, 54 * ts, 40 * ts);
+        ctx.restore();
+      }
+    }
+    // S: shell wall — cast strips rising, buffed wall (+ rim, cracks, VII vein/sentries), expiry sink
+    const castS = fx.find(f => f.kind === 's');
+    if (castS) {
+      const age = t - castS.start, k = castS.k;
+      drawSWall(castS.x, castS.gy, castS.tierN, castS.ts, p => out(sat((age / k - .15 - p * .09) / .41)));
+      drawSRim(castS.x, castS.gy, castS.ts, sat((age / k - .5) / .3), castS.tierN);
+      if (castS.rimFx && t - castS.rimFx.at < .3 && GLACIER.snow.naturalWidth) {
+        const u = (t - castS.rimFx.at) / .3, w = 190 * castS.ts;
+        ctx.save(); ctx.globalAlpha = .5 * (1 - u);
+        ctx.drawImage(GLACIER.snow, castS.x - w / 2, castS.gy - 34, w, 30);
+        ctx.restore();
+      }
+    } else if (activeBuff(1)) {
+      const box = drawSWall(player.x, player.y, tier, ts, () => 1);
+      drawSRim(player.x, player.y, ts, 1, tier);
+      if (box) {
+        if (tier >= 7 && GLACIER.wallVein.naturalWidth) {
+          const flash = t - sVeinFlashAt < .7 ? .38 * (1 - (t - sVeinFlashAt) / .7) : 0;
+          ctx.save(); ctx.globalAlpha = clamp(.34 + .22 * Math.sin(t * TAU / 3) + flash, 0, 1);
+          ctx.drawImage(GLACIER.wallVein, player.x - box.sw / 2, player.y - box.sh, box.sw, box.sh);
+          ctx.restore();
+        }
+        const seal = CRACK_SEAL(tier);
+        for (const c of sCracks) { // shell crack decals with the seal-over lifecycle (contract + vein, no alpha fade)
+          const age = t - c.at, sk = age < seal.delay ? 0 : sat((age - seal.delay) / seal.dur);
+          const w = 58 * ts * c.sev * (1 - .8 * sk), h = 40 * ts * c.sev * (1 - .8 * sk);
+          const cx = player.x - box.sw / 2 + c.fx * box.sw, cy = player.y - c.fy * box.sh;
+          if (GLACIER.crackA.naturalWidth) { ctx.save(); ctx.globalAlpha = .92; ctx.drawImage(GLACIER.crackA, cx - w / 2, cy - h / 2, w, h); ctx.restore(); }
+          if (sk > 0 && GLACIER.crackSeal.naturalWidth) {
+            const s2 = .35 + .65 * sk;
+            ctx.save(); ctx.globalAlpha = .9;
+            ctx.drawImage(GLACIER.crackSeal, cx - w * s2 / 2, cy - h * s2 / 2, w * s2, h * s2);
+            ctx.restore();
+          }
+          if (c.fork && GLACIER.crackA.naturalWidth) { // V+ fork: second smaller crack, rotated, grows in over 120ms
+            const fu = sat((t - c.forkAt) / .12), fw = w * .55 * fu, fh = h * .55 * fu;
+            ctx.save(); ctx.translate(cx + .06 * box.sw, cy - .05 * box.sh); ctx.rotate(.6); ctx.globalAlpha = .85;
+            ctx.drawImage(GLACIER.crackA, -fw / 2, -fh / 2, fw, fh);
+            ctx.restore();
+          }
+        }
+        if (tier >= 7 && GLACIER.shardM.naturalWidth) { // VII sentries: two shardM hovering at the rampart shoulders (visual only)
+          for (let j = 0; j < 2; j++) {
+            const sx = player.x + (j ? 1 : -1) * (box.sw / 2 - 16), sy = player.y - box.sh + 26 + Math.sin(t * 1.7 + j * 2.1) * 6;
+            ctx.save(); ctx.globalAlpha = .95;
+            ctx.drawImage(GLACIER.shardM, sx - 17 * ts, sy - 17 * ts, 34 * ts, 36 * ts);
+            ctx.restore();
+          }
+        }
+      }
+    } else if (t - sExpireAt < .25) { // expiry: strips sink at full presence over 250ms
+      const form = SFORM[tier], art = GLACIER[form];
+      if (form && art && art.naturalWidth) {
+        const sw = Math.min(300 * ts, 420), sh = sw * art.naturalHeight / art.naturalWidth;
+        drawSWall(player.x, player.y, tier, ts, () => 1, (t - sExpireAt) / .25 * sh * .9);
+      }
+    }
+  }
+  function drawChips(list) {
+    for (const c of list) {
+      const age = t - c.at;
+      if (age < 0 || age > .55) continue;
+      const art = GLACIER[c.art];
+      if (!art || !art.naturalWidth) continue;
+      const x = c.x + c.vx * age, y = c.y + c.vy * age + 620 * age * age;
+      ctx.save(); ctx.globalAlpha = 1 - age / .55; ctx.translate(x, y); ctx.rotate(c.rot + age * 4);
+      ctx.drawImage(art, -14, -13, 28, 26);
+      ctx.restore();
+    }
+  }
+  function drawBuffFront() {
+    for (const f of fx) {
+      if (f.kind === 'a') {
+        const age = t - f.start, k = f.k;
+        if (f.breathFx && t - f.breathFx.at < .52 && GLACIER.snow.naturalWidth) { // frosty exhale plume
+          const u = (t - f.breathFx.at) / .52, w = (120 + 190 * out(Math.min(1, u / .3))) * f.ts;
+          ctx.save(); ctx.globalAlpha = .55 * (1 - u);
+          ctx.drawImage(GLACIER.snow, f.x + f.dir * 130 - w / 2, f.gy - 52 * f.ts - w * .4, w, w * .9);
+          ctx.restore();
+        }
+        if (age / k >= .25 && age / k <= .65 && GLACIER.shardS.naturalWidth) { // frost gathering: shardS spiralling into both flipper anchors
+          const stepIdx = Math.min(3, Math.floor((age / k - .25) / .1));
+          flipperAnchors().forEach((a, ai) => {
+            const ang = stepIdx * 1.7 + ai * 2.4, r = 66 * (1 - stepIdx * .18);
+            ctx.save(); ctx.globalAlpha = .9;
+            ctx.drawImage(GLACIER.shardS, a.x + Math.cos(ang) * r - 10, a.y + Math.sin(ang) * r * .5 - 9, 20, 18);
+            ctx.restore();
+          });
+        }
+      }
+      if (f.i === 7 && f.ended == null) {
+        for (const gl of f.glows || []) { // VII aurora afterglow strips over the trail
+          const u = (t - gl.at) / .8;
+          if (u < 0 || u > 1 || !GLACIER.auroraBand.naturalWidth) continue;
+          ctx.save(); ctx.globalAlpha = .3 * (1 - u);
+          ctx.drawImage(GLACIER.auroraBand, Math.min(gl.x0, gl.x1), f.gy - 46, Math.abs(gl.x1 - gl.x0), 40);
+          ctx.restore();
+        }
+        if (t - f.start >= C_TIP && GLACIER.sheetFoamT.naturalWidth) { // the crystallising ice patch (sheetFoamT source rows 6..46 of 101)
+          const d = f.dir, formP = f.formP || 0, lead = C_ICE_LEAD * out(formP);
+          const rear = player.x - d * C_ICE_REAR, front = player.x + d * (150 + lead);
+          const x0 = Math.min(rear, front), x1 = Math.max(rear, front), img = GLACIER.sheetFoamT;
+          const sy = img.naturalHeight * 6 / 101, sh2 = img.naturalHeight * 40 / 101, sliceW = 16;
+          for (let x = x0; x < x1; x += sliceW) {
+            const cx = x + sliceW / 2, distFront = (front - cx) * d, distRear = (cx - rear) * d;
+            let hf = 1;
+            if (distFront < 64) hf = [.16, .32, .52, .74][clamp(Math.floor(Math.max(0, distFront) / 16), 0, 3)];
+            if (distRear < 34) hf = Math.min(hf, .62);
+            const hh = C_ICE_H * hf * (.88 + .24 * hash1(Math.floor(cx / 16) * 3.7));
+            const srcX = (x - x0) / (x1 - x0) * img.naturalWidth;
+            ctx.drawImage(img, srcX, sy, img.naturalWidth * sliceW / (x1 - x0), sh2, x, player.y - hh, Math.min(sliceW, x1 - x) + .6, hh);
+          }
+        }
+        for (const p of f.puffs || []) {
+          const u = (t - p.at) / .34;
+          if (u < 0 || u > 1 || !GLACIER.snow.naturalWidth) continue;
+          ctx.save(); ctx.globalAlpha = .45 * (1 - u);
+          const w = p.size * (.7 + .5 * u);
+          ctx.drawImage(GLACIER.snow, p.x - w / 2, p.y - w * .4, w, w * .8);
+          ctx.restore();
+        }
+      }
+    }
+    if (cRemnant && t - cRemnant.at < C_MELT && GLACIER.sheetFoamT.naturalWidth) { // slide remnant: sink-melt in 3 slices + foam sheen
+      const mp = (t - cRemnant.at) / C_MELT, img = GLACIER.sheetFoamT;
+      const sy = img.naturalHeight * 6 / 101, sh2 = img.naturalHeight * 40 / 101;
+      for (let i = 0; i < 3; i++) {
+        const sx0 = lerp(cRemnant.x0, cRemnant.x1, i / 3), sx1 = lerp(cRemnant.x0, cRemnant.x1, (i + 1) / 3);
+        const centre = (sx0 + sx1) / 2, frontness = cRemnant.dir > 0 ? (centre - cRemnant.x0) / (cRemnant.x1 - cRemnant.x0) : 1 - (centre - cRemnant.x0) / (cRemnant.x1 - cRemnant.x0);
+        const h = C_ICE_H * (1 - .62 * mp) * (1 - .45 * frontness);
+        ctx.drawImage(img, (sx0 - cRemnant.x0) / (cRemnant.x1 - cRemnant.x0) * img.naturalWidth, sy, img.naturalWidth / 3, sh2, sx0, cRemnant.y - h, sx1 - sx0 + .6, h);
+      }
+      if (GLACIER.foam.naturalWidth) {
+        const fw = 200 * (.5 + .5 * mp);
+        ctx.save(); ctx.globalAlpha = .55;
+        ctx.drawImage(GLACIER.foam, (cRemnant.x0 + cRemnant.x1) / 2 - fw / 2, cRemnant.y - 8, fw, 10);
+        ctx.restore();
+      }
+    }
+    drawChips(aChips);
+    drawChips(sChips);
+    for (const m of spiritMotes) { // Spirit grant mote: quadratic bezier flight to above Pengu
+      const u = (t - m.at) / .48;
+      if (u < 0 || u > 1 || !GLACIER.moteTex.naturalWidth) continue;
+      const cx = (m.x0 + m.x1) / 2, cy = Math.min(m.y0, m.y1) - 60;
+      const x = (1 - u) * (1 - u) * m.x0 + 2 * (1 - u) * u * cx + u * u * m.x1;
+      const y = (1 - u) * (1 - u) * m.y0 + 2 * (1 - u) * u * cy + u * u * m.y1;
+      ctx.save(); ctx.globalAlpha = .95 * (1 - u);
+      ctx.drawImage(GLACIER.moteTex, x - 13, y - 13, 26, 27);
+      ctx.restore();
+    }
+    for (const m of aMotes) { // idle buff motes (VII aurora motes rise ~16px)
+      const u = (t - m.at) / 1.2, art = m.aur ? GLACIER.moteAur : GLACIER.moteTex;
+      if (u < 0 || u > 1 || !art.naturalWidth) continue;
+      ctx.save(); ctx.globalAlpha = .8 * (1 - u);
+      ctx.drawImage(art, m.x + Math.sin(t * 3 + m.x) * 2 - 9, m.y - 16 * u - 9, 18, 19);
+      ctx.restore();
+    }
+    for (const o of shedFx) { // III hit-material snow puffs
+      const u = (t - o.at) / .34;
+      if (u < 0 || u > 1 || !GLACIER.snow.naturalWidth) continue;
+      const w = o.size * (.7 + .5 * u);
+      ctx.save(); ctx.globalAlpha = .5 * (1 - u);
+      ctx.drawImage(GLACIER.snow, o.x - w / 2, o.y - 10 - w * .4, w, w * .8);
+      ctx.restore();
+    }
+    for (const o of guardFx) { // S guard-contact front objects, as previewed
+      const age = t - o.at;
+      if (GLACIER.snow.naturalWidth && age < .3) {
+        const u = age / .3, w = 130 * o.ts * (.7 + .3 * u);
+        ctx.save(); ctx.globalAlpha = .6 * (1 - u);
+        ctx.drawImage(GLACIER.snow, o.x + o.dir * 118 - w / 2, o.gy - 64 - w * .4, w, w * .8);
+        ctx.restore();
+      }
+      if (GLACIER.impact.naturalWidth && age < .25) {
+        ctx.save(); ctx.globalAlpha = .8 * (1 - age / .25);
+        ctx.drawImage(GLACIER.impact, o.x + o.dir * 104 - 60 * o.ts, o.gy - 92 - 52 * o.ts, 120 * o.ts, 104 * o.ts);
+        ctx.restore();
+      }
+    }
+  }
   function paintPack(back) {
     if (back) {
       for (const f of fx) { // B: the ice sheet (anticipation segment, then the row) and the racing crackLine
@@ -2107,6 +2482,7 @@ export function penguController(g) {
           ctx.restore();
         }
       }
+      drawBuffBack();
       water.drawWet(ctx);
       // Tier VII: aurora band behind a tall live X surface (never behind the settling wake)
       const live = fx.find(f => f.kind === 'x' && !f.ended && f.surf && water.patches.includes(f.surf));
@@ -2119,6 +2495,7 @@ export function penguController(g) {
       water.drawRipples(ctx);
       return;
     }
+    drawBuffFront();
     // V: water mark on the locked target (hidden while the Judgment column is up)
     if (vmark && vmark.target && g.enemies.includes(vmark.target) && GLACIER.foam.naturalWidth) {
       const colUp = fx.some(f => f.kind === 'v' && f.pvStage === 2 && t - f.start < (f.tierN >= 6 ? 1.15 : .9) * f.k);
@@ -2273,6 +2650,14 @@ export function penguController(g) {
     water.drawDrops(ctx);
   }
   function pose(c, h) {
+    const popF = fx.findLast(a => a.i === 7 && a.ended != null && t - a.ended < C_POP); // v38.30: slide POP (180ms hop + squash) after endSurf
+    if (popF) {
+      const u = (t - popF.ended) / C_POP, s = Math.sin(u * PI);
+      c.translate(0, h / 2 - s * 10);
+      c.scale(1 + .1 * s, 1 - .08 * s);
+      c.translate(0, -h / 2);
+      return true;
+    }
     let f = fx.findLast(a => a.start <= t && t - a.start < a.dur),
       u = f ? sat((t - f.start) / f.dur) : 0,
       scaleX = 1,
@@ -2309,6 +2694,19 @@ export function penguController(g) {
         c.translate(ox, h / 2); c.scale(1 + .07 * pulse, 1 - .05 * pulse); c.translate(0, -h / 2);
         return true;
       }
+      if (f.kind === 'a') { // Glacier Heart cast: rear-back anticipation, then the exhale lean eases out
+        const age = t - f.start, k = f.k;
+        let rt = 0, sy = 1;
+        if (age < .18 * k) { const q = sat(age / (.18 * k)); rt = -.07 * q; sy = 1 + .03 * q; }
+        else if (age < .48 * k) { const q = (age - .18 * k) / (.3 * k); rt = -.07 * (1 - q); sy = 1 + .03 * (1 - q); }
+        c.translate(0, h / 2); c.scale(2 - sy, sy); c.rotate(f.dir * rt); c.translate(0, -h / 2);
+        return true;
+      }
+      if (f.kind === 's') { // Berg Stance cast: crouch-and-rise as the plates rear up behind him
+        const age = t - f.start, k = f.k, q = sat(age / (.5 * k));
+        c.translate(0, h / 2); c.scale(1 + .06 * q, 1 - .05 * q); c.translate(0, -h / 2);
+        return true;
+      }
       if (f.kind === 'b') { // anticipation crouch -> somersault (rotation locked to leap progress) -> settle squash
         const age = t - f.start, k = f.k;
         if (age < .35 * k) { const q = sat(age / (.35 * k)); c.translate(0, h / 2); c.scale(1 + .08 * q, 1 - .12 * q); c.translate(0, -h / 2); return true; }
@@ -2329,10 +2727,20 @@ export function penguController(g) {
         rot = player.dir * (.065 * anticipate - .095 * release);
       }
       if (f.i === 7) {
-        let a = out((t - f.start) / .20);
-        scaleX = 1 + .12 * a;
-        scaleY = 1 - .08 * a;
-        rot = player.dir * .025 * Math.sin(t * 9);
+        // v38.30 Pengu Slide pose: TIP pitches nose-down -0.20 -> +0.02 rad
+        // (easeInOut, belly settling onto the forming patch); SLIDE holds
+        // +0.02 with a gentle bob.
+        const age = t - f.start;
+        if (age < C_TIP) {
+          const q = sat(age / C_TIP), e = q < .5 ? 2 * q * q : 1 - ((-2 * q + 2) ** 2) / 2;
+          rot = lerp(-.20, .02, e);
+          scaleX = 1;
+          scaleY = 1;
+        } else {
+          rot = .02 + .01 * Math.sin(t * 9);
+          scaleX = 1.02;
+          scaleY = .99;
+        }
       }
       if (f.i === 3 || f.i === 6) {
         let hit = f.i === 3 ? .43 : .57;
@@ -2353,11 +2761,15 @@ export function penguController(g) {
     before,
     after,
     pose,
+    hit,
     get effects() {
       return fx;
     },
     get momentum() {
       return momentum;
+    },
+    get guardCracks() {
+      return sCracks;
     },
     comboStage(slot) {
       const i = slots.indexOf(slot),
@@ -2384,6 +2796,28 @@ export function penguController(g) {
       zTick();
       xTick();
       bTick();
+      // v38.30 buff/slide bookkeeping: cast beats, expiry transitions, crust, idle motes, transient cleanup
+      for (const f of fx) {
+        if (f.kind === 'a' && !f.breathDone && t - f.start >= .18 * f.k) { // frosty exhale beat (180-480ms window)
+          f.breathDone = true;
+          f.breathFx = {at: t};
+          for (let j = 0; j < 10; j++) water.spawnDrop(player.x + f.dir * (80 + rnd(j, f.seed) * 130), player.y - 46, player.y, f.dir * (10 + rnd(j, 3) * 30), -6 - rnd(j, 5) * 26, 1.2 + rnd(j, 7) * 1.2, .95 + rnd(j, 11) * .35);
+          if (f.tierN >= 5) for (let j = 0; j < 3; j++) aChips.push({x: player.x + f.dir * 120, y: player.y - 50, vx: f.dir * (40 + rnd(j, 3) * 60), vy: -40 - rnd(j, 5) * 50, at: t, art: 'shardS', rot: rnd(j, 7) * 3});
+        }
+        if (f.kind === 's' && !f.rimDone && t - f.start >= .5 * f.k) { f.rimDone = true; f.rimFx = {at: t}; }
+      }
+      for (let j = 0; j < 2; j++) { if (prevBoosts[j] > 0 && s.boosts[j] <= 0) onBuffExpire(j); prevBoosts[j] = s.boosts[j]; }
+      aCrust += ((activeBuff(0) ? 1 : 0) - aCrust) * Math.min(1, dt * 5);
+      if (Math.abs(aCrust - (activeBuff(0) ? 1 : 0)) < .02) aCrust = activeBuff(0) ? 1 : 0;
+      if (activeBuff(0) && Math.random() < dt * 6 && aMotes.length < 10) aMotes.push({x: player.x + (Math.random() - .5) * 260 * tsOf(level), y: player.y - 8 - Math.random() * 26, at: t, aur: tierOf(level) >= 7});
+      aMotes = aMotes.filter(m => t - m.at < 1.2);
+      aChips = aChips.filter(c => t - c.at < .6);
+      sChips = sChips.filter(c => t - c.at < .6);
+      spiritMotes = spiritMotes.filter(m => t - m.at < .48);
+      guardFx = guardFx.filter(o => t - o.at < .32);
+      shedFx = shedFx.filter(o => t - o.at < .36);
+      { const seal = CRACK_SEAL(tierOf(level)); sCracks = sCracks.filter(c => t - c.at < seal.delay + seal.dur); }
+      if (cRemnant && t - cRemnant.at >= C_MELT) cRemnant = null;
       if (vmark) { // the water mark disperses when the chain window lapses with no V cast live
         vmark.pulse = Math.max(0, vmark.pulse - dt);
         if (!fx.some(f => f.kind === 'v') && t > combo[2].expires) disperseVMark();
@@ -2416,12 +2850,11 @@ export function penguController(g) {
       c.save();
       if (back) {
         drawGroundWater();
-        for (const f of fx) if (f.i === 7) drawSurfWake(f);
         drawFluidTrails();
         paintPack(true);
         if (momentum) aura();
-        if (activeBuff(0)) aura(true);
-        if (activeBuff(1)) aura(false, true);
+        // v38.30: the generic gold/guard auras are retired for Pengu — the
+        // pack A ring/field and S shell render in paintPack instead.
       } else {
         for (const f of fx) drawFX(f);
         paintPack(false);
@@ -2443,6 +2876,18 @@ export function penguController(g) {
       momentum = spirit = 0;
       vmark = null;
       lastSurf = null;
+      aBuffStart = aExpireAt = sExpireAt = sVeinFlashAt = sShudderAt = -Infinity;
+      aCrust = 0;
+      aChips = [];
+      spiritMotes = [];
+      aMotes = [];
+      shedFx = [];
+      guardFx = [];
+      sCracks = [];
+      sChips = [];
+      prevBoosts = [0, 0];
+      cRemnant = null;
+      cWakePatch = null;
       water.clear();
       clearFluid();
       g.events = g.events.filter(e => e.kind !== 'pengu');

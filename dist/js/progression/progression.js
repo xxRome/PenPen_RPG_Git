@@ -3,6 +3,7 @@ import {revisedSkill} from '../combat/revised-config.js'
 import {pinkypenSkill} from '../combat/pinkypen-config.js'
 import {pengySkill,stageCount as pengyStages,Z_STEPS} from '../combat/pengy-config.js'
 import {nameOf as dreamName,comboFactors,dreamNotes,PENMAN_B_WAVES,PENMAN_D_LINES,PENMAN_BUFF_DURATION} from '../combat/penman-config.js'
+import {A_TABLE as PENGU_A_TABLE,S_TABLE as PENGU_S_TABLE} from '../combat/pengu-config.js'
 import {SCOOP_SKILLS,acousticTier,acousticName,acousticBasicSteps} from '../combat/scoopen-config.js'
 import {areaTier,areaWeights,areaTimes,PURSUIT_TIERS,pursuitTier,pursuitDuration,chaosTier,LOCKS,POWER,SPACING,ROMAN} from '../combat/kujipen-special-config.js'
 import {compact} from '../core/numbers.js'
@@ -338,7 +339,14 @@ function rawNativeSpell(s,slot){
   if(move?.stat){
     const value=move.base+move.step*step,duration=Math.round((12+Math.min(step,2)*2)*(1+bonus)*10)/10
     const cooldown=Math.round([0,0,0,24,28][slot]*(1-stats.cdr/100)*100)/100
+    // v38.30 (Pengu pack): Glacier Heart / Berg Stance use the five-rung
+    // tier ladders in pengu-config (A +29/33/37/41/45, S 45/49/53/57/61;
+    // both 12/13/14/15/16s), not the generic rank ladder capped at rung 3.
+    const penguBuff=id===6&&(slot===3||slot===4)?(slot===3?PENGU_A_TABLE[tierOf(s.level)]:PENGU_S_TABLE[tierOf(s.level)]):null
+    const penguValue=penguBuff?(slot===3?penguBuff.pct:penguBuff.dr):value
+    const penguDuration=penguBuff?Math.round(penguBuff.dur*(1+bonus)*10)/10:duration
     return {...info,...(id===3&&slot===3&&r?{name:'Presto '+['I','II','III'][step]}:{}),value,duration,cooldown,delay:recovery*.30,note:'+'+value+'% '+buffLabels[move.stat]+' for '+compact(duration)+'s.'+(id===3&&slot===3?' Doubles the total pre-buff speed multiplier, capped at +300%.':'')+(['regen','mana'].includes(move.stat)?' Recovery is applied every 3s.':'')+(id===4&&slot===3?' Also restores '+(value/2)+'% max MP per second; excess HP healing feeds Rested.':''),range:148,lines:1,targets:0,power:0,
+    ...(penguBuff?{value:penguValue,duration:penguDuration,note:slot===3?`+${penguValue}% damage for ${compact(penguDuration)}s. Every third successful Z, X or V builder hit grants +1 Momentum.`:`${penguValue}% damage reduction and 75% less knockback for ${compact(penguDuration)}s.`}:{}),
     // v38.17 (Penman pack §1.1): A/S durations follow the tier ladder
     // (12/14/16/18/20 s at tiers III-VII), not the SP-rank ladder.
     ...(id===4&&(slot===3||slot===4)?{duration:Math.round((PENMAN_BUFF_DURATION[tierOf(s.level)-1]||12)*(1+bonus)*10)/10}:{}),
@@ -445,6 +453,9 @@ export function buffValue(s,stat){
       // 50-78 % at tiers III-VII (rank ladder would cap at 6 / 64).
       if(s.id===4&&stat==='regen')return 4+(tierOf(s.level)-3)
       if(s.id===4&&stat==='guard')return 50+7*(tierOf(s.level)-3)
+      // v38.30 (Pengu pack): live Glacier Heart / Berg Stance values follow
+      // the same tier ladders as spell(), not the rank-3 cap.
+      if(s.id===6){const penguLive=stat==='power'?PENGU_A_TABLE[tierOf(s.level)]?.pct:stat==='guard'?PENGU_S_TABLE[tierOf(s.level)]?.dr:null;if(penguLive!=null)return penguLive}
       const r=Math.min(s.id===2?5:3,rank(s,i+3))
       return move.base+move.step*(r-1)
     }
