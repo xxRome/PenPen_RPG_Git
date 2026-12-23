@@ -9,7 +9,15 @@ export const QUALITY_BUDGETS=[1,1.1,1.2,1.35,1.5,1.7]
 // Replaces the v39-era 75 x ItemLv x Quality base. Non-weapon slots keep
 // their own baseStats growth scale in gear.js.
 export const WEAPON_BASE_OFFSET=10
-export const weaponBaseAttack=(itemLv,quality)=>Math.max(1,Math.round((WEAPON_BASE_OFFSET+itemLv)*QUALITY_BUDGETS[quality]))
+// Rounding is round-half-EVEN, matching the spec §2 table exactly
+// (v41.01 audit fix: Math.round is half-up and inflated every .5 cell
+// whose even neighbour is below — Lv1 Legendary 16.5 -> 17 instead of
+// the table's 16, Lv100 Epic 148.5 -> 149 instead of 148, etc.).
+export const weaponBaseAttack=(itemLv,quality)=>{
+  const raw=(WEAPON_BASE_OFFSET+itemLv)*QUALITY_BUDGETS[quality],fl=Math.floor(raw),diff=raw-fl,EPS=1e-9
+  const r=diff<.5-EPS?fl:diff>.5+EPS?fl+1:(fl%2===0?fl:fl+1)
+  return Math.max(1,r)
+}
 // Scrolls: strength % by grade index (Minor / Major / Superior), and the
 // point budget: maxPoints = min(cap, base + floor(itemLv / perLevels)).
 export const SCROLL_STRENGTHS=[2,4,6]
