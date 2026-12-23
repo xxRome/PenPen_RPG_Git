@@ -148,3 +148,26 @@ test('§6 B: backdrop — tier band captured at cast, shared/extended by a secon
   assert.equal(g.dream.backdrop, null, 'backdrop fully gone after fade-out')
   assert.equal(g.dream.debris.length, 0, 'debris settled to zero')
 })
+
+test('Penman X stays on the cast platform after Penman drops',()=>{
+  for(const dir of [-1,1]){
+    const g=arena(150,dir,[{dx:dir*140,y:-180},{dx:dir*140}])
+    g.player.y=-180
+    g.special(0)
+    g.player.y=0
+    step(g,3)
+    assert.ok(g.enemies[0].hp<1e12)
+    assert.equal(g.enemies[1].hp,1e12)
+  }
+})
+test('Dreamfall covers gaps, elevated mobs and bosses within its cast area',()=>{
+  for(const lv of [20,50,80,100,150]){
+    const g=arena(lv,1,[{dx:0,y:-180,w:32},{dx:260,y:-330},{dx:-130,y:-180},{dx:0},{dx:900,y:-180}])
+    g.enemies[2].boss=true
+    g.player.y=-180
+    g.special(2)
+    g.player.y=0
+    step(g,2.6)
+    assert.deepEqual(g.enemies.map(m=>m.hp<1e12),[true,true,true,false,false])
+  }
+})
