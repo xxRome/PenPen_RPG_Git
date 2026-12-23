@@ -138,7 +138,7 @@ function tinted(image,filter){
 
 // Anchor the view to position alone. Turning in place must never pan the scene.
 export function cameraTarget(p,w,length){
-  const focus=p.action?.type==='blink'?p.action.sx:p.x
+  const focus=p.action?.type==='blink'||p.action?.type==='phantomPursuit'?p.action.sx:p.x
   return clamp(focus-w*.5,0,Math.max(0,length-w))
 }
 
@@ -205,17 +205,24 @@ export class Renderer{
     }
     this.stage=g.s.stage;this.terrain.clear()
   }
-  frame(g,dt){
-    if(g.s.id===7)g.pengy.frame(dt*1000)
-    if(this.stage!==g.s.stage)this.zoneArt(g)
-    const {w,h,c,art}=this,p=g.player,t=g.time
-    const aim=cameraTarget(p,w,g.zone.length)
+  trackCamera(p,length,dt){
+    const {w,h}=this
+    const aim=cameraTarget(p,w,length)
     const up=Math.min(0,p.y+Math.max(0,Math.min(h*.31,this.floorY-h*.40)))
     if(this.reset){this.x=aim;this.y=up;this.reset=false}
+    // Void Reaver returns to its origin. Hold the actual view, including any
+    // tracking lag left from running or jumping immediately before the cast.
+    if(p.action?.type==='phantomPursuit')return
     this.x+=(aim-this.x)*(1-Math.exp(-6*dt))
     this.y+=(up-this.y)*(1-Math.exp(-7.8*dt))
     // Keep the player visible even on a fast drop from a high ledge.
     this.y=Math.max(this.y,p.y+this.floorY-h*.93)
+  }
+  frame(g,dt){
+    if(g.s.id===7)g.pengy.frame(dt*1000)
+    if(this.stage!==g.s.stage)this.zoneArt(g)
+    const {w,h,c,art}=this,p=g.player,t=g.time
+    this.trackCamera(p,g.zone.length,dt)
     const floor=this.floorY-this.y
     c.setTransform(this.scale,0,0,this.scale,0,0)
     const comboShake=g.twinFang?.shake||0
