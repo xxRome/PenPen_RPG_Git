@@ -8,6 +8,9 @@
 // v42.00: Promenade DTL (id 62) is the first fork map to receive its art —
 // it no longer carries blankBackground and loads its panorama/thumbnail;
 // the other 31 fork maps stay blank.
+// v42.02: DTL batch 1 — Bugis (63), Rochor (64), Little India DTL (65) and
+// Newton (66) receive their art the same way; the other 27 fork maps stay
+// blank. Bugis's third landmark is now "Bugis+" (xxRome's call).
 // WEST ROSTER IS PLACEHOLDER: species/boss names marked "Placeholder"
 // await xxRome's roster design pass. Since v40.02 (xxRome, via the maps
 // chat) every west placeholder mob — both species, elites and the boss —
@@ -105,7 +108,7 @@ export const dtlWestAreas=Object.freeze([
     "landmarks": [
       "Bugis Junction",
       "Bugis Street Market",
-      "Kwan Im Thong Hood Cho Temple"
+      "Bugis+"
     ],
     "rows": [
       [
@@ -139,8 +142,7 @@ export const dtlWestAreas=Object.freeze([
     ],
     "guardian": "placeholder-cube",
     "town": true,
-    "safeHub": false,
-    "blankBackground": true
+    "safeHub": false
   },
   {
     "id": 64,
@@ -198,8 +200,7 @@ export const dtlWestAreas=Object.freeze([
     ],
     "guardian": "placeholder-cube",
     "town": false,
-    "safeHub": false,
-    "blankBackground": true
+    "safeHub": false
   },
   {
     "id": 65,
@@ -267,8 +268,7 @@ export const dtlWestAreas=Object.freeze([
     ],
     "guardian": "placeholder-cube",
     "town": false,
-    "safeHub": false,
-    "blankBackground": true
+    "safeHub": false
   },
   {
     "id": 66,
@@ -326,8 +326,7 @@ export const dtlWestAreas=Object.freeze([
     ],
     "guardian": "placeholder-cube",
     "town": false,
-    "safeHub": false,
-    "blankBackground": true
+    "safeHub": false
   },
   {
     "id": 67,

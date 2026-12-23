@@ -44,7 +44,7 @@ test('fork levels, sizes, populations and blank backgrounds match the layouts do
   const westSizes=['B','A','A','B','A','A','B','A','A','B','A','A','A','A','B']
   dtlWest.forEach((id,i)=>{const z=stages[id]
     assert.equal(z.level,westLevels[i],z.name);assert.equal(z.mapSize,westSizes[i],z.name)
-    assert.equal(z.blankBackground,id!==62,z.name);assert.equal(z.length,4000) // v42.00: Promenade DTL (62) received its panorama/thumbnail — no longer blank; all other fork maps stay blank
+    assert.equal(z.blankBackground,![62,63,64,65,66].includes(id),z.name);assert.equal(z.length,4000) // v42.02: DTL batch 1 — Bugis (63), Rochor (64), Little India DTL (65), Newton (66) received their panoramas/thumbnails — no longer blank // v42.00: Promenade DTL (62) received its panorama/thumbnail — no longer blank; all other fork maps stay blank
     assert.equal(z.platformLevels,westSizes[i]==='B'?6:4,z.name)
     assert.equal(mobMaxFor(id),westSizes[i]==='B'?100:90,z.name)
     assert.equal(layout(id).spawns.length,mobMaxFor(id),z.name)
@@ -68,7 +68,9 @@ test('fork levels, sizes, populations and blank backgrounds match the layouts do
   // v42.00: Promenade DTL (62) is the one fork map that loads a panorama
   // asset; every other fork map still loads none. Every referenced enemy
   // asset key is a real file (checked exhaustively by v28.1-assets).
-  for(const id of [...dtlWest,...dtlEast])assert.equal(mapAssets(id).some(([k])=>k===stages[id].bg),id===62,stages[id].name)
+  // v42.02: DTL batch 1 — Bugis (63), Rochor (64), Little India DTL (65) and
+  // Newton (66) now load their panorama assets too; the rest stay blank.
+  for(const id of [...dtlWest,...dtlEast])assert.equal(mapAssets(id).some(([k])=>k===stages[id].bg),[62,63,64,65,66].includes(id),stages[id].name)
 })
 
 test('west fork: one shared placeholder-cube skin for species, elites and bosses; HP pinned to the formula (v40.02)',()=>{
