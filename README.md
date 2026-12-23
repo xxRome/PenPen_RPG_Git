@@ -1,3 +1,7 @@
+# PenPen RPG v41.08 — Stale test fixes
+
+Test-only patch: the three stale tests left behind by the v41.05 patches now assert the intended behaviour — the training dummy defaults to ground placement (`placement:'ground'`, platform still selectable in the panel), and Penman's Dreamfall fixed cooldown is reduced by CDR (2.28s at 24% CDR). No gameplay code changes. Suite back to fully green: 650 tests / 607 pass / 0 fail / 43 skipped, bug sweep 756/0.
+
 # PenPen RPG v41.07 — Pinkypen ulti mean-centring
 
 Cityfall Checkmate's D anchor is cut from 2,619% to 2,346% (Base 960 / Rate 14). Pinkypen's delivered cast is quantised by street-object connections, and pooled sampling (460 casts) showed the v41.04 anchor actually averaged ~5.50× her delivered ST DPS — the 5.02 figure was a small-sample artifact. The cut centres her multi-run mean on the 5.0× rule (verified: 300-cast pooled mean 4.89); individual casts still swing widely, as accepted. Numbers only — no mechanics, lines, targets or cooldown changes, and no other class is touched.
