@@ -1684,8 +1684,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/harbour-panorama.webp",
-      "bytes": 642844,
-      "sha256": "530b578eeffaf3a6b084e6c0ebe1fbda3e6938f306145ac07a3639f502f85db8"
+      "bytes": 776052,
+      "sha256": "d84b583169358cb20f37e9bcc005439f6033c0f7ef878ff2f6a627b7e384d1c8"
     },
     {
       "path": "dist/assets/maps/panoramas/hawpar-panorama.webp",
@@ -1984,8 +1984,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/harbour.webp",
-      "bytes": 29448,
-      "sha256": "f87d5eefeb67e8bf3f5fed255847778bfdee37c485ab08e024b54bcebfda5fcf"
+      "bytes": 26628,
+      "sha256": "d708d6321c6976f24be6c32b0240d41f1f60930b8302083e49fc3465d5fb5f5b"
     },
     {
       "path": "dist/assets/maps/thumbnails/hawpar.webp",

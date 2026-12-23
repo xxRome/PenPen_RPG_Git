@@ -61,6 +61,16 @@ export const mapSizes=Object.freeze(Object.fromEntries(Object.entries({
 // their record mapSize letters in circle.js move to the new types to
 // match, and their batch-marker condition is waived like Labrador's.
 // Bayfront stays the mob-free hub — only its art and size change.
+// v42.11: NEL revamp batch N4 unifies as wave 7 — the first NEL batch
+// to join the unification. HarbourFront NE (harbour) moves 'D' -> 'A'
+// (now the unified A) and widens from its legacy 2400 length to 4000;
+// it was already a pilot (revampBatch 3, coins 34, no elite slots), so
+// its entry gains the unified fields in place and its pilot data is
+// untouched. Its platform rows are authored in full at the new level
+// count via the NE1 area() call below (the town default pattern plus
+// a fourth, progressively centred row — no [30,70] pad). Its batch
+// marker is the NEL batch-3 marker, which journey.js snapshots on
+// entry (the NEL batch blocks run before the unify block).
 export const dtlMapSizes=Object.freeze({A:Object.freeze({length:4000,height:1500,levels:4}),B:Object.freeze({length:4000,height:1800,levels:6})})
 const pilotMaps=Object.freeze({
   bishan:{size:'A',unified:true,preUnifyLength:4000,coins:53,eliteSlots:[56,69],cclRevampBatch:3},
@@ -88,7 +98,7 @@ const pilotMaps=Object.freeze({
   'telok':{size:'B',unified:true,preUnifyLength:4000,unifyWave:2,coins:57,eliteSlots:[51],cclRevampBatch:1},
   'pasir':{size:'A',unified:true,preUnifyLength:4000,unifyWave:5,coins:64,eliteSlots:[56],cclRevampBatch:1},
   outram:{size:'B',coins:38,eliteSlots:[56,61,68,74],revampBatch:3,landmarks:['Singapore General Hospital','Police Cantonment Complex',"Pearl’s Hill City Park"]},
-  harbour:{size:'D',coins:34,eliteSlots:[],revampBatch:3,landmarks:['VivoCity','HarbourFront Centre']},
+  harbour:{size:'A',unified:true,preUnifyLength:2400,unifyWave:7,coins:34,eliteSlots:[],revampBatch:3,landmarks:['VivoCity','HarbourFront Centre']},
   boonkeng:{size:'B',coins:63,eliteSlots:[57],revampBatch:2,landmarks:['Bendemeer Market and Food Centre','Kallang River','Boon Keng HDB blocks']},
   dhoby:{size:'B',coins:40,eliteSlots:[],revampBatch:2,landmarks:['Plaza Singapura','The Cathay','Istana Park']},
   quay:{size:'B',coins:74,eliteSlots:[63,66],revampBatch:2,landmarks:['Riverside shophouses','Read Bridge','Clarke Quay waterfront']},
@@ -182,7 +192,10 @@ export const stages=[
   area('NE9','boonkeng',4350,'riverside'),
   area('NE4','chinatown',3560,'heritage',{}),
   area('NE3','outram',3640,'park',{combat:true}),
-  area('NE1','harbour',3290,'harbour',{}),
+  // v42.11: harbour's rows are authored in full at the unified Type A
+  // level count — the town default's three progressively centred rows
+  // plus a fourth in the same progression (no [30,70] pad row).
+  area('NE1','harbour',3290,'harbour',{platformRows:[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]]}),
  ]
 // Sparse IDs are deliberate: never recycle a retired station or save key.
 for(const record of circleAreas)stages[record.id]=circleArea(record)

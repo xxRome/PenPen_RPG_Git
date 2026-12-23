@@ -57,11 +57,17 @@ test.skip('three exact templates preserve populations, elite slot IDs, collectib
   assert.deepEqual(stages[6].nodes,baseline[6].zone.nodes);assert.equal(stages[13].exits.find(e=>e.dest===33).y,-328);assert.equal(layout(13).spawns.length,0)
 })
 test('v30.7.1 world-anchored panoramas cover standard viewport and jump headroom',()=>{
- for(const id of ids){const z=stages[id],m=layout(id),img={width:z.length,height:1800}
+ // v42.11: HarbourFront NE (13) is unified (wave 7, Type A 4000x1500),
+ // so it leaves the legacy 1800 template here: its frame uses the
+ // unified height, its upper camera samples the real double-jump
+ // apex (361) instead of the 600px conservative margin, and it gets
+ // the unified set's 32px sky-fallback tolerance (town spacing puts
+ // its top tier at -656). Ids 6 and 12 keep the strict legacy check.
+ for(const id of ids){const z=stages[id],m=layout(id),unified=id===13,height=unified?z.backgroundHeight:1800,img={width:z.length,height}
   for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w]){
-   const floorY=h*.85,playerY=Math.min(...m.platforms.map(p=>p.y))-600,up=Math.min(0,playerY+Math.max(0,Math.min(h*.31,floorY-h*.40))),floor=floorY-up
-   const f=campaignPanoramaFrame({w,x},z.length,floor,4,2,1800);assert.ok(f.dy<=0);assert.equal(f.dx+x,4);assert.equal(f.dy+f.height,floor+2)
-   const calls=[],c={fillRect(){},drawImage(...a){calls.push(a)}};streetPanorama({c,w,h,x,y:up,art:{[z.bg]:img}},{zone:z},floor,4,2);assert.deepEqual(calls,[[img,-x+4,floor-1798,z.length,1800]])
+   const floorY=h*.85,playerY=Math.min(...m.platforms.map(p=>p.y))-(unified?361:600),up=Math.min(0,playerY+Math.max(0,Math.min(h*.31,floorY-h*.40))),floor=floorY-up
+   const f=campaignPanoramaFrame({w,x},z.length,floor,4,2,height);assert.ok(f.dy<=(unified?32:0));assert.equal(f.dx+x,4);assert.equal(f.dy+f.height,floor+2)
+   const calls=[],c={fillRect(){},drawImage(...a){calls.push(a)}};streetPanorama({c,w,h,x,y:up,art:{[z.bg]:img}},{zone:z},floor,4,2);assert.deepEqual(calls,[[img,-x+4,floor-height+2,z.length,height]])
   }
  }
 })

@@ -24,7 +24,7 @@ export function snapshot(s,id=s.stage,legacy=false){
     bossHP:hasBoss&&Number.isFinite(bossHP)&&bossHP>0&&!remaining?bossHP:null,lessonDone:lessonDone===true}
 }
 export function newJourney(){
-  return {...blankStop(),version:3,campaignVersion:1,dtlForkVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,cclUnifyVersion:6,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
+  return {...blankStop(),version:3,campaignVersion:1,dtlForkVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,cclUnifyVersion:7,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
 }
 // v1 supplies and station indices are first converted by supplies.migrate.
 // A v2 reach index is historical evidence only, never a v3 travel permission.
@@ -153,6 +153,13 @@ export function restoreJourney(s){
     }
     s.mapGeometryVersion=1
   }
+  // v42.11: the NEL revamp batch blocks below consume their markers
+  // before the unify block runs, so snapshot here whether each batch
+  // migration had already been applied when this save was written.
+  // The unify block's batch-marker guard reads these snapshots for
+  // NEL-batch maps (whose batch blocks sit above it), exactly as it
+  // reads the live markers for CCL-batch maps (whose blocks sit below).
+  const nelBatchApplied={1:s.nelRevampVersion===1,2:s.nelRevampBatch2Version===1,3:s.nelRevampBatch3Version===1}
   if(s.nelRevampVersion!==1){
     if(current.revampBatch===1){
       s.x=Math.max(36,Math.min(current.length-52,Math.round(s.x*current.length/current.previousLength)))
@@ -217,14 +224,24 @@ export function restoreJourney(s){
   // waves never scale again. All six are ex-sector records with no
   // cclRevampBatch marker, so their batch-marker condition is waived
   // like Labrador's.
-  if(s.cclUnifyVersion!==6){
+  // v42.11: NEL revamp batch N4 unifies as wave 7 — the first NEL
+  // batch to join the unification. The marker advances to 7 under the
+  // same rule: HarbourFront NE widens from its legacy 2400 length, so
+  // its rescale is real, and earlier waves never scale again. Its
+  // batch marker is the NEL batch-3 marker rather than a CCL one:
+  // the guard reads the entry snapshot taken above (nelBatchApplied),
+  // because the NEL batch blocks run before this block — a save whose
+  // batch-3 migration is still pending is scaled by that block against
+  // the new length in this same load and must not scale twice here.
+  if(s.cclUnifyVersion!==7){
     const batchMarker=current.cclRevampBatch?`cclRevampBatch${current.cclRevampBatch}Version`:null
+    const nelBatch=current.cclRevampBatch?0:(current.revampBatch??0)
     const wave=current.unifyWave??(current.preUnifyLength?1:0)
-    if(current.preUnifyLength&&wave>(s.cclUnifyVersion||0)&&(!batchMarker||s[batchMarker]===1)){
+    if(current.preUnifyLength&&wave>(s.cclUnifyVersion||0)&&(!batchMarker||s[batchMarker]===1)&&(!nelBatch||nelBatchApplied[nelBatch])){
       s.x=Math.max(36,Math.min(current.length-52,Math.round(s.x*current.length/current.preUnifyLength)))
       s.y=0
     }
-    s.cclUnifyVersion=6
+    s.cclUnifyVersion=7
   }
   // Sector 1 exact-size conversions are independent of the historical pilots.
   if(s.cclRevampBatch1Version!==1){

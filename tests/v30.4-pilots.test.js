@@ -106,3 +106,68 @@ test('new game and unmodified map saves do not have their coordinates rescaled',
   const old=structuredClone(g.s);delete old.mapGeometryVersion;old.stage=0;old.x=1000;old.y=0
   const h=new Adventure(old);assert.equal(h.s.x,1000);assert.equal(h.s.y,0)
 })
+test('v42.11 N4 unify wave 7: HarbourFront NE rescales once from its legacy 2400 length, earlier waves never rescale again',()=>{
+  const z=stages[13],m=layout(13)
+  assert.equal(z.unifyWave,7);assert.equal(z.mapSize,'A');assert.equal(z.length,4000)
+  assert.equal(z.backgroundHeight,1500);assert.equal(z.platformLevels,4);assert.equal(z.preUnifyLength,2400)
+  // Full authored rows at the new level count (town spacing 164): four
+  // tiers, top at -656, no [30,70] pad row; pilot data untouched —
+  // coins stay 34, elite slots stay empty, and the tuned spawn count
+  // for this mob-free NEL town stays zero.
+  assert.equal(new Set(m.platforms.map(p=>p.y)).size,4);assert.equal(Math.min(...m.platforms.map(p=>p.y)),-656)
+  assert.deepEqual(z.platformRows,[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]])
+  assert.equal(m.coins.length,34);assert.equal(z.coinCount,34);assert.deepEqual(z.eliteSlots,[])
+  assert.equal(m.spawns.length,MAP_MOB_MAX[13]);assert.equal(m.spawns.length,0)
+  for(const p of [...m.chests,...z.nodes,...z.exits])assert.ok(p.y===0||m.platforms.some(t=>t.y===p.y&&p.x>=t.x&&p.x<=t.x+t.w),`HarbourFront NE: unsupported ${JSON.stringify(p)}`)
+  // Panorama coverage at the unified Type A height (1500 = highest
+  // platform + double-jump apex 361 + camera view, per xxRome's lock):
+  // harbour joins the unified set here — no earlier active coverage
+  // test includes the NE stations — so its upper camera samples the
+  // real apex instead of the 600px conservative margin. As a town map
+  // its top tier sits at -656 (164 spacing, 32px deeper than the
+  // non-town -624), so at the tallest viewport the frame rests up to
+  // 32px into the sky-fallback band the renderer paints behind the
+  // panorama — the same tolerance the v30.3 unified set allows.
+  const img={width:z.length,height:z.backgroundHeight}
+  for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w]){
+    const playerY=Math.min(...m.platforms.map(p=>p.y))-361,floorY=h*.85
+    const up=Math.min(0,playerY+Math.max(0,Math.min(h*.31,floorY-h*.40))),floor=floorY-up
+    const f=campaignPanoramaFrame({w,x},z.length,floor,0,0,z.backgroundHeight)
+    assert.ok(f.dy<=32,z.name);assert.equal(f.dx+x,0);assert.ok(Math.abs(f.dy+f.height-floor)<1e-8)
+    const calls=[],c={fillRect(){},drawImage(...a){calls.push(a)}}
+    streetPanorama({c,w,h,x,y:up,art:{[z.bg]:img}},{zone:z},floor,4,2)
+    assert.deepEqual(calls,[[img,-x+4,floor-z.backgroundHeight+2,z.length,z.backgroundHeight]])
+  }
+  // A current-era save (marker 6, NEL batch 3 long applied) on
+  // HarbourFront NE sits in legacy 2400 coordinates: it rescales once
+  // to the unified 4000 and lands at street level; reload idempotent.
+  const old=structuredClone(new Adventure(null).s);old.cclUnifyVersion=6
+  Object.assign(old,{stage:13,x:1200,y:-328,level:60})
+  const s=new Adventure(old).s
+  assert.equal(s.cclUnifyVersion,7);assert.equal(s.x,2000);assert.equal(s.y,0)
+  assert.equal(new Adventure(structuredClone(s)).s.x,2000)
+  // A v42.10-era save on a wave-6 map (Bras Basah, 14) keeps its
+  // position exactly — earlier waves must not scale again when the
+  // marker advances to 7.
+  const o2=structuredClone(new Adventure(null).s);o2.cclUnifyVersion=6
+  Object.assign(o2,{stage:14,x:2000,y:-312,level:96})
+  const r2=new Adventure(o2).s
+  assert.equal(r2.cclUnifyVersion,7);assert.equal(r2.x,2000);assert.equal(r2.y,-312)
+  // A save whose NEL batch-3 migration is still pending is scaled by
+  // that block against the new length (4000/previousLength) in the
+  // same load — the unify block must not scale it a second time. The
+  // batch guard reads the entry snapshot, because the NEL batch
+  // blocks run before the unify block.
+  const o3=structuredClone(new Adventure(null).s);o3.cclUnifyVersion=6;delete o3.nelRevampBatch3Version
+  Object.assign(o3,{stage:13,x:1234,y:-328,level:60})
+  const s3=new Adventure(o3).s
+  assert.equal(s3.x,Math.round(1234*stages[13].length/stages[13].previousLength));assert.equal(s3.y,0)
+  assert.equal(s3.cclUnifyVersion,7);assert.equal(s3.nelRevampBatch3Version,1)
+  // A pre-v42.05 save (no unify marker, NEL batch long applied) on
+  // HarbourFront NE still rescales from preUnifyLength on its first
+  // unified load.
+  const older=structuredClone(new Adventure(null).s);delete older.cclUnifyVersion
+  Object.assign(older,{stage:13,x:1200,y:-328,level:60})
+  const s4=new Adventure(older).s
+  assert.equal(s4.x,Math.round(1200*stages[13].length/stages[13].preUnifyLength));assert.equal(s4.y,0);assert.equal(s4.cclUnifyVersion,7)
+})
