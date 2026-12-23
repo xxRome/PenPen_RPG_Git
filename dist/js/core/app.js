@@ -1,3 +1,4 @@
+import {openBackup,backupTransaction} from '../save/browser-backup.js'
 import {skillTitle} from '../progression/tiers.js'
 import {activeSector} from '../world/circle.js'
 import {artPath} from './asset-paths.js'
@@ -27,7 +28,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v41.12' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v41.13' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -43,8 +44,42 @@ let artCache,mapLoading=false,mapRequest=0,pendingMenu=null
 let map={...defaults},waiting=null,bindings={}
 const controlKey=storageKey+'.keys',quickKey=storageKey+'.quick'
 let diskSave=null,saveRequest=0
+let browserDB=null,protectedStorage=false,recovered=false
+async function requestPersistence(){
+  if(diskSave||protectedStorage)return
+  try{
+    const storage=navigator.storage
+    if(storage?.persist)protectedStorage=await storage.persisted?.()||await storage.persist()
+  }catch{} // Browsers may deny the request or disable it in private mode.
+}
 async function readSave(){
   diskSave=await openDiskSave()
+  if(diskSave)return readPrimary()
+  let primary,error
+  try{primary=readPrimary()}catch(cause){error=cause}
+  try{
+    if(globalThis.indexedDB)browserDB=await openBackup(indexedDB,storageKey)
+    protectedStorage=!!(await navigator.storage?.persisted?.().catch(()=>false))
+  }catch(cause){
+    console.warn('Browser backup unavailable',cause)
+    if(!primary&&localStorage.getItem(storageKey+'.mirrored'))throw new Error('Backup unavailable. Retry before starting a new game.')
+  }
+  if(primary)return primary
+  if(browserDB){
+    const backup=await backupTransaction(browserDB)
+    if(backup){
+      if(!backup.game||!backup.preferences)throw new Error('Invalid recovery copy. Existing data preserved.')
+      map=readKeys(JSON.stringify(backup.preferences.keys))
+      quick=readQuick(JSON.stringify(backup.preferences.quick),heroes)
+      sound=backup.preferences.sound
+      recovered=true
+      return backup.game
+    }
+  }
+  if(error)throw error
+  return null
+}
+function readPrimary(){
   if(diskSave?.stored){
     const {game,preferences}=diskSave.stored
     map=readKeys(JSON.stringify(preferences.keys))
@@ -121,7 +156,7 @@ async function persistSave(confirm=false,imported=null){
     }
   }
   try{
-    if(confirm){
+    if(confirm||recovered){
       if(imported)localStorage.setItem(storageKey+'.backup-import',JSON.stringify(portableSave(g.s,map,quick,sound)))
       localStorage.setItem(controlKey,JSON.stringify(snapshot.preferences.keys))
       localStorage.setItem(quickKey,JSON.stringify(snapshot.preferences.quick))
@@ -129,6 +164,12 @@ async function persistSave(confirm=false,imported=null){
     }
     localStorage.setItem(storageKey,JSON.stringify(snapshot.game))
     dirty=false;canSave=true
+    if(browserDB){
+      const backup=backupTransaction(browserDB,snapshot).then(()=>{
+        try{localStorage.setItem(storageKey+'.mirrored','1')}catch{}
+      }).catch(err=>console.warn('Browser recovery copy failed',err))
+      if(confirm)await backup
+    }
     return true
   }catch{
     if(imported){
@@ -431,7 +472,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
       '<h3 class="pauseHeading">Settings &amp; progress</h3><div class="menu pauseSecondary">'+action('guide','Controls')+action('sound','Sound: '+(sound?'On':'Off'))+(g.canReborn?action('again','Reborn'):'')+'</div>'+
       '<div class="menu pauseSave">'+action('saveGame','Save Game')+action('saveQuit','Save &amp; Quit')+'</div><div class="menu pausePortable">'+action('exportSave','Export JSON')+action('importSave','Import JSON')+'<input id="saveFileInput" type="file" accept=".json,application/json" hidden></div>'+
       (notice?'<p role="status" class="fine">'+notice+'</p>':'')+
-      '<p class="fine">'+(diskSave?(canSave?'Auto-save: savefile/penpen-save.json':'Disk save unavailable. Check the local server.'):canSave?'Auto-save: this browser':'Browser storage unavailable.')+'. Export a JSON backup to move your progress between devices.</p>'+
+      '<p class="fine">'+(diskSave?(canSave?'Auto-save: savefile/penpen-save.json':'Disk save unavailable. Check the local server.'):canSave?(protectedStorage?'Auto-save · Persistent storage granted':'Auto-save · Browser-managed storage'):'Browser storage unavailable.')+'. Clearing site data or ending a private session can erase saves. Export JSON for a separate backup.</p>'+
       '<div class="pauseFooter"><a href="field-guide.html" target="_blank" rel="noopener">Field guide ↗</a><button data-do="reset" class="pauseNew">New game</button></div>')
   }else if(kind==='guide'){
     show('Controls',bindingsPanel(s,map,waiting,heroes,quick[s.id]))
@@ -775,6 +816,15 @@ function bind(){
   $('objective').onclick=()=>{
     openMenu(g.vendor?'market':g.zone.home?'home':'map')
   }
+  if(!diskSave){
+    const protect=()=>{
+      document.removeEventListener('pointerdown',protect,true)
+      document.removeEventListener('keydown',protect,true)
+      void requestPersistence()
+    }
+    document.addEventListener('pointerdown',protect,true)
+    document.addEventListener('keydown',protect,true)
+  }
   document.addEventListener('pointerdown',audioOn,{passive:true})
   $('screen').oncontextmenu=e=>e.preventDefault()
   // v38.07: kill the long-press context menu document-wide (tablet/mobile
@@ -887,6 +937,7 @@ async function boot(){
   view.frame(g,0)
   if(g.status!=='play')openMenu(g.status)
   save()
+  if(recovered){recovered=false;cue('Recovered browser save')}
   if(g.s.migrated){
     cue('Progress kept · Start the new route on the left')
     delete g.s.migrated
