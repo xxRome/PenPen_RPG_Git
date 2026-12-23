@@ -92,6 +92,9 @@ test('v42.07 C4 unify wave 3: current-era saves rescale once from preUnifyLength
  // v42.11: batch N4 advances the shared marker to 7 (wave 7, pinned by
  // the v30.4 pilots test); same rule — only the final marker value
  // moves 6 -> 7.
+ // v42.12: batch N2 advances the shared marker to 8 (wave 8, pinned by
+ // the v30.7.1 NEL test); same rule — only the final marker value
+ // moves 7 -> 8.
  for(const id of [37,38,39,20]){const z=stages[id]
   assert.equal(z.unifyWave,3);assert.equal(z.length,4000)
   assert.equal(z.preUnifyLength,id===37||id===20?3200:4000)
@@ -103,27 +106,27 @@ test('v42.07 C4 unify wave 3: current-era saves rescale once from preUnifyLength
  const old=structuredClone(new Adventure(null).s);old.cclUnifyVersion=2
  Object.assign(old,{stage:37,x:1600,y:-312,level:84})
  const s=new Adventure(old).s
- assert.equal(s.cclUnifyVersion,7);assert.equal(s.x,2000);assert.equal(s.y,0)
+ assert.equal(s.cclUnifyVersion,8);assert.equal(s.x,2000);assert.equal(s.y,0)
  assert.equal(new Adventure(structuredClone(s)).s.x,2000)
  // Serangoon CCL keeps length 4000: the rescale is the identity and
  // only the street-level landing applies.
  const oldB=structuredClone(new Adventure(null).s);oldB.cclUnifyVersion=2
  Object.assign(oldB,{stage:38,x:2000,y:-312,level:84})
  const sB=new Adventure(oldB).s
- assert.equal(sB.cclUnifyVersion,7);assert.equal(sB.x,2000);assert.equal(sB.y,0)
+ assert.equal(sB.cclUnifyVersion,8);assert.equal(sB.x,2000);assert.equal(sB.y,0)
  // A v42.06-era save on a wave-2 map (HarbourFront CCL, 33) and a
  // wave-1 map (Holland Village, 24) keeps its position exactly —
  // earlier waves must not scale again when the marker advances to 3.
  for(const id of [33,24]){const o=structuredClone(new Adventure(null).s);o.cclUnifyVersion=2
   Object.assign(o,{stage:id,x:2000,y:-312,level:84})
   const r=new Adventure(o).s
-  assert.equal(r.cclUnifyVersion,7);assert.equal(r.x,2000);assert.equal(r.y,-312)}
+  assert.equal(r.cclUnifyVersion,8);assert.equal(r.x,2000);assert.equal(r.y,-312)}
  // A pre-v42.05 save (no unify marker) whose batch-3 migration already
  // ran still rescales from preUnifyLength on its first unified load.
  const older=structuredClone(new Adventure(null).s);delete older.cclUnifyVersion
  Object.assign(older,{stage:20,x:1600,y:-312,level:84})
  const s2=new Adventure(older).s
- assert.equal(s2.x,Math.round(1600*stages[20].length/stages[20].preUnifyLength));assert.equal(s2.y,0);assert.equal(s2.cclUnifyVersion,7)
+ assert.equal(s2.x,Math.round(1600*stages[20].length/stages[20].preUnifyLength));assert.equal(s2.y,0);assert.equal(s2.cclUnifyVersion,8)
 })
 test('v42.08 C5 unify wave 4: current-era saves rescale once from preUnifyLength, earlier waves never rescale again',()=>{
  // v42.09: batch C2 advances the shared marker to 5 (wave 5, pinned by
@@ -135,6 +138,9 @@ test('v42.08 C5 unify wave 4: current-era saves rescale once from preUnifyLength
  // v42.11: batch N4 advances the shared marker to 7 (wave 7, pinned by
  // the v30.4 pilots test); same rule — only the final marker value
  // moves 6 -> 7.
+ // v42.12: batch N2 advances the shared marker to 8 (wave 8, pinned by
+ // the v30.7.1 NEL test); same rule — only the final marker value
+ // moves 7 -> 8.
  for(const id of [19,40,17,41]){const z=stages[id]
   assert.equal(z.unifyWave,4);assert.equal(z.length,4000)
   assert.equal(z.preUnifyLength,id===40?3200:4000)
@@ -148,25 +154,25 @@ test('v42.08 C5 unify wave 4: current-era saves rescale once from preUnifyLength
  const old=structuredClone(new Adventure(null).s);old.cclUnifyVersion=3
  Object.assign(old,{stage:40,x:1600,y:-312,level:84})
  const s=new Adventure(old).s
- assert.equal(s.cclUnifyVersion,7);assert.equal(s.x,2000);assert.equal(s.y,0)
+ assert.equal(s.cclUnifyVersion,8);assert.equal(s.x,2000);assert.equal(s.y,0)
  assert.equal(new Adventure(structuredClone(s)).s.x,2000)
  // Paya Lebar, Stadium and Nicoll Highway keep length 4000: the
  // rescale is the identity and only the street-level landing applies.
  for(const id of [19,17,41]){const o=structuredClone(new Adventure(null).s);o.cclUnifyVersion=3
   Object.assign(o,{stage:id,x:2000,y:-312,level:84})
   const r=new Adventure(o).s
-  assert.equal(r.cclUnifyVersion,7);assert.equal(r.x,2000);assert.equal(r.y,0)}
+  assert.equal(r.cclUnifyVersion,8);assert.equal(r.x,2000);assert.equal(r.y,0)}
  // A v42.07-era save on a wave-3 map (Lorong Chuan, 37) and a wave-2
  // map (HarbourFront CCL, 33) keeps its position exactly — earlier
  // waves must not scale again when the marker advances to 4.
  for(const id of [37,33]){const o=structuredClone(new Adventure(null).s);o.cclUnifyVersion=3
   Object.assign(o,{stage:id,x:2000,y:-312,level:84})
   const r=new Adventure(o).s
-  assert.equal(r.cclUnifyVersion,7);assert.equal(r.x,2000);assert.equal(r.y,-312)}
+  assert.equal(r.cclUnifyVersion,8);assert.equal(r.x,2000);assert.equal(r.y,-312)}
  // A pre-v42.05 save (no unify marker) on Mountbatten still rescales
  // from preUnifyLength on its first unified load.
  const older=structuredClone(new Adventure(null).s);delete older.cclUnifyVersion
  Object.assign(older,{stage:40,x:1600,y:-312,level:84})
  const s2=new Adventure(older).s
- assert.equal(s2.x,Math.round(1600*stages[40].length/stages[40].preUnifyLength));assert.equal(s2.y,0);assert.equal(s2.cclUnifyVersion,7)
+ assert.equal(s2.x,Math.round(1600*stages[40].length/stages[40].preUnifyLength));assert.equal(s2.y,0);assert.equal(s2.cclUnifyVersion,8)
 })

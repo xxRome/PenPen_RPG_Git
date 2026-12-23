@@ -59,6 +59,9 @@ test('v42.10 C6 unify wave 6: current-era saves rescale once from preUnifyLength
  // v42.11: batch N4 advances the shared marker to 7 (wave 7, pinned by
  // the v30.4 pilots test); the wave-6 position outcomes asserted here
  // are unchanged, only the final marker value moves 6 -> 7.
+ // v42.12: batch N2 advances the shared marker to 8 (wave 8, pinned by
+ // the v30.7.1 NEL test); the wave-6 position outcomes asserted here
+ // are unchanged, only the final marker value moves 7 -> 8.
  for(const id of [16,15,14,42,31,32]){const z=stages[id]
   assert.equal(z.unifyWave,6);assert.equal(z.length,4000)
   assert.equal(z.preUnifyLength,id===14?3200:4000)
@@ -72,28 +75,28 @@ test('v42.10 C6 unify wave 6: current-era saves rescale once from preUnifyLength
  const old=structuredClone(new Adventure(null).s);old.cclUnifyVersion=5
  Object.assign(old,{stage:14,x:1600,y:-312,level:96})
  const s=new Adventure(old).s
- assert.equal(s.cclUnifyVersion,7);assert.equal(s.x,2000);assert.equal(s.y,0)
+ assert.equal(s.cclUnifyVersion,8);assert.equal(s.x,2000);assert.equal(s.y,0)
  assert.equal(new Adventure(structuredClone(s)).s.x,2000)
  // The other five keep length 4000: the rescale is the identity and
  // only the street-level landing applies.
  for(const id of [16,15,42,31,32]){const o=structuredClone(new Adventure(null).s);o.cclUnifyVersion=5
   Object.assign(o,{stage:id,x:2000,y:-312,level:100})
   const r=new Adventure(o).s
-  assert.equal(r.cclUnifyVersion,7);assert.equal(r.x,2000);assert.equal(r.y,0)}
+  assert.equal(r.cclUnifyVersion,8);assert.equal(r.x,2000);assert.equal(r.y,0)}
  // A v42.09-era save on a wave-5 map (Kent Ridge, 27) and a wave-4
  // map (Mountbatten, 40) keeps its position exactly — earlier waves
  // must not scale again when the marker advances to 6.
  for(const id of [27,40]){const o=structuredClone(new Adventure(null).s);o.cclUnifyVersion=5
   Object.assign(o,{stage:id,x:2000,y:-312,level:84})
   const r=new Adventure(o).s
-  assert.equal(r.cclUnifyVersion,7);assert.equal(r.x,2000);assert.equal(r.y,-312)}
+  assert.equal(r.cclUnifyVersion,8);assert.equal(r.x,2000);assert.equal(r.y,-312)}
  // A pre-v42.05 save (no unify marker) on Bayfront still rescales
  // from preUnifyLength on its first unified load (identity at length
  // 4000, street-level landing).
  const older=structuredClone(new Adventure(null).s);delete older.cclUnifyVersion
  Object.assign(older,{stage:32,x:1600,y:-312,level:104})
  const s2=new Adventure(older).s
- assert.equal(s2.x,Math.round(1600*stages[32].length/stages[32].preUnifyLength));assert.equal(s2.y,0);assert.equal(s2.cclUnifyVersion,7)
+ assert.equal(s2.x,Math.round(1600*stages[32].length/stages[32].preUnifyLength));assert.equal(s2.y,0);assert.equal(s2.cclUnifyVersion,8)
  // Bayfront stays the mob-free hub after unification: no spawns, no
  // boss or guardian, no quota — only its art and size changed. Its
  // services (four shops and the code-drawn Marina Bay Sands rest

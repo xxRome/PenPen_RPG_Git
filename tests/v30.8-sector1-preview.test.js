@@ -89,13 +89,16 @@ test('v42.06 C1 unify wave 2: current-era saves land at street level once, wave-
  // v42.11: batch N4 advances the shared marker to 7 (wave 7, pinned by
  // the v30.4 pilots test); same rule — only the final marker value
  // moves 6 -> 7 below.
+ // v42.12: batch N2 advances the shared marker to 8 (wave 8, pinned by
+ // the v30.7.1 NEL test); same rule — only the final marker value
+ // moves 7 -> 8 below.
  for(const id of [33,34,35,29]){const z=stages[id]
   assert.equal(z.preUnifyLength,4000);assert.equal(z.unifyWave,2)
   assert.equal(z.backgroundHeight,id===33||id===35?1800:1500);assert.equal(z.platformLevels,id===33||id===35?6:4)
   const old=structuredClone(new Adventure(null).s);old.cclUnifyVersion=1 // v42.05-era save, batch markers already taken
   Object.assign(old,{stage:id,x:2000,y:-312,level:84})
   const s=new Adventure(old).s
-  assert.equal(s.cclUnifyVersion,7);assert.equal(s.x,2000);assert.equal(s.y,0) // preUnifyLength == length: x is the identity rescale, y lands at street level
+  assert.equal(s.cclUnifyVersion,8);assert.equal(s.x,2000);assert.equal(s.y,0) // preUnifyLength == length: x is the identity rescale, y lands at street level
   assert.equal(new Adventure(structuredClone(s)).s.x,2000) // reload idempotent
  }
  // A v42.05-era save on a wave-1 map (Holland Village, preUnifyLength
@@ -103,11 +106,11 @@ test('v42.06 C1 unify wave 2: current-era saves land at street level once, wave-
  const old=structuredClone(new Adventure(null).s);old.cclUnifyVersion=1
  Object.assign(old,{stage:24,x:2000,y:-312,level:84})
  const s=new Adventure(old).s
- assert.equal(s.cclUnifyVersion,7);assert.equal(s.x,2000);assert.equal(s.y,-312)
+ assert.equal(s.cclUnifyVersion,8);assert.equal(s.x,2000);assert.equal(s.y,-312)
  // A pre-v42.05 save (no unify marker) on a wave-1 map still rescales
  // from preUnifyLength exactly as v42.05 did.
  const older=structuredClone(new Adventure(null).s);delete older.cclUnifyVersion
  Object.assign(older,{stage:24,x:1600,y:-312,level:84})
  const s2=new Adventure(older).s
- assert.equal(s2.x,Math.round(1600*stages[24].length/stages[24].preUnifyLength));assert.equal(s2.y,0);assert.equal(s2.cclUnifyVersion,7)
+ assert.equal(s2.x,Math.round(1600*stages[24].length/stages[24].preUnifyLength));assert.equal(s2.y,0);assert.equal(s2.cclUnifyVersion,8)
 })

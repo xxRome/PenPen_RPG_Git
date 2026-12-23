@@ -6,6 +6,7 @@ import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {stages,layout} from '../dist/js/core/data.js'
 import {mapSizes,isBus} from '../dist/js/world/network.js'
+import {MAP_MOB_MAX} from '../dist/js/world/mob-spawns.js'
 import {Adventure} from '../dist/js/core/game.js'
 import {blankStop} from '../dist/js/world/journey.js'
 import {streetPanorama,campaignPanoramaFrame} from '../dist/js/render/streets.js'
@@ -85,4 +86,97 @@ test('batch migration scales v30.6 and earlier positions exactly once, preservin
 test('new games, protected home and prior pilot saves avoid unnecessary rescaling',()=>{
  const g=new Adventure(null);assert.equal(g.s.nelRevampBatch3Version,1);assert.equal(g.s.x,405)
  for(const id of [0,9,5,6,26,29,38,1,2,3,4,8]){const old=structuredClone(g.s);delete old.nelRevampBatch3Version;Object.assign(old,{stage:id,x:1000,y:0,level:84});assert.equal(new Adventure(old).s.x,1000)}
+})
+test('v42.12 N2 unify wave 8: Hougang Central, Serangoon NE, Little India NE and Boon Keng rescale once from their legacy lengths, earlier waves never rescale again',()=>{
+ const pre={1:3200,4:2400,5:2400,10:3200},coins={1:65,4:32,5:32,10:63},elites={1:[41],4:[],5:[],10:[57]}
+ const rows={1:[[9,90],[5,42,57,94],[18,50,56,82],[26,73]],4:[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]],5:[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]],10:[[7,45,54,93],[16,84],[6,39,60,94],[27,73]]}
+ for(const id of [1,4,5,10]){const z=stages[id],m=layout(id)
+  assert.equal(z.unifyWave,8);assert.equal(z.mapSize,'A');assert.equal(z.length,4000)
+  assert.equal(z.backgroundHeight,1500);assert.equal(z.platformLevels,4);assert.equal(z.preUnifyLength,pre[id])
+  // Full authored rows at the new level count: four tiers, top at -656
+  // for the two towns (164 spacing) and -624 for the two combat maps
+  // (156 spacing), no [30,70] pad row; pilot data untouched — coins,
+  // elite slots and tuned spawn counts all preserved.
+  assert.deepEqual(z.platformRows,rows[id])
+  assert.equal(new Set(m.platforms.map(p=>p.y)).size,4);assert.equal(Math.min(...m.platforms.map(p=>p.y)),z.town?-656:-624)
+  assert.equal(m.coins.length,coins[id]);assert.equal(z.coinCount,coins[id])
+  assert.equal(m.spawns.length,MAP_MOB_MAX[id])
+  assert.deepEqual(m.spawns.flatMap((s,i)=>s.elite?[s.slot??i]:[]),elites[id])
+  if(id!==5)assert.deepEqual(z.eliteSlots,elites[id])
+  for(const p of [...m.spawns,...m.chests,...z.nodes,...z.exits])assert.ok(p.y===0||m.platforms.some(t=>t.y===p.y&&p.x>=t.x&&p.x<=t.x+t.w),`${z.name}: unsupported ${JSON.stringify(p)}`)
+  // BFS jump-reachability (361 double-jump apex): every platform is
+  // reachable from the street. (A per-tier overlap rule would
+  // false-positive Central's v38.14 safe gap ledge, which is a
+  // spawn-free step ledge reachable from two tiers down.)
+  const surfaces=[{x:0,w:z.length,y:0},...m.platforms],reach=new Set([0])
+  let grew=true
+  while(grew){grew=false
+   for(let i=1;i<surfaces.length;i++){if(reach.has(i))continue
+    for(const j of reach){const a=surfaces[j],b=surfaces[i]
+     if(a.y-b.y>0&&a.y-b.y<=361&&Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>0){reach.add(i);grew=true;break}}}}
+  assert.equal(reach.size,surfaces.length,`${z.name}: unreachable platform`)
+  // Panorama coverage at the unified Type A height (1500 = highest
+  // platform + double-jump apex 361 + camera view, per xxRome's lock):
+  // the upper camera samples the real apex instead of the 600px
+  // conservative margin; the two towns (top tier -656) rest up to 32px
+  // into the sky-fallback band at the tallest viewport, the unified
+  // set's usual tolerance (worst measured dy 3); the combat maps
+  // (top tier -624) stay strict.
+  const img={width:z.length,height:z.backgroundHeight}
+  for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w]){
+   const playerY=Math.min(...m.platforms.map(p=>p.y))-361,floorY=h*.85
+   const up=Math.min(0,playerY+Math.max(0,Math.min(h*.31,floorY-h*.40))),floor=floorY-up
+   const f=campaignPanoramaFrame({w,x},z.length,floor,0,0,z.backgroundHeight)
+   assert.ok(f.dy<=(z.town?32:0),z.name);assert.equal(f.dx+x,0);assert.ok(Math.abs(f.dy+f.height-floor)<1e-8)
+   const calls=[],c={fillRect(){},drawImage(...a){calls.push(a)}}
+   streetPanorama({c,w,h,x,y:up,art:{[z.bg]:img}},{zone:z},floor,4,2)
+   assert.deepEqual(calls,[[img,-x+4,floor-z.backgroundHeight+2,z.length,z.backgroundHeight]])
+  }
+ }
+ // Little India NE gains its locked third landmark (Mustafa Centre);
+ // its list held only two until now.
+ assert.deepEqual(stages[5].landmarks,['Tekka Centre','Sri Veeramakaliamman Temple','Mustafa Centre'])
+ // Current-era saves (marker 7, NEL batches long applied) on each wave-8
+ // map sit in legacy coordinates: each rescales once to the unified
+ // 4000 from its own preUnifyLength and lands at street level; reload
+ // idempotent.
+ for(const [id,x0] of [[1,1600],[4,1200],[5,1200],[10,1600]]){
+  const old=structuredClone(new Adventure(null).s);old.cclUnifyVersion=7
+  Object.assign(old,{stage:id,x:x0,y:-328,level:60})
+  const s=new Adventure(old).s
+  assert.equal(s.cclUnifyVersion,8);assert.equal(s.x,2000);assert.equal(s.y,0)
+  assert.equal(new Adventure(structuredClone(s)).s.x,2000)
+ }
+ // A v42.11-era save on the wave-7 map (HarbourFront NE, 13) keeps its
+ // position exactly — earlier waves must not scale again when the
+ // marker advances to 8.
+ const o2=structuredClone(new Adventure(null).s);o2.cclUnifyVersion=7
+ Object.assign(o2,{stage:13,x:2000,y:-328,level:60})
+ const r2=new Adventure(o2).s
+ assert.equal(r2.cclUnifyVersion,8);assert.equal(r2.x,2000);assert.equal(r2.y,-328)
+ // Saves whose NEL batch migrations are still pending are scaled by
+ // those blocks against the new length (4000/previousLength) in the
+ // same load — the unify block must not scale them a second time. The
+ // batch guard reads the entry snapshot (nelBatchApplied), because the
+ // NEL batch blocks run before the unify block.
+ const o3=structuredClone(new Adventure(null).s);o3.cclUnifyVersion=7;delete o3.nelRevampVersion
+ Object.assign(o3,{stage:1,x:1594,y:-312,level:60})
+ const s3=new Adventure(o3).s
+ assert.equal(s3.x,Math.round(1594*stages[1].length/stages[1].previousLength));assert.equal(s3.y,0)
+ assert.equal(s3.cclUnifyVersion,8);assert.equal(s3.nelRevampVersion,1)
+ const o4=structuredClone(new Adventure(null).s);o4.cclUnifyVersion=7;delete o4.nelRevampBatch2Version
+ Object.assign(o4,{stage:10,x:1631,y:-312,level:60})
+ const s4=new Adventure(o4).s
+ assert.equal(s4.x,Math.round(1631*stages[10].length/stages[10].previousLength));assert.equal(s4.y,0)
+ assert.equal(s4.cclUnifyVersion,8);assert.equal(s4.nelRevampBatch2Version,1)
+ // Pre-v42.05 saves (no unify marker, NEL batches long applied) still
+ // rescale from preUnifyLength on their first unified load — Serangoon
+ // NE through the batch-1 snapshot guard, Little India NE with no
+ // batch marker at all (waived, like Labrador's).
+ for(const id of [4,5]){
+  const older=structuredClone(new Adventure(null).s);delete older.cclUnifyVersion
+  Object.assign(older,{stage:id,x:1200,y:-328,level:60})
+  const s5=new Adventure(older).s
+  assert.equal(s5.x,Math.round(1200*stages[id].length/stages[id].preUnifyLength));assert.equal(s5.y,0);assert.equal(s5.cclUnifyVersion,8)
+ }
 })

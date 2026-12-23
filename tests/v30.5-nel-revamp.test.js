@@ -58,11 +58,18 @@ test.skip('five exact templates preserve populations, elite slot IDs, collectibl
   assert.deepEqual(stages[4].nodes.map(n=>n.shop),baseline[4].zone.nodes.map(n=>n.shop))
 })
 test('v30.5 world-anchored panoramas cover standard viewport and jump headroom',()=>{
- for(const id of ids){const z=stages[id],m=layout(id),img={width:z.length,height:1800}
+ // v42.12: Hougang Central (1) and Serangoon NE (4) are unified (wave 8,
+ // Type A 4000x1500), so they leave the legacy 1800 template here: their
+ // frames use the unified height, their upper cameras sample the real
+ // double-jump apex (361) instead of the 600px conservative margin, and
+ // they get the unified set's 32px sky-fallback tolerance (Serangoon is
+ // a town whose top tier sits at -656; Central's worst measured dy is
+ // -29). Ids 2, 3 and 8 keep the strict legacy check.
+ for(const id of ids){const z=stages[id],m=layout(id),unified=id===1||id===4,height=unified?z.backgroundHeight:1800,img={width:z.length,height}
   for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w]){
-   const floorY=h*.85,playerY=Math.min(...m.platforms.map(p=>p.y))-600,up=Math.min(0,playerY+Math.max(0,Math.min(h*.31,floorY-h*.40))),floor=floorY-up
-   const f=campaignPanoramaFrame({w,x},z.length,floor,4,2,1800);assert.ok(f.dy<=0);assert.equal(f.dx+x,4);assert.equal(f.dy+f.height,floor+2)
-   const calls=[],c={fillRect(){},drawImage(...a){calls.push(a)}};streetPanorama({c,w,h,x,y:up,art:{[z.bg]:img}},{zone:z},floor,4,2);assert.deepEqual(calls,[[img,-x+4,floor-1798,z.length,1800]])
+   const floorY=h*.85,playerY=Math.min(...m.platforms.map(p=>p.y))-(unified?361:600),up=Math.min(0,playerY+Math.max(0,Math.min(h*.31,floorY-h*.40))),floor=floorY-up
+   const f=campaignPanoramaFrame({w,x},z.length,floor,4,2,height);assert.ok(f.dy<=(unified?32:0));assert.equal(f.dx+x,4);assert.equal(f.dy+f.height,floor+2)
+   const calls=[],c={fillRect(){},drawImage(...a){calls.push(a)}};streetPanorama({c,w,h,x,y:up,art:{[z.bg]:img}},{zone:z},floor,4,2);assert.deepEqual(calls,[[img,-x+4,floor-height+2,z.length,height]])
   }
  }
 })

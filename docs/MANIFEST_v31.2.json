@@ -1594,8 +1594,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/boonkeng-panorama.webp",
-      "bytes": 760954,
-      "sha256": "ead95d62e31ffed0eeb7817cb976fd7d70ade3468f7e917c789af69e966652b5"
+      "bytes": 855562,
+      "sha256": "84c79040edbfb7b351464fbbe2b9ebc0a00a216f3249ef5d9c0903b4fcfb037e"
     },
     {
       "path": "dist/assets/maps/panoramas/botanic-panorama.webp",
@@ -1619,8 +1619,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/central-panorama.webp",
-      "bytes": 1162480,
-      "sha256": "6d473a674e63fa8c7f4ab5f70b364798f5d99a4061ff414177952c0a4e5c4d25"
+      "bytes": 721978,
+      "sha256": "d765a77d91961cd1aaca46656653d4dcc517a02102c7c8e9d57602f36ef8bcba"
     },
     {
       "path": "dist/assets/maps/panoramas/chinatown-dtl-panorama.webp",
@@ -1729,8 +1729,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/little-panorama.webp",
-      "bytes": 719506,
-      "sha256": "0a358010d5b66931cbf8587d2cd9ea859bd9814118154c654eff9e54f1827cc2"
+      "bytes": 853648,
+      "sha256": "a044802a9addc25bd22cabe863d56bee3ee099f61a574efd04e47ec7a96edab0"
     },
     {
       "path": "dist/assets/maps/panoramas/lorong-panorama.webp",
@@ -1819,8 +1819,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/serangoon-panorama.webp",
-      "bytes": 953596,
-      "sha256": "42839f7f0d6d61e77d5e089d0ff3e683c0dd0ffda65c747b40f78878779b0bfd"
+      "bytes": 862482,
+      "sha256": "f07d082abc00908e21f8e72c17e29deac52d0d7b0ec4a87164a2f82635f595b5"
     },
     {
       "path": "dist/assets/maps/panoramas/stadium-panorama.webp",
@@ -1894,8 +1894,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/boonkeng.webp",
-      "bytes": 25584,
-      "sha256": "7d5fd7dbd67f3a2125be00742af95be16f4767a087907ba429ba596c1639822b"
+      "bytes": 25466,
+      "sha256": "c88e9f84dfd608ed35cc2374726cc5189cad95cf748f2af62e65f36513b8c0fd"
     },
     {
       "path": "dist/assets/maps/thumbnails/botanic.webp",
@@ -1919,8 +1919,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/central.webp",
-      "bytes": 192100,
-      "sha256": "eb88da5c83650982164049a3e8038dbf128e3dd51c1c38ae8716904a240e6ee3"
+      "bytes": 29922,
+      "sha256": "c4c20d7d3f60882df39f0c57b7ada720df60cce72b22f2326abfec128ac84c14"
     },
     {
       "path": "dist/assets/maps/thumbnails/chinatown-dtl.webp",
@@ -2024,8 +2024,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/little.webp",
-      "bytes": 35226,
-      "sha256": "a02a3296049f15587e389f8a5fd0ed36403655f884374a2f1759764a6e82f464"
+      "bytes": 24510,
+      "sha256": "f52a814cce26638ba86239fe867e8cfbf2cd7b10199e07bf6dbe67f462cd5d6e"
     },
     {
       "path": "dist/assets/maps/thumbnails/lorong.webp",
@@ -2114,8 +2114,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/serangoon.webp",
-      "bytes": 184924,
-      "sha256": "04eb93a19824068bed13ec8f09a5307356741401276df6ac18037605c76fe7bc"
+      "bytes": 30500,
+      "sha256": "01d6a21336a784803504cb1ebba928f987d9fbc4ce7e7dfbd65995eb65b2d667"
     },
     {
       "path": "dist/assets/maps/thumbnails/stadium.webp",
