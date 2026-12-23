@@ -28,7 +28,9 @@ const tutorial={
 export const mapSizes=Object.freeze(Object.fromEntries(Object.entries({
   A:[4000,1800,3],B:[3200,1800,3],C:[4000,2400,4],D:[2400,1800,3]
 }).map(([key,[length,height,levels]])=>[key,Object.freeze({length,height,levels})])))
-export const dtlMapSizes=Object.freeze({A:Object.freeze({length:4000,height:2250,levels:4}),B:Object.freeze({length:4000,height:3000,levels:6})})
+// v42.00: DTL background heights locked by xxRome — Type A 1500, Type B
+// 1800 (was 2250/3000). Lengths and platform levels unchanged.
+export const dtlMapSizes=Object.freeze({A:Object.freeze({length:4000,height:1500,levels:4}),B:Object.freeze({length:4000,height:1800,levels:6})})
 const pilotMaps=Object.freeze({
   bishan:{size:'A',coins:53,eliteSlots:[56,69],cclRevampBatch:3},
   lorong:{size:'B',coins:64,eliteSlots:[68],cclRevampBatch:3},

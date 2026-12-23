@@ -215,7 +215,29 @@ export function paintStreet(g,c,art,left,right,height){
       box(c,x+33,y-30,w,3,glint)
       c.fillStyle=edge
       c.beginPath();c.moveTo(x+w,y+6);c.lineTo(x+w+33,y-30);c.lineTo(x+w+33,y-9);c.lineTo(x+w,y+27);c.closePath();c.fill()
+      // v42.00: plaza platforms draw the matched top texture on ALL
+      // three faces (xxRome's platform spec) — the right face sheared
+      // along the slant at ~55% brightness, the front face clipped to
+      // its strip at ~75% (below). Top face stays as-is (100%). The
+      // flat fills above/below remain the fallback when the texture
+      // has not loaded, and the code-drawn front-face detail marks are
+      // skipped for plaza so the texture reads cleanly.
+      const plazaTex=theme==='plaza'&&topTex&&topTex.width
+      if(plazaTex){
+        c.save()
+        c.beginPath();c.moveTo(x+w,y+6);c.lineTo(x+w+33,y-30);c.lineTo(x+w+33,y-9);c.lineTo(x+w,y+27);c.closePath();c.clip()
+        c.save();c.translate(x+w,y+6);c.transform(33/144,-36/144,0,21/36,0,0);c.drawImage(topTex,0,0,144,36);c.restore()
+        box(c,x+w,y-30,33,57,'#00000073')
+        c.restore()
+      }
       box(c,x,y+6,w,21,face)
+      if(plazaTex){
+        c.save()
+        c.beginPath();c.rect(x,y+6,w,21);c.clip()
+        for(let tx=0;tx<w;tx+=144)c.drawImage(topTex,x+tx,y+6,144,36)
+        box(c,x,y+6,w,21,'#00000040')
+        c.restore()
+      }
       box(c,x,y+24,w,3,edge)
       const n=Math.floor(w/25)
       for(let j=0;j<n;j++){
@@ -223,7 +245,7 @@ export function paintStreet(g,c,art,left,right,height){
         if(['market','bazaar','riverside','street'].includes(theme)){
           box(c,px,y+6,w/n,21,j%2?glint:face,6)
           if(theme==='bazaar'&&j%2)box(c,px+8,y+25,6,9,'#ffcd52',3)
-        }else{
+        }else if(!plazaTex){
           box(c,px+2,y+7,w/n-4,5,'#ffffff45',2)
           box(c,px+7,y+16,9,4,edge,2)
           if((theme==='river'||theme==='heritage')&&j%3===0){

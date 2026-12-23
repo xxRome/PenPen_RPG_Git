@@ -5,6 +5,9 @@
 // entered only via Bayfront's east portal after the west fork is cleared
 // and the player reaches Lv160. All fork backgrounds are BLANK
 // (blankBackground: true, no panorama/thumbnail assets) until the art pass.
+// v42.00: Promenade DTL (id 62) is the first fork map to receive its art —
+// it no longer carries blankBackground and loads its panorama/thumbnail;
+// the other 31 fork maps stay blank.
 // WEST ROSTER IS PLACEHOLDER: species/boss names marked "Placeholder"
 // await xxRome's roster design pass. Since v40.02 (xxRome, via the maps
 // chat) every west placeholder mob — both species, elites and the boss —
@@ -78,8 +81,7 @@ export const dtlWestAreas=Object.freeze([
     ],
     "guardian": "placeholder-cube",
     "town": false,
-    "safeHub": false,
-    "blankBackground": true
+    "safeHub": false
   },
   {
     "id": 63,

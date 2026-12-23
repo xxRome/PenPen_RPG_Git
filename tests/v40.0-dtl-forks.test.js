@@ -44,7 +44,7 @@ test('fork levels, sizes, populations and blank backgrounds match the layouts do
   const westSizes=['B','A','A','B','A','A','B','A','A','B','A','A','A','A','B']
   dtlWest.forEach((id,i)=>{const z=stages[id]
     assert.equal(z.level,westLevels[i],z.name);assert.equal(z.mapSize,westSizes[i],z.name)
-    assert.equal(z.blankBackground,true,z.name);assert.equal(z.length,4000)
+    assert.equal(z.blankBackground,id!==62,z.name);assert.equal(z.length,4000) // v42.00: Promenade DTL (62) received its panorama/thumbnail — no longer blank; all other fork maps stay blank
     assert.equal(z.platformLevels,westSizes[i]==='B'?6:4,z.name)
     assert.equal(mobMaxFor(id),westSizes[i]==='B'?100:90,z.name)
     assert.equal(layout(id).spawns.length,mobMaxFor(id),z.name)
@@ -62,10 +62,13 @@ test('fork levels, sizes, populations and blank backgrounds match the layouts do
     else{assert.equal(z.mobs.length,2,z.name);assert.equal(layout(id).spawns.length,mobMaxFor(id),z.name)}
   })
   // Downtown converted from CCL size C to DTL Type A.
-  assert.equal(stages[45].mapSize,'A');assert.equal(stages[45].platformLevels,4);assert.equal(stages[45].backgroundHeight,2250)
-  // No fork map loads a panorama asset; every referenced enemy asset key
-  // is a real file (checked exhaustively by v28.1-assets).
-  for(const id of [...dtlWest,...dtlEast])assert.ok(!mapAssets(id).some(([k])=>k===stages[id].bg),stages[id].name)
+  // v42.00: DTL background heights locked — Type A 1500 (was 2250), Type B 1800 (was 3000).
+  assert.equal(stages[45].mapSize,'A');assert.equal(stages[45].platformLevels,4);assert.equal(stages[45].backgroundHeight,1500)
+  assert.equal(stages[62].backgroundHeight,1800)
+  // v42.00: Promenade DTL (62) is the one fork map that loads a panorama
+  // asset; every other fork map still loads none. Every referenced enemy
+  // asset key is a real file (checked exhaustively by v28.1-assets).
+  for(const id of [...dtlWest,...dtlEast])assert.equal(mapAssets(id).some(([k])=>k===stages[id].bg),id===62,stages[id].name)
 })
 
 test('west fork: one shared placeholder-cube skin for species, elites and bosses; HP pinned to the formula (v40.02)',()=>{
