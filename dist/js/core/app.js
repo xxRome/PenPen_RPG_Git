@@ -28,7 +28,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v41.16' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v41.18' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -267,7 +267,6 @@ function syncKeys(){
     b.title=b.getAttribute('aria-label')+' ('+display(map[id])+')'
   }
   for(const id of ['stats','skills','guide','bag','gear'])$(id).querySelector('kbd').textContent=display(map[id])
-  for(const b of $('party').children)b.querySelector('b').textContent=display(map['swap'+b.dataset.id])
   $('entryHint').querySelector('kbd').textContent=display(map.interact)
   $('identity').title='Change PenPen — Open Family ('+display(map.classes)+')'
   $('location').title='Route map ('+display(map.map)+')'
@@ -313,12 +312,6 @@ function ui(force=true,now=performance.now()){
     set('hero',h.name)
     $('attack').title=spell(g.s,6).name+' ('+display(map.attack)+') · '+h.basic
     $('hotbar').querySelector('.basic').title=$('attack').title
-    for(const b of $('party').children){
-      const current=+b.dataset.id===s.id
-      b.classList.toggle('current',current);b.setAttribute('aria-pressed',current)
-    }
-    const rail=$('party'),current=rail.children[s.id]
-    if(rail.clientHeight>0&&rail.scrollHeight>rail.clientHeight)rail.scrollTop=current.offsetTop-(rail.clientHeight-current.offsetHeight)/2
   }
   if(uiZone!==s.stage||uiLine!==s.line){
     $('credit').hidden=s.stage!==home
@@ -483,7 +476,10 @@ function openMenu(kind,{autosave=true,notice=''}={}){
   }else if(kind==='classes'){
     const h=heroes[chosen],first=spell({...s,id:chosen},0)
     const roster=heroes.map((q,i)=>'<button class="entry '+(i===chosen?'selected':'')+'" data-do="choose'+i+'" aria-pressed="'+(i===chosen)+'"><img src="'+portrait(i)+'" alt="">'+q.name+'<small>'+title(s,i)+'</small></button>').join('')
-    show('Choose a PenPen','<div class="roster">'+roster+'</div><div id="detail">'+skillArt(chosen,0)+'<div><span class="basic">'+h.basic+'</span><b>'+first.name+' · Lv. 10</b>'+first.note+'</div></div>'+pathPanel(s,chosen)+'<div class="menu">'+action('equip',chosen===s.id?'Continue as '+h.name:'Play as '+h.name,true)+'</div>')
+    const confirm=action('equip',chosen===s.id?'Continue as '+h.name:'Play as '+h.name,true)
+    show('Choose a PenPen','<div class="roster">'+roster+'</div>'+
+      '<div class="menu">'+confirm+'</div>'+
+      '<div id="detail">'+skillArt(chosen,0)+'<div><span class="basic">'+h.basic+'</span><b>'+first.name+' · Lv. 10</b>'+first.note+'</div></div>'+pathPanel(s,chosen))
   }else if(kind==='bag'||kind==='market'){
     const market=kind==='market'
     const stock=market&&gearStore(g,workshop.message)
@@ -708,7 +704,6 @@ sheet.onclick=e=>{
     }
     if(kind==='stat'){g.allocate(+i,+n);openMenu('stats')}
     if(kind==='skill'){g.train(+i,+n);openMenu('skills')}
-    if(kind==='cast'){closeMenu();g.special(+i)}
     if(kind==='use'&&g.use(i)){
       if(menu==='bag'){workshop.message='Used '+items[i].name;ui();openMenu('bag')}else{closeMenu();save()}
     }
@@ -788,14 +783,6 @@ function onKey(e){
 function bind(){
   $('retryMap').onclick=()=>prepareMap(g.s.stage)
   for(const el of document.querySelectorAll('[data-icon]'))el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon))
-  $('party').innerHTML=heroes.map((h,i)=>'<button class="swap" data-id="'+i+'" data-tip="'+h.name+' · '+h.role+'" aria-label="'+h.name+', '+h.role+'"><img src="'+portrait(i)+'" alt=""><b>'+(i+1)+'</b></button>').join('')
-  $('party').onclick=e=>{
-    const b=e.target.closest('.swap')
-    if(b){
-      if(+b.dataset.id===g.s.id)openMenu('classes')
-      else {g.select(+b.dataset.id);ui()}
-    }
-  }
   $('hotbar').innerHTML=buildBar()
   hotbar=new Hotbar($('hud'),()=>g)
   for(const b of hotbar.skills){
@@ -806,7 +793,7 @@ function bind(){
       pressSkill(b.dataset.supply??+b.dataset.skill,pointers,e.pointerId)
     }
     b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>{pointers.delete(e.pointerId);skillHolds.delete(e.pointerId);refresh()}
-    b.onclick=e=>{if(e.detail===0&&!modal.open&&!b.disabled)pressSkill(b.dataset.supply??+b.dataset.skill)}
+    b.onclick=e=>{if(e.detail===0&&!e.pointerType&&!modal.open&&!b.disabled)pressSkill(b.dataset.supply??+b.dataset.skill)}
   }
   buttons=[...document.querySelectorAll('[data-action]')]
   syncKeys()
@@ -847,7 +834,7 @@ function bind(){
     for(const t of e.changedTouches){
       const prev=touches.get(t.identifier)
       touches.set(t.identifier,t)
-      const boundary=t.target.closest?.('dialog,#party')
+      const boundary=t.target.closest?.('dialog')
       if(!boundary||!prev){e.preventDefault();return}
       const dy=prev.clientY-t.clientY,dx=prev.clientX-t.clientX
       if(Math.abs(dx)>Math.abs(dy))continue
@@ -886,7 +873,7 @@ function bind(){
     }
     b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>{pointers.delete(e.pointerId);skillHolds.delete(e.pointerId);refresh()}
     b.onclick=e=>{
-      if(e.detail===0&&!modal.open){
+      if(e.detail===0&&!e.pointerType&&!modal.open){
         if(b.dataset.action==='down')g.drop()
         pointers.set(-1,b.dataset.action);refresh();pointers.delete(-1);refresh()
       }

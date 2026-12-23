@@ -66,7 +66,7 @@ test('new supplies, unchanged key semantics, swapped HUD positions',()=>{
   assert.match(buildBar(),/^<button class="supply" data-item="2".*?<button class="supply" data-item="3"/)
   const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8')
   assert.match(html,/<div id="barStack">[\s\S]*?id="statusMeters"[\s\S]*?id="hpBar"[\s\S]*?id="mpBar"[\s\S]*?id="xpBar"[\s\S]*?id="hotbar"/)
-  assert.match(html,/<div id="actions"[\s\S]*?data-item="0"[\s\S]*?data-item="1"/)
+  assert.match(html,/<div id="movement"[\s\S]*?data-item="0"[\s\S]*?data-item="1"/)
   assert.equal((html.match(/id="hpBar"/g)||[]).length,1)
 })
 test('same-level shared build survives Reborn and panel text reflects shared AP/SP',()=>{

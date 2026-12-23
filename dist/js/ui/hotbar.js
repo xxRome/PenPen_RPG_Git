@@ -72,7 +72,7 @@ export class Hotbar{
         use()
       }
       b.onclick=e=>{
-        if(!e.detail)use()
+        if(!e.detail&&!e.pointerType)use()
       }
     }
   }

@@ -14,7 +14,7 @@ import {inventoryPanel,gearState} from './gear-panel.js'
 
 const pct=f=>(f*100).toFixed(1)+'%'
 function adjust(action,index,n,label,disabled){
-  return '<button class="step" data-do="'+action+':'+index+':'+n+'" title="'+label+'" aria-label="'+label+'" '+(disabled?'disabled':'')+'>'+(n>0?'+':'−')+(Math.abs(n))+'</button>'
+  return '<button class="step'+(n<0?' refund':'')+'" data-do="'+action+':'+index+':'+n+'" title="'+label+'" aria-label="'+label+'" '+(disabled?'disabled':'')+'>'+(n>0?'+':'−')+(Math.abs(n))+'</button>'
 }
 // Attack build-up in the v41.00 clean-numbers terms, so the displayed
 // Attack and Base Damage can be verified by hand: Attack is a plain
@@ -96,9 +96,8 @@ export function skillsPanel(g,map){
     if(locked)return '<div class="locked">'+tile+'<div class="skillContent">'+body+'</div></div>'
     const available=skillSpendable(s,i)
     const btn=d=>adjust('skill',i,d,(d>0?'Raise ':'Lower ')+h.name+' by up to '+Math.abs(d)+' SP',d>0?!available:!h.points)
-    const cast=active?'<button class="cast" data-do="cast:'+i+'" '+((i?g.skillCD[i]:g.cooldowns[s.id])>0||s.mp<h.mp||g.player.action||g.player.motion?'disabled':'')+'>Cast</button>':''
     return '<div class="skillline">'+tile+'<div class="skillContent">'+body+'<small>Skill Lv. '+(h.skillLv??(h.points+1))+' / '+(h.cap+1)+(h.points===h.cap?' · MAX':'')+'</small></div>'+
-      '<div class="steps">'+btn(-5)+btn(-1)+btn(1)+btn(5)+spendAll('skill',i,h.name,available)+cast+'</div></div>'
+      '<div class="steps">'+btn(-5)+btn(-1)+btn(1)+btn(5)+spendAll('skill',i,h.name,available)+'</div></div>'
   }
   return '<div class="summary"><span>'+g.hero.name+' · '+title(s)+'<small>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</small></span><b>'+compact(points)+' SP left</b></div>'+
     '<p class="fine">All nine PenPens share SP by skill slot. Earn '+SP_PER_LEVEL+' Skill Points per level. Tap an icon to preview.</p>'+

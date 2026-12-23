@@ -51,10 +51,11 @@
     <div id="toast" role="status"></div>
     <div id="castLabel" hidden></div>
     <div id="trainingHud" role="status" hidden></div>
-    <div id="party" role="group" aria-label="Quick switch PenPens"></div>
     <button class="move" id="interact" data-action="interact" aria-label="Interact"><b>Interact</b><kbd></kbd></button>
     <div id="dock">
-      <div id="movement" role="group" aria-label="Movement">
+      <div id="movement" role="group" aria-label="Movement and supplies">
+        <button class="supply" data-item="0"><img alt=""><b></b><kbd></kbd></button>
+        <button class="supply" data-item="1"><img alt=""><b></b><kbd></kbd></button>
         <button class="move" id="mobility" data-action="mobility" aria-label="Class mobility"><span class="art"></span><em id="motionTime"></em><em class="cd"></em><kbd></kbd></button>
         <button class="move" data-action="up"  aria-label="Jump up" data-icon="left"><kbd></kbd></button>
         <button class="move" data-action="left" aria-label="Move left" data-icon="left"><kbd></kbd></button>
@@ -70,8 +71,6 @@
         <div class="panel" id="hotbar" role="group" aria-label="Items, attack and skills"></div>
       </div>
       <div id="actions" role="group" aria-label="Quick actions">
-        <button class="supply" data-item="0"><img alt=""><b></b><kbd></kbd></button>
-        <button class="supply" data-item="1"><img alt=""><b></b><kbd></kbd></button>
         <button class="quick" data-quick="1"></button>
         <button class="quick" data-quick="0"></button>
         <button id="jump" data-action="jump" aria-label="Jump" data-icon="jump"><b>Jump</b><kbd></kbd></button>
