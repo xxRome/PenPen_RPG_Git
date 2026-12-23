@@ -1,1366 +1,1366 @@
 {
-  "0": {
-    "zone": "3c6eb03abe2aea2d12ba4a5dd5e8e14794bf20febcb031dffcce3a548a9a5b07",
-    "terrain": "b487b7a5ae65b6e5e533891e129bcaf4f3016d02af23d78ec47e28861a867353",
-    "spawns": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-  },
-  "1": {
-    "zone": "ae5941336be7c52292a530b52f38a960ed84c720300154c4034e4f49fea8b220",
-    "terrain": "002ef3ff5f1148822156bbd482b656a352e93305954e291ff2dc95dc00e9f17c",
-    "spawns": "fff43be3e5b8d585c323aea785ee421ab551a41754260bf8d926a56cf281f076"
-  },
-  "2": {
-    "zone": "40fcac69a1a9dd1faf10006e153987196466d43849a8e67d120b6f0b73eb0448",
-    "terrain": "9e5030208eb57b278b76fd7e0b4d4130fedf0a044581e503016e0de094a78c06",
-    "spawns": [
-      {
-        "x": 682.8125,
-        "y": 0,
-        "left": 615,
-        "right": 750.625,
-        "elite": false
-      },
-      {
-        "x": 858.4375,
-        "y": 0,
-        "left": 790.625,
-        "right": 926.25,
-        "elite": false
-      },
-      {
-        "x": 1034.0625,
-        "y": 0,
-        "left": 966.25,
-        "right": 1101.875,
-        "elite": false
-      },
-      {
-        "x": 1209.6875,
-        "y": 0,
-        "left": 1141.875,
-        "right": 1277.5,
-        "elite": false
-      },
-      {
-        "x": 1385.3125,
-        "y": 0,
-        "left": 1317.5,
-        "right": 1453.125,
-        "elite": false
-      },
-      {
-        "x": 1560.9375,
-        "y": 0,
-        "left": 1493.125,
-        "right": 1628.75,
-        "elite": false
-      },
-      {
-        "x": 1736.5625,
-        "y": 0,
-        "left": 1668.75,
-        "right": 1804.375,
-        "elite": false
-      },
-      {
-        "x": 1912.1875,
-        "y": 0,
-        "left": 1844.375,
-        "right": 1980,
-        "elite": false
-      },
-      {
-        "x": 2087.8125,
-        "y": 0,
-        "left": 2020,
-        "right": 2155.625,
-        "elite": false
-      },
-      {
-        "x": 2263.4375,
-        "y": 0,
-        "left": 2195.625,
-        "right": 2331.25,
-        "elite": false
-      },
-      {
-        "x": 2439.0625,
-        "y": 0,
-        "left": 2371.25,
-        "right": 2506.875,
-        "elite": false
-      },
-      {
-        "x": 2614.6875,
-        "y": 0,
-        "left": 2546.875,
-        "right": 2682.5,
-        "elite": false
-      },
-      {
-        "x": 2790.3125,
-        "y": 0,
-        "left": 2722.5,
-        "right": 2858.125,
-        "elite": false
-      },
-      {
-        "x": 2965.9375,
-        "y": 0,
-        "left": 2898.125,
-        "right": 3033.75,
-        "elite": false
-      },
-      {
-        "x": 3141.5625,
-        "y": 0,
-        "left": 3073.75,
-        "right": 3209.375,
-        "elite": false
-      },
-      {
-        "x": 3317.1875,
-        "y": 0,
-        "left": 3249.375,
-        "right": 3385,
-        "elite": false
-      },
-      {
-        "x": 367.6666666666667,
-        "y": -156,
-        "left": 307,
-        "right": 428.33333333333337,
-        "elite": false
-      },
-      {
-        "x": 529,
-        "y": -156,
-        "left": 468.3333333333333,
-        "right": 589.6666666666666,
-        "elite": false
-      },
-      {
-        "x": 690.3333333333334,
-        "y": -156,
-        "left": 629.6666666666667,
-        "right": 751,
-        "elite": false
-      },
-      {
-        "x": 851.6666666666667,
-        "y": -156,
-        "left": 791.0000000000001,
-        "right": 912.3333333333334,
-        "elite": false
-      },
-      {
-        "x": 1013,
-        "y": -156,
-        "left": 952.3333333333334,
-        "right": 1073.6666666666667,
-        "elite": false
-      },
-      {
-        "x": 1174.3333333333335,
-        "y": -156,
-        "left": 1113.6666666666667,
-        "right": 1235.0000000000002,
-        "elite": false
-      },
-      {
-        "x": 1628,
-        "y": -156,
-        "left": 1565,
-        "right": 1691,
-        "elite": false
-      },
-      {
-        "x": 1794,
-        "y": -156,
-        "left": 1731,
-        "right": 1857,
-        "elite": false
-      },
-      {
-        "x": 1960,
-        "y": -156,
-        "left": 1897,
-        "right": 2023,
-        "elite": false
-      },
-      {
-        "x": 2126,
-        "y": -156,
-        "left": 2063,
-        "right": 2189,
-        "elite": false
-      },
-      {
-        "x": 2292,
-        "y": -156,
-        "left": 2229,
-        "right": 2355,
-        "elite": false
-      },
-      {
-        "x": 2750.8333333333335,
-        "y": -156,
-        "left": 2685,
-        "right": 2816.666666666667,
-        "elite": false
-      },
-      {
-        "x": 2922.5,
-        "y": -156,
-        "left": 2856.6666666666665,
-        "right": 2988.3333333333335,
-        "elite": false
-      },
-      {
-        "x": 3094.1666666666665,
-        "y": -156,
-        "left": 3028.333333333333,
-        "right": 3160,
-        "elite": false
-      },
-      {
-        "x": 3265.833333333333,
-        "y": -156,
-        "left": 3199.9999999999995,
-        "right": 3331.6666666666665,
-        "elite": false
-      },
-      {
-        "x": 3437.5,
-        "y": -156,
-        "left": 3371.6666666666665,
-        "right": 3503.3333333333335,
-        "elite": false
-      },
-      {
-        "x": 3609.1666666666665,
-        "y": -156,
-        "left": 3543.333333333333,
-        "right": 3675,
-        "elite": false
-      },
-      {
-        "x": 784.375,
-        "y": -312,
-        "left": 725,
-        "right": 843.75,
-        "elite": false
-      },
-      {
-        "x": 943.125,
-        "y": -312,
-        "left": 883.75,
-        "right": 1002.5,
-        "elite": false
-      },
-      {
-        "x": 1101.875,
-        "y": -312,
-        "left": 1042.5,
-        "right": 1161.25,
-        "elite": false
-      },
-      {
-        "x": 1260.625,
-        "y": -312,
-        "left": 1201.25,
-        "right": 1320,
-        "elite": false
-      },
-      {
-        "x": 1419.375,
-        "y": -312,
-        "left": 1360,
-        "right": 1478.75,
-        "elite": false
-      },
-      {
-        "x": 1578.125,
-        "y": -312,
-        "left": 1518.75,
-        "right": 1637.5,
-        "elite": false
-      },
-      {
-        "x": 1736.875,
-        "y": -312,
-        "left": 1677.5,
-        "right": 1796.25,
-        "elite": false
-      },
-      {
-        "x": 1895.625,
-        "y": -312,
-        "left": 1836.25,
-        "right": 1955,
-        "elite": false
-      },
-      {
-        "x": 2464.375,
-        "y": -312,
-        "left": 2405,
-        "right": 2523.75,
-        "elite": false
-      },
-      {
-        "x": 2623.125,
-        "y": -312,
-        "left": 2563.75,
-        "right": 2682.5,
-        "elite": false
-      },
-      {
-        "x": 2781.875,
-        "y": -312,
-        "left": 2722.5,
-        "right": 2841.25,
-        "elite": false
-      },
-      {
-        "x": 2940.625,
-        "y": -312,
-        "left": 2881.25,
-        "right": 3000,
-        "elite": false
-      },
-      {
-        "x": 3099.375,
-        "y": -312,
-        "left": 3040,
-        "right": 3158.75,
-        "elite": false
-      },
-      {
-        "x": 3258.125,
-        "y": -312,
-        "left": 3198.75,
-        "right": 3317.5,
-        "elite": false
-      },
-      {
-        "x": 3416.875,
-        "y": -312,
-        "left": 3357.5,
-        "right": 3476.25,
-        "elite": false
-      },
-      {
-        "x": 3575.625,
-        "y": -312,
-        "left": 3516.25,
-        "right": 3635,
-        "elite": false
-      },
-      {
-        "x": 1164,
-        "y": -468,
-        "left": 1107,
-        "right": 1221,
-        "elite": false
-      },
-      {
-        "x": 1318,
-        "y": -468,
-        "left": 1261,
-        "right": 1375,
-        "elite": false
-      },
-      {
-        "x": 1472,
-        "y": -468,
-        "left": 1415,
-        "right": 1529,
-        "elite": false
-      },
-      {
-        "x": 1626,
-        "y": -468,
-        "left": 1569,
-        "right": 1683,
-        "elite": false
-      },
-      {
-        "x": 1780,
-        "y": -468,
-        "left": 1723,
-        "right": 1837,
-        "elite": false
-      },
-      {
-        "x": 1934,
-        "y": -468,
-        "left": 1877,
-        "right": 1991,
-        "elite": false
-      },
-      {
-        "x": 2088,
-        "y": -468,
-        "left": 2031,
-        "right": 2145,
-        "elite": true
-      },
-      {
-        "x": 2242,
-        "y": -468,
-        "left": 2185,
-        "right": 2299,
-        "elite": false
-      },
-      {
-        "x": 2396,
-        "y": -468,
-        "left": 2339,
-        "right": 2453,
-        "elite": false
-      },
-      {
-        "x": 2550,
-        "y": -468,
-        "left": 2493,
-        "right": 2607,
-        "elite": false
-      },
-      {
-        "x": 2704,
-        "y": -468,
-        "left": 2647,
-        "right": 2761,
-        "elite": false
-      },
-      {
-        "x": 2858,
-        "y": -468,
-        "left": 2801,
-        "right": 2915,
-        "elite": true
-      }
-    ]
-  },
-  "3": {
-    "zone": "ffe6946721961f497599a2311cd794192664aefe7ed2013c55ec182ff15047d0",
-    "terrain": "a75204beda708461ba0bbba47c844baf51e657bf3a39f85b040a5b93d7c9fe51",
-    "spawns": [
-      {
-        "x": 703.0769230769231,
-        "y": 0,
-        "left": 615,
-        "right": 791.1538461538462,
-        "elite": false
-      },
-      {
-        "x": 919.2307692307693,
-        "y": 0,
-        "left": 831.1538461538462,
-        "right": 1007.3076923076924,
-        "elite": false
-      },
-      {
-        "x": 1135.3846153846152,
-        "y": 0,
-        "left": 1047.3076923076922,
-        "right": 1223.4615384615383,
-        "elite": false
-      },
-      {
-        "x": 1351.5384615384614,
-        "y": 0,
-        "left": 1263.4615384615383,
-        "right": 1439.6153846153845,
-        "elite": false
-      },
-      {
-        "x": 1567.6923076923076,
-        "y": 0,
-        "left": 1479.6153846153845,
-        "right": 1655.7692307692307,
-        "elite": false
-      },
-      {
-        "x": 1783.8461538461538,
-        "y": 0,
-        "left": 1695.7692307692307,
-        "right": 1871.923076923077,
-        "elite": false
-      },
-      {
-        "x": 2000,
-        "y": 0,
-        "left": 1911.923076923077,
-        "right": 2088.076923076923,
-        "elite": false
-      },
-      {
-        "x": 2216.153846153846,
-        "y": 0,
-        "left": 2128.0769230769233,
-        "right": 2304.230769230769,
-        "elite": false
-      },
-      {
-        "x": 2432.3076923076924,
-        "y": 0,
-        "left": 2344.2307692307695,
-        "right": 2520.3846153846152,
-        "elite": false
-      },
-      {
-        "x": 2648.4615384615386,
-        "y": 0,
-        "left": 2560.3846153846157,
-        "right": 2736.5384615384614,
-        "elite": false
-      },
-      {
-        "x": 2864.6153846153848,
-        "y": 0,
-        "left": 2776.538461538462,
-        "right": 2952.6923076923076,
-        "elite": false
-      },
-      {
-        "x": 3080.769230769231,
-        "y": 0,
-        "left": 2992.692307692308,
-        "right": 3168.846153846154,
-        "elite": false
-      },
-      {
-        "x": 3296.923076923077,
-        "y": 0,
-        "left": 3208.8461538461543,
-        "right": 3385,
-        "elite": false
-      },
-      {
-        "x": 473.4,
-        "y": -156,
-        "left": 387,
-        "right": 559.8,
-        "elite": false
-      },
-      {
-        "x": 686.2,
-        "y": -156,
-        "left": 599.8000000000001,
-        "right": 772.6,
-        "elite": false
-      },
-      {
-        "x": 899,
-        "y": -156,
-        "left": 812.6,
-        "right": 985.4,
-        "elite": false
-      },
-      {
-        "x": 1111.8000000000002,
-        "y": -156,
-        "left": 1025.4,
-        "right": 1198.2000000000003,
-        "elite": false
-      },
-      {
-        "x": 1324.6,
-        "y": -156,
-        "left": 1238.1999999999998,
-        "right": 1411,
-        "elite": false
-      },
-      {
-        "x": 1537.4,
-        "y": -156,
-        "left": 1451,
-        "right": 1623.8000000000002,
-        "elite": false
-      },
-      {
-        "x": 1750.2,
-        "y": -156,
-        "left": 1663.8,
-        "right": 1836.6000000000001,
-        "elite": false
-      },
-      {
-        "x": 1963,
-        "y": -156,
-        "left": 1876.6,
-        "right": 2049.4,
-        "elite": false
-      },
-      {
-        "x": 2175.8,
-        "y": -156,
-        "left": 2089.4,
-        "right": 2262.2000000000003,
-        "elite": false
-      },
-      {
-        "x": 2388.6000000000004,
-        "y": -156,
-        "left": 2302.2000000000003,
-        "right": 2475.0000000000005,
-        "elite": false
-      },
-      {
-        "x": 2963.75,
-        "y": -156,
-        "left": 2885,
-        "right": 3042.5,
-        "elite": false
-      },
-      {
-        "x": 3161.25,
-        "y": -156,
-        "left": 3082.5,
-        "right": 3240,
-        "elite": false
-      },
-      {
-        "x": 3358.75,
-        "y": -156,
-        "left": 3280,
-        "right": 3437.5,
-        "elite": false
-      },
-      {
-        "x": 3556.25,
-        "y": -156,
-        "left": 3477.5,
-        "right": 3635,
-        "elite": false
-      },
-      {
-        "x": 816,
-        "y": -312,
-        "left": 725,
-        "right": 907,
-        "elite": false
-      },
-      {
-        "x": 1038,
-        "y": -312,
-        "left": 947,
-        "right": 1129,
-        "elite": false
-      },
-      {
-        "x": 1260,
-        "y": -312,
-        "left": 1169,
-        "right": 1351,
-        "elite": false
-      },
-      {
-        "x": 1482,
-        "y": -312,
-        "left": 1391,
-        "right": 1573,
-        "elite": false
-      },
-      {
-        "x": 1704,
-        "y": -312,
-        "left": 1613,
-        "right": 1795,
-        "elite": false
-      },
-      {
-        "x": 2209.375,
-        "y": -312,
-        "left": 2125,
-        "right": 2293.75,
-        "elite": false
-      },
-      {
-        "x": 2418.125,
-        "y": -312,
-        "left": 2333.75,
-        "right": 2502.5,
-        "elite": false
-      },
-      {
-        "x": 2626.875,
-        "y": -312,
-        "left": 2542.5,
-        "right": 2711.25,
-        "elite": false
-      },
-      {
-        "x": 2835.625,
-        "y": -312,
-        "left": 2751.25,
-        "right": 2920,
-        "elite": false
-      },
-      {
-        "x": 3044.375,
-        "y": -312,
-        "left": 2960,
-        "right": 3128.75,
-        "elite": false
-      },
-      {
-        "x": 3253.125,
-        "y": -312,
-        "left": 3168.75,
-        "right": 3337.5,
-        "elite": false
-      },
-      {
-        "x": 3461.875,
-        "y": -312,
-        "left": 3377.5,
-        "right": 3546.25,
-        "elite": false
-      },
-      {
-        "x": 3670.625,
-        "y": -312,
-        "left": 3586.25,
-        "right": 3755,
-        "elite": false
-      },
-      {
-        "x": 324.44444444444446,
-        "y": -468,
-        "left": 245,
-        "right": 403.8888888888889,
-        "elite": false
-      },
-      {
-        "x": 523.3333333333333,
-        "y": -468,
-        "left": 443.8888888888888,
-        "right": 602.7777777777777,
-        "elite": false
-      },
-      {
-        "x": 722.2222222222222,
-        "y": -468,
-        "left": 642.7777777777777,
-        "right": 801.6666666666666,
-        "elite": false
-      },
-      {
-        "x": 921.1111111111111,
-        "y": -468,
-        "left": 841.6666666666666,
-        "right": 1000.5555555555555,
-        "elite": false
-      },
-      {
-        "x": 1120,
-        "y": -468,
-        "left": 1040.5555555555557,
-        "right": 1199.4444444444443,
-        "elite": false
-      },
-      {
-        "x": 1318.888888888889,
-        "y": -468,
-        "left": 1239.4444444444446,
-        "right": 1398.3333333333333,
-        "elite": false
-      },
-      {
-        "x": 1517.7777777777778,
-        "y": -468,
-        "left": 1438.3333333333335,
-        "right": 1597.2222222222222,
-        "elite": false
-      },
-      {
-        "x": 1716.6666666666667,
-        "y": -468,
-        "left": 1637.2222222222224,
-        "right": 1796.111111111111,
-        "elite": false
-      },
-      {
-        "x": 1915.5555555555554,
-        "y": -468,
-        "left": 1836.111111111111,
-        "right": 1994.9999999999998,
-        "elite": false
-      },
-      {
-        "x": 2695,
-        "y": -468,
-        "left": 2587,
-        "right": 2803,
-        "elite": false
-      },
-      {
-        "x": 2951,
-        "y": -468,
-        "left": 2843,
-        "right": 3059,
-        "elite": false
-      },
-      {
-        "x": 3207,
-        "y": -468,
-        "left": 3099,
-        "right": 3315,
-        "elite": true
-      }
-    ]
-  },
-  "4": {
-    "zone": "f37135c0b8c0dfd321965329ccb523ee76906d5630ed0b1ed4a29d386218fb0e",
-    "terrain": "17a267840936f88aa45474caf96099d96dd07eef2267466b04b37812ba6e7e8f",
-    "spawns": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-  },
-  "5": {
-    "zone": "62d209bba18f44bc0f4593b4f70d014a0314f5b8e9832e37467351ddc4c6ebc8",
-    "terrain": "17a267840936f88aa45474caf96099d96dd07eef2267466b04b37812ba6e7e8f",
-    "spawns": "48a9c5f99b793c1eb2a0e811feec7675b71eadca08687aaeb701cb30519a4849"
-  },
-  "6": {
-    "zone": "a104e51c05bd3f6f7c537cc27cfc373459396b1462415d00fac26a37652f4aae",
-    "terrain": "7339f1b012a6c26f17fa104e06f7d77aeaddca43a78cdb94e7407bacd98636df",
-    "spawns": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-  },
-  "7": {
-    "zone": "d39fc90ece0f0cddf6abe8a5058bd4c0ee295071419dd7617e8da0c0dde70b50",
-    "terrain": "abd6ffa7bc46b37118bf11982b874e007db2cc6dd0e02f07bb72f845f7071cbd",
-    "spawns": "7e472d37a039f2455500f40eacae3113ca14516125b5e46196e02b6dd9bb4b0a"
-  },
-  "8": {
-    "zone": "df995afe0cf5bdc59362ec1e67e30adcdac2ef1ada463875400633b7311bdb3f",
-    "terrain": "802740cb018d612cf8a9d039c1c0dd048b5ee43f072294fa2c075c1a5efabb1e",
-    "spawns": [
-      {
-        "x": 657.8125,
-        "y": 0,
-        "left": 615,
-        "right": 700.625,
-        "elite": false
-      },
-      {
-        "x": 783.4375,
-        "y": 0,
-        "left": 740.625,
-        "right": 826.25,
-        "elite": false
-      },
-      {
-        "x": 909.0625,
-        "y": 0,
-        "left": 866.25,
-        "right": 951.875,
-        "elite": false
-      },
-      {
-        "x": 1034.6875,
-        "y": 0,
-        "left": 991.875,
-        "right": 1077.5,
-        "elite": false
-      },
-      {
-        "x": 1160.3125,
-        "y": 0,
-        "left": 1117.5,
-        "right": 1203.125,
-        "elite": false
-      },
-      {
-        "x": 1285.9375,
-        "y": 0,
-        "left": 1243.125,
-        "right": 1328.75,
-        "elite": false
-      },
-      {
-        "x": 1411.5625,
-        "y": 0,
-        "left": 1368.75,
-        "right": 1454.375,
-        "elite": false
-      },
-      {
-        "x": 1537.1875,
-        "y": 0,
-        "left": 1494.375,
-        "right": 1580,
-        "elite": false
-      },
-      {
-        "x": 1662.8125,
-        "y": 0,
-        "left": 1620,
-        "right": 1705.625,
-        "elite": false
-      },
-      {
-        "x": 1788.4375,
-        "y": 0,
-        "left": 1745.625,
-        "right": 1831.25,
-        "elite": false
-      },
-      {
-        "x": 1914.0625,
-        "y": 0,
-        "left": 1871.25,
-        "right": 1956.875,
-        "elite": false
-      },
-      {
-        "x": 2039.6875,
-        "y": 0,
-        "left": 1996.875,
-        "right": 2082.5,
-        "elite": false
-      },
-      {
-        "x": 2165.3125,
-        "y": 0,
-        "left": 2122.5,
-        "right": 2208.125,
-        "elite": false
-      },
-      {
-        "x": 2290.9375,
-        "y": 0,
-        "left": 2248.125,
-        "right": 2333.75,
-        "elite": false
-      },
-      {
-        "x": 2416.5625,
-        "y": 0,
-        "left": 2373.75,
-        "right": 2459.375,
-        "elite": false
-      },
-      {
-        "x": 2542.1875,
-        "y": 0,
-        "left": 2499.375,
-        "right": 2585,
-        "elite": false
-      },
-      {
-        "x": 583,
-        "y": -156,
-        "left": 461,
-        "right": 705,
-        "elite": false
-      },
-      {
-        "x": 1031,
-        "y": -156,
-        "left": 909,
-        "right": 1153,
-        "elite": false
-      },
-      {
-        "x": 1744.6666666666667,
-        "y": -156,
-        "left": 1622.6666666666667,
-        "right": 1866.6666666666667,
-        "elite": false
-      },
-      {
-        "x": 2176,
-        "y": -156,
-        "left": 2054,
-        "right": 2298,
-        "elite": false
-      },
-      {
-        "x": 2607.333333333333,
-        "y": -156,
-        "left": 2485.333333333333,
-        "right": 2729.333333333333,
-        "elite": false
-      },
-      {
-        "x": 764.5,
-        "y": -312,
-        "left": 642.5,
-        "right": 886.5,
-        "elite": false
-      },
-      {
-        "x": 1219.5,
-        "y": -312,
-        "left": 1097.5,
-        "right": 1341.5,
-        "elite": false
-      },
-      {
-        "x": 1916.5,
-        "y": -312,
-        "left": 1794.5,
-        "right": 2038.5,
-        "elite": false
-      },
-      {
-        "x": 2371.5,
-        "y": -312,
-        "left": 2249.5,
-        "right": 2493.5,
-        "elite": false
-      },
-      {
-        "x": 736.6666666666666,
-        "y": -468,
-        "left": 614.6666666666666,
-        "right": 858.6666666666666,
-        "elite": false
-      },
-      {
-        "x": 1072,
-        "y": -468,
-        "left": 950,
-        "right": 1194,
-        "elite": false
-      },
-      {
-        "x": 1407.3333333333333,
-        "y": -468,
-        "left": 1285.3333333333333,
-        "right": 1529.3333333333333,
-        "elite": false
-      },
-      {
-        "x": 2207,
-        "y": -468,
-        "left": 2085,
-        "right": 2329,
-        "elite": true
-      },
-      {
-        "x": 2639,
-        "y": -468,
-        "left": 2517,
-        "right": 2761,
-        "elite": true
-      }
-    ]
-  },
-  "9": {
-    "zone": "39d757cfd301f56cfbb11d2716fb7a4dc4546282b745e0b0a520eb811a18edf9",
-    "terrain": "87a532350fa381f6278cfffcfbec32b5361afc29f25aebe4230886faf5b379d5",
-    "spawns": "6ebc6099649082503e08f242b887c630f4ba4f4534fb7eaec2c8d27455a6752c"
-  },
-  "10": {
-    "zone": "dff7538cc322e961488c81beacb888cd325f6b503905432e3453861ed4415cb5",
-    "terrain": "86cad5734309cf8ce8c4413f4eff51b2d76639e0c003fa3b9d3a64a019302ef8",
-    "spawns": "90dd35cad2b49423926605955007a2ad24081ec1eb17d37b6ff6ea9712fcb65e"
-  },
-  "11": {
-    "zone": "40ddc59a327692a3b6819ab5667ffbb5b6629b258088072587e9e3cff7a5a85b",
-    "terrain": "e34a9de67a0337e7ceafe32d0e1bdea311027ab97354fe2c125772551f2f1d11",
-    "spawns": "48a9c5f99b793c1eb2a0e811feec7675b71eadca08687aaeb701cb30519a4849"
-  },
-  "12": {
-    "zone": "ae60d2702a511079e72ea8a8153915fb5944edcee4c49380a4294a727c4b1d6e",
-    "terrain": "7daade7afca4ee5bf069b94f08a7b3dc805fd959a99075e38608c2f2c9e27e66",
-    "spawns": "8d03fdf90362d01cfa72a66ae1aea63864350b1964281d2493163dd19ff460af"
-  },
-  "13": {
-    "zone": "d92a8aff0942ae34f4131ccce1feb59b14e43c55a71ffe0b205870a3c9224d6c",
-    "terrain": "a881d87da085e1bc540914044b3dd1343365916de05600a92f4bd4bdd8c54e3e",
-    "spawns": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-  },
-  "14": {
-    "zone": "0923a5a1e2f9cb507826848edbe3d78d243d62ec3c89182925490317d63f7cbc",
-    "terrain": "b95849327b154d077b9f25aa003fae6ae8a0ea52341d57b93ed5a002c6bb3093",
-    "spawns": "f969a87a5822d3447bdfdb86ac5ee774f3129e951419c66e9e8f075e5c75de17"
-  },
-  "15": {
-    "zone": "72bceb40fc5f71b08090f4657068df5bc12a97a497bdfbc9936a8f0ea15ecb20",
-    "terrain": "475b276a0c75e94c0c937631a03aae6e4ca8c9461377894e4089f4c340519beb",
-    "spawns": "cb2cda6f2a4556820aaf57389faee5ea871bce5cbc8a9e81784a4f11036541b7"
-  },
-  "16": {
-    "zone": "953a07bca4ccd47f38b848dd28df88ff4c2c6892ef6e20fedb8256cabc7a69f1",
-    "terrain": "3f09670ac09e43f8913e5ed3fc16a61259099b7f58d8568182be5e40273ebbba",
-    "spawns": "a3cbe136b9a177ff38af339473b2b0b9f11e06690e2378fa125b26795b283a20"
-  },
-  "17": {
-    "zone": "a60e00cda95a45c02fc9180bb18f6a0b1ea6a174dbc79b74b28cb81d9f405f74",
-    "terrain": "603db57397436557613983ce27f7c9679baeaa5a085dd07a88ad0577c5fcf4aa",
-    "spawns": "7812617f18dd1e53374170315a3fdd509e3df8786768ca8d7828c64d543593f6"
-  },
-  "19": {
-    "zone": "7f055f19eeedfc865c1f42053318ddfb2f6be8c8b8a322fdfa2aea2755201bd0",
-    "terrain": "d17b799e27fdeafe6252a54cb123a904a7652f06a79b63ae808c0614da5a9e8d",
-    "spawns": "c191e4f6221b21be3cb4b9c6fea16825461066205c320c1bba49f2c2ffbe3a59"
-  },
-  "20": {
-    "zone": "27acafcb86de7d7fc51695c2a8d99ea6e113562988fe0dc30e22439874be6570",
-    "terrain": "21209a1fa6fba410981b4b033df55462b0111f47a650fea5e313185749ddb44c",
-    "spawns": "965e979665a4605c04bd5222af0d673927fc7bc93044b9854ab26b6638ae7de1"
-  },
-  "21": {
-    "zone": "5eb7742c0fd48b413e21ca74696af75ec33c2232efa269e9a819c8c5220c8da8",
-    "terrain": "5f0cab82628194d5ace06de5b4f6728517213f7fa30962ee9ab22b42b7e3de84",
-    "spawns": "07d79e261d7564d70e246e0836393f59ca1dd3d77536f2ed4abab77dc28ff158"
-  },
-  "23": {
-    "zone": "c5263a1cb8b8255f04e9cb9ac907124616c59c77bf08a4d99c622b5705fcdd12",
-    "terrain": "5942520907ec95c01f7fcf26bfb100bac16cc8ce1e0e9b06f86dcacf9a9ffa0e",
-    "spawns": "9ab5e0c19a5ffbde5e44a113ee4eb2810320aa745aeaa49a6b46ee2cd53b98af"
-  },
-  "24": {
-    "zone": "900539c187c24c4ed3cb7d4cffc4319b4bc68e4538ba5878235a555d1f74ea46",
-    "terrain": "3b0616e59edc60f925dad977d4e4bdf8305a3c0c95451e8ceff31fb7a94083dd",
-    "spawns": "f52bbbcef2079c67b3f4dce64b9ad4c30b6ec9eef2253d9a7f4669de022630d5"
-  },
-  "25": {
-    "zone": "9e62705140cdef9fc83b36d2faaa299aa73538b7bd637b66c1e5d34ffe069217",
-    "terrain": "32b0a05485537c93cdbffce9e270ba2d9ca4bdf5618b5ff80de0cda47b0aff14",
-    "spawns": "dbd790cd5ac14ca25385749fa09477b0f7e53fc7c751799a7b53e9ac103b891b"
-  },
-  "26": {
-    "zone": "d152f3eeecb106d330790c584af9f8b2b83a46771fb46cb3fb1142d0b72a6347",
-    "terrain": "745dfe09f8ba5b12c32b235c8c9f7e9a4e88b45ccb00161abf99d7780e9ac244",
-    "spawns": "84125f2c5e474037849412f59a15b7fec8a861255a2c9c21b0d1d28841cb75c4"
-  },
-  "27": {
-    "zone": "12b93f995edeee826800fa7b903b3fcdbaa0cb6b452a4e90df1510e1f7304126",
-    "terrain": "4fdc7b6fb80f8c5f0a8d4a5e814b67b04dc7fef63dce9a805958dfa85d645ade",
-    "spawns": "8766f545371a3e59d989708712a1bdc1523fce93c124a2048565e63acda203c7"
-  },
-  "28": {
-    "zone": "bfaa2aaaeb21602af441f694e362eb7784770dec331940cc392af5e9a1277d15",
-    "terrain": "478c4c3ba504430b25ba1f3bdfb38690f9b0bad40706d7551290524b262bfa9f",
-    "spawns": "8a20b409aa0ee14426d1e33eb6b286b4b78c27ce5db1a94c1fbe2e89b06a5c2d"
-  },
-  "29": {
-    "zone": "cb587a8be5764597db947f961cd86957d7d190a35bdf966c38ad16924980dc10",
-    "terrain": "453fec31505e4cf123c97b5c63f8b49c09b9f6845218f46a00839deba9958320",
-    "spawns": "4bee587eec9d90ad494a7c02cf4916325282ac0b4f3cf58762b46973ea72c142"
-  },
-  "31": {
-    "zone": "b991c8d21cc5322ae8a6455cca7fdc177a98753ae0180616ecc1f93bab843951",
-    "terrain": "70ee0407e4593cc69dc01243c7d475c61b48dcb7a7a79e35d7f106f6d3403b60",
-    "spawns": "828375ee8c358e6b142c923a5d12dd2f6ec42db137e723c725f504a9210204fa"
-  },
-  "32": {
-    "zone": "33864a8d5ecd0afa2f688ed84814d30990e972dbc7c3c3b606a3ee6c221f6f41",
-    "terrain": "5d64aa05c1c86c3ca822fddcf5b37c4b71fbf9fa8b055d1549faf0052aa81009",
-    "spawns": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-  },
-  "33": {
-    "zone": "bea901fd2f7c896ddd0a737d4c2543f581efacde00a3436f8b480f42296fe59c",
-    "terrain": "0e5acd9ec78890f2e7ac87b959448d68fb20046a0ffafd66714da58eadabbbfb",
-    "spawns": "5ef211a88eb2a272705533dbaa722b02cabdfd8dfee1939955b941cf256031b3"
-  },
-  "34": {
-    "zone": "5d50b2073e09f71169edcb1b69e129adf90c7b737659bd840ab8ced01bd52389",
-    "terrain": "79355e6bdc99f86cc3dbf4cadbecbd1682ea6c362edf5e7a1f2b5841b33ce44b",
-    "spawns": "2dc70d79bfd3166d892d3a8dd0de56efd10c2c615bf7ed0d5ce81c4dfc4bfb1b"
-  },
-  "35": {
-    "zone": "f3c1354893c83f00efe3e6e5c41fdc8f71952911bf97afa015deb814c32c305e",
-    "terrain": "160d95dc6d78a54256800881ba0a452b910e88c6387f94619ca9a2a16aeb4873",
-    "spawns": "bc6edc667f9e7c41c9a4b0e1bf9e0633e4ef5a90f9c1ef73af2b04708382c85b"
-  },
-  "36": {
-    "zone": "319b02aa0e1d6c64afc13572849ceeac7fb38ba33c580efa15bfedf306e6ea18",
-    "terrain": "a287846ab47191eef0031861c71a29adcfc002f5299dfabd13cbd155d462a1d5",
-    "spawns": "62ccb90cf8f5a08354dd31ef932a166638e96ba66c76a32a72b81b9ec04e2d98"
-  },
-  "37": {
-    "zone": "b3fe2d37fc3bcbff02ed73e46326853e807c28eb3feacaf5eed2cc9dd4579ddd",
-    "terrain": "b28bdb976295fa57f2e96aa2c75061df3ca1eb0b424d6f0c3ee1723692cbdbb1",
-    "spawns": "dfc2701740261969af8c1ca53909c6d90327b5ee4015b684da7553deb73ad0f1"
-  },
-  "38": {
-    "zone": "f6825428245be9510e2ea925c248a5f4fbc4fd92af2a85cbc4ae8f2816482116",
-    "terrain": "c6e057aaab02cfe7b4463e56fca4e940ca7a549dbd612cb13e9e1e6068cae576",
-    "spawns": "4ad8e58fdf4a948b2a0076edc42c0274b1b3ad47eecc97328bce3c5236996623"
-  },
-  "39": {
-    "zone": "23c682ddfbbbb9ce469c7203e5ad315e32938681db3fcb1594a9a669b8ab6454",
-    "terrain": "3e9705fe3f73fe58ef04cfd8046bb575944228cceb4312a765538fd13ab74037",
-    "spawns": "d8ee6d0067dc1d07d32a08605b95664e19ebaaddf0b216d06e260046d40f5626"
-  },
-  "40": {
-    "zone": "6bf9718739248be02e0c18947a7d5fa84036f0fe2a99bf9b0757d4943dc2570b",
-    "terrain": "62d9d9b465155aab1ded2e02f0e49a75866df854c079dfcaca63f0910b283bae",
-    "spawns": "6ac63733525007f852183f2be2b5db8a198484bd985db8243f9ccba4ba4583b0"
-  },
-  "41": {
-    "zone": "a15bd1b88e23464b95a22418e400b372ec4a434fdcad00d50fa0995c23abaaef",
-    "terrain": "c899ce75f257dd91310817a19a04160eea94921f7ac2fa48b54039055c97485d",
-    "spawns": "f9c6019471e337952c2d4bccf96604e526975aaffa8bf11e45c05ad55d030160"
-  },
-  "42": {
-    "zone": "62bb885268481e406ca50ac39804a2e3ff2d9a944f563041d3e4145f0def4091",
-    "terrain": "3f09670ac09e43f8913e5ed3fc16a61259099b7f58d8568182be5e40273ebbba",
-    "spawns": "f1400cc10c0084a559e49de9674b51ce0a710fb32b47cc4e9426745a34ad7c98"
-  },
-  "45": {
-    "zone": "e32aa7f2e044345d9b43b3ad85f3b777ce8e642f1d4de9e0a3a98be9b956f719",
-    "terrain": "7b68f3d3f27ec5ca839a504128b125dcad5a9140583a257f67e24547f7e06164",
-    "spawns": "a958d7dad4f5ed4cac1f9533eda16d414f5446a2c4f09b1aa16c35f11f09a797"
-  },
-  "46": {
-    "zone": "558b438703ed91a665e3950701922b8211179aaa280acc0ef49698f8db033470",
-    "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
-    "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
-  },
-  "47": {
-    "zone": "e831622e83f16e4869c5880a569785f14b0b9692efb9350dffb6522f2b0d5ec1",
-    "terrain": "6f80dde56796dfe158ca12dfb0ea82b44697584e197aa99f5ade35b5111a7c8f",
-    "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
-  },
-  "48": {
-    "zone": "207a97e2066898b0380b252e4a5987be77e78c4dc677c11562c16f7e7b54b4c9",
-    "terrain": "6f80dde56796dfe158ca12dfb0ea82b44697584e197aa99f5ade35b5111a7c8f",
-    "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
-  },
-  "49": {
-    "zone": "fc77b380a3decbb02b4e1e6a6835b2ab7db0c6f8227adc60a4a9e94126b14c22",
-    "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
-    "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
-  },
-  "50": {
-    "zone": "6d5371265c6ce45b466a019b04baf36920c4bf8bcbf34cf1c6e2c25a720a4470",
-    "terrain": "10323c5ce4a133595ad92339169031d152fcc6da58f333e244c6fec6a1ee834b",
-    "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
-  },
-  "51": {
-    "zone": "07f9b38f3295a0c6fc6a388bb2271bb5c114d0015c2736d3183efc0f8f63b55c",
-    "terrain": "c1ca77bec18af07ea86be0744e3450158d3a3068d9275c28315b55c73f733c34",
-    "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
-  },
-  "52": {
-    "zone": "d33214767a7b025fecd437f787f81f0671872fd85a645868039a06e37232b0a3",
-    "terrain": "10323c5ce4a133595ad92339169031d152fcc6da58f333e244c6fec6a1ee834b",
-    "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
-  },
-  "53": {
-    "zone": "4ff3f8d62f17cfb7bb4116f778a7e6a5f7257091bfdea62042413c54b4612874",
-    "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
-    "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
-  },
-  "54": {
-    "zone": "483d5e8f4a266a7619c8ca20b44c074bdb85c84db37b62bf729927a50e30c3f8",
-    "terrain": "c1ca77bec18af07ea86be0744e3450158d3a3068d9275c28315b55c73f733c34",
-    "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
-  },
-  "55": {
-    "zone": "9316072aee9cfce4d2f3cea85d22a8f1a984b36c813f175277f2fc7f8232c05e",
-    "terrain": "6f80dde56796dfe158ca12dfb0ea82b44697584e197aa99f5ade35b5111a7c8f",
-    "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
-  },
-  "56": {
-    "zone": "ebe41761f1cc715a2f2b3b4f1d6fc631fd16ff4ba739929954fc6b0cd031556c",
-    "terrain": "6f80dde56796dfe158ca12dfb0ea82b44697584e197aa99f5ade35b5111a7c8f",
-    "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
-  },
-  "57": {
-    "zone": "9f5b9efd9df579ff8c3222f9b32d68754f82096e681b4c9367da53e05c95acef",
-    "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
-    "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
-  },
-  "58": {
-    "zone": "83cd903a9351688350d34ca3f95a8a3eae25686173ab445230e05446b834faa7",
-    "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
-    "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
-  },
-  "59": {
-    "zone": "425ea9df3e4692e896ad4348fd17259f2de21cbbb2719bd7aab92358d1c6a4ea",
-    "terrain": "c0a0aa474165ddc49f0c7f107561359599f2366954dd7f3268bfa30536b5952a",
-    "spawns": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-  },
-  "60": {
-    "zone": "bbcd01739cb8ee5881dab840301c241a10d4f206f6c0086cd513c73467455fd8",
-    "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
-    "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
-  },
-  "61": {
-    "zone": "51550f63c3b80f889010d225a7a2b2f1318ff76849daa3aaaf996a056ab3396d",
-    "terrain": "6f80dde56796dfe158ca12dfb0ea82b44697584e197aa99f5ade35b5111a7c8f",
-    "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
-  },
-  "62": {
-    "zone": "1a4602fabbcb6cbfe70c4c20e5d247979c0ececb43ec5023cc38ca52f1b8b439",
-    "terrain": "6f80dde56796dfe158ca12dfb0ea82b44697584e197aa99f5ade35b5111a7c8f",
-    "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
-  },
-  "63": {
-    "zone": "ff3b8a988eae1bc88b91f1ef9cda8817ed7d5a21445a46923cb4a57dca8c6a0d",
-    "terrain": "2706517ff68ab2daa31de6f8babd75c1f04f12c8274e12ccaca7bdf48161c827",
-    "spawns": "6e1fa9b31ce7b7f23fdddf917fe7aaaa56a4cd442dc5c59942ec1dbc3da1a1a6"
-  },
-  "64": {
-    "zone": "882de362d39370f4478f98917ed776387923d3eefbe67170fe0a650ce737a0a0",
-    "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
-    "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
-  },
-  "65": {
-    "zone": "431f7291f12397644b5af36508ecbe6e847a73348b0bf6398bbd88c707d25cfd",
-    "terrain": "c1ca77bec18af07ea86be0744e3450158d3a3068d9275c28315b55c73f733c34",
-    "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
-  },
-  "66": {
-    "zone": "6f96c8b94857c82615d81b7503592fa147f82a4f1d629689baca9e94994d0dd4",
-    "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
-    "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
-  },
-  "67": {
-    "zone": "4deff084b7cc60ac10b7f2468347e169f79d9e310eb5c282fb0081fef55c15c6",
-    "terrain": "10323c5ce4a133595ad92339169031d152fcc6da58f333e244c6fec6a1ee834b",
-    "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
-  },
-  "68": {
-    "zone": "5de35cd633fc2f2350851a6412f339a6de4860cb7e5c5c113e750e3181f6def3",
-    "terrain": "c1ca77bec18af07ea86be0744e3450158d3a3068d9275c28315b55c73f733c34",
-    "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
-  },
-  "69": {
-    "zone": "5227948a4d2ee261d8d417efa078fa7bdbd21385a744cdfd2b3195b13e70fb2b",
-    "terrain": "10323c5ce4a133595ad92339169031d152fcc6da58f333e244c6fec6a1ee834b",
-    "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
-  },
-  "70": {
-    "zone": "7d91939dfb7d56b84f108a83943410d78a6db582b7a816246f3432891e17d730",
-    "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
-    "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
-  },
-  "71": {
-    "zone": "ecb893c176dadb78c9fe7aa44e3943d62afcfc4b959702279085a1d43f3e79a4",
-    "terrain": "c1ca77bec18af07ea86be0744e3450158d3a3068d9275c28315b55c73f733c34",
-    "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
-  },
-  "72": {
-    "zone": "4096a89cd4827e32f024c7f07b59f414e33e1c236791eaf2e742824fa65b04f4",
-    "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
-    "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
-  },
-  "73": {
-    "zone": "37f36aabe1f3ed4d89d26970559be185742a5628b9f81e3cb6ee555540e6afa2",
-    "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
-    "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
-  },
-  "74": {
-    "zone": "924837afefa5b2808f23b1875fcad95233110555bfd68a26ebdfb19ee8bfe480",
-    "terrain": "10323c5ce4a133595ad92339169031d152fcc6da58f333e244c6fec6a1ee834b",
-    "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
-  },
-  "75": {
-    "zone": "bedeb89a435fe4b36b7f330c5e5483984e7d4370a53845d7748927f9715f0723",
-    "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
-    "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
-  },
-  "76": {
-    "zone": "fc05828171b0d7bb2fe595e186d7d0e0210407464d6dc432a4688346db0469c5",
-    "terrain": "c1ca77bec18af07ea86be0744e3450158d3a3068d9275c28315b55c73f733c34",
-    "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
-  }
+ "0": {
+  "zone": "3c6eb03abe2aea2d12ba4a5dd5e8e14794bf20febcb031dffcce3a548a9a5b07",
+  "terrain": "b487b7a5ae65b6e5e533891e129bcaf4f3016d02af23d78ec47e28861a867353",
+  "spawns": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+ },
+ "1": {
+  "zone": "ae5941336be7c52292a530b52f38a960ed84c720300154c4034e4f49fea8b220",
+  "terrain": "002ef3ff5f1148822156bbd482b656a352e93305954e291ff2dc95dc00e9f17c",
+  "spawns": "fff43be3e5b8d585c323aea785ee421ab551a41754260bf8d926a56cf281f076"
+ },
+ "2": {
+  "zone": "40fcac69a1a9dd1faf10006e153987196466d43849a8e67d120b6f0b73eb0448",
+  "terrain": "9e5030208eb57b278b76fd7e0b4d4130fedf0a044581e503016e0de094a78c06",
+  "spawns": [
+   {
+    "x": 682.8125,
+    "y": 0,
+    "left": 615,
+    "right": 750.625,
+    "elite": false
+   },
+   {
+    "x": 858.4375,
+    "y": 0,
+    "left": 790.625,
+    "right": 926.25,
+    "elite": false
+   },
+   {
+    "x": 1034.0625,
+    "y": 0,
+    "left": 966.25,
+    "right": 1101.875,
+    "elite": false
+   },
+   {
+    "x": 1209.6875,
+    "y": 0,
+    "left": 1141.875,
+    "right": 1277.5,
+    "elite": false
+   },
+   {
+    "x": 1385.3125,
+    "y": 0,
+    "left": 1317.5,
+    "right": 1453.125,
+    "elite": false
+   },
+   {
+    "x": 1560.9375,
+    "y": 0,
+    "left": 1493.125,
+    "right": 1628.75,
+    "elite": false
+   },
+   {
+    "x": 1736.5625,
+    "y": 0,
+    "left": 1668.75,
+    "right": 1804.375,
+    "elite": false
+   },
+   {
+    "x": 1912.1875,
+    "y": 0,
+    "left": 1844.375,
+    "right": 1980,
+    "elite": false
+   },
+   {
+    "x": 2087.8125,
+    "y": 0,
+    "left": 2020,
+    "right": 2155.625,
+    "elite": false
+   },
+   {
+    "x": 2263.4375,
+    "y": 0,
+    "left": 2195.625,
+    "right": 2331.25,
+    "elite": false
+   },
+   {
+    "x": 2439.0625,
+    "y": 0,
+    "left": 2371.25,
+    "right": 2506.875,
+    "elite": false
+   },
+   {
+    "x": 2614.6875,
+    "y": 0,
+    "left": 2546.875,
+    "right": 2682.5,
+    "elite": false
+   },
+   {
+    "x": 2790.3125,
+    "y": 0,
+    "left": 2722.5,
+    "right": 2858.125,
+    "elite": false
+   },
+   {
+    "x": 2965.9375,
+    "y": 0,
+    "left": 2898.125,
+    "right": 3033.75,
+    "elite": false
+   },
+   {
+    "x": 3141.5625,
+    "y": 0,
+    "left": 3073.75,
+    "right": 3209.375,
+    "elite": false
+   },
+   {
+    "x": 3317.1875,
+    "y": 0,
+    "left": 3249.375,
+    "right": 3385,
+    "elite": false
+   },
+   {
+    "x": 367.6666666666667,
+    "y": -156,
+    "left": 307,
+    "right": 428.33333333333337,
+    "elite": false
+   },
+   {
+    "x": 529,
+    "y": -156,
+    "left": 468.3333333333333,
+    "right": 589.6666666666666,
+    "elite": false
+   },
+   {
+    "x": 690.3333333333334,
+    "y": -156,
+    "left": 629.6666666666667,
+    "right": 751,
+    "elite": false
+   },
+   {
+    "x": 851.6666666666667,
+    "y": -156,
+    "left": 791.0000000000001,
+    "right": 912.3333333333334,
+    "elite": false
+   },
+   {
+    "x": 1013,
+    "y": -156,
+    "left": 952.3333333333334,
+    "right": 1073.6666666666667,
+    "elite": false
+   },
+   {
+    "x": 1174.3333333333335,
+    "y": -156,
+    "left": 1113.6666666666667,
+    "right": 1235.0000000000002,
+    "elite": false
+   },
+   {
+    "x": 1628,
+    "y": -156,
+    "left": 1565,
+    "right": 1691,
+    "elite": false
+   },
+   {
+    "x": 1794,
+    "y": -156,
+    "left": 1731,
+    "right": 1857,
+    "elite": false
+   },
+   {
+    "x": 1960,
+    "y": -156,
+    "left": 1897,
+    "right": 2023,
+    "elite": false
+   },
+   {
+    "x": 2126,
+    "y": -156,
+    "left": 2063,
+    "right": 2189,
+    "elite": false
+   },
+   {
+    "x": 2292,
+    "y": -156,
+    "left": 2229,
+    "right": 2355,
+    "elite": false
+   },
+   {
+    "x": 2750.8333333333335,
+    "y": -156,
+    "left": 2685,
+    "right": 2816.666666666667,
+    "elite": false
+   },
+   {
+    "x": 2922.5,
+    "y": -156,
+    "left": 2856.6666666666665,
+    "right": 2988.3333333333335,
+    "elite": false
+   },
+   {
+    "x": 3094.1666666666665,
+    "y": -156,
+    "left": 3028.333333333333,
+    "right": 3160,
+    "elite": false
+   },
+   {
+    "x": 3265.833333333333,
+    "y": -156,
+    "left": 3199.9999999999995,
+    "right": 3331.6666666666665,
+    "elite": false
+   },
+   {
+    "x": 3437.5,
+    "y": -156,
+    "left": 3371.6666666666665,
+    "right": 3503.3333333333335,
+    "elite": false
+   },
+   {
+    "x": 3609.1666666666665,
+    "y": -156,
+    "left": 3543.333333333333,
+    "right": 3675,
+    "elite": false
+   },
+   {
+    "x": 784.375,
+    "y": -312,
+    "left": 725,
+    "right": 843.75,
+    "elite": false
+   },
+   {
+    "x": 943.125,
+    "y": -312,
+    "left": 883.75,
+    "right": 1002.5,
+    "elite": false
+   },
+   {
+    "x": 1101.875,
+    "y": -312,
+    "left": 1042.5,
+    "right": 1161.25,
+    "elite": false
+   },
+   {
+    "x": 1260.625,
+    "y": -312,
+    "left": 1201.25,
+    "right": 1320,
+    "elite": false
+   },
+   {
+    "x": 1419.375,
+    "y": -312,
+    "left": 1360,
+    "right": 1478.75,
+    "elite": false
+   },
+   {
+    "x": 1578.125,
+    "y": -312,
+    "left": 1518.75,
+    "right": 1637.5,
+    "elite": false
+   },
+   {
+    "x": 1736.875,
+    "y": -312,
+    "left": 1677.5,
+    "right": 1796.25,
+    "elite": false
+   },
+   {
+    "x": 1895.625,
+    "y": -312,
+    "left": 1836.25,
+    "right": 1955,
+    "elite": false
+   },
+   {
+    "x": 2464.375,
+    "y": -312,
+    "left": 2405,
+    "right": 2523.75,
+    "elite": false
+   },
+   {
+    "x": 2623.125,
+    "y": -312,
+    "left": 2563.75,
+    "right": 2682.5,
+    "elite": false
+   },
+   {
+    "x": 2781.875,
+    "y": -312,
+    "left": 2722.5,
+    "right": 2841.25,
+    "elite": false
+   },
+   {
+    "x": 2940.625,
+    "y": -312,
+    "left": 2881.25,
+    "right": 3000,
+    "elite": false
+   },
+   {
+    "x": 3099.375,
+    "y": -312,
+    "left": 3040,
+    "right": 3158.75,
+    "elite": false
+   },
+   {
+    "x": 3258.125,
+    "y": -312,
+    "left": 3198.75,
+    "right": 3317.5,
+    "elite": false
+   },
+   {
+    "x": 3416.875,
+    "y": -312,
+    "left": 3357.5,
+    "right": 3476.25,
+    "elite": false
+   },
+   {
+    "x": 3575.625,
+    "y": -312,
+    "left": 3516.25,
+    "right": 3635,
+    "elite": false
+   },
+   {
+    "x": 1164,
+    "y": -468,
+    "left": 1107,
+    "right": 1221,
+    "elite": false
+   },
+   {
+    "x": 1318,
+    "y": -468,
+    "left": 1261,
+    "right": 1375,
+    "elite": false
+   },
+   {
+    "x": 1472,
+    "y": -468,
+    "left": 1415,
+    "right": 1529,
+    "elite": false
+   },
+   {
+    "x": 1626,
+    "y": -468,
+    "left": 1569,
+    "right": 1683,
+    "elite": false
+   },
+   {
+    "x": 1780,
+    "y": -468,
+    "left": 1723,
+    "right": 1837,
+    "elite": false
+   },
+   {
+    "x": 1934,
+    "y": -468,
+    "left": 1877,
+    "right": 1991,
+    "elite": false
+   },
+   {
+    "x": 2088,
+    "y": -468,
+    "left": 2031,
+    "right": 2145,
+    "elite": true
+   },
+   {
+    "x": 2242,
+    "y": -468,
+    "left": 2185,
+    "right": 2299,
+    "elite": false
+   },
+   {
+    "x": 2396,
+    "y": -468,
+    "left": 2339,
+    "right": 2453,
+    "elite": false
+   },
+   {
+    "x": 2550,
+    "y": -468,
+    "left": 2493,
+    "right": 2607,
+    "elite": false
+   },
+   {
+    "x": 2704,
+    "y": -468,
+    "left": 2647,
+    "right": 2761,
+    "elite": false
+   },
+   {
+    "x": 2858,
+    "y": -468,
+    "left": 2801,
+    "right": 2915,
+    "elite": true
+   }
+  ]
+ },
+ "3": {
+  "zone": "ffe6946721961f497599a2311cd794192664aefe7ed2013c55ec182ff15047d0",
+  "terrain": "a75204beda708461ba0bbba47c844baf51e657bf3a39f85b040a5b93d7c9fe51",
+  "spawns": [
+   {
+    "x": 703.0769230769231,
+    "y": 0,
+    "left": 615,
+    "right": 791.1538461538462,
+    "elite": false
+   },
+   {
+    "x": 919.2307692307693,
+    "y": 0,
+    "left": 831.1538461538462,
+    "right": 1007.3076923076924,
+    "elite": false
+   },
+   {
+    "x": 1135.3846153846152,
+    "y": 0,
+    "left": 1047.3076923076922,
+    "right": 1223.4615384615383,
+    "elite": false
+   },
+   {
+    "x": 1351.5384615384614,
+    "y": 0,
+    "left": 1263.4615384615383,
+    "right": 1439.6153846153845,
+    "elite": false
+   },
+   {
+    "x": 1567.6923076923076,
+    "y": 0,
+    "left": 1479.6153846153845,
+    "right": 1655.7692307692307,
+    "elite": false
+   },
+   {
+    "x": 1783.8461538461538,
+    "y": 0,
+    "left": 1695.7692307692307,
+    "right": 1871.923076923077,
+    "elite": false
+   },
+   {
+    "x": 2000,
+    "y": 0,
+    "left": 1911.923076923077,
+    "right": 2088.076923076923,
+    "elite": false
+   },
+   {
+    "x": 2216.153846153846,
+    "y": 0,
+    "left": 2128.0769230769233,
+    "right": 2304.230769230769,
+    "elite": false
+   },
+   {
+    "x": 2432.3076923076924,
+    "y": 0,
+    "left": 2344.2307692307695,
+    "right": 2520.3846153846152,
+    "elite": false
+   },
+   {
+    "x": 2648.4615384615386,
+    "y": 0,
+    "left": 2560.3846153846157,
+    "right": 2736.5384615384614,
+    "elite": false
+   },
+   {
+    "x": 2864.6153846153848,
+    "y": 0,
+    "left": 2776.538461538462,
+    "right": 2952.6923076923076,
+    "elite": false
+   },
+   {
+    "x": 3080.769230769231,
+    "y": 0,
+    "left": 2992.692307692308,
+    "right": 3168.846153846154,
+    "elite": false
+   },
+   {
+    "x": 3296.923076923077,
+    "y": 0,
+    "left": 3208.8461538461543,
+    "right": 3385,
+    "elite": false
+   },
+   {
+    "x": 473.4,
+    "y": -156,
+    "left": 387,
+    "right": 559.8,
+    "elite": false
+   },
+   {
+    "x": 686.2,
+    "y": -156,
+    "left": 599.8000000000001,
+    "right": 772.6,
+    "elite": false
+   },
+   {
+    "x": 899,
+    "y": -156,
+    "left": 812.6,
+    "right": 985.4,
+    "elite": false
+   },
+   {
+    "x": 1111.8000000000002,
+    "y": -156,
+    "left": 1025.4,
+    "right": 1198.2000000000003,
+    "elite": false
+   },
+   {
+    "x": 1324.6,
+    "y": -156,
+    "left": 1238.1999999999998,
+    "right": 1411,
+    "elite": false
+   },
+   {
+    "x": 1537.4,
+    "y": -156,
+    "left": 1451,
+    "right": 1623.8000000000002,
+    "elite": false
+   },
+   {
+    "x": 1750.2,
+    "y": -156,
+    "left": 1663.8,
+    "right": 1836.6000000000001,
+    "elite": false
+   },
+   {
+    "x": 1963,
+    "y": -156,
+    "left": 1876.6,
+    "right": 2049.4,
+    "elite": false
+   },
+   {
+    "x": 2175.8,
+    "y": -156,
+    "left": 2089.4,
+    "right": 2262.2000000000003,
+    "elite": false
+   },
+   {
+    "x": 2388.6000000000004,
+    "y": -156,
+    "left": 2302.2000000000003,
+    "right": 2475.0000000000005,
+    "elite": false
+   },
+   {
+    "x": 2963.75,
+    "y": -156,
+    "left": 2885,
+    "right": 3042.5,
+    "elite": false
+   },
+   {
+    "x": 3161.25,
+    "y": -156,
+    "left": 3082.5,
+    "right": 3240,
+    "elite": false
+   },
+   {
+    "x": 3358.75,
+    "y": -156,
+    "left": 3280,
+    "right": 3437.5,
+    "elite": false
+   },
+   {
+    "x": 3556.25,
+    "y": -156,
+    "left": 3477.5,
+    "right": 3635,
+    "elite": false
+   },
+   {
+    "x": 816,
+    "y": -312,
+    "left": 725,
+    "right": 907,
+    "elite": false
+   },
+   {
+    "x": 1038,
+    "y": -312,
+    "left": 947,
+    "right": 1129,
+    "elite": false
+   },
+   {
+    "x": 1260,
+    "y": -312,
+    "left": 1169,
+    "right": 1351,
+    "elite": false
+   },
+   {
+    "x": 1482,
+    "y": -312,
+    "left": 1391,
+    "right": 1573,
+    "elite": false
+   },
+   {
+    "x": 1704,
+    "y": -312,
+    "left": 1613,
+    "right": 1795,
+    "elite": false
+   },
+   {
+    "x": 2209.375,
+    "y": -312,
+    "left": 2125,
+    "right": 2293.75,
+    "elite": false
+   },
+   {
+    "x": 2418.125,
+    "y": -312,
+    "left": 2333.75,
+    "right": 2502.5,
+    "elite": false
+   },
+   {
+    "x": 2626.875,
+    "y": -312,
+    "left": 2542.5,
+    "right": 2711.25,
+    "elite": false
+   },
+   {
+    "x": 2835.625,
+    "y": -312,
+    "left": 2751.25,
+    "right": 2920,
+    "elite": false
+   },
+   {
+    "x": 3044.375,
+    "y": -312,
+    "left": 2960,
+    "right": 3128.75,
+    "elite": false
+   },
+   {
+    "x": 3253.125,
+    "y": -312,
+    "left": 3168.75,
+    "right": 3337.5,
+    "elite": false
+   },
+   {
+    "x": 3461.875,
+    "y": -312,
+    "left": 3377.5,
+    "right": 3546.25,
+    "elite": false
+   },
+   {
+    "x": 3670.625,
+    "y": -312,
+    "left": 3586.25,
+    "right": 3755,
+    "elite": false
+   },
+   {
+    "x": 324.44444444444446,
+    "y": -468,
+    "left": 245,
+    "right": 403.8888888888889,
+    "elite": false
+   },
+   {
+    "x": 523.3333333333333,
+    "y": -468,
+    "left": 443.8888888888888,
+    "right": 602.7777777777777,
+    "elite": false
+   },
+   {
+    "x": 722.2222222222222,
+    "y": -468,
+    "left": 642.7777777777777,
+    "right": 801.6666666666666,
+    "elite": false
+   },
+   {
+    "x": 921.1111111111111,
+    "y": -468,
+    "left": 841.6666666666666,
+    "right": 1000.5555555555555,
+    "elite": false
+   },
+   {
+    "x": 1120,
+    "y": -468,
+    "left": 1040.5555555555557,
+    "right": 1199.4444444444443,
+    "elite": false
+   },
+   {
+    "x": 1318.888888888889,
+    "y": -468,
+    "left": 1239.4444444444446,
+    "right": 1398.3333333333333,
+    "elite": false
+   },
+   {
+    "x": 1517.7777777777778,
+    "y": -468,
+    "left": 1438.3333333333335,
+    "right": 1597.2222222222222,
+    "elite": false
+   },
+   {
+    "x": 1716.6666666666667,
+    "y": -468,
+    "left": 1637.2222222222224,
+    "right": 1796.111111111111,
+    "elite": false
+   },
+   {
+    "x": 1915.5555555555554,
+    "y": -468,
+    "left": 1836.111111111111,
+    "right": 1994.9999999999998,
+    "elite": false
+   },
+   {
+    "x": 2695,
+    "y": -468,
+    "left": 2587,
+    "right": 2803,
+    "elite": false
+   },
+   {
+    "x": 2951,
+    "y": -468,
+    "left": 2843,
+    "right": 3059,
+    "elite": false
+   },
+   {
+    "x": 3207,
+    "y": -468,
+    "left": 3099,
+    "right": 3315,
+    "elite": true
+   }
+  ]
+ },
+ "4": {
+  "zone": "f37135c0b8c0dfd321965329ccb523ee76906d5630ed0b1ed4a29d386218fb0e",
+  "terrain": "17a267840936f88aa45474caf96099d96dd07eef2267466b04b37812ba6e7e8f",
+  "spawns": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+ },
+ "5": {
+  "zone": "62d209bba18f44bc0f4593b4f70d014a0314f5b8e9832e37467351ddc4c6ebc8",
+  "terrain": "17a267840936f88aa45474caf96099d96dd07eef2267466b04b37812ba6e7e8f",
+  "spawns": "48a9c5f99b793c1eb2a0e811feec7675b71eadca08687aaeb701cb30519a4849"
+ },
+ "6": {
+  "zone": "a104e51c05bd3f6f7c537cc27cfc373459396b1462415d00fac26a37652f4aae",
+  "terrain": "7339f1b012a6c26f17fa104e06f7d77aeaddca43a78cdb94e7407bacd98636df",
+  "spawns": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+ },
+ "7": {
+  "zone": "d39fc90ece0f0cddf6abe8a5058bd4c0ee295071419dd7617e8da0c0dde70b50",
+  "terrain": "abd6ffa7bc46b37118bf11982b874e007db2cc6dd0e02f07bb72f845f7071cbd",
+  "spawns": "7e472d37a039f2455500f40eacae3113ca14516125b5e46196e02b6dd9bb4b0a"
+ },
+ "8": {
+  "zone": "df995afe0cf5bdc59362ec1e67e30adcdac2ef1ada463875400633b7311bdb3f",
+  "terrain": "802740cb018d612cf8a9d039c1c0dd048b5ee43f072294fa2c075c1a5efabb1e",
+  "spawns": [
+   {
+    "x": 657.8125,
+    "y": 0,
+    "left": 615,
+    "right": 700.625,
+    "elite": false
+   },
+   {
+    "x": 783.4375,
+    "y": 0,
+    "left": 740.625,
+    "right": 826.25,
+    "elite": false
+   },
+   {
+    "x": 909.0625,
+    "y": 0,
+    "left": 866.25,
+    "right": 951.875,
+    "elite": false
+   },
+   {
+    "x": 1034.6875,
+    "y": 0,
+    "left": 991.875,
+    "right": 1077.5,
+    "elite": false
+   },
+   {
+    "x": 1160.3125,
+    "y": 0,
+    "left": 1117.5,
+    "right": 1203.125,
+    "elite": false
+   },
+   {
+    "x": 1285.9375,
+    "y": 0,
+    "left": 1243.125,
+    "right": 1328.75,
+    "elite": false
+   },
+   {
+    "x": 1411.5625,
+    "y": 0,
+    "left": 1368.75,
+    "right": 1454.375,
+    "elite": false
+   },
+   {
+    "x": 1537.1875,
+    "y": 0,
+    "left": 1494.375,
+    "right": 1580,
+    "elite": false
+   },
+   {
+    "x": 1662.8125,
+    "y": 0,
+    "left": 1620,
+    "right": 1705.625,
+    "elite": false
+   },
+   {
+    "x": 1788.4375,
+    "y": 0,
+    "left": 1745.625,
+    "right": 1831.25,
+    "elite": false
+   },
+   {
+    "x": 1914.0625,
+    "y": 0,
+    "left": 1871.25,
+    "right": 1956.875,
+    "elite": false
+   },
+   {
+    "x": 2039.6875,
+    "y": 0,
+    "left": 1996.875,
+    "right": 2082.5,
+    "elite": false
+   },
+   {
+    "x": 2165.3125,
+    "y": 0,
+    "left": 2122.5,
+    "right": 2208.125,
+    "elite": false
+   },
+   {
+    "x": 2290.9375,
+    "y": 0,
+    "left": 2248.125,
+    "right": 2333.75,
+    "elite": false
+   },
+   {
+    "x": 2416.5625,
+    "y": 0,
+    "left": 2373.75,
+    "right": 2459.375,
+    "elite": false
+   },
+   {
+    "x": 2542.1875,
+    "y": 0,
+    "left": 2499.375,
+    "right": 2585,
+    "elite": false
+   },
+   {
+    "x": 583,
+    "y": -156,
+    "left": 461,
+    "right": 705,
+    "elite": false
+   },
+   {
+    "x": 1031,
+    "y": -156,
+    "left": 909,
+    "right": 1153,
+    "elite": false
+   },
+   {
+    "x": 1744.6666666666667,
+    "y": -156,
+    "left": 1622.6666666666667,
+    "right": 1866.6666666666667,
+    "elite": false
+   },
+   {
+    "x": 2176,
+    "y": -156,
+    "left": 2054,
+    "right": 2298,
+    "elite": false
+   },
+   {
+    "x": 2607.333333333333,
+    "y": -156,
+    "left": 2485.333333333333,
+    "right": 2729.333333333333,
+    "elite": false
+   },
+   {
+    "x": 764.5,
+    "y": -312,
+    "left": 642.5,
+    "right": 886.5,
+    "elite": false
+   },
+   {
+    "x": 1219.5,
+    "y": -312,
+    "left": 1097.5,
+    "right": 1341.5,
+    "elite": false
+   },
+   {
+    "x": 1916.5,
+    "y": -312,
+    "left": 1794.5,
+    "right": 2038.5,
+    "elite": false
+   },
+   {
+    "x": 2371.5,
+    "y": -312,
+    "left": 2249.5,
+    "right": 2493.5,
+    "elite": false
+   },
+   {
+    "x": 736.6666666666666,
+    "y": -468,
+    "left": 614.6666666666666,
+    "right": 858.6666666666666,
+    "elite": false
+   },
+   {
+    "x": 1072,
+    "y": -468,
+    "left": 950,
+    "right": 1194,
+    "elite": false
+   },
+   {
+    "x": 1407.3333333333333,
+    "y": -468,
+    "left": 1285.3333333333333,
+    "right": 1529.3333333333333,
+    "elite": false
+   },
+   {
+    "x": 2207,
+    "y": -468,
+    "left": 2085,
+    "right": 2329,
+    "elite": true
+   },
+   {
+    "x": 2639,
+    "y": -468,
+    "left": 2517,
+    "right": 2761,
+    "elite": true
+   }
+  ]
+ },
+ "9": {
+  "zone": "39d757cfd301f56cfbb11d2716fb7a4dc4546282b745e0b0a520eb811a18edf9",
+  "terrain": "87a532350fa381f6278cfffcfbec32b5361afc29f25aebe4230886faf5b379d5",
+  "spawns": "6ebc6099649082503e08f242b887c630f4ba4f4534fb7eaec2c8d27455a6752c"
+ },
+ "10": {
+  "zone": "dff7538cc322e961488c81beacb888cd325f6b503905432e3453861ed4415cb5",
+  "terrain": "86cad5734309cf8ce8c4413f4eff51b2d76639e0c003fa3b9d3a64a019302ef8",
+  "spawns": "90dd35cad2b49423926605955007a2ad24081ec1eb17d37b6ff6ea9712fcb65e"
+ },
+ "11": {
+  "zone": "40ddc59a327692a3b6819ab5667ffbb5b6629b258088072587e9e3cff7a5a85b",
+  "terrain": "e34a9de67a0337e7ceafe32d0e1bdea311027ab97354fe2c125772551f2f1d11",
+  "spawns": "48a9c5f99b793c1eb2a0e811feec7675b71eadca08687aaeb701cb30519a4849"
+ },
+ "12": {
+  "zone": "ae60d2702a511079e72ea8a8153915fb5944edcee4c49380a4294a727c4b1d6e",
+  "terrain": "7daade7afca4ee5bf069b94f08a7b3dc805fd959a99075e38608c2f2c9e27e66",
+  "spawns": "8d03fdf90362d01cfa72a66ae1aea63864350b1964281d2493163dd19ff460af"
+ },
+ "13": {
+  "zone": "d92a8aff0942ae34f4131ccce1feb59b14e43c55a71ffe0b205870a3c9224d6c",
+  "terrain": "a881d87da085e1bc540914044b3dd1343365916de05600a92f4bd4bdd8c54e3e",
+  "spawns": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+ },
+ "14": {
+  "zone": "0923a5a1e2f9cb507826848edbe3d78d243d62ec3c89182925490317d63f7cbc",
+  "terrain": "b95849327b154d077b9f25aa003fae6ae8a0ea52341d57b93ed5a002c6bb3093",
+  "spawns": "f969a87a5822d3447bdfdb86ac5ee774f3129e951419c66e9e8f075e5c75de17"
+ },
+ "15": {
+  "zone": "72bceb40fc5f71b08090f4657068df5bc12a97a497bdfbc9936a8f0ea15ecb20",
+  "terrain": "475b276a0c75e94c0c937631a03aae6e4ca8c9461377894e4089f4c340519beb",
+  "spawns": "cb2cda6f2a4556820aaf57389faee5ea871bce5cbc8a9e81784a4f11036541b7"
+ },
+ "16": {
+  "zone": "953a07bca4ccd47f38b848dd28df88ff4c2c6892ef6e20fedb8256cabc7a69f1",
+  "terrain": "3f09670ac09e43f8913e5ed3fc16a61259099b7f58d8568182be5e40273ebbba",
+  "spawns": "a3cbe136b9a177ff38af339473b2b0b9f11e06690e2378fa125b26795b283a20"
+ },
+ "17": {
+  "zone": "a60e00cda95a45c02fc9180bb18f6a0b1ea6a174dbc79b74b28cb81d9f405f74",
+  "terrain": "603db57397436557613983ce27f7c9679baeaa5a085dd07a88ad0577c5fcf4aa",
+  "spawns": "7812617f18dd1e53374170315a3fdd509e3df8786768ca8d7828c64d543593f6"
+ },
+ "19": {
+  "zone": "7f055f19eeedfc865c1f42053318ddfb2f6be8c8b8a322fdfa2aea2755201bd0",
+  "terrain": "d17b799e27fdeafe6252a54cb123a904a7652f06a79b63ae808c0614da5a9e8d",
+  "spawns": "c191e4f6221b21be3cb4b9c6fea16825461066205c320c1bba49f2c2ffbe3a59"
+ },
+ "20": {
+  "zone": "27acafcb86de7d7fc51695c2a8d99ea6e113562988fe0dc30e22439874be6570",
+  "terrain": "21209a1fa6fba410981b4b033df55462b0111f47a650fea5e313185749ddb44c",
+  "spawns": "965e979665a4605c04bd5222af0d673927fc7bc93044b9854ab26b6638ae7de1"
+ },
+ "21": {
+  "zone": "5eb7742c0fd48b413e21ca74696af75ec33c2232efa269e9a819c8c5220c8da8",
+  "terrain": "5f0cab82628194d5ace06de5b4f6728517213f7fa30962ee9ab22b42b7e3de84",
+  "spawns": "07d79e261d7564d70e246e0836393f59ca1dd3d77536f2ed4abab77dc28ff158"
+ },
+ "23": {
+  "zone": "c5263a1cb8b8255f04e9cb9ac907124616c59c77bf08a4d99c622b5705fcdd12",
+  "terrain": "5942520907ec95c01f7fcf26bfb100bac16cc8ce1e0e9b06f86dcacf9a9ffa0e",
+  "spawns": "9ab5e0c19a5ffbde5e44a113ee4eb2810320aa745aeaa49a6b46ee2cd53b98af"
+ },
+ "24": {
+  "zone": "900539c187c24c4ed3cb7d4cffc4319b4bc68e4538ba5878235a555d1f74ea46",
+  "terrain": "3b0616e59edc60f925dad977d4e4bdf8305a3c0c95451e8ceff31fb7a94083dd",
+  "spawns": "f52bbbcef2079c67b3f4dce64b9ad4c30b6ec9eef2253d9a7f4669de022630d5"
+ },
+ "25": {
+  "zone": "9e62705140cdef9fc83b36d2faaa299aa73538b7bd637b66c1e5d34ffe069217",
+  "terrain": "32b0a05485537c93cdbffce9e270ba2d9ca4bdf5618b5ff80de0cda47b0aff14",
+  "spawns": "dbd790cd5ac14ca25385749fa09477b0f7e53fc7c751799a7b53e9ac103b891b"
+ },
+ "26": {
+  "zone": "d152f3eeecb106d330790c584af9f8b2b83a46771fb46cb3fb1142d0b72a6347",
+  "terrain": "745dfe09f8ba5b12c32b235c8c9f7e9a4e88b45ccb00161abf99d7780e9ac244",
+  "spawns": "84125f2c5e474037849412f59a15b7fec8a861255a2c9c21b0d1d28841cb75c4"
+ },
+ "27": {
+  "zone": "12b93f995edeee826800fa7b903b3fcdbaa0cb6b452a4e90df1510e1f7304126",
+  "terrain": "4fdc7b6fb80f8c5f0a8d4a5e814b67b04dc7fef63dce9a805958dfa85d645ade",
+  "spawns": "8766f545371a3e59d989708712a1bdc1523fce93c124a2048565e63acda203c7"
+ },
+ "28": {
+  "zone": "bfaa2aaaeb21602af441f694e362eb7784770dec331940cc392af5e9a1277d15",
+  "terrain": "478c4c3ba504430b25ba1f3bdfb38690f9b0bad40706d7551290524b262bfa9f",
+  "spawns": "8a20b409aa0ee14426d1e33eb6b286b4b78c27ce5db1a94c1fbe2e89b06a5c2d"
+ },
+ "29": {
+  "zone": "cb587a8be5764597db947f961cd86957d7d190a35bdf966c38ad16924980dc10",
+  "terrain": "453fec31505e4cf123c97b5c63f8b49c09b9f6845218f46a00839deba9958320",
+  "spawns": "4bee587eec9d90ad494a7c02cf4916325282ac0b4f3cf58762b46973ea72c142"
+ },
+ "31": {
+  "zone": "b991c8d21cc5322ae8a6455cca7fdc177a98753ae0180616ecc1f93bab843951",
+  "terrain": "70ee0407e4593cc69dc01243c7d475c61b48dcb7a7a79e35d7f106f6d3403b60",
+  "spawns": "828375ee8c358e6b142c923a5d12dd2f6ec42db137e723c725f504a9210204fa"
+ },
+ "32": {
+  "zone": "33864a8d5ecd0afa2f688ed84814d30990e972dbc7c3c3b606a3ee6c221f6f41",
+  "terrain": "5d64aa05c1c86c3ca822fddcf5b37c4b71fbf9fa8b055d1549faf0052aa81009",
+  "spawns": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+ },
+ "33": {
+  "zone": "bea901fd2f7c896ddd0a737d4c2543f581efacde00a3436f8b480f42296fe59c",
+  "terrain": "0e5acd9ec78890f2e7ac87b959448d68fb20046a0ffafd66714da58eadabbbfb",
+  "spawns": "5ef211a88eb2a272705533dbaa722b02cabdfd8dfee1939955b941cf256031b3"
+ },
+ "34": {
+  "zone": "5d50b2073e09f71169edcb1b69e129adf90c7b737659bd840ab8ced01bd52389",
+  "terrain": "79355e6bdc99f86cc3dbf4cadbecbd1682ea6c362edf5e7a1f2b5841b33ce44b",
+  "spawns": "2dc70d79bfd3166d892d3a8dd0de56efd10c2c615bf7ed0d5ce81c4dfc4bfb1b"
+ },
+ "35": {
+  "zone": "f3c1354893c83f00efe3e6e5c41fdc8f71952911bf97afa015deb814c32c305e",
+  "terrain": "160d95dc6d78a54256800881ba0a452b910e88c6387f94619ca9a2a16aeb4873",
+  "spawns": "bc6edc667f9e7c41c9a4b0e1bf9e0633e4ef5a90f9c1ef73af2b04708382c85b"
+ },
+ "36": {
+  "zone": "319b02aa0e1d6c64afc13572849ceeac7fb38ba33c580efa15bfedf306e6ea18",
+  "terrain": "a287846ab47191eef0031861c71a29adcfc002f5299dfabd13cbd155d462a1d5",
+  "spawns": "62ccb90cf8f5a08354dd31ef932a166638e96ba66c76a32a72b81b9ec04e2d98"
+ },
+ "37": {
+  "zone": "b3fe2d37fc3bcbff02ed73e46326853e807c28eb3feacaf5eed2cc9dd4579ddd",
+  "terrain": "b28bdb976295fa57f2e96aa2c75061df3ca1eb0b424d6f0c3ee1723692cbdbb1",
+  "spawns": "dfc2701740261969af8c1ca53909c6d90327b5ee4015b684da7553deb73ad0f1"
+ },
+ "38": {
+  "zone": "f6825428245be9510e2ea925c248a5f4fbc4fd92af2a85cbc4ae8f2816482116",
+  "terrain": "c6e057aaab02cfe7b4463e56fca4e940ca7a549dbd612cb13e9e1e6068cae576",
+  "spawns": "4ad8e58fdf4a948b2a0076edc42c0274b1b3ad47eecc97328bce3c5236996623"
+ },
+ "39": {
+  "zone": "23c682ddfbbbb9ce469c7203e5ad315e32938681db3fcb1594a9a669b8ab6454",
+  "terrain": "3e9705fe3f73fe58ef04cfd8046bb575944228cceb4312a765538fd13ab74037",
+  "spawns": "d8ee6d0067dc1d07d32a08605b95664e19ebaaddf0b216d06e260046d40f5626"
+ },
+ "40": {
+  "zone": "6bf9718739248be02e0c18947a7d5fa84036f0fe2a99bf9b0757d4943dc2570b",
+  "terrain": "62d9d9b465155aab1ded2e02f0e49a75866df854c079dfcaca63f0910b283bae",
+  "spawns": "6ac63733525007f852183f2be2b5db8a198484bd985db8243f9ccba4ba4583b0"
+ },
+ "41": {
+  "zone": "a15bd1b88e23464b95a22418e400b372ec4a434fdcad00d50fa0995c23abaaef",
+  "terrain": "c899ce75f257dd91310817a19a04160eea94921f7ac2fa48b54039055c97485d",
+  "spawns": "f9c6019471e337952c2d4bccf96604e526975aaffa8bf11e45c05ad55d030160"
+ },
+ "42": {
+  "zone": "62bb885268481e406ca50ac39804a2e3ff2d9a944f563041d3e4145f0def4091",
+  "terrain": "3f09670ac09e43f8913e5ed3fc16a61259099b7f58d8568182be5e40273ebbba",
+  "spawns": "f1400cc10c0084a559e49de9674b51ce0a710fb32b47cc4e9426745a34ad7c98"
+ },
+ "45": {
+  "zone": "e32aa7f2e044345d9b43b3ad85f3b777ce8e642f1d4de9e0a3a98be9b956f719",
+  "terrain": "7b68f3d3f27ec5ca839a504128b125dcad5a9140583a257f67e24547f7e06164",
+  "spawns": "a958d7dad4f5ed4cac1f9533eda16d414f5446a2c4f09b1aa16c35f11f09a797"
+ },
+ "46": {
+  "zone": "558b438703ed91a665e3950701922b8211179aaa280acc0ef49698f8db033470",
+  "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
+  "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
+ },
+ "47": {
+  "zone": "e831622e83f16e4869c5880a569785f14b0b9692efb9350dffb6522f2b0d5ec1",
+  "terrain": "6f80dde56796dfe158ca12dfb0ea82b44697584e197aa99f5ade35b5111a7c8f",
+  "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
+ },
+ "48": {
+  "zone": "207a97e2066898b0380b252e4a5987be77e78c4dc677c11562c16f7e7b54b4c9",
+  "terrain": "6f80dde56796dfe158ca12dfb0ea82b44697584e197aa99f5ade35b5111a7c8f",
+  "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
+ },
+ "49": {
+  "zone": "fc77b380a3decbb02b4e1e6a6835b2ab7db0c6f8227adc60a4a9e94126b14c22",
+  "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
+  "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
+ },
+ "50": {
+  "zone": "6d5371265c6ce45b466a019b04baf36920c4bf8bcbf34cf1c6e2c25a720a4470",
+  "terrain": "10323c5ce4a133595ad92339169031d152fcc6da58f333e244c6fec6a1ee834b",
+  "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
+ },
+ "51": {
+  "zone": "07f9b38f3295a0c6fc6a388bb2271bb5c114d0015c2736d3183efc0f8f63b55c",
+  "terrain": "c1ca77bec18af07ea86be0744e3450158d3a3068d9275c28315b55c73f733c34",
+  "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
+ },
+ "52": {
+  "zone": "d33214767a7b025fecd437f787f81f0671872fd85a645868039a06e37232b0a3",
+  "terrain": "10323c5ce4a133595ad92339169031d152fcc6da58f333e244c6fec6a1ee834b",
+  "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
+ },
+ "53": {
+  "zone": "4ff3f8d62f17cfb7bb4116f778a7e6a5f7257091bfdea62042413c54b4612874",
+  "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
+  "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
+ },
+ "54": {
+  "zone": "483d5e8f4a266a7619c8ca20b44c074bdb85c84db37b62bf729927a50e30c3f8",
+  "terrain": "c1ca77bec18af07ea86be0744e3450158d3a3068d9275c28315b55c73f733c34",
+  "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
+ },
+ "55": {
+  "zone": "9316072aee9cfce4d2f3cea85d22a8f1a984b36c813f175277f2fc7f8232c05e",
+  "terrain": "6f80dde56796dfe158ca12dfb0ea82b44697584e197aa99f5ade35b5111a7c8f",
+  "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
+ },
+ "56": {
+  "zone": "ebe41761f1cc715a2f2b3b4f1d6fc631fd16ff4ba739929954fc6b0cd031556c",
+  "terrain": "6f80dde56796dfe158ca12dfb0ea82b44697584e197aa99f5ade35b5111a7c8f",
+  "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
+ },
+ "57": {
+  "zone": "9f5b9efd9df579ff8c3222f9b32d68754f82096e681b4c9367da53e05c95acef",
+  "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
+  "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
+ },
+ "58": {
+  "zone": "83cd903a9351688350d34ca3f95a8a3eae25686173ab445230e05446b834faa7",
+  "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
+  "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
+ },
+ "59": {
+  "zone": "425ea9df3e4692e896ad4348fd17259f2de21cbbb2719bd7aab92358d1c6a4ea",
+  "terrain": "c0a0aa474165ddc49f0c7f107561359599f2366954dd7f3268bfa30536b5952a",
+  "spawns": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+ },
+ "60": {
+  "zone": "bbcd01739cb8ee5881dab840301c241a10d4f206f6c0086cd513c73467455fd8",
+  "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
+  "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
+ },
+ "61": {
+  "zone": "51550f63c3b80f889010d225a7a2b2f1318ff76849daa3aaaf996a056ab3396d",
+  "terrain": "6f80dde56796dfe158ca12dfb0ea82b44697584e197aa99f5ade35b5111a7c8f",
+  "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
+ },
+ "62": {
+  "zone": "1a4602fabbcb6cbfe70c4c20e5d247979c0ececb43ec5023cc38ca52f1b8b439",
+  "terrain": "6f80dde56796dfe158ca12dfb0ea82b44697584e197aa99f5ade35b5111a7c8f",
+  "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
+ },
+ "63": {
+  "zone": "ff3b8a988eae1bc88b91f1ef9cda8817ed7d5a21445a46923cb4a57dca8c6a0d",
+  "terrain": "2706517ff68ab2daa31de6f8babd75c1f04f12c8274e12ccaca7bdf48161c827",
+  "spawns": "6e1fa9b31ce7b7f23fdddf917fe7aaaa56a4cd442dc5c59942ec1dbc3da1a1a6"
+ },
+ "64": {
+  "zone": "882de362d39370f4478f98917ed776387923d3eefbe67170fe0a650ce737a0a0",
+  "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
+  "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
+ },
+ "65": {
+  "zone": "431f7291f12397644b5af36508ecbe6e847a73348b0bf6398bbd88c707d25cfd",
+  "terrain": "c1ca77bec18af07ea86be0744e3450158d3a3068d9275c28315b55c73f733c34",
+  "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
+ },
+ "66": {
+  "zone": "6f96c8b94857c82615d81b7503592fa147f82a4f1d629689baca9e94994d0dd4",
+  "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
+  "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
+ },
+ "67": {
+  "zone": "4deff084b7cc60ac10b7f2468347e169f79d9e310eb5c282fb0081fef55c15c6",
+  "terrain": "10323c5ce4a133595ad92339169031d152fcc6da58f333e244c6fec6a1ee834b",
+  "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
+ },
+ "68": {
+  "zone": "5de35cd633fc2f2350851a6412f339a6de4860cb7e5c5c113e750e3181f6def3",
+  "terrain": "c1ca77bec18af07ea86be0744e3450158d3a3068d9275c28315b55c73f733c34",
+  "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
+ },
+ "69": {
+  "zone": "5227948a4d2ee261d8d417efa078fa7bdbd21385a744cdfd2b3195b13e70fb2b",
+  "terrain": "10323c5ce4a133595ad92339169031d152fcc6da58f333e244c6fec6a1ee834b",
+  "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
+ },
+ "70": {
+  "zone": "7d91939dfb7d56b84f108a83943410d78a6db582b7a816246f3432891e17d730",
+  "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
+  "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
+ },
+ "71": {
+  "zone": "ecb893c176dadb78c9fe7aa44e3943d62afcfc4b959702279085a1d43f3e79a4",
+  "terrain": "c1ca77bec18af07ea86be0744e3450158d3a3068d9275c28315b55c73f733c34",
+  "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
+ },
+ "72": {
+  "zone": "4096a89cd4827e32f024c7f07b59f414e33e1c236791eaf2e742824fa65b04f4",
+  "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
+  "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
+ },
+ "73": {
+  "zone": "37f36aabe1f3ed4d89d26970559be185742a5628b9f81e3cb6ee555540e6afa2",
+  "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
+  "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
+ },
+ "74": {
+  "zone": "924837afefa5b2808f23b1875fcad95233110555bfd68a26ebdfb19ee8bfe480",
+  "terrain": "10323c5ce4a133595ad92339169031d152fcc6da58f333e244c6fec6a1ee834b",
+  "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
+ },
+ "75": {
+  "zone": "bedeb89a435fe4b36b7f330c5e5483984e7d4370a53845d7748927f9715f0723",
+  "terrain": "040c50e1c61a42cda8b444b3dfd9fec89475803ffab97cf157a63f8dfed99621",
+  "spawns": "bc7a531af97984b269dab1c7a615ce74a9349daa5985400d24bac10b39bcf356"
+ },
+ "76": {
+  "zone": "fc05828171b0d7bb2fe595e186d7d0e0210407464d6dc432a4688346db0469c5",
+  "terrain": "c1ca77bec18af07ea86be0744e3450158d3a3068d9275c28315b55c73f733c34",
+  "spawns": "958ad5779f9fc66a9645adeb75497fc2bee2f3f4534dd3a3dcc92f1c2341f25c"
+ }
 }
