@@ -204,7 +204,19 @@ export function pendyController(g) {
   const REAR = 135;
   function inTempest(m, x, y, dir, range) {
     const d = (m.x - x) * dir;
-    return d >= -REAR && Math.abs(m.x - x) <= range && Math.abs(cy(m) - y) <= tempestHalfHeight(d, range);
+    // v40.01: the cone's vertical test measures the target centre on a
+    // STANDARD mob body (74 px — the game's MOB_W), not the sprite's full
+    // height. The cone was calibrated for mob-sized centres (a 74-tall
+    // mob's centre sits ~6 px above the aim line, inside the 24 px near
+    // half-height), but a boss sprite is 137-182 tall, putting its true
+    // centre ~61 px above the aim line: once a boss aggro-walked inside
+    // ~240 px, every later pulse's centre test failed and the boss took
+    // no further damage while the channel kept hitting mobs. Targets of
+    // standard height are tested exactly as before (same cone boundary);
+    // taller bodies are tested by their lower, mob-sized body, which is
+    // the part the ground-sweeping ribbons actually cross.
+    const cyT = m.y - Math.min(height(m), 74) * .51;
+    return d >= -REAR && Math.abs(m.x - x) <= range && Math.abs(cyT - y) <= tempestHalfHeight(d, range);
   }
   function selectTargets(k, h) {
     const p = state.player;

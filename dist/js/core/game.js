@@ -525,12 +525,24 @@ export class Adventure {
       }
       return
     }
+    // v40.01: the held auto-cast branches no longer pre-gate on
+    // p.attack<=1e-6. A fresh keydown (pressSkill -> special) reaches the
+    // cast immediately, so gating the held path on the generic recovery
+    // clock made hold-to-auto-cast strictly slower than tapping for every
+    // kit whose own cycle is shorter than the p.attack it sets (Pinkypen
+    // X: 20 grab cycles per 30 s held vs 43 tapped). Every destination
+    // self-gates at exactly the tap path's terms: kit controllers check
+    // their own cd/lock/phase/busy state (Pendy and Pengu even check
+    // p.attack inside cast), and special() itself enforces cd/action/
+    // p.attack for the non-kit classes before routing. The chaos branch
+    // keeps its gate: it calls chaosExecution.cast() directly, bypassing
+    // special()'s internal checks, so its pre-gate IS the tap parity.
     if(input.barrage&&this.s.id===0){
-      if(p.attack<=1e-6&&!this.skillCD[1]&&this.s.level>=20&&this.s.mp>=9){
+      if(!this.skillCD[1]&&this.s.level>=20&&this.s.mp>=9){
         this.cancelHome()
         special(this,1,true)
       }
-    }else if([0,3,4,5,6,7].includes(this.s.id)&&(input.acousticST||input.acousticMT1)){if(p.attack<=1e-6){this.cancelHome();special(this,input.acousticST?1:0,true)}}else if(input.chaos&&this.s.id===2){if(p.attack<=1e-6)this.chaosExecution.cast(input)}else if(input.heldSlot!=null&&p.attack<=1e-6){this.cancelHome();special(this,input.heldSlot,true)}else if(input.attack)this.attack() // v37.3: held combo slot auto-casts through its chain at the recovery clock
+    }else if([0,3,4,5,6,7].includes(this.s.id)&&(input.acousticST||input.acousticMT1)){this.cancelHome();special(this,input.acousticST?1:0,true)}else if(input.chaos&&this.s.id===2){if(p.attack<=1e-6)this.chaosExecution.cast(input)}else if(input.heldSlot!=null){this.cancelHome();special(this,input.heldSlot,true)}else if(input.attack)this.attack() // v37.3: held combo slot auto-casts through its chain at the recovery clock
   }
   // v38.02: live training dummy (replaces the old offline benchmark sim).
   // Configure at the Hougang Village training grounds -> 5s countdown ->

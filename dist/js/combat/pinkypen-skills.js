@@ -253,6 +253,13 @@ export function pinkypenController(g){
     p.attack=Math.max(p.attack,h.recovery)
     xSmash=xPile.map((m,i)=>{const {lx,ly}=smashTarget(i,m),dist=Math.hypot(lx-m.x,ly-m.y)
       return {m,sx:m.x,sy:m.y,lx,ly,dur:Math.max(.18,Math.min(.34,dist/1600)),t:0,landed:false}})
+    // v40.01: an empty pile (boss-only grab, or every held mob died to
+    // crush ticks during the hold) has nothing to smash — the whiff still
+    // CASTS and the cycle closes here. landItem() is the only other exit
+    // from 'smash' and it never runs with zero items, so without this the
+    // phase stuck at 'smash' forever and combo step 2 (and every later X)
+    // could never be cast again while no mobs were held.
+    if(!xSmash.length){xPile=[];xBoss=null;xPhase='idle';xT=0;return}
     recordFx({lines:X_LAND_LINES[tier()],life:1.1,lock:h.recovery,events:[Math.max(...xSmash.map(it=>it.dur),.2)]})
     xPhase='smash'; xT=0
     floater(p.x,p.y-HOLD_H-96,['e4','Nf3','Re1','Qh5','Kg1','Kg1','Kg1'][tier()-1],'rgba('+GOLD+',1)',15)
