@@ -39,6 +39,12 @@ export const mapSizes=Object.freeze(Object.fromEntries(Object.entries({
 // save only when its marker predates the wave that unified its map.
 // v42.07: batch C4 unifies as wave 3; the marker advances to 3 under the
 // same rule.
+// v42.08: batch C5 unifies as wave 4; the marker advances to 4 under the
+// same rule. Mountbatten, Stadium and Nicoll Highway were sector
+// records, not pilots — they gain minimal pilot entries (size/unified
+// fields only, no coins/elite/batch data) so they resolve through
+// dtlMapSizes and join the unify migration; their record mapSize
+// letters in circle.js move to the new types to match.
 export const dtlMapSizes=Object.freeze({A:Object.freeze({length:4000,height:1500,levels:4}),B:Object.freeze({length:4000,height:1800,levels:6})})
 const pilotMaps=Object.freeze({
   bishan:{size:'A',unified:true,preUnifyLength:4000,coins:53,eliteSlots:[56,69],cclRevampBatch:3},
@@ -46,7 +52,10 @@ const pilotMaps=Object.freeze({
   'serangoon-cc':{size:'B',unified:true,preUnifyLength:4000,unifyWave:3,coins:52,eliteSlots:[58,71],cclRevampBatch:3},
   taiseng:{size:'B',unified:true,preUnifyLength:4000,unifyWave:3,coins:69,eliteSlots:[72],cclRevampBatch:3},
   macpherson:{size:'A',unified:true,preUnifyLength:3200,unifyWave:3,coins:52,eliteSlots:[62,75],cclRevampBatch:3},
-  paya:{size:'C',coins:53,eliteSlots:[63,77],cclRevampBatch:3},
+  paya:{size:'B',unified:true,preUnifyLength:4000,unifyWave:4,coins:53,eliteSlots:[63,77],cclRevampBatch:3},
+  mountbatten:{size:'A',unified:true,preUnifyLength:3200,unifyWave:4},
+  stadium:{size:'B',unified:true,preUnifyLength:4000,unifyWave:4},
+  nicoll:{size:'B',unified:true,preUnifyLength:4000,unifyWave:4},
   hawpar:{size:'A',coins:67,eliteSlots:[60],cclRevampBatch:2},
   kent:{size:'C',coins:70,eliteSlots:[57,64],cclRevampBatch:2},
   buona:{size:'B',unified:true,preUnifyLength:4000,coins:52,eliteSlots:[49,60],cclRevampBatch:2},

@@ -1759,13 +1759,13 @@
     },
     {
       "path": "dist/assets/maps/panoramas/mountbatten-panorama.webp",
-      "bytes": 736246,
-      "sha256": "53d4b62bc00adee3023c54023d22c711df1f67ca18deec8e82d3f40e354c6986"
+      "bytes": 793182,
+      "sha256": "b60e0c67c4e020ae931feb4cb2a249a25ad9896732e3ab744e5024e7712a7fa5"
     },
     {
       "path": "dist/assets/maps/panoramas/nicoll-panorama.webp",
-      "bytes": 791564,
-      "sha256": "b961a2dfcb7579fc2c82c286b3f519efa988fdbbc090d739260628ce4361b721"
+      "bytes": 995308,
+      "sha256": "f85bf8ccbb143bdbb9ad5ad652dd16f88a06206e8cd0b8954637c833432b7f47"
     },
     {
       "path": "dist/assets/maps/panoramas/onenorth-panorama.webp",
@@ -1784,8 +1784,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/paya-panorama.webp",
-      "bytes": 1025596,
-      "sha256": "9cfffc71c66608dcb7a3a8c5b042f81bad0624d75dc5a19e964b02b1320f4f95"
+      "bytes": 1103260,
+      "sha256": "3bc38006080090cc7c6494b32bb7a3f40caf550465d32d6c8aab2af9e98935bb"
     },
     {
       "path": "dist/assets/maps/panoramas/promenade-panorama.webp",
@@ -1824,8 +1824,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/stadium-panorama.webp",
-      "bytes": 821832,
-      "sha256": "e097de9af775e2fb1c54ea9d8fbc25f884452497206ab31541cd5a976e8a3f01"
+      "bytes": 962944,
+      "sha256": "2579c181ef55fb755ffb0a37621812bf99b6bee5883d98ce6a7e6c29e62fa5a6"
     },
     {
       "path": "dist/assets/maps/panoramas/taiseng-panorama.webp",
@@ -2054,13 +2054,13 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/mountbatten.webp",
-      "bytes": 30286,
-      "sha256": "785d037e4d141033c586b6d67f867f5d92182c8ac4f48fa5e2edec00783ed557"
+      "bytes": 26896,
+      "sha256": "7d80c1fa104d434ff2ad775fc5a7f1819ad9a1ecba7093b4df87b2b6eaee2b4f"
     },
     {
       "path": "dist/assets/maps/thumbnails/nicoll.webp",
-      "bytes": 26288,
-      "sha256": "50f79e0d1a534edd223b5cb93c83d1bffcfec808837aa215e40c776337f404f7"
+      "bytes": 29400,
+      "sha256": "5473ba181161a29ada7bad3b6ca30fce99190f846b2a7858e9bd0bf036713254"
     },
     {
       "path": "dist/assets/maps/thumbnails/onenorth.webp",
@@ -2079,8 +2079,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/paya.webp",
-      "bytes": 31678,
-      "sha256": "b48f7790b8933bbff9ae9922ba2cb8f213677b2bcb5862ace40c1000dddacc20"
+      "bytes": 31992,
+      "sha256": "8191d5d82e8734bba099a9360010792a32724d6014720476cfc159f421a485d9"
     },
     {
       "path": "dist/assets/maps/thumbnails/promenade.webp",
@@ -2119,8 +2119,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/stadium.webp",
-      "bytes": 28124,
-      "sha256": "72aacfa32f325e02155eb3cfec26fb947abe0bc31597b3ba1fb92069be2c1053"
+      "bytes": 27546,
+      "sha256": "eaac41687ac22334e928feb8c6369eab9ee2bd8eede4bfd5c272a8c0341aeb52"
     },
     {
       "path": "dist/assets/maps/thumbnails/taiseng.webp",

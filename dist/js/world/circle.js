@@ -967,6 +967,22 @@ export const circleAreas=Object.freeze([
         48,
         52,
         85
+      ],
+      [
+        19,
+        47,
+        53,
+        81
+      ],
+      [
+        23,
+        48,
+        52,
+        77
+      ],
+      [
+        28,
+        72
       ]
     ],
     "styles": [
@@ -988,7 +1004,7 @@ export const circleAreas=Object.freeze([
     "sector": 4,
     "bg": "mountbatten",
     "length": 3200,
-    "mapSize": "B",
+    "mapSize": "A",
     "theme": "market",
     "quota": 24,
     "hp": 400000,
@@ -1019,6 +1035,12 @@ export const circleAreas=Object.freeze([
         45,
         55,
         91
+      ],
+      [
+        21,
+        47,
+        53,
+        79
       ]
     ],
     "styles": [
@@ -1040,7 +1062,7 @@ export const circleAreas=Object.freeze([
     "sector": 4,
     "bg": "stadium",
     "length": 4000,
-    "mapSize": "C",
+    "mapSize": "B",
     "theme": "park",
     "quota": 24,
     "hp": 440000,
@@ -1075,6 +1097,16 @@ export const circleAreas=Object.freeze([
       [
         29,
         71
+      ],
+      [
+        15,
+        44,
+        56,
+        85
+      ],
+      [
+        31,
+        69
       ]
     ],
     "styles": [
@@ -1096,7 +1128,7 @@ export const circleAreas=Object.freeze([
     "sector": 4,
     "bg": "nicoll",
     "length": 4000,
-    "mapSize": "C",
+    "mapSize": "B",
     "theme": "railway",
     "quota": 24,
     "hp": 480000,
@@ -1131,6 +1163,16 @@ export const circleAreas=Object.freeze([
       [
         28,
         74
+      ],
+      [
+        15,
+        45,
+        55,
+        85
+      ],
+      [
+        32,
+        68
       ]
     ],
     "styles": [

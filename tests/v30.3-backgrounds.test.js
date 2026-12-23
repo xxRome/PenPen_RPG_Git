@@ -49,7 +49,10 @@ test('every CCL highest platform and conservative jump/mobility headroom is cove
   // v42.07: batch C4 joins the unified set — Serangoon CCL (38) and Tai
   // Seng (39) at Type B, Lorong Chuan (37) and MacPherson CCL (20) at
   // Type A, same locked heights and the same sampling/tolerance.
-  const unified=new Set([21,23,24,25,33,35,34,29,38,39,37,20])
+  // v42.08: batch C5 joins the unified set — Paya Lebar (19), Stadium
+  // (17) and Nicoll Highway (41) at Type B, Mountbatten (40) at
+  // Type A, same locked heights and the same sampling/tolerance.
+  const unified=new Set([21,23,24,25,33,35,34,29,38,39,37,20,19,40,17,41])
   for(const id of circle){const z=stages[id],highest=Math.min(...layout(id).platforms.map(p=>p.y))
     for(const [w,h] of [[1348,758],[605,900],[1830,900]]){
       // Use 600 world units above the highest platform (conservative compared

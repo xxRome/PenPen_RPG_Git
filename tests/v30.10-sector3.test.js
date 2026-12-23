@@ -63,9 +63,13 @@ test('Sector 3 full-height panoramas remain anchored at street and upper-tier ca
  // v42.07: batch C4 joins Bishan in the unified set — Serangoon CCL
  // (38) and Tai Seng (39) at Type B (4000x1800, 6 levels), Lorong
  // Chuan (37) and MacPherson CCL (20) at Type A (4000x1500, 4 levels),
- // same locked heights and the same sampling/tolerance. Paya Lebar
- // (19) is not revamped and keeps the strict check.
- const unified=new Set([21,38,39,37,20])
+ // same locked heights and the same sampling/tolerance.
+ // v42.08: batch C5 revamps Paya Lebar (19) at Type B (4000x1800,
+ // 6 levels) — it joins the unified set here and no longer keeps the
+ // strict check. (Mountbatten 40, Stadium 17 and Nicoll Highway 41
+ // unify in the same batch; they belong to sector 4 and are covered
+ // by the v30.3 unified set.)
+ const unified=new Set([21,38,39,37,20,19])
  for(const id of ids){const z=stages[id],img={width:z.length,height:z.backgroundHeight??1800},m=layout(id)
   for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w])for(const y of [0,Math.min(...m.platforms.map(q=>q.y))-(unified.has(id)?361:600)]){
    const floor=h*.85-Math.min(0,y+Math.max(0,Math.min(h*.31,h*.45))),calls=[],c={fillRect(){},drawImage(...args){calls.push(args)}}
@@ -76,6 +80,9 @@ test('Sector 3 full-height panoramas remain anchored at street and upper-tier ca
  }
 })
 test('v42.07 C4 unify wave 3: current-era saves rescale once from preUnifyLength, earlier waves never rescale again',()=>{
+ // v42.08: batch C5 advances the shared marker to 4 (wave 4, pinned by
+ // the test below); the wave-3 position outcomes asserted here are
+ // unchanged, only the final marker value moves 3 -> 4.
  for(const id of [37,38,39,20]){const z=stages[id]
   assert.equal(z.unifyWave,3);assert.equal(z.length,4000)
   assert.equal(z.preUnifyLength,id===37||id===20?3200:4000)
@@ -87,25 +94,61 @@ test('v42.07 C4 unify wave 3: current-era saves rescale once from preUnifyLength
  const old=structuredClone(new Adventure(null).s);old.cclUnifyVersion=2
  Object.assign(old,{stage:37,x:1600,y:-312,level:84})
  const s=new Adventure(old).s
- assert.equal(s.cclUnifyVersion,3);assert.equal(s.x,2000);assert.equal(s.y,0)
+ assert.equal(s.cclUnifyVersion,4);assert.equal(s.x,2000);assert.equal(s.y,0)
  assert.equal(new Adventure(structuredClone(s)).s.x,2000)
  // Serangoon CCL keeps length 4000: the rescale is the identity and
  // only the street-level landing applies.
  const oldB=structuredClone(new Adventure(null).s);oldB.cclUnifyVersion=2
  Object.assign(oldB,{stage:38,x:2000,y:-312,level:84})
  const sB=new Adventure(oldB).s
- assert.equal(sB.cclUnifyVersion,3);assert.equal(sB.x,2000);assert.equal(sB.y,0)
+ assert.equal(sB.cclUnifyVersion,4);assert.equal(sB.x,2000);assert.equal(sB.y,0)
  // A v42.06-era save on a wave-2 map (HarbourFront CCL, 33) and a
  // wave-1 map (Holland Village, 24) keeps its position exactly —
  // earlier waves must not scale again when the marker advances to 3.
  for(const id of [33,24]){const o=structuredClone(new Adventure(null).s);o.cclUnifyVersion=2
   Object.assign(o,{stage:id,x:2000,y:-312,level:84})
   const r=new Adventure(o).s
-  assert.equal(r.cclUnifyVersion,3);assert.equal(r.x,2000);assert.equal(r.y,-312)}
+  assert.equal(r.cclUnifyVersion,4);assert.equal(r.x,2000);assert.equal(r.y,-312)}
  // A pre-v42.05 save (no unify marker) whose batch-3 migration already
  // ran still rescales from preUnifyLength on its first unified load.
  const older=structuredClone(new Adventure(null).s);delete older.cclUnifyVersion
  Object.assign(older,{stage:20,x:1600,y:-312,level:84})
  const s2=new Adventure(older).s
- assert.equal(s2.x,Math.round(1600*stages[20].length/stages[20].preUnifyLength));assert.equal(s2.y,0);assert.equal(s2.cclUnifyVersion,3)
+ assert.equal(s2.x,Math.round(1600*stages[20].length/stages[20].preUnifyLength));assert.equal(s2.y,0);assert.equal(s2.cclUnifyVersion,4)
+})
+test('v42.08 C5 unify wave 4: current-era saves rescale once from preUnifyLength, earlier waves never rescale again',()=>{
+ for(const id of [19,40,17,41]){const z=stages[id]
+  assert.equal(z.unifyWave,4);assert.equal(z.length,4000)
+  assert.equal(z.preUnifyLength,id===40?3200:4000)
+  assert.equal(z.backgroundHeight,id===40?1500:1800);assert.equal(z.platformLevels,id===40?4:6)
+ }
+ // A v42.07-era save (marker 3) on Mountbatten sits in legacy 3200
+ // coordinates: it rescales once to the unified 4000 and lands at
+ // street level; reload is idempotent. Mountbatten has no
+ // cclRevampBatch marker — the batch condition is waived, as for
+ // Labrador Park in wave 2.
+ const old=structuredClone(new Adventure(null).s);old.cclUnifyVersion=3
+ Object.assign(old,{stage:40,x:1600,y:-312,level:84})
+ const s=new Adventure(old).s
+ assert.equal(s.cclUnifyVersion,4);assert.equal(s.x,2000);assert.equal(s.y,0)
+ assert.equal(new Adventure(structuredClone(s)).s.x,2000)
+ // Paya Lebar, Stadium and Nicoll Highway keep length 4000: the
+ // rescale is the identity and only the street-level landing applies.
+ for(const id of [19,17,41]){const o=structuredClone(new Adventure(null).s);o.cclUnifyVersion=3
+  Object.assign(o,{stage:id,x:2000,y:-312,level:84})
+  const r=new Adventure(o).s
+  assert.equal(r.cclUnifyVersion,4);assert.equal(r.x,2000);assert.equal(r.y,0)}
+ // A v42.07-era save on a wave-3 map (Lorong Chuan, 37) and a wave-2
+ // map (HarbourFront CCL, 33) keeps its position exactly — earlier
+ // waves must not scale again when the marker advances to 4.
+ for(const id of [37,33]){const o=structuredClone(new Adventure(null).s);o.cclUnifyVersion=3
+  Object.assign(o,{stage:id,x:2000,y:-312,level:84})
+  const r=new Adventure(o).s
+  assert.equal(r.cclUnifyVersion,4);assert.equal(r.x,2000);assert.equal(r.y,-312)}
+ // A pre-v42.05 save (no unify marker) on Mountbatten still rescales
+ // from preUnifyLength on its first unified load.
+ const older=structuredClone(new Adventure(null).s);delete older.cclUnifyVersion
+ Object.assign(older,{stage:40,x:1600,y:-312,level:84})
+ const s2=new Adventure(older).s
+ assert.equal(s2.x,Math.round(1600*stages[40].length/stages[40].preUnifyLength));assert.equal(s2.y,0);assert.equal(s2.cclUnifyVersion,4)
 })
