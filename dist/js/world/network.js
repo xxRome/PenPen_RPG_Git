@@ -87,6 +87,20 @@ export const mapSizes=Object.freeze(Object.fromEntries(Object.entries({
 // marker, so its guard condition is waived like Labrador's. Little
 // India NE also gains its locked third landmark, Mustafa Centre
 // (its landmarks list only two until now).
+// v42.13: NEL revamp batch N1 unifies as wave 9. Punggol Coast
+// (coast, legacy 'B' 3200), Punggol (punggol, legacy 'A' 4000) and
+// Sengkang (sengkang, legacy 'A' 4000) move to the unified Type B;
+// Buangkok (buangkok, legacy 'B' 3200) moves to the unified Type A.
+// All four were already pilots, so their entries gain the unified
+// fields in place and their pilot data (coins, elite slots, NEL
+// batch markers) is untouched. Their platform rows are authored in
+// full at the new level counts via the NE area() calls below — each
+// map's districts pattern pinned in full plus a progressively
+// centred continuation for the two extra Type B tiers — no [30,70]
+// pads. punggol/sengkang/buangkok carry the NEL batch-1 marker,
+// read through the journey.js entry snapshot like the other NEL
+// waves; coast has no batch marker, so its guard condition is
+// waived like Labrador's.
 export const dtlMapSizes=Object.freeze({A:Object.freeze({length:4000,height:1500,levels:4}),B:Object.freeze({length:4000,height:1800,levels:6})})
 const pilotMaps=Object.freeze({
   bishan:{size:'A',unified:true,preUnifyLength:4000,coins:53,eliteSlots:[56,69],cclRevampBatch:3},
@@ -119,13 +133,13 @@ const pilotMaps=Object.freeze({
   dhoby:{size:'B',coins:40,eliteSlots:[],revampBatch:2,landmarks:['Plaza Singapura','The Cathay','Istana Park']},
   quay:{size:'B',coins:74,eliteSlots:[63,66],revampBatch:2,landmarks:['Riverside shophouses','Read Bridge','Clarke Quay waterfront']},
   chinatown:{size:'D',coins:38,eliteSlots:[],revampBatch:2,landmarks:['Buddha Tooth Relic Temple','People’s Park Complex']},
-  punggol:{size:'A',coins:78,eliteSlots:[51],revampBatch:1,landmarks:['Waterway Point','Punggol Waterway Park','SAFRA Punggol']},
-  sengkang:{size:'A',coins:85,eliteSlots:[55,60],revampBatch:1,landmarks:['Compass One','Sengkang Riverside Park','Sengkang Sculpture Park']},
-  buangkok:{size:'B',coins:54,eliteSlots:[28,29],revampBatch:1,landmarks:['Kampong Lorong Buangkok','Sengkang Grand Mall','Buangkok MRT']},
+  punggol:{size:'B',unified:true,preUnifyLength:4000,unifyWave:9,coins:78,eliteSlots:[51],revampBatch:1,landmarks:['Waterway Point','Punggol Waterway Park','SAFRA Punggol']},
+  sengkang:{size:'B',unified:true,preUnifyLength:4000,unifyWave:9,coins:85,eliteSlots:[55,60],revampBatch:1,landmarks:['Compass One','Sengkang Riverside Park','Sengkang Sculpture Park']},
+  buangkok:{size:'A',unified:true,preUnifyLength:3200,unifyWave:9,coins:54,eliteSlots:[28,29],revampBatch:1,landmarks:['Kampong Lorong Buangkok','Sengkang Grand Mall','Buangkok MRT']},
   central:{size:'A',unified:true,preUnifyLength:3200,unifyWave:8,coins:65,eliteSlots:[41],revampBatch:1,landmarks:['Hougang Mall','Hougang Central Bus Interchange','Hougang Central HDB blocks']},
   serangoon:{size:'A',unified:true,preUnifyLength:2400,unifyWave:8,coins:32,eliteSlots:[],revampBatch:1,landmarks:['NEX','Serangoon MRT interchange']},
   labrador:{size:'A',unified:true,preUnifyLength:4000,unifyWave:2,coins:70,landmarks:["Dragon's Teeth Gate",'Berlayer Creek','Fort Labrador']},
-  coast:{size:'B',coins:66,landmarks:['Punggol Digital District','SIT Campus','Punggol Coast Mall']},
+  coast:{size:'B',unified:true,preUnifyLength:3200,unifyWave:9,coins:66,landmarks:['Punggol Digital District','SIT Campus','Punggol Coast Mall']},
   onenorth:{size:'B',unified:true,preUnifyLength:4000,unifyWave:5,coins:64,landmarks:['Fusionopolis','Biopolis','Mediapolis']},
   little:{size:'A',unified:true,preUnifyLength:2400,unifyWave:8,coins:32,landmarks:['Tekka Centre','Sri Veeramakaliamman Temple','Mustafa Centre']}
 })
@@ -200,8 +214,12 @@ export const stages=[
   // level count — its districts pattern's four rows pinned in full
   // (the fourth is the pattern's own top row, no [30,70] pad).
   area('','central',4250,'market',{local:true,platformRows:[[9,90],[5,42,57,94],[18,50,56,82],[26,73]]}),
-  area('NE16','sengkang',5760,'walkway'),
-  area('NE17','punggol',4970,'water'),
+  // v42.13: sengkang's and punggol's rows are authored in full at
+  // the unified Type B level count — their districts patterns pinned
+  // in full plus two progressively centred continuation rows for the
+  // extra tiers (no [30,70] pads).
+  area('NE16','sengkang',5760,'walkway',{platformRows:[[5,34,40,62,68,95],[13,46,55,88],[25,76],[9,42,59,90],[20,45,55,80],[27,73]]}),
+  area('NE17','punggol',4970,'water',{platformRows:[[7,65,73,94],[13,42,48,91],[7,53,62,86],[23,77],[19,47,53,81],[31,69]]}),
   // v42.12: serangoon's and little's rows are authored in full at the
   // unified Type A level count — the town default's three progressively
   // centred rows plus a fourth in the same progression (no [30,70] pad).
@@ -209,8 +227,17 @@ export const stages=[
   area('NE7','little',3220,'bazaar',{platformRows:[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]]}),
   area('NE6','dhoby',3870,'plaza',{}),
   area('NE5','quay',4700,'river'),
-  area('NE15','buangkok',3650,'kampong'),
-  area('NE18','coast',4480,'digital'),
+  // v42.13: buangkok's rows are authored in full at the unified
+  // Type A level count — its districts pattern's three live rows
+  // pinned in full plus an authored fourth row (the pattern's own
+  // fourth row was never live at the legacy 3 levels; the authored
+  // row widens its left bar so the top tier's v38.14 safe gap ledge
+  // lands within jump reach of the tiers below — no [30,70] pad).
+  area('NE15','buangkok',3650,'kampong',{platformRows:[[8,42,49,91],[12,78],[19,52,59,92],[4,44,56,81]]}),
+  // v42.13: coast's rows are authored in full at the unified Type B
+  // level count — its districts pattern pinned in full plus two
+  // progressively centred continuation rows (no [30,70] pads).
+  area('NE18','coast',4480,'digital',{platformRows:[[9,90],[5,42,57,94],[18,50,56,82],[26,73],[17,46,54,83],[29,71]]}),
   // v42.12: boonkeng's rows are authored in full at the unified Type
   // A level count — its districts pattern's four rows pinned in full.
   area('NE9','boonkeng',4350,'riverside',{platformRows:[[7,45,54,93],[16,84],[6,39,60,94],[27,73]]}),

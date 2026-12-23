@@ -18,6 +18,10 @@ const baseline=JSON.parse(readFileSync(new URL('docs/MAP_BASELINE_v30.3.json',ro
 // 'D' -> 'A' (unified Type A 4000x1500, 4 levels) the same way, and
 // its landmarks gain the locked third entry (Mustafa Centre), so the
 // landmark-count assertion below now expects 3 for it.
+// v42.13: Punggol Coast (9) is a unified pilot — its key stays 'B'
+// but now means the unified Type B (4000x1800, 6 levels), resolving
+// through dtlMapSizes via the same preUnifyLength branch; it widens
+// from its legacy 3200 length to 4000.
 const pilots={29:'A',9:'B',26:'B',5:'A'}
 // v30.5 is independently scope-checked against its own immediate baseline.
 const later={3:'A',2:'A',8:'B',1:'B',4:'D',10:'B',6:'B',7:'B',11:'D',12:'B',13:'D',33:'C',34:'A',35:'C',36:'A',28:'A',27:'C',25:'C',24:'B',23:'A',21:'A',37:'B',38:'C',39:'C',20:'B',19:'C'}
@@ -81,7 +85,10 @@ test('pilot world-anchored render covers standard landscape camera and jump head
   // tallest viewport its frame rests up to 32px into the sky-fallback
   // band — the same tolerance the v30.3 unified set allows (worst
   // measured dy 3). The other pilots keep the strict dy<=0 check.
-  const unified=new Set([29,26,5])
+  // v42.13: Punggol Coast (9) joins at the unified Type B height
+  // (1800, same derivation), so it samples the real apex too; as a
+  // non-town map its frame stays within the strict dy<=0 check.
+  const unified=new Set([29,26,5,9])
   for(const id of Object.keys(pilots)){
     const z=stages[id],m=layout(+id),img={width:z.length,height:z.backgroundHeight}
     for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w]){
@@ -120,6 +127,9 @@ test('v42.11 N4 unify wave 7: HarbourFront NE rescales once from its legacy 2400
   // v42.12: batch N2 advances the shared marker to 8 (wave 8, pinned by
   // the v30.7.1 wave-8 test); only this test's final-marker assertions
   // move 7 -> 8 below — every wave-7 position outcome is unchanged.
+  // v42.13: batch N1 advances the shared marker to 9 (wave 9, pinned by
+  // the v30.7.1 wave-9 test); only this test's final-marker assertions
+  // move 8 -> 9 below — every wave-7 position outcome is unchanged.
   const z=stages[13],m=layout(13)
   assert.equal(z.unifyWave,7);assert.equal(z.mapSize,'A');assert.equal(z.length,4000)
   assert.equal(z.backgroundHeight,1500);assert.equal(z.platformLevels,4);assert.equal(z.preUnifyLength,2400)
@@ -157,15 +167,15 @@ test('v42.11 N4 unify wave 7: HarbourFront NE rescales once from its legacy 2400
   const old=structuredClone(new Adventure(null).s);old.cclUnifyVersion=6
   Object.assign(old,{stage:13,x:1200,y:-328,level:60})
   const s=new Adventure(old).s
-  assert.equal(s.cclUnifyVersion,8);assert.equal(s.x,2000);assert.equal(s.y,0)
+  assert.equal(s.cclUnifyVersion,9);assert.equal(s.x,2000);assert.equal(s.y,0)
   assert.equal(new Adventure(structuredClone(s)).s.x,2000)
   // A v42.10-era save on a wave-6 map (Bras Basah, 14) keeps its
   // position exactly — earlier waves must not scale again when the
-  // marker advances (to 7 in v42.11; to 8 in v42.12).
+  // marker advances (to 7 in v42.11; to 8 in v42.12; to 9 in v42.13).
   const o2=structuredClone(new Adventure(null).s);o2.cclUnifyVersion=6
   Object.assign(o2,{stage:14,x:2000,y:-312,level:96})
   const r2=new Adventure(o2).s
-  assert.equal(r2.cclUnifyVersion,8);assert.equal(r2.x,2000);assert.equal(r2.y,-312)
+  assert.equal(r2.cclUnifyVersion,9);assert.equal(r2.x,2000);assert.equal(r2.y,-312)
   // A save whose NEL batch-3 migration is still pending is scaled by
   // that block against the new length (4000/previousLength) in the
   // same load — the unify block must not scale it a second time. The
@@ -175,12 +185,12 @@ test('v42.11 N4 unify wave 7: HarbourFront NE rescales once from its legacy 2400
   Object.assign(o3,{stage:13,x:1234,y:-328,level:60})
   const s3=new Adventure(o3).s
   assert.equal(s3.x,Math.round(1234*stages[13].length/stages[13].previousLength));assert.equal(s3.y,0)
-  assert.equal(s3.cclUnifyVersion,8);assert.equal(s3.nelRevampBatch3Version,1)
+  assert.equal(s3.cclUnifyVersion,9);assert.equal(s3.nelRevampBatch3Version,1)
   // A pre-v42.05 save (no unify marker, NEL batch long applied) on
   // HarbourFront NE still rescales from preUnifyLength on its first
   // unified load.
   const older=structuredClone(new Adventure(null).s);delete older.cclUnifyVersion
   Object.assign(older,{stage:13,x:1200,y:-328,level:60})
   const s4=new Adventure(older).s
-  assert.equal(s4.x,Math.round(1200*stages[13].length/stages[13].preUnifyLength));assert.equal(s4.y,0);assert.equal(s4.cclUnifyVersion,8)
+  assert.equal(s4.x,Math.round(1200*stages[13].length/stages[13].preUnifyLength));assert.equal(s4.y,0);assert.equal(s4.cclUnifyVersion,9)
 })

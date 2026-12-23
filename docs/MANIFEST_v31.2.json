@@ -1609,8 +1609,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/buangkok-panorama.webp",
-      "bytes": 1151108,
-      "sha256": "f7338635056aca83c24989ba2fe859c12a8bb1b921dc391d0c59dd51eadfef5a"
+      "bytes": 1010620,
+      "sha256": "94babd121cd8b4d96c7867e55ee92185072d3c44cf850e0ca17a8a4dd29bf4d0"
     },
     {
       "path": "dist/assets/maps/panoramas/buona-panorama.webp",
@@ -1639,8 +1639,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/coast-panorama.webp",
-      "bytes": 860278,
-      "sha256": "ab5e822f9055cc0eadaeef188526e45decaf91bc3b21a0fd7436f351d6fab3e2"
+      "bytes": 991202,
+      "sha256": "2a4f565c466a2b9ce6bce96fec75d221bb4495d75d1bd39210f10011bd3cfff0"
     },
     {
       "path": "dist/assets/maps/panoramas/dhoby-cc-panorama.webp",
@@ -1794,8 +1794,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/punggol-panorama.webp",
-      "bytes": 1124888,
-      "sha256": "58ac9ac894e34e0cb6c4333fbee05e7b8e4cb9d5a91f6e16afcdc5dcdecf0d75"
+      "bytes": 1208358,
+      "sha256": "e43fffa545458d9d5b0261fd50c34da612f6aef221d743e86cbb4d743ef136ae"
     },
     {
       "path": "dist/assets/maps/panoramas/quay-panorama.webp",
@@ -1809,8 +1809,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/sengkang-panorama.webp",
-      "bytes": 1175038,
-      "sha256": "a16ad91c80df1e57ff4fe483a2d5cf922cfc0a027ae0f557b2ced9a6a289d835"
+      "bytes": 1048512,
+      "sha256": "735f5193dec94bd1ee583a3608764c0b58fa10e0d76b6315e936d51798c5d34f"
     },
     {
       "path": "dist/assets/maps/panoramas/serangoon-cc-panorama.webp",
@@ -1909,8 +1909,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/buangkok.webp",
-      "bytes": 191310,
-      "sha256": "be66a1cf0b217bea74f30e97715b9aa32a0226089a0f1d24d6af127d8e953e50"
+      "bytes": 28636,
+      "sha256": "3addd8a210cb967675083be4d0dd1e9bb18cd6ad863e0e027308fa0d3400dc2a"
     },
     {
       "path": "dist/assets/maps/thumbnails/buona.webp",
@@ -1939,8 +1939,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/coast.webp",
-      "bytes": 160882,
-      "sha256": "bca80a0878652cc8a32018e061cdfd7eaf520c85809892f4192843349ee72680"
+      "bytes": 28990,
+      "sha256": "d1b5ffef10feb03cc3cbf3231ec7ec8c86009eefeb66f60755d952264b76e0c1"
     },
     {
       "path": "dist/assets/maps/thumbnails/dhoby-cc.webp",
@@ -2089,8 +2089,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/punggol.webp",
-      "bytes": 168726,
-      "sha256": "e2686b53aec74e0107a6d7568dba333a178ceff43961e11269e48bf8b082c7d3"
+      "bytes": 31654,
+      "sha256": "fac39cfddf6d1e301468a6d0d38b6935168804a44756627f41193ae9f8995ec6"
     },
     {
       "path": "dist/assets/maps/thumbnails/quay.webp",
@@ -2104,8 +2104,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/sengkang.webp",
-      "bytes": 177126,
-      "sha256": "da310e1d0bd57309f5703c57a80e161ae76efbd6695c513e9504ba82b87cdbc8"
+      "bytes": 31150,
+      "sha256": "e8eef2c46fa2d3ddff87cbdf7ad293d2b6ffe591e83ea6b02123f9ce43d4b1e6"
     },
     {
       "path": "dist/assets/maps/thumbnails/serangoon-cc.webp",

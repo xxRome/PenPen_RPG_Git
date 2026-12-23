@@ -51,6 +51,19 @@ test('D: no hits before the slam (1.95s x k); line 0 lands in the slam radius', 
 
 test('D is two-way: a target BEHIND Pengu takes wash pulses; a point-blank target takes all 12 lines', () => {
   const g = arena(150, 1, [{dx: -600}, {dx: 60}])
+  // v42.13: the arena runs on the default stage, Punggol Coast, whose
+  // ground-mob territory is {left:135, right:length-180}. Unifying
+  // Coast to the 4000 length (wave 9) widened that right bound from
+  // 3020 to 3820, and this test's all-12-lines property silently
+  // depended on the old bound: each line pushes the point-blank
+  // target 100px, so unclamped it stands 1160px from the slam when
+  // the last pulse fires, ~55px beyond that pulse's reach
+  // (D_RANGE 1066 x out(11/12) + 40 ~= 1105) — on any long map, not
+  // just this one. D's numbers are the Pengu pack's and do not move
+  // in a map batch, so the target's territory is pinned to the
+  // pre-v42.13 arena bound, exactly as the arena already empties the
+  // host map's platforms/solids to isolate the skill.
+  g.enemies[1].territory = {left: 135, right: 3020}
   const counts = countStrikes(g)
   g.kit.cast(5)
   step(g, 4.6)

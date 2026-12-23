@@ -65,7 +65,13 @@ test('v30.5 world-anchored panoramas cover standard viewport and jump headroom',
  // they get the unified set's 32px sky-fallback tolerance (Serangoon is
  // a town whose top tier sits at -656; Central's worst measured dy is
  // -29). Ids 2, 3 and 8 keep the strict legacy check.
- for(const id of ids){const z=stages[id],m=layout(id),unified=id===1||id===4,height=unified?z.backgroundHeight:1800,img={width:z.length,height}
+ // v42.13: Sengkang (2), Punggol (3) and Buangkok (8) are unified
+ // (wave 9 — Type B 4000x1800 for 2/3, Type A 4000x1500 for 8), so
+ // they join the same treatment here: unified height, real-apex (361)
+ // sampling and the 32px sky-fallback tolerance (all three are combat
+ // maps; their worst measured dy is -17). Every id in this file is
+ // now unified.
+ for(const id of ids){const z=stages[id],m=layout(id),unified=[1,2,3,4,8].includes(id),height=unified?z.backgroundHeight:1800,img={width:z.length,height}
   for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w]){
    const floorY=h*.85,playerY=Math.min(...m.platforms.map(p=>p.y))-(unified?361:600),up=Math.min(0,playerY+Math.max(0,Math.min(h*.31,floorY-h*.40))),floor=floorY-up
    const f=campaignPanoramaFrame({w,x},z.length,floor,4,2,height);assert.ok(f.dy<=(unified?32:0));assert.equal(f.dx+x,4);assert.equal(f.dy+f.height,floor+2)
