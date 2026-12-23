@@ -222,8 +222,15 @@ export function paintStreet(g,c,art,left,right,height){
       // flat fills above/below remain the fallback when the texture
       // has not loaded, and the code-drawn front-face detail marks are
       // skipped for plaza so the texture reads cleanly.
-      const plazaTex=theme==='plaza'&&topTex&&topTex.width
-      if(plazaTex){
+      // v42.01: generalised from plaza to EVERY theme with a loaded
+      // top texture (tile pack Step 3) — same black-overlay shading
+      // steps (front 25% black ≈75%, right 45% black ≈55%), and the
+      // front-face segment marks/patterned fills below now draw only
+      // in the no-texture fallback so they never fight a texture. Two
+      // accents are kept over the texture: digital's cyan front light
+      // strips and the park/garden/kampong top-edge grass/flower tufts.
+      const faceTex=topTex&&topTex.width
+      if(faceTex){
         c.save()
         c.beginPath();c.moveTo(x+w,y+6);c.lineTo(x+w+33,y-30);c.lineTo(x+w+33,y-9);c.lineTo(x+w,y+27);c.closePath();c.clip()
         c.save();c.translate(x+w,y+6);c.transform(33/144,-36/144,0,21/36,0,0);c.drawImage(topTex,0,0,144,36);c.restore()
@@ -231,7 +238,7 @@ export function paintStreet(g,c,art,left,right,height){
         c.restore()
       }
       box(c,x,y+6,w,21,face)
-      if(plazaTex){
+      if(faceTex){
         c.save()
         c.beginPath();c.rect(x,y+6,w,21);c.clip()
         for(let tx=0;tx<w;tx+=144)c.drawImage(topTex,x+tx,y+6,144,36)
@@ -239,33 +246,42 @@ export function paintStreet(g,c,art,left,right,height){
         c.restore()
       }
       box(c,x,y+24,w,3,edge)
-      const n=Math.floor(w/25)
-      for(let j=0;j<n;j++){
-        const px=x+j*w/n
-        if(['market','bazaar','riverside','street'].includes(theme)){
-          box(c,px,y+6,w/n,21,j%2?glint:face,6)
-          if(theme==='bazaar'&&j%2)box(c,px+8,y+25,6,9,'#ffcd52',3)
-        }else if(!plazaTex){
-          box(c,px+2,y+7,w/n-4,5,'#ffffff45',2)
-          box(c,px+7,y+16,9,4,edge,2)
-          if((theme==='river'||theme==='heritage')&&j%3===0){
-            box(c,px+8,y+21,4,10,edge)
-            box(c,px+3,y+30,14,18,'#ff544b',6)
-            box(c,px+6,y+31,5,13,'#ffce48')
+      // v42.01: the per-segment front-face marks (patterned fills for
+      // market/bazaar/riverside/street, generic highlight/notch strips,
+      // river/heritage hanging lanterns) belong to the flat-fill look —
+      // with a texture on the front face they fight it, so they draw
+      // only in the no-texture fallback (today just the 'track' theme,
+      // which has no top tile). Same for the railway/harbour front
+      // strips and the walkway/mall under-slab brackets below.
+      if(!faceTex){
+        const n=Math.floor(w/25)
+        for(let j=0;j<n;j++){
+          const px=x+j*w/n
+          if(['market','bazaar','riverside','street'].includes(theme)){
+            box(c,px,y+6,w/n,21,j%2?glint:face,6)
+            if(theme==='bazaar'&&j%2)box(c,px+8,y+25,6,9,'#ffcd52',3)
+          }else{
+            box(c,px+2,y+7,w/n-4,5,'#ffffff45',2)
+            box(c,px+7,y+16,9,4,edge,2)
+            if((theme==='river'||theme==='heritage')&&j%3===0){
+              box(c,px+8,y+21,4,10,edge)
+              box(c,px+3,y+30,14,18,'#ff544b',6)
+              box(c,px+6,y+31,5,13,'#ffce48')
+            }
           }
         }
       }
       if(theme==='digital')for(let dx=10;dx+35<w;dx+=48)box(c,x+dx,y+20,35,3,'#61fdff',1)
       if(theme==='track')for(let dx=5;dx<w-4;dx+=35)box(c,x+dx,y+6,4,15,'#fef7df')
-      if(theme==='railway')for(let dx=4;dx<w-10;dx+=34)box(c,x+dx,y+6,9,18,'#b69365',2)
+      if(!faceTex&&theme==='railway')for(let dx=4;dx<w-10;dx+=34)box(c,x+dx,y+6,9,18,'#b69365',2)
       if(theme==='park'||theme==='kampong'||theme==='garden'){
         for(let dx=8;dx<w-7;dx+=14){
           box(c,x+dx,y,7,6,dx%3?'#629245':'#85b944',3)
           if(dx%5===0||theme==='garden'&&dx%3===0)box(c,x+dx,y-3,6,6,theme==='garden'?'#f59ae9':'#ffe298',2)
         }
       }
-      if(theme==='harbour')for(let dx=12;dx+38<w;dx+=56)box(c,x+dx,y+9,36,6,'#d2f8ff',2)
-      if(theme==='walkway'||theme==='mall'){
+      if(!faceTex&&theme==='harbour')for(let dx=12;dx+38<w;dx+=56)box(c,x+dx,y+9,36,6,'#d2f8ff',2)
+      if(!faceTex&&(theme==='walkway'||theme==='mall')){
         for(const off of [18,w-50]){
           box(c,x+off,y+23,34,8,edge,4)
           box(c,x+off+7,y+29,20,7,face,3)
