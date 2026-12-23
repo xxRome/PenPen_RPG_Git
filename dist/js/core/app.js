@@ -13,6 +13,7 @@ import {home,route,circle,dtlWest,dtlEast,stop,homeDiscovered} from '../world/ne
 import {routePanel} from '../ui/guide.js'
 import {positionHint} from '../render/portals.js'
 import {buildBar,Hotbar} from '../ui/hotbar.js'
+import {updateCastLabel} from '../ui/cast-label.js'
 import {HudRefresh} from '../ui/hud-refresh.js'
 import {statsPanel,skillsPanel,inventory,pathPanel} from '../ui/panels.js'
 import {defaults,readKeys,display,normalise,changeKey,bindingsPanel,readQuick,writeQuick,shortcutSlot,aliases} from '../ui/controls.js'
@@ -26,7 +27,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v41.05' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v41.06' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -244,9 +245,10 @@ function ui(force=true,now=performance.now()){
   updateGateHint()
   const s=g.s
   if(!hudRefresh.due(now,s,force))return
+  updateCastLabel($('castLabel'),g)
   // v38.02/38.03: the training-dummy session line (countdown + "Dummy
   // up" timer/damage) lives on its OWN HUD element, separate from the
-  // shared toast that carries skill-name / target-count cues; only the
+  // shared notification toast; only the
   // final result uses the toast.
   const td=g.trainingDummy,th=$('trainingHud')
   if(td){

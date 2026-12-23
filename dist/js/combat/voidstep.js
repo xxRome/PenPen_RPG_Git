@@ -32,7 +32,7 @@ export function voidstep(g){
  if(n===3){p.y=destY;p.vy=0;p.grounded=false;p.jumps=1;}
  else if(n===4){p.y=destY;p.vy=0;p.grounded=true;p.jumps=2;}
  else if(p.grounded&&y!==0&&!g.map.platforms.some(a=>a.y===y&&dest>=a.x&&dest<=a.x+a.w))p.grounded=false;
- p.knock=0;g.s.x=dest;g.s.y=p.y;g.s.mp-=8;g.started=true;g.emit('blink');step=n;
+ p.knock=0;g.s.x=dest;g.s.y=p.y;g.s.mp-=8;g.started=true;g.showCast?.(7,n,max); g.emit('blink');step=n;
  if(n>=max)ready=g.time+.5;else{expires=g.time+.6;nextStepAt=g.time+.15;ready=g.time;}
  g.s.motionCD=Math.max(0,ready-g.time);
  // Capsule hit test around the actual blink segment (start centre -> dest

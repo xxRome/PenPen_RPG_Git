@@ -189,7 +189,7 @@ function acousticController(g){
   p.dir=dir;p.pendingSkill=null;p.attack=recovery;p.cast=recovery*.25;s.attackCD=p.attack;s.mp-=h.mp;g.started=true;
   if(slot!==6)cds[cdkey]=h.cooldown||h.recovery;
   const beat=(++beatCount-1)%8+1,accent=slot!==0&&(beat===4||beat===8),serial=++serialCast,seed=slot===0?1703+tier*31:serial,fx={id:3,action:slot,basic:slot===6,rank:Math.min(10,h.rank),tier:k,lines:h.lines,dir,x:p.x,y:p.y-PLAYER_H*.54};
-  const f={slot,k,tier,seed,accent,beat,stage,dir,x:p.x,y:p.y-PLAYER_H*.54,foot:p.y,range:h.range,lock:recovery,start:g.time,life:recovery+(slot===5?.78:slot===6?.36:slot===0?.16:slot===2?.38:.28),beats:[],hits:[],lines:h.lines,group:[],fx};f.worldWidth=g.zone.length;effects.push(f);const damageCast=g.beginDamageCast();g.emit(slot===6?['lowNote','midNote','highNote'][stage-1]:'skill',slot);g.emit('save');if(slot===6){g.combos[3]++;if(stage===count)g.lesson('combo');}
+  const f={slot,k,tier,seed,accent,beat,stage,dir,x:p.x,y:p.y-PLAYER_H*.54,foot:p.y,range:h.range,lock:recovery,start:g.time,life:recovery+(slot===5?.78:slot===6?.36:slot===0?.16:slot===2?.38:.28),beats:[],hits:[],lines:h.lines,group:[],fx};f.worldWidth=g.zone.length;effects.push(f);const damageCast=g.beginDamageCast();g.showCast?.(slot,stage,slot===6?count:1); g.emit(slot===6?['lowNote','midNote','highNote'][stage-1]:'skill',slot);g.emit('save');if(slot===6){g.combos[3]++;if(stage===count)g.lesson('combo');}
   if(slot===6){
    const comboPitch=count===2?(stage===1?0:1):(stage===1?0:stage===2?1:3),lines=BASIC_LINES[tier][stage-1],power=h.power*normalised([.82,1,1.28],stage,count);
    f.pitch=comboPitch;f.lines=lines;fx.lines=lines;fx.combo=comboPitch;f.life=Math.max(f.life,h.range/620+.78);

@@ -175,7 +175,12 @@ export class Adventure {
   makeKit(){
     this.kit=this.s.id===1?penahController(this):this.s.id===0?ahpenController(this):this.s.id===5?pendyController(this):this.s.id===6?penguController(this):this.s.id===8?pinkypenController(this):null
   }
+  // Capture the committed step before the controller advances its next-input counter.
+  showCast(slot,step=1,total=1){
+    this.castLabel={slot,step,total,until:this.time+1.2}
+  }
   load(){
+    this.castLabel=null
     const s=this.s,z=s.stage,r=dice(s.seed+Math.round((stages[z].difficulty??z)*793))
     this.zone=stages[z]
     this.map=layout(z)
@@ -267,6 +272,7 @@ export class Adventure {
     this.effects.push({kind,x,y,r,color,icon,life:.30,max:.30})
   }
   resetCombat(){
+    this.castLabel=null
     this.kit?.reset()
     switch(this.s.id){
       case 7:this.pengy.reset();break

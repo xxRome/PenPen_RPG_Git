@@ -160,7 +160,7 @@ export function kujipenStarfall(g) {
    scale: g.multiplier, stats: g.attackStats};
   active = a; effects.push(a); if (effects.length > 3) effects.shift();
   p.action = a; p.dir = dir; p.attack = duration + .012; g.s.attackCD = duration + .012; p.cast = duration * .14; p.pendingSkill = null; p.knock = 0; p.immune = Math.max(p.immune, duration + .16); // attack clock = spell recovery (the area skills' +.012 convention); the action itself still ends at duration
-  g.s.mp -= skill.mp; g.skillCD[2] = skill.cooldown; g.started = true; g.emit('skill', 2); return true; }
+  g.s.mp -= skill.mp; g.skillCD[2] = skill.cooldown; g.started = true; g.showCast?.(2); g.emit('skill', 2); return true; }
  function strikeMob(a, e, n, kind) {
   const m = e.m; if (n <= 0) return 0;
   // Repo delivery invariant (combat.js's own idiom): a mob killed mid-cast

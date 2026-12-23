@@ -255,7 +255,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   // v38.18 (pack §10): sleep-warp — 0.25 s droop with the direction
   // locked at cast (input frozen, gravity still applies), teleport and
   // cooldown at droop end, obstruction re-validated at arrival.
-  warpPending=true;s.mp-=8;p.attack=Math.max(p.attack,.25);effects.push({slot,k,tier,x,y:y-32,dx:endX,dy:endY-32,start:g.time,life:1.05,seed:++serial,droop:true});
+  g.showCast?.(7); warpPending=true;s.mp-=8;p.attack=Math.max(p.attack,.25);effects.push({slot,k,tier,x,y:y-32,dx:endX,dy:endY-32,start:g.time,life:1.05,seed:++serial,droop:true});
   schedule(g.time+.25,()=>{warpPending=false;if(obstructed(g.map,x,y-32,endX-x,endY-y))return;p.x=endX;p.y=endY;p.dir=dir;if(vertical){p.vy=0;p.grounded=true;p.jumps=2;}else if(p.grounded&&p.y<0&&!g.map.platforms.some(a=>a.y===p.y&&p.x>=a.x&&p.x<=a.x+a.w)){p.grounded=false;p.jumps=1;}s.x=p.x;s.y=p.y;s.motionCD=1;p.knock=0;g.started=true;g.emit('blink');g.emit('save');});return true;}
  const h=spell(s,slot),cd=slot===0?g.cooldowns:g.skillCD,key=slot===0?s.id:slot;if((slot!==6&&cd[key]>1e-6)||s.mp<h.mp)return false;const dir=input.left?-1:input.right?1:p.dir,chain=combos[slot],st=chain?stage(slot)%count(slot)+1:0,finalBasic=slot===6&&st===count(),weights=comboFactors(l,slot)??[1],factor=chain?weights[st-1]:1,lock=h.recovery*factor;
  // v38.19 (pack §5): V eligibility is the declared player-anchored
@@ -263,7 +263,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  // no step, resource or cooldown and does not advance the combo.
  let vTarget=null;
  if(slot===1){const ax=p.x-560,ay=p.y-180;const eligible=g.enemies.filter(m=>alive(m)&&m.x+m.w/2>=ax&&m.x-m.w/2<=ax+1120&&m.y>=ay&&m.y-m.w*1.02<=ay+180);eligible.sort((a,b)=>Number(!!b.boss)-Number(!!a.boss)||Math.abs(a.x-p.x)-Math.abs(b.x-p.x));vTarget=eligible[0]||null;if(!vTarget){g.cue('Lucid Nightmare — no target in range');return false}}
- p.dir=dir;p.attack=lock;p.cast=lock*.25;s.attackCD=lock;s.mp-=h.mp;p.pendingSkill=null;if(slot!==6)cd[key]=h.cooldown||lock;if(chain){chain.step=st;chain.expiry=g.time+lock+COMBO_RESET_SECONDS;chain.expiryReal=(g.realTime||0)+lock+COMBO_RESET_SECONDS;}g.emit(slot===6?'attack':'skill',slot);g.emit('save');
+ p.dir=dir;p.attack=lock;p.cast=lock*.25;s.attackCD=lock;s.mp-=h.mp;p.pendingSkill=null;if(slot!==6)cd[key]=h.cooldown||lock;if(chain){chain.step=st;chain.expiry=g.time+lock+COMBO_RESET_SECONDS;chain.expiryReal=(g.realTime||0)+lock+COMBO_RESET_SECONDS;}g.showCast?.(slot,st,chain?count(slot):1); g.emit(slot===6?'attack':'skill',slot);g.emit('save');
  const f={slot,k,tier,stage:st,dir,x:p.x,y:p.y-PLAYER_H*.54,foot:p.y,start:g.time,life:lock+.75,lock,range:h.range,seed:++serial,hits:[],beats:[],group:[],lines:h.lines,lulled:new Set()};effects.push(f);
  if(slot===3||slot===4){s.boosts[slot-3]=h.duration;if(slot===3){pillow={rung:k+1,start:g.time,x:p.x-p.dir*60,side:p.dir,hop:null,out:0};zzzAt=g.time+.5;zzzSide=1}else{pendy={start:g.time,x:p.x,y:p.y-PLAYER_H-40,out:0,popped:false}}g.emit('save');return true;}
  const fx={id:4,action:slot,basic:slot===6,rank:h.rank,tier:k,lines:h.lines,dir,x:f.x,y:f.y},stats=g.attackStats,scale=g.multiplier,damageCast=g.beginDamageCast();

@@ -54,7 +54,7 @@ export function moveSkill(g,input){
   if(s.id===2)g.twinFang.interrupt()
   p.knock=0;p.dir=d
   s.mp-=m.cost;s.motionCD=m.cooldown
-  g.started=true;g.emit('blink');g.emit('save')
+  g.started=true;g.showCast?.(7); g.emit('blink');g.emit('save')
   return true
 }
 export function dash(g,dt){

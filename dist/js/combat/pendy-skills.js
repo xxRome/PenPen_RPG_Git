@@ -410,7 +410,7 @@ export function pendyController(g) {
     state.active = f;
     g.emit(slot === 6 ? 'attack' : slot === 7 ? 'blink' : 'skill', slot);
     g.emit('save');
-    g.cue(skill.name + (skill.combos > 1 ? ' · ' + step + '/' + skill.combos : ''));
+    g.showCast?.(slot,step,skill.combos);
     return true;
   }
   function impact(f, i) {

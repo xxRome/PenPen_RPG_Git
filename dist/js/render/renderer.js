@@ -139,7 +139,7 @@ function tinted(image,filter){
 // Anchor the view to position alone. Turning in place must never pan the scene.
 export function cameraTarget(p,w,length){
   const focus=p.action?.type==='blink'?p.action.sx:p.x
-  return clamp(focus-w*(w<710?.31:.355),0,length-w)
+  return clamp(focus-w*.5,0,Math.max(0,length-w))
 }
 
 export class Renderer{

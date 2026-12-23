@@ -1,3 +1,7 @@
+# PenPen RPG v41.06 — Cast labels and camera
+
+All nine classes show the current skill type and combo step in class colours. The hotbar still shows the next step. Horizontal tracking centres on the player with the existing smoothing and map limits.
+
 # PenPen RPG v41.05 — Save protection and combat fixes
 
 - Castling Drift keeps a finite save position. Boot stops on unreadable or rejected progress and preserves the previous save.

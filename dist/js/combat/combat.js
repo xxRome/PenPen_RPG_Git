@@ -1,5 +1,4 @@
 import {displaceMob} from './mob-movement.js'
-import {compact} from '../core/numbers.js'
 import {beginSkill,beginBasic,contact} from './skill-effects.js'
 import {spell,unlock} from '../progression/progression.js'
 import {clamp} from '../core/data.js'
@@ -152,7 +151,7 @@ export function special(g,slot=0,repeat=false){
   g.s.mp-=skill.mp;cd[key]=skill.cooldown||skill.recovery
   p.attack=skill.recovery;g.s.attackCD=p.attack
   p.cast=skill.recovery*.25;g.emit('skill',slot);g.emit('save')
-  if(!repeat)g.cue(skill.name+' · Stage '+compact(skill.rank))
+  g.showCast?.(slot)
   const fx=beginSkill(g,skill)
   if(q.stat){
     g.s.boosts[slot-3]=skill.duration

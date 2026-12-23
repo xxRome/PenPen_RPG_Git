@@ -2403,7 +2403,7 @@ export function pengyController(g) {
     active = null;
     s.mp -= cost;
     g.started = true;
-    g.emit(i === 7 ? 'blink' : i === 0 ? 'attack' : 'skill', slot);
+    g.showCast?.(slot,stage+1,i===0?stageCount(s.level):1); g.emit(i === 7 ? 'blink' : i === 0 ? 'attack' : 'skill', slot);
     g.emit('save');
     return true;
   }

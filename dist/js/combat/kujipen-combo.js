@@ -241,7 +241,7 @@ export function twinFang(g){
      if(active!==inst||g.s.id!==2||p.action||p.motion)return;
      inst.landed=true;executeSkillHitEvent(inst);
    }});
-   g.emit('attack');return true;
+   g.showCast?.(6,step,evolution.steps); g.emit('attack');return true;
  }
  function update(dt){
    const p=g.player,ms=dt*1000;

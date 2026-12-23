@@ -6210,23 +6210,10 @@ export function penahController(g) {
     drawProjectiles(rt, alpha);
     drawParticles(rt, alpha);
     drawFlashesRingsNums(rt);
-    /* combo label */
-    const lastZ = S.casts.filter(c => c.key === 'Z').pop();
-    const lastX = S.casts.filter(c => c.key === 'X').pop();
-    const comboKey = ['Z', 'X'].find(k => S.activeKey === k) || ['Z', 'X'].find(k => S.chains[k] && rt <= S.comboUntil[k] && !S.activeKey);
-    const lastCombo = comboKey === 'Z' ? lastZ : comboKey === 'X' ? lastX : null;
-    if (lastCombo) {
-      const a = 1;
-      ctx.globalAlpha = a;
-      ctx.textAlign = 'center';
-      ctx.font = '800 22px system-ui';
-      ctx.fillStyle = '#ffb2cb';
-      ctx.fillText(skillDisplayName(comboKey) + ' · COMBO ' + (lastCombo.stage + 1) + ' / ' + (comboKey === 'Z' ? zMax() : 2), pp.x, pp.y - 138);
-      ctx.font = '700 13px system-ui';
-      ctx.fillStyle = '#fff3f8';
-      const lab = comboKey === 'X' ? lastCombo.stage === 0 ? shotgunName() : heliName() : lastCombo.stage === 0 ? pistolName().toUpperCase() : lastCombo.stage === 1 ? smgName() : lastCombo.stage === 2 ? rifleName() : lastCombo.stage === 3 ? rocketName() : Z_LABEL[lastCombo.stage];
-      const labSize = comboKey === 'Z' ? zSizeLabel(lastCombo.stage) : '';
-      ctx.fillText(lab + labSize, pp.x, pp.y - 116);
+    // Keep the recovery bar. The shared HUD owns all cast text.
+    const comboKey = ['Z', 'X'].find(k => S.activeKey === k)
+      || ['Z', 'X'].find(k => S.chains[k] && rt <= S.comboUntil[k] && !S.activeKey);
+    if (comboKey) {
       /* combo inactivity timer bar: drains over COMBO_WINDOW after cast ends */
       const remain = clamp((S.comboUntil[comboKey] - rt) / COMBO_WINDOW, 0, 1);
       const bw = 120,
@@ -6237,14 +6224,6 @@ export function penahController(g) {
       ctx.fillStyle = remain > 0.35 ? '#f3a9c7' : '#ffd34c';
       ctx.fillRect(bx, by, bw * remain, 5);
       ctx.globalAlpha = 1;
-    }
-    if (S.activeKey === 'V' && S.vHold) {
-      ctx.textAlign = 'center';
-      ctx.font = 'bold 17px system-ui';
-      ctx.fillStyle = '#ffe6f1';
-      ctx.fillText(skillDisplayName('V') + ' · HOLD ×' + S.vHold.volleys, pp.x, pp.y - 125);
-      ctx.font = 'bold 14px system-ui';
-      ctx.fillText(sniperName(), pp.x, pp.y - 105);
     }
   }
   const slots = 'XVBASDZC';
@@ -6324,7 +6303,7 @@ export function penahController(g) {
     if (basic) s.boosts[slot - 3] = h.duration;
     if (slot > 1 && slot < 6) g.skillCD[slot] = h.cooldown;
     g.started = true;
-    g.emit(slot === 6 ? 'attack' : 'skill', slot);
+    g.showCast?.(slot,stage+1,slot===6?zMax():slot===0?2:1); g.emit(slot === 6 ? 'attack' : 'skill', slot);
     g.emit('save');
     return true;
   }
@@ -6354,7 +6333,7 @@ export function penahController(g) {
       g.s.mp -= 8;
       g.player.dir = S.player.face;
       g.started = true;
-      g.emit('blink');
+      g.showCast?.(7); g.emit('blink');
       g.emit('save');
     }
     g.player.attack = g.s.attackCD = S.busyUntil - S.time;

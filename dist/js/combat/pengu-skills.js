@@ -5,7 +5,7 @@ import { sweep, land } from './skill-motion.js';
 const Image = globalThis.Image ?? class {};
 import { clamp } from '../core/data.js';
 import { displaceMob } from './mob-movement.js';
-import { comboSpec, splitPhases, slots, names, unlocks, count, getTier } from './revised-config.js';
+import { comboSpec, splitPhases, slots, unlocks, count, getTier } from './revised-config.js';
 import { tierOf, tsOf, Z_DUR, zChainAt, Z_LINES, Z_EXTRA_W, Z_PUSH, zCap, REAR, X_DUR, X_CHAIN, xLines, XRANGE_T, XHEAD_W, XCREST_H, XSIGMA, XDAMP, XSPRAY, X_CAP, X_PUSH, X_WINDUP, V_SEQ, V_DUR, V_LINES, VZONE_T, V_STRIKES0, vStage2Scales, V_PUSH, B_DUR, B_LAND, B_RANGE, B_CAP, B_PUSH, B_STUN, B_STUN_EMP, B_SWEEP_V, B_TABLE, bFreezePhase, BFORM, A_TABLE, S_TABLE, A_CAST, S_CAST, SFORM, CRACK_SEAL, C_TIP, C_POP, C_DUR_MAX, C_CD, C_PUSH, C_STUN, C_MELT, C_BUDGET, C_ICE_H, C_ICE_LEAD, C_ICE_FORM, C_ICE_REAR, D_DUR, D_BREACH, D_SLAM, D_WAVE_SPAN, D_SETTLE, D_RANGE, D_CAP, D_PUSH, D_STUN, D_STUN_EMP, D_SLAM_R, D_TABLE, D_RAIN_FROM, D_RAIN_FALL } from './pengu-config.js';
 import { createWater, poke as waterPoke, patchMaxY, SURF_DX, hash1 } from './pengu-physics.js';
 // Original iteration 6 atlases and water materials shared between encounters.
@@ -23,7 +23,6 @@ const PI = Math.PI,
     return n - Math.floor(n);
   },
   rom = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-const stageNames = [['Crushing Slap', 'Riptide Sweep', 'Body Breaker', 'Tidal Breaker'], ['Small Wave', 'Medium Wave', 'Large Wave', 'Tsunami'], ['Crushing Palm', 'Hundred Palms', 'Glacial Judgment']]; // v38.28: X stage names per the pack (XSTAGES) // v38.29: V finisher renamed per the pack
 const WATER_ART = {
   "wave": {
     "w": 512,
@@ -879,7 +878,7 @@ export function penguController(g) {
       comb.expires = t + duration + COMBO_RESET_SECONDS;
       if (!comb.stage) comb.target = null;
     }
-    cue((emp ? 'EMPOWERED · ' : '') + (i === 2 ? ['Crushing Palm', 'Hundred Palms', 'Glacial Judgment'][V_SEQ(tierOf(level))[stage]] : stageNames[i]?.[stage] ?? names[i]));
+    g.showCast?.(slot,stage+1,comb?count(i,level):1);
     if (i === 4 || i === 5) return castBuff(f, spec);
     if (i === 7) {
       f.power = q.damage;

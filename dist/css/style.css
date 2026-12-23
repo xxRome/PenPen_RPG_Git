@@ -58,7 +58,7 @@ button>*{pointer-events:none}
 #track i.on{background:#ffdf54;box-shadow:0 0 0 2px #22365c,0 0 9px #fff6b5}
 #money{display:flex;gap:9px;padding:4px 17px 4px 6px;border-radius:22px;font-size:1.15rem;min-width:88px;justify-content:space-between}
 #money span{width:30px}
-#toast{position:absolute;top:20%;left:50%;translate:-50% -12px;color:white;font-size:1.15rem;text-shadow:0 2px 2px #162341;padding:9px 20px;background:#192e53eb;border:1px solid #ffe0a3;border-radius:18px;opacity:0;transition:.22s ease;max-width:90%;width:max-content;text-align:center}
+#toast,#castLabel{position:absolute;top:20%;left:50%;translate:-50% -12px;color:white;font-size:1.15rem;text-shadow:0 2px 2px #162341;padding:9px 20px;background:#192e53eb;border:1px solid #ffe0a3;border-radius:18px;opacity:0;transition:.22s ease;max-width:90%;width:max-content;text-align:center}
 #toast.show{opacity:1;translate:-50% 0}
 kbd{background:linear-gradient(#354e74,#1d3154);border:1.5px solid #f6dfae;padding:1px 6px;line-height:1.2;border-radius:7px;font:800 .82rem Nunito;color:white;box-shadow:0 2px 0 #152040;text-shadow:0 1px 1px #101c38}
 .swap{width:clamp(37px,3.58vw,63px);border:2px solid #9db5d4;aspect-ratio:1;border-radius:50%;position:relative;background:linear-gradient(#b2e4ff,#81b1dc);box-shadow:0 2px 0 #142345,inset 0 2px 4px #1434667a;transition:transform .17s}
@@ -253,7 +253,7 @@ summary{cursor:pointer;color:#165884}
 #shortcuts kbd,#interact kbd,#dock kbd,.swap b{position:absolute;min-width:19px;padding:1px 4px;font:900 12px/1.18 Nunito,sans-serif;white-space:nowrap;border:1px solid #aac3e1;border-radius:6px;color:#fff;background:#142749;box-shadow:0 1px 2px #132340b3}
 #shortcuts kbd{right:2px;top:0;color:#fff1ae;border-color:#a4bbd2}
 #shortcuts b:not(:empty){position:absolute;top:-12px;left:1px;font-size:12px;background:#e84560;padding:0 5px;border:1.5px solid #ffe48e;border-radius:18px}
-#toast{top:max(155px,19dvh);z-index:1}
+#toast,#castLabel{top:max(155px,19dvh);z-index:1}
 #trainingHud{position:absolute;top:calc(max(155px,19dvh) + 56px);left:50%;translate:-50% 0;color:white;font-size:1.05rem;text-shadow:0 2px 2px #162341;padding:7px 18px;background:#14532deb;border:1px solid #a7f3c9;border-radius:18px;max-width:90%;width:max-content;text-align:center;z-index:1}
 #credit{position:absolute;bottom:2px;left:var(--left);font:11px Arial;color:white;text-shadow:0 1px 3px #111,0 1px 3px #111}
 #party{
@@ -343,7 +343,7 @@ summary{cursor:pointer;color:#165884}
   #objective{top:calc(var(--pad) + 55px);font-size:13px;gap:4px;padding:2px 8px}
   #objective [data-icon]{width:21px;height:21px}
   #party{padding:8px;gap:6px}
-  #toast{top:max(112px,22dvh);font-size:15px;padding:6px 14px}
+  #toast,#castLabel{top:max(112px,22dvh);font-size:15px;padding:6px 14px}
   #hotbar{padding:6px 7px 8px;border-radius:16px}
   #dock kbd,.supply b,#actions .badge{font-size:11px;min-width:16px;padding:0 3px}
 }
@@ -363,7 +363,7 @@ summary{cursor:pointer;color:#165884}
   #objective{font-size:11px;top:49px}
   #objective [data-icon]{height:17px;width:17px}
   #credit{font-size:9px;bottom:0}
-  #toast{top:80px;font-size:13px}
+  #toast,#castLabel{top:80px;font-size:13px}
   #party{--size:34px;gap:6px;padding:6px;scrollbar-width:thin}
   .swap b{font-size:10px;right:-5px;min-width:13px}
   #hotbar{border-radius:13px;padding:5px 6px 7px}
@@ -399,7 +399,7 @@ summary{cursor:pointer;color:#165884}
   #hotbar{--room:calc(100cqw - 7 * var(--gap) - 22px);grid-row:1;grid-column:1/-1;justify-self:center}
   #dock kbd,#actions .badge,.supply b{font-size:10px;min-width:14px}
   #dock .levelLock{font-size:9px}
-  #toast{top:26%}
+  #toast,#castLabel{top:26%}
   #party{--size:34px;gap:6px;padding:6px}
   .bindPair{grid-template-columns:1fr}
 }
@@ -918,7 +918,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
   #way,#progress{flex:none}
   #money{top:calc(max(var(--pad),env(safe-area-inset-top)) + 56px);max-width:21vw;min-width:0;font-size:12px;padding:2px 6px;gap:3px}
   #money b{min-width:0;overflow:hidden;text-overflow:ellipsis}
-  #toast{top:100px}
+  #toast,#castLabel{top:100px}
   #dock{bottom:var(--bar-bottom);grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;row-gap:0}
   #movement{grid-area:1/1;justify-self:start}
   #actions{grid-area:1/3;justify-self:end;gap:5px}
@@ -1050,7 +1050,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
 }
 @media (orientation:landscape) and (max-width:1090px), (orientation:landscape) and (max-height:650px){
   #location,#money,#objective{top:calc(var(--hud-top) + 44px)}
-  #toast{top:84px}
+  #toast,#castLabel{top:84px}
   #dock{bottom:max(5px,env(safe-area-inset-bottom))}
 }
 @media (orientation:portrait) and (max-width:740px){
@@ -1268,3 +1268,12 @@ dialog:has(.manageGear){width:min(96vw,1080px);height:min(94dvh,780px);max-heigh
   #actions{grid-area:2/2}
   #statusMeters .meter{font-size:clamp(8px,2.4vw,11px);padding:0 2px}
 }
+
+/* Use the toast's responsive typography and position without its panel. */
+#castLabel{
+  pointer-events:none;white-space:nowrap;background:none;border:0;box-shadow:none;
+  opacity:1;translate:-50% 0;transition:none;font-weight:900;
+  text-shadow:none;-webkit-text-stroke:.115em #000;paint-order:stroke fill;
+}
+#castLabel[hidden]{display:none}
+#toast.show + #castLabel{translate:-50% calc(100% + 5px)}
