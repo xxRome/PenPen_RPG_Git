@@ -24,7 +24,7 @@ export function snapshot(s,id=s.stage,legacy=false){
     bossHP:hasBoss&&Number.isFinite(bossHP)&&bossHP>0&&!remaining?bossHP:null,lessonDone:lessonDone===true}
 }
 export function newJourney(){
-  return {...blankStop(),version:3,campaignVersion:1,dtlForkVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,cclUnifyVersion:1,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
+  return {...blankStop(),version:3,campaignVersion:1,dtlForkVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,cclUnifyVersion:2,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
 }
 // v1 supplies and station indices are first converted by supplies.migrate.
 // A v2 reach index is historical evidence only, never a v3 travel permission.
@@ -181,13 +181,23 @@ export function restoreJourney(s){
   // set their markers: a save still missing its batch marker is scaled
   // by that block against the new length directly and must not scale
   // twice.
-  if(s.cclUnifyVersion!==1){
+  // v42.06: batch C1 (HarbourFront CCL, Keppel, Telok Blangah, Labrador
+  // Park) unifies as wave 2. The marker advances to 2 and each map's
+  // unifyWave gates the rescale — a save rescales only when its marker
+  // predates the wave that unified its map, so wave-1 maps never scale
+  // twice and wave-2 maps scale exactly once, on their first v42.06
+  // load. Labrador Park has no cclRevampBatch marker; its length is
+  // unchanged at 4000, so its rescale is the identity and only the
+  // street-level landing applies — the batch-marker condition is
+  // waived for a map with no batch.
+  if(s.cclUnifyVersion!==2){
     const batchMarker=current.cclRevampBatch?`cclRevampBatch${current.cclRevampBatch}Version`:null
-    if(current.preUnifyLength&&batchMarker&&s[batchMarker]===1){
+    const wave=current.unifyWave??(current.preUnifyLength?1:0)
+    if(current.preUnifyLength&&wave>(s.cclUnifyVersion||0)&&(!batchMarker||s[batchMarker]===1)){
       s.x=Math.max(36,Math.min(current.length-52,Math.round(s.x*current.length/current.preUnifyLength)))
       s.y=0
     }
-    s.cclUnifyVersion=1
+    s.cclUnifyVersion=2
   }
   // Sector 1 exact-size conversions are independent of the historical pilots.
   if(s.cclRevampBatch1Version!==1){

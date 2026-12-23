@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {stages,layout} from '../dist/js/core/data.js'
-import {mapSizes} from '../dist/js/world/network.js'
+import {mapSizes,dtlMapSizes} from '../dist/js/world/network.js'
 import {MAP_MOB_MAX} from '../dist/js/world/mob-spawns.js'
 import {Adventure} from '../dist/js/core/game.js'
 import {blankStop} from '../dist/js/world/journey.js'
@@ -42,7 +42,10 @@ test.skip('only explicitly approved pilot and later revamp maps change geometry 
 })
 test('pilot dimensions, landmark counts, population, elite, loot and supporting platform invariants',()=>{
   for(const [id,key] of Object.entries(pilots)){
-    const z=stages[id],m=layout(+id),size=mapSizes[key],prior=baseline[id]
+    // v42.06: Labrador Park (29) is a unified pilot — its size letter
+    // resolves through the unified dtlMapSizes (Type A 4000x1500, 4
+    // levels), not the legacy mapSizes entry, like the game does.
+    const z=stages[id],m=layout(+id),size=(z.preUnifyLength!=null?dtlMapSizes:mapSizes)[key],prior=baseline[id]
     assert.equal(z.length,size.length);assert.equal(z.backgroundHeight,size.height)
     assert.equal(z.mapSize,key);assert.equal(z.landmarks.length,key==='D'?2:3)
     assert.equal(new Set(m.platforms.map(p=>p.y)).size,size.levels)
@@ -59,10 +62,15 @@ test('pilot dimensions, landmark counts, population, elite, loot and supporting 
   }
 })
 test('pilot world-anchored render covers standard landscape camera and jump headroom',()=>{
+  // v42.06: Labrador Park (29) uses the unified Type A height locked by
+  // xxRome (1500 = highest platform + double-jump apex 361 + camera
+  // view), so its upper camera samples the real apex instead of the
+  // 600px conservative margin; the other pilots keep the strict sample.
+  const unified=new Set([29])
   for(const id of Object.keys(pilots)){
     const z=stages[id],m=layout(+id),img={width:z.length,height:z.backgroundHeight}
     for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w]){
-      const playerY=Math.min(...m.platforms.map(p=>p.y))-600,floorY=h*.85
+      const playerY=Math.min(...m.platforms.map(p=>p.y))-(unified.has(+id)?361:600),floorY=h*.85
       const up=Math.min(0,playerY+Math.max(0,Math.min(h*.31,floorY-h*.40))),floor=floorY-up
       const f=campaignPanoramaFrame({w,x},z.length,floor,0,0,z.backgroundHeight)
       assert.ok(f.dy<=0,z.name);assert.equal(f.dx+x,0);assert.ok(Math.abs(f.dy+f.height-floor)<1e-8)

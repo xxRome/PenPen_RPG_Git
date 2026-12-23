@@ -34,6 +34,9 @@ export const mapSizes=Object.freeze(Object.fromEntries(Object.entries({
 // entry flagged `unified` resolves its size letter through this table
 // instead of the legacy mapSizes, and `preUnifyLength` records the zone
 // length it replaces so saves can rescale once (journey.js).
+// v42.06: batch C1 unifies as wave 2 (`unifyWave` — wave 1 is the v42.05
+// batch below); journey.js advances cclUnifyVersion to 2 and rescales a
+// save only when its marker predates the wave that unified its map.
 export const dtlMapSizes=Object.freeze({A:Object.freeze({length:4000,height:1500,levels:4}),B:Object.freeze({length:4000,height:1800,levels:6})})
 const pilotMaps=Object.freeze({
   bishan:{size:'A',unified:true,preUnifyLength:4000,coins:53,eliteSlots:[56,69],cclRevampBatch:3},
@@ -47,9 +50,9 @@ const pilotMaps=Object.freeze({
   buona:{size:'B',unified:true,preUnifyLength:4000,coins:52,eliteSlots:[49,60],cclRevampBatch:2},
   holland:{size:'A',unified:true,preUnifyLength:3200,coins:60,eliteSlots:[65],cclRevampBatch:2},
   botanic:{size:'A',unified:true,preUnifyLength:4000,coins:52,eliteSlots:[56,68],cclRevampBatch:2},
-  'harbour-cc':{size:'C',coins:63,eliteSlots:[44, 49],cclRevampBatch:1},
-  'keppel':{size:'A',coins:64,eliteSlots:[49],cclRevampBatch:1},
-  'telok':{size:'C',coins:57,eliteSlots:[51],cclRevampBatch:1},
+  'harbour-cc':{size:'B',unified:true,preUnifyLength:4000,unifyWave:2,coins:63,eliteSlots:[44, 49],cclRevampBatch:1},
+  'keppel':{size:'A',unified:true,preUnifyLength:4000,unifyWave:2,coins:64,eliteSlots:[49],cclRevampBatch:1},
+  'telok':{size:'B',unified:true,preUnifyLength:4000,unifyWave:2,coins:57,eliteSlots:[51],cclRevampBatch:1},
   'pasir':{size:'A',coins:64,eliteSlots:[56],cclRevampBatch:1},
   outram:{size:'B',coins:38,eliteSlots:[56,61,68,74],revampBatch:3,landmarks:['Singapore General Hospital','Police Cantonment Complex',"Pearl’s Hill City Park"]},
   harbour:{size:'D',coins:34,eliteSlots:[],revampBatch:3,landmarks:['VivoCity','HarbourFront Centre']},
@@ -62,7 +65,7 @@ const pilotMaps=Object.freeze({
   buangkok:{size:'B',coins:54,eliteSlots:[28,29],revampBatch:1,landmarks:['Kampong Lorong Buangkok','Sengkang Grand Mall','Buangkok MRT']},
   central:{size:'B',coins:65,eliteSlots:[41],revampBatch:1,landmarks:['Hougang Mall','Hougang Central Bus Interchange','Hougang Central HDB blocks']},
   serangoon:{size:'D',coins:32,eliteSlots:[],revampBatch:1,landmarks:['NEX','Serangoon MRT interchange']},
-  labrador:{size:'A',coins:70,landmarks:["Dragon's Teeth Gate",'Berlayer Creek','Fort Labrador']},
+  labrador:{size:'A',unified:true,preUnifyLength:4000,unifyWave:2,coins:70,landmarks:["Dragon's Teeth Gate",'Berlayer Creek','Fort Labrador']},
   coast:{size:'B',coins:66,landmarks:['Punggol Digital District','SIT Campus','Punggol Coast Mall']},
   onenorth:{size:'C',coins:64,landmarks:['Fusionopolis','Biopolis','Mediapolis']},
   little:{size:'D',coins:32,landmarks:['Tekka Centre','Sri Veeramakaliamman Temple']}
@@ -79,7 +82,7 @@ function area(code,bg,length,theme,options={}){
   if(record.mapSize)Object.assign(zone,{mapSize:record.mapSize,backgroundHeight:size.height,platformLevels:size.levels})
   if(pilot)Object.assign(zone,{mapSize:pilot.size,backgroundHeight:size.height,platformLevels:size.levels,
     previousLength,coinCount:pilot.coins,landmarks:pilot.landmarks??zone.landmarks,
-    ...(pilot.unified?{preUnifyLength:pilot.preUnifyLength}:{})})
+    ...(pilot.unified?{preUnifyLength:pilot.preUnifyLength,...(pilot.unifyWave?{unifyWave:pilot.unifyWave}:{})}:{})})
   if(pilot?.revampBatch)Object.assign(zone,{revampBatch:pilot.revampBatch,eliteSlots:pilot.eliteSlots})
   if(pilot?.cclRevampBatch)Object.assign(zone,{cclRevampBatch:pilot.cclRevampBatch,eliteSlots:pilot.eliteSlots})
   if(bg==='outram'){zone.species=['Rogue Supply Cart','Bandage Slime'];zone.styles=[0,1]}

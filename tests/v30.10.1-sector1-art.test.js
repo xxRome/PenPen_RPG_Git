@@ -17,9 +17,16 @@ test.skip('Sector 1 refresh changes exactly ten runtime art files relative to v3
 })
 test('Sector 1 retains exact geometry and source metadata matches installed art',()=>{
  const meta=JSON.parse(read('docs/ART_METADATA_v30.11.2.json'))
- for(const id of ids){const z=stages[id],m=layout(id),four=[33,35].includes(id),a=meta.find(q=>q.key===z.bg)
-  assert.equal(z.length,4000); assert.equal(z.backgroundHeight,four?2400:1800)
-  assert.equal(Math.min(...m.platforms.map(q=>q.y)),four?-624:-468)
+ // v42.06: batch C1 size unification — HarbourFront CCL (33) and Telok
+ // Blangah (35) are unified Type B (4000x1800, 6 tiers, top platform
+ // -936), Keppel (34) and Labrador Park (29) unified Type A (4000x1500,
+ // 4 tiers, top -624); Pasir Panjang (36) is not revamped and keeps its
+ // legacy geometry (1800, top -468). The ART_METADATA targets and
+ // panorama hashes now describe the installed revamp-c1 art.
+ const exact={33:[1800,-936],35:[1800,-936],34:[1500,-624],29:[1500,-624],36:[1800,-468]}
+ for(const id of ids){const z=stages[id],m=layout(id),a=meta.find(q=>q.key===z.bg)
+  assert.equal(z.length,4000); assert.equal(z.backgroundHeight,exact[id][0])
+  assert.equal(Math.min(...m.platforms.map(q=>q.y)),exact[id][1])
   assert.deepEqual(a.target,[4000,z.backgroundHeight]); assert.equal(a.panoramaSHA256,sha(read('dist/'+artPath.panorama(z.bg))))
  }
 })

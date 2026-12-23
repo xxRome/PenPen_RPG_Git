@@ -43,7 +43,10 @@ test('every CCL highest platform and conservative jump/mobility headroom is cove
   // apex and tolerate the small sky-fallback band the renderer paints
   // behind the panorama at extreme viewports (worst measured dy 29,
   // Buona Vista at h=900); ground coverage stays exact for every map.
-  const unified=new Set([21,23,24,25])
+  // v42.06: batch C1 joins the unified set — HarbourFront CCL (33) and
+  // Telok Blangah (35) at Type B, Keppel (34) and Labrador Park (29) at
+  // Type A, same locked heights and the same sampling/tolerance.
+  const unified=new Set([21,23,24,25,33,35,34,29])
   for(const id of circle){const z=stages[id],highest=Math.min(...layout(id).platforms.map(p=>p.y))
     for(const [w,h] of [[1348,758],[605,900],[1830,900]]){
       // Use 600 world units above the highest platform (conservative compared

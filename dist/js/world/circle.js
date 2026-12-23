@@ -43,6 +43,22 @@ export const circleAreas=Object.freeze([
         42,
         58,
         93
+      ],
+      [
+        13,
+        46,
+        54,
+        88
+      ],
+      [
+        18,
+        45,
+        55,
+        83
+      ],
+      [
+        24,
+        76
       ]
     ],
     "styles": [
@@ -87,6 +103,12 @@ export const circleAreas=Object.freeze([
       [
         23,
         77
+      ],
+      [
+        27,
+        45,
+        55,
+        73
       ]
     ],
     "styles": [
@@ -133,6 +155,22 @@ export const circleAreas=Object.freeze([
       [
         26,
         74
+      ],
+      [
+        18,
+        46,
+        54,
+        82
+      ],
+      [
+        22,
+        47,
+        53,
+        78
+      ],
+      [
+        28,
+        72
       ]
     ],
     "styles": [
@@ -182,6 +220,12 @@ export const circleAreas=Object.freeze([
       [
         24,
         78
+      ],
+      [
+        26,
+        45,
+        55,
+        74
       ]
     ],
     "styles": [

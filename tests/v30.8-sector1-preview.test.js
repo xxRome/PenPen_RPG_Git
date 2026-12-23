@@ -52,12 +52,45 @@ test('unaffected maps and new games do not rescale on the new CCL migration',()=
  for(const id of Object.keys(baseline).map(Number).filter(id=>!ids.includes(id))){const old=structuredClone(g.s);delete old.cclRevampBatch1Version;Object.assign(old,{stage:id,x:1000,y:0,level:84});assert.equal(new Adventure(old).s.x,1000)}
 })
 test('Sector 1 full-height panoramas remain anchored at street and upper-tier camera positions',()=>{
+ // v42.06: HarbourFront CCL (33), Keppel (34), Telok Blangah (35) and
+ // Labrador Park (29) use the unified revamp sizes locked by xxRome
+ // (B 4000x1800/6 levels, A 4000x1500/4 levels), whose heights derive
+ // from highest platform + double-jump apex (361) + camera view — not
+ // this test's 600px conservative margin. For those maps the upper
+ // camera samples the real apex and tolerates the small sky-fallback
+ // band the renderer paints behind the panorama at extreme viewports;
+ // anchoring stays exact for every map. Pasir Panjang (36) is not
+ // revamped and keeps the strict check.
+ const unified=new Set([33,34,35,29])
  for(const id of [33,34,35,29,36]){const z=stages[id],img={width:z.length,height:z.backgroundHeight??1800},m=layout(id)
-  for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w])for(const y of [0,Math.min(...m.platforms.map(q=>q.y))-600]){
+  for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w])for(const y of [0,Math.min(...m.platforms.map(q=>q.y))-(unified.has(id)?361:600)]){
    const floor=h*.85-Math.min(0,y+Math.max(0,Math.min(h*.31,h*.45))),calls=[],c={fillRect(){},drawImage(...args){calls.push(args)}}
    streetPanorama({c,w,h,x,y,art:{[z.bg]:img}},{zone:z},floor,4,2)
    assert.deepEqual(calls,[[img,-x+4,floor-img.height+2,z.length,img.height]])
-   assert.ok(floor-img.height<=0)
+   assert.ok(floor-img.height<=(unified.has(id)?32:0))
   }
  }
+})
+test('v42.06 C1 unify wave 2: current-era saves land at street level once, wave-1 maps never rescale twice',()=>{
+ for(const id of [33,34,35,29]){const z=stages[id]
+  assert.equal(z.preUnifyLength,4000);assert.equal(z.unifyWave,2)
+  assert.equal(z.backgroundHeight,id===33||id===35?1800:1500);assert.equal(z.platformLevels,id===33||id===35?6:4)
+  const old=structuredClone(new Adventure(null).s);old.cclUnifyVersion=1 // v42.05-era save, batch markers already taken
+  Object.assign(old,{stage:id,x:2000,y:-312,level:84})
+  const s=new Adventure(old).s
+  assert.equal(s.cclUnifyVersion,2);assert.equal(s.x,2000);assert.equal(s.y,0) // preUnifyLength == length: x is the identity rescale, y lands at street level
+  assert.equal(new Adventure(structuredClone(s)).s.x,2000) // reload idempotent
+ }
+ // A v42.05-era save on a wave-1 map (Holland Village, preUnifyLength
+ // 3200) keeps its position exactly — wave 1 must not scale twice.
+ const old=structuredClone(new Adventure(null).s);old.cclUnifyVersion=1
+ Object.assign(old,{stage:24,x:2000,y:-312,level:84})
+ const s=new Adventure(old).s
+ assert.equal(s.cclUnifyVersion,2);assert.equal(s.x,2000);assert.equal(s.y,-312)
+ // A pre-v42.05 save (no unify marker) on a wave-1 map still rescales
+ // from preUnifyLength exactly as v42.05 did.
+ const older=structuredClone(new Adventure(null).s);delete older.cclUnifyVersion
+ Object.assign(older,{stage:24,x:1600,y:-312,level:84})
+ const s2=new Adventure(older).s
+ assert.equal(s2.x,Math.round(1600*stages[24].length/stages[24].preUnifyLength));assert.equal(s2.y,0);assert.equal(s2.cclUnifyVersion,2)
 })

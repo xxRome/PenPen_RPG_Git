@@ -3,74 +3,69 @@
     "key": "harbour-cc",
     "target": [
       4000,
-      2400
+      1800
     ],
-    "panoramaSHA256": "c77b1aebc955900899cf17a2e6607a5151e5bb683fd0195488f7c662f56db61d",
-    "thumbnailSHA256": "d3280e0241382ebd3ad58a09b1e82ade7c26e2b792c9848503a32ab87a26b516",
-    "status": "approved v30.10.1 restored"
+    "panoramaSHA256": "d3c4fa62f97d80a97d2a0de258e5525fd4c80c93a2e229c8d2af4725062cace8",
+    "thumbnailSHA256": "e12a536234d6036a26e62ef6eb4f8133eaaaa01a56ad357ed9cbfcb12cc0d9d5",
+    "status": "v42.06 CCL revamp batch C1 — unified Type B, xxRome-approved generation",
+    "source": "map-generation/revamp-c1/harbour-cc-final.webp",
+    "sourceSHA256": "67def34dc8f5cc2cd4903700ad2e17280a414c77c1b897f743b67097448efd4a",
+    "native": [
+      3200,
+      1440
+    ],
+    "format": "WebP Q88 method 6; thumbnail Q85"
   },
   {
     "key": "keppel",
     "target": [
       4000,
-      1800
+      1500
     ],
-    "panoramaSHA256": "6b972bde2469e446ae47f1b05c54658379cf86588f5251f18122f9a863419cc9",
-    "thumbnailSHA256": "7cdd377bac392a87d015b53e5718714c4926ba7ac5f0811591ff917e3bfbf30f",
-    "status": "latest user-approved generation",
-    "source": "a_wide_detailed_clean_digital_illustration_game.png",
-    "sourceSHA256": "71ee48aa5ace0f9121e99a867048d52cb2442689451086f6963cee0d4b16975a",
+    "panoramaSHA256": "42ab02b0f00bbb31300c2e0331524310557dc7b4b5b93aa00f014a41a1db1cf6",
+    "thumbnailSHA256": "9283cde17e5bd349a1dcce3bb67314d0856600c0e8b906a1881fa7dd758cfd4e",
+    "status": "v42.06 CCL revamp batch C1 — unified Type A, xxRome-approved generation",
+    "source": "map-generation/revamp-c1/keppel-final.webp",
+    "sourceSHA256": "830cc72a20ca435c6cb79e6f714b8c82dc7a23ffb7add413958301d3dbf82f71",
     "native": [
-      1663,
-      946
+      3200,
+      1200
     ],
-    "sourceCrop": [
-      0,
-      115.65,
-      1663,
-      864
-    ],
-    "estimatedTallestCraneHeight": 630,
-    "composition": "approximate 35:65 landscape:sky (excluding edge foliage)",
     "format": "WebP Q88 method 6; thumbnail Q85"
   },
   {
     "key": "telok",
     "target": [
       4000,
-      2400
+      1800
     ],
-    "panoramaSHA256": "9d04c69c14200a3f9d4056f508f8d829bbfec25706b6663267074e1f7261b806",
-    "thumbnailSHA256": "f4f19c49a7f5a6c2f564475dcf12cd7bc1d703656c8264a08a131dcf960bfb9f",
-    "status": "latest user-supplied approved WebP",
-    "source": "Telok Blangah MapBackground.webp",
-    "sourceSHA256": "482feb2eeea92503323611e79e023dc36af95a7d0f833e5e17e06a5fdb01da15",
+    "panoramaSHA256": "1e5f2e5451e90cd0c93c0e72a698830b83815ad35d203f657b950172b4b93aba",
+    "thumbnailSHA256": "32073c8e6f2e47283f6a1d5dd96a33b6bf06fce7f3ef482cf48382159057c1a4",
+    "status": "v42.06 CCL revamp batch C1 — unified Type B, xxRome-approved generation",
+    "source": "map-generation/revamp-c1/telok-final.webp",
+    "sourceSHA256": "b5dfca0bf72ec74e50918391741ad57b874e33710f2bf57cb4cce508be5563af",
     "native": [
-      1619,
-      971
+      3200,
+      1440
     ],
-    "format": "WebP Q88 method 6; thumbnail Q85",
-    "composition": "preserved supplied composition; intended 35:65 landscape:sky; approximate, not forced",
-    "processing": "proportional Lanczos fit, fractional edge crop only; full road retained; no sky extension"
+    "format": "WebP Q88 method 6; thumbnail Q85"
   },
   {
     "key": "labrador",
     "target": [
       4000,
-      1800
+      1500
     ],
-    "panoramaSHA256": "a35aa9e8336c0eee6f43e43f74424cba91cc2f00038c91013a719289698af0b3",
-    "thumbnailSHA256": "cdae606486096ed5478f45d3de0e43b987bcdbaf7d55c4407cdd97e91ced7465",
-    "status": "latest user-supplied approved WebP",
-    "source": "Labrador Park MapBackground.webp",
-    "sourceSHA256": "35cb9176654ac6133cbc04eef30b6bfdaa13e6360e237005cb3f451c3b012370",
+    "panoramaSHA256": "2d1f73221df7fdd9fd65e3f246ad9f8004d4e59bccdea9b457669e615bc95cd6",
+    "thumbnailSHA256": "ddb25a8c972735298e7bf5401c242754f9bfb491776203c79830d2984a5fd7f9",
+    "status": "v42.06 CCL revamp batch C1 — unified Type A, xxRome-approved generation",
+    "source": "map-generation/revamp-c1/labrador-final.webp",
+    "sourceSHA256": "c9e9a0df85e68a78f4f03d616502ae0e32c5e4e64ba0db27e94c5bbf4689a362",
     "native": [
-      1870,
-      841
+      3200,
+      1200
     ],
-    "format": "WebP Q88 method 6; thumbnail Q85",
-    "composition": "preserved supplied composition; intended 35:65 landscape:sky; approximate, not forced",
-    "processing": "proportional Lanczos fit, fractional edge crop only; full road retained; no sky extension"
+    "format": "WebP Q88 method 6; thumbnail Q85"
   },
   {
     "key": "pasir",
