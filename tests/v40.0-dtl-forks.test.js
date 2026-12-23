@@ -55,7 +55,7 @@ test('fork levels, sizes, populations and blank backgrounds match the layouts do
   })
   const eastLevels=[160,162,164,166,168,170,172,174,176,178,180,182,184,186,188,190,192]
   dtlEast.forEach((id,i)=>{const z=stages[id]
-    assert.equal(z.level,eastLevels[i],z.name);assert.equal(z.blankBackground,true,z.name)
+    assert.equal(z.level,eastLevels[i],z.name);assert.equal(z.blankBackground,false,z.name) // v42.04: DTL East loop completed — Downtown (45) through Expo (61) received their panoramas/thumbnails, so NO east fork map is blank; all 32 DTL fork maps are live
     assert.equal(neighbor(id,-1),i?dtlEast[i-1]:bayfront,z.name)
     assert.equal(neighbor(id,1),dtlEast[i+1]??-1,z.name)
     if(z.safeHub){assert.equal(z.boss,null);assert.equal(z.mobs.length,0);assert.equal(layout(id).spawns.length,0)}
@@ -72,7 +72,11 @@ test('fork levels, sizes, populations and blank backgrounds match the layouts do
   // Newton (66) now load their panorama assets too; the rest stay blank.
   // v42.03: DTL West loop completed — all 15 West fork maps (62-76) now load
   // their panorama assets; only the 17 East fork maps stay blank.
-  for(const id of [...dtlWest,...dtlEast])assert.equal(mapAssets(id).some(([k])=>k===stages[id].bg),dtlWest.includes(id),stages[id].name)
+  // v42.04: DTL East loop completed — all 17 East fork maps (45-61) now load
+  // their panorama assets too; every one of the 32 fork maps loads its
+  // panorama and none remains blank.
+  for(const id of [...dtlWest,...dtlEast])assert.equal(mapAssets(id).some(([k])=>k===stages[id].bg),true,stages[id].name)
+  assert.equal([...dtlWest,...dtlEast].filter(id=>stages[id].blankBackground).length,0) // v42.04: zero blank fork maps
 })
 
 test('west fork: one shared placeholder-cube skin for species, elites and bosses; HP pinned to the formula (v40.02)',()=>{

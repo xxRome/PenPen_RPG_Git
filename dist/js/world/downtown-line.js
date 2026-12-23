@@ -16,6 +16,12 @@
 // (72), Hume (73), Hillview (74), Cashew (75) and Bukit Panjang (76) receive
 // their art the same way; all 15 West fork maps are now live and exactly
 // the 17 East fork maps stay blank.
+// v42.04: DTL East loop completed — Downtown (45), Telok Ayer (46),
+// Chinatown DTL (47), Fort Canning (48), Bencoolen (49), Jalan Besar (50),
+// Bendemeer (51), Geylang Bahru (52), Mattar (53), MacPherson DTL (54),
+// Ubi (55), Kaki Bukit (56), Bedok North (57), Bedok Reservoir (58),
+// Tampines (59), Upper Changi (60) and Expo (61) receive their art the
+// same way; all 32 DTL fork maps are now live and no fork map is blank.
 // WEST ROSTER IS PLACEHOLDER: species/boss names marked "Placeholder"
 // await xxRome's roster design pass. Since v40.02 (xxRome, via the maps
 // chat) every west placeholder mob — both species, elites and the boss —
@@ -1001,7 +1007,6 @@ export const dtlEastAreas=Object.freeze([
     "town": false,
     "line": "DT",
     "branch": "east",
-    "blankBackground": true
   },
   {
     "id": 46,
@@ -1058,7 +1063,6 @@ export const dtlEastAreas=Object.freeze([
     "guardian": "telok-ayer-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true,
     "line": "DT",
     "branch": "east"
   },
@@ -1127,7 +1131,6 @@ export const dtlEastAreas=Object.freeze([
     "guardian": "chinatown-dtl-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true,
     "line": "DT",
     "branch": "east"
   },
@@ -1196,7 +1199,6 @@ export const dtlEastAreas=Object.freeze([
     "guardian": "fort-canning-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true,
     "line": "DT",
     "branch": "east"
   },
@@ -1255,7 +1257,6 @@ export const dtlEastAreas=Object.freeze([
     "guardian": "bencoolen-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true,
     "line": "DT",
     "branch": "east"
   },
@@ -1314,7 +1315,6 @@ export const dtlEastAreas=Object.freeze([
     "guardian": "jalan-besar-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true,
     "line": "DT",
     "branch": "east"
   },
@@ -1383,7 +1383,6 @@ export const dtlEastAreas=Object.freeze([
     "guardian": "bendemeer-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true,
     "line": "DT",
     "branch": "east"
   },
@@ -1442,7 +1441,6 @@ export const dtlEastAreas=Object.freeze([
     "guardian": "geylang-bahru-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true,
     "line": "DT",
     "branch": "east"
   },
@@ -1501,7 +1499,6 @@ export const dtlEastAreas=Object.freeze([
     "guardian": "mattar-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true,
     "line": "DT",
     "branch": "east"
   },
@@ -1570,7 +1567,6 @@ export const dtlEastAreas=Object.freeze([
     "guardian": "macpherson-dtl-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true,
     "line": "DT",
     "branch": "east"
   },
@@ -1639,7 +1635,6 @@ export const dtlEastAreas=Object.freeze([
     "guardian": "ubi-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true,
     "line": "DT",
     "branch": "east"
   },
@@ -1708,7 +1703,6 @@ export const dtlEastAreas=Object.freeze([
     "guardian": "kaki-bukit-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true,
     "line": "DT",
     "branch": "east"
   },
@@ -1767,7 +1761,6 @@ export const dtlEastAreas=Object.freeze([
     "guardian": "bedok-north-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true,
     "line": "DT",
     "branch": "east"
   },
@@ -1826,7 +1819,6 @@ export const dtlEastAreas=Object.freeze([
     "guardian": "bedok-reservoir-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true,
     "line": "DT",
     "branch": "east"
   },
@@ -1886,7 +1878,6 @@ export const dtlEastAreas=Object.freeze([
     "guardian": null,
     "town": true,
     "safeHub": true,
-    "blankBackground": true,
     "line": "DT",
     "branch": "east"
   },
@@ -1945,7 +1936,6 @@ export const dtlEastAreas=Object.freeze([
     "guardian": "upper-changi-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true,
     "line": "DT",
     "branch": "east"
   },
@@ -2014,7 +2004,6 @@ export const dtlEastAreas=Object.freeze([
     "guardian": "expo-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true,
     "line": "DT",
     "branch": "east"
   }
