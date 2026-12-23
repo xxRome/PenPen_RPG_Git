@@ -30,9 +30,13 @@ export const mapSizes=Object.freeze(Object.fromEntries(Object.entries({
 }).map(([key,[length,height,levels]])=>[key,Object.freeze({length,height,levels})])))
 // v42.00: DTL background heights locked by xxRome — Type A 1500, Type B
 // 1800 (was 2250/3000). Lengths and platform levels unchanged.
+// v42.05: these unified sizes are also the CCL revamp sizes — a pilot
+// entry flagged `unified` resolves its size letter through this table
+// instead of the legacy mapSizes, and `preUnifyLength` records the zone
+// length it replaces so saves can rescale once (journey.js).
 export const dtlMapSizes=Object.freeze({A:Object.freeze({length:4000,height:1500,levels:4}),B:Object.freeze({length:4000,height:1800,levels:6})})
 const pilotMaps=Object.freeze({
-  bishan:{size:'A',coins:53,eliteSlots:[56,69],cclRevampBatch:3},
+  bishan:{size:'A',unified:true,preUnifyLength:4000,coins:53,eliteSlots:[56,69],cclRevampBatch:3},
   lorong:{size:'B',coins:64,eliteSlots:[68],cclRevampBatch:3},
   'serangoon-cc':{size:'C',coins:52,eliteSlots:[58,71],cclRevampBatch:3},
   taiseng:{size:'C',coins:69,eliteSlots:[72],cclRevampBatch:3},
@@ -40,9 +44,9 @@ const pilotMaps=Object.freeze({
   paya:{size:'C',coins:53,eliteSlots:[63,77],cclRevampBatch:3},
   hawpar:{size:'A',coins:67,eliteSlots:[60],cclRevampBatch:2},
   kent:{size:'C',coins:70,eliteSlots:[57,64],cclRevampBatch:2},
-  buona:{size:'C',coins:52,eliteSlots:[49,60],cclRevampBatch:2},
-  holland:{size:'B',coins:60,eliteSlots:[65],cclRevampBatch:2},
-  botanic:{size:'A',coins:52,eliteSlots:[56,68],cclRevampBatch:2},
+  buona:{size:'B',unified:true,preUnifyLength:4000,coins:52,eliteSlots:[49,60],cclRevampBatch:2},
+  holland:{size:'A',unified:true,preUnifyLength:3200,coins:60,eliteSlots:[65],cclRevampBatch:2},
+  botanic:{size:'A',unified:true,preUnifyLength:4000,coins:52,eliteSlots:[56,68],cclRevampBatch:2},
   'harbour-cc':{size:'C',coins:63,eliteSlots:[44, 49],cclRevampBatch:1},
   'keppel':{size:'A',coins:64,eliteSlots:[49],cclRevampBatch:1},
   'telok':{size:'C',coins:57,eliteSlots:[51],cclRevampBatch:1},
@@ -66,7 +70,7 @@ const pilotMaps=Object.freeze({
 function area(code,bg,length,theme,options={}){
   const record=stations.find(v=>v.code===code)??circleAreas.find(v=>v.code===code)??dtlWestAreas.find(v=>v.code===code)??dtlEastAreas.find(v=>v.code===code)
   const [target=0,difficulty=0,guardian,boss,mobs=[]]=fights[bg]||[]
-  const previousLength=Math.round(length*.75),pilot=pilotMaps[bg],size=(options.dtl?dtlMapSizes:mapSizes)[record.mapSize??pilot?.size]
+  const previousLength=Math.round(length*.75),pilot=pilotMaps[bg],size=((options.dtl||pilot?.unified)?dtlMapSizes:mapSizes)[record.mapSize??pilot?.size]
   length=size?.length??previousLength
   const zone={...record,area:record.name,street:record.name,bg,length,theme,tint:'none',
     codes:record.codes??(code?[code]:[]),town:!!record.transfers,lesson:tutorial[bg],
@@ -74,7 +78,8 @@ function area(code,bg,length,theme,options={}){
   // Newly activated districts already use exact world units; no legacy resize.
   if(record.mapSize)Object.assign(zone,{mapSize:record.mapSize,backgroundHeight:size.height,platformLevels:size.levels})
   if(pilot)Object.assign(zone,{mapSize:pilot.size,backgroundHeight:size.height,platformLevels:size.levels,
-    previousLength,coinCount:pilot.coins,landmarks:pilot.landmarks??zone.landmarks})
+    previousLength,coinCount:pilot.coins,landmarks:pilot.landmarks??zone.landmarks,
+    ...(pilot.unified?{preUnifyLength:pilot.preUnifyLength}:{})})
   if(pilot?.revampBatch)Object.assign(zone,{revampBatch:pilot.revampBatch,eliteSlots:pilot.eliteSlots})
   if(pilot?.cclRevampBatch)Object.assign(zone,{cclRevampBatch:pilot.cclRevampBatch,eliteSlots:pilot.eliteSlots})
   if(bg==='outram'){zone.species=['Rogue Supply Cart','Bandage Slime'];zone.styles=[0,1]}

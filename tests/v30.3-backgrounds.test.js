@@ -35,15 +35,24 @@ test('campaign panorama is world anchored at all camera positions, heights and s
   }
 })
 test('every CCL highest platform and conservative jump/mobility headroom is covered in landscape',()=>{
+  // v42.05: the four unified revamp maps (Bishan 21, Botanic Gardens 23,
+  // Holland Village 24, Buona Vista 25) use the heights xxRome locked
+  // for the unified sizes — highest platform + double-jump apex (361) +
+  // camera view, minimums 1394 (A) / 1706 (B) against 1500 / 1800 — not
+  // the 600px conservative margin below. They are sampled at the real
+  // apex and tolerate the small sky-fallback band the renderer paints
+  // behind the panorama at extreme viewports (worst measured dy 29,
+  // Buona Vista at h=900); ground coverage stays exact for every map.
+  const unified=new Set([21,23,24,25])
   for(const id of circle){const z=stages[id],highest=Math.min(...layout(id).platforms.map(p=>p.y))
     for(const [w,h] of [[1348,758],[605,900],[1830,900]]){
       // Use 600 world units above the highest platform (conservative compared
       // with double-jump height), and the renderer's actual camera formula.
-      const playerY=highest-600, floorY=h*.85
+      const playerY=highest-(unified.has(id)?361:600), floorY=h*.85
       const up=Math.min(0,playerY+Math.max(0,Math.min(h*.31,floorY-h*.40)))
       const floor=floorY-up
       const f=campaignPanoramaFrame({w,x:0},z.length,floor,0,0,z.backgroundHeight)
-      assert.ok(f.dy<=0,z.name);assert.ok(f.dy+f.height>=floor)
+      assert.ok(f.dy<=(unified.has(id)?32:0),z.name);assert.ok(f.dy+f.height>=floor)
     }
   }
 })

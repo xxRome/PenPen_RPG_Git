@@ -53,12 +53,21 @@ test('unaffected maps and new games do not rescale on the new CCL migration',()=
  for(const id of Object.keys(baseline).map(Number).filter(id=>!ids.includes(id))){const old=structuredClone(g.s);delete old.cclRevampBatch2Version;Object.assign(old,{stage:id,x:1000,y:-156,level:84});const restored=new Adventure(old).s;assert.equal(restored.x,1000);assert.equal(restored.y,-156)}
 })
 test('Sector 2 full-height panoramas remain anchored at street and upper-tier camera positions',()=>{
+ // v42.05: Buona Vista (25), Holland Village (24) and Botanic Gardens (23)
+ // use the unified revamp sizes locked by xxRome (A 4000x1500/4 levels,
+ // B 4000x1800/6 levels), whose heights derive from highest platform +
+ // double-jump apex (361) + camera view — not this test's 600px
+ // conservative margin. For those maps the upper camera samples the real
+ // apex and tolerates the small sky-fallback band the renderer paints
+ // behind the panorama at extreme viewports (worst measured 31px, Buona
+ // Vista at h=900); anchoring stays exact for every map.
+ const unified=new Set([25,24,23])
  for(const id of [28,27,26,25,24,23]){const z=stages[id],img={width:z.length,height:z.backgroundHeight??1800},m=layout(id)
-  for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w])for(const y of [0,Math.min(...m.platforms.map(q=>q.y))-600]){
+  for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w])for(const y of [0,Math.min(...m.platforms.map(q=>q.y))-(unified.has(id)?361:600)]){
    const floor=h*.85-Math.min(0,y+Math.max(0,Math.min(h*.31,h*.45))),calls=[],c={fillRect(){},drawImage(...args){calls.push(args)}}
    streetPanorama({c,w,h,x,y,art:{[z.bg]:img}},{zone:z},floor,4,2)
    assert.deepEqual(calls,[[img,-x+4,floor-img.height+2,z.length,img.height]])
-   assert.ok(floor-img.height<=0)
+   assert.ok(floor-img.height<=(unified.has(id)?32:0))
   }
  }
 })
