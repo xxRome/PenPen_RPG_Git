@@ -32,6 +32,36 @@ button>*{pointer-events:none}
 #goHome{width:70px;height:66px;flex-direction:column;border-radius:17px;font-size:13px;line-height:1.2;white-space:nowrap}
 #goHome svg{width:34px;height:34px}
 #goHome.returning{background:linear-gradient(#218c85,#164666);border-color:#88fff5}
+/* v41.19 Auto MT1 toggle: same box as #goHome at every breakpoint (size
+   rules mirrored below), rounder 22px corners, liquid-glass finish built
+   from backdrop-filter + layered gradients/inset shadows only (no SVG
+   displacement filter, so the text can never wobble). OFF = clear glass
+   over a faint dark tint; ON (.on) = the same glass in golden hues. The
+   text outline uses the cooldown-number text-shadow technique, painted
+   around the glyphs at identical widths in both states (--ol swaps
+   colour only), so the text weight never jumps on toggle. */
+#autoMT1{width:70px;height:66px;flex-direction:column;gap:0;border-radius:22px;position:relative;overflow:hidden;padding:0;
+  border:1.5px solid rgba(255,255,255,.7);
+  background:linear-gradient(150deg,rgba(255,255,255,.30),rgba(255,255,255,.05) 46%,rgba(16,26,48,.20)),rgba(22,32,54,.30);
+  backdrop-filter:blur(22px) saturate(210%) brightness(1.14) contrast(1.05);-webkit-backdrop-filter:blur(22px) saturate(210%) brightness(1.14) contrast(1.05);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 1px 0 0 rgba(255,255,255,.40),inset -2px 0 4px rgba(24,34,60,.28),inset 0 -12px 16px rgba(255,255,255,.16),0 4px 14px rgba(8,14,30,.35),1px 0 0 rgba(255,0,255,.10),-1px 0 0 rgba(0,255,255,.12);
+  text-shadow:none}
+#autoMT1::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(90% 55% at 16% 0%,rgba(255,255,255,.65),rgba(255,255,255,0) 60%),linear-gradient(115deg,transparent 32%,rgba(255,255,255,.34) 46%,rgba(255,255,255,.05) 54%,transparent 66%)}
+#autoMT1::after{content:'';position:absolute;left:0;right:0;bottom:0;height:38%;pointer-events:none;
+  background:linear-gradient(to top,rgba(255,255,255,.30),rgba(255,255,255,0))}
+#autoMT1 .autoMain,#autoMT1 .autoState{position:relative;z-index:1;display:block;line-height:1.08;--ol:#000}
+#autoMT1 .autoMain{font-size:14px;font-weight:900;letter-spacing:.02em;color:#fff;
+  text-shadow:-2px 0 0 var(--ol),2px 0 0 var(--ol),0 -2px 0 var(--ol),0 2px 0 var(--ol),-1.4px -1.4px 0 var(--ol),1.4px -1.4px 0 var(--ol),-1.4px 1.4px 0 var(--ol),1.4px 1.4px 0 var(--ol),0 3px 3px rgba(0,0,0,.35)}
+#autoMT1 .autoState{font-size:10px;font-weight:900;margin-top:3px;color:#fff;
+  text-shadow:-1.2px 0 0 var(--ol),1.2px 0 0 var(--ol),0 -1.2px 0 var(--ol),0 1.2px 0 var(--ol),-.85px -.85px 0 var(--ol),.85px -.85px 0 var(--ol),-.85px .85px 0 var(--ol),.85px .85px 0 var(--ol)}
+#autoMT1.on{border-color:rgba(255,244,180,.95);
+  background:linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 46%,rgba(120,60,0,.16)),linear-gradient(rgba(255,236,150,.72),rgba(255,196,40,.38) 55%,rgba(230,130,0,.34));
+  backdrop-filter:blur(22px) saturate(220%) brightness(1.14) contrast(1.05);-webkit-backdrop-filter:blur(22px) saturate(220%) brightness(1.14) contrast(1.05);
+  box-shadow:inset 0 1px 0 rgba(255,250,210,.90),inset 1px 0 0 rgba(255,244,180,.50),inset -2px 0 4px rgba(146,84,0,.30),inset 0 -12px 16px rgba(255,226,120,.22),0 4px 14px rgba(8,14,30,.30),0 0 20px rgba(255,180,40,.55),1px 0 0 rgba(255,0,255,.10),-1px 0 0 rgba(0,255,255,.12)}
+#autoMT1.on .autoMain,#autoMT1.on .autoState{color:#000;--ol:#fff3c4}
+#autoMT1.starved .autoState{color:#ffb02e}
+#autoMT1:disabled{filter:grayscale(.65) brightness(.8)}
 #identity{border-radius:55px 21px 21px 55px;height:92px;padding:6px 14px 9px 4px;gap:9px}
 #face{position:relative;display:grid;place-items:center;align-self:center;background:radial-gradient(circle at 50% 100%,#eee9ac,#a8e9ff 67%,#51a0dc);border-radius:50%;width:86px;height:86px;box-shadow:0 0 0 2px #1b2d53,inset 0 0 0 3px #fff0af,inset 0 0 0 5px #da9e4f;margin-left:-2px}
 #portrait{width:88%;height:83%;object-fit:contain;filter:drop-shadow(0 2px 1px #141d4050)}
@@ -662,6 +692,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
   #bio .meter{font-size:10px;padding:0 4px}
   #identity{padding-right:6px}
   #goHome{width:66px}
+  #autoMT1{width:66px}
 }
 @media(max-width:340px){
   #shortcuts button{width:31px}
@@ -881,6 +912,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
   #hero{font-size:13px;letter-spacing:0;-webkit-text-stroke:0}
   #job{display:none}
   #goHome{width:58px;height:48px;font-size:10px;border-radius:11px}
+  #autoMT1{width:58px;height:48px}#autoMT1 .autoMain{font-size:11px}#autoMT1 .autoState{font-size:8px;margin-top:2px}
   #goHome svg{width:24px;height:24px}
   #shortcuts{top:max(var(--pad),env(safe-area-inset-top));display:flex;gap:0;padding:3px;border-radius:12px}
   #shortcuts button{width:clamp(35px,5.2vw,49px);height:38px;font-size:0;gap:0}
@@ -921,6 +953,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
   #hero{font-size:12px;letter-spacing:0;-webkit-text-stroke:0}
   #job{display:none}
   #goHome{width:50px;height:52px;font-size:9px;border-radius:12px}
+  #autoMT1{width:50px;height:52px}#autoMT1 .autoMain{font-size:10px}#autoMT1 .autoState{font-size:8px;margin-top:2px}
   #goHome svg{width:24px;height:24px}
   #location{left:50%;max-width:90vw}
   #objective{left:50%;max-width:90vw}
@@ -930,6 +963,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
   #shortcuts span{width:22px;height:22px}
   #face{width:38px;height:38px}
   #goHome{width:45px}
+  #autoMT1{width:45px}
 }
 /* On small portrait screens, place map and currency below both top controls. */
 @media (orientation:portrait) and (max-width:740px){
@@ -1001,6 +1035,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
   #familyLabel{font-size:10px;line-height:1.15}
   #lv{font-size:9px;padding:0 3px;bottom:-3px}
   #goHome{width:45px;height:39px;font-size:9px;border-radius:9px;box-shadow:0 0 0 1px #233250,0 2px 3px #17204466}
+  #autoMT1{width:45px;height:39px}#autoMT1 .autoMain{font-size:9px}#autoMT1 .autoState{font-size:7.5px;margin-top:1px}
   #goHome svg{width:17px;height:17px;flex:none}
   #homeLabel{max-width:100%;white-space:normal;line-height:1;text-align:center}
   #shortcuts{padding:2px;border-radius:10px;box-shadow:0 0 0 1px #233250,0 2px 3px #17204466}

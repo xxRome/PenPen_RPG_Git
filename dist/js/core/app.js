@@ -28,12 +28,12 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v41.18' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v41.19' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
 const set=(id,value)=>{const el=$(id);if(el.textContent!==String(value))el.textContent=value}
-const keys=new Map(),pointers=new Map(),held={},skillHolds=new Map() // v37.3: key/pointer id -> held combo slot (0/1/2) for hold-to-cast
+const keys=new Map(),pointers=new Map(),autoKeys=new Map(),held={},skillHolds=new Map() // v37.3: key/pointer id -> held combo slot (0/1/2) for hold-to-cast; v41.19: autoKeys is the Auto MT1 toggle's virtual input source
 let preview=null,bookOffset=0
 let mapLine='NE'
 let workshop=gearState(),training=trainingSettings(),trainingResultShown=null,buyItem=null
@@ -282,6 +282,7 @@ function updateGateHint(){
 function ui(force=true,now=performance.now()){
   // Spatial hints follow the camera at full frame rate, independently of
   // the slower text, meter and cooldown update cadence.
+  syncAutoMT1() // v41.19: full frame rate like the gate hint below — re-registers the virtual MT1 hold the moment play resumes
   updateGateHint()
   const s=g.s
   if(!hudRefresh.due(now,s,force))return
@@ -342,6 +343,42 @@ function ui(force=true,now=performance.now()){
   $('interact').classList.toggle('near',!!prompt)
   set('progress',g.progress)
 }
+// v41.19 Auto MT1: a HUD toggle that spam-casts MT1 (slot 0) by holding a
+// VIRTUAL X input. Registration goes through the exact pressSkill path a
+// real key uses, with autoKeys as the input source, so each class keeps
+// its own hold behaviour (acoustic channel / held combo slot), cooldown,
+// MP cost, recovery cycle and attack-speed scaling — there is no separate
+// cast loop. Session-only state: never written to the save, OFF on load.
+// clearInputs() drops the virtual entries (menus, map loads); syncAutoMT1
+// re-registers on return to play and after a PenPen switch (the hold
+// flavour is per-class), and the game never steps while a modal is open,
+// so nothing casts while paused or in a dialog.
+const AUTO_MT1_KEY='autoMT1'
+let autoMT1=false,autoMT1Hero=-1,autoMT1Live=false,autoMT1Sig=''
+function dropAutoMT1(){
+  autoKeys.delete(AUTO_MT1_KEY);skillHolds.delete(AUTO_MT1_KEY);autoMT1Live=false
+}
+function syncAutoMT1(){
+  const btn=$('autoMT1');if(!btn||!g)return
+  const locked=g.s.level<unlock(0)
+  const starved=autoMT1&&!locked&&(()=>{const h=spell(g.s,0);return!!h.rank&&g.s.mp<h.mp})()
+  const sig=[autoMT1,locked,starved,g.s.id].join('|')
+  if(sig!==autoMT1Sig){
+    autoMT1Sig=sig
+    btn.disabled=locked
+    btn.classList.toggle('on',autoMT1)
+    btn.classList.toggle('starved',starved)
+    btn.setAttribute('aria-pressed',String(autoMT1))
+    btn.title=locked?'Auto MT1 — MT1 unlocks at Lv. '+unlock(0)+'.':'Auto MT1 — tap to auto-cast MT1 repeatedly. Tap again to stop.'
+    set('autoMT1State',autoMT1?'● ON':'○ OFF')
+  }
+  if(!autoMT1||locked){if(autoMT1Live){dropAutoMT1();refresh()}return}
+  if(modal.open||mapLoading||g.status!=='play')return
+  if(autoMT1Live&&autoMT1Hero===g.s.id)return
+  dropAutoMT1()
+  autoMT1Hero=g.s.id;autoMT1Live=true // set before pressSkill: it re-enters via refresh/events
+  pressSkill(0,autoKeys,AUTO_MT1_KEY)
+}
 // A held input can drive a channel or repeat a discrete cast.
 function heldAction(id,slot){
   if(slot===1&&[0,1,8].includes(id))return null
@@ -357,7 +394,7 @@ function pressSkill(slot,source,key){
   const action=heldAction(g.s.id,slot)
   if(action&&g.s.level>=unlock(slot)){
     source?.set(key,action==='acoustic'?(slot===0?'acousticMT1':'acousticST'):action)
-    const active=new Set([...keys.values(),...pointers.values()])
+    const active=new Set([...keys.values(),...pointers.values(),...autoKeys.values()])
     if(active.has('left'))g.player.dir=-1
     else if(active.has('right'))g.player.dir=1
   }
@@ -368,12 +405,12 @@ function pressSkill(slot,source,key){
 function clearInputs(){
   g?.kit?.release?.()
   held.barrage=false;held.chaos=false;held.acousticMT1=false;held.acousticST=false;held.heldSlot=null;held.mobilityHeld=false
-  keys.clear();pointers.clear();skillHolds.clear()
+  keys.clear();pointers.clear();skillHolds.clear();autoKeys.clear();autoMT1Live=false // v41.19: the virtual hold is dropped too; syncAutoMT1 re-registers it on return to play
   for(const b of buttons){held[b.dataset.action]=false;b.classList.remove('held')}
 }
 function refresh(){
   if(mapLoading||saveActions.blocked)return
-  const active=new Set([...keys.values(),...pointers.values()])
+  const active=new Set([...keys.values(),...pointers.values(),...autoKeys.values()])
   held.barrage=active.has('barrage');held.chaos=active.has('chaos');held.acousticMT1=active.has('acousticMT1');held.acousticST=active.has('acousticST')
   held.heldSlot=null;for(const v of skillHolds.values())held.heldSlot=v // most recently pressed held combo slot wins
   held.mobilityHeld=active.has('mobility') // v37.6: game.js move() reads this to advance Kujipen's Voidstep chain while C is held
@@ -800,6 +837,12 @@ function bind(){
   const panels={stats:'stats',skills:'skills',guide:'guide',bag:'bag',gear:'gear',pause:'pause',identity:'classes',money:'bag',location:'map',objective:'map'}
   for(const [id,panel] of Object.entries(panels))$(id).onclick=()=>{play('ui');openMenu(panel)}
   $('goHome').onclick=()=>{g.goHome();ui()}
+  $('autoMT1').onclick=()=>{ // v41.19: session-only toggle; the button is disabled while MT1 is locked
+    if(g.s.level<unlock(0))return
+    autoMT1=!autoMT1;autoMT1Sig=''
+    if(!autoMT1){dropAutoMT1();refresh()}
+    syncAutoMT1();ui()
+  }
   $('objective').onclick=()=>{
     openMenu(g.vendor?'market':g.zone.home?'home':'map')
   }
