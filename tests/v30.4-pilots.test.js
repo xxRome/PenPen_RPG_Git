@@ -11,7 +11,10 @@ import {streetPanorama,campaignPanoramaFrame} from '../dist/js/render/streets.js
 import {artPath} from '../dist/js/core/asset-paths.js'
 const root=new URL('../',import.meta.url)
 const baseline=JSON.parse(readFileSync(new URL('docs/MAP_BASELINE_v30.3.json',root)))
-const pilots={29:'A',9:'B',26:'C',5:'D'}
+// v42.09: one-north (26) is a unified pilot — its key moves 'C' -> 'B'
+// (unified Type B 4000x1800, 6 levels) and resolves through
+// dtlMapSizes via the preUnifyLength branch below, like Labrador.
+const pilots={29:'A',9:'B',26:'B',5:'D'}
 // v30.5 is independently scope-checked against its own immediate baseline.
 const later={3:'A',2:'A',8:'B',1:'B',4:'D',10:'B',6:'B',7:'B',11:'D',12:'B',13:'D',33:'C',34:'A',35:'C',36:'A',28:'A',27:'C',25:'C',24:'B',23:'A',21:'A',37:'B',38:'C',39:'C',20:'B',19:'C'}
 const hash=b=>createHash('sha256').update(b).digest('hex')
@@ -66,7 +69,9 @@ test('pilot world-anchored render covers standard landscape camera and jump head
   // xxRome (1500 = highest platform + double-jump apex 361 + camera
   // view), so its upper camera samples the real apex instead of the
   // 600px conservative margin; the other pilots keep the strict sample.
-  const unified=new Set([29])
+  // v42.09: one-north (26) joins it at the unified Type B height (1800,
+  // same derivation), so it samples the real apex too.
+  const unified=new Set([29,26])
   for(const id of Object.keys(pilots)){
     const z=stages[id],m=layout(+id),img={width:z.length,height:z.backgroundHeight}
     for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w]){

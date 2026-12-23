@@ -59,9 +59,11 @@ test('Sector 1 full-height panoramas remain anchored at street and upper-tier ca
  // this test's 600px conservative margin. For those maps the upper
  // camera samples the real apex and tolerates the small sky-fallback
  // band the renderer paints behind the panorama at extreme viewports;
- // anchoring stays exact for every map. Pasir Panjang (36) is not
- // revamped and keeps the strict check.
- const unified=new Set([33,34,35,29])
+ // anchoring stays exact for every map.
+ // v42.09: batch C2 revamps Pasir Panjang (36) to the unified Type A,
+ // so it joins the unified set here; it previously kept the strict
+ // check.
+ const unified=new Set([33,34,35,29,36])
  for(const id of [33,34,35,29,36]){const z=stages[id],img={width:z.length,height:z.backgroundHeight??1800},m=layout(id)
   for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w])for(const y of [0,Math.min(...m.platforms.map(q=>q.y))-(unified.has(id)?361:600)]){
    const floor=h*.85-Math.min(0,y+Math.max(0,Math.min(h*.31,h*.45))),calls=[],c={fillRect(){},drawImage(...args){calls.push(args)}}
@@ -78,13 +80,16 @@ test('v42.06 C1 unify wave 2: current-era saves land at street level once, wave-
  // v42.08: batch C5 advances the shared marker to 4 (wave 4, pinned by
  // the v30.10 sector-3 test); same rule — only the final marker value
  // moves 3 -> 4 below.
+ // v42.09: batch C2 advances the shared marker to 5 (wave 5, pinned by
+ // the v30.9 sector-2 test); same rule — only the final marker value
+ // moves 4 -> 5 below.
  for(const id of [33,34,35,29]){const z=stages[id]
   assert.equal(z.preUnifyLength,4000);assert.equal(z.unifyWave,2)
   assert.equal(z.backgroundHeight,id===33||id===35?1800:1500);assert.equal(z.platformLevels,id===33||id===35?6:4)
   const old=structuredClone(new Adventure(null).s);old.cclUnifyVersion=1 // v42.05-era save, batch markers already taken
   Object.assign(old,{stage:id,x:2000,y:-312,level:84})
   const s=new Adventure(old).s
-  assert.equal(s.cclUnifyVersion,4);assert.equal(s.x,2000);assert.equal(s.y,0) // preUnifyLength == length: x is the identity rescale, y lands at street level
+  assert.equal(s.cclUnifyVersion,5);assert.equal(s.x,2000);assert.equal(s.y,0) // preUnifyLength == length: x is the identity rescale, y lands at street level
   assert.equal(new Adventure(structuredClone(s)).s.x,2000) // reload idempotent
  }
  // A v42.05-era save on a wave-1 map (Holland Village, preUnifyLength
@@ -92,11 +97,11 @@ test('v42.06 C1 unify wave 2: current-era saves land at street level once, wave-
  const old=structuredClone(new Adventure(null).s);old.cclUnifyVersion=1
  Object.assign(old,{stage:24,x:2000,y:-312,level:84})
  const s=new Adventure(old).s
- assert.equal(s.cclUnifyVersion,4);assert.equal(s.x,2000);assert.equal(s.y,-312)
+ assert.equal(s.cclUnifyVersion,5);assert.equal(s.x,2000);assert.equal(s.y,-312)
  // A pre-v42.05 save (no unify marker) on a wave-1 map still rescales
  // from preUnifyLength exactly as v42.05 did.
  const older=structuredClone(new Adventure(null).s);delete older.cclUnifyVersion
  Object.assign(older,{stage:24,x:1600,y:-312,level:84})
  const s2=new Adventure(older).s
- assert.equal(s2.x,Math.round(1600*stages[24].length/stages[24].preUnifyLength));assert.equal(s2.y,0);assert.equal(s2.cclUnifyVersion,4)
+ assert.equal(s2.x,Math.round(1600*stages[24].length/stages[24].preUnifyLength));assert.equal(s2.y,0);assert.equal(s2.cclUnifyVersion,5)
 })

@@ -71,19 +71,17 @@
     "key": "pasir",
     "target": [
       4000,
-      1800
+      1500
     ],
-    "panoramaSHA256": "f9e521425e5452319e401baf96fbc73c9e1deeca270bbc769c7101c07c120432",
-    "thumbnailSHA256": "37db24303227b1873ba71f856cd9bb5a25e42b9537dbaecc6a763699a602a763",
-    "status": "latest user-supplied approved WebP",
-    "source": "Pasir Panjang MapBackground.webp",
-    "sourceSHA256": "fb46f80cac2cc471c3135224316a987d584239660ec9aa98bf7d09844a339e78",
+    "panoramaSHA256": "8b69b73ce234ddd878d313e1ef5b9e249912416e0ecd315a9c61b4c0fbd9ff61",
+    "thumbnailSHA256": "f53dadb2d249f922e3d7651ccbf0a350e9e771313f0132741faeb182128e556b",
+    "status": "v42.09 CCL revamp batch C2 — unified Type A, xxRome-approved generation",
+    "source": "map-generation/revamp-c2/pasir-final.webp",
+    "sourceSHA256": "9f184dfacf63179dd3dfdbdb0363d5e71d6a739a71ef436448086042ae0928eb",
     "native": [
-      1870,
-      841
+      3200,
+      1200
     ],
-    "format": "WebP Q88 method 6; thumbnail Q85",
-    "composition": "preserved supplied composition; intended 35:65 landscape:sky; approximate, not forced",
-    "processing": "proportional Lanczos fit, fractional edge crop only; full road retained; no sky extension"
+    "format": "WebP Q88 method 6; thumbnail Q85"
   }
 ]

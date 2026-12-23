@@ -23,7 +23,10 @@ test('Sector 1 retains exact geometry and source metadata matches installed art'
  // 4 tiers, top -624); Pasir Panjang (36) is not revamped and keeps its
  // legacy geometry (1800, top -468). The ART_METADATA targets and
  // panorama hashes now describe the installed revamp-c1 art.
- const exact={33:[1800,-936],35:[1800,-936],34:[1500,-624],29:[1500,-624],36:[1800,-468]}
+ // v42.09: batch C2 size unification — Pasir Panjang (36) is now
+ // unified Type A (4000x1500, 4 tiers, top -624); its ART_METADATA
+ // entry is refreshed to the installed revamp-c2 art the same way.
+ const exact={33:[1800,-936],35:[1800,-936],34:[1500,-624],29:[1500,-624],36:[1500,-624]}
  for(const id of ids){const z=stages[id],m=layout(id),a=meta.find(q=>q.key===z.bg)
   assert.equal(z.length,4000); assert.equal(z.backgroundHeight,exact[id][0])
   assert.equal(Math.min(...m.platforms.map(q=>q.y)),exact[id][1])

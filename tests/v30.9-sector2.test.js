@@ -61,7 +61,12 @@ test('Sector 2 full-height panoramas remain anchored at street and upper-tier ca
  // apex and tolerates the small sky-fallback band the renderer paints
  // behind the panorama at extreme viewports (worst measured 31px, Buona
  // Vista at h=900); anchoring stays exact for every map.
- const unified=new Set([25,24,23])
+ // v42.09: batch C2 joins the unified set — Kent Ridge (27) and
+ // one-north (26) at Type B (4000x1800/6 levels), Haw Par Villa (28)
+ // at Type A (4000x1500/4 levels), same locked heights and the same
+ // sampling/tolerance. Pasir Panjang (36) is covered by the sector-1
+ // panorama test in v30.8, where it joins that file's unified set.
+ const unified=new Set([25,24,23,28,27,26])
  for(const id of [28,27,26,25,24,23]){const z=stages[id],img={width:z.length,height:z.backgroundHeight??1800},m=layout(id)
   for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w])for(const y of [0,Math.min(...m.platforms.map(q=>q.y))-(unified.has(id)?361:600)]){
    const floor=h*.85-Math.min(0,y+Math.max(0,Math.min(h*.31,h*.45))),calls=[],c={fillRect(){},drawImage(...args){calls.push(args)}}
@@ -70,4 +75,38 @@ test('Sector 2 full-height panoramas remain anchored at street and upper-tier ca
    assert.ok(floor-img.height<=(unified.has(id)?32:0))
   }
  }
+})
+test('v42.09 C2 unify wave 5: current-era saves rescale once from preUnifyLength, earlier waves never rescale again',()=>{
+ for(const id of [36,28,27,26]){const z=stages[id]
+  assert.equal(z.unifyWave,5);assert.equal(z.length,4000)
+  assert.equal(z.preUnifyLength,4000)
+  assert.equal(z.backgroundHeight,id===27||id===26?1800:1500);assert.equal(z.platformLevels,id===27||id===26?6:4)
+ }
+ // A v42.08-era save (marker 4) on each wave-5 map: all four keep
+ // length 4000, so the rescale is the identity and only the
+ // street-level landing applies; the marker advances to 5.
+ for(const id of [36,28,27,26]){const o=structuredClone(new Adventure(null).s);o.cclUnifyVersion=4
+  Object.assign(o,{stage:id,x:2000,y:-312,level:84})
+  const r=new Adventure(o).s
+  assert.equal(r.cclUnifyVersion,5);assert.equal(r.x,2000);assert.equal(r.y,0)}
+ // Reload is idempotent on a wave-5 map (Kent Ridge).
+ const old=structuredClone(new Adventure(null).s);old.cclUnifyVersion=4
+ Object.assign(old,{stage:27,x:2000,y:-312,level:84})
+ const s=new Adventure(old).s
+ assert.equal(new Adventure(structuredClone(s)).s.x,2000)
+ // A v42.08-era save on a wave-4 map (Mountbatten, 40) and a wave-3
+ // map (Lorong Chuan, 37) keeps its position exactly — earlier waves
+ // must not scale again when the marker advances to 5.
+ for(const id of [40,37]){const o=structuredClone(new Adventure(null).s);o.cclUnifyVersion=4
+  Object.assign(o,{stage:id,x:2000,y:-312,level:84})
+  const r=new Adventure(o).s
+  assert.equal(r.cclUnifyVersion,5);assert.equal(r.x,2000);assert.equal(r.y,-312)}
+ // A pre-v42.05 save (no unify marker) on one-north still rescales
+ // from preUnifyLength on its first unified load. one-north has no
+ // cclRevampBatch marker — the batch condition is waived, as for
+ // Labrador Park in wave 2.
+ const older=structuredClone(new Adventure(null).s);delete older.cclUnifyVersion
+ Object.assign(older,{stage:26,x:1600,y:-312,level:84})
+ const s2=new Adventure(older).s
+ assert.equal(s2.x,Math.round(1600*stages[26].length/stages[26].preUnifyLength));assert.equal(s2.y,0);assert.equal(s2.cclUnifyVersion,5)
 })
