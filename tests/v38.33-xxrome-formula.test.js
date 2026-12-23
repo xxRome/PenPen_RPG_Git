@@ -70,9 +70,10 @@ test('values(): Attack % Potential applies to the weapon subtotal only — Attac
   // v41.00: the Attack stat is 10 + (150 - 1) = 159 — no AP, no charms,
   // and the weapon is NOT in it. Only the Weapon value gets the x1.27,
   // and Base Damage = (4 x 159) x (160 x 1.27) / 100.
+  // v41.03: Base Damage gains the flat +10 (BASE_DAMAGE.flat) at every level.
   assert.equal(values(g.s).attack, 159)
   assert.ok(Math.abs(values(g.s).weapon - 203.2) < 1e-9)
-  assert.ok(Math.abs(values(g.s).baseDamage - 4 * 159 * 203.2 / 100) < 1e-9)
+  assert.ok(Math.abs(values(g.s).baseDamage - (4 * 159 * 203.2 / 100 + 10)) < 1e-9)
   const b = attackBreakdown(g.s)
   assert.equal(b.base, 10); assert.equal(b.level, 149); assert.equal(b.total, 159)
   assert.equal(b.weapon, values(g.s).weapon); assert.equal(b.baseDamage, values(g.s).baseDamage)
@@ -124,13 +125,15 @@ test('skill damage example: Base Damage 200 x 150% = 300/line, 5 lines = 1,500; 
 })
 
 // --- Clean-numbers worked checks (v41.00 spec §3/§8, xxRome 2026-12-23) ---
-test('Lv1 naked = 10 Attack (the plain-count base only; Base Damage 0 without a weapon)', () => {
+test('Lv1 naked = 10 Attack (the plain-count base only; Base Damage is the flat +10 without a weapon)', () => {
   const g = new Adventure(null, () => {}, () => .99)
   g.ensureLevel(1); g.select(0)
   g.s.profiles.forEach(p => p.kit = p.kit.map(() => null)) // naked: no gear at all
   assert.equal(values(g.s).attack, 10)
-  assert.equal(values(g.s).baseDamage, 0) // Weapon = 0 until a weapon is equipped
-  assert.deepEqual(attackBreakdown(g.s), {base: 10, level: 0, ap: 0, charms: 0, flat: 0, total: 10, weaponFlat: 0, weaponPct: 0, weaponBonus: 0, weapon: 0, baseDamage: 0})
+  // v41.03: was 0 pre-v41.03 — the flat +10 is part of Base Damage itself,
+  // so it applies even with Weapon = 0 (no weapon equipped).
+  assert.equal(values(g.s).baseDamage, 10)
+  assert.deepEqual(attackBreakdown(g.s), {base: 10, level: 0, ap: 0, charms: 0, flat: 0, total: 10, weaponFlat: 0, weaponPct: 0, weaponBonus: 0, weapon: 0, baseDamageFlat: 10, baseDamage: 10})
 })
 
 test('Attack AP is +1 per point and attack charms +1 each, flat at every level', () => {
@@ -149,7 +152,9 @@ test('spec §8 all-AP reference build: Attack and Base Damage at Lv1/50/100/150/
   // Reference build (spec §8): all AP into Attack (5 per level), a Rare
   // unenhanced weapon of the player's own level. Attack pins are exact;
   // the spec's Base Damage column is whole-rounded, so allow < 1.
-  for (const [level, attack, base] of [[1, 10, 5], [50, 304, 876], [100, 604, 3189], [150, 904, 6943], [200, 1204, 12136]]) {
+  // v41.03: every Base pin below is the spec §8 value + 10 (the flat
+  // BASE_DAMAGE.flat term) — Lv1 5 -> 15 is the intended early-game lift.
+  for (const [level, attack, base] of [[1, 10, 15], [50, 304, 886], [100, 604, 3199], [150, 904, 6953], [200, 1204, 12146]]) {
     const g = new Adventure(null, () => {}, () => .99)
     g.ensureLevel(level); g.select(0)
     g.allocate(3, 5 * (level - 1))
@@ -174,7 +179,7 @@ test('Lv150 maxed Mythic weapon (scrolls +60%, 15 stars +42%, 27% Attack potenti
   const weaponTotal = d.weapon * (1 + d.pct / 100)
   assert.ok(Math.abs(weaponTotal - 699.77) < 0.01, 'weapon total 551 x 1.27 = 699.77, got ' + weaponTotal)
   assert.equal(values(g.s).attack, 308) // 10 + 149 + 149 AP; the weapon is NOT in the stat
-  assert.ok(Math.abs(values(g.s).baseDamage - 4 * 308 * weaponTotal / 100) < 1e-6)
+  assert.ok(Math.abs(values(g.s).baseDamage - (4 * 308 * weaponTotal / 100 + 10)) < 1e-6) // v41.03: + flat 10
 })
 
 test('Base Damage = (4 x Attack) x Weapon / 100 — separate from the Attack stat; buffs fold into it before Skill %', () => {

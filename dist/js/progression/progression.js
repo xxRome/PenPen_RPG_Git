@@ -89,15 +89,16 @@ export function values(s){
   // verify — 10 + 1 per level after the first + 1 per Attack AP + 1 per
   // Attack charm (s.power) + flat gear Attack. The weapon slot's BASE is
   // excluded from the Attack stat: the weapon enters Base Damage through
-  // the formula Base = (4 x Attack) x Weapon / 100, where Weapon is the
-  // weapon subtotal (base + scrolls + stars) x (1 + Attack % Potential).
+  // the formula Base = (4 x Attack) x Weapon / 100 + 10 (the flat term
+  // is BASE_DAMAGE.flat in damage-numbers.js, v41.03), where Weapon is
+  // the weapon subtotal (base + scrolls + stars) x (1 + Attack % Potential).
   // Attack % Potential lines are summed across the kit and applied once
   // to the weapon subtotal — never to the Attack stat.
   const atkD=attackDetail(s)
   const weaponTotal=atkD.weapon+weaponPotentialBonus(atkD.weapon,atkD.pct)
   const flatGearAttack=atkD.flat-atkD.weapon
   const totalAttack=Math.max(1,ATTACK_STAT.base+ATTACK_STAT.perLevel*n+ATTACK_STAT.perAP*atk+ATTACK_STAT.perCharm*s.power+flatGearAttack)
-  const baseDamage=BASE_DAMAGE.attackFactor*totalAttack*weaponTotal/BASE_DAMAGE.divisor
+  const baseDamage=BASE_DAMAGE.attackFactor*totalAttack*weaponTotal/BASE_DAMAGE.divisor+BASE_DAMAGE.flat // v41.03: + flat (damage-numbers.js) at every level
   const defense=stat('defense',2*n+5*def),evasion=stat('evasion',n+4*eva)
   return {
     hp:stat('hp',100+14*n+.22*n*n+20*s.vitality+hp*(18+.35*n)),
@@ -123,7 +124,7 @@ export function attackBreakdown(s){
   const v=values(s)
   return {base:ATTACK_STAT.base,level:ATTACK_STAT.perLevel*(s.level-1),ap:ATTACK_STAT.perAP*profile(s).stats[3],
     charms:ATTACK_STAT.perCharm*s.power,flat:atkD.flat-atkD.weapon,total:v.attack,
-    weaponFlat:atkD.weapon,weaponPct:atkD.pct,weaponBonus,weapon:v.weapon,baseDamage:v.baseDamage}
+    weaponFlat:atkD.weapon,weaponPct:atkD.pct,weaponBonus,weapon:v.weapon,baseDamageFlat:BASE_DAMAGE.flat,baseDamage:v.baseDamage}
 }
 // A reversible change of maxima must round-trip without refilling either bar.
 export function rebase(s,old,next){

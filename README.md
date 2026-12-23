@@ -1,3 +1,7 @@
+# PenPen RPG v41.03 — Base Damage +10 flat
+
+Base Damage is now (4 × Attack) × Weapon / 100 **+ 10** at every level. The +10 is part of Base Damage itself (the constant lives with the other Base Damage numbers in `damage-numbers.js`), so buffs apply on top of it exactly as before — flat buffs add, % buffs multiply. The character panel's derivation line and the field guide both show the +10. Intent is a slightly faster early game (Lv1 reference build Base Damage ~5 → ~15); past Lv50 the difference is negligible. No mob HP or other numbers changed.
+
 # PenPen RPG v41.02 — Audit fixes: field guide HP tables regenerated
 
 Round 2 of the independent v41.00 audit found the **field guide's HP tables were never regenerated** for the clean-numbers rescale: older lines still showed pre-rescale HP (Stadium listed 975,040 regular / 28,092,308 boss against live values of 105,516 / 6,330,960, and its boss ratio contradicted the fixed ×60 rule), and two prose passages were stale — bosses described on an "eight-minute timer" instead of the flat 120-second respawn, and boss HP described as "independently calibrated" instead of a fixed 60× regular HP. Every map row in the guide now matches the live stage values exactly, and the prose is corrected. No gameplay numbers changed in this patch.

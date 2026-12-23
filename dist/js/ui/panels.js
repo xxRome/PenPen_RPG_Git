@@ -19,12 +19,12 @@ function adjust(action,index,n,label,disabled){
 // Attack and Base Damage can be verified by hand: Attack is a plain
 // count (10 base + 1 per level + 1 per AP + 1 per charm + flat gear
 // Attack, weapon base excluded), and Base Damage = (4 x Attack) x
-// Weapon / 100 with the weapon subtotal shown incl. its Attack %
-// Potential bonus.
+// Weapon / 100 + 10 (flat, v41.03) with the weapon subtotal shown
+// incl. its Attack % Potential bonus.
 function attackLine(s){
   const b=attackBreakdown(s)
   return '<p>Attack '+compact(b.total)+' = 10 base + Level +1 × '+compact(s.level-1)+' ('+compact(b.level)+') + Attack AP +1 × '+compact(profile(s).stats[3])+' ('+compact(b.ap)+') + Attack charms +1 × '+compact(s.power)+' ('+compact(b.charms)+') + flat gear Attack '+compact(b.flat)+'.</p>'+
-    '<p>Base Damage '+compact(b.baseDamage,1)+' = (4 × Attack '+compact(b.total)+') × Weapon '+compact(b.weapon,1)+' / 100, where Weapon = '+compact(b.weaponFlat)+' × (1 + '+compact(b.weaponPct)+'% Attack Potential) = '+compact(b.weapon,1)+'.</p>'
+    '<p>Base Damage '+compact(b.baseDamage,1)+' = (4 × Attack '+compact(b.total)+') × Weapon '+compact(b.weapon,1)+' / 100 + '+compact(b.baseDamageFlat)+', where Weapon = '+compact(b.weaponFlat)+' × (1 + '+compact(b.weaponPct)+'% Attack Potential) = '+compact(b.weapon,1)+'.</p>'
 }
 export function statsPanel(g){
   const {s,stats:v}=g,points=ap(s)
@@ -47,7 +47,7 @@ export function statsPanel(g){
     (s.id===7?'<p class="fine">Pastry Atelier combo recovery: '+spell(s,6).comboSteps.map(a=>a.recovery.toFixed(2)+'s').join(' / ')+'.</p>':'')+
     (s.id===2?'<p class="fine">Twin Fang Combo uses the displayed attack-speed reference with step-specific motion and fixed gaps: '+spell(s,6).comboSteps.map(a=>a.recovery.toFixed(2)+'s').join(' / ')+'.</p>':'')+
     '<p class="fine">Critical rate and damage show totals. HP and MP regenerate together every 3 seconds. These extra regeneration amounts exclude base MP recovery and active buffs. Equipment Potential rates are quoted per 5 seconds and prorated to each tick. Attack Speed is the time between basic attacks (including equipment, training and active speed buffs). Lower seconds = faster attacks. Class base: '+g.hero.rate.toFixed(2)+' seconds.</p>'+
-    '<details><summary>How stats scale</summary><p>Level growth and attribute points apply first, then equipment, scrolls and stars. Matching Potential percentages add together before multiplication. Class training and secondary bonuses apply up to their caps.</p><p>Attack is a plain count (10 + 1 per level + 1 per Attack AP + 1 per attack charm + flat gear Attack; the weapon base is not part of it). Base Damage = (4 × Attack) × Weapon / 100, and skill damage per line = Base Damage × Skill %; a critical line multiplies that line by your Critical Damage. Attack % Potential multiplies total weapon Attack only (weapon base + scrolls + stars). Scroll and star gains on every stat round up, minimum +1.</p>'+
+    '<details><summary>How stats scale</summary><p>Level growth and attribute points apply first, then equipment, scrolls and stars. Matching Potential percentages add together before multiplication. Class training and secondary bonuses apply up to their caps.</p><p>Attack is a plain count (10 + 1 per level + 1 per Attack AP + 1 per attack charm + flat gear Attack; the weapon base is not part of it). Base Damage = (4 × Attack) × Weapon / 100 + 10, and skill damage per line = Base Damage × Skill %; a critical line multiplies that line by your Critical Damage. Attack % Potential multiplies total weapon Attack only (weapon base + scrolls + stars). Scroll and star gains on every stat round up, minimum +1.</p>'+
     attackLine(s)+
     '<p>Boss damage multiplier: '+compact(v.bossFactor,2)+'×. Critical rate caps at 100%, total critical damage at 300%, attack speed bonuses at +300% (minimum cast interval 0.18 seconds) and cooldown reduction at 50%. Defense and evasion have diminishing returns.</p>'+
     '<p>Legacy charms retained · '+compact(s.power)+' attack charms (+'+compact(s.power)+' Attack) and +'+compact(20*s.vitality)+' HP from vitality charms.</p></details>'+

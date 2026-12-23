@@ -12,10 +12,14 @@
 // the weapon subtotal (base + scrolls + stars) only, never the Attack
 // stat (gear-numbers.js / gear.js attackDetail).
 export const ATTACK_STAT={base:10,perLevel:1,perAP:1,perCharm:1}
-// Base Damage = (attackFactor x Attack) x Weapon / divisor, where
-// Weapon is the equipped weapon's total Attack (gear §2 subtotal incl.
-// its Attack % Potential multiplier). Per line = Base x Skill % / 100.
-export const BASE_DAMAGE={attackFactor:4,divisor:100}
+// Base Damage = (attackFactor x Attack) x Weapon / divisor + flat,
+// where Weapon is the equipped weapon's total Attack (gear §2 subtotal
+// incl. its Attack % Potential multiplier). Per line = Base x Skill %
+// / 100. The flat term (v41.03, xxRome) is part of Base Damage itself,
+// at every level — buffs apply on top of it exactly as they do to the
+// rest of Base Damage. Intent: a slightly faster early game (Lv1 Base
+// ~5 -> ~15 on the reference build); negligible past Lv50.
+export const BASE_DAMAGE={attackFactor:4,divisor:100,flat:10}
 // Crit defaults: chance starts at CRIT.basePct and caps at capPct;
 // a crit line multiplies by the crit-damage total, which starts at
 // damageBasePct and caps at damageCapPct.
