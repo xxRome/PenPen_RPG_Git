@@ -14,7 +14,7 @@ import {inventoryPanel,gearState} from './gear-panel.js'
 
 const pct=f=>(f*100).toFixed(1)+'%'
 function adjust(action,index,n,label,disabled){
-  return '<button class="step" data-do="'+action+':'+index+':'+n+'" title="'+label+'" aria-label="'+label+'" '+(disabled?'disabled':'')+'>'+(n>0?'+':'−')+(action==='stat'||Math.abs(n)>1?Math.abs(n):'')+'</button>'
+  return '<button class="step" data-do="'+action+':'+index+':'+n+'" title="'+label+'" aria-label="'+label+'" '+(disabled?'disabled':'')+'>'+(n>0?'+':'−')+(Math.abs(n))+'</button>'
 }
 // Attack build-up in the v41.00 clean-numbers terms, so the displayed
 // Attack and Base Damage can be verified by hand: Attack is a plain
@@ -95,15 +95,15 @@ export function skillsPanel(g,map){
       '<details><summary>Skill details'+(active?' · '+h.mp+' MP':'')+'</summary><small class="skillDescription">'+description+'</small>'+skillDetails(h)+'</details>'
     if(locked)return '<div class="locked">'+tile+'<div class="skillContent">'+body+'</div></div>'
     const available=skillSpendable(s,i)
-    const btn=d=>adjust('skill',i,d,(d>0?'Raise ':'Lower ')+h.name,d>0?!available:!h.points)
+    const btn=d=>adjust('skill',i,d,(d>0?'Raise ':'Lower ')+h.name+' by up to '+Math.abs(d)+' SP',d>0?!available:!h.points)
     const cast=active?'<button class="cast" data-do="cast:'+i+'" '+((i?g.skillCD[i]:g.cooldowns[s.id])>0||s.mp<h.mp||g.player.action||g.player.motion?'disabled':'')+'>Cast</button>':''
     return '<div class="skillline">'+tile+'<div class="skillContent">'+body+'<small>Skill Lv. '+(h.skillLv??(h.points+1))+' / '+(h.cap+1)+(h.points===h.cap?' · MAX':'')+'</small></div>'+
-      '<div class="steps">'+btn(-1)+spendAll('skill',i,h.name,available)+btn(1)+cast+'</div></div>'
+      '<div class="steps">'+btn(-5)+btn(-1)+btn(1)+btn(5)+spendAll('skill',i,h.name,available)+cast+'</div></div>'
   }
   return '<div class="summary"><span>'+g.hero.name+' · '+title(s)+'<small>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</small></span><b>'+compact(points)+' SP left</b></div>'+
     '<p class="fine">All nine PenPens share SP by skill slot. Earn '+SP_PER_LEVEL+' Skill Points per level. Tap an icon to preview.</p>'+
     '<div class="skillbook">'+[6,0,2,1,3,4,5,7].map(row).join('')+'</div>'+
-    '<details><summary>Skill levels, class bonuses and damage</summary><p class="fine"> Skills evolve automatically; Skill Lv is 1 on unlock and rises +1 per SP spent in it — damage scales with Skill Lv (Base % + (Skill Lv − 1) x Rate %), and SP also lengthens buffs. Each trainable skill accepts up to your character level in SP, on top of its free starting level. Max spends the available SP up to that limit. Use − to refund one SP.</p>'+
+    '<details><summary>Skill levels, class bonuses and damage</summary><p class="fine"> Skills evolve automatically; Skill Lv is 1 on unlock and rises +1 per SP spent in it — damage scales with Skill Lv (Base % + (Skill Lv − 1) x Rate %), and SP also lengthens buffs. Each trainable skill accepts up to your character level in SP, on top of its free starting level. Max spends the available SP up to that limit. Use +1 or +5 to invest and −1 or −5 to refund. Each button adjusts up to the amount shown.</p>'+
     (s.id===4?'<p class="notice">Dream Mage · Separate Z, X and V combos reset 1.2s after recovery. Rested absorbs mitigated damage; Drowsiness stacks expire after 5s, with 3s resistance after sleep.</p>':'')+
     (s.id===5?'<p class="notice">Flow '+g.kit.flow+'/10. At 6 stacks gain 5 points of attack speed. At 9 gain 10 points and 10% damage. The third Crimson Embrace and Eternal Sakura spend up to three Seals for 6% each.</p>':s.id===6?'<p class="notice">Momentum '+g.kit.momentum+'/5. At five stacks empower Judgment’s third stage by 20% or Undertow and Sovereignty by 15%.</p>':s.id===7?'<p class="notice">Final Z, X and B apply Sugarcoat for 6s. V and D consume it for 10% extra damage. Royal Icing raises these to 9s and 18%. Sugarcraft grants 15% more damage.</p>':'')+
     '</details>'+pathPanel(s,s.id)+

@@ -1385,3 +1385,12 @@ dialog:has(.manageGear){width:min(96vw,1080px);height:min(94dvh,780px);max-heigh
 body{position:fixed;inset:0}
 #screen,#hud,#world,#splash,dialog,#party{overscroll-behavior:none}
 #screen button:not(.swap){touch-action:none}
+
+/* Keep SP adjustments together, with Cast separate on narrow screens. */
+#sheet .skillbook .skillline{grid-template-columns:auto minmax(0,1fr)}
+#sheet .skillbook .skillline .steps{grid-column:1/-1;width:100%;justify-content:flex-end}
+#sheet .skillbook .skillline .cast{width:76px;height:37px}
+@media(max-width:390px){
+  #sheet .skillbook .skillline .steps{display:grid;grid-template-columns:repeat(4,1fr) 1.25fr}
+  #sheet .skillbook .skillline .cast{grid-column:1/-1;width:100%}
+}
