@@ -20,6 +20,12 @@ export {xpCost,mobXP} from './xp.js'
 import {BOSS_RESPAWN_SECONDS,ROUND_HP_GROWTH,ROUND_DAMAGE_GROWTH} from './mob-hp.js'
 import {xpCost as currentXpCost} from './xp.js'
 export const previousXpCost=level=>Math.min(1e100,Math.round(200*Math.pow(1.05,Math.max(0,level-1))))
+// The v41.00–v41.08 live curve (coeff 160 to Lv50, +2/level past it,
+// +100 flat at every level), retained solely so restoreBalance can
+// rescale v5/v6 saves onto the v41.09 curve. The two curves are
+// identical at Lv41+, so the rescale only bites at Lv<=40, where
+// v41.09 replaced the formula with the kills-per-level table.
+const curveV6XpCost=level=>{const l=Math.max(1,level);return (l<=50?160:160+2*(l-50))*l*l+100}
 // The v38.37 live curve (the 1.05 curve, halved at Lv<=10), retained solely
 // so restoreBalance can rescale pre-v5 saves onto the current curve.
 const priorXpCost=level=>level<=10?Math.round(previousXpCost(level)/2):previousXpCost(level)
@@ -67,8 +73,20 @@ export const xpGap=(from,to)=>sumXP(from,to,currentXpCost)
 // elsewhere; the special case is deleted).
 export const bossDelay=zone=>BOSS_RESPAWN_SECONDS
 export function restoreBalance(s){
-  if(s.balanceVersion!==6){
-    if(s.balanceVersion!==5){
+  if(s.balanceVersion!==7){
+    if(s.balanceVersion===5||s.balanceVersion===6){
+      // v41.09: balanceVersion 6 -> 7. v5 and v6 saves share the
+      // v41.00–v41.08 curve (the v41.00 5 -> 6 step only moved the
+      // stamp; AP/SP allocations carry over unchanged and gear
+      // re-derives from its stored level/quality/scrolls/stars).
+      // v41.09 changed xpCost only at Lv<=40 (kills-per-level table in
+      // xp.js), so rescale proportionally off the retained v6 curve:
+      // the player keeps their level and their fraction of progress
+      // toward the next one. Where the curves agree (Lv41+) the
+      // rescale is skipped outright, keeping the step a true no-op.
+      const was=curveV6XpCost(s.level),now=currentXpCost(s.level)
+      if(was!==now)s.xp=Math.floor(Math.max(0,s.xp)/was*now)
+    }else{
       // Bring xp onto the previous live curve first, using the exact
       // pre-existing conversions (older curves -> priorXpCost; the Lv<=10
       // early-XP fix for v4 saves still on the unhalved curve), then rescale
@@ -82,12 +100,7 @@ export function restoreBalance(s){
       }
       s.xp=Math.floor(Math.max(0,s.xp)/priorXpCost(s.level)*currentXpCost(s.level))
     }
-    // v41.00: balanceVersion 5 -> 6 (spec §9). The XP curve is unchanged
-    // in v41, so a v5 save's xp is already on the current curve and only
-    // the stamp moves; AP/SP allocations carry over unchanged (only the
-    // value of an Attack AP point changed) and gear re-derives from its
-    // stored level/quality/scrolls/stars under the new formulas.
-    s.balanceVersion=6
+    s.balanceVersion=7
   }
   s.earlyXPVersion=1
   const cost=currentXpCost(s.level)

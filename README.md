@@ -1,3 +1,7 @@
+# PenPen RPG v41.09 — Gentler early-game XP curve
+
+Levelling up at Lv1–40 now costs an exact whole number of regular kills at your own level: the XP-to-level cost is a kills-per-level table in `xp.js` (20 kills at Lv1, 30 at Lv10, 60 at Lv20, 80 at Lv40), replacing the flat formula in the early game for a gentler start. Mob XP is unchanged, and the old coeff formula resumes seamlessly at Lv41 (80.0 kills at Lv40 vs 79.8 from the formula — no cliff; Lv41+ costs are identical to before). Boss (×10) and elite (×2.5) XP multiples and round scaling are unchanged. Existing saves migrate to balanceVersion 7 keeping their level and progress fraction. Suite 650 / 607 pass / 0 fail, sweep 756/0.
+
 # PenPen RPG v41.08 — Stale test fixes
 
 Test-only patch: the three stale tests left behind by the v41.05 patches now assert the intended behaviour — the training dummy defaults to ground placement (`placement:'ground'`, platform still selectable in the panel), and Penman's Dreamfall fixed cooldown is reduced by CDR (2.28s at 24% CDR). No gameplay code changes. Suite back to fully green: 650 tests / 607 pass / 0 fail / 43 skipped, bug sweep 756/0.

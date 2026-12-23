@@ -64,8 +64,11 @@ test.skip('all original map IDs and safe/hostile layouts',()=>{
 test('new game, distinct quota, tutorial and level gates',()=>{
   const g=make()
   assert.equal(g.s.stage,coast);assert.equal(g.s.level,1)
-  assert.equal(g.threshold,260);assert.equal(g.enemies[0].hp,150) // v41.04 (audit Item 2): Lv1 mob HP re-anchored to measured Z-only TTK = 150 from the checkpoint table, was 59 under the v41.00 derivation
-  // XP system (xxRome, 2026-12-23): Lv1 threshold = 160 x 1^2 + 100 = 260, was 100 under the halved 1.05 curve
+  assert.equal(g.threshold,240);assert.equal(g.enemies[0].hp,150) // v41.04 (audit Item 2): Lv1 mob HP re-anchored to measured Z-only TTK = 150 from the checkpoint table, was 59 under the v41.00 derivation
+  // XP system (xxRome, 2026-12-23): Lv1 threshold was 160 x 1^2 + 100 = 260
+  // (100 under the halved 1.05 curve before that). v41.09 (deliberate):
+  // Lv1-40 thresholds come from the kills-per-level table in xp.js, so
+  // Lv1 = 20 kills x mobXP(1) 12 = 240.
   g.goHome();assert.equal(g.homeTimer,0)
   assert.equal(canRide(g.s,home),false)
   assert.match(lock(g.s,1),/Defeat/)

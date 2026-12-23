@@ -68,7 +68,11 @@ test('quadratic XP curve, direct level-based mob XP and round scaling',()=>{
  // to Lv50, +2/level past it); mob XP = 2L^2 + 10 direct from mob level.
  // Replaces the 1.05^L curve, the mapRewards budget identity and the
  // preparationXP bridge pinned here before.
- assert.equal(xpCost(1),260);assert.equal(xpCost(2),740)
+ // v41.09 (deliberate): Lv1-40 xpCost is now K(L) x mobXP(L) from the
+ // kills-per-level checkpoint table in xp.js, so Lv1 = 20 x 12 = 240 and
+ // Lv2 = 21 x 18 = 378 (were 260 / 740 under the formula); the formula
+ // resumes unchanged at Lv41, so the Lv50+ pins below stand.
+ assert.equal(xpCost(1),240);assert.equal(xpCost(2),378)
  assert.equal(xpCost(50),400100);assert.equal(xpCost(100),2600100);assert.equal(xpCost(150),8100100)
  assert.equal(xpGap(150,152),16354162)
  assert.equal(mobXP(1),12);assert.equal(mobXP(50),5010);assert.equal(mobXP(150),45010)
@@ -116,11 +120,11 @@ test('v31.2 XP fraction, partial boss HP and old quota migrate once; gear and le
  s.bossHP=Math.round(stages[33].legacyBossHealth*.5)
  const oldGear=structuredClone(s.gear)
  const restored=new Adventure(s,()=>{},dice(71))
- // balanceVersion 6 = the v41.00 clean-numbers migration (was 5, the
- // 2026-12-23 XP curve migration); the XP fraction still carries through
- // the legacy -> prior -> current chain (the curve itself is unchanged
- // in v41, so the v5 -> v6 step only moves the stamp).
- assert.equal(restored.s.level,50);assert.equal(restored.s.balanceVersion,6)
+ // balanceVersion 7 = the v41.09 XP-table migration (was 6, the v41.00
+ // clean-numbers stamp; 5 was the 2026-12-23 XP curve migration); the XP
+ // fraction still carries through the legacy -> prior -> current chain.
+ // This save is Lv50, where v41.09 left the curve unchanged.
+ assert.equal(restored.s.level,50);assert.equal(restored.s.balanceVersion,7)
  assert.ok(Math.abs(restored.s.xp/xpCost(50)-.5)<.002)
  assert.equal(restored.s.killCount,3)
  assert.ok(Math.abs(restored.s.bossHP/stages[33].bossHealth-.5)<.001)
