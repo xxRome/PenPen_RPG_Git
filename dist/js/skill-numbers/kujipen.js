@@ -5,12 +5,13 @@
 // Damage per line = Base Damage x (Base % + (Skill Lv - 1) x Rate %),
 // where Skill Lv is the in-game Skill Lv: 1 on unlock + 1 per SP point
 // spent in the slot (learned[slot]); a locked skill has no Skill Lv.
-// Base-offset scaling (Balancing, xxRome 2026-12-23): Base % = 40% of
-// the skill's anchored % at the 35%-rebalance reference (Skill Lv 100,
-// the old Rate x 100), and Rate % is recalibrated (old Rate x 60/99) so
-// Skill % at Skill Lv 100 equals the anchored % exactly. At Skill Lv
-// 151 the curve reaches ~1.31x the anchor (old linear: 1.51x) — that
-// lower max-SP endgame is accepted by design, not a bug.
+// Clean-numbers rescale (v41.00, xxRome 2026-12-23): Base % and Rate %
+// are WHOLE numbers from the v41.00 table — the old (pre-v41) anchors
+// x10, compensated by the new Base Damage formula ((4 x Attack) x
+// Weapon / 100), so Z/X/V/B damage is unchanged within rounding.
+// Base % sits near 40% of the Skill Lv 100 anchor. Ultis (D) are the
+// one deliberate exception: their values are a burst budget — one full
+// cast = 5 s of the class's ST (V) DPS — not a x10 carry-over.
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -31,8 +32,8 @@ export const SKILLS={
   "name": "Void Reaver",
   "type": "MT1",
   "unlock": 10,
-  "base": 12.36012,
-  "rate": 0.187275,
+  "base": 111,
+  "rate": 2,
   "mp": 7,
   "stages": [
    {
@@ -193,8 +194,8 @@ export const SKILLS={
   "name": "Chaos Execution",
   "type": "ST",
   "unlock": 20,
-  "base": 8.28996,
-  "rate": 0.125605,
+  "base": 108,
+  "rate": 1,
   "mp": 14,
   "stages": [
    {
@@ -327,9 +328,9 @@ export const SKILLS={
   "steps": [
    {
     "step": 1,
-    "base": 9.68644,
-    "rate": 0.146764,
-    "percentAtMaxSkillLv": 31.70104,
+    "base": 126.19322,
+    "rate": 1.16846,
+    "percentAtMaxSkillLv": 301.46222,
     "lines": 6,
     "targets": 1,
     "range": 348,
@@ -340,9 +341,9 @@ export const SKILLS={
    },
    {
     "step": 2,
-    "base": 7.3916,
-    "rate": 0.111994,
-    "percentAtMaxSkillLv": 24.1907,
+    "base": 96.29658,
+    "rate": 0.89163,
+    "percentAtMaxSkillLv": 230.04108,
     "lines": 8,
     "targets": 1,
     "range": 348,
@@ -353,9 +354,9 @@ export const SKILLS={
    },
    {
     "step": 3,
-    "base": 5.91328,
-    "rate": 0.089595,
-    "percentAtMaxSkillLv": 19.35253,
+    "base": 77.03716,
+    "rate": 0.71331,
+    "percentAtMaxSkillLv": 184.03366,
     "lines": 10,
     "targets": 1,
     "range": 348,
@@ -366,9 +367,9 @@ export const SKILLS={
    },
    {
     "step": 4,
-    "base": 4.92772,
-    "rate": 0.074662,
-    "percentAtMaxSkillLv": 16.12702,
+    "base": 64.19731,
+    "rate": 0.59442,
+    "percentAtMaxSkillLv": 153.36031,
     "lines": 12,
     "targets": 1,
     "range": 348,
@@ -388,8 +389,8 @@ export const SKILLS={
   "name": "Void Starfall",
   "type": "MT2",
   "unlock": 20,
-  "base": 52.12648,
-  "rate": 0.789795,
+  "base": 511,
+  "rate": 8,
   "mp": 14,
   "stages": [
    {
@@ -765,8 +766,8 @@ export const SKILLS={
   "name": "Event Horizon",
   "type": "AOE",
   "unlock": 60,
-  "base": 4142.86996,
-  "rate": 62.770757,
+  "base": 3145,
+  "rate": 48,
   "mp": 32,
   "stages": [
    {
@@ -885,8 +886,8 @@ export const SKILLS={
   "name": "Twin Fang Combo",
   "type": "Basic",
   "unlock": 1,
-  "base": 5.47932,
-  "rate": 0.08302,
+  "base": 38,
+  "rate": 1,
   "mp": 0,
   "stages": [
    {
@@ -1040,9 +1041,9 @@ export const SKILLS={
   "steps": [
    {
     "step": 1,
-    "base": 9.5888,
-    "rate": 0.145285,
-    "percentAtMaxSkillLv": 31.38155,
+    "base": 66.49997,
+    "rate": 1.75,
+    "percentAtMaxSkillLv": 328.99997,
     "lines": 1,
     "targets": 6,
     "range": 316.8,
@@ -1052,9 +1053,9 @@ export const SKILLS={
    },
    {
     "step": 2,
-    "base": 13.69832,
-    "rate": 0.20755,
-    "percentAtMaxSkillLv": 44.83082,
+    "base": 95.00006,
+    "rate": 2.5,
+    "percentAtMaxSkillLv": 470.00006,
     "lines": 2,
     "targets": 6,
     "range": 369.6,
@@ -1064,9 +1065,9 @@ export const SKILLS={
    },
    {
     "step": 3,
-    "base": 17.8078,
-    "rate": 0.269815,
-    "percentAtMaxSkillLv": 58.28005,
+    "base": 123.50003,
+    "rate": 3.25,
+    "percentAtMaxSkillLv": 611.00003,
     "lines": 4,
     "targets": 6,
     "range": 413.6,
@@ -1076,9 +1077,9 @@ export const SKILLS={
    },
    {
     "step": 4,
-    "base": 21.91732,
-    "rate": 0.332081,
-    "percentAtMaxSkillLv": 71.72947,
+    "base": 152.00039,
+    "rate": 4.00001,
+    "percentAtMaxSkillLv": 752.00189,
     "lines": 5,
     "targets": 6,
     "range": 440,

@@ -5,12 +5,13 @@
 // Damage per line = Base Damage x (Base % + (Skill Lv - 1) x Rate %),
 // where Skill Lv is the in-game Skill Lv: 1 on unlock + 1 per SP point
 // spent in the slot (learned[slot]); a locked skill has no Skill Lv.
-// Base-offset scaling (Balancing, xxRome 2026-12-23): Base % = 40% of
-// the skill's anchored % at the 35%-rebalance reference (Skill Lv 100,
-// the old Rate x 100), and Rate % is recalibrated (old Rate x 60/99) so
-// Skill % at Skill Lv 100 equals the anchored % exactly. At Skill Lv
-// 151 the curve reaches ~1.31x the anchor (old linear: 1.51x) — that
-// lower max-SP endgame is accepted by design, not a bug.
+// Clean-numbers rescale (v41.00, xxRome 2026-12-23): Base % and Rate %
+// are WHOLE numbers from the v41.00 table — the old (pre-v41) anchors
+// x10, compensated by the new Base Damage formula ((4 x Attack) x
+// Weapon / 100), so Z/X/V/B damage is unchanged within rounding.
+// Base % sits near 40% of the Skill Lv 100 anchor. Ultis (D) are the
+// one deliberate exception: their values are a burst budget — one full
+// cast = 5 s of the class's ST (V) DPS — not a x10 carry-over.
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -31,8 +32,8 @@ export const SKILLS={
   "name": "Sakura Tempest",
   "type": "MT1",
   "unlock": 10,
-  "base": 21.8732,
-  "rate": 0.331412,
+  "base": 250,
+  "rate": 3,
   "mp": 7,
   "stages": [
    {
@@ -190,8 +191,8 @@ export const SKILLS={
   "name": "Crimson Embrace",
   "type": "ST",
   "unlock": 20,
-  "base": 53.27676,
-  "rate": 0.807224,
+  "base": 540,
+  "rate": 8,
   "mp": 9,
   "stages": [
    {
@@ -324,9 +325,9 @@ export const SKILLS={
   "steps": [
    {
     "step": 1,
-    "base": 41.55584,
-    "rate": 0.629634,
-    "percentAtMaxSkillLv": 136.00094,
+    "base": 421.19958,
+    "rate": 6.23999,
+    "percentAtMaxSkillLv": 1357.19808,
     "lines": 12,
     "targets": 1,
     "range": 818,
@@ -339,9 +340,9 @@ export const SKILLS={
    },
    {
     "step": 2,
-    "base": 52.2112,
-    "rate": 0.791079,
-    "percentAtMaxSkillLv": 170.87305,
+    "base": 529.19969,
+    "rate": 7.84,
+    "percentAtMaxSkillLv": 1705.19969,
     "lines": 12,
     "targets": 1,
     "range": 818,
@@ -354,9 +355,9 @@ export const SKILLS={
    },
    {
     "step": 3,
-    "base": 66.0632,
-    "rate": 1.000958,
-    "percentAtMaxSkillLv": 216.2069,
+    "base": 669.60017,
+    "rate": 9.92,
+    "percentAtMaxSkillLv": 2157.60017,
     "lines": 12,
     "targets": 1,
     "range": 818,
@@ -375,8 +376,8 @@ export const SKILLS={
   "name": "Thousand Ribbons",
   "type": "MT2",
   "unlock": 20,
-  "base": 93.73724,
-  "rate": 1.420261,
+  "base": 957,
+  "rate": 14,
   "mp": 14,
   "stages": [
    {
@@ -749,8 +750,8 @@ export const SKILLS={
   "name": "Eternal Sakura",
   "type": "AOE",
   "unlock": 60,
-  "base": 4017.32564,
-  "rate": 60.86857,
+  "base": 2494,
+  "rate": 38,
   "mp": 32,
   "stages": [
    {
@@ -866,8 +867,8 @@ export const SKILLS={
   "name": "Silk Waltz",
   "type": "Basic",
   "unlock": 1,
-  "base": 27.4814,
-  "rate": 0.416385,
+  "base": 291,
+  "rate": 4,
   "mp": 0,
   "stages": [
    {
@@ -1021,9 +1022,9 @@ export const SKILLS={
   "steps": [
    {
     "step": 1,
-    "base": 21.71028,
-    "rate": 0.328944,
-    "percentAtMaxSkillLv": 71.05188,
+    "base": 229.88983,
+    "rate": 3.16,
+    "percentAtMaxSkillLv": 703.88983,
     "lines": 4,
     "targets": 4,
     "range": 526,
@@ -1036,9 +1037,9 @@ export const SKILLS={
    },
    {
     "step": 2,
-    "base": 26.38212,
-    "rate": 0.399729,
-    "percentAtMaxSkillLv": 86.34147,
+    "base": 279.35965,
+    "rate": 3.84,
+    "percentAtMaxSkillLv": 855.35965,
     "lines": 4,
     "targets": 4,
     "range": 526,
@@ -1051,9 +1052,9 @@ export const SKILLS={
    },
    {
     "step": 3,
-    "base": 34.35176,
-    "rate": 0.520481,
-    "percentAtMaxSkillLv": 112.42391,
+    "base": 363.74994,
+    "rate": 5,
+    "percentAtMaxSkillLv": 1113.74994,
     "lines": 4,
     "targets": 4,
     "range": 526,

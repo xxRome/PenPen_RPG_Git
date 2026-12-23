@@ -64,7 +64,7 @@ test.skip('all original map IDs and safe/hostile layouts',()=>{
 test('new game, distinct quota, tutorial and level gates',()=>{
   const g=make()
   assert.equal(g.s.stage,coast);assert.equal(g.s.level,1)
-  assert.equal(g.threshold,260);assert.equal(g.enemies[0].hp,10) // Mob HP rework (xxRome, 2026-12-23): Lv1 mob HP = 10 (formula floor), was 90 under the old hpAnchors curve
+  assert.equal(g.threshold,260);assert.equal(g.enemies[0].hp,59) // v41.00 clean-numbers rescale (xxRome, 2026-12-23, spec §8): Lv1 mob HP = 59 from the checkpoint table, was 10 under the v39 TTK formula
   // XP system (xxRome, 2026-12-23): Lv1 threshold = 160 x 1^2 + 100 = 260, was 100 under the halved 1.05 curve
   g.goHome();assert.equal(g.homeTimer,0)
   assert.equal(canRide(g.s,home),false)
@@ -77,7 +77,7 @@ test('new game, distinct quota, tutorial and level gates',()=>{
   assert.equal(g.s.cleared.length,g.zone.target)
   g.lesson('jump')
   const b=g.enemies.find(m=>m.boss&&m.hp>0)
-  assert.equal(b.max,600);kill(g,b) // Mob HP rework (xxRome, 2026-12-23): Lv1 boss HP 600, was 720
+  assert.equal(b.max,3540);kill(g,b) // v41.00 (spec §8): Lv1 boss HP = 59 x 60 = 3,540, was 600 under the v39 formula
   assert.equal(g.s.pien>=1,true)
   assert.equal(g.s.bossCleared,true)
   assert.equal(g.s.bossRespawn,120) // boss cooldown: flat 120s all zones (xxRome, 2026-12-23; was 300 here, 480 campaign/circle)
@@ -133,7 +133,7 @@ test('boss timer persists, ticks off-map, respawns, and pays Pien repeatedly',()
   assert.equal(go(r,-1),true)
   assert.equal(r.s.bossCleared,true)
   const b=r.enemies.find(m=>m.boss&&m.hp>0)
-  assert.ok(b);assert.equal(b.max,600) // Mob HP rework (xxRome, 2026-12-23): Lv1 boss HP = mobHP(1) x 60 = 600, was 720 under the old sliding boss factor
+  assert.ok(b);assert.equal(b.max,3540) // v41.00 (spec §8): Lv1 boss HP = mobHP(1) x 60 = 59 x 60 = 3,540, was 600 under the v39 formula
   kill(r,b);assert.equal(r.s.pien,p+1)
   assert.equal(r.s.bossRespawn,120)
   const reloaded=new Adventure(copy(r.s))
@@ -145,7 +145,7 @@ test('boss timer persists, ticks off-map, respawns, and pays Pien repeatedly',()
 test('elite cooldown and ordinary respawn',()=>{
   const g=make()
   const elite=g.enemies.find(m=>m.elite),normal=g.enemies.find(m=>!m.elite)
-  assert.ok(elite);assert.equal(elite.hp,24) // Mob HP rework (xxRome, 2026-12-23): elite = mobHP(1) x 2.4 = 24, was 216
+  assert.ok(elite);assert.equal(elite.hp,142) // v41.00 (spec §8): elite = round(mobHP(1) x 2.4) = round(59 x 2.4) = 142, was 24 under the v39 formula
   kill(g,elite);kill(g,normal)
   assert.equal(g.s.respawns[elite.id],30)
   assert.equal(g.s.respawns[normal.id],4)

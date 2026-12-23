@@ -5,12 +5,13 @@
 // Damage per line = Base Damage x (Base % + (Skill Lv - 1) x Rate %),
 // where Skill Lv is the in-game Skill Lv: 1 on unlock + 1 per SP point
 // spent in the slot (learned[slot]); a locked skill has no Skill Lv.
-// Base-offset scaling (Balancing, xxRome 2026-12-23): Base % = 40% of
-// the skill's anchored % at the 35%-rebalance reference (Skill Lv 100,
-// the old Rate x 100), and Rate % is recalibrated (old Rate x 60/99) so
-// Skill % at Skill Lv 100 equals the anchored % exactly. At Skill Lv
-// 151 the curve reaches ~1.31x the anchor (old linear: 1.51x) — that
-// lower max-SP endgame is accepted by design, not a bug.
+// Clean-numbers rescale (v41.00, xxRome 2026-12-23): Base % and Rate %
+// are WHOLE numbers from the v41.00 table — the old (pre-v41) anchors
+// x10, compensated by the new Base Damage formula ((4 x Attack) x
+// Weapon / 100), so Z/X/V/B damage is unchanged within rounding.
+// Base % sits near 40% of the Skill Lv 100 anchor. Ultis (D) are the
+// one deliberate exception: their values are a burst budget — one full
+// cast = 5 s of the class's ST (V) DPS — not a x10 carry-over.
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -31,8 +32,8 @@ export const SKILLS={
   "name": "Floe Rush",
   "type": "MT1",
   "unlock": 10,
-  "base": 76.69552,
-  "rate": 1.162053,
+  "base": 729,
+  "rate": 12,
   "mp": 7,
   "stages": [
    {
@@ -186,9 +187,9 @@ export const SKILLS={
   "steps": [
    {
     "step": 1,
-    "base": 65.42748,
-    "rate": 0.991325,
-    "percentAtMaxSkillLv": 214.12623,
+    "base": 621.89588,
+    "rate": 10.23697,
+    "percentAtMaxSkillLv": 2157.44138,
     "lines": 3,
     "targets": 10,
     "range": 646,
@@ -201,9 +202,9 @@ export const SKILLS={
    },
    {
     "step": 2,
-    "base": 54.52288,
-    "rate": 0.826104,
-    "percentAtMaxSkillLv": 178.43848,
+    "base": 518.24643,
+    "rate": 8.53081,
+    "percentAtMaxSkillLv": 1797.86793,
     "lines": 4,
     "targets": 10,
     "range": 646,
@@ -216,9 +217,9 @@ export const SKILLS={
    },
    {
     "step": 3,
-    "base": 59.97512,
-    "rate": 0.908714,
-    "percentAtMaxSkillLv": 196.28222,
+    "base": 570.07074,
+    "rate": 9.38388,
+    "percentAtMaxSkillLv": 1977.65274,
     "lines": 4,
     "targets": 10,
     "range": 646,
@@ -231,9 +232,9 @@ export const SKILLS={
    },
    {
     "step": 4,
-    "base": 44.34528,
-    "rate": 0.671898,
-    "percentAtMaxSkillLv": 145.12998,
+    "base": 421.50714,
+    "rate": 6.93839,
+    "percentAtMaxSkillLv": 1462.26564,
     "lines": 6,
     "targets": 10,
     "range": 646,
@@ -252,8 +253,8 @@ export const SKILLS={
   "name": "Glacial Judgment",
   "type": "ST",
   "unlock": 20,
-  "base": 149.94728,
-  "rate": 2.271928,
+  "base": 1472,
+  "rate": 23,
   "mp": 9,
   "stages": [
    {
@@ -386,9 +387,9 @@ export const SKILLS={
   "steps": [
    {
     "step": 1,
-    "base": 239.91564,
-    "rate": 3.635085,
-    "percentAtMaxSkillLv": 785.17839,
+    "base": 2355.20005,
+    "rate": 36.8,
+    "percentAtMaxSkillLv": 7875.20005,
     "lines": 2,
     "targets": 1,
     "range": 648,
@@ -401,9 +402,9 @@ export const SKILLS={
    },
    {
     "step": 2,
-    "base": 99.96488,
-    "rate": 1.514619,
-    "percentAtMaxSkillLv": 327.15773,
+    "base": 981.33357,
+    "rate": 15.33334,
+    "percentAtMaxSkillLv": 3281.33457,
     "lines": 6,
     "targets": 1,
     "range": 648,
@@ -416,9 +417,9 @@ export const SKILLS={
    },
    {
     "step": 3,
-    "base": 239.91564,
-    "rate": 3.635085,
-    "percentAtMaxSkillLv": 785.17839,
+    "base": 2355.20005,
+    "rate": 36.8,
+    "percentAtMaxSkillLv": 7875.20005,
     "lines": 3,
     "targets": 1,
     "range": 648,
@@ -440,8 +441,8 @@ export const SKILLS={
   "name": "Floe Breaker",
   "type": "MT2",
   "unlock": 20,
-  "base": 429.35024,
-  "rate": 6.505307,
+  "base": 4299,
+  "rate": 65,
   "mp": 14,
   "stages": [
    {
@@ -814,8 +815,8 @@ export const SKILLS={
   "name": "Leviathan Sovereignty",
   "type": "AOE",
   "unlock": 60,
-  "base": 12993.5266,
-  "rate": 196.871615,
+  "base": 3099,
+  "rate": 47,
   "mp": 32,
   "stages": [
    {
@@ -934,8 +935,8 @@ export const SKILLS={
   "name": "Flipper Assault",
   "type": "Basic",
   "unlock": 1,
-  "base": 90.12268,
-  "rate": 1.365495,
+  "base": 867,
+  "rate": 14,
   "mp": 0,
   "stages": [
    {
@@ -1089,9 +1090,9 @@ export const SKILLS={
   "steps": [
    {
     "step": 1,
-    "base": 33.796,
-    "rate": 0.512061,
-    "percentAtMaxSkillLv": 110.60515,
+    "base": 325.12512,
+    "rate": 5.25,
+    "percentAtMaxSkillLv": 1112.62512,
     "lines": 2,
     "targets": 4,
     "range": 274,
@@ -1104,9 +1105,9 @@ export const SKILLS={
    },
    {
     "step": 2,
-    "base": 40.55524,
-    "rate": 0.614473,
-    "percentAtMaxSkillLv": 132.72619,
+    "base": 390.15023,
+    "rate": 6.3,
+    "percentAtMaxSkillLv": 1335.15023,
     "lines": 2,
     "targets": 4,
     "range": 274,
@@ -1119,9 +1120,9 @@ export const SKILLS={
    },
    {
     "step": 3,
-    "base": 94.62884,
-    "rate": 1.43377,
-    "percentAtMaxSkillLv": 309.69434,
+    "base": 910.3502,
+    "rate": 14.7,
+    "percentAtMaxSkillLv": 3115.3502,
     "lines": 1,
     "targets": 4,
     "range": 274,
@@ -1134,9 +1135,9 @@ export const SKILLS={
    },
    {
     "step": 4,
-    "base": 39.05316,
-    "rate": 0.591715,
-    "percentAtMaxSkillLv": 127.81041,
+    "base": 375.70019,
+    "rate": 6.06667,
+    "percentAtMaxSkillLv": 1285.70069,
     "lines": 3,
     "targets": 4,
     "range": 274,

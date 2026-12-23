@@ -8,7 +8,7 @@ import {defaults,readQuick} from '../dist/js/ui/controls.js'
 import {parsePortableSave,portableSave} from '../dist/js/save/portable-save.js'
 const prefs={...defaults},quick=readQuick(null,heroes)
 const copy=v=>JSON.parse(JSON.stringify(v))
-test('XP cost is coeff(L) x L^2 + 100; balanceVersion 5 migration preserves XP fraction once',()=>{
+test('XP cost is coeff(L) x L^2 + 100; migration to balanceVersion 6 preserves XP fraction once (v41.00: stamp 5 -> 6, curve unchanged)',()=>{
  // XP system (xxRome, 2026-12-23) replaces the halved 1.05^L curve pinned
  // here before. priorXpCost below reconstructs that old live curve (the
  // 1.05 curve, halved at Lv<=10) exactly as balance.js keeps it internally.
@@ -21,7 +21,7 @@ test('XP cost is coeff(L) x L^2 + 100; balanceVersion 5 migration preserves XP f
   const g=new Adventure(null);g.ensureLevel(level);const s=copy(g.s)
   s.balanceVersion=4;s.earlyXPVersion=1;s.xp=Math.floor(priorXpCost(level)*.75)
   const h=new Adventure(s),expected=Math.floor(Math.floor(priorXpCost(level)*.75)/priorXpCost(level)*xpCost(level))
-  assert.equal(h.s.xp,expected);assert.equal(h.s.level,level);assert.equal(h.s.balanceVersion,5);assert.equal(h.s.earlyXPVersion,1)
+  assert.equal(h.s.xp,expected);assert.equal(h.s.level,level);assert.equal(h.s.balanceVersion,6);assert.equal(h.s.earlyXPVersion,1)
   assert.equal(new Adventure(copy(h.s)).s.xp,expected)
  }
  // A v4 save that never got the Lv<=10 early-XP fix holds xp in unhalved
@@ -29,7 +29,7 @@ test('XP cost is coeff(L) x L^2 + 100; balanceVersion 5 migration preserves XP f
  const g=new Adventure(null);g.ensureLevel(5);const s=copy(g.s)
  s.balanceVersion=4;delete s.earlyXPVersion;s.xp=Math.floor(previousXpCost(5)*.75)
  const h=new Adventure(s),step=Math.floor(Math.floor(previousXpCost(5)*.75)/previousXpCost(5)*priorXpCost(5))
- assert.equal(h.s.xp,Math.floor(step/priorXpCost(5)*xpCost(5)));assert.equal(h.s.level,5);assert.equal(h.s.balanceVersion,5)
+ assert.equal(h.s.xp,Math.floor(step/priorXpCost(5)*xpCost(5)));assert.equal(h.s.level,5);assert.equal(h.s.balanceVersion,6)
 })
 test('early kill quotas unchanged; mob XP is now the direct level formula',()=>{
  // XP values were the old mapRewards derivation (9/8/7/10) before the

@@ -50,7 +50,7 @@ export function itemDetails(s,o,v,equipped=false){
   return actions+compare(s,o)+'<h3 class="detailHeading">Item stats</h3><div class="statFormat">Total (Base : Scrolled : Starred : Potential)</div><div class="ledger itemLedger">'+stats+'</div>'+
     '<section class="gearInfo"><h3>Potential · '+tierLabel(o.potential)+'</h3>'+lineList(o,o.lines)+'</section>'+
     '<p class="fine">'+(refs.length?'Equipped by '+(refs.length===heroes.length?'all PenPens':refs.map(i=>heroes[i].name).join(', ')):'In shared inventory')+' · '+o.failed+' recoverable points'+(quickSellProtected(s,o)?' · Protected from quick sell':'')+'</p>'+
-    '<details class="gearHelp"><summary>How item stats work</summary><p class="fine">Weapon base Attack = 75 × item level × rarity. Scrolls and stars add a percentage of that weapon base. Attack % Potential applies to total weapon Attack only (weapon base + scrolls + stars); Potential percentages for other stats apply to that stat’s combined character and equipment total. Percentage points and regen are separate bonuses. Regen rates quoted per 5 seconds are prorated to the 3-second recovery tick.</p></details>'
+    '<details class="gearHelp"><summary>How item stats work</summary><p class="fine">Weapon base Attack = (10 + item level) × rarity. Scrolls and stars add a percentage of that weapon base. Attack % Potential applies to total weapon Attack only (weapon base + scrolls + stars); Potential percentages for other stats apply to that stat’s combined character and equipment total. Percentage points and regen are separate bonuses. Regen rates quoted per 5 seconds are prorated to the 3-second recovery tick.</p></details>'
 
 }
 function scrolls(s,o,v){
@@ -77,7 +77,7 @@ function stars(s,o){
     '<p>'+Math.round(q.chance*100)+'% success · Lose only the Tuna on failure.</p>'+
     button('star',img('star',28)+'Try +1 star · '+compact(q.cost)+' Tuna',!!available(o)||s.tuna<q.cost,true)+
     (available(o)?'<p class="fine">Use all remaining Scroll Points to enable stars.</p>':''))+
-    '<p class="fine">Max stars = 3 + floor(item level / 12.5). Bonuses rise from 1% to 10% per star, added to original rarity-adjusted base stats. From star 31 onward, success is always 2%. No destruction, downgrade or guaranteed success. For stats other than Attack, small bonuses accumulate before rounding. Attack gains from scrolls and stars instead round up, with a minimum of +1, so an Attack bonus never rounds to zero.</p>'
+    '<p class="fine">Max stars = 3 + floor(item level / 12.5). Bonuses rise from 1% to 10% per star, added to original rarity-adjusted base stats. From star 31 onward, success is always 2%. No destruction, downgrade or guaranteed success. Scroll and star gains on every stat are separate components that round up, with a minimum of +1 each, so a bonus never rounds to zero.</p>'
 }
 function potential(s,o){
   const step=o.potential<maxPotential(o)?advances[o.potential]:null

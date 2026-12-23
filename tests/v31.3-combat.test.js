@@ -116,9 +116,11 @@ test('v31.2 XP fraction, partial boss HP and old quota migrate once; gear and le
  s.bossHP=Math.round(stages[33].legacyBossHealth*.5)
  const oldGear=structuredClone(s.gear)
  const restored=new Adventure(s,()=>{},dice(71))
- // balanceVersion 5 = the 2026-12-23 XP curve migration (was 4); the XP
- // fraction still carries through the legacy -> prior -> current chain.
- assert.equal(restored.s.level,50);assert.equal(restored.s.balanceVersion,5)
+ // balanceVersion 6 = the v41.00 clean-numbers migration (was 5, the
+ // 2026-12-23 XP curve migration); the XP fraction still carries through
+ // the legacy -> prior -> current chain (the curve itself is unchanged
+ // in v41, so the v5 -> v6 step only moves the stamp).
+ assert.equal(restored.s.level,50);assert.equal(restored.s.balanceVersion,6)
  assert.ok(Math.abs(restored.s.xp/xpCost(50)-.5)<.002)
  assert.equal(restored.s.killCount,3)
  assert.ok(Math.abs(restored.s.bossHP/stages[33].bossHealth-.5)<.001)

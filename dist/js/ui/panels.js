@@ -15,19 +15,22 @@ const pct=f=>(f*100).toFixed(1)+'%'
 function adjust(action,index,n,label,disabled){
   return '<button class="step" data-do="'+action+':'+index+':'+n+'" aria-label="'+label+'" '+(disabled?'disabled':'')+'>'+(n>0?'+':'−')+(Math.abs(n)>1?Math.abs(n):'')+'</button>'
 }
-// Attack build-up in the simplified formula's own terms, so the displayed
-// Attack can be verified by hand: 40 x Level + 20 x Attack AP + 15 x
-// attack charms + gear (flat Attack, with the weapon subtotal shown incl.
-// its Attack % Potential bonus).
+// Attack build-up in the v41.00 clean-numbers terms, so the displayed
+// Attack and Base Damage can be verified by hand: Attack is a plain
+// count (10 base + 1 per level + 1 per AP + 1 per charm + flat gear
+// Attack, weapon base excluded), and Base Damage = (4 x Attack) x
+// Weapon / 100 with the weapon subtotal shown incl. its Attack %
+// Potential bonus.
 function attackLine(s){
   const b=attackBreakdown(s)
-  return '<p>Attack '+compact(b.total)+' = Level 40 × '+compact(s.level)+' ('+compact(b.level)+') + Attack AP 20 × '+compact(profile(s).stats[3])+' ('+compact(b.ap)+') + Attack charms 15 × '+compact(s.power)+' ('+compact(b.charms)+') + gear '+compact(b.flat+b.weapon+b.weaponBonus)+' (flat '+compact(b.flat)+' + weapon '+compact(b.weapon)+' × (1 + '+compact(b.weaponPct)+'% Attack Potential) = '+compact(b.weapon+b.weaponBonus)+').</p>'
+  return '<p>Attack '+compact(b.total)+' = 10 base + Level +1 × '+compact(s.level-1)+' ('+compact(b.level)+') + Attack AP +1 × '+compact(profile(s).stats[3])+' ('+compact(b.ap)+') + Attack charms +1 × '+compact(s.power)+' ('+compact(b.charms)+') + flat gear Attack '+compact(b.flat)+'.</p>'+
+    '<p>Base Damage '+compact(b.baseDamage,1)+' = (4 × Attack '+compact(b.total)+') × Weapon '+compact(b.weapon,1)+' / 100, where Weapon = '+compact(b.weaponFlat)+' × (1 + '+compact(b.weaponPct)+'% Attack Potential) = '+compact(b.weapon,1)+'.</p>'
 }
 export function statsPanel(g){
   const {s,stats:v}=g,points=ap(s)
   const values=[v.hp,v.mp,v.defense,v.attack,v.evasion]
   const notes=['Health','Energy · +'+compact(REGEN_INTERVAL*baseManaRate(v.mp),1)+'/3s',pct(v.reduction)+' less damage',
-    'Unified Attack',pct(v.dodge+(g.kit?.evade||0))+' dodge chance']
+    'Plain count · feeds Base Damage',pct(v.dodge+(g.kit?.evade||0))+' dodge chance']
   const body=attributes.map((a,i)=>{
     const n=profile(s).stats[i]
     const btn=d=>adjust('stat',i,d,(d>0?'Raise ':'Lower ')+a+' by '+Math.abs(d),d>0?!points:!n)
@@ -44,10 +47,10 @@ export function statsPanel(g){
     (s.id===7?'<p class="fine">Pastry Atelier combo recovery: '+spell(s,6).comboSteps.map(a=>a.recovery.toFixed(2)+'s').join(' / ')+'.</p>':'')+
     (s.id===2?'<p class="fine">Twin Fang Combo uses the displayed attack-speed reference with step-specific motion and fixed gaps: '+spell(s,6).comboSteps.map(a=>a.recovery.toFixed(2)+'s').join(' / ')+'.</p>':'')+
     '<p class="fine">Critical rate and damage show totals. HP and MP regenerate together every 3 seconds. These extra regeneration amounts exclude base MP recovery and active buffs. Equipment Potential rates are quoted per 5 seconds and prorated to each tick. Attack Speed is the time between basic attacks (including equipment, training and active speed buffs). Lower seconds = faster attacks. Class base: '+g.hero.rate.toFixed(2)+' seconds.</p>'+
-    '<details><summary>How stats scale</summary><p>Level growth and attribute points apply first, then equipment, scrolls and stars. Matching Potential percentages add together before multiplication. Class training and secondary bonuses apply up to their caps.</p><p>Base Damage is your Attack stat: skill damage per line = Base Damage × Skill %, and a critical line multiplies that line by your Critical Damage. Equipment Attack adds into Attack directly; Attack % Potential multiplies total weapon Attack only (weapon base + scrolls + stars). Scroll and star Attack gains round up, minimum +1.</p>'+
+    '<details><summary>How stats scale</summary><p>Level growth and attribute points apply first, then equipment, scrolls and stars. Matching Potential percentages add together before multiplication. Class training and secondary bonuses apply up to their caps.</p><p>Attack is a plain count (10 + 1 per level + 1 per Attack AP + 1 per attack charm + flat gear Attack; the weapon base is not part of it). Base Damage = (4 × Attack) × Weapon / 100, and skill damage per line = Base Damage × Skill %; a critical line multiplies that line by your Critical Damage. Attack % Potential multiplies total weapon Attack only (weapon base + scrolls + stars). Scroll and star gains on every stat round up, minimum +1.</p>'+
     attackLine(s)+
     '<p>Boss damage multiplier: '+compact(v.bossFactor,2)+'×. Critical rate caps at 100%, total critical damage at 300%, attack speed bonuses at +300% (minimum cast interval 0.18 seconds) and cooldown reduction at 50%. Defense and evasion have diminishing returns.</p>'+
-    '<p>Legacy charms retained · '+compact(s.power)+' attack charms (+'+compact(15*s.power)+' Attack) and +'+compact(20*s.vitality)+' HP from vitality charms.</p></details>'+
+    '<p>Legacy charms retained · '+compact(s.power)+' attack charms (+'+compact(s.power)+' Attack) and +'+compact(20*s.vitality)+' HP from vitality charms.</p></details>'+
     '<div class="menu"><button data-do="resetAP">Refund all AP</button><button data-do="skills">Skills</button><button data-do="resume">Resume</button></div>'
 }
 function spendAll(kind,i,label,points){
@@ -62,15 +65,18 @@ function lineDamage(h){
   const min=Math.min(...amounts),max=Math.max(...amounts)
   return Math.abs(max-min)<1e-8?percent(min):percent(min)+'–'+percent(max)
 }
-function skillMetrics(damage,lines,targets,delay,projectile=false){
-  const entries=[[projectile?'Base damage reference':'Damage per line',damage],[projectile?'Projectiles':'Number of lines',lines],[projectile?'Penetration / area':'Mob Count',targets===null?'All in reach':targets],['Base Delay (ms)',Math.round(delay*1000)]]
+function skillMetrics(damage,lines,targets,delay,projectile=false,total=null){
+  const entries=[[projectile?'Base damage reference':'Damage per line',damage]]
+  // v41.00 display standard: per-line % · lines · total per hit.
+  if(total!=null&&lines>1)entries.push(['Total per hit',total])
+  entries.push([projectile?'Projectiles':'Number of lines',lines],[projectile?'Penetration / area':'Mob Count',targets===null?'All in reach':targets],['Base Delay (ms)',Math.round(delay*1000)])
   return '<dl class="skillMetrics">'+entries.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'
 }
 function cooldownInfo(seconds){return seconds?'<small class="skillCooldown">Cooldown: <b>'+compact(seconds,2)+'s</b></small>':''}
 function skillDetails(h){
-  if(h.combo)return '<div class="comboMetrics">'+h.comboSteps.map(a=>'<div class="comboStep"><b>Combo '+a.step+'</b>'+skillMetrics(a.minPercent!==undefined&&Math.abs(a.maxPercent-a.minPercent)>1e-8?percent(a.minPercent)+'–'+percent(a.maxPercent):percent(a.percent),a.projectileCount??a.lines,a.penetration??a.targets,a.baseDelay,a.projectileCount!==undefined)+(a.blastRadius?'<small>Blast radius: '+Math.round(a.blastRadius)+' px</small>':'')+(Number.isFinite(a.range)?'<small>Range: '+Math.round(a.range)+' px</small>':'')+(Number.isFinite(a.recovery)?'<small> · Recovery: '+compact(a.recovery,2)+'s</small>':'')+'</div>').join('')+'</div>'
+  if(h.combo)return '<div class="comboMetrics">'+h.comboSteps.map(a=>{const lines=a.projectileCount??a.lines,range=a.minPercent!==undefined&&Math.abs(a.maxPercent-a.minPercent)>1e-8,total=range?percent(a.minPercent*lines)+'–'+percent(a.maxPercent*lines):a.percent!=null?percent(a.percent*lines):null;return '<div class="comboStep"><b>Combo '+a.step+'</b>'+skillMetrics(range?percent(a.minPercent)+'–'+percent(a.maxPercent):percent(a.percent),lines,a.penetration??a.targets,a.baseDelay,a.projectileCount!==undefined,total)+(a.blastRadius?'<small>Blast radius: '+Math.round(a.blastRadius)+' px</small>':'')+(Number.isFinite(a.range)?'<small>Range: '+Math.round(a.range)+' px</small>':'')+(Number.isFinite(a.recovery)?'<small> · Recovery: '+compact(a.recovery,2)+'s</small>':'')+'</div>'}).join('')+'</div>'
   const buff=!!h.move?.stat
-  return skillMetrics(lineDamage(h),buff?0:h.lines,h.targets,h.baseInterval)+(h.slot===6?'':cooldownInfo(h.cooldown))
+  return skillMetrics(lineDamage(h),buff?0:h.lines,h.targets,h.baseInterval,false,h.power!=null?percent(h.power):null)+(h.slot===6?'':cooldownInfo(h.cooldown))
 }
 export function skillsPanel(g,map){
   const {s}=g,points=sp(s),m=mobility(s)
@@ -96,7 +102,7 @@ export function skillsPanel(g,map){
     (s.id===4?'<p class="notice">Dream Mage · Separate Z, X and V combos reset 1.2s after recovery. Rested absorbs mitigated damage; Drowsiness stacks expire after 5s, with 3s resistance after sleep.</p>':'')+
     (s.id===5?'<p class="notice">Flow '+g.kit.flow+'/10. At 6 stacks gain 5 points of attack speed. At 9 gain 10 points and 10% damage. The third Crimson Embrace and Eternal Sakura spend up to three Seals for 6% each.</p>':s.id===6?'<p class="notice">Momentum '+g.kit.momentum+'/5. At five stacks empower Judgment’s third stage by 20% or Undertow and Sovereignty by 15%.</p>':s.id===7?'<p class="notice">Final Z, X and B apply Sugarcoat for 6s. V and D consume it for 10% extra damage. Royal Icing raises these to 9s and 18%. Sugarcraft grants 15% more damage.</p>':'')+
     pathPanel(s,s.id)+
-    '<p class="previewHint">Tap a skill icon to preview its upgrades. Damage per line = Base Damage (= Attack) × Skill %, including SP but before critical hits, buffs and target modifiers. A range indicates unequal hits. Base Delay is the time between casts before attack-speed bonuses (movement duration for mobility). Cooldown includes equipment reduction where applicable. Chaos Execution uses fixed stage delays; Voidstep uses a fixed 0.5s cooldown.</p>'+
+    '<p class="previewHint">Tap a skill icon to preview its upgrades. Damage per line = Base Damage × Skill %, including SP but before critical hits, buffs and target modifiers. Total per hit is the per-line % × the number of lines. A range indicates unequal hits. Base Delay is the time between casts before attack-speed bonuses (movement duration for mobility). Cooldown includes equipment reduction where applicable. Chaos Execution uses fixed stage delays; Voidstep uses a fixed 0.5s cooldown.</p>'+
     '<div class="skillbook">'+[6,0,2,1,3,4,5,7].map(row).join('')+'</div>'+
     '<div class="menu"><button data-do="resetSP">Refund all shared SP</button><button data-do="classes">Family</button><button data-do="resume">Resume</button></div>'
 }

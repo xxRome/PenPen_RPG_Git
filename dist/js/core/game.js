@@ -17,6 +17,9 @@ import {DAMAGE_LIFETIME} from '../combat/damage-text.js'
 import {contact,visualTier,stepEffects} from '../combat/skill-effects.js'
 import {compact} from './numbers.js'
 import {xpCost,mobXP,mobHP,bossHP,bossDelay,roundHP,roundDamage} from '../progression/balance.js'
+import {ELITE_HP_MULTIPLE} from '../progression/mob-hp.js'
+import {BOSS_XP_MULTIPLE,ELITE_XP_MULTIPLE} from '../progression/xp.js'
+import {DAMAGE_FLOOR} from '../progression/damage-numbers.js'
 import {moveSkill,dash} from '../combat/motion.js'
 import {launchShot,updateShots} from '../combat/projectiles.js'
 import {title,tiers} from '../progression/classes.js'
@@ -69,11 +72,14 @@ export class Adventure {
   train(i,n){if(learn(this.s,i,n))this.emit('save')}
   thresholdAt(level){return xpCost(level)}
   get threshold(){return this.thresholdAt(this.s.level)}
-  // v38.33 (xxRome formula): Base Damage = the Attack stat, displayed as a
-  // plain number. Buffs fold into Base Damage BEFORE Skill %: flat buffs
-  // add onto it, % buffs multiply it. (No flat Attack buff exists yet —
-  // buffValue(s,'attack') is the fold-in point and is 0 today.)
-  get baseDamage(){return (this.stats.attack+buffValue(this.s,'attack'))*(1+(buffValue(this.s,'power')+buffValue(this.s,'echo'))/100)}
+  // v41.00 (xxRome clean-numbers formula): Base Damage comes from
+  // values() — (4 x Attack) x Weapon / 100, where Attack is now a plain
+  // count, NOT the Base Damage itself. Buffs keep folding into Base
+  // Damage BEFORE Skill % exactly as v38.33 (Balancing judgement call,
+  // spec §4): flat buffs add onto Base, % buffs multiply Base. (No flat
+  // Attack buff exists yet — buffValue(s,'attack') is the fold-in point
+  // and is 0 today; no buff grants flat Attack stat.)
+  get baseDamage(){return (this.stats.baseDamage+buffValue(this.s,'attack'))*(1+(buffValue(this.s,'power')+buffValue(this.s,'echo'))/100)}
   get multiplier(){return this.baseDamage/100}
   get attackStats(){
     const extra=buffValue(this.s,'crit')
@@ -201,7 +207,7 @@ export class Adventure {
       const role=this.zone.mobs.indexOf(skins[id]),style=this.zone.styles?.[role]??[0,3,2,1][role]
       const tier=this.zone.difficulty
       const expectedHP=(this.zone.mobHealth??mobHP(this.zone.level))*this.difficulty
-      const hp=Math.round(expectedHP*(spot.elite?2.4:1))
+      const hp=Math.round(expectedHP*(spot.elite?ELITE_HP_MULTIPLE:1))
       const enemy={...spot,id,hp,max:hp,baseHP:hp,expectedHP,base:spot.y,dir:r()<.5?-1:1,speed:48+r()*42+tier*10,
         skin:skins[id],seed:Math.floor(r()*1e9),spark:r(),
         style,phase:r()*7,w:67+Math.floor(r()*14),cool:1.2+r(),stun:0,hit:0,
@@ -392,7 +398,7 @@ export class Adventure {
     // does not cover (tiny-% future skills, fractional follower/tick
     // damage, debuffed states), so no player damage hit can deal 0.
     const rawLine=amount*scale*(critical?stats.critDamage/100:1)*(!reflected&&m.bound>0?1.5:1)*(!reflected&&m.boss?(stats.bossFactor??1):1)
-    const dmg=rawLine>0?Math.max(1,Math.round(rawLine)):0
+    const dmg=rawLine>0?Math.max(DAMAGE_FLOOR,Math.round(rawLine)):0
     if(dead){this.damageLine(m,dmg,critical,reflected,cast);return}
     cast?.landed.add(m)
     this.onTrainingHit?.(Math.min(dmg,m.hp),critical,m)
@@ -418,7 +424,7 @@ export class Adventure {
     // mob XP was ~1; zone-level XP now pays properly at every level.
     const baseXP=this.zone.mobXP??mobXP(this.zone.level)
     const newFirstClear=!!m.boss&&!this.s.bossCleared
-    const exp=Math.round((m.boss?10:m.elite?2.5:1)*baseXP*roundHP(this.s.round))
+    const exp=Math.round((m.boss?BOSS_XP_MULTIPLE:m.elite?ELITE_XP_MULTIPLE:1)*baseXP*roundHP(this.s.round))
     this.s.total++;this.xp(exp)
     const contract=this.s.contract
     if(contract?.map===this.s.stage&&((contract.kind==='boss')===!!m.boss))contract.count=Math.min(m.boss?1:30,contract.count+1)

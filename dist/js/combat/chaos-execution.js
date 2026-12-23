@@ -1,6 +1,6 @@
 import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 import {contact} from './skill-effects.js';
-import {spell,chaosSpeedFactor,hierBudget} from '../progression/progression.js';
+import {spell,chaosSpeedFactor,chaosStageCap} from '../progression/progression.js';
 import {LOCKS,VISUAL_LIFE,POWER,SPACING,chaosTier} from './kujipen-special-config.js';
 import {obstructed} from './projectiles.js';
 import {PLAYER_H,center} from './kujipen-special-geometry.js';
@@ -26,7 +26,7 @@ export function chaosExecution(g){
  function strikeStage(stage,profile,target,dir){
    const base=spell(g.s,1),p=g.player,cy=p.y-PLAYER_H/2,lines=profile.lines[stage-1],spacing=SPACING[stage-1]*chaosSpeedFactor(g.s);
    // v36.9: no single stage may out-damage the ulti benchmark (Ulti >= stage x1.25).
-   const stageTotal=base.power*POWER[stage-1]*(1+profile.index*.12),stageScale=Math.min(1,(hierBudget(2,5,g.s.level).budget/1.25)/Math.max(1,stageTotal));
+   const stageTotal=base.power*POWER[stage-1]*(1+profile.index*.12),stageScale=Math.min(1,chaosStageCap(g.s.level)/Math.max(1,stageTotal));
    const amount=stageTotal*stageScale/Math.max(1,lines);
    const fx={id:2,rank:base.rank,tier:profile.index,action:1,dir,x:p.x,y:cy,lines,combo:stage};
    const impactX=target?target.x:p.x+dir*(92+profile.range*.48),impactY=target?target.y-target.w*.55:cy-8;
