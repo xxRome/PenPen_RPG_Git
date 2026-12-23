@@ -5,9 +5,12 @@
 // entered only via Bayfront's east portal after the west fork is cleared
 // and the player reaches Lv160. All fork backgrounds are BLANK
 // (blankBackground: true, no panorama/thumbnail assets) until the art pass.
-// WEST ROSTER IS PLACEHOLDER: species/boss names marked "Placeholder" and
-// borrowed enemy skins await xxRome's roster design pass. East species/boss
-// identities carry over from v31 by name, re-keyed to <bg>-east-* skins.
+// WEST ROSTER IS PLACEHOLDER: species/boss names marked "Placeholder"
+// await xxRome's roster design pass. Since v40.02 (xxRome, via the maps
+// chat) every west placeholder mob — both species, elites and the boss —
+// shares ONE skin: "placeholder-cube", a grey cube with a black outline
+// (boss at normal boss scale). East species/boss identities carry over
+// from v31 by name, re-keyed to <bg>-east-* skins.
 export const dtlWestAreas=Object.freeze([
   {
     "id": 62,
@@ -70,10 +73,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "promenade-sector4-1",
-      "promenade-sector4-2"
+      "placeholder-cube",
+      "placeholder-cube"
     ],
-    "guardian": "promenade-sector4-boss",
+    "guardian": "placeholder-cube",
     "town": false,
     "safeHub": false,
     "blankBackground": true
@@ -129,10 +132,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "bao",
-      "lantern"
+      "placeholder-cube",
+      "placeholder-cube"
     ],
-    "guardian": "dragon",
+    "guardian": "placeholder-cube",
     "town": true,
     "safeHub": false,
     "blankBackground": true
@@ -188,10 +191,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "bras-sector4-1",
-      "bras-sector4-2"
+      "placeholder-cube",
+      "placeholder-cube"
     ],
-    "guardian": "bras-sector4-boss",
+    "guardian": "placeholder-cube",
     "town": false,
     "safeHub": false,
     "blankBackground": true
@@ -257,10 +260,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "prata",
-      "jasmine"
+      "placeholder-cube",
+      "placeholder-cube"
     ],
-    "guardian": "trouble",
+    "guardian": "placeholder-cube",
     "town": false,
     "safeHub": false,
     "blankBackground": true
@@ -316,10 +319,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "marketrat",
-      "trolley"
+      "placeholder-cube",
+      "placeholder-cube"
     ],
-    "guardian": "captain",
+    "guardian": "placeholder-cube",
     "town": false,
     "safeHub": false,
     "blankBackground": true
@@ -375,10 +378,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "holland1",
-      "holland3"
+      "placeholder-cube",
+      "placeholder-cube"
     ],
-    "guardian": "holland5",
+    "guardian": "placeholder-cube",
     "town": false,
     "safeHub": false,
     "blankBackground": true
@@ -444,10 +447,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "botanic1",
-      "botanic3"
+      "placeholder-cube",
+      "placeholder-cube"
     ],
-    "guardian": "botanic5",
+    "guardian": "placeholder-cube",
     "town": false,
     "safeHub": false,
     "blankBackground": true
@@ -503,10 +506,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "kent1",
-      "kent3"
+      "placeholder-cube",
+      "placeholder-cube"
     ],
-    "guardian": "kent5",
+    "guardian": "placeholder-cube",
     "town": false,
     "safeHub": false,
     "blankBackground": true
@@ -562,10 +565,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "hawpar1",
-      "hawpar3"
+      "placeholder-cube",
+      "placeholder-cube"
     ],
-    "guardian": "hawpar5",
+    "guardian": "placeholder-cube",
     "town": false,
     "safeHub": false,
     "blankBackground": true
@@ -631,10 +634,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "keppel1",
-      "keppel2"
+      "placeholder-cube",
+      "placeholder-cube"
     ],
-    "guardian": "keppel5",
+    "guardian": "placeholder-cube",
     "town": false,
     "safeHub": false,
     "blankBackground": true
@@ -690,10 +693,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "pasir1",
-      "pasir2"
+      "placeholder-cube",
+      "placeholder-cube"
     ],
-    "guardian": "pasir5",
+    "guardian": "placeholder-cube",
     "town": false,
     "safeHub": false,
     "blankBackground": true
@@ -749,10 +752,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "rooster",
-      "mud"
+      "placeholder-cube",
+      "placeholder-cube"
     ],
-    "guardian": "guardian",
+    "guardian": "placeholder-cube",
     "town": false,
     "safeHub": false,
     "blankBackground": true
@@ -808,10 +811,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "labrador1",
-      "labrador3"
+      "placeholder-cube",
+      "placeholder-cube"
     ],
-    "guardian": "labrador5",
+    "guardian": "placeholder-cube",
     "town": false,
     "safeHub": false,
     "blankBackground": true
@@ -867,10 +870,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "lorong1",
-      "lorong2"
+      "placeholder-cube",
+      "placeholder-cube"
     ],
-    "guardian": "lorong5",
+    "guardian": "placeholder-cube",
     "town": false,
     "safeHub": false,
     "blankBackground": true
@@ -936,10 +939,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "serangoon-cc3",
-      "taiseng1"
+      "placeholder-cube",
+      "placeholder-cube"
     ],
-    "guardian": "serangoon-cc5",
+    "guardian": "placeholder-cube",
     "town": false,
     "safeHub": false,
     "blankBackground": true

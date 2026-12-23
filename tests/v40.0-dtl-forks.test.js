@@ -68,6 +68,33 @@ test('fork levels, sizes, populations and blank backgrounds match the layouts do
   for(const id of [...dtlWest,...dtlEast])assert.ok(!mapAssets(id).some(([k])=>k===stages[id].bg),stages[id].name)
 })
 
+test('west fork: one shared placeholder-cube skin for species, elites and bosses; HP pinned to the formula (v40.02)',()=>{
+  // xxRome (via the maps chat, 2026-12-23): every west placeholder mob —
+  // both species on all 15 maps AND each map's boss — uses the same single
+  // grey-cube skin. Elites are species variants, so they take the cube too.
+  // The skin swap must not drift HP: west zone mobHealth/bossHealth stay
+  // exactly the balance.js formula values (mobHP(level) / mobHP(level) x 60).
+  for(const id of dtlWest){
+    const z=stages[id]
+    assert.deepEqual(z.mobs,['placeholder-cube','placeholder-cube'],z.name)
+    assert.equal(z.guardian,'placeholder-cube',z.name)
+    assert.equal(z.mobHealth,mobHP(z.level),z.name)
+    assert.equal(z.bossHealth,bossHP(z.level),z.name)
+    assert.equal(z.bossHealth,mobHP(z.level)*60,z.name)
+    // Live enemies (incl. any elite) and the spawned boss wear the cube.
+    const s=saveAt(id,z.level,{bossHP:z.bossHealth});const g=new Adventure(structuredClone(s),()=>{},dice(71))
+    assert.ok(g.enemies.length>0,z.name)
+    assert.ok(g.enemies.every(m=>m.skin==='placeholder-cube'),z.name)
+    const boss=g.enemies.find(m=>m.boss);assert.ok(boss,z.name);assert.equal(boss.skin,'placeholder-cube',z.name)
+  }
+  // East fork keeps its carried-over identities — no placeholder cubes.
+  for(const id of dtlEast){
+    const z=stages[id];if(!z.mobs.length)continue
+    assert.ok(z.mobs.every(k=>/-east-[12]$/.test(k)),z.name)
+    assert.ok(/-east-boss$/.test(z.guardian),z.name)
+  }
+})
+
 test('Bayfront is a mob-free full-service hub with two lockable DTL portals',()=>{
   const z=stages[bayfront]
   assert.equal(z.boss,undefined);assert.equal(z.mobs.length,0);assert.equal(z.target,0)
