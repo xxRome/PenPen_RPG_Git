@@ -37,13 +37,15 @@ export const mapSizes=Object.freeze(Object.fromEntries(Object.entries({
 // v42.06: batch C1 unifies as wave 2 (`unifyWave` — wave 1 is the v42.05
 // batch below); journey.js advances cclUnifyVersion to 2 and rescales a
 // save only when its marker predates the wave that unified its map.
+// v42.07: batch C4 unifies as wave 3; the marker advances to 3 under the
+// same rule.
 export const dtlMapSizes=Object.freeze({A:Object.freeze({length:4000,height:1500,levels:4}),B:Object.freeze({length:4000,height:1800,levels:6})})
 const pilotMaps=Object.freeze({
   bishan:{size:'A',unified:true,preUnifyLength:4000,coins:53,eliteSlots:[56,69],cclRevampBatch:3},
-  lorong:{size:'B',coins:64,eliteSlots:[68],cclRevampBatch:3},
-  'serangoon-cc':{size:'C',coins:52,eliteSlots:[58,71],cclRevampBatch:3},
-  taiseng:{size:'C',coins:69,eliteSlots:[72],cclRevampBatch:3},
-  macpherson:{size:'B',coins:52,eliteSlots:[62,75],cclRevampBatch:3},
+  lorong:{size:'A',unified:true,preUnifyLength:3200,unifyWave:3,coins:64,eliteSlots:[68],cclRevampBatch:3},
+  'serangoon-cc':{size:'B',unified:true,preUnifyLength:4000,unifyWave:3,coins:52,eliteSlots:[58,71],cclRevampBatch:3},
+  taiseng:{size:'B',unified:true,preUnifyLength:4000,unifyWave:3,coins:69,eliteSlots:[72],cclRevampBatch:3},
+  macpherson:{size:'A',unified:true,preUnifyLength:3200,unifyWave:3,coins:52,eliteSlots:[62,75],cclRevampBatch:3},
   paya:{size:'C',coins:53,eliteSlots:[63,77],cclRevampBatch:3},
   hawpar:{size:'A',coins:67,eliteSlots:[60],cclRevampBatch:2},
   kent:{size:'C',coins:70,eliteSlots:[57,64],cclRevampBatch:2},

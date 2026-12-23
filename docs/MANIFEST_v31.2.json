@@ -1734,8 +1734,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/lorong-panorama.webp",
-      "bytes": 769538,
-      "sha256": "0ed2f4063e19eb21d8c4cb99836bcac4e754562c27ad6f847fe46ed60c13e373"
+      "bytes": 930546,
+      "sha256": "c8da5d96366d3dd5f2ccd062325f3b39fdd8bb351c9b0f9d99f81f3a45dc34da"
     },
     {
       "path": "dist/assets/maps/panoramas/macpherson-dtl-panorama.webp",
@@ -1744,8 +1744,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/macpherson-panorama.webp",
-      "bytes": 817412,
-      "sha256": "d1f5d17cb7bc9db57c0eb2125687c6329880d183197916ab6613fffdbe8913a5"
+      "bytes": 904718,
+      "sha256": "deab2c4d3948f62df020449146a68e50f5769d2f30d2594991e2e9beed2620e8"
     },
     {
       "path": "dist/assets/maps/panoramas/marina-panorama.webp",
@@ -1814,8 +1814,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/serangoon-cc-panorama.webp",
-      "bytes": 1001934,
-      "sha256": "6fbafcfe4bfbdaacd956d8aa7c6ebc3bc3f0c23fc52d217ca64bebf7eb79021e"
+      "bytes": 1029438,
+      "sha256": "27a9832d66bc06913f7fc220735e29ded59befce34c98aa217eb5797003e63cf"
     },
     {
       "path": "dist/assets/maps/panoramas/serangoon-panorama.webp",
@@ -1829,8 +1829,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/taiseng-panorama.webp",
-      "bytes": 988950,
-      "sha256": "e6fe66970186e2c9650278e1b216ce866a66ffc8c58ecbac905c27c8b249ddc8"
+      "bytes": 867594,
+      "sha256": "3b369b3ae260ba040c2c2b9477a15eb7f7828e589fb94e3fb36f3574061ea1ae"
     },
     {
       "path": "dist/assets/maps/panoramas/tampines-panorama.webp",
@@ -2029,8 +2029,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/lorong.webp",
-      "bytes": 32396,
-      "sha256": "4627ef0ff2417dc288519a7e7480d77131c629d1ddee81ca3ce4c7e25f676f26"
+      "bytes": 29100,
+      "sha256": "789220a3d735a0bafac039df10e3c81267fb21e42b6677da8c8c54117dc886e7"
     },
     {
       "path": "dist/assets/maps/thumbnails/macpherson-dtl.webp",
@@ -2039,8 +2039,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/macpherson.webp",
-      "bytes": 33588,
-      "sha256": "4fac0d42653f0ee8727959a63a33f4c653fee9503b4de11572d376df79d335da"
+      "bytes": 30086,
+      "sha256": "c8c248ceaa4ef716d8b995362d3ae1d80dd3c7e9040d1948a604ed5c83b67057"
     },
     {
       "path": "dist/assets/maps/thumbnails/marina.webp",
@@ -2109,8 +2109,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/serangoon-cc.webp",
-      "bytes": 33382,
-      "sha256": "af0c2862ad9d7186d7fa837fadbc877a0302ebd91fd94c990ab81de27929b8b0"
+      "bytes": 32274,
+      "sha256": "64823aac5faf79bb596b87d51fe1cdfbab710d62c1e7a288a78c2d64c8a38012"
     },
     {
       "path": "dist/assets/maps/thumbnails/serangoon.webp",
@@ -2124,8 +2124,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/taiseng.webp",
-      "bytes": 31530,
-      "sha256": "e9f9485d2c1b832429e75890d210fe0cb0839ea708fe0b94b1c8c61463a58f69"
+      "bytes": 28820,
+      "sha256": "6f7d434d25ac4c1b81958c34b7fbbf5ae51a99c080eb90e1f4235d6ec503f9f4"
     },
     {
       "path": "dist/assets/maps/thumbnails/tampines.webp",
