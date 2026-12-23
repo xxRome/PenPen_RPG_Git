@@ -12,6 +12,9 @@
 // Base % sits near 40% of the Skill Lv 100 anchor. Ultis (D) are the
 // one deliberate exception: their values are a burst budget — one full
 // cast = 5 s of the class's ST (V) DPS — not a x10 carry-over.
+// v41.04 (audit Item 1): D %s recalibrated to the LITERAL reading —
+// delivered cast total = 5.0 x delivered ST (V) DPS at the Lv100/max-SP
+// reference; Base ~40% of the new anchor (anchor = Base + 99 x Rate).
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -791,8 +794,8 @@ export const SKILLS={
   "name": "Cityfall Checkmate",
   "type": "AOE",
   "unlock": 60,
-  "base": 8960,
-  "rate": 136,
+  "base": 1035,
+  "rate": 16,
   "mp": 32,
   "stages": [
    {

@@ -17,12 +17,22 @@
 // was non-monotonic at Lv2-10 — the Lv1 coefficient is ~17x the Lv10
 // one, so HP fell at Lv8/9/10 and a Lv7 mob had 3x a Lv10 mob's HP.)
 // Past Lv200 the Lv200 coefficient is held.
+// v41.04 audit fix (Item 2): checkpoints re-derived from the reference
+// build's MEASURED Z-only delivered DPS (properly equipped Rare weapon
+// — the v41.00 derivation's harness never equipped its weapon), so
+// Z-only TTK sits on the design curve (ratio ~1.0 at Lv1/9/20/50/100/
+// 150/192, max deviation 7% at any level 1-200). Extra anchors at
+// Lv2-9 and just before each Z tier/bracket jump (19/29/39/49/79/99/
+// 119/139/149/179) keep the log-linear interpolation on the measured
+// curve — the old decile-only grid overshot up to 2.5x mid-decile and
+// the Lv2-9 weapon bracket (Lv1 weapon until the Lv10 bracket) made
+// early HP up to 2.01x the curve.
 // Boss HP = mob HP x 60, a FIXED multiple at every level; elite HP is
 // x2.4 on the same rounded base. Mob HP is tied to the MOB's level
 // only, never to the player's stats.
 export const TTK_CURVE={base:3,perLevel:1/30}
 export const ttkTarget=level=>TTK_CURVE.base+(Math.max(1,level)-1)*TTK_CURVE.perLevel
-export const MOB_HP_CHECKPOINTS=[[1,59],[10,380],[20,2300],[30,5100],[40,9600],[50,16000],[60,26000],[70,38000],[80,87000],[90,120000],[100,220000],[110,280000],[120,370000],[130,470000],[140,590000],[150,910000],[160,1100000],[170,1300000],[180,1600000],[190,1900000],[200,2300000]]
+export const MOB_HP_CHECKPOINTS=[[1,150],[2,160],[3,180],[4,190],[5,210],[6,210],[7,240],[8,260],[9,260],[10,410],[19,710],[20,2100],[29,3300],[30,4400],[39,6300],[40,8100],[49,11000],[50,13000],[59,18000],[60,22000],[70,29000],[79,36000],[80,71000],[90,88000],[99,110000],[100,170000],[110,200000],[119,230000],[120,270000],[130,310000],[139,340000],[140,400000],[149,440000],[150,580000],[160,690000],[170,760000],[179,830000],[180,930000],[190,1000000],[200,1200000]]
 const checkpointCoeff=([l,hp])=>hp*3/(l*l*ttkTarget(l))
 function interpolatedHP(level){
   const pts=MOB_HP_CHECKPOINTS

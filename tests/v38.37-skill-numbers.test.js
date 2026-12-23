@@ -37,15 +37,18 @@ test('v41.00 clean-numbers: module Base/Rate are the spec §5 whole-number table
   // Skill % = Base + (Skill Lv - 1) x Rate, so the Skill Lv 100 anchor
   // is Base + 99 x Rate exactly. This test replaces the v38.37
   // base-offset calibration pin, whose fractional values it supersedes.
-  const TABLE={0:{6:[114,1],0:[574,9],1:[444,7],2:[1038,16],5:[3297,50]},
-    1:{6:[285,4],0:[657,11],1:[1043,17],2:[1798,28],5:[2891,44]},
-    2:{6:[38,1],0:[111,2],1:[108,1],2:[511,8],5:[3145,48]},
-    3:{6:[223,3],0:[213,3],1:[404,6],2:[1552,23],5:[2113,32]},
-    4:{6:[332,5],0:[248,5],1:[611,10],2:[1373,21],5:[3233,49]},
-    5:{6:[291,4],0:[250,3],1:[540,8],2:[957,14],5:[2494,38]},
-    6:{6:[867,14],0:[729,12],1:[1472,23],2:[4299,65],5:[3099,47]},
-    7:{6:[303,4],0:[209,3],1:[579,9],2:[1452,21],5:[2029,31]},
-    8:{6:[208,2],0:[64,2],1:[239,3],2:[855,13],5:[8960,136]}}
+  // v41.04 (audit Item 1): slot-5 (D) rows recalibrated to the literal
+  // delivered reading — cast total = 5.0 x delivered ST DPS at the
+  // Lv100/max-SP reference; Z/X/V/B rows are the v41.00 table unchanged.
+  const TABLE={0:{6:[114,1],0:[574,9],1:[444,7],2:[1038,16],5:[4043,61]},
+    1:{6:[285,4],0:[657,11],1:[1043,17],2:[1798,28],5:[4263,65]},
+    2:{6:[38,1],0:[111,2],1:[108,1],2:[511,8],5:[2523,38]},
+    3:{6:[223,3],0:[213,3],1:[404,6],2:[1552,23],5:[2079,32]},
+    4:{6:[332,5],0:[248,5],1:[611,10],2:[1373,21],5:[3418,52]},
+    5:{6:[291,4],0:[250,3],1:[540,8],2:[957,14],5:[2837,43]},
+    6:{6:[867,14],0:[729,12],1:[1472,23],2:[4299,65],5:[4684,71]},
+    7:{6:[303,4],0:[209,3],1:[579,9],2:[1452,21],5:[1059,16]},
+    8:{6:[208,2],0:[64,2],1:[239,3],2:[855,13],5:[1035,16]}}
   for(let id=0;id<9;id++)for(const slot of [6,0,1,2,5]){
     const m=skillModule(id,slot),[base,rate]=TABLE[id][slot]
     assert.equal(m.base,base,`id${id} slot${slot} base`); assert.equal(m.rate,rate,`id${id} slot${slot} rate`)
@@ -54,7 +57,7 @@ test('v41.00 clean-numbers: module Base/Rate are the spec §5 whole-number table
   // spell() consumes the table: spot pins of its derived percent at
   // Skill Lv 100 / 151 (spell percent is the stage-weighted value
   // spell() derives from the module, as in the retired calibration).
-  const ref={ '0,0':[1302.2222,1710.2222],'0,6':[181.05,224.4],'6,5':[2584,3383],'8,1':[3149,4047.875],'2,1':[477.9216,595.6704],'7,6':[1782.45,2302.65] } // '2,1' (Chaos Execution step 1) measured after the v41 chaosStageCap fix — the legacy-solver cap is read through the x10 rescale, so the step is uncapped as shipped pre-v41
+  const ref={ '0,0':[1302.2222,1710.2222],'0,6':[181.05,224.4],'6,5':[3904.3333,5111.3333] /* v41.04 Item 1: Pengu D re-anchored (4684/71); spell percent = anchor/3 as before */,'8,1':[3149,4047.875],'2,1':[477.9216,595.6704],'7,6':[1782.45,2302.65] } // '2,1' (Chaos Execution step 1) measured after the v41 chaosStageCap fix — the legacy-solver cap is read through the x10 rescale, so the step is uncapped as shipped pre-v41
   for(const [key,[pct100,pct151]] of Object.entries(ref)){
     const [id,slot]=key.split(',').map(Number)
     const g=new Adventure(null,()=>{},()=>.5); g.ensureLevel(150); g.select(id)

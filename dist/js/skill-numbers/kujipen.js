@@ -12,6 +12,9 @@
 // Base % sits near 40% of the Skill Lv 100 anchor. Ultis (D) are the
 // one deliberate exception: their values are a burst budget — one full
 // cast = 5 s of the class's ST (V) DPS — not a x10 carry-over.
+// v41.04 (audit Item 1): D %s recalibrated to the LITERAL reading —
+// delivered cast total = 5.0 x delivered ST (V) DPS at the Lv100/max-SP
+// reference; Base ~40% of the new anchor (anchor = Base + 99 x Rate).
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -23,6 +26,14 @@
 // range for the two kits whose overrides consumed them (Pen Ah's arsenal
 // tick spacing, Pinkypen's combo-step range) — value-identical to before.
 // Stage 0 rows (where present) are the locked, pre-unlock spell() values.
+// v41.04 (audit Item 3, Kujipen early game only): BASIC_EVOLUTIONS
+// steps 2 -> 4 (tier I) and 3 -> 4 (tier II, keeping step counts
+// non-decreasing across tiers) and tier-I range 180 -> 260, so his Lv1 basics are no longer a
+// ~19x outlier on the Lv1 boss. His Lv100 Z anchor (base/rate) and every
+// Lv10+ stage/evolution row are unchanged. (Z cadence is NOT read from
+// the stage rows — it comes from progression's baseCastInterval, which
+// is global and parity-locked, so no cadence lever was taken here.) The
+// matching tier-I lunge damping lives in combat/kujipen-combo.js.
 export const CLASS_ID=2;
 export const CLASS_NAME="Kujipen";
 export const SKILLS={
@@ -766,8 +777,8 @@ export const SKILLS={
   "name": "Event Horizon",
   "type": "AOE",
   "unlock": 60,
-  "base": 3145,
-  "rate": 48,
+  "base": 2523,
+  "rate": 38,
   "mp": 32,
   "stages": [
    {
@@ -1222,15 +1233,15 @@ export const EXTRA={
  "BASIC_EVOLUTIONS": [
   {
    "level": 1,
-   "steps": 2,
+   "steps": 4,
    "targets": 2,
-   "range": 180,
+   "range": 260,
    "height": 82,
    "style": "Twin Fang"
   },
   {
    "level": 10,
-   "steps": 3,
+   "steps": 4,
    "targets": 3,
    "range": 220,
    "height": 94,
