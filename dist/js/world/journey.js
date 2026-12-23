@@ -24,7 +24,7 @@ export function snapshot(s,id=s.stage,legacy=false){
     bossHP:hasBoss&&Number.isFinite(bossHP)&&bossHP>0&&!remaining?bossHP:null,lessonDone:lessonDone===true}
 }
 export function newJourney(){
-  return {...blankStop(),version:3,campaignVersion:1,dtlForkVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,cclUnifyVersion:9,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
+  return {...blankStop(),version:3,campaignVersion:1,dtlForkVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,cclUnifyVersion:10,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
 }
 // v1 supplies and station indices are first converted by supplies.migrate.
 // A v2 reach index is historical evidence only, never a v3 travel permission.
@@ -255,7 +255,16 @@ export function restoreJourney(s){
   // the new length and must not scale twice here. coast carries no
   // batch marker at all, so its batch-marker condition is waived
   // like Labrador's.
-  if(s.cclUnifyVersion!==9){
+  // v42.14: NEL revamp batch N3 unifies as wave 10 — the final wave.
+  // The marker advances to 10 under the same rule: Dhoby Ghaut NE,
+  // Clarke Quay and Outram Park rescale once from their legacy 3200
+  // length, Chinatown NE from its legacy 2400 length, and earlier
+  // waves never scale again. dhoby/quay/chinatown carry the NEL
+  // batch-2 marker and outram the batch-3 marker, read through the
+  // entry snapshot (nelBatchApplied) like the other NEL waves, so a
+  // save whose batch migration is still pending is scaled by that
+  // block against the new length and must not scale twice here.
+  if(s.cclUnifyVersion!==10){
     const batchMarker=current.cclRevampBatch?`cclRevampBatch${current.cclRevampBatch}Version`:null
     const nelBatch=current.cclRevampBatch?0:(current.revampBatch??0)
     const wave=current.unifyWave??(current.preUnifyLength?1:0)
@@ -263,7 +272,7 @@ export function restoreJourney(s){
       s.x=Math.max(36,Math.min(current.length-52,Math.round(s.x*current.length/current.preUnifyLength)))
       s.y=0
     }
-    s.cclUnifyVersion=9
+    s.cclUnifyVersion=10
   }
   // Sector 1 exact-size conversions are independent of the historical pilots.
   if(s.cclRevampBatch1Version!==1){

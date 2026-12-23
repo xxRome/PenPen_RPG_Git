@@ -101,6 +101,23 @@ export const mapSizes=Object.freeze(Object.fromEntries(Object.entries({
 // read through the journey.js entry snapshot like the other NEL
 // waves; coast has no batch marker, so its guard condition is
 // waived like Labrador's.
+// v42.14: NEL revamp batch N3 unifies as wave 10 — the final revamp
+// batch, completing the CCL+NEL unification (all 39 maps). Clarke
+// Quay (quay, legacy 'B' 3200) moves to the unified Type B; Dhoby
+// Ghaut NE (dhoby, legacy 'B' 3200), Chinatown NE (chinatown, legacy
+// 'D' 2400) and Outram Park (outram, legacy 'B' 3200) move to the
+// unified Type A. All four were already pilots, so their entries
+// gain the unified fields in place and their pilot data (coins,
+// elite slots, NEL batch markers) is untouched. Their platform rows
+// are authored in full at the new level counts via the NE area()
+// calls below — the town default progression for the three towns
+// (dhoby, chinatown, outram), quay's districts pattern pinned in
+// full plus two progressively centred continuation rows for the
+// extra Type B tiers — no [30,70] pads. dhoby/quay/chinatown carry
+// the NEL batch-2 marker and outram the batch-3 marker, read
+// through the journey.js entry snapshot like the other NEL waves.
+// Chinatown NE also gains its locked third landmark, Yue Hwa
+// Chinese Products (its landmarks list only two until now).
 export const dtlMapSizes=Object.freeze({A:Object.freeze({length:4000,height:1500,levels:4}),B:Object.freeze({length:4000,height:1800,levels:6})})
 const pilotMaps=Object.freeze({
   bishan:{size:'A',unified:true,preUnifyLength:4000,coins:53,eliteSlots:[56,69],cclRevampBatch:3},
@@ -127,12 +144,12 @@ const pilotMaps=Object.freeze({
   'keppel':{size:'A',unified:true,preUnifyLength:4000,unifyWave:2,coins:64,eliteSlots:[49],cclRevampBatch:1},
   'telok':{size:'B',unified:true,preUnifyLength:4000,unifyWave:2,coins:57,eliteSlots:[51],cclRevampBatch:1},
   'pasir':{size:'A',unified:true,preUnifyLength:4000,unifyWave:5,coins:64,eliteSlots:[56],cclRevampBatch:1},
-  outram:{size:'B',coins:38,eliteSlots:[56,61,68,74],revampBatch:3,landmarks:['Singapore General Hospital','Police Cantonment Complex',"Pearl’s Hill City Park"]},
+  outram:{size:'A',unified:true,preUnifyLength:3200,unifyWave:10,coins:38,eliteSlots:[56,61,68,74],revampBatch:3,landmarks:['Singapore General Hospital','Police Cantonment Complex',"Pearl’s Hill City Park"]},
   harbour:{size:'A',unified:true,preUnifyLength:2400,unifyWave:7,coins:34,eliteSlots:[],revampBatch:3,landmarks:['VivoCity','HarbourFront Centre']},
   boonkeng:{size:'A',unified:true,preUnifyLength:3200,unifyWave:8,coins:63,eliteSlots:[57],revampBatch:2,landmarks:['Bendemeer Market and Food Centre','Kallang River','Boon Keng HDB blocks']},
-  dhoby:{size:'B',coins:40,eliteSlots:[],revampBatch:2,landmarks:['Plaza Singapura','The Cathay','Istana Park']},
-  quay:{size:'B',coins:74,eliteSlots:[63,66],revampBatch:2,landmarks:['Riverside shophouses','Read Bridge','Clarke Quay waterfront']},
-  chinatown:{size:'D',coins:38,eliteSlots:[],revampBatch:2,landmarks:['Buddha Tooth Relic Temple','People’s Park Complex']},
+  dhoby:{size:'A',unified:true,preUnifyLength:3200,unifyWave:10,coins:40,eliteSlots:[],revampBatch:2,landmarks:['Plaza Singapura','The Cathay','Istana Park']},
+  quay:{size:'B',unified:true,preUnifyLength:3200,unifyWave:10,coins:74,eliteSlots:[63,66],revampBatch:2,landmarks:['Riverside shophouses','Read Bridge','Clarke Quay waterfront']},
+  chinatown:{size:'A',unified:true,preUnifyLength:2400,unifyWave:10,coins:38,eliteSlots:[],revampBatch:2,landmarks:['Buddha Tooth Relic Temple','People’s Park Complex','Yue Hwa Chinese Products']},
   punggol:{size:'B',unified:true,preUnifyLength:4000,unifyWave:9,coins:78,eliteSlots:[51],revampBatch:1,landmarks:['Waterway Point','Punggol Waterway Park','SAFRA Punggol']},
   sengkang:{size:'B',unified:true,preUnifyLength:4000,unifyWave:9,coins:85,eliteSlots:[55,60],revampBatch:1,landmarks:['Compass One','Sengkang Riverside Park','Sengkang Sculpture Park']},
   buangkok:{size:'A',unified:true,preUnifyLength:3200,unifyWave:9,coins:54,eliteSlots:[28,29],revampBatch:1,landmarks:['Kampong Lorong Buangkok','Sengkang Grand Mall','Buangkok MRT']},
@@ -225,8 +242,15 @@ export const stages=[
   // centred rows plus a fourth in the same progression (no [30,70] pad).
   area('NE12','serangoon',3140,'mall',{platformRows:[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]]}),
   area('NE7','little',3220,'bazaar',{platformRows:[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]]}),
-  area('NE6','dhoby',3870,'plaza',{}),
-  area('NE5','quay',4700,'river'),
+  // v42.14: dhoby's rows are authored in full at the unified Type A
+  // level count — the town default's three progressively centred rows
+  // plus a fourth in the same progression (no [30,70] pad).
+  area('NE6','dhoby',3870,'plaza',{platformRows:[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]]}),
+  // v42.14: quay's rows are authored in full at the unified Type B
+  // level count — its districts pattern pinned in full plus two
+  // progressively centred continuation rows for the extra tiers
+  // (no [30,70] pads).
+  area('NE5','quay',4700,'river',{platformRows:[[6,47,53,94],[16,82],[7,35,41,63,69,94],[18,52,59,83],[22,47,53,78],[29,71]]}),
   // v42.13: buangkok's rows are authored in full at the unified
   // Type A level count — its districts pattern's three live rows
   // pinned in full plus an authored fourth row (the pattern's own
@@ -241,8 +265,12 @@ export const stages=[
   // v42.12: boonkeng's rows are authored in full at the unified Type
   // A level count — its districts pattern's four rows pinned in full.
   area('NE9','boonkeng',4350,'riverside',{platformRows:[[7,45,54,93],[16,84],[6,39,60,94],[27,73]]}),
-  area('NE4','chinatown',3560,'heritage',{}),
-  area('NE3','outram',3640,'park',{combat:true}),
+  // v42.14: chinatown's and outram's rows are authored in full at
+  // the unified Type A level count — the town default's three
+  // progressively centred rows plus a fourth in the same progression
+  // (no [30,70] pad).
+  area('NE4','chinatown',3560,'heritage',{platformRows:[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]]}),
+  area('NE3','outram',3640,'park',{combat:true,platformRows:[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]]}),
   // v42.11: harbour's rows are authored in full at the unified Type A
   // level count — the town default's three progressively centred rows
   // plus a fourth in the same progression (no [30,70] pad row).

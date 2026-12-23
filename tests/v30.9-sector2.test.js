@@ -89,6 +89,9 @@ test('v42.09 C2 unify wave 5: current-era saves rescale once from preUnifyLength
  // v42.13: batch N1 advances the shared marker to 9 (wave 9, pinned by
  // the v30.7.1 NEL test); same rule — only the final marker value
  // moves 8 -> 9.
+ // v42.14: batch N3 advances the shared marker to 10 (wave 10, pinned
+ // by the v30.7.1 wave-10 test); same rule — only the final marker
+ // value moves 9 -> 10.
  for(const id of [36,28,27,26]){const z=stages[id]
   assert.equal(z.unifyWave,5);assert.equal(z.length,4000)
   assert.equal(z.preUnifyLength,4000)
@@ -100,7 +103,7 @@ test('v42.09 C2 unify wave 5: current-era saves rescale once from preUnifyLength
  for(const id of [36,28,27,26]){const o=structuredClone(new Adventure(null).s);o.cclUnifyVersion=4
   Object.assign(o,{stage:id,x:2000,y:-312,level:84})
   const r=new Adventure(o).s
-  assert.equal(r.cclUnifyVersion,9);assert.equal(r.x,2000);assert.equal(r.y,0)}
+  assert.equal(r.cclUnifyVersion,10);assert.equal(r.x,2000);assert.equal(r.y,0)}
  // Reload is idempotent on a wave-5 map (Kent Ridge).
  const old=structuredClone(new Adventure(null).s);old.cclUnifyVersion=4
  Object.assign(old,{stage:27,x:2000,y:-312,level:84})
@@ -112,7 +115,7 @@ test('v42.09 C2 unify wave 5: current-era saves rescale once from preUnifyLength
  for(const id of [40,37]){const o=structuredClone(new Adventure(null).s);o.cclUnifyVersion=4
   Object.assign(o,{stage:id,x:2000,y:-312,level:84})
   const r=new Adventure(o).s
-  assert.equal(r.cclUnifyVersion,9);assert.equal(r.x,2000);assert.equal(r.y,-312)}
+  assert.equal(r.cclUnifyVersion,10);assert.equal(r.x,2000);assert.equal(r.y,-312)}
  // A pre-v42.05 save (no unify marker) on one-north still rescales
  // from preUnifyLength on its first unified load. one-north has no
  // cclRevampBatch marker — the batch condition is waived, as for
@@ -120,5 +123,5 @@ test('v42.09 C2 unify wave 5: current-era saves rescale once from preUnifyLength
  const older=structuredClone(new Adventure(null).s);delete older.cclUnifyVersion
  Object.assign(older,{stage:26,x:1600,y:-312,level:84})
  const s2=new Adventure(older).s
- assert.equal(s2.x,Math.round(1600*stages[26].length/stages[26].preUnifyLength));assert.equal(s2.y,0);assert.equal(s2.cclUnifyVersion,9)
+ assert.equal(s2.x,Math.round(1600*stages[26].length/stages[26].preUnifyLength));assert.equal(s2.y,0);assert.equal(s2.cclUnifyVersion,10)
 })

@@ -64,7 +64,13 @@ test('v30.6 world-anchored panoramas cover standard viewport and jump headroom',
  // they get the unified set's 32px sky-fallback tolerance (Little India
  // is a town whose top tier sits at -656; Boon Keng's worst measured dy
  // is -29). Ids 6, 7 and 11 keep the strict legacy check.
- for(const id of ids){const z=stages[id],m=layout(id),unified=id===10||id===5,height=unified?z.backgroundHeight:1800,img={width:z.length,height}
+ // v42.14: Dhoby Ghaut NE (6), Clarke Quay (7) and Chinatown NE (11)
+ // are unified too (wave 10 — Type A 4000x1500 for the two towns,
+ // Type B 4000x1800 for Clarke Quay), so they join the same treatment
+ // here: unified height, real-apex (361) sampling and the 32px
+ // sky-fallback tolerance (the towns' worst measured dy is 5; Clarke
+ // Quay's is -15). Every id in this file is now unified.
+ for(const id of ids){const z=stages[id],m=layout(id),unified=true,height=unified?z.backgroundHeight:1800,img={width:z.length,height}
   for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w]){
    const floorY=h*.85,playerY=Math.min(...m.platforms.map(p=>p.y))-(unified?361:600),up=Math.min(0,playerY+Math.max(0,Math.min(h*.31,floorY-h*.40))),floor=floorY-up
    const f=campaignPanoramaFrame({w,x},z.length,floor,4,2,height);assert.ok(f.dy<=(unified?32:0));assert.equal(f.dx+x,4);assert.equal(f.dy+f.height,floor+2)

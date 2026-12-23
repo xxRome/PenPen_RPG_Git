@@ -1629,8 +1629,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/chinatown-panorama.webp",
-      "bytes": 738972,
-      "sha256": "5e6c43973f6ac00ed94b7b05318b41a3845c8b23eba111b815bcb50b16ea2b0d"
+      "bytes": 970026,
+      "sha256": "2a69815e1b5ae3b3311179242e1daf5b6438b0890bc9c402ef36f1edb989f3fa"
     },
     {
       "path": "dist/assets/maps/panoramas/cityhall-panorama.webp",
@@ -1649,8 +1649,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/dhoby-panorama.webp",
-      "bytes": 859950,
-      "sha256": "e93ee52ce932ca7b84e141fc9b9476e251d4598c05fa6bf0d1b97bfea021d932"
+      "bytes": 936280,
+      "sha256": "d3b1f7c3c1dfece48db3e6e8dc346798c1f71ee23f254b90ba951a62aeda9ff1"
     },
     {
       "path": "dist/assets/maps/panoramas/downtown-panorama.webp",
@@ -1774,8 +1774,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/outram-panorama.webp",
-      "bytes": 919056,
-      "sha256": "5ba9c7399d8ed43d789203723e09266a59fb7eef829c8b6d846b19e65278fbcb"
+      "bytes": 1050758,
+      "sha256": "d5edbb259e9fe4624e6fe863690b59fbd5b37e9f6298bb5c1facfe45aa3b3e7e"
     },
     {
       "path": "dist/assets/maps/panoramas/pasir-panorama.webp",
@@ -1799,8 +1799,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/quay-panorama.webp",
-      "bytes": 1000426,
-      "sha256": "598d4561f3f468d12db74be0850a9a2f48feddcd540cd82b680f8609abbdb8f9"
+      "bytes": 1058870,
+      "sha256": "6b0a9c1318f0b63de7b9c28ec9d54252d5b8cded79136392768ffc2c60171b9a"
     },
     {
       "path": "dist/assets/maps/panoramas/raffles-panorama.webp",
@@ -1929,8 +1929,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/chinatown.webp",
-      "bytes": 35112,
-      "sha256": "bfafa89e1c065d415163d2170c7ebb7eaa751b8a91852c62a87328c971654c0a"
+      "bytes": 28686,
+      "sha256": "d67c2c39b4b4f0e104f0e6f49b973e2c5d1fd6365b6feb116e15d26947bf84e8"
     },
     {
       "path": "dist/assets/maps/thumbnails/cityhall.webp",
@@ -1949,8 +1949,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/dhoby.webp",
-      "bytes": 32478,
-      "sha256": "dca4c6f97cac1a74223c6e4cebf0fb481dd4e410be17d79fea8ae641385ec933"
+      "bytes": 30866,
+      "sha256": "cf8dbad80a9c7fa6f569343229d4dc4b03480262f31b1f5874f1d03682ccdadf"
     },
     {
       "path": "dist/assets/maps/thumbnails/downtown.webp",
@@ -2069,8 +2069,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/outram.webp",
-      "bytes": 33550,
-      "sha256": "56cb7e80d61a85d9cd080d541865eda53195bd679a0174440c98d3e8d2f131d0"
+      "bytes": 33908,
+      "sha256": "2e518dcb15a373151db1cc372736baac40d114f4ce93726d365ed11d9c4e43e5"
     },
     {
       "path": "dist/assets/maps/thumbnails/pasir.webp",
@@ -2094,8 +2094,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/quay.webp",
-      "bytes": 39694,
-      "sha256": "7cbc4d7b9a595758831b86fbabf99ff608f9f292aec872219aaebb55adf1dec9"
+      "bytes": 29722,
+      "sha256": "17951b35a635ac6b69c3e53e56983091efefaa32ce82aef955fa50d73433b860"
     },
     {
       "path": "dist/assets/maps/thumbnails/raffles.webp",
