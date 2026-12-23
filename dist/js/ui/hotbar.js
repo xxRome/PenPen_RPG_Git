@@ -137,7 +137,7 @@ export class Hotbar{
         continue
       }
       const slot=+b.dataset.skill
-      const cd=Math.ceil(g.skillCD[slot])
+      const cd=Math.ceil(slot===0?g.cooldowns[s.id]:g.skillCD[slot])
       const active=slot===3||slot===4?Math.ceil(s.boosts[slot-3]):0
       const text=active?'↑ '+compact(active):s.id===1&&slot===1&&g.kit.state.vHold?'×'+g.kit.state.vHold.volleys:slot<2?slotComboText(g,slot):''
       b.classList.toggle('buffed',!!active)

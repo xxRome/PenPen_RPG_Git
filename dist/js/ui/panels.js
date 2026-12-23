@@ -1,3 +1,4 @@
+import {ATTACK_STAT,BASE_DAMAGE} from '../progression/damage-numbers.js'
 import {skillTitle} from '../progression/tiers.js'
 import {artPath} from '../core/asset-paths.js'
 import {compact} from '../core/numbers.js'
@@ -19,12 +20,12 @@ function adjust(action,index,n,label,disabled){
 // Attack and Base Damage can be verified by hand: Attack is a plain
 // count (10 base + 1 per level + 1 per AP + 1 per charm + flat gear
 // Attack, weapon base excluded), and Base Damage = (4 x Attack) x
-// Weapon / 100 + 10 (flat, v41.03) with the weapon subtotal shown
+// Weapon / '+BASE_DAMAGE.divisor+' + 10 (flat, v41.03) with the weapon subtotal shown
 // incl. its Attack % Potential bonus.
 function attackLine(s){
   const b=attackBreakdown(s)
-  return '<p>Attack '+compact(b.total)+' = 10 base + Level +1 × '+compact(s.level-1)+' ('+compact(b.level)+') + Attack AP +1 × '+compact(profile(s).stats[3])+' ('+compact(b.ap)+') + Attack charms +1 × '+compact(s.power)+' ('+compact(b.charms)+') + flat gear Attack '+compact(b.flat)+'.</p>'+
-    '<p>Base Damage '+compact(b.baseDamage,1)+' = (4 × Attack '+compact(b.total)+') × Weapon '+compact(b.weapon,1)+' / 100 + '+compact(b.baseDamageFlat)+', where Weapon = '+compact(b.weaponFlat)+' × (1 + '+compact(b.weaponPct)+'% Attack Potential) = '+compact(b.weapon,1)+'.</p>'
+  return '<p>Attack '+compact(b.total)+' = '+ATTACK_STAT.base+' base + Level +'+ATTACK_STAT.perLevel+' × '+compact(s.level-1)+' ('+compact(b.level)+') + Attack AP +'+ATTACK_STAT.perAP+' × '+compact(profile(s).stats[3])+' ('+compact(b.ap)+') + Attack charms +'+ATTACK_STAT.perCharm+' × '+compact(s.power)+' ('+compact(b.charms)+') + flat gear Attack '+compact(b.flat)+'.</p>'+
+    '<p>Base Damage '+compact(b.baseDamage,1)+' = ('+BASE_DAMAGE.attackFactor+' × Attack '+compact(b.total)+') × Weapon '+compact(b.weapon,1)+' / 100 + '+compact(b.baseDamageFlat)+', where Weapon = '+compact(b.weaponFlat)+' × (1 + '+compact(b.weaponPct)+'% Attack Potential) = '+compact(b.weapon,1)+'.</p>'
 }
 export function statsPanel(g){
   const {s,stats:v}=g,points=ap(s)

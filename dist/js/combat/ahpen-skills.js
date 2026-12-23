@@ -1149,7 +1149,7 @@ export function ahpenController(g) {
     if (!cast(i)) return false;
     g.started = true;
     p.attack = S.attackCD = lock - t;
-    if (slot === 7) S.motionCD = 1;else if (slot < 6) table[slot] = i === 2 ? 0 : i === 1 ? 2 : skill(i).cooldown; // pack §3: X cooldown is 2.0s from cast start
+    if (slot === 7) S.motionCD = 1;else if (slot < 6) table[slot] = skill(i).cooldown;
     g.emit(slot === 6 ? 'attack' : slot === 7 ? 'blink' : 'skill', slot);
     g.emit('save');
     return true;
@@ -3871,6 +3871,7 @@ export function ahpenController(g) {
     get running() {
       return false; // v37.12: the pack's A buff is attack speed + recovery only — Windrunner's move-speed bonus is gone
     },
+    restoreBuffs(){ if(wind()){ sync(); spawnSummon(); } },
     release: stopChannel,
     before(dt, input) {
       delta = dt;

@@ -905,7 +905,7 @@ export function penahController(g) {
       y: py + sp.oy - (1 - n[1]) * sp.h
     }));
   }
-  const D_CD = 30; /* ulti cooldown seconds (label + enforced; Reset cooldowns clears) */
+
   const D_STATS = [{
     shells: 6,
     shellR: 90,
@@ -3497,6 +3497,7 @@ export function penahController(g) {
     /* barrage zone captured at cast: mobs in front pack */
     const pack = targetsInFront(1150);
     S.lastTargetId = pack.length ? pack[0].id : null;
+    const D_CD = spell(g.s, 5).cooldown;
     S.dCooldownUntil = S.time + D_CD;
     /* salute / radio call: ~0.8s cast lock, then free movement */
     S.dRadioUntil = S.time + 0.8;
@@ -6289,11 +6290,13 @@ export function penahController(g) {
       });
     });
   }
-  function commit(slot, stage) {
+  function commit(slot, stage, restoring = false) {
     const s = g.s,
       h = spell(s, slot, stage);
-    if (s.mp < h.mp) return false;
-    s.mp -= h.mp;
+    if (!restoring) {
+      if (s.mp < h.mp) return false;
+      s.mp -= h.mp;
+    }
     const basic = slot === 3 || slot === 4 ? nativeSpell(s, 6) : null;
     current = {
       group: S.dummies.slice(),
@@ -6317,6 +6320,7 @@ export function penahController(g) {
         y: d.y
       }));
     }
+    if (restoring) return true;
     if (basic) s.boosts[slot - 3] = h.duration;
     if (slot > 1 && slot < 6) g.skillCD[slot] = h.cooldown;
     g.started = true;
@@ -6431,6 +6435,21 @@ export function penahController(g) {
     release,
     before,
     after() {},
+    restoreBuffs() {
+      sync();
+      for (const slot of [3, 4]) {
+        const remaining = g.s.boosts[slot - 3];
+        if (!(remaining > 0)) continue;
+        commit(slot, 0, true);
+        if (slot === 3) {
+          castA();
+          current.targets = targetsInFront(1050);
+        } else castS();
+        const buff = slot === 3 ? S.assist : S.supply;
+        buff.source = current;
+        buff.until = S.time + remaining;
+      }
+    },
     cast: request,
     get state() {
       return S;

@@ -73,8 +73,12 @@ export function restore(s){
   restoreBag(s)
   const timer=v=>Number.isFinite(v)?clamp(v,0,60):0
   for(const key of ['cooldowns','skillCD'])s[key]=heroes.map((_,i)=>newKit?0:timer(s[key]?.[i]))
-  s.boosts=[3,4].map((slot,i)=>s.id===7||newKit||!rank(s,slot)?0:timer(s.boosts?.[i]))
-  s.motionCD=Math.min(s.id===1?2:1,timer(s.motionCD));s.attackCD=timer(s.attackCD)
+  // Preserve the active skillCD array for older saves and the existing UI.
+  const bank=s.inactiveSkillCD
+  s.inactiveSkillCD=heroes.map((_,id)=>id===s.id||newKit||!Array.isArray(bank?.[id])
+    ?null:heroes.map((_,i)=>i>0&&i<6?timer(bank[id][i]):0))
+  s.boosts=[3,4].map((slot,i)=>newKit||!rank(s,slot)?0:timer(s.boosts?.[i]))
+  s.motionCD=timer(s.motionCD);s.attackCD=timer(s.attackCD)
   const v=values(s)
   s.mp=clamp(Number.isFinite(s.mp)?s.mp:v.mp,0,v.mp)
   s.hp=Math.min(s.hp,v.hp)
@@ -322,22 +326,8 @@ function windFraction(id,slot,move){
   if(move.slam)old=.55
   return Math.min(.72,old/.8)
 }
-// v36.9: the slot hierarchy is enforced on final per-cast totals, inside
-// nativeSpell itself, so panel data and every kit controller (several read
-// nativeSpell directly) deal the same damage: Ulti >= ST x1.25, ST >= MT2,
-// MT2 >= MT1 x1.15, MT1 >= Basic x1.2, per target. ST is the anchor and is
-// never scaled. Factors are computed from the raw dispatch mirror totals
-// on an SP-free copy of the save (class + level only), so SP
-// specialisation can still grow a skill past the base hierarchy. Pengy
-// (id 7) and Pinkypen (id 8) are exempt: their kits apply their own
-// approved power factors / internal caps on top of the native budget.
+// Historical reference for pre-rescale comparisons only.
 function spellTotal(sp){return sp.comboSteps?.length?sp.comboSteps.reduce((a,x)=>a+(x.lines||0)*(x.percent||0),0):(sp.percent||0)*(sp.lines||0)}
-const scaleSpell=(sp,f)=>{
-  if(!sp||f===1)return sp
-  const out={...sp,percent:(sp.percent||0)*f,power:(sp.power||0)*f}
-  if(sp.comboSteps)out.comboSteps=sp.comboSteps.map(st=>({...st,percent:(st.percent||0)*f,...(st.power?{power:st.power*f}:{})}))
-  return out
-}
 export function hierarchyFactor(s,slot){
   if(s.id===7||s.id===8||![6,0,1,2,5].includes(slot))return 1
   const s0={...s,sharedBuild:{...s.sharedBuild,learned:{}}}
@@ -358,7 +348,9 @@ export function nativeSpell(s,slot){
   // Skill-numbers rework: the v36.9 hierarchy clamp no longer rescales
   // spells — the Rate % formula in rawNativeSpell IS the damage rule now
   // (hierarchyFactor remains exported for legacy tests/reference only).
-  return rawNativeSpell(s,slot)
+  const h=rawNativeSpell(s,slot)
+  // Pen Ah's native solver profile predates the playable arsenal.
+  return s.id===1?h:fixedCooldown(s,h)
 }
 function rawNativeSpell(s,slot){
   const id=s.id,h=heroes[id],r=rank(s,slot),basic=slot===6,move=basic?null:techniques[id][slot]
@@ -366,7 +358,7 @@ function rawNativeSpell(s,slot){
   const stats=values(s),baseInterval=baseCastInterval(id,slot)
   const recovery=recoveryInterval(baseInterval,attackSpeed(s,stats))
   const skillLv=r?1+points:0
-  const info={slot,rank:r,points,skillLv,cap,bonus,type:types[slot],name:id===4?dreamName(s.level,slot):basic?basics[id]:move.name,
+  const info={cdr:stats.cdr,slot,rank:r,points,skillLv,cap,bonus,type:types[slot],name:id===4?dreamName(s.level,slot):basic?basics[id]:move.name,
     move,icon:h.icon,note:id===4?dreamNotes[slot]:basic?h.basic:move.note,mp:[7,9,14,15,18,32,0][slot],baseInterval,recovery}
   if(move?.stat){
     const value=move.base+move.step*step,duration=Math.round((12+Math.min(step,2)*2)*(1+bonus)*10)/10
@@ -505,8 +497,16 @@ function dispatchSpell(s,slot,stage=0,raw=false){
   if(slot===6){const steps=Array.from({length:pengyStages(s.level)},(_,i)=>{const a=pengySkill(h,s.level,i),d=Z_STEPS[i];return {...a,step:i+1,baseDelay:a.baseInterval,lines:d.lines,targets:d.cap,range:d.range,power:a.percent*d.lines}});return {...out,combo:{steps:steps.length,range:out.range},comboSteps:steps}}
   return out;
 }
+// Stage rows own fixed cooldowns. Always derive from the unmodified row,
+// even when a class adapter has already transformed the native spell.
+function fixedCooldown(s,h){
+  if(!h.rank||h.slot===6)return h
+  const seconds=numbersStageRow(s.id,h.slot,h.rank)?.cooldown
+  if(!(seconds>0))return h
+  return {...h,cooldown:Math.round(seconds*(100-h.cdr))/100}
+}
 export function spell(s,slot,stage=0){
-  const h=dispatchSpell(s,slot,stage)
+  const h=fixedCooldown(s,dispatchSpell(s,slot,stage))
   return {...h,name:skillTitle(h.name,s.level,s.level>=unlock(slot))}
 }
 // Kujipen has five buff strengths. Other native buffs cap at three.

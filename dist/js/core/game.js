@@ -48,6 +48,7 @@ export class Adventure {
       [save.cleared,save.found,save.opened].every(Array.isArray) &&
       ['hp','level','xp','x','seed','total','round'].every(k=>Number.isFinite(save[k]))&&
       Number.isSafeInteger(save.level)&&Number.isSafeInteger(save.round)
+    this.rejectedSave=save!=null&&!valid
     this.s=valid?save:initial()
     restoreJourney(this.s)
     restore(this.s)
@@ -173,7 +174,6 @@ export class Adventure {
   }
   makeKit(){
     this.kit=this.s.id===1?penahController(this):this.s.id===0?ahpenController(this):this.s.id===5?pendyController(this):this.s.id===6?penguController(this):this.s.id===8?pinkypenController(this):null
-    if(this.kit)this.s.boosts.fill(0)
   }
   load(){
     const s=this.s,z=s.stage,r=dice(s.seed+Math.round((stages[z].difficulty??z)*793))
@@ -185,15 +185,17 @@ export class Adventure {
     this.player={x:clamp(s.x,36,this.zone.length-52),y,vx:0,vy:0,dir:1,grounded:true,
       jumps:2,shield:0,flash:0,immune:1.25,slap:0,attack:s.attackCD,cast:0,pistol:0,knock:0}
     this.shots=[];this.effects=[];this.visuals=[];this.flashes=[];this.enemies=[];this.shake=0;this.events=[];this.combos=heroes.map(()=>0);this.playerTrail=[];this.hitStop=0;this.hsLightAt=-Infinity;this.hsHeavyAt=-Infinity
-    this.twinFang=twinFang(this);this.acoustic=scoopenController(this);this.dream=penmanController(this);this._pengy=null;this.makeKit();if(s.id===7)s.boosts.fill(0)
+    this.twinFang=twinFang(this);this.acoustic=scoopenController(this);this.dream=penmanController(this);this._pengy=null;this.makeKit()
     this.phantom=phantomPursuit(this);this.voidstep=voidstep(this);this.chaosExecution=chaosExecution(this);this.areaSkills=kujipenAreaSkills(this)
     this.started=false
     this.player.dir=this.zone.outbound
     this.recordClear()
     this.wave=[]
     // The timer follows game time, including time spent at other stations.
+    this.bossTimers=new Set([s])
     this.respawnTimers=new Set([s.respawns])
     for(const stop of Object.values(s.stops)){
+      if(stop.bossRespawn>0)this.bossTimers.add(stop)
       if(Object.keys(stop.respawns).length)this.respawnTimers.add(stop.respawns)
     }
     const skins=roster(s.seed,z,this.map.spawns.length?Math.max(...this.map.spawns.map((spot,i)=>spot.slot??i))+1:0)
@@ -220,6 +222,7 @@ export class Adventure {
       this.wave.push({...enemy})
       if(!wait)this.enemies.push(initRoaming(enemy))
     })
+    this.kit?.restoreBuffs?.()
     if(this.goal||this.s.bossCleared||this.s.bossHP>0) this.addBoss()
     this.status=s.hp<=0?'down':'play'
     this.emit('load',s.stage)
@@ -263,13 +266,32 @@ export class Adventure {
   ring(x,y,r,color,kind='ring',icon=null){
     this.effects.push({kind,x,y,r,color,icon,life:.30,max:.30})
   }
+  resetCombat(){
+    this.kit?.reset()
+    switch(this.s.id){
+      case 7:this.pengy.reset();break
+      case 4:this.dream.reset();break
+      case 3:this.acoustic.reset();break
+      case 2:
+        this.phantom.reset();this.voidstep.reset()
+        this.chaosExecution.reset();this.areaSkills.reset()
+        this.events=this.events.filter(e=>e.kind!=='kujipenST'&&e.kind!=='kujipenArea')
+    }
+  }
   select(id){
     if(!heroes[id]||this.s.id===id) return
     if(this.player.action){this.player.swap=id;return}
-    this.kit?.reset();this.twinFang.reset();if(this.s.id===7)this.pengy.reset();if(this.s.id===4){this.dream.reset();this.regeneration.penmanHP=0}if(this.s.id===3)this.acoustic.reset();if(this.s.id===2){this.phantom.reset();this.voidstep.reset();this.chaosExecution.reset();this.areaSkills.reset();this.events=this.events.filter(e=>e.kind!=='kujipenST'&&e.kind!=='kujipenArea')}this.player.pistol=0;this.player.pendingSkill=null
+    this.resetCombat()
+    this.twinFang.reset()
+    if(this.s.id===4)this.regeneration.penmanHP=0
+    this.player.pistol=0;this.player.pendingSkill=null
     this.visuals=this.visuals.filter(f=>!f.stat)
     this.player.motion=null;this.playerTrail=[]
     this.s.boosts.fill(0)
+    const bank=this.s.inactiveSkillCD
+    bank[this.s.id]=this.skillCD
+    this.s.skillCD=this.skillCD=bank[id]??heroes.map(()=>0)
+    bank[id]=null
     this.s.id=id;this.makeKit();if(id===2){this.voidstep.reset();this.chaosExecution.reset()}this.recalculate()
     const p=this.player
     this.burst(p.x,p.y-32,this.hero.color,23)
@@ -475,7 +497,7 @@ export class Adventure {
     this.kit?.hit?.()
     this.float(p.x,p.y-86,'−'+compact(dmg,Number.isInteger(dmg)?undefined:2),'#ff999f',27)
     this.emit('hurt')
-    if(!s.hp){this.homeTimer=0;this.kit?.reset();if(s.id===7)this.pengy.reset();if(s.id===4)this.dream.reset();if(s.id===3)this.acoustic.reset();if(s.id===2){this.phantom.reset();this.voidstep.reset();this.chaosExecution.reset();this.areaSkills.reset();this.events=this.events.filter(e=>e.kind!=='kujipenST'&&e.kind!=='kujipenArea')}this.status='down';this.emit('down')}
+    if(!s.hp){this.homeTimer=0;this.resetCombat();this.status='down';this.emit('down')}
     this.emit('save')
   }
   shoot(options={}){launchShot(this,options)}
@@ -553,14 +575,13 @@ export class Adventure {
   }
   // v38.02: live training dummy (replaces the old offline benchmark sim).
   // Configure at the Hougang Village training grounds -> 5s countdown ->
-  // a static, unlimited-HP dummy (normal or boss) spawns on the platform
-  // above the grounds -> damage dealt to it is captured for the chosen
+  // a static dummy spawns on the selected floor. Damage is captured for the chosen
   // duration -> the total is reported. No XP, loot or save state changes.
-  startTrainingDummy({duration=30,boss=false}={}){
+  startTrainingDummy({duration=30,boss=false,placement='ground'}={}){
     if(!this.zone.home)return false
     this.endTrainingDummy(false)
     this.trainingResult=null
-    this.trainingDummy={phase:'countdown',t:5,duration:Math.max(5,Math.min(60,Math.round(duration)||30)),boss:!!boss,damage:0,lines:0,crits:0,highest:0,mob:null,x:0,y:0}
+    this.trainingDummy={phase:'countdown',placement,t:5,duration:Math.max(5,Math.min(60,Math.round(duration)||30)),boss:!!boss,damage:0,lines:0,crits:0,highest:0,mob:null,x:0,y:0}
     return true
   }
   endTrainingDummy(record=true){
@@ -580,7 +601,7 @@ export class Adventure {
       if(s.t>0)return
       const node=(this.zone.nodes||[]).find(n=>n.service==='training'),x=node?node.x:this.player.x
       const platform=(this.map.platforms||[]).filter(a=>a.y<0&&x>=a.x&&x<=a.x+a.w).sort((a,b)=>b.y-a.y)[0]
-      const y=platform?platform.y:0
+      const y=s.placement==='platform'&&platform?platform.y:0
       // The home zone has no roaming mobs of its own — borrow a skin from
       // the first campaign stage (normal: its first mob; boss: its guardian).
       const donor=stages.find(z=>z&&(z.mobs||[]).length)
@@ -592,13 +613,12 @@ export class Adventure {
         hidden:false,washHeld:false,reserved:false,skin:s.boss?(donor?.guardian||donor?.mobs?.[0]):donor?.mobs?.[0],seed:92835,spark:.5,style:s.boss?4:0,phase:0,w:s.boss?137:72,territory:{left:x,right:x}}
       this.enemies.push(mob)
       s.mob=mob;s.x=x;s.y=y;s.phase='active';s.t=s.duration
-      this.onTrainingHit=(amount,crit,m)=>{if(m===s.mob){s.damage+=amount;s.lines++;s.crits+=crit?1:0;s.highest=Math.max(s.highest,amount)}}
+      this.onTrainingHit=(amount,crit,m)=>{if(m===s.mob&&amount>0){s.damage+=amount;s.lines++;s.crits+=crit?1:0;s.highest=Math.max(s.highest,amount)}}
       return
     }
-    // active: keep the dummy exactly where it spawned (static — its base
-    // never moves; patrol's idle bob writes m.y for every mob alike)
+    // Keep the dummy fixed even after displacement skills.
     if(!s.mob||!this.enemies.includes(s.mob)){this.endTrainingDummy(false);return}
-    s.mob.x=s.x;s.mob.base=s.y;s.mob.stun=0;s.mob.aggro=false // inert: never chases, never shoots back
+    s.mob.x=s.x;s.mob.y=s.mob.base=s.y;s.mob.stun=0;s.mob.aggro=false // inert: never chases, never shoots back
     s.t-=dt
     if(s.t<=0)this.endTrainingDummy(true)
   }
@@ -610,6 +630,7 @@ export class Adventure {
       m.bound=Math.max(0,(m.bound||0)-dt)
       if(m.stun<=0)m.effect=null
       m.confused=Math.max(0,(m.confused||0)-dt)
+      if(m.dummy)continue
       if(m.stun>0||m.bindUntil>this.time||m.reserved||m.hidden||m.washHeld){m.roamVelocity=0;continue} // v37.11: washer captives are script-driven (hidden in the drum / held through pull + eject flight)
       // Ordinary mobs only pursue after taking player damage. Bosses keep
       // their original proximity activation as well as hit-triggered aggro.
@@ -723,7 +744,7 @@ export class Adventure {
   replay(){
     if(!this.canReborn||this.status!=='play')return false
     this.s.round++
-    this.cooldowns.fill(0);this.skillCD.fill(0);this.s.boosts.fill(0)
+    this.s.inactiveSkillCD.fill(null);this.cooldowns.fill(0);this.skillCD.fill(0);this.s.boosts.fill(0)
     Object.assign(this.s,newJourney(),{version:saveVersion,attackCD:0,motionCD:0,hp:this.maxHP,mp:this.maxMP,seed:Math.floor(Math.random()*4294967296)})
     this.regeneration=newRegenClock()
     this.load();this.emit('level');this.emit('save')
@@ -734,9 +755,17 @@ export class Adventure {
     this.time+=dt;this.tickTrainingDummy(dt);this.shake=Math.max(0,this.shake-dt*35)
     for(const k of ['immune','flash','attack','slap','shield','cast','pistol'])
       this.player[k]=Math.max(0,this.player[k]-dt)
-    if(this.skillCD.some(Boolean)||this.cooldowns.some(Boolean))this.emit('save')
+    let timersChanged=this.skillCD.some(Boolean)||this.cooldowns.some(Boolean)
     for(let i=0;i<this.cooldowns.length;i++)this.cooldowns[i]=Math.max(0,this.cooldowns[i]-dt)
     for(let i=1;i<this.skillCD.length;i++)this.skillCD[i]=Math.max(0,this.skillCD[i]-dt)
+    for(const row of this.s.inactiveSkillCD){
+      if(!row)continue
+      for(let i=1;i<6;i++)if(row[i]>0){
+        row[i]=Math.max(0,row[i]-dt)
+        timersChanged=true
+      }
+    }
+    if(timersChanged)this.emit('save')
     if(this.s.motionCD>0){this.s.motionCD=Math.max(0,this.s.motionCD-dt);this.emit('save')}
     stepRegeneration(this,dt)
     for(let i=0;i<2;i++)this.s.boosts[i]=Math.max(0,this.s.boosts[i]-dt)
@@ -765,12 +794,13 @@ export class Adventure {
       if(!keys.length&&timers!==this.s.respawns)this.respawnTimers.delete(timers)
     }
     // Timers advance only with active simulation; saved at every change.
-    for(const record of [this.s,...Object.values(this.s.stops)]){
+    for(const record of this.bossTimers){
       if(!(record.bossRespawn>0))continue
       record.bossRespawn=Math.max(0,record.bossRespawn-dt)
       if(record.bossRespawn<1e-7){
         record.bossRespawn=0;record.bossHP=null
         if(record===this.s)this.addBoss()
+        else this.bossTimers.delete(record)
       }
       this.emit('save')
     }
@@ -792,6 +822,7 @@ export class Adventure {
     if(this.s.id===3)this.acoustic.update()
     if(this.s.id===4)this.dream.update()
     this.kit?.update?.(dt)
+    if(this.s.id===8&&this.player.grounded)this.s.x=Math.round(this.player.x)
     if(this.s.id===7)this.pengy.update(dt)
     this.twinFang.update(dt)
     if(this.s.id===2){this.phantom.update();this.voidstep.update();this.chaosExecution.update();this.areaSkills.update()}

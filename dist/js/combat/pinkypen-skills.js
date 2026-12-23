@@ -13,7 +13,7 @@ import {safeDash} from './kujipen-special-geometry.js'
 import {tierOf,TIER_SCALE,BOT_PAD,BASE_W,Z_STAGES,zMaxStage,zWidth,zSplash,
   X_CAP,X_LAND_LINES,GRAB_RANGE,GRAB_LIFT,HOLD_WINDOW,HOLD_H,CLUSTER_OFF,X_TICK_EVERY,X_TICK_FRAC,SMASH_SPLASH,SMASH_TRAVEL,
   V_MOVES,V_LINES,V_MULT,V_BOOK,V_BOOK_H,V_RANGE,B_COLS,B_DROP_OBJ,B_FINALE,
-  D_SETS,D_FLY,D_CD,D_HOVER,D_PULL_DUR,D_PULL_STAGGER,D_LAUNCH0,D_LAUNCH_STEP,D_RISE_DUR,D_FINALE_HOVER_LIFT,C_DIST,C_CD} from './pinkypen-config.js'
+  D_SETS,D_FLY,D_HOVER,D_PULL_DUR,D_PULL_STAGGER,D_LAUNCH0,D_LAUNCH_STEP,D_RISE_DUR,D_FINALE_HOVER_LIFT,C_DIST,C_CD} from './pinkypen-config.js'
 
 const FILES={iphone18:'iphone18.webp',thinkpad:'thinkpad.webp',nzxt:'nzxt-h5.webp',rock:'rock.webp',taxi:'taxi.webp',bus:'bus.webp',
   tank:'tank.webp',mrt:'mrt.webp',hdb:'hdb.webp',pawn:'pawn.webp',knight:'knight.webp',rook:'rook.webp',queen:'queen.webp',king:'king.webp',
@@ -492,7 +492,7 @@ export function pinkypenController(g){
     if(!h.rank){g.cue('Unlocks at level '+unlock(2));return false}
     if(bState||g.skillCD[2]>0)return false
     if(s.mp<h.mp){g.cue('Need '+h.mp+' MP');return false}
-    s.mp-=h.mp; g.skillCD[2]=h.cooldown||6; g.started=true
+    s.mp-=h.mp; g.skillCD[2]=h.cooldown; g.started=true
     bCtx=newCtx(); p.attack=Math.max(p.attack,h.recovery)
     { // honest hit schedule for the effect record: strikes, drop impacts, finale
       const tr0=tier(),cols=B_COLS[tr0].length,n=3+Math.ceil(tr0/2),bf=spdF(2),end=(.35+cols*.16)*bf,ev=[]
@@ -585,12 +585,12 @@ export function pinkypenController(g){
   function castBuff(slot){
     const h=spell(s,slot)
     if(!h.rank){g.cue('Unlocks at level '+unlock(slot));return false}
-    if(s.boosts[slot-3]>0)return false
+    if(g.skillCD[slot]>0)return false
     if(s.mp<h.mp){g.cue('Need '+h.mp+' MP');return false}
     s.mp-=h.mp; g.started=true
     p.attack=Math.max(p.attack,h.recovery)
-    recordFx({lines:1,life:30,lock:h.recovery,events:[]})
-    s.boosts[slot-3]=30; g.skillCD[slot]=30
+    recordFx({lines:1,life:h.duration,lock:h.recovery,events:[]})
+    s.boosts[slot-3]=h.duration; g.skillCD[slot]=h.cooldown
     if(slot===3){floater(p.x,p.y-186,'300 IQ','rgba('+GOLD+',1)',26);nextPopA=now()+2.5;spawnDust(p.x,p.y-40,6,60,.7)}
     else{floater(p.x,p.y-176,'IQ UP','rgba(255,120,180,1)',26);nextPopS=now()+1.25;spawnDust(p.x,p.y-40,6,60,.7)}
     return true
@@ -613,7 +613,7 @@ export function pinkypenController(g){
     if(s.mp<h.mp){g.cue('Need '+h.mp+' MP');return false}
     const tr=tier()
     if(tr<3)return false // sets begin at tier III (Lv60 unlock is tier III)
-    s.mp-=h.mp; g.skillCD[5]=D_CD; g.started=true
+    s.mp-=h.mp; g.skillCD[5]=h.cooldown; g.started=true
     p.attack=Math.max(p.attack,h.recovery)
     const dir=p.dir,cx=p.x+dir*330,set=D_SETS[tr]
     const mk=(obj,i,finale=false)=>{
@@ -1022,7 +1022,11 @@ export function pinkypenController(g){
       c.restore()
     },
     pose(c){if(vSess){c.translate(0,-15);return true}return false},
-    before(dt,input){heldZ=!!input?.attack;heldV=!!input?.barrage;return undefined},
+    before(dt,input){
+      heldZ=!!input?.attack;heldV=!!input?.barrage
+      // Castling Drift owns horizontal motion. Keep gravity and landing active.
+      return cDash?'drift':undefined
+    },
     /* v36.11: app.js calls kit.release() on input clear (blur/modal/reload)
        for every kit — Pinkypen was the only kit without one, which crashed
        the loader ("g?.kit?.release is not a function"). Releasing winds

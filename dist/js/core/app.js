@@ -26,7 +26,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v41.04' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v41.05' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -59,7 +59,10 @@ async function readSave(){
   }catch{}
   try{
     sound=localStorage.getItem(storageKey+'.sound')!=='off'
-    const raw=localStorage.getItem(storageKey),stored=JSON.parse(raw)
+    const raw=localStorage.getItem(storageKey)
+    if(raw===null)return null
+    const stored=JSON.parse(raw)
+    if(!stored||typeof stored!=='object')throw new Error('Invalid game data')
     if(stored&&!stored.campaignVersion){
       try{if(!localStorage.getItem(storageKey+'.backup-v29.1'))localStorage.setItem(storageKey+'.backup-v29.1',raw)}catch{}
     }
@@ -85,13 +88,21 @@ async function readSave(){
       try{if(!localStorage.getItem(storageKey+'.backup-v34.4'))localStorage.setItem(storageKey+'.backup-v34.4',raw)}catch{}
     }
     return stored
-  }catch{return null}
+  }catch(cause){
+    throw new Error('Browser save could not be read. Existing data preserved.',{cause})
+  }
 }
 const saveActions=new SaveActions(persistSave)
 function save(){return saveActions.auto()}
 async function persistSave(confirm=false,imported=null){
   if(!g)return false
   const snapshot=imported??{format:1,game:g.s,preferences:{keys:map,quick:JSON.parse(writeQuick(quick)),sound}}
+  if(!['x','hp','level','xp','seed','total','round'].every(k=>Number.isFinite(snapshot.game[k]))){
+    dirty=true
+    if(canSave)cue('Invalid game state · Previous save preserved')
+    canSave=false
+    return false
+  }
   if(diskSave){
     const request=++saveRequest
     dirty=false
@@ -295,13 +306,25 @@ function ui(force=true,now=performance.now()){
   $('interact').classList.toggle('near',!!prompt)
   set('progress',g.progress)
 }
+// A held input can drive a channel or repeat a discrete cast.
+function heldAction(id,slot){
+  if(slot===1&&[0,1,8].includes(id))return null
+  if(slot===1&&id===2)return 'chaos'
+  if((slot===0||slot===1)&&id!==2&&id!==8)return 'acoustic'
+  return null
+}
 function pressSkill(slot,source,key){
   if(mapLoading)return
   if(slot==='empty')return
   if(typeof slot==='string'){g.use(slot);return}
-  if(([0,1].includes(g.s.id)&&slot===0||[3,4,5,6,7].includes(g.s.id))&&(slot===0||slot===1)&&g.s.level>=unlock(slot)){source?.set(key,slot===0?'acousticMT1':'acousticST');const active=new Set([...keys.values(),...pointers.values()]);if(active.has('left'))g.player.dir=-1;else if(active.has('right'))g.player.dir=1}
-  if([0,1,8].includes(g.s.id)&&slot===1&&g.s.level>=20)source?.set(key,'barrage') // v37.25: id 8 (Pinkypen) — her V cycle reads input.barrage as heldV; without this it never advanced past move 1
-  if(g.s.id===2&&slot===1&&g.s.level>=20){source?.set(key,'chaos');const active=new Set([...keys.values(),...pointers.values()]);if(active.has('left'))g.player.dir=-1;else if(active.has('right'))g.player.dir=1}
+  if([0,1,8].includes(g.s.id)&&slot===1&&g.s.level>=20)source?.set(key,'barrage')
+  const action=heldAction(g.s.id,slot)
+  if(action&&g.s.level>=unlock(slot)){
+    source?.set(key,action==='acoustic'?(slot===0?'acousticMT1':'acousticST'):action)
+    const active=new Set([...keys.values(),...pointers.values()])
+    if(active.has('left'))g.player.dir=-1
+    else if(active.has('right'))g.player.dir=1
+  }
   if(slot>=0&&slot<=2&&source)skillHolds.set(key,slot) // held combo slots auto-cast through their chain (game.js move)
   g.special(slot)
   refresh()
@@ -601,7 +624,7 @@ sheet.onclick=e=>{
   if(act==='importSave'){const input=$('saveFileInput');input.value='';input.click();return}
   if(act==='resume'||act==='cancel'){closeMenu()}
   else if(act==='restHome'){g.restHome();ui();openMenu('home')}
-  else if(act==='trainingSpawn'&&g.zone.home){if(g.startTrainingDummy({duration:training.duration,boss:training.type==='boss'}))closeMenu()}
+  else if(act==='trainingSpawn'&&g.zone.home){if(g.startTrainingDummy({duration:training.duration,boss:training.type==='boss',placement:training.placement}))closeMenu()}
   else if(act==='contractClaim'){g.claimContract();openMenu('board')}
   else if(act==='contractCancel'){g.cancelContract();openMenu('board')}
   else if(act==='backToSkills'){openMenu('skills');modal.scrollTop=bookOffset}
@@ -687,7 +710,7 @@ function onKey(e){
     else sheet.querySelector('.waiting kbd').textContent='Try another key'
     return
   }
-  if(e.ctrlKey&&key!=='Control')return
+  if(e.ctrlKey&&key!=='Control'&&(!keys.has('Control')||!action||modal.open))return
   if(e.target.matches?.('input[type=search],input[type=text],textarea'))return
   if(e.target.tagName==='SELECT'&&['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','Enter','Space'].includes(key))return
   if(key==='Escape'){
@@ -703,7 +726,10 @@ function onKey(e){
   if(screen){if(menu===action)closeMenu();else openMenu(action);return}
   if(aliases.includes(action))pressSkill(shortcutSlot(g.s,quick[g.s.id],aliases.indexOf(action)+2),keys,key)
   else if(action.startsWith('skill'))pressSkill(+action.at(-1),keys,key)
-  else if(action.startsWith('potion'))g.tonic(+action.at(-1))
+  else if(action.startsWith('potion')){
+    if(key==='Control')keys.set(key,action)
+    g.tonic(+action.at(-1))
+  }
   else if(action.startsWith('swap'))g.select(+action.at(-1))
   else{
     keys.set(key,action)
@@ -798,7 +824,8 @@ function tick(now){
 async function boot(){
   const stored=await readSave()
   g=new Adventure(stored,onEvent)
-  if(diskSave?.stored&&g.s!==stored)throw new Error('Local save was rejected by the game. Existing file preserved.')
+  if(g.rejectedSave||(diskSave?.stored&&stored==null))
+    throw new Error('Save was rejected by the game. Existing data preserved.')
   set('loading','Loading '+g.zone.name+'…')
   ;[artCache]=await Promise.all([loadArt(g.s.stage),document.fonts.load('700 16px Nunito')])
   bind()

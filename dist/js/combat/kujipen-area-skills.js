@@ -26,7 +26,7 @@ export function kujipenAreaSkills(g){
  const rnd=(i,s=0)=>{const n=Math.sin(i*127.1+s*311.7+1.23)*43758.5453;return n-Math.floor(n)};
  const mix=(a,b,t)=>a+(b-a)*t;
  const profile=slot=>areaTier(g.s.level,slot);
- const cd=slot=>slot===2?starfall.cd():horizon.cd();
+ const cd=slot=>spell(g.s,slot).cooldown;
  function name(slot){if(slot===2)return starfall.name();if(slot===5)return horizon.name();const t=profile(slot);return 'Event Horizon'+(t?' '+roman[t.i]:'')}
  function cast(slot,input={}){
    if(slot===2){if(!profile(2)){g.cue('Unlocks at level 20');return false;}return starfall.cast(spell(g.s,2));}
@@ -59,7 +59,7 @@ export function kujipenAreaSkills(g){
      }
      if(fx.impacts.length>96)fx.impacts.splice(0,fx.impacts.length-96);
    }});
-   effects.push(fx);if(effects.length>4)effects.shift();p.dir=dir;p.attack=t.lock+.012;p.cast=t.lock*.20;p.pendingSkill=null;g.s.attackCD=p.attack;g.s.mp-=base.mp;g.skillCD[slot]=cd(slot);g.started=true;g.emit('skill',slot);g.emit('save');return true;
+   effects.push(fx);if(effects.length>4)effects.shift();p.dir=dir;p.attack=t.lock+.012;p.cast=t.lock*.20;p.pendingSkill=null;g.s.attackCD=p.attack;g.s.mp-=base.mp;g.skillCD[slot]=base.cooldown;g.started=true;g.emit('skill',slot);g.emit('save');return true;
  }
  function update(){starfall.update();horizon.update();for(let i=effects.length-1;i>=0;i--)if(g.time-effects[i].start>=effects[i].life)effects.splice(i,1);}
  function reset(){starfall.reset();horizon.reset();effects.length=0;}

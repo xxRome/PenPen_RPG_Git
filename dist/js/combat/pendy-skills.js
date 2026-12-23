@@ -266,7 +266,7 @@ export function pendyController(g) {
     if (k === 'B') lock = Math.max(.85, lock);
     if (k === 'C') lock = GLIDE_DURATIONS[step - 1];
     s.mp -= h.mp;
-    if (slot === 7) s.motionCD = .18;else if (slot < 6) cdTable[cdKey] = k === 'B' ? 3 : h.cooldown;
+    if (slot === 7) s.motionCD = .18;else if (slot < 6) cdTable[cdKey] = h.cooldown;
     g.started = true;
     s.attackCD = p.attack = lock;
     state.combo[k] = {

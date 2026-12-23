@@ -76,7 +76,7 @@ export function kujipenEventHorizon(g) {
   fx.inflowAt = age => { const out = []; for (const o of inflow) { const q = (age - o.t0) / o.dur; if (q < 0 || q >= 1) continue; const r = o.r0 * (1 - Math.pow(q, 2.3)), a = o.a0 + o.sweep * Math.pow(q, 1.5); out.push({o, q, r, x: fx.cx + Math.cos(a) * r, y: fx.cy + Math.sin(a) * r * .66}); } return out; };
   effects.push(fx); if (effects.length > 4) effects.shift();
   p.dir = dir; p.attack = t.lock + .012; p.cast = t.lock * .20; p.pendingSkill = null; g.s.attackCD = p.attack;
-  g.s.mp -= skill.mp; g.skillCD[5] = 45; g.started = true; g.emit('skill', 5);
+  g.s.mp -= skill.mp; g.skillCD[5] = skill.cooldown; g.started = true; g.emit('skill', 5);
   return true;
  }
 
