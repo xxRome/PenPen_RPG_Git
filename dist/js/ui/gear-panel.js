@@ -91,13 +91,12 @@ function potential(s,o){
 const pages={item:itemDetails,scrolls,stars,potential}
 export function workshop(s,o,v,equipped=false){
   if(!o)return '<div class="bagEmpty">Select an item to inspect its stats and enhancements.</div>'
-  return '<div class="focusGear">'+img(artKey(o),58)+'<div>'+rarity(o)+' · Lv. '+compact(o.level)+' · #'+compact(o.id)+'<h3>'+itemName(o)+'</h3><small>'+category(o)+' · All PenPens</small></div></div>'+
-    '<div class="gearProgress"><span>★ '+o.stars+' / '+maxStars(o)+' stars</span><span>'+available(o)+' / '+maxPoints(o)+' scroll points</span><span>'+tierLabel(o.potential)+'</span></div><div class="gearTabs">'+Object.entries({item:'Details',scrolls:'Scrolls',stars:'Stars',potential:'Potential'}).map(([k,t])=>button('tab:'+k,t,false,v.tab===k)).join('')+'</div>'+
+  return '<div class="focusGear">'+img(artKey(o),58)+'<div>'+rarity(o)+' · Lv. '+compact(o.level)+' · #'+compact(o.id)+'<h3>'+itemName(o)+'</h3><small>'+category(o)+' · All PenPens</small></div>'+
+    '<div class="gearProgress"><span>★ '+o.stars+'/'+maxStars(o)+'</span><span>Scroll '+available(o)+'/'+maxPoints(o)+'</span><span>'+tierLabel(o.potential)+'</span></div></div><div class="gearTabs">'+Object.entries({item:'Details',scrolls:'Scrolls',stars:'Stars',potential:'Potential'}).map(([k,t])=>button('tab:'+k,t,false,v.tab===k)).join('')+'</div>'+
     (o.pending&&v.tab!=='potential'?button('tab:potential','Choose pending roll'):'')+pages[v.tab](s,o,v,equipped)
 }
 const wallet=s=>'<div class="wallet bagWallet"><span>'+img('tuna',25)+compact(s.tuna)+' Tuna</span><span>'+img('pien',25)+compact(s.pien)+' Pien</span></div>'
-// Inventory and equipment share the same inspection UI. Only the narrow
-// layout uses the list/detail switch; wide screens keep both panes visible.
+// Inventory and equipment share the same two-pane inspection UI.
 const navigation=(s,mode)=>'<div class="gearNavigation"><div class="gearTabs gearNavTabs"><button data-do="bag" aria-pressed="'+(mode==='bag')+'">Inventory</button><button data-do="gear" aria-pressed="'+(mode==='gear')+'">Equipped</button></div>'+wallet(s)+'</div>'
 const backToList=label=>'<div class="detailBack">'+button('list','‹ '+label)+'</div>'
 const manage=(s,v,mode,body)=>'<div class="gearUI manageGear" data-view="'+v.view+'">'+navigation(s,mode)+receipt(v)+body+'</div>'
@@ -166,8 +165,9 @@ export function inventoryPanel(g,map,v){
   }
   const countText=potions?count+' supply stacks':count+' / '+s.gear.length+' items'
   const activeFilter=v.filter!=='all'||v.rarityFilter!=='all'||v.ownership!=='all'||v.query
-  const list=tabs+'<div class="bagMeta"><b>'+(potions?'Supplies':'Shared inventory')+'</b><small>'+countText+'</small></div>'+
-    (!potions&&v.quickOpen?quickPanel(s,v):options+
+  const tools=potions?'<div class="bagMeta">'+countText+'</div>':
+    '<details class="bagTools"><summary>Filters &amp; sort'+(activeFilter?' •':'')+' · '+countText+'</summary>'+options+'</details>'
+  const list=tabs+(!potions&&v.quickOpen?quickPanel(s,v):tools+
       '<div class="itemGridScroll"><div class="itemGrid">'+cells+'</div>'+(!count?'<div class="bagEmpty">'+(potions?'No supplies.':activeFilter?'No matching equipment. Try resetting filters.':'No equipment in the bag.')+'</div>':'')+'</div>')
   return manage(s,v,'bag','<div class="inventoryGridLayout manageLayout bagUI"><section class="bagLeft gearBrowse" data-grid="'+escapeHTML([v.bagTab,v.filter,v.sort,v.rarityFilter,v.ownership,v.query,v.quickOpen].join(':'))+'">'+list+'</section><section class="workbench inventoryDetails" data-detail="'+v.bagTab+':'+(potions?v.supply:v.selected+':'+v.tab)+'">'+backToList(potions?'Supplies':'Inventory')+detail+'</section></div>')
 

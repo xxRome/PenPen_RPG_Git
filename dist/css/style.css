@@ -1277,3 +1277,103 @@ dialog:has(.manageGear){width:min(96vw,1080px);height:min(94dvh,780px);max-heigh
 }
 #castLabel[hidden]{display:none}
 #toast.show + #castLabel{translate:-50% calc(100% + 5px)}
+
+/* v41.10. Anchor the two supplies to the same dock as the movement pad. */
+@media (orientation:landscape) and (max-width:1090px), (orientation:landscape) and (max-height:650px), (orientation:portrait) and (max-width:740px){
+  #movement{width:max-content;justify-self:start}
+  #actions{grid-template-columns:repeat(2,var(--arrow))}
+  #actions [data-quick="1"]{grid-area:1/1}
+  #actions #jump{grid-area:1/2}
+  #actions [data-quick="0"]{grid-area:2/1}
+  #actions #attack{grid-area:2/2}
+  #dock #actions button.supply{
+    position:absolute;grid-area:auto;left:0;bottom:calc(31px + 2 * var(--arrow));
+    width:var(--arrow);height:var(--arrow)
+  }
+  #dock #actions button[data-item="1"]{left:calc(var(--arrow) + 4px)}
+}
+@media (orientation:portrait) and (max-width:740px), (max-width:479px){
+  #movement{margin-top:calc(var(--arrow) + 4px)}
+  #dock{grid-template-columns:auto 1fr}
+}
+/* Independent scroll areas retain the selected item during browsing. */
+.manageGear .manageLayout{grid-template-columns:minmax(0,44%) minmax(0,1fr);gap:6px}
+.manageGear[data-view] .inventoryDetails,.manageGear[data-view] .gearBrowse{display:block}
+.manageGear .detailBack{display:none}
+.manageGear .focusGear{gap:6px;padding:0;font-size:.78rem}
+.manageGear .focusGear img{width:40px;height:40px;flex:none}
+.manageGear .focusGear h3{font-size:.95rem;line-height:1.12;margin:1px 0}
+.manageGear .focusGear .gearProgress{display:grid;gap:2px;margin:0 0 0 auto;flex:none;max-width:38%}
+.manageGear .gearProgress span{font-size:.71rem;padding:1px 5px;background:#e4eef6;color:#294669}
+.manageGear .workbench .gearTabs{grid-template-columns:repeat(4,minmax(0,1fr));margin:5px 0;gap:3px}
+.manageGear .workbench .gearTabs button,.manageGear .itemActions button{min-height:35px;padding:4px 2px;font-size:.78rem}
+.manageGear .itemLedger{padding:5px;gap:3px 5px;font-size:.8rem}
+.manageGear .gearInfo,.manageGear .gearCompare{padding:5px;margin:5px 0}
+.manageGear .gearInfo h3,.manageGear .gearCompare h3,.manageGear .detailHeading{margin:2px 0}
+@media(orientation:portrait){
+  .manageGear .manageLayout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,40fr) minmax(0,60fr)}
+  .manageGear .gearTabs button{min-height:35px}
+}
+@media(max-width:900px),(max-height:540px){
+  .manageGear .gearBrowse,.manageGear .inventoryDetails{padding:5px;scrollbar-gutter:auto}
+  .manageGear .bagMeta{margin:2px 0}
+  .manageGear .bagTabs{margin-bottom:4px}
+  .manageGear .bagFilterActions button{min-width:0;min-height:32px;padding:2px;font-size:.72rem}
+  .manageGear .labelledOptions select{min-height:32px;margin:0}
+  .manageGear .bagWallet{width:auto;font-size:.74rem}
+  .manageGear .bagWallet img{width:16px;height:16px}
+  .manageGear .workbench .gearTabs button{font-size:clamp(10px,2.9vw,13px);min-width:0}
+}
+.manageGear .bagTools summary{cursor:pointer;font-weight:800;color:#365878;font-size:.8rem;padding:7px 3px;min-height:32px}
+.manageGear .bagTools{margin-bottom:4px}
+.manageGear .bagTools[open] summary{border-bottom:1px solid #dacdb7;margin-bottom:5px}
+@media(max-width:640px),(max-height:510px){
+  .manageGear .gearBrowse .itemGrid{grid-template-columns:repeat(auto-fill,minmax(95px,1fr))}
+  .manageGear .gearBrowse .bagSlot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:15px 2px 3px;min-height:76px;text-align:center}
+  .manageGear .gearBrowse .bagSlot img{height:26px;width:26px}
+  .manageGear .gearBrowse .bagItemName{font-size:.75rem}
+  .manageGear .gearBrowse .bagItemMeta{font-size:.68rem}
+  #sheet .manageGear .workbench h3{margin:3px 0;font-size:.88rem}
+  #sheet .manageGear .workbench p{margin:5px 0}
+}
+
+/* Shared build editor */
+#sheet:is([data-mode=stats],[data-mode=skills]) header{margin-bottom:9px}
+#sheet:is([data-mode=stats],[data-mode=skills]) .summary{padding:8px 12px;font-size:.94rem}
+#sheet:is([data-mode=stats],[data-mode=skills]) .summary b{white-space:nowrap}
+#sheet:is([data-mode=stats],[data-mode=skills]) details{margin:3px 0}
+#sheet:is([data-mode=stats],[data-mode=skills]) summary{font-weight:800;padding:6px 0;font-size:.83rem}
+#sheet:is([data-mode=stats],[data-mode=skills])>.fine{margin:7px 0;line-height:1.35}
+#sheet .statline,#sheet .skillbook>div{
+  border:1px solid #dccfb9;border-radius:12px;background:#fffdf8;padding:9px;margin:6px 0;gap:8px;
+}
+#sheet .statline .steps{display:grid;grid-template-columns:repeat(2,1fr) minmax(58px,auto) repeat(2,1fr) 1.24fr;gap:4px}
+#sheet .statline .steps span{font-size:.82rem;color:#24517a;font-weight:900}
+#sheet .statline small{font-size:.75rem}
+#sheet .steps .step{height:37px;min-width:35px;padding:0 3px;font-size:.88rem}
+#sheet .steps .step.maximum{background:#116b64;color:white;box-shadow:0 2px #064e49;min-width:42px}
+#sheet .steps button:disabled{opacity:.43}
+#sheet .skillContent{min-width:0;overflow-wrap:anywhere}
+#sheet .skillbook .skilltitle{font-size:.94rem;line-height:1.45}
+#sheet .skillbook .skillContent>small{font-weight:800;color:#385872}
+#sheet .skillbook .steps{gap:5px}
+#sheet .skillbook .locked{background:#f4efe6;opacity:1}
+#sheet .skillbook .locked .tile{filter:grayscale(.7)}
+@media(max-width:540px){
+  #sheet .statline{grid-template-columns:1fr auto;gap:5px;padding:7px}
+  #sheet .statline .steps{grid-column:1/-1;gap:3px}
+  #sheet .statline .steps .step{min-width:0;padding:0;font-size:.79rem}
+  #sheet .skillbook .skillline{grid-template-columns:40px minmax(0,1fr)}
+  #sheet .skillbook .steps{grid-column:1/-1;width:auto;justify-content:flex-end}
+  #sheet .skillbook .cast{width:76px}
+  #sheet .skillbook .motionNote{display:grid;grid-template-columns:40px minmax(0,1fr)}
+}
+@media (orientation:landscape) and (max-height:510px){
+  dialog:has(#sheet:is([data-mode=stats],[data-mode=skills])){width:min(96vw,780px);max-height:96dvh;border-radius:14px}
+  #sheet:is([data-mode=stats],[data-mode=skills]) header{padding:3px 12px;margin-bottom:6px}
+  #sheet:is([data-mode=stats],[data-mode=skills]) header h2{font-size:1.05rem}
+  #sheet:is([data-mode=stats],[data-mode=skills]) .summary{padding:5px 10px;font-size:.85rem}
+  #sheet:is([data-mode=stats],[data-mode=skills]) .summary small{display:inline;margin-left:8px}
+  #sheet:is([data-mode=stats],[data-mode=skills])>.fine{font-size:.77rem;margin:4px 0}
+  #sheet .statline{padding:4px 8px}
+}

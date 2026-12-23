@@ -38,7 +38,7 @@ export const DAMAGE_FLOOR=1
 // %/s at the Lv100/max-SP reference, on the v41 x10 % scale).
 export const ULTI_ST_SECONDS=5
 export const ST_DPM_ANCHOR=2535.93
-// Shared build economy: attribute points and skill points per level
+// Shared build economy: Ability Points (AP) and skill points per level
 // after the first (one allocation shared by all nine PenPens).
 export const AP_PER_LEVEL=5
 export const SP_PER_LEVEL=3

@@ -19,7 +19,7 @@ import {compact} from './numbers.js'
 import {xpCost,mobXP,mobHP,bossHP,bossDelay,roundHP,roundDamage} from '../progression/balance.js'
 import {ELITE_HP_MULTIPLE} from '../progression/mob-hp.js'
 import {BOSS_XP_MULTIPLE,ELITE_XP_MULTIPLE} from '../progression/xp.js'
-import {DAMAGE_FLOOR} from '../progression/damage-numbers.js'
+import {DAMAGE_FLOOR,AP_PER_LEVEL,SP_PER_LEVEL} from '../progression/damage-numbers.js'
 import {moveSkill,dash} from '../combat/motion.js'
 import {launchShot,updateShots} from '../combat/projectiles.js'
 import {title,tiers} from '../progression/classes.js'
@@ -362,7 +362,7 @@ export class Adventure {
     while(s.xp>=this.threshold){
       s.xp-=this.threshold;s.level++;this.stats=values(s);s.hp=this.maxHP;s.mp=this.maxMP
       this.ring(this.player.x,this.player.y-40,137,'#fff481')
-      this.cue('Level '+compact(s.level)+'  ·  +5 AP  +3 SP'+(tiers.includes(s.level)?' · '+title(s):s.level%10===0?'  ·  Skills updated':''))
+      this.cue('Level '+compact(s.level)+'  ·  +'+AP_PER_LEVEL+' AP  +'+SP_PER_LEVEL+' SP'+(tiers.includes(s.level)?' · '+title(s):s.level%10===0?'  ·  Skills updated':''))
       this.emit('level')
     }
   }

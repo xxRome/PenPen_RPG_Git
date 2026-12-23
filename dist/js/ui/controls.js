@@ -12,7 +12,7 @@ export const defaults={
   ...Object.fromEntries(Array.from({length:9},(_,i)=>['swap'+i,'Digit'+(i+1)]))
 }
 const labels={left:'Move left',right:'Move right',jump:'Jump',up:'Jump (alternate)',down:'Drop modifier',
-  interact:'Interact',mobility:'Class mobility',shortcut:'Extra skill shortcut',gear:'Equipment',attack:'Basic attack',bag:'Inventory',stats:'Stats',skills:'Skills',classes:'Change PenPen',guide:'Controls',map:'Route map'}
+  interact:'Interact',mobility:'Class mobility',shortcut:'Extra skill shortcut',gear:'Equipment',attack:'Basic attack',bag:'Inventory',stats:'Ability Points (AP)',skills:'Skills',classes:'Change PenPen',guide:'Controls',map:'Route map'}
 export const display=code=>({ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Control:'Ctrl',Backspace:'Bksp',CapsLock:'Caps',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backquote:'`',Minus:'-',Equal:'='}[code]||code.replace(/^(Key|Digit)/,'').replace('Numpad','N').replace('Subtract','−').replace('Multiply','×').replace('Divide','÷').replace('Decimal','.').replace('Add','+'))
 export const normalise=code=>code.replace(/^(Control|Shift)(Left|Right)$/,'$1')
 export function changeKey(map,action,code){

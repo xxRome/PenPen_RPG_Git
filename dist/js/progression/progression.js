@@ -24,7 +24,9 @@ export const typeOf=id=>magic[id]?'Magic':'Physical'
 export const sum=values=>values.reduce((a,b)=>a+b,0)
 // One AP/SP allocation, independent of the active PenPen's equipment.
 export const profile=s=>s.sharedBuild
-export const ap=s=>AP_PER_LEVEL*(s.level-1)-sum(profile(s).stats)
+// Ability Points retain the original sharedBuild.stats save key.
+export const allocatedAP=s=>profile(s).stats
+export const ap=s=>AP_PER_LEVEL*(s.level-1)-sum(allocatedAP(s))
 export const sp=s=>SP_PER_LEVEL*(s.level-1)-sum(Object.values(profile(s).learned))
 export {unlock}
 export const rank=(s,slot)=>stageAt(s.level,slot)
@@ -85,7 +87,7 @@ export function restore(s){
   s.version=saveVersion
 }
 export function values(s){
-  const n=s.level-1,[hp,mp,def,atk,eva]=profile(s).stats
+  const n=s.level-1,[hp,mp,def,atk,eva]=allocatedAP(s)
   const {flat,lines}=kitStats(s),t=tier(s.level)
   const stat=(k,base)=>Math.round((base+(flat[k]||0))*(1+(lines[k]||0)/100))
   // Clean-numbers rescale (v41.00 spec §3/§4; constants in
@@ -126,7 +128,7 @@ export function values(s){
 export function attackBreakdown(s){
   const atkD=attackDetail(s),weaponBonus=weaponPotentialBonus(atkD.weapon,atkD.pct)
   const v=values(s)
-  return {base:ATTACK_STAT.base,level:ATTACK_STAT.perLevel*(s.level-1),ap:ATTACK_STAT.perAP*profile(s).stats[3],
+  return {base:ATTACK_STAT.base,level:ATTACK_STAT.perLevel*(s.level-1),ap:ATTACK_STAT.perAP*allocatedAP(s)[3],
     charms:ATTACK_STAT.perCharm*s.power,flat:atkD.flat-atkD.weapon,total:v.attack,
     weaponFlat:atkD.weapon,weaponPct:atkD.pct,weaponBonus,weapon:v.weapon,baseDamageFlat:BASE_DAMAGE.flat,baseDamage:v.baseDamage}
 }
@@ -139,10 +141,10 @@ export function rebase(s,old,next){
 }
 export function distribute(s,i,delta){
   if(!Number.isInteger(delta)||!Number.isInteger(i)||!attributes[i])return false
-  const stats=profile(s).stats,change=clamp(delta,-stats[i],ap(s))
+  const invested=allocatedAP(s),change=clamp(delta,-invested[i],ap(s))
   if(!change)return false
   const old=values(s)
-  stats[i]+=change
+  invested[i]+=change
   rebase(s,old,values(s))
   return true
 }

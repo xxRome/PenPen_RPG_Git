@@ -19,7 +19,7 @@ import {statsPanel,skillsPanel,inventory,pathPanel} from '../ui/panels.js'
 import {defaults,readKeys,display,normalise,changeKey,bindingsPanel,readQuick,writeQuick,shortcutSlot,aliases} from '../ui/controls.js'
 import {playPreview} from '../combat/rehearsal.js'
 import {direction} from '../world/journey.js'
-import {ap,sp,profile,saveVersion,spell,unlock} from '../progression/progression.js'
+import {ap,sp,profile,allocatedAP,saveVersion,spell,unlock} from '../progression/progression.js'
 import {heroes,stages} from './data.js'
 import {items,recoveryLabel} from '../progression/supplies.js'
 import {Adventure} from './game.js'
@@ -27,7 +27,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v41.09' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v41.11' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -367,6 +367,9 @@ function closeMenu(){
 function action(id,label,primary=false){return '<button data-do="'+id+'" class="'+(primary?'primary':'')+'">'+label+'</button>'}
 function show(title,body,locked=false){
   const y=sheet.dataset.mode===menu?modal.scrollTop:0
+  const expanded=sheet.dataset.mode===menu&&['skills','stats'].includes(menu)
+    ?Array.from(sheet.querySelectorAll?.('details')??[],el=>el.open):[]
+  const filtersOpen=sheet.querySelector?.('.bagTools')?.open
   const scrolls=['.gearBrowse','.inventoryDetails'].map(selector=>{
     const el=sheet.dataset.mode===menu?sheet.querySelector?.(selector):null
     const key=el?.dataset.grid??el?.dataset.detail
@@ -378,6 +381,9 @@ function show(title,body,locked=false){
   const focusField=active?.dataset.gear?'gear':'do'
   sheet.dataset.mode=menu
   sheet.innerHTML='<header><h2 id="modalTitle">'+title+'</h2>'+(locked?'':'<button class="round" data-do="resume" aria-label="Close">'+icon('close')+'</button>')+'</header>'+body
+  if(expanded.length)sheet.querySelectorAll('details').forEach((el,i)=>el.open=!!expanded[i])
+  const filters=sheet.querySelector?.('.bagTools')
+  if(filters)filters.open=filtersOpen??(innerWidth>900&&innerHeight>540)
   if(!modal.open)modal.showModal()
   modal.scrollTop=y
   for(const selector of scrolls){
@@ -409,7 +415,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
   if(kind==='home'){
     show('Hougang Village · Family home','<p>Rest, prepare your equipment and choose an optional contract.</p><div class="menu">'+
       action('restHome','Recover HP / MP',true)+action('gear','Enhancement workshop')+action('training','Training grounds')+action('board','Adventure board')+
-      action('classes','Family')+action('stats','Stats')+action('map','Travel')+'</div>')
+      action('classes','Family')+action('stats','Ability Points')+action('map','Travel')+'</div>')
   }else if(kind==='training'){
     show('Training grounds',trainingPanel(g,training,g.trainingDummy,g.trainingResult))
   }else if(kind==='board'){
@@ -420,7 +426,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
     const nav=(id,label,art,detail)=>'<button data-do="'+id+'" class="pauseNav">'+icon(art)+'<span><strong>'+label+'</strong><small>'+detail+'</small></span></button>'
     show('Paused','<div class="pauseSummary"><div class="pauseInfo"><strong>'+g.hero.name+' · Lv. '+compact(s.level)+'</strong><span>'+g.zone.name+' · Round '+compact(s.round)+'</span></div><b class="pauseVersion">'+GAME_VERSION+'</b></div>'+
       '<div class="menu pauseResume">'+action('resume','Resume game',true)+'</div><h3 class="pauseHeading">Adventure</h3><div class="pauseGrid">'+
-      nav('classes','Family','people','Switch PenPen')+nav('skills','Skills','bolt','Learn & upgrade')+nav('stats','Stats','chart','Allocate AP')+nav('bag','Inventory','bag','Items & supplies')+nav('gear','Equipment','jacket','Equip & enhance')+nav('map','Route map','map','Explore & travel')+
+      nav('classes','Family','people','Switch PenPen')+nav('skills','Skills','bolt','Spend Skill Points (SP)')+nav('stats','Ability Points','chart','Allocate AP')+nav('bag','Inventory','bag','Items & supplies')+nav('gear','Equipment','jacket','Equip & enhance')+nav('map','Route map','map','Explore & travel')+
       (g.zone.home?nav('home','Home services','heart','Rest & train'):'')+'</div>'+ 
       '<h3 class="pauseHeading">Settings &amp; progress</h3><div class="menu pauseSecondary">'+action('guide','Controls')+action('sound','Sound: '+(sound?'On':'Off'))+(g.canReborn?action('again','Reborn'):'')+'</div>'+
       '<div class="menu pauseSave">'+action('saveGame','Save Game')+action('saveQuit','Save &amp; Quit')+'</div><div class="menu pausePortable">'+action('exportSave','Export JSON')+action('importSave','Import JSON')+'<input id="saveFileInput" type="file" accept=".json,application/json" hidden></div>'+
@@ -430,7 +436,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
   }else if(kind==='guide'){
     show('Controls',bindingsPanel(s,map,waiting,heroes,quick[s.id]))
   }else if(kind==='stats'){
-    show('Stats',statsPanel(g))
+    show('Ability Points (AP)',statsPanel(g))
   }else if(kind==='skills'){
     show('Skills · Lv. '+compact(s.level),skillsPanel(g,map))
   }else if(kind==='classes'){
@@ -639,7 +645,7 @@ sheet.onclick=e=>{
   else if(act==='equip'){g.select(chosen);closeMenu()}
   else if(act.startsWith('bind-')){waiting=act.slice(5);openMenu('guide')}
   else if(act==='defaults'){map={...defaults};quick=readQuick(null,heroes);saveKeys()}
-  else if(act==='resetAP'){profile(g.s).stats.forEach((n,i)=>g.allocate(i,-n));openMenu('stats')}
+  else if(act==='resetAP'){allocatedAP(g.s).forEach((n,i)=>g.allocate(i,-n));openMenu('stats')}
   else if(act==='resetSP'){profile(g.s).learned={};openMenu('skills')}
   else if(act.includes(':')){
     const [kind,i,n]=act.split(':')
@@ -776,7 +782,24 @@ function bind(){
   // overlays included. Text selection is already off via the global
   // user-select rule; -webkit-touch-callout:none covers iOS's callout.
   document.addEventListener('contextmenu',e=>e.preventDefault())
+  // Keep native scrolling in dialogs and the party rail, never on the playfield.
+  $('screen').addEventListener('touchmove',e=>{
+    if(e.cancelable&&!e.target.closest('#party'))e.preventDefault()
+  },{passive:false})
+  const arrows=[...$('movement').querySelectorAll('button[data-icon="left"]')]
   for(const b of buttons){
+    if(arrows.includes(b))b.onpointermove=e=>{
+      if(!pointers.has(e.pointerId)||modal.open)return
+      // Capture stays with the original button. Hit-test the live pad, including gaps.
+      const pad=$('movement').getBoundingClientRect()
+      const x=e.clientX-pad.left,y=e.clientY-pad.top
+      const outside=x < -16||y < -16||x>pad.width+16||y>pad.height+16
+      const next=outside?'':y<pad.height/2?'up':x<pad.width/3?'left':x<pad.width*2/3?'down':'right'
+      if(next===pointers.get(e.pointerId))return
+      pointers.set(e.pointerId,next)
+      if(next==='down')g.drop()
+      refresh()
+    }
     b.onpointerdown=e=>{
       if(modal.open||e.button!==0)return
       e.preventDefault();b.setPointerCapture(e.pointerId)
