@@ -27,7 +27,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v41.11' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v41.12' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -782,10 +782,37 @@ function bind(){
   // overlays included. Text selection is already off via the global
   // user-select rule; -webkit-touch-callout:none covers iOS's callout.
   document.addEventListener('contextmenu',e=>e.preventDefault())
-  // Keep native scrolling in dialogs and the party rail, never on the playfield.
-  $('screen').addEventListener('touchmove',e=>{
-    if(e.cancelable&&!e.target.closest('#party'))e.preventDefault()
-  },{passive:false})
+  // Stop page gestures even on the splash, uncovered edges and modal backdrop.
+  // Let a scrollable menu consume a drag only while it has room to move.
+  const touches=new Map()
+  document.addEventListener('touchstart',e=>{
+    for(const t of e.changedTouches)touches.set(t.identifier,t)
+  },{capture:true,passive:true})
+  const forgetTouches=e=>{
+    for(const t of e.changedTouches)touches.delete(t.identifier)
+  }
+  for(const type of ['touchend','touchcancel'])document.addEventListener(type,forgetTouches,{capture:true,passive:true})
+  document.addEventListener('touchmove',e=>{
+    if(!e.cancelable)return
+    for(const t of e.changedTouches){
+      const prev=touches.get(t.identifier)
+      touches.set(t.identifier,t)
+      const boundary=t.target.closest?.('dialog,#party')
+      if(!boundary||!prev){e.preventDefault();return}
+      const dy=prev.clientY-t.clientY,dx=prev.clientX-t.clientX
+      if(Math.abs(dx)>Math.abs(dy))continue
+      let scrollable=false
+      for(let el=t.target;el;el=el.parentElement){
+        const limit=el.scrollHeight-el.clientHeight
+        if(limit>0&&/auto|scroll/.test(getComputedStyle(el).overflowY)){
+          scrollable=dy<0?el.scrollTop>0:el.scrollTop<limit-0.5
+          break
+        }
+        if(el===boundary)break
+      }
+      if(!scrollable){e.preventDefault();return}
+    }
+  },{capture:true,passive:false})
   const arrows=[...$('movement').querySelectorAll('button[data-icon="left"]')]
   for(const b of buttons){
     if(arrows.includes(b))b.onpointermove=e=>{
