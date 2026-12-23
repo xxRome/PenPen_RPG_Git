@@ -1,3 +1,7 @@
+# PenPen RPG v42.03 — DTL West loop backgrounds: Stevens to Bukit Panjang
+
+The Downtown Line West loop is fully dressed: the remaining ten West maps — Stevens, Botanic Gardens DTL, Tan Kah Kee, Sixth Avenue, King Albert Park, Beauty World, Hume, Hillview, Cashew and Bukit Panjang — now load their finished panoramas and thumbnails instead of blank backgrounds. All 15 West fork maps are live; exactly the 17 East fork maps stay blank for their own later art pass. No map data changed beyond the background flags. Verified live in game — sampled panoramas (including both remaining Type B maps, Botanic Gardens DTL and Bukit Panjang) render with foreground occlusion intact and zero page errors. Suite 660 / 616 pass / 1 fail (pre-existing Ah Pen X cooldown pin, also failing on v42.02) / 43 skipped, bug sweep 756/0.
+
 # PenPen RPG v42.02 — DTL backgrounds batch 1: Bugis, Rochor, Little India DTL, Newton
 
 The first batch of Downtown Line background art is in: Bugis, Rochor, Little India DTL and Newton now load their finished panoramas and thumbnails instead of blank backgrounds — five of the 32 fork maps are live, the other 27 stay blank for later batches. Bugis's landmark list also updates per xxRome: Bugis+ replaces the Kwan Im Thong Hood Cho Temple entry (landmarks: Bugis Junction, Bugis Street Market, Bugis+). Verified live in game — all four panoramas render with foreground occlusion intact and zero page errors. Suite 660 / 616 pass / 1 fail (pre-existing Ah Pen X cooldown pin, also failing on v42.01) / 43 skipped, bug sweep 756/0.

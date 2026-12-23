@@ -11,6 +11,11 @@
 // v42.02: DTL batch 1 — Bugis (63), Rochor (64), Little India DTL (65) and
 // Newton (66) receive their art the same way; the other 27 fork maps stay
 // blank. Bugis's third landmark is now "Bugis+" (xxRome's call).
+// v42.03: DTL West loop completed — Stevens (67), Botanic Gardens DTL (68),
+// Tan Kah Kee (69), Sixth Avenue (70), King Albert Park (71), Beauty World
+// (72), Hume (73), Hillview (74), Cashew (75) and Bukit Panjang (76) receive
+// their art the same way; all 15 West fork maps are now live and exactly
+// the 17 East fork maps stay blank.
 // WEST ROSTER IS PLACEHOLDER: species/boss names marked "Placeholder"
 // await xxRome's roster design pass. Since v40.02 (xxRome, via the maps
 // chat) every west placeholder mob — both species, elites and the boss —
@@ -384,8 +389,7 @@ export const dtlWestAreas=Object.freeze([
     ],
     "guardian": "placeholder-cube",
     "town": false,
-    "safeHub": false,
-    "blankBackground": true
+    "safeHub": false
   },
   {
     "id": 68,
@@ -453,8 +457,7 @@ export const dtlWestAreas=Object.freeze([
     ],
     "guardian": "placeholder-cube",
     "town": false,
-    "safeHub": false,
-    "blankBackground": true
+    "safeHub": false
   },
   {
     "id": 69,
@@ -512,8 +515,7 @@ export const dtlWestAreas=Object.freeze([
     ],
     "guardian": "placeholder-cube",
     "town": false,
-    "safeHub": false,
-    "blankBackground": true
+    "safeHub": false
   },
   {
     "id": 70,
@@ -571,8 +573,7 @@ export const dtlWestAreas=Object.freeze([
     ],
     "guardian": "placeholder-cube",
     "town": false,
-    "safeHub": false,
-    "blankBackground": true
+    "safeHub": false
   },
   {
     "id": 71,
@@ -640,8 +641,7 @@ export const dtlWestAreas=Object.freeze([
     ],
     "guardian": "placeholder-cube",
     "town": false,
-    "safeHub": false,
-    "blankBackground": true
+    "safeHub": false
   },
   {
     "id": 72,
@@ -699,8 +699,7 @@ export const dtlWestAreas=Object.freeze([
     ],
     "guardian": "placeholder-cube",
     "town": false,
-    "safeHub": false,
-    "blankBackground": true
+    "safeHub": false
   },
   {
     "id": 73,
@@ -758,8 +757,7 @@ export const dtlWestAreas=Object.freeze([
     ],
     "guardian": "placeholder-cube",
     "town": false,
-    "safeHub": false,
-    "blankBackground": true
+    "safeHub": false
   },
   {
     "id": 74,
@@ -817,8 +815,7 @@ export const dtlWestAreas=Object.freeze([
     ],
     "guardian": "placeholder-cube",
     "town": false,
-    "safeHub": false,
-    "blankBackground": true
+    "safeHub": false
   },
   {
     "id": 75,
@@ -876,8 +873,7 @@ export const dtlWestAreas=Object.freeze([
     ],
     "guardian": "placeholder-cube",
     "town": false,
-    "safeHub": false,
-    "blankBackground": true
+    "safeHub": false
   },
   {
     "id": 76,
@@ -945,8 +941,7 @@ export const dtlWestAreas=Object.freeze([
     ],
     "guardian": "placeholder-cube",
     "town": false,
-    "safeHub": false,
-    "blankBackground": true
+    "safeHub": false
   }
 ])
 export const dtlEastAreas=Object.freeze([
