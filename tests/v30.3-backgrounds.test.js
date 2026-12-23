@@ -55,7 +55,11 @@ test('every CCL highest platform and conservative jump/mobility headroom is cove
   // v42.09: batch C2 joins the unified set — Kent Ridge (27) and
   // one-north (26) at Type B, Pasir Panjang (36) and Haw Par Villa
   // (28) at Type A, same locked heights and the same sampling/tolerance.
-  const unified=new Set([21,23,24,25,33,35,34,29,38,39,37,20,19,40,17,41,36,28,27,26])
+  // v42.10: batch C6 (final CCL batch) joins the unified set —
+  // Promenade CCL (16), Dhoby Ghaut CCL (42), Marina Bay (31) and
+  // Bayfront (32) at Type B, Esplanade (15) and Bras Basah (14) at
+  // Type A, same locked heights and the same sampling/tolerance.
+  const unified=new Set([21,23,24,25,33,35,34,29,38,39,37,20,19,40,17,41,36,28,27,26,16,15,14,42,31,32])
   for(const id of circle){const z=stages[id],highest=Math.min(...layout(id).platforms.map(p=>p.y))
     for(const [w,h] of [[1348,758],[605,900],[1830,900]]){
       // Use 600 world units above the highest platform (conservative compared

@@ -1238,7 +1238,7 @@ export const circleAreas=Object.freeze([
     "sector": 4,
     "bg": "promenade",
     "length": 4000,
-    "mapSize": "C",
+    "mapSize": "B",
     "theme": "plaza",
     "quota": 24,
     "hp": 525000,
@@ -1275,6 +1275,16 @@ export const circleAreas=Object.freeze([
       [
         25,
         75
+      ],
+      [
+        19,
+        47,
+        53,
+        81
+      ],
+      [
+        29,
+        71
       ]
     ],
     "styles": [
@@ -1327,6 +1337,12 @@ export const circleAreas=Object.freeze([
         45,
         55,
         91
+      ],
+      [
+        19,
+        47,
+        53,
+        81
       ]
     ],
     "styles": [
@@ -1348,7 +1364,7 @@ export const circleAreas=Object.freeze([
     "sector": 4,
     "bg": "bras",
     "length": 3200,
-    "mapSize": "B",
+    "mapSize": "A",
     "theme": "heritage",
     "quota": 24,
     "hp": 625000,
@@ -1379,6 +1395,12 @@ export const circleAreas=Object.freeze([
         47,
         57,
         92
+      ],
+      [
+        19,
+        47,
+        53,
+        81
       ]
     ],
     "styles": [
@@ -1400,7 +1422,7 @@ export const circleAreas=Object.freeze([
     "sector": 5,
     "bg": "dhoby-cc",
     "length": 4000,
-    "mapSize": "C",
+    "mapSize": "B",
     "theme": "plaza",
     "quota": 24,
     "hp": 685000,
@@ -1437,6 +1459,16 @@ export const circleAreas=Object.freeze([
       [
         25,
         75
+      ],
+      [
+        19,
+        47,
+        53,
+        81
+      ],
+      [
+        29,
+        71
       ]
     ],
     "styles": [
@@ -1458,7 +1490,7 @@ export const circleAreas=Object.freeze([
     "sector": 5,
     "bg": "marina",
     "length": 4000,
-    "mapSize": "C",
+    "mapSize": "B",
     "theme": "harbour",
     "quota": 24,
     "hp": 900000,
@@ -1495,6 +1527,16 @@ export const circleAreas=Object.freeze([
       [
         25,
         75
+      ],
+      [
+        17,
+        46,
+        54,
+        83
+      ],
+      [
+        27,
+        73
       ]
     ],
     "styles": [
@@ -1516,7 +1558,7 @@ export const circleAreas=Object.freeze([
     "sector": 5,
     "bg": "bayfront",
     "length": 4000,
-    "mapSize": "C",
+    "mapSize": "B",
     "theme": "park",
     "quota": 0,
     "hp": 0,
@@ -1548,6 +1590,16 @@ export const circleAreas=Object.freeze([
       [
         26,
         74
+      ],
+      [
+        21,
+        47,
+        53,
+        79
+      ],
+      [
+        30,
+        70
       ]
     ],
     "styles": [

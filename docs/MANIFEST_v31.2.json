@@ -1564,8 +1564,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/bayfront-panorama.webp",
-      "bytes": 402602,
-      "sha256": "67df0d87c32f46832e423b7a329fef17f466ea30b93be906056c05ec445d1de0"
+      "bytes": 1060798,
+      "sha256": "f098030a58bcdfd7e433bd02d36175e72ed422df053a351ef44e2728f6cc4138"
     },
     {
       "path": "dist/assets/maps/panoramas/bedok-north-panorama.webp",
@@ -1604,8 +1604,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/bras-panorama.webp",
-      "bytes": 414712,
-      "sha256": "5d79b8ffed283e418283c3ff1534b4a73dff18209d46de2c8fe04de8f460a718"
+      "bytes": 1012984,
+      "sha256": "2f0736137a911aad2bd311a2b7ff8039c02342fcf97242bf0e2ac8091d5dd32f"
     },
     {
       "path": "dist/assets/maps/panoramas/buangkok-panorama.webp",
@@ -1644,8 +1644,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/dhoby-cc-panorama.webp",
-      "bytes": 524318,
-      "sha256": "a9b556cf56d75c13e40a09c2c1b050db610f5bbf8ab0ca18bbd1de8110ce3c4b"
+      "bytes": 969542,
+      "sha256": "3bc9ace1b25a0a5471a6bcbd6e0a2a4ab3cc65a5313d3cc8a0044f9e80dc43b2"
     },
     {
       "path": "dist/assets/maps/panoramas/dhoby-panorama.webp",
@@ -1659,8 +1659,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/esplanade-panorama.webp",
-      "bytes": 491726,
-      "sha256": "690b642c86e54356b619fc52bd9428fb9e88405200f6bceb1abd50428e5550f5"
+      "bytes": 878336,
+      "sha256": "ce4cb68e98be1388f257b976114fe4a253afdbdd03b6c7c856eec72d044aa2c3"
     },
     {
       "path": "dist/assets/maps/panoramas/expo-panorama.webp",
@@ -1749,8 +1749,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/marina-panorama.webp",
-      "bytes": 531522,
-      "sha256": "6e6a09234d253229b4d54acf6044b4b5cb93f6f3b0fb61d307ba48882a15a178"
+      "bytes": 1083156,
+      "sha256": "655b1e246d33bfdd7d0f3771f6cf47fa38998b25c818f79f9c60596715bcc5ea"
     },
     {
       "path": "dist/assets/maps/panoramas/mattar-panorama.webp",
@@ -1789,8 +1789,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/promenade-panorama.webp",
-      "bytes": 807280,
-      "sha256": "8ea77516e4b45df3d318901f3c681b7b062cc4390fa42972aec5389b542244bf"
+      "bytes": 986700,
+      "sha256": "972f13ed7ff351c6e3769d092dca28ce73cd08717c18d10f9c789225632ad5e9"
     },
     {
       "path": "dist/assets/maps/panoramas/punggol-panorama.webp",
@@ -1864,8 +1864,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/bayfront.webp",
-      "bytes": 13822,
-      "sha256": "4f113fb097d36e4a20d9ef035b98ef3f7713bcd80907a59e970a9b127a7b8693"
+      "bytes": 28412,
+      "sha256": "010eba228f29c5bd73880e81687e2d302f423e1818d023e2179284f0ff3a6226"
     },
     {
       "path": "dist/assets/maps/thumbnails/bedok-north.webp",
@@ -1904,8 +1904,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/bras.webp",
-      "bytes": 19130,
-      "sha256": "49eced0cc8ec6745d2580f8dc23d8133b0aabd17b24daaee9e27722cae442377"
+      "bytes": 32040,
+      "sha256": "1c6ab42fe78dd208d155cc259c2a06190bdaeeea762e02e6af15ac3473ec744d"
     },
     {
       "path": "dist/assets/maps/thumbnails/buangkok.webp",
@@ -1944,8 +1944,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/dhoby-cc.webp",
-      "bytes": 18866,
-      "sha256": "ce3aa511d058fd11d0489003eb7c1de86560937112176cceed2d3308d2b8a2af"
+      "bytes": 30838,
+      "sha256": "c436cf41e214f1dc49af6324483d0ab704372723414d583a851d723ac6530397"
     },
     {
       "path": "dist/assets/maps/thumbnails/dhoby.webp",
@@ -1959,8 +1959,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/esplanade.webp",
-      "bytes": 19694,
-      "sha256": "ad9c83f177e48db1b8be4347a7aeaa81c2b8673e9bc5c83dc84ccc73c2eeee5f"
+      "bytes": 30326,
+      "sha256": "ecd6cf74e2e963983b55b41954b39ed6e2c2bb7db0bfdf721972402836c1fafa"
     },
     {
       "path": "dist/assets/maps/thumbnails/expo.webp",
@@ -2044,8 +2044,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/marina.webp",
-      "bytes": 17750,
-      "sha256": "1df5bd74862d75dea8c8f449b966c85e3745bde0fb0c777e4b09098885e27574"
+      "bytes": 29198,
+      "sha256": "b7aed8e60e22a518688d1cfd1f8a2a825c652caf477f709cda08480b6fd5a8f0"
     },
     {
       "path": "dist/assets/maps/thumbnails/mattar.webp",
@@ -2084,8 +2084,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/promenade.webp",
-      "bytes": 27910,
-      "sha256": "7ffe82a781b51a188af33d1f358efff8cb48bf7d3179486c77cd2bb097f779fd"
+      "bytes": 30626,
+      "sha256": "a2f254a6f4e1af31b37e81e52f4230db2fac1b452fb31772c0ffa152788f950e"
     },
     {
       "path": "dist/assets/maps/thumbnails/punggol.webp",

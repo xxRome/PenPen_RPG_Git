@@ -24,7 +24,7 @@ export function snapshot(s,id=s.stage,legacy=false){
     bossHP:hasBoss&&Number.isFinite(bossHP)&&bossHP>0&&!remaining?bossHP:null,lessonDone:lessonDone===true}
 }
 export function newJourney(){
-  return {...blankStop(),version:3,campaignVersion:1,dtlForkVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,cclUnifyVersion:5,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
+  return {...blankStop(),version:3,campaignVersion:1,dtlForkVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,cclUnifyVersion:6,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
 }
 // v1 supplies and station indices are first converted by supplies.migrate.
 // A v2 reach index is historical evidence only, never a v3 travel permission.
@@ -209,14 +209,22 @@ export function restoreJourney(s){
   // landing), and earlier waves never scale again. one-north carries no
   // cclRevampBatch marker, so its batch-marker condition is waived like
   // Labrador's.
-  if(s.cclUnifyVersion!==5){
+  // v42.10: batch C6 (Promenade CCL, Esplanade, Bras Basah, Dhoby
+  // Ghaut CCL, Marina Bay, Bayfront) unifies as wave 6 — the final CCL
+  // batch. The marker advances to 6 under the same rule: Bras Basah
+  // rescales once from its legacy 3200 length, the other five keep
+  // length 4000 (identity rescale, street-level landing), and earlier
+  // waves never scale again. All six are ex-sector records with no
+  // cclRevampBatch marker, so their batch-marker condition is waived
+  // like Labrador's.
+  if(s.cclUnifyVersion!==6){
     const batchMarker=current.cclRevampBatch?`cclRevampBatch${current.cclRevampBatch}Version`:null
     const wave=current.unifyWave??(current.preUnifyLength?1:0)
     if(current.preUnifyLength&&wave>(s.cclUnifyVersion||0)&&(!batchMarker||s[batchMarker]===1)){
       s.x=Math.max(36,Math.min(current.length-52,Math.round(s.x*current.length/current.preUnifyLength)))
       s.y=0
     }
-    s.cclUnifyVersion=5
+    s.cclUnifyVersion=6
   }
   // Sector 1 exact-size conversions are independent of the historical pilots.
   if(s.cclRevampBatch1Version!==1){

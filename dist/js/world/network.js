@@ -50,6 +50,17 @@ export const mapSizes=Object.freeze(Object.fromEntries(Object.entries({
 // (now the unified A), Kent Ridge and one-north move 'C' -> 'B'; all
 // four keep length 4000. one-north has no cclRevampBatch marker, so its
 // batch-marker condition is waived like Labrador's.
+// v42.10: batch C6 (final CCL batch) unifies as wave 6; the marker
+// advances to 6 under the same rule. Promenade CCL, Dhoby Ghaut CCL,
+// Marina Bay and Bayfront move 'C' -> 'B', Bras Basah moves 'B' -> 'A'
+// and Esplanade keeps its 'A' letter (now the unified A); Bras Basah
+// widens from its legacy 3200 length, the other five keep length 4000.
+// All six were sector records, not pilots — they gain minimal pilot
+// entries (size/unified fields only, no coins/elite/batch data) so
+// they resolve through dtlMapSizes and join the unify migration;
+// their record mapSize letters in circle.js move to the new types to
+// match, and their batch-marker condition is waived like Labrador's.
+// Bayfront stays the mob-free hub — only its art and size change.
 export const dtlMapSizes=Object.freeze({A:Object.freeze({length:4000,height:1500,levels:4}),B:Object.freeze({length:4000,height:1800,levels:6})})
 const pilotMaps=Object.freeze({
   bishan:{size:'A',unified:true,preUnifyLength:4000,coins:53,eliteSlots:[56,69],cclRevampBatch:3},
@@ -61,6 +72,12 @@ const pilotMaps=Object.freeze({
   mountbatten:{size:'A',unified:true,preUnifyLength:3200,unifyWave:4},
   stadium:{size:'B',unified:true,preUnifyLength:4000,unifyWave:4},
   nicoll:{size:'B',unified:true,preUnifyLength:4000,unifyWave:4},
+  promenade:{size:'B',unified:true,preUnifyLength:4000,unifyWave:6},
+  esplanade:{size:'A',unified:true,preUnifyLength:4000,unifyWave:6},
+  bras:{size:'A',unified:true,preUnifyLength:3200,unifyWave:6},
+  'dhoby-cc':{size:'B',unified:true,preUnifyLength:4000,unifyWave:6},
+  marina:{size:'B',unified:true,preUnifyLength:4000,unifyWave:6},
+  bayfront:{size:'B',unified:true,preUnifyLength:4000,unifyWave:6},
   hawpar:{size:'A',unified:true,preUnifyLength:4000,unifyWave:5,coins:67,eliteSlots:[60],cclRevampBatch:2},
   kent:{size:'B',unified:true,preUnifyLength:4000,unifyWave:5,coins:70,eliteSlots:[57,64],cclRevampBatch:2},
   buona:{size:'B',unified:true,preUnifyLength:4000,coins:52,eliteSlots:[49,60],cclRevampBatch:2},
