@@ -40,6 +40,11 @@ test('v41.00 clean-numbers: module Base/Rate are the spec §5 whole-number table
   // v41.04 (audit Item 1): slot-5 (D) rows recalibrated to the literal
   // delivered reading — cast total = 5.0 x delivered ST DPS at the
   // Lv100/max-SP reference; Z/X/V/B rows are the v41.00 table unchanged.
+  // v41.07 (xxRome): Pinkypen's D row only — her cast is quantised by
+  // street-object connections and the v41.04 sample was too small; pooled
+  // sampling (460 casts) put her mean ratio at ~5.50 at the 2,619 anchor,
+  // so the anchor is cut to 2,346 (960/14) to centre the multi-run MEAN
+  // delivered cast on 5.0 x V DPS (verified: n=300 pooled mean 4.89).
   const TABLE={0:{6:[114,1],0:[574,9],1:[444,7],2:[1038,16],5:[4043,61]},
     1:{6:[285,4],0:[657,11],1:[1043,17],2:[1798,28],5:[4263,65]},
     2:{6:[38,1],0:[111,2],1:[108,1],2:[511,8],5:[2523,38]},
@@ -48,7 +53,7 @@ test('v41.00 clean-numbers: module Base/Rate are the spec §5 whole-number table
     5:{6:[291,4],0:[250,3],1:[540,8],2:[957,14],5:[2837,43]},
     6:{6:[867,14],0:[729,12],1:[1472,23],2:[4299,65],5:[4684,71]},
     7:{6:[303,4],0:[209,3],1:[579,9],2:[1452,21],5:[1059,16]},
-    8:{6:[208,2],0:[64,2],1:[239,3],2:[855,13],5:[1035,16]}}
+    8:{6:[208,2],0:[64,2],1:[239,3],2:[855,13],5:[960,14]}}
   for(let id=0;id<9;id++)for(const slot of [6,0,1,2,5]){
     const m=skillModule(id,slot),[base,rate]=TABLE[id][slot]
     assert.equal(m.base,base,`id${id} slot${slot} base`); assert.equal(m.rate,rate,`id${id} slot${slot} rate`)

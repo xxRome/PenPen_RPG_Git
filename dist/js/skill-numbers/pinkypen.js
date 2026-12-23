@@ -15,6 +15,12 @@
 // v41.04 (audit Item 1): D %s recalibrated to the LITERAL reading —
 // delivered cast total = 5.0 x delivered ST (V) DPS at the Lv100/max-SP
 // reference; Base ~40% of the new anchor (anchor = Base + 99 x Rate).
+// v41.07 (xxRome): Pinkypen's D cast is quantised by street-object
+// connections, so the v41.04 small-sample mean (5.02) was an artifact —
+// pooled sampling (460 casts) puts her true mean ratio at ~5.50 at the
+// 2,619 anchor. D anchor cut to 2,346 (Base 960 / Rate 14, Base ~41% of
+// anchor) so the multi-run MEAN delivered cast centres on 5.0 x V DPS.
+// Numbers only — connections/quanta/lines/targets/cooldown unchanged.
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -794,8 +800,8 @@ export const SKILLS={
   "name": "Cityfall Checkmate",
   "type": "AOE",
   "unlock": 60,
-  "base": 1035,
-  "rate": 16,
+  "base": 960,
+  "rate": 14,
   "mp": 32,
   "stages": [
    {
