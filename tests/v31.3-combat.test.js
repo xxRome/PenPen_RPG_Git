@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {Adventure} from '../dist/js/core/game.js'
-import {stages,route,campaign,activeMapIds,last,lock,canRide,firstClear,stop} from '../dist/js/world/network.js'
+import {stages,route,campaign,activeMapIds,last,lock,canRide,firstClear,stop,neighbor,bayfront,fullCampaignEndLevel} from '../dist/js/world/network.js'
 import {layout,dice} from '../dist/js/core/data.js'
 import {blankStop} from '../dist/js/world/journey.js'
-import {xpCost,xpGap,legacyXpCost,mobHP,bossHP,roundHP,roundDamage,pacing,preparationXP} from '../dist/js/progression/balance.js'
+import {xpCost,xpGap,mobXP,legacyXpCost,mobHP,bossHP,roundHP,roundDamage,pacing} from '../dist/js/progression/balance.js'
 import {nativeSpell,spell,skillTable,spBonus,recoveryInterval,values,ap,sp} from '../dist/js/progression/progression.js'
 const fresh=()=>new Adventure(null,()=>{},dice(71))
 const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url)))
@@ -37,35 +37,50 @@ function patrolKill(g){
 }
 test('55 unaffected v31.2 layouts and all artwork unchanged',()=>{
  const old=read('docs/MAP_LAYOUT_HASHES_v31.2.json')
- assert.equal(activeMapIds.length,59)
+ assert.equal(activeMapIds.length,72) // v40.00: 59 - 2 removed + 15 DTL West
+ // v40.00 changed maps (skipped here, pinned by v40.0-dtl-forks instead):
+ // 31/42 (CCL chain re-link), 32 (Bayfront hub), 45-61 (DTL East re-level),
+ // 62-76 (new DTL West, no v31.2 baseline exists).
+ const changedV40=new Set([31,32,42,...Array.from({length:32},(_,i)=>45+i)])
  for(const id of activeMapIds){
+  if(changedV40.has(id))continue
   if([9,3,2,8].includes(id))continue // v33.1 authorized spawn-only change, covered by v33.1 test
   if(id===0)continue // v38.03 authorized Hougang Village panorama: length 4005→4000 + backgroundHeight 2250
   // PenPen Armoury rename authorized 2026-12-21: layout hashes for the 18 town maps updated in docs/MAP_LAYOUT_HASHES_v31.2.json
   // v38.14 authorized 2026-12-22: layout hashes for the 39 combat maps (safe platforms added) and the 4 towns whose inactive transfer gates were removed, updated in docs/MAP_LAYOUT_HASHES_v31.2.json
   // v38.15 authorized 2026-12-22: layout hashes for the 39 combat maps (dynamic rows, spawns rematched to platforms) updated in docs/MAP_LAYOUT_HASHES_v31.2.json
+  // Mob-spawns pass authorized 2026-12-23: layout hashes regenerated in docs/MAP_LAYOUT_HASHES_v31.2.json — mob counts moved to dist/js/world/mob-spawns.js (tuned per map); only spawns inside the layouts changed, terrain verified unchanged via the v33.1 density baseline
   const z=stages[id]
   const data={id,level:z.level,bg:z.bg,length:z.length,exits:z.exits,nodes:z.nodes,map:layout(id)}
   assert.equal(createHash('sha256').update(JSON.stringify(data)).digest('hex'),old[id],z.name)
  }
  const manifest=read('docs/MANIFEST_v31.2.json')
  const files=Array.isArray(manifest)?manifest:manifest.files
- for(const f of files.filter(x=>x.path.startsWith('dist/assets/')||x.path==='Play PenPen RPG.bat')){if(/^dist\/assets\/icons\/abilities\/[01567]-[0-7]\.webp$/.test(f.path))continue;if(f.path==='dist/assets/maps/panoramas/hougang-panorama.webp')continue; /* v38.03 authorized Hougang Village panorama */ if(f.path==='dist/assets/maps/splash/hougang.webp')continue; /* 2026-12-21 authorized Hougang splash refresh from the v11 panorama */ const actual=f.path.endsWith('.bat')?createHash('sha256').update(readFileSync(f.path,'utf8').replace(/\r?\n/g,'\r\n')).digest('hex'):hash(f.path);assert.equal(actual,f.sha256,f.path)}
+ // v40.00 deleted assets (scrapped v31 DTL + removed-map art): the v31
+ // DTL enemy skins and placeholder panoramas/thumbnails, the sector-5
+ // skins of City Hall/Raffles Place/Downtown/Bayfront, legacy telok keys,
+ // and the City Hall/Raffles Place panoramas and thumbnails.
+ const deletedV40=p=>/-dtl-\d\.webp$|-dtl-boss\.webp$/.test(p)||(/-sector5-/.test(p)&&/(cityhall|raffles|bayfront|downtown)/.test(p))||/enemies\/telok[125]\.webp$/.test(p)||/maps\/(panoramas|thumbnails)\/(telok-ayer|chinatown-dtl|fort-canning|bencoolen|jalan-besar|bendemeer|geylang-bahru|mattar|macpherson-dtl|ubi|kaki-bukit|bedok-north|bedok-reservoir|tampines|upper-changi|expo|downtown|cityhall|raffles)(-panorama)?\.webp$/.test(p)
+ for(const f of files.filter(x=>x.path.startsWith('dist/assets/')||x.path==='Play PenPen RPG.bat')){if(deletedV40(f.path))continue;if(/^dist\/assets\/icons\/abilities\/[01567]-[0-7]\.webp$/.test(f.path))continue;if(f.path==='dist/assets/maps/panoramas/hougang-panorama.webp')continue; /* v38.03 authorized Hougang Village panorama */ if(f.path==='dist/assets/maps/splash/hougang.webp')continue; /* 2026-12-21 authorized Hougang splash refresh from the v11 panorama */ const actual=f.path.endsWith('.bat')?createHash('sha256').update(readFileSync(f.path,'utf8').replace(/\r?\n/g,'\r\n')).digest('hex'):hash(f.path);assert.equal(actual,f.sha256,f.path)}
 })
-test('exponential XP, increasing grinding time, calibrated map budget and round scaling',()=>{
- assert.equal(xpCost(1),100);assert.equal(xpCost(2),105)
- assert.equal(xpGap(150,152),588829)
+test('quadratic XP curve, direct level-based mob XP and round scaling',()=>{
+ // XP system (xxRome, 2026-12-23): xpCost = coeff(L) x L^2 + 100 (coeff 160
+ // to Lv50, +2/level past it); mob XP = 2L^2 + 10 direct from mob level.
+ // Replaces the 1.05^L curve, the mapRewards budget identity and the
+ // preparationXP bridge pinned here before.
+ assert.equal(xpCost(1),260);assert.equal(xpCost(2),740)
+ assert.equal(xpCost(50),400100);assert.equal(xpCost(100),2600100);assert.equal(xpCost(150),8100100)
+ assert.equal(xpGap(150,152),16354162)
+ assert.equal(mobXP(1),12);assert.equal(mobXP(50),5010);assert.equal(mobXP(150),45010)
+ for(let l=2;l<=200;l++)assert.ok(mobXP(l)>mobXP(l-1)) // monotone: the old 9 -> 7 dip is gone
  assert.equal(pacing(1).minutes,2);assert.equal(pacing(49).minutes,2);assert.equal(pacing(50).minutes,2.5);assert.equal(pacing(150).minutes,7)
  for(const id of [...route,...campaign]){
-  const z=stages[id],p=z.grindPlan;if(!p)continue
-  assert.ok(z.mobHealth>0&&z.mobXP>0)
-  assert.ok(p.xp*(p.kills+(z.boss?8:0))+p.firstBonus>=p.budget)
-  assert.ok(p.firstBonus<=p.budget*.05)
+  const z=stages[id];if(!z.mobs.length)continue
   assert.equal(z.mobHealth,mobHP(z.level))
   if(z.boss)assert.equal(z.bossHealth,bossHP(z.level))
+  assert.equal(z.mobXP,mobXP(z.level));assert.equal(z.clearXP,0);assert.equal(z.grindPlan,undefined)
  }
  assert.equal(roundHP(2),1.8);assert.equal(roundDamage(2),1.3)
- assert.ok(preparationXP>0)
 })
 test('all nine Lv150 class skill budgets, line caps, target caps, SP and recovery',()=>{
  const g=at(9,150)
@@ -101,7 +116,9 @@ test('v31.2 XP fraction, partial boss HP and old quota migrate once; gear and le
  s.bossHP=Math.round(stages[33].legacyBossHealth*.5)
  const oldGear=structuredClone(s.gear)
  const restored=new Adventure(s,()=>{},dice(71))
- assert.equal(restored.s.level,50);assert.equal(restored.s.balanceVersion,4)
+ // balanceVersion 5 = the 2026-12-23 XP curve migration (was 4); the XP
+ // fraction still carries through the legacy -> prior -> current chain.
+ assert.equal(restored.s.level,50);assert.equal(restored.s.balanceVersion,5)
  assert.ok(Math.abs(restored.s.xp/xpCost(50)-.5)<.002)
  assert.equal(restored.s.killCount,3)
  assert.ok(Math.abs(restored.s.bossHP/stages[33].bossHealth-.5)<.001)
@@ -109,7 +126,7 @@ test('v31.2 XP fraction, partial boss HP and old quota migrate once; gear and le
  const copy=new Adventure(structuredClone(restored.s),()=>{},dice(71))
  assert.equal(copy.s.xp,restored.s.xp);assert.equal(copy.s.bossHP,restored.s.bossHP)
 })
-test('repeated spawn kills count, actual respawn occurs, and boss rewards do not repeat first-clear bonus',()=>{
+test('repeated spawn kills count, actual respawn occurs, and boss XP is a flat x10 with no first-clear bonus',()=>{
  const g=at(33,50)
  let m=g.enemies.find(m=>!m.elite);const id=m.id
  const start=g.s.xp
@@ -119,40 +136,51 @@ test('repeated spawn kills count, actual respawn occurs, and boss rewards do not
  m=g.enemies.find(m=>m.id===id&&m.hp>0);assert.ok(m)
  kill(g,m);assert.equal(g.s.killCount,2);assert.equal(g.s.cleared.length,1)
  const elite=g.enemies.find(m=>m.elite&&m.hp>0)
- let paid=0;g.xp=x=>paid+=x;kill(g,elite);assert.equal(paid,Math.round(g.zone.mobXP*2.4))
+ // XP multipliers (xxRome, 2026-12-23): elite x2.5 (was 2.4), boss x10
+ // (was x8 plus a first-clear clearXP bonus, now deleted — first and repeat
+ // boss kills pay identically).
+ let paid=0;g.xp=x=>paid+=x;kill(g,elite);assert.equal(paid,Math.round(g.zone.mobXP*2.5))
  while(!g.goal)patrolKill(g)
  let b=g.enemies.find(m=>m.boss&&m.hp>0);assert.ok(b)
- paid=0;kill(g,b);assert.equal(paid,g.zone.mobXP*8+g.zone.clearXP);assert.equal(g.s.bossRespawn,480)
+ paid=0;kill(g,b);assert.equal(paid,g.zone.mobXP*10);assert.equal(g.s.bossRespawn,120) // boss cooldown flat 120s (xxRome, 2026-12-23; was 480)
  g.s.bossRespawn=0;g.addBoss();b=g.enemies.find(m=>m.boss&&m.hp>0);assert.ok(b)
- paid=0;kill(g,b);assert.equal(paid,g.zone.mobXP*8)
+ paid=0;kill(g,b);assert.equal(paid,g.zone.mobXP*10)
  const round=at(33,50,{round:2})
  assert.equal(round.enemies.find(m=>!m.elite).max,Math.round(round.zone.mobHealth*1.8))
 })
 test('full campaign with repeatable defeats, safe stamps, level gates, and Reborn',()=>{
+ // v40.00: the walk now follows route -> CCL -> DTL West -> DTL East.
+ // Bayfront is a combat-free hub crossed via its portals (steps 2/3), and
+ // Downtown is reached by riding back to Bayfront from Bukit Panjang and
+ // taking the east portal — there is no direct west->east exit.
  let g=fresh();let kills=0
  const all=[...route,...campaign]
  for(let i=0;i<all.length;i++){
   assert.equal(g.s.stage,all[i])
-  const z=g.zone,next=stages[all[i+1]],end=next?.level??152
+  const z=g.zone,next=stages[all[i+1]],end=next?.level??fullCampaignEndLevel
   // Perform tutorials via their recorded action. Maps without combat
   // level through the gate helper; completion is re-checked on the spot.
   if(z.lesson)g.s.lessonDone=true
   if(!z.mobs.length&&!z.boss){g.ensureLevel(end);g.completeNEL()}
   if(z.boss){
-   while(!g.goal){patrolKill(g);assert.ok(++kills<100000)}
+   while(!g.goal){patrolKill(g);assert.ok(++kills<200000)}
    g.addBoss()
    const boss=g.enemies.find(m=>m.boss&&m.hp>0);assert.ok(boss,z.name)
    kill(g,boss);assert.ok(firstClear(g.s))
   }
-  while(g.s.level<end){assert.ok(z.mobs.length,z.name);patrolKill(g);assert.ok(++kills<100000)}
+  while(g.s.level<end){assert.ok(z.mobs.length,z.name);patrolKill(g);assert.ok(++kills<200000)}
   assert.ok(g.s.level>=end)
   if(next){
-   const step=g.s.stage===last?2:1
-   assert.equal(lock(g.s,step),'',z.name)
-   assert.ok(go(g,step),z.name)
+   if(all[i+1]===45&&g.s.stage!==bayfront){
+    // West terminus -> ride back to the Bayfront hub, then east portal.
+    assert.ok(g.planRide(bayfront));assert.ok(go(g,-1));assert.equal(g.s.stage,bayfront)
+   }
+   const e=g.zone.exits.find(x=>neighbor(g.s.stage,x.step)===all[i+1]);assert.ok(e,z.name+' -> '+next.name)
+   assert.equal(lock(g.s,e.step),'',z.name)
+   assert.ok(go(g,e.step),z.name)
   }
  }
- assert.equal(g.visited,59);assert.equal(g.s.stage,61);assert.ok(g.s.level>=152);assert.ok(g.canReborn)
- assert.equal(campaign.filter(id=>stages[id].boss).length,44)
+ assert.equal(g.visited,72);assert.equal(g.s.stage,61);assert.ok(g.s.level>=194);assert.ok(g.canReborn)
+ assert.equal(campaign.filter(id=>stages[id].boss).length,56)
  const l=g.s.level;assert.ok(g.replay());assert.equal(g.s.round,2);assert.equal(g.s.level,l);assert.equal(g.visited,1);assert.ok(!g.canReborn)
 })

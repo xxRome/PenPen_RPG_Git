@@ -152,6 +152,28 @@ function outfitter(c,a,clothing,id){
   tile(c,-115,-30,230,28,frame,3)
   text(c,clothing?'Tops · Bottoms · Hats':'Universal weapons',-10,17)
 }
+// Bayfront's Marina Bay Sands rest building (v40.00): a unique code-drawn
+// foreground asset at storefront scale — the iconic three towers carrying
+// the skypark boat — so the hub's rest service reads as its own landmark
+// (Bayfront's Family Home equivalent), not a generic storefront.
+function mbs(c){
+  // Three tapering towers.
+  for(const x of [-96,-16,64]){
+    tile(c,x,-168,64,168,'#8fa8b8',4,'#54687a')
+    tile(c,x+7,-161,50,154,'#c8dde8',2)
+    for(let j=0;j<6;j++)tile(c,x+12,-148+j*24,40,7,'#7d99ab',1)
+  }
+  // Skypark: the boat deck spanning all three towers, prow to the right.
+  tile(c,-128,-196,264,26,'#b08954',8,'#6e5636')
+  tile(c,-128,-196,264,8,'#d8b57e',8)
+  tile(c,118,-186,34,16,'#b08954',3,'#6e5636')
+  tile(c,-112,-186,232,5,'#8fd0c2',2)
+  // Sign board + rest label, matching the other storefronts' furniture.
+  tile(c,-130,-232,260,32,'#7a4b2a',7,'#fff2b3')
+  text(c,'MARINA BAY SANDS',-209,20,'#fffae7')
+  tile(c,-53,-32,106,27,'#7a4b2a',6)
+  text(c,'Rest',-12,17,'#fffbce')
+}
 export function portals(view,g){
   const {c,art:a,x,w}=view
   for(const e of g.zone.exits){
@@ -178,6 +200,7 @@ export function portals(view,g){
     if(node.shop==='hp'||node.shop==='mp')hawker(c,a,node.shop==='mp')
     else if(node.shop)outfitter(c,a,node.shop==='clothing',g.s.id)
     else if(node.service){
+      if(node.mbs){mbs(c);c.restore();continue}
       const artKey={rest:node.name==='Tampines Rest Area'?'shop-rest':'shop-home',gear:'shop-enhance',training:'shop-training',board:'shop-board'}[node.service]
       if(shopfront(c,a[artKey])){c.restore();continue}
       const colors={rest:'#b66c39',gear:'#336c93',training:'#70618e',board:'#47775c'}

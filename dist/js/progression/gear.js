@@ -54,7 +54,11 @@ export const findGear=(s,id)=>s.gear.find(o=>o.id===id)
 export function baseStats(o){
   const l=o.level,scale=budgets[o.quality]*(1+.055*(l-1)+.0009*(l-1)**2)
   const base=[{[attackKey(o.owner)]:5},{defense:3,hp:8},{defense:2,hp:5,mp:4},{defense:2,hp:4,mp:6},{defense:2,evasion:1},{defense:1,evasion:3},{defense:2,hp:6,mp:5}][o.slot]
-  return Object.fromEntries(Object.entries(base).map(([k,v])=>[k,Math.max(1,Math.round(v*scale))]))
+  // Attack simplification (xxRome, 2026-12-23): the WEAPON's base Attack is
+  // 75 x item level x quality budget — it no longer rides the shared growth
+  // scale. Every other slot/stat keeps the existing baseStats scale, and
+  // scroll/star percentages are taken against this base as before.
+  return Object.fromEntries(Object.entries(base).map(([k,v])=>[k,o.slot===0&&k==='attack'?Math.max(1,Math.round(75*l*budgets[o.quality])):Math.max(1,Math.round(v*scale))]))
 }
 // All enhancement percentages are additive against original rarity-adjusted base.
 // Store scrolls in integer basis points; round the combined bonus only once.

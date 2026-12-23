@@ -1,6 +1,6 @@
-import {activeSector,nextSector,campaignEndLevel} from '../world/circle.js'
+import {activeSector,nextSector} from '../world/circle.js'
 import {artPath} from '../core/asset-paths.js'
-import {stages,route,circle,downtown,ccCode,circleSkips,isBus,lines,neighbor,skipped,canRide,lock,stop,firstClear,homeDiscovered,circleStarted} from '../world/network.js'
+import {stages,route,circle,dtlWest,dtlEast,ccCode,circleSkips,isBus,lines,neighbor,skipped,canRide,lock,stop,firstClear,homeDiscovered,circleStarted} from '../world/network.js'
 import {directions} from '../world/journey.js'
 import {streetMobs,locals} from '../core/data.js'
 
@@ -8,6 +8,10 @@ const chip=code=>'<b class="lineCode" style="background:'+lines[code.slice(0,2)]
 const codes=z=>z.codes.map(chip).join('')
 const action=(key,label)=>'<button class="buy" data-do="'+key+'">'+label+'</button>'
 
+// Blank-background maps (the DTL forks, until the art pass) have no
+// thumbnail/panorama files — render a grey placeholder instead of a
+// broken image reference.
+const BLANK_IMG='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="64"><rect width="96" height="64" fill="#808080"/></svg>')
 function stationRow(g,id,cc){
   const s=g.s,z=stages[id],data=stop(s,id),here=s.stage===id
   const done=data&&(!z.boss||firstClear(data))
@@ -17,7 +21,7 @@ function stationRow(g,id,cc){
   const desc=z.home?'Home & services':z.boss?'Combat':z.town?(z.mobs.length?'Market patrols':'Safe hub'):'Combat'
   const detail=''
   return '<div class="stationRow '+(here?'here':data?'visited':'')+'">'+
-    '<i class="pin"></i><img src="'+artPath.thumbnail(z.bg)+'" alt="" loading="lazy">'+
+    '<i class="pin"></i><img src="'+(z.blankBackground?BLANK_IMG:artPath.thumbnail(z.bg))+'" alt="" loading="lazy">'+
     '<div><strong>'+z.name+'</strong> '+codes(z)+'<small>Lv. '+z.level+' · '+desc+detail+'</small></div>'+
     (ride?action('plan:'+id,g.plan===id?'Cancel':data?'Set stop':'Transit'):'<small>'+state+'</small>')+'</div>'+
     (via.length?'<div class="transit">Via '+via.join(' · ')+'</div>':'')
@@ -34,13 +38,15 @@ function exit(g,exit){
 }
 export function routePanel(g,line=g.s.line){
   const {zone:z,s}=g
-  const cc=line==='CC',dt=line==='DT',list=dt?downtown:cc?circle:route
+  const cc=line==='CC',dt=line==='DT',list=dt?[...dtlWest,...dtlEast]:cc?circle:route
   const count=list.filter(id=>stop(s,id)).length
   const heading=(dt?'Downtown Line':cc?'Circle Line':'North East Line')+' · '+count+' / '+list.length+' maps'
-  const board=list.map(id=>stationRow(g,id,cc)).join('')
+  const board=dt?'<div class="loopLabel">DTL West · Lv120–150 · via Bayfront west portal</div>'+dtlWest.map(id=>stationRow(g,id,cc)).join('')+
+    '<div class="loopLabel">DTL East · Lv160–192 · via Bayfront east portal (DTL West cleared + Lv. 160)</div>'+dtlEast.map(id=>stationRow(g,id,cc)).join('')
+    :list.map(id=>stationRow(g,id,cc)).join('')
   const tab=(id,name)=>'<button data-do="line:'+id+'" aria-pressed="'+(line===id)+'"><i></i>'+name+'</button>'
   const selector='<div class="lineTabs">'+tab('NE','North East Line')+tab('CC','Circle Line')+tab('DT','Downtown Line')+'</div>'
-  const help=dt?'Lv120–152 · Enter via Downtown after its boss first clear. Tampines is a safe hub; meet the next level gate to continue.':cc?(!s.finished&&!circleStarted(s)?'Complete the NEL at HarbourFront (Lv. 50) to unlock the HarbourFront combat district.':(activeSector===1?'Sector 1':'Sectors 1–'+activeSector)+' · Lv50–'+campaignEndLevel+'. Follow the clockwise campaign; Keppel is a campaign detour. Clear each boss and meet the next level gate. Express travel is restricted to visited stops.'):
+  const help=dt?'DTL West Lv120–150 from Bayfront\'s west portal; DTL East Lv160–192 from its east portal once DTL West is cleared. Tampines is a safe hub. Fork backgrounds arrive in a later art pass.':cc?(!s.finished&&!circleStarted(s)?'Complete the NEL at HarbourFront (Lv. 50) to unlock the HarbourFront combat district.':(activeSector===1?'Sector 1':'Sectors 1–'+activeSector)+' · Lv50–'+stages[circle.at(-1)].level+'. Follow the clockwise campaign to the Bayfront interchange hub; Keppel is a campaign detour. Clear each boss and meet the next level gate. Express travel is restricted to visited stops.'):
     (!homeDiscovered(s)?'Start at Punggol Coast and travel right. Reach home to unlock express travel.':'Set a visited stop, then interact at a portal. New stops require the listed level and first boss clear.')
   const progress=s.finished?'NEL complete':homeDiscovered(s)?'Home unlocked · NEL journey':'Journey home · '+s.orientation+' / 4'
   const names=z.mobs.map(k=>streetMobs[k]||locals[k])
@@ -51,7 +57,7 @@ export function routePanel(g,line=g.s.line){
   const foes=!z.boss&&mobs?'<div class="locals">'+mobs+'</div><small>'+names.join(' · ')+'</small>':mobs?'<div class="locals">'+mobs+'<img src="'+artPath.enemy(z.guardian)+'" alt="'+z.boss+'"></div>'+
     '<small>'+Math.min(s.killCount,z.target)+' / '+z.target+' locals · '+z.boss+(g.unlocked?' ✓':'')+(s.bossRespawn>0?' · Returns in '+Math.ceil(s.bossRespawn)+'s':'')+'</small>':''
   return selector+'<div class="nelGrid"><div class="stationInfo">'+
-    '<div class="postcard"><img src="'+artPath.panorama(z.bg)+'" alt=""><strong>'+codes(z)+z.area+'</strong></div>'+
+    '<div class="postcard"><img src="'+(z.blankBackground?BLANK_IMG:artPath.panorama(z.bg))+'" alt=""><strong>'+codes(z)+z.area+'</strong></div>'+
     '<p class="mission">'+progress+'</p><p>'+directions(g)+'</p>'+tabs+
     (z.landmarks?'<p class="fine">Landmarks · '+z.landmarks.join(' · ')+'</p>':'')+foes+
     '<p class="fine">Treasure · '+s.opened.length+' / '+g.map.chests.length+'</p>'+

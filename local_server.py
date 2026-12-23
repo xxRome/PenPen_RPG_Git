@@ -25,6 +25,10 @@ LIMIT = 16 * 1024 * 1024
 _MAP_IDS = json.loads((ROOT / "dist" / "campaign-map-ids.json").read_text(encoding="utf-8"))
 ACTIVE_STAGE_IDS = frozenset(_MAP_IDS["active"])
 LEGACY_STAGE_IDS = frozenset(_MAP_IDS["legacy"])
+# v40.00: maps removed from the campaign (City Hall 43, Raffles Place 44)
+# stay loadable so the client can migrate a save standing on one; the
+# client relocates it to Bayfront on load and never writes it back.
+RETIRED_STAGE_IDS = frozenset(_MAP_IDS.get("retired", []))
 
 def valid_save(value):
     if not isinstance(value, dict) or value.get("format") != 1:
@@ -35,7 +39,7 @@ def valid_save(value):
     for key in ("stage", "id", "level", "round"):
         if type(game.get(key)) is not int:
             raise ValueError("Invalid game field: " + key)
-    allowed = ACTIVE_STAGE_IDS if game.get("campaignVersion") else LEGACY_STAGE_IDS
+    allowed = ACTIVE_STAGE_IDS | RETIRED_STAGE_IDS if game.get("campaignVersion") else LEGACY_STAGE_IDS
     if not (game["stage"] in allowed and 0 <= game["id"] < 9
             and game["level"] >= 1 and game["round"] >= 1):
         raise ValueError("Invalid game level or location")

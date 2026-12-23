@@ -64,7 +64,8 @@ test.skip('all original map IDs and safe/hostile layouts',()=>{
 test('new game, distinct quota, tutorial and level gates',()=>{
   const g=make()
   assert.equal(g.s.stage,coast);assert.equal(g.s.level,1)
-  assert.equal(g.threshold,100);assert.equal(g.enemies[0].hp,90)
+  assert.equal(g.threshold,260);assert.equal(g.enemies[0].hp,10) // Mob HP rework (xxRome, 2026-12-23): Lv1 mob HP = 10 (formula floor), was 90 under the old hpAnchors curve
+  // XP system (xxRome, 2026-12-23): Lv1 threshold = 160 x 1^2 + 100 = 260, was 100 under the halved 1.05 curve
   g.goHome();assert.equal(g.homeTimer,0)
   assert.equal(canRide(g.s,home),false)
   assert.match(lock(g.s,1),/Defeat/)
@@ -76,12 +77,15 @@ test('new game, distinct quota, tutorial and level gates',()=>{
   assert.equal(g.s.cleared.length,g.zone.target)
   g.lesson('jump')
   const b=g.enemies.find(m=>m.boss&&m.hp>0)
-  assert.equal(b.max,720);kill(g,b)
+  assert.equal(b.max,600);kill(g,b) // Mob HP rework (xxRome, 2026-12-23): Lv1 boss HP 600, was 720
   assert.equal(g.s.pien>=1,true)
   assert.equal(g.s.bossCleared,true)
-  assert.equal(g.s.bossRespawn,300)
+  assert.equal(g.s.bossRespawn,120) // boss cooldown: flat 120s all zones (xxRome, 2026-12-23; was 300 here, 480 campaign/circle)
   assert.match(lock(g.s,1),/Lv. 3/)
-  while(g.s.level<3){const m=g.enemies.find(m=>m.hp>0&&!m.boss);kill(g,m)}
+  // XP system (xxRome, 2026-12-23): the grindier curve needs ~62 ordinary
+  // kills from Lv2 to Lv3 (was ~3 under the old curve), so wait out the 4s
+  // respawn timer whenever the map has no live mob instead of assuming one.
+  while(g.s.level<3){const m=g.enemies.find(m=>m.hp>0&&!m.boss);if(m)kill(g,m);else wait(g,4.1)}
   assert.equal(go(g,1),true)
   assert.equal(g.zone.name,'Punggol')
   assert.equal(go(g,-1),true)
@@ -120,7 +124,7 @@ test('boss timer persists, ticks off-map, respawns, and pays Pien repeatedly',()
   const p=g.s.pien
   g.xp(xpGap(g.s.level,3))
   assert.equal(go(g,1),true)
-  assert.equal(g.s.stops[coast].bossRespawn,300)
+  assert.equal(g.s.stops[coast].bossRespawn,120)
   g.s.stops[coast].bossRespawn=.2
   const r=new Adventure(copy(g.s),()=>{},dice(1))
   assert.ok(r.s.stops[coast].bossRespawn>0)
@@ -129,11 +133,11 @@ test('boss timer persists, ticks off-map, respawns, and pays Pien repeatedly',()
   assert.equal(go(r,-1),true)
   assert.equal(r.s.bossCleared,true)
   const b=r.enemies.find(m=>m.boss&&m.hp>0)
-  assert.ok(b);assert.equal(b.max,720)
+  assert.ok(b);assert.equal(b.max,600) // Mob HP rework (xxRome, 2026-12-23): Lv1 boss HP = mobHP(1) x 60 = 600, was 720 under the old sliding boss factor
   kill(r,b);assert.equal(r.s.pien,p+1)
-  assert.equal(r.s.bossRespawn,300)
+  assert.equal(r.s.bossRespawn,120)
   const reloaded=new Adventure(copy(r.s))
-  assert.equal(reloaded.s.bossRespawn,300)
+  assert.equal(reloaded.s.bossRespawn,120)
   assert.equal(reloaded.unlocked,true)
   assert.ok(!reloaded.enemies.some(m=>m.boss&&m.hp>0))
   assert.equal(lock(reloaded.s,1),'')
@@ -141,7 +145,7 @@ test('boss timer persists, ticks off-map, respawns, and pays Pien repeatedly',()
 test('elite cooldown and ordinary respawn',()=>{
   const g=make()
   const elite=g.enemies.find(m=>m.elite),normal=g.enemies.find(m=>!m.elite)
-  assert.ok(elite);assert.equal(elite.hp,216)
+  assert.ok(elite);assert.equal(elite.hp,24) // Mob HP rework (xxRome, 2026-12-23): elite = mobHP(1) x 2.4 = 24, was 216
   kill(g,elite);kill(g,normal)
   assert.equal(g.s.respawns[elite.id],30)
   assert.equal(g.s.respawns[normal.id],4)
@@ -161,11 +165,11 @@ test.skip('old v27 XP fraction, gear and cleared boss migration; idempotent relo
   assert.equal(m.s.tuna,77);assert.equal(m.s.pien,9)
   assert.deepEqual(m.s.gear,gear)
   assert.ok(firstClear(stop(m.s,coast)))
-  assert.equal(stop(m.s,coast).bossRespawn,300)
+  assert.equal(stop(m.s,coast).bossRespawn,120)
   assert.equal(m.s.nelVersion,1);assert.equal(m.s.balanceVersion,3)
   const again=new Adventure(copy(m.s))
   assert.equal(again.s.xp,100)
-  assert.equal(stop(again.s,coast).bossRespawn,300)
+  assert.equal(stop(again.s,coast).bossRespawn,120)
 })
 test('fresh legacy home level 1 recovers to new start',()=>{
   const g=make(),s=copy(g.s);delete s.nelVersion;s.balanceVersion=2;s.stage=home;s.level=1;s.xp=0;s.stops={}
@@ -232,7 +236,7 @@ test.skip('CCL boss respawns after eight minutes, without repeating first clear'
   const g=make(),s=copy(g.s),id=indexOf('CC29')
   Object.assign(s,blankStop(),{stage:id,level:50,stops:{[last]:{...blankStop(),stamps:[0,1,2]},[home]:blankStop()},finished:true})
   const c=new Adventure(s,()=>{},dice(123))
-  clear(c);assert.equal(c.s.bossRespawn,480)
+  clear(c);assert.equal(c.s.bossRespawn,120)
   assert.ok(c.s.bossCleared)
   const p=c.s.pien
   c.s.bossRespawn=.1;wait(c,.2)
@@ -241,11 +245,13 @@ test.skip('CCL boss respawns after eight minutes, without repeating first clear'
   assert.equal(c.s.pien,p+1)
 })
 test('Reborn resets boss and map flags but preserves character progression',()=>{
-  const g=make();g.ensureLevel(152)
+  // v40.00: Reborn now requires Lv194 (DTL East terminus 192 + 2) and all
+  // 72 maps / 56 bosses, so the fixture levels to 194 instead of 152.
+  const g=make();g.ensureLevel(194)
   for(const i of Object.keys(stages).map(Number))if(i!==g.s.stage)g.s.stops[i]={...blankStop(),bossCleared:!!stages[i].boss}
   g.s.tuna=888;g.s.pien=3
   assert.ok(g.canReborn);assert.ok(g.replay())
-  assert.equal(g.s.stage,coast);assert.equal(g.s.level,152);assert.equal(g.s.round,2)
+  assert.equal(g.s.stage,coast);assert.equal(g.s.level,194);assert.equal(g.s.round,2)
   assert.equal(g.s.tuna,888);assert.equal(g.s.pien,3);assert.equal(g.s.bossCleared,false)
   assert.equal(Object.keys(g.s.stops).length,0);assert.equal(g.s.contract,null)
 })

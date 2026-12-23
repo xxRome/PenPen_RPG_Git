@@ -2,10 +2,15 @@
 // Standing rule (xxRome, 2026-12-22): any FUTURE skill's numbers module is
 // added to its class's file in dist/js/skill-numbers/, nowhere else — not in
 // a controller, not in progression.js, not in a new config file.
-// Damage per line = Base Damage x (Skill Lv x Rate %), where Skill Lv is
-// the in-game Skill Lv: 1 on unlock + 1 per SP point spent in the slot
-// (learned[slot]); a locked skill has no Skill Lv. Rate % was calibrated
-// so Skill Lv 151 (Lv150, max SP) reproduces the pre-rework Lv150 %.
+// Damage per line = Base Damage x (Base % + (Skill Lv - 1) x Rate %),
+// where Skill Lv is the in-game Skill Lv: 1 on unlock + 1 per SP point
+// spent in the slot (learned[slot]); a locked skill has no Skill Lv.
+// Base-offset scaling (Balancing, xxRome 2026-12-23): Base % = 40% of
+// the skill's anchored % at the 35%-rebalance reference (Skill Lv 100,
+// the old Rate x 100), and Rate % is recalibrated (old Rate x 60/99) so
+// Skill % at Skill Lv 100 equals the anchored % exactly. At Skill Lv
+// 151 the curve reaches ~1.31x the anchor (old linear: 1.51x) — that
+// lower max-SP endgame is accepted by design, not a bug.
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -26,7 +31,8 @@ export const SKILLS={
   "name": "Counting PenPen",
   "type": "MT1",
   "unlock": 10,
-  "rate": 0.742732,
+  "base": 29.70928,
+  "rate": 0.450141,
   "mp": 7,
   "stages": [
    {
@@ -180,8 +186,9 @@ export const SKILLS={
   "steps": [
    {
     "step": 1,
-    "rate": 0.742732,
-    "percentAtMaxSkillLv": 112.15222,
+    "base": 29.70928,
+    "rate": 0.450141,
+    "percentAtMaxSkillLv": 97.23043,
     "lines": 8,
     "targets": 12,
     "range": 741,
@@ -192,8 +199,9 @@ export const SKILLS={
    },
    {
     "step": 2,
-    "rate": 0.742732,
-    "percentAtMaxSkillLv": 112.15222,
+    "base": 29.70928,
+    "rate": 0.450141,
+    "percentAtMaxSkillLv": 97.23043,
     "lines": 8,
     "targets": 12,
     "range": 741,
@@ -204,8 +212,9 @@ export const SKILLS={
    },
    {
     "step": 3,
-    "rate": 0.742732,
-    "percentAtMaxSkillLv": 112.15222,
+    "base": 29.70928,
+    "rate": 0.450141,
+    "percentAtMaxSkillLv": 97.23043,
     "lines": 8,
     "targets": 12,
     "range": 741,
@@ -216,8 +225,9 @@ export const SKILLS={
    },
    {
     "step": 4,
-    "rate": 0.742732,
-    "percentAtMaxSkillLv": 112.15222,
+    "base": 29.70928,
+    "rate": 0.450141,
+    "percentAtMaxSkillLv": 97.23043,
     "lines": 8,
     "targets": 12,
     "range": 741,
@@ -228,8 +238,9 @@ export const SKILLS={
    },
    {
     "step": 5,
-    "rate": 0.742732,
-    "percentAtMaxSkillLv": 112.15222,
+    "base": 29.70928,
+    "rate": 0.450141,
+    "percentAtMaxSkillLv": 97.23043,
     "lines": 8,
     "targets": 12,
     "range": 741,
@@ -240,8 +251,9 @@ export const SKILLS={
    },
    {
     "step": 6,
-    "rate": 0.742732,
-    "percentAtMaxSkillLv": 112.15222,
+    "base": 29.70928,
+    "rate": 0.450141,
+    "percentAtMaxSkillLv": 97.23043,
     "lines": 8,
     "targets": 12,
     "range": 741,
@@ -261,7 +273,8 @@ export const SKILLS={
   "name": "Lucid Nightmare",
   "type": "ST",
   "unlock": 20,
-  "rate": 1.600709,
+  "base": 64.02836,
+  "rate": 0.970127,
   "mp": 9,
   "stages": [
    {
@@ -394,8 +407,9 @@ export const SKILLS={
   "steps": [
    {
     "step": 1,
-    "rate": 1.600709,
-    "percentAtMaxSkillLv": 241.707024,
+    "base": 64.02836,
+    "rate": 0.970127,
+    "percentAtMaxSkillLv": 209.54741,
     "lines": 10,
     "targets": 1,
     "range": 798,
@@ -406,8 +420,9 @@ export const SKILLS={
    },
    {
     "step": 2,
-    "rate": 1.600709,
-    "percentAtMaxSkillLv": 241.707024,
+    "base": 64.02836,
+    "rate": 0.970127,
+    "percentAtMaxSkillLv": 209.54741,
     "lines": 10,
     "targets": 1,
     "range": 798,
@@ -418,8 +433,9 @@ export const SKILLS={
    },
    {
     "step": 3,
-    "rate": 1.600709,
-    "percentAtMaxSkillLv": 241.707024,
+    "base": 64.02836,
+    "rate": 0.970127,
+    "percentAtMaxSkillLv": 209.54741,
     "lines": 10,
     "targets": 1,
     "range": 798,
@@ -430,8 +446,9 @@ export const SKILLS={
    },
    {
     "step": 4,
-    "rate": 1.600709,
-    "percentAtMaxSkillLv": 241.707024,
+    "base": 64.02836,
+    "rate": 0.970127,
+    "percentAtMaxSkillLv": 209.54741,
     "lines": 10,
     "targets": 1,
     "range": 798,
@@ -442,8 +459,9 @@ export const SKILLS={
    },
    {
     "step": 5,
-    "rate": 1.600709,
-    "percentAtMaxSkillLv": 241.707024,
+    "base": 64.02836,
+    "rate": 0.970127,
+    "percentAtMaxSkillLv": 209.54741,
     "lines": 10,
     "targets": 1,
     "range": 798,
@@ -454,8 +472,9 @@ export const SKILLS={
    },
    {
     "step": 6,
-    "rate": 1.600709,
-    "percentAtMaxSkillLv": 241.707024,
+    "base": 64.02836,
+    "rate": 0.970127,
+    "percentAtMaxSkillLv": 209.54741,
     "lines": 10,
     "targets": 1,
     "range": 798,
@@ -466,8 +485,9 @@ export const SKILLS={
    },
    {
     "step": 7,
-    "rate": 1.600709,
-    "percentAtMaxSkillLv": 241.707024,
+    "base": 64.02836,
+    "rate": 0.970127,
+    "percentAtMaxSkillLv": 209.54741,
     "lines": 10,
     "targets": 1,
     "range": 798,
@@ -487,7 +507,8 @@ export const SKILLS={
   "name": "Dreamfall",
   "type": "MT2",
   "unlock": 20,
-  "rate": 3.45242,
+  "base": 138.0968,
+  "rate": 2.092376,
   "mp": 14,
   "stages": [
    {
@@ -864,7 +885,8 @@ export const SKILLS={
   "name": "Eternal Slumber",
   "type": "AOE",
   "unlock": 60,
-  "rate": 140.606134,
+  "base": 5624.24536,
+  "rate": 85.215839,
   "mp": 32,
   "stages": [
    {
@@ -985,7 +1007,8 @@ export const SKILLS={
   "name": "Pillow Toss",
   "type": "Basic",
   "unlock": 1,
-  "rate": 0.826839,
+  "base": 33.07356,
+  "rate": 0.501115,
   "mp": 0,
   "stages": [
    {
@@ -1139,8 +1162,9 @@ export const SKILLS={
   "steps": [
    {
     "step": 1,
-    "rate": 0.826839,
-    "percentAtMaxSkillLv": 124.852502,
+    "base": 33.07356,
+    "rate": 0.501115,
+    "percentAtMaxSkillLv": 108.24081,
     "lines": 3,
     "targets": 3,
     "range": 506,
@@ -1151,8 +1175,9 @@ export const SKILLS={
    },
    {
     "step": 2,
-    "rate": 0.620127,
-    "percentAtMaxSkillLv": 93.639375,
+    "base": 24.80508,
+    "rate": 0.375835,
+    "percentAtMaxSkillLv": 81.18033,
     "lines": 4,
     "targets": 3,
     "range": 506,
@@ -1163,8 +1188,9 @@ export const SKILLS={
    },
    {
     "step": 3,
-    "rate": 0.496102,
-    "percentAtMaxSkillLv": 74.911501,
+    "base": 19.84408,
+    "rate": 0.300668,
+    "percentAtMaxSkillLv": 64.94428,
     "lines": 5,
     "targets": 3,
     "range": 506,
@@ -1175,8 +1201,9 @@ export const SKILLS={
    },
    {
     "step": 4,
-    "rate": 0.413418,
-    "percentAtMaxSkillLv": 62.426251,
+    "base": 16.53672,
+    "rate": 0.250556,
+    "percentAtMaxSkillLv": 54.12012,
     "lines": 6,
     "targets": 3,
     "range": 506,
@@ -1187,8 +1214,9 @@ export const SKILLS={
    },
    {
     "step": 5,
-    "rate": 0.354359,
-    "percentAtMaxSkillLv": 53.508215,
+    "base": 14.17436,
+    "rate": 0.214763,
+    "percentAtMaxSkillLv": 46.38881,
     "lines": 7,
     "targets": 3,
     "range": 506,
@@ -1199,8 +1227,9 @@ export const SKILLS={
    },
    {
     "step": 6,
-    "rate": 0.310064,
-    "percentAtMaxSkillLv": 46.819689,
+    "base": 12.40256,
+    "rate": 0.187918,
+    "percentAtMaxSkillLv": 40.59026,
     "lines": 8,
     "targets": 3,
     "range": 506,
@@ -1211,8 +1240,9 @@ export const SKILLS={
    },
    {
     "step": 7,
-    "rate": 0.275612,
-    "percentAtMaxSkillLv": 41.617501,
+    "base": 11.02448,
+    "rate": 0.167038,
+    "percentAtMaxSkillLv": 36.08018,
     "lines": 9,
     "targets": 3,
     "range": 506,

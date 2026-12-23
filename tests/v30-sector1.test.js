@@ -53,7 +53,7 @@ test.skip('minimum Sectors 1–5 progression pays exact EXP, prevents premature 
     if(i+1<circle.length){assert.match(lock(g.s,1),/Defeat/);assert.equal(canRide(g.s,circle[i+1]),false)}
     assert.equal(z.clearXP+(z.target+4)*mobXP(z.level),xpGap(z.level,z.milestone))
     clear(g)
-    assert.equal(g.s.level,z.milestone);assert.equal(g.s.xp,0);assert.equal(g.s.bossRespawn,480);assert.ok(firstClear(g.s))
+    assert.equal(g.s.level,z.milestone);assert.equal(g.s.xp,0);assert.equal(g.s.bossRespawn,120);assert.ok(firstClear(g.s)) // boss cooldown flat 120s (xxRome, 2026-12-23; was 480)
     g=new Adventure(structuredClone(g.s),()=>{},dice(71))
     assert.equal(g.s.stage,id);assert.equal(g.s.bossCleared,true);assert.equal(g.s.xp,0)
     if(i+1<circle.length){assert.equal(lock(g.s,1),'');assert.ok(go(g,1))}
@@ -70,7 +70,7 @@ test.skip('return to NEL entrance and backtrack retain safe maps and clear flags
 test.skip('first-clear reward is not paid on repeat, and round scaling preserves boss timers and Pien',()=>{
   const g=atHarbour();go(g,2);clear(g);const p=g.s.pien
   g.s.bossRespawn=.1;g.step(.2);const b=g.enemies.find(m=>m.boss&&m.hp>0);assert.ok(b);assert.equal(b.max,200000)
-  kill(g,b);assert.equal(g.s.pien,p+1);assert.equal(g.s.level,52);assert.equal(g.s.xp,4*mobXP(50));assert.equal(g.s.bossRespawn,480)
+  kill(g,b);assert.equal(g.s.pien,p+1);assert.equal(g.s.level,52);assert.equal(g.s.xp,4*mobXP(50));assert.equal(g.s.bossRespawn,120)
 })
 test('legacy CCL location, boss flags and contract archive without losing family or economy',()=>{
   for(const id of [18,22,29,30,32]){

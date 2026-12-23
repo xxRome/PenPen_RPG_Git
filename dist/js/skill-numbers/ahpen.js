@@ -2,10 +2,15 @@
 // Standing rule (xxRome, 2026-12-22): any FUTURE skill's numbers module is
 // added to its class's file in dist/js/skill-numbers/, nowhere else — not in
 // a controller, not in progression.js, not in a new config file.
-// Damage per line = Base Damage x (Skill Lv x Rate %), where Skill Lv is
-// the in-game Skill Lv: 1 on unlock + 1 per SP point spent in the slot
-// (learned[slot]); a locked skill has no Skill Lv. Rate % was calibrated
-// so Skill Lv 151 (Lv150, max SP) reproduces the pre-rework Lv150 %.
+// Damage per line = Base Damage x (Base % + (Skill Lv - 1) x Rate %),
+// where Skill Lv is the in-game Skill Lv: 1 on unlock + 1 per SP point
+// spent in the slot (learned[slot]); a locked skill has no Skill Lv.
+// Base-offset scaling (Balancing, xxRome 2026-12-23): Base % = 40% of
+// the skill's anchored % at the 35%-rebalance reference (Skill Lv 100,
+// the old Rate x 100), and Rate % is recalibrated (old Rate x 60/99) so
+// Skill % at Skill Lv 100 equals the anchored % exactly. At Skill Lv
+// 151 the curve reaches ~1.31x the anchor (old linear: 1.51x) — that
+// lower max-SP endgame is accepted by design, not a bug.
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -26,7 +31,8 @@ export const SKILLS={
   "name": "Heavenly Quiver",
   "type": "MT1",
   "unlock": 10,
-  "rate": 1.464657,
+  "base": 58.58628,
+  "rate": 0.887671,
   "mp": 7,
   "stages": [
    {
@@ -188,7 +194,8 @@ export const SKILLS={
   "name": "Banana PewPew",
   "type": "ST",
   "unlock": 20,
-  "rate": 1.13748,
+  "base": 45.4992,
+  "rate": 0.689382,
   "mp": 9,
   "stages": [
    {
@@ -329,7 +336,8 @@ export const SKILLS={
   "name": "Washing hehe",
   "type": "MT2",
   "unlock": 20,
-  "rate": 2.62243,
+  "base": 104.8972,
+  "rate": 1.589352,
   "mp": 14,
   "stages": [
    {
@@ -702,7 +710,8 @@ export const SKILLS={
   "name": "Banana Kuji Kuji",
   "type": "AOE",
   "unlock": 60,
-  "rate": 81.350693,
+  "base": 3254.02772,
+  "rate": 49.30345,
   "mp": 32,
   "stages": [
    {
@@ -821,7 +830,8 @@ export const SKILLS={
   "name": "Golden Fang",
   "type": "Basic",
   "unlock": 1,
-  "rate": 0.213038,
+  "base": 8.52152,
+  "rate": 0.129114,
   "mp": 0,
   "stages": [
    {
@@ -975,8 +985,9 @@ export const SKILLS={
   "steps": [
    {
     "step": 1,
-    "rate": 0.181082,
-    "percentAtMaxSkillLv": 27.343383,
+    "base": 7.24328,
+    "rate": 0.109747,
+    "percentAtMaxSkillLv": 23.70533,
     "lines": 5,
     "targets": 1,
     "range": 611,
@@ -989,8 +1000,9 @@ export const SKILLS={
    },
    {
     "step": 2,
-    "rate": 0.213038,
-    "percentAtMaxSkillLv": 32.168685,
+    "base": 8.52152,
+    "rate": 0.129114,
+    "percentAtMaxSkillLv": 27.88862,
     "lines": 5,
     "targets": 2,
     "range": 611,
@@ -1003,8 +1015,9 @@ export const SKILLS={
    },
    {
     "step": 3,
-    "rate": 0.244993,
-    "percentAtMaxSkillLv": 36.993989,
+    "base": 9.79972,
+    "rate": 0.148481,
+    "percentAtMaxSkillLv": 32.07187,
     "lines": 5,
     "targets": 3,
     "range": 611,
@@ -1017,8 +1030,9 @@ export const SKILLS={
    },
    {
     "step": 4,
-    "rate": 0.319556,
-    "percentAtMaxSkillLv": 48.253028,
+    "base": 12.78224,
+    "rate": 0.19367,
+    "percentAtMaxSkillLv": 41.83274,
     "lines": 5,
     "targets": 5,
     "range": 611,

@@ -1,19 +1,1021 @@
-// Stable DTL IDs, independent of MRT station numbers.
-export const downtownAreas=Object.freeze([
+// Downtown Line forks (v40.00 rebuild). The v31 grey-box DTL was scrapped
+// and rebuilt fresh: every record carries an explicit line + branch.
+// West fork (IDs 62-76, Lv120-150) starts at Promenade DTL via Bayfront's
+// west portal. East fork (IDs kept, 45-61, Lv160-192) starts at Downtown,
+// entered only via Bayfront's east portal after the west fork is cleared
+// and the player reaches Lv160. All fork backgrounds are BLANK
+// (blankBackground: true, no panorama/thumbnail assets) until the art pass.
+// WEST ROSTER IS PLACEHOLDER: species/boss names marked "Placeholder" and
+// borrowed enemy skins await xxRome's roster design pass. East species/boss
+// identities carry over from v31 by name, re-keyed to <bg>-east-* skins.
+export const dtlWestAreas=Object.freeze([
+  {
+    "id": 62,
+    "name": "Promenade DTL",
+    "code": "DT15",
+    "level": 120,
+    "line": "DT",
+    "branch": "west",
+    "bg": "promenade-dtl",
+    "length": 4000,
+    "mapSize": "B",
+    "theme": "plaza",
+    "quota": 24,
+    "hp": 548416,
+    "bossHP": 32904960,
+    "species": [
+      "Promenade DTL Placeholder Sprite",
+      "Promenade DTL Placeholder Mimic"
+    ],
+    "boss": "Promenade DTL Placeholder Boss",
+    "landmarks": [
+      "Suntec City",
+      "Fountain of Wealth",
+      "Singapore Flyer"
+    ],
+    "rows": [
+      [
+        7,
+        45,
+        55,
+        93
+      ],
+      [
+        13,
+        87
+      ],
+      [
+        8,
+        44,
+        56,
+        92
+      ],
+      [
+        24,
+        76
+      ],
+      [
+        10,
+        45,
+        55,
+        90
+      ],
+      [
+        25,
+        75
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "promenade-sector4-1",
+      "promenade-sector4-2"
+    ],
+    "guardian": "promenade-sector4-boss",
+    "town": false,
+    "safeHub": false,
+    "blankBackground": true
+  },
+  {
+    "id": 63,
+    "name": "Bugis",
+    "code": "DT14",
+    "level": 122,
+    "line": "DT",
+    "branch": "west",
+    "bg": "bugis",
+    "length": 4000,
+    "mapSize": "A",
+    "theme": "bazaar",
+    "quota": 24,
+    "hp": 580648,
+    "bossHP": 34838880,
+    "species": [
+      "Bugis Placeholder Sprite",
+      "Bugis Placeholder Mimic"
+    ],
+    "boss": "Bugis Placeholder Boss",
+    "landmarks": [
+      "Bugis Junction",
+      "Bugis Street Market",
+      "Kwan Im Thong Hood Cho Temple"
+    ],
+    "rows": [
+      [
+        7,
+        45,
+        55,
+        93
+      ],
+      [
+        13,
+        87
+      ],
+      [
+        8,
+        44,
+        56,
+        92
+      ],
+      [
+        24,
+        76
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "bao",
+      "lantern"
+    ],
+    "guardian": "dragon",
+    "town": true,
+    "safeHub": false,
+    "blankBackground": true
+  },
+  {
+    "id": 64,
+    "name": "Rochor",
+    "code": "DT13",
+    "level": 124,
+    "line": "DT",
+    "branch": "west",
+    "bg": "rochor",
+    "length": 4000,
+    "mapSize": "A",
+    "theme": "heritage",
+    "quota": 24,
+    "hp": 614261,
+    "bossHP": 36855660,
+    "species": [
+      "Rochor Placeholder Sprite",
+      "Rochor Placeholder Mimic"
+    ],
+    "boss": "Rochor Placeholder Boss",
+    "landmarks": [
+      "Sim Lim Square",
+      "LASALLE College of the Arts",
+      "Rochor Centre"
+    ],
+    "rows": [
+      [
+        7,
+        45,
+        55,
+        93
+      ],
+      [
+        13,
+        87
+      ],
+      [
+        8,
+        44,
+        56,
+        92
+      ],
+      [
+        24,
+        76
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "bras-sector4-1",
+      "bras-sector4-2"
+    ],
+    "guardian": "bras-sector4-boss",
+    "town": false,
+    "safeHub": false,
+    "blankBackground": true
+  },
+  {
+    "id": 65,
+    "name": "Little India DTL",
+    "code": "DT12",
+    "level": 126,
+    "line": "DT",
+    "branch": "west",
+    "bg": "little-india-dtl",
+    "length": 4000,
+    "mapSize": "B",
+    "theme": "bazaar",
+    "quota": 24,
+    "hp": 649293,
+    "bossHP": 38957580,
+    "species": [
+      "Little India DTL Placeholder Sprite",
+      "Little India DTL Placeholder Mimic"
+    ],
+    "boss": "Little India DTL Placeholder Boss",
+    "landmarks": [
+      "Mustafa Centre",
+      "Little India Arcade",
+      "Sri Srinivasa Perumal Temple"
+    ],
+    "rows": [
+      [
+        7,
+        45,
+        55,
+        93
+      ],
+      [
+        13,
+        87
+      ],
+      [
+        8,
+        44,
+        56,
+        92
+      ],
+      [
+        24,
+        76
+      ],
+      [
+        10,
+        45,
+        55,
+        90
+      ],
+      [
+        25,
+        75
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "prata",
+      "jasmine"
+    ],
+    "guardian": "trouble",
+    "town": false,
+    "safeHub": false,
+    "blankBackground": true
+  },
+  {
+    "id": 66,
+    "name": "Newton",
+    "code": "DT11",
+    "level": 128,
+    "line": "DT",
+    "branch": "west",
+    "bg": "newton",
+    "length": 4000,
+    "mapSize": "A",
+    "theme": "market",
+    "quota": 24,
+    "hp": 685783,
+    "bossHP": 41146980,
+    "species": [
+      "Newton Placeholder Sprite",
+      "Newton Placeholder Mimic"
+    ],
+    "boss": "Newton Placeholder Boss",
+    "landmarks": [
+      "Newton Food Centre",
+      "Newton Circus",
+      "Emerald Hill"
+    ],
+    "rows": [
+      [
+        7,
+        45,
+        55,
+        93
+      ],
+      [
+        13,
+        87
+      ],
+      [
+        8,
+        44,
+        56,
+        92
+      ],
+      [
+        24,
+        76
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "marketrat",
+      "trolley"
+    ],
+    "guardian": "captain",
+    "town": false,
+    "safeHub": false,
+    "blankBackground": true
+  },
+  {
+    "id": 67,
+    "name": "Stevens",
+    "code": "DT10",
+    "level": 130,
+    "line": "DT",
+    "branch": "west",
+    "bg": "stevens",
+    "length": 4000,
+    "mapSize": "A",
+    "theme": "walkway",
+    "quota": 24,
+    "hp": 723771,
+    "bossHP": 43426260,
+    "species": [
+      "Stevens Placeholder Sprite",
+      "Stevens Placeholder Mimic"
+    ],
+    "boss": "Stevens Placeholder Boss",
+    "landmarks": [
+      "Singapore Island Country Club",
+      "Raffles Town Club",
+      "Tanglin Community Club"
+    ],
+    "rows": [
+      [
+        7,
+        45,
+        55,
+        93
+      ],
+      [
+        13,
+        87
+      ],
+      [
+        8,
+        44,
+        56,
+        92
+      ],
+      [
+        24,
+        76
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "holland1",
+      "holland3"
+    ],
+    "guardian": "holland5",
+    "town": false,
+    "safeHub": false,
+    "blankBackground": true
+  },
+  {
+    "id": 68,
+    "name": "Botanic Gardens DTL",
+    "code": "DT9",
+    "level": 132,
+    "line": "DT",
+    "branch": "west",
+    "bg": "botanic-dtl",
+    "length": 4000,
+    "mapSize": "B",
+    "theme": "park",
+    "quota": 24,
+    "hp": 763295,
+    "bossHP": 45797700,
+    "species": [
+      "Botanic Gardens DTL Placeholder Sprite",
+      "Botanic Gardens DTL Placeholder Mimic"
+    ],
+    "boss": "Botanic Gardens DTL Placeholder Boss",
+    "landmarks": [
+      "Jacob Ballas Children's Garden",
+      "Singapore Botanic Gardens Bandstand",
+      "National Orchid Garden"
+    ],
+    "rows": [
+      [
+        7,
+        45,
+        55,
+        93
+      ],
+      [
+        13,
+        87
+      ],
+      [
+        8,
+        44,
+        56,
+        92
+      ],
+      [
+        24,
+        76
+      ],
+      [
+        10,
+        45,
+        55,
+        90
+      ],
+      [
+        25,
+        75
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "botanic1",
+      "botanic3"
+    ],
+    "guardian": "botanic5",
+    "town": false,
+    "safeHub": false,
+    "blankBackground": true
+  },
+  {
+    "id": 69,
+    "name": "Tan Kah Kee",
+    "code": "DT8",
+    "level": 134,
+    "line": "DT",
+    "branch": "west",
+    "bg": "tan-kah-kee",
+    "length": 4000,
+    "mapSize": "A",
+    "theme": "campus",
+    "quota": 24,
+    "hp": 804397,
+    "bossHP": 48263820,
+    "species": [
+      "Tan Kah Kee Placeholder Sprite",
+      "Tan Kah Kee Placeholder Mimic"
+    ],
+    "boss": "Tan Kah Kee Placeholder Boss",
+    "landmarks": [
+      "Hwa Chong Institution",
+      "Nanyang Girls' High School",
+      "Coronation Plaza"
+    ],
+    "rows": [
+      [
+        7,
+        45,
+        55,
+        93
+      ],
+      [
+        13,
+        87
+      ],
+      [
+        8,
+        44,
+        56,
+        92
+      ],
+      [
+        24,
+        76
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "kent1",
+      "kent3"
+    ],
+    "guardian": "kent5",
+    "town": false,
+    "safeHub": false,
+    "blankBackground": true
+  },
+  {
+    "id": 70,
+    "name": "Sixth Avenue",
+    "code": "DT7",
+    "level": 136,
+    "line": "DT",
+    "branch": "west",
+    "bg": "sixth-avenue",
+    "length": 4000,
+    "mapSize": "A",
+    "theme": "street",
+    "quota": 24,
+    "hp": 847117,
+    "bossHP": 50827020,
+    "species": [
+      "Sixth Avenue Placeholder Sprite",
+      "Sixth Avenue Placeholder Mimic"
+    ],
+    "boss": "Sixth Avenue Placeholder Boss",
+    "landmarks": [
+      "Sixth Avenue Centre",
+      "Hollandse Club",
+      "Bukit Timah Saddle Club"
+    ],
+    "rows": [
+      [
+        7,
+        45,
+        55,
+        93
+      ],
+      [
+        13,
+        87
+      ],
+      [
+        8,
+        44,
+        56,
+        92
+      ],
+      [
+        24,
+        76
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "hawpar1",
+      "hawpar3"
+    ],
+    "guardian": "hawpar5",
+    "town": false,
+    "safeHub": false,
+    "blankBackground": true
+  },
+  {
+    "id": 71,
+    "name": "King Albert Park",
+    "code": "DT6",
+    "level": 138,
+    "line": "DT",
+    "branch": "west",
+    "bg": "king-albert-park",
+    "length": 4000,
+    "mapSize": "B",
+    "theme": "railway",
+    "quota": 24,
+    "hp": 891496,
+    "bossHP": 53489760,
+    "species": [
+      "King Albert Park Placeholder Sprite",
+      "King Albert Park Placeholder Mimic"
+    ],
+    "boss": "King Albert Park Placeholder Boss",
+    "landmarks": [
+      "King Albert Park Building",
+      "Bukit Timah Railway Station",
+      "Rail Corridor"
+    ],
+    "rows": [
+      [
+        7,
+        45,
+        55,
+        93
+      ],
+      [
+        13,
+        87
+      ],
+      [
+        8,
+        44,
+        56,
+        92
+      ],
+      [
+        24,
+        76
+      ],
+      [
+        10,
+        45,
+        55,
+        90
+      ],
+      [
+        25,
+        75
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "keppel1",
+      "keppel2"
+    ],
+    "guardian": "keppel5",
+    "town": false,
+    "safeHub": false,
+    "blankBackground": true
+  },
+  {
+    "id": 72,
+    "name": "Beauty World",
+    "code": "DT5",
+    "level": 140,
+    "line": "DT",
+    "branch": "west",
+    "bg": "beauty-world",
+    "length": 4000,
+    "mapSize": "A",
+    "theme": "market",
+    "quota": 24,
+    "hp": 937577,
+    "bossHP": 56254620,
+    "species": [
+      "Beauty World Placeholder Sprite",
+      "Beauty World Placeholder Mimic"
+    ],
+    "boss": "Beauty World Placeholder Boss",
+    "landmarks": [
+      "Beauty World Centre",
+      "Cheong Chin Nam Road",
+      "Bukit Timah Market & Food Centre"
+    ],
+    "rows": [
+      [
+        7,
+        45,
+        55,
+        93
+      ],
+      [
+        13,
+        87
+      ],
+      [
+        8,
+        44,
+        56,
+        92
+      ],
+      [
+        24,
+        76
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "pasir1",
+      "pasir2"
+    ],
+    "guardian": "pasir5",
+    "town": false,
+    "safeHub": false,
+    "blankBackground": true
+  },
+  {
+    "id": 73,
+    "name": "Hume",
+    "code": "DT4",
+    "level": 142,
+    "line": "DT",
+    "branch": "west",
+    "bg": "hume",
+    "length": 4000,
+    "mapSize": "A",
+    "theme": "kampong",
+    "quota": 24,
+    "hp": 985401,
+    "bossHP": 59124060,
+    "species": [
+      "Hume Placeholder Sprite",
+      "Hume Placeholder Mimic"
+    ],
+    "boss": "Hume Placeholder Boss",
+    "landmarks": [
+      "Former Bukit Timah Fire Station",
+      "Dairy Farm Nature Park",
+      "Hume Avenue"
+    ],
+    "rows": [
+      [
+        7,
+        45,
+        55,
+        93
+      ],
+      [
+        13,
+        87
+      ],
+      [
+        8,
+        44,
+        56,
+        92
+      ],
+      [
+        24,
+        76
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "rooster",
+      "mud"
+    ],
+    "guardian": "guardian",
+    "town": false,
+    "safeHub": false,
+    "blankBackground": true
+  },
+  {
+    "id": 74,
+    "name": "Hillview",
+    "code": "DT3",
+    "level": 144,
+    "line": "DT",
+    "branch": "west",
+    "bg": "hillview",
+    "length": 4000,
+    "mapSize": "A",
+    "theme": "park",
+    "quota": 24,
+    "hp": 1035012,
+    "bossHP": 62100720,
+    "species": [
+      "Hillview Placeholder Sprite",
+      "Hillview Placeholder Mimic"
+    ],
+    "boss": "Hillview Placeholder Boss",
+    "landmarks": [
+      "The Rail Mall",
+      "HillV2",
+      "Bukit Batok Nature Park"
+    ],
+    "rows": [
+      [
+        7,
+        45,
+        55,
+        93
+      ],
+      [
+        13,
+        87
+      ],
+      [
+        8,
+        44,
+        56,
+        92
+      ],
+      [
+        24,
+        76
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "labrador1",
+      "labrador3"
+    ],
+    "guardian": "labrador5",
+    "town": false,
+    "safeHub": false,
+    "blankBackground": true
+  },
+  {
+    "id": 75,
+    "name": "Cashew",
+    "code": "DT2",
+    "level": 146,
+    "line": "DT",
+    "branch": "west",
+    "bg": "cashew",
+    "length": 4000,
+    "mapSize": "A",
+    "theme": "garden",
+    "quota": 24,
+    "hp": 1086453,
+    "bossHP": 65187180,
+    "species": [
+      "Cashew Placeholder Sprite",
+      "Cashew Placeholder Mimic"
+    ],
+    "boss": "Cashew Placeholder Boss",
+    "landmarks": [
+      "Zhenghua Park",
+      "Pang Sua Pond",
+      "Bukit Panjang Park"
+    ],
+    "rows": [
+      [
+        7,
+        45,
+        55,
+        93
+      ],
+      [
+        13,
+        87
+      ],
+      [
+        8,
+        44,
+        56,
+        92
+      ],
+      [
+        24,
+        76
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "lorong1",
+      "lorong2"
+    ],
+    "guardian": "lorong5",
+    "town": false,
+    "safeHub": false,
+    "blankBackground": true
+  },
+  {
+    "id": 76,
+    "name": "Bukit Panjang",
+    "code": "DT1",
+    "level": 150,
+    "line": "DT",
+    "branch": "west",
+    "bg": "bukit-panjang",
+    "length": 4000,
+    "mapSize": "B",
+    "theme": "mall",
+    "quota": 24,
+    "hp": 1195000,
+    "bossHP": 71700000,
+    "species": [
+      "Bukit Panjang Placeholder Sprite",
+      "Bukit Panjang Placeholder Mimic"
+    ],
+    "boss": "Bukit Panjang Placeholder Boss",
+    "landmarks": [
+      "Hillion Mall",
+      "Bukit Panjang Plaza",
+      "Bukit Panjang LRT"
+    ],
+    "rows": [
+      [
+        7,
+        45,
+        55,
+        93
+      ],
+      [
+        13,
+        87
+      ],
+      [
+        8,
+        44,
+        56,
+        92
+      ],
+      [
+        24,
+        76
+      ],
+      [
+        10,
+        45,
+        55,
+        90
+      ],
+      [
+        25,
+        75
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "serangoon-cc3",
+      "taiseng1"
+    ],
+    "guardian": "serangoon-cc5",
+    "town": false,
+    "safeHub": false,
+    "blankBackground": true
+  }
+])
+export const dtlEastAreas=Object.freeze([
+  {
+    "id": 45,
+    "name": "Downtown",
+    "code": "DT17",
+    "level": 160,
+    "bg": "downtown",
+    "length": 4000,
+    "mapSize": "A",
+    "theme": "digital",
+    "quota": 24,
+    "hp": 1501525,
+    "bossHP": 90091500,
+    "species": [
+      "Financial Terminal Bot",
+      "Stock Chart Sprite"
+    ],
+    "boss": "Market Overlord",
+    "landmarks": [
+      "Marina Bay Financial Centre",
+      "Asia Square",
+      "One Raffles Quay"
+    ],
+    "rows": [
+      [
+        7,
+        44,
+        56,
+        93
+      ],
+      [
+        15,
+        85
+      ],
+      [
+        8,
+        43,
+        57,
+        92
+      ],
+      [
+        28,
+        72
+      ]
+    ],
+    "styles": [
+      0,
+      2
+    ],
+    "skins": [
+      "downtown-east-1",
+      "downtown-east-2"
+    ],
+    "guardian": "downtown-east-boss",
+    "town": false,
+    "line": "DT",
+    "branch": "east",
+    "blankBackground": true
+  },
   {
     "id": 46,
     "name": "Telok Ayer",
     "code": "DT18",
-    "level": 120,
-    "sector": 1,
+    "level": 162,
     "bg": "telok-ayer",
     "length": 4000,
     "mapSize": "A",
     "theme": "heritage",
     "quota": 24,
-    "population": 110,
-    "hp": 2000000,
-    "bossHP": 19000000,
+    "hp": 1569228,
+    "bossHP": 94153680,
     "species": [
       "Satay Skewer Mimic",
       "Lantern Wisp"
@@ -51,28 +1053,28 @@ export const downtownAreas=Object.freeze([
       2
     ],
     "skins": [
-      "telok-ayer-dtl-1",
-      "telok-ayer-dtl-2"
+      "telok-ayer-east-1",
+      "telok-ayer-east-2"
     ],
-    "guardian": "telok-ayer-dtl-boss",
+    "guardian": "telok-ayer-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true
+    "blankBackground": true,
+    "line": "DT",
+    "branch": "east"
   },
   {
     "id": 47,
     "name": "Chinatown DTL",
     "code": "DT19",
-    "level": 122,
-    "sector": 1,
+    "level": 164,
     "bg": "chinatown-dtl",
     "length": 4000,
     "mapSize": "B",
     "theme": "heritage",
     "quota": 24,
-    "population": 112,
-    "hp": 2180000,
-    "bossHP": 20710000,
+    "hp": 1639174,
+    "bossHP": 98350440,
     "species": [
       "Red Packet Mimic",
       "Lion Dance Sprite"
@@ -120,28 +1122,28 @@ export const downtownAreas=Object.freeze([
       2
     ],
     "skins": [
-      "chinatown-dtl-dtl-1",
-      "chinatown-dtl-dtl-2"
+      "chinatown-dtl-east-1",
+      "chinatown-dtl-east-2"
     ],
-    "guardian": "chinatown-dtl-dtl-boss",
+    "guardian": "chinatown-dtl-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true
+    "blankBackground": true,
+    "line": "DT",
+    "branch": "east"
   },
   {
     "id": 48,
     "name": "Fort Canning",
     "code": "DT20",
-    "level": 124,
-    "sector": 1,
+    "level": 166,
     "bg": "fort-canning",
     "length": 4000,
     "mapSize": "B",
     "theme": "park",
     "quota": 24,
-    "population": 114,
-    "hp": 2380000,
-    "bossHP": 22610000,
+    "hp": 1711411,
+    "bossHP": 102684660,
     "species": [
       "Ancient Relic Golem",
       "Forest Phantom"
@@ -189,28 +1191,28 @@ export const downtownAreas=Object.freeze([
       2
     ],
     "skins": [
-      "fort-canning-dtl-1",
-      "fort-canning-dtl-2"
+      "fort-canning-east-1",
+      "fort-canning-east-2"
     ],
-    "guardian": "fort-canning-dtl-boss",
+    "guardian": "fort-canning-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true
+    "blankBackground": true,
+    "line": "DT",
+    "branch": "east"
   },
   {
     "id": 49,
     "name": "Bencoolen",
     "code": "DT21",
-    "level": 126,
-    "sector": 1,
+    "level": 168,
     "bg": "bencoolen",
     "length": 4000,
     "mapSize": "A",
     "theme": "plaza",
     "quota": 24,
-    "population": 116,
-    "hp": 2590000,
-    "bossHP": 24600000,
+    "hp": 1785990,
+    "bossHP": 107159400,
     "species": [
       "Paintbrush Sprite",
       "Sketchbook Mimic"
@@ -248,28 +1250,28 @@ export const downtownAreas=Object.freeze([
       2
     ],
     "skins": [
-      "bencoolen-dtl-1",
-      "bencoolen-dtl-2"
+      "bencoolen-east-1",
+      "bencoolen-east-2"
     ],
-    "guardian": "bencoolen-dtl-boss",
+    "guardian": "bencoolen-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true
+    "blankBackground": true,
+    "line": "DT",
+    "branch": "east"
   },
   {
     "id": 50,
     "name": "Jalan Besar",
     "code": "DT22",
-    "level": 128,
-    "sector": 1,
+    "level": 170,
     "bg": "jalan-besar",
     "length": 4000,
     "mapSize": "A",
     "theme": "digital",
     "quota": 24,
-    "population": 118,
-    "hp": 2820000,
-    "bossHP": 26790000,
+    "hp": 1862958,
+    "bossHP": 111777480,
     "species": [
       "Circuit Board Mimic",
       "Hardware Bot"
@@ -307,28 +1309,28 @@ export const downtownAreas=Object.freeze([
       2
     ],
     "skins": [
-      "jalan-besar-dtl-1",
-      "jalan-besar-dtl-2"
+      "jalan-besar-east-1",
+      "jalan-besar-east-2"
     ],
-    "guardian": "jalan-besar-dtl-boss",
+    "guardian": "jalan-besar-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true
+    "blankBackground": true,
+    "line": "DT",
+    "branch": "east"
   },
   {
     "id": 51,
     "name": "Bendemeer",
     "code": "DT23",
-    "level": 130,
-    "sector": 1,
+    "level": 172,
     "bg": "bendemeer",
     "length": 4000,
     "mapSize": "B",
     "theme": "market",
     "quota": 24,
-    "population": 120,
-    "hp": 3080000,
-    "bossHP": 29260000,
+    "hp": 1942367,
+    "bossHP": 116542020,
     "species": [
       "Delivery Parcel Mimic",
       "Shopping Cart Bot"
@@ -376,28 +1378,28 @@ export const downtownAreas=Object.freeze([
       2
     ],
     "skins": [
-      "bendemeer-dtl-1",
-      "bendemeer-dtl-2"
+      "bendemeer-east-1",
+      "bendemeer-east-2"
     ],
-    "guardian": "bendemeer-dtl-boss",
+    "guardian": "bendemeer-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true
+    "blankBackground": true,
+    "line": "DT",
+    "branch": "east"
   },
   {
     "id": 52,
     "name": "Geylang Bahru",
     "code": "DT24",
-    "level": 132,
-    "sector": 2,
+    "level": 174,
     "bg": "geylang-bahru",
     "length": 4000,
     "mapSize": "A",
     "theme": "riverside",
     "quota": 24,
-    "population": 122,
-    "hp": 3350000,
-    "bossHP": 31820000,
+    "hp": 2024267,
+    "bossHP": 121456020,
     "species": [
       "Market Basket Mimic",
       "River Slime"
@@ -435,28 +1437,28 @@ export const downtownAreas=Object.freeze([
       2
     ],
     "skins": [
-      "geylang-bahru-dtl-1",
-      "geylang-bahru-dtl-2"
+      "geylang-bahru-east-1",
+      "geylang-bahru-east-2"
     ],
-    "guardian": "geylang-bahru-dtl-boss",
+    "guardian": "geylang-bahru-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true
+    "blankBackground": true,
+    "line": "DT",
+    "branch": "east"
   },
   {
     "id": 53,
     "name": "Mattar",
     "code": "DT25",
-    "level": 134,
-    "sector": 2,
+    "level": 176,
     "bg": "mattar",
     "length": 4000,
     "mapSize": "A",
     "theme": "street",
     "quota": 24,
-    "population": 124,
-    "hp": 3660000,
-    "bossHP": 34770000,
+    "hp": 2108708,
+    "bossHP": 126522480,
     "species": [
       "Stray Cat Sprite",
       "Dustbin Mimic"
@@ -494,28 +1496,28 @@ export const downtownAreas=Object.freeze([
       2
     ],
     "skins": [
-      "mattar-dtl-1",
-      "mattar-dtl-2"
+      "mattar-east-1",
+      "mattar-east-2"
     ],
-    "guardian": "mattar-dtl-boss",
+    "guardian": "mattar-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true
+    "blankBackground": true,
+    "line": "DT",
+    "branch": "east"
   },
   {
     "id": 54,
     "name": "MacPherson DTL",
     "code": "DT26",
-    "level": 136,
-    "sector": 2,
+    "level": 178,
     "bg": "macpherson-dtl",
     "length": 4000,
     "mapSize": "B",
     "theme": "railway",
     "quota": 24,
-    "population": 126,
-    "hp": 3990000,
-    "bossHP": 37900000,
+    "hp": 2195743,
+    "bossHP": 131744580,
     "species": [
       "Toolbox Mimic",
       "Industrial Drone"
@@ -563,28 +1565,28 @@ export const downtownAreas=Object.freeze([
       2
     ],
     "skins": [
-      "macpherson-dtl-dtl-1",
-      "macpherson-dtl-dtl-2"
+      "macpherson-dtl-east-1",
+      "macpherson-dtl-east-2"
     ],
-    "guardian": "macpherson-dtl-dtl-boss",
+    "guardian": "macpherson-dtl-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true
+    "blankBackground": true,
+    "line": "DT",
+    "branch": "east"
   },
   {
     "id": 55,
     "name": "Ubi",
     "code": "DT27",
-    "level": 138,
-    "sector": 2,
+    "level": 180,
     "bg": "ubi",
     "length": 4000,
     "mapSize": "B",
     "theme": "railway",
     "quota": 24,
-    "population": 128,
-    "hp": 4340000,
-    "bossHP": 41230000,
+    "hp": 2285424,
+    "bossHP": 137125440,
     "species": [
       "Tyre Mimic",
       "Engine Bot"
@@ -632,28 +1634,28 @@ export const downtownAreas=Object.freeze([
       2
     ],
     "skins": [
-      "ubi-dtl-1",
-      "ubi-dtl-2"
+      "ubi-east-1",
+      "ubi-east-2"
     ],
-    "guardian": "ubi-dtl-boss",
+    "guardian": "ubi-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true
+    "blankBackground": true,
+    "line": "DT",
+    "branch": "east"
   },
   {
     "id": 56,
     "name": "Kaki Bukit",
     "code": "DT28",
-    "level": 140,
-    "sector": 2,
+    "level": 182,
     "bg": "kaki-bukit",
     "length": 4000,
     "mapSize": "B",
     "theme": "digital",
     "quota": 24,
-    "population": 130,
-    "hp": 4730000,
-    "bossHP": 44940000,
+    "hp": 2377803,
+    "bossHP": 142668180,
     "species": [
       "Mechanical Arm Bot",
       "Microchip Sprite"
@@ -701,28 +1703,28 @@ export const downtownAreas=Object.freeze([
       2
     ],
     "skins": [
-      "kaki-bukit-dtl-1",
-      "kaki-bukit-dtl-2"
+      "kaki-bukit-east-1",
+      "kaki-bukit-east-2"
     ],
-    "guardian": "kaki-bukit-dtl-boss",
+    "guardian": "kaki-bukit-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true
+    "blankBackground": true,
+    "line": "DT",
+    "branch": "east"
   },
   {
     "id": 57,
     "name": "Bedok North",
     "code": "DT29",
-    "level": 142,
-    "sector": 2,
+    "level": 184,
     "bg": "bedok-north",
     "length": 4000,
     "mapSize": "A",
     "theme": "street",
     "quota": 24,
-    "population": 132,
-    "hp": 5160000,
-    "bossHP": 49020000,
+    "hp": 2472933,
+    "bossHP": 148375980,
     "species": [
       "Shopping Trolley Mimic",
       "Bicycle Sprite"
@@ -760,28 +1762,28 @@ export const downtownAreas=Object.freeze([
       2
     ],
     "skins": [
-      "bedok-north-dtl-1",
-      "bedok-north-dtl-2"
+      "bedok-north-east-1",
+      "bedok-north-east-2"
     ],
-    "guardian": "bedok-north-dtl-boss",
+    "guardian": "bedok-north-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true
+    "blankBackground": true,
+    "line": "DT",
+    "branch": "east"
   },
   {
     "id": 58,
     "name": "Bedok Reservoir",
     "code": "DT30",
-    "level": 144,
-    "sector": 3,
+    "level": 186,
     "bg": "bedok-reservoir",
     "length": 4000,
     "mapSize": "A",
     "theme": "water",
     "quota": 24,
-    "population": 134,
-    "hp": 5630000,
-    "bossHP": 53480000,
+    "hp": 2570867,
+    "bossHP": 154252020,
     "species": [
       "Kayak Mimic",
       "Reservoir Slime"
@@ -819,26 +1821,26 @@ export const downtownAreas=Object.freeze([
       2
     ],
     "skins": [
-      "bedok-reservoir-dtl-1",
-      "bedok-reservoir-dtl-2"
+      "bedok-reservoir-east-1",
+      "bedok-reservoir-east-2"
     ],
-    "guardian": "bedok-reservoir-dtl-boss",
+    "guardian": "bedok-reservoir-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true
+    "blankBackground": true,
+    "line": "DT",
+    "branch": "east"
   },
   {
     "id": 59,
     "name": "Tampines",
     "code": "DT32",
-    "level": 146,
-    "sector": 3,
+    "level": 188,
     "bg": "tampines",
     "length": 4000,
     "mapSize": "B",
     "theme": "mall",
     "quota": 0,
-    "population": 0,
     "hp": 0,
     "bossHP": 0,
     "species": [],
@@ -885,22 +1887,22 @@ export const downtownAreas=Object.freeze([
     "guardian": null,
     "town": true,
     "safeHub": true,
-    "blankBackground": true
+    "blankBackground": true,
+    "line": "DT",
+    "branch": "east"
   },
   {
     "id": 60,
     "name": "Upper Changi",
     "code": "DT34",
-    "level": 148,
-    "sector": 3,
+    "level": 190,
     "bg": "upper-changi",
     "length": 4000,
     "mapSize": "A",
     "theme": "digital",
     "quota": 24,
-    "population": 138,
-    "hp": 6680000,
-    "bossHP": 63460000,
+    "hp": 2775368,
+    "bossHP": 166522080,
     "species": [
       "Laboratory Drone",
       "Prototype Bot"
@@ -938,28 +1940,28 @@ export const downtownAreas=Object.freeze([
       2
     ],
     "skins": [
-      "upper-changi-dtl-1",
-      "upper-changi-dtl-2"
+      "upper-changi-east-1",
+      "upper-changi-east-2"
     ],
-    "guardian": "upper-changi-dtl-boss",
+    "guardian": "upper-changi-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true
+    "blankBackground": true,
+    "line": "DT",
+    "branch": "east"
   },
   {
     "id": 61,
     "name": "Expo",
     "code": "DT35",
-    "level": 150,
-    "sector": 3,
+    "level": 192,
     "bg": "expo",
     "length": 4000,
     "mapSize": "B",
     "theme": "plaza",
     "quota": 24,
-    "population": 140,
-    "hp": 7280000,
-    "bossHP": 69160000,
+    "hp": 2882044,
+    "bossHP": 172922640,
     "species": [
       "Exhibition Booth Mimic",
       "Autonomous Logistics Bot"
@@ -1007,13 +2009,15 @@ export const downtownAreas=Object.freeze([
       2
     ],
     "skins": [
-      "expo-dtl-1",
-      "expo-dtl-2"
+      "expo-east-1",
+      "expo-east-2"
     ],
-    "guardian": "expo-dtl-boss",
+    "guardian": "expo-east-boss",
     "town": false,
     "safeHub": false,
-    "blankBackground": true
+    "blankBackground": true,
+    "line": "DT",
+    "branch": "east"
   }
 ])
-export const downtownEndLevel=downtownAreas.at(-1).level+2
+export const dtlEndLevel=dtlEastAreas.at(-1).level+2

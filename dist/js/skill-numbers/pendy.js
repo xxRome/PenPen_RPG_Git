@@ -2,10 +2,15 @@
 // Standing rule (xxRome, 2026-12-22): any FUTURE skill's numbers module is
 // added to its class's file in dist/js/skill-numbers/, nowhere else — not in
 // a controller, not in progression.js, not in a new config file.
-// Damage per line = Base Damage x (Skill Lv x Rate %), where Skill Lv is
-// the in-game Skill Lv: 1 on unlock + 1 per SP point spent in the slot
-// (learned[slot]); a locked skill has no Skill Lv. Rate % was calibrated
-// so Skill Lv 151 (Lv150, max SP) reproduces the pre-rework Lv150 %.
+// Damage per line = Base Damage x (Base % + (Skill Lv - 1) x Rate %),
+// where Skill Lv is the in-game Skill Lv: 1 on unlock + 1 per SP point
+// spent in the slot (learned[slot]); a locked skill has no Skill Lv.
+// Base-offset scaling (Balancing, xxRome 2026-12-23): Base % = 40% of
+// the skill's anchored % at the 35%-rebalance reference (Skill Lv 100,
+// the old Rate x 100), and Rate % is recalibrated (old Rate x 60/99) so
+// Skill % at Skill Lv 100 equals the anchored % exactly. At Skill Lv
+// 151 the curve reaches ~1.31x the anchor (old linear: 1.51x) — that
+// lower max-SP endgame is accepted by design, not a bug.
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -26,7 +31,8 @@ export const SKILLS={
   "name": "Sakura Tempest",
   "type": "MT1",
   "unlock": 10,
-  "rate": 0.54683,
+  "base": 21.8732,
+  "rate": 0.331412,
   "mp": 7,
   "stages": [
    {
@@ -184,7 +190,8 @@ export const SKILLS={
   "name": "Crimson Embrace",
   "type": "ST",
   "unlock": 20,
-  "rate": 1.331919,
+  "base": 53.27676,
+  "rate": 0.807224,
   "mp": 9,
   "stages": [
    {
@@ -317,8 +324,9 @@ export const SKILLS={
   "steps": [
    {
     "step": 1,
-    "rate": 1.038896,
-    "percentAtMaxSkillLv": 156.873368,
+    "base": 41.55584,
+    "rate": 0.629634,
+    "percentAtMaxSkillLv": 136.00094,
     "lines": 12,
     "targets": 1,
     "range": 818,
@@ -331,8 +339,9 @@ export const SKILLS={
    },
    {
     "step": 2,
-    "rate": 1.30528,
-    "percentAtMaxSkillLv": 197.097308,
+    "base": 52.2112,
+    "rate": 0.791079,
+    "percentAtMaxSkillLv": 170.87305,
     "lines": 12,
     "targets": 1,
     "range": 818,
@@ -345,8 +354,9 @@ export const SKILLS={
    },
    {
     "step": 3,
-    "rate": 1.65158,
-    "percentAtMaxSkillLv": 249.388431,
+    "base": 66.0632,
+    "rate": 1.000958,
+    "percentAtMaxSkillLv": 216.2069,
     "lines": 12,
     "targets": 1,
     "range": 818,
@@ -365,7 +375,8 @@ export const SKILLS={
   "name": "Thousand Ribbons",
   "type": "MT2",
   "unlock": 20,
-  "rate": 2.343431,
+  "base": 93.73724,
+  "rate": 1.420261,
   "mp": 14,
   "stages": [
    {
@@ -738,7 +749,8 @@ export const SKILLS={
   "name": "Eternal Sakura",
   "type": "AOE",
   "unlock": 60,
-  "rate": 100.433141,
+  "base": 4017.32564,
+  "rate": 60.86857,
   "mp": 32,
   "stages": [
    {
@@ -854,7 +866,8 @@ export const SKILLS={
   "name": "Silk Waltz",
   "type": "Basic",
   "unlock": 1,
-  "rate": 0.687035,
+  "base": 27.4814,
+  "rate": 0.416385,
   "mp": 0,
   "stages": [
    {
@@ -1008,8 +1021,9 @@ export const SKILLS={
   "steps": [
    {
     "step": 1,
-    "rate": 0.542757,
-    "percentAtMaxSkillLv": 81.956364,
+    "base": 21.71028,
+    "rate": 0.328944,
+    "percentAtMaxSkillLv": 71.05188,
     "lines": 4,
     "targets": 4,
     "range": 526,
@@ -1022,8 +1036,9 @@ export const SKILLS={
    },
    {
     "step": 2,
-    "rate": 0.659553,
-    "percentAtMaxSkillLv": 99.592543,
+    "base": 26.38212,
+    "rate": 0.399729,
+    "percentAtMaxSkillLv": 86.34147,
     "lines": 4,
     "targets": 4,
     "range": 526,
@@ -1036,8 +1051,9 @@ export const SKILLS={
    },
    {
     "step": 3,
-    "rate": 0.858794,
-    "percentAtMaxSkillLv": 129.677791,
+    "base": 34.35176,
+    "rate": 0.520481,
+    "percentAtMaxSkillLv": 112.42391,
     "lines": 4,
     "targets": 4,
     "range": 526,

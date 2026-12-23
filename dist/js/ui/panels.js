@@ -6,7 +6,7 @@ import {classes,title,tiers,milestones,mobility,tier} from '../progression/class
 import {labels,secondary} from '../progression/gear.js'
 import {REGEN_INTERVAL,baseManaRate} from '../progression/regeneration.js'
 import {catalogue,items,recoveryLabel} from '../progression/supplies.js'
-import {ap,sp,spell,unlock,attributes,skillSpendable} from '../progression/progression.js'
+import {ap,sp,spell,unlock,attributes,skillSpendable,attackBreakdown} from '../progression/progression.js'
 import {skillArt} from './icons.js'
 import {display} from './controls.js'
 import {inventoryPanel,gearState} from './gear-panel.js'
@@ -14,6 +14,14 @@ import {inventoryPanel,gearState} from './gear-panel.js'
 const pct=f=>(f*100).toFixed(1)+'%'
 function adjust(action,index,n,label,disabled){
   return '<button class="step" data-do="'+action+':'+index+':'+n+'" aria-label="'+label+'" '+(disabled?'disabled':'')+'>'+(n>0?'+':'−')+(Math.abs(n)>1?Math.abs(n):'')+'</button>'
+}
+// Attack build-up in the simplified formula's own terms, so the displayed
+// Attack can be verified by hand: 40 x Level + 20 x Attack AP + 15 x
+// attack charms + gear (flat Attack, with the weapon subtotal shown incl.
+// its Attack % Potential bonus).
+function attackLine(s){
+  const b=attackBreakdown(s)
+  return '<p>Attack '+compact(b.total)+' = Level 40 × '+compact(s.level)+' ('+compact(b.level)+') + Attack AP 20 × '+compact(profile(s).stats[3])+' ('+compact(b.ap)+') + Attack charms 15 × '+compact(s.power)+' ('+compact(b.charms)+') + gear '+compact(b.flat+b.weapon+b.weaponBonus)+' (flat '+compact(b.flat)+' + weapon '+compact(b.weapon)+' × (1 + '+compact(b.weaponPct)+'% Attack Potential) = '+compact(b.weapon+b.weaponBonus)+').</p>'
 }
 export function statsPanel(g){
   const {s,stats:v}=g,points=ap(s)
@@ -37,8 +45,9 @@ export function statsPanel(g){
     (s.id===2?'<p class="fine">Twin Fang Combo uses the displayed attack-speed reference with step-specific motion and fixed gaps: '+spell(s,6).comboSteps.map(a=>a.recovery.toFixed(2)+'s').join(' / ')+'.</p>':'')+
     '<p class="fine">Critical rate and damage show totals. HP and MP regenerate together every 3 seconds. These extra regeneration amounts exclude base MP recovery and active buffs. Equipment Potential rates are quoted per 5 seconds and prorated to each tick. Attack Speed is the time between basic attacks (including equipment, training and active speed buffs). Lower seconds = faster attacks. Class base: '+g.hero.rate.toFixed(2)+' seconds.</p>'+
     '<details><summary>How stats scale</summary><p>Level growth and attribute points apply first, then equipment, scrolls and stars. Matching Potential percentages add together before multiplication. Class training and secondary bonuses apply up to their caps.</p><p>Base Damage is your Attack stat: skill damage per line = Base Damage × Skill %, and a critical line multiplies that line by your Critical Damage. Equipment Attack adds into Attack directly; Attack % Potential multiplies total weapon Attack only (weapon base + scrolls + stars). Scroll and star Attack gains round up, minimum +1.</p>'+
+    attackLine(s)+
     '<p>Boss damage multiplier: '+compact(v.bossFactor,2)+'×. Critical rate caps at 100%, total critical damage at 300%, attack speed bonuses at +300% (minimum cast interval 0.18 seconds) and cooldown reduction at 50%. Defense and evasion have diminishing returns.</p>'+
-    '<p>Legacy charms retained · '+compact(s.power)+' attack charms and +'+compact(20*s.vitality)+' HP.</p></details>'+
+    '<p>Legacy charms retained · '+compact(s.power)+' attack charms (+'+compact(15*s.power)+' Attack) and +'+compact(20*s.vitality)+' HP from vitality charms.</p></details>'+
     '<div class="menu"><button data-do="resetAP">Refund all AP</button><button data-do="skills">Skills</button><button data-do="resume">Resume</button></div>'
 }
 function spendAll(kind,i,label,points){
@@ -83,7 +92,7 @@ export function skillsPanel(g,map){
       '<div class="steps">'+btn(-1)+spendAll('skill',i,h.name,available)+btn(1)+cast+'</div></div>'
   }
   return '<div class="summary"><span>'+g.hero.name+' · '+title(s)+'<small>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</small></span><b>'+compact(points)+' SP left</b></div>'+
-    '<p class="fine">All nine PenPens share SP by skill slot. Skills evolve automatically; Skill Lv is 1 on unlock and rises +1 per SP spent in it — damage scales with Skill Lv (Skill Lv x Rate %), and SP also lengthens buffs. Max allocates up to your character level or available SP. Use − to refund.</p>'+
+    '<p class="fine">All nine PenPens share SP by skill slot. Skills evolve automatically; Skill Lv is 1 on unlock and rises +1 per SP spent in it — damage scales with Skill Lv (Base % + (Skill Lv − 1) x Rate %), and SP also lengthens buffs. Max allocates up to your character level or available SP. Use − to refund.</p>'+
     (s.id===4?'<p class="notice">Dream Mage · Separate Z, X and V combos reset 1.2s after recovery. Rested absorbs mitigated damage; Drowsiness stacks expire after 5s, with 3s resistance after sleep.</p>':'')+
     (s.id===5?'<p class="notice">Flow '+g.kit.flow+'/10. At 6 stacks gain 5 points of attack speed. At 9 gain 10 points and 10% damage. The third Crimson Embrace and Eternal Sakura spend up to three Seals for 6% each.</p>':s.id===6?'<p class="notice">Momentum '+g.kit.momentum+'/5. At five stacks empower Judgment’s third stage by 20% or Undertow and Sovereignty by 15%.</p>':s.id===7?'<p class="notice">Final Z, X and B apply Sugarcoat for 6s. V and D consume it for 10% extra damage. Royal Icing raises these to 9s and 18%. Sugarcraft grants 15% more damage.</p>':'')+
     pathPanel(s,s.id)+

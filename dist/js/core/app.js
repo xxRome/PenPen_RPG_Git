@@ -9,7 +9,7 @@ import {playCast} from '../audio/cast-audio.js'
 import {compact} from './numbers.js'
 import {gearPanel,gearStore,gearInput,gearState,inventoryPanel} from '../ui/gear-panel.js'
 import {title,mobility} from '../progression/classes.js'
-import {home,route,circle,downtown,stop,homeDiscovered} from '../world/network.js'
+import {home,route,circle,dtlWest,dtlEast,stop,homeDiscovered} from '../world/network.js'
 import {routePanel} from '../ui/guide.js'
 import {positionHint} from '../render/portals.js'
 import {buildBar,Hotbar} from '../ui/hotbar.js'
@@ -26,7 +26,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v38.37' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v40.00' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -161,8 +161,8 @@ function onEvent(kind,v){
   if(kind==='load'&&view){view.reset=true;uiZone=null;prepareMap(v)}
   if(kind==='market')openMenu('market')
   if(kind==='facility')openMenu(v)
-  if(kind==='down'||kind==='rebornReady'||kind==='won'){
-    const next=kind==='down'?kind:kind==='won'?'arrival':'again'
+  if(kind==='down'||kind==='rebornReady'){
+    const next=kind==='down'?kind:'again'
     if(mapLoading)pendingMenu=next;else openMenu(next)
   }
   if(kind==='skill'||kind==='attack'){
@@ -269,9 +269,9 @@ function ui(force=true,now=performance.now()){
   if(uiZone!==s.stage||uiLine!==s.line){
     $('credit').hidden=s.stage!==home
     uiZone=s.stage;uiLine=s.line;set('locationName',g.zone.area)
-    const track=s.line==='DT'?downtown:s.line==='CC'?circle:route
+    const track=s.line==='DT'?(g.zone.branch==='east'?dtlEast:dtlWest):s.line==='CC'?circle:route
     $('track').classList.toggle('circleTrack',track!==route)
-    $('track').classList.toggle('downtownTrack',track===downtown)
+    $('track').classList.toggle('downtownTrack',track===dtlWest||track===dtlEast)
     $('track').innerHTML=track.map(id=>'<i class="'+(id===s.stage?'activeStop':'')+'"></i>').join('')
     ;[...$('track').children].forEach((el,i)=>el.classList.toggle('on',!!stop(s,track[i])))
   }
@@ -420,8 +420,6 @@ function openMenu(kind,{autosave=true,notice=''}={}){
     show('Route map','<p class="routeHelp">Stand at a portal and press <kbd>'+display(map.interact)+'</kbd> or tap Interact. Main exits and shops are at street level. Climb to the orange transfer gates.</p>'+routePanel(g,mapLine)+closing)
   }else if(kind==='down'){
     show('Time for a breather','<p>'+g.hero.name+' needs a rest. Return a little further back with full HP. You keep your upgrades, Tuna and quest progress.</p><div class="menu">'+action('revive','Revive the family',true)+'</div>'+saveButtons,true)
-  }else if(kind==='arrival'){
-    show('Welcome to HarbourFront','<div class="team">'+heroes.map((h,i)=>'<img src="'+portrait(i)+'" alt="'+h.name+'">').join('')+'</div><h3>North East Line · Round '+compact(s.round)+'</h3><p>Level 50 reached at HarbourFront — North East Line complete! Your route stays open. Enter the Circle Line via the HarbourFront CCL combat gate at HarbourFront. A new round resets all lines.</p><div class="menu">'+action('resume','Keep exploring',true)+action('map','Route map')+(g.canReborn?action('again','Reborn'):'')+'</div>')
   }else if(kind==='again'){
     show('Reborn · Begin round '+compact(s.round+1)+'?','<p>Restart the route at Punggol Coast with stronger monsters. Keep your level, supplies, Tuna, Pien and gear. Boss clears and travel progress reset.</p><div class="menu">'+action('resume','Keep exploring')+action('replay','Begin next round',true)+'</div>')
   }else if(kind==='reset'){

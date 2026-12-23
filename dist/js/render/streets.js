@@ -281,6 +281,9 @@ export function streetPanorama(view,g,floor,shakeX=0,shakeY=0){
     const f=campaignPanoramaFrame(view,g.zone.length,floor,shakeX,shakeY,g.zone.backgroundHeight??CAMPAIGN_BACKGROUND_HEIGHT)
     // Opaque fallback for unusually tall viewports and shake at map edges.
     box(c,0,0,w,h,g.zone.blankBackground?'#808080':'#5babe0')
+    // Blank-background maps (v40.00 DTL forks) load no panorama at all —
+    // the grey blank IS the background until the art pass.
+    if(g.zone.blankBackground){if(f.ground<h)box(c,0,f.ground,w,h-f.ground,'#777d74');return}
     c.drawImage(img,f.dx,f.dy,f.width,f.height)
     if(f.ground<h)box(c,0,f.ground,w,h-f.ground,'#777d74')
     return
