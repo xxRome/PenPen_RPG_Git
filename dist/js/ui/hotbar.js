@@ -63,7 +63,18 @@ export class Hotbar{
     this.mobility=[...hud.querySelectorAll('[data-action=mobility]')]
     this.skills=[...hud.querySelectorAll('[data-skill],button[data-quick]')]
     this.items=[...hud.querySelectorAll('[data-item]')]
-    for(const b of this.items)b.onclick=()=>game().tonic(+b.dataset.item)
+    // A secondary touch need not generate a click. Consume once on press.
+    for(const b of this.items){
+      const use=()=>game().tonic(+b.dataset.item)
+      b.onpointerdown=e=>{
+        if(e.button!==0)return
+        e.preventDefault()
+        use()
+      }
+      b.onclick=e=>{
+        if(!e.detail)use()
+      }
+    }
   }
   sync(g,map,pair){
     this.id=g.s.id;this.level=g.s.level
@@ -137,7 +148,7 @@ export class Hotbar{
         continue
       }
       const slot=+b.dataset.skill
-      const cd=Math.ceil(g.skillCD[slot])
+      const cd=Math.ceil(slot===0?g.cooldowns[s.id]:g.skillCD[slot])
       const active=slot===3||slot===4?Math.ceil(s.boosts[slot-3]):0
       const text=active?'↑ '+compact(active):s.id===1&&slot===1&&g.kit.state.vHold?'×'+g.kit.state.vHold.volleys:slot<2?slotComboText(g,slot):''
       b.classList.toggle('buffed',!!active)

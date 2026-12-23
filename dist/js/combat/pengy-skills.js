@@ -396,7 +396,7 @@ export function pengyController(g) {
     S.player.castT = S.time;
     S.player.stretch = 1;
     S.busyUntil = S.time + busy;
-    if (cd) S.cooldowns[i] = S.time + cd;
+    if (cd) S.cooldowns[i] = S.time + (active?.skill?.cooldown ?? cd);
   }
   /* Z — Pastry Atelier combo (pack §15: 8 unique steps, prefix by tier;
      per-step range/cap/lines from Z_STEPS, shared box geometry) */
@@ -2403,7 +2403,7 @@ export function pengyController(g) {
     active = null;
     s.mp -= cost;
     g.started = true;
-    g.emit(i === 7 ? 'blink' : i === 0 ? 'attack' : 'skill', slot);
+    g.showCast?.(slot,stage+1,i===0?stageCount(s.level):1); g.emit(i === 7 ? 'blink' : i === 0 ? 'attack' : 'skill', slot);
     g.emit('save');
     return true;
   }
@@ -2483,7 +2483,14 @@ export function pengyController(g) {
     QUALITY.fps = 1000 / Math.max(1, QUALITY.ema);
     if (QUALITY.ema > 21 && QUALITY.scale > .35) QUALITY.scale = Math.max(.35, QUALITY.scale - .08);else if (QUALITY.ema < 13.5 && QUALITY.scale < 1) QUALITY.scale = Math.min(1, QUALITY.scale + .02);
   }
+  const remaining = g.s.boosts.slice();
   reset();
+  if (g.s.id === 7) {
+    g.s.boosts.splice(0, 2, ...remaining);
+    S.buffAStart = S.time;
+    S.buffAUntil = S.time + remaining[0];
+    S.buffSUntil = S.time + remaining[1];
+  }
   return {
     cast,
     reset,

@@ -1,20 +1,19 @@
 import {compact} from '../core/numbers.js'
+// v41.00: every equipment number lives in gear-numbers.js (one file per
+// system); the names below are re-exports so existing importers keep
+// working, but the literals exist only in that file.
+import {QUALITY_BUDGETS as budgets,POTENTIAL_TIERS as potentialTiers,POTENTIAL_VALUES as potentials,
+  POTENTIAL_ADVANCES as advances,STAR_TIERS as starTiers,SCROLL_STRENGTHS,SCROLL_POINTS,STAR_CAP,
+  POTENTIAL_TIER_GATES,ENHANCE_MIN_GAIN,weaponBaseAttack} from './gear-numbers.js'
+export {budgets,potentialTiers,potentials,advances,starTiers}
 
 export const slots=['Weapon','Top','Bottom','Hat','Gloves','Shoes','Belt']
 export const qualities=['Common','Uncommon','Rare','Epic','Legendary','Mythic']
-export const budgets=[1,1.1,1.2,1.35,1.5,1.7]
-export const potentialTiers=['Rare','Epic','Unique','Legendary']
 export const labels={attack:'Attack',hp:'Max HP',mp:'Max MP',defense:'Defense',evasion:'Evasion',
   crit:'Critical rate',critDamage:'Critical damage',speed:'Attack speed',cdr:'Cooldown reduction',hpRegen:'HP regen',mpRegen:'MP regen'}
 export const core=['hp','mp','defense','attack','evasion']
 export const secondary=['crit','critDamage','speed','cdr','hpRegen','mpRegen']
 export const unit=k=>core.includes(k)||k==='speed'||k==='cdr'?'%':k.endsWith('Regen')?'% max / 5s':' pp'
-export const potentials={
-  attack:[3,5,7,9],hp:[4,6,9,12],mp:[4,6,9,12],
-  defense:[4,6,9,12],evasion:[4,6,9,12],crit:[2,4,6,8],critDamage:[3,5,8,12],
-  speed:[3,5,8,12],cdr:[2,4,6,8],hpRegen:[.25,.5,.75,1],mpRegen:[.25,.5,.75,1]
-}
-export const advances=[[.25,4],[.15,7],[.08,12]]
 export const levels=[1,10,20,30,40,50,60,80,100,120,140,150,160,180,200]
 export const bracket=level=>level<200?levels.filter(l=>l<=level).at(-1):20*Math.floor(level/20)
 const sets=['Kampong','Orchard','Waterway','Skyline','Riverside','Festival','Sunrise','Harbour','Marina','Midnight','Dawn','Celestial']
@@ -24,8 +23,8 @@ export function itemName(o){
   return (sets[i]||'Eternal')+' '+(o.slot===0?'Weapon':['','Jacket','Shorts','Cap','Gloves','Shoes','Belt'][o.slot])
 }
 export const artKey=o=>o.slot?slots[o.slot].toLowerCase():'w8'
-export const maxPoints=o=>Math.min(10,5+Math.floor(o.level/30))
-export const maxStars=o=>3+Math.floor(o.level*2/25)
+export const maxPoints=o=>Math.min(SCROLL_POINTS.cap,SCROLL_POINTS.base+Math.floor(o.level/SCROLL_POINTS.perLevels))
+export const maxStars=o=>STAR_CAP.base+Math.floor(o.level*STAR_CAP.per/STAR_CAP.levels)
 export const available=o=>Math.max(0,maxPoints(o)-o.spent-o.failed)
 // Monotone reference income (regular-equivalent Tuna/min); estimates, not live income.
 const incomeAnchors=[[1,114],[12,1196],[32,4452],[50,4452],[80,11375],[106,26076],[120,27565],[150,53360]]
@@ -54,30 +53,31 @@ export const findGear=(s,id)=>s.gear.find(o=>o.id===id)
 export function baseStats(o){
   const l=o.level,scale=budgets[o.quality]*(1+.055*(l-1)+.0009*(l-1)**2)
   const base=[{[attackKey(o.owner)]:5},{defense:3,hp:8},{defense:2,hp:5,mp:4},{defense:2,hp:4,mp:6},{defense:2,evasion:1},{defense:1,evasion:3},{defense:2,hp:6,mp:5}][o.slot]
-  // Attack simplification (xxRome, 2026-12-23): the WEAPON's base Attack is
-  // 75 x item level x quality budget — it no longer rides the shared growth
-  // scale. Every other slot/stat keeps the existing baseStats scale, and
-  // scroll/star percentages are taken against this base as before.
-  return Object.fromEntries(Object.entries(base).map(([k,v])=>[k,o.slot===0&&k==='attack'?Math.max(1,Math.round(75*l*budgets[o.quality])):Math.max(1,Math.round(v*scale))]))
+  // Clean-numbers rescale (v41.00 spec §2): the WEAPON's base Attack is
+  // (10 + item level) x quality budget (gear-numbers.js) — it does not
+  // ride the shared growth scale. Every other slot/stat keeps the
+  // existing baseStats scale, and scroll/star percentages are taken
+  // against this base as before.
+  return Object.fromEntries(Object.entries(base).map(([k,v])=>[k,o.slot===0&&k==='attack'?weaponBaseAttack(l,o.quality):Math.max(1,Math.round(v*scale))]))
 }
 // All enhancement percentages are additive against original rarity-adjusted base.
-// Store scrolls in integer basis points; round the combined bonus only once.
-export const starTiers=Object.freeze([[3,1,1],[5,2,.8],[10,3,.6],[15,4,.4],[20,5,.2],[25,6,.1],[30,8,.05],[Infinity,10,.02]].map(Object.freeze))
+// Store scrolls in integer basis points. Scroll and star gains are separate
+// components, each rounded by the shared enhancement floor below.
 export function starPercent(n){
   let total=0,previous=0
   for(const [end,percent] of starTiers){total+=Math.max(0,Math.min(n,end)-previous)*percent;previous=end;if(n<=end)break}
   return total
 }
 const scrollBasis=(o,k)=>o.scrollBps?.[k]||0
-const roundedBonus=(base,bps)=>Math.round(base*bps/10000)
-// v38.33 (xxRome formula): scroll/star ATTACK gains round UP (ceil) with a
-// minimum of +1 — an enhancement can never give 0 Attack. Other stats keep
-// the combined round-once rule. Examples: 3% of 30 = 0.9 -> 1; 10% of 35 =
-// 3.5 -> 4.
-export const enhanceAttackBonus=(base,bps)=>bps>0?Math.max(1,Math.ceil(base*bps/10000)):0
-export const scrollBonus=o=>Object.fromEntries(Object.entries(baseStats(o)).map(([k,v])=>[k,k==='attack'?enhanceAttackBonus(v,scrollBasis(o,k)):roundedBonus(v,scrollBasis(o,k))]))
-export const starBonus=(o,n=o.stars)=>Object.fromEntries(Object.entries(baseStats(o)).map(([k,v])=>[k,k==='attack'?enhanceAttackBonus(v,starPercent(n)*100):
-  roundedBonus(v,scrollBasis(o,k)+starPercent(n)*100)-roundedBonus(v,scrollBasis(o,k))]))
+// Enhancement floor (v41.00 spec §7, generalising the v38.33 Attack rule):
+// scroll/star gains for EVERY stat round UP (ceil) with a minimum of
+// ENHANCE_MIN_GAIN whenever the percentage is above 0 — no enhancement
+// can grant +0. Examples: 3% of 30 = 0.9 -> 1; 10% of 35 = 3.5 -> 4.
+export const enhanceBonus=(base,bps)=>bps>0?Math.max(ENHANCE_MIN_GAIN,Math.ceil(base*bps/10000)):0
+// Back-compat name (the rule was Attack-only in v38.33-v40; same function).
+export const enhanceAttackBonus=enhanceBonus
+export const scrollBonus=o=>Object.fromEntries(Object.entries(baseStats(o)).map(([k,v])=>[k,enhanceBonus(v,scrollBasis(o,k))]))
+export const starBonus=(o,n=o.stars)=>Object.fromEntries(Object.entries(baseStats(o)).map(([k,v])=>[k,enhanceBonus(v,starPercent(n)*100)]))
 function add(to,key,value){to[key]=(to[key]||0)+value}
 export function itemStats(o){
   const flat=baseStats(o),lines={}
@@ -142,11 +142,10 @@ export const grades=['Risky','Standard','Guaranteed']
 export const scrollKeys=o=>Object.keys(baseStats(o))
 export function scrollQuote(o,key,strength,grade){
   if(!scrollKeys(o).includes(key)||!Number.isInteger(strength)||!Number.isInteger(grade)||!grades[grade]||!strengths[strength])return null
-  const percent=[2,4,6][strength],bps=percent*100,base=baseStats(o)[key]
-  const before=scrollBasis(o,key)+starPercent(o.stars||0)*100
-  // v38.33: an Attack scroll's quoted gain is the scroll component's own
-  // ceil/min-+1 delta (stars are a separate additive component now).
-  const amount=key==='attack'?enhanceAttackBonus(base,scrollBasis(o,key)+bps)-enhanceAttackBonus(base,scrollBasis(o,key)):roundedBonus(base,before+bps)-roundedBonus(base,before)
+  const percent=SCROLL_STRENGTHS[strength],bps=percent*100,base=baseStats(o)[key]
+  // v41.00: every stat's quoted scroll gain is the scroll component's own
+  // ceil/min-+1 delta (stars are a separate additive component).
+  const amount=enhanceBonus(base,scrollBasis(o,key)+bps)-enhanceBonus(base,scrollBasis(o,key))
   return {key,percent,bps,amount,points:1,
     cost:tunaFor(o,(16/2.2)*(strength+1)/3*[.35,1,2.2][grade]),chance:[.3,.6,1][grade]}
 }
@@ -158,7 +157,7 @@ export function starQuote(o){
   const seconds=next<=5?6*chance:next<=10?12*chance:next<=15?24*chance:next<=20?12:next<=25?16:next<=30?20:24+(next-31)*.5
   return {chance,percent,cost:tunaFor(o,seconds)}
 }
-export const maxPotential=o=>o.level>=100?3:o.level>=60?2:o.level>=30?1:0
+export const maxPotential=o=>POTENTIAL_TIER_GATES.find(([min])=>o.level>=min)?.[1]??0
 export const potentialCost=(o,action)=>action==='reveal'?1:action==='tier'?[2,3,5][o.potential]:[1,2,3,5][o.potential]
 export function pool(o,t=o.potential){
   if(!potentialTiers[t])return []

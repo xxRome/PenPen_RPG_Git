@@ -17,14 +17,17 @@ import {skillModule,stageRow as numbersStageRow,classMultiplier} from '../skill-
 
 export const attributes=['Max HP','Max MP','Defense','Attack','Evasion']
 import {kitStats,restoreGear,attackDetail,weaponPotentialBonus} from './gear.js'
+import {ATTACK_STAT,BASE_DAMAGE,CRIT,AP_PER_LEVEL,SP_PER_LEVEL} from './damage-numbers.js'
 import {magic,tier} from './classes.js'
 export {magic}
 export const typeOf=id=>magic[id]?'Magic':'Physical'
 export const sum=values=>values.reduce((a,b)=>a+b,0)
 // One AP/SP allocation, independent of the active PenPen's equipment.
 export const profile=s=>s.sharedBuild
-export const ap=s=>5*(s.level-1)-sum(profile(s).stats)
-export const sp=s=>3*(s.level-1)-sum(Object.values(profile(s).learned))
+// Ability Points retain the original sharedBuild.stats save key.
+export const allocatedAP=s=>profile(s).stats
+export const ap=s=>AP_PER_LEVEL*(s.level-1)-sum(allocatedAP(s))
+export const sp=s=>SP_PER_LEVEL*(s.level-1)-sum(Object.values(profile(s).learned))
 export {unlock}
 export const rank=(s,slot)=>stageAt(s.level,slot)
 // Each unlocked trainable slot gains one additional skill level per character level.
@@ -44,13 +47,13 @@ export function restore(s){
   const shared=s.sharedBuildVersion===1&&s.sharedBuild
   const old=shared|| (legacy?s:s.profiles?.[s.id])
   const raw=old?.stats
-  let budget=5*(s.level-1)
+  let budget=AP_PER_LEVEL*(s.level-1)
   const attackPoints=shared?raw?.[3]:count(raw?.[3],budget)+count(raw?.[4],budget)
   const requested=[raw?.[0],raw?.[1],raw?.[2],attackPoints,raw?.[shared?4:5]]
   const stats=requested.map(value=>{
     const n=count(value,budget);budget-=n;return n
   })
-  budget=3*(s.level-1)
+  budget=SP_PER_LEVEL*(s.level-1)
   const learned={}
   // Pre-v5 skill slots were replaced; preserve the existing refund rule.
   if(!newKit)for(const [key,value] of Object.entries(old?.learned||{})){
@@ -72,50 +75,62 @@ export function restore(s){
   restoreBag(s)
   const timer=v=>Number.isFinite(v)?clamp(v,0,60):0
   for(const key of ['cooldowns','skillCD'])s[key]=heroes.map((_,i)=>newKit?0:timer(s[key]?.[i]))
-  s.boosts=[3,4].map((slot,i)=>s.id===7||newKit||!rank(s,slot)?0:timer(s.boosts?.[i]))
-  s.motionCD=Math.min(s.id===1?2:1,timer(s.motionCD));s.attackCD=timer(s.attackCD)
+  // Preserve the active skillCD array for older saves and the existing UI.
+  const bank=s.inactiveSkillCD
+  s.inactiveSkillCD=heroes.map((_,id)=>id===s.id||newKit||!Array.isArray(bank?.[id])
+    ?null:heroes.map((_,i)=>i>0&&i<6?timer(bank[id][i]):0))
+  s.boosts=[3,4].map((slot,i)=>newKit||!rank(s,slot)?0:timer(s.boosts?.[i]))
+  s.motionCD=timer(s.motionCD);s.attackCD=timer(s.attackCD)
   const v=values(s)
   s.mp=clamp(Number.isFinite(s.mp)?s.mp:v.mp,0,v.mp)
   s.hp=Math.min(s.hp,v.hp)
   s.version=saveVersion
 }
 export function values(s){
-  const n=s.level-1,[hp,mp,def,atk,eva]=profile(s).stats
+  const n=s.level-1,[hp,mp,def,atk,eva]=allocatedAP(s)
   const {flat,lines}=kitStats(s),t=tier(s.level)
   const stat=(k,base)=>Math.round((base+(flat[k]||0))*(1+(lines[k]||0)/100))
-  // Attack simplification (xxRome, 2026-12-23): Attack is a plain sum a
-  // player can verify — 40 x Level + 20 x Attack AP + 15 x Attack charms
-  // (s.power) + gear. No mob-HP anchor, no growth curve, no hidden
-  // expected-build denominator. Gear Attack adds in 1:1 (flat Attack from
-  // every item), and Attack % Potential multiplies TOTAL WEAPON ATTACK only
-  // (weapon base + scroll Attack + star Attack). Potential lines are summed
-  // across the kit and applied once to the weapon subtotal.
+  // Clean-numbers rescale (v41.00 spec §3/§4; constants in
+  // damage-numbers.js): the Attack stat is a plain count a player can
+  // verify — 10 + 1 per level after the first + 1 per Attack AP + 1 per
+  // Attack charm (s.power) + flat gear Attack. The weapon slot's BASE is
+  // excluded from the Attack stat: the weapon enters Base Damage through
+  // the formula Base = (4 x Attack) x Weapon / 100 + 10 (the flat term
+  // is BASE_DAMAGE.flat in damage-numbers.js, v41.03), where Weapon is
+  // the weapon subtotal (base + scrolls + stars) x (1 + Attack % Potential).
+  // Attack % Potential lines are summed across the kit and applied once
+  // to the weapon subtotal — never to the Attack stat.
   const atkD=attackDetail(s)
-  const gearAttack=(atkD.flat-atkD.weapon)+atkD.weapon+weaponPotentialBonus(atkD.weapon,atkD.pct)
-  const totalAttack=Math.max(1,Math.round(40*s.level+20*atk+15*s.power+gearAttack))
+  const weaponTotal=atkD.weapon+weaponPotentialBonus(atkD.weapon,atkD.pct)
+  const flatGearAttack=atkD.flat-atkD.weapon
+  const totalAttack=Math.max(1,ATTACK_STAT.base+ATTACK_STAT.perLevel*n+ATTACK_STAT.perAP*atk+ATTACK_STAT.perCharm*s.power+flatGearAttack)
+  const baseDamage=BASE_DAMAGE.attackFactor*totalAttack*weaponTotal/BASE_DAMAGE.divisor+BASE_DAMAGE.flat // v41.03: + flat (damage-numbers.js) at every level
   const defense=stat('defense',2*n+5*def),evasion=stat('evasion',n+4*eva)
   return {
     hp:stat('hp',100+14*n+.22*n*n+20*s.vitality+hp*(18+.35*n)),
     mp:stat('mp',80+6*n+.035*n*n+mp*(10+.10*n)),defense,evasion,attack:totalAttack,physical:totalAttack,magicAttack:totalAttack,
-    crit:Math.min(100,5+(lines.crit||0)+(t>=2?5:0)),
-    critDamage:Math.min(300,150+(lines.critDamage||0)+(t>=3?8:0)),
+    weapon:weaponTotal,baseDamage,
+    crit:Math.min(CRIT.capPct,CRIT.basePct+(lines.crit||0)+(t>=2?5:0)),
+    critDamage:Math.min(CRIT.damageCapPct,CRIT.damageBasePct+(lines.critDamage||0)+(t>=3?8:0)),
     speed:Math.min(300,(lines.speed||0)+(t>=1?4:0)+(t>=3?6:0)),
     cdr:Math.min(50,lines.cdr||0),
     hpRegen:stat('hp',100+14*n+.22*n*n+20*s.vitality+hp*(18+.35*n))*(lines.hpRegen||0)/100,mpRegen:stat('mp',80+6*n+.035*n*n+mp*(10+.10*n))*(lines.mpRegen||0)/100,
     reduction:Math.min(.85,1-(1-.8*defense/(100+3*n+defense))*(s.id===7?.8:1)),
     dodge:.6*evasion/(95+3*n+evasion),
     bossFactor:bossFactor(s.id,s.level),
-    multiplier:totalAttack/100
+    multiplier:baseDamage/100
   }
 }
-// The player-verifiable Attack build-up, in the panel's terms. total is
-// exactly values(s).attack (same rounding), so the breakdown always sums
-// to the displayed Attack.
+// The player-verifiable Attack build-up and Base Damage derivation, in
+// the panel's terms. total is exactly values(s).attack and baseDamage is
+// exactly values(s).baseDamage, so the breakdown always reconciles with
+// the displayed stats.
 export function attackBreakdown(s){
   const atkD=attackDetail(s),weaponBonus=weaponPotentialBonus(atkD.weapon,atkD.pct)
-  const level=40*s.level,ap=20*profile(s).stats[3],charms=15*s.power,flat=atkD.flat-atkD.weapon
-  return {level,ap,charms,flat,weapon:atkD.weapon,weaponPct:atkD.pct,weaponBonus,
-    total:Math.max(1,Math.round(level+ap+charms+flat+atkD.weapon+weaponBonus))}
+  const v=values(s)
+  return {base:ATTACK_STAT.base,level:ATTACK_STAT.perLevel*(s.level-1),ap:ATTACK_STAT.perAP*allocatedAP(s)[3],
+    charms:ATTACK_STAT.perCharm*s.power,flat:atkD.flat-atkD.weapon,total:v.attack,
+    weaponFlat:atkD.weapon,weaponPct:atkD.pct,weaponBonus,weapon:v.weapon,baseDamageFlat:BASE_DAMAGE.flat,baseDamage:v.baseDamage}
 }
 // A reversible change of maxima must round-trip without refilling either bar.
 export function rebase(s,old,next){
@@ -126,10 +141,10 @@ export function rebase(s,old,next){
 }
 export function distribute(s,i,delta){
   if(!Number.isInteger(delta)||!Number.isInteger(i)||!attributes[i])return false
-  const stats=profile(s).stats,change=clamp(delta,-stats[i],ap(s))
+  const invested=allocatedAP(s),change=clamp(delta,-invested[i],ap(s))
   if(!change)return false
   const old=values(s)
-  stats[i]+=change
+  invested[i]+=change
   rebase(s,old,values(s))
   return true
 }
@@ -278,6 +293,14 @@ function rangedBudget(id,slot,level){
 // (MT2 reads raw MT1/ST, MT1 reads clamped MT2, Basic reads clamped MT1,
 // Ulti reads raw ST), so there are no cycles.
 const hierCache=new Map()
+// v41.00: hierBudget is the legacy solver — its budgets are pre-v41 %
+// units. The clean-numbers rescale multiplied every live % by 10, so
+// the one live consumer of a legacy budget (the Chaos Execution stage
+// cap: no stage may out-damage the ulti benchmark / 1.25) reads it
+// through this factor. The shipped cap ratio (~5x a stage total,
+// non-binding at reference builds) is unchanged.
+export const LEGACY_BUDGET_RESCALE=10
+export const chaosStageCap=level=>hierBudget(2,5,level).budget*LEGACY_BUDGET_RESCALE/1.25
 export function hierBudget(id,slot,level){
   const stage=budgetLevel(slot,level)
   const bossLevel=slot===1?Math.min(50,Math.max(20,level)):stage
@@ -305,22 +328,8 @@ function windFraction(id,slot,move){
   if(move.slam)old=.55
   return Math.min(.72,old/.8)
 }
-// v36.9: the slot hierarchy is enforced on final per-cast totals, inside
-// nativeSpell itself, so panel data and every kit controller (several read
-// nativeSpell directly) deal the same damage: Ulti >= ST x1.25, ST >= MT2,
-// MT2 >= MT1 x1.15, MT1 >= Basic x1.2, per target. ST is the anchor and is
-// never scaled. Factors are computed from the raw dispatch mirror totals
-// on an SP-free copy of the save (class + level only), so SP
-// specialisation can still grow a skill past the base hierarchy. Pengy
-// (id 7) and Pinkypen (id 8) are exempt: their kits apply their own
-// approved power factors / internal caps on top of the native budget.
+// Historical reference for pre-rescale comparisons only.
 function spellTotal(sp){return sp.comboSteps?.length?sp.comboSteps.reduce((a,x)=>a+(x.lines||0)*(x.percent||0),0):(sp.percent||0)*(sp.lines||0)}
-const scaleSpell=(sp,f)=>{
-  if(!sp||f===1)return sp
-  const out={...sp,percent:(sp.percent||0)*f,power:(sp.power||0)*f}
-  if(sp.comboSteps)out.comboSteps=sp.comboSteps.map(st=>({...st,percent:(st.percent||0)*f,...(st.power?{power:st.power*f}:{})}))
-  return out
-}
 export function hierarchyFactor(s,slot){
   if(s.id===7||s.id===8||![6,0,1,2,5].includes(slot))return 1
   const s0={...s,sharedBuild:{...s.sharedBuild,learned:{}}}
@@ -341,7 +350,9 @@ export function nativeSpell(s,slot){
   // Skill-numbers rework: the v36.9 hierarchy clamp no longer rescales
   // spells — the Rate % formula in rawNativeSpell IS the damage rule now
   // (hierarchyFactor remains exported for legacy tests/reference only).
-  return rawNativeSpell(s,slot)
+  const h=rawNativeSpell(s,slot)
+  // Pen Ah's native solver profile predates the playable arsenal.
+  return s.id===1?h:fixedCooldown(s,h)
 }
 function rawNativeSpell(s,slot){
   const id=s.id,h=heroes[id],r=rank(s,slot),basic=slot===6,move=basic?null:techniques[id][slot]
@@ -349,7 +360,7 @@ function rawNativeSpell(s,slot){
   const stats=values(s),baseInterval=baseCastInterval(id,slot)
   const recovery=recoveryInterval(baseInterval,attackSpeed(s,stats))
   const skillLv=r?1+points:0
-  const info={slot,rank:r,points,skillLv,cap,bonus,type:types[slot],name:id===4?dreamName(s.level,slot):basic?basics[id]:move.name,
+  const info={cdr:stats.cdr,slot,rank:r,points,skillLv,cap,bonus,type:types[slot],name:id===4?dreamName(s.level,slot):basic?basics[id]:move.name,
     move,icon:h.icon,note:id===4?dreamNotes[slot]:basic?h.basic:move.note,mp:[7,9,14,15,18,32,0][slot],baseInterval,recovery}
   if(move?.stat){
     const value=move.base+move.step*step,duration=Math.round((12+Math.min(step,2)*2)*(1+bonus)*10)/10
@@ -423,7 +434,7 @@ function rawNativeSpell(s,slot){
   const delay=recovery*(nRow.rawDelayFrac??windFraction(id,slot,move))
   const tick=recovery*(nRow.rawTickFrac??0)
   if(id===2&&slot===0&&r){const t=pursuitTier(s.level),duration=pursuitDuration(t,recovery),base=pursuitDuration(t,baseInterval);return {...info,name:'Void Reaver '+ROMAN.concat('VI')[PURSUIT_TIERS.indexOf(t)],note:'Dash through enemies and return to the starting point. Higher tiers split hits between the outward and return passes.',lines:t.lines,targets:t.targets,range:t.range,power:budget,percent:budget/t.lines,weights:Array(t.lines).fill(1),weightSum:t.lines,baseInterval:base,recovery:duration,cooldown:0,delay:duration*.16,tick:(duration*.89-duration*.16)/Math.max(1,t.lines-1)}}
-  if(id===2&&slot===1&&r){const t=chaosTier(s.level),f=chaosSpeedFactor(s),stageCap=hierBudget(2,5,s.level).budget/1.25,comboSteps=t.lines.map((lines,i)=>{const total=budget*POWER[i]*(1+t.index*.12),scale=Math.min(1,stageCap/Math.max(1,total));return {step:i+1,lines,targets:1,range:t.range,percent:total*scale/lines,baseDelay:LOCKS[i]*f,recovery:LOCKS[i]*f,delay:.022,tick:SPACING[i]*f}});return {...info,name:'Chaos Execution '+t.roman,note:'Four-stage execution chain against one locked enemy; hold V to repeat. Resets after 1.2s. 14 MP per stage.',mp:14,combo:{...t,steps:4,targets:1},comboSteps,lines:t.lines[0],targets:1,range:t.range,power:budget,percent:comboSteps[0].percent,baseInterval:LOCKS[0]*f,recovery:LOCKS[0]*f,cooldown:0,delay:.022,tick:SPACING[0]*f,weights:Array(t.lines[0]).fill(1),weightSum:t.lines[0]}}
+  if(id===2&&slot===1&&r){const t=chaosTier(s.level),f=chaosSpeedFactor(s),stageCap=chaosStageCap(s.level),comboSteps=t.lines.map((lines,i)=>{const total=budget*POWER[i]*(1+t.index*.12),scale=Math.min(1,stageCap/Math.max(1,total));return {step:i+1,lines,targets:1,range:t.range,percent:total*scale/lines,baseDelay:LOCKS[i]*f,recovery:LOCKS[i]*f,delay:.022,tick:SPACING[i]*f}});return {...info,name:'Chaos Execution '+t.roman,note:'Four-stage execution chain against one locked enemy; hold V to repeat. Resets after 1.2s. 14 MP per stage.',mp:14,combo:{...t,steps:4,targets:1},comboSteps,lines:t.lines[0],targets:1,range:t.range,power:budget,percent:comboSteps[0].percent,baseInterval:LOCKS[0]*f,recovery:LOCKS[0]*f,cooldown:0,delay:.022,tick:SPACING[0]*f,weights:Array(t.lines[0]).fill(1),weightSum:t.lines[0]}}
   if(id===2&&r&&(slot===2||slot===5)){const t=areaTier(s.level,slot),weights=slot===2?Array(t.lines).fill(1):areaWeights(slot,t.lines),weightSum=weights.reduce((a,b)=>a+b,0),hitTimes=areaTimes(slot,t);return {...info,name:slot===2?'Void Starfall '+ROMAN[t.i+2]:'Event Horizon '+ROMAN[t.i+3],note:slot===2?'Blink above a starfall rectangle centred on you, rain void objects on it while you move freely, then comet-dive back to where you cast. 1.5s cooldown.':'A singularity tears open, drags enemies to its core while tick lines land, then collapses — survivors are Void Marked for 6s, taking +20% from all your strikes.',lines:t.lines,targets:t.targets,range:t.range,power:budget,percent:budget/t.lines,weights,weightSum,baseInterval:t.lock+.012,recovery:t.lock+.012,cooldown:slot===2?1.5:45,delay:hitTimes[0],tick:(hitTimes.at(-1)-hitTimes[0])/(t.lines-1),hitTimes}}
   // v37.10 (Ah Pen pack §3): X is the Heavenly Quiver cloud rain — one
   // damage dive per rain column (lines = columns by tier), cycling over
@@ -488,8 +499,16 @@ function dispatchSpell(s,slot,stage=0,raw=false){
   if(slot===6){const steps=Array.from({length:pengyStages(s.level)},(_,i)=>{const a=pengySkill(h,s.level,i),d=Z_STEPS[i];return {...a,step:i+1,baseDelay:a.baseInterval,lines:d.lines,targets:d.cap,range:d.range,power:a.percent*d.lines}});return {...out,combo:{steps:steps.length,range:out.range},comboSteps:steps}}
   return out;
 }
+// Stage rows own fixed cooldowns. Always derive from the unmodified row,
+// even when a class adapter has already transformed the native spell.
+function fixedCooldown(s,h){
+  if(!h.rank||h.slot===6)return h
+  const seconds=numbersStageRow(s.id,h.slot,h.rank)?.cooldown
+  if(!(seconds>0))return h
+  return {...h,cooldown:Math.round(seconds*(100-h.cdr))/100}
+}
 export function spell(s,slot,stage=0){
-  const h=dispatchSpell(s,slot,stage)
+  const h=fixedCooldown(s,dispatchSpell(s,slot,stage))
   return {...h,name:skillTitle(h.name,s.level,s.level>=unlock(slot))}
 }
 // Kujipen has five buff strengths. Other native buffs cap at three.

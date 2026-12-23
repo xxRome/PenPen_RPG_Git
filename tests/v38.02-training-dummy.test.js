@@ -1,8 +1,9 @@
 // v38.02 — live training dummy at the Hougang Village training grounds
 // (replaces the offline benchmark sim): configure duration (5-60s) and
 // type (normal/boss) -> 5s countdown -> static unlimited-HP dummy spawns
-// on the platform above the grounds -> damage captured for the window
-// -> total damage reported. No XP/loot/save changes.
+// at the chosen placement (v41.05: ground by default, platform optional)
+// -> damage captured for the window -> total damage reported.
+// No XP/loot/save changes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Adventure} from '../dist/js/core/game.js';
@@ -23,15 +24,18 @@ function homeGame(level = 50) {
 const step = (g, seconds, input = {}) => { for (let i = 0; i < Math.round(seconds * 120); i++) g.step(1 / 120, input); };
 const STATS = {crit: 0, critDamage: 150, bossFactor: 1};
 
-test('settings + panel: duration/type only, spawn button, no sim controls left', () => {
-  assert.deepEqual(trainingSettings(), {duration: 30, type: 'normal'});
+test('settings + panel: duration/type/placement only, spawn button, no sim controls left', () => {
+  // v41.08: settings gained placement:'ground' in v41.05 (ground dummy added,
+  // position selectable in the panel) — assert the new intended default.
+  assert.deepEqual(trainingSettings(), {duration: 30, type: 'normal', placement: 'ground'});
   const html = trainingPanel(null, trainingSettings(), null, null);
   assert.ok(html.includes('data-training="duration"') && html.includes('min="5" max="60"'));
+  assert.ok(html.includes('data-training="placement"'));
   assert.ok(html.includes('data-training="type"') && html.includes('data-do="trainingSpawn"'));
   assert.ok(!html.includes('trainingRun') && !html.includes('Reference mob level'));
 });
 
-test('flow: 5s countdown, dummy spawns on the platform above the grounds, static + unlimited HP', () => {
+test('flow: 5s countdown, dummy spawns on the ground (default placement), static + unlimited HP', () => {
   const g = homeGame();
   assert.equal(g.startTrainingDummy({duration: 5, boss: false}), true);
   step(g, 4.5);
@@ -41,11 +45,13 @@ test('flow: 5s countdown, dummy spawns on the platform above the grounds, static
   assert.ok(d, 'dummy spawned after the countdown');
   assert.equal(typeof d.id, 'number', 'dummy id must be numeric — kits do arithmetic on m.id (v38.05)');
   assert.equal(d.x, 2950);
-  assert.equal(d.base, -164, 'on the first platform above the training grounds');
+  // v41.08: default placement is 'ground' since v41.05 (was the platform
+  // above the grounds, base -164, before the placement setting existed).
+  assert.equal(d.base, 0, 'on the ground at the training grounds (default placement)');
   assert.equal(d.boss, false);
   g.strike(d, 100000, 0, 1, false, STATS);
   step(g, 1);
-  assert.equal(d.x, 2950); assert.equal(d.base, -164); // static even after taking a hit
+  assert.equal(d.x, 2950); assert.equal(d.base, 0); // static even after taking a hit
   assert.ok(d.hp > 1e199, 'unlimited HP');
 });
 

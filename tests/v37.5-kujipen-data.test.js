@@ -9,7 +9,11 @@ import {basicEvolution} from '../dist/js/combat/kujipen-combo-config.js'
 import {pursuitTier, chaosTier} from '../dist/js/combat/kujipen-special-config.js'
 
 test('Z Twin Fang table matches the MD (steps/targets/range per tier)', () => {
-  const rows = [[1, 2, 2, 180], [10, 3, 3, 220], [20, 4, 4, 260], [50, 4, 4, 305], [80, 4, 5, 350], [100, 4, 5, 395], [150, 4, 6, 440]]
+  // v41.04 (audit Item 3): tier I/II rows amended — steps 2->4 (Lv1) and
+  // 3->4 (Lv10, keeping step counts non-decreasing across tiers) and
+  // tier-I range 180->260, so Kujipen's Lv1 boss time is within ~2x of
+  // the next-slowest class. Lv20+ rows are the MD table unchanged.
+  const rows = [[1, 4, 2, 260], [10, 4, 3, 220], [20, 4, 4, 260], [50, 4, 4, 305], [80, 4, 5, 350], [100, 4, 5, 395], [150, 4, 6, 440]]
   for (const [level, steps, targets, range] of rows) {
     const e = basicEvolution(level)
     assert.deepEqual([e.steps, e.targets, e.range], [steps, targets, range], `Lv${level}`)

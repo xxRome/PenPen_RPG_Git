@@ -1,3 +1,4 @@
+import {openBackup,backupTransaction} from '../save/browser-backup.js'
 import {skillTitle} from '../progression/tiers.js'
 import {activeSector} from '../world/circle.js'
 import {artPath} from './asset-paths.js'
@@ -13,12 +14,13 @@ import {home,route,circle,dtlWest,dtlEast,stop,homeDiscovered} from '../world/ne
 import {routePanel} from '../ui/guide.js'
 import {positionHint} from '../render/portals.js'
 import {buildBar,Hotbar} from '../ui/hotbar.js'
+import {updateCastLabel} from '../ui/cast-label.js'
 import {HudRefresh} from '../ui/hud-refresh.js'
 import {statsPanel,skillsPanel,inventory,pathPanel} from '../ui/panels.js'
 import {defaults,readKeys,display,normalise,changeKey,bindingsPanel,readQuick,writeQuick,shortcutSlot,aliases} from '../ui/controls.js'
 import {playPreview} from '../combat/rehearsal.js'
 import {direction} from '../world/journey.js'
-import {ap,sp,profile,saveVersion,spell,unlock} from '../progression/progression.js'
+import {ap,sp,profile,allocatedAP,saveVersion,spell,unlock} from '../progression/progression.js'
 import {heroes,stages} from './data.js'
 import {items,recoveryLabel} from '../progression/supplies.js'
 import {Adventure} from './game.js'
@@ -26,7 +28,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v40.00' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v41.16' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -42,8 +44,42 @@ let artCache,mapLoading=false,mapRequest=0,pendingMenu=null
 let map={...defaults},waiting=null,bindings={}
 const controlKey=storageKey+'.keys',quickKey=storageKey+'.quick'
 let diskSave=null,saveRequest=0
+let browserDB=null,protectedStorage=false,recovered=false
+async function requestPersistence(){
+  if(diskSave||protectedStorage)return
+  try{
+    const storage=navigator.storage
+    if(storage?.persist)protectedStorage=await storage.persisted?.()||await storage.persist()
+  }catch{} // Browsers may deny the request or disable it in private mode.
+}
 async function readSave(){
   diskSave=await openDiskSave()
+  if(diskSave)return readPrimary()
+  let primary,error
+  try{primary=readPrimary()}catch(cause){error=cause}
+  try{
+    if(globalThis.indexedDB)browserDB=await openBackup(indexedDB,storageKey)
+    protectedStorage=!!(await navigator.storage?.persisted?.().catch(()=>false))
+  }catch(cause){
+    console.warn('Browser backup unavailable',cause)
+    if(!primary&&localStorage.getItem(storageKey+'.mirrored'))throw new Error('Backup unavailable. Retry before starting a new game.')
+  }
+  if(primary)return primary
+  if(browserDB){
+    const backup=await backupTransaction(browserDB)
+    if(backup){
+      if(!backup.game||!backup.preferences)throw new Error('Invalid recovery copy. Existing data preserved.')
+      map=readKeys(JSON.stringify(backup.preferences.keys))
+      quick=readQuick(JSON.stringify(backup.preferences.quick),heroes)
+      sound=backup.preferences.sound
+      recovered=true
+      return backup.game
+    }
+  }
+  if(error)throw error
+  return null
+}
+function readPrimary(){
   if(diskSave?.stored){
     const {game,preferences}=diskSave.stored
     map=readKeys(JSON.stringify(preferences.keys))
@@ -59,7 +95,10 @@ async function readSave(){
   }catch{}
   try{
     sound=localStorage.getItem(storageKey+'.sound')!=='off'
-    const raw=localStorage.getItem(storageKey),stored=JSON.parse(raw)
+    const raw=localStorage.getItem(storageKey)
+    if(raw===null)return null
+    const stored=JSON.parse(raw)
+    if(!stored||typeof stored!=='object')throw new Error('Invalid game data')
     if(stored&&!stored.campaignVersion){
       try{if(!localStorage.getItem(storageKey+'.backup-v29.1'))localStorage.setItem(storageKey+'.backup-v29.1',raw)}catch{}
     }
@@ -85,13 +124,21 @@ async function readSave(){
       try{if(!localStorage.getItem(storageKey+'.backup-v34.4'))localStorage.setItem(storageKey+'.backup-v34.4',raw)}catch{}
     }
     return stored
-  }catch{return null}
+  }catch(cause){
+    throw new Error('Browser save could not be read. Existing data preserved.',{cause})
+  }
 }
 const saveActions=new SaveActions(persistSave)
 function save(){return saveActions.auto()}
 async function persistSave(confirm=false,imported=null){
   if(!g)return false
   const snapshot=imported??{format:1,game:g.s,preferences:{keys:map,quick:JSON.parse(writeQuick(quick)),sound}}
+  if(!['x','hp','level','xp','seed','total','round'].every(k=>Number.isFinite(snapshot.game[k]))){
+    dirty=true
+    if(canSave)cue('Invalid game state · Previous save preserved')
+    canSave=false
+    return false
+  }
   if(diskSave){
     const request=++saveRequest
     dirty=false
@@ -109,7 +156,7 @@ async function persistSave(confirm=false,imported=null){
     }
   }
   try{
-    if(confirm){
+    if(confirm||recovered){
       if(imported)localStorage.setItem(storageKey+'.backup-import',JSON.stringify(portableSave(g.s,map,quick,sound)))
       localStorage.setItem(controlKey,JSON.stringify(snapshot.preferences.keys))
       localStorage.setItem(quickKey,JSON.stringify(snapshot.preferences.quick))
@@ -117,6 +164,12 @@ async function persistSave(confirm=false,imported=null){
     }
     localStorage.setItem(storageKey,JSON.stringify(snapshot.game))
     dirty=false;canSave=true
+    if(browserDB){
+      const backup=backupTransaction(browserDB,snapshot).then(()=>{
+        try{localStorage.setItem(storageKey+'.mirrored','1')}catch{}
+      }).catch(err=>console.warn('Browser recovery copy failed',err))
+      if(confirm)await backup
+    }
     return true
   }catch{
     if(imported){
@@ -233,9 +286,10 @@ function ui(force=true,now=performance.now()){
   updateGateHint()
   const s=g.s
   if(!hudRefresh.due(now,s,force))return
+  updateCastLabel($('castLabel'),g)
   // v38.02/38.03: the training-dummy session line (countdown + "Dummy
   // up" timer/damage) lives on its OWN HUD element, separate from the
-  // shared toast that carries skill-name / target-count cues; only the
+  // shared notification toast; only the
   // final result uses the toast.
   const td=g.trainingDummy,th=$('trainingHud')
   if(td){
@@ -295,13 +349,25 @@ function ui(force=true,now=performance.now()){
   $('interact').classList.toggle('near',!!prompt)
   set('progress',g.progress)
 }
+// A held input can drive a channel or repeat a discrete cast.
+function heldAction(id,slot){
+  if(slot===1&&[0,1,8].includes(id))return null
+  if(slot===1&&id===2)return 'chaos'
+  if((slot===0||slot===1)&&id!==2&&id!==8)return 'acoustic'
+  return null
+}
 function pressSkill(slot,source,key){
   if(mapLoading)return
   if(slot==='empty')return
   if(typeof slot==='string'){g.use(slot);return}
-  if(([0,1].includes(g.s.id)&&slot===0||[3,4,5,6,7].includes(g.s.id))&&(slot===0||slot===1)&&g.s.level>=unlock(slot)){source?.set(key,slot===0?'acousticMT1':'acousticST');const active=new Set([...keys.values(),...pointers.values()]);if(active.has('left'))g.player.dir=-1;else if(active.has('right'))g.player.dir=1}
-  if([0,1,8].includes(g.s.id)&&slot===1&&g.s.level>=20)source?.set(key,'barrage') // v37.25: id 8 (Pinkypen) — her V cycle reads input.barrage as heldV; without this it never advanced past move 1
-  if(g.s.id===2&&slot===1&&g.s.level>=20){source?.set(key,'chaos');const active=new Set([...keys.values(),...pointers.values()]);if(active.has('left'))g.player.dir=-1;else if(active.has('right'))g.player.dir=1}
+  if([0,1,8].includes(g.s.id)&&slot===1&&g.s.level>=20)source?.set(key,'barrage')
+  const action=heldAction(g.s.id,slot)
+  if(action&&g.s.level>=unlock(slot)){
+    source?.set(key,action==='acoustic'?(slot===0?'acousticMT1':'acousticST'):action)
+    const active=new Set([...keys.values(),...pointers.values()])
+    if(active.has('left'))g.player.dir=-1
+    else if(active.has('right'))g.player.dir=1
+  }
   if(slot>=0&&slot<=2&&source)skillHolds.set(key,slot) // held combo slots auto-cast through their chain (game.js move)
   g.special(slot)
   refresh()
@@ -342,6 +408,9 @@ function closeMenu(){
 function action(id,label,primary=false){return '<button data-do="'+id+'" class="'+(primary?'primary':'')+'">'+label+'</button>'}
 function show(title,body,locked=false){
   const y=sheet.dataset.mode===menu?modal.scrollTop:0
+  const expanded=sheet.dataset.mode===menu&&['skills','stats'].includes(menu)
+    ?Array.from(sheet.querySelectorAll?.('details')??[],el=>el.open):[]
+  const filtersOpen=sheet.querySelector?.('.bagTools')?.open
   const scrolls=['.gearBrowse','.inventoryDetails'].map(selector=>{
     const el=sheet.dataset.mode===menu?sheet.querySelector?.(selector):null
     const key=el?.dataset.grid??el?.dataset.detail
@@ -353,6 +422,9 @@ function show(title,body,locked=false){
   const focusField=active?.dataset.gear?'gear':'do'
   sheet.dataset.mode=menu
   sheet.innerHTML='<header><h2 id="modalTitle">'+title+'</h2>'+(locked?'':'<button class="round" data-do="resume" aria-label="Close">'+icon('close')+'</button>')+'</header>'+body
+  if(expanded.length)sheet.querySelectorAll('details').forEach((el,i)=>el.open=!!expanded[i])
+  const filters=sheet.querySelector?.('.bagTools')
+  if(filters)filters.open=filtersOpen??(innerWidth>900&&innerHeight>540)
   if(!modal.open)modal.showModal()
   modal.scrollTop=y
   for(const selector of scrolls){
@@ -384,7 +456,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
   if(kind==='home'){
     show('Hougang Village · Family home','<p>Rest, prepare your equipment and choose an optional contract.</p><div class="menu">'+
       action('restHome','Recover HP / MP',true)+action('gear','Enhancement workshop')+action('training','Training grounds')+action('board','Adventure board')+
-      action('classes','Family')+action('stats','Stats')+action('map','Travel')+'</div>')
+      action('classes','Family')+action('stats','Ability Points')+action('map','Travel')+'</div>')
   }else if(kind==='training'){
     show('Training grounds',trainingPanel(g,training,g.trainingDummy,g.trainingResult))
   }else if(kind==='board'){
@@ -395,17 +467,17 @@ function openMenu(kind,{autosave=true,notice=''}={}){
     const nav=(id,label,art,detail)=>'<button data-do="'+id+'" class="pauseNav">'+icon(art)+'<span><strong>'+label+'</strong><small>'+detail+'</small></span></button>'
     show('Paused','<div class="pauseSummary"><div class="pauseInfo"><strong>'+g.hero.name+' · Lv. '+compact(s.level)+'</strong><span>'+g.zone.name+' · Round '+compact(s.round)+'</span></div><b class="pauseVersion">'+GAME_VERSION+'</b></div>'+
       '<div class="menu pauseResume">'+action('resume','Resume game',true)+'</div><h3 class="pauseHeading">Adventure</h3><div class="pauseGrid">'+
-      nav('classes','Family','people','Switch PenPen')+nav('skills','Skills','bolt','Learn & upgrade')+nav('stats','Stats','chart','Allocate AP')+nav('bag','Inventory','bag','Items & supplies')+nav('gear','Equipment','jacket','Equip & enhance')+nav('map','Route map','map','Explore & travel')+
+      nav('classes','Family','people','Switch PenPen')+nav('skills','Skills','bolt','Spend Skill Points (SP)')+nav('stats','Ability Points','chart','Allocate AP')+nav('bag','Inventory','bag','Items & supplies')+nav('gear','Equipment','jacket','Equip & enhance')+nav('map','Route map','map','Explore & travel')+
       (g.zone.home?nav('home','Home services','heart','Rest & train'):'')+'</div>'+ 
       '<h3 class="pauseHeading">Settings &amp; progress</h3><div class="menu pauseSecondary">'+action('guide','Controls')+action('sound','Sound: '+(sound?'On':'Off'))+(g.canReborn?action('again','Reborn'):'')+'</div>'+
       '<div class="menu pauseSave">'+action('saveGame','Save Game')+action('saveQuit','Save &amp; Quit')+'</div><div class="menu pausePortable">'+action('exportSave','Export JSON')+action('importSave','Import JSON')+'<input id="saveFileInput" type="file" accept=".json,application/json" hidden></div>'+
       (notice?'<p role="status" class="fine">'+notice+'</p>':'')+
-      '<p class="fine">'+(diskSave?(canSave?'Auto-save: savefile/penpen-save.json':'Disk save unavailable. Check the local server.'):canSave?'Auto-save: this browser':'Browser storage unavailable.')+'. Export a JSON backup to move your progress between devices.</p>'+
+      '<p class="fine">'+(diskSave?(canSave?'Auto-save: savefile/penpen-save.json':'Disk save unavailable. Check the local server.'):canSave?(protectedStorage?'Auto-save · Persistent storage granted':'Auto-save · Browser-managed storage'):'Browser storage unavailable.')+'. Clearing site data or ending a private session can erase saves. Export JSON for a separate backup.</p>'+
       '<div class="pauseFooter"><a href="field-guide.html" target="_blank" rel="noopener">Field guide ↗</a><button data-do="reset" class="pauseNew">New game</button></div>')
   }else if(kind==='guide'){
     show('Controls',bindingsPanel(s,map,waiting,heroes,quick[s.id]))
   }else if(kind==='stats'){
-    show('Stats',statsPanel(g))
+    show('Ability Points (AP)',statsPanel(g))
   }else if(kind==='skills'){
     show('Skills · Lv. '+compact(s.level),skillsPanel(g,map))
   }else if(kind==='classes'){
@@ -601,7 +673,7 @@ sheet.onclick=e=>{
   if(act==='importSave'){const input=$('saveFileInput');input.value='';input.click();return}
   if(act==='resume'||act==='cancel'){closeMenu()}
   else if(act==='restHome'){g.restHome();ui();openMenu('home')}
-  else if(act==='trainingSpawn'&&g.zone.home){if(g.startTrainingDummy({duration:training.duration,boss:training.type==='boss'}))closeMenu()}
+  else if(act==='trainingSpawn'&&g.zone.home){if(g.startTrainingDummy({duration:training.duration,boss:training.type==='boss',placement:training.placement}))closeMenu()}
   else if(act==='contractClaim'){g.claimContract();openMenu('board')}
   else if(act==='contractCancel'){g.cancelContract();openMenu('board')}
   else if(act==='backToSkills'){openMenu('skills');modal.scrollTop=bookOffset}
@@ -614,7 +686,7 @@ sheet.onclick=e=>{
   else if(act==='equip'){g.select(chosen);closeMenu()}
   else if(act.startsWith('bind-')){waiting=act.slice(5);openMenu('guide')}
   else if(act==='defaults'){map={...defaults};quick=readQuick(null,heroes);saveKeys()}
-  else if(act==='resetAP'){profile(g.s).stats.forEach((n,i)=>g.allocate(i,-n));openMenu('stats')}
+  else if(act==='resetAP'){allocatedAP(g.s).forEach((n,i)=>g.allocate(i,-n));openMenu('stats')}
   else if(act==='resetSP'){profile(g.s).learned={};openMenu('skills')}
   else if(act.includes(':')){
     const [kind,i,n]=act.split(':')
@@ -687,7 +759,7 @@ function onKey(e){
     else sheet.querySelector('.waiting kbd').textContent='Try another key'
     return
   }
-  if(e.ctrlKey&&key!=='Control')return
+  if(e.ctrlKey&&key!=='Control'&&(!keys.has('Control')||!action||modal.open))return
   if(e.target.matches?.('input[type=search],input[type=text],textarea'))return
   if(e.target.tagName==='SELECT'&&['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','Enter','Space'].includes(key))return
   if(key==='Escape'){
@@ -703,7 +775,10 @@ function onKey(e){
   if(screen){if(menu===action)closeMenu();else openMenu(action);return}
   if(aliases.includes(action))pressSkill(shortcutSlot(g.s,quick[g.s.id],aliases.indexOf(action)+2),keys,key)
   else if(action.startsWith('skill'))pressSkill(+action.at(-1),keys,key)
-  else if(action.startsWith('potion'))g.tonic(+action.at(-1))
+  else if(action.startsWith('potion')){
+    if(key==='Control')keys.set(key,action)
+    g.tonic(+action.at(-1))
+  }
   else if(action.startsWith('swap'))g.select(+action.at(-1))
   else{
     keys.set(key,action)
@@ -741,6 +816,15 @@ function bind(){
   $('objective').onclick=()=>{
     openMenu(g.vendor?'market':g.zone.home?'home':'map')
   }
+  if(!diskSave){
+    const protect=()=>{
+      document.removeEventListener('pointerdown',protect,true)
+      document.removeEventListener('keydown',protect,true)
+      void requestPersistence()
+    }
+    document.addEventListener('pointerdown',protect,true)
+    document.addEventListener('keydown',protect,true)
+  }
   document.addEventListener('pointerdown',audioOn,{passive:true})
   $('screen').oncontextmenu=e=>e.preventDefault()
   // v38.07: kill the long-press context menu document-wide (tablet/mobile
@@ -748,7 +832,51 @@ function bind(){
   // overlays included. Text selection is already off via the global
   // user-select rule; -webkit-touch-callout:none covers iOS's callout.
   document.addEventListener('contextmenu',e=>e.preventDefault())
+  // Stop page gestures even on the splash, uncovered edges and modal backdrop.
+  // Let a scrollable menu consume a drag only while it has room to move.
+  const touches=new Map()
+  document.addEventListener('touchstart',e=>{
+    for(const t of e.changedTouches)touches.set(t.identifier,t)
+  },{capture:true,passive:true})
+  const forgetTouches=e=>{
+    for(const t of e.changedTouches)touches.delete(t.identifier)
+  }
+  for(const type of ['touchend','touchcancel'])document.addEventListener(type,forgetTouches,{capture:true,passive:true})
+  document.addEventListener('touchmove',e=>{
+    if(!e.cancelable)return
+    for(const t of e.changedTouches){
+      const prev=touches.get(t.identifier)
+      touches.set(t.identifier,t)
+      const boundary=t.target.closest?.('dialog,#party')
+      if(!boundary||!prev){e.preventDefault();return}
+      const dy=prev.clientY-t.clientY,dx=prev.clientX-t.clientX
+      if(Math.abs(dx)>Math.abs(dy))continue
+      let scrollable=false
+      for(let el=t.target;el;el=el.parentElement){
+        const limit=el.scrollHeight-el.clientHeight
+        if(limit>0&&/auto|scroll/.test(getComputedStyle(el).overflowY)){
+          scrollable=dy<0?el.scrollTop>0:el.scrollTop<limit-0.5
+          break
+        }
+        if(el===boundary)break
+      }
+      if(!scrollable){e.preventDefault();return}
+    }
+  },{capture:true,passive:false})
+  const arrows=[...$('movement').querySelectorAll('button[data-icon="left"]')]
   for(const b of buttons){
+    if(arrows.includes(b))b.onpointermove=e=>{
+      if(!pointers.has(e.pointerId)||modal.open)return
+      // Capture stays with the original button. Hit-test the live pad, including gaps.
+      const pad=$('movement').getBoundingClientRect()
+      const x=e.clientX-pad.left,y=e.clientY-pad.top
+      const outside=x < -16||y < -16||x>pad.width+16||y>pad.height+16
+      const next=outside?'':y<pad.height/2?'up':x<pad.width/3?'left':x<pad.width*2/3?'down':'right'
+      if(next===pointers.get(e.pointerId))return
+      pointers.set(e.pointerId,next)
+      if(next==='down')g.drop()
+      refresh()
+    }
     b.onpointerdown=e=>{
       if(modal.open||e.button!==0)return
       e.preventDefault();b.setPointerCapture(e.pointerId)
@@ -798,7 +926,8 @@ function tick(now){
 async function boot(){
   const stored=await readSave()
   g=new Adventure(stored,onEvent)
-  if(diskSave?.stored&&g.s!==stored)throw new Error('Local save was rejected by the game. Existing file preserved.')
+  if(g.rejectedSave||(diskSave?.stored&&stored==null))
+    throw new Error('Save was rejected by the game. Existing data preserved.')
   set('loading','Loading '+g.zone.name+'…')
   ;[artCache]=await Promise.all([loadArt(g.s.stage),document.fonts.load('700 16px Nunito')])
   bind()
@@ -808,6 +937,7 @@ async function boot(){
   view.frame(g,0)
   if(g.status!=='play')openMenu(g.status)
   save()
+  if(recovered){recovered=false;cue('Recovered browser save')}
   if(g.s.migrated){
     cue('Progress kept · Start the new route on the left')
     delete g.s.migrated

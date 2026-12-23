@@ -5,12 +5,16 @@
 // Damage per line = Base Damage x (Base % + (Skill Lv - 1) x Rate %),
 // where Skill Lv is the in-game Skill Lv: 1 on unlock + 1 per SP point
 // spent in the slot (learned[slot]); a locked skill has no Skill Lv.
-// Base-offset scaling (Balancing, xxRome 2026-12-23): Base % = 40% of
-// the skill's anchored % at the 35%-rebalance reference (Skill Lv 100,
-// the old Rate x 100), and Rate % is recalibrated (old Rate x 60/99) so
-// Skill % at Skill Lv 100 equals the anchored % exactly. At Skill Lv
-// 151 the curve reaches ~1.31x the anchor (old linear: 1.51x) — that
-// lower max-SP endgame is accepted by design, not a bug.
+// Clean-numbers rescale (v41.00, xxRome 2026-12-23): Base % and Rate %
+// are WHOLE numbers from the v41.00 table — the old (pre-v41) anchors
+// x10, compensated by the new Base Damage formula ((4 x Attack) x
+// Weapon / 100), so Z/X/V/B damage is unchanged within rounding.
+// Base % sits near 40% of the Skill Lv 100 anchor. Ultis (D) are the
+// one deliberate exception: their values are a burst budget — one full
+// cast = 5 s of the class's ST (V) DPS — not a x10 carry-over.
+// v41.04 (audit Item 1): D %s recalibrated to the LITERAL reading —
+// delivered cast total = 5.0 x delivered ST (V) DPS at the Lv100/max-SP
+// reference; Base ~40% of the new anchor (anchor = Base + 99 x Rate).
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -31,8 +35,8 @@ export const SKILLS={
   "name": "Pâtisserie Parade",
   "type": "MT1",
   "unlock": 10,
-  "base": 20.228,
-  "rate": 0.306485,
+  "base": 209,
+  "rate": 3,
   "mp": 7,
   "stages": [
    {
@@ -191,8 +195,8 @@ export const SKILLS={
   "name": "Royal Entremet",
   "type": "ST",
   "unlock": 20,
-  "base": 58.81328,
-  "rate": 0.89111,
+  "base": 579,
+  "rate": 9,
   "mp": 9,
   "stages": [
    {
@@ -333,8 +337,8 @@ export const SKILLS={
   "name": "Grand Dessert Carousel",
   "type": "MT2",
   "unlock": 20,
-  "base": 141.2332,
-  "rate": 2.139897,
+  "base": 1452,
+  "rate": 21,
   "mp": 14,
   "stages": [
    {
@@ -710,8 +714,8 @@ export const SKILLS={
   "name": "Palace of Sweetness",
   "type": "AOE",
   "unlock": 60,
-  "base": 2391.26076,
-  "rate": 36.231224,
+  "base": 1059,
+  "rate": 16,
   "mp": 32,
   "stages": [
    {
@@ -828,8 +832,8 @@ export const SKILLS={
   "name": "Pastry Atelier",
   "type": "Basic",
   "unlock": 1,
-  "base": 27.94372,
-  "rate": 0.42339,
+  "base": 303,
+  "rate": 4,
   "mp": 0,
   "stages": [
    {
@@ -983,9 +987,9 @@ export const SKILLS={
   "steps": [
    {
     "step": 1,
-    "base": 71.25652,
-    "rate": 1.079644,
-    "percentAtMaxSkillLv": 233.20312,
+    "base": 772.64993,
+    "rate": 10.2,
+    "percentAtMaxSkillLv": 2302.64993,
     "lines": 1,
     "targets": 2,
     "range": 120,
@@ -998,9 +1002,9 @@ export const SKILLS={
    },
    {
     "step": 2,
-    "base": 79.6396,
-    "rate": 1.206661,
-    "percentAtMaxSkillLv": 260.63875,
+    "base": 863.54978,
+    "rate": 11.4,
+    "percentAtMaxSkillLv": 2573.54978,
     "lines": 1,
     "targets": 2,
     "range": 260,
@@ -1013,9 +1017,9 @@ export const SKILLS={
    },
    {
     "step": 3,
-    "base": 29.34088,
-    "rate": 0.444559,
-    "percentAtMaxSkillLv": 96.02473,
+    "base": 318.14967,
+    "rate": 4.2,
+    "percentAtMaxSkillLv": 948.14967,
     "lines": 2,
     "targets": 3,
     "range": 240,
@@ -1028,9 +1032,9 @@ export const SKILLS={
    },
    {
     "step": 4,
-    "base": 16.76624,
-    "rate": 0.254034,
-    "percentAtMaxSkillLv": 54.87134,
+    "base": 181.80003,
+    "rate": 2.4,
+    "percentAtMaxSkillLv": 541.80003,
     "lines": 3,
     "targets": 3,
     "range": 200,
@@ -1043,9 +1047,9 @@ export const SKILLS={
    },
    {
     "step": 5,
-    "base": 39.8198,
-    "rate": 0.60333,
-    "percentAtMaxSkillLv": 130.3193,
+    "base": 431.77467,
+    "rate": 5.7,
+    "percentAtMaxSkillLv": 1286.77467,
     "lines": 2,
     "targets": 4,
     "range": 300,
@@ -1058,9 +1062,9 @@ export const SKILLS={
    },
    {
     "step": 6,
-    "base": 22.35496,
-    "rate": 0.338712,
-    "percentAtMaxSkillLv": 73.16176,
+    "base": 242.39993,
+    "rate": 3.2,
+    "percentAtMaxSkillLv": 722.39993,
     "lines": 3,
     "targets": 4,
     "range": 320,
@@ -1073,9 +1077,9 @@ export const SKILLS={
    },
    {
     "step": 7,
-    "base": 30.73808,
-    "rate": 0.465728,
-    "percentAtMaxSkillLv": 100.59728,
+    "base": 333.29952,
+    "rate": 4.39999,
+    "percentAtMaxSkillLv": 993.29802,
     "lines": 3,
     "targets": 5,
     "range": 330,
@@ -1088,9 +1092,9 @@ export const SKILLS={
    },
    {
     "step": 8,
-    "base": 27.24512,
-    "rate": 0.412805,
-    "percentAtMaxSkillLv": 89.16587,
+    "base": 295.42486,
+    "rate": 3.9,
+    "percentAtMaxSkillLv": 880.42486,
     "lines": 4,
     "targets": 6,
     "range": 340,

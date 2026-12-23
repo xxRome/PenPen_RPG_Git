@@ -92,7 +92,11 @@ export function twinFang(g){
    f.prev={q:phase,x:p.x,y:p.y,sx:squashX,sy:squashY};if(f.points.length>96)f.points.splice(0,f.points.length-96);
  }
  function executeSkillHitEvent(inst){const st=strokes[inst.comboStep];
-   lungeVx=inst.dir*[0,122,135,194,238][inst.comboStep];
+   // v41.04 (audit Item 3): at tier I (Lv1-9) the lunge is damped to 5% —
+   // full-strength lunges walked Kujipen through and past a stationary
+   // target within seconds, collapsing his Lv1 boss kill time (~19x the
+   // next-slowest class). Tier II+ lunges are unchanged.
+   lungeVx=inst.dir*[0,122,135,194,238][inst.comboStep]*(inst.tier===0?.05:1);
    poseX=st.cleave?1.14:st.heavy?1.07:st.thrust?1.06:1.04;
    poseY=st.cleave?.91:st.heavy?1.05:st.thrust?.95:.97;
    landHits(inst);
@@ -237,7 +241,7 @@ export function twinFang(g){
      if(active!==inst||g.s.id!==2||p.action||p.motion)return;
      inst.landed=true;executeSkillHitEvent(inst);
    }});
-   g.emit('attack');return true;
+   g.showCast?.(6,step,evolution.steps); g.emit('attack');return true;
  }
  function update(dt){
    const p=g.player,ms=dt*1000;

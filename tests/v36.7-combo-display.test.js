@@ -20,7 +20,7 @@ const steps=(g,slot)=>spell(g.s,slot).comboSteps?.length||0
 test('basic combo readout at rest is 1/max for every combo class, max tracking level',()=>{
   const cases=[
     [0,1,'1/2'],[0,10,'1/3'],[0,20,'1/4'],          // Ah Pen
-    [2,1,'1/2'],[2,10,'1/3'],[2,20,'1/4'],          // Kujipen
+    [2,1,'1/4'],[2,10,'1/4'],[2,20,'1/4'],          // Kujipen // v41.04 (audit Item 3): tier I/II step counts raised to 4 (early-game Lv1 boss fix), so his readout max is 4 from Lv1
     [3,1,'1/2'],[3,9,'1/2'],[3,10,'1/3'],          // Scoopen
     [4,1,'1/2'],[4,9,'1/2'],[4,10,'1/3'],          // Penman
     [5,1,'1/3'],[5,150,'1/3'],                      // Pendy

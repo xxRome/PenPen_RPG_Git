@@ -19,7 +19,7 @@ test('universal weapon can be shared by all nine, preserving class behavior and 
     assert.equal(g.s.profiles[i].kit[0],o.id)
     attack??=values(g.s).attack;assert.equal(values(g.s).attack,attack)
   }
-  assert.equal(values(g.s).multiplier,attack/100)
+  assert.equal(values(g.s).multiplier,values(g.s).baseDamage/100) // v41.00: multiplier is Base Damage / 100 (Base = (4 x Attack) x Weapon / 100, + flat 10 since v41.03); Attack no longer equals Base Damage (spec §3/§4)
   assert.equal(eligible({...g.s,level:19},o),false)
   const reload=new Adventure(clone(g.s));assert.equal(reload.s.profiles.filter(p=>p.kit[0]===o.id).length,9)
   assert.equal(values(reload.s).attack,attack)

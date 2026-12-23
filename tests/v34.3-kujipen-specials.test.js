@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
-import {spell,values,recoveryInterval,baseCastInterval,attackSpeed,chaosSpeedFactor,hierBudget} from '../dist/js/progression/progression.js'
+import {spell,values,recoveryInterval,baseCastInterval,attackSpeed,chaosSpeedFactor,chaosStageCap} from '../dist/js/progression/progression.js'
 import {PURSUIT_TIERS,CHAOS_TIERS,LOCKS,SPACING,POWER,VOIDSTEP_TIERS,pursuitDuration} from '../dist/js/combat/kujipen-special-config.js'
 import {skillsPanel} from '../dist/js/ui/panels.js'
 import {defaults} from '../dist/js/ui/controls.js'
@@ -59,7 +59,7 @@ test('Voidstep expiration, low MP, bounds, walls, aerial momentum and basic reco
 test('Chaos Execution all tiers, exact per-stage coefficients, beat timing, attack-speed-scaled locks, boss priority and single target',()=>{
  for(const level of [20,29,30,59,60,99,100,149,150,200])for(const dir of [-1,1]){
   const g=arena(level,dir,4),t=CHAOS_TIERS.findLast(t=>level>=t.level),h=spell(g.s,1),seen=trace(g),boss=g.enemies[3];boss.boss=true;boss.w=137;const mp=g.s.mp
-  const f=chaosSpeedFactor(g.s),stageCap=hierBudget(2,5,level).budget/1.25
+  const f=chaosSpeedFactor(g.s),stageCap=chaosStageCap(level) // v41.00: the cap reads the legacy solver budget through the x10 rescale (chaosStageCap in progression.js); the formula this test mirrors is unchanged in shape
   for(let stage=1;stage<=4;stage++){
    const c=h.comboSteps[stage-1];assert.equal(c.lines,t.lines[stage-1]);close(c.baseDelay,LOCKS[stage-1]*f);close(c.percent,Math.min(h.power*POWER[stage-1]*(1+CHAOS_TIERS.indexOf(t)*.12),stageCap)/c.lines)
    g.special(1);const a=g.chaosExecution.active;assert.equal(a.stage,stage);assert.equal(a.targetRef,boss);close(g.player.attack,LOCKS[stage-1]*f);assert.equal(g.skillCD[1],0);assert.equal(g.s.mp,mp-stage*14)

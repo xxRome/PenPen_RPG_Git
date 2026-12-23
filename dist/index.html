@@ -38,8 +38,8 @@
       <span id="track"><i></i><i></i><i></i></span>
     </button>
     <div id="shortcuts" class="panel" role="group" aria-label="Menus">
-      <button id="skills"><span data-icon="bolt"></span>Skills<kbd>K</kbd><b id="sp"></b></button>
-      <button id="stats"><span data-icon="chart"></span>Stats<kbd>J</kbd><b id="ap"></b></button>
+      <button id="skills" title="Skills · Spend or refund Skill Points (SP)"><span data-icon="bolt"></span>Skills<kbd>K</kbd><b id="sp"></b></button>
+      <button id="stats" title="Ability Points (AP) · Allocate or refund points" aria-label="Ability Points (AP)"><span data-icon="chart"></span>AP<kbd>J</kbd><b id="ap"></b></button>
       <button id="bag"><span data-icon="bag"></span>Inventory<kbd>I</kbd></button>
       <button id="gear" title="Equipment"><span data-icon="jacket"></span>Gear<kbd>U</kbd></button>
       <button id="guide"><span data-icon="keys"></span>Controls<kbd>L</kbd></button>
@@ -49,6 +49,7 @@
     <span id="credit">Google Maps</span>
     <div id="entryHint" hidden><kbd>W</kbd> to enter</div>
     <div id="toast" role="status"></div>
+    <div id="castLabel" hidden></div>
     <div id="trainingHud" role="status" hidden></div>
     <div id="party" role="group" aria-label="Quick switch PenPens"></div>
     <button class="move" id="interact" data-action="interact" aria-label="Interact"><b>Interact</b><kbd></kbd></button>

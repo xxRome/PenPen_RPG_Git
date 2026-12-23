@@ -15,7 +15,7 @@ function setup(level=150,dir=1,y=0,count=8){
 function hit(g){const a=g.twinFang.active;assert.ok(a);const before=g.enemies.map(m=>m.hp);advance(g,a.duration*a.impact+.002);return {a,before,damage:g.effects.filter(f=>f.kind==='damage'&&f.anchor.order===a.damageCast.order)}}
 function ready(g){while(g.player.attack>1e-8)tick(g,1)}
 test('approved seven evolution tiers and all combo step data',()=>{
- const rows=[[1,2,2,180,82],[10,3,3,220,94],[20,4,4,260,106],[50,4,4,305,118],[80,4,5,350,130],[100,4,5,395,144],[150,4,6,440,158]]
+ const rows=[[1,4,2,260,82],[10,4,3,220,94],[20,4,4,260,106],[50,4,4,305,118],[80,4,5,350,130],[100,4,5,395,144],[150,4,6,440,158]] // v41.04 (audit Item 3): Lv1 row steps 2->4 / range 180->260 and Lv10 steps 3->4 (monotonic step counts); Lv20+ rows unchanged
  for(const [level,steps,targets,range,height] of rows){const e=basicEvolution(level);assert.deepEqual([e.steps,e.targets,e.range,e.height],[steps,targets,range,height]);assert.equal(basicEvolution(level===150?200:level).steps,steps)}
  assert.deepEqual(Object.values(BASIC_COMBO_CONFIGS).map(c=>[c.duration,c.gap,c.reach,c.linePower,c.lines,c.impact]),[[260,65,.72,.35,1,.34],[320,75,.84,.5,2,.43],[410,85,.94,.65,4,.44],[470,100,1,.8,5,.48]])
 })

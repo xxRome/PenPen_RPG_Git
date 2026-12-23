@@ -233,6 +233,18 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  // ground line ({x-w/2, GROUND-46, w, 46} padded 14) — mobs standing
  // on platforms are above it and are never hit by falls.
  function fallTargets(x,w,cap,exclude){return g.enemies.filter(m=>alive(m)&&!exclude?.has(m)&&m.x+m.w/2>=x-w/2-14&&m.x-m.w/2<=x+w/2+14&&m.y>=-60&&m.y-m.w*1.02<=14).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,cap)}
+ // Keep direct impacts, including overlapping pieces. Fill gaps with the
+ // nearest landing so a stationary mob never takes an extra hit for a miss.
+ function dreamfallTargets(f,fall,band){
+  return g.enemies.filter(m=>{
+   if(!alive(m)||Math.abs(m.x-f.x)>f.range+m.w/2||m.y<f.foot-band||m.y-m.w*1.02>f.foot+14)return false
+   const distance=piece=>Math.abs(m.x-piece.x)
+   const overlaps=piece=>distance(piece)<=piece.w/2+14+m.w/2
+   if(overlaps(fall))return true
+   if(f.falls.some(overlaps))return false
+   return fall===f.falls.reduce((a,b)=>distance(b)<distance(a)?b:a)
+  }).sort((a,b)=>Math.abs(a.x-fall.x)-Math.abs(b.x-fall.x))
+ }
  const FAMILY_ASPECT=[1.546,1.509,1.208,0.878,1.584,1.391,1.25,1.25,0.944];
  function marcherHit(f,mc,m){if(!alive(m)){if(m.hp<=0&&f.cast.landed.has(m))g.strike(m,f.stepAmt/f.roster,0,g.multiplier,false,g.attackStats,f.cast);return}
   if(!f.hitSet.has(m)){if(f.hitSet.size>=12)return;f.hitSet.add(m)}mc.hits.add(m);contact(g,f.fx,m,0);g.strike(m,f.stepAmt/f.roster,0,g.multiplier,false,g.attackStats,f.cast);f.hits.push({x:m.x,y:cy(m),time:g.time,i:0});sparkBurst(m.x,cy(m),.8);
@@ -255,7 +267,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   // v38.18 (pack §10): sleep-warp — 0.25 s droop with the direction
   // locked at cast (input frozen, gravity still applies), teleport and
   // cooldown at droop end, obstruction re-validated at arrival.
-  warpPending=true;s.mp-=8;p.attack=Math.max(p.attack,.25);effects.push({slot,k,tier,x,y:y-32,dx:endX,dy:endY-32,start:g.time,life:1.05,seed:++serial,droop:true});
+  g.showCast?.(7); warpPending=true;s.mp-=8;p.attack=Math.max(p.attack,.25);effects.push({slot,k,tier,x,y:y-32,dx:endX,dy:endY-32,start:g.time,life:1.05,seed:++serial,droop:true});
   schedule(g.time+.25,()=>{warpPending=false;if(obstructed(g.map,x,y-32,endX-x,endY-y))return;p.x=endX;p.y=endY;p.dir=dir;if(vertical){p.vy=0;p.grounded=true;p.jumps=2;}else if(p.grounded&&p.y<0&&!g.map.platforms.some(a=>a.y===p.y&&p.x>=a.x&&p.x<=a.x+a.w)){p.grounded=false;p.jumps=1;}s.x=p.x;s.y=p.y;s.motionCD=1;p.knock=0;g.started=true;g.emit('blink');g.emit('save');});return true;}
  const h=spell(s,slot),cd=slot===0?g.cooldowns:g.skillCD,key=slot===0?s.id:slot;if((slot!==6&&cd[key]>1e-6)||s.mp<h.mp)return false;const dir=input.left?-1:input.right?1:p.dir,chain=combos[slot],st=chain?stage(slot)%count(slot)+1:0,finalBasic=slot===6&&st===count(),weights=comboFactors(l,slot)??[1],factor=chain?weights[st-1]:1,lock=h.recovery*factor;
  // v38.19 (pack §5): V eligibility is the declared player-anchored
@@ -263,7 +275,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  // no step, resource or cooldown and does not advance the combo.
  let vTarget=null;
  if(slot===1){const ax=p.x-560,ay=p.y-180;const eligible=g.enemies.filter(m=>alive(m)&&m.x+m.w/2>=ax&&m.x-m.w/2<=ax+1120&&m.y>=ay&&m.y-m.w*1.02<=ay+180);eligible.sort((a,b)=>Number(!!b.boss)-Number(!!a.boss)||Math.abs(a.x-p.x)-Math.abs(b.x-p.x));vTarget=eligible[0]||null;if(!vTarget){g.cue('Lucid Nightmare — no target in range');return false}}
- p.dir=dir;p.attack=lock;p.cast=lock*.25;s.attackCD=lock;s.mp-=h.mp;p.pendingSkill=null;if(slot!==6)cd[key]=slot===2?Math.max(3,lock):h.cooldown||lock;if(chain){chain.step=st;chain.expiry=g.time+lock+COMBO_RESET_SECONDS;chain.expiryReal=(g.realTime||0)+lock+COMBO_RESET_SECONDS;}g.emit(slot===6?'attack':'skill',slot);g.emit('save');
+ p.dir=dir;p.attack=lock;p.cast=lock*.25;s.attackCD=lock;s.mp-=h.mp;p.pendingSkill=null;if(slot!==6)cd[key]=h.cooldown||lock;if(chain){chain.step=st;chain.expiry=g.time+lock+COMBO_RESET_SECONDS;chain.expiryReal=(g.realTime||0)+lock+COMBO_RESET_SECONDS;}g.showCast?.(slot,st,chain?count(slot):1); g.emit(slot===6?'attack':'skill',slot);g.emit('save');
  const f={slot,k,tier,stage:st,dir,x:p.x,y:p.y-PLAYER_H*.54,foot:p.y,start:g.time,life:lock+.75,lock,range:h.range,seed:++serial,hits:[],beats:[],group:[],lines:h.lines,lulled:new Set()};effects.push(f);
  if(slot===3||slot===4){s.boosts[slot-3]=h.duration;if(slot===3){pillow={rung:k+1,start:g.time,x:p.x-p.dir*60,side:p.dir,hop:null,out:0};zzzAt=g.time+.5;zzzSide=1}else{pendy={start:g.time,x:p.x,y:p.y-PLAYER_H-40,out:0,popped:false}}g.emit('save');return true;}
  const fx={id:4,action:slot,basic:slot===6,rank:h.rank,tier:k,lines:h.lines,dir,x:f.x,y:f.y},stats=g.attackStats,scale=g.multiplier,damageCast=g.beginDamageCast();
@@ -307,10 +319,10 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   // with the §12c no-refresh guard, shared tier backdrop instance.
   const waves=h.lines,stepAmt=h.power;f.waves=waves;f.stepAmt=stepAmt;f.hitSet=new Set();f.falls=[];f.times=[];
   const band=B_BAND[clamp(k-2,0,4)],holdUntil=g.time+(waves-1)*.22+1.7;
-  if(!backdrop||backdrop.tier!==k){backdrop={tier:k,x:p.x,bottom:p.y,top:p.y-band,band,dim:B_DIM[clamp(k-2,0,4)],start:g.time,holdUntil,outAt:0}}else{backdrop.holdUntil=Math.max(backdrop.holdUntil,holdUntil);if(backdrop.outAt){backdrop.outAt=0;backdrop.start=Math.min(backdrop.start,g.time-.45)}}
+  if(!backdrop||backdrop.tier!==k){backdrop={tier:k,x:p.x,bottom:p.y,top:p.y-band,band,dim:B_DIM[clamp(k-2,0,4)],start:g.time,holdUntil,outAt:0}}else{Object.assign(backdrop,{x:f.x,bottom:f.foot,top:f.foot-band});backdrop.holdUntil=Math.max(backdrop.holdUntil,holdUntil);if(backdrop.outAt){backdrop.outAt=0;backdrop.start=Math.min(backdrop.start,g.time-.45)}}
   f.backdrop=backdrop;
   for(let wi=0;wi<waves;wi++){const piece=B_PIECES[wi],side=wi%2?1:-1,hitW=96+wi*10,drawW=hitW*piece.scale,x=clamp(p.x+side*(130+Math.floor(wi/2)*95),70,g.zone.length-70),at=wi*.22+.24,dur=.5,final=wi===waves-1;const fall={x,w:hitW,drawW,img:piece.img,mat:piece.mat,material:piece.material,at,dur,final,startY:-(300+wi*36)};f.falls.push(fall);f.times.push(at+dur);
-   schedule(g.time+at+dur,()=>{f.beats.push({i:wi,time:g.time});const targets=fallTargets(x,hitW,99);for(const m of targets){if(!f.hitSet.has(m)&&f.hitSet.size>=16)continue;if(hit(m,wi,stepAmt/waves)){f.hitSet.add(m);if(final)sleepFall(m,2.1)}}softPuff(x,-6,piece.mat,1,f.seed+wi);const im=packArt[piece.img],ih=im?.naturalWidth?drawW*im.naturalHeight/im.naturalWidth:48;spawnDebris(im,x,0,drawW,ih,piece.material,f.seed+wi);if(piece.material!=='soft')for(let d=0;d<4;d++)spawnPart('dust',x+(R(d,f.seed+wi)-.5)*hitW*.7,2,{vx:(R(d,f.seed+wi+3)-.5)*60,vy:-8,life:.45,size:30,alpha:.5})});}
+   schedule(g.time+at+dur,()=>{f.beats.push({i:wi,time:g.time});const targets=dreamfallTargets(f,fall,band);for(const m of targets){if(!f.hitSet.has(m)&&f.hitSet.size>=16)continue;if(hit(m,wi,stepAmt/waves)){f.hitSet.add(m);if(final)sleepFall(m,2.1)}}softPuff(x,f.foot-6,piece.mat,1,f.seed+wi);const im=packArt[piece.img],ih=im?.naturalWidth?drawW*im.naturalHeight/im.naturalWidth:48;spawnDebris(im,x,f.foot,drawW,ih,piece.material,f.seed+wi);if(piece.material!=='soft')for(let d=0;d<4;d++)spawnPart('dust',x+(R(d,f.seed+wi)-.5)*hitW*.7,f.foot+2,{vx:(R(d,f.seed+wi+3)-.5)*60,vy:-8,life:.45,size:30,alpha:.5})});}
   f.finalAt=f.times.at(-1);f.life=f.finalAt+1.8;return true;}
  if(slot===5){ // v38.21 (pack §9): Eternal Slumber — epic timeline.
   // Realm + escalating rain in three sub-waves, storm-rift finale bed
@@ -337,22 +349,22 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   const dt=Math.min(.05,Math.max(0,g.time-lastT));lastT=g.time;if(dt<=0)return;
   // Marcher sim (pack §4): CROUCH -> AIR -> LAND leaps, per-marcher hits.
   for(const f of effects)if(f.marchers)for(const mc of f.marchers){if(mc.done)continue;if(g.time<mc.born)continue;
-   if(!mc.spawned){mc.spawned=true;softPuff(mc.x,-4,'pillow',.5,mc.seed)}
+   if(!mc.spawned){mc.spawned=true;softPuff(mc.x,f.foot-4,'pillow',.5,mc.seed)}
    // Preview-exact lifetime (2.6 s, dissolve at expiry). NOTE: the
    // pack MD's §12e figures (+700 not hit, reach ≈668) do not match
    // the preview's own code — the code's lead marcher travels ≈709 px
    // in 2.6 s. Per the pack's own rule the preview wins; the
    // discrepancy is reported to xxRome (see v38.18 notes).
-   if(g.time-mc.born>=2.6){mc.done=true;softPuff(mc.x,-mc.h-14,'pillow',.7,mc.seed);continue}
+   if(g.time-mc.born>=2.6){mc.done=true;softPuff(mc.x,f.foot-mc.h-14,'pillow',.7,mc.seed);continue}
    const crouchT=mc.big?.12:.07;
    if(mc.phase==='crouch'){mc.pt+=dt;if(mc.pt>=crouchT){mc.phase='air';mc.vy=mc.big?330:470;mc.pt=0}}
    else if(mc.phase==='air'){mc.vy-=(mc.big?1500:2100)*dt;mc.h+=mc.vy*dt;mc.x=clamp(mc.x+(mc.big?273:360)*mc.dir*dt,24,g.zone.length-24);
-    if(mc.h<=0&&mc.vy<0){mc.h=0;mc.phase='land';mc.pt=0;spawnPart('dust',mc.x,0,{vx:0,vy:-4,life:.35,size:mc.big?40:28,alpha:.55})}}
+    if(mc.h<=0&&mc.vy<0){mc.h=0;mc.phase='land';mc.pt=0;spawnPart('dust',mc.x,f.foot,{vx:0,vy:-4,life:.35,size:mc.big?40:28,alpha:.55})}}
    else if(mc.phase==='land'){mc.pt+=dt;if(mc.pt>=crouchT){mc.phase='crouch';mc.pt=0}}
    // Contact is tested in every phase: the leap box sits on the ground
    // through crouch/land, so a marcher never steps over a mob.
    if(mc.spawned&&!mc.done){const mw=mc.big?93:62,mh=mw/FAMILY_ASPECT[mc.id];
-    for(const m of g.enemies){if(mc.hits.has(m))continue;if(m.x+m.w/2<mc.x-mw/2||m.x-m.w/2>mc.x+mw/2)continue;if(m.y<-mc.h-mh||m.y-m.w*1.02>-mc.h)continue;marcherHit(f,mc,m)}}}
+    for(const m of g.enemies){if(mc.hits.has(m))continue;if(m.x+m.w/2<mc.x-mw/2||m.x-m.w/2>mc.x+mw/2)continue;if(m.y<f.foot-mc.h-mh||m.y-m.w*1.02>f.foot-mc.h)continue;marcherHit(f,mc,m)}}}
   for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.age+=dt;if(q.age>=q.life){parts.splice(i,1);continue}const dr=1/(1+q.drag*dt);q.vx*=dr;q.vy=q.vy*dr+q.grav*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=q.vr*dt;if(q.y>0&&q.kind!=='dust'){q.y=0;q.vy=0}}
   for(let i=debris.length-1;i>=0;i--){const d=debris[i];d.age+=dt;
    if(d.rest>0){d.rest+=dt;if(d.rest>=d.restFor){debris.splice(i,1);spawnPart('feather',d.x,d.groundY-6,{vx:0,vy:-12,life:.5,size:16,alpha:.6})}continue}
@@ -388,8 +400,8 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
     scope(c,()=>{c.translate(fl.x,bottom-ih/2);c.rotate(.06*(1-u));c.drawImage(im,-fl.w/2,-ih/2,fl.w,ih)})}
    continue}
   if(f.slot===0){for(const mc of f.marchers||[]){if(mc.done||!mc.spawned)continue;const im=dreamFamily[mc.id];if(!im?.complete||!im.naturalWidth)continue;const mw=mc.big?93:62,mh=mw*im.naturalHeight/im.naturalWidth,ct=mc.big?.12:.07,sq=mc.phase==='air'?1:mc.phase==='crouch'?.85+.15*U(mc.pt/ct):.88,sh=packArt['fx-shadow'];
-    if(sh?.naturalWidth)scope(c,()=>{c.globalAlpha=.3*(1-mc.h/160);c.drawImage(sh,mc.x-mw*.45,-7,mw*.9,13)});
-    scope(c,()=>{c.translate(mc.x,-mc.h-mh/2);c.scale(mc.dir,1);if([1,5,7].includes(mc.id))c.scale(-1,1);c.rotate(mc.phase==='air'?clamp(mc.vy*.00012,-.14,.14):0);c.scale(1/Math.max(.5,sq),sq);c.drawImage(im,-mw/2,-mh/2,mw,mh)})}
+    if(sh?.naturalWidth)scope(c,()=>{c.globalAlpha=.3*(1-mc.h/160);c.drawImage(sh,mc.x-mw*.45,f.foot-7,mw*.9,13)});
+    scope(c,()=>{c.translate(mc.x,f.foot-mc.h-mh/2);c.scale(mc.dir,1);if([1,5,7].includes(mc.id))c.scale(-1,1);c.rotate(mc.phase==='air'?clamp(mc.vy*.00012,-.14,.14):0);c.scale(1/Math.max(.5,sq),sq);c.drawImage(im,-mw/2,-mh/2,mw,mh)})}
    continue}
   else if(f.slot===1){const pt=f.points[0],x=alive(pt?.m)?pt.m.x:f.tx,y=alive(pt?.m)?cy(pt.m):f.ty;nightmareVFX(c,f,age,g.time,x,y,false,nightmareOverlap(f));}
   else if(f.slot===2){
@@ -399,7 +411,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
      if(rift?.naturalWidth)scope(c,()=>{c.translate(fl.x,riftY);c.globalAlpha=.9*ra;c.drawImage(rift,-rw/2,-rw*rift.naturalHeight/rift.naturalWidth/2,rw,rw*rift.naturalHeight/rift.naturalWidth)})}
     if(age>=riftAt&&age<fl.at){scope(c,()=>{c.translate(fl.x,riftY);try{c.filter='brightness(.22)'}catch{}c.globalAlpha=.92;c.drawImage(im,-fl.drawW/2,-ih/2,fl.drawW,ih);try{c.filter='none'}catch{}})}
     else if(age>=fl.at&&age<=impact){const u=U((age-fl.at)/fl.dur),bottom=fl.startY*(1-u*u),tr=packArt['fx-trail'];
-     if(sh?.naturalWidth)scope(c,()=>{c.globalAlpha=.16+.42*u;c.drawImage(sh,fl.x-fl.drawW*.55,-8,fl.drawW*1.1,16)});
+     if(sh?.naturalWidth)scope(c,()=>{c.globalAlpha=.16+.42*u;c.drawImage(sh,fl.x-fl.drawW*.55,f.foot-8,fl.drawW*1.1,16)});
      if(tr?.naturalWidth)for(let j=1;j<=2;j++)scope(c,()=>{c.translate(fl.x,f.foot+bottom-ih-j*ih*.4);c.globalAlpha=.16;c.drawImage(tr,-fl.drawW/2,-ih/2,fl.drawW,ih)});
      scope(c,()=>{c.translate(fl.x,f.foot+bottom-ih/2);c.rotate(.07*(1-u));c.scale(1,age>=impact-.02?.88:1);c.drawImage(im,-fl.drawW/2,-ih/2,fl.drawW,ih)})}
    }

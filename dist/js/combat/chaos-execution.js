@@ -1,6 +1,6 @@
 import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 import {contact} from './skill-effects.js';
-import {spell,chaosSpeedFactor,hierBudget} from '../progression/progression.js';
+import {spell,chaosSpeedFactor,chaosStageCap} from '../progression/progression.js';
 import {LOCKS,VISUAL_LIFE,POWER,SPACING,chaosTier} from './kujipen-special-config.js';
 import {obstructed} from './projectiles.js';
 import {PLAYER_H,center} from './kujipen-special-geometry.js';
@@ -26,7 +26,7 @@ export function chaosExecution(g){
  function strikeStage(stage,profile,target,dir){
    const base=spell(g.s,1),p=g.player,cy=p.y-PLAYER_H/2,lines=profile.lines[stage-1],spacing=SPACING[stage-1]*chaosSpeedFactor(g.s);
    // v36.9: no single stage may out-damage the ulti benchmark (Ulti >= stage x1.25).
-   const stageTotal=base.power*POWER[stage-1]*(1+profile.index*.12),stageScale=Math.min(1,(hierBudget(2,5,g.s.level).budget/1.25)/Math.max(1,stageTotal));
+   const stageTotal=base.power*POWER[stage-1]*(1+profile.index*.12),stageScale=Math.min(1,chaosStageCap(g.s.level)/Math.max(1,stageTotal));
    const amount=stageTotal*stageScale/Math.max(1,lines);
    const fx={id:2,rank:base.rank,tier:profile.index,action:1,dir,x:p.x,y:cy,lines,combo:stage};
    const impactX=target?target.x:p.x+dir*(92+profile.range*.48),impactY=target?target.y-target.w*.55:cy-8;
@@ -51,7 +51,7 @@ export function chaosExecution(g){
    const profile=tier(),p=g.player;
    const next=step&&now()<chainExpires?Math.min(4,step+1):1;
    const dir=input.left?-1:input.right?1:p.dir;
-   p.dir=dir;p.attack=LOCKS[next-1]*chaosSpeedFactor(g.s);p.cast=p.attack*.22;g.s.attackCD=p.attack;g.s.mp-=MP_COST;g.started=true;g.emit('skill',1);g.emit('save');
+   p.dir=dir;p.attack=LOCKS[next-1]*chaosSpeedFactor(g.s);p.cast=p.attack*.22;g.s.attackCD=p.attack;g.s.mp-=MP_COST;g.started=true;g.showCast?.(1,next,LOCKS.length); g.emit('skill',1);g.emit('save');
    step=next;lockUntil=now()+LOCKS[next-1]*chaosSpeedFactor(g.s);chainExpires=next<4?lockUntil+COMBO_WINDOW:0;
    const target=next===1?chooseTarget(dir,profile):(lockedTarget&&g.enemies.includes(lockedTarget)&&lockedTarget.hp>0&&!lockedTarget.reserved&&Math.abs(lockedTarget.x-p.x)<=profile.range+lockedTarget.w/2&&Math.abs(lockedTarget.y-p.y)<=profile.height&&!obstructed(g.map,p.x,p.y-32,lockedTarget.x-p.x,center(lockedTarget)-(p.y-32))?lockedTarget:null);
    lockedTarget=target;const impact=strikeStage(next,profile,target,dir);

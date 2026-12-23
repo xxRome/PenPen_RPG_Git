@@ -17,10 +17,7 @@ const clamp = (n, a, b) => Math.max(a, Math.min(b, n)),
   },
   phase = (u, a, b) => clamp((u - a) / (b - a), 0, 1);
 const keys = ['z', 'x', 'v', 'b', 'a', 's', 'd', 'c'],
-  unlocks = [1, 10, 20, 20, 20, 30, 60, 10],
-  names = ['Golden Fang', 'Heavenly Quiver', 'Banana PewPew', 'Washing hehe', 'Kujikuji', 'bananananana', 'Banana Kuji Kuji', 'Gale Recoil'];
-const stages = ['Swift Fang', 'Twin Fang', 'Crescent Volley', 'Sovereign Fang'];
-const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+  unlocks = [1, 10, 20, 20, 20, 30, 60, 10];
 /* v36.10: no kit body override — Ah Pen renders from the canonical
    characters/bodies/p0.webp like every other PenPen. The old kit copy
    (skills/ahpen/ahpen.webp) had a corrupted bottom strip. PenPen models
@@ -562,7 +559,6 @@ export function ahpenController(g) {
           return c.hitSet.size >= 3;
         }
       });
-      say(names[i]);
       return true;
     }
     if (i === 0 && t > comboUntil) combo = 0;
@@ -579,7 +575,6 @@ export function ahpenController(g) {
       // the preview's castA mote burst (8 motes rising around the player).
       for (let j = 0; j < 8; j++) particles.push({x: p.x, y: p.y - 46, vx: (Math.random() - .5) * 30, vy: -40 - Math.random() * 60, g: -40, age: 0, life: .5, sz: 3, kind: 3, color: '#ffe5a0'});
       if (i === 4) spawnSummon(); // pack §7: A also summons xxRome
-      say(names[i] + ' · ' + skill(i).duration + 's');
       return true;
     }
     if (i === 0) {
@@ -603,7 +598,7 @@ export function ahpenController(g) {
       c.limit = limit;
       c.release = launchAt;
       c.hitSet = new Set();
-      combo = (j + 1) % steps();
+      g.showCast?.(6,j+1,steps()); combo = (j + 1) % steps();
       comboRecoveryEnd = t + c.dur;
       comboUntil = comboRecoveryEnd + COMBO_RESET_SECONDS;
       showBow(c.dur + .15, vii ? 1.4 : 1, j === 2 ? -.2 : 0, 'std');
@@ -679,7 +674,6 @@ export function ahpenController(g) {
           }
         });
       }
-      say(stages[j] + ' · ' + limit + ' target cap');
     } else if (i === 1) {
       // Pack §3 — X Heavenly Quiver: golden cloud banana rain (replaces
       // Crescent Tempest). Fresh-press single cast, CD 2.0s from cast
@@ -800,7 +794,6 @@ export function ahpenController(g) {
           });
         });
       }
-      say(names[i] + ' ' + roman[T] + ' · rain cloud ×' + cols);
     } else if (i === 3) {
       // Pack §6: Laundry Cyclone. Deploy 0.35 -> pull 0.45 -> wash 0.50
       // (3 ticks) -> eject at 1.30 -> exit by 2.65. CD 4.0s from cast
@@ -848,7 +841,6 @@ export function ahpenController(g) {
         });
         washSuds(c);
       });
-      say(names[i] + ' ' + roman[T]);
     } else if (i === 6) {
       // Pack §9: Bedroom Barrage. The finale banana is SUMMONED at Ah
       // Pen and THROWN by him at 0.60s — there is no sky bow anywhere.
@@ -895,7 +887,6 @@ export function ahpenController(g) {
         finale: null,
         landed: false
       };
-      say(names[i] + ' ' + roman[T]);
     }
     trim();
     return true;
@@ -924,7 +915,6 @@ export function ahpenController(g) {
       angle: 0,
       kind: 'great'
     };
-    say(names[2] + ' ' + roman[c.tier] + ' · rapid fire — hold V');
     fireChannel();
     return true;
   }
@@ -950,7 +940,7 @@ export function ahpenController(g) {
   }
   function fireChannel() {
     if (!channel) return;
-    let ch = channel,
+    g.showCast?.(1); let ch = channel,
       c = ch.c,
       i = ch.index++;
     // Aim re-evaluated per shot: the NEAREST eligible target in the §1
@@ -1149,7 +1139,8 @@ export function ahpenController(g) {
     if (!cast(i)) return false;
     g.started = true;
     p.attack = S.attackCD = lock - t;
-    if (slot === 7) S.motionCD = 1;else if (slot < 6) table[slot] = i === 2 ? 0 : i === 1 ? 2 : skill(i).cooldown; // pack §3: X cooldown is 2.0s from cast start
+    if (slot === 7) S.motionCD = 1;else if (slot < 6) table[slot] = skill(i).cooldown;
+    if(slot!==6 && slot!==1)g.showCast?.(slot);
     g.emit(slot === 6 ? 'attack' : slot === 7 ? 'blink' : 'skill', slot);
     g.emit('save');
     return true;
@@ -3871,6 +3862,7 @@ export function ahpenController(g) {
     get running() {
       return false; // v37.12: the pack's A buff is attack speed + recovery only — Windrunner's move-speed bonus is gone
     },
+    restoreBuffs(){ if(wind()){ sync(); spawnSummon(); } },
     release: stopChannel,
     before(dt, input) {
       delta = dt;

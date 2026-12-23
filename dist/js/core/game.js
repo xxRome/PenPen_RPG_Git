@@ -17,6 +17,9 @@ import {DAMAGE_LIFETIME} from '../combat/damage-text.js'
 import {contact,visualTier,stepEffects} from '../combat/skill-effects.js'
 import {compact} from './numbers.js'
 import {xpCost,mobXP,mobHP,bossHP,bossDelay,roundHP,roundDamage} from '../progression/balance.js'
+import {ELITE_HP_MULTIPLE} from '../progression/mob-hp.js'
+import {BOSS_XP_MULTIPLE,ELITE_XP_MULTIPLE} from '../progression/xp.js'
+import {DAMAGE_FLOOR,AP_PER_LEVEL,SP_PER_LEVEL} from '../progression/damage-numbers.js'
 import {moveSkill,dash} from '../combat/motion.js'
 import {launchShot,updateShots} from '../combat/projectiles.js'
 import {title,tiers} from '../progression/classes.js'
@@ -45,6 +48,7 @@ export class Adventure {
       [save.cleared,save.found,save.opened].every(Array.isArray) &&
       ['hp','level','xp','x','seed','total','round'].every(k=>Number.isFinite(save[k]))&&
       Number.isSafeInteger(save.level)&&Number.isSafeInteger(save.round)
+    this.rejectedSave=save!=null&&!valid
     this.s=valid?save:initial()
     restoreJourney(this.s)
     restore(this.s)
@@ -69,11 +73,15 @@ export class Adventure {
   train(i,n){if(learn(this.s,i,n))this.emit('save')}
   thresholdAt(level){return xpCost(level)}
   get threshold(){return this.thresholdAt(this.s.level)}
-  // v38.33 (xxRome formula): Base Damage = the Attack stat, displayed as a
-  // plain number. Buffs fold into Base Damage BEFORE Skill %: flat buffs
-  // add onto it, % buffs multiply it. (No flat Attack buff exists yet —
-  // buffValue(s,'attack') is the fold-in point and is 0 today.)
-  get baseDamage(){return (this.stats.attack+buffValue(this.s,'attack'))*(1+(buffValue(this.s,'power')+buffValue(this.s,'echo'))/100)}
+  // v41.00 (xxRome clean-numbers formula): Base Damage comes from
+  // values() — (4 x Attack) x Weapon / 100 + 10 (flat since v41.03),
+  // where Attack is now a plain
+  // count, NOT the Base Damage itself. Buffs keep folding into Base
+  // Damage BEFORE Skill % exactly as v38.33 (Balancing judgement call,
+  // spec §4): flat buffs add onto Base, % buffs multiply Base. (No flat
+  // Attack buff exists yet — buffValue(s,'attack') is the fold-in point
+  // and is 0 today; no buff grants flat Attack stat.)
+  get baseDamage(){return (this.stats.baseDamage+buffValue(this.s,'attack'))*(1+(buffValue(this.s,'power')+buffValue(this.s,'echo'))/100)}
   get multiplier(){return this.baseDamage/100}
   get attackStats(){
     const extra=buffValue(this.s,'crit')
@@ -166,9 +174,13 @@ export class Adventure {
   }
   makeKit(){
     this.kit=this.s.id===1?penahController(this):this.s.id===0?ahpenController(this):this.s.id===5?pendyController(this):this.s.id===6?penguController(this):this.s.id===8?pinkypenController(this):null
-    if(this.kit)this.s.boosts.fill(0)
+  }
+  // Capture the committed step before the controller advances its next-input counter.
+  showCast(slot,step=1,total=1){
+    this.castLabel={slot,step,total,until:this.time+1.2}
   }
   load(){
+    this.castLabel=null
     const s=this.s,z=s.stage,r=dice(s.seed+Math.round((stages[z].difficulty??z)*793))
     this.zone=stages[z]
     this.map=layout(z)
@@ -178,15 +190,17 @@ export class Adventure {
     this.player={x:clamp(s.x,36,this.zone.length-52),y,vx:0,vy:0,dir:1,grounded:true,
       jumps:2,shield:0,flash:0,immune:1.25,slap:0,attack:s.attackCD,cast:0,pistol:0,knock:0}
     this.shots=[];this.effects=[];this.visuals=[];this.flashes=[];this.enemies=[];this.shake=0;this.events=[];this.combos=heroes.map(()=>0);this.playerTrail=[];this.hitStop=0;this.hsLightAt=-Infinity;this.hsHeavyAt=-Infinity
-    this.twinFang=twinFang(this);this.acoustic=scoopenController(this);this.dream=penmanController(this);this._pengy=null;this.makeKit();if(s.id===7)s.boosts.fill(0)
+    this.twinFang=twinFang(this);this.acoustic=scoopenController(this);this.dream=penmanController(this);this._pengy=null;this.makeKit()
     this.phantom=phantomPursuit(this);this.voidstep=voidstep(this);this.chaosExecution=chaosExecution(this);this.areaSkills=kujipenAreaSkills(this)
     this.started=false
     this.player.dir=this.zone.outbound
     this.recordClear()
     this.wave=[]
     // The timer follows game time, including time spent at other stations.
+    this.bossTimers=new Set([s])
     this.respawnTimers=new Set([s.respawns])
     for(const stop of Object.values(s.stops)){
+      if(stop.bossRespawn>0)this.bossTimers.add(stop)
       if(Object.keys(stop.respawns).length)this.respawnTimers.add(stop.respawns)
     }
     const skins=roster(s.seed,z,this.map.spawns.length?Math.max(...this.map.spawns.map((spot,i)=>spot.slot??i))+1:0)
@@ -201,7 +215,7 @@ export class Adventure {
       const role=this.zone.mobs.indexOf(skins[id]),style=this.zone.styles?.[role]??[0,3,2,1][role]
       const tier=this.zone.difficulty
       const expectedHP=(this.zone.mobHealth??mobHP(this.zone.level))*this.difficulty
-      const hp=Math.round(expectedHP*(spot.elite?2.4:1))
+      const hp=Math.round(expectedHP*(spot.elite?ELITE_HP_MULTIPLE:1))
       const enemy={...spot,id,hp,max:hp,baseHP:hp,expectedHP,base:spot.y,dir:r()<.5?-1:1,speed:48+r()*42+tier*10,
         skin:skins[id],seed:Math.floor(r()*1e9),spark:r(),
         style,phase:r()*7,w:67+Math.floor(r()*14),cool:1.2+r(),stun:0,hit:0,
@@ -213,6 +227,7 @@ export class Adventure {
       this.wave.push({...enemy})
       if(!wait)this.enemies.push(initRoaming(enemy))
     })
+    this.kit?.restoreBuffs?.()
     if(this.goal||this.s.bossCleared||this.s.bossHP>0) this.addBoss()
     this.status=s.hp<=0?'down':'play'
     this.emit('load',s.stage)
@@ -256,13 +271,33 @@ export class Adventure {
   ring(x,y,r,color,kind='ring',icon=null){
     this.effects.push({kind,x,y,r,color,icon,life:.30,max:.30})
   }
+  resetCombat(){
+    this.castLabel=null
+    this.kit?.reset()
+    switch(this.s.id){
+      case 7:this.pengy.reset();break
+      case 4:this.dream.reset();break
+      case 3:this.acoustic.reset();break
+      case 2:
+        this.phantom.reset();this.voidstep.reset()
+        this.chaosExecution.reset();this.areaSkills.reset()
+        this.events=this.events.filter(e=>e.kind!=='kujipenST'&&e.kind!=='kujipenArea')
+    }
+  }
   select(id){
     if(!heroes[id]||this.s.id===id) return
     if(this.player.action){this.player.swap=id;return}
-    this.kit?.reset();this.twinFang.reset();if(this.s.id===7)this.pengy.reset();if(this.s.id===4){this.dream.reset();this.regeneration.penmanHP=0}if(this.s.id===3)this.acoustic.reset();if(this.s.id===2){this.phantom.reset();this.voidstep.reset();this.chaosExecution.reset();this.areaSkills.reset();this.events=this.events.filter(e=>e.kind!=='kujipenST'&&e.kind!=='kujipenArea')}this.player.pistol=0;this.player.pendingSkill=null
+    this.resetCombat()
+    this.twinFang.reset()
+    if(this.s.id===4)this.regeneration.penmanHP=0
+    this.player.pistol=0;this.player.pendingSkill=null
     this.visuals=this.visuals.filter(f=>!f.stat)
     this.player.motion=null;this.playerTrail=[]
     this.s.boosts.fill(0)
+    const bank=this.s.inactiveSkillCD
+    bank[this.s.id]=this.skillCD
+    this.s.skillCD=this.skillCD=bank[id]??heroes.map(()=>0)
+    bank[id]=null
     this.s.id=id;this.makeKit();if(id===2){this.voidstep.reset();this.chaosExecution.reset()}this.recalculate()
     const p=this.player
     this.burst(p.x,p.y-32,this.hero.color,23)
@@ -327,7 +362,7 @@ export class Adventure {
     while(s.xp>=this.threshold){
       s.xp-=this.threshold;s.level++;this.stats=values(s);s.hp=this.maxHP;s.mp=this.maxMP
       this.ring(this.player.x,this.player.y-40,137,'#fff481')
-      this.cue('Level '+compact(s.level)+'  ·  +5 AP  +3 SP'+(tiers.includes(s.level)?' · '+title(s):s.level%10===0?'  ·  Skills updated':''))
+      this.cue('Level '+compact(s.level)+'  ·  +'+AP_PER_LEVEL+' AP  +'+SP_PER_LEVEL+' SP'+(tiers.includes(s.level)?' · '+title(s):s.level%10===0?'  ·  Skills updated':''))
       this.emit('level')
     }
   }
@@ -392,7 +427,7 @@ export class Adventure {
     // does not cover (tiny-% future skills, fractional follower/tick
     // damage, debuffed states), so no player damage hit can deal 0.
     const rawLine=amount*scale*(critical?stats.critDamage/100:1)*(!reflected&&m.bound>0?1.5:1)*(!reflected&&m.boss?(stats.bossFactor??1):1)
-    const dmg=rawLine>0?Math.max(1,Math.round(rawLine)):0
+    const dmg=rawLine>0?Math.max(DAMAGE_FLOOR,Math.round(rawLine)):0
     if(dead){this.damageLine(m,dmg,critical,reflected,cast);return}
     cast?.landed.add(m)
     this.onTrainingHit?.(Math.min(dmg,m.hp),critical,m)
@@ -418,7 +453,7 @@ export class Adventure {
     // mob XP was ~1; zone-level XP now pays properly at every level.
     const baseXP=this.zone.mobXP??mobXP(this.zone.level)
     const newFirstClear=!!m.boss&&!this.s.bossCleared
-    const exp=Math.round((m.boss?10:m.elite?2.5:1)*baseXP*roundHP(this.s.round))
+    const exp=Math.round((m.boss?BOSS_XP_MULTIPLE:m.elite?ELITE_XP_MULTIPLE:1)*baseXP*roundHP(this.s.round))
     this.s.total++;this.xp(exp)
     const contract=this.s.contract
     if(contract?.map===this.s.stage&&((contract.kind==='boss')===!!m.boss))contract.count=Math.min(m.boss?1:30,contract.count+1)
@@ -468,7 +503,7 @@ export class Adventure {
     this.kit?.hit?.()
     this.float(p.x,p.y-86,'−'+compact(dmg,Number.isInteger(dmg)?undefined:2),'#ff999f',27)
     this.emit('hurt')
-    if(!s.hp){this.homeTimer=0;this.kit?.reset();if(s.id===7)this.pengy.reset();if(s.id===4)this.dream.reset();if(s.id===3)this.acoustic.reset();if(s.id===2){this.phantom.reset();this.voidstep.reset();this.chaosExecution.reset();this.areaSkills.reset();this.events=this.events.filter(e=>e.kind!=='kujipenST'&&e.kind!=='kujipenArea')}this.status='down';this.emit('down')}
+    if(!s.hp){this.homeTimer=0;this.resetCombat();this.status='down';this.emit('down')}
     this.emit('save')
   }
   shoot(options={}){launchShot(this,options)}
@@ -525,23 +560,34 @@ export class Adventure {
       }
       return
     }
+    // v40.01: the held auto-cast branches no longer pre-gate on
+    // p.attack<=1e-6. A fresh keydown (pressSkill -> special) reaches the
+    // cast immediately, so gating the held path on the generic recovery
+    // clock made hold-to-auto-cast strictly slower than tapping for every
+    // kit whose own cycle is shorter than the p.attack it sets (Pinkypen
+    // X: 20 grab cycles per 30 s held vs 43 tapped). Every destination
+    // self-gates at exactly the tap path's terms: kit controllers check
+    // their own cd/lock/phase/busy state (Pendy and Pengu even check
+    // p.attack inside cast), and special() itself enforces cd/action/
+    // p.attack for the non-kit classes before routing. The chaos branch
+    // keeps its gate: it calls chaosExecution.cast() directly, bypassing
+    // special()'s internal checks, so its pre-gate IS the tap parity.
     if(input.barrage&&this.s.id===0){
-      if(p.attack<=1e-6&&!this.skillCD[1]&&this.s.level>=20&&this.s.mp>=9){
+      if(!this.skillCD[1]&&this.s.level>=20&&this.s.mp>=9){
         this.cancelHome()
         special(this,1,true)
       }
-    }else if([0,3,4,5,6,7].includes(this.s.id)&&(input.acousticST||input.acousticMT1)){if(p.attack<=1e-6){this.cancelHome();special(this,input.acousticST?1:0,true)}}else if(input.chaos&&this.s.id===2){if(p.attack<=1e-6)this.chaosExecution.cast(input)}else if(input.heldSlot!=null&&p.attack<=1e-6){this.cancelHome();special(this,input.heldSlot,true)}else if(input.attack)this.attack() // v37.3: held combo slot auto-casts through its chain at the recovery clock
+    }else if([0,3,4,5,6,7].includes(this.s.id)&&(input.acousticST||input.acousticMT1)){this.cancelHome();special(this,input.acousticST?1:0,true)}else if(input.chaos&&this.s.id===2){if(p.attack<=1e-6)this.chaosExecution.cast(input)}else if(input.heldSlot!=null){this.cancelHome();special(this,input.heldSlot,true)}else if(input.attack)this.attack() // v37.3: held combo slot auto-casts through its chain at the recovery clock
   }
   // v38.02: live training dummy (replaces the old offline benchmark sim).
   // Configure at the Hougang Village training grounds -> 5s countdown ->
-  // a static, unlimited-HP dummy (normal or boss) spawns on the platform
-  // above the grounds -> damage dealt to it is captured for the chosen
+  // a static dummy spawns on the selected floor. Damage is captured for the chosen
   // duration -> the total is reported. No XP, loot or save state changes.
-  startTrainingDummy({duration=30,boss=false}={}){
+  startTrainingDummy({duration=30,boss=false,placement='ground'}={}){
     if(!this.zone.home)return false
     this.endTrainingDummy(false)
     this.trainingResult=null
-    this.trainingDummy={phase:'countdown',t:5,duration:Math.max(5,Math.min(60,Math.round(duration)||30)),boss:!!boss,damage:0,lines:0,crits:0,highest:0,mob:null,x:0,y:0}
+    this.trainingDummy={phase:'countdown',placement,t:5,duration:Math.max(5,Math.min(60,Math.round(duration)||30)),boss:!!boss,damage:0,lines:0,crits:0,highest:0,mob:null,x:0,y:0}
     return true
   }
   endTrainingDummy(record=true){
@@ -561,7 +607,7 @@ export class Adventure {
       if(s.t>0)return
       const node=(this.zone.nodes||[]).find(n=>n.service==='training'),x=node?node.x:this.player.x
       const platform=(this.map.platforms||[]).filter(a=>a.y<0&&x>=a.x&&x<=a.x+a.w).sort((a,b)=>b.y-a.y)[0]
-      const y=platform?platform.y:0
+      const y=s.placement==='platform'&&platform?platform.y:0
       // The home zone has no roaming mobs of its own — borrow a skin from
       // the first campaign stage (normal: its first mob; boss: its guardian).
       const donor=stages.find(z=>z&&(z.mobs||[]).length)
@@ -573,13 +619,12 @@ export class Adventure {
         hidden:false,washHeld:false,reserved:false,skin:s.boss?(donor?.guardian||donor?.mobs?.[0]):donor?.mobs?.[0],seed:92835,spark:.5,style:s.boss?4:0,phase:0,w:s.boss?137:72,territory:{left:x,right:x}}
       this.enemies.push(mob)
       s.mob=mob;s.x=x;s.y=y;s.phase='active';s.t=s.duration
-      this.onTrainingHit=(amount,crit,m)=>{if(m===s.mob){s.damage+=amount;s.lines++;s.crits+=crit?1:0;s.highest=Math.max(s.highest,amount)}}
+      this.onTrainingHit=(amount,crit,m)=>{if(m===s.mob&&amount>0){s.damage+=amount;s.lines++;s.crits+=crit?1:0;s.highest=Math.max(s.highest,amount)}}
       return
     }
-    // active: keep the dummy exactly where it spawned (static — its base
-    // never moves; patrol's idle bob writes m.y for every mob alike)
+    // Keep the dummy fixed even after displacement skills.
     if(!s.mob||!this.enemies.includes(s.mob)){this.endTrainingDummy(false);return}
-    s.mob.x=s.x;s.mob.base=s.y;s.mob.stun=0;s.mob.aggro=false // inert: never chases, never shoots back
+    s.mob.x=s.x;s.mob.y=s.mob.base=s.y;s.mob.stun=0;s.mob.aggro=false // inert: never chases, never shoots back
     s.t-=dt
     if(s.t<=0)this.endTrainingDummy(true)
   }
@@ -591,6 +636,7 @@ export class Adventure {
       m.bound=Math.max(0,(m.bound||0)-dt)
       if(m.stun<=0)m.effect=null
       m.confused=Math.max(0,(m.confused||0)-dt)
+      if(m.dummy)continue
       if(m.stun>0||m.bindUntil>this.time||m.reserved||m.hidden||m.washHeld){m.roamVelocity=0;continue} // v37.11: washer captives are script-driven (hidden in the drum / held through pull + eject flight)
       // Ordinary mobs only pursue after taking player damage. Bosses keep
       // their original proximity activation as well as hit-triggered aggro.
@@ -704,7 +750,7 @@ export class Adventure {
   replay(){
     if(!this.canReborn||this.status!=='play')return false
     this.s.round++
-    this.cooldowns.fill(0);this.skillCD.fill(0);this.s.boosts.fill(0)
+    this.s.inactiveSkillCD.fill(null);this.cooldowns.fill(0);this.skillCD.fill(0);this.s.boosts.fill(0)
     Object.assign(this.s,newJourney(),{version:saveVersion,attackCD:0,motionCD:0,hp:this.maxHP,mp:this.maxMP,seed:Math.floor(Math.random()*4294967296)})
     this.regeneration=newRegenClock()
     this.load();this.emit('level');this.emit('save')
@@ -715,9 +761,17 @@ export class Adventure {
     this.time+=dt;this.tickTrainingDummy(dt);this.shake=Math.max(0,this.shake-dt*35)
     for(const k of ['immune','flash','attack','slap','shield','cast','pistol'])
       this.player[k]=Math.max(0,this.player[k]-dt)
-    if(this.skillCD.some(Boolean)||this.cooldowns.some(Boolean))this.emit('save')
+    let timersChanged=this.skillCD.some(Boolean)||this.cooldowns.some(Boolean)
     for(let i=0;i<this.cooldowns.length;i++)this.cooldowns[i]=Math.max(0,this.cooldowns[i]-dt)
     for(let i=1;i<this.skillCD.length;i++)this.skillCD[i]=Math.max(0,this.skillCD[i]-dt)
+    for(const row of this.s.inactiveSkillCD){
+      if(!row)continue
+      for(let i=1;i<6;i++)if(row[i]>0){
+        row[i]=Math.max(0,row[i]-dt)
+        timersChanged=true
+      }
+    }
+    if(timersChanged)this.emit('save')
     if(this.s.motionCD>0){this.s.motionCD=Math.max(0,this.s.motionCD-dt);this.emit('save')}
     stepRegeneration(this,dt)
     for(let i=0;i<2;i++)this.s.boosts[i]=Math.max(0,this.s.boosts[i]-dt)
@@ -746,12 +800,13 @@ export class Adventure {
       if(!keys.length&&timers!==this.s.respawns)this.respawnTimers.delete(timers)
     }
     // Timers advance only with active simulation; saved at every change.
-    for(const record of [this.s,...Object.values(this.s.stops)]){
+    for(const record of this.bossTimers){
       if(!(record.bossRespawn>0))continue
       record.bossRespawn=Math.max(0,record.bossRespawn-dt)
       if(record.bossRespawn<1e-7){
         record.bossRespawn=0;record.bossHP=null
         if(record===this.s)this.addBoss()
+        else this.bossTimers.delete(record)
       }
       this.emit('save')
     }
@@ -773,6 +828,7 @@ export class Adventure {
     if(this.s.id===3)this.acoustic.update()
     if(this.s.id===4)this.dream.update()
     this.kit?.update?.(dt)
+    if(this.s.id===8&&this.player.grounded)this.s.x=Math.round(this.player.x)
     if(this.s.id===7)this.pengy.update(dt)
     this.twinFang.update(dt)
     if(this.s.id===2){this.phantom.update();this.voidstep.update();this.chaosExecution.update();this.areaSkills.update()}

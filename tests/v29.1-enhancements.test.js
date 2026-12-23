@@ -37,7 +37,7 @@ test('weapon and armor use cumulative rising percentage star bonuses and dynamic
   for(const level of [1,10,20,50,100,150,200,400,1000])for(let q=0;q<6;q++)for(let slot=0;slot<7;slot++){
     const o=add(g,slot,level,q),max=maxStars(o)
     assert.equal(max,3+Math.floor(level/12.5))
-    for(let n=0;n<=max;n++)for(const [k,b] of Object.entries(baseStats(o)))assert.equal(starBonus(o,n)[k],k==='attack'?enhanceAttackBonus(b,starPercent(n)*100):Math.round(b*starPercent(n)/100)) // v38.33: star Attack gains are ceil/min-+1; other stats keep round-once
+    for(let n=0;n<=max;n++)for(const [k,b] of Object.entries(baseStats(o)))assert.equal(starBonus(o,n)[k],enhanceAttackBonus(b,starPercent(n)*100)) // v41.00 (spec §7): the ceil/min-+1 enhancement floor now applies to EVERY stat, not just Attack (generalised from the v38.33 Attack-only rule)
   }
   const o=add(g);o.stars=2
   assert.match(workshop(g.s,o,{...gearState(),tab:'stars'}),/Gain on success · \+1% base stats/)

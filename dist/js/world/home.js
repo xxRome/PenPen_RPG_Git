@@ -5,20 +5,20 @@ import {compact} from '../core/numbers.js'
 // v38.02: the training grounds now spawn a LIVE dummy in Hougang Village
 // (the old offline benchmark simulation is retired). Flow: set a duration
 // (5-60s) and a target type (normal or boss), confirm, a 5-second
-// countdown runs, the dummy appears on the platform above the grounds,
+// countdown runs, the dummy appears at the chosen height,
 // damage dealt to it is captured for exactly that duration, and the
 // total is displayed. The dummy has unlimited HP, never moves, and
 // grants no EXP or loot.
-export function trainingSettings(){return {duration:30,type:'normal'}}
+export function trainingSettings(){return {duration:30,type:'normal',placement:'ground'}}
 const opt=(values,current)=>values.map(v=>'<option value="'+v+'"'+(String(v)===String(current)?' selected':'')+'>'+v+'</option>').join('')
 export function trainingPanel(g,config,session,result){
   const select=(key,label,values)=>'<label>'+label+'<select data-training="'+key+'">'+opt(values,config[key])+'</select></label>'
   const status=session?'<p class="fine">'+(session.phase==='countdown'
     ?'Dummy spawning in '+Math.ceil(session.t)+'s — get ready!'
     :'Dummy is up! Damage so far: '+compact(session.damage)+' · '+Math.ceil(session.t)+'s left')+'</p>':''
-  return '<p>Spawn a training dummy on the platform above the grounds and hit it with everything you have. Damage is captured for the duration you set — no EXP, loot or resources are changed.</p>'+
+  return '<p>Spawn a training dummy at ground level for ground attacks or on the upper platform. Attacks still use MP and cooldowns. The dummy awards no EXP or loot.</p>'+
     '<div class="gearOptions"><label>Duration (seconds, 5–60)<input type="number" min="5" max="60" step="5" data-training="duration" value="'+config.duration+'"></label>'+
-    select('type','Dummy type',['normal','boss'])+'</div>'+
+    select('placement','Position',['ground','platform'])+select('type','Dummy type',['normal','boss'])+'</div>'+
     '<p class="fine">The dummy has unlimited HP and never moves or fights back. A 5-second countdown starts when you confirm.</p>'+status+
     '<div class="menu"><button class="primary" data-do="trainingSpawn">Spawn dummy</button><button data-do="skills">Skill previews</button></div>'+
     (result?'<div class="ledger">'+[

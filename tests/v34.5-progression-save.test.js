@@ -2,18 +2,27 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
 import {stages,heroes,layout} from '../dist/js/core/data.js'
-import {xpCost,previousXpCost,pacing} from '../dist/js/progression/balance.js'
+import {xpCost,mobXP,previousXpCost,pacing} from '../dist/js/progression/balance.js'
+import {XP_KILLS_CHECKPOINTS} from '../dist/js/progression/xp.js'
 import {items,recoveryLabel} from '../dist/js/progression/supplies.js'
 import {defaults,readQuick} from '../dist/js/ui/controls.js'
 import {parsePortableSave,portableSave} from '../dist/js/save/portable-save.js'
 const prefs={...defaults},quick=readQuick(null,heroes)
 const copy=v=>JSON.parse(JSON.stringify(v))
-test('XP cost is coeff(L) x L^2 + 100; balanceVersion 5 migration preserves XP fraction once',()=>{
+test('XP cost: v41.09 kills-per-level table at Lv1-40, coeff formula from Lv41; migration to balanceVersion 7 preserves XP fraction once',()=>{
  // XP system (xxRome, 2026-12-23) replaces the halved 1.05^L curve pinned
  // here before. priorXpCost below reconstructs that old live curve (the
  // 1.05 curve, halved at Lv<=10) exactly as balance.js keeps it internally.
  const priorXpCost=l=>l<=10?Math.round(previousXpCost(l)/2):previousXpCost(l)
- for(let l=1;l<=200;l++)assert.equal(xpCost(l),(l<=50?160:160+2*(l-50))*l*l+100)
+ // v41.09 (deliberate): Lv1-40 xpCost is K(L) x mobXP(L) from the
+ // XP_KILLS_CHECKPOINTS table in xp.js — whole-number kills-per-level by
+ // construction (20-30 at Lv1-10, 33-60 at Lv11-20, 61-80 at Lv21-40);
+ // the coeff formula (160 to Lv50, +2/level past it) resumes unchanged
+ // at Lv41. Before v41.09 the formula ran at every level.
+ for(let l=1;l<=40;l++)assert.equal(xpCost(l),XP_KILLS_CHECKPOINTS[l-1][1]*mobXP(l))
+ for(let l=41;l<=200;l++)assert.equal(xpCost(l),(l<=50?160:160+2*(l-50))*l*l+100)
+ // xxRome's design checkpoints for the table:
+ for(const [l,c] of [[1,240],[5,1440],[10,6300],[15,20700],[20,48600],[25,81900],[30,126700],[35,184500],[40,256800]])assert.equal(xpCost(l),c)
  for(const level of [1,5,10,11,150]){
   // A current live save: balanceVersion 4, earlyXPVersion 1, xp already in
   // prior-curve units at 75% progress. Migration rescales the fraction
@@ -21,7 +30,7 @@ test('XP cost is coeff(L) x L^2 + 100; balanceVersion 5 migration preserves XP f
   const g=new Adventure(null);g.ensureLevel(level);const s=copy(g.s)
   s.balanceVersion=4;s.earlyXPVersion=1;s.xp=Math.floor(priorXpCost(level)*.75)
   const h=new Adventure(s),expected=Math.floor(Math.floor(priorXpCost(level)*.75)/priorXpCost(level)*xpCost(level))
-  assert.equal(h.s.xp,expected);assert.equal(h.s.level,level);assert.equal(h.s.balanceVersion,5);assert.equal(h.s.earlyXPVersion,1)
+  assert.equal(h.s.xp,expected);assert.equal(h.s.level,level);assert.equal(h.s.balanceVersion,7);assert.equal(h.s.earlyXPVersion,1)
   assert.equal(new Adventure(copy(h.s)).s.xp,expected)
  }
  // A v4 save that never got the Lv<=10 early-XP fix holds xp in unhalved
@@ -29,7 +38,17 @@ test('XP cost is coeff(L) x L^2 + 100; balanceVersion 5 migration preserves XP f
  const g=new Adventure(null);g.ensureLevel(5);const s=copy(g.s)
  s.balanceVersion=4;delete s.earlyXPVersion;s.xp=Math.floor(previousXpCost(5)*.75)
  const h=new Adventure(s),step=Math.floor(Math.floor(previousXpCost(5)*.75)/previousXpCost(5)*priorXpCost(5))
- assert.equal(h.s.xp,Math.floor(step/priorXpCost(5)*xpCost(5)));assert.equal(h.s.level,5);assert.equal(h.s.balanceVersion,5)
+ assert.equal(h.s.xp,Math.floor(step/priorXpCost(5)*xpCost(5)));assert.equal(h.s.level,5);assert.equal(h.s.balanceVersion,7)
+ // v41.09: a v6 save (on the v41.00-v41.08 formula curve) at a low level
+ // rescales proportionally off the retained v6 curve — level and progress
+ // fraction preserved, and the migration runs exactly once. The v6 curve
+ // at Lv5 is 160 x 25 + 100 = 4100.
+ const g6=new Adventure(null);g6.ensureLevel(5);const s6=copy(g6.s)
+ s6.balanceVersion=6;s6.xp=Math.floor(4100*.75)
+ const h6=new Adventure(s6)
+ assert.equal(h6.s.level,5);assert.equal(h6.s.balanceVersion,7)
+ assert.equal(h6.s.xp,Math.floor(Math.floor(4100*.75)/4100*xpCost(5)))
+ assert.equal(new Adventure(copy(h6.s)).s.xp,h6.s.xp)
 })
 test('early kill quotas unchanged; mob XP is now the direct level formula',()=>{
  // XP values were the old mapRewards derivation (9/8/7/10) before the

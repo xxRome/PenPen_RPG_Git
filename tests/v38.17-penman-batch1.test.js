@@ -73,5 +73,9 @@ test('B held recast routing exists end-to-end (pressSkill holds slots 0-2; move(
   const app = readFileSync(new URL('../dist/js/core/app.js', import.meta.url), 'utf8')
   const game = readFileSync(new URL('../dist/js/core/game.js', import.meta.url), 'utf8')
   assert.ok(app.includes('slot>=0&&slot<=2&&source)skillHolds.set(key,slot)'), 'slot 2 (B) registers a hold')
-  assert.ok(game.includes('input.heldSlot!=null&&p.attack<=1e-6'), 'move() re-fires the held slot when free')
+  // v40.01: the heldSlot re-fire no longer pre-gates on p.attack<=1e-6 —
+  // that gate made hold-to-auto-cast slower than tapping for self-gating
+  // kits (Pinkypen X). Routing is unchanged: move() still re-fires the
+  // held slot through special() every step while the key is held.
+  assert.ok(game.includes('input.heldSlot!=null){this.cancelHome();special(this,input.heldSlot,true)}'), 'move() re-fires the held slot through special()')
 })

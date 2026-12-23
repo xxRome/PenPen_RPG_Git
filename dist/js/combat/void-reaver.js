@@ -23,7 +23,7 @@ export function phantomPursuit(g){
    // v37.9: return-slide debris state (visual only, live blast sim below).
    a.xr=PURSUIT_TIERS.indexOf(t);a.deb={debris:[],fx:[],blasts:[],debrisN:0,simT:0,lastBlastT:0,debInit:false,lastDebrisX:0,lastFrontX:0};
    active=a;effects.push(a);if(effects.length>3)effects.shift();
-   g.s.mp-=skill.mp;g.cooldowns[g.s.id]=duration;p.attack=duration;g.s.attackCD=duration;p.cast=duration*.16;p.action=a;p.kujiSwing=null;p.knock=0;p.immune=Math.max(p.immune,duration+.16);g.started=true;g.emit('skill',0);g.emit('blink');g.emit('save');return true;
+   g.s.mp-=skill.mp;g.cooldowns[g.s.id]=duration;p.attack=duration;g.s.attackCD=duration;p.cast=duration*.16;p.action=a;p.kujiSwing=null;p.knock=0;p.immune=Math.max(p.immune,duration+.16);g.started=true;g.showCast?.(0); g.emit('skill',0);g.emit('blink');g.emit('save');return true;
  }
  function hit(a,target,count,offset){
    const m=target.m;if(!count||(!a.damageCast.landed.has(m)&&(!g.enemies.includes(m)||m.hp<=0||m.reserved)))return;

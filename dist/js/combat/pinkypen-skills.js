@@ -13,7 +13,7 @@ import {safeDash} from './kujipen-special-geometry.js'
 import {tierOf,TIER_SCALE,BOT_PAD,BASE_W,Z_STAGES,zMaxStage,zWidth,zSplash,
   X_CAP,X_LAND_LINES,GRAB_RANGE,GRAB_LIFT,HOLD_WINDOW,HOLD_H,CLUSTER_OFF,X_TICK_EVERY,X_TICK_FRAC,SMASH_SPLASH,SMASH_TRAVEL,
   V_MOVES,V_LINES,V_MULT,V_BOOK,V_BOOK_H,V_RANGE,B_COLS,B_DROP_OBJ,B_FINALE,
-  D_SETS,D_FLY,D_CD,D_HOVER,D_PULL_DUR,D_PULL_STAGGER,D_LAUNCH0,D_LAUNCH_STEP,D_RISE_DUR,D_FINALE_HOVER_LIFT,C_DIST,C_CD} from './pinkypen-config.js'
+  D_SETS,D_FLY,D_HOVER,D_PULL_DUR,D_PULL_STAGGER,D_LAUNCH0,D_LAUNCH_STEP,D_RISE_DUR,D_FINALE_HOVER_LIFT,C_DIST,C_CD} from './pinkypen-config.js'
 
 const FILES={iphone18:'iphone18.webp',thinkpad:'thinkpad.webp',nzxt:'nzxt-h5.webp',rock:'rock.webp',taxi:'taxi.webp',bus:'bus.webp',
   tank:'tank.webp',mrt:'mrt.webp',hdb:'hdb.webp',pawn:'pawn.webp',knight:'knight.webp',rook:'rook.webp',queen:'queen.webp',king:'king.webp',
@@ -115,7 +115,7 @@ export function pinkypenController(g){
     const max=zMaxStage(s.level),tr=tier()
     if(now()>chainUntil)chainStage=0
     const stage=chainStage,st=Z_STAGES[stage],step=spell(s,6,stage)
-    chainStage=(stage+1)%max
+    g.showCast?.(6,stage+1,max); chainStage=(stage+1)%max
     const speedScale=step.baseInterval?step.recovery/step.baseInterval:1
     const lift=st.lift*(buffS()? .88:1),lock=(lift+st.rec)*speedScale
     busyUntil=now()+Math.max(lock,step.recovery); p.attack=Math.max(p.attack,lock); chainUntil=busyUntil+COMBO_RESET_SECONDS
@@ -230,7 +230,7 @@ export function pinkypenController(g){
     const {mobs,boss}=xTargets()
     if(!mobs.length&&!boss)return false
     s.mp-=h.mp; g.started=true
-    xCtx=newCtx(); p.attack=Math.max(p.attack,h.recovery)
+    g.showCast?.(0,1,2); xCtx=newCtx(); p.attack=Math.max(p.attack,h.recovery)
     recordFx({lines:h.lines,life:2.6,lock:h.recovery,events:[GRAB_LIFT]})
     xPile=mobs; xBoss=boss; xFrom=mobs.map(m=>({x:m.x,y:m.y})); xPhase='lift'; xT=0; xBuffered=false; xTicks=0; xHitSet=new Set(); xBossHit=false
     for(const m of mobs){m.grabbed=true;m.stun=Math.max(m.stun,GRAB_LIFT+.3);spawnDust(m.x,m.y+16,2,26,.5)}
@@ -251,8 +251,15 @@ export function pinkypenController(g){
   function doSmash(){
     const h=spell(s,0)
     p.attack=Math.max(p.attack,h.recovery)
-    xSmash=xPile.map((m,i)=>{const {lx,ly}=smashTarget(i,m),dist=Math.hypot(lx-m.x,ly-m.y)
+    g.showCast?.(0,2,2); xSmash=xPile.map((m,i)=>{const {lx,ly}=smashTarget(i,m),dist=Math.hypot(lx-m.x,ly-m.y)
       return {m,sx:m.x,sy:m.y,lx,ly,dur:Math.max(.18,Math.min(.34,dist/1600)),t:0,landed:false}})
+    // v40.01: an empty pile (boss-only grab, or every held mob died to
+    // crush ticks during the hold) has nothing to smash — the whiff still
+    // CASTS and the cycle closes here. landItem() is the only other exit
+    // from 'smash' and it never runs with zero items, so without this the
+    // phase stuck at 'smash' forever and combo step 2 (and every later X)
+    // could never be cast again while no mobs were held.
+    if(!xSmash.length){xPile=[];xBoss=null;xPhase='idle';xT=0;return}
     recordFx({lines:X_LAND_LINES[tier()],life:1.1,lock:h.recovery,events:[Math.max(...xSmash.map(it=>it.dur),.2)]})
     xPhase='smash'; xT=0
     floater(p.x,p.y-HOLD_H-96,['e4','Nf3','Re1','Qh5','Kg1','Kg1','Kg1'][tier()-1],'rgba('+GOLD+',1)',15)
@@ -394,7 +401,7 @@ export function pinkypenController(g){
     return true
   }
   function startMove(){
-    const tr=tier(),idx=vSess.move
+    g.showCast?.(1,vSess.move+1,5); const tr=tier(),idx=vSess.move
     if(idx>0)p.attack=Math.max(p.attack,spell(s,1).recovery)
     const speed=Math.min(1.5,Math.pow(1.08,vSess.cycle-1))
     vSess.dur=(idx===4?1:.8)/speed*spdF(1); vSess.t=0; vSess.hitDone=false
@@ -485,8 +492,8 @@ export function pinkypenController(g){
     if(!h.rank){g.cue('Unlocks at level '+unlock(2));return false}
     if(bState||g.skillCD[2]>0)return false
     if(s.mp<h.mp){g.cue('Need '+h.mp+' MP');return false}
-    s.mp-=h.mp; g.skillCD[2]=h.cooldown||6; g.started=true
-    bCtx=newCtx(); p.attack=Math.max(p.attack,h.recovery)
+    s.mp-=h.mp; g.skillCD[2]=h.cooldown; g.started=true
+    g.showCast?.(2); bCtx=newCtx(); p.attack=Math.max(p.attack,h.recovery)
     { // honest hit schedule for the effect record: strikes, drop impacts, finale
       const tr0=tier(),cols=B_COLS[tr0].length,n=3+Math.ceil(tr0/2),bf=spdF(2),end=(.35+cols*.16)*bf,ev=[]
       for(let i=0;i<cols;i++)ev.push((.35+i*.16)*bf)
@@ -578,12 +585,12 @@ export function pinkypenController(g){
   function castBuff(slot){
     const h=spell(s,slot)
     if(!h.rank){g.cue('Unlocks at level '+unlock(slot));return false}
-    if(s.boosts[slot-3]>0)return false
+    if(g.skillCD[slot]>0)return false
     if(s.mp<h.mp){g.cue('Need '+h.mp+' MP');return false}
     s.mp-=h.mp; g.started=true
     p.attack=Math.max(p.attack,h.recovery)
-    recordFx({lines:1,life:30,lock:h.recovery,events:[]})
-    s.boosts[slot-3]=30; g.skillCD[slot]=30
+    recordFx({lines:1,life:h.duration,lock:h.recovery,events:[]})
+    g.showCast?.(slot); s.boosts[slot-3]=h.duration; g.skillCD[slot]=h.cooldown
     if(slot===3){floater(p.x,p.y-186,'300 IQ','rgba('+GOLD+',1)',26);nextPopA=now()+2.5;spawnDust(p.x,p.y-40,6,60,.7)}
     else{floater(p.x,p.y-176,'IQ UP','rgba(255,120,180,1)',26);nextPopS=now()+1.25;spawnDust(p.x,p.y-40,6,60,.7)}
     return true
@@ -606,7 +613,7 @@ export function pinkypenController(g){
     if(s.mp<h.mp){g.cue('Need '+h.mp+' MP');return false}
     const tr=tier()
     if(tr<3)return false // sets begin at tier III (Lv60 unlock is tier III)
-    s.mp-=h.mp; g.skillCD[5]=D_CD; g.started=true
+    g.showCast?.(5); s.mp-=h.mp; g.skillCD[5]=h.cooldown; g.started=true
     p.attack=Math.max(p.attack,h.recovery)
     const dir=p.dir,cx=p.x+dir*330,set=D_SETS[tr]
     const mk=(obj,i,finale=false)=>{
@@ -798,7 +805,7 @@ export function pinkypenController(g){
     if(Math.abs(dest-p.x)<1)return false
     s.mp-=cost; g.started=true
     recordFx({lines:0,life:.3,lock:0,events:[]})
-    s.motionCD=C_CD[tr-1]
+    g.showCast?.(7); s.motionCD=C_CD[tr-1]
     cDash={t:0,dur:.3,from:p.x,to:dest,dir:p.dir}
     p.motion={pinkypenDrift:true}
     spawnDust(p.x,p.y+2,4,36,.5)
@@ -1015,7 +1022,11 @@ export function pinkypenController(g){
       c.restore()
     },
     pose(c){if(vSess){c.translate(0,-15);return true}return false},
-    before(dt,input){heldZ=!!input?.attack;heldV=!!input?.barrage;return undefined},
+    before(dt,input){
+      heldZ=!!input?.attack;heldV=!!input?.barrage
+      // Castling Drift owns horizontal motion. Keep gravity and landing active.
+      return cDash?'drift':undefined
+    },
     /* v36.11: app.js calls kit.release() on input clear (blur/modal/reload)
        for every kit — Pinkypen was the only kit without one, which crashed
        the loader ("g?.kit?.release is not a function"). Releasing winds

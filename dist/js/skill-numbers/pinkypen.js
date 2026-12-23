@@ -5,12 +5,22 @@
 // Damage per line = Base Damage x (Base % + (Skill Lv - 1) x Rate %),
 // where Skill Lv is the in-game Skill Lv: 1 on unlock + 1 per SP point
 // spent in the slot (learned[slot]); a locked skill has no Skill Lv.
-// Base-offset scaling (Balancing, xxRome 2026-12-23): Base % = 40% of
-// the skill's anchored % at the 35%-rebalance reference (Skill Lv 100,
-// the old Rate x 100), and Rate % is recalibrated (old Rate x 60/99) so
-// Skill % at Skill Lv 100 equals the anchored % exactly. At Skill Lv
-// 151 the curve reaches ~1.31x the anchor (old linear: 1.51x) — that
-// lower max-SP endgame is accepted by design, not a bug.
+// Clean-numbers rescale (v41.00, xxRome 2026-12-23): Base % and Rate %
+// are WHOLE numbers from the v41.00 table — the old (pre-v41) anchors
+// x10, compensated by the new Base Damage formula ((4 x Attack) x
+// Weapon / 100), so Z/X/V/B damage is unchanged within rounding.
+// Base % sits near 40% of the Skill Lv 100 anchor. Ultis (D) are the
+// one deliberate exception: their values are a burst budget — one full
+// cast = 5 s of the class's ST (V) DPS — not a x10 carry-over.
+// v41.04 (audit Item 1): D %s recalibrated to the LITERAL reading —
+// delivered cast total = 5.0 x delivered ST (V) DPS at the Lv100/max-SP
+// reference; Base ~40% of the new anchor (anchor = Base + 99 x Rate).
+// v41.07 (xxRome): Pinkypen's D cast is quantised by street-object
+// connections, so the v41.04 small-sample mean (5.02) was an artifact —
+// pooled sampling (460 casts) puts her true mean ratio at ~5.50 at the
+// 2,619 anchor. D anchor cut to 2,346 (Base 960 / Rate 14, Base ~41% of
+// anchor) so the multi-run MEAN delivered cast centres on 5.0 x V DPS.
+// Numbers only — connections/quanta/lines/targets/cooldown unchanged.
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -31,8 +41,8 @@ export const SKILLS={
   "name": "Psychic Grab",
   "type": "MT1",
   "unlock": 10,
-  "base": 10.48348,
-  "rate": 0.158841,
+  "base": 64,
+  "rate": 2,
   "mp": 7,
   "stages": [
    {
@@ -186,9 +196,9 @@ export const SKILLS={
   "steps": [
    {
     "step": 1,
-    "base": 57.65912,
-    "rate": 0.873623,
-    "percentAtMaxSkillLv": 188.70257,
+    "base": 351.99935,
+    "rate": 10.99998,
+    "percentAtMaxSkillLv": 2001.99635,
     "lines": 1,
     "targets": 99,
     "range": 831,
@@ -198,9 +208,9 @@ export const SKILLS={
    },
    {
     "step": 2,
-    "base": 41.93392,
-    "rate": 0.635362,
-    "percentAtMaxSkillLv": 137.23822,
+    "base": 255.99952,
+    "rate": 7.99998,
+    "percentAtMaxSkillLv": 1455.99652,
     "lines": 4,
     "targets": 99,
     "range": 831,
@@ -216,8 +226,8 @@ export const SKILLS={
   "name": "Checkmate Sequence",
   "type": "ST",
   "unlock": 20,
-  "base": 21.44624,
-  "rate": 0.324943,
+  "base": 239,
+  "rate": 3,
   "mp": 9,
   "stages": [
    {
@@ -350,9 +360,9 @@ export const SKILLS={
   "steps": [
    {
     "step": 1,
-    "base": 21.44624,
-    "rate": 0.324943,
-    "percentAtMaxSkillLv": 70.18769,
+    "base": 239,
+    "rate": 3,
+    "percentAtMaxSkillLv": 689,
     "lines": 4,
     "targets": 99,
     "range": 863,
@@ -362,9 +372,9 @@ export const SKILLS={
    },
    {
     "step": 2,
-    "base": 21.44624,
-    "rate": 0.324943,
-    "percentAtMaxSkillLv": 70.18769,
+    "base": 239,
+    "rate": 3,
+    "percentAtMaxSkillLv": 689,
     "lines": 4,
     "targets": 99,
     "range": 863,
@@ -374,9 +384,9 @@ export const SKILLS={
    },
    {
     "step": 3,
-    "base": 21.44624,
-    "rate": 0.324943,
-    "percentAtMaxSkillLv": 70.18769,
+    "base": 239,
+    "rate": 3,
+    "percentAtMaxSkillLv": 689,
     "lines": 4,
     "targets": 99,
     "range": 863,
@@ -386,9 +396,9 @@ export const SKILLS={
    },
    {
     "step": 4,
-    "base": 21.44624,
-    "rate": 0.324943,
-    "percentAtMaxSkillLv": 70.18769,
+    "base": 239,
+    "rate": 3,
+    "percentAtMaxSkillLv": 689,
     "lines": 4,
     "targets": 99,
     "range": 863,
@@ -398,9 +408,9 @@ export const SKILLS={
    },
    {
     "step": 5,
-    "base": 14.29748,
-    "rate": 0.216628,
-    "percentAtMaxSkillLv": 46.79168,
+    "base": 159.33298,
+    "rate": 2,
+    "percentAtMaxSkillLv": 459.33298,
     "lines": 6,
     "targets": 99,
     "range": 863,
@@ -416,8 +426,8 @@ export const SKILLS={
   "name": "Board Collapse",
   "type": "MT2",
   "unlock": 20,
-  "base": 85.67164,
-  "rate": 1.298055,
+  "base": 855,
+  "rate": 13,
   "mp": 14,
   "stages": [
    {
@@ -790,8 +800,8 @@ export const SKILLS={
   "name": "Cityfall Checkmate",
   "type": "AOE",
   "unlock": 60,
-  "base": 3286.8344,
-  "rate": 49.800521,
+  "base": 960,
+  "rate": 14,
   "mp": 32,
   "stages": [
    {
@@ -907,8 +917,8 @@ export const SKILLS={
   "name": "Calculated Throw",
   "type": "Basic",
   "unlock": 1,
-  "base": 16.25576,
-  "rate": 0.246299,
+  "base": 208,
+  "rate": 2,
   "mp": 0,
   "stages": [
    {
@@ -1062,9 +1072,9 @@ export const SKILLS={
   "steps": [
    {
     "step": 1,
-    "base": 21.67432,
-    "rate": 0.328399,
-    "percentAtMaxSkillLv": 70.93417,
+    "base": 277.33337,
+    "rate": 2.66667,
+    "percentAtMaxSkillLv": 677.33387,
     "lines": 3,
     "targets": 99,
     "range": 576,
@@ -1077,9 +1087,9 @@ export const SKILLS={
    },
    {
     "step": 2,
-    "base": 21.13244,
-    "rate": 0.320188,
-    "percentAtMaxSkillLv": 69.16064,
+    "base": 270.3994,
+    "rate": 2.59999,
+    "percentAtMaxSkillLv": 660.3979,
     "lines": 4,
     "targets": 99,
     "range": 576,
@@ -1092,9 +1102,9 @@ export const SKILLS={
    },
    {
     "step": 3,
-    "base": 26.82196,
-    "rate": 0.406393,
-    "percentAtMaxSkillLv": 87.78091,
+    "base": 343.1996,
+    "rate": 3.3,
+    "percentAtMaxSkillLv": 838.1996,
     "lines": 4,
     "targets": 99,
     "range": 576,
@@ -1107,9 +1117,9 @@ export const SKILLS={
    },
    {
     "step": 4,
-    "base": 27.95988,
-    "rate": 0.423635,
-    "percentAtMaxSkillLv": 91.50513,
+    "base": 357.76023,
+    "rate": 3.44,
+    "percentAtMaxSkillLv": 873.76023,
     "lines": 5,
     "targets": 99,
     "range": 576,
@@ -1122,9 +1132,9 @@ export const SKILLS={
    },
    {
     "step": 5,
-    "base": 29.26032,
-    "rate": 0.443338,
-    "percentAtMaxSkillLv": 95.76102,
+    "base": 374.39965,
+    "rate": 3.6,
+    "percentAtMaxSkillLv": 914.39965,
     "lines": 6,
     "targets": 99,
     "range": 576,

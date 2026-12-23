@@ -119,15 +119,15 @@ test('§13 hold suite: held X wraps its full cycle; held B recasts on cooldown; 
   assert.ok(bCasts >= 2, `held B recast on its cooldown (${bCasts} casts in 9 s)`)
 })
 
-test('§14.6 platform parity: falls strike the ground row only — a platform mob in the column is untouched', () => {
+test('§14.6 platform parity: Dreamfall covers raised mobs while D remains ground-only', () => {
   const g = arena(150, 1, [{dx: -130}, {dx: -130, y: -150}])
   g.map.platforms = [{x: 1200, w: 200, y: -150}]
   const [ground, platform] = g.enemies
   g.special(2) // Dreamfall wave 0 lands at -130
   step(g, 1)
   assert.ok(ground.hp < 1e15, 'ground mob in the column was hit')
-  assert.equal(platform.hp, 1e15, 'platform mob in the same column was NOT hit')
-  // D rain obeys the same ground-row rule.
+  assert.ok(platform.hp < 1e15, 'platform mob inside Dreamfall was hit')
+  // D rain keeps its ground-row rule.
   const g2 = arena(150, 1, [{dx: 0, y: -150}])
   g2.map.platforms = [{x: 1300, w: 200, y: -150}]
   g2.special(5)
