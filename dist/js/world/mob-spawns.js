@@ -142,6 +142,15 @@ export const MAP_MOB_MAX=Object.freeze({
   118:100, // Bishan NSL (v44.02)
   119:90, // Braddell NSL (v44.02)
   120:100, // Toa Payoh NSL (v44.02)
+  121:90, // Novena NSL (v44.03)
+  122:90, // Newton NSL (v44.03)
+  123:100, // Orchard NSL (v44.03)
+  124:90, // Somerset NSL (v44.03)
+  125:100, // Dhoby Ghaut NSL (v44.03)
+  126:100, // City Hall NSL (v44.03)
+  127:100, // Raffles Place NSL (v44.03)
+  128:100, // Marina Bay NSL (v44.03)
+  129:100, // Marina South Pier NSL (v44.03)
 })
 // Effective max mobs alive on a map: its tuned base count scaled by the
 // global rate multiplier. Unknown/retired stage IDs hold no mobs.

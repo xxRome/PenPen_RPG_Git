@@ -24,8 +24,8 @@ test('v43.00: 25 EWL records, IDs 77-101, chain order, end level 246',()=>{
   assert.equal(ewlAreas.length,25)
   assert.deepEqual(ewlAreas.map(r=>r.id),Array.from({length:25},(_,i)=>77+i))
   assert.equal(ewlEndLevel,246)
-  assert.equal(fullCampaignEndLevel,246)
-  assert.equal(activeMapIds.length,116)
+  assert.equal(fullCampaignEndLevel,324) // v44.03: superseded — the completed NSL ends the campaign at Lv324 (ewlEndLevel stays 246)
+  assert.equal(activeMapIds.length,125)
   assert.equal(ewlHub,77);assert.equal(ewlChangi,78)
   assert.deepEqual(ewlMain,Array.from({length:23},(_,i)=>79+i))
   assert.equal(stages[77].code,'CG1');assert.equal(stages[78].code,'CG2')
@@ -160,8 +160,11 @@ test('v43.00: T3 and stub gates always answer with their lock lines',()=>{
   // for the full lock/ride pins). The stub pins are unchanged.
   assert.equal(lock(cleared,2),'')
   assert.equal(neighbor(78,2),102) // v43.11: Changi Airport T3
-  assert.match(lock(saveAt(91,224),3),/future expansion/)
-  assert.match(lock(saveAt(92,226),3),/future expansion/)
+  // v44.03 supersedes the two stub pins below: the City Hall and
+  // Raffles Place NSL stubs are now LIVE transfers — unvisited, they
+  // answer with the transfer rule, not the stub line.
+  assert.equal(lock(saveAt(91,224),3),'Reach City Hall NSL on its own line first')
+  assert.equal(lock(saveAt(92,226),3),'Reach Raffles Place NSL on its own line first')
   assert.match(lock(saveAt(101,244),2),/future expansion/)
   // v44.00 supersedes the step-3 stub pin: the Jurong East NSL exit
   // is live — it answers with the NSL entry's level rule instead.

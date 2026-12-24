@@ -194,13 +194,18 @@ const pilotMaps=Object.freeze({
   little:{size:'A',unified:true,preUnifyLength:2400,unifyWave:8,coins:32,levels:3,landmarks:['Tekka Centre','Sri Veeramakaliamman Temple','Mustafa Centre']}
 })
 function area(code,bg,length,theme,options={}){
-  const record=stations.find(v=>v.code===code)??circleAreas.find(v=>v.code===code)??dtlWestAreas.find(v=>v.code===code)??dtlEastAreas.find(v=>v.code===code)??ewlAreas.find(v=>v.code===code)??nslAreas.find(v=>v.code===code)
+  // v44.03: a caller that knows its record's id (nslArea) resolves by
+  // id first — code lookup alone collides at Marina Bay, where the
+  // shipped CCL record (id 31) itself carries code NS27 and would
+  // otherwise lend the NSL zone its name, town data and level count.
+  const record=(options.recordId!=null?nslAreas.find(v=>v.id===options.recordId):null)??stations.find(v=>v.code===code)??circleAreas.find(v=>v.code===code)??dtlWestAreas.find(v=>v.code===code)??dtlEastAreas.find(v=>v.code===code)??ewlAreas.find(v=>v.code===code)??nslAreas.find(v=>v.code===code)
   const [target=0,difficulty=0,guardian,boss,mobs=[]]=fights[bg]||[]
   const previousLength=Math.round(length*.75),pilot=pilotMaps[bg],size=((options.dtl||options.ewl||options.nsl||pilot?.unified)?dtlMapSizes:mapSizes)[record.mapSize??pilot?.size]
   length=size?.length??previousLength
+  const spreadOptions={...options};delete spreadOptions.recordId // the lookup key is not zone data
   const zone={...record,area:record.name,street:record.name,bg,length,theme,tint:'none',
     codes:record.codes??(code?[code]:[]),town:!!record.transfers,lesson:tutorial[bg],
-    target,difficulty,guardian,boss,mobs,nodes:[],...options}
+    target,difficulty,guardian,boss,mobs,nodes:[],...spreadOptions}
   // Newly activated districts already use exact world units; no legacy resize.
   if(record.mapSize)Object.assign(zone,{mapSize:record.mapSize,backgroundHeight:size.height,platformLevels:size.levels})
   // v42.33: a record may pin its own platformLevels (Expo, a
@@ -313,7 +318,7 @@ function ewlArea(record){
 function nslArea(record){
   const {code,bg,length,theme,level,quota,hp,bossHP:bossHealth,species,rows,styles,landmarks}=record
   const milestone=level+2
-  return area(code,bg,length,theme,{nsl:true,
+  return area(code,bg,length,theme,{nsl:true,recordId:record.id,
     ...(record.platformSpacing!=null?{platformSpacing:record.platformSpacing}:{}),
     ...(record.layoutPilot?{layoutPilot:true}:{}),
     campaign:true,level,milestone,
@@ -495,9 +500,11 @@ export const bayfront=circle.at(-1)
 export const nslMain=Object.freeze(nslAreas.filter(z=>z.branch==='main').map(z=>z.id))
 export const branchOf=id=>circle.includes(id)?'ccl':dtlWest.includes(id)?'west':dtlEast.includes(id)?'east':id===ewlHub?'hub':id===ewlChangi?'changi':nslMain.includes(id)?'nsl':ewlMain.includes(id)?'main':null
 export const branchChain=id=>{const b=branchOf(id);return b==='west'?dtlWest:b==='east'?dtlEast:b==='ccl'?circle:b==='nsl'?nslMain:b==='main'?ewlMain:null}
-// v43.00: the campaign now ends at Jurong East EWL (Lv244, milestone
+// v43.00: the campaign ends at Jurong East EWL (Lv244, milestone
 // 246) — fullCampaignEndLevel follows the EWL terminus.
-export const fullCampaignEndLevel=ewlEndLevel
+// v44.03: the NSL completes at Marina South Pier (Lv322, milestone
+// 324) — fullCampaignEndLevel follows the NSL terminus now.
+export const fullCampaignEndLevel=nslEndLevel
 export const ccCode=z=>z.codes.find(c=>c.startsWith('CC'))
 export const circleSkips={}
 export const home=indexOf('NE14'),local=indexOf(''),coast=indexOf('NE18'),last=indexOf('NE1')
@@ -723,6 +730,34 @@ stages[nslMain[0]].exits.push({x:2000,y:-185,step:2,dest:ewlMain.at(-1),transfer
 // been reached on its own line first.
 stages[118].exits.push({x:2000,y:-185,step:2,dest:21,transfer:true,name:'Bishan CCL'})
 stages[21].exits.push({x:2850,y:0,step:2,dest:118,transfer:true,name:'Bishan NSL'})
+// (3) Newton DTL <-> Newton NSL (v44.03): NSL side centre Tier 1,
+// DTL side centre ground (the established far-side precedent).
+stages[122].exits.push({x:2000,y:-185,step:2,dest:66,transfer:true,name:'Newton DTL'})
+stages[66].exits.push({x:2000,y:0,step:2,dest:122,transfer:true,name:'Newton NSL'})
+// (4) Dhoby Ghaut NSL <-> NEL and CCL (v44.03): the triple
+// interchange. The NSL side carries TWO totems on its centre Tier 1
+// segment [1840,2720] — NEL at x=2000 (step 2), CCL at x=2450
+// (step 3); their 420-wide arts end/start at 2210/2240, clear of
+// each other. Both far sides stand at centre ground (step 2), the
+// established precedent; arrivals on the NSL side land at the
+// matching totem via the reverse exit.
+stages[125].exits.push({x:2000,y:-185,step:2,dest:6,transfer:true,name:'Dhoby Ghaut NEL'})
+stages[125].exits.push({x:2450,y:-185,step:3,dest:42,transfer:true,name:'Dhoby Ghaut CCL'})
+// Both Dhoby far sides carry the standard town shop row at centre
+// (1550/1850/2150/2450), so their totems take the Bishan x=2850
+// ground spot, clear of the stalls (v43.08) — see the Bishan note.
+stages[6].exits.push({x:2850,y:0,step:2,dest:125,transfer:true,name:'Dhoby Ghaut NSL'})
+stages[42].exits.push({x:2850,y:0,step:2,dest:125,transfer:true,name:'Dhoby Ghaut NSL'})
+// (5) City Hall + Raffles Place NSL sides (v44.03): centre Tier 1
+// per the NSL rule; the EWL sides are the activated stubs (see the
+// stub block below).
+stages[126].exits.push({x:2000,y:-185,step:2,dest:ewlMain[12],transfer:true,name:'City Hall EWL'})
+stages[127].exits.push({x:2000,y:-185,step:2,dest:ewlMain[13],transfer:true,name:'Raffles Place EWL'})
+// (6) Marina Bay CCL <-> Marina Bay NSL (v44.03): NSL side centre
+// Tier 1; the CCL side carries the standard town shop row at
+// centre, so its totem takes the Bishan x=2850 ground spot (v43.08).
+stages[128].exits.push({x:2000,y:-185,step:2,dest:31,transfer:true,name:'Marina Bay CCL'})
+stages[31].exits.push({x:2850,y:0,step:2,dest:128,transfer:true,name:'Marina Bay NSL'})
 // Line-transfer totems (v43.00): step 2 at centre ground on BOTH sides
 // of each interchange (v43.03 exception: the Expo pair's hub side
 // stands on Tier 1 — see the hub block above). lock() gates them: the Expo pair is open
@@ -759,8 +794,14 @@ stages[ewlMain[0]].exits.push({x:244,y:0,step:3,dest:ewlHub,grab:true,name:'Grab
 // at the right end (Tuas at street level, NSL on the first tier
 // above it — the Bayfront stacking precedent). All are locked gates
 // to future expansions; lock() answers via the stub flag.
-stages[ewlMain[12]].exits.push({x:2000,y:0,step:3,stub:true,stubLabel:'North South Line · future expansion',name:'City Hall NSL'})
-stages[ewlMain[13]].exits.push({x:2000,y:0,step:3,stub:true,stubLabel:'North South Line · future expansion',name:'Raffles Place NSL'})
+// v44.03: the City Hall and Raffles Place stubs ACTIVATE in place —
+// same centre-ground spot, same step 3, now live transfers to their
+// NSL stations (the Jurong East v44.00 activation pattern). lock()
+// gates them by the standard transfer rule: the NSL station must
+// have been reached on its own line first. The Tuas stub below
+// stays a stub.
+stages[ewlMain[12]].exits.push({x:2000,y:0,step:3,transfer:true,dest:nslMain[23],name:'City Hall NSL'})
+stages[ewlMain[13]].exits.push({x:2000,y:0,step:3,transfer:true,dest:nslMain[24],name:'Raffles Place NSL'})
 {
   const z=stages[ewlMain.at(-1)]
   z.exits.push({x:3824,y:0,step:2,stub:true,stubLabel:'Tuas extension · future expansion',name:'Tuas extension'})

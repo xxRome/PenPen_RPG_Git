@@ -23,13 +23,13 @@ function saveAt(id,level,extra={}){
 }
 
 test('v44.00: NSL records, IDs 103+ (102 is T3), chain order, levels from 270',()=>{
-  assert.equal(nslAreas.length,18) // v44.01: 13 records after Batch 2 // v44.02: 18 after Batch 3
-  assert.deepEqual(nslAreas.map(r=>r.id),[103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120]) // v44.01: Batch 2 appended // v44.02: Batch 3 appended
+  assert.equal(nslAreas.length,27) // v44.01: 13 records after Batch 2 // v44.02: 18 after Batch 3 // v44.03: 27 — the line is complete
+  assert.deepEqual(nslAreas.map(r=>r.id),[103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129]) // v44.01: Batch 2 appended // v44.02: Batch 3 appended // v44.03: Batch 4 appended
   assert.equal(stages[102].name,'Changi Airport T3') // the ID-shift reason
   assert.equal(nslEndLevel,324)
-  assert.equal(fullCampaignEndLevel,246) // moves to 324 only when the line completes (final batch)
-  assert.equal(activeMapIds.length,116) // v44.01: Batch 2 appended // v44.02: Batch 3 appended
-  assert.deepEqual(nslMain,[103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120]) // v44.01: Batch 2 appended // v44.02: Batch 3 appended
+  assert.equal(fullCampaignEndLevel,324) // v44.03: the line is complete — the campaign end moved as promised
+  assert.equal(activeMapIds.length,125) // v44.01: Batch 2 appended // v44.02: Batch 3 appended // v44.03: Batch 4 appended
+  assert.deepEqual(nslMain,[103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129]) // v44.01: Batch 2 appended // v44.02: Batch 3 appended // v44.03: Batch 4 appended
   assert.equal(stages[103].code,'NS1');assert.equal(stages[108].code,'NS7') // NS6 Sungei Kadut does not exist
   for(const [i,id] of nslMain.entries()){
     const z=stages[id]
@@ -108,11 +108,14 @@ test('v44.00: Jurong East EWL stub activated (same step; slides left per the ove
   // at 3560, but the live totem's 420-wide portal art would not (see
   // the wiring comment in network.js).
   assert.deepEqual({x:e.x,y:e.y,step:e.step,transfer:e.transfer,dest:e.dest},{x:3440,y:-185,step:3,transfer:true,dest:103})
-  // The other two NSL stubs stay locked stubs until their NSL maps ship.
+  // v44.03 supersedes the stub pins that stood here: the City Hall
+  // and Raffles Place stubs are now live transfers (pinned in the
+  // v44.03 test below); no NSL stub remains anywhere.
   for(const id of [91,92]){
-    const s=stages[id].exits.find(x=>x.stub)
-    assert.ok(s,stages[id].name+' NSL stub still locked')
-    assert.equal(lock(saveAt(id,300),s.step),'North South Line · future expansion')
+    const z2=stages[id]
+    assert.equal(z2.exits.some(x=>x.stub&&/NSL/.test(x.name)),false,stages[id].name+' NSL stub activated')
+    const t=z2.exits.find(x=>x.transfer&&x.step===3)
+    assert.ok(t);assert.equal(t.dest,id===91?126:127)
   }
   // The Tuas stub is untouched.
   assert.ok(z.exits.some(x=>x.stub&&x.name==='Tuas extension'))
@@ -179,7 +182,7 @@ test('v44.02: Batch 3 records + the Bishan interchange pair',()=>{
     assert.equal(z.target,700)
     assert.equal(z.mobHealth,Math.round(r.hp*2.5))
     assert.equal(neighbor(r.id,-1),r.id-1)
-    assert.equal(neighbor(r.id,1),r.id===120?-1:r.id+1)
+    assert.equal(neighbor(r.id,1),r.id+1) // v44.03: Toa Payoh's right exit now leads to Novena (121)
   }
   // Braddell per xxRome's brief change: SPH News Centre set.
   assert.deepEqual(stages[119].species,['Dumb Journalist','Rogue Marionette News Stack'])
@@ -198,4 +201,52 @@ test('v44.02: Batch 3 records + the Bishan interchange pair',()=>{
   assert.notEqual(lock(saveAt(118,300),2),'')
   const visited=saveAt(118,300,{stops:{21:{...blankStop()}}})
   assert.equal(lock(visited,2),'')
+})
+
+test('v44.03: Batch 4 records, the terminus, and every remaining interchange',()=>{
+  const b4=nslAreas.slice(18)
+  assert.deepEqual(b4.map(r=>r.id),[121,122,123,124,125,126,127,128,129])
+  assert.deepEqual(b4.map(r=>r.level),[306,308,310,312,314,316,318,320,322])
+  assert.deepEqual(b4.map(r=>r.code),['NS20','NS21','NS22','NS23','NS24','NS25','NS26','NS27','NS28'])
+  for(const r of b4){
+    const z=stages[r.id]
+    assert.equal(z.target,700)
+    assert.equal(z.mobHealth,Math.round(r.hp*2.5))
+    assert.equal(neighbor(r.id,-1),r.id-1)
+    assert.equal(neighbor(r.id,1),r.id===129?-1:r.id+1)
+  }
+  // Somerset per xxRome's brief change: the froyo set.
+  assert.deepEqual(stages[124].species,['Hipster Youth Shopper','Rogue Yo-Chi Froyo Cup'])
+  assert.equal(stages[124].boss,'Self-Serve Froyo Titan')
+  // Marina South Pier is a clean terminus: no right exit, no stub,
+  // and the campaign end sits at its milestone.
+  assert.equal(stages[129].exits.some(e=>e.step===1),false)
+  assert.equal(stages[129].exits.some(e=>e.stub),false)
+  assert.equal(fullCampaignEndLevel,324)
+  assert.equal(stages[129].milestone,324)
+  // Newton pair: NSL centre Tier 1, DTL centre ground.
+  assert.deepEqual((({x,y,dest})=>({x,y,dest}))(stages[122].exits.find(e=>e.transfer)),{x:2000,y:-185,dest:66})
+  assert.deepEqual((({x,y,dest})=>({x,y,dest}))(stages[66].exits.find(e=>e.transfer)),{x:2000,y:0,dest:122})
+  // Dhoby Ghaut: TWO NSL-side totems on the centre Tier 1 segment
+  // (NEL step 2 at 2000, CCL step 3 at 2450); far sides at x=2850
+  // (their centre ground is the town shop row — v43.08).
+  const dN=stages[125].exits.find(e=>e.step===2),dC=stages[125].exits.find(e=>e.step===3)
+  assert.deepEqual([dN.x,dN.y,dN.dest],[2000,-185,6])
+  assert.deepEqual([dC.x,dC.y,dC.dest],[2450,-185,42])
+  assert.equal(stages[6].exits.find(e=>e.transfer).x,2850)
+  assert.equal(stages[42].exits.find(e=>e.transfer).x,2850)
+  assert.equal(neighbor(125,2),6);assert.equal(neighbor(125,3),42)
+  assert.equal(neighbor(6,2),125);assert.equal(neighbor(42,2),125)
+  // City Hall / Raffles Place: NSL sides centre Tier 1; EWL sides
+  // are the activated stubs (centre ground, step 3, dest set).
+  assert.deepEqual((({x,y,dest})=>({x,y,dest}))(stages[126].exits.find(e=>e.transfer)),{x:2000,y:-185,dest:91})
+  assert.deepEqual((({x,y,dest})=>({x,y,dest}))(stages[127].exits.find(e=>e.transfer)),{x:2000,y:-185,dest:92})
+  assert.equal(neighbor(91,3),126);assert.equal(neighbor(92,3),127)
+  assert.equal(neighbor(126,2),91);assert.equal(neighbor(127,2),92)
+  // Marina Bay pair: NSL centre Tier 1; CCL side at x=2850.
+  assert.deepEqual((({x,y,dest})=>({x,y,dest}))(stages[128].exits.find(e=>e.transfer)),{x:2000,y:-185,dest:31})
+  assert.equal(stages[31].exits.find(e=>e.transfer).x,2850)
+  assert.equal(neighbor(128,2),31);assert.equal(neighbor(31,2),128)
+  // No NSL stub remains anywhere in the game.
+  assert.equal(stages.filter(Boolean).some(z=>z.exits.some(e=>e.stub&&/North South|NSL/.test(e.name))),false)
 })

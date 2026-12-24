@@ -10,7 +10,8 @@
 // IDs 103-129 in chain order. Retired IDs 18/22/30/43/44 stay retired.
 // Records land in cluster batches: v44.00 = Jurong East -> Kranji
 // (103-108); v44.01 = Marsiling -> Khatib (109-115); v44.02 =
-// Yio Chu Kang -> Toa Payoh (116-120); the final batch appends.
+// Yio Chu Kang -> Toa Payoh (116-120); v44.03 = Novena -> Marina
+// South Pier (121-129), completing the line.
 export const nslAreas = Object.freeze([
 {
   "id": 103,
@@ -1294,6 +1295,665 @@ export const nslAreas = Object.freeze([
     "toa-payoh-nsl-2"
   ],
   "guardian": "toa-payoh-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 4,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 121,
+  "name": "Novena NSL",
+  "code": "NS20",
+  "level": 306,
+  "bg": "novena",
+  "length": 4000,
+  "mapSize": "A",
+  "theme": "mall",
+  "quota": 2775,
+  "hp": 3839400,
+  "bossHP": 230364000,
+  "species": [
+    "Atas Specialist Doctor",
+    "Possessed Consultation Bill"
+  ],
+  "boss": "Medical Bill Titan",
+  "landmarks": [
+    "Velocity@Novena Square",
+    "Tan Tock Seng Hospital",
+    "Square 2"
+  ],
+  "rows": [
+    [
+      5,
+      23,
+      26,
+      45,
+      51,
+      69,
+      72,
+      91
+    ],
+    [
+      3,
+      22,
+      25,
+      44,
+      50,
+      70,
+      77,
+      89
+    ],
+    [
+      3,
+      21,
+      28,
+      48,
+      52,
+      66,
+      73,
+      89
+    ]
+  ],
+  "styles": [
+    0,
+    1
+  ],
+  "skins": [
+    "novena-nsl-1",
+    "novena-nsl-2"
+  ],
+  "guardian": "novena-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 3,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 122,
+  "name": "Newton NSL",
+  "code": "NS21",
+  "level": 308,
+  "bg": "newton-nsl",
+  "length": 4000,
+  "mapSize": "A",
+  "theme": "market",
+  "quota": 2775,
+  "hp": 3909447,
+  "bossHP": 234566820,
+  "species": [
+    "Newton Tout Uncle",
+    "Rogue BBQ Grill"
+  ],
+  "boss": "Satay Smoke Golem",
+  "landmarks": [
+    "Newton Food Centre",
+    "Goldhill Plaza",
+    "Newton station entrance"
+  ],
+  "rows": [
+    [
+      3,
+      20,
+      25,
+      41,
+      46,
+      66,
+      69,
+      92
+    ],
+    [
+      6,
+      22,
+      26,
+      42,
+      47,
+      65,
+      71,
+      90
+    ],
+    [
+      7,
+      25,
+      31,
+      44,
+      48,
+      66,
+      72,
+      89
+    ]
+  ],
+  "styles": [
+    0,
+    0
+  ],
+  "skins": [
+    "newton-nsl-nsl-1",
+    "newton-nsl-nsl-2"
+  ],
+  "guardian": "newton-nsl-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 3,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 123,
+  "name": "Orchard NSL",
+  "code": "NS22",
+  "level": 310,
+  "bg": "orchard",
+  "length": 4000,
+  "mapSize": "B",
+  "theme": "mall",
+  "quota": 2871,
+  "hp": 3980336,
+  "bossHP": 238820160,
+  "species": [
+    "Orchard Tai Tai",
+    "Possessed Designer Bags"
+  ],
+  "boss": "Orchard Light-Up Titan",
+  "landmarks": [
+    "ION Orchard",
+    "Ngee Ann City (Takashimaya)",
+    "Wisma Atria"
+  ],
+  "rows": [
+    [
+      5,
+      23,
+      30,
+      51,
+      53,
+      72,
+      75,
+      89
+    ],
+    [
+      7,
+      24,
+      30,
+      47,
+      52,
+      70,
+      74,
+      89
+    ],
+    [
+      7,
+      24,
+      31,
+      47,
+      52,
+      69,
+      73,
+      89
+    ],
+    [
+      7,
+      25,
+      33,
+      57,
+      60,
+      81
+    ]
+  ],
+  "styles": [
+    0,
+    1
+  ],
+  "skins": [
+    "orchard-nsl-1",
+    "orchard-nsl-2"
+  ],
+  "guardian": "orchard-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 4,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 124,
+  "name": "Somerset NSL",
+  "code": "NS23",
+  "level": 312,
+  "bg": "somerset",
+  "length": 4000,
+  "mapSize": "A",
+  "theme": "mall",
+  "quota": 2871,
+  "hp": 4052070,
+  "bossHP": 243124200,
+  "species": [
+    "Hipster Youth Shopper",
+    "Rogue Yo-Chi Froyo Cup"
+  ],
+  "boss": "Self-Serve Froyo Titan",
+  "landmarks": [
+    "313@somerset",
+    "Orchard Central",
+    "Somerset Skate Park"
+  ],
+  "rows": [
+    [
+      4,
+      20,
+      26,
+      43,
+      47,
+      69,
+      72,
+      93
+    ],
+    [
+      5,
+      23,
+      27,
+      47,
+      52,
+      72,
+      79,
+      93
+    ],
+    [
+      6,
+      29,
+      35,
+      56,
+      63,
+      89
+    ]
+  ],
+  "styles": [
+    0,
+    0
+  ],
+  "skins": [
+    "somerset-nsl-1",
+    "somerset-nsl-2"
+  ],
+  "guardian": "somerset-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 3,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 125,
+  "name": "Dhoby Ghaut NSL",
+  "code": "NS24",
+  "level": 314,
+  "bg": "dhoby-nsl",
+  "length": 4000,
+  "mapSize": "B",
+  "theme": "plaza",
+  "quota": 2871,
+  "hp": 4124656,
+  "bossHP": 247479360,
+  "species": [
+    "SOTA Arts Student",
+    "Possessed Easel"
+  ],
+  "boss": "Triple-Line Hydra",
+  "landmarks": [
+    "Plaza Singapura",
+    "The Istana",
+    "SOTA"
+  ],
+  "rows": [
+    [
+      3,
+      19,
+      22,
+      41,
+      46,
+      68,
+      71,
+      92
+    ],
+    [
+      5,
+      22,
+      27,
+      45,
+      50,
+      63,
+      70,
+      91
+    ],
+    [
+      7,
+      32,
+      37,
+      54,
+      58,
+      82
+    ],
+    [
+      5,
+      27,
+      31,
+      55
+    ]
+  ],
+  "styles": [
+    0,
+    0
+  ],
+  "skins": [
+    "dhoby-nsl-nsl-1",
+    "dhoby-nsl-nsl-2"
+  ],
+  "guardian": "dhoby-nsl-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 4,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 126,
+  "name": "City Hall NSL",
+  "code": "NS25",
+  "level": 316,
+  "bg": "city-hall-nsl",
+  "length": 4000,
+  "mapSize": "B",
+  "theme": "heritage",
+  "quota": 2871,
+  "hp": 4198098,
+  "bossHP": 251885880,
+  "species": [
+    "Funan Gadget Uncle",
+    "Possessed Gaming Rig"
+  ],
+  "boss": "Padang Dome Spirit",
+  "landmarks": [
+    "Raffles City",
+    "National Gallery Singapore",
+    "St Andrew's Cathedral"
+  ],
+  "rows": [
+    [
+      5,
+      23,
+      27,
+      44,
+      46,
+      70,
+      74,
+      93
+    ],
+    [
+      7,
+      30,
+      35,
+      58,
+      64,
+      92
+    ],
+    [
+      6,
+      22,
+      28,
+      46,
+      53,
+      69,
+      73,
+      89
+    ],
+    [
+      4,
+      22,
+      30,
+      51,
+      54,
+      75
+    ]
+  ],
+  "styles": [
+    0,
+    0
+  ],
+  "skins": [
+    "city-hall-nsl-nsl-1",
+    "city-hall-nsl-nsl-2"
+  ],
+  "guardian": "city-hall-nsl-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 4,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 127,
+  "name": "Raffles Place NSL",
+  "code": "NS26",
+  "level": 318,
+  "bg": "raffles-place-nsl",
+  "length": 4000,
+  "mapSize": "B",
+  "theme": "street",
+  "quota": 2871,
+  "hp": 4272402,
+  "bossHP": 256344120,
+  "species": [
+    "CBD Fitness Bro",
+    "Rogue Spin Bike"
+  ],
+  "boss": "Skyline Rent Titan",
+  "landmarks": [
+    "One Raffles Place",
+    "The Fullerton Hotel",
+    "Merlion Park"
+  ],
+  "rows": [
+    [
+      6,
+      24,
+      27,
+      43,
+      46,
+      66,
+      72,
+      91
+    ],
+    [
+      4,
+      19,
+      23,
+      44,
+      51,
+      72,
+      77,
+      91
+    ],
+    [
+      5,
+      23,
+      30,
+      43,
+      49,
+      64,
+      70,
+      90
+    ],
+    [
+      6,
+      25,
+      33,
+      53,
+      56,
+      81
+    ]
+  ],
+  "styles": [
+    0,
+    0
+  ],
+  "skins": [
+    "raffles-place-nsl-nsl-1",
+    "raffles-place-nsl-nsl-2"
+  ],
+  "guardian": "raffles-place-nsl-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 4,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 128,
+  "name": "Marina Bay NSL",
+  "code": "NS27",
+  "level": 320,
+  "bg": "marina-bay-nsl",
+  "length": 4000,
+  "mapSize": "B",
+  "theme": "harbour",
+  "quota": 2967,
+  "hp": 4347571,
+  "bossHP": 260854260,
+  "species": [
+    "Casino Auntie",
+    "Rogue Slot Machine"
+  ],
+  "boss": "SkyPark Ship Golem",
+  "landmarks": [
+    "Marina Bay Sands",
+    "Gardens by the Bay",
+    "Marina Bay Financial Centre"
+  ],
+  "rows": [
+    [
+      4,
+      23,
+      26,
+      42,
+      45,
+      67,
+      70,
+      93
+    ],
+    [
+      5,
+      22,
+      27,
+      46,
+      53,
+      71,
+      76,
+      92
+    ],
+    [
+      5,
+      22,
+      27,
+      45,
+      52,
+      66,
+      70,
+      89
+    ],
+    [
+      5,
+      32,
+      36,
+      66
+    ]
+  ],
+  "styles": [
+    0,
+    0
+  ],
+  "skins": [
+    "marina-bay-nsl-nsl-1",
+    "marina-bay-nsl-nsl-2"
+  ],
+  "guardian": "marina-bay-nsl-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 4,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 129,
+  "name": "Marina South Pier NSL",
+  "code": "NS28",
+  "level": 322,
+  "bg": "marina-south-pier",
+  "length": 4000,
+  "mapSize": "B",
+  "theme": "harbour",
+  "quota": 2967,
+  "hp": 4423611,
+  "bossHP": 265416660,
+  "species": [
+    "Ferry Captain",
+    "Rogue Life Ring"
+  ],
+  "boss": "Southern Seas Leviathan",
+  "landmarks": [
+    "Marina South Pier terminal",
+    "Marina Bay Cruise Centre",
+    "Gardens by the Bay (Bay South)"
+  ],
+  "rows": [
+    [
+      5,
+      23,
+      26,
+      45,
+      49,
+      68,
+      71,
+      93
+    ],
+    [
+      3,
+      22,
+      25,
+      39,
+      44,
+      65,
+      70,
+      89
+    ],
+    [
+      6,
+      24,
+      31,
+      47,
+      53,
+      72,
+      75,
+      89
+    ],
+    [
+      7,
+      25,
+      32,
+      56,
+      61,
+      81
+    ]
+  ],
+  "styles": [
+    0,
+    0
+  ],
+  "skins": [
+    "marina-south-pier-nsl-1",
+    "marina-south-pier-nsl-2"
+  ],
+  "guardian": "marina-south-pier-nsl-boss",
   "platformSpacing": 185,
   "layoutPilot": true,
   "platformLevels": 4,

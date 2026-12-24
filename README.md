@@ -1,3 +1,7 @@
+# PenPen RPG v44.03 — NSL Batch 4: the North South Line is complete
+
+The final nine maps (IDs 121–129, Lv306–322) run Novena → Orchard → Dhoby Ghaut → City Hall → Raffles Place → Marina Bay to the clean Marina South Pier terminus, and the campaign end moves to Lv324. The City Hall and Raffles Place EWL stubs activate in place as live transfers; Dhoby Ghaut becomes a triple interchange with two totems sharing its centre Tier 1 segment; Newton and Marina Bay interchanges open (their town-side totems stand at x=2850, clear of the shop rows). One engine fix rides along: NSL zones now resolve their records by id, after Marina Bay NSL was caught inheriting the CCL record's data through the shared NS27 code. Suite 800 / 756 pass / 1 fail (pre-existing v37.10 Ah Pen X cooldown pin) / 43 skipped, bug sweep 756/0.
+
 # PenPen RPG v44.02 — NSL Batch 3: Yio Chu Kang to Toa Payoh, and Bishan interchange opens
 
 Five more North South Line maps (IDs 116–120, Lv296–304): Yio Chu Kang, Ang Mo Kio, Bishan, Braddell (xxRome's SPH set: Dumb Journalist, Rogue Marionette News Stack, Editor Puppetmaster Golem) and Toa Payoh with its Great Dragon. The Bishan CCL interchange activates: the NSL totem rides centre Tier 1 as the NSL rule demands, while the CCL totem stands at x=2850 on the ground — Bishan's centre ground is its shop row, and a centre totem would overlap two stalls (the v43.08 rule; portal audit confirms zero collisions). Suite 799 / 755 pass / 1 fail (pre-existing v37.10 Ah Pen X cooldown pin) / 43 skipped, bug sweep 756/0.

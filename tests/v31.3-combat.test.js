@@ -37,12 +37,13 @@ function patrolKill(g){
 }
 test('55 unaffected v31.2 layouts and all artwork unchanged',()=>{
  const old=read('docs/MAP_LAYOUT_HASHES_v31.2.json')
- assert.equal(activeMapIds.length,116)
+ assert.equal(activeMapIds.length,125)
  // v40.00 changed maps (skipped here, pinned by v40.0-dtl-forks instead):
  // 31/42 (CCL chain re-link), 32 (Bayfront hub), 45-61 (DTL East re-level),
  // 62-76 (new DTL West, no v31.2 baseline exists).
- const changedV40=new Set([21,31,32,42, // v44.02: Bishan (21) — NSL transfer exit added to its zone (layout + artwork unchanged)
-...Array.from({length:32},(_,i)=>45+i),...Array.from({length:25},(_,i)=>77+i),102,...Array.from({length:6},(_,i)=>103+i),...Array.from({length:7},(_,i)=>109+i),...Array.from({length:5},(_,i)=>116+i)]) // v43.00: EWL 77-101 appended — new maps, no v31.2 baseline // v43.11: Changi Airport T3 (102) appended — new map, no v31.2 baseline // v44.00: NSL 103-108 appended — new maps, no v31.2 baseline // v44.01: NSL 109-115 appended // v44.02: NSL 116-120 appended
+ const changedV40=new Set([6,21,31,32,42, // v44.03: Dhoby Ghaut NEL (6) + Marina Bay CCL (31) gain NSL transfer exits (zone strings only; layouts + artwork unchanged) — 42 was already in this set
+ // v44.02: Bishan (21) — NSL transfer exit added to its zone (layout + artwork unchanged)
+...Array.from({length:32},(_,i)=>45+i),...Array.from({length:25},(_,i)=>77+i),102,...Array.from({length:6},(_,i)=>103+i),...Array.from({length:7},(_,i)=>109+i),...Array.from({length:5},(_,i)=>116+i),...Array.from({length:9},(_,i)=>121+i)]) // v43.00: EWL 77-101 appended — new maps, no v31.2 baseline // v43.11: Changi Airport T3 (102) appended — new map, no v31.2 baseline // v44.00: NSL 103-108 appended — new maps, no v31.2 baseline // v44.01: NSL 109-115 appended // v44.02: NSL 116-120 appended // v44.03: NSL 121-129 appended
  for(const id of activeMapIds){
   if(changedV40.has(id))continue
   if([9,3,2,8].includes(id))continue // v33.1 authorized spawn-only change, covered by v33.1 test
@@ -233,11 +234,11 @@ test('full campaign with repeatable defeats, safe stamps, level gates, and Rebor
    assert.ok(go(g,e.step),z.name)
   }
  }
- assert.equal(g.visited,115);assert.equal(g.s.stage,120);assert.ok(g.s.level>=246) // v44.00: the walk continues through the NSL transfer to Kranji (108) // v44.01: and on to Khatib (115) // v44.02: and on to Toa Payoh (120)
- assert.equal(campaign.filter(id=>stages[id].boss).length,98) // v44.00: + 6 NSL bosses (103-108) // v44.01: + 7 NSL bosses (109-115) // v44.02: + 5 NSL bosses (116-120)
+ assert.equal(g.visited,124);assert.equal(g.s.stage,129);assert.ok(g.s.level>=246) // v44.00: the walk continues through the NSL transfer to Kranji (108) // v44.01: and on to Khatib (115) // v44.02: and on to Toa Payoh (120) // v44.03: and on to the Marina South Pier terminus (129)
+ assert.equal(campaign.filter(id=>stages[id].boss).length,107) // v44.00: + 6 NSL bosses (103-108) // v44.01: + 7 NSL bosses (109-115) // v44.02: + 5 NSL bosses (116-120) // v44.03: + 9 NSL bosses (121-129)
  // v43.00: no Reborn at the end of everything — entry points gone,
  // the finished run (level, round 1, all 97 visits) stands as-is.
  // v44.00: the finished run now stands at 103 visits (NSL Batch 1).
  assert.equal('canReborn' in g,false);assert.equal(typeof g.replay,'undefined')
- assert.equal(g.s.round,1);assert.equal(g.visited,115)
+ assert.equal(g.s.round,1);assert.equal(g.visited,124)
 })
