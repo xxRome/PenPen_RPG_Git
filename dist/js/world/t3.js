@@ -19,17 +19,20 @@ export const T3_ID=102
 export const T3_WORLD={length:4800,height:800,tierY:84,bgDrop:84,platformX:120,platformW:4560}
 
 // The five T3 services. Prices / durations / strengths the pack left
-// to implementation are balance calls, flagged in the v43.11 report:
-// drinks are cheap and short (pack §4); the lounge fee buys a full
-// restore plus the strongest of the three buffs.
+// to implementation are balance calls, flagged in the v43.11 report;
+// the lounge fee buys a full restore plus the strongest of the three
+// buffs. xxRome correction (2026-12-25, via the T3 chat): the Kopi
+// drinks cost 10,000 Tuna each and last 300s (v43.11 shipped 300
+// Tuna / 120s); effects unchanged.
 export const T3_DRINKS=[
-  {key:'matcha',name:'Iced Matcha',price:300,seconds:120,regen:8,note:'+8 HP/s regeneration for 2 min.'},
-  {key:'latte',name:'Iced Latte',price:300,seconds:120,attack:10,note:'+10% attack for 2 min.'}
+  {key:'matcha',name:'Iced Matcha',price:10000,seconds:300,regen:8,note:'+8 HP/s regeneration for 5 min.'},
+  {key:'latte',name:'Iced Latte',price:10000,seconds:300,attack:10,note:'+10% attack for 5 min.'}
 ]
 export const T3_LOUNGE={fee:2000,seconds:600,attack:15,regen:5}
 // DFS duty-free discount on the shared consumable catalogue (pack §3
-// leaves the exact % to implementation): 20% off, floored at 1 Tuna.
-export const DFS_DISCOUNT=.2
+// leaves the exact % to implementation): 25% off, floored at 1 Tuna.
+// (xxRome correction 2026-12-25: v43.11 shipped 20%.)
+export const DFS_DISCOUNT=.25
 
 // Koo Jii's flight menu (pack §4): all three destinations LOCKED —
 // the international maps do not exist yet; unlock conditions are an

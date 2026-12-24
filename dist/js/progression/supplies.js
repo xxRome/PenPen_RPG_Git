@@ -21,7 +21,7 @@ export const catalogue=[
   // buy path and the shop lists both gate on the 'dfs' vendor), full
   // HP restore. Appended last so every existing catalogue index, stock
   // key and save is untouched.
-  {id:'x0',name:'Duty-Free Grand Elixir',pic:'x0',resource:'hp',price:900,level:200,pct:100,dfsOnly:true}
+  {id:'x0',name:'Duty-Free Grand Elixir',pic:'x0',resource:'hp',price:1000,level:200,pct:100,dfsOnly:true} // v44.01: price 900 -> 1000 (xxRome correction 2026-12-25)
 ]
 export const items=Object.fromEntries(catalogue.map(item=>[item.id,item]))
 export const recoveryLabel=item=>item.flat!=null?`${item.flat} ${item.resource.toUpperCase()}`:`${item.pct}% ${item.resource.toUpperCase()}`

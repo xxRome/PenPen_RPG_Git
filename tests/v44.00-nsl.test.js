@@ -22,14 +22,14 @@ function saveAt(id,level,extra={}){
   return Object.assign(s,blankStop(),{stage:id,level,xp:0,x:1000,y:0,finished:true,returned:true,...extra})
 }
 
-test('v44.00: 6 NSL records, IDs 103-108 (102 is T3), chain order, levels 270-280',()=>{
-  assert.equal(nslAreas.length,6)
-  assert.deepEqual(nslAreas.map(r=>r.id),[103,104,105,106,107,108])
+test('v44.00: NSL records, IDs 103+ (102 is T3), chain order, levels from 270',()=>{
+  assert.equal(nslAreas.length,13) // v44.01: 13 records after Batch 2
+  assert.deepEqual(nslAreas.map(r=>r.id),[103,104,105,106,107,108,109,110,111,112,113,114,115]) // v44.01: Batch 2 appended
   assert.equal(stages[102].name,'Changi Airport T3') // the ID-shift reason
   assert.equal(nslEndLevel,324)
   assert.equal(fullCampaignEndLevel,246) // moves to 324 only when the line completes (final batch)
-  assert.equal(activeMapIds.length,104)
-  assert.deepEqual(nslMain,[103,104,105,106,107,108])
+  assert.equal(activeMapIds.length,111) // v44.01: Batch 2 appended
+  assert.deepEqual(nslMain,[103,104,105,106,107,108,109,110,111,112,113,114,115]) // v44.01: Batch 2 appended
   assert.equal(stages[103].code,'NS1');assert.equal(stages[108].code,'NS7') // NS6 Sungei Kadut does not exist
   for(const [i,id] of nslMain.entries()){
     const z=stages[id]
@@ -146,4 +146,25 @@ test('v44.00: travel — the transfer lands on Tier 1 at the NSL totem',()=>{
   assert.equal(g.s.x,2000) // at the NSL-side totem
   assert.equal(g.s.y,-185) // Tier 1, at the totem — not the ground
   assert.equal(g.s.line,'NS')
+})
+
+test('v44.01: Batch 2 records — Marsiling to Khatib (109-115)',()=>{
+  const b2=nslAreas.slice(6)
+  assert.deepEqual(b2.map(r=>r.id),[109,110,111,112,113,114,115])
+  assert.deepEqual(b2.map(r=>r.level),[282,284,286,288,290,292,294])
+  assert.deepEqual(b2.map(r=>r.code),['NS8','NS9','NS10','NS11','NS12','NS13','NS14'])
+  for(const r of b2){
+    const z=stages[r.id]
+    assert.equal(z.target,700) // the cap bites on every Batch 2 map
+    assert.equal(z.mobHealth,Math.round(r.hp*2.5))
+    assert.equal(z.bossHealth,Math.round(r.bossHP*2.5))
+    assert.equal(neighbor(r.id,-1),r.id===109?108:r.id-1)
+    assert.equal(neighbor(r.id,1),r.id===115?-1:r.id+1)
+  }
+  // Woodlands checkpoint pair per xxRome's brief change.
+  assert.deepEqual(stages[110].species,['Malaysian Worker','Rogue Passport'])
+  assert.equal(stages[110].boss,'Causeway Colossus')
+  // Lv282 checkpoint (Marsiling): base x 2.5 rounded.
+  assert.equal(stages[109].mobHealth,7656593) // round(3062637 x 2.5) = round(7656592.5)
+  assert.equal(stages[109].bossHealth,459395550)
 })

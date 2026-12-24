@@ -9,7 +9,8 @@
 // Changi Airport T3 as id 102 — the whole NSL block shifts up by one:
 // IDs 103-129 in chain order. Retired IDs 18/22/30/43/44 stay retired.
 // Records land in cluster batches: v44.00 = Jurong East -> Kranji
-// (103-108); later batches append in chain order.
+// (103-108); v44.01 = Marsiling -> Khatib (109-115); later batches
+// append in chain order.
 export const nslAreas = Object.freeze([
 {
   "id": 103,
@@ -431,6 +432,503 @@ export const nslAreas = Object.freeze([
     "kranji-nsl-2"
   ],
   "guardian": "kranji-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 3,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 109,
+  "name": "Marsiling NSL",
+  "code": "NS8",
+  "level": 282,
+  "bg": "marsiling",
+  "length": 4000,
+  "mapSize": "A",
+  "theme": "market",
+  "quota": 2584,
+  "hp": 3062637,
+  "bossHP": 183758220,
+  "species": [
+    "Causeway Biker",
+    "Rogue Kapcai"
+  ],
+  "boss": "Checkpoint Jam Hydra",
+  "landmarks": [
+    "Marsiling Lane Market",
+    "Marsiling Community Club",
+    "Woodlands Checkpoint vista"
+  ],
+  "rows": [
+    [
+      6,
+      24,
+      27,
+      44,
+      47,
+      69,
+      73,
+      89
+    ],
+    [
+      7,
+      22,
+      26,
+      43,
+      47,
+      66,
+      71,
+      89
+    ],
+    [
+      6,
+      22,
+      30,
+      45,
+      51,
+      69,
+      74,
+      91
+    ]
+  ],
+  "styles": [
+    0,
+    0
+  ],
+  "skins": [
+    "marsiling-nsl-1",
+    "marsiling-nsl-2"
+  ],
+  "guardian": "marsiling-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 3,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 110,
+  "name": "Woodlands NSL",
+  "code": "NS9",
+  "level": 284,
+  "bg": "woodlands-nsl",
+  "length": 4000,
+  "mapSize": "B",
+  "theme": "mall",
+  "quota": 2584,
+  "hp": 3122978,
+  "bossHP": 187378680,
+  "species": [
+    "Malaysian Worker",
+    "Rogue Passport"
+  ],
+  "boss": "Causeway Colossus",
+  "landmarks": [
+    "Causeway Point",
+    "Woodlands Civic Centre",
+    "Admiralty Park"
+  ],
+  "rows": [
+    [
+      7,
+      28,
+      31,
+      52,
+      56,
+      70,
+      73,
+      93
+    ],
+    [
+      5,
+      20,
+      24,
+      44,
+      50,
+      64,
+      68,
+      89
+    ],
+    [
+      6,
+      19,
+      26,
+      46,
+      51,
+      66,
+      72,
+      90
+    ],
+    [
+      7,
+      34,
+      38,
+      65
+    ]
+  ],
+  "styles": [
+    0,
+    1
+  ],
+  "skins": [
+    "woodlands-nsl-nsl-1",
+    "woodlands-nsl-nsl-2"
+  ],
+  "guardian": "woodlands-nsl-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 4,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 111,
+  "name": "Admiralty NSL",
+  "code": "NS10",
+  "level": 286,
+  "bg": "admiralty",
+  "length": 4000,
+  "mapSize": "A",
+  "theme": "kampong",
+  "quota": 2584,
+  "hp": 3184100,
+  "bossHP": 191046000,
+  "species": [
+    "Void Deck Chess Uncle",
+    "Rogue Xiangqi Table"
+  ],
+  "boss": "Kampung Stack Elder",
+  "landmarks": [
+    "Kampung Admiralty",
+    "Admiralty Park",
+    "Galaxy Community Club"
+  ],
+  "rows": [
+    [
+      3,
+      17,
+      20,
+      40,
+      47,
+      66,
+      69,
+      89
+    ],
+    [
+      6,
+      22,
+      27,
+      48,
+      52,
+      70,
+      74,
+      91
+    ],
+    [
+      6,
+      22,
+      26,
+      45,
+      49,
+      69,
+      75,
+      91
+    ]
+  ],
+  "styles": [
+    0,
+    0
+  ],
+  "skins": [
+    "admiralty-nsl-1",
+    "admiralty-nsl-2"
+  ],
+  "guardian": "admiralty-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 3,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 112,
+  "name": "Sembawang NSL",
+  "code": "NS11",
+  "level": 288,
+  "bg": "sembawang",
+  "length": 4000,
+  "mapSize": "A",
+  "theme": "park",
+  "quota": 2584,
+  "hp": 3246009,
+  "bossHP": 194760540,
+  "species": [
+    "Hot Spring Egg Auntie",
+    "Rogue Egg Basket"
+  ],
+  "boss": "Hot Spring Boiler Golem",
+  "landmarks": [
+    "Sun Plaza",
+    "Sembawang Shopping Centre",
+    "Sembawang Park jetty"
+  ],
+  "rows": [
+    [
+      3,
+      25,
+      28,
+      51,
+      53,
+      70,
+      75,
+      92
+    ],
+    [
+      4,
+      19,
+      23,
+      45,
+      48,
+      66,
+      70,
+      92
+    ],
+    [
+      6,
+      26,
+      28,
+      49,
+      51,
+      67,
+      74,
+      93
+    ]
+  ],
+  "styles": [
+    0,
+    2
+  ],
+  "skins": [
+    "sembawang-nsl-1",
+    "sembawang-nsl-2"
+  ],
+  "guardian": "sembawang-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 3,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 113,
+  "name": "Canberra NSL",
+  "code": "NS12",
+  "level": 290,
+  "bg": "canberra",
+  "length": 4000,
+  "mapSize": "A",
+  "theme": "plaza",
+  "quota": 2680,
+  "hp": 3308709,
+  "bossHP": 198522540,
+  "species": [
+    "BTO Newlywed",
+    "Rogue Flat-Pack Box"
+  ],
+  "boss": "Key Collector Golem",
+  "landmarks": [
+    "Canberra Plaza",
+    "Bukit Canberra",
+    "Canberra Community Club"
+  ],
+  "rows": [
+    [
+      5,
+      24,
+      28,
+      46,
+      49,
+      69,
+      74,
+      92
+    ],
+    [
+      6,
+      28,
+      33,
+      49,
+      52,
+      72,
+      78,
+      92
+    ],
+    [
+      5,
+      25,
+      32,
+      45,
+      48,
+      67,
+      73,
+      89
+    ]
+  ],
+  "styles": [
+    0,
+    1
+  ],
+  "skins": [
+    "canberra-nsl-1",
+    "canberra-nsl-2"
+  ],
+  "guardian": "canberra-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 3,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 114,
+  "name": "Yishun NSL",
+  "code": "NS13",
+  "level": 292,
+  "bg": "yishun",
+  "length": 4000,
+  "mapSize": "B",
+  "theme": "mall",
+  "quota": 2680,
+  "hp": 3372206,
+  "bossHP": 202332360,
+  "species": [
+    "Cat Feeder Auntie",
+    "Rogue Cat Tree"
+  ],
+  "boss": "Void Cat Emperor",
+  "landmarks": [
+    "Northpoint City",
+    "Yishun Park",
+    "Nee Soon Central Community Club"
+  ],
+  "rows": [
+    [
+      4,
+      28,
+      31,
+      46,
+      50,
+      70,
+      76,
+      92
+    ],
+    [
+      4,
+      23,
+      27,
+      46,
+      51,
+      68,
+      72,
+      89
+    ],
+    [
+      5,
+      22,
+      27,
+      44,
+      50,
+      68,
+      72,
+      89
+    ],
+    [
+      5,
+      19,
+      23,
+      44,
+      50,
+      72
+    ]
+  ],
+  "styles": [
+    0,
+    0
+  ],
+  "skins": [
+    "yishun-nsl-1",
+    "yishun-nsl-2"
+  ],
+  "guardian": "yishun-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 4,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 115,
+  "name": "Khatib NSL",
+  "code": "NS14",
+  "level": 294,
+  "bg": "khatib",
+  "length": 4000,
+  "mapSize": "A",
+  "theme": "water",
+  "quota": 2680,
+  "hp": 3436504,
+  "bossHP": 206190240,
+  "species": [
+    "Kayak Bro",
+    "Rogue Kayak"
+  ],
+  "boss": "Seletar Otter Warlord",
+  "landmarks": [
+    "Khatib Central",
+    "Lower Seletar Reservoir Park",
+    "Yishun Polyclinic"
+  ],
+  "rows": [
+    [
+      4,
+      27,
+      32,
+      49,
+      53,
+      71,
+      76,
+      93
+    ],
+    [
+      3,
+      23,
+      29,
+      46,
+      51,
+      68,
+      71,
+      90
+    ],
+    [
+      7,
+      25,
+      30,
+      48,
+      55,
+      71,
+      78,
+      93
+    ]
+  ],
+  "styles": [
+    0,
+    2
+  ],
+  "skins": [
+    "khatib-nsl-1",
+    "khatib-nsl-2"
+  ],
+  "guardian": "khatib-nsl-boss",
   "platformSpacing": 185,
   "layoutPilot": true,
   "platformLevels": 3,

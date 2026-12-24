@@ -130,6 +130,13 @@ export const MAP_MOB_MAX=Object.freeze({
   106:100, // Choa Chu Kang NSL
   107:90, // Yew Tee NSL
   108:90, // Kranji NSL
+  109:90, // Marsiling NSL (v44.01)
+  110:100, // Woodlands NSL (v44.01)
+  111:90, // Admiralty NSL (v44.01)
+  112:90, // Sembawang NSL (v44.01)
+  113:90, // Canberra NSL (v44.01)
+  114:100, // Yishun NSL (v44.01)
+  115:90, // Khatib NSL (v44.01)
 })
 // Effective max mobs alive on a map: its tuned base count scaled by the
 // global rate multiplier. Unknown/retired stage IDs hold no mobs.

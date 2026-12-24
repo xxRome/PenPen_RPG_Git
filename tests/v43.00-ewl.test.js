@@ -25,7 +25,7 @@ test('v43.00: 25 EWL records, IDs 77-101, chain order, end level 246',()=>{
   assert.deepEqual(ewlAreas.map(r=>r.id),Array.from({length:25},(_,i)=>77+i))
   assert.equal(ewlEndLevel,246)
   assert.equal(fullCampaignEndLevel,246)
-  assert.equal(activeMapIds.length,104) // v43.11: + Changi Airport T3 (102) // v44.00: + 6 NSL maps (103-108)
+  assert.equal(activeMapIds.length,111) // v43.11: + Changi Airport T3 (102) // v44.00: + 6 NSL maps (103-108) // v44.01: + 7 NSL maps (109-115)
   assert.equal(ewlHub,77);assert.equal(ewlChangi,78)
   assert.deepEqual(ewlMain,Array.from({length:23},(_,i)=>79+i))
   assert.equal(stages[77].code,'CG1');assert.equal(stages[78].code,'CG2')

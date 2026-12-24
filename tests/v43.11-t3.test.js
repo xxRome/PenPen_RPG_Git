@@ -35,8 +35,8 @@ test('v43.11: T3 is a Type C interior safe hub at stage 102, off the campaign',(
   assert.equal(z.length,4800);assert.equal(z.backgroundHeight,800)
   assert.equal(z.bgGroundDrop,84)
   assert.ok(!campaign.includes(T3_ID))
-  assert.equal(activeMapIds.length,104) // v44.00: + 6 NSL maps (103-108)
-  assert.equal(activeMapIds.at(-1),108) // v44.00: NSL maps 103-108 now close the ID list (T3 stays at 102)
+  assert.equal(activeMapIds.length,111) // v44.00: + 6 NSL maps (103-108) // v44.01: + 7 NSL maps (109-115)
+  assert.equal(activeMapIds.at(-1),115) // v44.00: NSL maps 103-108 now close the ID list (T3 stays at 102) // v44.01: 109-115
   // No line suffix on an interior map's display name.
   assert.equal(lineSuffix(z),'')
   assert.equal(displayName(z),'Changi Airport T3')
@@ -108,7 +108,7 @@ test('v43.11: Koo Jii ticket data — three destinations, all locked by design',
   assert.deepEqual(T3_DESTINATIONS.map(d=>d.code),['ICN','HND','PEN'])
 })
 
-test('v43.11: DFS duty-free — 20% off at the DFS vendor only, elixir exclusive',()=>{
+test('v43.11: DFS duty-free — 25% off at the DFS vendor only, elixir exclusive',()=>{ // v44.01: discount 20% -> 25% (xxRome correction 2026-12-25)
   const g=new Adventure(saveAt(T3_ID,250,{tuna:100000}),()=>{},dice(17))
   at(g,1920,-84)
   assert.equal(g.price('f0'),Math.max(1,Math.round(items.f0.price*(1-DFS_DISCOUNT))))
@@ -128,9 +128,15 @@ test('v43.11: DFS duty-free — 20% off at the DFS vendor only, elixir exclusive
 })
 
 test('v43.11: Kopi drinks — exactly two, buffs tick and apply',()=>{
+  // v44.01 pins the xxRome-corrected values directly (2026-12-25):
+  // 10,000 Tuna each, 300s duration (v43.11 shipped 300 / 120s);
+  // DFS discount 25% (was 20%); Grand Elixir 1,000 Tuna (was 900).
+  assert.equal(DFS_DISCOUNT,.25)
+  assert.deepEqual(T3_DRINKS.map(d=>[d.price,d.seconds]),[[10000,300],[10000,300]])
+  assert.equal(items.x0.price,1000)
   assert.equal(T3_DRINKS.length,2)
   assert.deepEqual(T3_DRINKS.map(d=>d.name),['Iced Matcha','Iced Latte'])
-  const g=new Adventure(saveAt(T3_ID,250,{tuna:10000}),()=>{},dice(23))
+  const g=new Adventure(saveAt(T3_ID,250,{tuna:100000}),()=>{},dice(23)) // v44.01: drinks now cost 10,000 each (xxRome correction) — the fixture needs headroom for both
   at(g,2280,-84)
   const base=g.baseDamage
   assert.ok(g.t3Drink('matcha'))
