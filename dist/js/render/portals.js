@@ -165,9 +165,57 @@ function domefront(c,img){
   c.drawImage(img,-150,-234,300,234)
   return true
 }
+// Bukit Panjang's taxi stand (v42.31, xxRome): the approved taxi-stand
+// image asset (LTA-style stand + blue ComfortDelGro Prius, drawn at the
+// pack's specified 420x196 world units, base on the street) replaces the
+// code-drawn stairwell for the taxi exit. It carries the same portal
+// furniture as entrance(): a destination board in the station-sign style
+// (line-colour code tile + line-suffixed destination name), the
+// lock-reason / destination hint pill, the open glow and the lock sprite,
+// so the taxi reads as a portal and shows the east gate's state exactly
+// like Bayfront's DT17 stairwell does. Returns through the generic
+// shelter sketch when the artwork has not loaded.
+function taxistand(c,a,g,e){
+  const {s}=g
+  const dest=stages[e.dest]
+  const reason=lock(s,e.step),open=!reason
+  c.save();c.translate(e.x,e.y)
+  if(open){
+    const halo=c.createRadialGradient(0,-70,1,0,-70,120)
+    halo.addColorStop(0,'#fafff1e6');halo.addColorStop(.55,'#6ff9ffac');halo.addColorStop(1,'#51cdff00')
+    c.fillStyle=halo;c.fillRect(-150,-190,300,192)
+  }
+  const img=a['portal-taxi']
+  if(img&&img.width)c.drawImage(img,-210,-196,420,196)
+  else{
+    for(const d of [-186,-64,116,186])tile(c,d,-148,8,148,'#425562')
+    tile(c,-204,-156,408,12,'#20508c',4)
+    tile(c,-152,-82,304,62,'#1257a7',18,'#0d3f7c')
+    text(c,'TAXI',-40,22,'#fff',0,140)
+  }
+  // Destination board above the shelter roof, in the sign() colours.
+  tile(c,-150,-240,300,44,'#133e3d',8,'#f7fbf4')
+  tile(c,-141,-231,48,26,lines[e.code.slice(0,2)],6)
+  text(c,e.code,-210,16,'white',-117,42)
+  text(c,displayName(dest),-210,20,'white',28,235)
+  if(open){
+    for(let i=0;i<3;i++){
+      const t=(g.time*.52+i/3)%1
+      c.globalAlpha=1-t;c.strokeStyle='#b0ffff';c.lineWidth=4
+      c.beginPath();c.ellipse(56,-58,29+32*t,42+28*t,0,0,2*Math.PI);c.stroke()
+    }
+    c.globalAlpha=1
+    sprite(c,a.jump,56,-58+Math.sin(g.time*4)*5,44,Math.PI/2)
+  }else sprite(c,a.lock,0,-63,48)
+  const hint=reason||('Lv. '+dest.level+'   ·   '+(dest.town?(dest.mobs.length?'Market patrols':'Safe station'):'Combat area'))
+  tile(c,-135,-282,270,34,open?'#113156':'#49293a',16,open?'#9ef5ff':'#efcf8b')
+  text(c,hint,-259,18,'#fff4c9',0,250)
+  c.restore()
+}
 export function portals(view,g){
   const {c,art:a,x,w}=view
   for(const e of g.zone.exits){
+    if(e.taxi){if(e.x<x-235||e.x>x+w+235)continue;taxistand(c,a,g,e);continue}
     if(e.x<x-175||e.x>x+w+175)continue
     entrance(c,a,g,e)
     if(e.y&&view.floorY-view.y+e.y<220){

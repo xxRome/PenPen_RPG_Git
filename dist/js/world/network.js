@@ -406,6 +406,23 @@ for(const chain of [circle,dtlWest,dtlEast]){
   z.exits.push({x:3620,y:-164,step:2,dest:dtlWest[0],code:'DT15',name:'Promenade DTL'})
   z.exits.push({x:3824,y:0,step:3,dest:dtlEast[0],code:'DT17',name:'Downtown'})
 }
+// Bukit Panjang taxi stand (v42.31, xxRome): a one-way taxi portal at the
+// right end of Bukit Panjang DTL (the west fork's last map) straight to
+// Downtown DTL, so players who have unlocked the east fork need not ride
+// back through Bayfront. The asset (an LTA-style taxi stand with a blue
+// ComfortDelGro Prius, xxRome's designated default taxi portal design)
+// spans x 3520-3940, so the exit centres at 3730 and portals.js draws it
+// at 420x196 on the street. It is NOT a chain link: step 4 is a portal
+// step (neighbor() resolves it through this exit's dest), Bukit Panjang
+// keeps right=null and Downtown gains no exit back — the taxi is one-way.
+// The gate is the east fork's own: lock() shares the Downtown branch
+// check (Bukit Panjang quota + boss first-clear + Lv160) and merely
+// accepts this exit as an entry point alongside Bayfront's east portal,
+// so the taxi can never bypass the gate early.
+{
+  const z=stages[dtlWest.at(-1)]
+  z.exits.push({x:3730,y:0,step:4,dest:dtlEast[0],code:'DT17',name:'Downtown',taxi:true})
+}
 // Derive the live combat economy without changing geometry or stable station records.
 for(const id of [...route,...campaign]){
   const z=stages[id],next=stages[z.right]?.level??(z.campaign?z.milestone:z.level)
@@ -461,7 +478,12 @@ export function lock(s,step){
       // Downtown (DECIDED by xxRome): west fork complete (Bukit Panjang
       // quota + boss first-clear) AND Lv160, entered only via Bayfront's
       // east portal. The portal names whichever requirement is missing.
-      if(s.stage!==bayfront)return 'Enter DTL East via Bayfront'
+      // v42.31: Bukit Panjang's taxi stand (exit.taxi) is a second
+      // sanctioned entry point — it runs through this same branch, so
+      // the quota/boss/level conditions below are literally shared and
+      // the taxi opens exactly when Bayfront's east portal does.
+      const viaTaxi=from.exits.find(e=>e.step===step)?.taxi===true
+      if(s.stage!==bayfront&&!viaTaxi)return 'Enter DTL East via Bayfront'
       const end=stages[dtlWest.at(-1)],endStop=stop(s,dtlWest.at(-1))
       if(!endStop||endStop.killCount<end.target)return 'Complete the '+displayName(end)+' quota'
       if(!firstClear(endStop))return 'Defeat '+end.boss
