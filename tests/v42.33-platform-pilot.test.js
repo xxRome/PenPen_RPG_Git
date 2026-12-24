@@ -113,11 +113,13 @@ test('v42.33: the pilot is scoped — size definitions and non-pilot maps keep t
   // v42.37: Promenade DTL (62) leaves this non-pilot list — it
   // joins the platform-layout rollout Batch 3 and is pinned by
   // the v42.37 test file. Downtown (45, Batch 4) remains.
-  for(const id of [45]){const z=stages[id]
-    assert.notEqual(z.layoutPilot,true,z.name)
-    assert.notEqual(z.platformSpacing,185,z.name)
-    assert.ok(layout(id).coins.length>0||mobMaxFor(id)===0,z.name)
-  }
+  // v42.38: Downtown (45) leaves this non-pilot list — it joins
+  // the platform-layout rollout Batch 4 and is pinned by the
+  // v42.38 test file. The rollout is COMPLETE: no non-pilot map
+  // remains anywhere in the game, so the loop below is gone; the
+  // size definitions above are the surviving pin of this test.
+  assert.equal(stages[45].layoutPilot,true)
+  assert.equal(stages[45].layoutRollout,4)
 })
 
 test('v42.33 migration: a save above a pilot map top tier lands at street level once; everything else untouched',()=>{
@@ -148,6 +150,13 @@ test('v42.33 migration: a save above a pilot map top tier lands at street level 
   // (v42.36: the example map is Downtown DTL now — Kent Ridge, used
   // here before, joined layoutPilot in rollout Batch 2, so the
   // pilot block legitimately governs its saves; pinned by v42.36.)
-  const g=new Adventure(oldSave(45,1500,-780)).s
-  assert.equal(g.y,-780);assert.equal(g.x,1500);assert.equal(g.platformPilotVersion,1)
+  // (v42.38: Downtown joined layoutPilot in rollout Batch 4, so no
+  // non-pilot map remains to exemplify this case. The pilot block
+  // only ever lands saves ABOVE a pilot map's top tier, so a
+  // Downtown save on a surviving tier keeps its position here —
+  // its elevated saves are governed by the rollout marker, pinned
+  // by the v42.38 test file. This save is cloned from a current
+  // save, so its rollout marker is already at the final value.)
+  const g=new Adventure(oldSave(45,1500,-370)).s
+  assert.equal(g.y,-370);assert.equal(g.x,1500);assert.equal(g.platformPilotVersion,1)
 })

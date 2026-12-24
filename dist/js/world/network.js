@@ -263,6 +263,8 @@ function circleArea(record,dtl=false){
     // the journey.js rollout migration can scope to this batch.
     // v42.37: rollout Batch 3 records (the 15 DTL West maps) carry
     // layoutRollout:3 the same way.
+    // v42.38: rollout Batch 4 records (the 16 DTL East maps) carry
+    // layoutRollout:4 the same way — the rollout is complete.
     ...(record.platformSpacing!=null?{platformSpacing:record.platformSpacing}:{}),
     ...(record.layoutPilot?{layoutPilot:true}:{}),
     ...(record.layoutRollout?{layoutRollout:record.layoutRollout}:{}),

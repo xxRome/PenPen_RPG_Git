@@ -38,8 +38,15 @@ import {Adventure} from '../dist/js/core/game.js'
 // tiers at 185 spacing, no coins) and are pinned by the v42.37
 // test file; the Type B definition itself is unchanged. Only DTL
 // East Type B maps remain here.
-const B=[47,48,51,54,55,56,59]
-const COINS={47:120,48:120,51:120,54:120,55:120,56:120,59:95}
+// v42.38: the seven DTL East Type B maps (47, 48, 51, 54, 55, 56,
+// 59) leave this list — they join the platform-layout rollout
+// Batch 4 (4 tiers at 185 spacing, Tampines 1 tier, no coins) and
+// are pinned by the v42.38 test file; the Type B definition itself
+// is unchanged. NO Type B map remains on the v42.19 geometry —
+// every map in the game is a pilot/rollout map now — so the build
+// test below is vacuous and the definition test above is the pin.
+const B=[]
+const COINS={}
 // All remaining Type B maps use the 156 combat spacing (the 164
 // town-spacing CCL records converted in v42.36; Bayfront, the other
 // 164 town, is a pilot map pinned by the v42.33 test file).
@@ -96,7 +103,13 @@ test('v42.19: Type A maps are untouched — 4 levels everywhere',()=>{
   // 72, 73, 74, 75) leave this list — they join the platform-layout
   // rollout Batch 3 (3 tiers), pinned by the v42.37 test file; the
   // Type A definition itself is unchanged.
-  for(const id of [18,30,45,46,49,50,52,53,57,58,60]){
+  // v42.38: the nine DTL East Type A maps (45, 46, 49, 50, 52, 53,
+  // 57, 58, 60) leave this list — they join the platform-layout
+  // rollout Batch 4 (3 tiers), pinned by the v42.38 test file; the
+  // Type A definition itself is unchanged. Only the retired ids
+  // remain here (skipped below — they have no stage), so this test
+  // is vacuous: every Type A map is a pilot/rollout map now.
+  for(const id of [18,30]){
     const z=stages[id];if(!z)continue
     assert.equal(z.platformLevels,4,z.name)
   }
@@ -119,16 +132,27 @@ test('v42.19 migration: a save on a removed Type B top tier lands at street leve
   // (platformLevels===5) no longer fires on them. The landing cases
   // move to the still-unconverted DTL East maps: Chinatown DTL
   // (combat Type B) and Downtown (Type A) — Tampines stays.
-  // Combat Type B map (Chinatown DTL, 156 spacing): old top tier y=-936.
+  // v42.38: Chinatown DTL, Tampines and Downtown are rollout Batch
+  // 4 maps now — the rollout is complete, so NO map still carries
+  // the v42.19 geometry (platformLevels===5) and this block's guard
+  // can no longer fire anywhere: the cases below pin exactly that.
+  // These saves are cloned from current saves (platformRollout
+  // marker already at its final value), so the rollout blocks are
+  // inert too, and every position survives with only this block's
+  // marker advancing. A genuinely old save (no rollout marker) on
+  // these maps lands via the Batch 4 block instead — pinned by the
+  // v42.38 test file.
+  // Combat Type B map (Chinatown DTL): the old -936 position is NOT
+  // landed by this block any more (its platformLevels pin is 4).
   const a=new Adventure(oldSave(47,1500,-936)).s
-  assert.equal(a.y,0);assert.equal(a.x,1500);assert.equal(a.typeBLevelsVersion,1)
-  // Reload is idempotent — the migrated save never moves again.
+  assert.equal(a.y,-936);assert.equal(a.x,1500);assert.equal(a.typeBLevelsVersion,1)
+  // Reload is idempotent — the save never moves.
   const a2=new Adventure(structuredClone(a)).s
-  assert.equal(a2.y,0);assert.equal(a2.x,1500)
-  // Town Type B map (Tampines, 156 spacing): old top tier y=-936.
+  assert.equal(a2.y,-936);assert.equal(a2.x,1500)
+  // Town Type B map (Tampines): same — untouched by this block.
   const b=new Adventure(oldSave(59,900,-936)).s
-  assert.equal(b.y,0);assert.equal(b.x,900);assert.equal(b.typeBLevelsVersion,1)
-  // A save on a SURVIVING tier of a Type B map keeps its position.
+  assert.equal(b.y,-936);assert.equal(b.x,900);assert.equal(b.typeBLevelsVersion,1)
+  // A save on a surviving tier of a Type B map keeps its position.
   const c=new Adventure(oldSave(47,1500,-780)).s
   assert.equal(c.y,-780);assert.equal(c.x,1500);assert.equal(c.typeBLevelsVersion,1)
   // A street-level save on a Type B map is untouched.

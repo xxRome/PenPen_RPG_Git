@@ -38,6 +38,20 @@
 // with a single-segment top tier so its single marketLane elite
 // survives (the v42.36 unauthored-elite town treatment). The East
 // records are untouched (Batch 4).
+// v42.38: platform-layout rollout Batch 4 — the sixteen East
+// records (ids 45-60) join the pilot spec the same way, which
+// COMPLETES the rollout: every map in the game now builds on the
+// new layouts and coin pickups are gone game-wide. Each East
+// record carries platformSpacing 185, layoutPilot, layoutRollout:4
+// and a platformLevels pin (Type A 3 / Type B 4) with seeded rows
+// frozen as data (mulberry32 seeded from the stage id, validated
+// through district(); generator: mobhp-work/gen-v42.38-layouts.mjs).
+// Coin pickups are removed on all sixteen (the Type B coinCount
+// pins stay, ignored at build); chests and the single-elite rule
+// are preserved. Tampines (59) is the fork's safe hub (town:true,
+// safeHub:true, no mobs): it keeps its existing first row verbatim
+// as its single tier at the new spacing, and its rest node, shops
+// and exits stay at ground, byte-identical.
 // WEST ROSTER IS PLACEHOLDER: species/boss names marked "Placeholder"
 // await xxRome's roster design pass. Since v40.02 (xxRome, via the maps
 // chat) every west placeholder mob — both species, elites and the boss —
@@ -1174,24 +1188,34 @@ export const dtlEastAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        44,
-        56,
+        6,
+        24,
+        27,
+        45,
+        52,
+        70,
+        75,
         93
       ],
       [
-        15,
-        85
+        4,
+        19,
+        23,
+        40,
+        47,
+        62,
+        68,
+        91
       ],
       [
-        8,
-        43,
-        57,
+        7,
+        22,
+        29,
+        48,
+        52,
+        72,
+        77,
         92
-      ],
-      [
-        28,
-        72
       ]
     ],
     "styles": [
@@ -1203,6 +1227,10 @@ export const dtlEastAreas=Object.freeze([
       "downtown-east-2"
     ],
     "guardian": "downtown-east-boss",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 4,
+    "platformLevels": 3,
     "town": false,
     "line": "DT",
     "branch": "east",
@@ -1231,24 +1259,34 @@ export const dtlEastAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        45,
-        55,
-        93
-      ],
-      [
-        13,
-        87
-      ],
-      [
-        8,
+        6,
+        21,
+        25,
         44,
-        56,
-        92
+        49,
+        66,
+        71,
+        91
       ],
       [
-        24,
-        76
+        5,
+        20,
+        22,
+        40,
+        47,
+        63,
+        69,
+        89
+      ],
+      [
+        7,
+        20,
+        27,
+        42,
+        48,
+        66,
+        72,
+        91
       ]
     ],
     "styles": [
@@ -1260,6 +1298,10 @@ export const dtlEastAreas=Object.freeze([
       "telok-ayer-east-2"
     ],
     "guardian": "telok-ayer-east-boss",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 4,
+    "platformLevels": 3,
     "town": false,
     "safeHub": false,
     "line": "DT",
@@ -1290,30 +1332,38 @@ export const dtlEastAreas=Object.freeze([
     ],
     "rows": [
       [
+        3,
+        22,
+        25,
+        47,
+        50,
+        70,
+        74,
+        90
+      ],
+      [
         7,
-        45,
-        55,
+        24,
+        28,
+        47,
+        54,
+        70,
+        73,
         93
       ],
       [
-        13,
-        87
+        3,
+        27,
+        31,
+        53,
+        60,
+        84
       ],
       [
-        8,
-        44,
-        56,
-        92
-      ],
-      [
-        24,
-        76
-      ],
-      [
-        10,
-        45,
-        55,
-        90
+        4,
+        30,
+        36,
+        60
       ]
     ],
     "styles": [
@@ -1325,6 +1375,10 @@ export const dtlEastAreas=Object.freeze([
       "chinatown-dtl-east-2"
     ],
     "guardian": "chinatown-dtl-east-boss",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 4,
+    "platformLevels": 4,
     "town": false,
     "safeHub": false,
     "line": "DT",
@@ -1355,30 +1409,38 @@ export const dtlEastAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        45,
-        55,
-        93
+        3,
+        18,
+        20,
+        39,
+        42,
+        64,
+        69,
+        89
       ],
       [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
-        92
-      ],
-      [
-        24,
-        76
-      ],
-      [
-        10,
-        45,
-        55,
+        6,
+        25,
+        30,
+        50,
+        54,
+        71,
+        75,
         90
+      ],
+      [
+        6,
+        30,
+        37,
+        63,
+        70,
+        89
+      ],
+      [
+        5,
+        36,
+        43,
+        69
       ]
     ],
     "styles": [
@@ -1390,6 +1452,10 @@ export const dtlEastAreas=Object.freeze([
       "fort-canning-east-2"
     ],
     "guardian": "fort-canning-east-boss",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 4,
+    "platformLevels": 4,
     "town": false,
     "safeHub": false,
     "line": "DT",
@@ -1419,24 +1485,34 @@ export const dtlEastAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        45,
-        55,
+        3,
+        26,
+        29,
+        47,
+        50,
+        72,
+        77,
         93
       ],
       [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
+        3,
+        21,
+        24,
+        39,
+        45,
+        65,
+        71,
         92
       ],
       [
-        24,
-        76
+        3,
+        18,
+        23,
+        40,
+        47,
+        66,
+        71,
+        89
       ]
     ],
     "styles": [
@@ -1448,6 +1524,10 @@ export const dtlEastAreas=Object.freeze([
       "bencoolen-east-2"
     ],
     "guardian": "bencoolen-east-boss",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 4,
+    "platformLevels": 3,
     "town": false,
     "safeHub": false,
     "line": "DT",
@@ -1477,24 +1557,34 @@ export const dtlEastAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        45,
-        55,
+        4,
+        19,
+        23,
+        42,
+        48,
+        69,
+        74,
+        91
+      ],
+      [
+        6,
+        28,
+        33,
+        49,
+        56,
+        70,
+        75,
         93
       ],
       [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
+        6,
+        25,
+        33,
+        47,
+        54,
+        71,
+        74,
         92
-      ],
-      [
-        24,
-        76
       ]
     ],
     "styles": [
@@ -1506,6 +1596,10 @@ export const dtlEastAreas=Object.freeze([
       "jalan-besar-east-2"
     ],
     "guardian": "jalan-besar-east-boss",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 4,
+    "platformLevels": 3,
     "town": false,
     "safeHub": false,
     "line": "DT",
@@ -1536,30 +1630,42 @@ export const dtlEastAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        45,
-        55,
+        3,
+        25,
+        28,
+        49,
+        53,
+        73,
+        77,
         93
       ],
       [
-        13,
-        87
+        4,
+        20,
+        23,
+        45,
+        51,
+        69,
+        76,
+        91
       ],
       [
-        8,
-        44,
-        56,
+        6,
+        20,
+        27,
+        43,
+        49,
+        66,
+        72,
         92
       ],
       [
-        24,
-        76
-      ],
-      [
-        10,
-        45,
-        55,
-        90
+        7,
+        25,
+        28,
+        54,
+        60,
+        81
       ]
     ],
     "styles": [
@@ -1571,6 +1677,10 @@ export const dtlEastAreas=Object.freeze([
       "bendemeer-east-2"
     ],
     "guardian": "bendemeer-east-boss",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 4,
+    "platformLevels": 4,
     "town": false,
     "safeHub": false,
     "line": "DT",
@@ -1600,24 +1710,34 @@ export const dtlEastAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        45,
-        55,
-        93
-      ],
-      [
-        13,
-        87
-      ],
-      [
-        8,
+        6,
+        25,
+        28,
         44,
-        56,
+        48,
+        65,
+        70,
         92
       ],
       [
-        24,
-        76
+        3,
+        22,
+        27,
+        45,
+        51,
+        69,
+        76,
+        93
+      ],
+      [
+        4,
+        20,
+        25,
+        43,
+        49,
+        64,
+        70,
+        90
       ]
     ],
     "styles": [
@@ -1629,6 +1749,10 @@ export const dtlEastAreas=Object.freeze([
       "geylang-bahru-east-2"
     ],
     "guardian": "geylang-bahru-east-boss",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 4,
+    "platformLevels": 3,
     "town": false,
     "safeHub": false,
     "line": "DT",
@@ -1658,24 +1782,34 @@ export const dtlEastAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        45,
-        55,
+        4,
+        21,
+        27,
+        49,
+        54,
+        74,
+        78,
         93
       ],
       [
-        13,
-        87
+        5,
+        22,
+        25,
+        45,
+        49,
+        68,
+        73,
+        90
       ],
       [
-        8,
-        44,
-        56,
-        92
-      ],
-      [
-        24,
-        76
+        6,
+        27,
+        32,
+        47,
+        51,
+        69,
+        75,
+        89
       ]
     ],
     "styles": [
@@ -1687,6 +1821,10 @@ export const dtlEastAreas=Object.freeze([
       "mattar-east-2"
     ],
     "guardian": "mattar-east-boss",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 4,
+    "platformLevels": 3,
     "town": false,
     "safeHub": false,
     "line": "DT",
@@ -1717,30 +1855,40 @@ export const dtlEastAreas=Object.freeze([
     ],
     "rows": [
       [
+        4,
+        22,
+        26,
+        47,
+        49,
+        67,
+        72,
+        89
+      ],
+      [
         7,
-        45,
-        55,
-        93
+        30,
+        37,
+        61,
+        67,
+        89
       ],
       [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
-        92
-      ],
-      [
-        24,
-        76
-      ],
-      [
-        10,
-        45,
-        55,
+        7,
+        26,
+        30,
+        47,
+        53,
+        69,
+        75,
         90
+      ],
+      [
+        5,
+        31,
+        37,
+        58,
+        62,
+        80
       ]
     ],
     "styles": [
@@ -1752,6 +1900,10 @@ export const dtlEastAreas=Object.freeze([
       "macpherson-dtl-east-2"
     ],
     "guardian": "macpherson-dtl-east-boss",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 4,
+    "platformLevels": 4,
     "town": false,
     "safeHub": false,
     "line": "DT",
@@ -1782,30 +1934,42 @@ export const dtlEastAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        45,
-        55,
+        5,
+        23,
+        28,
+        44,
+        49,
+        68,
+        74,
         93
       ],
       [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
-        92
-      ],
-      [
+        6,
         24,
-        76
+        29,
+        44,
+        52,
+        69,
+        74,
+        93
       ],
       [
-        10,
-        45,
-        55,
-        90
+        4,
+        19,
+        26,
+        42,
+        48,
+        64,
+        70,
+        89
+      ],
+      [
+        7,
+        24,
+        30,
+        51,
+        58,
+        81
       ]
     ],
     "styles": [
@@ -1817,6 +1981,10 @@ export const dtlEastAreas=Object.freeze([
       "ubi-east-2"
     ],
     "guardian": "ubi-east-boss",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 4,
+    "platformLevels": 4,
     "town": false,
     "safeHub": false,
     "line": "DT",
@@ -1847,30 +2015,40 @@ export const dtlEastAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        45,
-        55,
-        93
-      ],
-      [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
+        5,
+        24,
+        29,
+        46,
+        50,
+        70,
+        76,
         92
       ],
       [
-        24,
-        76
+        7,
+        27,
+        32,
+        48,
+        51,
+        69,
+        73,
+        89
       ],
       [
-        10,
-        45,
-        55,
-        90
+        3,
+        18,
+        24,
+        43,
+        47,
+        61,
+        68,
+        89
+      ],
+      [
+        3,
+        38,
+        44,
+        71
       ]
     ],
     "styles": [
@@ -1882,6 +2060,10 @@ export const dtlEastAreas=Object.freeze([
       "kaki-bukit-east-2"
     ],
     "guardian": "kaki-bukit-east-boss",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 4,
+    "platformLevels": 4,
     "town": false,
     "safeHub": false,
     "line": "DT",
@@ -1911,24 +2093,34 @@ export const dtlEastAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        45,
-        55,
-        93
-      ],
-      [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
+        5,
+        26,
+        31,
+        51,
+        54,
+        67,
+        72,
         92
       ],
       [
-        24,
-        76
+        4,
+        19,
+        26,
+        48,
+        54,
+        73,
+        77,
+        93
+      ],
+      [
+        7,
+        21,
+        27,
+        41,
+        48,
+        69,
+        73,
+        93
       ]
     ],
     "styles": [
@@ -1940,6 +2132,10 @@ export const dtlEastAreas=Object.freeze([
       "bedok-north-east-2"
     ],
     "guardian": "bedok-north-east-boss",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 4,
+    "platformLevels": 3,
     "town": false,
     "safeHub": false,
     "line": "DT",
@@ -1969,24 +2165,34 @@ export const dtlEastAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
+        5,
+        22,
+        28,
+        42,
         45,
-        55,
-        93
+        65,
+        71,
+        91
       ],
       [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
+        6,
+        25,
+        32,
+        48,
+        52,
+        68,
+        74,
         92
       ],
       [
-        24,
-        76
+        6,
+        22,
+        27,
+        45,
+        50,
+        70,
+        75,
+        89
       ]
     ],
     "styles": [
@@ -1998,6 +2204,10 @@ export const dtlEastAreas=Object.freeze([
       "bedok-reservoir-east-2"
     ],
     "guardian": "bedok-reservoir-east-boss",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 4,
+    "platformLevels": 3,
     "town": false,
     "safeHub": false,
     "line": "DT",
@@ -2029,31 +2239,15 @@ export const dtlEastAreas=Object.freeze([
         45,
         55,
         93
-      ],
-      [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
-        92
-      ],
-      [
-        24,
-        76
-      ],
-      [
-        10,
-        45,
-        55,
-        90
       ]
     ],
     "styles": [],
     "skins": [],
     "guardian": null,
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 4,
+    "platformLevels": 1,
     "town": true,
     "safeHub": true,
     "line": "DT",
@@ -2083,24 +2277,34 @@ export const dtlEastAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        45,
-        55,
+        5,
+        21,
+        27,
+        49,
+        53,
+        73,
+        77,
         93
       ],
       [
-        13,
-        87
-      ],
-      [
-        8,
+        7,
+        25,
+        28,
         44,
-        56,
-        92
+        51,
+        71,
+        78,
+        91
       ],
       [
-        24,
-        76
+        7,
+        26,
+        32,
+        52,
+        59,
+        71,
+        78,
+        93
       ]
     ],
     "styles": [
@@ -2112,6 +2316,10 @@ export const dtlEastAreas=Object.freeze([
       "upper-changi-east-2"
     ],
     "guardian": "upper-changi-east-boss",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 4,
+    "platformLevels": 3,
     "town": false,
     "safeHub": false,
     "line": "DT",

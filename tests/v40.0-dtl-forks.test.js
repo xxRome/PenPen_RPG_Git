@@ -63,7 +63,7 @@ test('fork levels, sizes, populations and blank backgrounds match the layouts do
   })
   // Downtown converted from CCL size C to DTL Type A.
   // v42.00: DTL background heights locked — Type A 1500 (was 2250), Type B 1800 (was 3000).
-  assert.equal(stages[45].mapSize,'A');assert.equal(stages[45].platformLevels,4);assert.equal(stages[45].backgroundHeight,1500)
+  assert.equal(stages[45].mapSize,'A');assert.equal(stages[45].platformLevels,3);assert.equal(stages[45].backgroundHeight,1500) // v42.38: rollout Batch 4 — Downtown pins its rollout tier count (Type A 3) on its record
   assert.equal(stages[62].backgroundHeight,1800)
   // v42.00: Promenade DTL (62) is the one fork map that loads a panorama
   // asset; every other fork map still loads none. Every referenced enemy

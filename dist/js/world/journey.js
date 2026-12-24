@@ -24,7 +24,7 @@ export function snapshot(s,id=s.stage,legacy=false){
     bossHP:hasBoss&&Number.isFinite(bossHP)&&bossHP>0&&!remaining?bossHP:null,lessonDone:lessonDone===true}
 }
 export function newJourney(){
-  return {...blankStop(),version:3,campaignVersion:1,dtlForkVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,cclUnifyVersion:10,typeBLevelsVersion:1,harbourLevelsVersion:1,platformPilotVersion:1,platformRolloutVersion:3,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
+  return {...blankStop(),version:3,campaignVersion:1,dtlForkVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,cclUnifyVersion:10,typeBLevelsVersion:1,harbourLevelsVersion:1,platformPilotVersion:1,platformRolloutVersion:4,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
 }
 // v1 supplies and station indices are first converted by supplies.migrate.
 // A v2 reach index is historical evidence only, never a v3 travel permission.
@@ -354,6 +354,19 @@ export function restoreJourney(s){
   if(!(s.platformRolloutVersion>=3)){
     if(current.layoutRollout===3&&s.y<0)s.y=0
     s.platformRolloutVersion=3
+  }
+  // v42.38: rollout Batch 4 (the 16 DTL East maps, flagged
+  // layoutRollout:4) converts under the same rule — a save standing
+  // at any elevated position on a Batch 4 map lands at street level
+  // once. The guard is again "marker below this batch's version",
+  // so this block runs only for saves the earlier blocks have
+  // already passed: Batch 1/2/3 maps are never re-migrated and
+  // pilot maps carry no rollout flag. Batch 4 is the FINAL batch —
+  // with it every map is converted, marker 4 is the rollout's end
+  // state, and fresh saves are born at version 4 (newJourney).
+  if(!(s.platformRolloutVersion>=4)){
+    if(current.layoutRollout===4&&s.y<0)s.y=0
+    s.platformRolloutVersion=4
   }
   // Sector 1 exact-size conversions are independent of the historical pilots.
   if(s.cclRevampBatch1Version!==1){
