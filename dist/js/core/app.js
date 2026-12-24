@@ -13,6 +13,7 @@ import {title,mobility} from '../progression/classes.js'
 import {home,route,circle,dtlWest,dtlEast,stop,homeDiscovered,displayName} from '../world/network.js'
 import {routePanel} from '../ui/guide.js'
 import {positionHint} from '../render/portals.js'
+import {nearestStorefront,storefrontPhrase,positionShopHint} from '../ui/storefront-hint.js'
 import {buildBar,Hotbar} from '../ui/hotbar.js'
 import {updateCastLabel} from '../ui/cast-label.js'
 import {HudRefresh} from '../ui/hud-refresh.js'
@@ -28,7 +29,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v42.29' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v42.30' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -268,6 +269,7 @@ function syncKeys(){
   }
   for(const id of ['stats','skills','guide','bag','gear'])$(id).querySelector('kbd').textContent=display(map[id])
   $('entryHint').querySelector('kbd').textContent=display(map.interact)
+  $('shopHint').querySelector('kbd').textContent=display(map.interact)
   $('identity').title='Change PenPen — Open Family ('+display(map.classes)+')'
   $('location').title='Route map ('+display(map.map)+')'
   hotbar.sync(g,map,quick[g.s.id])
@@ -279,10 +281,36 @@ function updateGateHint(){
   if(!gate&&!hint.hidden)hint.hidden=true
   if(gate&&view)positionHint(hint,view,gate,g.player)
 }
+// v42.30: the liquid-glass storefront popup (#shopHint) follows the
+// camera at full frame rate like the gate hint. DOM writes happen only
+// on a state change (show/hide/text) — while visible, left/top are
+// refreshed per frame exactly as positionHint does for #entryHint.
+// While the popup is up for a node, ui() suppresses the objective
+// line's "<key> · <name>" prompt for that same node (see the questText
+// line below), so the player sees ONE clean prompt: the glass popup.
+// The interact key itself is untouched.
+let shopHintNode=null,shopHintSig=''
+function syncShopHint(){
+  const el=$('shopHint');if(!el||!g)return
+  const node=g.status==='play'&&view?nearestStorefront(g.zone,g.player):null
+  shopHintNode=node
+  if(!node){
+    if(shopHintSig){shopHintSig='';el.classList.remove('on')}
+    return
+  }
+  const sig=node.name+'|'+storefrontPhrase(node)
+  if(sig!==shopHintSig){
+    shopHintSig=sig
+    $('shopHintText').textContent=storefrontPhrase(node)
+    el.classList.add('on')
+  }
+  positionShopHint(el,view,node)
+}
 function ui(force=true,now=performance.now()){
   // Spatial hints follow the camera at full frame rate, independently of
   // the slower text, meter and cooldown update cadence.
   syncAutoMT1() // v41.19: full frame rate like the gate hint below — re-registers the virtual MT1 hold the moment play resumes
+  syncShopHint() // v42.30: full frame rate like the gate hint — the popup tracks the camera while the player stands at a storefront
   updateGateHint()
   const s=g.s
   if(!hudRefresh.due(now,s,force))return
@@ -339,7 +367,11 @@ function ui(force=true,now=performance.now()){
   const way=direction(g)
   $('way').classList.toggle('west',way<0)
   $('way').style.display=way?'':'none'
-  set('questText',g.plan!=null?'Ride · '+displayName(stages[g.plan]):g.node&&prompt?display(map.interact)+' · '+prompt:g.objective)
+  // v42.30: while the glass storefront popup is showing for the node the
+  // player stands at, the objective line falls back to the plain
+  // objective instead of repeating a "<key> · <name>" prompt — one
+  // clean prompt (the popup), never two.
+  set('questText',g.plan!=null?'Ride · '+displayName(stages[g.plan]):g.node&&prompt&&g.node!==shopHintNode?display(map.interact)+' · '+prompt:g.objective)
   $('interact').classList.toggle('near',!!prompt)
   set('progress',g.progress)
 }

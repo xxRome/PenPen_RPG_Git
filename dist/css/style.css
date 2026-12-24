@@ -667,6 +667,36 @@ dialog:has(.gearUI){width:min(94vw,930px)}
 #entryHint:after{content:'';position:absolute;bottom:-7px;left:calc(50% - 5px);width:10px;height:10px;background:#12365a;rotate:45deg;border-right:2px solid #8bfff3;border-bottom:2px solid #8bfff3}
 #entryHint.rightSide{translate:0 -50%}
 #entryHint.leftSide{translate:max(-100%,calc(var(--left) + 66px - var(--gate-x))) -50%}
+/* v42.30 storefront proximity popup: the Auto MT1 liquid-glass recipe
+   (backdrop-filter + layered gradients/inset highlights, clear-glass
+   state) as a floating pill above the storefront the player is standing
+   at. Visibility is class-driven (.on) so walking in/out fades instead
+   of popping; position (left/top) is written per frame by
+   positionShopHint in ui/storefront-hint.js, anchored bottom-centre
+   like #entryHint. The tail is a small rotated square in the same
+   translucent glass tones. */
+#shopHint{
+  z-index:3;position:absolute;translate:-50% -100%;white-space:nowrap;pointer-events:none;
+  color:white;font:900 clamp(13px,1.8dvh,17px)/1.2 Nunito;
+  padding:5px 14px 5px 6px;border-radius:20px;
+  border:1.5px solid rgba(255,255,255,.7);
+  background:linear-gradient(150deg,rgba(255,255,255,.30),rgba(255,255,255,.05) 46%,rgba(16,26,48,.20)),rgba(22,32,54,.30);
+  backdrop-filter:blur(18px) saturate(200%) brightness(1.12) contrast(1.05);-webkit-backdrop-filter:blur(18px) saturate(200%) brightness(1.12) contrast(1.05);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 1px 0 0 rgba(255,255,255,.40),inset 0 -10px 14px rgba(255,255,255,.16),0 4px 14px rgba(8,14,30,.35);
+  text-shadow:0 1px 3px rgba(10,18,36,.6);
+  opacity:0;visibility:hidden;transition:opacity .18s ease,visibility 0s linear .18s;
+}
+#shopHint.on{opacity:1;visibility:visible;transition:opacity .18s ease}
+#shopHint kbd{display:inline-block;border-radius:7px;padding:2px 7px;color:#14294d;background:#ffdf83;font:inherit;text-shadow:none}
+#shopHint:after{content:'';position:absolute;bottom:-6px;left:calc(50% - 5px);width:10px;height:10px;rotate:45deg;
+  background:rgba(30,44,72,.42);border-right:1.5px solid rgba(255,255,255,.55);border-bottom:1.5px solid rgba(255,255,255,.55)}
+@media(max-width:430px){
+  #shopHint{padding:3px 8px 3px 4px;font-size:12px}
+  #shopHint kbd{padding:2px 4px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #shopHint{animation:hoverHint 1.4s ease-in-out infinite alternate}
+}
 @media(max-width:430px){
   #entryHint{padding:3px 8px 3px 4px;font-size:12px}
   #entryHint kbd{padding:2px 4px}

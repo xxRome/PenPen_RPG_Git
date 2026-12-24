@@ -1,0 +1,67 @@
+// v42.30 (xxRome, 2026-12-24): liquid-glass storefront proximity popups.
+// When the player stands near the MIDDLE of a storefront/service building,
+// a small frosted-glass popup floats above it reading "<interact key> to
+// XXXX" for what that store does. This module is the pure logic half —
+// the phrase mapping and the proximity selection — so tests can pin both
+// without a DOM; app.js owns the #shopHint element and portals.js is
+// untouched (the popup is a DOM overlay like the v41.19 Auto MT1 button,
+// because honest frosted glass needs backdrop-filter, which canvas
+// cannot do).
+//
+// The horizontal half-window matches Adventure.at() in game.js (95 world
+// units): the popup is up exactly when the interact key would work at
+// that storefront, and 95 units either side of the centre is the middle
+// stretch of the 296-wide shop front. Unlike at(), the popup test is
+// purely spatial (grounded + same level + in window) — it does not drop
+// out mid-action/motion the way at() does, so the popup never flickers
+// while the player stands at a store casting or attacking; the interact
+// key itself still goes through the unchanged at()/interact() path.
+export const STOREFRONT_RANGE=95
+const SHOP_PHRASES={hp:'to Eat',mp:'to Drink',weapon:'to Buy Gear',clothing:'to Buy Clothes'}
+const SERVICE_PHRASES={gear:'to Enhance Gear',training:'to Train',board:'to View Quests'}
+// The phrase after the interact key for a storefront node, or null when
+// the node is not a storefront (transfer/locked-station nodes, exits and
+// plain scenery get no popup). Rest nodes read "to Rest", except the
+// home village's Family Home, which reads "to Go Home" (xxRome's
+// phrasing table). Hawker (HP) is "to Eat" — picked over "to Buy Food"
+// and used for every hawker stall.
+export function storefrontPhrase(node){
+  if(!node||node.dest!=null)return null
+  if(node.shop)return SHOP_PHRASES[node.shop]??null
+  if(node.service==='rest')return node.name==='Family Home'?'to Go Home':'to Rest'
+  if(node.service)return SERVICE_PHRASES[node.service]??null
+  return null
+}
+// World-unit height of the storefront's drawn front, so the popup can
+// anchor just above its roof: the classic shop box fits its art inside
+// 296x196 (portals.js shopfront), and Bayfront's conservatory dome is
+// drawn at 300x234 (domefront).
+export function storefrontTop(node){return node?.dome?234:196}
+// The single storefront whose popup should show for this player: the
+// NEAREST eligible node inside the centre window (one popup at a time —
+// nearest wins when windows overlap, e.g. the 300-unit-spaced town
+// stores), or null when the player is at no storefront.
+export function nearestStorefront(zone,player){
+  if(!zone||!player?.grounded)return null
+  let best=null,bestDx=Infinity
+  for(const node of zone.nodes||[]){
+    if(!storefrontPhrase(node))continue
+    if(Math.abs(player.y-node.y)>=2)continue
+    const dx=Math.abs(player.x-node.x)
+    if(dx<=STOREFRONT_RANGE&&dx<bestDx){best=node;bestDx=dx}
+  }
+  return best
+}
+// Position the popup element over a storefront, in the same view math
+// as positionHint (portals.js) for the gate hint: world -> CSS pixels
+// via the view's cssScale, anchored by the element's bottom-centre
+// (the CSS uses translate:-50% -100%) a few units above the roof line.
+// x is clamped so the pill never clips the screen edges.
+export function positionShopHint(hint,view,node){
+  const {cssScale:scale}=view
+  const x=(node.x-view.x)*scale
+  const y=(view.floorY-view.y+node.y-storefrontTop(node))*scale
+  const width=view.w*scale
+  hint.style.left=Math.max(96,Math.min(width-96,x))+'px'
+  hint.style.top=(y-12*scale)+'px'
+}
