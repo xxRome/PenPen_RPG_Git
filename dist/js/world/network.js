@@ -339,8 +339,16 @@ for(const chain of [circle,dtlWest,dtlEast]){
   const z=stages[bayfront]
   z.restArea=true;z.restName='Marina Bay Sands'
   z.nodes.push({service:'rest',name:'Marina Bay Sands',mbs:true,x:1250,y:0})
-  z.exits.push({x:800,y:0,step:2,dest:dtlWest[0],code:'DT15',name:'Promenade DTL'})
-  z.exits.push({x:3300,y:0,step:3,dest:dtlEast[0],code:'DT17',name:'Downtown'})
+  // v42.16 (xxRome): both fork portals move to the right end, stacked —
+  // Downtown stays at street level on the standard right-exit margin
+  // (length-176); Promenade DTL sits on the first platform tier directly
+  // above it (row 0, y=-164). That tier's right segment spans x
+  // 2200-3760, so the portal centres at 3620: its structure (+/-120)
+  // and +/-95 trigger box stay fully on the segment, as close to the
+  // street portal below as the segment allows. Destinations, codes,
+  // steps and lock behaviour are unchanged — only positions move.
+  z.exits.push({x:3620,y:-164,step:2,dest:dtlWest[0],code:'DT15',name:'Promenade DTL'})
+  z.exits.push({x:3824,y:0,step:3,dest:dtlEast[0],code:'DT17',name:'Downtown'})
 }
 // Derive the live combat economy without changing geometry or stable station records.
 for(const id of [...route,...campaign]){
