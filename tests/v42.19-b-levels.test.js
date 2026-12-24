@@ -33,8 +33,13 @@ import {Adventure} from '../dist/js/core/game.js'
 // the platform-layout rollout Batch 2 (4 tiers at 185/195 spacing,
 // no coins) and are pinned by the v42.36 test file; the Type B
 // definition itself is unchanged. Only DTL Type B maps remain here.
-const B=[47,48,51,54,55,56,59,62,65,68,71,76]
-const COINS={47:120,48:120,51:120,54:120,55:120,56:120,59:95,62:120,65:120,68:120,71:120,76:120}
+// v42.37: the five DTL West Type B maps (62, 65, 68, 71, 76) leave
+// this list — they join the platform-layout rollout Batch 3 (4
+// tiers at 185 spacing, no coins) and are pinned by the v42.37
+// test file; the Type B definition itself is unchanged. Only DTL
+// East Type B maps remain here.
+const B=[47,48,51,54,55,56,59]
+const COINS={47:120,48:120,51:120,54:120,55:120,56:120,59:95}
 // All remaining Type B maps use the 156 combat spacing (the 164
 // town-spacing CCL records converted in v42.36; Bayfront, the other
 // 164 town, is a pilot map pinned by the v42.33 test file).
@@ -87,7 +92,11 @@ test('v42.19: Type A maps are untouched — 4 levels everywhere',()=>{
   // 24, 28, 29, 34, 36, 37, 40) leave this list — they join the
   // platform-layout rollout Batch 2 (3 tiers), pinned by the
   // v42.36 test file; the Type A definition itself is unchanged.
-  for(const id of [18,30,45,46,49,50,52,53,57,58,60,63,64,66,67,69,70,72,73,74,75]){
+  // v42.37: the ten DTL West Type A maps (63, 64, 66, 67, 69, 70,
+  // 72, 73, 74, 75) leave this list — they join the platform-layout
+  // rollout Batch 3 (3 tiers), pinned by the v42.37 test file; the
+  // Type A definition itself is unchanged.
+  for(const id of [18,30,45,46,49,50,52,53,57,58,60]){
     const z=stages[id];if(!z)continue
     assert.equal(z.platformLevels,4,z.name)
   }
@@ -104,8 +113,14 @@ test('v42.19 migration: a save on a removed Type B top tier lands at street leve
   // own behaviour on Type B maps no rollout batch has converted:
   // Promenade DTL (combat) and Tampines (town) for the landing
   // cases, Bugis (Type A) for the never-touched case.
-  // Combat Type B map (Promenade DTL, 156 spacing): old top tier y=-936.
-  const a=new Adventure(oldSave(62,1500,-936)).s
+  // v42.37: Promenade DTL and Bugis are rollout Batch 3 maps now —
+  // their saves are governed by the platformRolloutVersion marker
+  // (pinned by the v42.37 test file), and this block's own guard
+  // (platformLevels===5) no longer fires on them. The landing cases
+  // move to the still-unconverted DTL East maps: Chinatown DTL
+  // (combat Type B) and Downtown (Type A) — Tampines stays.
+  // Combat Type B map (Chinatown DTL, 156 spacing): old top tier y=-936.
+  const a=new Adventure(oldSave(47,1500,-936)).s
   assert.equal(a.y,0);assert.equal(a.x,1500);assert.equal(a.typeBLevelsVersion,1)
   // Reload is idempotent — the migrated save never moves again.
   const a2=new Adventure(structuredClone(a)).s
@@ -114,12 +129,12 @@ test('v42.19 migration: a save on a removed Type B top tier lands at street leve
   const b=new Adventure(oldSave(59,900,-936)).s
   assert.equal(b.y,0);assert.equal(b.x,900);assert.equal(b.typeBLevelsVersion,1)
   // A save on a SURVIVING tier of a Type B map keeps its position.
-  const c=new Adventure(oldSave(62,1500,-780)).s
+  const c=new Adventure(oldSave(47,1500,-780)).s
   assert.equal(c.y,-780);assert.equal(c.x,1500);assert.equal(c.typeBLevelsVersion,1)
   // A street-level save on a Type B map is untouched.
-  const d=new Adventure(oldSave(62,1500,0)).s
+  const d=new Adventure(oldSave(47,1500,0)).s
   assert.equal(d.y,0);assert.equal(d.x,1500)
   // Type A saves are never touched by this migration, whatever their y.
-  const e=new Adventure(oldSave(63,1500,-624)).s
+  const e=new Adventure(oldSave(45,1500,-624)).s
   assert.equal(e.y,-624);assert.equal(e.x,1500);assert.equal(e.typeBLevelsVersion,1)
 })

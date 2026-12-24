@@ -26,6 +26,18 @@
 // thirteen Type B fork records lose their top row, and each gains a
 // coinCount pin (120; Tampines 95) so district() preserves its exact
 // coin count across the row removal. Type A records are untouched.
+// v42.37: platform-layout rollout Batch 3 — the fifteen West records
+// join the v42.33 pilot spec: each carries platformSpacing 185,
+// layoutPilot, layoutRollout:3 and a platformLevels pin (Type A 3 /
+// Type B 4) with seeded rows frozen as data (mulberry32 seeded from
+// the stage id, validated through district(); generator:
+// mobhp-work/gen-v42.37-layouts.mjs). Coin pickups are removed on
+// all fifteen (the Type B coinCount pins stay, ignored at build);
+// chests and the single-elite rule are preserved. Bugis (63) is
+// town:true — it takes town-style rows at the 185 campaign spacing
+// with a single-segment top tier so its single marketLane elite
+// survives (the v42.36 unauthored-elite town treatment). The East
+// records are untouched (Batch 4).
 // WEST ROSTER IS PLACEHOLDER: species/boss names marked "Placeholder"
 // await xxRome's roster design pass. Since v40.02 (xxRome, via the maps
 // chat) every west placeholder mob — both species, elites and the boss —
@@ -60,30 +72,40 @@ export const dtlWestAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        45,
-        55,
+        4,
+        26,
+        30,
+        44,
+        47,
+        69,
+        73,
         93
       ],
       [
-        13,
-        87
+        7,
+        22,
+        26,
+        43,
+        46,
+        68,
+        72,
+        91
       ],
       [
-        8,
-        44,
-        56,
-        92
-      ],
-      [
+        5,
         24,
-        76
+        28,
+        53,
+        59,
+        86
       ],
       [
-        10,
-        45,
-        55,
-        90
+        7,
+        26,
+        29,
+        46,
+        50,
+        69
       ]
     ],
     "styles": [
@@ -95,6 +117,10 @@ export const dtlWestAreas=Object.freeze([
       "placeholder-cube"
     ],
     "guardian": "placeholder-cube",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 3,
+    "platformLevels": 4,
     "town": false,
     "safeHub": false
   },
@@ -124,24 +150,20 @@ export const dtlWestAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        45,
-        55,
-        93
-      ],
-      [
-        13,
-        87
-      ],
-      [
-        8,
+        3,
+        41,
         44,
-        56,
-        92
+        81
       ],
       [
-        24,
-        76
+        5,
+        43,
+        49,
+        91
+      ],
+      [
+        18,
+        73
       ]
     ],
     "styles": [
@@ -153,6 +175,10 @@ export const dtlWestAreas=Object.freeze([
       "placeholder-cube"
     ],
     "guardian": "placeholder-cube",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 3,
+    "platformLevels": 3,
     "town": true,
     "safeHub": false
   },
@@ -182,24 +208,34 @@ export const dtlWestAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        45,
-        55,
+        3,
+        19,
+        22,
+        46,
+        49,
+        67,
+        73,
         93
       ],
       [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
-        92
-      ],
-      [
+        4,
         24,
-        76
+        28,
+        45,
+        49,
+        68,
+        71,
+        90
+      ],
+      [
+        7,
+        20,
+        28,
+        41,
+        48,
+        68,
+        73,
+        92
       ]
     ],
     "styles": [
@@ -211,6 +247,10 @@ export const dtlWestAreas=Object.freeze([
       "placeholder-cube"
     ],
     "guardian": "placeholder-cube",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 3,
+    "platformLevels": 3,
     "town": false,
     "safeHub": false
   },
@@ -241,30 +281,42 @@ export const dtlWestAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
+        4,
+        26,
+        29,
         45,
-        55,
-        93
-      ],
-      [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
+        48,
+        69,
+        72,
         92
       ],
       [
-        24,
-        76
+        4,
+        21,
+        28,
+        48,
+        54,
+        72,
+        76,
+        93
       ],
       [
-        10,
-        45,
+        3,
+        21,
+        24,
+        40,
+        47,
+        67,
+        73,
+        89
+      ],
+      [
+        5,
+        26,
+        30,
+        51,
         55,
-        90
+        76
       ]
     ],
     "styles": [
@@ -276,6 +328,10 @@ export const dtlWestAreas=Object.freeze([
       "placeholder-cube"
     ],
     "guardian": "placeholder-cube",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 3,
+    "platformLevels": 4,
     "town": false,
     "safeHub": false
   },
@@ -305,24 +361,34 @@ export const dtlWestAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        45,
-        55,
+        6,
+        20,
+        24,
+        44,
+        47,
+        67,
+        72,
         93
       ],
       [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
+        7,
+        22,
+        25,
+        45,
+        50,
+        69,
+        75,
         92
       ],
       [
-        24,
-        76
+        5,
+        22,
+        28,
+        46,
+        50,
+        67,
+        74,
+        92
       ]
     ],
     "styles": [
@@ -334,6 +400,10 @@ export const dtlWestAreas=Object.freeze([
       "placeholder-cube"
     ],
     "guardian": "placeholder-cube",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 3,
+    "platformLevels": 3,
     "town": false,
     "safeHub": false
   },
@@ -363,24 +433,34 @@ export const dtlWestAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
+        4,
+        21,
+        26,
+        42,
         45,
-        55,
-        93
+        68,
+        72,
+        90
       ],
       [
-        13,
-        87
+        4,
+        19,
+        22,
+        39,
+        46,
+        61,
+        66,
+        90
       ],
       [
-        8,
-        44,
-        56,
-        92
-      ],
-      [
-        24,
-        76
+        6,
+        25,
+        32,
+        46,
+        49,
+        65,
+        69,
+        90
       ]
     ],
     "styles": [
@@ -392,6 +472,10 @@ export const dtlWestAreas=Object.freeze([
       "placeholder-cube"
     ],
     "guardian": "placeholder-cube",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 3,
+    "platformLevels": 3,
     "town": false,
     "safeHub": false
   },
@@ -423,29 +507,39 @@ export const dtlWestAreas=Object.freeze([
     "rows": [
       [
         7,
-        45,
+        25,
+        31,
+        52,
         55,
-        93
+        71,
+        73,
+        90
       ],
       [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
+        6,
+        21,
+        29,
+        47,
+        53,
+        70,
+        73,
         92
       ],
       [
+        6,
+        18,
         24,
-        76
+        42,
+        49,
+        67,
+        72,
+        89
       ],
       [
-        10,
-        45,
-        55,
-        90
+        5,
+        34,
+        38,
+        64
       ]
     ],
     "styles": [
@@ -457,6 +551,10 @@ export const dtlWestAreas=Object.freeze([
       "placeholder-cube"
     ],
     "guardian": "placeholder-cube",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 3,
+    "platformLevels": 4,
     "town": false,
     "safeHub": false
   },
@@ -486,24 +584,34 @@ export const dtlWestAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
+        5,
+        22,
+        26,
+        42,
         45,
-        55,
-        93
+        63,
+        66,
+        89
       ],
       [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
+        7,
+        21,
+        26,
+        45,
+        48,
+        65,
+        71,
         92
       ],
       [
-        24,
-        76
+        7,
+        22,
+        28,
+        48,
+        53,
+        74,
+        80,
+        93
       ]
     ],
     "styles": [
@@ -515,6 +623,10 @@ export const dtlWestAreas=Object.freeze([
       "placeholder-cube"
     ],
     "guardian": "placeholder-cube",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 3,
+    "platformLevels": 3,
     "town": false,
     "safeHub": false
   },
@@ -544,24 +656,34 @@ export const dtlWestAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        45,
-        55,
-        93
-      ],
-      [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
+        4,
+        19,
+        23,
+        41,
+        48,
+        69,
+        73,
         92
       ],
       [
-        24,
-        76
+        6,
+        23,
+        31,
+        50,
+        55,
+        70,
+        72,
+        91
+      ],
+      [
+        3,
+        19,
+        25,
+        46,
+        51,
+        66,
+        73,
+        89
       ]
     ],
     "styles": [
@@ -573,6 +695,10 @@ export const dtlWestAreas=Object.freeze([
       "placeholder-cube"
     ],
     "guardian": "placeholder-cube",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 3,
+    "platformLevels": 3,
     "town": false,
     "safeHub": false
   },
@@ -603,30 +729,38 @@ export const dtlWestAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        45,
-        55,
+        4,
+        20,
+        26,
+        47,
+        50,
+        67,
+        71,
         93
       ],
       [
-        13,
-        87
+        3,
+        20,
+        26,
+        47,
+        50,
+        70,
+        74,
+        91
       ],
       [
-        8,
-        44,
+        3,
+        26,
+        33,
         56,
-        92
+        62,
+        89
       ],
       [
-        24,
-        76
-      ],
-      [
-        10,
-        45,
-        55,
-        90
+        6,
+        35,
+        41,
+        71
       ]
     ],
     "styles": [
@@ -638,6 +772,10 @@ export const dtlWestAreas=Object.freeze([
       "placeholder-cube"
     ],
     "guardian": "placeholder-cube",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 3,
+    "platformLevels": 4,
     "town": false,
     "safeHub": false
   },
@@ -668,23 +806,33 @@ export const dtlWestAreas=Object.freeze([
     "rows": [
       [
         7,
-        45,
-        55,
-        93
+        28,
+        31,
+        48,
+        52,
+        70,
+        74,
+        91
       ],
       [
-        13,
-        87
-      ],
-      [
-        8,
+        4,
+        23,
+        29,
         44,
-        56,
-        92
+        50,
+        65,
+        68,
+        90
       ],
       [
-        24,
-        76
+        4,
+        20,
+        25,
+        44,
+        51,
+        67,
+        71,
+        89
       ]
     ],
     "styles": [
@@ -696,6 +844,10 @@ export const dtlWestAreas=Object.freeze([
       "placeholder-cube"
     ],
     "guardian": "placeholder-cube",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 3,
+    "platformLevels": 3,
     "town": false,
     "safeHub": false
   },
@@ -725,24 +877,34 @@ export const dtlWestAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
+        5,
+        27,
+        30,
         45,
-        55,
+        49,
+        70,
+        73,
+        89
+      ],
+      [
+        4,
+        21,
+        26,
+        45,
+        51,
+        73,
+        78,
         93
       ],
       [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
-        92
-      ],
-      [
+        5,
+        20,
         24,
-        76
+        45,
+        49,
+        64,
+        69,
+        90
       ]
     ],
     "styles": [
@@ -754,6 +916,10 @@ export const dtlWestAreas=Object.freeze([
       "placeholder-cube"
     ],
     "guardian": "placeholder-cube",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 3,
+    "platformLevels": 3,
     "town": false,
     "safeHub": false
   },
@@ -783,24 +949,34 @@ export const dtlWestAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
+        6,
+        26,
+        29,
         45,
-        55,
-        93
-      ],
-      [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
+        51,
+        67,
+        70,
         92
       ],
       [
-        24,
-        76
+        7,
+        28,
+        31,
+        47,
+        53,
+        68,
+        73,
+        90
+      ],
+      [
+        6,
+        23,
+        29,
+        47,
+        51,
+        64,
+        71,
+        91
       ]
     ],
     "styles": [
@@ -812,6 +988,10 @@ export const dtlWestAreas=Object.freeze([
       "placeholder-cube"
     ],
     "guardian": "placeholder-cube",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 3,
+    "platformLevels": 3,
     "town": false,
     "safeHub": false
   },
@@ -841,24 +1021,34 @@ export const dtlWestAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        45,
-        55,
+        4,
+        21,
+        26,
+        49,
+        52,
+        70,
+        75,
+        91
+      ],
+      [
+        4,
+        21,
+        25,
+        41,
+        48,
+        69,
+        74,
         93
       ],
       [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
-        92
-      ],
-      [
-        24,
-        76
+        6,
+        22,
+        28,
+        47,
+        51,
+        67,
+        73,
+        91
       ]
     ],
     "styles": [
@@ -870,6 +1060,10 @@ export const dtlWestAreas=Object.freeze([
       "placeholder-cube"
     ],
     "guardian": "placeholder-cube",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 3,
+    "platformLevels": 3,
     "town": false,
     "safeHub": false
   },
@@ -901,29 +1095,41 @@ export const dtlWestAreas=Object.freeze([
     "rows": [
       [
         7,
-        45,
-        55,
-        93
-      ],
-      [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
-        92
-      ],
-      [
         24,
-        76
+        29,
+        43,
+        47,
+        66,
+        70,
+        91
       ],
       [
-        10,
-        45,
-        55,
-        90
+        4,
+        23,
+        29,
+        42,
+        49,
+        67,
+        74,
+        91
+      ],
+      [
+        5,
+        23,
+        29,
+        47,
+        52,
+        67,
+        74,
+        89
+      ],
+      [
+        6,
+        24,
+        28,
+        53,
+        59,
+        80
       ]
     ],
     "styles": [
@@ -935,6 +1141,10 @@ export const dtlWestAreas=Object.freeze([
       "placeholder-cube"
     ],
     "guardian": "placeholder-cube",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 3,
+    "platformLevels": 4,
     "town": false,
     "safeHub": false
   }

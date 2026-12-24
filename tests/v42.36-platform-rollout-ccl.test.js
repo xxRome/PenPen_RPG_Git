@@ -111,7 +111,10 @@ test('v42.36: the rollout is scoped — pilot maps, Batch 1 maps and unconverted
   for(const id of [0,1,3,4,5,6,7,9,10,11,12,13]){const z=stages[id]
     assert.equal(z.layoutRollout,1,z.name)
   }
-  for(const id of [45,62]){const z=stages[id]
+  // v42.37: Promenade DTL (62) is a rollout Batch 3 map now
+  // (pinned by the v42.37 test file); Downtown (45, Batch 4) is
+  // the remaining unconverted example.
+  for(const id of [45]){const z=stages[id]
     assert.notEqual(z.layoutPilot,true,z.name)
     assert.notEqual(z.layoutRollout,2,z.name)
     assert.ok(layout(id).coins.length>0,z.name)
@@ -119,14 +122,18 @@ test('v42.36: the rollout is scoped — pilot maps, Batch 1 maps and unconverted
 })
 
 test('v42.36 migration: an elevated save on a Batch 2 map lands at street level once; everything else untouched',()=>{
-  assert.equal(new Adventure(null).s.platformRolloutVersion,2)
+  // v42.37: the rollout marker advances to 3 with Batch 3 — fresh
+  // saves are born at 3, and the Batch 2 landings below now end at
+  // marker 3 (the Batch 3 block runs last and only advances the
+  // marker on non-Batch-3 maps). Landing behaviour unchanged.
+  assert.equal(new Adventure(null).s.platformRolloutVersion,3)
   const oldSave=(stage,x,y,extra={})=>{const s=structuredClone(new Adventure(null).s);delete s.platformRolloutVersion;Object.assign(s,{stage,x,y,level:stages[stage].level},extra);return s}
   // Kent Ridge (old top tier -780 at the 156 spacing): lands.
   const a=new Adventure(oldSave(27,1500,-780)).s
-  assert.equal(a.y,0);assert.equal(a.x,1500);assert.equal(a.platformRolloutVersion,2)
+  assert.equal(a.y,0);assert.equal(a.x,1500);assert.equal(a.platformRolloutVersion,3)
   // Promenade CCL, a town (old top tier -820 at the 164 spacing): lands.
   const b=new Adventure(oldSave(16,900,-820)).s
-  assert.equal(b.y,0);assert.equal(b.x,900);assert.equal(b.platformRolloutVersion,2)
+  assert.equal(b.y,0);assert.equal(b.x,900);assert.equal(b.platformRolloutVersion,3)
   // Reload is idempotent, and a save written on the NEW tiers after
   // migration keeps its position exactly.
   const a2=new Adventure(structuredClone(a)).s
@@ -139,17 +146,17 @@ test('v42.36 migration: an elevated save on a Batch 2 map lands at street level 
   assert.equal(d.y,0);assert.equal(d.x,1500)
   // Batch 1 maps are NOT re-migrated: a save already at marker 1
   // standing on a surviving Batch 1 tier keeps its position (the
-  // Batch 2 block only advances its marker).
+  // Batch 2/3 blocks only advance its marker).
   const e=new Adventure(oldSave(1,1500,-370,{platformRolloutVersion:1})).s
-  assert.equal(e.y,-370);assert.equal(e.x,1500);assert.equal(e.platformRolloutVersion,2)
+  assert.equal(e.y,-370);assert.equal(e.x,1500);assert.equal(e.platformRolloutVersion,3)
   // A pre-Batch-1 save (no marker at all) on a Batch 1 map still
   // lands via the Batch 1 block, exactly as in v42.35.
   const f=new Adventure(oldSave(1,1500,-624)).s
-  assert.equal(f.y,0);assert.equal(f.x,1500);assert.equal(f.platformRolloutVersion,2)
+  assert.equal(f.y,0);assert.equal(f.x,1500);assert.equal(f.platformRolloutVersion,3)
   // Pilot maps are never touched by the rollout markers.
   const g=new Adventure(oldSave(2,1500,-370)).s
-  assert.equal(g.y,-370);assert.equal(g.x,1500);assert.equal(g.platformRolloutVersion,2)
-  // Unconverted maps (Batches 3-4) are untouched, whatever their y.
+  assert.equal(g.y,-370);assert.equal(g.x,1500);assert.equal(g.platformRolloutVersion,3)
+  // Unconverted maps (Batch 4) are untouched, whatever their y.
   const h=new Adventure(oldSave(45,1500,-780)).s
-  assert.equal(h.y,-780);assert.equal(h.x,1500);assert.equal(h.platformRolloutVersion,2)
+  assert.equal(h.y,-780);assert.equal(h.x,1500);assert.equal(h.platformRolloutVersion,3)
 })

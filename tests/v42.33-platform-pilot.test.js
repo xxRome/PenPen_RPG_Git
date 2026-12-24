@@ -110,7 +110,10 @@ test('v42.33: the pilot is scoped — size definitions and non-pilot maps keep t
   // v42.36: Bras Basah (14), Promenade (16) and HarbourFront CCL
   // (33) leave this non-pilot list — they join the platform-layout
   // rollout Batch 2 and are pinned by the v42.36 test file.
-  for(const id of [45,62]){const z=stages[id]
+  // v42.37: Promenade DTL (62) leaves this non-pilot list — it
+  // joins the platform-layout rollout Batch 3 and is pinned by
+  // the v42.37 test file. Downtown (45, Batch 4) remains.
+  for(const id of [45]){const z=stages[id]
     assert.notEqual(z.layoutPilot,true,z.name)
     assert.notEqual(z.platformSpacing,185,z.name)
     assert.ok(layout(id).coins.length>0||mobMaxFor(id)===0,z.name)

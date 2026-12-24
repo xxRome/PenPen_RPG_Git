@@ -45,7 +45,7 @@ test('fork levels, sizes, populations and blank backgrounds match the layouts do
   dtlWest.forEach((id,i)=>{const z=stages[id]
     assert.equal(z.level,westLevels[i],z.name);assert.equal(z.mapSize,westSizes[i],z.name)
     assert.equal(z.blankBackground,false,z.name);assert.equal(z.length,4000) // v42.03: DTL West loop completed — Stevens (67) through Bukit Panjang (76) received their panoramas/thumbnails, so NO west fork map is blank; exactly the 17 East fork maps stay blank // v42.02: DTL batch 1 — Bugis (63), Rochor (64), Little India DTL (65), Newton (66) received their panoramas/thumbnails — no longer blank // v42.00: Promenade DTL (62) received its panorama/thumbnail — no longer blank; all other fork maps stay blank
-    assert.equal(z.platformLevels,westSizes[i]==='B'?5:4,z.name) // v42.19: Type B levels 6 -> 5
+    assert.equal(z.platformLevels,westSizes[i]==='B'?4:3,z.name) // v42.19: Type B levels 6 -> 5 // v42.37: rollout Batch 3 — West maps pin their rollout tier counts (B 4 / A 3) on their records
     assert.equal(mobMaxFor(id),westSizes[i]==='B'?100:90,z.name)
     assert.equal(layout(id).spawns.length,mobMaxFor(id),z.name)
     assert.equal(z.mobs.length,2,z.name);assert.ok(z.boss,z.name)

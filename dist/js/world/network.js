@@ -261,6 +261,8 @@ function circleArea(record,dtl=false){
     // v42.36: rollout Batch 2 records (the 24 remaining CCL maps)
     // additionally carry layoutRollout:2, forwarded the same way so
     // the journey.js rollout migration can scope to this batch.
+    // v42.37: rollout Batch 3 records (the 15 DTL West maps) carry
+    // layoutRollout:3 the same way.
     ...(record.platformSpacing!=null?{platformSpacing:record.platformSpacing}:{}),
     ...(record.layoutPilot?{layoutPilot:true}:{}),
     ...(record.layoutRollout?{layoutRollout:record.layoutRollout}:{}),
