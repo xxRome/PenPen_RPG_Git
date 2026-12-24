@@ -414,6 +414,11 @@ export function portals(view,g){
     else if(node.shop)outfitter(c,a,node.shop==='clothing',g.s.id)
     else if(node.service){
       if(node.dome&&domefront(c,a['shop-dome'])){c.restore();continue}
+      // v43.01: Expo EWL's rest node wears its own Expo rest-house
+      // asset (sign 'EXPO REST AREA') through the classic shop box —
+      // same draw size as the shared rest house it replaces here.
+      // Falls through to the generic rest front until the art loads.
+      if(node.expoRest&&shopfront(c,a['shop-expo-rest'])){c.restore();continue}
       const artKey={rest:node.name.endsWith('Rest Area')?'shop-rest':'shop-home',gear:'shop-enhance',training:'shop-training',board:'shop-board'}[node.service]
       if(shopfront(c,a[artKey])){c.restore();continue}
       const colors={rest:'#b66c39',gear:'#336c93',training:'#70618e',board:'#47775c'}

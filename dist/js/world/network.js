@@ -569,7 +569,13 @@ for(const chain of [circle,dtlWest,dtlEast]){
   const z=stages[ewlHub]
   z.left=ewlChangi;z.right=null;z.outbound=1
   const rest=z.nodes.find(n=>n.service==='rest')
-  if(rest){rest.name='Expo Rest Area';rest.x=1250}
+  // v43.01 (xxRome): the hub rest node wears its own Expo rest-house
+  // asset (node.expoRest, drawn by portals.js) whose baked sign reads
+  // 'EXPO REST AREA' — the shared rest-house asset's sign reads
+  // 'TAMPINES REST AREA', which is right for Tampines DTL, not here.
+  // The Bayfront dome (v42.29) is the precedent. Display only — the
+  // rest service keys off service:'rest', never the flag or the name.
+  if(rest){rest.name='Expo Rest Area';rest.x=1250;rest.expoRest=true}
   z.restArea=true;z.restName='Expo Rest Area'
   z.exits=[
     {x:244,y:0,step:-1,name:stages[ewlChangi].name},

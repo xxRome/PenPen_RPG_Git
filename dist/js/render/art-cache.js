@@ -33,7 +33,7 @@ export function sharedAssets(){
     ...['hedge','tropics','chest','bench','bicycle','shelter'].map(n=>[n,artPath.scenery(n)]),
     // Storefront artwork (2026-12-21): image fronts replace the code-drawn
     // shops in portals.js, which falls back to drawing when a key is absent.
-    ...[['shop-hawker','hawker'],['shop-kopi','kopi-teh'],['shop-armoury','penpen-armoury'],['shop-uniqlo','uniqlo'],['shop-home','family-home'],['shop-enhance','enhancement-workshop'],['shop-training','training-grounds'],['shop-board','adventure-board'],['shop-rest','tampines-rest-area'],['shop-dome','bayfront-dome-rest']].map(([k,f])=>[k,artPath.shop(f)]),
+    ...[['shop-hawker','hawker'],['shop-kopi','kopi-teh'],['shop-armoury','penpen-armoury'],['shop-uniqlo','uniqlo'],['shop-home','family-home'],['shop-enhance','enhancement-workshop'],['shop-training','training-grounds'],['shop-board','adventure-board'],['shop-rest','tampines-rest-area'],['shop-dome','bayfront-dome-rest'],['shop-expo-rest','expo-rest-area']].map(([k,f])=>[k,artPath.shop(f)]),
     // v42.31: Bukit Panjang's taxi-stand portal artwork (portals.js
     // taxistand) — a shared asset like the shop fronts, not a map asset.
     ['portal-taxi',artPath.shop('bukit-panjang-taxi-stand')],
