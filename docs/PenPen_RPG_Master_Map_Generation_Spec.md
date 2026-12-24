@@ -4,23 +4,33 @@
 
 ## 1. Standard map templates
 
-| Specification | Type A — Standard | Type B — Elevated |
-|---|---:|---:|
-| Background aspect ratio | 16:9 | 4:3 |
-| Background dimensions (px) | 4000 × 2250 | 4000 × 3000 |
-| Runtime map size (world units) | 4000 × 624 | 4000 × 936 |
-| Elevated platform tiers | 4 | 6 |
-| Vertical platform spacing | 156 | 156 |
-| Platform elevations above street | 156, 312, 468, 624 | 156, 312, 468, 624, 780, 936 |
-| Landmark/landscape : sky ratio | 30:70 | 35:65 |
-| Lower landscape band (px) | 675 | 1050 |
-| Upper sky band (px) | 1575 | 1950 |
-| Landmark band above highest platform (nominal) | 51 (8.2%) | 114 (12.2%) |
-| Major landmarks | 3 | 3 |
+| Specification | Type A — Standard | Type B — Elevated | Type C — Interior |
+|---|---:|---:|---:|
+| Background aspect ratio | 16:9 | 4:3 | 6:1 |
+| Background dimensions (px) | 4000 × 2250 | 4000 × 3000 | 4800 × 800 |
+| Runtime map size (world units) | 4000 × 624 | 4000 × 936 | 4800 × 84 |
+| Elevated platform tiers | 4 | 6 | 1 |
+| Vertical platform spacing | 156 | 156 | — (single tier) |
+| Platform elevations above street | 156, 312, 468, 624 | 156, 312, 468, 624, 780, 936 | 84 nominal (= ½ floor band; derive from art) |
+| Landmark/landscape : sky ratio | 30:70 | 35:65 | n/a — wall band : floor band ≈ 74:26 |
+| Lower landscape band (px) | 675 | 1050 | ~167–208 (floor band) |
+| Upper sky band (px) | 1575 | 1950 | 0 (ceiling closes the frame) |
+| Landmark band above highest platform (nominal) | 51 (8.2%) | 114 (12.2%) | n/a |
+| Major landmarks | 3 | 3 | 3 interior anchors (e.g. entry/check-in, retail row, gate/portal) |
 
 Runtime height means highest platform elevation above street, not the maximum jump height or the background height. Ground level is additional to the elevated tiers. The background spans the entire 4000-unit runtime width at one image pixel per world unit. The nominal height allowances assume bottom alignment; verify actual curb alignment and landmark heights in world coordinates.
 
 Type A suits standard streets, residential, heritage, industrial and park districts. Type B suits tall urban districts, large complexes, elevated terrain and advanced hunting maps. Use the selected template consistently; do not introduce alternate spacing or dimensions without approval. Town, interchange and hunting behavior is a separate layout decision; verify reachability and preserve protected services.
+
+Type C suits interior maps — inside a building (airport terminals, malls, station concourses). It was established by xxRome on 2026-12-25 for Changi Airport Terminal 3, the first map of the international arc, whose maps use the Closers-inspired style instead of the standard style. Type C layout rules:
+
+- **Floor model.** The background has ONE floor band (nominally 20–26% of background height). Its top line is where the back wall ends: every storefront, prop, counter and window bottom sits exactly on that line — no podium, mezzanine or steps. The player's ground level is the MIDDLE of the floor band. The single platform's top surface is the floor's top line, so its elevation is half the measured floor band (T3: floor 167px → tier 84). Always measure the floor line from the generated art and derive the elevation; never assume it.
+- **Platform.** One continuous full-length piece; players drop through it with ↓. Draw it with the background floor's own tile material at ~30% opacity and no railings, so the player reads as standing on the ground at the back of the floor. The player shadow sits on the feet line so the model never reads as floating.
+- **Framing.** Background height is chosen so ~90% of it — floor to near the roof — is visible at once in the 16:9 runtime view (800px tall against the 720-unit view). The ceiling/roof structure closes the top of the frame; there is no sky band.
+- **Storefronts and NPCs.** Storefronts line the back wall. Each storefront has a PenPen NPC keeper — a generic coloured PenPen (no banana), wearing an outfit matching the store's theme — standing at the floor's top line; interaction happens at platform level.
+- **Signage.** Follow the venue's real signage system, integrated naturally, spelled correctly and readable at native resolution (Changi: matte black panels, white text, yellow highlights). Place wayfinding totem signs along the route to key NPCs and portals.
+- **Behaviour.** Type C maps are safe hubs by default (no mobs, boss or quota); other behaviour remains a separate layout decision, as above.
+- **Generation.** Produce at the highest native resolution (currently 4288 × 1072) and resample to 4800 × 800; the resulting mild horizontal stretch is an approved exception to section 4 for this type (xxRome, 2026-12-25). Reference prototype: `~/workspace/penpen-quest/t3-prototype/v2/`.
 
 ## 2. Artwork and architectural accuracy
 
@@ -32,7 +42,7 @@ Type A suits standard streets, residential, heritage, industrial and park distri
 
 ## 3. Composition and generation
 
-- Explicitly specify final canvas dimensions, aspect ratio, lower landscape band and upper sky band in every generation brief. Type A: 4000 × 2250, 30:70. Type B: 4000 × 3000, 35:65.
+- Explicitly specify final canvas dimensions, aspect ratio, lower landscape band and upper sky band in every generation brief. Type A: 4000 × 2250, 30:70. Type B: 4000 × 3000, 35:65. Type C: 4800 × 800, wall band : floor band ≈ 74:26, no sky band (ceiling closes the frame).
 - Measure the vertical band from the image bottom to the tallest principal landmark; framing foliage is excluded. These are height bands, not percentages of individual sky-colored pixels. Keep the curb near the bottom and verify the actual landmark-to-platform relationship after alignment.
 - Keep natural architectural proportions; achieve the target through wider/distant framing rather than vertical squeezing. Provide continuous sky/cloud detail and sufficient scenery above the highest platform for jumping and mobility.
 - Use a side-scrolling street-level composition, continuous dry street or pedestrian path at the bottom, no foreground water below the walking line. Avoid aerial or extreme perspective.
@@ -60,7 +70,7 @@ Type A suits standard streets, residential, heritage, industrial and park distri
 Fill in for each future map; do not generate multiple maps in a single image.
 
 - Map name and stable ID:
-- Selected template (A or B):
+- Selected template (A, B or C):
 - Runtime dimensions and platform elevations:
 - Final background dimensions and aspect ratio:
 - Landmark-to-sky ratio and pixel bands:

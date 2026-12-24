@@ -203,6 +203,9 @@ export class Renderer{
       const pic=this.art['platform-top-'+t]
       if(pic)this.scenery['platform-top-'+t]=pic
     }
+    // v43.11: interior zones sample their own panorama for the ghost
+    // tier (streets.js paintStreet interior branch).
+    if(g.zone.interior&&this.art[g.zone.bg])this.scenery[g.zone.bg]=this.art[g.zone.bg]
     this.stage=g.s.stage;this.terrain.clear()
   }
   trackCamera(p,length,dt){

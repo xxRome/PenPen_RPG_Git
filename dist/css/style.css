@@ -1469,3 +1469,6 @@ body{position:fixed;inset:0}
   #familyLabel{font-size:12.5px;line-height:1.05}
   #zoneHp{font-size:9px;line-height:1.1}
 }
+
+/* v43.11: Koo Jii ticket menu lock chip (Changi Airport T3). */
+.lockChip{font-weight:900;font-size:.8rem;color:#ffd98a;background:#3a2c14;border:1px solid #ffd98a55;border-radius:999px;padding:4px 10px;white-space:nowrap}

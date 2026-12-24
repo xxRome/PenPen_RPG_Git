@@ -42,3 +42,31 @@ export const POTENTIAL_TIER_GATES=[[100,3],[60,2],[30,1]]
 // above 0 — no enhancement can grant +0. (Generalises the v38.33
 // Attack-only rule.)
 export const ENHANCE_MIN_GAIN=1
+// ── Bags (v43.11, Changi Airport T3 pack §5) ─────────────────────────
+// The airport-exclusive equip type: a mobility + farming slot, NOT a
+// damage slot. Base stats are the pack's table verbatim (flat Attack /
+// Max HP, then Speed / Jump / Drop % / Tuna % points). Prices for the
+// three real bags are implementation balance calls (the pack left
+// them TBD): priced as endgame sinks against referenceIncome at their
+// levels (~1.2 / 2.8 / 5.6 minutes of Lv300/330/360 reference income);
+// the plastic bag is the pack's intentional Lv1 joke tier, dirt cheap.
+export const BAGS=[
+  {level:1,name:'Duty-Free Plastic Bag',attack:1,hp:50,moveSpeed:3,jump:2,dropRate:2,tunaGain:2,price:100,icon:'bag-plastic'},
+  {level:300,name:'Cabin Tote',attack:5,hp:300,moveSpeed:6,jump:4,dropRate:5,tunaGain:5,price:250000,icon:'bag-tote'},
+  {level:330,name:'Travel Backpack',attack:10,hp:600,moveSpeed:10,jump:6,dropRate:10,tunaGain:10,price:600000,icon:'bag-backpack'},
+  {level:360,name:'PenPen Luggage',attack:15,hp:1000,moveSpeed:14,jump:8,dropRate:15,tunaGain:15,price:1200000,icon:'bag-luggage'}
+]
+export const bagByLevel=level=>BAGS.find(b=>b.level===level)
+// Bag Potential line values per tier [Rare, Epic, Unique, Legendary],
+// from the pack §5 ladders. Where the pack lists fewer steps than the
+// four tiers, the top value repeats at the top tier(s) rather than
+// inventing a stronger number. Damage % and Boss Damage % are EXCLUDED
+// from the bag pool by design (they simply have no entry here and no
+// weight in gear.js pool()). 'attack' is the pack's rare Attack % line
+// (+3/6/9% by tier), max 1 per roll (enforced in gear.js roll()).
+export const BAG_POTENTIAL_VALUES={
+  dropRate:[10,15,20,20],tunaGain:[10,15,20,20],xpGain:[5,10,10,10],
+  moveSpeed:[5,10,10,10],jump:[5,10,10,10],hpFlat:[100,300,500,500],
+  attackFlat:[10,20,20,20],crit:[3,5,5,5],hpRegenFlat:[10,10,10,10],
+  allStats:[5,10,10,10],attack:[3,6,9,9]
+}

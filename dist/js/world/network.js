@@ -3,6 +3,7 @@ import {stations} from './nel.js'
 import {circleAreas} from './circle.js'
 import {dtlWestAreas,dtlEastAreas,dtlEndLevel} from './downtown-line.js'
 import {ewlAreas,ewlEndLevel} from './east-west-line.js'
+import {t3Zone,T3_ID} from './t3.js'
 
 export const lines={NE:'#8829ad',CC:'#da7400',DT:'#1257a7',NS:'#cd2438',EW:'#008354',CG:'#008354'}
 export const mobNames={}, streetMobs={}
@@ -428,6 +429,11 @@ for(const record of circleAreas)stages[record.id]=circleArea(record)
 for(const record of dtlWestAreas)stages[record.id]=circleArea(record,true)
 for(const record of dtlEastAreas)stages[record.id]=circleArea(record,true)
 for(const record of ewlAreas)stages[record.id]=ewlArea(record)
+// v43.11: Changi Airport T3 (stage 102) registers HERE, before
+// activeMapIds is frozen below — the zone record is built in t3.js
+// and wired to Changi Airport EWL further down with the other EWL
+// exit wiring.
+stages[T3_ID]=t3Zone()
 // v42.17 (xxRome): every map's DISPLAYED name carries its line —
 // "<Map Name> <LINE>" — so duplicate station names across lines are
 // always disambiguated for the player (Serangoon NEL vs Serangoon CCL).
@@ -438,8 +444,10 @@ for(const record of ewlAreas)stages[record.id]=ewlArea(record)
 // stages) are NEL, campaign maps follow their line tag (CC -> CCL,
 // DT -> DTL). A name that already ends with its suffix is returned
 // unchanged — no double suffixes.
-export const lineSuffix=z=>z.campaign?(z.line==='DT'?'DTL':z.line==='EW'?'EWL':'CCL'):'NEL'
-export const displayName=z=>{if(!z)return z;const s=lineSuffix(z);return z.name.endsWith(' '+s)?z.name:z.name+' '+s}
+// v43.11: interior maps (Changi Airport T3) carry no line suffix —
+// "Changi Airport T3" is the full display name.
+export const lineSuffix=z=>z.interior?'':z.campaign?(z.line==='DT'?'DTL':z.line==='EW'?'EWL':'CCL'):'NEL'
+export const displayName=z=>{if(!z)return z;const s=lineSuffix(z);return !s||z.name.endsWith(' '+s)?z.name:z.name+' '+s}
 export const activeMapIds=Object.freeze(Object.keys(stages).map(Number))
 export const indexOf=code=>{const exact=stages.findIndex(z=>z?.code===code);return exact>=0?exact:stages.findIndex(z=>z?.codes.includes(code))}
 export const route=stations.map(s=>indexOf(s.code))
@@ -616,16 +624,26 @@ for(const chain of [circle,dtlWest,dtlEast]){
   ]
 }
 // Changi Airport EWL: back to Expo EWL at the left end; the T3 facade
-// portal at the right end is a locked gate in v43.00 (no T3 map exists
-// beyond it — lock() answers for it via the exit's t3 flag).
+// portal at the right end. In v43.00 it was a locked gate with no map
+// beyond it; v43.11 wires it into Changi Airport T3 (stage 102 below).
+// lock() still answers for it via the exit's t3 flag: locked until
+// Changi Airport EWL is first-cleared. spawnX 3595 — arrivals from T3
+// land just left of the facade, the Expo/Grab landing pattern.
 {
   const z=stages[ewlChangi]
   z.left=ewlHub;z.right=null;z.outbound=1
   z.exits=[
     {x:244,y:0,step:-1,name:stages[ewlHub].name},
-    {x:3824,y:0,step:2,t3:true,name:'Changi Airport T3'},
+    {x:3824,y:0,step:2,t3:true,dest:T3_ID,spawnX:3595,name:'Changi Airport T3'},
   ]
 }
+// Changi Airport T3 (v43.11): the first Type C — Interior map, a safe
+// hub off the EWL — deliberately NOT part of the campaign array or the
+// line chains: it hangs off Changi Airport EWL's facade portal only,
+// and its own return portal (step -1, dest resolved by neighbor()
+// through the reverse exit) leads back. The zone record itself was
+// registered above (before activeMapIds froze); district() gives it
+// the single ghost tier.
 // The main chain: one linear neighbour chain, Pasir Ris -> Jurong
 // East. Pasir Ris has NO left exit — its only way back west is the
 // Grab return stand added below (v43.06).
@@ -753,7 +771,9 @@ export function lock(s,step){
   // no destination stage in this version, only their lock messages.
   const exit=from.exits.find(e=>e.step===step)
   if(exit?.stub)return exit.stubLabel||'Coming soon'
-  if(exit?.t3)return firstClear(stop(s,s.stage))?'Changi Airport T3 · international departures open in a future expansion':'Defeat '+from.boss
+  // v43.11: a first-cleared Changi opens the T3 facade (the map now
+  // exists — stage 102); before the clear it stays a boss gate.
+  if(exit?.t3)return firstClear(stop(s,s.stage))?'':'Defeat '+from.boss
   const id=neighbor(s.stage,step),to=stages[id]
   if(!to)return 'End of available campaign'
   // Legacy visits are archived during migration, not travel permissions.

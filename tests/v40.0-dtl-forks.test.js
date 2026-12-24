@@ -23,10 +23,10 @@ function saveAt(id,level,extra={}){
   return Object.assign(s,blankStop(),{stage:id,level,xp:0,x:1000,y:0,finished:true,returned:true,...extra})
 }
 
-test('fork structure: 97 maps, 80 bosses, CCL ends at Bayfront, IDs 43/44 retired',()=>{
+test('fork structure: 98 maps, 80 bosses, CCL ends at Bayfront, IDs 43/44 retired',()=>{
   // v43.00: +25 EWL maps (77-101) and their 24 bosses; campaign 58 -> 83,
   // end level 194 -> 246. EWL structure detail lives in v43.00-ewl.test.js.
-  assert.equal(activeMapIds.length,97)
+  assert.equal(activeMapIds.length,98) // v43.11: + Changi Airport T3 (102), a safe hub off the EWL — boss count unchanged
   assert.equal(circle.length,26);assert.equal(circle.at(-1),32)
   assert.deepEqual(dtlWest,Array.from({length:15},(_,i)=>62+i))
   assert.deepEqual(dtlEast,Array.from({length:17},(_,i)=>45+i))
@@ -216,7 +216,7 @@ test('v43.00: even a fully complete save cannot Reborn — entry points removed,
   const stops=Object.fromEntries(activeMapIds.filter(i=>i!==61).map(i=>[i,{...blankStop(),bossCleared:!!stages[i].boss,killCount:stages[i].target||0}]))
   const s=saveAt(61,194,{stops});s.bossCleared=true
   const g=new Adventure(structuredClone(s),()=>{},dice(71))
-  assert.equal(g.visited,97)
+  assert.equal(g.visited,98) // v43.11: + Changi Airport T3 (102) in the complete fixture
   assert.equal('canReborn' in g,false);assert.equal(typeof g.replay,'undefined')
-  assert.equal(g.s.round,1);assert.equal(g.s.level,194);assert.equal(Object.keys(g.s.stops).length,96)
+  assert.equal(g.s.round,1);assert.equal(g.s.level,194);assert.equal(Object.keys(g.s.stops).length,97) // v43.11: 98 active maps - the current stop
 })

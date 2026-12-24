@@ -27,6 +27,7 @@ import {operate} from '../progression/gear.js'
 import {reward} from '../progression/loot.js'
 import {migrate,items,consume} from '../progression/supplies.js'
 import {neighbor,home,last,orientation,lock,canRide,stop,firstClear,homeDiscovered,displayName} from '../world/network.js'
+import {airportAttackPct,tickAirportBuffs,T3_DRINKS,T3_LOUNGE,DFS_DISCOUNT} from '../world/t3.js'
 import {legacyCircleIds,retiredCircleIds} from '../world/circle.js'
 import {blankStop,snapshot,newJourney,restoreJourney,nextObjective} from '../world/journey.js'
 import {respawnWait} from '../world/mob-spawns.js'
@@ -36,7 +37,8 @@ import {heroes,stages,layout,dice,clamp,roster} from './data.js'
 
 function initial(){
   return {...newJourney(),layoutVersion:2,seed:Math.floor(Math.random()*4294967296),id:0,level:1,xp:0,
-    tuna:0,power:0,vitality:0,hp:100,total:0,round:1}
+    tuna:0,power:0,vitality:0,hp:100,total:0,round:1,
+    airportBuffs:{matcha:0,latte:0,well:0}} // v43.11: T3 drink/lounge buff timers
 }
 export class Adventure {
   constructor(save,emit=()=>{},random=Math.random){
@@ -81,7 +83,9 @@ export class Adventure {
   // spec §4): flat buffs add onto Base, % buffs multiply Base. (No flat
   // Attack buff exists yet — buffValue(s,'attack') is the fold-in point
   // and is 0 today; no buff grants flat Attack stat.)
-  get baseDamage(){return (this.stats.baseDamage+buffValue(this.s,'attack'))*(1+(buffValue(this.s,'power')+buffValue(this.s,'echo'))/100)}
+  // v43.11: the T3 Iced Latte / Well Rested attack % folds into the
+  // same % layer as power/echo buffs (airportAttackPct in t3.js).
+  get baseDamage(){return (this.stats.baseDamage+buffValue(this.s,'attack'))*(1+(buffValue(this.s,'power')+buffValue(this.s,'echo')+airportAttackPct(this.s))/100)}
   get multiplier(){return this.baseDamage/100}
   get attackStats(){
     const extra=buffValue(this.s,'crit')
@@ -170,6 +174,29 @@ export class Adventure {
     this.s.hp=this.maxHP;this.s.mp=this.maxMP
     this.emit('heal');this.emit('save');this.cue(this.zone.home?'Rested at home · HP and MP restored':(this.zone.restName??'Tampines Rest Area')+' · HP and MP restored')
     return true
+  }
+  // v43.11: Kopi PenPen drinks (pack §4 — exactly two). Buying sets
+  // (refreshes) the matching airport buff timer; effects read the
+  // timers via t3.js helpers (regen in regeneration.js, attack % in
+  // the baseDamage getter above).
+  t3Drink(key){
+    const d=T3_DRINKS.find(v=>v.key===key)
+    if(!d||this.node?.service!=='t3-kopi'||this.s.tuna<d.price)return false
+    this.s.tuna-=d.price
+    this.s.airportBuffs[d.key]=d.seconds
+    this.cue(d.name+' · '+d.note)
+    this.emit('coin');this.emit('save');return true
+  }
+  // v43.11: Lounge PenPen paid rest (pack §4): full HP/MP plus the
+  // Well Rested buff. Deliberately NOT restHome() — T3 is a safe hub
+  // but its rest is this paid service, not a free rest node.
+  t3Rest(){
+    if(this.node?.service!=='t3-lounge'||this.s.tuna<T3_LOUNGE.fee)return false
+    this.s.tuna-=T3_LOUNGE.fee
+    this.s.hp=this.maxHP;this.s.mp=this.maxMP
+    this.s.airportBuffs.well=T3_LOUNGE.seconds
+    this.cue('Well Rested · HP and MP restored · +'+T3_LOUNGE.attack+'% attack, +'+T3_LOUNGE.regen+' HP/s for '+(T3_LOUNGE.seconds/60)+' min')
+    this.emit('heal');this.emit('coin');this.emit('save');return true
   }
   makeKit(){
     this.kit=this.s.id===1?penahController(this):this.s.id===0?ahpenController(this):this.s.id===5?pendyController(this):this.s.id===6?penguController(this):this.s.id===8?pinkypenController(this):null
@@ -312,7 +339,8 @@ export class Adventure {
     // v42.33 (xxRome, platform-layout pilot): stronger jump — first
     // vy -900 (apex ~234px), air/double vy -825 (apex ~197px), gravity
     // 1730 unchanged; combined double-jump apex ~431px.
-    p.vy=p.jumps===2?-900:-825
+    // v43.11: an equipped Bag's Jump % raises jump velocity.
+    p.vy=(p.jumps===2?-900:-825)*(1+(this.stats.jump||0)/100)
     this.lesson('jump')
     p.jumps--;p.grounded=false
     if(this.s.id!==7||!p.jumps)this.ring(p.x,p.y,42,'#fffada','jump')
@@ -338,9 +366,14 @@ export class Adventure {
     if(prior!==-1)slots[prior]=slots[slot]
     slots[slot]=id;this.emit('save');return true
   }
-  price(item){return items[item]?.price}
+  // v43.11: the DFS PenPen sells the whole consumable catalogue at
+  // duty-free prices (DFS_DISCOUNT off, pack §3), and is the ONLY
+  // vendor for dfsOnly items (the Duty-Free Grand Elixir); dfsOnly
+  // items never sell anywhere else.
+  price(item){const base=items[item]?.price;return base==null?base:this.vendor==='dfs'?Math.max(1,Math.round(base*(1-DFS_DISCOUNT))):base}
   buy(item,qty=1){
-    if(!Object.hasOwn(items,item)||this.vendor!==items[item].resource||this.s.level<items[item].level)return false
+    const dfsOk=this.vendor==='dfs'&&!items[item]?.townOnly
+    if(!Object.hasOwn(items,item)||!(dfsOk||this.vendor===items[item].resource)||(items[item].dfsOnly&&this.vendor!=='dfs')||this.s.level<items[item].level)return false
     if(!Number.isSafeInteger(qty)||qty<1)return false
     const total=this.price(item)*qty
     if(!Number.isFinite(total)||this.s.tuna<total)return false
@@ -360,6 +393,8 @@ export class Adventure {
   mobility(input={}){this.cancelHome();return this.s.id===2?this.voidstep.cast(input):this.s.id===4?this.dream.cast(7,input):this.s.id===8?this.kit.cast(7,input):this.s.id===0?this.kit.cast(7,input):moveSkill(this,input)}
   xp(amount){
     if(!Number.isFinite(amount)||amount<=0)return
+    // v43.11: an equipped Bag's EXP % Potential line raises all XP.
+    amount*=1+(this.stats.xpGain||0)/100
     const s=this.s;s.xp+=Math.min(amount,1e100)
     while(s.xp>=this.threshold){
       s.xp-=this.threshold;s.level++;this.stats=values(s);s.hp=this.maxHP;s.mp=this.maxMP
@@ -527,7 +562,8 @@ export class Adventure {
     const rdt=this.realDt??dt
     if(!motion){
       if(dir&&!p.motion?.pengy){this.started=true;p.dir=dir}
-      p.vx=dir*this.hero.speed*(this.kit?.running?1.15:1)
+      // v43.11: an equipped Bag's Movement Speed % scales run speed.
+      p.vx=dir*this.hero.speed*(this.kit?.running?1.15:1)*(1+(this.stats.moveSpeed||0)/100)
       p.x=clamp(p.x+(p.motion?dash(this,dt):p.vx*rdt+p.knock*dt),36,this.zone.length-52)
     }
     p.knock*=Math.exp(-10*dt)
@@ -773,6 +809,7 @@ export class Adventure {
     if(this.s.motionCD>0){this.s.motionCD=Math.max(0,this.s.motionCD-dt);this.emit('save')}
     stepRegeneration(this,dt)
     for(let i=0;i<2;i++)this.s.boosts[i]=Math.max(0,this.s.boosts[i]-dt)
+    tickAirportBuffs(this.s,dt) // v43.11: T3 drink/lounge buff timers
     if(input.left||input.right||input.up||input.down||input.attack||input.jump||input.mobility)this.cancelHome()
     this.move(dt,input)
     // v37.9: short position history — Kuji Double's clone mirrors the player

@@ -44,10 +44,10 @@ test('inventory search escapes user text, shows a useful empty state and resets 
   assert.doesNotMatch(html,/<script>/);assert.match(html,/&lt;script&gt;/);assert.match(html,/No matching equipment/)
   gearInput(g,v,'clearFilters');assert.equal(v.query,'');assert.ok(filteredGear(g.s,v).length>0)
 })
-test('equipment navigation keeps shared weapon, all seven slots and replacement controls; sale still requires confirmation',()=>{
+test('equipment navigation keeps shared weapon, all eight slots and replacement controls; sale still requires confirmation',()=>{ // v43.11: the Bag slot joins the loadout
   const {g,s,v,add}=setup(),o=add(0,20,2)
   gearInput(g,v,'pick',String(o.id));gearInput(g,v,'equip');assert.ok(s.profiles.every(p=>p.kit[0]===o.id))
-  const html=gearPanel(g,v);assert.match(html,/4 \/ 7 slots equipped/);assert.match(html,/Weapon \(all PenPens\)/);assert.match(html,/Find replacement/);assert.match(html,/data-do="gear:slot:4"/)
+  const html=gearPanel(g,v);assert.match(html,/4 \/ 8 slots equipped/);assert.match(html,/Weapon \(all PenPens\)/);assert.match(html,/Find replacement/);assert.match(html,/data-do="gear:slot:4"/)
   gearInput(g,v,'equip');assert.ok(s.profiles.every(p=>!p.kit[0]))
   gearInput(g,v,'sell');assert.ok(findGear(s,o.id));gearInput(g,v,'confirm');gearInput(g,v,'sell');assert.equal(findGear(s,o.id),undefined);assert.equal(v.view,'list')
 })

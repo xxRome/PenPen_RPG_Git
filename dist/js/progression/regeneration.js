@@ -1,6 +1,7 @@
 import {buffValue} from './progression.js'
 import {techniques} from './techniques.js'
 import {compact} from '../core/numbers.js'
+import {airportRegenPerSecond} from '../world/t3.js'
 
 export const REGEN_INTERVAL=3
 export const baseManaRate=maxMP=>2+.018*maxMP
@@ -15,6 +16,8 @@ const EPS=1e-9
 export function stepRegeneration(g,dt){
   if(!Number.isFinite(dt)||dt<=0)return
   const s=g.s,r=g.regeneration,rates=passiveRegenRates(g.stats)
+  // v43.11: T3 Iced Matcha / Well Rested grant flat HP per second.
+  rates.hp+=airportRegenPerSecond(s)
   const buffs={regen:0,mana:0}
   for(let i=0;i<2;i++){
     const stat=techniques[s.id][i+3].stat

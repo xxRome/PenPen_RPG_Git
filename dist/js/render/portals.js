@@ -341,14 +341,16 @@ function grabStand(c,a,g,e){
   else sprite(c,a.lock,0,-63,48)
   c.restore()
 }
-// Changi Airport T3 facade (v43.00): a wide terminal-front gate,
-// LOCKED in this version — lock() always answers for it. Before the
-// Changi boss falls the board names the boss gate; after the first
-// clear the board turns gold and reads as a cleared-but-future gate.
+// Changi Airport T3 facade (v43.00; opened in v43.11): a wide
+// terminal-front gate. Before the Changi boss falls, lock() answers
+// with the boss gate and the lock sprite shows; once Changi Airport
+// EWL is first-cleared the gate OPENS into T3 — gold board, portal
+// glow and the jumping marker, no lock sprite (the v43.00 cleared
+// state read "Future expansion"; the map exists now).
 function t3Facade(c,a,g,e){
   const {s}=g
   const reason=lock(s,e.step)
-  const cleared=firstClear(stop(s,s.stage))
+  const open=!reason
   c.save();c.translate(e.x,e.y)
   const img=a['portal-t3']
   if(img&&img.width)c.drawImage(img,-280,-147,560,147)
@@ -358,11 +360,42 @@ function t3Facade(c,a,g,e){
     for(let i=0;i<6;i++)tile(c,-250+i*88,-150,72,140,'#bcd9e8',3)
     text(c,'TERMINAL 3',-176,30,'#fff')
   }
-  tile(c,-190,-233,380,86,'#133e3d',8,cleared?'#f6d78d':'#f7fbf4')
-  text(c,cleared?'Future expansion':reason,-210,18,cleared?'#f6d78d':'#fff4c9',0,330)
+  if(open)portalGlow(c,g)
+  tile(c,-190,-233,380,86,'#133e3d',8,open?'#f6d78d':'#f7fbf4')
+  text(c,open?'International departures':reason,-210,18,open?'#f6d78d':'#fff4c9',0,330)
   text(c,'Changi Airport T3',-169,24,'white',0,330)
-  sprite(c,a.lock,0,-63,48)
+  if(open)sprite(c,a.jump,56,-58+Math.sin(g.time*4)*5,44,Math.PI/2)
+  else sprite(c,a.lock,0,-63,48)
   c.restore()
+}
+// Changi Airport T3 interior props + PenPens (v43.11, pack §2/§3):
+// drawn in prototype order — signs, then Gate A1, then Koo Jii's
+// station in front of the gate's left edge, then the four shop
+// PenPens on the tier with pill name tags. All art is the pack's
+// audited cutouts (art-cache loads them via zone.artAssets).
+function t3Interior(view,g){
+  const {c,art:a,x,w}=view,z=g.zone,props=z.t3Props
+  if(!props)return
+  const pic=(img,cx,y,h)=>{if(!img||!img.width)return;const wd=h*img.width/img.height;if(cx+wd/2<x-60||cx-wd/2>x+w+60)return;c.drawImage(img,cx-wd/2,y-h,wd,h)}
+  // Pack §3 sizes: signs ~165 tall, the Gate A1 facade ~250 tall,
+  // Koo Jii's station ~280 wide (168 tall at its aspect).
+  for(const s of props.signs)pic(a[s.art],s.x,0,165)
+  pic(a[props.gate.art],props.gate.x,0,250)
+  pic(a[props.station.art],props.station.x,0,168)
+  for(const node of z.nodes){
+    if(!node.art)continue
+    const img=a[node.art]
+    if(!img||!img.width||node.x<x-160||node.x>x+w+160)continue
+    const h=92,wd=h*img.width/img.height
+    c.drawImage(img,node.x-wd/2,node.y-h,wd,h)
+    // Pill name tag above the PenPen (prototype treatment).
+    c.save();c.translate(node.x,node.y)
+    c.font='900 15px Nunito, sans-serif'
+    const tw=c.measureText(node.label).width+22
+    tile(c,-tw/2,-h-30,tw,24,'#10222bd9',12,'#ffffff2e')
+    text(c,node.label,-h-13,15,'#eaf6ff')
+    c.restore()
+  }
 }
 // Future-expansion stub (v43.00): a two-post interchange sign for the
 // NSL / Tuas gates — board carries the stub's name and its lock line.
@@ -393,6 +426,10 @@ export function portals(view,g){
     // entrance() folds the ↑ L# tier into its merged board's line 2.
     entrance(c,a,g,e)
   }
+  // v43.11: a Type C interior draws its own props/PenPens and has no
+  // street nodes — the generic node loop below must not dress the T3
+  // PenPens as street shopfronts.
+  if(g.zone.interior){t3Interior(view,g);return}
   // v42.26 (xxRome): the NE terminus sign stands at the LEFT end of
   // HarbourFront NE (zone.terminusX, set in network.js) instead of the
   // right-end gate, and a directional board beside it points riders to

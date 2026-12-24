@@ -25,7 +25,7 @@ test('v43.00: 25 EWL records, IDs 77-101, chain order, end level 246',()=>{
   assert.deepEqual(ewlAreas.map(r=>r.id),Array.from({length:25},(_,i)=>77+i))
   assert.equal(ewlEndLevel,246)
   assert.equal(fullCampaignEndLevel,246)
-  assert.equal(activeMapIds.length,97)
+  assert.equal(activeMapIds.length,98) // v43.11: + Changi Airport T3 (102)
   assert.equal(ewlHub,77);assert.equal(ewlChangi,78)
   assert.deepEqual(ewlMain,Array.from({length:23},(_,i)=>79+i))
   assert.equal(stages[77].code,'CG1');assert.equal(stages[78].code,'CG2')
@@ -149,8 +149,11 @@ test('v43.00: lock rules — main chain gates like the other campaign chains',()
 test('v43.00: T3 and stub gates always answer with their lock lines',()=>{
   assert.equal(lock(saveAt(78,200),2),'Defeat '+stages[78].boss)
   const cleared=saveAt(78,200,{bossCleared:true})
-  assert.match(lock(cleared,2),/future expansion/)
-  assert.equal(neighbor(78,2),-1) // no T3 stage exists in v43.00
+  // v43.11 supersedes the two T3 pins below: the facade now opens on
+  // the Changi first-clear and stage 102 exists (see v43.11-t3.test.js
+  // for the full lock/ride pins). The stub pins are unchanged.
+  assert.equal(lock(cleared,2),'')
+  assert.equal(neighbor(78,2),102) // v43.11: Changi Airport T3
   assert.match(lock(saveAt(91,224),3),/future expansion/)
   assert.match(lock(saveAt(92,226),3),/future expansion/)
   assert.match(lock(saveAt(101,244),2),/future expansion/)

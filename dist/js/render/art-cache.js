@@ -15,7 +15,9 @@ export function mapAssets(id){
   if(!z)throw new RangeError('Unknown map '+id)
   // Blank-background maps (the v40.00 DTL forks) have no panorama file at
   // all — streets.js paints the grey blank instead of loading one.
-  return [...(z.blankBackground?[]:[[z.bg,artPath.panorama(z.bg)]]),...enemyAssets(z)]
+  // v43.11: a zone may declare extra prop art (T3's signs, station,
+  // gate and PenPens) as [key, url] pairs in z.artAssets.
+  return [...(z.blankBackground?[]:[[z.bg,artPath.panorama(z.bg)]]),...(z.artAssets??[]),...enemyAssets(z)]
 }
 export function sharedAssets(){
   return [

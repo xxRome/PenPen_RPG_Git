@@ -4,25 +4,35 @@ import {compact} from '../core/numbers.js'
 // working, but the literals exist only in that file.
 import {QUALITY_BUDGETS as budgets,POTENTIAL_TIERS as potentialTiers,POTENTIAL_VALUES as potentials,
   POTENTIAL_ADVANCES as advances,STAR_TIERS as starTiers,SCROLL_STRENGTHS,SCROLL_POINTS,STAR_CAP,
-  POTENTIAL_TIER_GATES,ENHANCE_MIN_GAIN,weaponBaseAttack} from './gear-numbers.js'
-export {budgets,potentialTiers,potentials,advances,starTiers}
+  POTENTIAL_TIER_GATES,ENHANCE_MIN_GAIN,weaponBaseAttack,BAGS,bagByLevel,BAG_POTENTIAL_VALUES} from './gear-numbers.js'
+export {budgets,potentialTiers,potentials,advances,starTiers,BAGS,BAG_POTENTIAL_VALUES}
 
-export const slots=['Weapon','Top','Bottom','Hat','Gloves','Shoes','Belt']
+// v43.11: 'Bag' is the eighth slot — the airport-exclusive mobility +
+// farming equip type (T3 pack §5). It is appended, never inserted, so
+// every existing slot index, kit position and save key is unchanged.
+export const slots=['Weapon','Top','Bottom','Hat','Gloves','Shoes','Belt','Bag']
+export const BAG_SLOT=7
 export const qualities=['Common','Uncommon','Rare','Epic','Legendary','Mythic']
 export const labels={attack:'Attack',hp:'Max HP',mp:'Max MP',defense:'Defense',evasion:'Evasion',
-  crit:'Critical rate',critDamage:'Critical damage',speed:'Attack speed',cdr:'Cooldown reduction',hpRegen:'HP regen',mpRegen:'MP regen'}
+  crit:'Critical rate',critDamage:'Critical damage',speed:'Attack speed',cdr:'Cooldown reduction',hpRegen:'HP regen',mpRegen:'MP regen',
+  // v43.11: Bag stat keys (base stats and Bag Potential lines).
+  moveSpeed:'Movement speed',jump:'Jump',dropRate:'Item drop rate',tunaGain:'Tuna obtained',xpGain:'EXP obtained',
+  hpFlat:'Max HP',attackFlat:'Attack',hpRegenFlat:'HP regen',allStats:'All stats'}
 export const core=['hp','mp','defense','attack','evasion']
 export const secondary=['crit','critDamage','speed','cdr','hpRegen','mpRegen']
-export const unit=k=>core.includes(k)||k==='speed'||k==='cdr'?'%':k.endsWith('Regen')?'% max / 5s':' pp'
+const PERCENT_KEYS=['moveSpeed','jump','dropRate','tunaGain','xpGain']
+export const unit=k=>PERCENT_KEYS.includes(k)?'%':k==='hpRegenFlat'?'/s':['hpFlat','attackFlat','allStats'].includes(k)?'':core.includes(k)||k==='speed'||k==='cdr'?'%':k.endsWith('Regen')?'% max / 5s':' pp'
 export const levels=[1,10,20,30,40,50,60,80,100,120,140,150,160,180,200]
 export const bracket=level=>level<200?levels.filter(l=>l<=level).at(-1):20*Math.floor(level/20)
 const sets=['Kampong','Orchard','Waterway','Skyline','Riverside','Festival','Sunrise','Harbour','Marina','Midnight','Dawn','Celestial']
 export const attackKey=()=> 'attack'
 export function itemName(o){
+  // v43.11: bags carry their pack names, not set names.
+  if(o.slot===BAG_SLOT)return bagByLevel(o.level)?.name??'Bag'
   const i=levels.indexOf(o.level)
   return (sets[i]||'Eternal')+' '+(o.slot===0?'Weapon':['','Jacket','Shorts','Cap','Gloves','Shoes','Belt'][o.slot])
 }
-export const artKey=o=>o.slot?slots[o.slot].toLowerCase():'w8'
+export const artKey=o=>o.slot===BAG_SLOT?(bagByLevel(o.level)?.icon??'bag'):o.slot?slots[o.slot].toLowerCase():'w8'
 export const maxPoints=o=>Math.min(SCROLL_POINTS.cap,SCROLL_POINTS.base+Math.floor(o.level/SCROLL_POINTS.perLevels))
 export const maxStars=o=>STAR_CAP.base+Math.floor(o.level*STAR_CAP.per/STAR_CAP.levels)
 export const available=o=>Math.max(0,maxPoints(o)-o.spent-o.failed)
@@ -36,7 +46,7 @@ export function referenceIncome(level){
   return x+(y-x)*(level-a)/(b-a)
 }
 const tunaFor=(o,seconds)=>Math.max(1,Math.round(referenceIncome(o.level)*seconds/60))
-export const price=o=>Math.max(1,Math.round(referenceIncome(o.level)*(o.slot?12:21)/60*budgets[o.quality]))
+export const price=o=>o.slot===BAG_SLOT?(bagByLevel(o.level)?.price??1):Math.max(1,Math.round(referenceIncome(o.level)*(o.slot?12:21)/60*budgets[o.quality]))
 export const sellPrice=o=>Math.floor(price(o)*.35)
 export function template(slot,owner,level,quality=0){
   // Keep the historical argument position for callers and old saves.
@@ -51,6 +61,14 @@ export const eligible=(s,o)=>!!o&&s.level>=o.level
 export const references=(s,o)=>s.profiles.flatMap((p,i)=>p.kit[o.slot]===o.id?[i]:[])
 export const findGear=(s,id)=>s.gear.find(o=>o.id===id)
 export function baseStats(o){
+  // v43.11: a bag's base stats are the pack §5 table verbatim for its
+  // level — no quality budget or growth scale (bags are fixed shop
+  // items, bought at Common quality; scrolls/stars still enhance
+  // against these bases through the normal components below).
+  if(o.slot===BAG_SLOT){
+    const b=bagByLevel(o.level)
+    if(b)return {attack:b.attack,hp:b.hp,moveSpeed:b.moveSpeed,jump:b.jump,dropRate:b.dropRate,tunaGain:b.tunaGain}
+  }
   const l=o.level,scale=budgets[o.quality]*(1+.055*(l-1)+.0009*(l-1)**2)
   const base=[{[attackKey(o.owner)]:5},{defense:3,hp:8},{defense:2,hp:5,mp:4},{defense:2,hp:4,mp:6},{defense:2,evasion:1},{defense:1,evasion:3},{defense:2,hp:6,mp:5}][o.slot]
   // Clean-numbers rescale (v41.00 spec §2): the WEAPON's base Attack is
@@ -79,10 +97,15 @@ export const enhanceAttackBonus=enhanceBonus
 export const scrollBonus=o=>Object.fromEntries(Object.entries(baseStats(o)).map(([k,v])=>[k,enhanceBonus(v,scrollBasis(o,k))]))
 export const starBonus=(o,n=o.stars)=>Object.fromEntries(Object.entries(baseStats(o)).map(([k,v])=>[k,enhanceBonus(v,starPercent(n)*100)]))
 function add(to,key,value){to[key]=(to[key]||0)+value}
+// v43.11: the Potential value of one line on one item — bags read
+// their own value table (gear-numbers.js BAG_POTENTIAL_VALUES) before
+// falling back to the shared table (a bag's 'crit'/'attack' lines use
+// the bag values; shared-table keys a bag somehow holds stay readable).
+export const potentialValueOf=(o,k)=>o.slot===BAG_SLOT?(BAG_POTENTIAL_VALUES[k]?.[o.potential]??potentials[k]?.[o.potential]??0):(potentials[k]?.[o.potential]??0)
 export function itemStats(o){
   const flat=baseStats(o),lines={}
   for(const source of [scrollBonus(o),starBonus(o)])for(const [k,v] of Object.entries(source))add(flat,k,v)
-  for(const k of o.lines)add(lines,k,potentials[k][o.potential])
+  for(const k of o.lines)add(lines,k,potentialValueOf(o,k))
   return {flat,lines}
 }
 // Flat bonuses and potential percentages have different units. Keep both
@@ -161,6 +184,14 @@ export const maxPotential=o=>POTENTIAL_TIER_GATES.find(([min])=>o.level>=min)?.[
 export const potentialCost=(o,action)=>action==='reveal'?1:action==='tier'?[2,3,5][o.potential]:[1,2,3,5][o.potential]
 export function pool(o,t=o.potential){
   if(!potentialTiers[t])return []
+  // v43.11: the Bag pool (pack §5) — signature lines heavy, standard
+  // lines light, the Attack % line rare. Damage % / Boss Damage %
+  // have no weight and no bag values: they can never roll on a bag.
+  if(o.slot===BAG_SLOT){
+    const weight={dropRate:30,tunaGain:30,xpGain:20,moveSpeed:20,jump:20,hpFlat:25,
+      attackFlat:10,crit:10,hpRegenFlat:8,allStats:8,attack:3}
+    return Object.keys(weight).flatMap(k=>Array(BAG_POTENTIAL_VALUES[k]?.[t]?weight[k]:0).fill(k))
+  }
   const weights=[
     {[attackKey(o.owner)]:5,critDamage:2,speed:2},
     {hp:4,mp:2,defense:3,hpRegen:2,mpRegen:2},
@@ -175,18 +206,34 @@ export function pool(o,t=o.potential){
 }
 function roll(o,rng){
   const options=pool(o)
-  return Array.from({length:3},()=>options[Math.floor(rng()*options.length)])
+  const lines=Array.from({length:3},()=>options[Math.floor(rng()*options.length)])
+  // v43.11 (pack §5): the bag Attack % line is capped at ONE per roll —
+  // extra copies are re-drawn from the non-Attack pool.
+  if(o.slot===BAG_SLOT){
+    const rest=options.filter(k=>k!=='attack')
+    let seen=false
+    for(let i=0;i<lines.length;i++){
+      if(lines[i]!=='attack')continue
+      if(seen)lines[i]=rest[Math.floor(rng()*rest.length)]
+      seen=true
+    }
+  }
+  return lines
 }
 export function shop(s){
   const l=bracket(s.level)
-  return [...new Set([l,1])].flatMap(level=>slots.map((_,slot)=>template(slot,null,level)))
+  // v43.11: bags never appear in the town gear shops — they are sold
+  // only at Travel PenPen in Changi Airport T3 (bagShop below).
+  return [...new Set([l,1])].flatMap(level=>slots.map((_,slot)=>template(slot,null,level))).filter(t=>t.slot!==BAG_SLOT)
 }
-export const sellsGear=(vendor,t)=>!!t&&(vendor==='weapon'?t.slot===0:vendor==='clothing'&&t.slot>0)
+// v43.11: the Travel PenPen stock — exactly the four pack bags.
+export const bagShop=()=>BAGS.map(b=>template(BAG_SLOT,null,b.level,0))
+export const sellsGear=(vendor,t)=>!!t&&(vendor==='bags'?t.slot===BAG_SLOT:vendor==='weapon'?t.slot===0:vendor==='clothing'&&(t.slot>0&&t.slot!==BAG_SLOT))
 // One paid action per transaction. Return null for a rejected action.
 export function operate(s,action,id,args=[],rng=Math.random,vendor=null){
   const kit=s.profiles[s.id].kit
   if(action==='buy'){
-    const t=shop(s)[id]
+    const t=(vendor==='bags'?bagShop():shop(s))[id]
     if(!Number.isInteger(id)||!sellsGear(vendor,t)||s.tuna<price(t))return null
     s.tuna-=price(t)
     const item=createGear(s,t)

@@ -11,6 +11,7 @@ import {compact} from './numbers.js'
 import {gearPanel,gearStore,gearInput,gearState,inventoryPanel} from '../ui/gear-panel.js'
 import {title,mobility} from '../progression/classes.js'
 import {home,route,circle,dtlWest,dtlEast,stop,homeDiscovered,displayName} from '../world/network.js'
+import {T3_DRINKS,T3_LOUNGE,T3_DESTINATIONS} from '../world/t3.js'
 import {routePanel} from '../ui/guide.js'
 import {positionHint} from '../render/portals.js'
 import {nearestStorefront,storefrontPhrase,positionShopHint} from '../ui/storefront-hint.js'
@@ -30,7 +31,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v43.10' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v43.11' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -553,6 +554,23 @@ function openMenu(kind,{autosave=true,notice=''}={}){
     show('Choose a PenPen','<div class="roster">'+roster+'</div>'+
       '<div class="menu">'+confirm+'</div>'+
       '<div id="detail">'+skillArt(chosen,0)+'<div><span class="basic">'+h.basic+'</span><b>'+first.name+' · Lv. 10</b>'+first.note+'</div></div>'+pathPanel(s,chosen))
+  }else if(kind==='t3-tickets'){
+    // v43.11 (pack §4): Koo Jii's flight menu — every destination is
+    // LOCKED; the international maps and their unlock conditions are
+    // xxRome's open questions (pack §7), so nothing here can be bought.
+    const rows=T3_DESTINATIONS.map(d=>'<div class="row supplyRow"><div><h3>'+d.city+' · '+d.code+'</h3><small>'+d.country+'</small></div><span class="lockChip">🔒 LOCKED</span></div>').join('')
+    show('Flight Tickets — Koo Jii','<p class="fine">International departures from Gate A1 are not open yet. Koo Jii will sell tickets here once the routes launch.</p>'+rows+closing)
+  }else if(kind==='t3-kopi'){
+    // v43.11 (pack §4): Kopi PenPen sells exactly two drinks.
+    const rows=T3_DRINKS.map(d=>{const active=s.airportBuffs[d.key]>0
+      return '<div class="row supplyRow"><div><h3>'+d.name+(active?' · <small>'+Math.ceil(s.airportBuffs[d.key])+'s left</small>':'')+'</h3><small>'+d.note+'</small></div>'+
+      '<button class="buy" data-do="t3drink:'+d.key+'" '+(s.tuna<d.price?'disabled':'')+' aria-label="Buy '+d.name+'">'+'<img class="tunaIcon" src="'+artPath.equipment('tuna')+'" alt="Tuna">'+compact(d.price)+'</button></div>'}).join('')
+    show('Kopi PenPen · Drinks','<div class="summary"><b>'+compact(s.tuna)+' Tuna</b></div>'+rows+closing)
+  }else if(kind==='t3-lounge'){
+    // v43.11 (pack §4): Lounge PenPen's paid rest.
+    const active=s.airportBuffs.well>0
+    show('Lounge PenPen · Airport Lounge','<p>Rest in the lounge: full HP and MP restored, plus the Well Rested buff — +'+T3_LOUNGE.attack+'% attack and +'+T3_LOUNGE.regen+' HP/s for '+(T3_LOUNGE.seconds/60)+' minutes.'+(active?' <b>Well Rested active: '+Math.ceil(s.airportBuffs.well)+'s left.</b>':'')+'</p>'+
+      '<div class="menu"><button data-do="t3rest" class="primary" '+(s.tuna<T3_LOUNGE.fee?'disabled':'')+'>Rest · '+compact(T3_LOUNGE.fee)+' Tuna</button>'+action('resume','Leave')+'</div>')
   }else if(kind==='bag'||kind==='market'){
     const market=kind==='market'
     const stock=market&&gearStore(g,workshop.message)
@@ -755,8 +773,10 @@ sheet.onclick=e=>{
   else if(act==='defaults'){map={...defaults};quick=readQuick(null,heroes);saveKeys()}
   else if(act==='resetAP'){allocatedAP(g.s).forEach((n,i)=>g.allocate(i,-n));openMenu('stats')}
   else if(act==='resetSP'){profile(g.s).learned={};openMenu('skills')}
+  else if(act==='t3rest'){if(g.t3Rest()){ui();openMenu('t3-lounge')}return}
   else if(act.includes(':')){
     const [kind,i,n]=act.split(':')
+    if(kind==='t3drink'){if(g.t3Drink(i)){ui();openMenu('t3-kopi')}return}
     if(kind==='contract'){g.startContract(+i,n);openMenu('board');return}
     if(kind==='preview'){previewSkill(...act.split(':').slice(1).map(Number));return}
     if(kind==='gear'){

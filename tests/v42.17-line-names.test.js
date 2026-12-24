@@ -16,6 +16,9 @@ test('v42.17 every playable map displays exactly one line suffix from its own ch
   for(const id of [ewlHub,ewlChangi,...ewlMain])assert.equal(lineSuffix(stages[id]),'EWL','ewl id '+id)
   stages.forEach((z,id)=>{
     if(!z)return
+    // v43.11: interior maps (Changi Airport T3) carry NO line suffix —
+    // "Changi Airport T3" is the full display name (lineSuffix()).
+    if(z.interior){assert.equal(displayName(z),z.name);return}
     const shown=displayName(z)
     assert.match(shown,/( NEL| CCL| DTL| EWL)$/,'id '+id+' ('+z.name+') lacks a line suffix')
     assert.doesNotMatch(shown,/(NEL|CCL|DTL|EWL) (NEL|CCL|DTL|EWL)$/,'id '+id+' has a double suffix')

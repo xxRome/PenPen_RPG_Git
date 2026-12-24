@@ -17,8 +17,9 @@
 // while the player stands at a store casting or attacking; the interact
 // key itself still goes through the unchanged at()/interact() path.
 export const STOREFRONT_RANGE=95
-const SHOP_PHRASES={hp:'to Eat',mp:'to Drink',weapon:'to Buy Gear',clothing:'to Buy Clothes'}
-const SERVICE_PHRASES={gear:'to Enhance Gear',training:'to Train',board:'to View Quests'}
+// v43.11: the T3 PenPen phrases (pack §3) join the same tables.
+const SHOP_PHRASES={hp:'to Eat',mp:'to Drink',weapon:'to Buy Gear',clothing:'to Buy Clothes',dfs:'to Shop Duty-Free',bags:'to Buy Bags'}
+const SERVICE_PHRASES={gear:'to Enhance Gear',training:'to Train',board:'to View Quests','t3-kopi':'to Buy Drinks','t3-lounge':'to Rest in the Lounge','t3-tickets':'to Book Flights'}
 // The phrase after the interact key for a storefront node, or null when
 // the node is not a storefront (transfer/locked-station nodes, exits and
 // plain scenery get no popup). Rest nodes read "to Rest", except the
@@ -36,7 +37,9 @@ export function storefrontPhrase(node){
 // anchor just above its roof: the classic shop box fits its art inside
 // 296x196 (portals.js shopfront), and Bayfront's conservatory dome is
 // drawn at 300x234 (domefront).
-export function storefrontTop(node){return node?.dome?234:196}
+// v43.11: a node may pin its own hint height (hintTop) — the T3
+// PenPens are ~92 tall, not 196-tall shopfronts.
+export function storefrontTop(node){return node?.hintTop??(node?.dome?234:196)}
 // The single storefront whose popup should show for this player: the
 // NEAREST eligible node inside the centre window (one popup at a time —
 // nearest wins when windows overlap, e.g. the 300-unit-spaced town

@@ -6,7 +6,7 @@ import {items,recoveryLabel} from '../progression/supplies.js'
 import {display} from './controls.js'
 import {title} from '../progression/classes.js'
 import {slots,labels,qualities,artKey,itemName,baseStats,itemStats,statBreakdown,quickSellQuote,quickSellProtected,starBonus,price,sellPrice,shop,sellsGear,findGear,references,eligible,
-  strengths,grades,scrollKeys,scrollQuote,recoveryCost,available,maxPoints,maxStars,starQuote,starPercent,maxPotential,potentialCost,potentialTiers,potentials,unit,advances,pool} from '../progression/gear.js'
+  strengths,grades,scrollKeys,scrollQuote,recoveryCost,available,maxPoints,maxStars,starQuote,starPercent,maxPotential,potentialCost,potentialTiers,potentials,unit,advances,pool,potentialValueOf,bagShop} from '../progression/gear.js'
 
 export const gearState=()=>({tab:'item',bagTab:'equipment',selected:null,supply:null,filter:'all',sort:'recent',key:'',strength:0,grade:1,message:'',confirm:false,quickOpen:false,quickPreview:null,quickType:'all',quickRarity:'all',quickMin:'1',quickMax:'all',view:'list',rarityFilter:'all',ownership:'all',query:'',moreFilters:false,scrollPositions:new Map()})
 const img=(key,size=40)=>'<img src="'+artPath.equipment(key)+'" width="'+size+'" height="'+size+'" alt="">'
@@ -19,7 +19,9 @@ const escapeHTML=text=>String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt
 const select=(id,list,current)=>'<select aria-label="'+(fieldLabels[id]||id)+'" data-gear="'+id+'">'+Object.entries(list).map(([v,l])=>
   '<option value="'+v+'" '+(v==current?'selected':'')+'>'+l+'</option>').join('')+'</select>'
 const summary=(obj,percent=false)=>Object.entries(obj).filter(([,v])=>v).map(([k,v])=>labels[k]+' +'+compact(v)+(percent?unit(k):'')).join(' · ')||'None'
-const lineList=(o,list)=>list.map(k=>'<div>'+labels[k]+' <b>+'+potentials[k][o.potential]+unit(k)+'</b>'+(!pool(o).includes(k)?' <small>Legacy line</small>':'')+'</div>').join('')
+// v43.11: line values read through potentialValueOf so Bag lines show
+// their own table's numbers (bags have keys the shared table lacks).
+const lineList=(o,list)=>list.map(k=>'<div>'+labels[k]+' <b>+'+potentialValueOf(o,k)+unit(k)+'</b>'+(!pool(o).includes(k)?' <small>Legacy line</small>':'')+'</div>').join('')
 const tierLabel=t=>t<0?'Unrevealed':'<b class="potentialTier pt'+t+'">'+potentialTiers[t]+'</b>'
 const category=o=>o.slot?slots[o.slot]:'Shared weapon'
 const rarity=o=>'<b class="quality q'+o.quality+'">'+qualities[o.quality]+'</b>'
@@ -174,9 +176,12 @@ export function inventoryPanel(g,map,v){
 }
 export function gearStore(g,receipt=''){
   const {s,vendor}=g
-  if(!['weapon','clothing'].includes(vendor))return ''
-  const description=vendor==='weapon'?'Shared weapons · equip once for all PenPens':'Shared clothing & accessories · equip once for all PenPens'
-  const rows=shop(s).map((t,i)=>!sellsGear(vendor,t)?'':'<div class="stockGear">'+img(artKey(t))+
+  if(!['weapon','clothing','bags'].includes(vendor))return ''
+  // v43.11: Travel PenPen's Bags shop — the four pack bags only, from
+  // bagShop(); the buy index matches operate()'s 'bags' stock.
+  const description=vendor==='bags'?'Airport-exclusive Bags · mobility & farming · equip once for all PenPens':vendor==='weapon'?'Shared weapons · equip once for all PenPens':'Shared clothing & accessories · equip once for all PenPens'
+  const stock=vendor==='bags'?bagShop():shop(s)
+  const rows=stock.map((t,i)=>!sellsGear(vendor,t)?'':'<div class="stockGear">'+img(artKey(t))+
     '<div>Lv. '+compact(t.level)+' · '+itemName(t)+'<small>'+summary(baseStats(t))+'</small></div>'+
     button('buy:'+i,compact(price(t))+' Tuna',s.tuna<price(t))+'</div>').join('')
   return '<div class="gearUI"><h3>'+description+'</h3>'+(receipt?'<p class="receipt" role="status">'+receipt+'</p>':'')+rows+

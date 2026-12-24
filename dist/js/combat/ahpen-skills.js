@@ -1874,7 +1874,7 @@ export function ahpenController(g) {
     ctx.rotate(a.angle);
     // Each point along the wake represents older air: compression, expansion, rolling shear, evaporation.
     for (let side of [-1, 1]) for (let layer = 0; layer < 2 + Math.floor(j / 2); layer++) {
-      const n = 32,
+      const n = 20,
         points = [];
       for (let k = 0; k <= n; k++) {
         let u = k / n,
@@ -1891,6 +1891,7 @@ export function ahpenController(g) {
       points.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
       ctx.stroke();
     }
+    const blob = wakeBlob();
     for (let k = 0; k < 5 + j * 3; k++) {
       let u = (k + .5) / (5 + j * 3),
         phase = age * 8 + u * 15,
@@ -1898,14 +1899,39 @@ export function ahpenController(g) {
         y = Math.sin(phase) * w * Math.sin(Math.PI * u),
         r = Math.max(.7, w * (.10 + .20 * u)),
         alpha = build * Math.sin(Math.PI * u) * .22;
-      let g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(220,242,255,${alpha})`);
-      g.addColorStop(1, 'rgba(220,242,255,0)');
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = g;
-      ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+      if (blob) {
+        // Pre-baked radial blob (alpha 1 -> 0) with the envelope applied
+        // via globalAlpha — replaces a fresh radial gradient + fillRect
+        // per mote per frame (same colour/profile, shockBlob pattern).
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(blob, x - r, y - r, 2 * r, 2 * r);
+      } else {
+        let g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, `rgba(220,242,255,${alpha})`);
+        g.addColorStop(1, 'rgba(220,242,255,0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = g;
+        ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+      }
     }
     ctx.restore();
+  }
+  // Lazily baked soft radial blob for basicWake motes (64x64, baked once).
+  let WAKE_BLOB = null,
+    WAKE_BLOB_TRIED = false;
+  function wakeBlob() {
+    if (WAKE_BLOB || WAKE_BLOB_TRIED) return WAKE_BLOB;
+    WAKE_BLOB_TRIED = true;
+    if (typeof document === 'undefined') return null;
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d'),
+      gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(220,242,255,1)');
+    gr.addColorStop(1, 'rgba(220,242,255,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 64);
+    return WAKE_BLOB = c;
   }
   // Basic attack: tier and combo scaled world-space confetti.
   function cascadeScale(a) {
@@ -2010,7 +2036,71 @@ export function ahpenController(g) {
     }
     confetti = confetti.filter(q => q.age < q.life);
   }
+  // Pre-baked confetti sprites (benchmarked top Z cost: ~200 alive
+  // confetti x 1 linear gradient + ~9 path strokes each per frame).
+  // Petal/shard are baked once at r = CONFETTI_BAKE_R with the original
+  // gradients/paths; stroke widths are pre-scaled by bakeR/avgR so the
+  // on-screen widths match. Per frame each confetti is one drawImage
+  // under the same rotate/fold/alpha envelope. Headless -> null, and
+  // drawConfetti falls back to the original procedural drawing.
+  const CONFETTI_BAKE_R = 24;
+  let CONFETTI_SPR = null,
+    CONFETTI_TRIED = false;
+  function confettiSprites() {
+    if (CONFETTI_SPR || CONFETTI_TRIED) return CONFETTI_SPR;
+    CONFETTI_TRIED = true;
+    if (typeof document === 'undefined') return null;
+    const S = CONFETTI_BAKE_R,
+      lw = S / 3.5; // bake-to-screen stroke-width compensation
+    const bake = (w, h, ax, ay, draw) => {
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(w);
+      c.height = Math.ceil(h);
+      const g = c.getContext('2d');
+      g.translate(ax, ay);
+      draw(g);
+      return {c, ax, ay, w: c.width, h: c.height};
+    };
+    const petal = bake(2.4 * S, 3.3 * S, 1.2 * S, 1.65 * S, g => {
+      const r = S;
+      path(g, grad(g, -r, -r, r, r, [[0, '#fff7bd'], [.25, '#f8d66b'], [.6, '#dba23b'], [1, '#936022']]), c => {
+        c.moveTo(0, r * 1.5);
+        c.bezierCurveTo(-r * 1.2, r * .1, -r * .8, -r * 1.4, r * .25, -r * 1.65);
+        c.bezierCurveTo(r * 1.1, -r * .6, r * .8, r * .7, 0, r * 1.5);
+        c.closePath();
+      });
+      path(g, null, c => {
+        c.moveTo(0, r * 1.3);
+        c.quadraticCurveTo(-r * .22, 0, r * .25, -r * 1.4);
+      }, '#fff0a6aa', .45 * lw);
+      for (let j = 0; j < 3; j++) {
+        path(g, null, c => {
+          c.moveTo(0, r * (.8 - j * .55));
+          c.lineTo(-r * .5, r * (.2 - j * .55));
+          c.moveTo(0, r * (.8 - j * .55));
+          c.lineTo(r * .5, r * (.3 - j * .55));
+        }, '#ad77284d', .35 * lw);
+      }
+    });
+    const shard = bake(2.8 * S, 1.6 * S, 1.4 * S, .8 * S, g => {
+      const r = S;
+      path(g, grad(g, -r, -r, r, r, [[0, '#a36a20'], [.28, '#fff4b3'], [.48, '#f2bd45'], [.7, '#9f671c'], [1, '#ffe8a0']]), c => {
+        c.moveTo(-r * 1.4, -r * .3);
+        c.lineTo(r * .2, -r * .8);
+        c.lineTo(r * 1.2, r * .1);
+        c.lineTo(-r * .2, r * .7);
+        c.closePath();
+      });
+      path(g, null, c => {
+        c.moveTo(-r * 1.4, -r * .3);
+        c.lineTo(r * .2, -r * .8);
+        c.lineTo(r * 1.2, r * .1);
+      }, '#fff8d4', .55 * lw);
+    });
+    return CONFETTI_SPR = {petal, shard};
+  }
   function drawConfetti() {
+    const spr = confettiSprites();
     for (const q of confetti) {
       const u = q.age / q.life,
         r = q.r,
@@ -2020,6 +2110,13 @@ export function ahpenController(g) {
       ctx.rotate(q.spin);
       ctx.scale(fold, 1);
       ctx.globalAlpha = Math.min(1, q.age / .025) * (1 - u) ** .7;
+      if (spr) {
+        const sp = q.petal ? spr.petal : spr.shard,
+          k = r / CONFETTI_BAKE_R;
+        ctx.drawImage(sp.c, -sp.ax * k, -sp.ay * k, sp.w * k, sp.h * k);
+        ctx.restore();
+        continue;
+      }
       if (q.petal) {
         const g = grad(ctx, -r, -r, r, r, [[0, '#fff7bd'], [.25, '#f8d66b'], [.6, '#dba23b'], [1, '#936022']]);
         path(ctx, g, c => {
@@ -2083,8 +2180,8 @@ export function ahpenController(g) {
     for (let j = 0; j < Math.max(1, Math.ceil((3 + Math.floor(tier / 2)) * intensity)); j++) {
       const side = j % 2 ? 1 : -1;
       ctx.beginPath();
-      for (let k = 0; k <= 48; k++) {
-        const u = k / 48,
+      for (let k = 0; k <= 24; k++) {
+        const u = k / 24,
           x = size * .16 - (size * 1.15 + len) * u,
           y = side * (size * .32 + Math.sin(u * 17 - age * 14 + j * 2) * size * .09) * Math.sin(Math.PI * u) ** .35;
         k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
@@ -2578,7 +2675,8 @@ export function ahpenController(g) {
       return;
     }
     if (i === 1) {
-      for (let k = 0; k < 3; k++) arcBand(f.x + dir * q * 25 * s, f.y + (k - 1) * r * .4, r * .75, r * .34, dir === 1 ? 0 : Math.PI, 1.4, op * .7, false);
+      // X hits carry no shockwave arcs — the burst plate from
+      // impact() -> burstPlate() (a separate fx) is the whole hit read.
       return;
     }
     let heavy = i === 0 && j === 3;
@@ -4001,17 +4099,20 @@ export function ahpenController(g) {
         drawBowState();
         drawSummon();
         for (let f of fx) if (f.i === 6) drawUltiFront(f);
-        for (let a of shots.slice(-480)) drawShot(a);
+        for (let si = Math.max(0, shots.length - 480); si < shots.length; si++) drawShot(shots[si]);
+        // Particle loop: no per-particle save/restore — globalAlpha is
+        // set per particle and reset once after the loop (the sub-painters
+        // that need save/restore, drawBanana/streak, still do their own;
+        // streak's own alpha multiply composes identically).
         for (let q of particles) {
           let a = clamp(1 - q.age / q.life, 0, 1);
-          ctx.save();
           ctx.globalAlpha = a;
           if (q.kind === 3) { // v37.36: fx-mote glow sprite (preview mote envelope)
             const u = clamp(q.age / q.life, 0, 1), pop = Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.12)), .7), sz = q.sz * pop * (1 - u * .55) * 2.7, im = SPR['fx-mote'];
             if (sprReady(im)) ctx.drawImage(im, q.x - sz / 2, q.y - sz / 2, sz, sz);
           } else if (q.kind === 2) drawBanana(q.x, q.y, q.age * 8 + q.vx * .01, Math.max(12, q.sz * 4));else if (q.kind === 1) ell(ctx, q.x, q.y, q.sz * .5, q.sz * .5, q.color);else streak(q.x, q.y, q.x - q.vx * .027, q.y - q.vy * .027, q.sz * .52, a, q.color);
-          ctx.restore();
         }
+        ctx.globalAlpha = 1;
       }
       c.restore();
     }

@@ -145,6 +145,28 @@ function fence(c,left,right,z){
   box(c,left-2,-55,right-left+4,2,shine)
 }
 export function paintStreet(g,c,art,left,right,height){
+  // v43.11: Type C — Interior (T3 pack §2): no street furniture, no
+  // pavement, no 3D slabs. The single tier is a GHOST of the
+  // panorama's own floor — a 1:1 slice of the floor band drawn at 30%
+  // opacity over the background floor, so the tier reads as a raised
+  // floor strip, never as a solid platform. (zoneArt passes the
+  // panorama through scenery under the zone's bg key.)
+  if(g.zone.interior){
+    const bg=art[g.zone.bg]
+    for(const {x,y,w} of g.map.platforms){
+      if(x>right+40||x+w<left-40)continue
+      c.save()
+      c.globalAlpha=.3
+      if(bg&&bg.width){
+        const sx=x/g.zone.length*bg.width,sw=w/g.zone.length*bg.width
+        const sy=bg.height*.791,sh=26*bg.height/(g.zone.backgroundHeight||800)
+        c.drawImage(bg,sx,sy,sw,sh,x,y,w,26)
+      }else box(c,x,y,w,26,'#cfd8e3')
+      c.restore()
+      box(c,x,y,w,2,'#ffffff40')
+    }
+    return
+  }
   const {theme}=g.zone
   const z=theme==='street'?0:theme==='walkway'?1:['river','water','harbour','riverside'].includes(theme)?2:3
   const prop=(pic,x,y,w)=>{
@@ -317,7 +339,11 @@ export function campaignPanoramaFrame(view,length,floor,shakeX=0,shakeY=0,height
 export function streetPanorama(view,g,floor,shakeX=0,shakeY=0){
   const {c,w,h,art,y}=view,img=art[g.zone.bg]
   if(g.zone.campaign||g.zone.backgroundHeight){
-    const f=campaignPanoramaFrame(view,g.zone.length,floor,shakeX,shakeY,g.zone.backgroundHeight??CAMPAIGN_BACKGROUND_HEIGHT)
+    // v43.11: Type C interiors (bgGroundDrop) hang the panorama BELOW
+    // the street line: the ground level is the middle of the painted
+    // floor band, so the background's bottom edge sits bgGroundDrop
+    // under y=0 and its floor top line lands on the tier elevation.
+    const f=campaignPanoramaFrame(view,g.zone.length,floor+(g.zone.bgGroundDrop||0),shakeX,shakeY,g.zone.backgroundHeight??CAMPAIGN_BACKGROUND_HEIGHT)
     // Opaque fallback for unusually tall viewports and shake at map edges.
     box(c,0,0,w,h,g.zone.blankBackground?'#808080':'#5babe0')
     // Blank-background maps (v40.00 DTL forks) load no panorama at all —

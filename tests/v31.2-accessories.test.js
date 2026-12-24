@@ -12,7 +12,10 @@ const fresh=()=>{const g=new Adventure(null);g.ensureLevel(150);g.s.tuna=1e9;g.s
 const weights=[{critDamage:30,crit:30,speed:25,attack:15},{evasion:35,speed:25,cdr:20,defense:20},{hp:30,mp:20,defense:30,hpRegen:10,mpRegen:10}]
 const add=(s,slot)=>createGear(s,template(slot,null,120,2))
 test('seven equipment types, all approved Potential values and exact eligible weights at every tier',()=>{
- assert.deepEqual(slots,['Weapon','Top','Bottom','Hat','Gloves','Shoes','Belt'])
+ // v43.11: an eighth type, Bag, is appended (airport-exclusive; its
+ // own pool is pinned in v43.11-t3.test.js). The seven classic types
+ // and their exact weights below are unchanged.
+ assert.deepEqual(slots,['Weapon','Top','Bottom','Hat','Gloves','Shoes','Belt','Bag'])
  const g=fresh()
  for(let slot=4;slot<7;slot++)for(let tier=0;tier<4;tier++){
   const o=add(g.s,slot),actual=pool(o,tier),expected=Object.entries(weights[slot-4]).filter(([k])=>potentials[k][tier]>0).flatMap(([k,w])=>Array(w).fill(k))
@@ -25,10 +28,11 @@ test('legacy four-slot saves expand losslessly; new accessory slots empty; reloa
  const g=fresh(),s=structuredClone(g.s);delete s.accessorySlotsVersion;for(const p of s.profiles)p.kit=p.kit.slice(0,4)
  const old=structuredClone(s),restored=new Adventure(s).s
  assert.equal(restored.accessorySlotsVersion,1)
- assert.deepEqual(restored.profiles,old.profiles.map(p=>({kit:[...p.kit,null,null,null]})))
+ // v43.11: kits expand to eight slots (the Bag slot appended empty).
+ assert.deepEqual(restored.profiles,old.profiles.map(p=>({kit:[...p.kit,null,null,null,null]})))
  assert.deepEqual(restored.gear,old.gear);assert.equal(restored.serial,old.serial);assert.equal(restored.tuna,old.tuna);assert.equal(restored.pien,old.pien)
  assert.deepEqual(new Adventure(structuredClone(restored)).s,restored)
- assert.ok(new Adventure(null).s.profiles.every(p=>p.kit.length===7&&p.kit.slice(4).every(v=>v===null)))
+ assert.ok(new Adventure(null).s.profiles.every(p=>p.kit.length===8&&p.kit.slice(4).every(v=>v===null))) // v43.11: eight slots with the Bag slot
 })
 test('all three new types can be purchased, dropped, equipped, enhanced, rerolled, reloaded and sold safely',()=>{
  // v40.00: the fixture town is Buona Vista (CCL, Lv66) — Tampines moved

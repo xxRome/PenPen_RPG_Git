@@ -80,6 +80,9 @@ export function restore(s){
   s.inactiveSkillCD=heroes.map((_,id)=>id===s.id||newKit||!Array.isArray(bank?.[id])
     ?null:heroes.map((_,i)=>i>0&&i<6?timer(bank[id][i]):0))
   s.boosts=[3,4].map((slot,i)=>newKit||!rank(s,slot)?0:timer(s.boosts?.[i]))
+  // v43.11: Changi Airport T3 drink/lounge buff timers (seconds).
+  const buffTimer=v=>Number.isFinite(v)?clamp(v,0,3600):0
+  s.airportBuffs={matcha:buffTimer(s.airportBuffs?.matcha),latte:buffTimer(s.airportBuffs?.latte),well:buffTimer(s.airportBuffs?.well)}
   s.motionCD=timer(s.motionCD);s.attackCD=timer(s.attackCD)
   const v=values(s)
   s.mp=clamp(Number.isFinite(s.mp)?s.mp:v.mp,0,v.mp)
@@ -103,18 +106,31 @@ export function values(s){
   const atkD=attackDetail(s)
   const weaponTotal=atkD.weapon+weaponPotentialBonus(atkD.weapon,atkD.pct)
   const flatGearAttack=atkD.flat-atkD.weapon
-  const totalAttack=Math.max(1,ATTACK_STAT.base+ATTACK_STAT.perLevel*n+ATTACK_STAT.perAP*atk+ATTACK_STAT.perCharm*s.power+flatGearAttack)
+  // v43.11: Bag contributions (T3 pack §5). A bag's flat Attack base
+  // already lands in flatGearAttack through attackDetail; the bag
+  // Potential lines add attackFlat (flat) and allStats (flat, spread
+  // over Attack / Defense / Evasion). The rare bag Attack % line sums
+  // into atkD.pct like every other Attack % line. All zero bag-less.
+  const allStats=lines.allStats||0
+  const totalAttack=Math.max(1,ATTACK_STAT.base+ATTACK_STAT.perLevel*n+ATTACK_STAT.perAP*atk+ATTACK_STAT.perCharm*s.power+flatGearAttack+((flat.attackFlat||0)+(lines.attackFlat||0))+allStats)
   const baseDamage=BASE_DAMAGE.attackFactor*totalAttack*weaponTotal/BASE_DAMAGE.divisor+BASE_DAMAGE.flat // v41.03: + flat (damage-numbers.js) at every level
-  const defense=stat('defense',2*n+5*def),evasion=stat('evasion',n+4*eva)
+  const defense=stat('defense',2*n+5*def)+allStats,evasion=stat('evasion',n+4*eva)+allStats
+  const hpTotal=stat('hp',100+14*n+.22*n*n+20*s.vitality+hp*(18+.35*n))+(lines.hpFlat||0)
   return {
-    hp:stat('hp',100+14*n+.22*n*n+20*s.vitality+hp*(18+.35*n)),
+    hp:hpTotal,
     mp:stat('mp',80+6*n+.035*n*n+mp*(10+.10*n)),defense,evasion,attack:totalAttack,physical:totalAttack,magicAttack:totalAttack,
     weapon:weaponTotal,baseDamage,
     crit:Math.min(CRIT.capPct,CRIT.basePct+(lines.crit||0)+(t>=2?5:0)),
     critDamage:Math.min(CRIT.damageCapPct,CRIT.damageBasePct+(lines.critDamage||0)+(t>=3?8:0)),
     speed:Math.min(300,(lines.speed||0)+(t>=1?4:0)+(t>=3?6:0)),
     cdr:Math.min(50,lines.cdr||0),
-    hpRegen:stat('hp',100+14*n+.22*n*n+20*s.vitality+hp*(18+.35*n))*(lines.hpRegen||0)/100,mpRegen:stat('mp',80+6*n+.035*n*n+mp*(10+.10*n))*(lines.mpRegen||0)/100,
+    // hpRegen stays a per-5s amount; the bag's flat HP/s Potential
+    // line converts at x5 so passiveRegenRates (/5) yields it per second.
+    hpRegen:hpTotal*(lines.hpRegen||0)/100+((flat.hpRegenFlat||0)+(lines.hpRegenFlat||0))*5,mpRegen:stat('mp',80+6*n+.035*n*n+mp*(10+.10*n))*(lines.mpRegen||0)/100,
+    // v43.11: mobility + farming stats from an equipped Bag (percent
+    // points; 0 without one). moveSpeed/jump fold base + lines through
+    // stat(); xpGain exists only as a Potential line.
+    moveSpeed:stat('moveSpeed',0),jump:stat('jump',0),dropRate:stat('dropRate',0),tunaGain:stat('tunaGain',0),xpGain:lines.xpGain||0,
     reduction:Math.min(.85,1-(1-.8*defense/(100+3*n+defense))*(s.id===7?.8:1)),
     dodge:.6*evasion/(95+3*n+evasion),
     bossFactor:bossFactor(s.id,s.level),

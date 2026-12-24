@@ -79,6 +79,10 @@ function thinSpawns(map,target){
   map.spawns=selected.sort((a,b)=>a.slot-b.slot)
 }
 export function district(z,id){
+  // v43.11: Type C — Interior (T3 pack §2): one continuous ghost tier
+  // spanning nearly the whole hall, its top on the panorama's floor
+  // top line (y=-84). No spawns, coins or chests — a safe hub.
+  if(z.interior)return {platforms:[{x:120,y:-84,w:4560}],spawns:[],coins:[],chests:[]}
   const {bg,length,town}=z
   const map={platforms:[],spawns:[],coins:[],chests:[]}
   // Mob counts come only from mob-spawns.js, keyed by stage ID (xxRome,

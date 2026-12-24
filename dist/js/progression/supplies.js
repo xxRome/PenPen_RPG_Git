@@ -15,7 +15,13 @@ export const catalogue=[
   ...dishes.map((name,i)=>({id:'f'+i,name,pic:'f'+i,resource:'hp',
     price:4+3*i,level:i<2?1:3*(i-1),...(i===0?{flat:150}:{pct:20+i*8})})),
   ...drinks.map(([name,pic],i)=>({id:'d'+i,name,pic:typeof pic==='string'?pic:'d'+pic,resource:'mp',
-    price:3+2*i,level:Math.max(1,i*2-2),pct:8+i*4}))
+    price:3+2*i,level:Math.max(1,i*2-2),pct:8+i*4})),
+  // v43.11 (T3 pack §3): the DFS PenPen's airport-exclusive premium
+  // elixir — sold ONLY at the DFS shop in Changi Airport T3 (the
+  // buy path and the shop lists both gate on the 'dfs' vendor), full
+  // HP restore. Appended last so every existing catalogue index, stock
+  // key and save is untouched.
+  {id:'x0',name:'Duty-Free Grand Elixir',pic:'x0',resource:'hp',price:900,level:200,pct:100,dfsOnly:true}
 ]
 export const items=Object.fromEntries(catalogue.map(item=>[item.id,item]))
 export const recoveryLabel=item=>item.flat!=null?`${item.flat} ${item.resource.toUpperCase()}`:`${item.pct}% ${item.resource.toUpperCase()}`

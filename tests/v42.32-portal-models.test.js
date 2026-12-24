@@ -76,6 +76,10 @@ test('v42.32: every destination resolves to one of the three line models — by 
   // NE14 for the code-less local stop, or the destination's own code).
   for(const z of stages){
     if(!z)continue
+    // v43.11: interior maps (Changi Airport T3) are exempt — the T3
+    // facade is its own terminal-front draw (t3Facade in portals.js),
+    // never an entrance() line model.
+    if(z.interior)continue
     const key=z.line||(z.local?'NE14':z.code||'').slice(0,2)
     // v43.00: EW joins the model set (portal-ewl, green elevated).
     assert.ok(['NE','CC','DT','EW'].includes(key),z.name+' resolves to '+key)
