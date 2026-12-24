@@ -15,7 +15,7 @@ export function oldXpCost(level){
 // live in mob-hp.js and the XP formulas in xp.js — re-exported here so
 // existing importers keep working. This file keeps only the legacy
 // migration curves, pacing/quota estimates and restoreBalance.
-export {ttkTarget,mobHP,bossHP} from './mob-hp.js'
+export {ttkTarget,mobHP,bossHP,EWL_HP_MULTIPLIER} from './mob-hp.js'
 export {xpCost,mobXP} from './xp.js'
 import {BOSS_RESPAWN_SECONDS,ROUND_HP_GROWTH,ROUND_DAMAGE_GROWTH} from './mob-hp.js'
 import {xpCost as currentXpCost} from './xp.js'

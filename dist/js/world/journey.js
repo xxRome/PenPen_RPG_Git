@@ -393,7 +393,8 @@ export function restoreJourney(s){
     s.cclRevampBatch3Version=1
   }
   if(current.dtl)s.line='DT'
-  else if(current.circle)s.line='CC'  
+  else if(current.ewl)s.line='EW'
+  else if(current.circle)s.line='CC'
   else s.line='NE'
   delete s.farthest
   delete s.stops[s.stage]

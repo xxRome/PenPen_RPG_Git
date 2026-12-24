@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {Adventure} from '../dist/js/core/game.js'
-import {stages,route,campaign,activeMapIds,last,lock,canRide,firstClear,stop,neighbor,bayfront,fullCampaignEndLevel} from '../dist/js/world/network.js'
+import {stages,route,campaign,activeMapIds,last,lock,canRide,firstClear,stop,neighbor,bayfront,ewlHub,ewlChangi,fullCampaignEndLevel} from '../dist/js/world/network.js'
 import {layout,dice} from '../dist/js/core/data.js'
 import {blankStop} from '../dist/js/world/journey.js'
 import {xpCost,xpGap,mobXP,legacyXpCost,mobHP,bossHP,roundHP,roundDamage,pacing} from '../dist/js/progression/balance.js'
@@ -37,11 +37,11 @@ function patrolKill(g){
 }
 test('55 unaffected v31.2 layouts and all artwork unchanged',()=>{
  const old=read('docs/MAP_LAYOUT_HASHES_v31.2.json')
- assert.equal(activeMapIds.length,72) // v40.00: 59 - 2 removed + 15 DTL West
+ assert.equal(activeMapIds.length,97) // v40.00: 59 - 2 removed + 15 DTL West // v43.00: + 25 EWL maps (77-101, no v31.2 baseline exists — skipped below like the DTL West set)
  // v40.00 changed maps (skipped here, pinned by v40.0-dtl-forks instead):
  // 31/42 (CCL chain re-link), 32 (Bayfront hub), 45-61 (DTL East re-level),
  // 62-76 (new DTL West, no v31.2 baseline exists).
- const changedV40=new Set([31,32,42,...Array.from({length:32},(_,i)=>45+i)])
+ const changedV40=new Set([31,32,42,...Array.from({length:32},(_,i)=>45+i),...Array.from({length:25},(_,i)=>77+i)]) // v43.00: EWL 77-101 appended — new maps, no v31.2 baseline
  for(const id of activeMapIds){
   if(changedV40.has(id))continue
   if([9,3,2,8].includes(id))continue // v33.1 authorized spawn-only change, covered by v33.1 test
@@ -76,6 +76,7 @@ test('55 unaffected v31.2 layouts and all artwork unchanged',()=>{
   // v42.37 authorized 2026-12-24: platform-layout rollout Batch 3 (xxRome) — the 15 DTL West maps (62-76) are rebuilt at the pilot spec (spacing 185, tiers A 3 / B 4, seeded rows, coin pickups removed); all fifteen sit in the changedV40 skip set below (no v31.2 layout baseline exists for the DTL West maps), so no MAP_LAYOUT_HASHES_v31.2.json entries change and no MANIFEST_v31.2.json entries change (no art files touched); their hashes are regenerated in the v33.1 density baseline instead
   // v42.38 authorized 2026-12-24: platform-layout rollout Batch 4 (xxRome, FINAL batch) — the 16 DTL East maps (45-60) are rebuilt at the pilot spec (spacing 185, tiers A 3 / B 4, Tampines safe hub 1, seeded rows, coin pickups removed — with this batch the rollout is complete and coin pickups are gone game-wide); all sixteen sit in the changedV40 skip set below, so no MAP_LAYOUT_HASHES_v31.2.json entries change and no MANIFEST_v31.2.json entries change (no art files touched); their hashes are regenerated in the v33.1 density baseline instead
   // v42.28 authorized 2026-12-24: ground-band fix pack FORECOURT (xxRome's ruling that entrance forecourts/landings behind hedge breaks COUNT as ground band; ~160px cap, forecourt-inclusive) — panoramas + thumbnails for Haw Par Villa, Serangoon CCL and Esplanade replaced with band-thinned edits (art only; sizes/layouts/data unchanged, so no layout hashes move); the MANIFEST_v31.2.json sha256/bytes entries updated for all 6 replaced files (all have entries), and the ART_METADATA_v30.12.1.json panorama/thumbnail hashes refreshed for esplanade (hashes + status only, the v42.23 nicoll treatment in the same file — its source fields still describe the original user-supplied artwork); the other keys' metadata files (v30.9 hawpar, v30.10 serangoon-cc, v30.12 esplanade duplicate) are read by no active test
+  // v43.00 authorized 2026-12-24: EWL expansion — layout hashes for Paya Lebar (19) and Buona Vista (25) regenerated in docs/MAP_LAYOUT_HASHES_v31.2.json (each gains its centre-ground EWL transfer exit; the other three transfer hosts — Tampines 59, Expo 61, Bugis 63 — sit in the changedV40 skip set, and the 25 new EWL maps have no v31.2 baseline and are skipped with them); no MANIFEST_v31.2.json entries change (the new EWL art keys have no v31.2 manifest entries)
   const z=stages[id]
   const data={id,level:z.level,bg:z.bg,length:z.length,exits:z.exits,nodes:z.nodes,map:layout(id)}
   assert.equal(createHash('sha256').update(JSON.stringify(data)).digest('hex'),old[id],z.name)
@@ -106,8 +107,10 @@ test('quadratic XP curve, direct level-based mob XP and round scaling',()=>{
  assert.equal(pacing(1).minutes,2);assert.equal(pacing(49).minutes,2);assert.equal(pacing(50).minutes,2.5);assert.equal(pacing(150).minutes,7)
  for(const id of [...route,...campaign]){
   const z=stages[id];if(!z.mobs.length)continue
-  assert.equal(z.mobHealth,mobHP(z.level))
-  if(z.boss)assert.equal(z.bossHealth,bossHP(z.level))
+  // v43.00: EWL zones carry the x2 line multiplier (EWL_HP_MULTIPLIER).
+  const mult=z.line==='EW'?2:1
+  assert.equal(z.mobHealth,mobHP(z.level)*mult)
+  if(z.boss)assert.equal(z.bossHealth,bossHP(z.level)*mult)
   assert.equal(z.mobXP,mobXP(z.level));assert.equal(z.clearXP,0);assert.equal(z.grindPlan,undefined)
  }
  assert.equal(roundHP(2),1.8);assert.equal(roundDamage(2),1.3)
@@ -185,6 +188,15 @@ test('full campaign with repeatable defeats, safe stamps, level gates, and Rebor
  // Bayfront is a combat-free hub crossed via its portals (steps 2/3), and
  // Downtown is reached by riding back to Bayfront from Bukit Panjang and
  // taking the east portal — there is no direct west->east exit.
+ // v43.00: the walk continues over the EWL — Expo DTL's transfer to the
+ // Expo EWL hub, the Changi branch, then back to the hub for the Grab
+ // ride to Pasir Ris (Changi has no exit to Pasir Ris), then the main
+ // chain to Jurong East. Reborn is scrapped: the walk ends at the
+ // terminus with everything kept.
+ // v40.00: the walk now follows route -> CCL -> DTL West -> DTL East.
+ // Bayfront is a combat-free hub crossed via its portals (steps 2/3), and
+ // Downtown is reached by riding back to Bayfront from Bukit Panjang and
+ // taking the east portal — there is no direct west->east exit.
  let g=fresh();let kills=0
  const all=[...route,...campaign]
  for(let i=0;i<all.length;i++){
@@ -207,12 +219,19 @@ test('full campaign with repeatable defeats, safe stamps, level gates, and Rebor
     // West terminus -> ride back to the Bayfront hub, then east portal.
     assert.ok(g.planRide(bayfront));assert.ok(go(g,-1));assert.equal(g.s.stage,bayfront)
    }
+   if(all[i+1]===79&&g.s.stage===ewlChangi){
+    // v43.00: Changi -> back to the Expo EWL hub, then the Grab ride.
+    assert.ok(go(g,-1));assert.equal(g.s.stage,ewlHub)
+   }
    const e=g.zone.exits.find(x=>neighbor(g.s.stage,x.step)===all[i+1]);assert.ok(e,z.name+' -> '+next.name)
    assert.equal(lock(g.s,e.step),'',z.name)
    assert.ok(go(g,e.step),z.name)
   }
  }
- assert.equal(g.visited,72);assert.equal(g.s.stage,61);assert.ok(g.s.level>=194);assert.ok(g.canReborn)
- assert.equal(campaign.filter(id=>stages[id].boss).length,56)
- const l=g.s.level;assert.ok(g.replay());assert.equal(g.s.round,2);assert.equal(g.s.level,l);assert.equal(g.visited,1);assert.ok(!g.canReborn)
+ assert.equal(g.visited,97);assert.equal(g.s.stage,101);assert.ok(g.s.level>=246)
+ assert.equal(campaign.filter(id=>stages[id].boss).length,80)
+ // v43.00: no Reborn at the end of everything — entry points gone,
+ // the finished run (level, round 1, all 97 visits) stands as-is.
+ assert.equal('canReborn' in g,false);assert.equal(typeof g.replay,'undefined')
+ assert.equal(g.s.round,1);assert.equal(g.visited,97)
 })

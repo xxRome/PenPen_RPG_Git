@@ -1,4 +1,4 @@
-import {stages,lines,lock,neighbor,isBus,canRide,displayName} from '../world/network.js'
+import {stages,lines,lock,neighbor,isBus,canRide,stop,firstClear,displayName} from '../world/network.js'
 import {sprite} from './battle-art.js'
 
 function tile(c,x,y,w,h,fill,r=4,stroke){
@@ -15,7 +15,7 @@ function text(c,label,y,size,fill='#fff',x=0,w=286){
 // leads to; Marina Bay's NS27 code still resolves to CCL via
 // dest.line). entrance() falls back to the code-drawn stairwell when
 // the asset has not loaded, the same pattern as shopfront().
-const PORTAL_ART={NE:['portal-nel',201],CC:['portal-ccl',174],DT:['portal-dtl',161]}
+const PORTAL_ART={NE:['portal-nel',201],CC:['portal-ccl',174],DT:['portal-dtl',161],EW:['portal-ewl',156]}
 // The destination board. v42.32 (xxRome): when line2 is given, the old
 // hint pill is folded into the board as a second line above the codes +
 // destination line — one taller teal board (−264..−173) instead of two
@@ -255,10 +255,129 @@ function taxistand(c,a,g,e){
   }else sprite(c,a.lock,0,-63,48)
   c.restore()
 }
+// v43.00 EWL portal family. One parameterised transfer totem serves
+// every line-transfer exit: the destination line's portal model under
+// a two-chip board (origin line colour + destination line colour), so
+// an interchange reads as a meeting of two lines. The Grab stand, the
+// Changi T3 facade and the future-expansion stubs are their own
+// draws, each following the taxi stand's furniture pattern (merged
+// board, open glow, lock sprite).
+function portalGlow(c,g,x=0){
+  const halo=c.createRadialGradient(x,-70,1,x,-70,110)
+  halo.addColorStop(0,'#fafff1e6');halo.addColorStop(.55,'#6ff9ffac');halo.addColorStop(1,'#51cdff00')
+  c.fillStyle=halo;c.fillRect(x-150,-185,300,187)
+  for(let i=0;i<3;i++){
+    const t=(g.time*.52+i/3)%1
+    c.globalAlpha=1-t;c.strokeStyle='#b0ffff';c.lineWidth=4
+    c.beginPath();c.ellipse(x,-62,29+32*t,42+28*t,0,0,2*Math.PI);c.stroke()
+  }
+  c.globalAlpha=1
+}
+function transferTotem(c,a,g,e){
+  const {s,zone:z}=g
+  const dest=stages[e.dest]
+  const reason=lock(s,e.step),open=!reason
+  const hint=reason||('Lv. '+dest.level+'   ·   '+(dest.boss?'Combat area':dest.town?'Safe station':'Interchange'))
+  c.save();c.translate(e.x,e.y)
+  if(open)portalGlow(c,g)
+  const model=PORTAL_ART[dest.line]
+  const img=model&&a[model[0]]
+  if(img&&img.width)c.drawImage(img,-210,-model[1],420,model[1])
+  else{
+    for(const d of [-1,1]){
+      tile(c,d*96-11,-168,22,166,'#b7cdd3',2,'#21435b')
+      tile(c,d*96-8,-162,6,150,'#f2f7f7')
+    }
+    tile(c,-141,-182,282,21,'#548595',8,'#2b4550')
+    tile(c,-122,-171,244,8,'#96cada')
+  }
+  // Two-chip board: origin line chip + destination line chip + name.
+  tile(c,-160,-282,320,86,'#133e3d',8,'#f7fbf4')
+  text(c,hint,-259,18,reason?'#fff4c9':'#eafaf4',0,270)
+  const fromCode=(z.code||'').slice(0,2),toCode=(dest.code||'').slice(0,2)
+  tile(c,-151,-231,44,26,lines[fromCode]||'#133e3d',6)
+  text(c,fromCode,-210,15,'white',-129,40)
+  tile(c,-103,-231,44,26,lines[toCode]||'#133e3d',6)
+  text(c,toCode,-210,15,'white',-81,40)
+  text(c,displayName(dest),-210,20,'white',48,215)
+  if(open)sprite(c,a.jump,0,-60+Math.sin(g.time*4)*5,44,Math.PI/2)
+  else sprite(c,a.lock,0,-63,48)
+  c.restore()
+}
+// The Grab ride (v43.00): Expo EWL's one-way pickup to Pasir Ris — its
+// own green car + pickup-bay artwork (NOT the ComfortDelGro taxi
+// asset). lock() leaves it open once Expo EWL is reached.
+function grabStand(c,a,g,e){
+  const {s}=g
+  const dest=stages[e.dest]
+  const reason=lock(s,e.step),open=!reason
+  const hint=reason||'One-way Grab ride · Lv. '+dest.level
+  c.save();c.translate(e.x,e.y)
+  if(open)portalGlow(c,g,56)
+  const img=a['portal-grab']
+  if(img&&img.width)c.drawImage(img,-210,-189,420,189)
+  else{
+    for(const d of [-186,-64,116,186])tile(c,d,-148,8,148,'#425562')
+    tile(c,-204,-156,408,12,'#008354',4)
+    tile(c,-152,-82,304,62,'#00a35c',18,'#00703f')
+    text(c,'GRAB',-40,22,'#fff',0,140)
+  }
+  tile(c,-150,-282,300,86,'#133e3d',8,'#f7fbf4')
+  text(c,hint,-259,18,reason?'#fff4c9':'#eafaf4',0,250)
+  tile(c,-141,-231,48,26,lines[dest.code.slice(0,2)],6)
+  text(c,dest.code,-210,16,'white',-117,42)
+  text(c,displayName(dest),-210,20,'white',28,235)
+  if(open)sprite(c,a.jump,56,-58+Math.sin(g.time*4)*5,44,Math.PI/2)
+  else sprite(c,a.lock,0,-63,48)
+  c.restore()
+}
+// Changi Airport T3 facade (v43.00): a wide terminal-front gate,
+// LOCKED in this version — lock() always answers for it. Before the
+// Changi boss falls the board names the boss gate; after the first
+// clear the board turns gold and reads as a cleared-but-future gate.
+function t3Facade(c,a,g,e){
+  const {s}=g
+  const reason=lock(s,e.step)
+  const cleared=firstClear(stop(s,s.stage))
+  c.save();c.translate(e.x,e.y)
+  const img=a['portal-t3']
+  if(img&&img.width)c.drawImage(img,-280,-147,560,147)
+  else{
+    tile(c,-270,-205,540,200,'#7d8ea0',6,'#42566b')
+    tile(c,-270,-205,540,44,'#42566b',6)
+    for(let i=0;i<6;i++)tile(c,-250+i*88,-150,72,140,'#bcd9e8',3)
+    text(c,'TERMINAL 3',-176,30,'#fff')
+  }
+  tile(c,-190,-233,380,86,'#133e3d',8,cleared?'#f6d78d':'#f7fbf4')
+  text(c,cleared?'Future expansion':reason,-210,18,cleared?'#f6d78d':'#fff4c9',0,330)
+  text(c,'Changi Airport T3',-169,24,'white',0,330)
+  sprite(c,a.lock,0,-63,48)
+  c.restore()
+}
+// Future-expansion stub (v43.00): a two-post interchange sign for the
+// NSL / Tuas gates — board carries the stub's name and its lock line.
+function stubSign(c,a,g,e){
+  const reason=lock(g.s,e.step)
+  c.save();c.translate(e.x,e.y)
+  for(const d of [-1,1])tile(c,d*82-5,-170,10,174,'#425562')
+  tile(c,-150,-262,300,86,'#133e3d',8,'#f7fbf4')
+  text(c,reason,-239,16,'#fff4c9',0,270)
+  text(c,e.name,-205,21,'white',0,270)
+  tile(c,-81,-170,162,130,'#47556a',0)
+  for(let j=0;j<13;j++)tile(c,-80,-167+10*j,160,4,'#8193a2',0)
+  tile(c,-90,-118,180,36,'#352841',6,'#d4af77')
+  text(c,'Coming later',-93,17,'#ffe694')
+  sprite(c,a.lock,0,-63,48)
+  c.restore()
+}
 export function portals(view,g){
   const {c,art:a,x,w}=view
   for(const e of g.zone.exits){
     if(e.taxi){if(e.x<x-235||e.x>x+w+235)continue;taxistand(c,a,g,e);continue}
+    if(e.grab){if(e.x<x-235||e.x>x+w+235)continue;grabStand(c,a,g,e);continue}
+    if(e.t3){if(e.x<x-300||e.x>x+w+300)continue;t3Facade(c,a,g,e);continue}
+    if(e.transfer){if(e.x<x-235||e.x>x+w+235)continue;transferTotem(c,a,g,e);continue}
+    if(e.stub){if(e.x<x-185||e.x>x+w+185)continue;stubSign(c,a,g,e);continue}
     if(e.x<x-175||e.x>x+w+175)continue
     // v42.32: elevated exits no longer get a separate tier sign here —
     // entrance() folds the ↑ L# tier into its merged board's line 2.
@@ -295,7 +414,7 @@ export function portals(view,g){
     else if(node.shop)outfitter(c,a,node.shop==='clothing',g.s.id)
     else if(node.service){
       if(node.dome&&domefront(c,a['shop-dome'])){c.restore();continue}
-      const artKey={rest:node.name==='Tampines Rest Area'?'shop-rest':'shop-home',gear:'shop-enhance',training:'shop-training',board:'shop-board'}[node.service]
+      const artKey={rest:node.name.endsWith('Rest Area')?'shop-rest':'shop-home',gear:'shop-enhance',training:'shop-training',board:'shop-board'}[node.service]
       if(shopfront(c,a[artKey])){c.restore();continue}
       const colors={rest:'#b66c39',gear:'#336c93',training:'#70618e',board:'#47775c'}
       const tint=colors[node.service]

@@ -113,10 +113,15 @@ test('v42.38: Tampines — the safe hub keeps its first row verbatim as one tier
     {shop:'weapon',name:'PenPen Armoury',x:2150,y:0},
     {shop:'clothing',name:'Uniqlo',x:2450,y:0},
     {service:'rest',name:'Tampines Rest Area',x:700,y:0}])
-  assert.deepEqual(z.exits,[{x:244,y:0,step:-1,name:'Bedok Reservoir'},{x:3824,y:0,step:1,name:'Upper Changi'}])
+  // v43.00: a third exit joins the pair — the centre-ground EWL
+  // transfer totem to Tampines EWL. The original two stay identical.
+  assert.deepEqual(z.exits,[{x:244,y:0,step:-1,name:'Bedok Reservoir'},{x:3824,y:0,step:1,name:'Upper Changi'},{x:2000,y:0,step:2,dest:80,transfer:true,name:'Tampines EWL'}])
 })
 
-test('v42.38: the rollout is COMPLETE — all 72 maps converted, zero coins and exact spawns game-wide',()=>{
+test('v42.38: the rollout is COMPLETE — all maps converted, zero coins and exact spawns game-wide',()=>{
+  // v43.00: the count grows 72 -> 97 — the 25 EWL maps are born as
+  // pilot-style maps (layoutPilot on their records), so the game-wide
+  // end state below covers them unchanged.
   // Pilot maps carry no rollout flag; Batches 1-3 keep theirs.
   for(const id of [2,8,15,32,61]){const z=stages[id]
     assert.equal(z.layoutPilot,true,z.name)
@@ -127,7 +132,7 @@ test('v42.38: the rollout is COMPLETE — all 72 maps converted, zero coins and 
   for(const id of [62,63,64,65,66,67,68,69,70,71,72,73,74,75,76])assert.equal(stages[id].layoutRollout,3,stages[id].name)
   // The end state: every active map is a pilot/rollout map, builds
   // zero coin pickups and exactly its tuned spawn count.
-  assert.equal(activeMapIds.length,72)
+  assert.equal(activeMapIds.length,97)
   for(const id of activeMapIds){const z=stages[id],m=layout(id)
     assert.equal(z.layoutPilot,true,z.name)
     assert.equal(m.coins.length,0,z.name)

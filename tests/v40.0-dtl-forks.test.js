@@ -23,14 +23,16 @@ function saveAt(id,level,extra={}){
   return Object.assign(s,blankStop(),{stage:id,level,xp:0,x:1000,y:0,finished:true,returned:true,...extra})
 }
 
-test('fork structure: 72 maps, 56 bosses, CCL ends at Bayfront, IDs 43/44 retired',()=>{
-  assert.equal(activeMapIds.length,72)
+test('fork structure: 97 maps, 80 bosses, CCL ends at Bayfront, IDs 43/44 retired',()=>{
+  // v43.00: +25 EWL maps (77-101) and their 24 bosses; campaign 58 -> 83,
+  // end level 194 -> 246. EWL structure detail lives in v43.00-ewl.test.js.
+  assert.equal(activeMapIds.length,97)
   assert.equal(circle.length,26);assert.equal(circle.at(-1),32)
   assert.deepEqual(dtlWest,Array.from({length:15},(_,i)=>62+i))
   assert.deepEqual(dtlEast,Array.from({length:17},(_,i)=>45+i))
-  assert.equal(campaign.length,58)
-  assert.equal(campaign.filter(id=>stages[id].boss).length,56)
-  assert.equal(fullCampaignEndLevel,194)
+  assert.equal(campaign.length,83)
+  assert.equal(campaign.filter(id=>stages[id].boss).length,80)
+  assert.equal(fullCampaignEndLevel,246)
   for(const id of retiredCircleIds)assert.equal(stages[id],undefined)
   assert.deepEqual(JSON.parse(readFileSync(new URL('../dist/campaign-map-ids.json',import.meta.url),'utf8')).active,activeMapIds)
   for(const id of campaign){const z=stages[id];assert.ok(z.line&&z.branch!==undefined,z.name)}
@@ -204,19 +206,15 @@ test('pacing quotas keep growing past Lv150 (anchors extended to 192)',()=>{
   assert.equal(pacing(150).quota,893) // Lv<=150 values unchanged
 })
 
-test('Reborn needs every map visited, every boss cleared and Lv194',()=>{
+test('v43.00: even a fully complete save cannot Reborn — entry points removed, nothing resets',()=>{
+  // Was 'Reborn needs every map visited, every boss cleared and Lv194'.
+  // v43.00 scraps Reborn (xxRome's locked EWL decision): the complete
+  // fixture (now 97 maps incl. EWL) proves the entry points are gone
+  // and a complete save is left exactly as it was.
   const stops=Object.fromEntries(activeMapIds.filter(i=>i!==61).map(i=>[i,{...blankStop(),bossCleared:!!stages[i].boss,killCount:stages[i].target||0}]))
   const s=saveAt(61,194,{stops});s.bossCleared=true
   const g=new Adventure(structuredClone(s),()=>{},dice(71))
-  assert.equal(g.visited,72);assert.ok(g.canReborn)
-  const low=new Adventure(structuredClone(s),()=>{},dice(71));low.s.level=193;assert.equal(low.canReborn,false)
-  for(const id of activeMapIds.filter(i=>i!==61)){
-    const h=new Adventure(structuredClone(s),()=>{},dice(71));delete h.s.stops[id]
-    assert.equal(h.canReborn,false,'missing visit '+id)
-  }
-  for(const id of campaign.filter(id=>stages[id].boss&&id!==61)){
-    const h=new Adventure(structuredClone(s),()=>{},dice(71));stop(h.s,id).bossCleared=false;stop(h.s,id).bossHP=null
-    assert.equal(h.canReborn,false,'missing boss '+id)
-  }
-  assert.ok(g.replay());assert.equal(g.s.round,2);assert.equal(g.s.level,194)
+  assert.equal(g.visited,97)
+  assert.equal('canReborn' in g,false);assert.equal(typeof g.replay,'undefined')
+  assert.equal(g.s.round,1);assert.equal(g.s.level,194);assert.equal(Object.keys(g.s.stops).length,96)
 })

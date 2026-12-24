@@ -43,17 +43,19 @@ test('v30.12.1 Bras Basah save continues to Dhoby Ghaut without resetting progre
  // Boss cooldown is now a flat 120s max (xxRome, 2026-12-23; was 480/300):
  // restore clamps a stored timer above the cap down to bossDelay, so this
  // legacy 231s timer loads as 120 and is otherwise preserved exactly.
- const g=new Adventure(structuredClone(s),()=>{},dice(71));assert.deepEqual(g.s,{...s,bossRespawn:120});assert.equal(g.canReborn,false);assert.equal(g.visited,37);assert.equal(neighbor(14,1),42);assert.equal(lock(g.s,1),'');assert.equal(canRide(g.s,42),false)
+ const g=new Adventure(structuredClone(s),()=>{},dice(71));assert.deepEqual(g.s,{...s,bossRespawn:120});assert.equal('canReborn' in g,false);assert.equal(g.visited,37);assert.equal(neighbor(14,1),42);assert.equal(lock(g.s,1),'');assert.equal(canRide(g.s,42),false) // v43.00: canReborn no longer exists at all (Reborn scrapped) — the 'cannot Reborn early' pin is now an absence pin
  g.s.bossCleared=false;g.s.bossHP=null;assert.match(lock(g.s,1),/Defeat Palette Prince/);g.s.bossCleared=true;g.s.level=95;assert.match(lock(g.s,1),/Requires Lv. 96/);g.s.level=96
  assert.ok(go(g,1));assert.equal(g.s.stage,42);assert.equal(g.s.tuna,s.tuna);assert.equal(g.s.pien,s.pien);assert.ok(firstClear(stop(g.s,14)));assert.equal(stop(g.s,14).bossRespawn,120);assert.equal(g.s.bossCleared,false)
 })
 test('Reborn at former endpoint is blocked, even with every former map and boss cleared',()=>{
  // v40.00: completeSave's id<=45 fixture now spans 41 active maps (City
  // Hall 43 / Raffles Place 44 removed; Downtown 45 still counts).
- const g=new Adventure(completeSave());assert.equal(g.visited,41);assert.equal(g.canReborn,false);assert.equal(g.replay(),false)
+ // v43.00: Reborn is scrapped entirely — blocked everywhere, forever:
+ // the entry points no longer exist.
+ const g=new Adventure(completeSave());assert.equal(g.visited,41);assert.equal('canReborn' in g,false);assert.equal(typeof g.replay,'undefined')
 })
 test('reactivated legacy Marina Bay and Bayfront IDs do not grant new campaign visits',()=>{
- for(const id of [31,32]){const s=completeSave(14);delete s.campaignVersion;s.stage=id;s.bossCleared=true;const g=new Adventure(s);assert.equal(g.s.stage,last);assert.ok(g.s.legacyCcl.records[id]);assert.equal(stop(g.s,id),undefined);assert.equal(canRide(g.s,id),false);assert.equal(g.canReborn,false)}
+ for(const id of [31,32]){const s=completeSave(14);delete s.campaignVersion;s.stage=id;s.bossCleared=true;const g=new Adventure(s);assert.equal(g.s.stage,last);assert.ok(g.s.legacyCcl.records[id]);assert.equal(stop(g.s,id),undefined);assert.equal(canRide(g.s,id),false);assert.equal('canReborn' in g,false)}
 })
 test('v42.10 C6 unify wave 6: current-era saves rescale once from preUnifyLength, earlier waves never rescale again',()=>{
  // v42.11: batch N4 advances the shared marker to 7 (wave 7, pinned by

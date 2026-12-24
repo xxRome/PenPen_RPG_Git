@@ -26,7 +26,7 @@ import {title,tiers} from '../progression/classes.js'
 import {operate} from '../progression/gear.js'
 import {reward} from '../progression/loot.js'
 import {migrate,items,consume} from '../progression/supplies.js'
-import {neighbor,home,last,orientation,lock,canRide,stop,firstClear,homeDiscovered,activeMapIds,sectorComplete,displayName} from '../world/network.js'
+import {neighbor,home,last,orientation,lock,canRide,stop,firstClear,homeDiscovered,displayName} from '../world/network.js'
 import {legacyCircleIds,retiredCircleIds} from '../world/circle.js'
 import {blankStop,snapshot,newJourney,restoreJourney,nextObjective} from '../world/journey.js'
 import {respawnWait} from '../world/mob-spawns.js'
@@ -143,9 +143,8 @@ export class Adventure {
     if(s.finished||s.stage!==last||s.level<50)return
     s.finished=true
     this.cue('North East Line complete! CCL: HarbourFront combat district unlocked.')
-    // No 'won'/'arrival' popup here (xxRome, 2026-12-23): the new-round
-    // prompt may only appear when every map is complete (canReborn via
-    // 'rebornReady'), never for merely finishing the NEL at HarbourFront.
+    // No 'won'/'arrival' popup here (xxRome, 2026-12-23): finishing
+    // the NEL at HarbourFront only unlocks the CCL — nothing more.
     this.emit('save')
   }
   // Fixed optional contracts. Rewards are paid once, by an explicit claim at home.
@@ -485,7 +484,6 @@ export class Adventure {
       this.cue(this.zone.boss+' cleared · '+nextObjective(this));this.emit('level')
     }
     this.emit('clear');this.emit('save')
-    if(newFirstClear&&this.zone.campaign&&this.canReborn)this.emit('rebornReady')
   }
   hurt(x,dmg,source){
     const p=this.player,s=this.s
@@ -727,14 +725,15 @@ export class Adventure {
     const rightSpawn=dest.length-(dest.home||dest.local?335:405)
     const leftSpawn=dest.home?355:405
     const reverse=step==null?null:dest.exits.find(e=>neighbor(id,e.step)===prev)
-    const x=reverse?.y?reverse.x:reverse?.step===1?rightSpawn:leftSpawn
-    Object.assign(s,prior??blankStop(),{stage:id,x,y:reverse?.y??0,line:dest.dtl?'DT':dest.circle?'CC':'NE'})
+    // v43.00: an exit may pin its arrival x (spawnX) — the Expo
+    // transfer pair uses it so hub arrivals land at the totem.
+    const x=reverse?.spawnX??(reverse?.y?reverse.x:reverse?.step===1?rightSpawn:leftSpawn)
+    Object.assign(s,prior??blankStop(),{stage:id,x,y:reverse?.y??0,line:dest.dtl?'DT':dest.ewl?'EW':dest.circle?'CC':'NE'})
     delete s.stops[id]
     if(!prior||id===home){s.hp=this.maxHP;s.mp=this.maxMP}
     if(id===home)s.returned=true
     this.load()
     this.completeNEL()
-    if(!prior&&this.canReborn)this.emit('rebornReady')
     if(step!==null)this.player.dir=x>dest.length/2?-1:1
     this.cue(returned?'Welcome home! Explore the village.':displayName(this.zone)+' · '+this.objective)
     this.emit('level');this.emit('save')
@@ -749,16 +748,12 @@ export class Adventure {
     this.load();this.emit('save')
   }
   get visited(){return stages.filter((_,id)=>stop(this.s,id)).length}
-  get canReborn(){return this.visited===activeMapIds.length&&sectorComplete(this.s)}
-  replay(){
-    if(!this.canReborn||this.status!=='play')return false
-    this.s.round++
-    this.s.inactiveSkillCD.fill(null);this.cooldowns.fill(0);this.skillCD.fill(0);this.s.boosts.fill(0)
-    Object.assign(this.s,newJourney(),{version:saveVersion,attackCD:0,motionCD:0,hp:this.maxHP,mp:this.maxMP,seed:Math.floor(Math.random()*4294967296)})
-    this.regeneration=newRegenClock()
-    this.load();this.emit('level');this.emit('save')
-    return true
-  }
+  // v43.00: Reborn is SCRAPPED (xxRome's locked EWL decision) — the
+  // canReborn/replay entry points are gone, so no new round can ever
+  // start. Existing saves keep their round number and its HP/damage
+  // scaling as legacy: s.round, roundHP/roundDamage and the loot
+  // round bonus are untouched, so no player loses any progress or
+  // power they already earned.
   step(dt,input={}){
     if(this.status!=='play')return
     this.time+=dt;this.tickTrainingDummy(dt);this.shake=Math.max(0,this.shake-dt*35)

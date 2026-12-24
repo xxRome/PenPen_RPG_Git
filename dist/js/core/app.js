@@ -29,7 +29,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v42.40' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v43.00' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -215,9 +215,8 @@ function onEvent(kind,v){
   if(kind==='load'&&view){view.reset=true;uiZone=null;prepareMap(v)}
   if(kind==='market')openMenu('market')
   if(kind==='facility')openMenu(v)
-  if(kind==='down'||kind==='rebornReady'){
-    const next=kind==='down'?kind:'again'
-    if(mapLoading)pendingMenu=next;else openMenu(next)
+  if(kind==='down'){
+    if(mapLoading)pendingMenu='down';else openMenu('down')
   }
   if(kind==='skill'||kind==='attack'){
     if(ctx&&sound)playCast(ctx,g.s.id,kind==='attack'?6:v)
@@ -531,7 +530,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
       '<div class="menu pauseResume">'+action('resume','Resume game',true)+'</div><h3 class="pauseHeading">Adventure</h3><div class="pauseGrid">'+
       nav('classes','Family','people','Switch PenPen')+nav('skills','Skills','bolt','Spend Skill Points (SP)')+nav('stats','Ability Points','chart','Allocate AP')+nav('bag','Inventory','bag','Items & supplies')+nav('gear','Equipment','jacket','Equip & enhance')+nav('map','Route map','map','Explore & travel')+
       (g.zone.home?nav('home','Home services','heart','Rest & train'):'')+'</div>'+ 
-      '<h3 class="pauseHeading">Settings &amp; progress</h3><div class="menu pauseSecondary">'+action('guide','Controls')+action('sound','Sound: '+(sound?'On':'Off'))+(g.canReborn?action('again','Reborn'):'')+'</div>'+
+      '<h3 class="pauseHeading">Settings &amp; progress</h3><div class="menu pauseSecondary">'+action('guide','Controls')+action('sound','Sound: '+(sound?'On':'Off'))+'</div>'+
       '<div class="menu pauseSave">'+action('saveGame','Save Game')+action('saveQuit','Save &amp; Quit')+'</div><div class="menu pausePortable">'+action('exportSave','Export JSON')+action('importSave','Import JSON')+'<input id="saveFileInput" type="file" accept=".json,application/json" hidden></div>'+
       (notice?'<p role="status" class="fine">'+notice+'</p>':'')+
       '<p class="fine">'+(diskSave?(canSave?'Auto-save: savefile/penpen-save.json':'Disk save unavailable. Check the local server.'):canSave?(protectedStorage?'Auto-save · Persistent storage granted':'Auto-save · Browser-managed storage'):'Browser storage unavailable.')+'. Clearing site data or ending a private session can erase saves. Export JSON for a separate backup.</p>'+
@@ -557,8 +556,6 @@ function openMenu(kind,{autosave=true,notice=''}={}){
     show('Route map','<p class="routeHelp">Stand at a portal and press <kbd>'+display(map.interact)+'</kbd> or tap Interact. Main exits and shops are at street level. Climb to the orange transfer gates.</p>'+routePanel(g,mapLine)+closing)
   }else if(kind==='down'){
     show('Time for a breather','<p>'+g.hero.name+' needs a rest. Return a little further back with full HP. You keep your upgrades, Tuna and quest progress.</p><div class="menu">'+action('revive','Revive the family',true)+'</div>'+saveButtons,true)
-  }else if(kind==='again'){
-    show('Reborn · Begin round '+compact(s.round+1)+'?','<p>Restart the route at Punggol Coast NEL with stronger monsters. Keep your level, supplies, Tuna, Pien and gear. Boss clears and travel progress reset.</p><div class="menu">'+action('resume','Keep exploring')+action('replay','Begin next round',true)+'</div>')
   }else if(kind==='reset'){
     resetPage(0)
 
@@ -584,7 +581,7 @@ function openBuyQty(id,initial=1){
   if(input){input.focus();input.select()}
 }
 const resetChecks=[
-  ['New game · 1 of 3','For a harder round with your gear and level intact, use Reborn instead.','Review progress'],
+  ['New game · 1 of 3','Starting over erases this adventure entirely — there is no harder-round restart anymore.','Review progress'],
   ['New game · 2 of 3','This erases the shared AP/SP build, your equipment, supplies, Tuna and Pien.','I understand'],
   ['New game · 3 of 3','You will return to level 1 in Punggol Coast NEL. All map progress will be lost.','Review final warning'],
   ['Final warning','Your current adventure will be permanently replaced. This cannot be undone.','Erase save and start over']
@@ -780,7 +777,7 @@ sheet.onclick=e=>{
     if(kind==='buy'){openBuyQty(i)}
   }
 
-  else if(act==='revive'||act==='replay'){g[act]();closeMenu();save()}
+  else if(act==='revive'){g[act]();closeMenu();save()}
   else if(act==='confirmReset'&&menu==='reset'&&resetStep<3)resetPage(resetStep+1)
   else if(act==='fresh'&&menu==='reset'&&resetStep===3){uiZone=null;g=new Adventure(null,onEvent);closeMenu();save();cue(displayName(g.zone))}
   else openMenu(act)

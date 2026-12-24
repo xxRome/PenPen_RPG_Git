@@ -247,14 +247,16 @@ test.skip('CCL boss respawns after eight minutes, without repeating first clear'
   assert.ok(b);kill(c,b)
   assert.equal(c.s.pien,p+1)
 })
-test('Reborn resets boss and map flags but preserves character progression',()=>{
-  // v40.00: Reborn now requires Lv194 (DTL East terminus 192 + 2) and all
-  // 72 maps / 56 bosses, so the fixture levels to 194 instead of 152.
+test('v43.00: Reborn is scrapped — a complete save keeps every flag and all progression',()=>{
+  // Was 'Reborn resets boss and map flags but preserves character
+  // progression'. v43.00 removes the canReborn/replay entry points
+  // entirely (xxRome's locked EWL decision): the same fixture now
+  // proves nothing can reset — progression AND progress both stay.
   const g=make();g.ensureLevel(194)
   for(const i of Object.keys(stages).map(Number))if(i!==g.s.stage)g.s.stops[i]={...blankStop(),bossCleared:!!stages[i].boss}
   g.s.tuna=888;g.s.pien=3
-  assert.ok(g.canReborn);assert.ok(g.replay())
-  assert.equal(g.s.stage,coast);assert.equal(g.s.level,194);assert.equal(g.s.round,2)
+  assert.equal('canReborn' in g,false);assert.equal(typeof g.replay,'undefined')
+  assert.equal(g.s.level,194);assert.equal(g.s.round,1)
   assert.equal(g.s.tuna,888);assert.equal(g.s.pien,3);assert.equal(g.s.bossCleared,false)
-  assert.equal(Object.keys(g.s.stops).length,0);assert.equal(g.s.contract,null)
+  assert.equal(Object.keys(g.s.stops).length,Object.keys(stages).length-1)
 })

@@ -77,7 +77,8 @@ test('v42.32: every destination resolves to one of the three line models — by 
   for(const z of stages){
     if(!z)continue
     const key=z.line||(z.local?'NE14':z.code||'').slice(0,2)
-    assert.ok(['NE','CC','DT'].includes(key),z.name+' resolves to '+key)
+    // v43.00: EW joins the model set (portal-ewl, green elevated).
+    assert.ok(['NE','CC','DT','EW'].includes(key),z.name+' resolves to '+key)
   }
   // Marina Bay wears an NS27 code but IS a Circle Line station: the
   // model must follow dest.line (CC), never the NS code prefix.

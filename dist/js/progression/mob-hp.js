@@ -56,10 +56,18 @@ export const mobHP=level=>{const l=Math.max(1,level);return Math.max(10,Math.rou
 export const BOSS_HP_MULTIPLE=60
 export const bossHP=level=>mobHP(level)*BOSS_HP_MULTIPLE
 export const ELITE_HP_MULTIPLE=2.4
+// v43.00: EWL mobs carry double HP (xxRome's locked EWL rule). Applied
+// once, by line tag, in network.js's economy derivation — elite x2.4
+// and boss x60 stack on top of the doubled values in their own
+// derivations, exactly as the EWL levels sheet tabulates them.
+export const EWL_HP_MULTIPLIER=2
 // Boss respawn cooldown: flat 120s for every zone (xxRome, 2026-12-23),
 // and only one boss per map at a time (enforced in game.js addBoss()).
 export const BOSS_RESPAWN_SECONDS=120
-// Round (Reborn) scaling, applied on top of the base values: mob HP and
+// Round scaling, applied on top of the base values: mob HP and
 // XP gains grow x1.8 per round, threat damage x1.3 per round.
+// v43.00: rounds are legacy only — Reborn is scrapped, so no new
+// round can start, but existing saves keep the scaling their round
+// already earned.
 export const ROUND_HP_GROWTH=1.8
 export const ROUND_DAMAGE_GROWTH=1.3

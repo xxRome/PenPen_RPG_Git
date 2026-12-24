@@ -1,9 +1,10 @@
-import {mobHP,bossHP,mobXP,pacing} from '../progression/balance.js'
+import {mobHP,bossHP,mobXP,pacing,EWL_HP_MULTIPLIER} from '../progression/balance.js'
 import {stations} from './nel.js'
 import {circleAreas} from './circle.js'
 import {dtlWestAreas,dtlEastAreas,dtlEndLevel} from './downtown-line.js'
+import {ewlAreas,ewlEndLevel} from './east-west-line.js'
 
-export const lines={NE:'#8829ad',CC:'#da7400',DT:'#1257a7',NS:'#cd2438',EW:'#008354'}
+export const lines={NE:'#8829ad',CC:'#da7400',DT:'#1257a7',NS:'#cd2438',EW:'#008354',CG:'#008354'}
 export const mobNames={}, streetMobs={}
 export const bosses={}
 const fights={
@@ -191,9 +192,9 @@ const pilotMaps=Object.freeze({
   little:{size:'A',unified:true,preUnifyLength:2400,unifyWave:8,coins:32,levels:3,landmarks:['Tekka Centre','Sri Veeramakaliamman Temple','Mustafa Centre']}
 })
 function area(code,bg,length,theme,options={}){
-  const record=stations.find(v=>v.code===code)??circleAreas.find(v=>v.code===code)??dtlWestAreas.find(v=>v.code===code)??dtlEastAreas.find(v=>v.code===code)
+  const record=stations.find(v=>v.code===code)??circleAreas.find(v=>v.code===code)??dtlWestAreas.find(v=>v.code===code)??dtlEastAreas.find(v=>v.code===code)??ewlAreas.find(v=>v.code===code)
   const [target=0,difficulty=0,guardian,boss,mobs=[]]=fights[bg]||[]
-  const previousLength=Math.round(length*.75),pilot=pilotMaps[bg],size=((options.dtl||pilot?.unified)?dtlMapSizes:mapSizes)[record.mapSize??pilot?.size]
+  const previousLength=Math.round(length*.75),pilot=pilotMaps[bg],size=((options.dtl||options.ewl||pilot?.unified)?dtlMapSizes:mapSizes)[record.mapSize??pilot?.size]
   length=size?.length??previousLength
   const zone={...record,area:record.name,street:record.name,bg,length,theme,tint:'none',
     codes:record.codes??(code?[code]:[]),town:!!record.transfers,lesson:tutorial[bg],
@@ -280,6 +281,26 @@ function circleArea(record,dtl=false){
     line:record.line??(dtl?'DT':'CC'),branch:record.branch??null,blankBackground:!!record.blankBackground,
     guardian:record.boss?(record.guardian??bg+'5'):null,boss:record.boss,town:!!record.town,
     ...(record.safeHub?{safeHub:true,clearXP:0}: {}),...(record.hub?{hub:true}: {})})
+}
+// v43.00: the East West Line builder — mirrors circleArea, but EWL zones
+// are neither circle nor dtl: they carry the `ewl` flag (game.js travel
+// and journey.js read it for the save's line tag) and resolve their size
+// through the unified dtlMapSizes table via area()'s options.ewl branch.
+// Records pin their own platformSpacing (185 combat / 195 hub),
+// layoutPilot flag and platformLevels, forwarded exactly like the DTL
+// rollout records.
+function ewlArea(record){
+  const {code,bg,length,theme,level,quota,hp,bossHP:bossHealth,species,rows,styles,landmarks}=record
+  const milestone=level+2
+  return area(code,bg,length,theme,{ewl:true,
+    ...(record.platformSpacing!=null?{platformSpacing:record.platformSpacing}:{}),
+    ...(record.layoutPilot?{layoutPilot:true}:{}),
+    campaign:true,level,milestone,
+    target:quota,mobHealth:hp,bossHealth,clearXP:0,platformRows:rows,styles,landmarks,
+    difficulty:2+level/10,mobs:record.skins??species.map((_,i)=>bg+(i+1)),
+    line:record.line??'EW',branch:record.branch??null,
+    guardian:record.boss?(record.guardian??bg+'5'):null,boss:record.boss,town:!!record.town,
+    ...(record.safeHub?{safeHub:true,clearXP:0}: {})})
 }
 // The first fourteen IDs belong to v15 saves. Append maps without reordering them.
 // v42.35 (xxRome, platform-layout rollout Batch 1 — the twelve
@@ -406,6 +427,7 @@ export const stages=[
 for(const record of circleAreas)stages[record.id]=circleArea(record)
 for(const record of dtlWestAreas)stages[record.id]=circleArea(record,true)
 for(const record of dtlEastAreas)stages[record.id]=circleArea(record,true)
+for(const record of ewlAreas)stages[record.id]=ewlArea(record)
 // v42.17 (xxRome): every map's DISPLAYED name carries its line —
 // "<Map Name> <LINE>" — so duplicate station names across lines are
 // always disambiguated for the player (Serangoon NEL vs Serangoon CCL).
@@ -416,7 +438,7 @@ for(const record of dtlEastAreas)stages[record.id]=circleArea(record,true)
 // stages) are NEL, campaign maps follow their line tag (CC -> CCL,
 // DT -> DTL). A name that already ends with its suffix is returned
 // unchanged — no double suffixes.
-export const lineSuffix=z=>z.campaign?(z.line==='DT'?'DTL':'CCL'):'NEL'
+export const lineSuffix=z=>z.campaign?(z.line==='DT'?'DTL':z.line==='EW'?'EWL':'CCL'):'NEL'
 export const displayName=z=>{if(!z)return z;const s=lineSuffix(z);return z.name.endsWith(' '+s)?z.name:z.name+' '+s}
 export const activeMapIds=Object.freeze(Object.keys(stages).map(Number))
 export const indexOf=code=>{const exact=stages.findIndex(z=>z?.code===code);return exact>=0?exact:stages.findIndex(z=>z?.codes.includes(code))}
@@ -424,15 +446,24 @@ export const route=stations.map(s=>indexOf(s.code))
 // v40.00 branch-aware campaign: CCL ends at the Bayfront hub (id 32); the
 // two DTL forks are separate neighbour chains entered via Bayfront portals.
 // `campaign` remains the union of all three branches for completion checks
-// (sectorComplete / Reborn iterate every campaign boss).
+// (sectorComplete iterates every campaign boss).
 export const circle=Object.freeze(circleAreas.map(z=>z.id))
 export const dtlWest=Object.freeze(dtlWestAreas.map(z=>z.id))
 export const dtlEast=Object.freeze(dtlEastAreas.map(z=>z.id))
-export const campaign=Object.freeze([...circle,...dtlWest,...dtlEast])
+// v43.00: the EWL chain arrays — the main line (Pasir Ris -> Jurong
+// East) is one linear neighbour chain; the Expo EWL hub and the Changi
+// Airport branch hang off it and gate through lock()'s EWL branches,
+// not through branchChain.
+export const ewlMain=Object.freeze(ewlAreas.filter(z=>z.branch==='main').map(z=>z.id))
+export const ewlHub=ewlAreas.find(z=>z.branch==='hub').id
+export const ewlChangi=ewlAreas.find(z=>z.branch==='changi').id
+export const campaign=Object.freeze([...circle,...dtlWest,...dtlEast,...ewlAreas.map(z=>z.id)])
 export const bayfront=circle.at(-1)
-export const branchOf=id=>circle.includes(id)?'ccl':dtlWest.includes(id)?'west':dtlEast.includes(id)?'east':null
-export const branchChain=id=>{const b=branchOf(id);return b==='west'?dtlWest:b==='east'?dtlEast:b==='ccl'?circle:null}
-export const fullCampaignEndLevel=dtlEndLevel
+export const branchOf=id=>circle.includes(id)?'ccl':dtlWest.includes(id)?'west':dtlEast.includes(id)?'east':id===ewlHub?'hub':id===ewlChangi?'changi':ewlMain.includes(id)?'main':null
+export const branchChain=id=>{const b=branchOf(id);return b==='west'?dtlWest:b==='east'?dtlEast:b==='ccl'?circle:b==='main'?ewlMain:null}
+// v43.00: the campaign now ends at Jurong East EWL (Lv244, milestone
+// 246) — fullCampaignEndLevel follows the EWL terminus.
+export const fullCampaignEndLevel=ewlEndLevel
 export const ccCode=z=>z.codes.find(c=>c.startsWith('CC'))
 export const circleSkips={}
 export const home=indexOf('NE14'),local=indexOf(''),coast=indexOf('NE18'),last=indexOf('NE1')
@@ -528,6 +559,77 @@ for(const chain of [circle,dtlWest,dtlEast]){
   const z=stages[dtlWest.at(-1)]
   z.exits.push({x:3730,y:0,step:4,dest:dtlEast[0],code:'DT17',name:'Downtown',taxi:true})
 }
+// ── EWL wiring (v43.00) ──────────────────────────────────────────────
+// Expo EWL hub: the Changi Airport branch hangs off its left end, the
+// DTL transfer totem stands at centre ground and the one-way Grab ride
+// leaves from the right end. The hub's rest node is its own (area()'s
+// safeHub node carries the Tampines name/position; renamed and moved
+// next to the centred storefront cluster here, Bayfront-style).
+{
+  const z=stages[ewlHub]
+  z.left=ewlChangi;z.right=null;z.outbound=1
+  const rest=z.nodes.find(n=>n.service==='rest')
+  if(rest){rest.name='Expo Rest Area';rest.x=1250}
+  z.restArea=true;z.restName='Expo Rest Area'
+  z.exits=[
+    {x:244,y:0,step:-1,name:stages[ewlChangi].name},
+    {x:2000,y:0,step:2,dest:61,transfer:true,spawnX:2000,name:'Expo DTL'},
+    {x:3824,y:0,step:3,dest:ewlMain[0],grab:true,name:'Grab to Pasir Ris EWL'},
+  ]
+}
+// Changi Airport EWL: back to Expo EWL at the left end; the T3 facade
+// portal at the right end is a locked gate in v43.00 (no T3 map exists
+// beyond it — lock() answers for it via the exit's t3 flag).
+{
+  const z=stages[ewlChangi]
+  z.left=ewlHub;z.right=null;z.outbound=1
+  z.exits=[
+    {x:244,y:0,step:-1,name:stages[ewlHub].name},
+    {x:3824,y:0,step:2,t3:true,name:'Changi Airport T3'},
+  ]
+}
+// The main chain: one linear neighbour chain, Pasir Ris -> Jurong
+// East. Pasir Ris has NO left exit — the Grab ride is arrival-only.
+for(const [pos,id] of ewlMain.entries()){
+  const z=stages[id]
+  z.left=pos?ewlMain[pos-1]:null
+  z.right=ewlMain[pos+1]??null
+  z.outbound=1
+  z.exits=[]
+  if(z.left!=null)z.exits.push({x:244,y:0,step:-1,name:stages[z.left].name})
+  if(z.right!=null)z.exits.push({x:z.length-176,y:0,step:1,name:stages[z.right].name})
+}
+// Line-transfer totems (v43.00): step 2 at centre ground on BOTH sides
+// of each interchange. lock() gates them: the Expo pair is open
+// whenever either side is reached (each side is gated by its own
+// line's chain); every other transfer requires the destination to
+// have been reached on its own line first, so a transfer can never
+// bypass a line's own gates.
+stages[61].exits.push({x:3824,y:0,step:2,dest:ewlHub,transfer:true,spawnX:3595,name:'Expo EWL'})
+stages[ewlMain[1]].exits.push({x:2000,y:0,step:2,dest:59,transfer:true,name:'Tampines DTL'})
+stages[59].exits.push({x:2000,y:0,step:2,dest:ewlMain[1],transfer:true,name:'Tampines EWL'})
+stages[ewlMain[7]].exits.push({x:2000,y:0,step:2,dest:19,transfer:true,name:'Paya Lebar CCL'})
+stages[19].exits.push({x:2000,y:0,step:2,dest:ewlMain[7],transfer:true,name:'Paya Lebar EWL'})
+stages[ewlMain[11]].exits.push({x:2000,y:0,step:2,dest:63,transfer:true,name:'Bugis DTL'})
+stages[63].exits.push({x:2000,y:0,step:2,dest:ewlMain[11],transfer:true,name:'Bugis EWL'})
+stages[ewlMain[19]].exits.push({x:2000,y:0,step:2,dest:25,transfer:true,name:'Buona Vista CCL'})
+stages[25].exits.push({x:2000,y:0,step:2,dest:ewlMain[19],transfer:true,name:'Buona Vista EWL'})
+// Tanah Merah -> Expo EWL return (v43.00): centre ground, transfer
+// family — the destination-visited rule passes because every EWL
+// player entered the line through Expo EWL.
+stages[ewlMain[3]].exits.push({x:2000,y:0,step:2,dest:ewlHub,transfer:true,name:'Expo EWL'})
+// Interchange stubs (v43.00): City Hall and Raffles Place carry their
+// NSL transfer stubs at centre ground; Jurong East stacks its stubs
+// at the right end (Tuas at street level, NSL on the first tier
+// above it — the Bayfront stacking precedent). All are locked gates
+// to future expansions; lock() answers via the stub flag.
+stages[ewlMain[12]].exits.push({x:2000,y:0,step:3,stub:true,stubLabel:'North South Line · future expansion',name:'City Hall NSL'})
+stages[ewlMain[13]].exits.push({x:2000,y:0,step:3,stub:true,stubLabel:'North South Line · future expansion',name:'Raffles Place NSL'})
+{
+  const z=stages[ewlMain.at(-1)]
+  z.exits.push({x:3824,y:0,step:2,stub:true,stubLabel:'Tuas extension · future expansion',name:'Tuas extension'})
+  z.exits.push({x:3620,y:-185,step:3,stub:true,stubLabel:'North South Line · future expansion',name:'Jurong East NSL'})
+}
 // Derive the live combat economy without changing geometry or stable station records.
 for(const id of [...route,...campaign]){
   const z=stages[id],next=stages[z.right]?.level??(z.campaign?z.milestone:z.level)
@@ -538,6 +640,10 @@ for(const id of [...route,...campaign]){
   z.legacyBossHealth=z.bossHealth
   z.mobHealth=combat?mobHP(z.level):0
   z.bossHealth=z.boss?bossHP(z.level):0
+  // v43.00: EWL mobs carry double HP — EWL_HP_MULTIPLIER (mob-hp.js)
+  // applied once here, by line tag, on top of the base formula values
+  // (elite x2.4 and boss x60 stack in their own derivations).
+  if(z.line==='EW'){z.mobHealth*=EWL_HP_MULTIPLIER;z.bossHealth*=EWL_HP_MULTIPLIER}
   z.completionLevel=end
   if(combat){
     // XP system (xxRome, 2026-12-23): mob XP is a direct function of the
@@ -557,7 +663,10 @@ for(const id of [...route,...campaign]){
       // and every map's spawn total are unaffected. The four halved
       // maps are NEL towns (no line tag), so the cap never reaches
       // the halving branch.
-      const capped=z.line==='DT'?Math.min(quota,700):quota
+      // v43.00: the 700 cap covers the East West Line too (xxRome's
+      // locked EWL rule) — every EWL boss quota (raw 1818-2201) gates
+      // at exactly 700, derived at this same single point.
+      const capped=(z.line==='DT'||z.line==='EW')?Math.min(quota,700):quota
       z.target=['coast','punggol','sengkang','buangkok'].includes(z.bg)?Math.ceil(capped/2):capped
     }
   }
@@ -582,12 +691,40 @@ export const circleStarted=s=>circle.some(id=>!!stop(s,id))
 export const homeDiscovered=s=>!!stop(s,home)
 export const sectorComplete=s=>s.level>=fullCampaignEndLevel&&campaign.every(id=>!stages[id].boss||firstClear(stop(s,id)))
 export function lock(s,step){
-  const from=stages[s.stage],id=neighbor(s.stage,step),to=stages[id]
+  const from=stages[s.stage]
+  // v43.00: destination-less EWL gates answer before neighbour
+  // resolution — the interchange stubs and the Changi T3 facade have
+  // no destination stage in this version, only their lock messages.
+  const exit=from.exits.find(e=>e.step===step)
+  if(exit?.stub)return exit.stubLabel||'Coming soon'
+  if(exit?.t3)return firstClear(stop(s,s.stage))?'Changi Airport T3 · international departures open in a future expansion':'Defeat '+from.boss
+  const id=neighbor(s.stage,step),to=stages[id]
   if(!to)return 'End of available campaign'
   // Legacy visits are archived during migration, not travel permissions.
   if(to.campaign){
     if(!s.finished)return 'Complete NEL at HarbourFront'
     if(stop(s,id))return ''
+    // v43.00 EWL special exits, ahead of the generic branch gating:
+    // the Grab ride is open once Expo EWL is reached (reaching the hub
+    // is itself gated by the DTL East chain / the EWL chain); transfer
+    // totems follow the transfer rule documented at the wiring block.
+    if(exit?.grab)return ''
+    if(exit?.transfer){
+      if((from.id===ewlHub&&id===61)||(from.id===61&&id===ewlHub))return ''
+      return 'Reach '+displayName(to)+' on its own line first'
+    }
+    if(to.line==='EW'){
+      const branch=branchOf(id)
+      if(branch==='changi')return s.level<to.level?'Requires Lv. '+to.level:''
+      if(branch==='hub')return ''
+      const chain=ewlMain,pos=chain.indexOf(id)
+      if(pos===0)return 'Enter EWL via the Grab ride from Expo EWL'
+      const prev=stages[chain[pos-1]]
+      if(s.stage!==prev.id)return 'Enter via '+displayName(prev)
+      if(prev.boss&&!firstClear(s))return 'Defeat '+prev.boss
+      if(!chain.slice(0,pos).every(i=>stages[i].boss?firstClear(stop(s,i)):!!stop(s,i)))return 'Complete earlier campaign maps'
+      return s.level<to.level?'Requires Lv. '+to.level:''
+    }
     // Branch-aware gating (v40.00): each fork gates from its own entry.
     const chain=branchChain(id),pos=chain.indexOf(id),branch=branchOf(id)
     if(branch==='east'&&pos===0){

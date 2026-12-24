@@ -49,8 +49,10 @@ test('v42.30: every storefront node in the shipped game resolves to a phrase',()
   }
   // The shipped taxonomy: 19 hawker + 19 drinks + 18 armoury + 18
   // clothing stalls, and rest x3 / gear / training / board services.
-  assert.equal(shops,74)
-  assert.equal(services,6)
+  // v43.00: Expo EWL's safe hub adds one of each shop (78) and a
+  // fourth rest service (7).
+  assert.equal(shops,78)
+  assert.equal(services,7)
 })
 
 test('v42.30: popup anchors above the drawn front — dome taller than the shop box',()=>{

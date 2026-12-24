@@ -1,6 +1,6 @@
 import {activeSector,nextSector} from '../world/circle.js'
 import {artPath} from '../core/asset-paths.js'
-import {stages,route,circle,dtlWest,dtlEast,ccCode,circleSkips,isBus,lines,neighbor,skipped,canRide,lock,stop,firstClear,homeDiscovered,circleStarted,displayName} from '../world/network.js'
+import {stages,route,circle,dtlWest,dtlEast,ewlMain,ewlHub,ewlChangi,ccCode,circleSkips,isBus,lines,neighbor,skipped,canRide,lock,stop,firstClear,homeDiscovered,circleStarted,displayName} from '../world/network.js'
 import {directions} from '../world/journey.js'
 import {streetMobs,locals} from '../core/data.js'
 
@@ -38,15 +38,17 @@ function exit(g,exit){
 }
 export function routePanel(g,line=g.s.line){
   const {zone:z,s}=g
-  const cc=line==='CC',dt=line==='DT',list=dt?[...dtlWest,...dtlEast]:cc?circle:route
+  const cc=line==='CC',dt=line==='DT',ew=line==='EW',list=dt?[...dtlWest,...dtlEast]:cc?circle:ew?[ewlHub,ewlChangi,...ewlMain]:route
   const count=list.filter(id=>stop(s,id)).length
-  const heading=(dt?'Downtown Line':cc?'Circle Line':'North East Line')+' · '+count+' / '+list.length+' maps'
+  const heading=(dt?'Downtown Line':cc?'Circle Line':ew?'East West Line':'North East Line')+' · '+count+' / '+list.length+' maps'
   const board=dt?'<div class="loopLabel">DTL West · Lv120–150 · via Bayfront west portal</div>'+dtlWest.map(id=>stationRow(g,id,cc)).join('')+
     '<div class="loopLabel">DTL East · Lv160–192 · via Bayfront east portal (DTL West cleared + Lv. 160)</div>'+dtlEast.map(id=>stationRow(g,id,cc)).join('')
+    :ew?'<div class="loopLabel">Expo EWL hub · via the Expo DTL transfer portal</div>'+[ewlHub,ewlChangi].map(id=>stationRow(g,id,cc)).join('')+
+    '<div class="loopLabel">EWL main line · Lv200–244 · Grab from Expo EWL to Pasir Ris, then east to west</div>'+ewlMain.map(id=>stationRow(g,id,cc)).join('')
     :list.map(id=>stationRow(g,id,cc)).join('')
   const tab=(id,name)=>'<button data-do="line:'+id+'" aria-pressed="'+(line===id)+'"><i></i>'+name+'</button>'
-  const selector='<div class="lineTabs">'+tab('NE','North East Line')+tab('CC','Circle Line')+tab('DT','Downtown Line')+'</div>'
-  const help=dt?'DTL West Lv120–150 from Bayfront\'s west portal; DTL East Lv160–192 from its east portal once DTL West is cleared. Tampines is a safe hub. Fork backgrounds arrive in a later art pass.':cc?(!s.finished&&!circleStarted(s)?'Complete the NEL at HarbourFront NEL (Lv. 50) to unlock the HarbourFront CCL combat district.':(activeSector===1?'Sector 1':'Sectors 1–'+activeSector)+' · Lv50–'+stages[circle.at(-1)].level+'. Follow the clockwise campaign to the Bayfront interchange hub; Keppel is a campaign detour. Clear each boss and meet the next level gate. Express travel is restricted to visited stops.'):
+  const selector='<div class="lineTabs">'+tab('NE','North East Line')+tab('CC','Circle Line')+tab('DT','Downtown Line')+tab('EW','East West Line')+'</div>'
+  const help=ew?'EWL Lv200–244 from the Expo DTL transfer portal. Expo EWL is the line\'s safe hub; the Grab ride to Pasir Ris is one-way, and the chain runs east to west to Jurong East. EWL mobs carry double HP and every boss gates at 700 kills.':dt?'DTL West Lv120–150 from Bayfront\'s west portal; DTL East Lv160–192 from its east portal once DTL West is cleared. Tampines is a safe hub. Fork backgrounds arrive in a later art pass.':cc?(!s.finished&&!circleStarted(s)?'Complete the NEL at HarbourFront NEL (Lv. 50) to unlock the HarbourFront CCL combat district.':(activeSector===1?'Sector 1':'Sectors 1–'+activeSector)+' · Lv50–'+stages[circle.at(-1)].level+'. Follow the clockwise campaign to the Bayfront interchange hub; Keppel is a campaign detour. Clear each boss and meet the next level gate. Express travel is restricted to visited stops.'):
     (!homeDiscovered(s)?'Start at Punggol Coast NEL and travel right. Reach home to unlock express travel.':'Set a visited stop, then interact at a portal. New stops require the listed level and first boss clear.')
   const progress=s.finished?'NEL complete':homeDiscovered(s)?'Home unlocked · NEL journey':'Journey home · '+s.orientation+' / 4'
   const names=z.mobs.map(k=>streetMobs[k]||locals[k])
@@ -63,7 +65,6 @@ export function routePanel(g,line=g.s.line){
     '<p class="fine">Treasure · '+s.opened.length+' / '+g.map.chests.length+'</p>'+
     (z.terminal?'<p class="fine">'+z.terminal+' · Terminus</p>':'')+
     (transfers?'<h3>Other lines · Coming later</h3><div class="futureLines">'+transfers+'</div>':'')+
-    (g.canReborn?'<div class="menu">'+action('again','Reborn')+'</div>':'')+
     '</div><div class="lineList"><h3>'+heading+'</h3><p class="fine">'+help+'</p>'+
     '<div class="railList'+(dt?' downtownRail':cc?' circleRail':'')+'">'+board+
     (cc&&nextSector?'<div class="loopLabel">Sector '+nextSector.sector+' · '+nextSector.maps[0].name+' onward (coming later)</div>':'')+'</div></div></div>'

@@ -97,6 +97,32 @@ export const MAP_MOB_MAX=Object.freeze({
   74:90, // Hillview
   75:90, // Cashew
   76:100, // Bukit Panjang
+  // East West Line (v43.00; 90 Type A / 100 Type B, hub holds none)
+  77:0, // Expo EWL (safe hub)
+  78:100, // Changi Airport EWL
+  79:100, // Pasir Ris EWL
+  80:100, // Tampines EWL
+  81:90, // Simei EWL
+  82:90, // Tanah Merah EWL
+  83:90, // Bedok EWL
+  84:90, // Kembangan EWL
+  85:90, // Eunos EWL
+  86:100, // Paya Lebar EWL
+  87:90, // Aljunied EWL
+  88:100, // Kallang EWL
+  89:90, // Lavender EWL
+  90:100, // Bugis EWL
+  91:100, // City Hall EWL
+  92:100, // Raffles Place EWL
+  93:90, // Tanjong Pagar EWL
+  94:90, // Tiong Bahru EWL
+  95:90, // Redhill EWL
+  96:90, // Queenstown EWL
+  97:90, // Commonwealth EWL
+  98:100, // Buona Vista EWL
+  99:90, // Dover EWL
+  100:100, // Clementi EWL
+  101:100, // Jurong East EWL
 })
 // Effective max mobs alive on a map: its tuned base count scaled by the
 // global rate multiplier. Unknown/retired stage IDs hold no mobs.

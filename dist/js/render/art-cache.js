@@ -41,6 +41,10 @@ export function sharedAssets(){
     // entrance) — one shared asset per line, chosen by the
     // destination's line; the code-drawn stairwell stays as fallback.
     ...[['portal-nel','portal-nel'],['portal-ccl','portal-ccl'],['portal-dtl','portal-dtl']].map(([k,f])=>[k,artPath.shop(f)]),
+    // v43.00: EWL portal artwork — the green EWL station model (joins
+    // the per-line models above), the Grab ride pickup and the Changi
+    // T3 facade gate (portals.js grabStand / t3Facade).
+    ...[['portal-ewl','portal-ewl'],['portal-grab','portal-grab'],['portal-t3','portal-t3']].map(([k,f])=>[k,artPath.shop(f)]),
     // Platform top-surface textures (2026-12-22): generated tiles drawn
     // sheared onto the v38.12 slabs in streets.js, which falls back to
     // the flat top fill when a key is absent. No top-track tile: no map

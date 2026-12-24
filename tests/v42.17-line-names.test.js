@@ -6,17 +6,19 @@
 // no double suffixes, and the duplicate-name station pairs.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {stages,route,circle,dtlWest,dtlEast,displayName,lineSuffix} from '../dist/js/world/network.js'
+import {stages,route,circle,dtlWest,dtlEast,ewlMain,ewlHub,ewlChangi,displayName,lineSuffix} from '../dist/js/world/network.js'
 
 test('v42.17 every playable map displays exactly one line suffix from its own chain',()=>{
   for(const id of route)assert.equal(lineSuffix(stages[id]),'NEL','route id '+id)
   for(const id of circle)assert.equal(lineSuffix(stages[id]),'CCL','circle id '+id)
   for(const id of [...dtlWest,...dtlEast])assert.equal(lineSuffix(stages[id]),'DTL','dtl id '+id)
+  // v43.00: the East West Line joins with its own EWL suffix.
+  for(const id of [ewlHub,ewlChangi,...ewlMain])assert.equal(lineSuffix(stages[id]),'EWL','ewl id '+id)
   stages.forEach((z,id)=>{
     if(!z)return
     const shown=displayName(z)
-    assert.match(shown,/( NEL| CCL| DTL)$/,'id '+id+' ('+z.name+') lacks a line suffix')
-    assert.doesNotMatch(shown,/(NEL|CCL|DTL) (NEL|CCL|DTL)$/,'id '+id+' has a double suffix')
+    assert.match(shown,/( NEL| CCL| DTL| EWL)$/,'id '+id+' ('+z.name+') lacks a line suffix')
+    assert.doesNotMatch(shown,/(NEL|CCL|DTL|EWL) (NEL|CCL|DTL|EWL)$/,'id '+id+' has a double suffix')
     // Display layer only: the canonical name never gains the suffix.
     assert.equal(z.area,z.name)
     assert.equal(z.street,z.name)

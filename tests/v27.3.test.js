@@ -78,5 +78,8 @@ test('same-level shared build survives Reborn and panel text reflects shared AP/
   assert.deepEqual(profile(again.s),saved)
   assert.deepEqual(attributes,['Max HP','Max MP','Defense','Attack','Evasion'])
   for(const i of Object.keys(stages).map(Number))if(i!==again.s.stage)again.s.stops[i]={...blankStop(),bossCleared:!!stages[i].boss}
-  assert.ok(again.replay());assert.deepEqual(profile(again.s),saved)
+  // v43.00: Reborn is scrapped — there is no replay() anymore, so the
+  // shared build trivially survives: profile identical, round stays 1.
+  assert.equal(typeof again.replay,'undefined');assert.equal(again.s.round,1)
+  assert.deepEqual(profile(again.s),saved)
 })

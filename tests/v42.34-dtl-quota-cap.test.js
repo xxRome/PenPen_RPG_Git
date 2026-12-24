@@ -38,11 +38,11 @@ test('DTL targets capped at 700; pacing() itself unchanged',()=>{
 
 test('NEL/CCL quotas untouched — all were already below 700',()=>{
   for(const z of stages.filter(Boolean)){
-    if(!z.boss||z.line==='DT')continue
+    if(!z.boss||z.line==='DT'||z.line==='EW')continue // v43.00: EW joins DT under the 700 cap — excluded here, pinned in v43.00-ewl.test.js
     const halved=[9,3,2,8].includes(stages.indexOf(z))
     assert.equal(z.target,halved?Math.ceil(pacing(z.level).quota/2):pacing(z.level).quota,z.name)
   }
-  const maxOther=Math.max(...stages.filter(Boolean).filter(z=>z.boss&&z.line!=='DT').map(z=>z.target))
+  const maxOther=Math.max(...stages.filter(Boolean).filter(z=>z.boss&&z.line!=='DT'&&z.line!=='EW').map(z=>z.target))
   assert.equal(maxOther,410) // Marina Bay CCL, the highest non-DTL quota
 })
 
