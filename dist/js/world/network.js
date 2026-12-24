@@ -154,7 +154,7 @@ const pilotMaps=Object.freeze({
   sengkang:{size:'B',unified:true,preUnifyLength:4000,unifyWave:9,coins:85,eliteSlots:[55,60],revampBatch:1,landmarks:['Compass One','Sengkang Riverside Park','Sengkang Sculpture Park']},
   buangkok:{size:'A',unified:true,preUnifyLength:3200,unifyWave:9,coins:54,eliteSlots:[28,29],revampBatch:1,landmarks:['Kampong Lorong Buangkok','Sengkang Grand Mall','Buangkok MRT']},
   central:{size:'A',unified:true,preUnifyLength:3200,unifyWave:8,coins:65,eliteSlots:[41],revampBatch:1,landmarks:['Hougang Mall','Hougang Central Bus Interchange','Hougang Central HDB blocks']},
-  serangoon:{size:'A',unified:true,preUnifyLength:2400,unifyWave:8,coins:32,eliteSlots:[],revampBatch:1,landmarks:['NEX','Serangoon MRT interchange']},
+  serangoon:{size:'A',unified:true,preUnifyLength:2400,unifyWave:8,coins:32,eliteSlots:[],revampBatch:1,landmarks:['NEX','Serangoon MRT interchange','Serangoon Central HDB estate']},
   labrador:{size:'A',unified:true,preUnifyLength:4000,unifyWave:2,coins:70,landmarks:["Dragon's Teeth Gate",'Berlayer Creek','Fort Labrador']},
   coast:{size:'B',unified:true,preUnifyLength:3200,unifyWave:9,coins:66,landmarks:['Punggol Digital District','SIT Campus','Punggol Coast Mall']},
   onenorth:{size:'B',unified:true,preUnifyLength:4000,unifyWave:5,coins:64,landmarks:['Fusionopolis','Biopolis','Mediapolis']},

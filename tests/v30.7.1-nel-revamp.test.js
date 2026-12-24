@@ -376,3 +376,11 @@ test('v42.14 N3 unify wave 10: Dhoby Ghaut NE, Clarke Quay, Chinatown NE and Out
  const s5=new Adventure(older).s
  assert.equal(s5.x,Math.round(1200*stages[11].length/stages[11].preUnifyLength));assert.equal(s5.y,0);assert.equal(s5.cclUnifyVersion,10)
 })
+test('v42.15 Serangoon NE landmarks match its unified background',()=>{
+ // v42.15 (xxRome approved): Serangoon NE gains 'Serangoon Central
+ // HDB estate' as its third landmark — the same naming as the
+ // Serangoon CCL record's third landmark — so the list matches its
+ // v42.12 background, which already shows the estate. Its landmarks
+ // list held only two until now. Data-only: no size/layout change.
+ assert.deepEqual(stages[4].landmarks,['NEX','Serangoon MRT interchange','Serangoon Central HDB estate'])
+})
