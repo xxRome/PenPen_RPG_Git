@@ -1,3 +1,7 @@
+# PenPen RPG v43.05 — Simei's nurse goes teal (no cap), and Expo DTL gets a rogue Uptron degree
+
+Two mob corrections: Simei EWL's Void Nurse is redrawn with the greenish-blue SingHealth uniform and NO nurse cap (dark brown ponytail out), correcting v43.04's white uniform; and at Expo DTL the exhibition staff gains dark brown skin while the exhibition booth is replaced by a rogue framed 'Uptron' Master's degree certificate — the school name readable on the sprite itself — renamed 'Uptron Master's Certificate'. The Expo boss and all gameplay data are unchanged. Suite 763 / 719 pass / 1 fail (pre-existing Ah Pen X cooldown pin) / 43 skipped, bug sweep 756/0.
+
 # PenPen RPG v43.04 — Simei EWL's nurse gets her real SingHealth uniform
 
 Simei EWL's Void Nurse is redrawn: dark brown skin, and the mint scrubs are replaced with the actual SingHealth staff nurse uniform — white tunic and trousers with royal-blue trim at the collar and cuffs (the Staff Nurse rank colour), researched from SingHealth sources first. Her cap, stethoscope with its green disc, cracked clipboard and violet eye are unchanged, and the Wheelchair Drifter and Phantom Cart boss are untouched — an art-only swap of one sprite, verified at in-game size on the Simei panorama and live in-game. Suite 761 / 717 pass / 1 fail (pre-existing Ah Pen X cooldown pin) / 43 skipped, bug sweep 756/0.

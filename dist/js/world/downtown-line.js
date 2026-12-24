@@ -2344,7 +2344,7 @@ export const dtlEastAreas=Object.freeze([
     "bossHP": 172922640,
     "species": [
       "Expo Exhibition Staff",
-      "Staff's Exhibition Booth"
+      "Uptron Master's Certificate"
     ],
     "boss": "EXPO Hall Colossus",
     "landmarks": [
