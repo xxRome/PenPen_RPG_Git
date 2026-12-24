@@ -45,7 +45,7 @@ test.skip('v30.11.2 cleared Paya Lebar save continues into Sector 4 without rese
  assert.ok(go(g,-1));assert.equal(g.s.stage,19);assert.ok(g.s.bossCleared);assert.ok(go(g,1));assert.equal(g.s.stage,40);assert.equal(new Adventure(structuredClone(g.s)).s.x,g.s.x)
 })
 test('Paya exit remains locked without the previous first clear or level gate',()=>{
- const s=oldTerminal();s.bossCleared=false;s.bossRespawn=0;s.bossHP=null;const g=new Adventure(s);assert.match(lock(g.s,1),/Defeat Postal Commander/);g.s.bossCleared=true;g.s.level=83;assert.match(lock(g.s,1),/Requires Lv. 84/)
+ const s=oldTerminal();s.bossCleared=false;s.bossRespawn=0;s.bossHP=null;const g=new Adventure(s);assert.match(lock(g.s,1),/Defeat Off-Day Construction King/);g.s.bossCleared=true;g.s.level=83;assert.match(lock(g.s,1),/Requires Lv. 84/) // v43.10: CCL mob redo (xxRome) — Paya Lebar boss renamed (Sunday off-day set)
 })
 test('pre-v30 legacy records for reactivated IDs remain archived and never unlock Sector 4',()=>{
  for(const id of [14,15,16,17]){const s=oldTerminal();delete s.campaignVersion;s.stage=id;s.bossCleared=true;s.stops[19]=blankStop();const g=new Adventure(s);assert.equal(g.s.stage,last);assert.ok(g.s.legacyCcl.records[id]);assert.equal(stop(g.s,id),undefined);assert.equal(canRide(g.s,id),false)}

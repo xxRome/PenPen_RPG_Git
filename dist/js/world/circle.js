@@ -26,10 +26,15 @@ export const circleAreas=Object.freeze([
     "hp": 25000,
     "bossHP": 200000,
     "species": [
-      "Luggage Mimic",
-      "Cable Car Sprite"
+      "Cable Car Selfie Influencer",
+      "Influencer's Ring-Light Tripod"
     ],
-    "boss": "Harbour Admiral",
+    "boss": "Harbour Tai Tai Admiral",
+    "skins": [
+      "harbour-cc-ccl-1",
+      "harbour-cc-ccl-2"
+    ],
+    "guardian": "harbour-cc-ccl-boss",
     "landmarks": [
       "VivoCity",
       "HarbourFront Centre",
@@ -87,10 +92,15 @@ export const circleAreas=Object.freeze([
     "hp": 35000,
     "bossHP": 280000,
     "species": [
-      "Cargo Container Mimic",
-      "Forklift Bot"
+      "Forklift Daredevil",
+      "Daredevil's Forklift"
     ],
-    "boss": "Container Colossus",
+    "boss": "Keppel Container Colossus",
+    "skins": [
+      "keppel-ccl-1",
+      "keppel-ccl-2"
+    ],
+    "guardian": "keppel-ccl-boss",
     "landmarks": [
       "Keppel Distripark",
       "Singapore Art Museum at Tanjong Pagar Distripark",
@@ -142,10 +152,10 @@ export const circleAreas=Object.freeze([
     "hp": 45000,
     "bossHP": 360000,
     "species": [
-      "Long-tailed Macaque",
-      "Forest Vine Spirit"
+      "Macaque-Feeding Tourist",
+      "Tourist's Banana Crate"
     ],
-    "boss": "Canopy Guardian",
+    "boss": "Henderson Macaque Alpha",
     "landmarks": [
       "Henderson Waves",
       "Alkaff Mansion",
@@ -188,13 +198,13 @@ export const circleAreas=Object.freeze([
       2
     ],
     "skins": [
-      "telok-blangah-1",
-      "telok-blangah-2"
+      "telok-ccl-1",
+      "telok-ccl-2"
     ],
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "telok-blangah-boss"
+    "guardian": "telok-ccl-boss"
   },
   {
     "id": 29,
@@ -208,10 +218,10 @@ export const circleAreas=Object.freeze([
     "hp": 55000,
     "bossHP": 460000,
     "species": [
-      "Coastal Crab",
-      "Mangrove Spirit"
+      "Ghost-Hunter YouTuber",
+      "Ghost Hunter's Camera Rig"
     ],
-    "boss": "Mangrove Monarch",
+    "boss": "Fort Cannon Ghost",
     "landmarks": [
       "Dragon's Teeth Gate",
       "Berlayer Creek",
@@ -250,13 +260,13 @@ export const circleAreas=Object.freeze([
       2
     ],
     "skins": [
-      "labrador1",
-      "labrador3"
+      "labrador-ccl-1",
+      "labrador-ccl-2"
     ],
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "labrador5"
+    "guardian": "labrador-ccl-boss"
   },
   {
     "id": 36,
@@ -270,10 +280,15 @@ export const circleAreas=Object.freeze([
     "hp": 67000,
     "bossHP": 600000,
     "species": [
-      "Vegetable Crate Mimic",
-      "Rogue Pallet Jack"
+      "Wholesale Veggie Auntie",
+      "Auntie's Cabbage Cart"
     ],
-    "boss": "Wholesale Warlord",
+    "boss": "Wholesale Godfather",
+    "skins": [
+      "pasir-ccl-1",
+      "pasir-ccl-2"
+    ],
+    "guardian": "pasir-ccl-boss",
     "landmarks": [
       "Pasir Panjang Food Centre",
       "Reflections at Bukit Chandu",
@@ -330,10 +345,10 @@ export const circleAreas=Object.freeze([
     "hp": 85000,
     "bossHP": 760000,
     "species": [
-      "Mythic Tiger Spirit",
-      "Stone Guardian"
+      "Ten Courts Tour Guide",
+      "Guide's Hell Diorama Cart"
     ],
-    "boss": "Jade Tiger King",
+    "boss": "Ten Courts Tiger King",
     "landmarks": [
       "Entrance arch",
       "Ten Courts of Hell complex",
@@ -368,13 +383,13 @@ export const circleAreas=Object.freeze([
       1
     ],
     "skins": [
-      "hawpar1",
-      "hawpar3"
+      "hawpar-ccl-1",
+      "hawpar-ccl-2"
     ],
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "hawpar5"
+    "guardian": "hawpar-ccl-boss"
   },
   {
     "id": 27,
@@ -389,10 +404,10 @@ export const circleAreas=Object.freeze([
     "hp": 115000,
     "bossHP": 1080000,
     "species": [
-      "Flying Textbook",
-      "Lab Bot"
+      "NUS Mugger Zombie",
+      "Mugger's Textbook Trolley"
     ],
-    "boss": "Professor Acorn",
+    "boss": "Bell-Curve Professor Acorn",
     "landmarks": [
       "NUS campus",
       "National University Hospital",
@@ -437,13 +452,13 @@ export const circleAreas=Object.freeze([
       0
     ],
     "skins": [
-      "kent1",
-      "kent3"
+      "kent-ccl-1",
+      "kent-ccl-2"
     ],
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "kent5"
+    "guardian": "kent-ccl-boss"
   },
   {
     "id": 26,
@@ -458,10 +473,10 @@ export const circleAreas=Object.freeze([
     "hp": 133000,
     "bossHP": 1240000,
     "species": [
-      "Prototype Robot",
-      "Research Drone"
+      "Startup Hustle Bro",
+      "Hustle Bro's Standing Desk"
     ],
-    "boss": "Circuit Sovereign",
+    "boss": "Series Z Unicorn CEO",
     "landmarks": [
       "Fusionopolis",
       "Biopolis",
@@ -504,13 +519,13 @@ export const circleAreas=Object.freeze([
       2
     ],
     "skins": [
-      "onenorth1",
-      "onenorth3"
+      "onenorth-ccl-1",
+      "onenorth-ccl-2"
     ],
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "onenorth5"
+    "guardian": "onenorth-ccl-boss"
   },
   {
     "id": 25,
@@ -525,10 +540,10 @@ export const circleAreas=Object.freeze([
     "hp": 150000,
     "bossHP": 1410000,
     "species": [
-      "Microphone Mimic",
-      "Flying Books"
+      "Star Vista Busker Diva",
+      "Diva's Speaker Trolley"
     ],
-    "boss": "Concert Maestro",
+    "boss": "Concert Diva Maestro",
     "landmarks": [
       "The Star Vista",
       "Ministry of Education",
@@ -565,13 +580,13 @@ export const circleAreas=Object.freeze([
       2
     ],
     "skins": [
-      "buona1",
-      "buona3"
+      "buona-ccl-1",
+      "buona-ccl-2"
     ],
     "platformSpacing": 195,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "buona5",
+    "guardian": "buona-ccl-boss",
     "town": true
   },
   {
@@ -587,10 +602,10 @@ export const circleAreas=Object.freeze([
     "hp": 170000,
     "bossHP": 1600000,
     "species": [
-      "Espresso Slime",
-      "Cafe Cat"
+      "Brunch Influencer",
+      "Influencer's Brunch Cart"
     ],
-    "boss": "Barista Bear",
+    "boss": "Latte Art Bear Godfather",
     "landmarks": [
       "Lorong Mambong shophouses",
       "Holland Village Market and Food Centre",
@@ -623,13 +638,13 @@ export const circleAreas=Object.freeze([
       2
     ],
     "skins": [
-      "holland1",
-      "holland3"
+      "holland-ccl-1",
+      "holland-ccl-2"
     ],
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "holland5"
+    "guardian": "holland-ccl-boss"
   },
   {
     "id": 23,
@@ -644,10 +659,10 @@ export const circleAreas=Object.freeze([
     "hp": 195000,
     "bossHP": 1850000,
     "species": [
-      "Orchid Wisp",
-      "Garden Monitor Lizard"
+      "Orchid Garden Tai Tai",
+      "Tai Tai's Picnic Cart"
     ],
-    "boss": "Orchid Empress",
+    "boss": "Orchid Empress Auntie",
     "landmarks": [
       "National Orchid Garden",
       "Bandstand",
@@ -678,13 +693,13 @@ export const circleAreas=Object.freeze([
       0
     ],
     "skins": [
-      "botanic1",
-      "botanic3"
+      "botanic-ccl-1",
+      "botanic-ccl-2"
     ],
     "platformSpacing": 195,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "botanic5",
+    "guardian": "botanic-ccl-boss",
     "town": true
   },
   {
@@ -700,10 +715,10 @@ export const circleAreas=Object.freeze([
     "hp": 220000,
     "bossHP": 2100000,
     "species": [
-      "Football Mimic",
-      "Park Otter"
+      "Tuition Kid",
+      "Tuition Kid's Book Trolley"
     ],
-    "boss": "Riverside Striker",
+    "boss": "Kiasu Tiger Mum",
     "landmarks": [
       "Junction 8",
       "Bishan Stadium",
@@ -734,13 +749,13 @@ export const circleAreas=Object.freeze([
       1
     ],
     "skins": [
-      "stadium1",
-      "bishan3"
+      "bishan-ccl-1",
+      "bishan-ccl-2"
     ],
     "platformSpacing": 195,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "bishan5",
+    "guardian": "bishan-ccl-boss",
     "town": true
   },
   {
@@ -756,10 +771,10 @@ export const circleAreas=Object.freeze([
     "hp": 240000,
     "bossHP": 2320000,
     "species": [
-      "Schoolbag Mimic",
-      "Rogue Office Bot"
+      "Kopi Runner",
+      "Runner's Kopi Cart"
     ],
-    "boss": "Tech Park Titan",
+    "boss": "Tech Park Landlord King",
     "landmarks": [
       "New Tech Park / NTP+",
       "Australian International School",
@@ -792,13 +807,13 @@ export const circleAreas=Object.freeze([
       0
     ],
     "skins": [
-      "lorong1",
-      "lorong2"
+      "lorong-ccl-1",
+      "lorong-ccl-2"
     ],
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "lorong5"
+    "guardian": "lorong-ccl-boss"
   },
   {
     "id": 38,
@@ -813,10 +828,10 @@ export const circleAreas=Object.freeze([
     "hp": 270000,
     "bossHP": 2560000,
     "species": [
-      "Rogue Trolley",
-      "Shopping Bag Mimic"
+      "NEX Dog Mum",
+      "Dog Mum's Pet Stroller"
     ],
-    "boss": "NEX Mall Guardian",
+    "boss": "NEX Dogfather",
     "landmarks": [
       "NEX",
       "Serangoon MRT interchange",
@@ -853,13 +868,13 @@ export const circleAreas=Object.freeze([
       1
     ],
     "skins": [
-      "trolley",
-      "serangoon-cc3"
+      "serangoon-cc-ccl-1",
+      "serangoon-cc-ccl-2"
     ],
     "platformSpacing": 195,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "serangoon-cc5",
+    "guardian": "serangoon-cc-ccl-boss",
     "town": true
   },
   {
@@ -875,10 +890,10 @@ export const circleAreas=Object.freeze([
     "hp": 300000,
     "bossHP": 2850000,
     "species": [
-      "Industrial Robot",
-      "Mechanical Gear Sprite"
+      "Night-Shift Bread Zombie",
+      "Zombie's Croissant Cart"
     ],
-    "boss": "Factory Overseer",
+    "boss": "Robo-Foreman Overseer",
     "landmarks": [
       "18 Tai Seng",
       "BreadTalk IHQ building",
@@ -919,13 +934,13 @@ export const circleAreas=Object.freeze([
       2
     ],
     "skins": [
-      "taiseng1",
-      "taiseng3"
+      "taiseng-ccl-1",
+      "taiseng-ccl-2"
     ],
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "taiseng5"
+    "guardian": "taiseng-ccl-boss"
   },
   {
     "id": 20,
@@ -940,10 +955,10 @@ export const circleAreas=Object.freeze([
     "hp": 340000,
     "bossHP": 3250000,
     "species": [
-      "Market Rat",
-      "Workshop Slime"
+      "Ah Beng Mechanic",
+      "Ah Beng's Tyre Cart"
     ],
-    "boss": "Circuit Road Mechanic",
+    "boss": "Towkay Mechanic",
     "landmarks": [
       "Circuit Road HDB estate",
       "Circuit Road Food Centre",
@@ -974,13 +989,13 @@ export const circleAreas=Object.freeze([
       0
     ],
     "skins": [
-      "marketrat",
-      "macpherson3"
+      "macpherson-ccl-1",
+      "macpherson-ccl-2"
     ],
     "platformSpacing": 195,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "macpherson5",
+    "guardian": "macpherson-ccl-boss",
     "town": true
   },
   {
@@ -996,10 +1011,10 @@ export const circleAreas=Object.freeze([
     "hp": 365000,
     "bossHP": 3500000,
     "species": [
-      "Parcel Mimic",
-      "Delivery Drone"
+      "Off-Day Domestic Helper",
+      "Helper's Picnic Trolley"
     ],
-    "boss": "Postal Commander",
+    "boss": "Off-Day Construction King",
     "landmarks": [
       "Paya Lebar Quarter",
       "Paya Lebar Square",
@@ -1036,13 +1051,13 @@ export const circleAreas=Object.freeze([
       2
     ],
     "skins": [
-      "paya1",
-      "drone"
+      "paya-ccl-1",
+      "paya-ccl-2"
     ],
     "platformSpacing": 195,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "paya5",
+    "guardian": "paya-ccl-boss",
     "town": true
   },
   {
@@ -1059,10 +1074,10 @@ export const circleAreas=Object.freeze([
     "hp": 400000,
     "bossHP": 3850000,
     "species": [
-      "Fried Carrot Cake Slime",
-      "Food Tray Mimic"
+      "Carrot Cake Hawker Uncle",
+      "Hawker's Wok Cart"
     ],
-    "boss": "Hawker King",
+    "boss": "Old Airport Hawker King",
     "landmarks": [
       "Old Airport Road Food Centre",
       "Goodman Arts Centre",
@@ -1095,13 +1110,13 @@ export const circleAreas=Object.freeze([
       2
     ],
     "skins": [
-      "mountbatten-sector4-1",
-      "mountbatten-sector4-2"
+      "mountbatten-ccl-1",
+      "mountbatten-ccl-2"
     ],
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "mountbatten-sector4-boss",
+    "guardian": "mountbatten-ccl-boss",
     "town": false
   },
   {
@@ -1118,10 +1133,10 @@ export const circleAreas=Object.freeze([
     "hp": 440000,
     "bossHP": 4200000,
     "species": [
-      "Football Mimic",
-      "Shuttlecock Sprite"
+      "Kallang Roar Football Uncle",
+      "Uncle's Cooler Cart"
     ],
-    "boss": "Lion Captain",
+    "boss": "Kallang Roar Beer-Belly King",
     "landmarks": [
       "National Stadium",
       "Indoor Stadium",
@@ -1164,13 +1179,13 @@ export const circleAreas=Object.freeze([
       2
     ],
     "skins": [
-      "stadium-sector4-1",
-      "stadium-sector4-2"
+      "stadium-ccl-1",
+      "stadium-ccl-2"
     ],
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "stadium-sector4-boss",
+    "guardian": "stadium-ccl-boss",
     "town": false
   },
   {
@@ -1187,10 +1202,10 @@ export const circleAreas=Object.freeze([
     "hp": 480000,
     "bossHP": 4600000,
     "species": [
-      "Traffic Cone Mimic",
-      "Roadwork Bot"
+      "Mookata Uncle",
+      "Uncle's Mookata Grill Cart"
     ],
-    "boss": "Highway Titan",
+    "boss": "Golden Mile Disco King",
     "landmarks": [
       "Golden Mile Complex",
       "The Concourse",
@@ -1231,13 +1246,13 @@ export const circleAreas=Object.freeze([
       2
     ],
     "skins": [
-      "nicoll-sector4-1",
-      "nicoll-sector4-2"
+      "nicoll-ccl-1",
+      "nicoll-ccl-2"
     ],
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "nicoll-sector4-boss",
+    "guardian": "nicoll-ccl-boss",
     "town": false
   },
   {
@@ -1254,10 +1269,10 @@ export const circleAreas=Object.freeze([
     "hp": 525000,
     "bossHP": 5000000,
     "species": [
-      "Fountain Spirit",
-      "Ferris Wheel Sprite"
+      "Fountain Wish Uncle",
+      "Uncle's Coin Sack Cart"
     ],
-    "boss": "Golden Fortune Guardian",
+    "boss": "Fountain Money God",
     "landmarks": [
       "Suntec City",
       "Fountain of Wealth",
@@ -1292,13 +1307,13 @@ export const circleAreas=Object.freeze([
       0
     ],
     "skins": [
-      "promenade-sector4-1",
-      "promenade-sector4-2"
+      "promenade-ccl-1",
+      "promenade-ccl-2"
     ],
     "platformSpacing": 195,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "promenade-sector4-boss",
+    "guardian": "promenade-ccl-boss",
     "town": true
   },
   {
@@ -1315,10 +1330,10 @@ export const circleAreas=Object.freeze([
     "hp": 575000,
     "bossHP": 5500000,
     "species": [
-      "Microphone Mimic",
-      "Musical Note Wisp"
+      "Usher Auntie",
+      "Usher's Programme Trolley"
     ],
-    "boss": "Maestro Forte",
+    "boss": "Durian Maestro Forte",
     "landmarks": [
       "Esplanade Theatres",
       "Jubilee Bridge",
@@ -1353,10 +1368,10 @@ export const circleAreas=Object.freeze([
       2
     ],
     "skins": [
-      "esplanade-sector4-1",
-      "esplanade-sector4-2"
+      "esplanade-ccl-1",
+      "esplanade-ccl-2"
     ],
-    "guardian": "esplanade-sector4-boss",
+    "guardian": "esplanade-ccl-boss",
     "platformSpacing": 185,
     "layoutPilot": true,
     "town": false
@@ -1375,10 +1390,10 @@ export const circleAreas=Object.freeze([
     "hp": 625000,
     "bossHP": 6000000,
     "species": [
-      "Paint Slime",
-      "Book Sprite"
+      "MIA Groupmate",
+      "MIA's Laptop Trolley"
     ],
-    "boss": "Palette Prince",
+    "boss": "CHIJMES Wedding Crasher",
     "landmarks": [
       "National Museum",
       "CHIJMES",
@@ -1411,13 +1426,13 @@ export const circleAreas=Object.freeze([
       2
     ],
     "skins": [
-      "bras-sector4-1",
-      "bras-sector4-2"
+      "bras-ccl-1",
+      "bras-ccl-2"
     ],
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "bras-sector4-boss",
+    "guardian": "bras-ccl-boss",
     "town": false
   },
   {
@@ -1434,10 +1449,10 @@ export const circleAreas=Object.freeze([
     "hp": 685000,
     "bossHP": 6550000,
     "species": [
-      "Shopping Bag Mimic",
-      "Cinema Reel Sprite"
+      "Popcorn Hoarder",
+      "Hoarder's Popcorn Trolley"
     ],
-    "boss": "Plaza Phantom",
+    "boss": "Plaza Phantom Queue God",
     "landmarks": [
       "Plaza Singapura",
       "The Cathay",
@@ -1472,13 +1487,13 @@ export const circleAreas=Object.freeze([
       0
     ],
     "skins": [
-      "dhoby-cc-sector5-1",
-      "dhoby-cc-sector5-2"
+      "dhoby-cc-ccl-1",
+      "dhoby-cc-ccl-2"
     ],
     "platformSpacing": 195,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "dhoby-cc-sector5-boss",
+    "guardian": "dhoby-cc-ccl-boss",
     "town": true
   },
   {
@@ -1495,10 +1510,10 @@ export const circleAreas=Object.freeze([
     "hp": 900000,
     "bossHP": 8550000,
     "species": [
-      "Waterfront Spirit",
-      "Luxury Yacht Mimic"
+      "Marina Bay Jogger Bro",
+      "Bro's Protein Cart"
     ],
-    "boss": "Marina Leviathan",
+    "boss": "Marina Tai Tai Leviathan",
     "landmarks": [
       "Marina One",
       "Singapore Conference Hall",
@@ -1533,13 +1548,13 @@ export const circleAreas=Object.freeze([
       0
     ],
     "skins": [
-      "marina-sector5-1",
-      "marina-sector5-2"
+      "marina-ccl-1",
+      "marina-ccl-2"
     ],
     "platformSpacing": 195,
     "layoutPilot": true,
     "layoutRollout": 2,
-    "guardian": "marina-sector5-boss",
+    "guardian": "marina-ccl-boss",
     "town": true
   },
   {

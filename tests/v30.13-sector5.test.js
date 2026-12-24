@@ -44,7 +44,7 @@ test('v30.12.1 Bras Basah save continues to Dhoby Ghaut without resetting progre
  // restore clamps a stored timer above the cap down to bossDelay, so this
  // legacy 231s timer loads as 120 and is otherwise preserved exactly.
  const g=new Adventure(structuredClone(s),()=>{},dice(71));assert.deepEqual(g.s,{...s,bossRespawn:120});assert.equal('canReborn' in g,false);assert.equal(g.visited,37);assert.equal(neighbor(14,1),42);assert.equal(lock(g.s,1),'');assert.equal(canRide(g.s,42),false) // v43.00: canReborn no longer exists at all (Reborn scrapped) — the 'cannot Reborn early' pin is now an absence pin
- g.s.bossCleared=false;g.s.bossHP=null;assert.match(lock(g.s,1),/Defeat Palette Prince/);g.s.bossCleared=true;g.s.level=95;assert.match(lock(g.s,1),/Requires Lv. 96/);g.s.level=96
+ g.s.bossCleared=false;g.s.bossHP=null;assert.match(lock(g.s,1),/Defeat CHIJMES Wedding Crasher/);g.s.bossCleared=true;g.s.level=95;assert.match(lock(g.s,1),/Requires Lv. 96/);g.s.level=96 // v43.10: CCL mob redo (xxRome) — Bras Basah boss renamed
  assert.ok(go(g,1));assert.equal(g.s.stage,42);assert.equal(g.s.tuna,s.tuna);assert.equal(g.s.pien,s.pien);assert.ok(firstClear(stop(g.s,14)));assert.equal(stop(g.s,14).bossRespawn,120);assert.equal(g.s.bossCleared,false)
 })
 test('Reborn at former endpoint is blocked, even with every former map and boss cleared',()=>{

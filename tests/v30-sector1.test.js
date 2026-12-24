@@ -105,7 +105,7 @@ test.skip('v30.0 cleared terminal save upgrades in place and opens Sector 2 with
   assert.deepEqual(g.s.gear,before.gear)
 })
 test.skip('Sector 2 restored ids, exact rosters and protected interchange regular patrols',()=>{
-  const names=[['Mythic Tiger Spirit','Stone Guardian','Jade Tiger King'],['Flying Textbook','Lab Bot','Professor Acorn'],['Prototype Robot','Research Drone','Circuit Sovereign'],['Microphone Mimic','Flying Books','Concert Maestro'],['Espresso Slime','Cafe Cat','Barista Bear'],['Orchid Wisp','Garden Monitor Lizard','Orchid Empress']]
+  const names=[['Ten Courts Tour Guide',"Guide's Hell Diorama Cart",'Ten Courts Tiger King'],['NUS Mugger Zombie',"Mugger's Textbook Trolley",'Bell-Curve Professor Acorn'],['Startup Hustle Bro',"Hustle Bro's Standing Desk",'Series Z Unicorn CEO'],['Star Vista Busker Diva',"Diva's Speaker Trolley",'Concert Diva Maestro'],['Brunch Influencer',"Influencer's Brunch Cart",'Latte Art Bear Godfather'],['Orchid Garden Tai Tai',"Tai Tai's Picnic Cart",'Orchid Empress Auntie']] // v43.10: CCL mob redo (xxRome) — Sector 2 rosters renamed
   for(const [i,id] of circle.slice(5,11).entries()){
     const z=stages[id];assert.deepEqual([...z.species,z.boss],names[i]);assert.equal(z.level,60+2*i);assert.equal(z.target,24)
     assert.ok(z.clearXP>0);assert.equal(z.clearXP+(z.target+4)*mobXP(z.level),xpGap(z.level,z.milestone))
@@ -137,7 +137,7 @@ test.skip('v30.1 completed Botanic Gardens save continues into Sector 3 without 
   assert.ok(go(g,-1));assert.equal(g.s.stage,23);assert.ok(g.s.bossCleared)
 })
 test.skip('Sector 3 exact enemy rosters and independent Serangoon district with protected service areas',()=>{
-  const names=[['Football Mimic','Park Otter','Riverside Striker'],['Schoolbag Mimic','Rogue Office Bot','Tech Park Titan'],['Rogue Trolley','Shopping Bag Mimic','NEX Mall Guardian'],['Industrial Robot','Mechanical Gear Sprite','Factory Overseer'],['Market Rat','Workshop Slime','Circuit Road Mechanic'],['Parcel Mimic','Delivery Drone','Postal Commander']]
+  const names=[['Tuition Kid',"Tuition Kid's Book Trolley",'Kiasu Tiger Mum'],['Kopi Runner',"Runner's Kopi Cart",'Tech Park Landlord King'],['NEX Dog Mum',"Dog Mum's Pet Stroller",'NEX Dogfather'],['Night-Shift Bread Zombie',"Zombie's Croissant Cart",'Robo-Foreman Overseer'],['Ah Beng Mechanic',"Ah Beng's Tyre Cart",'Towkay Mechanic'],['Off-Day Domestic Helper',"Helper's Picnic Trolley",'Off-Day Construction King']] // v43.10: CCL mob redo (xxRome) — Sector 3 rosters renamed (Paya Lebar pair is the Sunday off-day set per xxRome)
   assert.equal(stages[4].name,'Serangoon');assert.equal(stages[4].boss,undefined);assert.equal(layout(4).spawns.length,0)
   assert.equal(stages[38].bg,'serangoon-cc');assert.equal(stages[4].bg,'serangoon');assert.ok(!stages[38].trail)
   assert.equal(stages[4].level,16);assert.equal(stages[38].level,76)
