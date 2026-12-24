@@ -1,4 +1,5 @@
 import {dice} from '../core/data.js'
+import {displayName} from '../world/network.js'
 
 // These decorations are cached in world coordinates. Anchor the paving joints
 // and planting beds to the street, so they line up across the cache boundaries.
@@ -171,7 +172,7 @@ export function paintStreet(g,c,art,left,right,height){
     if(i>0&&i<g.gate-550)prop(art.bench,i+336,-4,157)
   }
   if(!z){
-    blade(c,241,g.zone.street,z)
+    blade(c,241,displayName(g.zone),z)
     prop(art.tropics,181,2,96)
   }
   pavement(c,left,right,z,height,theme)

@@ -146,7 +146,8 @@ test('west portal gates on Bayfront + Lv120; east portal on west clear + Lv160',
   g=new Adventure(structuredClone(saveAt(bayfront,120)),()=>{},dice(71))
   assert.equal(lock(g.s,2),'')
   // East portal before the west fork is touched: quota message first.
-  assert.match(lock(g.s,3),/Complete the Bukit Panjang quota/)
+  // v42.17: lock messages name maps by their line-suffixed display name.
+  assert.match(lock(g.s,3),/Complete the Bukit Panjang DTL quota/)
   // Quota met but boss not cleared.
   const s=saveAt(bayfront,160);s.stops[76]={...blankStop(),killCount:stages[76].target,bossCleared:false}
   g=new Adventure(structuredClone(s),()=>{},dice(71))

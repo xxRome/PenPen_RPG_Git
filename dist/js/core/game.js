@@ -26,7 +26,7 @@ import {title,tiers} from '../progression/classes.js'
 import {operate} from '../progression/gear.js'
 import {reward} from '../progression/loot.js'
 import {migrate,items,consume} from '../progression/supplies.js'
-import {neighbor,home,last,orientation,lock,canRide,stop,firstClear,homeDiscovered,activeMapIds,sectorComplete} from '../world/network.js'
+import {neighbor,home,last,orientation,lock,canRide,stop,firstClear,homeDiscovered,activeMapIds,sectorComplete,displayName} from '../world/network.js'
 import {legacyCircleIds,retiredCircleIds} from '../world/circle.js'
 import {blankStop,snapshot,newJourney,restoreJourney,nextObjective} from '../world/journey.js'
 import {respawnWait} from '../world/mob-spawns.js'
@@ -103,7 +103,7 @@ export class Adventure {
   }
   get prompt(){
     const gate=this.portal
-    if(gate)return this.plan!=null?'Ride to '+stages[this.plan].name:lock(this.s,gate.step)||gate.name
+    if(gate)return this.plan!=null?'Ride to '+displayName(stages[this.plan]):lock(this.s,gate.step)||displayName(stages[neighbor(this.s.stage,gate.step)])
     return this.node?.name
   }
   get unlocked(){return !this.zone.boss||firstClear(this.s)}
@@ -733,7 +733,7 @@ export class Adventure {
     this.completeNEL()
     if(!prior&&this.canReborn)this.emit('rebornReady')
     if(step!==null)this.player.dir=x>dest.length/2?-1:1
-    this.cue(returned?'Welcome home! Explore the village.':this.zone.area+' · '+this.objective)
+    this.cue(returned?'Welcome home! Explore the village.':displayName(this.zone)+' · '+this.objective)
     this.emit('level');this.emit('save')
     return true
   }

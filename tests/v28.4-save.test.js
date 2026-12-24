@@ -7,6 +7,7 @@ import {openDiskSave} from '../dist/js/save/disk-save.js'
 import {Adventure} from '../dist/js/core/game.js'
 import {heroes,stages} from '../dist/js/core/data.js'
 import {activeSector} from "../dist/js/world/circle.js"
+import {displayName} from "../dist/js/world/network.js"
 
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve}}
 
@@ -89,6 +90,8 @@ function harness({disk=null,failStorage=false}={}){
     setTimeout(){return 1},clearTimeout(){},console:{error(){}},performance:{now:()=>0},
     SaveActions,artPath:{portrait:()=>''},gearState:()=>({}),trainingSettings:()=>({}),
     readQuick:()=>({}),writeQuick:()=>JSON.stringify({}),heroes,stages,activeSector,
+    // v42.17: app.js renders the pause summary via displayName (network.js).
+    displayName,
     HudRefresh:class{},defaults:{interact:'KeyW'},display:()=> 'W',icon:()=>'',compact:String,
     fixture:game,fixtureDisk:disk
   }

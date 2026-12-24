@@ -1,4 +1,4 @@
-import {stages,lines,lock,neighbor,isBus,canRide} from '../world/network.js'
+import {stages,lines,lock,neighbor,isBus,canRide,displayName} from '../world/network.js'
 import {sprite} from './battle-art.js'
 
 function tile(c,x,y,w,h,fill,r=4,stroke){
@@ -19,7 +19,7 @@ function sign(c,z){
     text(c,code,-191,17,'white',x+(cell-3)/2,cell-9)
   })
   const gap=cell*codes.length
-  text(c,z.name,-190,21,'white',gap/2,w-gap-29)
+  text(c,displayName(z),-190,21,'white',gap/2,w-gap-29)
 }
 // Use the free side of an entrance when the label above its sign would
 // collide with the top HUD or party rail. Work in CSS pixels, independent of DPR.
@@ -52,11 +52,11 @@ function entrance(c,a,g,{x,y,step,code}){
   if(z.home&&back){
     // Keep the village street sign and awning intact.
     tile(c,-130,-213,260,48,'#52247c',9,'#fcf7ff')
-    text(c,'NE15   Buangkok   ·   Lv. '+dest.level,-181,20)
+    text(c,'NE15   '+displayName(dest)+'   ·   Lv. '+dest.level,-181,20)
   }else if(bus){
     c.drawImage(a.shelter,-140,-218,280,219)
     tile(c,-142,-207,284,42,'#0a4745',6,'white')
-    text(c,dest.name.toUpperCase(),-179,20)
+    text(c,displayName(dest).toUpperCase(),-179,20)
   }else{
     // Stairwell, illuminated canopy, concrete pillars and brushed steel rails.
     tile(c,-117,-166,234,164,'#15324c',4,'#133048')
@@ -92,7 +92,7 @@ function entrance(c,a,g,{x,y,step,code}){
     sprite(c,back?a.left:a.jump,0,-60+Math.sin(g.time*4)*5,44,back?0:Math.PI/2)
   }else sprite(c,a.lock,0,-63,48)
   if(express||!z.home||!back||reason){
-    const hint=express?'Ride · '+stages[g.plan].name:reason||(bus?'Local bus · Lv. '+dest.level:'Lv. '+dest.level+'   ·   '+(dest.home?'Home':dest.boss?'Combat area':dest.town?(dest.mobs.length?'Market patrols':'Safe station'):'Combat area'))
+    const hint=express?'Ride · '+displayName(stages[g.plan]):reason||(bus?'Local bus · Lv. '+dest.level:'Lv. '+dest.level+'   ·   '+(dest.home?'Home':dest.boss?'Combat area':dest.town?(dest.mobs.length?'Market patrols':'Safe station'):'Combat area'))
     const y=-260
     tile(c,-135,y,270,34,open?'#113156':'#49293a',16,open?'#9ef5ff':'#efcf8b')
     text(c,hint,y+23,18,'#fff4c9',0,250)
@@ -182,7 +182,7 @@ export function portals(view,g){
     if(e.y&&view.floorY-view.y+e.y<220){
       c.save();c.translate(e.x,-304)
       tile(c,-131,-16,262,32,'#633619',8,'#ffc653')
-      text(c,'↑  '+e.code+'  ·  '+e.name+'  ·  L'+(-e.y/164),6,18,'#fff3cb',0,246)
+      text(c,'↑  '+e.code+'  ·  '+displayName(stages[neighbor(g.s.stage,e.step)])+'  ·  L'+(-e.y/164),6,18,'#fff3cb',0,246)
       c.restore()
     }
   }

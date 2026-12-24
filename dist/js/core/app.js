@@ -10,7 +10,7 @@ import {playCast} from '../audio/cast-audio.js'
 import {compact} from './numbers.js'
 import {gearPanel,gearStore,gearInput,gearState,inventoryPanel} from '../ui/gear-panel.js'
 import {title,mobility} from '../progression/classes.js'
-import {home,route,circle,dtlWest,dtlEast,stop,homeDiscovered} from '../world/network.js'
+import {home,route,circle,dtlWest,dtlEast,stop,homeDiscovered,displayName} from '../world/network.js'
 import {routePanel} from '../ui/guide.js'
 import {positionHint} from '../render/portals.js'
 import {buildBar,Hotbar} from '../ui/hotbar.js'
@@ -28,7 +28,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v42.16' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v42.17' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -239,7 +239,7 @@ function prepareMap(id){
   preview=null;menu=null;waiting=null
   const overlay=$('mapLoading')
   overlay.hidden=false
-  set('mapLoadingText','Loading '+stages[id].name+'…')
+  set('mapLoadingText','Loading '+displayName(stages[id])+'…')
   $('retryMap').hidden=true
   task.then(()=>{
     if(request!==mapRequest)return
@@ -253,7 +253,7 @@ function prepareMap(id){
   }).catch(err=>{
     if(request!==mapRequest)return
     console.error('Map artwork:',err)
-    set('mapLoadingText','Could not load '+stages[id].name+'. Your progress is preserved.')
+    set('mapLoadingText','Could not load '+displayName(stages[id])+'. Your progress is preserved.')
     $('retryMap').hidden=false;$('retryMap').focus()
   })
 }
@@ -316,7 +316,7 @@ function ui(force=true,now=performance.now()){
   }
   if(uiZone!==s.stage||uiLine!==s.line){
     $('credit').hidden=s.stage!==home
-    uiZone=s.stage;uiLine=s.line;set('locationName',g.zone.area)
+    uiZone=s.stage;uiLine=s.line;set('locationName',displayName(g.zone))
     const track=s.line==='DT'?(g.zone.branch==='east'?dtlEast:dtlWest):s.line==='CC'?circle:route
     $('track').classList.toggle('circleTrack',track!==route)
     $('track').classList.toggle('downtownTrack',track===dtlWest||track===dtlEast)
@@ -339,7 +339,7 @@ function ui(force=true,now=performance.now()){
   const way=direction(g)
   $('way').classList.toggle('west',way<0)
   $('way').style.display=way?'':'none'
-  set('questText',g.plan!=null?'Ride · '+stages[g.plan].name:g.node&&prompt?display(map.interact)+' · '+prompt:g.objective)
+  set('questText',g.plan!=null?'Ride · '+displayName(stages[g.plan]):g.node&&prompt?display(map.interact)+' · '+prompt:g.objective)
   $('interact').classList.toggle('near',!!prompt)
   set('progress',g.progress)
 }
@@ -484,7 +484,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
   const saveButtons='<div class="menu">'+action('saveGame','Save Game')+action('saveQuit','Save &amp; Quit')+'</div>'+
     (notice?'<p role="status" class="fine">'+notice+'</p>':'')
   if(kind==='home'){
-    show('Hougang Village · Family home','<p>Rest, prepare your equipment and choose an optional contract.</p><div class="menu">'+
+    show('Hougang Village NEL · Family home','<p>Rest, prepare your equipment and choose an optional contract.</p><div class="menu">'+
       action('restHome','Recover HP / MP',true)+action('gear','Enhancement workshop')+action('training','Training grounds')+action('board','Adventure board')+
       action('classes','Family')+action('stats','Ability Points')+action('map','Travel')+'</div>')
   }else if(kind==='training'){
@@ -495,7 +495,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
     show('Equipment',gearPanel(g,workshop))
   }else if(kind==='pause'){
     const nav=(id,label,art,detail)=>'<button data-do="'+id+'" class="pauseNav">'+icon(art)+'<span><strong>'+label+'</strong><small>'+detail+'</small></span></button>'
-    show('Paused','<div class="pauseSummary"><div class="pauseInfo"><strong>'+g.hero.name+' · Lv. '+compact(s.level)+'</strong><span>'+g.zone.name+' · Round '+compact(s.round)+'</span></div><b class="pauseVersion">'+GAME_VERSION+'</b></div>'+
+    show('Paused','<div class="pauseSummary"><div class="pauseInfo"><strong>'+g.hero.name+' · Lv. '+compact(s.level)+'</strong><span>'+displayName(g.zone)+' · Round '+compact(s.round)+'</span></div><b class="pauseVersion">'+GAME_VERSION+'</b></div>'+
       '<div class="menu pauseResume">'+action('resume','Resume game',true)+'</div><h3 class="pauseHeading">Adventure</h3><div class="pauseGrid">'+
       nav('classes','Family','people','Switch PenPen')+nav('skills','Skills','bolt','Spend Skill Points (SP)')+nav('stats','Ability Points','chart','Allocate AP')+nav('bag','Inventory','bag','Items & supplies')+nav('gear','Equipment','jacket','Equip & enhance')+nav('map','Route map','map','Explore & travel')+
       (g.zone.home?nav('home','Home services','heart','Rest & train'):'')+'</div>'+ 
@@ -526,7 +526,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
   }else if(kind==='down'){
     show('Time for a breather','<p>'+g.hero.name+' needs a rest. Return a little further back with full HP. You keep your upgrades, Tuna and quest progress.</p><div class="menu">'+action('revive','Revive the family',true)+'</div>'+saveButtons,true)
   }else if(kind==='again'){
-    show('Reborn · Begin round '+compact(s.round+1)+'?','<p>Restart the route at Punggol Coast with stronger monsters. Keep your level, supplies, Tuna, Pien and gear. Boss clears and travel progress reset.</p><div class="menu">'+action('resume','Keep exploring')+action('replay','Begin next round',true)+'</div>')
+    show('Reborn · Begin round '+compact(s.round+1)+'?','<p>Restart the route at Punggol Coast NEL with stronger monsters. Keep your level, supplies, Tuna, Pien and gear. Boss clears and travel progress reset.</p><div class="menu">'+action('resume','Keep exploring')+action('replay','Begin next round',true)+'</div>')
   }else if(kind==='reset'){
     resetPage(0)
 
@@ -554,7 +554,7 @@ function openBuyQty(id,initial=1){
 const resetChecks=[
   ['New game · 1 of 3','For a harder round with your gear and level intact, use Reborn instead.','Review progress'],
   ['New game · 2 of 3','This erases the shared AP/SP build, your equipment, supplies, Tuna and Pien.','I understand'],
-  ['New game · 3 of 3','You will return to level 1 in Punggol Coast. All map progress will be lost.','Review final warning'],
+  ['New game · 3 of 3','You will return to level 1 in Punggol Coast NEL. All map progress will be lost.','Review final warning'],
   ['Final warning','Your current adventure will be permanently replaced. This cannot be undone.','Erase save and start over']
 ]
 let resetStep=0
@@ -736,7 +736,7 @@ sheet.onclick=e=>{
     }
     if(kind==='plan'&&g.planRide(+i)){
       closeMenu()
-      cue(g.plan==null?'Local travel restored':'Interact at a portal for '+stages[g.plan].name)
+      cue(g.plan==null?'Local travel restored':'Interact at a portal for '+displayName(stages[g.plan]))
       return
     }
     if(kind==='stat'){g.allocate(+i,+n);openMenu('stats')}
@@ -750,7 +750,7 @@ sheet.onclick=e=>{
 
   else if(act==='revive'||act==='replay'){g[act]();closeMenu();save()}
   else if(act==='confirmReset'&&menu==='reset'&&resetStep<3)resetPage(resetStep+1)
-  else if(act==='fresh'&&menu==='reset'&&resetStep===3){uiZone=null;g=new Adventure(null,onEvent);closeMenu();save();cue(g.zone.area)}
+  else if(act==='fresh'&&menu==='reset'&&resetStep===3){uiZone=null;g=new Adventure(null,onEvent);closeMenu();save();cue(displayName(g.zone))}
   else openMenu(act)
 }
 modal.oncancel=e=>{
@@ -958,7 +958,7 @@ async function boot(){
   g=new Adventure(stored,onEvent)
   if(g.rejectedSave||(diskSave?.stored&&stored==null))
     throw new Error('Save was rejected by the game. Existing data preserved.')
-  set('loading','Loading '+g.zone.name+'…')
+  set('loading','Loading '+displayName(g.zone)+'…')
   ;[artCache]=await Promise.all([loadArt(g.s.stage),document.fonts.load('700 16px Nunito')])
   bind()
   $('hud').hidden=false;$('splash').hidden=true

@@ -1,7 +1,7 @@
 import {legacyCircleIds,activeSector,nextSector} from './circle.js'
 import {SPAWN_TIMER_MULTIPLIER} from './mob-spawns.js'
 import {bossDelay,bossHP,roundHP} from '../progression/balance.js'
-import {stages,orientation,home,coast,stop,neighbor,last,local,firstClear,homeDiscovered,lock,circleStarted} from './network.js'
+import {stages,orientation,home,coast,stop,neighbor,last,local,firstClear,homeDiscovered,lock,circleStarted,displayName} from './network.js'
 
 export function blankStop(){
   return {respawns:{},killCount:0,cleared:[],found:[],opened:[],lessonDone:false,bossHP:null,bossCleared:false,bossRespawn:0}
@@ -313,7 +313,7 @@ export function nextObjective(g){
   const {s,zone:z}=g
   if(z.boss&&!g.unlocked){
     if(z.lesson&&!s.lessonDone)return z.lesson[1]
-    return g.goal?'Defeat Boss: '+z.boss:'Defeat mobs at '+z.name
+    return g.goal?'Defeat Boss: '+z.boss:'Defeat mobs at '+displayName(z)
   }
   if(s.stage===last){
     if(s.level<50)return 'Reach Lv. 50'
@@ -321,12 +321,12 @@ export function nextObjective(g){
     return circleStarted(s)?'Explore Circle Line':'CCL · HarbourFront combat district'
   }
   if(z.hub)return 'DTL portals · West from Lv. 120 · East at Lv. 160 with DTL West cleared'
-  if(z.campaign)return z.right!=null?'Right · '+stages[z.right].name+(lock(s,1)?' · '+lock(s,1):''):s.level>=z.milestone?z.branch==='west'?'DTL West complete · East fork waits at Bayfront':z.dtl?'Downtown Line complete':'Sector '+activeSector+' complete'+(nextSector?' · Sector '+nextSector.sector+' coming later':''):'Reach Lv. '+z.milestone
+  if(z.campaign)return z.right!=null?'Right · '+displayName(stages[z.right])+(lock(s,1)?' · '+lock(s,1):''):s.level>=z.milestone?z.branch==='west'?'DTL West complete · East fork waits at Bayfront':z.dtl?'Downtown Line complete':'Sector '+activeSector+' complete'+(nextSector?' · Sector '+nextSector.sector+' coming later':''):'Reach Lv. '+z.milestone
   if(z.circle||s.line==='CC')return 'Circle Line · Choose exit'
   const dest=stages[z.right]
   if(dest){
     const reason=lock(s,1)
-    return reason?'Right · '+dest.name+' · '+reason:'Right · '+dest.name
+    return reason?'Right · '+displayName(dest)+' · '+reason:'Right · '+displayName(dest)
   }
   return 'Explore Singapore'
 }
@@ -337,7 +337,7 @@ export function directions(g){
     const lesson=z.lesson&&!s.lessonDone?z.lesson[2]+' ':''
     return lesson+'Defeat '+z.target+' locals (respawns count), then challenge '+z.boss+'. '+(z.campaign?'Meet the next station level.':'Reach Lv. '+stages[z.right].level+' to proceed.')+' You can return to visited stops.'
   }
-  if(z.home)return 'Welcome home. Rest for free at Family Home; visit the workshop, training grounds, shops and Adventure Board. Take the bus right to Hougang Central.'
+  if(z.home)return 'Welcome home. Rest for free at Family Home; visit the workshop, training grounds, shops and Adventure Board. Take the bus right to Hougang Central NEL.'
   if(s.stage===last)return 'Reach Lv. 50 to complete the NEL and unlock the HarbourFront CCL combat district. '+(s.finished?'NEL complete.':'')
   if(z.campaign)return nextObjective(g)+'. First-clear EXP is awarded once; return to visited maps.'+timer
   if(z.circle||s.line==='CC')return 'Visit eligible Circle Line stations and defeat bosses. Return to any visited stop.'+timer

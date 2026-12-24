@@ -1,4 +1,4 @@
-import {stages,stop} from './network.js'
+import {stages,stop,displayName} from './network.js'
 import {mobXP} from '../progression/balance.js'
 import {compact} from '../core/numbers.js'
 
@@ -32,11 +32,11 @@ export function boardPanel(g){
   const c=g.s.contract
   if(c){
     const target=c.kind==='boss'?1:30,level=stages[c.map].level
-    return '<h3>'+stages[c.map].name+' · '+(c.kind==='boss'?'Boss rematch':'Hunt')+'</h3><p>'+c.count+' / '+target+' defeats</p>'+
+    return '<h3>'+displayName(stages[c.map])+' · '+(c.kind==='boss'?'Boss rematch':'Hunt')+'</h3><p>'+c.count+' / '+target+' defeats</p>'+
       '<p>Reward: '+compact((stages[c.map].mobXP??mobXP(level))*(c.kind==='boss'?4:5))+' EXP + '+compact((5+Math.floor(level*1.5))*(c.kind==='boss'?5:10))+' Tuna.</p>'+
       '<div class="menu"><button class="primary" data-do="contractClaim"'+(c.count<target?' disabled':'')+'>Claim</button><button data-do="contractCancel">Abandon</button></div>'
   }
   const available=stages.map((z,i)=>({z,i})).filter(({z,i})=>z.boss&&stop(g.s,i))
   return '<p>Accept one optional repeatable contract. Return to Hougang Village to claim its reward. This is not required for campaign progression.</p>'+
-    available.map(({z,i})=>'<h3>'+z.name+'</h3><div class="menu"><button data-do="contract:'+i+':hunt">Defeat 30 patrols</button><button data-do="contract:'+i+':boss">Defeat '+z.boss+'</button></div>').join('')
+    available.map(({z,i})=>'<h3>'+displayName(z)+'</h3><div class="menu"><button data-do="contract:'+i+':hunt">Defeat 30 patrols</button><button data-do="contract:'+i+':boss">Defeat '+z.boss+'</button></div>').join('')
 }

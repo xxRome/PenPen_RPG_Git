@@ -280,6 +280,18 @@ export const stages=[
 for(const record of circleAreas)stages[record.id]=circleArea(record)
 for(const record of dtlWestAreas)stages[record.id]=circleArea(record,true)
 for(const record of dtlEastAreas)stages[record.id]=circleArea(record,true)
+// v42.17 (xxRome): every map's DISPLAYED name carries its line —
+// "<Map Name> <LINE>" — so duplicate station names across lines are
+// always disambiguated for the player (Serangoon NEL vs Serangoon CCL).
+// Display-layer only: zone.name/area/street stay canonical, so record
+// lookups, string comparisons and save data are untouched, and no zone
+// field changes (zone hashes do not move). The suffix derives from the
+// chain the map belongs to: the NEL route maps (the direct area()
+// stages) are NEL, campaign maps follow their line tag (CC -> CCL,
+// DT -> DTL). A name that already ends with its suffix is returned
+// unchanged — no double suffixes.
+export const lineSuffix=z=>z.campaign?(z.line==='DT'?'DTL':'CCL'):'NEL'
+export const displayName=z=>{if(!z)return z;const s=lineSuffix(z);return z.name.endsWith(' '+s)?z.name:z.name+' '+s}
 export const activeMapIds=Object.freeze(Object.keys(stages).map(Number))
 export const indexOf=code=>{const exact=stages.findIndex(z=>z?.code===code);return exact>=0?exact:stages.findIndex(z=>z?.codes.includes(code))}
 export const route=stations.map(s=>indexOf(s.code))
@@ -407,7 +419,7 @@ export function lock(s,step){
       // east portal. The portal names whichever requirement is missing.
       if(s.stage!==bayfront)return 'Enter DTL East via Bayfront'
       const end=stages[dtlWest.at(-1)],endStop=stop(s,dtlWest.at(-1))
-      if(!endStop||endStop.killCount<end.target)return 'Complete the '+end.name+' quota'
+      if(!endStop||endStop.killCount<end.target)return 'Complete the '+displayName(end)+' quota'
       if(!firstClear(endStop))return 'Defeat '+end.boss
       return s.level<to.level?'Requires Lv. '+to.level:''
     }
@@ -417,7 +429,7 @@ export function lock(s,step){
     }
     else {
       const prev=stages[chain[pos-1]]
-      if(s.stage!==prev.id)return 'Enter via '+prev.name
+      if(s.stage!==prev.id)return 'Enter via '+displayName(prev)
       if(prev.boss&&!firstClear(s))return 'Defeat '+prev.boss
     }
     if(pos>0&&!chain.slice(0,pos).every(i=>stages[i].boss?firstClear(stop(s,i)):!!stop(s,i)))return 'Complete earlier campaign maps'
