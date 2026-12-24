@@ -1,3 +1,7 @@
+# PenPen RPG v43.07 — Mobs stop moonwalking: 17 wrong-way sprites flipped
+
+A full visual audit of all 265 enemy sprites found 17 sprites in the new sets (8 DTL redo, 9 EWL) whose source art faced right — and since the engine draws mobs flipped against their travel direction (source art must face left, as every pre-redo original does), those 17 moved backwards both ways. They are mirror-flipped in place; the renderer is untouched, and the text-bearing Uptron certificate is exempt (mirrored text is worse than a facing quirk). A facing registry + check now guards the sprite pipeline, and the flipped files are hash-pinned in the suite. Suite 769 / 725 pass / 1 fail (pre-existing Ah Pen X cooldown pin) / 43 skipped, bug sweep 756/0.
+
 # PenPen RPG v43.06 — Pasir Ris gets its Grab ride back to Expo EWL
 
 The Expo EWL ↔ Pasir Ris Grab is now two-way (superseding v43.00's one-way ride). Pasir Ris's left end — where the outbound ride drops you off — carries a matching Grab return stand back to Expo EWL, and return rides land at the hub's Grab stand. The outbound ride, its drop-off and every lock are unchanged: the return can't bypass anything, since Pasir Ris is only reachable through the hub in the first place. The in-game guide and the field guide no longer call the ride one-way. Suite 766 / 722 pass / 1 fail (pre-existing Ah Pen X cooldown pin) / 43 skipped, bug sweep 756/0.
