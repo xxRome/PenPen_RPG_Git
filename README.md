@@ -1,3 +1,7 @@
+# PenPen RPG v44.04 — NEL mob proportion fix
+
+Art-only swap of all 28 NEL enemy sprites, regenerated at DTL proportions (Species 1 aspect 1.14 → 1.305, matching DTL's 1.316) after the v43.09 redo art rendered too squat in game — same designs, names and left facing, proportions only. One flagged miss: outram-nel-boss keeps its v43.09 design just under the boss band (xxRome's call). No code, balance or save changes. Suite 800 / 756 pass / 1 fail (pre-existing v37.10 Ah Pen X cooldown pin) / 43 skipped, bug sweep 756/0.
+
 # PenPen RPG v44.03 — NSL Batch 4: the North South Line is complete
 
 The final nine maps (IDs 121–129, Lv306–322) run Novena → Orchard → Dhoby Ghaut → City Hall → Raffles Place → Marina Bay to the clean Marina South Pier terminus, and the campaign end moves to Lv324. The City Hall and Raffles Place EWL stubs activate in place as live transfers; Dhoby Ghaut becomes a triple interchange with two totems sharing its centre Tier 1 segment; Newton and Marina Bay interchanges open (their town-side totems stand at x=2850, clear of the shop rows). One engine fix rides along: NSL zones now resolve their records by id, after Marina Bay NSL was caught inheriting the CCL record's data through the shared NS27 code. Suite 800 / 756 pass / 1 fail (pre-existing v37.10 Ah Pen X cooldown pin) / 43 skipped, bug sweep 756/0.
