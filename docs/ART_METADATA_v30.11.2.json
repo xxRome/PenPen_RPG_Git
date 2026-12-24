@@ -56,11 +56,11 @@
       4000,
       1500
     ],
-    "panoramaSHA256": "2d1f73221df7fdd9fd65e3f246ad9f8004d4e59bccdea9b457669e615bc95cd6",
-    "thumbnailSHA256": "ddb25a8c972735298e7bf5401c242754f9bfb491776203c79830d2984a5fd7f9",
-    "status": "v42.06 CCL revamp batch C1 — unified Type A, xxRome-approved generation",
-    "source": "map-generation/revamp-c1/labrador-final.webp",
-    "sourceSHA256": "c9e9a0df85e68a78f4f03d616502ae0e32c5e4e64ba0db27e94c5bbf4689a362",
+    "panoramaSHA256": "41ab0a480d27a4935bca8c00df153591356736f87869efee317914f65224baf7",
+    "thumbnailSHA256": "5731c6cf1dcf4a2602cae50649fa005a7007e5c9b27b7c558baa6fd9840a6736",
+    "status": "v42.21 ground-band fix pack CCL-2 — band thinned under the ~160px cap, xxRome-approved edit",
+    "source": "map-generation/ground-fix-ccl2-pack/labrador-panorama.webp",
+    "sourceSHA256": "41ab0a480d27a4935bca8c00df153591356736f87869efee317914f65224baf7",
     "native": [
       3200,
       1200
@@ -73,11 +73,11 @@
       4000,
       1500
     ],
-    "panoramaSHA256": "8b69b73ce234ddd878d313e1ef5b9e249912416e0ecd315a9c61b4c0fbd9ff61",
-    "thumbnailSHA256": "f53dadb2d249f922e3d7651ccbf0a350e9e771313f0132741faeb182128e556b",
-    "status": "v42.09 CCL revamp batch C2 — unified Type A, xxRome-approved generation",
-    "source": "map-generation/revamp-c2/pasir-final.webp",
-    "sourceSHA256": "9f184dfacf63179dd3dfdbdb0363d5e71d6a739a71ef436448086042ae0928eb",
+    "panoramaSHA256": "6af5774c3dcd8a594d66190ee218cdba82adee2855adc6a7cc542530ba75aab7",
+    "thumbnailSHA256": "fd7ca9406ae7cd0ac3a53afb24d6af798cf660adf3bf1ec7d08ed6e36f60a4e4",
+    "status": "v42.21 ground-band fix pack CCL-2 — band thinned under the ~160px cap, xxRome-approved edit",
+    "source": "map-generation/ground-fix-ccl2-pack/pasir-panorama.webp",
+    "sourceSHA256": "6af5774c3dcd8a594d66190ee218cdba82adee2855adc6a7cc542530ba75aab7",
     "native": [
       3200,
       1200

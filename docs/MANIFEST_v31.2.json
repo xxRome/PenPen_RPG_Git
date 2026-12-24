@@ -1599,8 +1599,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/botanic-panorama.webp",
-      "bytes": 1125590,
-      "sha256": "0a37f6bf6c42008162299eac73fcec431c4a6f4d009b01a3f0fcdbca9fce0a22"
+      "bytes": 1254792,
+      "sha256": "e80be21a342dc4ec134d932d14484db81b4f35dcbe855bb77b64681467cfe613"
     },
     {
       "path": "dist/assets/maps/panoramas/bras-panorama.webp",
@@ -1614,8 +1614,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/buona-panorama.webp",
-      "bytes": 1076576,
-      "sha256": "238877a8ac4d3fd158b3a96aad3f949d7a18e2149694ad32d71a9d5efffa611c"
+      "bytes": 1205700,
+      "sha256": "d188143d279df7f839396e933703cf0042ce5aef01470633392fbb730e2a0c1c"
     },
     {
       "path": "dist/assets/maps/panoramas/central-panorama.webp",
@@ -1644,8 +1644,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/dhoby-cc-panorama.webp",
-      "bytes": 969542,
-      "sha256": "3bc9ace1b25a0a5471a6bcbd6e0a2a4ab3cc65a5313d3cc8a0044f9e80dc43b2"
+      "bytes": 1028306,
+      "sha256": "e67aa09064ceda467487df91274f7eb11ccbad6dc9d0b038724ef881fadd14c6"
     },
     {
       "path": "dist/assets/maps/panoramas/dhoby-panorama.webp",
@@ -1694,8 +1694,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/holland-panorama.webp",
-      "bytes": 970924,
-      "sha256": "d9d7112c31b920d82e7fa41901a79d73a8b8bad55f09501f4022514b8948ed3b"
+      "bytes": 1130380,
+      "sha256": "d38cb773c63015e510f1f71a4b44b41f679e6c24368bbaf8370a86456b5eaa09"
     },
     {
       "path": "dist/assets/maps/panoramas/hougang-panorama.webp",
@@ -1714,8 +1714,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/kent-panorama.webp",
-      "bytes": 1156926,
-      "sha256": "d7596870f53829615be4ad987a1e2cdc099b30df195d7a1927766441c212296c"
+      "bytes": 1287760,
+      "sha256": "02ab63b89228d17149d3af4a23b7d3274f14c8eddc56a1ffb09cb405057dc106"
     },
     {
       "path": "dist/assets/maps/panoramas/keppel-panorama.webp",
@@ -1724,8 +1724,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/labrador-panorama.webp",
-      "bytes": 1145704,
-      "sha256": "2d1f73221df7fdd9fd65e3f246ad9f8004d4e59bccdea9b457669e615bc95cd6"
+      "bytes": 1305172,
+      "sha256": "41ab0a480d27a4935bca8c00df153591356736f87869efee317914f65224baf7"
     },
     {
       "path": "dist/assets/maps/panoramas/little-panorama.webp",
@@ -1779,8 +1779,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/pasir-panorama.webp",
-      "bytes": 783930,
-      "sha256": "8b69b73ce234ddd878d313e1ef5b9e249912416e0ecd315a9c61b4c0fbd9ff61"
+      "bytes": 875206,
+      "sha256": "6af5774c3dcd8a594d66190ee218cdba82adee2855adc6a7cc542530ba75aab7"
     },
     {
       "path": "dist/assets/maps/panoramas/paya-panorama.webp",
@@ -1899,8 +1899,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/botanic.webp",
-      "bytes": 36628,
-      "sha256": "2e223bc87d3d622c4d71dde595caae32a466f2e1e9cde66bb053de433f91c575"
+      "bytes": 36374,
+      "sha256": "2808be77c25bdf8beefecb94c8d1ab2e6bc7ed2cf8a602d414f301c0c447a318"
     },
     {
       "path": "dist/assets/maps/thumbnails/bras.webp",
@@ -1914,8 +1914,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/buona.webp",
-      "bytes": 28518,
-      "sha256": "e28435496dfbf9d30123426a6d752cf9aabddad2bac4e119f3dfd8db77de1d6b"
+      "bytes": 31008,
+      "sha256": "04851c41cb497c38e6b5f710977b2dc7ee1b64bc37483061bd8eae14d7c0d3db"
     },
     {
       "path": "dist/assets/maps/thumbnails/central.webp",
@@ -1944,8 +1944,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/dhoby-cc.webp",
-      "bytes": 30838,
-      "sha256": "c436cf41e214f1dc49af6324483d0ab704372723414d583a851d723ac6530397"
+      "bytes": 31390,
+      "sha256": "ff1466a55ff6a07cf681c3c4a9cdb17410d7c34f8d3f3c3b4ad3b75d04abd2c8"
     },
     {
       "path": "dist/assets/maps/thumbnails/dhoby.webp",
@@ -1994,8 +1994,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/holland.webp",
-      "bytes": 31654,
-      "sha256": "90044a10544d77c4d8d4888e1daf59e660b0b9783ada52b695d4f567c3da0f55"
+      "bytes": 33888,
+      "sha256": "0b5575c7853c0e3bc85dacfedef6908463e9e89055170cb5046c4017263df183"
     },
     {
       "path": "dist/assets/maps/thumbnails/jalan-besar.webp",
@@ -2009,8 +2009,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/kent.webp",
-      "bytes": 30464,
-      "sha256": "1fd96c7c2e0abc0c97be68730424cbe33fbf22cfd3e2bf4ab64193330c5ce207"
+      "bytes": 32448,
+      "sha256": "34db92c55225fd6b0b4675b2eb1c058469db717719cb45c565b7afff3818f400"
     },
     {
       "path": "dist/assets/maps/thumbnails/keppel.webp",
@@ -2019,8 +2019,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/labrador.webp",
-      "bytes": 31594,
-      "sha256": "ddb25a8c972735298e7bf5401c242754f9bfb491776203c79830d2984a5fd7f9"
+      "bytes": 32712,
+      "sha256": "5731c6cf1dcf4a2602cae50649fa005a7007e5c9b27b7c558baa6fd9840a6736"
     },
     {
       "path": "dist/assets/maps/thumbnails/little.webp",
@@ -2074,8 +2074,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/pasir.webp",
-      "bytes": 29558,
-      "sha256": "f53dadb2d249f922e3d7651ccbf0a350e9e771313f0132741faeb182128e556b"
+      "bytes": 29432,
+      "sha256": "fd7ca9406ae7cd0ac3a53afb24d6af798cf660adf3bf1ec7d08ed6e36f60a4e4"
     },
     {
       "path": "dist/assets/maps/thumbnails/paya.webp",

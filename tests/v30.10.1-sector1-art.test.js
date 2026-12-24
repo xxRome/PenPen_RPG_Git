@@ -29,6 +29,10 @@ test('Sector 1 retains exact geometry and source metadata matches installed art'
  // v42.19: Type B levels 6 -> 5 — HarbourFront CCL (33) and Telok
  // Blangah (35) keep the 1800 height but their top platform is now
  // -780 (5 tiers); the Type A entries are unchanged.
+ // v42.21: ground-band fix pack CCL-2 — Labrador Park (29) and Pasir
+ // Panjang (36) panoramas/thumbnails replaced with band-thinned edits
+ // (art only, geometry unchanged); their ART_METADATA hashes are
+ // refreshed to the installed ground-fix-ccl2 art the same way.
  const exact={33:[1800,-780],35:[1800,-780],34:[1500,-624],29:[1500,-624],36:[1500,-624]}
  for(const id of ids){const z=stages[id],m=layout(id),a=meta.find(q=>q.key===z.bg)
   assert.equal(z.length,4000); assert.equal(z.backgroundHeight,exact[id][0])
