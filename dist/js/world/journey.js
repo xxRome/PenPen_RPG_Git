@@ -24,7 +24,7 @@ export function snapshot(s,id=s.stage,legacy=false){
     bossHP:hasBoss&&Number.isFinite(bossHP)&&bossHP>0&&!remaining?bossHP:null,lessonDone:lessonDone===true}
 }
 export function newJourney(){
-  return {...blankStop(),version:3,campaignVersion:1,dtlForkVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,cclUnifyVersion:10,typeBLevelsVersion:1,harbourLevelsVersion:1,platformPilotVersion:1,platformRolloutVersion:1,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
+  return {...blankStop(),version:3,campaignVersion:1,dtlForkVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,cclUnifyVersion:10,typeBLevelsVersion:1,harbourLevelsVersion:1,platformPilotVersion:1,platformRolloutVersion:2,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
 }
 // v1 supplies and station indices are first converted by supplies.migrate.
 // A v2 reach index is historical evidence only, never a v3 travel permission.
@@ -323,9 +323,25 @@ export function restoreJourney(s){
   // are never touched, x is untouched, and the marker makes the
   // landing one-time: a save written on the new tiers afterwards
   // keeps its position exactly.
-  if(s.platformRolloutVersion!==1){
+  // v42.36: the batch guards are "marker below this batch's
+  // version", NOT "!== version" — with a second batch shipped, a
+  // save already at marker 2 must never re-enter the Batch 1 block
+  // (an !==1 guard would land Batch 1 saves a second time).
+  if(!(s.platformRolloutVersion>=1)){
     if(current.layoutRollout===1&&s.y<0)s.y=0
     s.platformRolloutVersion=1
+  }
+  // v42.36: rollout Batch 2 (the 24 remaining CCL maps, flagged
+  // layoutRollout:2) converts under the same rule — a save standing
+  // at any elevated position on a Batch 2 map lands at street level
+  // once. This block runs only for saves the Batch 1 block has
+  // already passed (marker < 2), so Batch 1 maps are never
+  // re-migrated, pilot maps carry no rollout flag and stay
+  // untouched, and maps not yet converted (Batches 3-4) are never
+  // touched; fresh saves are born at version 2 (blankStop).
+  if(!(s.platformRolloutVersion>=2)){
+    if(current.layoutRollout===2&&s.y<0)s.y=0
+    s.platformRolloutVersion=2
   }
   // Sector 1 exact-size conversions are independent of the historical pilots.
   if(s.cclRevampBatch1Version!==1){

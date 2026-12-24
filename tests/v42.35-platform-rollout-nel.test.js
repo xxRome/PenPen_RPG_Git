@@ -113,7 +113,10 @@ test('v42.35: the rollout is scoped — pilot maps and unconverted maps keep the
     assert.equal(z.layoutPilot,true,z.name)
     assert.notEqual(z.layoutRollout,1,z.name)
   }
-  for(const id of [14,16,33,45,62]){const z=stages[id]
+  // v42.36: Bras Basah (14), Promenade (16) and HarbourFront CCL
+  // (33) are rollout Batch 2 maps now (pinned by the v42.36 test
+  // file); the unconverted examples here are the DTL maps.
+  for(const id of [45,62]){const z=stages[id]
     assert.notEqual(z.layoutPilot,true,z.name)
     assert.notEqual(z.platformSpacing,185,z.name)
     assert.ok(layout(id).coins.length>0||mobMaxFor(id)===0,z.name)
@@ -121,15 +124,20 @@ test('v42.35: the rollout is scoped — pilot maps and unconverted maps keep the
 })
 
 test('v42.35 migration: an elevated save on a Batch 1 map lands at street level once; everything else untouched',()=>{
-  assert.equal(new Adventure(null).s.platformRolloutVersion,1)
+  // v42.36: the rollout marker advances to 2 with Batch 2 — fresh
+  // saves are born at 2, and a Batch 1 landing below now ends at
+  // marker 2 (the Batch 2 block runs after the Batch 1 block and
+  // only advances the marker on non-Batch-2 maps). The landing
+  // behaviour pinned here is unchanged.
+  assert.equal(new Adventure(null).s.platformRolloutVersion,2)
   const oldSave=(stage,x,y)=>{const s=structuredClone(new Adventure(null).s);delete s.platformRolloutVersion;Object.assign(s,{stage,x,y,level:stages[stage].level});return s}
   // Hougang Central (old top tier -624, new top -555): lands.
   const a=new Adventure(oldSave(1,1500,-624)).s
-  assert.equal(a.y,0);assert.equal(a.x,1500);assert.equal(a.platformRolloutVersion,1)
+  assert.equal(a.y,0);assert.equal(a.x,1500);assert.equal(a.platformRolloutVersion,2)
   // A save on a REMOVED mid tier (old tier 2 at -328 on a safe town)
   // lands too — every old tier height is gone at the new spacing.
   const b=new Adventure(oldSave(13,1500,-328)).s
-  assert.equal(b.y,0);assert.equal(b.x,1500);assert.equal(b.platformRolloutVersion,1)
+  assert.equal(b.y,0);assert.equal(b.x,1500);assert.equal(b.platformRolloutVersion,2)
   // Reload is idempotent, and a save written on the NEW tiers after
   // migration keeps its position exactly.
   const a2=new Adventure(structuredClone(a)).s
@@ -143,8 +151,10 @@ test('v42.35 migration: an elevated save on a Batch 1 map lands at street level 
   // Pilot maps are NOT re-migrated by the rollout marker: a Sengkang
   // save on a surviving pilot tier keeps its position.
   const e=new Adventure(oldSave(2,1500,-370)).s
-  assert.equal(e.y,-370);assert.equal(e.x,1500);assert.equal(e.platformRolloutVersion,1)
-  // Unconverted maps (Batch 2+) are untouched, whatever their y.
-  const f=new Adventure(oldSave(16,1500,-780)).s
-  assert.equal(f.y,-780);assert.equal(f.x,1500);assert.equal(f.platformRolloutVersion,1)
+  assert.equal(e.y,-370);assert.equal(e.x,1500);assert.equal(e.platformRolloutVersion,2)
+  // Unconverted maps (Batches 3-4) are untouched, whatever their y.
+  // (v42.36: the example map is Downtown DTL now — Promenade CCL,
+  // used here before, is a Batch 2 map pinned by the v42.36 file.)
+  const f=new Adventure(oldSave(45,1500,-780)).s
+  assert.equal(f.y,-780);assert.equal(f.x,1500);assert.equal(f.platformRolloutVersion,2)
 })

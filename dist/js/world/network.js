@@ -130,36 +130,43 @@ export const mapSizes=Object.freeze(Object.fromEntries(Object.entries({
 // untouched. Saves standing on a removed sixth tier land at street
 // level via the typeBLevelsVersion migration in journey.js.
 export const dtlMapSizes=Object.freeze({A:Object.freeze({length:4000,height:1500,levels:4}),B:Object.freeze({length:4000,height:1800,levels:5})})
+// v42.36: platform-layout rollout Batch 2 — every remaining CCL
+// pilot entry below carries a levels override at its rollout tier
+// count (Type A 3 / Type B 4), the same mechanism as the v42.33
+// esplanade pilot override; the maps' records in circle.js carry
+// the seeded rows, spacing (185 campaign / 195 town) and the
+// layoutPilot + layoutRollout:2 flags. Esplanade (levels:3, pilot)
+// and Bayfront (levels:1, safe pilot) are NOT part of this batch.
 const pilotMaps=Object.freeze({
-  bishan:{size:'A',unified:true,preUnifyLength:4000,coins:53,eliteSlots:[56,69],cclRevampBatch:3},
-  lorong:{size:'A',unified:true,preUnifyLength:3200,unifyWave:3,coins:64,eliteSlots:[68],cclRevampBatch:3},
-  'serangoon-cc':{size:'B',unified:true,preUnifyLength:4000,unifyWave:3,coins:52,eliteSlots:[58,71],cclRevampBatch:3},
-  taiseng:{size:'B',unified:true,preUnifyLength:4000,unifyWave:3,coins:69,eliteSlots:[72],cclRevampBatch:3},
-  macpherson:{size:'A',unified:true,preUnifyLength:3200,unifyWave:3,coins:52,eliteSlots:[62,75],cclRevampBatch:3},
-  paya:{size:'B',unified:true,preUnifyLength:4000,unifyWave:4,coins:53,eliteSlots:[63,77],cclRevampBatch:3},
-  mountbatten:{size:'A',unified:true,preUnifyLength:3200,unifyWave:4},
-  stadium:{size:'B',unified:true,preUnifyLength:4000,unifyWave:4,coins:108},
-  nicoll:{size:'B',unified:true,preUnifyLength:4000,unifyWave:4,coins:111},
-  promenade:{size:'B',unified:true,preUnifyLength:4000,unifyWave:6,coins:88},
+  bishan:{size:'A',unified:true,preUnifyLength:4000,coins:53,eliteSlots:[56,69],cclRevampBatch:3,levels:3},
+  lorong:{size:'A',unified:true,preUnifyLength:3200,unifyWave:3,coins:64,eliteSlots:[68],cclRevampBatch:3,levels:3},
+  'serangoon-cc':{size:'B',unified:true,preUnifyLength:4000,unifyWave:3,coins:52,eliteSlots:[58,71],cclRevampBatch:3,levels:4},
+  taiseng:{size:'B',unified:true,preUnifyLength:4000,unifyWave:3,coins:69,eliteSlots:[72],cclRevampBatch:3,levels:4},
+  macpherson:{size:'A',unified:true,preUnifyLength:3200,unifyWave:3,coins:52,eliteSlots:[62,75],cclRevampBatch:3,levels:3},
+  paya:{size:'B',unified:true,preUnifyLength:4000,unifyWave:4,coins:53,eliteSlots:[63,77],cclRevampBatch:3,levels:4},
+  mountbatten:{size:'A',unified:true,preUnifyLength:3200,unifyWave:4,levels:3},
+  stadium:{size:'B',unified:true,preUnifyLength:4000,unifyWave:4,coins:108,levels:4},
+  nicoll:{size:'B',unified:true,preUnifyLength:4000,unifyWave:4,coins:111,levels:4},
+  promenade:{size:'B',unified:true,preUnifyLength:4000,unifyWave:6,coins:88,levels:4},
   // v42.33: esplanade joins the platform-layout pilot — levels:3 is
   // its pilot tier count (Type A pilot spec), below the Type A default.
   esplanade:{size:'A',unified:true,preUnifyLength:4000,unifyWave:6,levels:3},
-  bras:{size:'A',unified:true,preUnifyLength:3200,unifyWave:6},
-  'dhoby-cc':{size:'B',unified:true,preUnifyLength:4000,unifyWave:6,coins:88},
-  marina:{size:'B',unified:true,preUnifyLength:4000,unifyWave:6,coins:89},
+  bras:{size:'A',unified:true,preUnifyLength:3200,unifyWave:6,levels:3},
+  'dhoby-cc':{size:'B',unified:true,preUnifyLength:4000,unifyWave:6,coins:88,levels:4},
+  marina:{size:'B',unified:true,preUnifyLength:4000,unifyWave:6,coins:89,levels:4},
   // v42.33: bayfront joins the platform-layout pilot as a SAFE map —
   // levels:1 (one elevated tier only); its coins pin is ignored under
   // the pilot (district() empties pilot coins).
   bayfront:{size:'B',unified:true,preUnifyLength:4000,unifyWave:6,coins:84,levels:1},
-  hawpar:{size:'A',unified:true,preUnifyLength:4000,unifyWave:5,coins:67,eliteSlots:[60],cclRevampBatch:2},
-  kent:{size:'B',unified:true,preUnifyLength:4000,unifyWave:5,coins:70,eliteSlots:[57,64],cclRevampBatch:2},
-  buona:{size:'B',unified:true,preUnifyLength:4000,coins:52,eliteSlots:[49,60],cclRevampBatch:2},
-  holland:{size:'A',unified:true,preUnifyLength:3200,coins:60,eliteSlots:[65],cclRevampBatch:2},
-  botanic:{size:'A',unified:true,preUnifyLength:4000,coins:52,eliteSlots:[56,68],cclRevampBatch:2},
-  'harbour-cc':{size:'B',unified:true,preUnifyLength:4000,unifyWave:2,coins:63,eliteSlots:[44, 49],cclRevampBatch:1},
-  'keppel':{size:'A',unified:true,preUnifyLength:4000,unifyWave:2,coins:64,eliteSlots:[49],cclRevampBatch:1},
-  'telok':{size:'B',unified:true,preUnifyLength:4000,unifyWave:2,coins:57,eliteSlots:[51],cclRevampBatch:1},
-  'pasir':{size:'A',unified:true,preUnifyLength:4000,unifyWave:5,coins:64,eliteSlots:[56],cclRevampBatch:1},
+  hawpar:{size:'A',unified:true,preUnifyLength:4000,unifyWave:5,coins:67,eliteSlots:[60],cclRevampBatch:2,levels:3},
+  kent:{size:'B',unified:true,preUnifyLength:4000,unifyWave:5,coins:70,eliteSlots:[57,64],cclRevampBatch:2,levels:4},
+  buona:{size:'B',unified:true,preUnifyLength:4000,coins:52,eliteSlots:[49,60],cclRevampBatch:2,levels:4},
+  holland:{size:'A',unified:true,preUnifyLength:3200,coins:60,eliteSlots:[65],cclRevampBatch:2,levels:3},
+  botanic:{size:'A',unified:true,preUnifyLength:4000,coins:52,eliteSlots:[56,68],cclRevampBatch:2,levels:3},
+  'harbour-cc':{size:'B',unified:true,preUnifyLength:4000,unifyWave:2,coins:63,eliteSlots:[44, 49],cclRevampBatch:1,levels:4},
+  'keppel':{size:'A',unified:true,preUnifyLength:4000,unifyWave:2,coins:64,eliteSlots:[49],cclRevampBatch:1,levels:3},
+  'telok':{size:'B',unified:true,preUnifyLength:4000,unifyWave:2,coins:57,eliteSlots:[51],cclRevampBatch:1,levels:4},
+  'pasir':{size:'A',unified:true,preUnifyLength:4000,unifyWave:5,coins:64,eliteSlots:[56],cclRevampBatch:1,levels:3},
   outram:{size:'A',unified:true,preUnifyLength:3200,unifyWave:10,coins:38,eliteSlots:[56,61,68,74],revampBatch:3,levels:3,landmarks:['Singapore General Hospital','Police Cantonment Complex',"Pearl’s Hill City Park"]},
   // v42.26: harbour carries a per-map levels override (2, below the
   // Type A default of 4) — see the pilot platformLevels line in area().
@@ -178,9 +185,9 @@ const pilotMaps=Object.freeze({
   buangkok:{size:'A',unified:true,preUnifyLength:3200,unifyWave:9,coins:54,eliteSlots:[28,29],revampBatch:1,levels:3,landmarks:['Kampong Lorong Buangkok','Sengkang Grand Mall','Buangkok MRT']},
   central:{size:'A',unified:true,preUnifyLength:3200,unifyWave:8,coins:65,eliteSlots:[41],revampBatch:1,levels:3,landmarks:['Hougang Mall','Hougang Central Bus Interchange','Hougang Central HDB blocks']},
   serangoon:{size:'A',unified:true,preUnifyLength:2400,unifyWave:8,coins:32,eliteSlots:[],revampBatch:1,levels:1,landmarks:['NEX','Serangoon MRT interchange','Serangoon Central HDB estate']},
-  labrador:{size:'A',unified:true,preUnifyLength:4000,unifyWave:2,coins:70,landmarks:["Dragon's Teeth Gate",'Berlayer Creek','Fort Labrador']},
+  labrador:{size:'A',unified:true,preUnifyLength:4000,unifyWave:2,coins:70,landmarks:["Dragon's Teeth Gate",'Berlayer Creek','Fort Labrador'],levels:3},
   coast:{size:'B',unified:true,preUnifyLength:3200,unifyWave:9,coins:66,levels:4,landmarks:['Punggol Digital District','SIT Campus','Punggol Coast Mall']},
-  onenorth:{size:'B',unified:true,preUnifyLength:4000,unifyWave:5,coins:64,landmarks:['Fusionopolis','Biopolis','Mediapolis']},
+  onenorth:{size:'B',unified:true,preUnifyLength:4000,unifyWave:5,coins:64,landmarks:['Fusionopolis','Biopolis','Mediapolis'],levels:4},
   little:{size:'A',unified:true,preUnifyLength:2400,unifyWave:8,coins:32,levels:3,landmarks:['Tekka Centre','Sri Veeramakaliamman Temple','Mustafa Centre']}
 })
 function area(code,bg,length,theme,options={}){
@@ -251,8 +258,12 @@ function circleArea(record,dtl=false){
     // their own spacing (185 campaign) and carry the pilot flag;
     // forwarded only when the record carries them, so every other
     // campaign zone is byte-identical.
+    // v42.36: rollout Batch 2 records (the 24 remaining CCL maps)
+    // additionally carry layoutRollout:2, forwarded the same way so
+    // the journey.js rollout migration can scope to this batch.
     ...(record.platformSpacing!=null?{platformSpacing:record.platformSpacing}:{}),
     ...(record.layoutPilot?{layoutPilot:true}:{}),
+    ...(record.layoutRollout?{layoutRollout:record.layoutRollout}:{}),
     circle:!dtl,campaign:true,level,milestone,
     // v42.19: a record coinCount pin (the Type B DTL records) forwards
     // to the zone so district() preserves the exact coin count.

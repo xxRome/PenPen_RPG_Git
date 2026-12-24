@@ -107,7 +107,10 @@ test('v42.33: the pilot is scoped — size definitions and non-pilot maps keep t
   // v42.35: Hougang Central (1), Punggol (3) and Punggol Coast (9)
   // leave this non-pilot list — they join the platform-layout
   // rollout Batch 1 and are pinned by the v42.35 test file.
-  for(const id of [14,16,33,45,62]){const z=stages[id]
+  // v42.36: Bras Basah (14), Promenade (16) and HarbourFront CCL
+  // (33) leave this non-pilot list — they join the platform-layout
+  // rollout Batch 2 and are pinned by the v42.36 test file.
+  for(const id of [45,62]){const z=stages[id]
     assert.notEqual(z.layoutPilot,true,z.name)
     assert.notEqual(z.platformSpacing,185,z.name)
     assert.ok(layout(id).coins.length>0||mobMaxFor(id)===0,z.name)
@@ -139,6 +142,9 @@ test('v42.33 migration: a save above a pilot map top tier lands at street level 
   const f=new Adventure(oldSave(15,1500,0)).s
   assert.equal(f.y,0);assert.equal(f.x,1500)
   // Non-pilot maps are never touched by this migration, whatever their y.
-  const g=new Adventure(oldSave(27,1500,-936)).s
-  assert.equal(g.y,-936);assert.equal(g.x,1500);assert.equal(g.platformPilotVersion,1)
+  // (v42.36: the example map is Downtown DTL now — Kent Ridge, used
+  // here before, joined layoutPilot in rollout Batch 2, so the
+  // pilot block legitimately governs its saves; pinned by v42.36.)
+  const g=new Adventure(oldSave(45,1500,-780)).s
+  assert.equal(g.y,-780);assert.equal(g.x,1500);assert.equal(g.platformPilotVersion,1)
 })

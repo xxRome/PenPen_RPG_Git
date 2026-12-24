@@ -37,38 +37,43 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        8,
-        43,
-        55,
-        92
+        3,
+        24,
+        27,
+        41,
+        48,
+        68,
+        73,
+        91
       ],
       [
-        18,
-        79
-      ],
-      [
-        8,
-        42,
+        4,
+        29,
+        34,
         58,
-        95
+        65,
+        85
       ],
       [
-        13,
-        46,
-        54,
-        88
+        7,
+        35,
+        38,
+        65
       ],
       [
-        18,
-        45,
-        55,
-        83
+        6,
+        29,
+        32,
+        54
       ]
     ],
     "styles": [
       0,
       2
-    ]
+    ],
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 2
   },
   {
     "id": 34,
@@ -93,32 +98,37 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        45,
-        55,
-        94
+        3,
+        31,
+        36,
+        58,
+        62,
+        92
       ],
       [
-        11,
-        37,
-        49,
-        88
+        4,
+        24,
+        31,
+        44,
+        48,
+        66,
+        72,
+        89
       ],
       [
-        23,
-        77
-      ],
-      [
-        27,
-        45,
-        55,
-        73
+        4,
+        38,
+        42,
+        69
       ]
     ],
     "styles": [
       0,
       0
-    ]
+    ],
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 2
   },
   {
     "id": 35,
@@ -143,34 +153,34 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        32,
-        42,
-        70,
-        78,
-        94
-      ],
-      [
-        14,
-        48,
-        59,
-        87
-      ],
-      [
-        26,
-        74
-      ],
-      [
-        18,
+        4,
+        20,
+        23,
+        39,
         46,
-        54,
-        82
+        69,
+        72,
+        91
       ],
       [
-        22,
-        47,
-        53,
-        78
+        4,
+        26,
+        33,
+        61,
+        66,
+        85
+      ],
+      [
+        5,
+        37,
+        42,
+        66
+      ],
+      [
+        5,
+        33,
+        37,
+        55
       ]
     ],
     "styles": [
@@ -181,6 +191,9 @@ export const circleAreas=Object.freeze([
       "telok-blangah-1",
       "telok-blangah-2"
     ],
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "telok-blangah-boss"
   },
   {
@@ -206,26 +219,30 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        6,
-        43,
-        54,
-        94
-      ],
-      [
-        14,
-        46,
-        56,
-        87
-      ],
-      [
+        3,
         24,
-        78
+        28,
+        48,
+        51,
+        69,
+        74,
+        92
       ],
       [
-        26,
-        45,
-        55,
-        74
+        7,
+        34,
+        40,
+        64,
+        72,
+        92
+      ],
+      [
+        3,
+        25,
+        27,
+        44,
+        49,
+        67
       ]
     ],
     "styles": [
@@ -236,6 +253,9 @@ export const circleAreas=Object.freeze([
       "labrador1",
       "labrador3"
     ],
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "labrador5"
   },
   {
@@ -261,32 +281,41 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        8,
+        6,
+        23,
+        28,
+        48,
+        52,
+        71,
+        75,
+        93
+      ],
+      [
+        3,
+        20,
+        24,
         39,
-        50,
-        91
-      ],
-      [
-        12,
         46,
-        57,
-        86
+        63,
+        69,
+        92
       ],
       [
-        21,
-        77
-      ],
-      [
-        27,
-        45,
-        55,
-        73
+        5,
+        22,
+        28,
+        46,
+        53,
+        71
       ]
     ],
     "styles": [
       0,
       0
-    ]
+    ],
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 2
   },
   {
     "id": 28,
@@ -312,26 +341,26 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        41,
+        3,
+        35,
+        38,
+        61,
+        67,
+        93
+      ],
+      [
+        5,
+        29,
+        36,
         54,
-        94
+        59,
+        82
       ],
       [
-        14,
-        46,
-        58,
-        87
-      ],
-      [
-        24,
-        76
-      ],
-      [
+        6,
         30,
-        47,
-        53,
-        71
+        35,
+        58
       ]
     ],
     "styles": [
@@ -342,6 +371,9 @@ export const circleAreas=Object.freeze([
       "hawpar1",
       "hawpar3"
     ],
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "hawpar5"
   },
   {
@@ -368,32 +400,36 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        8,
-        38,
-        49,
-        91
-      ],
-      [
-        12,
-        81
+        5,
+        25,
+        30,
+        44,
+        50,
+        70,
+        76,
+        89
       ],
       [
         7,
-        43,
-        58,
-        94
-      ],
-      [
-        16,
+        22,
+        27,
         45,
-        55,
-        85
+        49,
+        68,
+        75,
+        89
       ],
       [
-        21,
-        47,
-        53,
-        79
+        3,
+        34,
+        40,
+        65
+      ],
+      [
+        4,
+        27,
+        31,
+        53
       ]
     ],
     "styles": [
@@ -404,6 +440,9 @@ export const circleAreas=Object.freeze([
       "kent1",
       "kent3"
     ],
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "kent5"
   },
   {
@@ -430,32 +469,34 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        6,
-        39,
-        51,
-        94
-      ],
-      [
-        14,
-        47,
+        3,
+        26,
+        32,
         59,
-        86
+        65,
+        91
       ],
       [
-        24,
-        78
+        3,
+        28,
+        30,
+        55,
+        59,
+        81
       ],
       [
-        18,
-        46,
-        54,
-        84
+        5,
+        22,
+        28,
+        51,
+        57,
+        76
       ],
       [
-        23,
-        48,
-        52,
-        78
+        3,
+        25,
+        28,
+        54
       ]
     ],
     "styles": [
@@ -466,6 +507,9 @@ export const circleAreas=Object.freeze([
       "onenorth1",
       "onenorth3"
     ],
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "onenorth5"
   },
   {
@@ -493,33 +537,27 @@ export const circleAreas=Object.freeze([
     "rows": [
       [
         6,
-        46,
+        48,
         54,
-        94
-      ],
-      [
-        9,
-        44,
-        56,
         91
       ],
       [
-        13,
-        47,
-        53,
-        87
-      ],
-      [
-        16,
+        4,
         45,
-        55,
+        49,
         84
       ],
       [
-        20,
+        5,
+        47,
+        54,
+        98
+      ],
+      [
+        6,
         47,
         53,
-        80
+        89
       ]
     ],
     "styles": [
@@ -530,6 +568,9 @@ export const circleAreas=Object.freeze([
       "buona1",
       "buona3"
     ],
+    "platformSpacing": 195,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "buona5",
     "town": true
   },
@@ -558,25 +599,23 @@ export const circleAreas=Object.freeze([
     "rows": [
       [
         7,
-        34,
-        42,
-        67,
-        75,
-        94
+        33,
+        35,
+        56,
+        63,
+        83
       ],
       [
-        14,
-        45,
-        55,
-        86
-      ],
-      [
-        24,
-        77
-      ],
-      [
+        4,
+        28,
         30,
-        70
+        57
+      ],
+      [
+        6,
+        27,
+        33,
+        50
       ]
     ],
     "styles": [
@@ -587,6 +626,9 @@ export const circleAreas=Object.freeze([
       "holland1",
       "holland3"
     ],
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "holland5"
   },
   {
@@ -613,28 +655,22 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
+        4,
+        44,
+        51,
+        87
+      ],
+      [
         6,
-        43,
-        56,
-        94
-      ],
-      [
-        10,
-        46,
-        54,
-        90
-      ],
-      [
-        14,
-        48,
+        45,
         52,
-        86
+        91
       ],
       [
-        20,
+        5,
+        44,
         47,
-        53,
-        80
+        85
       ]
     ],
     "styles": [
@@ -645,6 +681,9 @@ export const circleAreas=Object.freeze([
       "botanic1",
       "botanic3"
     ],
+    "platformSpacing": 195,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "botanic5",
     "town": true
   },
@@ -672,28 +711,22 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        6,
+        3,
         43,
-        55,
-        94
+        48,
+        83
       ],
       [
-        10,
-        46,
-        54,
+        2,
+        47,
+        50,
         90
       ],
       [
-        14,
-        48,
-        52,
-        86
-      ],
-      [
-        19,
-        47,
-        53,
-        81
+        5,
+        40,
+        45,
+        88
       ]
     ],
     "styles": [
@@ -704,6 +737,9 @@ export const circleAreas=Object.freeze([
       "stadium1",
       "bishan3"
     ],
+    "platformSpacing": 195,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "bishan5",
     "town": true
   },
@@ -731,28 +767,24 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        36,
-        44,
-        69,
-        77,
-        94
-      ],
-      [
-        14,
-        46,
-        56,
-        88
-      ],
-      [
-        24,
-        78
-      ],
-      [
+        6,
         28,
-        46,
-        54,
-        72
+        34,
+        52,
+        56,
+        84
+      ],
+      [
+        4,
+        27,
+        29,
+        60
+      ],
+      [
+        7,
+        27,
+        32,
+        55
       ]
     ],
     "styles": [
@@ -763,6 +795,9 @@ export const circleAreas=Object.freeze([
       "lorong1",
       "lorong2"
     ],
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "lorong5"
   },
   {
@@ -789,34 +824,28 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        6,
-        46,
-        54,
-        94
-      ],
-      [
-        10,
-        44,
-        56,
-        90
-      ],
-      [
-        14,
+        2,
         48,
-        52,
-        86
-      ],
-      [
-        18,
-        46,
         54,
-        84
+        98
       ],
       [
-        22,
+        3,
+        40,
+        43,
+        85
+      ],
+      [
+        2,
+        46,
+        51,
+        95
+      ],
+      [
+        4,
         47,
-        53,
-        79
+        52,
+        95
       ]
     ],
     "styles": [
@@ -827,6 +856,9 @@ export const circleAreas=Object.freeze([
       "trolley",
       "serangoon-cc3"
     ],
+    "platformSpacing": 195,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "serangoon-cc5",
     "town": true
   },
@@ -854,32 +886,32 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        8,
-        42,
-        54,
-        94
-      ],
-      [
-        14,
-        47,
+        6,
+        27,
+        33,
         57,
-        87
+        62,
+        89
       ],
       [
-        24,
-        77
+        4,
+        22,
+        29,
+        56,
+        61,
+        79
       ],
       [
-        19,
-        45,
-        55,
-        83
+        5,
+        36,
+        39,
+        61
       ],
       [
-        23,
-        47,
-        53,
-        78
+        3,
+        29,
+        34,
+        51
       ]
     ],
     "styles": [
@@ -890,6 +922,9 @@ export const circleAreas=Object.freeze([
       "taiseng1",
       "taiseng3"
     ],
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "taiseng5"
   },
   {
@@ -916,28 +951,22 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        6,
-        44,
-        56,
-        94
+        4,
+        40,
+        45,
+        80
       ],
       [
-        10,
+        4,
         46,
-        54,
-        90
-      ],
-      [
-        14,
-        48,
         52,
-        86
+        93
       ],
       [
-        21,
+        6,
         47,
         53,
-        79
+        92
       ]
     ],
     "styles": [
@@ -948,6 +977,9 @@ export const circleAreas=Object.freeze([
       "marketrat",
       "macpherson3"
     ],
+    "platformSpacing": 195,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "macpherson5",
     "town": true
   },
@@ -975,34 +1007,28 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        43,
-        55,
-        93
-      ],
-      [
-        11,
+        4,
+        41,
         46,
-        54,
-        89
+        83
       ],
       [
-        15,
+        6,
+        44,
         48,
-        52,
-        85
+        84
       ],
       [
-        19,
+        3,
+        45,
+        51,
+        92
+      ],
+      [
+        6,
+        41,
         47,
-        53,
-        81
-      ],
-      [
-        23,
-        48,
-        52,
-        77
+        83
       ]
     ],
     "styles": [
@@ -1013,6 +1039,9 @@ export const circleAreas=Object.freeze([
       "paya1",
       "drone"
     ],
+    "platformSpacing": 195,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "paya5",
     "town": true
   },
@@ -1041,26 +1070,24 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
+        6,
+        31,
+        34,
+        57,
+        64,
+        86
+      ],
+      [
+        5,
+        36,
         43,
-        55,
-        94
+        67
       ],
       [
-        13,
-        85
-      ],
-      [
-        8,
-        45,
-        55,
-        91
-      ],
-      [
-        21,
-        47,
-        53,
-        79
+        5,
+        30,
+        36,
+        54
       ]
     ],
     "styles": [
@@ -1071,6 +1098,9 @@ export const circleAreas=Object.freeze([
       "mountbatten-sector4-1",
       "mountbatten-sector4-2"
     ],
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "mountbatten-sector4-boss",
     "town": false
   },
@@ -1100,29 +1130,33 @@ export const circleAreas=Object.freeze([
     "rows": [
       [
         7,
-        45,
-        55,
-        94
+        32,
+        34,
+        64,
+        68,
+        93
       ],
       [
-        17,
-        83
-      ],
-      [
-        8,
-        42,
-        58,
-        92
-      ],
-      [
-        29,
-        71
-      ],
-      [
-        15,
-        44,
-        56,
+        3,
+        22,
+        27,
+        54,
+        60,
         85
+      ],
+      [
+        6,
+        21,
+        26,
+        47,
+        51,
+        69
+      ],
+      [
+        7,
+        24,
+        31,
+        53
       ]
     ],
     "styles": [
@@ -1133,6 +1167,9 @@ export const circleAreas=Object.freeze([
       "stadium-sector4-1",
       "stadium-sector4-2"
     ],
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "stadium-sector4-boss",
     "town": false
   },
@@ -1161,28 +1198,32 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        8,
-        91
+        5,
+        31,
+        35,
+        63,
+        70,
+        93
       ],
       [
-        6,
-        42,
-        57,
-        94
+        5,
+        29,
+        36,
+        61,
+        65,
+        88
       ],
       [
-        18,
-        50,
-        56,
-        82
+        5,
+        36,
+        43,
+        72
       ],
       [
-        28,
-        74
-      ],
-      [
+        7,
         32,
-        68
+        37,
+        62
       ]
     ],
     "styles": [
@@ -1193,6 +1234,9 @@ export const circleAreas=Object.freeze([
       "nicoll-sector4-1",
       "nicoll-sector4-2"
     ],
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "nicoll-sector4-boss",
     "town": false
   },
@@ -1221,30 +1265,26 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        46,
-        54,
-        93
-      ],
-      [
-        11,
+        6,
         47,
-        53,
-        89
+        54,
+        92
       ],
       [
-        15,
-        48,
-        52,
+        6,
+        40,
+        43,
         85
       ],
       [
-        25,
-        75
+        2,
+        47,
+        52,
+        93
       ],
       [
-        29,
-        71
+        33,
+        76
       ]
     ],
     "styles": [
@@ -1255,6 +1295,9 @@ export const circleAreas=Object.freeze([
       "promenade-sector4-1",
       "promenade-sector4-2"
     ],
+    "platformSpacing": 195,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "promenade-sector4-boss",
     "town": true
   },
@@ -1343,26 +1386,24 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        44,
-        55,
-        93
-      ],
-      [
-        13,
-        86
-      ],
-      [
-        8,
-        47,
+        3,
+        29,
+        32,
+        52,
         57,
-        92
+        77
       ],
       [
-        19,
-        47,
-        53,
-        81
+        3,
+        24,
+        28,
+        60
+      ],
+      [
+        4,
+        27,
+        34,
+        54
       ]
     ],
     "styles": [
@@ -1373,6 +1414,9 @@ export const circleAreas=Object.freeze([
       "bras-sector4-1",
       "bras-sector4-2"
     ],
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "bras-sector4-boss",
     "town": false
   },
@@ -1401,29 +1445,25 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        46,
-        54,
-        93
-      ],
-      [
-        11,
+        3,
+        40,
         47,
-        53,
-        89
+        83
       ],
       [
-        15,
-        48,
+        3,
+        42,
+        46,
+        86
+      ],
+      [
+        6,
+        45,
         52,
-        85
+        94
       ],
       [
-        25,
-        75
-      ],
-      [
-        29,
+        20,
         71
       ]
     ],
@@ -1435,6 +1475,9 @@ export const circleAreas=Object.freeze([
       "dhoby-cc-sector5-1",
       "dhoby-cc-sector5-2"
     ],
+    "platformSpacing": 195,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "dhoby-cc-sector5-boss",
     "town": true
   },
@@ -1463,30 +1506,26 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        7,
-        47,
-        53,
-        93
-      ],
-      [
-        13,
+        4,
+        43,
         46,
-        54,
-        87
+        86
       ],
       [
-        10,
-        42,
-        58,
-        90
+        4,
+        45,
+        50,
+        95
       ],
       [
-        25,
-        75
+        4,
+        43,
+        50,
+        89
       ],
       [
-        27,
-        73
+        23,
+        74
       ]
     ],
     "styles": [
@@ -1497,6 +1536,9 @@ export const circleAreas=Object.freeze([
       "marina-sector5-1",
       "marina-sector5-2"
     ],
+    "platformSpacing": 195,
+    "layoutPilot": true,
+    "layoutRollout": 2,
     "guardian": "marina-sector5-boss",
     "town": true
   },

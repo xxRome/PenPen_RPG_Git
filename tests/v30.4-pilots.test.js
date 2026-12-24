@@ -58,7 +58,9 @@ test('pilot dimensions, landmark counts, population, elite, loot and supporting 
   // their built coin counts are 0 (pickups removed; the baseline
   // coin values remain their historical data). Labrador Park (29)
   // and one-north (26) are untouched by Batch 1.
-  const rollout=new Set([5,9])
+  // v42.36: Labrador Park (29) and one-north (26) join rollout
+  // Batch 2 under the same rule (platformLevels 3 / 4, coins 0).
+  const rollout=new Set([5,9,26,29])
   for(const [id,key] of Object.entries(pilots)){
     // v42.06: Labrador Park (29) is a unified pilot — its size letter
     // resolves through the unified dtlMapSizes (Type A 4000x1500, 4

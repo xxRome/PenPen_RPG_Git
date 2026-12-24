@@ -37,7 +37,11 @@ test('Sector 1 retains exact geometry and source metadata matches installed art'
  // Blangah (35) panoramas/thumbnails replaced with band-thinned edits
  // (art only, geometry unchanged); their ART_METADATA hashes are
  // refreshed to the installed ground-fix-ccl1 art the same way.
- const exact={33:[1800,-780],35:[1800,-780],34:[1500,-624],29:[1500,-624],36:[1500,-624]}
+ // v42.36: platform-layout rollout Batch 2 — all five maps are
+ // rebuilt at the rollout spec (185 campaign spacing; Type B 4
+ // tiers, top -740; Type A 3 tiers, top -555); heights/lengths and
+ // the installed art are unchanged, only the top-platform pins move.
+ const exact={33:[1800,-740],35:[1800,-740],34:[1500,-555],29:[1500,-555],36:[1500,-555]}
  for(const id of ids){const z=stages[id],m=layout(id),a=meta.find(q=>q.key===z.bg)
   assert.equal(z.length,4000); assert.equal(z.backgroundHeight,exact[id][0])
   assert.equal(Math.min(...m.platforms.map(q=>q.y)),exact[id][1])
