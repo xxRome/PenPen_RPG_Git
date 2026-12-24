@@ -25,7 +25,7 @@ test('v43.00: 25 EWL records, IDs 77-101, chain order, end level 246',()=>{
   assert.deepEqual(ewlAreas.map(r=>r.id),Array.from({length:25},(_,i)=>77+i))
   assert.equal(ewlEndLevel,246)
   assert.equal(fullCampaignEndLevel,246)
-  assert.equal(activeMapIds.length,98) // v43.11: + Changi Airport T3 (102)
+  assert.equal(activeMapIds.length,104) // v43.11: + Changi Airport T3 (102) // v44.00: + 6 NSL maps (103-108)
   assert.equal(ewlHub,77);assert.equal(ewlChangi,78)
   assert.deepEqual(ewlMain,Array.from({length:23},(_,i)=>79+i))
   assert.equal(stages[77].code,'CG1');assert.equal(stages[78].code,'CG2')
@@ -91,13 +91,19 @@ test('v43.00: chain wiring — hub, branch, one linear main chain',()=>{
     assert.equal(neighbor(id,-1),i?ewlMain[i-1]:-1,stages[id].name)
     assert.equal(neighbor(id,1),ewlMain[i+1]??-1,stages[id].name)
   })
-  // Jurong East: T1 right segment reaches the NSL stub tier exit
+  // Jurong East: T1 right segment reaches the NSL tier exit
   const je=stages[101]
   assert.ok(je.platformRows[0].includes(96))
   const nsl=je.exits.find(e=>e.stub&&e.y<0)
   // v43.08 (xxRome): NSL stub nudged 3620 -> 3560 so its shutter
   // panel clears the Tuas board below (portal-overlap fix).
-  assert.equal(nsl.x,3560);assert.equal(nsl.y,-185)
+  // v44.00 supersedes the stub pin: the exit is now the LIVE NSL
+  // transfer (dest 103), slid to x=3440 because the totem's 420-wide
+  // portal art is wider than the stub's shutter panel (see the
+  // network.js wiring comment); the Tuas stub (step 2) is unchanged.
+  assert.equal(nsl,undefined)
+  const live=je.exits.find(e=>e.transfer&&e.y<0)
+  assert.equal(live.x,3440);assert.equal(live.y,-185);assert.equal(live.dest,103)
 })
 
 test('v43.00: Expo DTL gains the EWL transfer at the right end; left portal unchanged',()=>{
@@ -157,7 +163,10 @@ test('v43.00: T3 and stub gates always answer with their lock lines',()=>{
   assert.match(lock(saveAt(91,224),3),/future expansion/)
   assert.match(lock(saveAt(92,226),3),/future expansion/)
   assert.match(lock(saveAt(101,244),2),/future expansion/)
-  assert.match(lock(saveAt(101,244),3),/future expansion/)
+  // v44.00 supersedes the step-3 stub pin: the Jurong East NSL exit
+  // is live — it answers with the NSL entry's level rule instead.
+  assert.equal(lock(saveAt(101,244),3),'Requires Lv. 270')
+  assert.equal(lock(saveAt(101,270),3),'')
 })
 
 test('v43.00: Reborn is gone; legacy rounds keep their scaling and progress',()=>{

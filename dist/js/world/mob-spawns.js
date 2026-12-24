@@ -123,6 +123,13 @@ export const MAP_MOB_MAX=Object.freeze({
   99:90, // Dover EWL
   100:100, // Clementi EWL
   101:100, // Jurong East EWL
+  // North South Line (v44.00+; 90 Type A / 100 Type B)
+  103:100, // Jurong East NSL
+  104:90, // Bukit Batok NSL
+  105:90, // Bukit Gombak NSL
+  106:100, // Choa Chu Kang NSL
+  107:90, // Yew Tee NSL
+  108:90, // Kranji NSL
 })
 // Effective max mobs alive on a map: its tuned base count scaled by the
 // global rate multiplier. Unknown/retired stage IDs hold no mobs.

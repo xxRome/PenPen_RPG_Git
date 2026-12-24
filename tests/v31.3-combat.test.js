@@ -37,11 +37,11 @@ function patrolKill(g){
 }
 test('55 unaffected v31.2 layouts and all artwork unchanged',()=>{
  const old=read('docs/MAP_LAYOUT_HASHES_v31.2.json')
- assert.equal(activeMapIds.length,98) // v40.00: 59 - 2 removed + 15 DTL West // v43.00: + 25 EWL maps (77-101, no v31.2 baseline exists — skipped below like the DTL West set) // v43.11: + Changi Airport T3 (102, no v31.2 baseline exists — skipped below like the EWL set)
+ assert.equal(activeMapIds.length,104) // v40.00: 59 - 2 removed + 15 DTL West // v43.00: + 25 EWL maps (77-101, no v31.2 baseline exists — skipped below like the DTL West set) // v43.11: + Changi Airport T3 (102, no v31.2 baseline exists — skipped below like the EWL set) // v44.00: + 6 NSL maps (103-108, skipped below like the EWL set)
  // v40.00 changed maps (skipped here, pinned by v40.0-dtl-forks instead):
  // 31/42 (CCL chain re-link), 32 (Bayfront hub), 45-61 (DTL East re-level),
  // 62-76 (new DTL West, no v31.2 baseline exists).
- const changedV40=new Set([31,32,42,...Array.from({length:32},(_,i)=>45+i),...Array.from({length:25},(_,i)=>77+i),102]) // v43.00: EWL 77-101 appended — new maps, no v31.2 baseline // v43.11: Changi Airport T3 (102) appended — new map, no v31.2 baseline
+ const changedV40=new Set([31,32,42,...Array.from({length:32},(_,i)=>45+i),...Array.from({length:25},(_,i)=>77+i),102,...Array.from({length:6},(_,i)=>103+i)]) // v43.00: EWL 77-101 appended — new maps, no v31.2 baseline // v43.11: Changi Airport T3 (102) appended — new map, no v31.2 baseline // v44.00: NSL 103-108 appended — new maps, no v31.2 baseline
  for(const id of activeMapIds){
   if(changedV40.has(id))continue
   if([9,3,2,8].includes(id))continue // v33.1 authorized spawn-only change, covered by v33.1 test
@@ -110,9 +110,11 @@ test('quadratic XP curve, direct level-based mob XP and round scaling',()=>{
  for(const id of [...route,...campaign]){
   const z=stages[id];if(!z.mobs.length)continue
   // v43.00: EWL zones carry the x2 line multiplier (EWL_HP_MULTIPLIER).
-  const mult=z.line==='EW'?2:1
-  assert.equal(z.mobHealth,mobHP(z.level)*mult)
-  if(z.boss)assert.equal(z.bossHealth,bossHP(z.level)*mult)
+  // v44.00: NSL zones carry the x2.5 line multiplier (NSL_HP_MULTIPLIER,
+  // rounded — x2.5 on an odd base HP lands on a .5).
+  const mult=z.line==='EW'?2:z.line==='NS'?2.5:1
+  assert.equal(z.mobHealth,Math.round(mobHP(z.level)*mult))
+  if(z.boss)assert.equal(z.bossHealth,Math.round(bossHP(z.level)*mult))
   assert.equal(z.mobXP,mobXP(z.level));assert.equal(z.clearXP,0);assert.equal(z.grindPlan,undefined)
  }
  assert.equal(roundHP(2),1.8);assert.equal(roundDamage(2),1.3)
@@ -230,10 +232,11 @@ test('full campaign with repeatable defeats, safe stamps, level gates, and Rebor
    assert.ok(go(g,e.step),z.name)
   }
  }
- assert.equal(g.visited,97);assert.equal(g.s.stage,101);assert.ok(g.s.level>=246)
- assert.equal(campaign.filter(id=>stages[id].boss).length,80)
+ assert.equal(g.visited,103);assert.equal(g.s.stage,108);assert.ok(g.s.level>=246) // v44.00: the walk continues through the NSL transfer to Kranji (108)
+ assert.equal(campaign.filter(id=>stages[id].boss).length,86) // v44.00: + 6 NSL bosses (103-108)
  // v43.00: no Reborn at the end of everything — entry points gone,
  // the finished run (level, round 1, all 97 visits) stands as-is.
+ // v44.00: the finished run now stands at 103 visits (NSL Batch 1).
  assert.equal('canReborn' in g,false);assert.equal(typeof g.replay,'undefined')
- assert.equal(g.s.round,1);assert.equal(g.visited,97)
+ assert.equal(g.s.round,1);assert.equal(g.visited,103)
 })

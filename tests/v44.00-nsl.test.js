@@ -1,0 +1,149 @@
+// v44.00 NSL expansion, Batch 1 (north-west cluster): systems + the
+// first 6 North South Line maps (IDs 103-108, Jurong East NSL ->
+// Kranji NSL, Lv270-280). The plan proposed IDs 102-128, but v43.11
+// shipped Changi Airport T3 as id 102, so the whole NSL block shifts
+// up by one: 103-129. NSL x2.5 HP (NSL_HP_MULTIPLIER), the 700
+// boss-quota cap carried to NS, the NSL transfer rule (transfers on
+// CENTRE Tier 1, not centre ground), and the Jurong East EWL stub
+// activation (the v43.00 locked stub becomes the live NSL entry).
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {stages,layout,dice} from '../dist/js/core/data.js'
+import {campaign,activeMapIds,fullCampaignEndLevel,lock,neighbor,stop,firstClear,branchOf,branchChain,nslMain,ewlMain,displayName,lineSuffix} from '../dist/js/world/network.js'
+import {nslAreas,nslEndLevel} from '../dist/js/world/north-south-line.js'
+import {Adventure} from '../dist/js/core/game.js'
+import {blankStop} from '../dist/js/world/journey.js'
+import {mobMaxFor} from '../dist/js/world/mob-spawns.js'
+import {mobHP,bossHP,mobXP,NSL_HP_MULTIPLIER} from '../dist/js/progression/balance.js'
+
+const fresh=()=>new Adventure(null,()=>{},dice(71))
+function saveAt(id,level,extra={}){
+  const s=fresh().s
+  return Object.assign(s,blankStop(),{stage:id,level,xp:0,x:1000,y:0,finished:true,returned:true,...extra})
+}
+
+test('v44.00: 6 NSL records, IDs 103-108 (102 is T3), chain order, levels 270-280',()=>{
+  assert.equal(nslAreas.length,6)
+  assert.deepEqual(nslAreas.map(r=>r.id),[103,104,105,106,107,108])
+  assert.equal(stages[102].name,'Changi Airport T3') // the ID-shift reason
+  assert.equal(nslEndLevel,324)
+  assert.equal(fullCampaignEndLevel,246) // moves to 324 only when the line completes (final batch)
+  assert.equal(activeMapIds.length,104)
+  assert.deepEqual(nslMain,[103,104,105,106,107,108])
+  assert.equal(stages[103].code,'NS1');assert.equal(stages[108].code,'NS7') // NS6 Sungei Kadut does not exist
+  for(const [i,id] of nslMain.entries()){
+    const z=stages[id]
+    assert.equal(z.level,270+i*2,z.name)
+    assert.equal(z.line,'NS',z.name)
+    assert.ok(campaign.includes(id),z.name)
+    assert.equal(branchOf(id),'nsl',z.name)
+  }
+  assert.deepEqual(branchChain(105),nslMain)
+  for(const id of [18,22,30,43,44])assert.equal(stages[id],undefined) // retired IDs never reused
+})
+
+test('v44.00: display names carry the NSL suffix exactly once',()=>{
+  assert.equal(lineSuffix(stages[103]),'NSL')
+  assert.equal(displayName(stages[103]),'Jurong East NSL')
+  assert.equal(displayName(stages[101]),'Jurong East EWL')
+  assert.equal(displayName(stages[108]),'Kranji NSL')
+})
+
+test('v44.00: populations — Type A 90, Type B 100, spawns exact, no coins, chests kept',()=>{
+  for(const r of nslAreas){
+    const want=r.mapSize==='B'?100:90
+    assert.equal(mobMaxFor(r.id),want,r.name)
+    const L=layout(r.id)
+    assert.equal(L.spawns.length,want,r.name)
+    assert.equal(L.coins.length,0,r.name)
+    assert.ok(L.chests.length>=1,r.name)
+    assert.equal(stages[r.id].platformSpacing,185,r.name)
+    assert.equal(stages[r.id].platformLevels,r.mapSize==='B'?4:3,r.name)
+    assert.ok(L.platforms.some(p=>p.safe),r.name+' has a safe ledge')
+  }
+})
+
+test('v44.00: NSL HP is the base formula x2.5 (one named constant), quota caps at 700',()=>{
+  assert.equal(NSL_HP_MULTIPLIER,2.5)
+  for(const id of nslMain){
+    const z=stages[id]
+    assert.equal(z.mobHealth,Math.round(mobHP(z.level)*NSL_HP_MULTIPLIER),z.name)
+    assert.equal(z.bossHealth,Math.round(bossHP(z.level)*NSL_HP_MULTIPLIER),z.name)
+    assert.equal(z.target,700,z.name) // every NSL boss quota caps at 700 (carried from EWL)
+  }
+  // Records carry the raw (uncapped) Levels-sheet numbers.
+  const rec=id=>nslAreas.find(r=>r.id===id)
+  assert.equal(rec(103).quota,2488);assert.equal(rec(108).quota,2584)
+  assert.equal(rec(103).hp,2716723);assert.equal(rec(103).bossHP,163003380)
+  // Levels-sheet checkpoints (nsl-levels.csv): base x2.5.
+  assert.equal(stages[103].mobHealth,6791808) // 2716723 x 2.5, rounded by the formula path
+  assert.equal(stages[103].bossHealth,407508450)
+  assert.equal(stages[108].mobHealth,7507683)
+  assert.equal(stages[108].bossHealth,450460950)
+})
+
+test('v44.00: chain wiring — one linear chain, entry only via the Jurong East transfer',()=>{
+  for(const [pos,id] of nslMain.entries()){
+    const z=stages[id]
+    assert.equal(z.left,pos?nslMain[pos-1]:null,z.name)
+    assert.equal(z.right,nslMain[pos+1]??null,z.name)
+    if(z.left!=null)assert.ok(z.exits.some(e=>e.step===-1&&e.x===244&&e.y===0),z.name+' left portal at ground')
+    if(z.right!=null)assert.ok(z.exits.some(e=>e.step===1&&e.x===z.length-176&&e.y===0),z.name+' right portal at ground')
+  }
+  // Jurong East NSL: no left chain exit; the EWL totem stands centre Tier 1.
+  const je=stages[103]
+  assert.equal(je.exits.filter(e=>e.step===-1).length,0)
+  const totem=je.exits.find(e=>e.transfer)
+  assert.deepEqual({x:totem.x,y:totem.y,step:totem.step,dest:totem.dest},{x:2000,y:-185,step:2,dest:101})
+  // The totem sits fully on a Tier 1 platform segment.
+  const L=layout(103),t1=L.platforms.filter(p=>p.y===-185)
+  assert.ok(t1.some(p=>p.x<=1790&&p.x+p.w>=2210),'totem segment covers [1790,2210]')
+})
+
+test('v44.00: Jurong East EWL stub activated (same step; slides left per the overlap rule)',()=>{
+  const z=stages[101]
+  const e=z.exits.find(x=>x.name==='Jurong East NSL')
+  assert.ok(e);assert.equal(e.stub,undefined)
+  // x 3560 -> 3440: the stub's 180-wide panel cleared the Tuas board
+  // at 3560, but the live totem's 420-wide portal art would not (see
+  // the wiring comment in network.js).
+  assert.deepEqual({x:e.x,y:e.y,step:e.step,transfer:e.transfer,dest:e.dest},{x:3440,y:-185,step:3,transfer:true,dest:103})
+  // The other two NSL stubs stay locked stubs until their NSL maps ship.
+  for(const id of [91,92]){
+    const s=stages[id].exits.find(x=>x.stub)
+    assert.ok(s,stages[id].name+' NSL stub still locked')
+    assert.equal(lock(saveAt(id,300),s.step),'North South Line · future expansion')
+  }
+  // The Tuas stub is untouched.
+  assert.ok(z.exits.some(x=>x.stub&&x.name==='Tuas extension'))
+})
+
+test('v44.00: lock gating — NSL entry, chain progression, level rule',()=>{
+  // From Jurong East EWL the transfer opens at Lv270, not before.
+  assert.equal(lock(saveAt(101,270),3),'')
+  assert.equal(lock(saveAt(101,269),3),'Requires Lv. 270')
+  // Jurong East NSL's own right portal gates on its boss + level.
+  assert.equal(lock(saveAt(103,270),1),'Defeat Bulk-Buy Matriarch')
+  const cleared=saveAt(103,272);cleared.bossCleared=true
+  assert.equal(lock(cleared,1),'')
+  // A save standing elsewhere cannot chain-warp in.
+  assert.equal(lock(saveAt(101,280),1),'End of available campaign')
+  // Return: a save that has visited Jurong East EWL rides back freely.
+  const back=saveAt(103,270);back.stops[101]=blankStop()
+  assert.equal(lock(back,2),'')
+})
+
+test('v44.00: travel — the transfer lands on Tier 1 at the NSL totem',()=>{
+  const g=fresh()
+  Object.assign(g.s,blankStop(),{stage:101,level:280,xp:0,x:3440,y:-185,finished:true,returned:true})
+  g.load()
+  const gate=g.zone.exits.find(e=>e.step===3)
+  assert.ok(gate,'NSL transfer exit on Jurong East EWL')
+  Object.assign(g.player,{x:gate.x,y:gate.y,grounded:true,action:null,motion:null})
+  assert.equal(g.portal?.name,'Jurong East NSL')
+  assert.equal(g.interact(),true)
+  assert.equal(g.s.stage,103)
+  assert.equal(g.s.x,2000) // at the NSL-side totem
+  assert.equal(g.s.y,-185) // Tier 1, at the totem — not the ground
+  assert.equal(g.s.line,'NS')
+})

@@ -764,7 +764,7 @@ export class Adventure {
     // v43.00: an exit may pin its arrival x (spawnX) — the Expo
     // transfer pair uses it so hub arrivals land at the totem.
     const x=reverse?.spawnX??(reverse?.y?reverse.x:reverse?.step===1?rightSpawn:leftSpawn)
-    Object.assign(s,prior??blankStop(),{stage:id,x,y:reverse?.y??0,line:dest.dtl?'DT':dest.ewl?'EW':dest.circle?'CC':'NE'})
+    Object.assign(s,prior??blankStop(),{stage:id,x,y:reverse?.y??0,line:dest.dtl?'DT':dest.nsl?'NS':dest.ewl?'EW':dest.circle?'CC':'NE'})
     delete s.stops[id]
     if(!prior||id===home){s.hp=this.maxHP;s.mp=this.maxMP}
     if(id===home)s.returned=true

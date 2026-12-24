@@ -15,7 +15,7 @@ function text(c,label,y,size,fill='#fff',x=0,w=286){
 // leads to; Marina Bay's NS27 code still resolves to CCL via
 // dest.line). entrance() falls back to the code-drawn stairwell when
 // the asset has not loaded, the same pattern as shopfront().
-const PORTAL_ART={NE:['portal-nel',201],CC:['portal-ccl',174],DT:['portal-dtl',161],EW:['portal-ewl',156]}
+const PORTAL_ART={NE:['portal-nel',201],CC:['portal-ccl',174],DT:['portal-dtl',161],EW:['portal-ewl',156],NS:['portal-nsl',187]}
 // The destination board. v42.32 (xxRome): when line2 is given, the old
 // hint pill is folded into the board as a second line above the codes +
 // destination line — one taller teal board (−264..−173) instead of two

@@ -35,8 +35,8 @@ test('v43.11: T3 is a Type C interior safe hub at stage 102, off the campaign',(
   assert.equal(z.length,4800);assert.equal(z.backgroundHeight,800)
   assert.equal(z.bgGroundDrop,84)
   assert.ok(!campaign.includes(T3_ID))
-  assert.equal(activeMapIds.length,98)
-  assert.equal(activeMapIds.at(-1),102)
+  assert.equal(activeMapIds.length,104) // v44.00: + 6 NSL maps (103-108)
+  assert.equal(activeMapIds.at(-1),108) // v44.00: NSL maps 103-108 now close the ID list (T3 stays at 102)
   // No line suffix on an interior map's display name.
   assert.equal(lineSuffix(z),'')
   assert.equal(displayName(z),'Changi Airport T3')

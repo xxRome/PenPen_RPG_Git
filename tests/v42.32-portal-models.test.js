@@ -70,7 +70,7 @@ test('v42.32: the three locked portal models are installed and registered as sha
   }
 })
 
-test('v42.32: every destination resolves to one of the three line models — by dest.line, else code prefix',()=>{
+test('v42.32: every destination resolves to one of the line models — by dest.line, else code prefix',()=>{ // v44.00: NS joins the model set (portal-nsl)
   // The derivation entrance() uses: dest.line when the stage carries
   // one (all CC/DT stages), else the board's code (the exit code, or
   // NE14 for the code-less local stop, or the destination's own code).
@@ -82,7 +82,8 @@ test('v42.32: every destination resolves to one of the three line models — by 
     if(z.interior)continue
     const key=z.line||(z.local?'NE14':z.code||'').slice(0,2)
     // v43.00: EW joins the model set (portal-ewl, green elevated).
-    assert.ok(['NE','CC','DT','EW'].includes(key),z.name+' resolves to '+key)
+    // v44.00: NS joins the model set (portal-nsl, red entrance).
+    assert.ok(['NE','CC','DT','EW','NS'].includes(key),z.name+' resolves to '+key)
   }
   // Marina Bay wears an NS27 code but IS a Circle Line station: the
   // model must follow dest.line (CC), never the NS code prefix.

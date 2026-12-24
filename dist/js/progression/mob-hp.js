@@ -61,6 +61,11 @@ export const ELITE_HP_MULTIPLE=2.4
 // and boss x60 stack on top of the doubled values in their own
 // derivations, exactly as the EWL levels sheet tabulates them.
 export const EWL_HP_MULTIPLIER=2
+// v44.00: NSL mobs carry x2.5 HP (xxRome's locked NSL rule, revised
+// down from x4). Same pattern as EWL: applied once, by line tag, in
+// network.js's economy derivation — elite x2.4 and boss x60 stack on
+// top of the x2.5 values in their own derivations.
+export const NSL_HP_MULTIPLIER=2.5
 // Boss respawn cooldown: flat 120s for every zone (xxRome, 2026-12-23),
 // and only one boss per map at a time (enforced in game.js addBoss()).
 export const BOSS_RESPAWN_SECONDS=120

@@ -59,21 +59,25 @@ test('v43.08: Bayfront — Promenade art clears the Downtown board, still fully 
 })
 
 test('v43.08: Jurong East — the NSL stub panel clears the Tuas board',()=>{
+  // v44.00 SUPERSEDES this pin: the NSL stub is now the live transfer
+  // totem (dest 103). The overlap concern survives in the new form:
+  // the totem draws the 420-wide portal model (portal-nsl, 187 tall)
+  // plus a 320x86 board at -282..-196 relative to the exit, and the
+  // exit slid 3560 -> 3440 so the art's right edge (3650) still
+  // clears the Tuas board's left edge (3674) — verified game-wide by
+  // the portal-audit script (workspace portal-audit-v43.08.mjs, NS:187
+  // added) and pinned here in totem geometry.
   const z=stages[101]
-  const tuas=z.exits.find(e=>e.stub&&e.y===0),nsl=z.exits.find(e=>e.stub&&e.y<0)
-  assert.deepEqual([tuas.x,tuas.y],[3824,0]);assert.deepEqual([nsl.x,nsl.y],[3560,-185])
-  // stubSign() elements: board 300x86 at -262..-176, shutter panel
-  // 162 wide at -170..-40, and the 'Coming later' plaque 180 wide at
-  // -118..-82 (all relative to the stub's x,y).
+  const tuas=z.exits.find(e=>e.stub&&e.y===0),nsl=z.exits.find(e=>e.transfer&&e.y<0)
+  assert.deepEqual([tuas.x,tuas.y],[3824,0]);assert.deepEqual([nsl.x,nsl.y],[3440,-185])
+  assert.equal(nsl.dest,103);assert.equal(nsl.stub,undefined)
   const tuasBoard=box(tuas.x-150,-262,tuas.x+150,-176)
-  const nslBoard=box(nsl.x-150,nsl.y-262,nsl.x+150,nsl.y-176)
-  const nslPanel=box(nsl.x-81,nsl.y-170,nsl.x+81,nsl.y-40)
-  const nslPlaque=box(nsl.x-90,nsl.y-118,nsl.x+90,nsl.y-82)
-  assert.ok(!hit(nslPanel,tuasBoard),'NSL panel must clear the Tuas board')
-  assert.ok(!hit(nslPlaque,tuasBoard),'NSL plaque must clear the Tuas board')
-  assert.ok(!hit(nslBoard,tuasBoard),'stub boards must not collide')
-  assert.equal(tuasBoard.x0-nslPanel.x1,33)
-  // The NSL stub stays on its extended Tier 1 segment [2240,3760].
+  const nslArt=box(nsl.x-210,nsl.y-187,nsl.x+210,nsl.y)
+  const nslBoard=box(nsl.x-160,nsl.y-282,nsl.x+160,nsl.y-196)
+  assert.ok(!hit(nslArt,tuasBoard),'NSL totem art must clear the Tuas board')
+  assert.ok(!hit(nslBoard,tuasBoard),'totem board must not collide with the Tuas board')
+  assert.equal(tuasBoard.x0-nslArt.x1,24)
+  // The NSL totem stays on its extended Tier 1 segment [2240,3760].
   const seg=layout(101).platforms.find(p=>p.y===nsl.y&&nsl.x>=p.x&&nsl.x<=p.x+p.w)
-  assert.ok(seg&&seg.x<=nsl.x-150&&nsl.x+150<=seg.x+seg.w,'stub board span on segment')
+  assert.ok(seg&&seg.x<=nsl.x-150&&nsl.x+150<=seg.x+seg.w,'totem board span on segment')
 })

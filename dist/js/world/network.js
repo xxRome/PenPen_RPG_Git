@@ -1,8 +1,9 @@
-import {mobHP,bossHP,mobXP,pacing,EWL_HP_MULTIPLIER} from '../progression/balance.js'
+import {mobHP,bossHP,mobXP,pacing,EWL_HP_MULTIPLIER,NSL_HP_MULTIPLIER} from '../progression/balance.js'
 import {stations} from './nel.js'
 import {circleAreas} from './circle.js'
 import {dtlWestAreas,dtlEastAreas,dtlEndLevel} from './downtown-line.js'
 import {ewlAreas,ewlEndLevel} from './east-west-line.js'
+import {nslAreas,nslEndLevel} from './north-south-line.js'
 import {t3Zone,T3_ID} from './t3.js'
 
 export const lines={NE:'#8829ad',CC:'#da7400',DT:'#1257a7',NS:'#cd2438',EW:'#008354',CG:'#008354'}
@@ -193,9 +194,9 @@ const pilotMaps=Object.freeze({
   little:{size:'A',unified:true,preUnifyLength:2400,unifyWave:8,coins:32,levels:3,landmarks:['Tekka Centre','Sri Veeramakaliamman Temple','Mustafa Centre']}
 })
 function area(code,bg,length,theme,options={}){
-  const record=stations.find(v=>v.code===code)??circleAreas.find(v=>v.code===code)??dtlWestAreas.find(v=>v.code===code)??dtlEastAreas.find(v=>v.code===code)??ewlAreas.find(v=>v.code===code)
+  const record=stations.find(v=>v.code===code)??circleAreas.find(v=>v.code===code)??dtlWestAreas.find(v=>v.code===code)??dtlEastAreas.find(v=>v.code===code)??ewlAreas.find(v=>v.code===code)??nslAreas.find(v=>v.code===code)
   const [target=0,difficulty=0,guardian,boss,mobs=[]]=fights[bg]||[]
-  const previousLength=Math.round(length*.75),pilot=pilotMaps[bg],size=((options.dtl||options.ewl||pilot?.unified)?dtlMapSizes:mapSizes)[record.mapSize??pilot?.size]
+  const previousLength=Math.round(length*.75),pilot=pilotMaps[bg],size=((options.dtl||options.ewl||options.nsl||pilot?.unified)?dtlMapSizes:mapSizes)[record.mapSize??pilot?.size]
   length=size?.length??previousLength
   const zone={...record,area:record.name,street:record.name,bg,length,theme,tint:'none',
     codes:record.codes??(code?[code]:[]),town:!!record.transfers,lesson:tutorial[bg],
@@ -302,6 +303,24 @@ function ewlArea(record){
     line:record.line??'EW',branch:record.branch??null,
     guardian:record.boss?(record.guardian??bg+'5'):null,boss:record.boss,town:!!record.town,
     ...(record.safeHub?{safeHub:true,clearXP:0}: {})})
+}
+// v44.00: the North South Line builder — mirrors ewlArea; NSL zones
+// carry the `nsl` flag (game.js travel and journey.js read it for the
+// save's line tag) and resolve their size through the unified
+// dtlMapSizes table via area()'s options.nsl branch. Records pin
+// their own platformSpacing (185), layoutPilot flag and
+// platformLevels, forwarded exactly like the EWL records.
+function nslArea(record){
+  const {code,bg,length,theme,level,quota,hp,bossHP:bossHealth,species,rows,styles,landmarks}=record
+  const milestone=level+2
+  return area(code,bg,length,theme,{nsl:true,
+    ...(record.platformSpacing!=null?{platformSpacing:record.platformSpacing}:{}),
+    ...(record.layoutPilot?{layoutPilot:true}:{}),
+    campaign:true,level,milestone,
+    target:quota,mobHealth:hp,bossHealth,clearXP:0,platformRows:rows,styles,landmarks,
+    difficulty:2+level/10,mobs:record.skins??species.map((_,i)=>bg+(i+1)),
+    line:record.line??'NS',branch:record.branch??null,
+    guardian:record.boss?(record.guardian??bg+'5'):null,boss:record.boss,town:!!record.town})
 }
 // The first fourteen IDs belong to v15 saves. Append maps without reordering them.
 // v42.35 (xxRome, platform-layout rollout Batch 1 — the twelve
@@ -429,6 +448,7 @@ for(const record of circleAreas)stages[record.id]=circleArea(record)
 for(const record of dtlWestAreas)stages[record.id]=circleArea(record,true)
 for(const record of dtlEastAreas)stages[record.id]=circleArea(record,true)
 for(const record of ewlAreas)stages[record.id]=ewlArea(record)
+for(const record of nslAreas)stages[record.id]=nslArea(record)
 // v43.11: Changi Airport T3 (stage 102) registers HERE, before
 // activeMapIds is frozen below — the zone record is built in t3.js
 // and wired to Changi Airport EWL further down with the other EWL
@@ -446,7 +466,7 @@ stages[T3_ID]=t3Zone()
 // unchanged — no double suffixes.
 // v43.11: interior maps (Changi Airport T3) carry no line suffix —
 // "Changi Airport T3" is the full display name.
-export const lineSuffix=z=>z.interior?'':z.campaign?(z.line==='DT'?'DTL':z.line==='EW'?'EWL':'CCL'):'NEL'
+export const lineSuffix=z=>z.interior?'':z.campaign?(z.line==='DT'?'DTL':z.line==='EW'?'EWL':z.line==='NS'?'NSL':'CCL'):'NEL'
 export const displayName=z=>{if(!z)return z;const s=lineSuffix(z);return !s||z.name.endsWith(' '+s)?z.name:z.name+' '+s}
 export const activeMapIds=Object.freeze(Object.keys(stages).map(Number))
 export const indexOf=code=>{const exact=stages.findIndex(z=>z?.code===code);return exact>=0?exact:stages.findIndex(z=>z?.codes.includes(code))}
@@ -465,10 +485,16 @@ export const dtlEast=Object.freeze(dtlEastAreas.map(z=>z.id))
 export const ewlMain=Object.freeze(ewlAreas.filter(z=>z.branch==='main').map(z=>z.id))
 export const ewlHub=ewlAreas.find(z=>z.branch==='hub').id
 export const ewlChangi=ewlAreas.find(z=>z.branch==='changi').id
-export const campaign=Object.freeze([...circle,...dtlWest,...dtlEast,...ewlAreas.map(z=>z.id)])
+export const campaign=Object.freeze([...circle,...dtlWest,...dtlEast,...ewlAreas.map(z=>z.id),...nslAreas.map(z=>z.id)])
 export const bayfront=circle.at(-1)
-export const branchOf=id=>circle.includes(id)?'ccl':dtlWest.includes(id)?'west':dtlEast.includes(id)?'east':id===ewlHub?'hub':id===ewlChangi?'changi':ewlMain.includes(id)?'main':null
-export const branchChain=id=>{const b=branchOf(id);return b==='west'?dtlWest:b==='east'?dtlEast:b==='ccl'?circle:b==='main'?ewlMain:null}
+// v44.00: the NSL chain — one linear neighbour chain, Jurong East NSL
+// -> Marina South Pier NSL, entered only via the Jurong East EWL
+// transfer (the activated v43.00 stub). branchOf reports 'nsl' so the
+// generic branch gating never mistakes NSL maps for the EWL 'main'
+// chain; lock() carries a dedicated NS branch.
+export const nslMain=Object.freeze(nslAreas.filter(z=>z.branch==='main').map(z=>z.id))
+export const branchOf=id=>circle.includes(id)?'ccl':dtlWest.includes(id)?'west':dtlEast.includes(id)?'east':id===ewlHub?'hub':id===ewlChangi?'changi':nslMain.includes(id)?'nsl':ewlMain.includes(id)?'main':null
+export const branchChain=id=>{const b=branchOf(id);return b==='west'?dtlWest:b==='east'?dtlEast:b==='ccl'?circle:b==='nsl'?nslMain:b==='main'?ewlMain:null}
 // v43.00: the campaign now ends at Jurong East EWL (Lv244, milestone
 // 246) — fullCampaignEndLevel follows the EWL terminus.
 export const fullCampaignEndLevel=ewlEndLevel
@@ -656,6 +682,35 @@ for(const [pos,id] of ewlMain.entries()){
   if(z.left!=null)z.exits.push({x:244,y:0,step:-1,name:stages[z.left].name})
   if(z.right!=null)z.exits.push({x:z.length-176,y:0,step:1,name:stages[z.right].name})
 }
+// ── NSL wiring (v44.00) ─────────────────────────────────────────────
+// The NSL main chain: one linear neighbour chain, Jurong East NSL ->
+// Marina South Pier NSL. Main-line portals follow the universal rule
+// (left = previous / right = next, ground). Jurong East NSL has NO
+// left chain exit — its only way back is the EWL transfer totem on
+// Tier 1 at centre (the NSL transfer rule, below).
+for(const [pos,id] of nslMain.entries()){
+  const z=stages[id]
+  z.left=pos?nslMain[pos-1]:null
+  z.right=nslMain[pos+1]??null
+  z.outbound=1
+  z.exits=[]
+  if(z.left!=null)z.exits.push({x:244,y:0,step:-1,name:stages[z.left].name})
+  if(z.right!=null)z.exits.push({x:z.length-176,y:0,step:1,name:stages[z.right].name})
+}
+// NSL transfer rule (xxRome, 2026-12-25 — differs from EWL's centre-
+// ground rule): on NSL maps, line transfers and special exits stand
+// at CENTRE on Tier 1 (the first elevated platform, y=-185 at the
+// 185 campaign spacing), never on the ground where shops and chain
+// portals live. Arrivals land on Tier 1 at the totem (travel() takes
+// the arrival x/y from the reverse exit).
+// (1) Jurong East EWL <-> Jurong East NSL (v44.00): activates the
+// locked NSL stub shipped at Jurong East EWL in v43.00. The EWL side
+// stays exactly where the stub stands (right end, Tier 1, step 3 —
+// see the stub block below, where the stub exit becomes this
+// transfer); the NSL side stands centre Tier 1 per the NSL rule.
+// lock() gates the pair as the NSL entry: the EWL side opens once
+// Jurong East EWL is reached, the NSL side returns freely.
+stages[nslMain[0]].exits.push({x:2000,y:-185,step:2,dest:ewlMain.at(-1),transfer:true,name:'Jurong East EWL'})
 // Line-transfer totems (v43.00): step 2 at centre ground on BOTH sides
 // of each interchange (v43.03 exception: the Expo pair's hub side
 // stands on Tier 1 — see the hub block above). lock() gates them: the Expo pair is open
@@ -702,7 +757,16 @@ stages[ewlMain[13]].exits.push({x:2000,y:0,step:3,stub:true,stubLabel:'North Sou
   // Tuas board's top-left corner (board left edge 3674); at 3560 the
   // panel ends at 3641, clear of the board. Still on the extended
   // Tier 1 segment [2240,3760]; lock behaviour unchanged.
-  z.exits.push({x:3560,y:-185,step:3,stub:true,stubLabel:'North South Line · future expansion',name:'Jurong East NSL'})
+  // v44.00: the stub ACTIVATES — same step, but now a live transfer
+  // exit into Jurong East NSL (the NSL wiring block above carries
+  // the NSL-side totem). lock() gates it as the NSL entry. It slides
+  // left to 3440 (the v43.08 portal-overlap rule): as a stub its
+  // 180-wide shutter panel ended at 3641, clear of the Tuas board
+  // (left edge 3674), but the live totem draws the full 420-wide
+  // portal model — at 3560 its right edge (3770) would cover the
+  // Tuas board; at 3440 the art ends at 3650, clear by 24px, still
+  // fully on the extended Tier 1 segment [2240,3760].
+  z.exits.push({x:3440,y:-185,step:3,transfer:true,dest:nslMain[0],name:'Jurong East NSL'})
 }
 // Derive the live combat economy without changing geometry or stable station records.
 for(const id of [...route,...campaign]){
@@ -718,6 +782,12 @@ for(const id of [...route,...campaign]){
   // applied once here, by line tag, on top of the base formula values
   // (elite x2.4 and boss x60 stack in their own derivations).
   if(z.line==='EW'){z.mobHealth*=EWL_HP_MULTIPLIER;z.bossHealth*=EWL_HP_MULTIPLIER}
+  // v44.00: NSL mobs carry x2.5 HP — NSL_HP_MULTIPLIER (mob-hp.js)
+  // applied once here, by line tag, on top of the base formula values
+  // (elite x2.4 and boss x60 stack in their own derivations). Rounded:
+  // x2.5 on an odd base HP lands on a .5, and the NSL levels sheet
+  // tabulates the rounded values (e.g. Lv270: 2716723 x 2.5 = 6791808).
+  if(z.line==='NS'){z.mobHealth=Math.round(z.mobHealth*NSL_HP_MULTIPLIER);z.bossHealth=Math.round(z.bossHealth*NSL_HP_MULTIPLIER)}
   z.completionLevel=end
   if(combat){
     // XP system (xxRome, 2026-12-23): mob XP is a direct function of the
@@ -740,7 +810,10 @@ for(const id of [...route,...campaign]){
       // v43.00: the 700 cap covers the East West Line too (xxRome's
       // locked EWL rule) — every EWL boss quota (raw 1818-2201) gates
       // at exactly 700, derived at this same single point.
-      const capped=(z.line==='DT'||z.line==='EW')?Math.min(quota,700):quota
+      // v44.00: the cap carries to the North South Line (the pack's
+      // proposed default, carried from EWL) — raw NSL quotas
+      // (2488-2967) all gate at exactly 700.
+      const capped=(z.line==='DT'||z.line==='EW'||z.line==='NS')?Math.min(quota,700):quota
       z.target=['coast','punggol','sengkang','buangkok'].includes(z.bg)?Math.ceil(capped/2):capped
     }
   }
@@ -787,6 +860,11 @@ export function lock(s,step){
     if(exit?.grab)return ''
     if(exit?.transfer){
       if((from.id===ewlHub&&id===61)||(from.id===61&&id===ewlHub))return ''
+      // v44.00: the Jurong East pair is the NSL ENTRY (the Expo pair
+      // precedent) — it opens from the EWL side once Jurong East EWL
+      // is reached, subject to the NSL chain's own level rule; the
+      // NSL side returns through the visited-stop rule above.
+      if(from.id===ewlMain.at(-1)&&id===nslMain[0])return s.level<to.level?'Requires Lv. '+to.level:''
       return 'Reach '+displayName(to)+' on its own line first'
     }
     if(to.line==='EW'){
@@ -795,6 +873,20 @@ export function lock(s,step){
       if(branch==='hub')return ''
       const chain=ewlMain,pos=chain.indexOf(id)
       if(pos===0)return 'Enter EWL via the Grab ride from Expo EWL'
+      const prev=stages[chain[pos-1]]
+      if(s.stage!==prev.id)return 'Enter via '+displayName(prev)
+      if(prev.boss&&!firstClear(s))return 'Defeat '+prev.boss
+      if(!chain.slice(0,pos).every(i=>stages[i].boss?firstClear(stop(s,i)):!!stop(s,i)))return 'Complete earlier campaign maps'
+      return s.level<to.level?'Requires Lv. '+to.level:''
+    }
+    // v44.00: the NSL chain gates like the EWL main chain — entry at
+    // Jurong East NSL only via the Jurong East EWL transfer (handled
+    // in the transfer branch above; pos 0 here is unreachable by
+    // chain steps), then each map from its predecessor with the
+    // predecessor's boss first-cleared.
+    if(to.line==='NS'){
+      const chain=nslMain,pos=chain.indexOf(id)
+      if(pos===0)return s.level<to.level?'Requires Lv. '+to.level:''
       const prev=stages[chain[pos-1]]
       if(s.stage!==prev.id)return 'Enter via '+displayName(prev)
       if(prev.boss&&!firstClear(s))return 'Defeat '+prev.boss

@@ -47,6 +47,9 @@ export function sharedAssets(){
     // the per-line models above), the Grab ride pickup and the Changi
     // T3 facade gate (portals.js grabStand / t3Facade).
     ...[['portal-ewl','portal-ewl'],['portal-grab','portal-grab'],['portal-t3','portal-t3']].map(([k,f])=>[k,artPath.shop(f)]),
+    // v44.00: NSL portal artwork — the red NSL station model joins the
+    // per-line models above (portals.js entrance / transferTotem).
+    ['portal-nsl',artPath.shop('portal-nsl')],
     // Platform top-surface textures (2026-12-22): generated tiles drawn
     // sheared onto the v38.12 slabs in streets.js, which falls back to
     // the flat top fill when a key is absent. No top-track tile: no map
