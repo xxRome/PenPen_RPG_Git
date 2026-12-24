@@ -112,7 +112,10 @@ test('Bayfront is a mob-free full-service hub with two lockable DTL portals',()=
   assert.equal(mobMaxFor(bayfront),0);assert.equal(layout(bayfront).spawns.length,0)
   assert.equal(z.nodes.filter(n=>n.shop).length,4)
   const rest=z.nodes.find(n=>n.service==='rest')
-  assert.ok(rest&&rest.mbs&&rest.name==='Marina Bay Sands')
+  // v42.29 (xxRome): the rest building is the Gardens by the Bay
+  // Conservatories dome image asset (rest.dome), no longer the
+  // code-drawn Marina Bay Sands (rest.mbs retired with the rename).
+  assert.ok(rest&&rest.dome&&rest.name==='Gardens by the Bay Conservatories')
   assert.equal(z.right,undefined)
   assert.deepEqual(z.exits.filter(e=>e.dest).map(e=>[e.dest,e.code]),[[62,'DT15'],[45,'DT17']])
   // v42.16 (xxRome): both fork portals stack at the right end — Downtown

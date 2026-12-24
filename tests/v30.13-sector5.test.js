@@ -105,11 +105,13 @@ test('v42.10 C6 unify wave 6: current-era saves rescale once from preUnifyLength
  assert.equal(s2.x,Math.round(1600*stages[32].length/stages[32].preUnifyLength));assert.equal(s2.y,0);assert.equal(s2.cclUnifyVersion,10)
  // Bayfront stays the mob-free hub after unification: no spawns, no
  // boss or guardian, no quota — only its art and size changed. Its
- // services (four shops and the code-drawn Marina Bay Sands rest
- // building) and both DTL fork portals are intact.
+ // services (four shops and the Gardens by the Bay Conservatories
+ // rest building — v42.29: dome image asset + renamed, was the
+ // code-drawn Marina Bay Sands with mbs:true) and both DTL fork
+ // portals are intact.
  const z=stages[32],m=layout(32)
  assert.equal(m.spawns.length,0);assert.equal(z.target,0);assert.equal(z.boss,undefined);assert.equal(z.guardian,null);assert.equal(z.hub,true)
  assert.equal(z.nodes.filter(n=>n.shop).length,4)
- assert.deepEqual(z.nodes.find(n=>n.service==='rest'),{service:'rest',name:'Marina Bay Sands',x:1250,y:0,mbs:true})
+ assert.deepEqual(z.nodes.find(n=>n.service==='rest'),{service:'rest',name:'Gardens by the Bay Conservatories',x:1250,y:0,dome:true})
  assert.deepEqual(z.exits.filter(e=>e.dest).map(e=>e.dest),[62,45])
 })

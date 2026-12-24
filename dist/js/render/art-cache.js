@@ -33,7 +33,7 @@ export function sharedAssets(){
     ...['hedge','tropics','chest','bench','bicycle','shelter'].map(n=>[n,artPath.scenery(n)]),
     // Storefront artwork (2026-12-21): image fronts replace the code-drawn
     // shops in portals.js, which falls back to drawing when a key is absent.
-    ...[['shop-hawker','hawker'],['shop-kopi','kopi-teh'],['shop-armoury','penpen-armoury'],['shop-uniqlo','uniqlo'],['shop-home','family-home'],['shop-enhance','enhancement-workshop'],['shop-training','training-grounds'],['shop-board','adventure-board'],['shop-rest','tampines-rest-area']].map(([k,f])=>[k,artPath.shop(f)]),
+    ...[['shop-hawker','hawker'],['shop-kopi','kopi-teh'],['shop-armoury','penpen-armoury'],['shop-uniqlo','uniqlo'],['shop-home','family-home'],['shop-enhance','enhancement-workshop'],['shop-training','training-grounds'],['shop-board','adventure-board'],['shop-rest','tampines-rest-area'],['shop-dome','bayfront-dome-rest']].map(([k,f])=>[k,artPath.shop(f)]),
     // Platform top-surface textures (2026-12-22): generated tiles drawn
     // sheared onto the v38.12 slabs in streets.js, which falls back to
     // the flat top fill when a key is absent. No top-track tile: no map

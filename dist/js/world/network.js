@@ -383,14 +383,18 @@ for(const chain of [circle,dtlWest,dtlEast]){
   }
 }
 // Bayfront hub (v40.00): full services — the 4 town shops from area(), the
-// Marina Bay Sands rest building (unique foreground asset, drawn by
-// portals.js; MBS is deliberately NOT also a Bayfront background landmark
-// in game terms — it is the hub's Family Home equivalent) — plus the two
-// DTL fork portals, each showing its lock state via lock().
+// Gardens by the Bay Conservatories rest building (unique foreground
+// image asset, drawn by portals.js; the conservatories are deliberately
+// NOT also a Bayfront background landmark in game terms — it is the hub's
+// Family Home equivalent) — plus the two DTL fork portals, each showing
+// its lock state via lock(). v42.29 (xxRome): the rest building was the
+// code-drawn Marina Bay Sands through v42.28; it is now the dome asset
+// (node.dome) and the player-facing name changed with it. Display only —
+// the rest service keys off service:'rest', never the name.
 {
   const z=stages[bayfront]
-  z.restArea=true;z.restName='Marina Bay Sands'
-  z.nodes.push({service:'rest',name:'Marina Bay Sands',mbs:true,x:1250,y:0})
+  z.restArea=true;z.restName='Gardens by the Bay Conservatories'
+  z.nodes.push({service:'rest',name:'Gardens by the Bay Conservatories',dome:true,x:1250,y:0})
   // v42.16 (xxRome): both fork portals move to the right end, stacked —
   // Downtown stays at street level on the standard right-exit margin
   // (length-176); Promenade DTL sits on the first platform tier directly
