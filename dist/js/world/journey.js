@@ -24,7 +24,7 @@ export function snapshot(s,id=s.stage,legacy=false){
     bossHP:hasBoss&&Number.isFinite(bossHP)&&bossHP>0&&!remaining?bossHP:null,lessonDone:lessonDone===true}
 }
 export function newJourney(){
-  return {...blankStop(),version:3,campaignVersion:1,dtlForkVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,cclUnifyVersion:10,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
+  return {...blankStop(),version:3,campaignVersion:1,dtlForkVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,cclUnifyVersion:10,typeBLevelsVersion:1,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
 }
 // v1 supplies and station indices are first converted by supplies.migrate.
 // A v2 reach index is historical evidence only, never a v3 travel permission.
@@ -273,6 +273,19 @@ export function restoreJourney(s){
       s.y=0
     }
     s.cclUnifyVersion=10
+  }
+  // v42.19: Type B maps drop from 6 platform levels to 5 — length and
+  // tier heights are unchanged, so no rescale applies; only a save
+  // standing on a removed sixth tier would resume unsupported. Land
+  // exactly those saves at street level, once: the marker gates the
+  // check, x is untouched, and saves on surviving tiers (or anywhere
+  // else) keep their position exactly. The unify waves above key off
+  // preUnifyLength, which DTL maps never carried, so this level-only
+  // change gets its own marker rather than a wave number.
+  if(s.typeBLevelsVersion!==1){
+    const spacing=current.platformSpacing??(current.town?164:156)
+    if(current.mapSize==='B'&&current.platformLevels===5&&s.y<=-6*spacing)s.y=0
+    s.typeBLevelsVersion=1
   }
   // Sector 1 exact-size conversions are independent of the historical pilots.
   if(s.cclRevampBatch1Version!==1){

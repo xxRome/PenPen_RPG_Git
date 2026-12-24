@@ -95,7 +95,7 @@ test('v42.09 C2 unify wave 5: current-era saves rescale once from preUnifyLength
  for(const id of [36,28,27,26]){const z=stages[id]
   assert.equal(z.unifyWave,5);assert.equal(z.length,4000)
   assert.equal(z.preUnifyLength,4000)
-  assert.equal(z.backgroundHeight,id===27||id===26?1800:1500);assert.equal(z.platformLevels,id===27||id===26?6:4)
+  assert.equal(z.backgroundHeight,id===27||id===26?1800:1500);assert.equal(z.platformLevels,id===27||id===26?5:4) // v42.19: Type B levels 6 -> 5
  }
  // A v42.08-era save (marker 4) on each wave-5 map: all four keep
  // length 4000, so the rescale is the identity and only the

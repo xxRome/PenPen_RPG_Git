@@ -26,7 +26,10 @@ test('Sector 1 retains exact geometry and source metadata matches installed art'
  // v42.09: batch C2 size unification — Pasir Panjang (36) is now
  // unified Type A (4000x1500, 4 tiers, top -624); its ART_METADATA
  // entry is refreshed to the installed revamp-c2 art the same way.
- const exact={33:[1800,-936],35:[1800,-936],34:[1500,-624],29:[1500,-624],36:[1500,-624]}
+ // v42.19: Type B levels 6 -> 5 — HarbourFront CCL (33) and Telok
+ // Blangah (35) keep the 1800 height but their top platform is now
+ // -780 (5 tiers); the Type A entries are unchanged.
+ const exact={33:[1800,-780],35:[1800,-780],34:[1500,-624],29:[1500,-624],36:[1500,-624]}
  for(const id of ids){const z=stages[id],m=layout(id),a=meta.find(q=>q.key===z.bg)
   assert.equal(z.length,4000); assert.equal(z.backgroundHeight,exact[id][0])
   assert.equal(Math.min(...m.platforms.map(q=>q.y)),exact[id][1])

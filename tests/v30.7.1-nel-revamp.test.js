@@ -197,12 +197,16 @@ test('v42.13 N1 unify wave 9: Sengkang, Punggol, Buangkok and Punggol Coast resc
  // assertions move 9 -> 10 — every wave-9 position outcome is
  // unchanged.
  const pre={2:4000,3:4000,8:3200,9:3200},coins={2:85,3:78,8:54,9:66},elites={2:[55,60],3:[51],8:[28,29]},chests={2:2,3:2,8:4,9:4}
- const rows={2:[[5,34,40,62,68,95],[13,46,55,88],[25,76],[9,42,59,90],[20,45,55,80],[27,73]],3:[[7,65,73,94],[13,42,48,91],[7,53,62,86],[23,77],[19,47,53,81],[31,69]],8:[[8,42,49,91],[12,78],[19,52,59,92],[4,44,56,81]],9:[[9,90],[5,42,57,94],[18,50,56,82],[26,73],[17,46,54,83],[29,71]]}
+ // v42.19: Type B levels 6 -> 5 — the three Type B maps below pin
+ // five rows now (top at -780): Sengkang/Punggol lose their top row,
+ // Punggol Coast drops its fifth row and keeps the old single-segment
+ // top row so its safe gap ledge stays in jump reach.
+ const rows={2:[[5,34,40,62,68,95],[13,46,55,88],[25,76],[9,42,59,90],[20,45,55,80]],3:[[7,65,73,94],[13,42,48,91],[7,53,62,86],[23,77],[19,47,53,81]],8:[[8,42,49,91],[12,78],[19,52,59,92],[4,44,56,81]],9:[[9,90],[5,42,57,94],[18,50,56,82],[26,73],[29,71]]}
  for(const id of [2,3,8,9]){const z=stages[id],m=layout(id),typeB=id!==8
   assert.equal(z.unifyWave,9);assert.equal(z.mapSize,typeB?'B':'A');assert.equal(z.length,4000)
-  assert.equal(z.backgroundHeight,typeB?1800:1500);assert.equal(z.platformLevels,typeB?6:4);assert.equal(z.preUnifyLength,pre[id])
-  // Full authored rows at the new level counts: six tiers (top at
-  // -936) for the Type B maps, four (top at -624) for Buangkok, all
+  assert.equal(z.backgroundHeight,typeB?1800:1500);assert.equal(z.platformLevels,typeB?5:4);assert.equal(z.preUnifyLength,pre[id])
+  // Full authored rows at the new level counts: five tiers (top at
+  // -780) for the Type B maps, four (top at -624) for Buangkok, all
   // at the 156 combat spacing, no [30,70] pad row. Buangkok's fourth
   // row is authored (the pattern's own fourth row was never live at
   // the legacy 3 levels) with a widened left bar so the top tier's
@@ -211,7 +215,7 @@ test('v42.13 N1 unify wave 9: Sengkang, Punggol, Buangkok and Punggol Coast resc
   // all preserved; Punggol Coast has no pinned elite slots and keeps
   // its single-elite rule.
   assert.deepEqual(z.platformRows,rows[id])
-  assert.equal(new Set(m.platforms.map(p=>p.y)).size,typeB?6:4);assert.equal(Math.min(...m.platforms.map(p=>p.y)),typeB?-936:-624)
+  assert.equal(new Set(m.platforms.map(p=>p.y)).size,typeB?5:4);assert.equal(Math.min(...m.platforms.map(p=>p.y)),typeB?-780:-624)
   assert.equal(m.coins.length,coins[id]);assert.equal(z.coinCount,coins[id])
   assert.equal(m.spawns.length,MAP_MOB_MAX[id]);assert.equal(m.chests.length,chests[id])
   if(id!==9){assert.deepEqual(m.spawns.flatMap((s,i)=>s.elite?[s.slot??i]:[]),elites[id]);assert.deepEqual(z.eliteSlots,elites[id])}
@@ -286,20 +290,24 @@ test('v42.13 N1 unify wave 9: Sengkang, Punggol, Buangkok and Punggol Coast resc
 test('v42.14 N3 unify wave 10: Dhoby Ghaut NE, Clarke Quay, Chinatown NE and Outram Park rescale once from their legacy lengths, earlier waves never rescale again',()=>{
  const pre={6:3200,7:3200,11:2400,12:3200},coins={6:40,7:74,11:38,12:38},elites={6:[],7:[63,66],11:[],12:[56,61,68,74]},chests={6:1,7:2,11:1,12:1}
  const townRows=[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]]
- const rows={6:townRows,7:[[6,47,53,94],[16,82],[7,35,41,63,69,94],[18,52,59,83],[22,47,53,78],[29,71]],11:townRows,12:townRows}
+ // v42.19: Type B levels 6 -> 5 — Clarke Quay pins five rows now (top
+ // at -780): it loses its top row, and its third row is re-spaced
+ // ([7,35,41,63,69,94] -> [10,35,41,63,69,92]) so the middle tier
+ // keeps a reachable safe gap ledge.
+ const rows={6:townRows,7:[[6,47,53,94],[16,82],[10,35,41,63,69,92],[18,52,59,83],[22,47,53,78]],11:townRows,12:townRows}
  for(const id of [6,7,11,12]){const z=stages[id],m=layout(id),typeB=id===7
   assert.equal(z.unifyWave,10);assert.equal(z.mapSize,typeB?'B':'A');assert.equal(z.length,4000)
-  assert.equal(z.backgroundHeight,typeB?1800:1500);assert.equal(z.platformLevels,typeB?6:4);assert.equal(z.preUnifyLength,pre[id])
-  // Full authored rows at the new level counts: six tiers (top at
-  // -936, 156 combat spacing) for Clarke Quay — its districts pattern
-  // pinned in full plus two progressively centred continuation rows —
+  assert.equal(z.backgroundHeight,typeB?1800:1500);assert.equal(z.platformLevels,typeB?5:4);assert.equal(z.preUnifyLength,pre[id])
+  // Full authored rows at the new level counts: five tiers (top at
+  // -780, 156 combat spacing) for Clarke Quay — its districts pattern
+  // pinned in full plus a progressively centred continuation row —
   // and four tiers (top at -656, 164 town spacing) for the three
   // towns, the town default progression pinned in full; no [30,70]
   // pad row anywhere. Pilot data untouched — coins, elite slots and
   // tuned spawn counts all preserved (Dhoby Ghaut NE is a mob-free
   // town; Chinatown NE keeps its market patrols).
   assert.deepEqual(z.platformRows,rows[id])
-  assert.equal(new Set(m.platforms.map(p=>p.y)).size,typeB?6:4);assert.equal(Math.min(...m.platforms.map(p=>p.y)),typeB?-936:-656)
+  assert.equal(new Set(m.platforms.map(p=>p.y)).size,typeB?5:4);assert.equal(Math.min(...m.platforms.map(p=>p.y)),typeB?-780:-656)
   assert.equal(m.coins.length,coins[id]);assert.equal(z.coinCount,coins[id])
   assert.equal(m.spawns.length,MAP_MOB_MAX[id]);assert.equal(m.chests.length,chests[id])
   assert.deepEqual(m.spawns.flatMap((s,i)=>s.elite?[s.slot??i]:[]),elites[id]);assert.deepEqual(z.eliteSlots,elites[id])

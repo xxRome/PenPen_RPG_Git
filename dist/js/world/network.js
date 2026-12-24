@@ -118,7 +118,18 @@ export const mapSizes=Object.freeze(Object.fromEntries(Object.entries({
 // through the journey.js entry snapshot like the other NEL waves.
 // Chinatown NE also gains its locked third landmark, Yue Hwa
 // Chinese Products (its landmarks list only two until now).
-export const dtlMapSizes=Object.freeze({A:Object.freeze({length:4000,height:1500,levels:4}),B:Object.freeze({length:4000,height:1800,levels:6})})
+// v42.19: Type B drops from 6 platform levels to 5 (xxRome) — height
+// and length are unchanged, only the level count. Every Type B map's
+// authored rows lose their top row (network.js NEL calls, circle.js
+// records, downtown-line.js records), so the surviving five tiers sit
+// at the same heights as before and the top tier is now the old fifth.
+// Maps whose coin yield was not already pinned gain a coinCount pin
+// (the six CCL sector records below via their minimal pilot entries,
+// the DTL fork records via a record field) so district() preserves
+// their exact coin counts across the row removal. Type A is
+// untouched. Saves standing on a removed sixth tier land at street
+// level via the typeBLevelsVersion migration in journey.js.
+export const dtlMapSizes=Object.freeze({A:Object.freeze({length:4000,height:1500,levels:4}),B:Object.freeze({length:4000,height:1800,levels:5})})
 const pilotMaps=Object.freeze({
   bishan:{size:'A',unified:true,preUnifyLength:4000,coins:53,eliteSlots:[56,69],cclRevampBatch:3},
   lorong:{size:'A',unified:true,preUnifyLength:3200,unifyWave:3,coins:64,eliteSlots:[68],cclRevampBatch:3},
@@ -127,14 +138,14 @@ const pilotMaps=Object.freeze({
   macpherson:{size:'A',unified:true,preUnifyLength:3200,unifyWave:3,coins:52,eliteSlots:[62,75],cclRevampBatch:3},
   paya:{size:'B',unified:true,preUnifyLength:4000,unifyWave:4,coins:53,eliteSlots:[63,77],cclRevampBatch:3},
   mountbatten:{size:'A',unified:true,preUnifyLength:3200,unifyWave:4},
-  stadium:{size:'B',unified:true,preUnifyLength:4000,unifyWave:4},
-  nicoll:{size:'B',unified:true,preUnifyLength:4000,unifyWave:4},
-  promenade:{size:'B',unified:true,preUnifyLength:4000,unifyWave:6},
+  stadium:{size:'B',unified:true,preUnifyLength:4000,unifyWave:4,coins:108},
+  nicoll:{size:'B',unified:true,preUnifyLength:4000,unifyWave:4,coins:111},
+  promenade:{size:'B',unified:true,preUnifyLength:4000,unifyWave:6,coins:88},
   esplanade:{size:'A',unified:true,preUnifyLength:4000,unifyWave:6},
   bras:{size:'A',unified:true,preUnifyLength:3200,unifyWave:6},
-  'dhoby-cc':{size:'B',unified:true,preUnifyLength:4000,unifyWave:6},
-  marina:{size:'B',unified:true,preUnifyLength:4000,unifyWave:6},
-  bayfront:{size:'B',unified:true,preUnifyLength:4000,unifyWave:6},
+  'dhoby-cc':{size:'B',unified:true,preUnifyLength:4000,unifyWave:6,coins:88},
+  marina:{size:'B',unified:true,preUnifyLength:4000,unifyWave:6,coins:89},
+  bayfront:{size:'B',unified:true,preUnifyLength:4000,unifyWave:6,coins:84},
   hawpar:{size:'A',unified:true,preUnifyLength:4000,unifyWave:5,coins:67,eliteSlots:[60],cclRevampBatch:2},
   kent:{size:'B',unified:true,preUnifyLength:4000,unifyWave:5,coins:70,eliteSlots:[57,64],cclRevampBatch:2},
   buona:{size:'B',unified:true,preUnifyLength:4000,coins:52,eliteSlots:[49,60],cclRevampBatch:2},
@@ -215,6 +226,9 @@ function circleArea(record,dtl=false){
   const milestone=level+2
   const clearXP=0
   return area(code,bg,length,theme,{...(dtl?{dtl:true,platformSpacing:156}:{}),circle:!dtl,campaign:true,level,milestone,
+    // v42.19: a record coinCount pin (the Type B DTL records) forwards
+    // to the zone so district() preserves the exact coin count.
+    ...(record.coinCount!=null?{coinCount:record.coinCount}:{}),
     target:quota,mobHealth:hp,bossHealth,clearXP,platformRows:rows,styles,landmarks,
     difficulty:2+level/10,mobs:record.skins??species.map((_,i)=>bg+(i+1)),
     // v40.00: explicit line/branch tagging on every campaign map; fork maps
@@ -235,8 +249,9 @@ export const stages=[
   // the unified Type B level count — their districts patterns pinned
   // in full plus two progressively centred continuation rows for the
   // extra tiers (no [30,70] pads).
-  area('NE16','sengkang',5760,'walkway',{platformRows:[[5,34,40,62,68,95],[13,46,55,88],[25,76],[9,42,59,90],[20,45,55,80],[27,73]]}),
-  area('NE17','punggol',4970,'water',{platformRows:[[7,65,73,94],[13,42,48,91],[7,53,62,86],[23,77],[19,47,53,81],[31,69]]}),
+  // v42.19: Type B is 5 levels — both lose their top continuation row.
+  area('NE16','sengkang',5760,'walkway',{platformRows:[[5,34,40,62,68,95],[13,46,55,88],[25,76],[9,42,59,90],[20,45,55,80]]}),
+  area('NE17','punggol',4970,'water',{platformRows:[[7,65,73,94],[13,42,48,91],[7,53,62,86],[23,77],[19,47,53,81]]}),
   // v42.12: serangoon's and little's rows are authored in full at the
   // unified Type A level count — the town default's three progressively
   // centred rows plus a fourth in the same progression (no [30,70] pad).
@@ -250,7 +265,10 @@ export const stages=[
   // level count — its districts pattern pinned in full plus two
   // progressively centred continuation rows for the extra tiers
   // (no [30,70] pads).
-  area('NE5','quay',4700,'river',{platformRows:[[6,47,53,94],[16,82],[7,35,41,63,69,94],[18,52,59,83],[22,47,53,78],[29,71]]}),
+  // v42.19: Type B is 5 levels — quay loses its top continuation row,
+  // and its third row is re-spaced ([7,35,41,63,69,94] -> [10,35,41,
+  // 63,69,92]) so the middle tier keeps a reachable safe gap ledge.
+  area('NE5','quay',4700,'river',{platformRows:[[6,47,53,94],[16,82],[10,35,41,63,69,92],[18,52,59,83],[22,47,53,78]]}),
   // v42.13: buangkok's rows are authored in full at the unified
   // Type A level count — its districts pattern's three live rows
   // pinned in full plus an authored fourth row (the pattern's own
@@ -261,7 +279,10 @@ export const stages=[
   // v42.13: coast's rows are authored in full at the unified Type B
   // level count — its districts pattern pinned in full plus two
   // progressively centred continuation rows (no [30,70] pads).
-  area('NE18','coast',4480,'digital',{platformRows:[[9,90],[5,42,57,94],[18,50,56,82],[26,73],[17,46,54,83],[29,71]]}),
+  // v42.19: Type B is 5 levels — coast drops its fifth row instead and
+  // keeps the old single-segment top row as the new top tier, so the
+  // top tier's safe gap ledge still lands within jump reach.
+  area('NE18','coast',4480,'digital',{platformRows:[[9,90],[5,42,57,94],[18,50,56,82],[26,73],[29,71]]}),
   // v42.12: boonkeng's rows are authored in full at the unified Type
   // A level count — its districts pattern's four rows pinned in full.
   area('NE9','boonkeng',4350,'riverside',{platformRows:[[7,45,54,93],[16,84],[6,39,60,94],[27,73]]}),

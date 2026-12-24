@@ -5,6 +5,14 @@
 // reused — they return as NSL/EWL maps with new IDs); Downtown (45) moved to
 // the DTL East fork in downtown-line.js; Bayfront (32) is now the last CCL
 // map and a mob-free interchange hub for both DTL forks.
+// v42.19: Type B drops from 6 platform levels to 5 — every Type B record
+// below (the mapSize 'B' sector records and the Type B pilot records)
+// loses a row. Most lose their top row; Promenade, Marina Bay and Dhoby
+// Ghaut CCL (towns) and Nicoll Highway instead drop their fifth row and
+// keep the old single-segment top row as the new top tier (a two-segment
+// top tier would give the towns a second elite lane, and Nicoll's high
+// safe ledge would land out of jump reach), and HarbourFront CCL's
+// third row is re-spaced so its step safe ledge stays reachable.
 export const circleAreas=Object.freeze([
   {
     "id": 33,
@@ -42,7 +50,7 @@ export const circleAreas=Object.freeze([
         8,
         42,
         58,
-        93
+        95
       ],
       [
         13,
@@ -55,10 +63,6 @@ export const circleAreas=Object.freeze([
         45,
         55,
         83
-      ],
-      [
-        24,
-        76
       ]
     ],
     "styles": [
@@ -167,10 +171,6 @@ export const circleAreas=Object.freeze([
         47,
         53,
         78
-      ],
-      [
-        28,
-        72
       ]
     ],
     "styles": [
@@ -394,10 +394,6 @@ export const circleAreas=Object.freeze([
         47,
         53,
         79
-      ],
-      [
-        27,
-        73
       ]
     ],
     "styles": [
@@ -460,10 +456,6 @@ export const circleAreas=Object.freeze([
         48,
         52,
         78
-      ],
-      [
-        29,
-        71
       ]
     ],
     "styles": [
@@ -528,10 +520,6 @@ export const circleAreas=Object.freeze([
         47,
         53,
         80
-      ],
-      [
-        26,
-        74
       ]
     ],
     "styles": [
@@ -829,10 +817,6 @@ export const circleAreas=Object.freeze([
         47,
         53,
         79
-      ],
-      [
-        27,
-        73
       ]
     ],
     "styles": [
@@ -896,10 +880,6 @@ export const circleAreas=Object.freeze([
         47,
         53,
         78
-      ],
-      [
-        29,
-        71
       ]
     ],
     "styles": [
@@ -1023,10 +1003,6 @@ export const circleAreas=Object.freeze([
         48,
         52,
         77
-      ],
-      [
-        28,
-        72
       ]
     ],
     "styles": [
@@ -1147,10 +1123,6 @@ export const circleAreas=Object.freeze([
         44,
         56,
         85
-      ],
-      [
-        31,
-        69
       ]
     ],
     "styles": [
@@ -1207,12 +1179,6 @@ export const circleAreas=Object.freeze([
       [
         28,
         74
-      ],
-      [
-        15,
-        45,
-        55,
-        85
       ],
       [
         32,
@@ -1275,12 +1241,6 @@ export const circleAreas=Object.freeze([
       [
         25,
         75
-      ],
-      [
-        19,
-        47,
-        53,
-        81
       ],
       [
         29,
@@ -1461,12 +1421,6 @@ export const circleAreas=Object.freeze([
         75
       ],
       [
-        19,
-        47,
-        53,
-        81
-      ],
-      [
         29,
         71
       ]
@@ -1527,12 +1481,6 @@ export const circleAreas=Object.freeze([
       [
         25,
         75
-      ],
-      [
-        17,
-        46,
-        54,
-        83
       ],
       [
         27,
@@ -1596,10 +1544,6 @@ export const circleAreas=Object.freeze([
         47,
         53,
         79
-      ],
-      [
-        30,
-        70
       ]
     ],
     "styles": [

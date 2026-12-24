@@ -22,6 +22,10 @@
 // Ubi (55), Kaki Bukit (56), Bedok North (57), Bedok Reservoir (58),
 // Tampines (59), Upper Changi (60) and Expo (61) receive their art the
 // same way; all 32 DTL fork maps are now live and no fork map is blank.
+// v42.19: Type B drops from 6 platform levels to 5 (dtlMapSizes) — the
+// thirteen Type B fork records lose their top row, and each gains a
+// coinCount pin (120; Tampines 95) so district() preserves its exact
+// coin count across the row removal. Type A records are untouched.
 // WEST ROSTER IS PLACEHOLDER: species/boss names marked "Placeholder"
 // await xxRome's roster design pass. Since v40.02 (xxRome, via the maps
 // chat) every west placeholder mob — both species, elites and the boss —
@@ -39,6 +43,7 @@ export const dtlWestAreas=Object.freeze([
     "bg": "promenade-dtl",
     "length": 4000,
     "mapSize": "B",
+    "coinCount": 120,
     "theme": "plaza",
     "quota": 24,
     "hp": 548416,
@@ -79,10 +84,6 @@ export const dtlWestAreas=Object.freeze([
         45,
         55,
         90
-      ],
-      [
-        25,
-        75
       ]
     ],
     "styles": [
@@ -223,6 +224,7 @@ export const dtlWestAreas=Object.freeze([
     "bg": "little-india-dtl",
     "length": 4000,
     "mapSize": "B",
+    "coinCount": 120,
     "theme": "bazaar",
     "quota": 24,
     "hp": 649293,
@@ -263,10 +265,6 @@ export const dtlWestAreas=Object.freeze([
         45,
         55,
         90
-      ],
-      [
-        25,
-        75
       ]
     ],
     "styles": [
@@ -407,6 +405,7 @@ export const dtlWestAreas=Object.freeze([
     "bg": "botanic-dtl",
     "length": 4000,
     "mapSize": "B",
+    "coinCount": 120,
     "theme": "park",
     "quota": 24,
     "hp": 763295,
@@ -447,10 +446,6 @@ export const dtlWestAreas=Object.freeze([
         45,
         55,
         90
-      ],
-      [
-        25,
-        75
       ]
     ],
     "styles": [
@@ -591,6 +586,7 @@ export const dtlWestAreas=Object.freeze([
     "bg": "king-albert-park",
     "length": 4000,
     "mapSize": "B",
+    "coinCount": 120,
     "theme": "railway",
     "quota": 24,
     "hp": 891496,
@@ -631,10 +627,6 @@ export const dtlWestAreas=Object.freeze([
         45,
         55,
         90
-      ],
-      [
-        25,
-        75
       ]
     ],
     "styles": [
@@ -891,6 +883,7 @@ export const dtlWestAreas=Object.freeze([
     "bg": "bukit-panjang",
     "length": 4000,
     "mapSize": "B",
+    "coinCount": 120,
     "theme": "mall",
     "quota": 24,
     "hp": 1195000,
@@ -931,10 +924,6 @@ export const dtlWestAreas=Object.freeze([
         45,
         55,
         90
-      ],
-      [
-        25,
-        75
       ]
     ],
     "styles": [
@@ -1074,6 +1063,7 @@ export const dtlEastAreas=Object.freeze([
     "bg": "chinatown-dtl",
     "length": 4000,
     "mapSize": "B",
+    "coinCount": 120,
     "theme": "heritage",
     "quota": 24,
     "hp": 1639174,
@@ -1114,10 +1104,6 @@ export const dtlEastAreas=Object.freeze([
         45,
         55,
         90
-      ],
-      [
-        25,
-        75
       ]
     ],
     "styles": [
@@ -1142,6 +1128,7 @@ export const dtlEastAreas=Object.freeze([
     "bg": "fort-canning",
     "length": 4000,
     "mapSize": "B",
+    "coinCount": 120,
     "theme": "park",
     "quota": 24,
     "hp": 1711411,
@@ -1182,10 +1169,6 @@ export const dtlEastAreas=Object.freeze([
         45,
         55,
         90
-      ],
-      [
-        25,
-        75
       ]
     ],
     "styles": [
@@ -1326,6 +1309,7 @@ export const dtlEastAreas=Object.freeze([
     "bg": "bendemeer",
     "length": 4000,
     "mapSize": "B",
+    "coinCount": 120,
     "theme": "market",
     "quota": 24,
     "hp": 1942367,
@@ -1366,10 +1350,6 @@ export const dtlEastAreas=Object.freeze([
         45,
         55,
         90
-      ],
-      [
-        25,
-        75
       ]
     ],
     "styles": [
@@ -1510,6 +1490,7 @@ export const dtlEastAreas=Object.freeze([
     "bg": "macpherson-dtl",
     "length": 4000,
     "mapSize": "B",
+    "coinCount": 120,
     "theme": "railway",
     "quota": 24,
     "hp": 2195743,
@@ -1550,10 +1531,6 @@ export const dtlEastAreas=Object.freeze([
         45,
         55,
         90
-      ],
-      [
-        25,
-        75
       ]
     ],
     "styles": [
@@ -1578,6 +1555,7 @@ export const dtlEastAreas=Object.freeze([
     "bg": "ubi",
     "length": 4000,
     "mapSize": "B",
+    "coinCount": 120,
     "theme": "railway",
     "quota": 24,
     "hp": 2285424,
@@ -1618,10 +1596,6 @@ export const dtlEastAreas=Object.freeze([
         45,
         55,
         90
-      ],
-      [
-        25,
-        75
       ]
     ],
     "styles": [
@@ -1646,6 +1620,7 @@ export const dtlEastAreas=Object.freeze([
     "bg": "kaki-bukit",
     "length": 4000,
     "mapSize": "B",
+    "coinCount": 120,
     "theme": "digital",
     "quota": 24,
     "hp": 2377803,
@@ -1686,10 +1661,6 @@ export const dtlEastAreas=Object.freeze([
         45,
         55,
         90
-      ],
-      [
-        25,
-        75
       ]
     ],
     "styles": [
@@ -1830,6 +1801,7 @@ export const dtlEastAreas=Object.freeze([
     "bg": "tampines",
     "length": 4000,
     "mapSize": "B",
+    "coinCount": 95,
     "theme": "mall",
     "quota": 0,
     "hp": 0,
@@ -1867,10 +1839,6 @@ export const dtlEastAreas=Object.freeze([
         45,
         55,
         90
-      ],
-      [
-        25,
-        75
       ]
     ],
     "styles": [],
@@ -1947,6 +1915,7 @@ export const dtlEastAreas=Object.freeze([
     "bg": "expo",
     "length": 4000,
     "mapSize": "B",
+    "coinCount": 120,
     "theme": "plaza",
     "quota": 24,
     "hp": 2882044,
@@ -1987,10 +1956,6 @@ export const dtlEastAreas=Object.freeze([
         45,
         55,
         90
-      ],
-      [
-        25,
-        75
       ]
     ],
     "styles": [
