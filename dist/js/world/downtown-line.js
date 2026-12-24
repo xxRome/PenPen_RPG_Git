@@ -57,8 +57,11 @@
 // Every west map now follows the pairing rule: species 1 is a human chibi
 // themed to the station, species 2 is an object closely related to that
 // chibi (their tool/cart/belongings), and the boss is its own themed
-// design. Skins are per-map <bg>-west-1/-2/-boss. East species/boss
-// identities carry over from v31 by name, re-keyed to <bg>-east-* skins.
+// design. Skins are per-map <bg>-west-1/-2/-boss.
+// v42.40: EAST ROSTER REDESIGNED the same way — the v31 carry-over
+// identities are replaced by chibi + related-object pairs on all 16 east
+// combat maps (Tampines stays a mob-free hub), with new art installed in
+// place under the existing <bg>-east-1/-2/-boss skins.
 export const dtlWestAreas=Object.freeze([
   {
     "id": 62,
@@ -1178,10 +1181,10 @@ export const dtlEastAreas=Object.freeze([
     "hp": 1501525,
     "bossHP": 90091500,
     "species": [
-      "Financial Terminal Bot",
-      "Stock Chart Sprite"
+      "CBD Banker",
+      "Banker's Briefcase Trolley"
     ],
-    "boss": "Market Overlord",
+    "boss": "Financial Tower Golem",
     "landmarks": [
       "Marina Bay Financial Centre",
       "Asia Square",
@@ -1249,10 +1252,10 @@ export const dtlEastAreas=Object.freeze([
     "hp": 1569228,
     "bossHP": 94153680,
     "species": [
-      "Satay Skewer Mimic",
-      "Lantern Wisp"
+      "Satay Master",
+      "Satay Master's Grill"
     ],
-    "boss": "Satay Sovereign",
+    "boss": "Temple Guardian Golem",
     "landmarks": [
       "Thian Hock Keng Temple",
       "Nagore Dargah",
@@ -1322,10 +1325,10 @@ export const dtlEastAreas=Object.freeze([
     "hp": 1639174,
     "bossHP": 98350440,
     "species": [
-      "Red Packet Mimic",
-      "Lion Dance Sprite"
+      "Lion Dance Performer",
+      "Lion Dance Drum"
     ],
-    "boss": "Golden Lion Emperor",
+    "boss": "Golden Lion Colossus",
     "landmarks": [
       "People’s Park Complex",
       "Chinatown Complex",
@@ -1399,10 +1402,10 @@ export const dtlEastAreas=Object.freeze([
     "hp": 1711411,
     "bossHP": 102684660,
     "species": [
-      "Ancient Relic Golem",
-      "Forest Phantom"
+      "Fort Artillery Soldier",
+      "Soldier's Cannon"
     ],
-    "boss": "Guardian of the Fort",
+    "boss": "Fort Gate Stone Golem",
     "landmarks": [
       "Fort Canning Gate",
       "Battlebox",
@@ -1475,10 +1478,10 @@ export const dtlEastAreas=Object.freeze([
     "hp": 1785990,
     "bossHP": 107159400,
     "species": [
-      "Paintbrush Sprite",
-      "Sketchbook Mimic"
+      "NAFA Art Student",
+      "Art Student's Easel"
     ],
-    "boss": "Master Illustrator",
+    "boss": "Sketchbook Colossus",
     "landmarks": [
       "NAFA",
       "Bencoolen Mosque",
@@ -1547,10 +1550,10 @@ export const dtlEastAreas=Object.freeze([
     "hp": 1862958,
     "bossHP": 111777480,
     "species": [
-      "Circuit Board Mimic",
-      "Hardware Bot"
+      "Electrician",
+      "Electrician's Cable Spool"
     ],
-    "boss": "Circuit Overlord",
+    "boss": "Circuit Breaker Golem",
     "landmarks": [
       "Sim Lim Tower",
       "Berseh Food Centre",
@@ -1620,10 +1623,10 @@ export const dtlEastAreas=Object.freeze([
     "hp": 1942367,
     "bossHP": 116542020,
     "species": [
-      "Delivery Parcel Mimic",
-      "Shopping Cart Bot"
+      "Stadium Footballer",
+      "Footballer's Ball Trolley"
     ],
-    "boss": "Merchant Colossus",
+    "boss": "Floodlight Golem",
     "landmarks": [
       "Aperia Mall",
       "Jalan Besar Stadium",
@@ -1700,10 +1703,10 @@ export const dtlEastAreas=Object.freeze([
     "hp": 2024267,
     "bossHP": 121456020,
     "species": [
-      "Market Basket Mimic",
-      "River Slime"
+      "Market Fishmonger",
+      "Fishmonger's Ice Cart"
     ],
-    "boss": "Riverside Guardian",
+    "boss": "Kallang River Crab Golem",
     "landmarks": [
       "Geylang Bahru Market and Food Centre",
       "GB Point",
@@ -1772,10 +1775,10 @@ export const dtlEastAreas=Object.freeze([
     "hp": 2108708,
     "bossHP": 126522480,
     "species": [
-      "Stray Cat Sprite",
-      "Dustbin Mimic"
+      "Mattar Grocer",
+      "Grocer's Veggie Handcart"
     ],
-    "boss": "Midnight Prowler",
+    "boss": "Bell Tower Golem",
     "landmarks": [
       "Masjid Sallim Mattar",
       "Church of St Stephen",
@@ -1845,10 +1848,10 @@ export const dtlEastAreas=Object.freeze([
     "hp": 2195743,
     "bossHP": 131744580,
     "species": [
-      "Toolbox Mimic",
-      "Industrial Drone"
+      "Circuit Road Hawker",
+      "Hawker's Noodle Cart"
     ],
-    "boss": "Iron Foreman",
+    "boss": "Community Lantern Golem",
     "landmarks": [
       "MacPherson Community Club",
       "Circuit Road Market",
@@ -1924,10 +1927,10 @@ export const dtlEastAreas=Object.freeze([
     "hp": 2285424,
     "bossHP": 137125440,
     "species": [
-      "Tyre Mimic",
-      "Engine Bot"
+      "Ubi Car Mechanic",
+      "Mechanic's Tyre Cart"
     ],
-    "boss": "Turbo Titan",
+    "boss": "Engine Block Titan",
     "landmarks": [
       "Automobile Megamart",
       "Ubi Car Mall",
@@ -2005,10 +2008,10 @@ export const dtlEastAreas=Object.freeze([
     "hp": 2377803,
     "bossHP": 142668180,
     "species": [
-      "Mechanical Arm Bot",
-      "Microchip Sprite"
+      "Techpark Engineer",
+      "Engineer's Server Rack"
     ],
-    "boss": "Cyber Colossus",
+    "boss": "Mainframe Colossus",
     "landmarks": [
       "Kaki Bukit Techpark",
       "Eunos Techpark",
@@ -2083,10 +2086,10 @@ export const dtlEastAreas=Object.freeze([
     "hp": 2472933,
     "bossHP": 148375980,
     "species": [
-      "Shopping Trolley Mimic",
-      "Bicycle Sprite"
+      "Bedok Courier Cyclist",
+      "Courier's Cargo Bicycle"
     ],
-    "boss": "Heartland Juggernaut",
+    "boss": "HDB Block Golem",
     "landmarks": [
       "Bedok Town Park",
       "Bedok North MRT entrance",
@@ -2155,10 +2158,10 @@ export const dtlEastAreas=Object.freeze([
     "hp": 2570867,
     "bossHP": 154252020,
     "species": [
-      "Kayak Mimic",
-      "Reservoir Slime"
+      "Reservoir Kayaker",
+      "Kayaker's Kayak"
     ],
-    "boss": "Abyssal Reservoir Guardian",
+    "boss": "Wakeboard Buoy Colossus",
     "landmarks": [
       "Bedok Reservoir Park",
       "Forest Adventure",
@@ -2267,10 +2270,10 @@ export const dtlEastAreas=Object.freeze([
     "hp": 2775368,
     "bossHP": 166522080,
     "species": [
-      "Laboratory Drone",
-      "Prototype Bot"
+      "SUTD Student Inventor",
+      "Inventor's Prototype Drone"
     ],
-    "boss": "Professor Quantum",
+    "boss": "Campus Pillar Golem",
     "landmarks": [
       "SUTD campus",
       "Changi Bethany Church",
@@ -2340,10 +2343,10 @@ export const dtlEastAreas=Object.freeze([
     "hp": 2882044,
     "bossHP": 172922640,
     "species": [
-      "Exhibition Booth Mimic",
-      "Autonomous Logistics Bot"
+      "Expo Exhibition Staff",
+      "Staff's Exhibition Booth"
     ],
-    "boss": "Exhibition Emperor",
+    "boss": "EXPO Hall Colossus",
     "landmarks": [
       "Singapore EXPO",
       "Changi City Point",
