@@ -156,7 +156,9 @@ const pilotMaps=Object.freeze({
   'telok':{size:'B',unified:true,preUnifyLength:4000,unifyWave:2,coins:57,eliteSlots:[51],cclRevampBatch:1},
   'pasir':{size:'A',unified:true,preUnifyLength:4000,unifyWave:5,coins:64,eliteSlots:[56],cclRevampBatch:1},
   outram:{size:'A',unified:true,preUnifyLength:3200,unifyWave:10,coins:38,eliteSlots:[56,61,68,74],revampBatch:3,landmarks:['Singapore General Hospital','Police Cantonment Complex',"Pearl’s Hill City Park"]},
-  harbour:{size:'A',unified:true,preUnifyLength:2400,unifyWave:7,coins:34,eliteSlots:[],revampBatch:3,landmarks:['VivoCity','HarbourFront Centre']},
+  // v42.26: harbour carries a per-map levels override (2, below the
+  // Type A default of 4) — see the pilot platformLevels line in area().
+  harbour:{size:'A',unified:true,preUnifyLength:2400,unifyWave:7,coins:34,eliteSlots:[],revampBatch:3,levels:2,landmarks:['VivoCity','HarbourFront Centre']},
   boonkeng:{size:'A',unified:true,preUnifyLength:3200,unifyWave:8,coins:63,eliteSlots:[57],revampBatch:2,landmarks:['Bendemeer Market and Food Centre','Kallang River','Boon Keng HDB blocks']},
   dhoby:{size:'A',unified:true,preUnifyLength:3200,unifyWave:10,coins:40,eliteSlots:[],revampBatch:2,landmarks:['Plaza Singapura','The Cathay','Istana Park']},
   quay:{size:'B',unified:true,preUnifyLength:3200,unifyWave:10,coins:74,eliteSlots:[63,66],revampBatch:2,landmarks:['Riverside shophouses','Read Bridge','Clarke Quay waterfront']},
@@ -181,7 +183,9 @@ function area(code,bg,length,theme,options={}){
     target,difficulty,guardian,boss,mobs,nodes:[],...options}
   // Newly activated districts already use exact world units; no legacy resize.
   if(record.mapSize)Object.assign(zone,{mapSize:record.mapSize,backgroundHeight:size.height,platformLevels:size.levels})
-  if(pilot)Object.assign(zone,{mapSize:pilot.size,backgroundHeight:size.height,platformLevels:size.levels,
+  // v42.26: a pilot may override its size's level count (pilot.levels);
+  // only HarbourFront NE uses it (2 levels instead of Type A's 4).
+  if(pilot)Object.assign(zone,{mapSize:pilot.size,backgroundHeight:size.height,platformLevels:pilot.levels??size.levels,
     previousLength,coinCount:pilot.coins,landmarks:pilot.landmarks??zone.landmarks,
     ...(pilot.unified?{preUnifyLength:pilot.preUnifyLength,...(pilot.unifyWave?{unifyWave:pilot.unifyWave}:{})}:{})})
   if(pilot?.revampBatch)Object.assign(zone,{revampBatch:pilot.revampBatch,eliteSlots:pilot.eliteSlots})
@@ -295,7 +299,11 @@ export const stages=[
   // v42.11: harbour's rows are authored in full at the unified Type A
   // level count — the town default's three progressively centred rows
   // plus a fourth in the same progression (no [30,70] pad row).
-  area('NE1','harbour',3290,'harbour',{platformRows:[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]]}),
+  // v42.26 (xxRome): HarbourFront NE drops to 2 platform levels — the
+  // street plus the two lowest authored rows, kept exactly as authored
+  // (the pilot's levels:2 override caps the count; dtlMapSizes and
+  // every other map are untouched).
+  area('NE1','harbour',3290,'harbour',{platformRows:[[6,48,52,94],[8,47,53,92]]}),
  ]
 // Sparse IDs are deliberate: never recycle a retired station or save key.
 for(const record of circleAreas)stages[record.id]=circleArea(record)
@@ -347,8 +355,19 @@ for(const id of route){
   z.nodes=z.nodes.filter(n=>!n.code?.startsWith('CC'))
 }
 const entrance=stages[last]
-// Use the old transfer landing, supported by the existing town ledges.
-entrance.exits.push({x:Math.round(entrance.length*.25),y:-328,step:2,dest:circle[0],code:'CC29',name:'HarbourFront CCL'})
+// v42.26 (xxRome): the terminus layout swaps ends. The End of line
+// sign moves to the LEFT end of the station — terminusX is read by
+// portals.js, which draws the terminus there instead of at the
+// right-end gate; x=640 leaves the Outram Park stairwell (x=244) clear
+// and puts the sign right beside the arrival spawn (x=405), with a
+// "Head right for CCL" board next to it. The HarbourFront CCL portal
+// moves to the RIGHT end at street level on the standard right-exit
+// margin (length-176), where the terminus sign used to stand.
+// Destination, code, step and lock behaviour are unchanged — only
+// positions move (the portal previously sat on the second platform
+// tier at x=1000, y=-328).
+entrance.terminusX=640
+entrance.exits.push({x:entrance.length-176,y:0,step:2,dest:circle[0],code:'CC29',name:'HarbourFront CCL'})
 // Per-branch neighbour chains (v40.00): each branch chains internally; the
 // CCL chain enters from NEL HarbourFront, both DTL chains enter from the
 // Bayfront hub. Bayfront itself has no right exit — the forks are portals.

@@ -58,7 +58,10 @@ test('v42.19: every Type B map builds 5 tiers with coins, spawns, elites and che
 })
 
 test('v42.19: Type A maps are untouched — 4 levels everywhere',()=>{
-  for(const id of [1,4,5,6,8,10,11,12,13,14,15,18,20,21,23,24,28,29,30,34,36,37,40,45,46,49,50,52,53,57,58,60,63,64,66,67,69,70,72,73,74,75]){
+  // v42.26: HarbourFront NE (13) leaves this list — it drops to 2
+  // levels via a per-map pilot override (xxRome), pinned by the
+  // v42.26 test file; the Type A definition itself is unchanged.
+  for(const id of [1,4,5,6,8,10,11,12,14,15,18,20,21,23,24,28,29,30,34,36,37,40,45,46,49,50,52,53,57,58,60,63,64,66,67,69,70,72,73,74,75]){
     const z=stages[id];if(!z)continue
     assert.equal(z.platformLevels,4,z.name)
   }

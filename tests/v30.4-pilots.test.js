@@ -134,15 +134,21 @@ test('v42.11 N4 unify wave 7: HarbourFront NE rescales once from its legacy 2400
   // pinned by the v30.7.1 wave-10 test); only this test's final-marker
   // assertions move 9 -> 10 below — every wave-7 position outcome is
   // unchanged.
+  // v42.26: HarbourFront NE drops to 2 platform levels (xxRome; pilot
+  // levels override, Type A definition untouched) and its terminus/CCL
+  // portals swap ends — the level-count, tier and row pins below move
+  // 4 -> 2 / -656 -> -328 / four rows -> two; the wave-7 migration
+  // outcomes further down are unchanged (pinned in full by the
+  // v42.26 test file).
   const z=stages[13],m=layout(13)
   assert.equal(z.unifyWave,7);assert.equal(z.mapSize,'A');assert.equal(z.length,4000)
-  assert.equal(z.backgroundHeight,1500);assert.equal(z.platformLevels,4);assert.equal(z.preUnifyLength,2400)
-  // Full authored rows at the new level count (town spacing 164): four
-  // tiers, top at -656, no [30,70] pad row; pilot data untouched —
+  assert.equal(z.backgroundHeight,1500);assert.equal(z.platformLevels,2);assert.equal(z.preUnifyLength,2400)
+  // Authored rows at the v42.26 level count (town spacing 164): two
+  // tiers, top at -328, no [30,70] pad row; pilot data untouched —
   // coins stay 34, elite slots stay empty, and the tuned spawn count
   // for this mob-free NEL town stays zero.
-  assert.equal(new Set(m.platforms.map(p=>p.y)).size,4);assert.equal(Math.min(...m.platforms.map(p=>p.y)),-656)
-  assert.deepEqual(z.platformRows,[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]])
+  assert.equal(new Set(m.platforms.map(p=>p.y)).size,2);assert.equal(Math.min(...m.platforms.map(p=>p.y)),-328)
+  assert.deepEqual(z.platformRows,[[6,48,52,94],[8,47,53,92]])
   assert.equal(m.coins.length,34);assert.equal(z.coinCount,34);assert.deepEqual(z.eliteSlots,[])
   assert.equal(m.spawns.length,MAP_MOB_MAX[13]);assert.equal(m.spawns.length,0)
   for(const p of [...m.chests,...z.nodes,...z.exits])assert.ok(p.y===0||m.platforms.some(t=>t.y===p.y&&p.x>=t.x&&p.x<=t.x+t.w),`HarbourFront NE: unsupported ${JSON.stringify(p)}`)
@@ -151,10 +157,13 @@ test('v42.11 N4 unify wave 7: HarbourFront NE rescales once from its legacy 2400
   // harbour joins the unified set here — no earlier active coverage
   // test includes the NE stations — so its upper camera samples the
   // real apex instead of the 600px conservative margin. As a town map
-  // its top tier sits at -656 (164 spacing, 32px deeper than the
-  // non-town -624), so at the tallest viewport the frame rests up to
+  // its top tier sat at -656 (164 spacing, 32px deeper than the
+  // non-town -624), so at the tallest viewport the frame rested up to
   // 32px into the sky-fallback band the renderer paints behind the
   // panorama — the same tolerance the v30.3 unified set allows.
+  // v42.26: the top tier is now -328 (2 levels), so the sampled frame
+  // sits well inside the panorama; the 32px tolerance assertion below
+  // is unchanged and now passes with headroom.
   const img={width:z.length,height:z.backgroundHeight}
   for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w]){
     const playerY=Math.min(...m.platforms.map(p=>p.y))-361,floorY=h*.85

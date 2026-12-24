@@ -186,12 +186,28 @@ export function portals(view,g){
       c.restore()
     }
   }
-  if(g.zone.terminal==='NE'&&g.gate<x+w+185){
-    c.save();c.translate(g.gate,0)
+  // v42.26 (xxRome): the NE terminus sign stands at the LEFT end of
+  // HarbourFront NE (zone.terminusX, set in network.js) instead of the
+  // right-end gate, and a directional board beside it points riders to
+  // the HarbourFront CCL portal at the right end. A zone without a
+  // terminusX keeps the classic right-end gate position.
+  const terminusX=g.zone.terminusX??g.gate
+  if(g.zone.terminal==='NE'&&terminusX>x-185&&terminusX<x+w+185){
+    c.save();c.translate(terminusX,0)
     tile(c,-106,-150,212,148,'#33495a',8,'#dcc995')
     sign(c,g.zone)
     text(c,'NE terminus',-96,22)
     text(c,'End of line',-56,18,'#f6d78d')
+    c.restore()
+    // "Head right for CCL" board on a post, just right of the terminus
+    // structure — the blade-sign furniture in station-sign colours.
+    c.save();c.translate(terminusX+300,0)
+    tile(c,-5,-130,10,130,'#1c3d43',3)
+    tile(c,-2,-130,4,130,'#91ad9d')
+    tile(c,-10,-16,20,16,'#254c4c',3)
+    tile(c,-137,-138,274,51,'#17453f',7,'#f7fbf4')
+    text(c,'Head right for CCL',-105,20,'#fff',-20,210)
+    c.beginPath();c.moveTo(94,-121);c.lineTo(113,-112.5);c.lineTo(94,-104);c.closePath();c.fillStyle='#fff';c.fill()
     c.restore()
   }
   for(const node of g.zone.nodes){

@@ -24,7 +24,7 @@ export function snapshot(s,id=s.stage,legacy=false){
     bossHP:hasBoss&&Number.isFinite(bossHP)&&bossHP>0&&!remaining?bossHP:null,lessonDone:lessonDone===true}
 }
 export function newJourney(){
-  return {...blankStop(),version:3,campaignVersion:1,dtlForkVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,cclUnifyVersion:10,typeBLevelsVersion:1,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
+  return {...blankStop(),version:3,campaignVersion:1,dtlForkVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,cclUnifyVersion:10,typeBLevelsVersion:1,harbourLevelsVersion:1,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
 }
 // v1 supplies and station indices are first converted by supplies.migrate.
 // A v2 reach index is historical evidence only, never a v3 travel permission.
@@ -286,6 +286,20 @@ export function restoreJourney(s){
     const spacing=current.platformSpacing??(current.town?164:156)
     if(current.mapSize==='B'&&current.platformLevels===5&&s.y<=-6*spacing)s.y=0
     s.typeBLevelsVersion=1
+  }
+  // v42.26: HarbourFront NE drops from 4 platform levels to 2 (xxRome)
+  // — length and tier heights are unchanged, so no rescale applies;
+  // only a save standing on a removed upper tier (the old third tier
+  // and above, y <= -3 x spacing at the town spacing of 164) would
+  // resume unsupported. Land exactly those saves at street level,
+  // once: the marker gates the check, x is untouched, and saves on
+  // the surviving tiers (or on any other map) keep their position
+  // exactly. Scoped to this one map via its own marker, following
+  // the v42.19 Type B marker pattern.
+  if(s.harbourLevelsVersion!==1){
+    const spacing=current.platformSpacing??(current.town?164:156)
+    if(s.stage===last&&s.y<=-3*spacing)s.y=0
+    s.harbourLevelsVersion=1
   }
   // Sector 1 exact-size conversions are independent of the historical pilots.
   if(s.cclRevampBatch1Version!==1){

@@ -55,7 +55,7 @@ test.skip('three exact templates preserve populations, elite slot IDs, collectib
     for(const q of m.platforms.filter(q=>q.y<-(z.town?164:156)))assert.ok(m.platforms.some(t=>t.y===q.y+(z.town?164:156)&&Math.min(q.x+q.w,t.x+t.w)-Math.max(q.x,t.x)>0),`${z.name} isolated platform`)
   }
   assert.ok(isBus(1,-1));assert.ok(isBus(0,1));assert.equal(layout(6).spawns.length,0)
-  assert.deepEqual(stages[6].nodes,baseline[6].zone.nodes);assert.equal(stages[13].exits.find(e=>e.dest===33).y,-328);assert.equal(layout(13).spawns.length,0)
+  assert.deepEqual(stages[6].nodes,baseline[6].zone.nodes);assert.equal(stages[13].exits.find(e=>e.dest===33).y,0);assert.equal(layout(13).spawns.length,0) // v42.26: the HarbourFront CCL portal sits at street level (y=0) at the right end — it stood on the second tier (y=-328) until the terminus swap
 })
 test('v30.7.1 world-anchored panoramas cover standard viewport and jump headroom',()=>{
  // v42.11: HarbourFront NE (13) is unified (wave 7, Type A 4000x1500),
