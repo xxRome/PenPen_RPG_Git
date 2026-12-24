@@ -8,16 +8,16 @@ export const lines={NE:'#8829ad',CC:'#da7400',DT:'#1257a7',NS:'#cd2438',EW:'#008
 export const mobNames={}, streetMobs={}
 export const bosses={}
 const fights={
-  outram:   [30,3.3,'medic','Pearl\'s Hill Guardian',['cart','patch']],
-  central:  [20,.55,'trouble','Trolley Trouble',['trolley','delivery','chicken','bag']],
-  buangkok: [15,.15,'guardian','Kampong Guardian',['rooster','mud','monitor','barrow']],
-  sengkang: [15,.65,'rail','LRT Express',['ticket','pigeon','repairbot','train']],
-  punggol:  [12,1.1,'crab','Canal Crab',['crabling','scout','water','bikebot']],
-  coast:    [10,1.7,'digital','Digital Overlord',['drone','circuit','security','holo']],
-  boonkeng: [25,2,'dragon','Drain Dragon',['marketrat','drain','grocery','riverbird']],
-  little:   [0,2.2,null,null,['prata','spices','jasmine','tarik']],
-  chinatown:[0,2.9,null,null,['bao','parasol','lantern','angku']],
-  quay:     [30,2.6,'captain','Bumboat Captain',['rivercrab','barrel','boatspirit','wisp']]
+  outram:   [30,3.3,'outram-nel-boss','Chao Keng Godfather',['outram-nel-1','outram-nel-2']],
+  central:  [20,.55,'central-nel-boss','Hougang Mall Tai Tai Empress',['central-nel-1','central-nel-2','chicken','bag']],
+  buangkok: [15,.15,'buangkok-nel-boss','Grand Siao Emperor of Buangkok',['buangkok-nel-1','buangkok-nel-2','monitor','barrow']],
+  sengkang: [15,.65,'sengkang-nel-boss','Compass One Kiasu Queen',['sengkang-nel-1','sengkang-nel-2','repairbot','train']],
+  punggol:  [12,1.1,'punggol-nel-boss','Otter Godfather',['punggol-nel-1','scout','punggol-nel-2','bikebot']],
+  coast:    [10,1.7,'coast-nel-boss','Lobang Networking King',['coast-nel-1','coast-nel-2','security','holo']],
+  boonkeng: [25,2,'boonkeng-nel-boss','Bendemeer Market Godfather',['boonkeng-nel-1','boonkeng-nel-2','grocery','riverbird']],
+  little:   [0,2.2,null,null,['little-nel-1','spices','little-nel-2','tarik']],
+  chinatown:[0,2.9,null,null,['chinatown-nel-1','parasol','chinatown-nel-2','angku']],
+  quay:     [30,2.6,'quay-nel-boss','Tipsy Bumboat Captain',['quay-nel-1','barrel','quay-nel-2','wisp']]
 }
 const tutorial={
   buangkok:['loot','Open a chest','Collect a supply chest and inspect your equipment with U. Allocate AP using J.'],
@@ -183,7 +183,7 @@ const pilotMaps=Object.freeze({
   // levels are their pilot tier counts (Type B pilot 4, Type A pilot
   // 3); their coins pins are ignored under the pilot.
   sengkang:{size:'B',unified:true,preUnifyLength:4000,unifyWave:9,coins:85,eliteSlots:[55,60],revampBatch:1,levels:4,landmarks:['Compass One','Sengkang Riverside Park','Sengkang Sculpture Park']},
-  buangkok:{size:'A',unified:true,preUnifyLength:3200,unifyWave:9,coins:54,eliteSlots:[28,29],revampBatch:1,levels:3,landmarks:['Kampong Lorong Buangkok','Sengkang Grand Mall','Buangkok MRT']},
+  buangkok:{size:'A',unified:true,preUnifyLength:3200,unifyWave:9,coins:54,eliteSlots:[28,29],revampBatch:1,levels:3,landmarks:['Institute of Mental Health','Kampong Lorong Buangkok','Sengkang Grand Mall']},
   central:{size:'A',unified:true,preUnifyLength:3200,unifyWave:8,coins:65,eliteSlots:[41],revampBatch:1,levels:3,landmarks:['Hougang Mall','Hougang Central Bus Interchange','Hougang Central HDB blocks']},
   serangoon:{size:'A',unified:true,preUnifyLength:2400,unifyWave:8,coins:32,eliteSlots:[],revampBatch:1,levels:1,landmarks:['NEX','Serangoon MRT interchange','Serangoon Central HDB estate']},
   labrador:{size:'A',unified:true,preUnifyLength:4000,unifyWave:2,coins:70,landmarks:["Dragon's Teeth Gate",'Berlayer Creek','Fort Labrador'],levels:3},
@@ -215,7 +215,7 @@ function area(code,bg,length,theme,options={}){
     ...(pilot.unified?{preUnifyLength:pilot.preUnifyLength,...(pilot.unifyWave?{unifyWave:pilot.unifyWave}:{})}:{})})
   if(pilot?.revampBatch)Object.assign(zone,{revampBatch:pilot.revampBatch,eliteSlots:pilot.eliteSlots})
   if(pilot?.cclRevampBatch)Object.assign(zone,{cclRevampBatch:pilot.cclRevampBatch,eliteSlots:pilot.eliteSlots})
-  if(bg==='outram'){zone.species=['Rogue Supply Cart','Bandage Slime'];zone.styles=[0,1]}
+  if(bg==='outram'){zone.species=['Chao Keng MC King',"MC King's Wheelchair Throne"];zone.styles=[0,1]}
   if(!zone.campaign&&!zone.home&&zone.mobs.length&&bg!=='outram'){
     // Preserve the first local and one contrasting movement style.
     const keep=[0,zone.circle||['little','quay','punggol','chinatown'].includes(bg)?2:1]

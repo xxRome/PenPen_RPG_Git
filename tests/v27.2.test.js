@@ -59,7 +59,7 @@ test.skip('all original map IDs and safe/hostile layouts',()=>{
   assert.equal(layout(home).spawns.length,0)
   assert.equal(stages[home].boss,undefined)
   assert.equal(layout(indexOf('NE3')).spawns.length,76)
-  assert.equal(stages[indexOf('NE3')].boss,"Pearl's Hill Guardian")
+  assert.equal(stages[indexOf('NE3')].boss,"Chao Keng Godfather") // v43.09: NEL mob redo (xxRome) — Outram boss renamed from "Pearl's Hill Guardian"
 })
 test('new game, distinct quota, tutorial and level gates',()=>{
   const g=make()

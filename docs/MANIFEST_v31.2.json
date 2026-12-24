@@ -133,11 +133,6 @@
       "sha256": "13fde7a7345a5221559b844f88d5f349c26df8885181c45a52d3f2a292086727"
     },
     {
-      "path": "dist/assets/enemies/bao.webp",
-      "bytes": 18742,
-      "sha256": "42e07ce5232173706cf0fac2d1a0da2beeb498582a4f34fa850e9744632632db"
-    },
-    {
       "path": "dist/assets/enemies/bayfront-sector5-1.webp",
       "bytes": 93494,
       "sha256": "fe1864da238cfde1b69fa4434923b48f7d5308e459668872e112d99742c5c5e1"
@@ -223,11 +218,6 @@
       "sha256": "9a74c52bd9d6a3e7d1f6fac06d41e5fec21568174cd2c7ecfc4747d5044a2341"
     },
     {
-      "path": "dist/assets/enemies/boatspirit.webp",
-      "bytes": 18822,
-      "sha256": "3958989c01a423f234dffc9e44f0544bf88523b0a4d677e81832669307b73475"
-    },
-    {
       "path": "dist/assets/enemies/botanic1.webp",
       "bytes": 93494,
       "sha256": "fe1864da238cfde1b69fa4434923b48f7d5308e459668872e112d99742c5c5e1"
@@ -273,16 +263,6 @@
       "sha256": "6378ae82dc3a1f01510fb46c9499280e54c7767a12c986103f8a6b72c932b38a"
     },
     {
-      "path": "dist/assets/enemies/captain.webp",
-      "bytes": 46514,
-      "sha256": "44c209c008ccef09be4109f99b4fb584358b923ef6ac84bbd6a84bee919bfa4c"
-    },
-    {
-      "path": "dist/assets/enemies/cart.webp",
-      "bytes": 25564,
-      "sha256": "ac7f3d81753ddfa1d360c97fb7b7fa5a2e5c3804067c7386d980c8cad2605dbc"
-    },
-    {
       "path": "dist/assets/enemies/chinatown-dtl-dtl-1.webp",
       "bytes": 18742,
       "sha256": "42e07ce5232173706cf0fac2d1a0da2beeb498582a4f34fa850e9744632632db"
@@ -296,11 +276,6 @@
       "path": "dist/assets/enemies/chinatown-dtl-dtl-boss.webp",
       "bytes": 112372,
       "sha256": "9a74c52bd9d6a3e7d1f6fac06d41e5fec21568174cd2c7ecfc4747d5044a2341"
-    },
-    {
-      "path": "dist/assets/enemies/circuit.webp",
-      "bytes": 16744,
-      "sha256": "75401f36933696ce448be5574786a1766b654961514ed25fb6b4da05d81546d0"
     },
     {
       "path": "dist/assets/enemies/cityhall-sector5-1.webp",
@@ -318,21 +293,6 @@
       "sha256": "fea9c716d18b47be00b7d3eba97e490133d64df63ba2c042dafbbf7875c04b0d"
     },
     {
-      "path": "dist/assets/enemies/crab.webp",
-      "bytes": 19218,
-      "sha256": "b357ab060c5b1af0db5f849966fb679959bf2633579538869f04e6fa5689fc35"
-    },
-    {
-      "path": "dist/assets/enemies/crabling.webp",
-      "bytes": 22294,
-      "sha256": "e97d7c9659e0b52e8ec7fbdefd30a17dacb9f9ad2175469bd759167e9f2c7347"
-    },
-    {
-      "path": "dist/assets/enemies/delivery.webp",
-      "bytes": 18506,
-      "sha256": "e47473b547eccb2345e7bf9c81c9852eeae36cbb0aab8776b65c77eeb2fec765"
-    },
-    {
       "path": "dist/assets/enemies/dhoby-cc-sector5-1.webp",
       "bytes": 104054,
       "sha256": "0dfaf839702528854d8a53786829e43bf438f8520c888a3d6082d7cd5eb5a47a"
@@ -348,11 +308,6 @@
       "sha256": "33a48bcb0683a5bd8392f35040aca27056d2f88cac6fbf3f9385f2c0af8914d9"
     },
     {
-      "path": "dist/assets/enemies/digital.webp",
-      "bytes": 61352,
-      "sha256": "b4a8acf622c4958848b75038b1f6296a3adac5c808bceb22a977887c6cdbfa45"
-    },
-    {
       "path": "dist/assets/enemies/downtown-sector5-1.webp",
       "bytes": 20888,
       "sha256": "e36aed5d681367a786af17588c7561d5225e47e3c82c4dbf1f5157fa1c4d6339"
@@ -366,16 +321,6 @@
       "path": "dist/assets/enemies/downtown-sector5-boss.webp",
       "bytes": 120870,
       "sha256": "0c7f5179c648dcaa52191e1f889d18fd8cdec297fafedb9b371884e6c514940a"
-    },
-    {
-      "path": "dist/assets/enemies/dragon.webp",
-      "bytes": 69620,
-      "sha256": "9e5898e4bb9bcf834b1c4ce74422eb3831a0f5cbffb749d267105cb513f41b15"
-    },
-    {
-      "path": "dist/assets/enemies/drain.webp",
-      "bytes": 22442,
-      "sha256": "f6d9daac730caf1463f0c595d5cc84c0470745ae91363bf9c882ced4ae8cb666"
     },
     {
       "path": "dist/assets/enemies/drone.webp",
@@ -443,11 +388,6 @@
       "sha256": "9e5898e4bb9bcf834b1c4ce74422eb3831a0f5cbffb749d267105cb513f41b15"
     },
     {
-      "path": "dist/assets/enemies/guardian.webp",
-      "bytes": 28506,
-      "sha256": "d1ed10e28317a9143730fdbf70b1477762539f528605bee68920bce0c2e91022"
-    },
-    {
       "path": "dist/assets/enemies/harbour-cc1.webp",
       "bytes": 46846,
       "sha256": "ae4010bae5c34d448b3873a81805a1b2ab30ad38c901c685f28bc7f89c1d2216"
@@ -508,11 +448,6 @@
       "sha256": "b4a8acf622c4958848b75038b1f6296a3adac5c808bceb22a977887c6cdbfa45"
     },
     {
-      "path": "dist/assets/enemies/jasmine.webp",
-      "bytes": 25994,
-      "sha256": "a5d32c98023cd3deb3ef3b1fa1afebcdeb292c8548b3a4bbafa5e791f1c6cfa3"
-    },
-    {
       "path": "dist/assets/enemies/kaki-bukit-dtl-1.webp",
       "bytes": 18938,
       "sha256": "ab6ef9978d4bdbd829005121e30031f2057b92cdd2641a5196185259e9eff96f"
@@ -571,11 +506,6 @@
       "path": "dist/assets/enemies/labrador5.webp",
       "bytes": 44974,
       "sha256": "197012f6c0600e9a1c98b9e804d3ff24983193bfdaeb917bc2035a7da0d35615"
-    },
-    {
-      "path": "dist/assets/enemies/lantern.webp",
-      "bytes": 16376,
-      "sha256": "eba3b6291c57f0426f691b61a070d7706b3196c47673e8318c6bec3bdcb8ceb8"
     },
     {
       "path": "dist/assets/enemies/lorong1.webp",
@@ -653,11 +583,6 @@
       "sha256": "d1ed10e28317a9143730fdbf70b1477762539f528605bee68920bce0c2e91022"
     },
     {
-      "path": "dist/assets/enemies/medic.webp",
-      "bytes": 16130,
-      "sha256": "5c8c642736206f2f6cf3751d4633f376e966e98305dccae08da16c276840432b"
-    },
-    {
       "path": "dist/assets/enemies/mountbatten-sector4-1.webp",
       "bytes": 18742,
       "sha256": "42e07ce5232173706cf0fac2d1a0da2beeb498582a4f34fa850e9744632632db"
@@ -671,11 +596,6 @@
       "path": "dist/assets/enemies/mountbatten-sector4-boss.webp",
       "bytes": 34148,
       "sha256": "8aa0767630c8b187fa5206ddf319f5a11d9a2d207024d1c92a1da3ba743fb74c"
-    },
-    {
-      "path": "dist/assets/enemies/mud.webp",
-      "bytes": 16058,
-      "sha256": "68d4e45643a12f1cf530cbce92abfdb00ac1bbefefdcebd881190bfedde57d4e"
     },
     {
       "path": "dist/assets/enemies/nicoll-sector4-1.webp",
@@ -723,11 +643,6 @@
       "sha256": "bd6e80cf36a7dff647386c63f575d9ee117ba97b13781e489c01f92e40346c66"
     },
     {
-      "path": "dist/assets/enemies/patch.webp",
-      "bytes": 12296,
-      "sha256": "ecf06a9e99f5f10bfd243cd5a62a9815ad7de8e407aa641bc27234868d392229"
-    },
-    {
       "path": "dist/assets/enemies/paya1.webp",
       "bytes": 6556,
       "sha256": "e6a78592d59a18fe62260b457f93dbfbf0f34bd9811af4aadadb6ff0dfb3241d"
@@ -736,16 +651,6 @@
       "path": "dist/assets/enemies/paya5.webp",
       "bytes": 20446,
       "sha256": "e21f8a66bbe6f81d189b69ba99ed01419449af9efd004ae68d6a0b07f412d03e"
-    },
-    {
-      "path": "dist/assets/enemies/pigeon.webp",
-      "bytes": 14880,
-      "sha256": "62b28f9d37cea1256a124b57eba788037a140cbd705779299750db65a8689cb6"
-    },
-    {
-      "path": "dist/assets/enemies/prata.webp",
-      "bytes": 23612,
-      "sha256": "a4659fef5c3581288538be29d56575e5092676ad48f24c844895feab45f8ab73"
     },
     {
       "path": "dist/assets/enemies/promenade-sector4-1.webp",
@@ -776,21 +681,6 @@
       "path": "dist/assets/enemies/raffles-sector5-boss.webp",
       "bytes": 20446,
       "sha256": "e21f8a66bbe6f81d189b69ba99ed01419449af9efd004ae68d6a0b07f412d03e"
-    },
-    {
-      "path": "dist/assets/enemies/rail.webp",
-      "bytes": 16348,
-      "sha256": "ae1f509b7af52396187ffebba9d3fdaa254cf17947b0c1b3ba262c11689517be"
-    },
-    {
-      "path": "dist/assets/enemies/rivercrab.webp",
-      "bytes": 25330,
-      "sha256": "4519fea8139ffbb6b18ffabc2b8628b7466b0ce6cba2b13dfc6610d95035a0a4"
-    },
-    {
-      "path": "dist/assets/enemies/rooster.webp",
-      "bytes": 24498,
-      "sha256": "fbfd90c423fd04fdd5c2a8f87049ed627ad12c0eeb5e3360f6d0605de0d767f5"
     },
     {
       "path": "dist/assets/enemies/serangoon-cc3.webp",
@@ -868,19 +758,9 @@
       "sha256": "ca8abed6adea49263dd36d930333aaabab3e31d1ee4684daf5c2d3f8eaf8b851"
     },
     {
-      "path": "dist/assets/enemies/ticket.webp",
-      "bytes": 15652,
-      "sha256": "563752f007dd1b2e4c27cd5ad5772fd5fd1a2cf011e9f97a6005ce83ace71365"
-    },
-    {
       "path": "dist/assets/enemies/trolley.webp",
       "bytes": 25180,
       "sha256": "7ad8ca842f0e975058cafd9b14686fa19075bfbfe044d4a991a8aa30ec00597a"
-    },
-    {
-      "path": "dist/assets/enemies/trouble.webp",
-      "bytes": 50474,
-      "sha256": "51e6a24f165224beea8fdc4d2d49b2a19d15c1eb1e1fd990007811fa86d5cc33"
     },
     {
       "path": "dist/assets/enemies/ubi-dtl-1.webp",
@@ -911,11 +791,6 @@
       "path": "dist/assets/enemies/upper-changi-dtl-boss.webp",
       "bytes": 61352,
       "sha256": "b4a8acf622c4958848b75038b1f6296a3adac5c808bceb22a977887c6cdbfa45"
-    },
-    {
-      "path": "dist/assets/enemies/water.webp",
-      "bytes": 19874,
-      "sha256": "458b3cafa391b2c4660a741185a894ad5ebd87ee986d09463315c0fa08ccff05"
     },
     {
       "path": "dist/assets/fonts/Nunito_700Bold.woff2",
@@ -1609,8 +1484,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/buangkok-panorama.webp",
-      "bytes": 960974,
-      "sha256": "5325baf744a615225fc7c1d6a09f622bbf2f8041f3af0c573d500e29aeb97875"
+      "bytes": 899778,
+      "sha256": "6af4de6750806bc4b30aa53053ae4ee16dcd898e5b7b980a47268553f1517583"
     },
     {
       "path": "dist/assets/maps/panoramas/buona-panorama.webp",

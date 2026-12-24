@@ -61,7 +61,9 @@ test('off-screen chest effects are culled while visible and near-edge effects re
 test('v29.1 non-CCL assets stay byte-identical; retired and rebuilt CCL panoramas may change',()=>{
   const base=new URL('../',import.meta.url)
   const manifest=JSON.parse(readFileSync(new URL('docs/MANIFEST_v29.1.json',base),'utf8'))
-  const retired=['bras','esplanade','promenade','stadium','dakota','caldecott','cantonment','marina','bayfront']
+  const retired=['bras','esplanade','promenade','stadium','dakota','caldecott','cantonment','marina','bayfront',
+    // v43.09: the 25 legacy NEL enemy skins retired by the NEL mob redo (xxRome) — files deleted, superseded by the <bg>-nel-* keys
+    'bao','boatspirit','captain','cart','circuit','crab','crabling','delivery','digital','dragon','drain','guardian','jasmine','lantern','medic','mud','patch','pigeon','prata','rail','rivercrab','rooster','ticket','trouble','water']
   const assets=manifest.files.filter(f=>f.path.startsWith('dist/assets/'))
   assert.equal(assets.length,280)
   for(const f of assets){
