@@ -1,3 +1,7 @@
+# PenPen RPG v44.02 — NSL Batch 3: Yio Chu Kang to Toa Payoh, and Bishan interchange opens
+
+Five more North South Line maps (IDs 116–120, Lv296–304): Yio Chu Kang, Ang Mo Kio, Bishan, Braddell (xxRome's SPH set: Dumb Journalist, Rogue Marionette News Stack, Editor Puppetmaster Golem) and Toa Payoh with its Great Dragon. The Bishan CCL interchange activates: the NSL totem rides centre Tier 1 as the NSL rule demands, while the CCL totem stands at x=2850 on the ground — Bishan's centre ground is its shop row, and a centre totem would overlap two stalls (the v43.08 rule; portal audit confirms zero collisions). Suite 799 / 755 pass / 1 fail (pre-existing v37.10 Ah Pen X cooldown pin) / 43 skipped, bug sweep 756/0.
+
 # PenPen RPG v44.01 — NSL Batch 2: Marsiling to Khatib, plus the T3 price corrections
 
 Seven more North South Line maps (IDs 109–115, Lv282–294): Marsiling, Woodlands (Malaysian Worker + Rogue Passport + the Causeway Colossus, per xxRome's brief), Admiralty, Sembawang, Canberra, Yishun and Khatib — same rules as Batch 1 (HP ×2.5, 700 quota cap, seeded layouts, pairing-rule mobs measured to the EWL size medians, uniform left facing). Also in this version, xxRome's T3 corrections superseding v43.11's balance calls: Kopi drinks are 10,000 Tuna for 5 minutes, the DFS discount is 25%, and the Duty-Free Grand Elixir is 1,000 Tuna. Suite 798 / 754 pass / 1 fail (pre-existing v37.10 Ah Pen X cooldown pin) / 43 skipped, bug sweep 756/0.

@@ -711,6 +711,18 @@ for(const [pos,id] of nslMain.entries()){
 // lock() gates the pair as the NSL entry: the EWL side opens once
 // Jurong East EWL is reached, the NSL side returns freely.
 stages[nslMain[0]].exits.push({x:2000,y:-185,step:2,dest:ewlMain.at(-1),transfer:true,name:'Jurong East EWL'})
+// (2) Bishan CCL <-> Bishan NSL (v44.02): the NSL side stands centre
+// Tier 1 per the NSL rule. The CCL side would follow the established
+// centre-ground precedent, but Bishan's centre ground is its shop
+// row (stalls at 1550/1850/2150/2450) — a centre totem would overlap
+// two stalls, the exact collision v43.08 banned and the EWL towns
+// still carry as a flagged leftover. The CCL totem therefore stands
+// on the ground at x=2850, clear of the whole shop row and of both
+// chain portals (portal audit: zero collisions). lock() gates the
+// pair by the standard transfer rule: the destination must have
+// been reached on its own line first.
+stages[118].exits.push({x:2000,y:-185,step:2,dest:21,transfer:true,name:'Bishan CCL'})
+stages[21].exits.push({x:2850,y:0,step:2,dest:118,transfer:true,name:'Bishan NSL'})
 // Line-transfer totems (v43.00): step 2 at centre ground on BOTH sides
 // of each interchange (v43.03 exception: the Expo pair's hub side
 // stands on Tier 1 — see the hub block above). lock() gates them: the Expo pair is open

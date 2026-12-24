@@ -9,8 +9,8 @@
 // Changi Airport T3 as id 102 — the whole NSL block shifts up by one:
 // IDs 103-129 in chain order. Retired IDs 18/22/30/43/44 stay retired.
 // Records land in cluster batches: v44.00 = Jurong East -> Kranji
-// (103-108); v44.01 = Marsiling -> Khatib (109-115); later batches
-// append in chain order.
+// (103-108); v44.01 = Marsiling -> Khatib (109-115); v44.02 =
+// Yio Chu Kang -> Toa Payoh (116-120); the final batch appends.
 export const nslAreas = Object.freeze([
 {
   "id": 103,
@@ -932,6 +932,371 @@ export const nslAreas = Object.freeze([
   "platformSpacing": 185,
   "layoutPilot": true,
   "platformLevels": 3,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 116,
+  "name": "Yio Chu Kang NSL",
+  "code": "NS15",
+  "level": 296,
+  "bg": "yio-chu-kang",
+  "length": 4000,
+  "mapSize": "A",
+  "theme": "park",
+  "quota": 2680,
+  "hp": 3501608,
+  "bossHP": 210096480,
+  "species": [
+    "Badminton Ah Pek",
+    "Possessed Badminton Racket"
+  ],
+  "boss": "Shuttle Titan",
+  "landmarks": [
+    "Yio Chu Kang Stadium",
+    "Yio Chu Kang Community Club",
+    "Yio Chu Kang Ave 9 HDB blocks"
+  ],
+  "rows": [
+    [
+      3,
+      23,
+      27,
+      40,
+      45,
+      66,
+      72,
+      91
+    ],
+    [
+      7,
+      21,
+      26,
+      42,
+      47,
+      65,
+      69,
+      89
+    ],
+    [
+      7,
+      25,
+      32,
+      47,
+      53,
+      69,
+      75,
+      92
+    ]
+  ],
+  "styles": [
+    0,
+    2
+  ],
+  "skins": [
+    "yio-chu-kang-nsl-1",
+    "yio-chu-kang-nsl-2"
+  ],
+  "guardian": "yio-chu-kang-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 3,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 117,
+  "name": "Ang Mo Kio NSL",
+  "code": "NS16",
+  "level": 298,
+  "bg": "ang-mo-kio",
+  "length": 4000,
+  "mapSize": "B",
+  "theme": "plaza",
+  "quota": 2680,
+  "hp": 3567524,
+  "bossHP": 214051440,
+  "species": [
+    "Karaoke Uncle",
+    "Rogue Speaker Stack"
+  ],
+  "boss": "Getai Song King Phantom",
+  "landmarks": [
+    "AMK Hub",
+    "Ang Mo Kio Town Garden West",
+    "Ang Mo Kio Public Library"
+  ],
+  "rows": [
+    [
+      4,
+      26,
+      30,
+      49,
+      55,
+      72,
+      75,
+      92
+    ],
+    [
+      3,
+      18,
+      22,
+      41,
+      47,
+      68,
+      72,
+      89
+    ],
+    [
+      6,
+      20,
+      26,
+      46,
+      51,
+      70,
+      77,
+      91
+    ],
+    [
+      6,
+      33,
+      35,
+      67
+    ]
+  ],
+  "styles": [
+    0,
+    0
+  ],
+  "skins": [
+    "ang-mo-kio-nsl-1",
+    "ang-mo-kio-nsl-2"
+  ],
+  "guardian": "ang-mo-kio-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 4,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 118,
+  "name": "Bishan NSL",
+  "code": "NS17",
+  "level": 300,
+  "bg": "bishan-nsl",
+  "length": 4000,
+  "mapSize": "B",
+  "theme": "mall",
+  "quota": 2775,
+  "hp": 3634256,
+  "bossHP": 218055360,
+  "species": [
+    "Tiger Mum",
+    "Possessed Tuition Trolley"
+  ],
+  "boss": "PSLE Titan",
+  "landmarks": [
+    "Junction 8",
+    "Bishan-Ang Mo Kio Park",
+    "Bishan Public Library"
+  ],
+  "rows": [
+    [
+      3,
+      21,
+      24,
+      42,
+      46,
+      68,
+      71,
+      93
+    ],
+    [
+      3,
+      20,
+      25,
+      43,
+      48,
+      71,
+      75,
+      92
+    ],
+    [
+      4,
+      25,
+      29,
+      47,
+      52,
+      70,
+      74,
+      91
+    ],
+    [
+      3,
+      30,
+      33,
+      58
+    ]
+  ],
+  "styles": [
+    0,
+    0
+  ],
+  "skins": [
+    "bishan-nsl-nsl-1",
+    "bishan-nsl-nsl-2"
+  ],
+  "guardian": "bishan-nsl-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 4,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 119,
+  "name": "Braddell NSL",
+  "code": "NS18",
+  "level": 302,
+  "bg": "braddell",
+  "length": 4000,
+  "mapSize": "A",
+  "theme": "heritage",
+  "quota": 2775,
+  "hp": 3701809,
+  "bossHP": 222108540,
+  "species": [
+    "Dumb Journalist",
+    "Rogue Marionette News Stack"
+  ],
+  "boss": "Editor Puppetmaster Golem",
+  "landmarks": [
+    "Raffles Institution",
+    "Braddell HDB blocks",
+    "SPH News Centre"
+  ],
+  "rows": [
+    [
+      4,
+      25,
+      30,
+      46,
+      50,
+      65,
+      71,
+      91
+    ],
+    [
+      7,
+      26,
+      32,
+      54,
+      58,
+      73,
+      78,
+      92
+    ],
+    [
+      6,
+      23,
+      29,
+      46,
+      50,
+      67,
+      74,
+      90
+    ]
+  ],
+  "styles": [
+    0,
+    0
+  ],
+  "skins": [
+    "braddell-nsl-1",
+    "braddell-nsl-2"
+  ],
+  "guardian": "braddell-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 3,
+  "line": "NS",
+  "branch": "main"
+},
+{
+  "id": 120,
+  "name": "Toa Payoh NSL",
+  "code": "NS19",
+  "level": 304,
+  "bg": "toa-payoh",
+  "length": 4000,
+  "mapSize": "B",
+  "theme": "heritage",
+  "quota": 2775,
+  "hp": 3770189,
+  "bossHP": 226211340,
+  "species": [
+    "Retro Playground Kid",
+    "Possessed Dragon Slide"
+  ],
+  "boss": "Great Dragon of Toa Payoh",
+  "landmarks": [
+    "HDB Hub",
+    "Toa Payoh Town Park",
+    "SAFRA Toa Payoh"
+  ],
+  "rows": [
+    [
+      4,
+      24,
+      31,
+      51,
+      55,
+      74,
+      79,
+      93
+    ],
+    [
+      6,
+      24,
+      28,
+      41,
+      47,
+      68,
+      70,
+      90
+    ],
+    [
+      6,
+      25,
+      32,
+      51,
+      54,
+      68,
+      74,
+      90
+    ],
+    [
+      7,
+      29,
+      36,
+      52,
+      57,
+      78
+    ]
+  ],
+  "styles": [
+    0,
+    0
+  ],
+  "skins": [
+    "toa-payoh-nsl-1",
+    "toa-payoh-nsl-2"
+  ],
+  "guardian": "toa-payoh-nsl-boss",
+  "platformSpacing": 185,
+  "layoutPilot": true,
+  "platformLevels": 4,
   "line": "NS",
   "branch": "main"
 }
