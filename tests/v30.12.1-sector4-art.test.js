@@ -3,6 +3,11 @@
 // below were replaced with band-thinned edits (art only, geometry unchanged);
 // its ART_METADATA_v30.12.1 panorama/thumbnail hashes are refreshed to the
 // installed ground-fix-ccl1 art.
+// v42.28: ground-band fix pack FORECOURT — the Esplanade panorama/thumbnail
+// were replaced with a band-thinned edit under xxRome's forecourt-inclusive
+// ruling (art only, geometry unchanged); its ART_METADATA_v30.12.1
+// panorama/thumbnail hashes are refreshed to the installed
+// ground-fix-forecourt art (hashes + status only, as for nicoll above).
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,readdirSync} from 'node:fs'

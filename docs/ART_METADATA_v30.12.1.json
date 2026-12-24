@@ -68,11 +68,11 @@
       1800
     ],
     "sourceSHA256": "3ff04c85a8e7d80a6a79fa66cfdc4a8072bdbf475ab665553db10edfad86a6e5",
-    "panoramaSHA256": "690b642c86e54356b619fc52bd9428fb9e88405200f6bceb1abd50428e5550f5",
-    "thumbnailSHA256": "ad9c83f177e48db1b8be4347a7aeaa81c2b8673e9bc5c83dc84ccc73c2eeee5f",
+    "panoramaSHA256": "c3c9de3b518cc54371a042f04bf56ffb9d4c646ad9ec53f17868567e7fa9ebd2",
+    "thumbnailSHA256": "eb003d520c965c0682d92ab04b41d48f31d0fe91797a25abf74364a84bb0f060",
     "sourceTopCropPx": 188.6,
     "targetLandmarkBandPct": 35,
-    "status": "user-supplied artwork installed",
+    "status": "v42.28 ground-band fix pack FORECOURT — band thinned under the ~160px cap (forecourt-inclusive), xxRome-approved edit (installed panorama/thumbnail; source fields still describe the original user-supplied artwork)",
     "format": "WebP Q88 method 6; thumbnail Q85 method 6"
   },
   {

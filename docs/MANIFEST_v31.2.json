@@ -1659,8 +1659,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/esplanade-panorama.webp",
-      "bytes": 878336,
-      "sha256": "ce4cb68e98be1388f257b976114fe4a253afdbdd03b6c7c856eec72d044aa2c3"
+      "bytes": 874926,
+      "sha256": "c3c9de3b518cc54371a042f04bf56ffb9d4c646ad9ec53f17868567e7fa9ebd2"
     },
     {
       "path": "dist/assets/maps/panoramas/expo-panorama.webp",
@@ -1689,8 +1689,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/hawpar-panorama.webp",
-      "bytes": 1184984,
-      "sha256": "8a1a019b9985478720336ec7134e119652496d93c42ba9cb8257087a167e7eea"
+      "bytes": 1179888,
+      "sha256": "dc1f1a720a69aedb17e44c43b8f90998fc24532922cc7f148f18912eec159c7b"
     },
     {
       "path": "dist/assets/maps/panoramas/holland-panorama.webp",
@@ -1814,8 +1814,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/serangoon-cc-panorama.webp",
-      "bytes": 1029438,
-      "sha256": "27a9832d66bc06913f7fc220735e29ded59befce34c98aa217eb5797003e63cf"
+      "bytes": 878086,
+      "sha256": "366683ff022077520ead5e7846c86c11fa1ebb79da5c1156839b85c99018ed78"
     },
     {
       "path": "dist/assets/maps/panoramas/serangoon-panorama.webp",
@@ -1959,8 +1959,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/esplanade.webp",
-      "bytes": 30326,
-      "sha256": "ecd6cf74e2e963983b55b41954b39ed6e2c2bb7db0bfdf721972402836c1fafa"
+      "bytes": 30146,
+      "sha256": "eb003d520c965c0682d92ab04b41d48f31d0fe91797a25abf74364a84bb0f060"
     },
     {
       "path": "dist/assets/maps/thumbnails/expo.webp",
@@ -1989,8 +1989,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/hawpar.webp",
-      "bytes": 34726,
-      "sha256": "24f533493b81623e200e25d4308b91c4f313482dc7914a2a39ae6f9e3aeba708"
+      "bytes": 34300,
+      "sha256": "199f82e70fd2d430bd44db2b7382a74073a946d7f99a668b6e65d041b4f22331"
     },
     {
       "path": "dist/assets/maps/thumbnails/holland.webp",
@@ -2109,8 +2109,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/serangoon-cc.webp",
-      "bytes": 32274,
-      "sha256": "64823aac5faf79bb596b87d51fe1cdfbab710d62c1e7a288a78c2d64c8a38012"
+      "bytes": 32174,
+      "sha256": "ee74a9c0b3f7c865225344ba4a5d9b081149e9fdcd2c6e71fed6070fa50e8649"
     },
     {
       "path": "dist/assets/maps/thumbnails/serangoon.webp",
