@@ -29,7 +29,9 @@ test('X Void Reaver table matches the MD (lines/targets/range per tier)', () => 
 })
 
 test('V Chaos Execution table matches the MD (4 stages, lines/range per tier)', () => {
-  const rows = [[20, [2, 3, 4, 5], 220], [50, [3, 4, 5, 6], 248], [80, [4, 5, 6, 8], 280], [100, [5, 6, 8, 10], 315], [150, [6, 8, 10, 12], 348]]
+  // v42.18: range ladder x1.2 (220/248/280/315/348 -> 264/298/336/378/418,
+  // rounded); lines unchanged.
+  const rows = [[20, [2, 3, 4, 5], 264], [50, [3, 4, 5, 6], 298], [80, [4, 5, 6, 8], 336], [100, [5, 6, 8, 10], 378], [150, [6, 8, 10, 12], 418]]
   for (const [level, lines, range] of rows) {
     const t = chaosTier(level)
     assert.deepEqual([t.lines, t.range], [lines, range], `Lv${level}`)

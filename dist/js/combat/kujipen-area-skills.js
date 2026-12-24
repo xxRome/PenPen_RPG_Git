@@ -143,7 +143,7 @@ export function kujipenAreaSkills(g){
  // Target-local ST renderer: no damage or movement logic lives here.
  function paintST(c,f,age,tx,ty,superseded,art){
    kujipenRealisticMaterials=art||{};
-   const k=f.tier,p=palette[k],stage=f.stage,done=f.beats.length===f.lines,final=done?g.time-f.beats.at(-1).time:-1,scale=[1,1.10,1.23,1.35,1.49][k];
+   const k=f.tier,p=palette[k],stage=f.stage,done=f.beats.length===f.lines,final=done?g.time-f.beats.at(-1).time:-1,scale=[1.20,1.32,1.48,1.62,1.79][k]; // v42.18: x1.2 effects scale, matching the Chaos range growth
    const dim=1-unit((age-f.duration)/(f.life-f.duration)),tail=dim**1.28,expected=.022+(f.lines-1)*f.spacing;
    c.save();c.translate(tx,ty);c.scale(scale,scale);
    // Group closely spaced damage lines into readable primary sweeps, retaining per-hit sparks.

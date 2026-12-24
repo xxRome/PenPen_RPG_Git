@@ -69,13 +69,27 @@ test('Chaos Execution all tiers, exact per-stage coefficients, beat timing, atta
   assert.equal(seen.size,1);assert.equal(seen.get(boss).length,t.lines.reduce((a,b)=>a+b,0));g.special(1);assert.equal(g.chaosExecution.active.stage,1)
  }
 })
-test('Chaos hold, expiry, dead-target line completion, no retargeting until a new chain, MP exhaustion and switch cleanup',()=>{
+test('Chaos hold, expiry, dead-target line completion, stage 2+ retargeting (v42.18), MP exhaustion and switch cleanup',()=>{
  const g=arena(150);const stages=[];for(let i=0;i<180;i++){g.step(dt,{chaos:true});const a=g.chaosExecution.active;if(a&&!stages.includes(a))stages.push(a)}assert.deepEqual(stages.slice(0,5).map(a=>a.stage),[1,2,3,4,1]);assert.ok(g.s.mp<10000)
  const h=arena();h.special(1);tick(h,1.65);h.special(1);assert.equal(h.chaosExecution.active.stage,1)
- const k=arena(150,1,3,1),seen=trace(k);k.special(1);ready(k);assert.equal(k.s.total,1);assert.equal(labels(k).length,6);k.special(1);ready(k);assert.equal(k.s.total,1);assert.equal(seen.size,1)
+ // v42.18: stage 1 still completes its lines on the target it killed
+ // (landed-gate), but stage 2 now RETARGETS the next in-range mob
+ // instead of whiffing the whole stage (was: total stays 1, seen.size 1).
+ const k=arena(150,1,3,1),seen=trace(k);k.special(1);ready(k);assert.equal(k.s.total,1);assert.equal(labels(k).length,6);k.special(1);ready(k);assert.equal(k.s.total,2);assert.equal(labels(k).length,14);assert.equal(seen.size,2)
  const mp=arena();mp.s.mp=13;mp.special(1);assert.equal(mp.chaosExecution.active,null);mp.s.mp=14;mp.special(1);assert.equal(mp.s.mp,0);ready(mp);mp.special(1);assert.equal(mp.chaosExecution.active.stage,1)
  const s=arena();s.special(1);s.select(0);tick(s,.5);assert.equal(s.chaosExecution.active,null);assert.equal(labels(s).length,0)
  const lock=arena(19);lock.special(1);assert.equal(lock.chaosExecution.active,null)
+})
+test('v42.18 Chaos Execution retargets when the locked target leaves range or dies (0/8 -> 8/8); in-range chain still lands 36/36',()=>{
+ // Baseline: one target stays in range — stages 1-4 land all 36 lines on it.
+ const b=arena(150,1,1,1e15),bSeen=trace(b);for(let s=0;s<4;s++){b.special(1);ready(b)}assert.equal([...bSeen.values()].flat().length,36)
+ // Walk-out repro: locked target leaves range after stage 1 while another
+ // mob stands in range — stage 2 retargets and lands all 8 lines (was 0/8).
+ const w=arena(150,1,2,1e15),wSeen=trace(w),other=w.enemies[1];w.special(1);ready(w);w.enemies[0].x=3500;w.special(1);ready(w);assert.equal(wSeen.get(other).length,8);assert.equal(w.chaosExecution.active.targetRef,other)
+ // Death repro: locked target dies to stage 1 — stage 2 retargets (was 0/8).
+ const d=arena(150,1,2,1),dSeen=trace(d),second=d.enemies[1];d.special(1);ready(d);assert.equal(d.s.total,1);d.special(1);ready(d);assert.equal(dSeen.get(second).length,8);assert.equal(d.s.total,2)
+ // Genuinely no mob in range: the stage still whiffs (visual only).
+ const e=arena(150,1,1,1e15),eSeen=trace(e);e.special(1);ready(e);e.enemies[0].x=3500;e.special(1);ready(e);assert.equal([...eSeen.values()].flat().length,6)
 })
 test('new skill panels use Roman names, all combo rows and real coefficients; legacy damage animation untouched',()=>{
  const g=arena();const html=skillsPanel(g,defaults);assert.match(html,/Void Reaver VI/);assert.match(html,/Chaos Execution V/);assert.match(html,/Voidstep VII/);assert.equal(html.split('class="comboStep"').length-1,13); // Z 4 + V 4 + Voidstep chain 5 (v37.6; was 2)assert.match(html,/0\.5s/);for(const c of spell(g.s,1).comboSteps)assert.ok(html.includes(c.percent.toFixed(1)+'%</dd>'))

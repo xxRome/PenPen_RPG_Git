@@ -12,9 +12,16 @@ export function chaosExecution(g){
  const ease=t=>1-(1-clamp01(t))**3;
  const now=()=>g.time;
  const tier=()=>chaosTier(g.s.level);
- function chooseTarget(dir,profile){
+ // v42.18: one shared validity predicate — stage 1 selection and the
+ // locked-target check for stages 2-4 use the EXACT same geometry
+ // (centre-height check, range + m.w/2, -hero.width/2 rear bleed).
+ function targetable(m,dir,profile){
    const p=g.player,cy=p.y-PLAYER_H/2;
-   return g.enemies.filter(m=>m.hp>0&&!m.reserved&&(m.x-p.x)*dir>= -g.hero.width/2&&Math.abs(m.x-p.x)<=profile.range+m.w/2&&Math.abs(center(m)-cy)<=profile.height&&!obstructed(g.map,p.x,cy,m.x-p.x,center(m)-cy))
+   return m.hp>0&&!m.reserved&&(m.x-p.x)*dir>= -g.hero.width/2&&Math.abs(m.x-p.x)<=profile.range+m.w/2&&Math.abs(center(m)-cy)<=profile.height&&!obstructed(g.map,p.x,cy,m.x-p.x,center(m)-cy);
+ }
+ function chooseTarget(dir,profile){
+   const p=g.player;
+   return g.enemies.filter(m=>targetable(m,dir,profile))
      .sort((a,b)=>Number(!!b.boss)-Number(!!a.boss)||Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0]||null;
  }
  function reset(){step=0;chainExpires=0;lockUntil=0;cooldownUntil=0;lockedTarget=null;active=null;effects.length=0;g.skillCD[1]=0;}
@@ -53,7 +60,10 @@ export function chaosExecution(g){
    const dir=input.left?-1:input.right?1:p.dir;
    p.dir=dir;p.attack=LOCKS[next-1]*chaosSpeedFactor(g.s);p.cast=p.attack*.22;g.s.attackCD=p.attack;g.s.mp-=MP_COST;g.started=true;g.showCast?.(1,next,LOCKS.length); g.emit('skill',1);g.emit('save');
    step=next;lockUntil=now()+LOCKS[next-1]*chaosSpeedFactor(g.s);chainExpires=next<4?lockUntil+COMBO_WINDOW:0;
-   const target=next===1?chooseTarget(dir,profile):(lockedTarget&&g.enemies.includes(lockedTarget)&&lockedTarget.hp>0&&!lockedTarget.reserved&&Math.abs(lockedTarget.x-p.x)<=profile.range+lockedTarget.w/2&&Math.abs(lockedTarget.y-p.y)<=profile.height&&!obstructed(g.map,p.x,p.y-32,lockedTarget.x-p.x,center(lockedTarget)-(p.y-32))?lockedTarget:null);
+   // v42.18: stages 2-4 keep the locked target only while it passes
+   // chooseTarget's exact geometry; if it died or left range, retarget
+   // via chooseTarget (boss priority, then nearest) instead of whiffing.
+   const target=next===1?chooseTarget(dir,profile):(lockedTarget&&g.enemies.includes(lockedTarget)&&targetable(lockedTarget,dir,profile)?lockedTarget:chooseTarget(dir,profile));
    lockedTarget=target;const impact=strikeStage(next,profile,target,dir);
    effects.push({start:now(),life:VISUAL_LIFE[next-1]+profile.index*.014,stage:next,tier:profile.index,roman:profile.roman,dir,
      x:p.x,y:p.y-PLAYER_H/2,tx:impact.x,ty:impact.y,target:!!target,accent:profile.accent,edge:profile.edge,hot:profile.hot,void:profile.void});
