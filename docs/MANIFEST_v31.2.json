@@ -1584,8 +1584,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/bendemeer-panorama.webp",
-      "bytes": 21450,
-      "sha256": "e15131bacb1c22c14bec9486cfc2156c5edd249d69abc97d4a1b7989bf064f35"
+      "bytes": 871102,
+      "sha256": "402e7c8de46e99897afba819f0d0032fdb912ea3977a008e6044b66e59290292"
     },
     {
       "path": "dist/assets/maps/panoramas/bishan-panorama.webp",
@@ -1654,8 +1654,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/downtown-panorama.webp",
-      "bytes": 556412,
-      "sha256": "a156e4f2b05e1bf621e19da9ae56d895b3a28d6f64fd8f8a4afcbb37a3def298"
+      "bytes": 1033970,
+      "sha256": "3c6c8a54a6c3908f855ab28b9fe3f0e4c6d0d988c54c1c69d5af90777f428c3e"
     },
     {
       "path": "dist/assets/maps/panoramas/esplanade-panorama.webp",
@@ -1709,8 +1709,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/kaki-bukit-panorama.webp",
-      "bytes": 21450,
-      "sha256": "e15131bacb1c22c14bec9486cfc2156c5edd249d69abc97d4a1b7989bf064f35"
+      "bytes": 1005842,
+      "sha256": "fe663d8bafe984faf836c87fa64fd98f850cbad5e116022b156837251987a3cd"
     },
     {
       "path": "dist/assets/maps/panoramas/kent-panorama.webp",
@@ -1834,13 +1834,13 @@
     },
     {
       "path": "dist/assets/maps/panoramas/tampines-panorama.webp",
-      "bytes": 21450,
-      "sha256": "e15131bacb1c22c14bec9486cfc2156c5edd249d69abc97d4a1b7989bf064f35"
+      "bytes": 1114976,
+      "sha256": "5f35155430c06954d6abe380e446f69421f295235415a302e19c67ac70db963e"
     },
     {
       "path": "dist/assets/maps/panoramas/telok-ayer-panorama.webp",
-      "bytes": 16102,
-      "sha256": "84c48a207961f6aa828dabb8cefd5f48382e26d1efdbe62c892b22382c8a981b"
+      "bytes": 912990,
+      "sha256": "b79d994880591537870eda10fa12fb436a888e0d55a2a029ba8f7ff5cc6aa46a"
     },
     {
       "path": "dist/assets/maps/panoramas/telok-panorama.webp",
@@ -1884,8 +1884,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/bendemeer.webp",
-      "bytes": 244,
-      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+      "bytes": 24622,
+      "sha256": "3d2ebefcb51025ee7da467321895aba7fc3e1129f5a25739a55917fe86b4ba60"
     },
     {
       "path": "dist/assets/maps/thumbnails/bishan.webp",
@@ -1954,8 +1954,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/downtown.webp",
-      "bytes": 19042,
-      "sha256": "1c8c8b89670eaf980276394a8560eb72d589d048dde6475c23b82aca7152faee"
+      "bytes": 28538,
+      "sha256": "c34edac015a175526ffd20866d595b77031cb5d22f9e26dad9664a4997421a24"
     },
     {
       "path": "dist/assets/maps/thumbnails/esplanade.webp",
@@ -2004,8 +2004,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/kaki-bukit.webp",
-      "bytes": 244,
-      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+      "bytes": 31048,
+      "sha256": "3aa86fa1be140c6f54fe49a0d9180a85fda867c42edefb631f71e2c09f6f0312"
     },
     {
       "path": "dist/assets/maps/thumbnails/kent.webp",
@@ -2129,13 +2129,13 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/tampines.webp",
-      "bytes": 244,
-      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+      "bytes": 33528,
+      "sha256": "dc5cf0e7f3764825d607f6c1623e008830f9c4473c67a57d09c84fa9078d3c0e"
     },
     {
       "path": "dist/assets/maps/thumbnails/telok-ayer.webp",
-      "bytes": 244,
-      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+      "bytes": 29502,
+      "sha256": "c8e3b101e2d0f78bf9df9f51a92cb8afea9e880303476b930bd8d4a1bdf372b4"
     },
     {
       "path": "dist/assets/maps/thumbnails/telok.webp",
