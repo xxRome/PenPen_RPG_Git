@@ -1932,30 +1932,42 @@ export const dtlEastAreas=Object.freeze([
     ],
     "rows": [
       [
+        3,
+        23,
+        27,
+        46,
+        48,
+        72,
+        75,
+        91
+      ],
+      [
+        3,
+        20,
+        23,
+        42,
+        47,
+        66,
+        72,
+        89
+      ],
+      [
         7,
-        45,
-        55,
-        93
-      ],
-      [
-        13,
-        87
-      ],
-      [
-        8,
-        44,
-        56,
+        24,
+        27,
+        42,
+        49,
+        69,
+        77,
         92
       ],
       [
-        24,
-        76
-      ],
-      [
-        10,
-        45,
+        7,
+        28,
+        36,
         55,
-        90
+        60,
+        81
       ]
     ],
     "styles": [
@@ -1967,6 +1979,9 @@ export const dtlEastAreas=Object.freeze([
       "expo-east-2"
     ],
     "guardian": "expo-east-boss",
+    "platformSpacing": 185,
+    "layoutPilot": true,
+    "platformLevels": 4,
     "town": false,
     "safeHub": false,
     "line": "DT",

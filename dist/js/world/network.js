@@ -141,11 +141,16 @@ const pilotMaps=Object.freeze({
   stadium:{size:'B',unified:true,preUnifyLength:4000,unifyWave:4,coins:108},
   nicoll:{size:'B',unified:true,preUnifyLength:4000,unifyWave:4,coins:111},
   promenade:{size:'B',unified:true,preUnifyLength:4000,unifyWave:6,coins:88},
-  esplanade:{size:'A',unified:true,preUnifyLength:4000,unifyWave:6},
+  // v42.33: esplanade joins the platform-layout pilot — levels:3 is
+  // its pilot tier count (Type A pilot spec), below the Type A default.
+  esplanade:{size:'A',unified:true,preUnifyLength:4000,unifyWave:6,levels:3},
   bras:{size:'A',unified:true,preUnifyLength:3200,unifyWave:6},
   'dhoby-cc':{size:'B',unified:true,preUnifyLength:4000,unifyWave:6,coins:88},
   marina:{size:'B',unified:true,preUnifyLength:4000,unifyWave:6,coins:89},
-  bayfront:{size:'B',unified:true,preUnifyLength:4000,unifyWave:6,coins:84},
+  // v42.33: bayfront joins the platform-layout pilot as a SAFE map —
+  // levels:1 (one elevated tier only); its coins pin is ignored under
+  // the pilot (district() empties pilot coins).
+  bayfront:{size:'B',unified:true,preUnifyLength:4000,unifyWave:6,coins:84,levels:1},
   hawpar:{size:'A',unified:true,preUnifyLength:4000,unifyWave:5,coins:67,eliteSlots:[60],cclRevampBatch:2},
   kent:{size:'B',unified:true,preUnifyLength:4000,unifyWave:5,coins:70,eliteSlots:[57,64],cclRevampBatch:2},
   buona:{size:'B',unified:true,preUnifyLength:4000,coins:52,eliteSlots:[49,60],cclRevampBatch:2},
@@ -164,8 +169,11 @@ const pilotMaps=Object.freeze({
   quay:{size:'B',unified:true,preUnifyLength:3200,unifyWave:10,coins:74,eliteSlots:[63,66],revampBatch:2,landmarks:['Riverside shophouses','Read Bridge','Clarke Quay waterfront']},
   chinatown:{size:'A',unified:true,preUnifyLength:2400,unifyWave:10,coins:38,eliteSlots:[],revampBatch:2,landmarks:['Buddha Tooth Relic Temple','People’s Park Complex','Yue Hwa Chinese Products']},
   punggol:{size:'B',unified:true,preUnifyLength:4000,unifyWave:9,coins:78,eliteSlots:[51],revampBatch:1,landmarks:['Waterway Point','Punggol Waterway Park','SAFRA Punggol']},
-  sengkang:{size:'B',unified:true,preUnifyLength:4000,unifyWave:9,coins:85,eliteSlots:[55,60],revampBatch:1,landmarks:['Compass One','Sengkang Riverside Park','Sengkang Sculpture Park']},
-  buangkok:{size:'A',unified:true,preUnifyLength:3200,unifyWave:9,coins:54,eliteSlots:[28,29],revampBatch:1,landmarks:['Kampong Lorong Buangkok','Sengkang Grand Mall','Buangkok MRT']},
+  // v42.33: sengkang and buangkok join the platform-layout pilot —
+  // levels are their pilot tier counts (Type B pilot 4, Type A pilot
+  // 3); their coins pins are ignored under the pilot.
+  sengkang:{size:'B',unified:true,preUnifyLength:4000,unifyWave:9,coins:85,eliteSlots:[55,60],revampBatch:1,levels:4,landmarks:['Compass One','Sengkang Riverside Park','Sengkang Sculpture Park']},
+  buangkok:{size:'A',unified:true,preUnifyLength:3200,unifyWave:9,coins:54,eliteSlots:[28,29],revampBatch:1,levels:3,landmarks:['Kampong Lorong Buangkok','Sengkang Grand Mall','Buangkok MRT']},
   central:{size:'A',unified:true,preUnifyLength:3200,unifyWave:8,coins:65,eliteSlots:[41],revampBatch:1,landmarks:['Hougang Mall','Hougang Central Bus Interchange','Hougang Central HDB blocks']},
   serangoon:{size:'A',unified:true,preUnifyLength:2400,unifyWave:8,coins:32,eliteSlots:[],revampBatch:1,landmarks:['NEX','Serangoon MRT interchange','Serangoon Central HDB estate']},
   labrador:{size:'A',unified:true,preUnifyLength:4000,unifyWave:2,coins:70,landmarks:["Dragon's Teeth Gate",'Berlayer Creek','Fort Labrador']},
@@ -183,6 +191,10 @@ function area(code,bg,length,theme,options={}){
     target,difficulty,guardian,boss,mobs,nodes:[],...options}
   // Newly activated districts already use exact world units; no legacy resize.
   if(record.mapSize)Object.assign(zone,{mapSize:record.mapSize,backgroundHeight:size.height,platformLevels:size.levels})
+  // v42.33: a record may pin its own platformLevels (Expo, a
+  // platform-layout pilot map: Type B pilot spec is 4 tiers, below
+  // the Type B default of 5). Only pilot records carry the field.
+  if(record.platformLevels!=null)zone.platformLevels=record.platformLevels
   // v42.26: a pilot may override its size's level count (pilot.levels);
   // only HarbourFront NE uses it (2 levels instead of Type A's 4).
   if(pilot)Object.assign(zone,{mapSize:pilot.size,backgroundHeight:size.height,platformLevels:pilot.levels??size.levels,
@@ -229,7 +241,14 @@ function circleArea(record,dtl=false){
   const {code,bg,length,theme,level,quota,hp,bossHP:bossHealth,species,rows,styles,landmarks}=record
   const milestone=level+2
   const clearXP=0
-  return area(code,bg,length,theme,{...(dtl?{dtl:true,platformSpacing:156}:{}),circle:!dtl,campaign:true,level,milestone,
+  return area(code,bg,length,theme,{...(dtl?{dtl:true,platformSpacing:156}:{}),
+    // v42.33: platform-layout pilot records (Esplanade, Expo) pin
+    // their own spacing (185 campaign) and carry the pilot flag;
+    // forwarded only when the record carries them, so every other
+    // campaign zone is byte-identical.
+    ...(record.platformSpacing!=null?{platformSpacing:record.platformSpacing}:{}),
+    ...(record.layoutPilot?{layoutPilot:true}:{}),
+    circle:!dtl,campaign:true,level,milestone,
     // v42.19: a record coinCount pin (the Type B DTL records) forwards
     // to the zone so district() preserves the exact coin count.
     ...(record.coinCount!=null?{coinCount:record.coinCount}:{}),
@@ -254,7 +273,18 @@ export const stages=[
   // in full plus two progressively centred continuation rows for the
   // extra tiers (no [30,70] pads).
   // v42.19: Type B is 5 levels — both lose their top continuation row.
-  area('NE16','sengkang',5760,'walkway',{platformRows:[[5,34,40,62,68,95],[13,46,55,88],[25,76],[9,42,59,90],[20,45,55,80]]}),
+  // v42.33 (xxRome, platform-layout pilot): sengkang gets the PINNED
+  // right-heavy layout family (the future family for Punggol and
+  // Punggol Coast — in this pilot only Sengkang changes): 4 tiers at
+  // the 185 campaign spacing, lengthening up the right side, the left
+  // upper side empty. Authored rows (percent pairs, before the v38.15
+  // stagger/split pass): tier 1 a short left segment plus a long
+  // centre-right segment; tiers 2-4 right-side segments, each shorter
+  // than the one below; tier 4 a shorter right-side copy of tier 3.
+  // Spawns ride heaviest on the long tier 1 and taper up the right
+  // side (fillLanes balances by width); the safe spot is a v38.14 gap
+  // ledge on an existing tier, not a spawn platform.
+  area('NE16','sengkang',5760,'walkway',{layoutPilot:true,platformSpacing:185,platformRows:[[4,22,34,94],[38,94],[48,94],[80,98]]}),
   area('NE17','punggol',4970,'water',{platformRows:[[7,65,73,94],[13,42,48,91],[7,53,62,86],[23,77],[19,47,53,81]]}),
   // v42.12: serangoon's and little's rows are authored in full at the
   // unified Type A level count — the town default's three progressively
@@ -279,7 +309,11 @@ export const stages=[
   // fourth row was never live at the legacy 3 levels; the authored
   // row widens its left bar so the top tier's v38.14 safe gap ledge
   // lands within jump reach of the tiers below — no [30,70] pad).
-  area('NE15','buangkok',3650,'kampong',{platformRows:[[8,42,49,91],[12,78],[19,52,59,92],[4,44,56,81]]}),
+  // v42.33 (xxRome, platform-layout pilot): buangkok gets a seeded
+  // layout (seed fixed from its stage id — see the v42.33 test file):
+  // 3 tiers at the 185 campaign spacing, mob-count-first allocation
+  // (23 mobs: ground ~25%, the rest tapering over the tiers).
+  area('NE15','buangkok',3650,'kampong',{layoutPilot:true,platformSpacing:185,platformRows:[[6,21,26,44],[4,30],[4,26]]}),
   // v42.13: coast's rows are authored in full at the unified Type B
   // level count — its districts pattern pinned in full plus two
   // progressively centred continuation rows (no [30,70] pads).
@@ -395,15 +429,23 @@ for(const chain of [circle,dtlWest,dtlEast]){
   const z=stages[bayfront]
   z.restArea=true;z.restName='Gardens by the Bay Conservatories'
   z.nodes.push({service:'rest',name:'Gardens by the Bay Conservatories',dome:true,x:1250,y:0})
+  // v42.33 (xxRome, platform-layout pilot): Bayfront is a SAFE pilot
+  // map — one elevated tier only (pilot levels:1 on its pilot entry),
+  // at the pilot campaign spacing of 185 (platformSpacing set here;
+  // the hub is built by this block, not by a record field). Its tier 1
+  // is the first authored row, whose right segment spans x 2200-3760.
+  z.platformSpacing=185;z.layoutPilot=true
   // v42.16 (xxRome): both fork portals move to the right end, stacked —
   // Downtown stays at street level on the standard right-exit margin
   // (length-176); Promenade DTL sits on the first platform tier directly
-  // above it (row 0, y=-164). That tier's right segment spans x
-  // 2200-3760, so the portal centres at 3620: its structure (+/-120)
-  // and +/-95 trigger box stay fully on the segment, as close to the
-  // street portal below as the segment allows. Destinations, codes,
-  // steps and lock behaviour are unchanged — only positions move.
-  z.exits.push({x:3620,y:-164,step:2,dest:dtlWest[0],code:'DT15',name:'Promenade DTL'})
+  // above it. v42.33: the portal re-anchors to the new tier 1 at
+  // y=-185 (was y=-164 at the old 164 town spacing). The tier's right
+  // segment still spans x 2200-3760, so the portal centres at 3620:
+  // its structure (+/-120) and +/-95 trigger box stay fully on the
+  // segment, as close to the street portal below as the segment
+  // allows. Destinations, codes, steps and lock behaviour are
+  // unchanged — only positions move.
+  z.exits.push({x:3620,y:-185,step:2,dest:dtlWest[0],code:'DT15',name:'Promenade DTL'})
   z.exits.push({x:3824,y:0,step:3,dest:dtlEast[0],code:'DT17',name:'Downtown'})
 }
 // Bukit Panjang taxi stand (v42.31, xxRome): a one-way taxi portal at the

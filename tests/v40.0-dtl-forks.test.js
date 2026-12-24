@@ -120,12 +120,14 @@ test('Bayfront is a mob-free full-service hub with two lockable DTL portals',()=
   assert.deepEqual(z.exits.filter(e=>e.dest).map(e=>[e.dest,e.code]),[[62,'DT15'],[45,'DT17']])
   // v42.16 (xxRome): both fork portals stack at the right end — Downtown
   // at street level on the standard right-exit margin (length-176), and
-  // Promenade DTL on the first platform tier directly above (row 0,
-  // y=-164). That tier's right segment spans x 2200-3760, so 3620 keeps
+  // Promenade DTL on the first platform tier directly above (row 0).
+  // v42.33: Bayfront joins the platform-layout pilot (one tier at the
+  // 185 pilot spacing), so the portal re-anchors to y=-185 (was -164).
+  // That tier's right segment spans x 2200-3760, so 3620 keeps
   // the portal's structure and +/-95 trigger box fully on the segment;
-  // the tier is one 164px step above the street (jump apex 361).
+  // the tier is one 185px step above the street (jump apex 431).
   const west=z.exits.find(e=>e.code==='DT15'),east=z.exits.find(e=>e.code==='DT17')
-  assert.deepEqual([west.x,west.y,west.step],[3620,-164,2]);assert.deepEqual([east.x,east.y,east.step],[3824,0,3])
+  assert.deepEqual([west.x,west.y,west.step],[3620,-185,2]);assert.deepEqual([east.x,east.y,east.step],[3824,0,3])
   const seg=layout(bayfront).platforms.find(p=>p.y===west.y&&west.x>=p.x&&west.x<=p.x+p.w)
   assert.ok(seg&&west.x-95>=seg.x&&west.x+95<=seg.x+seg.w,'DT15 portal must sit fully on its platform segment')
   // Rest works at the hub.

@@ -1283,26 +1283,26 @@ export const circleAreas=Object.freeze([
     ],
     "rows": [
       [
-        6,
-        46,
-        54,
-        94
+        4,
+        20,
+        24,
+        49,
+        52,
+        69,
+        73,
+        90
       ],
       [
-        15,
-        85
+        4,
+        36,
+        40,
+        74
       ],
       [
-        9,
-        45,
-        55,
-        91
-      ],
-      [
-        19,
-        47,
-        53,
-        81
+        3,
+        29,
+        31,
+        53
       ]
     ],
     "styles": [
@@ -1314,6 +1314,8 @@ export const circleAreas=Object.freeze([
       "esplanade-sector4-2"
     ],
     "guardian": "esplanade-sector4-boss",
+    "platformSpacing": 185,
+    "layoutPilot": true,
     "town": false
   },
   {

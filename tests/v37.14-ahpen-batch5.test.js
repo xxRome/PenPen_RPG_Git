@@ -54,14 +54,14 @@ test('movement measures (repo values; the preview arena used its own constants)'
   let apex = 0,
     air = 0
   const t0 = g3.time
-  g3.jump() // vy -824 against gravity 1730: apex ~196px, airtime ~0.95s
+  g3.jump() // v42.33: vy -900 against gravity 1730 (was -824): apex ~234px theory / 230.4px measured, airtime ~1.04s — this pin encodes the jump vy values and moves with them
   for (let i = 0; i < 240; i++) {
     g3.step(1 / 120, {})
     apex = Math.max(apex, -g3.player.y)
     if (g3.player.grounded && i > 4) { air = g3.time - t0; break }
   }
-  assert.ok(apex > 170 && apex < 220, `jump apex ${apex.toFixed(1)}px`)
-  assert.ok(air > .85 && air < 1.05, `jump airtime ${air.toFixed(2)}s`)
+  assert.ok(apex > 200 && apex < 260, `jump apex ${apex.toFixed(1)}px`)
+  assert.ok(air > .95 && air < 1.15, `jump airtime ${air.toFixed(2)}s`)
 })
 
 test('stress: 60s of tier-VII mashing stays bounded and cleans up to exact zero', () => {

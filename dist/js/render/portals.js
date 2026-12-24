@@ -72,7 +72,11 @@ function entrance(c,a,g,{x,y,step,code}){
   // line). An elevated exit prefixes its tier as ↑ L# (the old
   // separate tier sign is folded in; code + destination already sit on
   // line 1). No string that was shown before is dropped.
-  const hint=(y?'↑ L'+(-y/164)+' · ':'')+(express?'Ride · '+displayName(stages[g.plan]):reason||(bus?'Local bus · Lv. '+dest.level:'Lv. '+dest.level+'   ·   '+(dest.home?'Home':dest.boss?'Combat area':dest.town?(dest.mobs.length?'Market patrols':'Safe station'):'Combat area')))
+  // v42.33: the tier number divides by the zone's own platform
+  // spacing (Bayfront's pilot spacing is 185, so its tier-1 portal at
+  // y=-185 still reads L1; the hard-coded 164 was the old Bayfront
+  // town spacing and would have printed a fractional tier).
+  const hint=(y?'↑ L'+(-y/(z.platformSpacing??(z.town?164:156)))+' · ':'')+(express?'Ride · '+displayName(stages[g.plan]):reason||(bus?'Local bus · Lv. '+dest.level:'Lv. '+dest.level+'   ·   '+(dest.home?'Home':dest.boss?'Combat area':dest.town?(dest.mobs.length?'Market patrols':'Safe station'):'Combat area')))
   if(z.home&&back){
     // Keep the village street sign and awning intact; a lock reason or
     // Ride label (the only cases the old pill ever showed here) rides

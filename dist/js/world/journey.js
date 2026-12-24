@@ -24,7 +24,7 @@ export function snapshot(s,id=s.stage,legacy=false){
     bossHP:hasBoss&&Number.isFinite(bossHP)&&bossHP>0&&!remaining?bossHP:null,lessonDone:lessonDone===true}
 }
 export function newJourney(){
-  return {...blankStop(),version:3,campaignVersion:1,dtlForkVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,cclUnifyVersion:10,typeBLevelsVersion:1,harbourLevelsVersion:1,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
+  return {...blankStop(),version:3,campaignVersion:1,dtlForkVersion:1,mapGeometryVersion:1,nelRevampVersion:1,nelRevampBatch2Version:1,nelRevampBatch3Version:1,cclRevampBatch1Version:1,cclRevampBatch2Version:1,cclRevampBatch3Version:1,cclUnifyVersion:10,typeBLevelsVersion:1,harbourLevelsVersion:1,platformPilotVersion:1,stage:coast,x:405,y:0,line:'NE',stops:{},nelVersion:1,orientation:0,returned:false,finished:false,contract:null}
 }
 // v1 supplies and station indices are first converted by supplies.migrate.
 // A v2 reach index is historical evidence only, never a v3 travel permission.
@@ -300,6 +300,19 @@ export function restoreJourney(s){
     const spacing=current.platformSpacing??(current.town?164:156)
     if(s.stage===last&&s.y<=-3*spacing)s.y=0
     s.harbourLevelsVersion=1
+  }
+  // v42.33: the platform-layout pilot rebuilds five maps (Buangkok,
+  // Esplanade, Expo, Bayfront, Sengkang) at new tier heights (185
+  // spacing, fewer tiers). A save standing on a removed pilot tier —
+  // anything above the pilot map's new top tier — would resume
+  // unsupported, so land exactly those saves at street level, once:
+  // the marker gates the check, x is untouched, and saves on
+  // surviving pilot tiers (or on any other map) keep their position
+  // exactly. Scoped to the pilot maps via their layoutPilot flag,
+  // following the v42.19/v42.26 marker pattern.
+  if(s.platformPilotVersion!==1){
+    if(current.layoutPilot&&s.y<-(current.platformLevels*(current.platformSpacing??156)))s.y=0
+    s.platformPilotVersion=1
   }
   // Sector 1 exact-size conversions are independent of the historical pilots.
   if(s.cclRevampBatch1Version!==1){

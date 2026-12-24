@@ -71,7 +71,7 @@ test('v42.10 C6 unify wave 6: current-era saves rescale once from preUnifyLength
  for(const id of [16,15,14,42,31,32]){const z=stages[id]
   assert.equal(z.unifyWave,6);assert.equal(z.length,4000)
   assert.equal(z.preUnifyLength,id===14?3200:4000)
-  assert.equal(z.backgroundHeight,id===15||id===14?1500:1800);assert.equal(z.platformLevels,id===15||id===14?4:5) // v42.19: Type B levels 6 -> 5
+  assert.equal(z.backgroundHeight,id===15||id===14?1500:1800);assert.equal(z.platformLevels,id===15?3:id===32?1:id===14?4:5) // v42.19: Type B levels 6 -> 5; v42.33: Esplanade (15) and Bayfront (32) join the platform-layout pilot at 3 tiers / 1 tier
  }
  // A v42.09-era save (marker 5) on Bras Basah sits in legacy 3200
  // coordinates: it rescales once to the unified 4000 and lands at

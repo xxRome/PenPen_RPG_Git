@@ -310,7 +310,10 @@ export class Adventure {
     const p=this.player
     this.started=true
     if(this.kit?.movementLocked||this.kit?.slamming||this.kit?.surfing||this.kit?.gliding||!p.jumps||p.action||p.motion?.warrior)return
-    p.vy=p.jumps===2?-824:-755
+    // v42.33 (xxRome, platform-layout pilot): stronger jump — first
+    // vy -900 (apex ~234px), air/double vy -825 (apex ~197px), gravity
+    // 1730 unchanged; combined double-jump apex ~431px.
+    p.vy=p.jumps===2?-900:-825
     this.lesson('jump')
     p.jumps--;p.grounded=false
     if(this.s.id!==7||!p.jumps)this.ring(p.x,p.y,42,'#fffada','jump')

@@ -201,10 +201,19 @@ test('v42.13 N1 unify wave 9: Sengkang, Punggol, Buangkok and Punggol Coast resc
  // five rows now (top at -780): Sengkang/Punggol lose their top row,
  // Punggol Coast drops its fifth row and keeps the old single-segment
  // top row so its safe gap ledge stays in jump reach.
- const rows={2:[[5,34,40,62,68,95],[13,46,55,88],[25,76],[9,42,59,90],[20,45,55,80]],3:[[7,65,73,94],[13,42,48,91],[7,53,62,86],[23,77],[19,47,53,81]],8:[[8,42,49,91],[12,78],[19,52,59,92],[4,44,56,81]],9:[[9,90],[5,42,57,94],[18,50,56,82],[26,73],[29,71]]}
+ // v42.33: Sengkang (2) and Buangkok (8) leave the wave-9 geometry —
+ // they join the platform-layout pilot (Sengkang 4 tiers, Buangkok 3,
+ // both at the 185 pilot spacing, coin pickups removed; Sengkang's
+ // rows are the pinned right-heavy family, Buangkok's a seeded
+ // layout). Their level counts, rows, tier tops and built coin counts
+ // pin the pilot values below; their coinCount DATA pins (85/54) are
+ // unchanged — the pilot ignores them at build time. Punggol (3) and
+ // Punggol Coast (9) keep the wave-9 geometry exactly.
+ const levels={2:4,3:5,8:3,9:5},tops={2:-740,3:-780,8:-555,9:-780},builtCoins={2:0,3:78,8:0,9:66}
+ const rows={2:[[4,22,34,94],[38,94],[48,94],[80,98]],3:[[7,65,73,94],[13,42,48,91],[7,53,62,86],[23,77],[19,47,53,81]],8:[[6,21,26,44],[4,30],[4,26]],9:[[9,90],[5,42,57,94],[18,50,56,82],[26,73],[29,71]]}
  for(const id of [2,3,8,9]){const z=stages[id],m=layout(id),typeB=id!==8
   assert.equal(z.unifyWave,9);assert.equal(z.mapSize,typeB?'B':'A');assert.equal(z.length,4000)
-  assert.equal(z.backgroundHeight,typeB?1800:1500);assert.equal(z.platformLevels,typeB?5:4);assert.equal(z.preUnifyLength,pre[id])
+  assert.equal(z.backgroundHeight,typeB?1800:1500);assert.equal(z.platformLevels,levels[id]);assert.equal(z.preUnifyLength,pre[id])
   // Full authored rows at the new level counts: five tiers (top at
   // -780) for the Type B maps, four (top at -624) for Buangkok, all
   // at the 156 combat spacing, no [30,70] pad row. Buangkok's fourth
@@ -215,20 +224,23 @@ test('v42.13 N1 unify wave 9: Sengkang, Punggol, Buangkok and Punggol Coast resc
   // all preserved; Punggol Coast has no pinned elite slots and keeps
   // its single-elite rule.
   assert.deepEqual(z.platformRows,rows[id])
-  assert.equal(new Set(m.platforms.map(p=>p.y)).size,typeB?5:4);assert.equal(Math.min(...m.platforms.map(p=>p.y)),typeB?-780:-624)
-  assert.equal(m.coins.length,coins[id]);assert.equal(z.coinCount,coins[id])
+  assert.equal(new Set(m.platforms.map(p=>p.y)).size,levels[id]);assert.equal(Math.min(...m.platforms.map(p=>p.y)),tops[id])
+  assert.equal(m.coins.length,builtCoins[id]);assert.equal(z.coinCount,coins[id])
   assert.equal(m.spawns.length,MAP_MOB_MAX[id]);assert.equal(m.chests.length,chests[id])
   if(id!==9){assert.deepEqual(m.spawns.flatMap((s,i)=>s.elite?[s.slot??i]:[]),elites[id]);assert.deepEqual(z.eliteSlots,elites[id])}
   else{assert.equal(m.spawns.filter(s=>s.elite).length,1);assert.equal(z.eliteSlots,undefined)}
   for(const p of [...m.spawns,...m.chests,...z.nodes,...z.exits])assert.ok(p.y===0||m.platforms.some(t=>t.y===p.y&&p.x>=t.x&&p.x<=t.x+t.w),`${z.name}: unsupported ${JSON.stringify(p)}`)
-  // BFS jump-reachability (361 double-jump apex): every platform is
-  // reachable from the street, v38.14 safe gap ledges included.
+  // BFS jump-reachability: every platform is reachable from the
+  // street, v38.14 safe gap ledges included. v42.33: the apex is the
+  // strengthened jump's 431 (was 361) — the pilot maps' 185-spaced
+  // tiers and their safe ledges are built against it, and the two
+  // non-pilot maps only gain reach.
   const surfaces=[{x:0,w:z.length,y:0},...m.platforms],reach=new Set([0])
   let grew=true
   while(grew){grew=false
    for(let i=1;i<surfaces.length;i++){if(reach.has(i))continue
     for(const j of reach){const a=surfaces[j],b=surfaces[i]
-     if(a.y-b.y>0&&a.y-b.y<=361&&Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>0){reach.add(i);grew=true;break}}}}
+     if(a.y-b.y>0&&a.y-b.y<=431&&Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>0){reach.add(i);grew=true;break}}}}
   assert.equal(reach.size,surfaces.length,`${z.name}: unreachable platform`)
   // Panorama coverage at the unified heights (Type A 1500 / Type B
   // 1800 = highest platform + double-jump apex 361 + camera view, per

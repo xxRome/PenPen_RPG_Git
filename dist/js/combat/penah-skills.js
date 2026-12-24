@@ -1606,9 +1606,11 @@ export function penahController(g) {
   const COMBO_WINDOW = COMBO_RESET_SECONDS; /* s of inactivity after a combo cast finishes before chain resets to stage 1 */
   const X_STAGE1_LOCKOUT = 0.40; /* s from X stage 1 (shotgun) cast start until stage 2 (heli) can trigger (xxRome 2026-12-18: ~400ms delay); X pressed during it is buffered. COMBO_WINDOW (1200ms inactivity) still runs after the cast finishes. */
   /* Double jump, exact game values (dist/js/core/game.js): grounded jumps=2,
-     1st vy=-824, air vy=-755 (91.6%), gravity 1730, ring r=42 '#fffada'. */
-  const JUMP_VY = -824,
-    AIR_JUMP_VY = -755,
+     1st vy=-900, air vy=-825 (91.7%), gravity 1730, ring r=42 '#fffada'.
+     v42.33: jump strengthened (-824/-755 -> -900/-825) with the
+     platform-layout pilot; apexes ~234px / ~197px, combined ~431px. */
+  const JUMP_VY = -900,
+    AIR_JUMP_VY = -825,
     PLAYER_GRAVITY = 1730;
   function schedule(delay, fn) {
     S.events.push({

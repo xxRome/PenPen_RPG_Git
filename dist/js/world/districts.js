@@ -131,7 +131,11 @@ export function district(z,id){
     if(z.mobs.length)marketLanes(map,z,build)
   }else{
     const count=build
-    const ground=Math.max((z.spawnQuota??z.target)+1,Math.round(count*.23))
+    // v42.33 (xxRome, platform-layout pilot): pilot maps allocate the
+    // ground lane ~25% of the build count; the taper over the tiers is
+    // carried by the authored platform widths (fillLanes balances by
+    // width). All other maps keep the quota-based ground count.
+    const ground=z.layoutPilot?Math.round(count*.25):Math.max((z.spawnQuota??z.target)+1,Math.round(count*.23))
     fillLanes(spawns,[{x:595,y:0,w:length-1190}],ground)
     const lanes=platforms.map(p=>({...p,x:p.x+25,w:p.w-50}))
     if(bg==='coast'||bg==='buangkok')chests.push({x:length-575,y:0},{x:575,y:0})
@@ -186,7 +190,14 @@ export function district(z,id){
     let eliteSeen=false
     for(const spawn of spawns)if(spawn.elite){if(eliteSeen)spawn.elite=false;eliteSeen=true}
   }
-  if(z.coinCount!=null&&coins.length!==z.coinCount){
+  if(z.layoutPilot){
+    // v42.33 (xxRome, platform-layout pilot): pilot maps carry NO
+    // coin/tuna pickups at all — no platform coins, no ground coins, no
+    // safe-ledge coins — and their coinCount pins are ignored. Chests
+    // are untouched. Saved found:[] indices simply match nothing, so
+    // old saves load unchanged.
+    coins.length=0
+  }else if(z.coinCount!=null&&coins.length!==z.coinCount){
     // Keep the saved coin-slot namespace unchanged, even when platform rows
     // change. A deterministic, evenly distributed sample of the new route
     // retains every collectible ID without granting extra rewards.
