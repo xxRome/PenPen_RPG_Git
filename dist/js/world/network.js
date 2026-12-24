@@ -484,7 +484,18 @@ for(const id of [...route,...campaign]){
     z.mobXP=mobXP(z.level);z.clearXP=0
     if(z.boss){
       const quota=pacing(z.level).quota
-      z.target=['coast','punggol','sengkang','buangkok'].includes(z.bg)?Math.ceil(quota/2):quota
+      // v42.34: DTL boss-gate quota cap (xxRome, 2026-12-24) — a DT
+      // zone never asks for more than 700 kills before its first boss
+      // spawn. The cap is applied here, at the zone-target derivation
+      // only: pacing() itself (minutes/rate/bossSeconds and the raw
+      // quota other readers use) is untouched, and spawnQuota was
+      // snapshotted from the record quota above, before this override,
+      // so district spawn allocation (districts.js reads spawnQuota)
+      // and every map's spawn total are unaffected. The four halved
+      // maps are NEL towns (no line tag), so the cap never reaches
+      // the halving branch.
+      const capped=z.line==='DT'?Math.min(quota,700):quota
+      z.target=['coast','punggol','sengkang','buangkok'].includes(z.bg)?Math.ceil(capped/2):capped
     }
   }
 }

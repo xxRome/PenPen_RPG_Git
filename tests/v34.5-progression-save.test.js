@@ -60,7 +60,9 @@ test('early kill quotas unchanged; mob XP is now the direct level formula',()=>{
   const z=stages[id];assert.equal(z.target,quota);assert.equal(z.target,Math.ceil(pacing(z.level).quota/2));assert.equal(layout(id).spawns.length,count);assert.equal(z.mobXP,xp)
   const g=new Adventure(null);Object.assign(g.s,{stage:id,killCount:quota+5});const h=new Adventure(copy(g.s));assert.equal(h.s.killCount,quota);assert.ok(h.goal)
  }
- for(const z of stages.filter(Boolean))if(z.boss&&![9,3,2,8].includes(stages.indexOf(z)))assert.equal(z.target,pacing(z.level).quota)
+ // v42.34: DT zones cap the pacing quota at 700 (xxRome, 2026-12-24);
+ // every other boss zone still takes the raw pacing quota.
+ for(const z of stages.filter(Boolean))if(z.boss&&![9,3,2,8].includes(stages.indexOf(z)))assert.equal(z.target,z.line==='DT'?Math.min(pacing(z.level).quota,700):pacing(z.level).quota)
 })
 test('Kaya Toast heals exactly 150 HP or missing HP, other food unchanged',()=>{
  const g=new Adventure(null);g.ensureLevel(50);g.s.hp=g.maxHP-500;const n=g.s.stock.f0

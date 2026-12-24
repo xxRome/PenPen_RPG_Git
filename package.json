@@ -4,5 +4,5 @@
   "scripts": {
     "test": "node --test tests/*.test.js"
   },
-  "version": "42.33"
+  "version": "42.34"
 }
