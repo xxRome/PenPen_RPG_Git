@@ -14,6 +14,7 @@ import {home,route,circle,dtlWest,dtlEast,stop,homeDiscovered,displayName} from 
 import {routePanel} from '../ui/guide.js'
 import {positionHint} from '../render/portals.js'
 import {nearestStorefront,storefrontPhrase,positionShopHint} from '../ui/storefront-hint.js'
+import {zoneHpLine} from '../ui/zone-hp.js'
 import {buildBar,Hotbar} from '../ui/hotbar.js'
 import {updateCastLabel} from '../ui/cast-label.js'
 import {HudRefresh} from '../ui/hud-refresh.js'
@@ -29,7 +30,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v43.01' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v43.02' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -344,6 +345,10 @@ function ui(force=true,now=performance.now()){
   if(uiZone!==s.stage||uiLine!==s.line){
     $('credit').hidden=s.stage!==home
     uiZone=s.stage;uiLine=s.line;set('locationName',displayName(g.zone))
+    // v43.02: the identity panel's bottom line (mob/boss HP or "Safe
+    // area") refreshes here, on map change through the HUD gate — the
+    // live zone values, never per frame.
+    set('zoneHp',zoneHpLine(g.zone))
     const track=s.line==='DT'?(g.zone.branch==='east'?dtlEast:dtlWest):s.line==='CC'?circle:route
     $('track').classList.toggle('circleTrack',track!==route)
     $('track').classList.toggle('downtownTrack',track===dtlWest||track===dtlEast)

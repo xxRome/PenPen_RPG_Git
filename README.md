@@ -1,3 +1,7 @@
+# PenPen RPG v43.02 — The character panel now shows each map's mob and boss HP
+
+The top-left PenPen panel is restacked: your PenPen and class name on top, a bigger 'Tap to change class' call to action in the middle, and a new bottom line with the current map's Mob HP and Boss HP — the real in-game numbers, EWL double HP included (Pasir Ris reads 'Mob HP 2.4M · Boss HP 144M'). Safe maps like Expo EWL and Bayfront read 'Safe area' instead, and maps with no boss show 'Boss HP —'. The portrait, level badge and tap behaviour are unchanged. Verified live on combat, EWL, no-boss and safe maps plus mobile viewports. Suite 758 / 714 pass / 1 fail (pre-existing Ah Pen X cooldown pin) / 43 skipped, bug sweep 756/0.
+
 # PenPen RPG v43.01 — Expo EWL gets its own rest house: the sign finally says EXPO REST AREA
 
 Expo EWL's rest node borrowed the shared rest house, whose baked sign reads 'TAMPINES REST AREA'. It now wears a bespoke Expo rest-house asset — an EXPO-hall flavoured pavilion with a sweeping curved roof and a hanging sign reading 'EXPO REST AREA' — wired to zone 77's rest node only, the Bayfront dome way. The shared Tampines-signed house and every other rest node are untouched. Verified live (sign + 'W to Rest' popup + the 'Expo Rest Area' rest cue) and by the full suite. Suite 751 / 707 pass / 1 fail (pre-existing Ah Pen X cooldown pin) / 43 skipped, bug sweep 756/0.
