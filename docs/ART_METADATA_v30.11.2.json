@@ -5,11 +5,11 @@
       4000,
       1800
     ],
-    "panoramaSHA256": "d3c4fa62f97d80a97d2a0de258e5525fd4c80c93a2e229c8d2af4725062cace8",
-    "thumbnailSHA256": "e12a536234d6036a26e62ef6eb4f8133eaaaa01a56ad357ed9cbfcb12cc0d9d5",
-    "status": "v42.06 CCL revamp batch C1 — unified Type B, xxRome-approved generation",
-    "source": "map-generation/revamp-c1/harbour-cc-final.webp",
-    "sourceSHA256": "67def34dc8f5cc2cd4903700ad2e17280a414c77c1b897f743b67097448efd4a",
+    "panoramaSHA256": "c29df5828e185d7d1b88f8641fcb1ab2a2b7817be24667970fa7763020812413",
+    "thumbnailSHA256": "752005cdb5c4cc4b82c717e310fa340d2af1ad8f4c1a9517cf20006063fda870",
+    "status": "v42.23 ground-band fix pack CCL-1 — band thinned under the ~160px cap, xxRome-approved edit",
+    "source": "map-generation/ground-fix-ccl1-pack/harbour-cc-panorama.webp",
+    "sourceSHA256": "c29df5828e185d7d1b88f8641fcb1ab2a2b7817be24667970fa7763020812413",
     "native": [
       3200,
       1440
@@ -39,11 +39,11 @@
       4000,
       1800
     ],
-    "panoramaSHA256": "1e5f2e5451e90cd0c93c0e72a698830b83815ad35d203f657b950172b4b93aba",
-    "thumbnailSHA256": "32073c8e6f2e47283f6a1d5dd96a33b6bf06fce7f3ef482cf48382159057c1a4",
-    "status": "v42.06 CCL revamp batch C1 — unified Type B, xxRome-approved generation",
-    "source": "map-generation/revamp-c1/telok-final.webp",
-    "sourceSHA256": "b5dfca0bf72ec74e50918391741ad57b874e33710f2bf57cb4cce508be5563af",
+    "panoramaSHA256": "4a827c2ade9040475ce2be9febda10c7449ace75d62d25c62ade9cbe1460aa67",
+    "thumbnailSHA256": "b694fb64b1f01cf340621ad080764088611dd4f2eec96871a3660c557cb6d022",
+    "status": "v42.23 ground-band fix pack CCL-1 — band thinned under the ~160px cap, xxRome-approved edit",
+    "source": "map-generation/ground-fix-ccl1-pack/telok-panorama.webp",
+    "sourceSHA256": "4a827c2ade9040475ce2be9febda10c7449ace75d62d25c62ade9cbe1460aa67",
     "native": [
       3200,
       1440

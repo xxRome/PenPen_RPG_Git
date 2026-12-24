@@ -1564,8 +1564,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/bayfront-panorama.webp",
-      "bytes": 1060798,
-      "sha256": "f098030a58bcdfd7e433bd02d36175e72ed422df053a351ef44e2728f6cc4138"
+      "bytes": 1144840,
+      "sha256": "903e5fe71eafbe4876d14c306959f82ff72953e7574fb458b7a8c878637dbcd0"
     },
     {
       "path": "dist/assets/maps/panoramas/bedok-north-panorama.webp",
@@ -1679,8 +1679,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/harbour-cc-panorama.webp",
-      "bytes": 833300,
-      "sha256": "d3c4fa62f97d80a97d2a0de258e5525fd4c80c93a2e229c8d2af4725062cace8"
+      "bytes": 948738,
+      "sha256": "c29df5828e185d7d1b88f8641fcb1ab2a2b7817be24667970fa7763020812413"
     },
     {
       "path": "dist/assets/maps/panoramas/harbour-panorama.webp",
@@ -1749,8 +1749,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/marina-panorama.webp",
-      "bytes": 1083156,
-      "sha256": "655b1e246d33bfdd7d0f3771f6cf47fa38998b25c818f79f9c60596715bcc5ea"
+      "bytes": 1231954,
+      "sha256": "fc2626f516b8d676ccd85a6af88239e50a4670784a0161b76a54ad1e91ab42d8"
     },
     {
       "path": "dist/assets/maps/panoramas/mattar-panorama.webp",
@@ -1764,13 +1764,13 @@
     },
     {
       "path": "dist/assets/maps/panoramas/nicoll-panorama.webp",
-      "bytes": 995308,
-      "sha256": "f85bf8ccbb143bdbb9ad5ad652dd16f88a06206e8cd0b8954637c833432b7f47"
+      "bytes": 1063004,
+      "sha256": "4874e4dca998420ecec6be8cdf9d4498ecfc512ac6516a04e36bed4c33cbc67f"
     },
     {
       "path": "dist/assets/maps/panoramas/onenorth-panorama.webp",
-      "bytes": 930640,
-      "sha256": "729ce3fc3129f41092a9dd28551beb43dbbaa0f4e3007b861b64df10288ba0d6"
+      "bytes": 1059114,
+      "sha256": "420425cf50cbf2c256f84ba6bb9f79e31ea67e1a703f19aa22b3bd60956a4986"
     },
     {
       "path": "dist/assets/maps/panoramas/outram-panorama.webp",
@@ -1829,8 +1829,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/taiseng-panorama.webp",
-      "bytes": 867594,
-      "sha256": "3b369b3ae260ba040c2c2b9477a15eb7f7828e589fb94e3fb36f3574061ea1ae"
+      "bytes": 1135826,
+      "sha256": "034645b5cca5a632774815035aefd44d3917e3f1add6ba772d7b41640e5d8b61"
     },
     {
       "path": "dist/assets/maps/panoramas/tampines-panorama.webp",
@@ -1844,8 +1844,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/telok-panorama.webp",
-      "bytes": 1278852,
-      "sha256": "1e5f2e5451e90cd0c93c0e72a698830b83815ad35d203f657b950172b4b93aba"
+      "bytes": 1574232,
+      "sha256": "4a827c2ade9040475ce2be9febda10c7449ace75d62d25c62ade9cbe1460aa67"
     },
     {
       "path": "dist/assets/maps/panoramas/ubi-panorama.webp",
@@ -1864,8 +1864,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/bayfront.webp",
-      "bytes": 28412,
-      "sha256": "010eba228f29c5bd73880e81687e2d302f423e1818d023e2179284f0ff3a6226"
+      "bytes": 29386,
+      "sha256": "6e505847fbc543db0d9138a78edd184a8c1b2d49a9c5cb722eb24ca9424bef95"
     },
     {
       "path": "dist/assets/maps/thumbnails/bedok-north.webp",
@@ -1979,8 +1979,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/harbour-cc.webp",
-      "bytes": 22894,
-      "sha256": "e12a536234d6036a26e62ef6eb4f8133eaaaa01a56ad357ed9cbfcb12cc0d9d5"
+      "bytes": 24152,
+      "sha256": "752005cdb5c4cc4b82c717e310fa340d2af1ad8f4c1a9517cf20006063fda870"
     },
     {
       "path": "dist/assets/maps/thumbnails/harbour.webp",
@@ -2044,8 +2044,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/marina.webp",
-      "bytes": 29198,
-      "sha256": "b7aed8e60e22a518688d1cfd1f8a2a825c652caf477f709cda08480b6fd5a8f0"
+      "bytes": 31140,
+      "sha256": "b843783a9d27ac0fd3a73e77bc47795f20904ea3fa367ba2abe215ec420245de"
     },
     {
       "path": "dist/assets/maps/thumbnails/mattar.webp",
@@ -2059,13 +2059,13 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/nicoll.webp",
-      "bytes": 29400,
-      "sha256": "5473ba181161a29ada7bad3b6ca30fce99190f846b2a7858e9bd0bf036713254"
+      "bytes": 30022,
+      "sha256": "b5cb5b3cb992edbc40529e4e0863fd282fafefe23c1e35ad9342a9f5b47985ff"
     },
     {
       "path": "dist/assets/maps/thumbnails/onenorth.webp",
-      "bytes": 30102,
-      "sha256": "bf7f7a26dbfa71a32407c96e41c8b54ae89cab8874566cc729c83e34140752ee"
+      "bytes": 32170,
+      "sha256": "603e6a380dc262cbaef88e30fd1ce0b924e00285f86a7881fe57fa4d1b7ac1d8"
     },
     {
       "path": "dist/assets/maps/thumbnails/outram.webp",
@@ -2124,8 +2124,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/taiseng.webp",
-      "bytes": 28820,
-      "sha256": "6f7d434d25ac4c1b81958c34b7fbbf5ae51a99c080eb90e1f4235d6ec503f9f4"
+      "bytes": 32020,
+      "sha256": "b3f947fdfbc78635e63722950cf62d7fbe7de1243643e3b593148f77d8e0f05e"
     },
     {
       "path": "dist/assets/maps/thumbnails/tampines.webp",
@@ -2139,8 +2139,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/telok.webp",
-      "bytes": 33266,
-      "sha256": "32073c8e6f2e47283f6a1d5dd96a33b6bf06fce7f3ef482cf48382159057c1a4"
+      "bytes": 35846,
+      "sha256": "b694fb64b1f01cf340621ad080764088611dd4f2eec96871a3660c557cb6d022"
     },
     {
       "path": "dist/assets/maps/thumbnails/ubi.webp",
