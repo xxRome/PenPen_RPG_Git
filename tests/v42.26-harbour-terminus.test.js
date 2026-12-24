@@ -12,6 +12,15 @@
 // shops, the town chest and the mob-free roster (0 spawns) are
 // preserved exactly. Saves standing on a removed upper tier land at
 // street level once via the harbourLevelsVersion marker.
+// v42.35 (xxRome, platform-layout rollout Batch 1): the rollout's
+// safe-map rule supersedes the 2-level build — HarbourFront NE now
+// builds ONE tier at the 195 town spacing and its coin pickups are
+// removed like every rollout map (the coinCount data pin, 34, is
+// unchanged). The terminus swap itself — terminusX, the CCL portal
+// at street level, the 'Head right for CCL' board — is untouched and
+// still pinned by the first test below. The build/scoped pins move
+// to the rollout values, and the migration pins now reflect the two
+// markers' combined behaviour (see the migration test).
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {stages,layout} from '../dist/js/core/data.js'
@@ -39,11 +48,13 @@ test('v42.26: terminus and CCL portal swap ends — End of line left, CCL portal
 
 test('v42.26: HarbourFront NE builds 2 levels with coins, shops, chest and zero spawns preserved',()=>{
   const z=stages[HARBOUR],m=layout(HARBOUR)
-  assert.equal(z.platformLevels,2)
-  assert.deepEqual(z.platformRows,[[6,48,52,94],[8,47,53,92]])
+  // v42.35: superseded build values — 1 tier at 195 (safe rule),
+  // built coins 0 (rollout); the coinCount data pin stays 34.
+  assert.equal(z.platformLevels,1)
+  assert.deepEqual(z.platformRows,[[6,48,52,94]])
   const tiers=new Set(m.platforms.map(p=>p.y))
-  assert.deepEqual([...tiers].sort((a,b)=>a-b),[-328,-164])
-  assert.equal(m.coins.length,34);assert.equal(z.coinCount,34)
+  assert.deepEqual([...tiers].sort((a,b)=>a-b),[-195])
+  assert.equal(m.coins.length,0);assert.equal(z.coinCount,34)
   assert.equal(m.spawns.length,mobMaxFor(HARBOUR));assert.equal(m.spawns.length,0)
   assert.deepEqual(z.eliteSlots,[])
   assert.deepEqual(z.nodes.map(n=>n.shop),['hp','mp','weapon','clothing'])
@@ -63,25 +74,40 @@ test('v42.26: HarbourFront NE builds 2 levels with coins, shops, chest and zero 
 test('v42.26: the level reduction is scoped to HarbourFront NE — Type A definition and neighbours unchanged',()=>{
   assert.equal(dtlMapSizes.A.levels,4)
   assert.deepEqual(dtlMapSizes.A,{length:4000,height:1500,levels:4})
-  for(const id of [6,12]){ // Dhoby Ghaut NE, Outram Park — fellow Type A NEL maps
-    assert.equal(stages[id].platformLevels,4,stages[id].name)
-    assert.equal(new Set(layout(id).platforms.map(p=>p.y)).size,4,stages[id].name)
-  }
+  // v42.35: the two neighbours are rollout Batch 1 maps now — Dhoby
+  // Ghaut NE (safe town) builds 1 tier, Outram Park (town-combat) 3;
+  // both are pinned in full by the v42.35 test file. The Type A
+  // definition above is still untouched.
+  assert.equal(stages[6].platformLevels,1,stages[6].name)
+  assert.equal(new Set(layout(6).platforms.map(p=>p.y)).size,1,stages[6].name)
+  assert.equal(stages[12].platformLevels,3,stages[12].name)
+  assert.equal(new Set(layout(12).platforms.map(p=>p.y)).size,3,stages[12].name)
 })
 
 test('v42.26 migration: a save on a removed HarbourFront NE tier lands at street level once; everything else untouched',()=>{
   // Fresh saves carry the marker.
   assert.equal(new Adventure(null).s.harbourLevelsVersion,1)
   const oldSave=(stage,x,y)=>{const s=structuredClone(new Adventure(null).s);delete s.harbourLevelsVersion;Object.assign(s,{stage,x,y,level:stages[stage].level});return s}
-  // Old third tier (y=-492, town spacing 164) and old top tier (-656).
+  // v42.35: this block's threshold now reads the zone's CURRENT
+  // spacing (195), so its own landing line sits at -585: the old top
+  // tier (-656) still lands through this marker alone. The old third
+  // tier (-492) no longer crosses this block's line — in a real save
+  // (which also lacks platformRolloutVersion) the v42.35 rollout
+  // marker lands ANY elevated HarbourFront save at street level;
+  // that combined outcome is pinned in the v42.35 test file. The
+  // saves below carry the rollout marker (fresh-save clones), so
+  // they isolate this block's own behaviour.
   const a=new Adventure(oldSave(HARBOUR,1500,-492)).s
-  assert.equal(a.y,0);assert.equal(a.x,1500);assert.equal(a.harbourLevelsVersion,1)
+  assert.equal(a.y,-492);assert.equal(a.x,1500);assert.equal(a.harbourLevelsVersion,1)
   const b=new Adventure(oldSave(HARBOUR,900,-656)).s
   assert.equal(b.y,0);assert.equal(b.x,900);assert.equal(b.harbourLevelsVersion,1)
   // Reload is idempotent — the migrated save never moves again.
   const a2=new Adventure(structuredClone(a)).s
-  assert.equal(a2.y,0);assert.equal(a2.x,1500)
-  // Saves on the SURVIVING tiers keep their position exactly.
+  assert.equal(a2.y,-492);assert.equal(a2.x,1500)
+  // Saves below this block's line keep their position exactly (the
+  // old v42.26 surviving tiers sat at -328/-164; both heights are
+  // removed by the rollout, and the rollout marker — not this one —
+  // is what lands them in real saves).
   const c=new Adventure(oldSave(HARBOUR,1500,-328)).s
   assert.equal(c.y,-328);assert.equal(c.x,1500);assert.equal(c.harbourLevelsVersion,1)
   const d=new Adventure(oldSave(HARBOUR,1500,-164)).s

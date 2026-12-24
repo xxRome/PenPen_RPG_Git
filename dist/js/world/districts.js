@@ -129,6 +129,25 @@ export function district(z,id){
     // A transfer always has supporting ledges directly underneath it.
     chests.push({x:Math.round(length*.34),y:-(z.platformSpacing??164)})
     if(z.mobs.length)marketLanes(map,z,build)
+    if(z.layoutPilot&&z.mobs.length){
+      // v42.35 (xxRome, platform-layout rollout Batch 1): combat towns
+      // gain the same safe gap ledge the pilot's combat maps carry —
+      // a spawn-free ledge in a gap on an existing tier, appended
+      // after marketLanes so no patrol lane is ever built from it.
+      // Safe towns and the home village have no mobs and need none.
+      const tiers=[...new Set(platforms.map(p=>p.y))].sort((a,b)=>b-a)
+      for(const y of tiers){
+        const taken=platforms.filter(p=>p.y===y).map(p=>[p.x,p.x+p.w]).sort((a,b)=>a[0]-b[0])
+        const gaps=[];let cur=0
+        for(const [a,b] of taken){if(a>cur)gaps.push([cur,a]);cur=Math.max(cur,b)}
+        if(cur<length)gaps.push([cur,length])
+        const ok=gaps.filter(([a,b])=>b-a>=340)
+        if(!ok.length)continue
+        const [a,b]=ok[0],w=Math.min(b-a,Math.max(420,Math.round(length*.13)))
+        platforms.push({x:a+Math.round((b-a-w)/2),y,w,safe:true})
+        break
+      }
+    }
   }else{
     const count=build
     // v42.33 (xxRome, platform-layout pilot): pilot maps allocate the

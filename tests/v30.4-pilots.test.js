@@ -52,6 +52,13 @@ test.skip('only explicitly approved pilot and later revamp maps change geometry 
   assert.deepEqual(changed.sort(),expected)
 })
 test('pilot dimensions, landmark counts, population, elite, loot and supporting platform invariants',()=>{
+  // v42.35: Little India NE (5) and Punggol Coast (9) are rollout
+  // Batch 1 maps — their built tier counts pin the rollout values
+  // (zone platformLevels: 3 / 4) instead of the size defaults, and
+  // their built coin counts are 0 (pickups removed; the baseline
+  // coin values remain their historical data). Labrador Park (29)
+  // and one-north (26) are untouched by Batch 1.
+  const rollout=new Set([5,9])
   for(const [id,key] of Object.entries(pilots)){
     // v42.06: Labrador Park (29) is a unified pilot — its size letter
     // resolves through the unified dtlMapSizes (Type A 4000x1500, 4
@@ -59,11 +66,11 @@ test('pilot dimensions, landmark counts, population, elite, loot and supporting 
     const z=stages[id],m=layout(+id),size=(z.preUnifyLength!=null?dtlMapSizes:mapSizes)[key],prior=baseline[id]
     assert.equal(z.length,size.length);assert.equal(z.backgroundHeight,size.height)
     assert.equal(z.mapSize,key);assert.equal(z.landmarks.length,key==='D'?2:3)
-    assert.equal(new Set(m.platforms.map(p=>p.y)).size,size.levels)
+    assert.equal(new Set(m.platforms.map(p=>p.y)).size,rollout.has(+id)?z.platformLevels:size.levels)
     assert.deepEqual(dimensions(readFileSync(new URL('dist/'+artPath.panorama(z.bg),root))),[size.length,size.height])
     // Mob-spawns pass (xxRome, 2026-12-23): counts are pinned to MAP_MOB_MAX in dist/js/world/mob-spawns.js, the single source of truth (the old per-map population values, incl. the coast x0.5 thinning, are gone).
     assert.equal(m.spawns.length,MAP_MOB_MAX[+id]);assert.equal(m.spawns.filter(p=>p.elite).length,prior.elite)
-    assert.equal(m.coins.length,prior.coins);assert.equal(m.chests.length,prior.chests);assert.equal(m.stamps,undefined)
+    assert.equal(m.coins.length,rollout.has(+id)?0:prior.coins);assert.equal(m.chests.length,prior.chests);assert.equal(m.stamps,undefined)
     for(const p of m.platforms)assert.ok(p.x>=0&&p.x+p.w<=z.length&&p.w>0)
     const supported=({x,y})=>y===0||m.platforms.some(p=>p.y===y&&p.x<=x&&x<=p.x+p.w)
     for(const p of [...m.spawns,...m.chests,...z.nodes,...z.exits])assert.ok(supported(p),`${z.name} ${JSON.stringify(p)}`)
@@ -140,16 +147,21 @@ test('v42.11 N4 unify wave 7: HarbourFront NE rescales once from its legacy 2400
   // 4 -> 2 / -656 -> -328 / four rows -> two; the wave-7 migration
   // outcomes further down are unchanged (pinned in full by the
   // v42.26 test file).
+  // v42.35: the rollout's safe-map rule supersedes the v42.26 build —
+  // 1 platform level at the 195 town spacing (one row, top at -195)
+  // and built coins 0 (pickups removed); the coinCount data pin (34),
+  // elite slots and the wave-7 migration outcomes below are
+  // unchanged.
   const z=stages[13],m=layout(13)
   assert.equal(z.unifyWave,7);assert.equal(z.mapSize,'A');assert.equal(z.length,4000)
-  assert.equal(z.backgroundHeight,1500);assert.equal(z.platformLevels,2);assert.equal(z.preUnifyLength,2400)
-  // Authored rows at the v42.26 level count (town spacing 164): two
-  // tiers, top at -328, no [30,70] pad row; pilot data untouched —
-  // coins stay 34, elite slots stay empty, and the tuned spawn count
-  // for this mob-free NEL town stays zero.
-  assert.equal(new Set(m.platforms.map(p=>p.y)).size,2);assert.equal(Math.min(...m.platforms.map(p=>p.y)),-328)
-  assert.deepEqual(z.platformRows,[[6,48,52,94],[8,47,53,92]])
-  assert.equal(m.coins.length,34);assert.equal(z.coinCount,34);assert.deepEqual(z.eliteSlots,[])
+  assert.equal(z.backgroundHeight,1500);assert.equal(z.platformLevels,1);assert.equal(z.preUnifyLength,2400)
+  // Authored row at the v42.35 level count (town spacing 195): one
+  // tier, top at -195, no [30,70] pad row; pilot data untouched —
+  // the coinCount pin stays 34, elite slots stay empty, and the
+  // tuned spawn count for this mob-free NEL town stays zero.
+  assert.equal(new Set(m.platforms.map(p=>p.y)).size,1);assert.equal(Math.min(...m.platforms.map(p=>p.y)),-195)
+  assert.deepEqual(z.platformRows,[[6,48,52,94]])
+  assert.equal(m.coins.length,0);assert.equal(z.coinCount,34);assert.deepEqual(z.eliteSlots,[])
   assert.equal(m.spawns.length,MAP_MOB_MAX[13]);assert.equal(m.spawns.length,0)
   for(const p of [...m.chests,...z.nodes,...z.exits])assert.ok(p.y===0||m.platforms.some(t=>t.y===p.y&&p.x>=t.x&&p.x<=t.x+t.w),`HarbourFront NE: unsupported ${JSON.stringify(p)}`)
   // Panorama coverage at the unified Type A height (1500 = highest

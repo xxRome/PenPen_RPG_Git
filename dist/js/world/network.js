@@ -160,26 +160,28 @@ const pilotMaps=Object.freeze({
   'keppel':{size:'A',unified:true,preUnifyLength:4000,unifyWave:2,coins:64,eliteSlots:[49],cclRevampBatch:1},
   'telok':{size:'B',unified:true,preUnifyLength:4000,unifyWave:2,coins:57,eliteSlots:[51],cclRevampBatch:1},
   'pasir':{size:'A',unified:true,preUnifyLength:4000,unifyWave:5,coins:64,eliteSlots:[56],cclRevampBatch:1},
-  outram:{size:'A',unified:true,preUnifyLength:3200,unifyWave:10,coins:38,eliteSlots:[56,61,68,74],revampBatch:3,landmarks:['Singapore General Hospital','Police Cantonment Complex',"Pearl’s Hill City Park"]},
+  outram:{size:'A',unified:true,preUnifyLength:3200,unifyWave:10,coins:38,eliteSlots:[56,61,68,74],revampBatch:3,levels:3,landmarks:['Singapore General Hospital','Police Cantonment Complex',"Pearl’s Hill City Park"]},
   // v42.26: harbour carries a per-map levels override (2, below the
   // Type A default of 4) — see the pilot platformLevels line in area().
-  harbour:{size:'A',unified:true,preUnifyLength:2400,unifyWave:7,coins:34,eliteSlots:[],revampBatch:3,levels:2,landmarks:['VivoCity','HarbourFront Centre']},
-  boonkeng:{size:'A',unified:true,preUnifyLength:3200,unifyWave:8,coins:63,eliteSlots:[57],revampBatch:2,landmarks:['Bendemeer Market and Food Centre','Kallang River','Boon Keng HDB blocks']},
-  dhoby:{size:'A',unified:true,preUnifyLength:3200,unifyWave:10,coins:40,eliteSlots:[],revampBatch:2,landmarks:['Plaza Singapura','The Cathay','Istana Park']},
-  quay:{size:'B',unified:true,preUnifyLength:3200,unifyWave:10,coins:74,eliteSlots:[63,66],revampBatch:2,landmarks:['Riverside shophouses','Read Bridge','Clarke Quay waterfront']},
-  chinatown:{size:'A',unified:true,preUnifyLength:2400,unifyWave:10,coins:38,eliteSlots:[],revampBatch:2,landmarks:['Buddha Tooth Relic Temple','People’s Park Complex','Yue Hwa Chinese Products']},
-  punggol:{size:'B',unified:true,preUnifyLength:4000,unifyWave:9,coins:78,eliteSlots:[51],revampBatch:1,landmarks:['Waterway Point','Punggol Waterway Park','SAFRA Punggol']},
+  // v42.35: the platform-layout rollout's safe-map rule supersedes it
+  // to 1 — see the rollout note at the stages list below.
+  harbour:{size:'A',unified:true,preUnifyLength:2400,unifyWave:7,coins:34,eliteSlots:[],revampBatch:3,levels:1,landmarks:['VivoCity','HarbourFront Centre']},
+  boonkeng:{size:'A',unified:true,preUnifyLength:3200,unifyWave:8,coins:63,eliteSlots:[57],revampBatch:2,levels:3,landmarks:['Bendemeer Market and Food Centre','Kallang River','Boon Keng HDB blocks']},
+  dhoby:{size:'A',unified:true,preUnifyLength:3200,unifyWave:10,coins:40,eliteSlots:[],revampBatch:2,levels:1,landmarks:['Plaza Singapura','The Cathay','Istana Park']},
+  quay:{size:'B',unified:true,preUnifyLength:3200,unifyWave:10,coins:74,eliteSlots:[63,66],revampBatch:2,levels:4,landmarks:['Riverside shophouses','Read Bridge','Clarke Quay waterfront']},
+  chinatown:{size:'A',unified:true,preUnifyLength:2400,unifyWave:10,coins:38,eliteSlots:[],revampBatch:2,levels:3,landmarks:['Buddha Tooth Relic Temple','People’s Park Complex','Yue Hwa Chinese Products']},
+  punggol:{size:'B',unified:true,preUnifyLength:4000,unifyWave:9,coins:78,eliteSlots:[51],revampBatch:1,levels:4,landmarks:['Waterway Point','Punggol Waterway Park','SAFRA Punggol']},
   // v42.33: sengkang and buangkok join the platform-layout pilot —
   // levels are their pilot tier counts (Type B pilot 4, Type A pilot
   // 3); their coins pins are ignored under the pilot.
   sengkang:{size:'B',unified:true,preUnifyLength:4000,unifyWave:9,coins:85,eliteSlots:[55,60],revampBatch:1,levels:4,landmarks:['Compass One','Sengkang Riverside Park','Sengkang Sculpture Park']},
   buangkok:{size:'A',unified:true,preUnifyLength:3200,unifyWave:9,coins:54,eliteSlots:[28,29],revampBatch:1,levels:3,landmarks:['Kampong Lorong Buangkok','Sengkang Grand Mall','Buangkok MRT']},
-  central:{size:'A',unified:true,preUnifyLength:3200,unifyWave:8,coins:65,eliteSlots:[41],revampBatch:1,landmarks:['Hougang Mall','Hougang Central Bus Interchange','Hougang Central HDB blocks']},
-  serangoon:{size:'A',unified:true,preUnifyLength:2400,unifyWave:8,coins:32,eliteSlots:[],revampBatch:1,landmarks:['NEX','Serangoon MRT interchange','Serangoon Central HDB estate']},
+  central:{size:'A',unified:true,preUnifyLength:3200,unifyWave:8,coins:65,eliteSlots:[41],revampBatch:1,levels:3,landmarks:['Hougang Mall','Hougang Central Bus Interchange','Hougang Central HDB blocks']},
+  serangoon:{size:'A',unified:true,preUnifyLength:2400,unifyWave:8,coins:32,eliteSlots:[],revampBatch:1,levels:1,landmarks:['NEX','Serangoon MRT interchange','Serangoon Central HDB estate']},
   labrador:{size:'A',unified:true,preUnifyLength:4000,unifyWave:2,coins:70,landmarks:["Dragon's Teeth Gate",'Berlayer Creek','Fort Labrador']},
-  coast:{size:'B',unified:true,preUnifyLength:3200,unifyWave:9,coins:66,landmarks:['Punggol Digital District','SIT Campus','Punggol Coast Mall']},
+  coast:{size:'B',unified:true,preUnifyLength:3200,unifyWave:9,coins:66,levels:4,landmarks:['Punggol Digital District','SIT Campus','Punggol Coast Mall']},
   onenorth:{size:'B',unified:true,preUnifyLength:4000,unifyWave:5,coins:64,landmarks:['Fusionopolis','Biopolis','Mediapolis']},
-  little:{size:'A',unified:true,preUnifyLength:2400,unifyWave:8,coins:32,landmarks:['Tekka Centre','Sri Veeramakaliamman Temple','Mustafa Centre']}
+  little:{size:'A',unified:true,preUnifyLength:2400,unifyWave:8,coins:32,levels:3,landmarks:['Tekka Centre','Sri Veeramakaliamman Temple','Mustafa Centre']}
 })
 function area(code,bg,length,theme,options={}){
   const record=stations.find(v=>v.code===code)??circleAreas.find(v=>v.code===code)??dtlWestAreas.find(v=>v.code===code)??dtlEastAreas.find(v=>v.code===code)
@@ -196,7 +198,10 @@ function area(code,bg,length,theme,options={}){
   // the Type B default of 5). Only pilot records carry the field.
   if(record.platformLevels!=null)zone.platformLevels=record.platformLevels
   // v42.26: a pilot may override its size's level count (pilot.levels);
-  // only HarbourFront NE uses it (2 levels instead of Type A's 4).
+  // first used by HarbourFront NE (2 levels instead of Type A's 4).
+  // v42.35: the platform-layout rollout gives every Batch 1 NEL pilot
+  // entry a levels override at its rollout tier count (A 3 / B 4 /
+  // safe 1; HarbourFront NE's v42.26 override is superseded to 1).
   if(pilot)Object.assign(zone,{mapSize:pilot.size,backgroundHeight:size.height,platformLevels:pilot.levels??size.levels,
     previousLength,coinCount:pilot.coins,landmarks:pilot.landmarks??zone.landmarks,
     ...(pilot.unified?{preUnifyLength:pilot.preUnifyLength,...(pilot.unifyWave?{unifyWave:pilot.unifyWave}:{})}:{})})
@@ -262,12 +267,29 @@ function circleArea(record,dtl=false){
     ...(record.safeHub?{safeHub:true,clearXP:0}: {}),...(record.hub?{hub:true}: {})})
 }
 // The first fourteen IDs belong to v15 saves. Append maps without reordering them.
+// v42.35 (xxRome, platform-layout rollout Batch 1 — the twelve
+// remaining NEL maps): every map below joins the pilot spec —
+// layoutPilot + layoutRollout:1, campaign spacing 185 / town spacing
+// 195, elevated tiers Type A = 3 / Type B = 4 / safe maps = 1 (pilot
+// levels overrides on their pilotMaps entries), coin pickups removed,
+// chests kept. Seeded maps (central, quay, boonkeng, little,
+// chinatown, outram) carry rows from mobhp-work/gen-v42.35-layouts.mjs
+// (mulberry32 seeded from the stage id, validated through district());
+// punggol and coast carry the PINNED Sengkang family rows verbatim;
+// the safe towns and the home village keep a single town-style tier.
 export const stages=[
-  area('NE14','hougang',5333,'street',{home:true,town:true,backgroundHeight:2250}),
+  // v42.35: Hougang Village converts as a layout-only change — one
+  // tier at the 195 town spacing (the town default's first row, via
+  // platformLevels:1). Home services stay at ground; the training
+  // dummy's platform placement is a dynamic lookup and still finds
+  // the tier above the Training Grounds (the row covers x=2950).
+  area('NE14','hougang',5333,'street',{home:true,town:true,backgroundHeight:2250,layoutPilot:true,layoutRollout:1,platformSpacing:195,platformLevels:1}),
   // v42.12: central's rows are authored in full at the unified Type A
   // level count — its districts pattern's four rows pinned in full
   // (the fourth is the pattern's own top row, no [30,70] pad).
-  area('','central',4250,'market',{local:true,platformRows:[[9,90],[5,42,57,94],[18,50,56,82],[26,73]]}),
+  // v42.35: seeded rollout layout (seed attempt 0): 3 tiers at 185,
+  // 43 mobs allocated ground 11 / tiers 13 / 11 / 8.
+  area('','central',4250,'market',{local:true,layoutPilot:true,layoutRollout:1,platformSpacing:185,platformRows:[[4,29,35,55,62,86],[7,35,43,67],[4,44]]}),
   // v42.13: sengkang's and punggol's rows are authored in full at
   // the unified Type B level count — their districts patterns pinned
   // in full plus two progressively centred continuation rows for the
@@ -285,16 +307,24 @@ export const stages=[
   // side (fillLanes balances by width); the safe spot is a v38.14 gap
   // ledge on an existing tier, not a spawn platform.
   area('NE16','sengkang',5760,'walkway',{layoutPilot:true,platformSpacing:185,platformRows:[[4,22,34,94],[38,94],[48,94],[80,98]]}),
-  area('NE17','punggol',4970,'water',{platformRows:[[7,65,73,94],[13,42,48,91],[7,53,62,86],[23,77],[19,47,53,81]]}),
+  // v42.35: punggol joins the PINNED right-heavy family — Sengkang's
+  // shipped rows verbatim (validated unchanged: 33 mobs allocated
+  // ground 8 / tiers 9 / 8 / 7 / 1, elite slot 51 preserved).
+  area('NE17','punggol',4970,'water',{layoutPilot:true,layoutRollout:1,platformSpacing:185,platformRows:[[4,22,34,94],[38,94],[48,94],[80,98]]}),
   // v42.12: serangoon's and little's rows are authored in full at the
   // unified Type A level count — the town default's three progressively
   // centred rows plus a fourth in the same progression (no [30,70] pad).
-  area('NE12','serangoon',3140,'mall',{platformRows:[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]]}),
-  area('NE7','little',3220,'bazaar',{platformRows:[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]]}),
+  // v42.35: serangoon is a SAFE town — one tier at the 195 town
+  // spacing (its first authored row kept verbatim). Little India is
+  // town-combat: seeded town rows (seed attempt 0), 3 tiers at 195,
+  // 17 patrols allocated 5 / 6 / 6 over the tiers by marketLanes.
+  area('NE12','serangoon',3140,'mall',{layoutPilot:true,layoutRollout:1,platformSpacing:195,platformRows:[[6,48,52,94]]}),
+  area('NE7','little',3220,'bazaar',{layoutPilot:true,layoutRollout:1,platformSpacing:195,platformRows:[[4,43,47,82],[6,42,47,89],[3,43,46,89]]}),
   // v42.14: dhoby's rows are authored in full at the unified Type A
   // level count — the town default's three progressively centred rows
   // plus a fourth in the same progression (no [30,70] pad).
-  area('NE6','dhoby',3870,'plaza',{platformRows:[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]]}),
+  // v42.35: dhoby is a SAFE town — one tier at 195 (first row kept).
+  area('NE6','dhoby',3870,'plaza',{layoutPilot:true,layoutRollout:1,platformSpacing:195,platformRows:[[6,48,52,94]]}),
   // v42.14: quay's rows are authored in full at the unified Type B
   // level count — its districts pattern pinned in full plus two
   // progressively centred continuation rows for the extra tiers
@@ -302,7 +332,10 @@ export const stages=[
   // v42.19: Type B is 5 levels — quay loses its top continuation row,
   // and its third row is re-spaced ([7,35,41,63,69,94] -> [10,35,41,
   // 63,69,92]) so the middle tier keeps a reachable safe gap ledge.
-  area('NE5','quay',4700,'river',{platformRows:[[6,47,53,94],[16,82],[10,35,41,63,69,92],[18,52,59,83],[22,47,53,78]]}),
+  // v42.35: seeded rollout layout (seed attempt 1): 4 tiers at 185,
+  // 29 mobs allocated ground 7 / tiers 7 / 7 / 5 / 3, one wide
+  // hunting bar per tier.
+  area('NE5','quay',4700,'river',{layoutPilot:true,layoutRollout:1,platformSpacing:185,platformRows:[[4,40],[3,32],[3,26],[6,25]]}),
   // v42.13: buangkok's rows are authored in full at the unified
   // Type A level count — its districts pattern's three live rows
   // pinned in full plus an authored fourth row (the pattern's own
@@ -320,16 +353,25 @@ export const stages=[
   // v42.19: Type B is 5 levels — coast drops its fifth row instead and
   // keeps the old single-segment top row as the new top tier, so the
   // top tier's safe gap ledge still lands within jump reach.
-  area('NE18','coast',4480,'digital',{platformRows:[[9,90],[5,42,57,94],[18,50,56,82],[26,73],[29,71]]}),
+  // v42.35: coast joins the PINNED right-heavy family — Sengkang's
+  // shipped rows verbatim (validated unchanged: 23 mobs allocated
+  // ground 6 / tiers 7 / 5 / 4 / 1, single elite kept, all 4 chests
+  // including the two street-level specials preserved).
+  area('NE18','coast',4480,'digital',{layoutPilot:true,layoutRollout:1,platformSpacing:185,platformRows:[[4,22,34,94],[38,94],[48,94],[80,98]]}),
   // v42.12: boonkeng's rows are authored in full at the unified Type
   // A level count — its districts pattern's four rows pinned in full.
-  area('NE9','boonkeng',4350,'riverside',{platformRows:[[7,45,54,93],[16,84],[6,39,60,94],[27,73]]}),
+  // v42.35: seeded rollout layout (seed attempt 0): 3 tiers at 185,
+  // 30 mobs allocated ground 8 / tiers 10 / 7 / 5.
+  area('NE9','boonkeng',4350,'riverside',{layoutPilot:true,layoutRollout:1,platformSpacing:185,platformRows:[[7,24,30,47,52,70],[5,24,31,49],[4,31]]}),
   // v42.14: chinatown's and outram's rows are authored in full at
   // the unified Type A level count — the town default's three
   // progressively centred rows plus a fourth in the same progression
   // (no [30,70] pad).
-  area('NE4','chinatown',3560,'heritage',{platformRows:[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]]}),
-  area('NE3','outram',3640,'park',{combat:true,platformRows:[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]]}),
+  // v42.35: both are town-combat — seeded town rows (seed attempt 0),
+  // 3 tiers at 195; chinatown's 17 patrols allocate 5 / 6 / 6, outram's
+  // 30 allocate 9 / 11 / 10 (elite slots [56,61,68,74] preserved).
+  area('NE4','chinatown',3560,'heritage',{layoutPilot:true,layoutRollout:1,platformSpacing:195,platformRows:[[5,41,47,90],[2,41,47,91],[3,47,52,90]]}),
+  area('NE3','outram',3640,'park',{combat:true,layoutPilot:true,layoutRollout:1,platformSpacing:195,platformRows:[[5,40,43,78],[6,43,50,88],[2,40,45,81]]}),
   // v42.11: harbour's rows are authored in full at the unified Type A
   // level count — the town default's three progressively centred rows
   // plus a fourth in the same progression (no [30,70] pad row).
@@ -337,7 +379,13 @@ export const stages=[
   // street plus the two lowest authored rows, kept exactly as authored
   // (the pilot's levels:2 override caps the count; dtlMapSizes and
   // every other map are untouched).
-  area('NE1','harbour',3290,'harbour',{platformRows:[[6,48,52,94],[8,47,53,92]]}),
+  // v42.35: the rollout's safe-map rule supersedes v42.26's 2 levels
+  // with ONE tier at the 195 town spacing (the lowest authored row
+  // kept verbatim). Only the rows/levels/spacing change: the v42.26
+  // terminus (terminusX=640), the HarbourFront CCL portal at street
+  // level and the 'Head right for CCL' board are all at ground and
+  // stay exactly as they are.
+  area('NE1','harbour',3290,'harbour',{layoutPilot:true,layoutRollout:1,platformSpacing:195,platformRows:[[6,48,52,94]]}),
  ]
 // Sparse IDs are deliberate: never recycle a retired station or save key.
 for(const record of circleAreas)stages[record.id]=circleArea(record)

@@ -104,7 +104,10 @@ test('v42.33: Bayfront stays a mob-free hub — one tier, Promenade portal re-an
 test('v42.33: the pilot is scoped — size definitions and non-pilot maps keep their geometry',()=>{
   assert.deepEqual(dtlMapSizes.A,{length:4000,height:1500,levels:4})
   assert.deepEqual(dtlMapSizes.B,{length:4000,height:1800,levels:5})
-  for(const id of [1,3,9,14,16,33,45,62]){const z=stages[id]
+  // v42.35: Hougang Central (1), Punggol (3) and Punggol Coast (9)
+  // leave this non-pilot list — they join the platform-layout
+  // rollout Batch 1 and are pinned by the v42.35 test file.
+  for(const id of [14,16,33,45,62]){const z=stages[id]
     assert.notEqual(z.layoutPilot,true,z.name)
     assert.notEqual(z.platformSpacing,185,z.name)
     assert.ok(layout(id).coins.length>0||mobMaxFor(id)===0,z.name)

@@ -100,39 +100,50 @@ test('v42.12 N2 unify wave 8: Hougang Central, Serangoon NE, Little India NE and
  // assertions move 9 -> 10 — every wave-8 position outcome is
  // unchanged.
  const pre={1:3200,4:2400,5:2400,10:3200},coins={1:65,4:32,5:32,10:63},elites={1:[41],4:[],5:[],10:[57]}
- const rows={1:[[9,90],[5,42,57,94],[18,50,56,82],[26,73]],4:[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]],5:[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]],10:[[7,45,54,93],[16,84],[6,39,60,94],[27,73]]}
+ // v42.35: all four wave-8 maps join the platform-layout rollout
+ // Batch 1 — Hougang Central and Boon Keng get seeded layouts (3
+ // tiers at 185), Little India seeded town rows (3 tiers at 195),
+ // Serangoon (safe town) a single town tier at 195; built coins are
+ // 0 on all four (pickups removed). The level counts, rows, tier
+ // tops and built coin counts below pin the rollout values; the
+ // coinCount DATA pins and the wave-8 migration outcomes further
+ // down are unchanged.
+ const levels={1:3,4:1,5:3,10:3},tops={1:-555,4:-195,5:-585,10:-555}
+ const rows={1:[[4,29,35,55,62,86],[7,35,43,67],[4,44]],4:[[6,48,52,94]],5:[[4,43,47,82],[6,42,47,89],[3,43,46,89]],10:[[7,24,30,47,52,70],[5,24,31,49],[4,31]]}
  for(const id of [1,4,5,10]){const z=stages[id],m=layout(id)
   assert.equal(z.unifyWave,8);assert.equal(z.mapSize,'A');assert.equal(z.length,4000)
-  assert.equal(z.backgroundHeight,1500);assert.equal(z.platformLevels,4);assert.equal(z.preUnifyLength,pre[id])
-  // Full authored rows at the new level count: four tiers, top at -656
-  // for the two towns (164 spacing) and -624 for the two combat maps
-  // (156 spacing), no [30,70] pad row; pilot data untouched — coins,
-  // elite slots and tuned spawn counts all preserved.
+  assert.equal(z.backgroundHeight,1500);assert.equal(z.platformLevels,levels[id]);assert.equal(z.preUnifyLength,pre[id])
+  // Authored rows at the rollout level count (see the v42.35 note
+  // above), no [30,70] pad row; pilot data untouched — the coinCount
+  // pins, elite slots and tuned spawn counts all preserved.
   assert.deepEqual(z.platformRows,rows[id])
-  assert.equal(new Set(m.platforms.map(p=>p.y)).size,4);assert.equal(Math.min(...m.platforms.map(p=>p.y)),z.town?-656:-624)
-  assert.equal(m.coins.length,coins[id]);assert.equal(z.coinCount,coins[id])
+  assert.equal(new Set(m.platforms.map(p=>p.y)).size,levels[id]);assert.equal(Math.min(...m.platforms.map(p=>p.y)),tops[id])
+  assert.equal(m.coins.length,0);assert.equal(z.coinCount,coins[id])
   assert.equal(m.spawns.length,MAP_MOB_MAX[id])
   assert.deepEqual(m.spawns.flatMap((s,i)=>s.elite?[s.slot??i]:[]),elites[id])
   if(id!==5)assert.deepEqual(z.eliteSlots,elites[id])
   for(const p of [...m.spawns,...m.chests,...z.nodes,...z.exits])assert.ok(p.y===0||m.platforms.some(t=>t.y===p.y&&p.x>=t.x&&p.x<=t.x+t.w),`${z.name}: unsupported ${JSON.stringify(p)}`)
-  // BFS jump-reachability (361 double-jump apex): every platform is
-  // reachable from the street. (A per-tier overlap rule would
-  // false-positive Central's v38.14 safe gap ledge, which is a
-  // spawn-free step ledge reachable from two tiers down.)
+  // BFS jump-reachability: every platform is reachable from the
+  // street. (A per-tier overlap rule would false-positive Central's
+  // v38.14 safe gap ledge, which is a spawn-free step ledge reachable
+  // from two tiers down.) v42.35: the apex is the strengthened jump's
+  // 431 (was 361, the wave-9 precedent at v42.33) — the rollout maps'
+  // 185/195-spaced tiers are built against it.
   const surfaces=[{x:0,w:z.length,y:0},...m.platforms],reach=new Set([0])
   let grew=true
   while(grew){grew=false
    for(let i=1;i<surfaces.length;i++){if(reach.has(i))continue
     for(const j of reach){const a=surfaces[j],b=surfaces[i]
-     if(a.y-b.y>0&&a.y-b.y<=361&&Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>0){reach.add(i);grew=true;break}}}}
+     if(a.y-b.y>0&&a.y-b.y<=431&&Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>0){reach.add(i);grew=true;break}}}}
   assert.equal(reach.size,surfaces.length,`${z.name}: unreachable platform`)
   // Panorama coverage at the unified Type A height (1500 = highest
   // platform + double-jump apex 361 + camera view, per xxRome's lock):
   // the upper camera samples the real apex instead of the 600px
-  // conservative margin; the two towns (top tier -656) rest up to 32px
-  // into the sky-fallback band at the tallest viewport, the unified
-  // set's usual tolerance (worst measured dy 3); the combat maps
-  // (top tier -624) stay strict.
+  // conservative margin; the two towns (top tiers now -195/-585 after
+  // v42.35, shallower than the old -656) rest up to 32px into the
+  // sky-fallback band at the tallest viewport, the unified set's
+  // usual tolerance (worst measured dy 3); the combat maps (top tier
+  // now -555) stay strict.
   const img={width:z.length,height:z.backgroundHeight}
   for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w]){
    const playerY=Math.min(...m.platforms.map(p=>p.y))-361,floorY=h*.85
@@ -209,20 +220,23 @@ test('v42.13 N1 unify wave 9: Sengkang, Punggol, Buangkok and Punggol Coast resc
  // pin the pilot values below; their coinCount DATA pins (85/54) are
  // unchanged — the pilot ignores them at build time. Punggol (3) and
  // Punggol Coast (9) keep the wave-9 geometry exactly.
- const levels={2:4,3:5,8:3,9:5},tops={2:-740,3:-780,8:-555,9:-780},builtCoins={2:0,3:78,8:0,9:66}
- const rows={2:[[4,22,34,94],[38,94],[48,94],[80,98]],3:[[7,65,73,94],[13,42,48,91],[7,53,62,86],[23,77],[19,47,53,81]],8:[[6,21,26,44],[4,30],[4,26]],9:[[9,90],[5,42,57,94],[18,50,56,82],[26,73],[29,71]]}
+ // v42.35: Punggol (3) and Punggol Coast (9) join the platform-layout
+ // rollout Batch 1 — both take the PINNED Sengkang family rows
+ // verbatim at 4 tiers / 185 spacing, coin pickups removed. Their
+ // level counts, rows, tier tops and built coin counts pin the
+ // rollout values below; their coinCount DATA pins (78/66) are
+ // unchanged — the rollout ignores them at build time.
+ const levels={2:4,3:4,8:3,9:4},tops={2:-740,3:-740,8:-555,9:-740},builtCoins={2:0,3:0,8:0,9:0}
+ const rows={2:[[4,22,34,94],[38,94],[48,94],[80,98]],3:[[4,22,34,94],[38,94],[48,94],[80,98]],8:[[6,21,26,44],[4,30],[4,26]],9:[[4,22,34,94],[38,94],[48,94],[80,98]]}
  for(const id of [2,3,8,9]){const z=stages[id],m=layout(id),typeB=id!==8
   assert.equal(z.unifyWave,9);assert.equal(z.mapSize,typeB?'B':'A');assert.equal(z.length,4000)
   assert.equal(z.backgroundHeight,typeB?1800:1500);assert.equal(z.platformLevels,levels[id]);assert.equal(z.preUnifyLength,pre[id])
-  // Full authored rows at the new level counts: five tiers (top at
-  // -780) for the Type B maps, four (top at -624) for Buangkok, all
-  // at the 156 combat spacing, no [30,70] pad row. Buangkok's fourth
-  // row is authored (the pattern's own fourth row was never live at
-  // the legacy 3 levels) with a widened left bar so the top tier's
-  // v38.14 safe gap ledge lands within jump reach of the tiers below.
-  // Pilot data untouched — coins, elite slots and tuned spawn counts
-  // all preserved; Punggol Coast has no pinned elite slots and keeps
-  // its single-elite rule.
+  // Full authored rows at the pinned level counts: the pilot/rollout
+  // maps (all four, after v42.35) build at the 185 spacing with tops
+  // at -740 (Type B family) / -555 (Buangkok), no [30,70] pad row.
+  // Pilot data untouched — the coinCount pins, elite slots and tuned
+  // spawn counts all preserved; Punggol Coast has no pinned elite
+  // slots and keeps its single-elite rule.
   assert.deepEqual(z.platformRows,rows[id])
   assert.equal(new Set(m.platforms.map(p=>p.y)).size,levels[id]);assert.equal(Math.min(...m.platforms.map(p=>p.y)),tops[id])
   assert.equal(m.coins.length,builtCoins[id]);assert.equal(z.coinCount,coins[id])
@@ -301,45 +315,54 @@ test('v42.13 N1 unify wave 9: Sengkang, Punggol, Buangkok and Punggol Coast resc
 })
 test('v42.14 N3 unify wave 10: Dhoby Ghaut NE, Clarke Quay, Chinatown NE and Outram Park rescale once from their legacy lengths, earlier waves never rescale again',()=>{
  const pre={6:3200,7:3200,11:2400,12:3200},coins={6:40,7:74,11:38,12:38},elites={6:[],7:[63,66],11:[],12:[56,61,68,74]},chests={6:1,7:2,11:1,12:1}
- const townRows=[[6,48,52,94],[8,47,53,92],[10,46,54,90],[12,45,55,88]]
  // v42.19: Type B levels 6 -> 5 — Clarke Quay pins five rows now (top
  // at -780): it loses its top row, and its third row is re-spaced
  // ([7,35,41,63,69,94] -> [10,35,41,63,69,92]) so the middle tier
  // keeps a reachable safe gap ledge.
- const rows={6:townRows,7:[[6,47,53,94],[16,82],[10,35,41,63,69,92],[18,52,59,83],[22,47,53,78]],11:townRows,12:townRows}
+ // v42.35: all four wave-10 maps join the platform-layout rollout
+ // Batch 1 — Clarke Quay gets a seeded layout (4 tiers at 185),
+ // Chinatown and Outram Park seeded town rows (3 tiers at 195),
+ // Dhoby Ghaut (safe town) a single town tier at 195; built coins
+ // are 0 on all four (pickups removed). The level counts, rows,
+ // tier tops and built coin counts below pin the rollout values;
+ // the coinCount DATA pins and the wave-10 migration outcomes
+ // further down are unchanged.
+ const levels={6:1,7:4,11:3,12:3},tops={6:-195,7:-740,11:-585,12:-585}
+ const rows={6:[[6,48,52,94]],7:[[4,40],[3,32],[3,26],[6,25]],11:[[5,41,47,90],[2,41,47,91],[3,47,52,90]],12:[[5,40,43,78],[6,43,50,88],[2,40,45,81]]}
  for(const id of [6,7,11,12]){const z=stages[id],m=layout(id),typeB=id===7
   assert.equal(z.unifyWave,10);assert.equal(z.mapSize,typeB?'B':'A');assert.equal(z.length,4000)
-  assert.equal(z.backgroundHeight,typeB?1800:1500);assert.equal(z.platformLevels,typeB?5:4);assert.equal(z.preUnifyLength,pre[id])
-  // Full authored rows at the new level counts: five tiers (top at
-  // -780, 156 combat spacing) for Clarke Quay — its districts pattern
-  // pinned in full plus a progressively centred continuation row —
-  // and four tiers (top at -656, 164 town spacing) for the three
-  // towns, the town default progression pinned in full; no [30,70]
-  // pad row anywhere. Pilot data untouched — coins, elite slots and
-  // tuned spawn counts all preserved (Dhoby Ghaut NE is a mob-free
-  // town; Chinatown NE keeps its market patrols).
+  assert.equal(z.backgroundHeight,typeB?1800:1500);assert.equal(z.platformLevels,levels[id]);assert.equal(z.preUnifyLength,pre[id])
+  // Authored rows at the rollout level count (see the v42.35 note
+  // above), no [30,70] pad row anywhere. Pilot data untouched — the
+  // coinCount pins, elite slots and tuned spawn counts all preserved
+  // (Dhoby Ghaut NE is a mob-free town; Chinatown NE keeps its
+  // market patrols).
   assert.deepEqual(z.platformRows,rows[id])
-  assert.equal(new Set(m.platforms.map(p=>p.y)).size,typeB?5:4);assert.equal(Math.min(...m.platforms.map(p=>p.y)),typeB?-780:-656)
-  assert.equal(m.coins.length,coins[id]);assert.equal(z.coinCount,coins[id])
+  assert.equal(new Set(m.platforms.map(p=>p.y)).size,levels[id]);assert.equal(Math.min(...m.platforms.map(p=>p.y)),tops[id])
+  assert.equal(m.coins.length,0);assert.equal(z.coinCount,coins[id])
   assert.equal(m.spawns.length,MAP_MOB_MAX[id]);assert.equal(m.chests.length,chests[id])
   assert.deepEqual(m.spawns.flatMap((s,i)=>s.elite?[s.slot??i]:[]),elites[id]);assert.deepEqual(z.eliteSlots,elites[id])
   for(const p of [...m.spawns,...m.chests,...z.nodes,...z.exits])assert.ok(p.y===0||m.platforms.some(t=>t.y===p.y&&p.x>=t.x&&p.x<=t.x+t.w),`${z.name}: unsupported ${JSON.stringify(p)}`)
-  // BFS jump-reachability (361 double-jump apex): every platform is
-  // reachable from the street, v38.14 safe gap ledges included.
+  // BFS jump-reachability: every platform is reachable from the
+  // street, v38.14 safe gap ledges included. v42.35: the apex is the
+  // strengthened jump's 431 (was 361, the wave-9 precedent at
+  // v42.33) — the rollout maps' 185/195-spaced tiers are built
+  // against it.
   const surfaces=[{x:0,w:z.length,y:0},...m.platforms],reach=new Set([0])
   let grew=true
   while(grew){grew=false
    for(let i=1;i<surfaces.length;i++){if(reach.has(i))continue
     for(const j of reach){const a=surfaces[j],b=surfaces[i]
-     if(a.y-b.y>0&&a.y-b.y<=361&&Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>0){reach.add(i);grew=true;break}}}}
+     if(a.y-b.y>0&&a.y-b.y<=431&&Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>0){reach.add(i);grew=true;break}}}}
   assert.equal(reach.size,surfaces.length,`${z.name}: unreachable platform`)
   // Panorama coverage at the unified heights (Type A 1500 / Type B
   // 1800 = highest platform + double-jump apex 361 + camera view, per
   // xxRome's lock): the upper camera samples the real apex instead of
   // the 600px conservative margin. Clarke Quay's frame stays within
   // the strict dy<=0 check (worst measured dy -15); the three towns'
-  // top tiers sit at -656, so their frames rest up to 32px into the
-  // sky-fallback band (worst measured dy 5).
+  // top tiers now sit at -195/-585 after v42.35 (shallower than the
+  // old -656), so their frames rest up to 32px into the sky-fallback
+  // band (worst measured dy 5).
   const img={width:z.length,height:z.backgroundHeight}
   for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w]){
    const playerY=Math.min(...m.platforms.map(p=>p.y))-361,floorY=h*.85

@@ -24,8 +24,12 @@ import {Adventure} from '../dist/js/core/game.js'
 // they join the platform-layout pilot (4/1/4 tiers at 185 spacing, no
 // coins) and are pinned by the v42.33 test file; the Type B definition
 // itself is unchanged.
-const B=[3,7,9,16,17,19,25,26,27,31,33,35,38,39,41,42,47,48,51,54,55,56,59,62,65,68,71,76]
-const COINS={3:78,7:74,9:66,16:88,17:108,19:53,25:52,26:64,27:70,31:89,33:63,35:57,38:52,39:69,41:111,42:88,47:120,48:120,51:120,54:120,55:120,56:120,59:95,62:120,65:120,68:120,71:120,76:120}
+// v42.35: Punggol (3), Clarke Quay (7) and Punggol Coast (9) leave
+// this list — they join the platform-layout rollout Batch 1 (4 tiers
+// at 185 spacing, no coins) and are pinned by the v42.35 test file;
+// the Type B definition itself is unchanged.
+const B=[16,17,19,25,26,27,31,33,35,38,39,41,42,47,48,51,54,55,56,59,62,65,68,71,76]
+const COINS={16:88,17:108,19:53,25:52,26:64,27:70,31:89,33:63,35:57,38:52,39:69,41:111,42:88,47:120,48:120,51:120,54:120,55:120,56:120,59:95,62:120,65:120,68:120,71:120,76:120}
 // Seven Type B maps use the 164 town spacing (the CCL town records:
 // 16, 19, 25, 31, 32, 38, 42); the rest use the 156 combat spacing.
 
@@ -68,7 +72,12 @@ test('v42.19: Type A maps are untouched — 4 levels everywhere',()=>{
   // v42.33: Buangkok (8) and Esplanade (15) leave this list — they
   // join the platform-layout pilot at 3 tiers, pinned by the v42.33
   // test file; the Type A definition itself is unchanged.
-  for(const id of [1,4,5,6,10,11,12,14,18,20,21,23,24,28,29,30,34,36,37,40,45,46,49,50,52,53,57,58,60,63,64,66,67,69,70,72,73,74,75]){
+  // v42.35: Hougang Central (1), Serangoon NE (4), Little India NE
+  // (5), Dhoby Ghaut NE (6), Boon Keng (10), Chinatown NE (11) and
+  // Outram Park (12) leave this list — they join the platform-layout
+  // rollout Batch 1 (3 tiers, safe towns 1 tier), pinned by the
+  // v42.35 test file; the Type A definition itself is unchanged.
+  for(const id of [14,18,20,21,23,24,28,29,30,34,36,37,40,45,46,49,50,52,53,57,58,60,63,64,66,67,69,70,72,73,74,75]){
     const z=stages[id];if(!z)continue
     assert.equal(z.platformLevels,4,z.name)
   }
