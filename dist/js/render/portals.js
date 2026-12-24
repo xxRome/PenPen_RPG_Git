@@ -9,10 +9,25 @@ function text(c,label,y,size,fill='#fff',x=0,w=286){
   c.fillStyle=fill;c.font='900 '+size+'px Nunito, sans-serif';c.textAlign='center'
   c.fillText(label,x,y,w)
 }
-function sign(c,z){
+// v42.32 (xxRome, Portal Design chat): the locked MRT portal models —
+// one image per line, drawn 420 wide at the pack's heights, chosen by
+// the DESTINATION's line (an interchange portal wears the line it
+// leads to; Marina Bay's NS27 code still resolves to CCL via
+// dest.line). entrance() falls back to the code-drawn stairwell when
+// the asset has not loaded, the same pattern as shopfront().
+const PORTAL_ART={NE:['portal-nel',201],CC:['portal-ccl',174],DT:['portal-dtl',161]}
+// The destination board. v42.32 (xxRome): when line2 is given, the old
+// hint pill is folded into the board as a second line above the codes +
+// destination line — one taller teal board (−264..−173) instead of two
+// floating boxes. Line 2 carries the pill's content verbatim (Lv/type,
+// the lock reason in the amber treatment when locked, or the Ride
+// label); line 1 keeps its exact geometry. Without line2 (the NE
+// terminus board) the board keeps its classic single-line shape.
+function sign(c,z,line2,locked){
   const codes=z.codes,cell=codes.length===3?51:58
   const w=codes.length===3?326:294,offset=-w/2+9
-  tile(c,-w/2,-221,w,48,'#133e3d',9,'#f7fbf4')
+  tile(c,-w/2,line2?-264:-221,w,line2?91:48,'#133e3d',9,'#f7fbf4')
+  if(line2)text(c,line2,-237,18,locked?'#fff4c9':'#eafaf4',0,w-40)
   codes.forEach((code,i)=>{
     const x=offset+i*cell
     tile(c,x,-212,cell-3,30,lines[code.slice(0,2)],6)
@@ -35,7 +50,9 @@ export function positionHint(hint,view,gate,player){
     hint.style.top=Math.min(y-149*scale,view.dockBounds.top-12)+'px'
     return
   }
-  const above=y-276*scale
+  // v42.32: re-anchored to the merged board's top edge (−264) + the
+  // same 16px gap the old pill top (−260) had.
+  const above=y-280*scale
   const side=above<165||view.w*scale<740||x<165
   const d=gate.y?(x>view.w*scale/2?-1:1):-gate.step
   const offset=Math.max(126,(player.x-gate.x)*d+87)
@@ -49,35 +66,57 @@ function entrance(c,a,g,{x,y,step,code}){
   const reason=express?'':lock(s,step),open=!reason
   c.save();c.translate(x,y)
   const dest=stages[neighbor(s.stage,step)],bus=isBus(s.stage,step)
+  // v42.32 (xxRome): the old hint pill's string, now the destination
+  // board's second line — the Ride label for an express plan, the lock
+  // reason when locked, else the Lv/type line (bus: its Local bus
+  // line). An elevated exit prefixes its tier as ↑ L# (the old
+  // separate tier sign is folded in; code + destination already sit on
+  // line 1). No string that was shown before is dropped.
+  const hint=(y?'↑ L'+(-y/164)+' · ':'')+(express?'Ride · '+displayName(stages[g.plan]):reason||(bus?'Local bus · Lv. '+dest.level:'Lv. '+dest.level+'   ·   '+(dest.home?'Home':dest.boss?'Combat area':dest.town?(dest.mobs.length?'Market patrols':'Safe station'):'Combat area')))
   if(z.home&&back){
-    // Keep the village street sign and awning intact.
-    tile(c,-130,-213,260,48,'#52247c',9,'#fcf7ff')
+    // Keep the village street sign and awning intact; a lock reason or
+    // Ride label (the only cases the old pill ever showed here) rides
+    // as a second line in the same purple style.
+    const extra=express||reason
+    tile(c,-130,extra?-256:-213,260,extra?91:48,'#52247c',9,'#fcf7ff')
+    if(extra)text(c,hint,-228,18,reason?'#fff4c9':'#ffffff',0,240)
     text(c,'NE15   '+displayName(dest)+'   ·   Lv. '+dest.level,-181,20)
   }else if(bus){
     c.drawImage(a.shelter,-140,-218,280,219)
-    tile(c,-142,-207,284,42,'#0a4745',6,'white')
+    // The bus board keeps its own board but gets the same merge: the
+    // Local bus / lock / Ride line becomes its second line.
+    tile(c,-142,-250,284,85,'#0a4745',6,'white')
+    text(c,hint,-222,18,reason?'#fff4c9':'#eafaf4',0,264)
     text(c,displayName(dest).toUpperCase(),-179,20)
   }else{
-    // Stairwell, illuminated canopy, concrete pillars and brushed steel rails.
-    tile(c,-117,-166,234,164,'#15324c',4,'#133048')
-    tile(c,-101,-154,202,150,'#28516c')
-    for(let i=0;i<8;i++){
-      const w=90+10*i
-      tile(c,-w/2,-95+12*i,w,12,i%2?'#56758c':'#7396ab',0)
-      tile(c,-w/2,-95+12*i,w,3,'#c4e2ea',0)
-    }
-    for(const d of [-1,1]){
-      tile(c,d*108-12,-164,24,161,'#b7cdd3',2,'#21435b')
-      tile(c,d*108-9,-158,7,147,'#f2f7f7')
-      for(const [stroke,width] of [['#435675',9],['#ffe276',4]]){
-        c.beginPath();c.moveTo(d*52,-120);c.lineTo(d*89,-42);c.lineTo(d*89,0)
-        c.strokeStyle=stroke;c.lineWidth=width;c.stroke()
+    // v42.32: the locked per-line portal model for the destination's
+    // line, base on the floor line; the code-drawn stairwell below is
+    // the load-failure fallback.
+    const model=PORTAL_ART[dest.line||(code||(dest.local?'NE14':dest.code)||'').slice(0,2)]
+    const img=model&&a[model[0]]
+    if(img&&img.width)c.drawImage(img,-210,-model[1],420,model[1])
+    else{
+      // Stairwell, illuminated canopy, concrete pillars and brushed steel rails.
+      tile(c,-117,-166,234,164,'#15324c',4,'#133048')
+      tile(c,-101,-154,202,150,'#28516c')
+      for(let i=0;i<8;i++){
+        const w=90+10*i
+        tile(c,-w/2,-95+12*i,w,12,i%2?'#56758c':'#7396ab',0)
+        tile(c,-w/2,-95+12*i,w,3,'#c4e2ea',0)
       }
+      for(const d of [-1,1]){
+        tile(c,d*108-12,-164,24,161,'#b7cdd3',2,'#21435b')
+        tile(c,d*108-9,-158,7,147,'#f2f7f7')
+        for(const [stroke,width] of [['#435675',9],['#ffe276',4]]){
+          c.beginPath();c.moveTo(d*52,-120);c.lineTo(d*89,-42);c.lineTo(d*89,0)
+          c.strokeStyle=stroke;c.lineWidth=width;c.stroke()
+        }
+      }
+      tile(c,-141,-178,282,21,'#548595',8,'#2b4550')
+      tile(c,-122,-167,244,8,'#96cada')
+      tile(c,-108,-156,216,5,'#fff0a8')
     }
-    tile(c,-141,-178,282,21,'#548595',8,'#2b4550')
-    tile(c,-122,-167,244,8,'#96cada')
-    tile(c,-108,-156,216,5,'#fff0a8')
-    sign(c,{...dest,codes:[code||(dest.local?'NE14':dest.code)]})
+    sign(c,{...dest,codes:[code||(dest.local?'NE14':dest.code)]},hint,!open)
   }
   if(open){
     const halo=c.createRadialGradient(0,-70,1,0,-70,89)
@@ -91,12 +130,6 @@ function entrance(c,a,g,{x,y,step,code}){
     c.globalAlpha=1
     sprite(c,back?a.left:a.jump,0,-60+Math.sin(g.time*4)*5,44,back?0:Math.PI/2)
   }else sprite(c,a.lock,0,-63,48)
-  if(express||!z.home||!back||reason){
-    const hint=express?'Ride · '+displayName(stages[g.plan]):reason||(bus?'Local bus · Lv. '+dest.level:'Lv. '+dest.level+'   ·   '+(dest.home?'Home':dest.boss?'Combat area':dest.town?(dest.mobs.length?'Market patrols':'Safe station'):'Combat area'))
-    const y=-260
-    tile(c,-135,y,270,34,open?'#113156':'#49293a',16,open?'#9ef5ff':'#efcf8b')
-    text(c,hint,y+23,18,'#fff4c9',0,250)
-  }
   c.restore()
 }
 // Storefront artwork (2026-12-21): draw the approved image front, fitted
@@ -170,15 +203,17 @@ function domefront(c,img){
 // pack's specified 420x196 world units, base on the street) replaces the
 // code-drawn stairwell for the taxi exit. It carries the same portal
 // furniture as entrance(): a destination board in the station-sign style
-// (line-colour code tile + line-suffixed destination name), the
-// lock-reason / destination hint pill, the open glow and the lock sprite,
-// so the taxi reads as a portal and shows the east gate's state exactly
-// like Bayfront's DT17 stairwell does. Returns through the generic
-// shelter sketch when the artwork has not loaded.
+// (line-colour code tile + line-suffixed destination name, with the
+// lock-reason / destination line merged in as its second line since
+// v42.32), the open glow and the lock sprite, so the taxi reads as a
+// portal and shows the east gate's state exactly like Bayfront's DT17
+// portal does. Returns through the generic shelter sketch when the
+// artwork has not loaded.
 function taxistand(c,a,g,e){
   const {s}=g
   const dest=stages[e.dest]
   const reason=lock(s,e.step),open=!reason
+  const hint=reason||('Lv. '+dest.level+'   ·   '+(dest.town?(dest.mobs.length?'Market patrols':'Safe station'):'Combat area'))
   c.save();c.translate(e.x,e.y)
   if(open){
     const halo=c.createRadialGradient(0,-70,1,0,-70,120)
@@ -194,7 +229,14 @@ function taxistand(c,a,g,e){
     text(c,'TAXI',-40,22,'#fff',0,140)
   }
   // Destination board above the shelter roof, in the sign() colours.
-  tile(c,-150,-240,300,44,'#133e3d',8,'#f7fbf4')
+  // v42.32: the taxi keeps its own artwork (excluded from the per-line
+  // model swap) but its board gets the same merged treatment as
+  // entrance() — one teal board (−282..−196): the lock-reason /
+  // destination line rides as line 2 at the old pill's baseline, the
+  // code chip + destination keep line 1 exactly. The separate navy /
+  // maroon pill is gone.
+  tile(c,-150,-282,300,86,'#133e3d',8,'#f7fbf4')
+  text(c,hint,-259,18,reason?'#fff4c9':'#eafaf4',0,250)
   tile(c,-141,-231,48,26,lines[e.code.slice(0,2)],6)
   text(c,e.code,-210,16,'white',-117,42)
   text(c,displayName(dest),-210,20,'white',28,235)
@@ -207,9 +249,6 @@ function taxistand(c,a,g,e){
     c.globalAlpha=1
     sprite(c,a.jump,56,-58+Math.sin(g.time*4)*5,44,Math.PI/2)
   }else sprite(c,a.lock,0,-63,48)
-  const hint=reason||('Lv. '+dest.level+'   ·   '+(dest.town?(dest.mobs.length?'Market patrols':'Safe station'):'Combat area'))
-  tile(c,-135,-282,270,34,open?'#113156':'#49293a',16,open?'#9ef5ff':'#efcf8b')
-  text(c,hint,-259,18,'#fff4c9',0,250)
   c.restore()
 }
 export function portals(view,g){
@@ -217,13 +256,9 @@ export function portals(view,g){
   for(const e of g.zone.exits){
     if(e.taxi){if(e.x<x-235||e.x>x+w+235)continue;taxistand(c,a,g,e);continue}
     if(e.x<x-175||e.x>x+w+175)continue
+    // v42.32: elevated exits no longer get a separate tier sign here —
+    // entrance() folds the ↑ L# tier into its merged board's line 2.
     entrance(c,a,g,e)
-    if(e.y&&view.floorY-view.y+e.y<220){
-      c.save();c.translate(e.x,-304)
-      tile(c,-131,-16,262,32,'#633619',8,'#ffc653')
-      text(c,'↑  '+e.code+'  ·  '+displayName(stages[neighbor(g.s.stage,e.step)])+'  ·  L'+(-e.y/164),6,18,'#fff3cb',0,246)
-      c.restore()
-    }
   }
   // v42.26 (xxRome): the NE terminus sign stands at the LEFT end of
   // HarbourFront NE (zone.terminusX, set in network.js) instead of the

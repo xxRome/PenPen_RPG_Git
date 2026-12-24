@@ -37,6 +37,10 @@ export function sharedAssets(){
     // v42.31: Bukit Panjang's taxi-stand portal artwork (portals.js
     // taxistand) — a shared asset like the shop fronts, not a map asset.
     ['portal-taxi',artPath.shop('bukit-panjang-taxi-stand')],
+    // v42.32: the locked per-line MRT portal models (portals.js
+    // entrance) — one shared asset per line, chosen by the
+    // destination's line; the code-drawn stairwell stays as fallback.
+    ...[['portal-nel','portal-nel'],['portal-ccl','portal-ccl'],['portal-dtl','portal-dtl']].map(([k,f])=>[k,artPath.shop(f)]),
     // Platform top-surface textures (2026-12-22): generated tiles drawn
     // sheared onto the v38.12 slabs in streets.js, which falls back to
     // the flat top fill when a key is absent. No top-track tile: no map
