@@ -1,3 +1,7 @@
+# PenPen RPG v43.04 — Simei EWL's nurse gets her real SingHealth uniform
+
+Simei EWL's Void Nurse is redrawn: dark brown skin, and the mint scrubs are replaced with the actual SingHealth staff nurse uniform — white tunic and trousers with royal-blue trim at the collar and cuffs (the Staff Nurse rank colour), researched from SingHealth sources first. Her cap, stethoscope with its green disc, cracked clipboard and violet eye are unchanged, and the Wheelchair Drifter and Phantom Cart boss are untouched — an art-only swap of one sprite, verified at in-game size on the Simei panorama and live in-game. Suite 761 / 717 pass / 1 fail (pre-existing Ah Pen X cooldown pin) / 43 skipped, bug sweep 756/0.
+
 # PenPen RPG v43.03 — Expo EWL's DTL transfer totem moves up to Tier 1
 
 Expo EWL's transfer totem to Expo DTL stood at centre ground, hidden behind the hub's shops. It now stands on the first platform tier at the left of the map, clear of the storefronts — a one-portal exception to the 'transfers at centre ground' rule. Arrivals from Expo DTL now land up on the tier at the totem; the Expo DTL side, the shops, the rest house, the Changi portal and the Grab stand are all exactly where they were. Verified live (totem on the tier, rides both ways) and by the full suite. Suite 761 / 717 pass / 1 fail (pre-existing Ah Pen X cooldown pin) / 43 skipped, bug sweep 756/0.
