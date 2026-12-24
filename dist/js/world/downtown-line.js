@@ -52,12 +52,13 @@
 // safeHub:true, no mobs): it keeps its existing first row verbatim
 // as its single tier at the new spacing, and its rest node, shops
 // and exits stay at ground, byte-identical.
-// WEST ROSTER IS PLACEHOLDER: species/boss names marked "Placeholder"
-// await xxRome's roster design pass. Since v40.02 (xxRome, via the maps
-// chat) every west placeholder mob — both species, elites and the boss —
-// shares ONE skin: "placeholder-cube", a grey cube with a black outline
-// (boss at normal boss scale). East species/boss identities carry over
-// from v31 by name, re-keyed to <bg>-east-* skins.
+// v42.39: WEST ROSTER REDESIGNED (xxRome, via the EWL Expansion chat) —
+// the placeholder names and the shared "placeholder-cube" skin are gone.
+// Every west map now follows the pairing rule: species 1 is a human chibi
+// themed to the station, species 2 is an object closely related to that
+// chibi (their tool/cart/belongings), and the boss is its own themed
+// design. Skins are per-map <bg>-west-1/-2/-boss. East species/boss
+// identities carry over from v31 by name, re-keyed to <bg>-east-* skins.
 export const dtlWestAreas=Object.freeze([
   {
     "id": 62,
@@ -75,10 +76,10 @@ export const dtlWestAreas=Object.freeze([
     "hp": 548416,
     "bossHP": 32904960,
     "species": [
-      "Promenade DTL Placeholder Sprite",
-      "Promenade DTL Placeholder Mimic"
+      "Flyer Ticket Usher",
+      "Golden Ticket Trolley"
     ],
-    "boss": "Promenade DTL Placeholder Boss",
+    "boss": "Fountain of Wealth Golem",
     "landmarks": [
       "Suntec City",
       "Fountain of Wealth",
@@ -127,10 +128,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "placeholder-cube",
-      "placeholder-cube"
+      "promenade-dtl-west-1",
+      "promenade-dtl-west-2"
     ],
-    "guardian": "placeholder-cube",
+    "guardian": "promenade-dtl-west-boss",
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 3,
@@ -153,10 +154,10 @@ export const dtlWestAreas=Object.freeze([
     "hp": 580648,
     "bossHP": 34838880,
     "species": [
-      "Bugis Placeholder Sprite",
-      "Bugis Placeholder Mimic"
+      "Bazaar Stall Keeper",
+      "Bazaar Clothes Rack"
     ],
-    "boss": "Bugis Placeholder Boss",
+    "boss": "Bugis Bag Colossus",
     "landmarks": [
       "Bugis Junction",
       "Bugis Street Market",
@@ -185,10 +186,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "placeholder-cube",
-      "placeholder-cube"
+      "bugis-west-1",
+      "bugis-west-2"
     ],
-    "guardian": "placeholder-cube",
+    "guardian": "bugis-west-boss",
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 3,
@@ -211,10 +212,10 @@ export const dtlWestAreas=Object.freeze([
     "hp": 614261,
     "bossHP": 36855660,
     "species": [
-      "Rochor Placeholder Sprite",
-      "Rochor Placeholder Mimic"
+      "Sim Lim Tech Geek",
+      "Geek's PC Tower"
     ],
-    "boss": "Rochor Placeholder Boss",
+    "boss": "Rochor Block Golem",
     "landmarks": [
       "Sim Lim Square",
       "LASALLE College of the Arts",
@@ -257,10 +258,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "placeholder-cube",
-      "placeholder-cube"
+      "rochor-west-1",
+      "rochor-west-2"
     ],
-    "guardian": "placeholder-cube",
+    "guardian": "rochor-west-boss",
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 3,
@@ -284,10 +285,10 @@ export const dtlWestAreas=Object.freeze([
     "hp": 649293,
     "bossHP": 38957580,
     "species": [
-      "Little India DTL Placeholder Sprite",
-      "Little India DTL Placeholder Mimic"
+      "Garland Seller",
+      "Garland Flower Cart"
     ],
-    "boss": "Little India DTL Placeholder Boss",
+    "boss": "Temple Gopuram Golem",
     "landmarks": [
       "Mustafa Centre",
       "Little India Arcade",
@@ -338,10 +339,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "placeholder-cube",
-      "placeholder-cube"
+      "little-india-dtl-west-1",
+      "little-india-dtl-west-2"
     ],
-    "guardian": "placeholder-cube",
+    "guardian": "little-india-dtl-west-boss",
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 3,
@@ -364,10 +365,10 @@ export const dtlWestAreas=Object.freeze([
     "hp": 685783,
     "bossHP": 41146980,
     "species": [
-      "Newton Placeholder Sprite",
-      "Newton Placeholder Mimic"
+      "Newton Hawker Chef",
+      "Hawker Charcoal Grill"
     ],
-    "boss": "Newton Placeholder Boss",
+    "boss": "Chilli Crab Pot Colossus",
     "landmarks": [
       "Newton Food Centre",
       "Newton Circus",
@@ -410,10 +411,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "placeholder-cube",
-      "placeholder-cube"
+      "newton-west-1",
+      "newton-west-2"
     ],
-    "guardian": "placeholder-cube",
+    "guardian": "newton-west-boss",
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 3,
@@ -436,10 +437,10 @@ export const dtlWestAreas=Object.freeze([
     "hp": 723771,
     "bossHP": 43426260,
     "species": [
-      "Stevens Placeholder Sprite",
-      "Stevens Placeholder Mimic"
+      "Country Club Golfer",
+      "Golfer's Bag Cart"
     ],
-    "boss": "Stevens Placeholder Boss",
+    "boss": "Country Club Trophy Golem",
     "landmarks": [
       "Singapore Island Country Club",
       "Raffles Town Club",
@@ -482,10 +483,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "placeholder-cube",
-      "placeholder-cube"
+      "stevens-west-1",
+      "stevens-west-2"
     ],
-    "guardian": "placeholder-cube",
+    "guardian": "stevens-west-boss",
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 3,
@@ -509,10 +510,10 @@ export const dtlWestAreas=Object.freeze([
     "hp": 763295,
     "bossHP": 45797700,
     "species": [
-      "Botanic Gardens DTL Placeholder Sprite",
-      "Botanic Gardens DTL Placeholder Mimic"
+      "Orchid Gardener",
+      "Gardener's Wheelbarrow"
     ],
-    "boss": "Botanic Gardens DTL Placeholder Boss",
+    "boss": "Bandstand Orchid Treant",
     "landmarks": [
       "Jacob Ballas Children's Garden",
       "Singapore Botanic Gardens Bandstand",
@@ -561,10 +562,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "placeholder-cube",
-      "placeholder-cube"
+      "botanic-dtl-west-1",
+      "botanic-dtl-west-2"
     ],
-    "guardian": "placeholder-cube",
+    "guardian": "botanic-dtl-west-boss",
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 3,
@@ -587,10 +588,10 @@ export const dtlWestAreas=Object.freeze([
     "hp": 804397,
     "bossHP": 48263820,
     "species": [
-      "Tan Kah Kee Placeholder Sprite",
-      "Tan Kah Kee Placeholder Mimic"
+      "Hwa Chong Student",
+      "Student's Trolley School Bag"
     ],
-    "boss": "Tan Kah Kee Placeholder Boss",
+    "boss": "Clock Tower Scholar Golem",
     "landmarks": [
       "Hwa Chong Institution",
       "Nanyang Girls' High School",
@@ -633,10 +634,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "placeholder-cube",
-      "placeholder-cube"
+      "tan-kah-kee-west-1",
+      "tan-kah-kee-west-2"
     ],
-    "guardian": "placeholder-cube",
+    "guardian": "tan-kah-kee-west-boss",
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 3,
@@ -659,10 +660,10 @@ export const dtlWestAreas=Object.freeze([
     "hp": 847117,
     "bossHP": 50827020,
     "species": [
-      "Sixth Avenue Placeholder Sprite",
-      "Sixth Avenue Placeholder Mimic"
+      "Saddle Club Rider",
+      "Rider's Saddle Stand"
     ],
-    "boss": "Sixth Avenue Placeholder Boss",
+    "boss": "Grand Horse Statue Golem",
     "landmarks": [
       "Sixth Avenue Centre",
       "Hollandse Club",
@@ -705,10 +706,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "placeholder-cube",
-      "placeholder-cube"
+      "sixth-avenue-west-1",
+      "sixth-avenue-west-2"
     ],
-    "guardian": "placeholder-cube",
+    "guardian": "sixth-avenue-west-boss",
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 3,
@@ -732,10 +733,10 @@ export const dtlWestAreas=Object.freeze([
     "hp": 891496,
     "bossHP": 53489760,
     "species": [
-      "King Albert Park Placeholder Sprite",
-      "King Albert Park Placeholder Mimic"
+      "Heritage Train Conductor",
+      "Conductor's Signal Lantern"
     ],
-    "boss": "King Albert Park Placeholder Boss",
+    "boss": "Station Locomotive Golem",
     "landmarks": [
       "King Albert Park Building",
       "Bukit Timah Railway Station",
@@ -782,10 +783,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "placeholder-cube",
-      "placeholder-cube"
+      "king-albert-park-west-1",
+      "king-albert-park-west-2"
     ],
-    "guardian": "placeholder-cube",
+    "guardian": "king-albert-park-west-boss",
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 3,
@@ -808,10 +809,10 @@ export const dtlWestAreas=Object.freeze([
     "hp": 937577,
     "bossHP": 56254620,
     "species": [
-      "Beauty World Placeholder Sprite",
-      "Beauty World Placeholder Mimic"
+      "Beauty Salon Stylist",
+      "Stylist's Salon Trolley"
     ],
-    "boss": "Beauty World Placeholder Boss",
+    "boss": "Vanity Mirror Colossus",
     "landmarks": [
       "Beauty World Centre",
       "Cheong Chin Nam Road",
@@ -854,10 +855,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "placeholder-cube",
-      "placeholder-cube"
+      "beauty-world-west-1",
+      "beauty-world-west-2"
     ],
-    "guardian": "placeholder-cube",
+    "guardian": "beauty-world-west-boss",
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 3,
@@ -880,10 +881,10 @@ export const dtlWestAreas=Object.freeze([
     "hp": 985401,
     "bossHP": 59124060,
     "species": [
-      "Hume Placeholder Sprite",
-      "Hume Placeholder Mimic"
+      "Heritage Firefighter",
+      "Firefighter's Hose Cart"
     ],
-    "boss": "Hume Placeholder Boss",
+    "boss": "Old Fire Engine Golem",
     "landmarks": [
       "Former Bukit Timah Fire Station",
       "Dairy Farm Nature Park",
@@ -926,10 +927,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "placeholder-cube",
-      "placeholder-cube"
+      "hume-west-1",
+      "hume-west-2"
     ],
-    "guardian": "placeholder-cube",
+    "guardian": "hume-west-boss",
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 3,
@@ -952,10 +953,10 @@ export const dtlWestAreas=Object.freeze([
     "hp": 1035012,
     "bossHP": 62100720,
     "species": [
-      "Hillview Placeholder Sprite",
-      "Hillview Placeholder Mimic"
+      "Rail Mall Cyclist",
+      "Cyclist's Cargo Bicycle"
     ],
-    "boss": "Hillview Placeholder Boss",
+    "boss": "Quarry Rock Golem",
     "landmarks": [
       "The Rail Mall",
       "HillV2",
@@ -998,10 +999,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "placeholder-cube",
-      "placeholder-cube"
+      "hillview-west-1",
+      "hillview-west-2"
     ],
-    "guardian": "placeholder-cube",
+    "guardian": "hillview-west-boss",
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 3,
@@ -1024,10 +1025,10 @@ export const dtlWestAreas=Object.freeze([
     "hp": 1086453,
     "bossHP": 65187180,
     "species": [
-      "Cashew Placeholder Sprite",
-      "Cashew Placeholder Mimic"
+      "Pond Fisherman",
+      "Fisherman's Rowboat"
     ],
-    "boss": "Cashew Placeholder Boss",
+    "boss": "Pang Sua Boardwalk Golem",
     "landmarks": [
       "Zhenghua Park",
       "Pang Sua Pond",
@@ -1070,10 +1071,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "placeholder-cube",
-      "placeholder-cube"
+      "cashew-west-1",
+      "cashew-west-2"
     ],
-    "guardian": "placeholder-cube",
+    "guardian": "cashew-west-boss",
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 3,
@@ -1097,10 +1098,10 @@ export const dtlWestAreas=Object.freeze([
     "hp": 1195000,
     "bossHP": 71700000,
     "species": [
-      "Bukit Panjang Placeholder Sprite",
-      "Bukit Panjang Placeholder Mimic"
+      "LRT Station Attendant",
+      "Attendant's Ticket Gate"
     ],
-    "boss": "Bukit Panjang Placeholder Boss",
+    "boss": "LRT Train Golem",
     "landmarks": [
       "Hillion Mall",
       "Bukit Panjang Plaza",
@@ -1151,10 +1152,10 @@ export const dtlWestAreas=Object.freeze([
       2
     ],
     "skins": [
-      "placeholder-cube",
-      "placeholder-cube"
+      "bukit-panjang-west-1",
+      "bukit-panjang-west-2"
     ],
-    "guardian": "placeholder-cube",
+    "guardian": "bukit-panjang-west-boss",
     "platformSpacing": 185,
     "layoutPilot": true,
     "layoutRollout": 3,

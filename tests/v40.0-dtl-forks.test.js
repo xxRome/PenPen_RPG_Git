@@ -79,24 +79,25 @@ test('fork levels, sizes, populations and blank backgrounds match the layouts do
   assert.equal([...dtlWest,...dtlEast].filter(id=>stages[id].blankBackground).length,0) // v42.04: zero blank fork maps
 })
 
-test('west fork: one shared placeholder-cube skin for species, elites and bosses; HP pinned to the formula (v40.02)',()=>{
-  // xxRome (via the maps chat, 2026-12-23): every west placeholder mob —
-  // both species on all 15 maps AND each map's boss — uses the same single
-  // grey-cube skin. Elites are species variants, so they take the cube too.
+test('west fork: per-map paired skins for species, elites and bosses; HP pinned to the formula (v42.39)',()=>{
+  // v42.39 (xxRome, via the EWL Expansion chat): the v40.02 placeholder
+  // roster is replaced — every west map has its own <bg>-west-1/-2 skins
+  // and a <bg>-west-boss guardian, designed as chibi + related-object
+  // pairs. Elites are species variants, so they take the species skins.
   // The skin swap must not drift HP: west zone mobHealth/bossHealth stay
   // exactly the balance.js formula values (mobHP(level) / mobHP(level) x 60).
   for(const id of dtlWest){
     const z=stages[id]
-    assert.deepEqual(z.mobs,['placeholder-cube','placeholder-cube'],z.name)
-    assert.equal(z.guardian,'placeholder-cube',z.name)
+    assert.deepEqual(z.mobs,[z.bg+'-west-1',z.bg+'-west-2'],z.name)
+    assert.equal(z.guardian,z.bg+'-west-boss',z.name)
     assert.equal(z.mobHealth,mobHP(z.level),z.name)
     assert.equal(z.bossHealth,bossHP(z.level),z.name)
     assert.equal(z.bossHealth,mobHP(z.level)*60,z.name)
-    // Live enemies (incl. any elite) and the spawned boss wear the cube.
+    // Live enemies (incl. any elite) and the spawned boss wear the pair skins.
     const s=saveAt(id,z.level,{bossHP:z.bossHealth});const g=new Adventure(structuredClone(s),()=>{},dice(71))
     assert.ok(g.enemies.length>0,z.name)
-    assert.ok(g.enemies.every(m=>m.skin==='placeholder-cube'),z.name)
-    const boss=g.enemies.find(m=>m.boss);assert.ok(boss,z.name);assert.equal(boss.skin,'placeholder-cube',z.name)
+    assert.ok(g.enemies.every(m=>m.boss?m.skin===z.bg+'-west-boss':z.mobs.includes(m.skin)),z.name)
+    const boss=g.enemies.find(m=>m.boss);assert.ok(boss,z.name);assert.equal(boss.skin,z.bg+'-west-boss',z.name)
   }
   // East fork keeps its carried-over identities — no placeholder cubes.
   for(const id of dtlEast){
@@ -156,7 +157,7 @@ test('west portal gates on Bayfront + Lv120; east portal on west clear + Lv160',
   // Quota met but boss not cleared.
   const s=saveAt(bayfront,160);s.stops[76]={...blankStop(),killCount:stages[76].target,bossCleared:false}
   g=new Adventure(structuredClone(s),()=>{},dice(71))
-  assert.match(lock(g.s,3),/Defeat Bukit Panjang Placeholder Boss/)
+  assert.match(lock(g.s,3),/Defeat LRT Train Golem/) // v42.39: Bukit Panjang's boss under the west roster redo
   // Both west conditions met but under Lv160.
   const s2=saveAt(bayfront,155);s2.stops[76]={...blankStop(),killCount:stages[76].target,bossCleared:true}
   g=new Adventure(structuredClone(s2),()=>{},dice(71))
