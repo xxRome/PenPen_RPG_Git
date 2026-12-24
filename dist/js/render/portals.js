@@ -1,4 +1,4 @@
-import {stages,lines,lock,neighbor,isBus,canRide,stop,firstClear,displayName} from '../world/network.js'
+import {stages,lines,lock,neighbor,isBus,canRide,stop,firstClear,displayName,ewlHub} from '../world/network.js'
 import {sprite} from './battle-art.js'
 
 function tile(c,x,y,w,h,fill,r=4,stroke){
@@ -304,14 +304,17 @@ function transferTotem(c,a,g,e){
   else sprite(c,a.lock,0,-63,48)
   c.restore()
 }
-// The Grab ride (v43.00): Expo EWL's one-way pickup to Pasir Ris — its
-// own green car + pickup-bay artwork (NOT the ComfortDelGro taxi
-// asset). lock() leaves it open once Expo EWL is reached.
+// The Grab ride (v43.00; two-way since v43.06 — Pasir Ris's left end
+// carries the matching return stand to Expo EWL): its own green car
+// + pickup-bay artwork (NOT the ComfortDelGro taxi asset). lock()
+// leaves a Grab stand open once its map is reached.
 function grabStand(c,a,g,e){
   const {s}=g
   const dest=stages[e.dest]
   const reason=lock(s,e.step),open=!reason
-  const hint=reason||'One-way Grab ride · Lv. '+dest.level
+  // v43.06: the return stand's board reads as the ride back to the
+  // hub (a safe map — no level to quote); the outbound keeps its Lv.
+  const hint=reason||(e.dest===ewlHub?'Grab ride back · Safe hub':'Grab ride · Lv. '+dest.level)
   c.save();c.translate(e.x,e.y)
   if(open)portalGlow(c,g,56)
   const img=a['portal-grab']

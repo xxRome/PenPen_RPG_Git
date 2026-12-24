@@ -40,7 +40,10 @@ test('v43.03: the hub DTL totem stands on Tier 1 left, fully supported by the le
 test('v43.03: every other Expo EWL portal/node and the Expo DTL side are unchanged',()=>{
   const z=stages[77]
   assert.deepEqual(z.exits.find(e=>e.step===-1),{x:244,y:0,step:-1,name:'Changi Airport EWL'})
-  assert.deepEqual(z.exits.find(e=>e.grab),{x:3824,y:0,step:3,dest:79,grab:true,name:'Grab to Pasir Ris EWL'})
+  // v43.06 (xxRome): the outbound stand gains spawnX:3595 so Grab
+  // return rides (Pasir Ris -> hub) land at the stand — see the
+  // v43.06 test file. Position/dest/flag/name unchanged from v43.00.
+  assert.deepEqual(z.exits.find(e=>e.grab),{x:3824,y:0,step:3,dest:79,grab:true,spawnX:3595,name:'Grab to Pasir Ris EWL'})
   assert.deepEqual(z.nodes.find(n=>n.service==='rest'),{service:'rest',name:'Expo Rest Area',x:1250,y:0,expoRest:true})
   assert.equal(z.nodes.filter(n=>n.shop).length,4)
   // The Expo DTL side of the pair keeps its v43.00 shape exactly.

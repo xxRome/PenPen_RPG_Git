@@ -1,5 +1,6 @@
 // v43.00 EWL expansion: the whole East West Line as one version —
-// 25 new maps (IDs 77-101), the Expo DTL transfer, Grab one-way,
+// 25 new maps (IDs 77-101), the Expo DTL transfer, Grab (one-way as
+// shipped in v43.00; two-way since v43.06 — see the v43.06 pins),
 // transfer totems, T3 lock, interchange stubs, EWL x2 HP
 // (EWL_HP_MULTIPLIER), the 700 boss-quota cap extended to EW, and
 // Reborn scrapped with legacy rounds preserved.
@@ -84,7 +85,7 @@ test('v43.00: chain wiring — hub, branch, one linear main chain',()=>{
   assert.equal(neighbor(77,-1),78)
   assert.equal(neighbor(78,-1),77)
   assert.equal(neighbor(78,1),-1)
-  assert.equal(neighbor(79,-1),-1) // Pasir Ris: Grab drop-off only, no walk-back exit
+  assert.equal(neighbor(79,-1),-1) // Pasir Ris: no left walk exit — the way back is the Grab return stand (v43.06, step 3)
   assert.equal(stages[79].exits.some(e=>e.step===-1),false)
   ewlMain.forEach((id,i)=>{
     assert.equal(neighbor(id,-1),i?ewlMain[i-1]:-1,stages[id].name)
@@ -173,4 +174,5 @@ test('v43.00: Expo EWL hub — safe, rest node is its own, shops centred',()=>{
   assert.equal(z.nodes.filter(n=>n.shop).length,4)
   const grab=z.exits.find(e=>e.grab)
   assert.equal(grab.x,3824);assert.equal(grab.dest,79)
+  assert.equal(grab.spawnX,3595) // v43.06: return-ride arrivals land at this stand
 })

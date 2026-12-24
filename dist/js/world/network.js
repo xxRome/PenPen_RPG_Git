@@ -564,8 +564,9 @@ for(const chain of [circle,dtlWest,dtlEast]){
 // DTL transfer totem stands on Tier 1 at the left (v43.03, xxRome —
 // moved up from centre ground, where it rendered behind the hub's
 // shops; a deliberate exception to the centre-ground transfer rule,
-// this portal only) and the one-way Grab ride leaves from the right
-// end. The hub's rest node is its own (area()'s
+// this portal only) and the Grab ride leaves from the right end
+// (two-way since v43.06 — Pasir Ris's left end carries the return
+// stand). The hub's rest node is its own (area()'s
 // safeHub node carries the Tampines name/position; renamed and moved
 // next to the centred storefront cluster here, Bayfront-style).
 {
@@ -590,7 +591,12 @@ for(const chain of [circle,dtlWest,dtlEast]){
     // totem, not at the old ground spot behind the shops. The Expo
     // DTL side (id 61) does not move — portal pairs aren't mirrored.
     {x:380,y:-195,step:2,dest:61,transfer:true,spawnX:380,name:'Expo DTL'},
-    {x:3824,y:0,step:3,dest:ewlMain[0],grab:true,name:'Grab to Pasir Ris EWL'},
+    // v43.06: spawnX 3595 — return-ride arrivals (Pasir Ris -> here)
+    // land just left of this stand, the Expo DTL transfer pair's
+    // landing pattern at this same map end (exit x 3824, spawnX
+    // 3595). The outbound ride reads Pasir Ris's exits for its own
+    // arrival, so its drop-off (left end, x 405) is untouched.
+    {x:3824,y:0,step:3,dest:ewlMain[0],grab:true,spawnX:3595,name:'Grab to Pasir Ris EWL'},
   ]
 }
 // Changi Airport EWL: back to Expo EWL at the left end; the T3 facade
@@ -605,7 +611,8 @@ for(const chain of [circle,dtlWest,dtlEast]){
   ]
 }
 // The main chain: one linear neighbour chain, Pasir Ris -> Jurong
-// East. Pasir Ris has NO left exit — the Grab ride is arrival-only.
+// East. Pasir Ris has NO left exit — its only way back west is the
+// Grab return stand added below (v43.06).
 for(const [pos,id] of ewlMain.entries()){
   const z=stages[id]
   z.left=pos?ewlMain[pos-1]:null
@@ -635,6 +642,17 @@ stages[25].exits.push({x:2000,y:0,step:2,dest:ewlMain[19],transfer:true,name:'Bu
 // family — the destination-visited rule passes because every EWL
 // player entered the line through Expo EWL.
 stages[ewlMain[3]].exits.push({x:2000,y:0,step:2,dest:ewlHub,transfer:true,name:'Expo EWL'})
+// Grab return stand (v43.06, xxRome): Pasir Ris's left end — where
+// the outbound ride drops the player off — becomes the pickup for
+// the ride back to Expo EWL, so the Grab connection is two-way
+// (supersedes the v43.00 one-way note). Same step 3 + grab flag as
+// the hub's outbound stand, drawn by the same grabStand(); lock()
+// opens it via the grab rule. No progression bypass either way: the
+// outbound ride still requires reaching Expo EWL, and Pasir Ris is
+// only reachable via that ride or the full chain, while the return
+// only goes back to the hub every EWL player entered through.
+// Arrivals land at the hub's Grab stand (spawnX on the hub exit).
+stages[ewlMain[0]].exits.push({x:244,y:0,step:3,dest:ewlHub,grab:true,name:'Grab to Expo EWL'})
 // Interchange stubs (v43.00): City Hall and Raffles Place carry their
 // NSL transfer stubs at centre ground; Jurong East stacks its stubs
 // at the right end (Tuas at street level, NSL on the first tier

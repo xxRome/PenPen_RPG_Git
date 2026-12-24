@@ -1,3 +1,7 @@
+# PenPen RPG v43.06 — Pasir Ris gets its Grab ride back to Expo EWL
+
+The Expo EWL ↔ Pasir Ris Grab is now two-way (superseding v43.00's one-way ride). Pasir Ris's left end — where the outbound ride drops you off — carries a matching Grab return stand back to Expo EWL, and return rides land at the hub's Grab stand. The outbound ride, its drop-off and every lock are unchanged: the return can't bypass anything, since Pasir Ris is only reachable through the hub in the first place. The in-game guide and the field guide no longer call the ride one-way. Suite 766 / 722 pass / 1 fail (pre-existing Ah Pen X cooldown pin) / 43 skipped, bug sweep 756/0.
+
 # PenPen RPG v43.05 — Simei's nurse goes teal (no cap), and Expo DTL gets a rogue Uptron degree
 
 Two mob corrections: Simei EWL's Void Nurse is redrawn with the greenish-blue SingHealth uniform and NO nurse cap (dark brown ponytail out), correcting v43.04's white uniform; and at Expo DTL the exhibition staff gains dark brown skin while the exhibition booth is replaced by a rogue framed 'Uptron' Master's degree certificate — the school name readable on the sprite itself — renamed 'Uptron Master's Certificate'. The Expo boss and all gameplay data are unchanged. Suite 763 / 719 pass / 1 fail (pre-existing Ah Pen X cooldown pin) / 43 skipped, bug sweep 756/0.
