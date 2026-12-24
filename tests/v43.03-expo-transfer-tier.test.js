@@ -27,7 +27,9 @@ function ride(stage,x,y){
 
 test('v43.03: the hub DTL totem stands on Tier 1 left, fully supported by the left segment',()=>{
   const t=stages[77].exits.find(e=>e.transfer)
-  assert.deepEqual(t,{x:380,y:-195,step:2,dest:61,transfer:true,spawnX:380,name:'Expo DTL'})
+  // v43.08 (xxRome): centre nudged 380 -> 360 (the segment's left
+  // edge) for the portal-overlap fix; spawnX follows.
+  assert.deepEqual(t,{x:360,y:-195,step:2,dest:61,transfer:true,spawnX:360,name:'Expo DTL'})
   // Tier 1's left segment (rows [6,38] of 4000 at spacing 195) must
   // fully contain the structure (±120) and the trigger (±95) — the
   // Bayfront anchoring care (v42.16).
@@ -39,7 +41,10 @@ test('v43.03: the hub DTL totem stands on Tier 1 left, fully supported by the le
 
 test('v43.03: every other Expo EWL portal/node and the Expo DTL side are unchanged',()=>{
   const z=stages[77]
-  assert.deepEqual(z.exits.find(e=>e.step===-1),{x:244,y:0,step:-1,name:'Changi Airport EWL'})
+  // v43.08 (xxRome): the Changi exit gains boardDy:76 — its board
+  // drops below the Tier 1 totem's art (portal-overlap fix). The
+  // portal's position/trigger/destination are unchanged.
+  assert.deepEqual(z.exits.find(e=>e.step===-1),{x:244,y:0,step:-1,boardDy:76,name:'Changi Airport EWL'})
   // v43.06 (xxRome): the outbound stand gains spawnX:3595 so Grab
   // return rides (Pasir Ris -> hub) land at the stand — see the
   // v43.06 test file. Position/dest/flag/name unchanged from v43.00.
@@ -59,7 +64,7 @@ test('v43.03: every other Expo EWL portal/node and the Expo DTL side are unchang
 })
 
 test('v43.03: rides both ways — Tier 1 to Expo DTL, and the return lands on Tier 1',()=>{
-  const out=ride(77,380,-195)
+  const out=ride(77,360,-195)
   assert.equal(out.portal?.name,'Expo DTL')
   assert.equal(lock(out.s,2),'') // the pair stays the open EWL entry
   assert.ok(out.interact())
@@ -67,7 +72,8 @@ test('v43.03: rides both ways — Tier 1 to Expo DTL, and the return lands on Ti
   const back=ride(61,3824,0)
   assert.equal(back.portal?.name,'Expo EWL')
   assert.ok(back.interact())
-  assert.equal(back.s.stage,77);assert.equal(back.s.x,380);assert.equal(back.s.y,-195)
+  // v43.08: the return landing follows the totem's nudge (spawnX 360).
+  assert.equal(back.s.stage,77);assert.equal(back.s.x,360);assert.equal(back.s.y,-195)
   // The arrival spot is real floor: the tier-1 left segment is under it.
   const seg=layout(77).platforms.find(p=>p.y===-195)
   assert.ok(seg.x<=back.s.x&&back.s.x<=seg.x+seg.w)

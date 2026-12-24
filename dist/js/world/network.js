@@ -539,7 +539,14 @@ for(const chain of [circle,dtlWest,dtlEast]){
   // segment, as close to the street portal below as the segment
   // allows. Destinations, codes, steps and lock behaviour are
   // unchanged — only positions move.
-  z.exits.push({x:3620,y:-185,step:2,dest:dtlWest[0],code:'DT15',name:'Promenade DTL'})
+  // v43.08 (xxRome, portal-overlap fix): the centre slides left to
+  // 3450 — at 3620 the portal's station art (420 wide) hung over the
+  // Downtown street portal's destination board below (board left
+  // edge x 3677); at 3450 the art's right edge (3660) clears it.
+  // Structure [3330,3570] and trigger [3355,3545] stay fully on the
+  // segment; arrivals land at the exit's x (no spawnX), so the
+  // landing follows the portal.
+  z.exits.push({x:3450,y:-185,step:2,dest:dtlWest[0],code:'DT15',name:'Promenade DTL'})
   z.exits.push({x:3824,y:0,step:3,dest:dtlEast[0],code:'DT17',name:'Downtown'})
 }
 // Bukit Panjang taxi stand (v42.31, xxRome): a one-way taxi portal at the
@@ -582,7 +589,13 @@ for(const chain of [circle,dtlWest,dtlEast]){
   if(rest){rest.name='Expo Rest Area';rest.x=1250;rest.expoRest=true}
   z.restArea=true;z.restName='Expo Rest Area'
   z.exits=[
-    {x:244,y:0,step:-1,name:stages[ewlChangi].name},
+    // v43.08 (xxRome): this exit's destination board drops 76px
+    // (boardDy, honoured by entrance()/positionHint() in portals.js)
+    // so it clears the Tier 1 DTL totem's station art above it — the
+    // two portals' boards/structures no longer overlap. The portal
+    // itself (position, trigger, destination) does not move; the
+    // board now sits over the top of its own station art.
+    {x:244,y:0,step:-1,boardDy:76,name:stages[ewlChangi].name},
     // v43.03: the DTL totem anchors on Tier 1's left segment (built
     // span x 240-1520 at spacing 195) near its left end — centre 380
     // keeps the structure (±120) and the trigger (±95) fully on the
@@ -590,7 +603,10 @@ for(const chain of [circle,dtlWest,dtlEast]){
     // with y:-195 so arrivals from Expo DTL land on the tier at the
     // totem, not at the old ground spot behind the shops. The Expo
     // DTL side (id 61) does not move — portal pairs aren't mirrored.
-    {x:380,y:-195,step:2,dest:61,transfer:true,spawnX:380,name:'Expo DTL'},
+    // v43.08 (xxRome): centre nudged to the segment's left edge (360 —
+    // the structure window [240,480] sits exactly on the segment
+    // start) as part of the portal-overlap fix; spawnX follows.
+    {x:360,y:-195,step:2,dest:61,transfer:true,spawnX:360,name:'Expo DTL'},
     // v43.06: spawnX 3595 — return-ride arrivals (Pasir Ris -> here)
     // land just left of this stand, the Expo DTL transfer pair's
     // landing pattern at this same map end (exit x 3824, spawnX
@@ -663,7 +679,12 @@ stages[ewlMain[13]].exits.push({x:2000,y:0,step:3,stub:true,stubLabel:'North Sou
 {
   const z=stages[ewlMain.at(-1)]
   z.exits.push({x:3824,y:0,step:2,stub:true,stubLabel:'Tuas extension · future expansion',name:'Tuas extension'})
-  z.exits.push({x:3620,y:-185,step:3,stub:true,stubLabel:'North South Line · future expansion',name:'Jurong East NSL'})
+  // v43.08 (xxRome, portal-overlap fix): the NSL stub slides left to
+  // 3560 — at 3620 its shutter panel's right edge (3701) covered the
+  // Tuas board's top-left corner (board left edge 3674); at 3560 the
+  // panel ends at 3641, clear of the board. Still on the extended
+  // Tier 1 segment [2240,3760]; lock behaviour unchanged.
+  z.exits.push({x:3560,y:-185,step:3,stub:true,stubLabel:'North South Line · future expansion',name:'Jurong East NSL'})
 }
 // Derive the live combat economy without changing geometry or stable station records.
 for(const id of [...route,...campaign]){

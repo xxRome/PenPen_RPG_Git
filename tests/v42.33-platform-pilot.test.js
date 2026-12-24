@@ -90,7 +90,9 @@ test('v42.33: Bayfront stays a mob-free hub — one tier, Promenade portal re-an
   assert.equal(z.hub,true);assert.equal(m.spawns.length,0)
   assert.deepEqual([...new Set(m.platforms.map(p=>p.y))],[-185])
   const prom=z.exits.find(e=>e.code==='DT15'),down=z.exits.find(e=>e.code==='DT17')
-  assert.deepEqual([prom.x,prom.y,prom.step],[3620,-185,2])
+  // v43.08 (xxRome): Promenade portal nudged 3620 -> 3450 so its
+  // station art clears the Downtown board below (portal-overlap fix).
+  assert.deepEqual([prom.x,prom.y,prom.step],[3450,-185,2])
   assert.deepEqual([down.x,down.y,down.step],[3824,0,3])
   // The tier 1 segment under the Promenade portal fully supports its
   // structure (centre +/-120) and trigger box (+/-95).

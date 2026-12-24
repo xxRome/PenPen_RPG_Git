@@ -95,7 +95,9 @@ test('v43.00: chain wiring — hub, branch, one linear main chain',()=>{
   const je=stages[101]
   assert.ok(je.platformRows[0].includes(96))
   const nsl=je.exits.find(e=>e.stub&&e.y<0)
-  assert.equal(nsl.x,3620);assert.equal(nsl.y,-185)
+  // v43.08 (xxRome): NSL stub nudged 3620 -> 3560 so its shutter
+  // panel clears the Tuas board below (portal-overlap fix).
+  assert.equal(nsl.x,3560);assert.equal(nsl.y,-185)
 })
 
 test('v43.00: Expo DTL gains the EWL transfer at the right end; left portal unchanged',()=>{
@@ -107,7 +109,8 @@ test('v43.00: Expo DTL gains the EWL transfer at the right end; left portal unch
   const hubT=stages[77].exits.find(e=>e.transfer)
   // v43.03 (xxRome): the hub-side totem moved to Tier 1's left segment
   // (was centre ground x:2000,y:0 in v43.00) — see v43.03 test file.
-  assert.equal(hubT.x,380);assert.equal(hubT.y,-195);assert.equal(hubT.dest,61);assert.equal(hubT.spawnX,380)
+  // v43.08 (xxRome): nudged 380 -> 360 for the portal-overlap fix.
+  assert.equal(hubT.x,360);assert.equal(hubT.y,-195);assert.equal(hubT.dest,61);assert.equal(hubT.spawnX,360)
 })
 
 test('v43.00: lock rules — Expo pair open, Grab open, transfers need the far side reached',()=>{

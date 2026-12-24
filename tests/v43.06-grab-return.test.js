@@ -39,8 +39,10 @@ test('v43.06: Pasir Ris carries the Grab return stand at its left end; nothing e
   // the rest node are unchanged.
   const hub=stages[77]
   assert.deepEqual(hub.exits.find(e=>e.grab),{x:3824,y:0,step:3,dest:79,grab:true,spawnX:3595,name:'Grab to Pasir Ris EWL'})
-  assert.deepEqual(hub.exits.find(e=>e.transfer),{x:380,y:-195,step:2,dest:61,transfer:true,spawnX:380,name:'Expo DTL'})
-  assert.deepEqual(hub.exits.find(e=>e.step===-1),{x:244,y:0,step:-1,name:'Changi Airport EWL'})
+  // v43.08 (xxRome): totem nudged 380 -> 360 and the Changi exit
+  // gains boardDy:76 (portal-overlap fix) — see the v43.08 test file.
+  assert.deepEqual(hub.exits.find(e=>e.transfer),{x:360,y:-195,step:2,dest:61,transfer:true,spawnX:360,name:'Expo DTL'})
+  assert.deepEqual(hub.exits.find(e=>e.step===-1),{x:244,y:0,step:-1,boardDy:76,name:'Changi Airport EWL'})
   assert.equal(hub.nodes.filter(n=>n.shop).length,4)
   assert.equal(hub.nodes.find(n=>n.service==='rest').name,'Expo Rest Area')
 })

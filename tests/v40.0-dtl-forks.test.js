@@ -130,7 +130,9 @@ test('Bayfront is a mob-free full-service hub with two lockable DTL portals',()=
   // the portal's structure and +/-95 trigger box fully on the segment;
   // the tier is one 185px step above the street (jump apex 431).
   const west=z.exits.find(e=>e.code==='DT15'),east=z.exits.find(e=>e.code==='DT17')
-  assert.deepEqual([west.x,west.y,west.step],[3620,-185,2]);assert.deepEqual([east.x,east.y,east.step],[3824,0,3])
+  // v43.08 (xxRome): Promenade portal nudged 3620 -> 3450 so its
+  // station art clears the Downtown board below (portal-overlap fix).
+  assert.deepEqual([west.x,west.y,west.step],[3450,-185,2]);assert.deepEqual([east.x,east.y,east.step],[3824,0,3])
   const seg=layout(bayfront).platforms.find(p=>p.y===west.y&&west.x>=p.x&&west.x<=p.x+p.w)
   assert.ok(seg&&west.x-95>=seg.x&&west.x+95<=seg.x+seg.w,'DT15 portal must sit fully on its platform segment')
   // Rest works at the hub.

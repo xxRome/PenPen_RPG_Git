@@ -52,7 +52,9 @@ export function positionHint(hint,view,gate,player){
   }
   // v42.32: re-anchored to the merged board's top edge (−264) + the
   // same 16px gap the old pill top (−260) had.
-  const above=y-280*scale
+  // v43.08: an exit with boardDy draws its board lower by that much
+  // (Expo EWL's Changi board), so the hint anchor follows it down.
+  const above=y-(280-(gate.boardDy||0))*scale
   const side=above<165||view.w*scale<740||x<165
   const d=gate.y?(x>view.w*scale/2?-1:1):-gate.step
   const offset=Math.max(126,(player.x-gate.x)*d+87)
@@ -60,7 +62,7 @@ export function positionHint(hint,view,gate,player){
   hint.style.setProperty('--gate-x',(side?x+d*(offset*scale+9):x)+'px')
   hint.style.top=(side?y-74*scale:above)+'px'
 }
-function entrance(c,a,g,{x,y,step,code}){
+function entrance(c,a,g,{x,y,step,code,boardDy}){
   const {s,zone:z}=g,back=step<0
   const express=g.plan!=null&&canRide(s,g.plan)
   const reason=express?'':lock(s,step),open=!reason
@@ -120,7 +122,12 @@ function entrance(c,a,g,{x,y,step,code}){
       tile(c,-122,-167,244,8,'#96cada')
       tile(c,-108,-156,216,5,'#fff0a8')
     }
-    sign(c,{...dest,codes:[code||(dest.local?'NE14':dest.code)]},hint,!open)
+    // v43.08 (xxRome): boardDy pins this portal's board lower than
+    // the standard float (Expo EWL's Changi board drops 76px so the
+    // Tier 1 totem's art above it no longer covers it). Art, glow and
+    // trigger are unaffected — only the board translates.
+    if(boardDy){c.save();c.translate(0,boardDy);sign(c,{...dest,codes:[code||(dest.local?'NE14':dest.code)]},hint,!open);c.restore()}
+    else sign(c,{...dest,codes:[code||(dest.local?'NE14':dest.code)]},hint,!open)
   }
   if(open){
     const halo=c.createRadialGradient(0,-70,1,0,-70,89)
