@@ -104,7 +104,9 @@ test('v43.00: Expo DTL gains the EWL transfer at the right end; left portal unch
   const t=z.exits.find(e=>e.transfer)
   assert.equal(t.x,3824);assert.equal(t.y,0);assert.equal(t.dest,77)
   const hubT=stages[77].exits.find(e=>e.transfer)
-  assert.equal(hubT.x,2000);assert.equal(hubT.dest,61);assert.equal(hubT.spawnX,2000)
+  // v43.03 (xxRome): the hub-side totem moved to Tier 1's left segment
+  // (was centre ground x:2000,y:0 in v43.00) — see v43.03 test file.
+  assert.equal(hubT.x,380);assert.equal(hubT.y,-195);assert.equal(hubT.dest,61);assert.equal(hubT.spawnX,380)
 })
 
 test('v43.00: lock rules — Expo pair open, Grab open, transfers need the far side reached',()=>{

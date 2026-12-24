@@ -561,8 +561,11 @@ for(const chain of [circle,dtlWest,dtlEast]){
 }
 // ── EWL wiring (v43.00) ──────────────────────────────────────────────
 // Expo EWL hub: the Changi Airport branch hangs off its left end, the
-// DTL transfer totem stands at centre ground and the one-way Grab ride
-// leaves from the right end. The hub's rest node is its own (area()'s
+// DTL transfer totem stands on Tier 1 at the left (v43.03, xxRome —
+// moved up from centre ground, where it rendered behind the hub's
+// shops; a deliberate exception to the centre-ground transfer rule,
+// this portal only) and the one-way Grab ride leaves from the right
+// end. The hub's rest node is its own (area()'s
 // safeHub node carries the Tampines name/position; renamed and moved
 // next to the centred storefront cluster here, Bayfront-style).
 {
@@ -579,7 +582,14 @@ for(const chain of [circle,dtlWest,dtlEast]){
   z.restArea=true;z.restName='Expo Rest Area'
   z.exits=[
     {x:244,y:0,step:-1,name:stages[ewlChangi].name},
-    {x:2000,y:0,step:2,dest:61,transfer:true,spawnX:2000,name:'Expo DTL'},
+    // v43.03: the DTL totem anchors on Tier 1's left segment (built
+    // span x 240-1520 at spacing 195) near its left end — centre 380
+    // keeps the structure (±120) and the trigger (±95) fully on the
+    // segment, the Bayfront anchoring care (v42.16). spawnX 380 pairs
+    // with y:-195 so arrivals from Expo DTL land on the tier at the
+    // totem, not at the old ground spot behind the shops. The Expo
+    // DTL side (id 61) does not move — portal pairs aren't mirrored.
+    {x:380,y:-195,step:2,dest:61,transfer:true,spawnX:380,name:'Expo DTL'},
     {x:3824,y:0,step:3,dest:ewlMain[0],grab:true,name:'Grab to Pasir Ris EWL'},
   ]
 }
@@ -606,7 +616,8 @@ for(const [pos,id] of ewlMain.entries()){
   if(z.right!=null)z.exits.push({x:z.length-176,y:0,step:1,name:stages[z.right].name})
 }
 // Line-transfer totems (v43.00): step 2 at centre ground on BOTH sides
-// of each interchange. lock() gates them: the Expo pair is open
+// of each interchange (v43.03 exception: the Expo pair's hub side
+// stands on Tier 1 — see the hub block above). lock() gates them: the Expo pair is open
 // whenever either side is reached (each side is gated by its own
 // line's chain); every other transfer requires the destination to
 // have been reached on its own line first, so a transfer can never
