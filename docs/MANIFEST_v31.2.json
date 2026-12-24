@@ -1574,8 +1574,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/bedok-reservoir-panorama.webp",
-      "bytes": 16102,
-      "sha256": "84c48a207961f6aa828dabb8cefd5f48382e26d1efdbe62c892b22382c8a981b"
+      "bytes": 970934,
+      "sha256": "38865e8222e8ca4b601e0e42bc55a7a544ba156224c6fe0c2ada891f2a297168"
     },
     {
       "path": "dist/assets/maps/panoramas/bencoolen-panorama.webp",
@@ -1669,8 +1669,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/fort-canning-panorama.webp",
-      "bytes": 21450,
-      "sha256": "e15131bacb1c22c14bec9486cfc2156c5edd249d69abc97d4a1b7989bf064f35"
+      "bytes": 984438,
+      "sha256": "6f24b706e871bf6b48171794699cc81086c1d57b18fd3303e0eb43c9163b54de"
     },
     {
       "path": "dist/assets/maps/panoramas/geylang-bahru-panorama.webp",
@@ -1739,8 +1739,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/macpherson-dtl-panorama.webp",
-      "bytes": 21450,
-      "sha256": "e15131bacb1c22c14bec9486cfc2156c5edd249d69abc97d4a1b7989bf064f35"
+      "bytes": 1082100,
+      "sha256": "09360d05ed38b289d4074537bcf20d2fa6673b8955cb155eb8a90e05e50e9c85"
     },
     {
       "path": "dist/assets/maps/panoramas/macpherson-panorama.webp",
@@ -1874,8 +1874,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/bedok-reservoir.webp",
-      "bytes": 244,
-      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+      "bytes": 30386,
+      "sha256": "1ed8ad33b63b1d4ab594e42b6f5af57b6f2eba95b352fab08d36fe800113ea84"
     },
     {
       "path": "dist/assets/maps/thumbnails/bencoolen.webp",
@@ -1969,8 +1969,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/fort-canning.webp",
-      "bytes": 244,
-      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+      "bytes": 31150,
+      "sha256": "46ab8b86df8ad85ba7e95edf1ff81abfa2977c715570d79ae4d0a762a439712b"
     },
     {
       "path": "dist/assets/maps/thumbnails/geylang-bahru.webp",
@@ -2034,8 +2034,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/macpherson-dtl.webp",
-      "bytes": 244,
-      "sha256": "8bf17eff2e4f8862267b297441fd19047523bc36fdd8bb063da4ed7b74cc6334"
+      "bytes": 34216,
+      "sha256": "3078c9a8dfc9847c0f192de6105bebfdb941a82466683990a8da28f0bf791675"
     },
     {
       "path": "dist/assets/maps/thumbnails/macpherson.webp",
