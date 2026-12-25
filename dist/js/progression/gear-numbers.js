@@ -1,3 +1,4 @@
+import {countryBags} from './dungeon-numbers.js'
 // GEAR NUMBERS — the ONE place equipment/upgrading numbers live
 // (xxRome's rule: one file per system; v41.00). Quality budgets, the
 // weapon base formula, scroll strengths and point caps, star tiers and
@@ -56,7 +57,7 @@ export const BAGS=[
   {level:330,name:'Travel Backpack',attack:10,hp:600,moveSpeed:10,jump:6,dropRate:10,tunaGain:10,price:600000,icon:'bag-backpack'},
   {level:360,name:'PenPen Luggage',attack:15,hp:1000,moveSpeed:14,jump:8,dropRate:15,tunaGain:15,price:1200000,icon:'bag-luggage'}
 ]
-export const bagByLevel=level=>BAGS.find(b=>b.level===level)
+export const bagByLevel=level=>BAGS.find(b=>b.level===level)??countryBags.find(b=>b.level===level)
 // Bag Potential line values per tier [Rare, Epic, Unique, Legendary],
 // from the pack §5 ladders. Where the pack lists fewer steps than the
 // four tiers, the top value repeats at the top tier(s) rather than

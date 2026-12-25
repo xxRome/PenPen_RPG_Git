@@ -38,9 +38,9 @@ const AIRPORTS=[
    shops:[['dfs',2840],['icn-kfood',4150],['icn-craft',5375],['icn-bingsu',6200],['icn-souvenir',7070]]}
 ]
 
-test('v45.00: three Type D airports at stages 130-132, safe hubs off the campaign',()=>{
-  assert.equal(activeMapIds.length,128)
-  assert.equal(activeMapIds.at(-1),132)
+test('v45.00: three Type D airports at country block roots, safe hubs off the campaign',()=>{
+  assert.equal(activeMapIds.length,271) // v46.00: 128 + 11 hubs + 132 rooms
+  assert.equal(activeMapIds.at(-1),3045)
   for(const a of AIRPORTS){
     const z=stages[a.id]
     assert.ok(z,a.code)
@@ -166,16 +166,16 @@ test('v45.00: return gate portal — free ride home through lock()/flyTo (v45.03
   }
 })
 
-test('v45.00: city portals — present at the doors, LOCKED, refuse travel',()=>{
+test('v45.00: city portals — present at the doors, open to the matching hub',()=>{
   for(const a of AIRPORTS){
     const exit=stages[a.id].exits.find(e=>e.city)
     assert.deepEqual([exit.x,exit.y,exit.name],[250,0,a.city])
-    assert.equal(lock(saveAt(a.id,250),2),a.city+' — city coming in a later phase')
+    assert.equal(lock(saveAt(a.id,250),2),'')
     const g=new Adventure(saveAt(a.id,250,{x:250}),()=>{},dice(31))
     at(g,250,0)
     assert.equal(g.portal?.city,true)
-    assert.equal(g.interact(),false)
-    assert.equal(g.s.stage,a.id) // still in the airport
+    assert.equal(g.interact(),true)
+    assert.equal(g.s.stage,a.id+1)
   }
 })
 

@@ -1,3 +1,4 @@
+import {SHOP_CAP} from './dungeon-numbers.js'
 import {compact} from '../core/numbers.js'
 // v41.00: every equipment number lives in gear-numbers.js (one file per
 // system); the names below are re-exports so existing importers keep
@@ -221,7 +222,7 @@ function roll(o,rng){
   return lines
 }
 export function shop(s){
-  const l=bracket(s.level)
+  const l=Math.min(SHOP_CAP,bracket(s.level))
   // v43.11: bags never appear in the town gear shops — they are sold
   // only at Travel PenPen in Changi Airport T3 (bagShop below).
   return [...new Set([l,1])].flatMap(level=>slots.map((_,slot)=>template(slot,null,level))).filter(t=>t.slot!==BAG_SLOT)

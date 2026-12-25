@@ -1,3 +1,5 @@
+import {warning} from './expedition.js'
+import {ground as laneFloor} from '../world/plane.js'
 import {acousticArt} from '../combat/scoopen-adapter.js'
 import {DAMAGE_RISE_SPEED,damageOpacity} from '../combat/damage-text.js'
 import {drawSkills,drawFlights,drawTrail,drawFlashes,castPose,hitPose} from './skill-art.js'
@@ -352,7 +354,7 @@ export class Renderer{
     }
     // Cache static terrain in view-sized strips. Limit resolution on high-DPI phones.
     const factor=Math.min(1.5,this.scale),chunk=900
-    const terrainTop=Math.max(940,...g.map.platforms.map(p=>48-p.y))
+    const terrainTop=g.zone.plane25d?g.zone.backgroundHeight:Math.max(940,...g.map.platforms.map(p=>48-p.y))
     for(let k=Math.floor(low/chunk);k<=Math.floor(high/chunk);k++){
       if(!this.terrain.has(k)){
         const tile=document.createElement('canvas')
@@ -367,6 +369,7 @@ export class Renderer{
     }
     for(const k of this.terrain.keys())if(k*chunk<low-2*chunk||k*chunk>high+chunk)this.terrain.delete(k)
     portals(this,g)
+    if(g.run)warning(c,g)
     g.map.chests.forEach(({x,y},i)=>{
       // The full glow, sparkle and shadow fit inside this conservative
       // margin, including the maximum camera shake. Skip off-screen effects.
@@ -406,6 +409,7 @@ export class Renderer{
       aura(c,x,y-h-16,45,'#ffcb40')
       emblem(c,this.art.star,x,y-h-12,40)
     }
+    if(m.name)label(c,x,y-h-(m.elite?55:38),m.name,14)
     if(m.elite)label(c,x,y-h-34,'Elite',16,'#f6caff')
     statusArt(c,this.art,m,t,h)
     if(!this.preview&&(m.hp<m.max||m.boss)){
@@ -434,7 +438,7 @@ export class Renderer{
     const hop=p.grounded?(p.vx?Math.abs(Math.sin(t*12))*10:Math.sin(t*3)*2+2):0
     const combo=g.s.id===2&&!p.action&&!p.motion?g.twinFang?.active:null
     const y=combo?p.y:p.y-hop+4-(p.action?.type==='nap'?27:0)
-    let ground=0
+    let ground=g.zone.plane25d?laneFloor(p.z):0
     for(const q of g.map.platforms)if(p.x>q.x&&p.x<q.x+q.w&&p.y<=q.y)ground=Math.min(q.y,ground)
     shadow(c,ground<0?p.x+15:p.x,ground,w*.66) // v38.12: mid-surface on platforms
     if(p.action?.type==='nap')sprite(c,a.pillow,p.x,p.y-18,122)

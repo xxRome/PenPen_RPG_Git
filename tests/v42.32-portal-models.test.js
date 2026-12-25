@@ -79,7 +79,7 @@ test('v42.32: every destination resolves to one of the line models — by dest.l
     // v43.11: interior maps (Changi Airport T3) are exempt — the T3
     // facade is its own terminal-front draw (t3Facade in portals.js),
     // never an entrance() line model.
-    if(z.interior)continue
+    if(z.interior||z.plane25d)continue
     const key=z.line||(z.local?'NE14':z.code||'').slice(0,2)
     // v43.00: EW joins the model set (portal-ewl, green elevated).
     // v44.00: NS joins the model set (portal-nsl, red entrance).

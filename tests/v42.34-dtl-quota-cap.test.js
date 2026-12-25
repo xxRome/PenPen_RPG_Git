@@ -38,7 +38,7 @@ test('DTL targets capped at 700; pacing() itself unchanged',()=>{
 
 test('NEL/CCL quotas untouched — all were already below 700',()=>{
   for(const z of stages.filter(Boolean)){
-    if(!z.boss||z.line==='DT'||z.line==='EW'||z.line==='NS')continue // v43.00: EW joins DT under the 700 cap — excluded here, pinned in v43.00-ewl.test.js // v44.00: NS joins the cap too — excluded here, pinned in v44.00-nsl.test.js
+    if(z.dungeon||!z.boss||z.line==='DT'||z.line==='EW'||z.line==='NS')continue // v43.00: EW joins DT under the 700 cap — excluded here, pinned in v43.00-ewl.test.js // v44.00: NS joins the cap too — excluded here, pinned in v44.00-nsl.test.js
     const halved=[9,3,2,8].includes(stages.indexOf(z))
     assert.equal(z.target,halved?Math.ceil(pacing(z.level).quota/2):pacing(z.level).quota,z.name)
   }
@@ -48,7 +48,7 @@ test('NEL/CCL quotas untouched — all were already below 700',()=>{
 
 test('spawn allocation untouched: spawnQuota and per-map totals unchanged',()=>{
   for(const id of [...dtlWest,...dtlEast])assert.equal(stages[id].spawnQuota,stages[id].boss?24:0,stages[id].name)
-  for(const id of activeMapIds)assert.equal(layout(id).spawns.length,mobMaxFor(id),stages[id].name)
+  for(const id of activeMapIds)if(!stages[id].plane25d)assert.equal(layout(id).spawns.length,mobMaxFor(id),stages[id].name)
 })
 
 test('existing saves: kills past the new cap open the boss gate, no progress lost',()=>{

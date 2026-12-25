@@ -1,3 +1,9 @@
+import {migrateAirports} from '../save/airport-migration.js'
+import {PLANE,RULES} from '../progression/dungeon-numbers.js'
+import {byId,entryLock,settle} from '../progression/dungeons.js'
+import {planeLayout} from '../world/international.js'
+import {ground,inDepth,sameLane,movePlane,dropPlane} from '../world/plane.js'
+import {bossCast} from '../combat/dungeon-boss.js'
 import {penahController} from '../combat/penah-skills.js'
 import {ahpenController} from "../combat/ahpen-skills.js"
 import {penguController} from '../combat/pengu-skills.js'
@@ -48,6 +54,7 @@ export class Adventure {
     this.random=random
     this.emit=emit
     save=migrate(save)
+    migrateAirports(save)
     const valid=[2,3,4,saveVersion].includes(save?.version) && Number.isInteger(save.stage) && (stages[save.stage]||retiredCircleIds.includes(save.stage)||!save.campaignVersion&&legacyCircleIds.includes(save.stage)) &&
       (save.version!==2||save.stage<8) && Number.isInteger(save.id) && heroes[save.id] &&
       [save.cleared,save.found,save.opened].every(Array.isArray) &&
@@ -55,7 +62,14 @@ export class Adventure {
       Number.isSafeInteger(save.level)&&Number.isSafeInteger(save.round)
     this.rejectedSave=save!=null&&!valid
     this.s=valid?save:initial()
+    // Instances never resume. An interrupted run restores the safe hub.
+    if(stages[this.s.stage]?.dungeon){
+      const hub=stages[this.s.stage].hub
+      Object.assign(this.s,blankStop(),{stage:hub,x:680,y:0})
+      this.s.hp=Math.max(1,this.s.hp)
+    }
     restoreJourney(this.s)
+    for(const id of Object.keys(this.s.stops))if(stages[id]?.dungeon)delete this.s.stops[id]
     restore(this.s)
     this.stats=values(this.s)
     if(!valid)this.s.hp=this.maxHP
@@ -98,6 +112,7 @@ export class Adventure {
   get gate(){return this.zone.length-176}
   at(n){
     const p=this.player
+    if(this.zone.plane25d)return p.grounded&&!p.upper&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=95&&Math.abs(p.z-.5)<PLANE.lane
     return p.grounded&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=95&&Math.abs(p.y-n.y)<2
   }
   get node(){return this.zone.nodes.find(n=>n.dest==null&&this.at(n))}
@@ -119,11 +134,14 @@ export class Adventure {
     return this.status==='play'&&this.services?this.node?.shop:null
   }
   get objective(){
+    if(this.run)return this.s.bossCleared?'Exit right · middle lane':this.runDifficulty+' · '+this.zone.room+'/4 · '+this.enemies.filter(m=>m.hp>0).length+' left · '+Math.floor(this.run.time)+'s'
+    if(this.zone.plane25d)return '↑ ↓ move in depth · meet Dungeon PenPen'
     const n=this.node
     if(n?.shop&&this.services)return n.name
     return nextObjective(this)
   }
   get progress(){
+    if(this.run)return ''
     if(this.zone.lesson&&!this.s.lessonDone||this.node?.shop)return ''
     if(this.zone.boss&&!this.unlocked)return this.goal?'':this.s.killCount+' / '+this.zone.target
     return this.s.bossRespawn>0?'Boss returns '+Math.ceil(this.s.bossRespawn)+'s':''
@@ -250,12 +268,15 @@ export class Adventure {
     this.castLabel=null
     const s=this.s,z=s.stage,r=dice(s.seed+Math.round((stages[z].difficulty??z)*793))
     this.zone=stages[z]
-    this.map=layout(z)
+    this.map=this.zone.plane25d?planeLayout(this.zone,this.runDifficulty):layout(z)
+    const mode=this.zone.dungeon?RULES[this.runDifficulty]:null
+    if(mode)this.zone={...this.zone,mobHealth:Math.round(this.zone.mobHealth*mode.hp),bossHealth:Math.round(this.zone.bossHealth*mode.hp)}
     this.plan=null
     this.homeTimer=0
     const y=this.map.platforms.some(a=>a.y===s.y&&s.x>=a.x-5&&s.x<=a.x+a.w+5)?s.y:0
     this.player={x:clamp(s.x,36,this.zone.length-52),y,vx:0,vy:0,dir:1,grounded:true,
       jumps:2,shield:0,flash:0,immune:1.25,slap:0,attack:s.attackCD,cast:0,pistol:0,knock:0}
+    if(this.zone.plane25d)Object.assign(this.player,{z:.5,y:ground(.5),upper:false})
     this.shots=[];this.effects=[];this.visuals=[];this.flashes=[];this.enemies=[];this.shake=0;this.events=[];this.combos=heroes.map(()=>0);this.playerTrail=[];this.hitStop=0;this.hsLightAt=-Infinity;this.hsHeavyAt=-Infinity
     this.twinFang=twinFang(this);this.acoustic=scoopenController(this);this.dream=penmanController(this);this._pengy=null;this.makeKit()
     this.phantom=phantomPursuit(this);this.voidstep=voidstep(this);this.chaosExecution=chaosExecution(this);this.areaSkills=kujipenAreaSkills(this)
@@ -274,6 +295,7 @@ export class Adventure {
     let previousSlot=-1
     this.difficulty=roundHP(s.round)
     this.threat=roundDamage(s.round)*(1+.035*(this.zone.level-1))
+    if(mode)this.threat*=mode.damage
     this.map.spawns.forEach((spot,index)=>{
       const id=spot.slot??index
       // Preserve each surviving slot’s original seven random draws.
@@ -287,6 +309,7 @@ export class Adventure {
         skin:skins[id],seed:Math.floor(r()*1e9),spark:r(),
         style,phase:r()*7,w:67+Math.floor(r()*14),cool:1.2+r(),stun:0,hit:0,
         aggro:false,territory:mobTerritory(this.map,this.zone,spot)}
+      if(mode)enemy.name=this.zone.labels[enemy.skin]
       if(role===2)enemy.speed*=1.36
       if(role===3){enemy.w=91;enemy.speed*=.8}
       if(this.zone.home&&enemy.skin==='crow')enemy.style=2
@@ -296,6 +319,10 @@ export class Adventure {
     })
     this.kit?.restoreBuffs?.()
     if(this.goal||this.s.bossCleared||this.s.bossHP>0) this.addBoss()
+    if(mode&&this.zone.boss){
+      const boss=this.enemies.find(m=>m.boss)
+      Object.assign(boss,{z:.5,y:ground(.5),base:ground(.5),left:240,right:3720})
+    }
     this.status=s.hp<=0?'down':'play'
     this.emit('load',s.stage)
   }
@@ -381,15 +408,20 @@ export class Adventure {
     // vy -900 (apex ~234px), air/double vy -825 (apex ~197px), gravity
     // 1730 unchanged; combined double-jump apex ~431px.
     // v43.11: an equipped Bag's Jump % raises jump velocity.
-    p.vy=(p.jumps===2?-900:-825)*(1+(this.stats.jump||0)/100)
+    if(this.zone.plane25d)p.vy=p.jumps===2?-PLANE.jump:-PLANE.double
+    else p.vy=(p.jumps===2?-900:-825)*(1+(this.stats.jump||0)/100)
     this.lesson('jump')
     p.jumps--;p.grounded=false
     if(this.s.id!==7||!p.jumps)this.ring(p.x,p.y,42,'#fffada','jump')
     this.emit('jump')
   }
-  drop(){
+  drop(combo=false){
     this.cancelHome()
     const p=this.player
+    if(this.zone.plane25d){
+      if(combo&&!this.kit?.movementLocked&&!this.kit?.slamming&&!p.action&&!p.motion)dropPlane(p)
+      return
+    }
     if(!this.kit?.movementLocked&&!this.kit?.slamming&&!p.action&&p.y<0&&p.grounded){p.y+=4;p.vy=60;p.grounded=false;p.jumps=1}
   }
   heal(amount){
@@ -435,10 +467,10 @@ export class Adventure {
     return out
   }
   mobility(input={}){this.cancelHome();return this.s.id===2?this.voidstep.cast(input):this.s.id===4?this.dream.cast(7,input):this.s.id===8?this.kit.cast(7,input):this.s.id===0?this.kit.cast(7,input):moveSkill(this,input)}
-  xp(amount){
+  xp(amount,boost=true){
     if(!Number.isFinite(amount)||amount<=0)return
     // v43.11: an equipped Bag's EXP % Potential line raises all XP.
-    amount*=1+(this.stats.xpGain||0)/100
+    if(boost)amount*=1+(this.stats.xpGain||0)/100
     const s=this.s;s.xp+=Math.min(amount,1e100)
     while(s.xp>=this.threshold){
       s.xp-=this.threshold;s.level++;this.stats=values(s);s.hp=this.maxHP;s.mp=this.maxMP
@@ -476,6 +508,7 @@ export class Adventure {
   strike(m,amount,stun=0,scale=this.multiplier,reflected=false,stats=this.attackStats,cast=null){
     // v37.11: a washer-hidden mob takes exactly its wash ticks and nothing
     // else — every other cast's strikes (and labels) bounce off the drum.
+    if(this.zone.plane25d&&(this.run?.result||this.status!=='play'||!sameLane(this.player,m)))return
     if(m.hidden&&!cast?.washer)return
     // v37.8: Void Mark (Event Horizon's final line) — every Kujipen strike
     // against a marked mob deals +20% while the mark lasts. (Kit-specific
@@ -535,6 +568,18 @@ export class Adventure {
     const baseXP=this.zone.mobXP??mobXP(this.zone.level)
     const newFirstClear=!!m.boss&&!this.s.bossCleared
     const exp=Math.round((m.boss?BOSS_XP_MULTIPLE:m.elite?ELITE_XP_MULTIPLE:1)*baseXP*roundHP(this.s.round))
+    if(this.run){
+      // Escrow kill XP until victory. Never touch regular loot, pity or timers.
+      this.run.kills++;this.run.xp+=exp
+      if(m.boss||!this.enemies.some(e=>e.hp>0)){
+        this.s.bossCleared=true
+        if(m.boss){
+          this.enemies=[];this.shots=[]
+          settle(this)
+        }else this.cue('Section clear · portal open')
+      }
+      return
+    }
     this.s.total++;this.xp(exp)
     const contract=this.s.contract
     if(contract?.map===this.s.stage&&((contract.kind==='boss')===!!m.boss))contract.count=Math.min(m.boss?1:30,contract.count+1)
@@ -566,6 +611,7 @@ export class Adventure {
   }
   hurt(x,dmg,source){
     const p=this.player,s=this.s
+    if(this.run&&(this.run.result||source&&!sameLane(p,source)))return
     if(p.immune>0||p.shield>0||p.action||s.hp<=0)return
     if(this.zone.campaign&&this.portal)return
     if(this.zone.town&&(!this.zone.mobs.length||this.node?.shop||this.node?.service||this.portal))return
@@ -577,12 +623,18 @@ export class Adventure {
     dmg=Math.max(1,Math.round(dmg*this.threat*Math.max(.15,(1-this.stats.reduction)*guard)))
     if(s.id===4){const absorbed=this.dream.absorb(dmg);dmg=Math.max(0,dmg-absorbed);if(absorbed>0)this.float(p.x,p.y-110,'Rested −'+compact(absorbed,Number.isInteger(absorbed)?undefined:2),'#e8dcff');if(!dmg){p.immune=1.25;return}}
     dmg=Math.min(s.hp,dmg)
+    if(this.run)this.run.damage+=dmg
     s.hp-=dmg
     this.shake=this.s.id===7?0:6;p.flash=p.immune=1.25
     p.hurtDir=x>p.x?1:-1;p.knock=-p.hurtDir*220*(s.id===6&&s.boosts[1]>0?.25:1)
     this.kit?.hit?.()
     this.float(p.x,p.y-86,'−'+compact(dmg,Number.isInteger(dmg)?undefined:2),'#ff999f',27)
     this.emit('hurt')
+    if(!s.hp&&this.run){
+      this.status='failed'
+      this.emit('facility','failed')
+      return
+    }
     if(!s.hp){this.homeTimer=0;this.resetCombat();this.status='down';this.emit('down')}
     this.emit('save')
   }
@@ -607,11 +659,12 @@ export class Adventure {
     if(!motion){
       if(dir&&!p.motion?.pengy){this.started=true;p.dir=dir}
       // v43.11: an equipped Bag's Movement Speed % scales run speed.
-      p.vx=dir*this.hero.speed*(this.kit?.running?1.15:1)*(1+(this.stats.moveSpeed||0)/100)
+      p.vx=dir*(this.zone.plane25d?PLANE.run:this.hero.speed)*(this.kit?.running?1.15:1)*(1+(this.stats.moveSpeed||0)/100)
       p.x=clamp(p.x+(p.motion?dash(this,dt):p.vx*rdt+p.knock*dt),36,this.zone.length-52)
     }
     p.knock*=Math.exp(-10*dt)
-    if(motion!=='hover'){
+    if(this.zone.plane25d&&motion!=='hover')movePlane(this,rdt,input)
+    else if(motion!=='hover'){
       const prev=p.y
       p.vy+=1730*rdt;p.y+=p.vy*rdt
       let floor=0
@@ -722,14 +775,16 @@ export class Adventure {
       // Ordinary mobs only pursue after taking player damage. Bosses keep
       // their original proximity activation as well as hit-triggered aggro.
       const nearby=Math.abs(p.x-m.x)<(m.boss?640:320)&&Math.abs(m.base-p.y)<130
-      const chasing=!m.confused&&(m.aggro||m.boss&&this.started&&nearby)
+      const inLane=!this.zone.plane25d||sameLane(p,m)
+      const chasing=inLane&&!m.confused&&(m.aggro||m.boss&&this.started&&nearby)
       walkMob(m,p.x,m.slowUntil>this.time?dt*.5:dt,chasing) // v37.12: Baygon slow (the preview's slow only damped knockback decay, which repo mobs don't have — movement slow is the repo equivalent)
       const dx=p.x-m.x
       const active=chasing&&Math.abs(dx)<(m.boss?640:320)&&Math.abs(m.base-p.y)<130
       const t=this.time+m.phase
       const bounce=Math.max(0,Math.sin(t*(m.boss?3:4.6)))
       m.y=m.base-(m.style===2?29+12*Math.sin(t*3):bounce*(m.boss?74:m.style===1?53:19))
-      if(active&&(m.boss||m.style===3)){
+      if(this.run&&m.boss)bossCast(this,m,dt)
+      else if(active&&(m.boss||m.style===3)){
         m.cool-=dt
         if(m.cool<=0){
           m.cool=m.boss?1.85-z*.2:3
@@ -742,7 +797,7 @@ export class Adventure {
           }
         }
       }
-      if(!m.confused&&(this.started||m.aggro)&&Math.abs(dx)<m.w*.42+26&&Math.abs((p.y-32)-(m.y-m.w*.43))<32+m.w*.36)
+      if((!this.zone.plane25d||inDepth(p,m))&&!m.confused&&(this.started||m.aggro)&&Math.abs(dx)<m.w*.42+26&&Math.abs((p.y-32)-(m.y-m.w*.43))<32+m.w*.36)
         this.hurt(m.x,(m.boss?20:10)+4*z,m)
     }
   }
@@ -762,7 +817,28 @@ export class Adventure {
       this.emit('level');this.emit('save')
     })
   }
+  enterDungeon(id,key){
+    const d=byId(id)
+    if(!d||this.status!=='play'||this.run||this.node?.service!=='dungeons'||this.zone.hub!==d?.hub||
+      entryLock(this.s.level,this.s.dungeonClears,d,key))return false
+    this.runDifficulty=key
+    this.run={id,time:0,damage:0,maxHP:this.maxHP,kills:0,xp:0}
+    return this.#arrive(id,null)
+  }
+  travelHub(id){
+    const z=stages[id]
+    if(!this.zone.plane25d||this.node?.service!=='travel'||!z?.safeHub||z.country!==this.zone.country||z.id===this.s.stage)return false
+    return this.#arrive(id,null,2550)
+  }
+  leaveRun(){
+    if(!this.run)return false
+    const id=this.zone.hub
+    this.run=null;this.runDifficulty=undefined
+    this.s.hp=this.maxHP;this.s.mp=this.maxMP
+    return this.#arrive(id,null,680)
+  }
   goHome(){
+    if(this.run)return this.cue('Use the left portal to leave the run')
     if(this.status!=='play')return
     if(!homeDiscovered(this.s)){this.cue('Reach Hougang Village first');return}
     if(this.zone.home){this.restHome();return}
@@ -798,13 +874,15 @@ export class Adventure {
     // flyTo so the portal ride lands exactly where the menu return
     // lands — beside Gate A1 — instead of #arrive's generic left
     // spawn (which put returns at the entrance doors, x 405).
+    if(this.run&&gate.dest===this.zone.hub)return this.leaveRun()
+    if(this.zone.plane25d&&!this.run)return this.#arrive(gate.dest,null,460)
     if(gate.fly)return this.flyTo(gate.dest)
     return this.#arrive(neighbor(this.s.stage,gate.step),gate.step)
   }
   #arrive(id,step,spawnX,spawnY){
     const s=this.s,prev=s.stage,prior=stop(s,id)
     const returned=id===home&&!prior
-    s.stops[prev]=snapshot(s)
+    if(!this.zone.dungeon)s.stops[prev]=snapshot(s)
     // Leave space between the bus and the optional bosses at the east end.
     const dest=stages[id]
     const rightSpawn=dest.length-(dest.home||dest.local?335:405)
@@ -820,7 +898,7 @@ export class Adventure {
     const x=spawnX??reverse?.spawnX??(reverse?.y?reverse.x:reverse?.step===1?rightSpawn:leftSpawn)
     Object.assign(s,prior??blankStop(),{stage:id,x,y:spawnY??reverse?.y??0,line:dest.dtl?'DT':dest.nsl?'NS':dest.ewl?'EW':dest.circle?'CC':'NE'})
     delete s.stops[id]
-    if(!prior||id===home){s.hp=this.maxHP;s.mp=this.maxMP}
+    if((!prior&&!dest.dungeon)||id===home){s.hp=this.maxHP;s.mp=this.maxMP}
     if(id===home)s.returned=true
     this.load()
     this.completeNEL()
@@ -846,6 +924,7 @@ export class Adventure {
   // power they already earned.
   step(dt,input={}){
     if(this.status!=='play')return
+    if(this.run&&!this.run.result)this.run.time+=this.realDt??dt
     this.time+=dt;this.tickTrainingDummy(dt);this.shake=Math.max(0,this.shake-dt*35)
     for(const k of ['immune','flash','attack','slap','shield','cast','pistol'])
       this.player[k]=Math.max(0,this.player[k]-dt)

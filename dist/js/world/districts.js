@@ -1,3 +1,4 @@
+import {planeLayout} from './international.js'
 import {mobMaxFor} from './mob-spawns.js'
 // Compact hunting routes. Each row contains pairs of left and right edges
 // in hundredths of the map width, from street level upwards.
@@ -79,6 +80,7 @@ function thinSpawns(map,target){
   map.spawns=selected.sort((a,b)=>a.slot-b.slot)
 }
 export function district(z,id){
+  if(z.plane25d)return planeLayout(z)
   // v43.11: Type C — Interior (T3 pack §2): one continuous ghost tier
   // spanning nearly the whole hall, its top on the panorama's floor
   // top line (y=-84). No spawns, coins or chests — a safe hub.

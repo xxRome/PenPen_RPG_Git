@@ -20,7 +20,7 @@ test('v42.17 every playable map displays exactly one line suffix from its own ch
     if(!z)return
     // v43.11: interior maps (Changi Airport T3) carry NO line suffix —
     // "Changi Airport T3" is the full display name (lineSuffix()).
-    if(z.interior){assert.equal(displayName(z),z.name);return}
+    if(z.interior||z.plane25d){assert.equal(displayName(z),z.name);return}
     const shown=displayName(z)
     assert.match(shown,/( NEL| CCL| DTL| EWL| NSL)$/,'id '+id+' ('+z.name+') lacks a line suffix') // v44.00: NSL added
     assert.doesNotMatch(shown,/(NEL|CCL|DTL|EWL|NSL) (NEL|CCL|DTL|EWL|NSL)$/,'id '+id+' has a double suffix') // v44.00: NSL added

@@ -120,7 +120,7 @@ test('v45.01: airports category — T3 hub + three destinations, status from s.r
   assert.ok(html3.includes('via Changi Airport T3'))
   assert.ok(html3.includes('Route unlocked'))
   assert.ok(!html3.includes('data-do="fly:'))
-  assert.ok(!html3.includes('data-do="plan:130"'))
+  assert.ok(!html3.includes('data-do="plan:1000"'))
   // Hub detail explains the Koo Jii / Gate A1 flow.
   assert.ok(routePanel(g,'NE',null,'T3').includes('Koo Jii'))
 })

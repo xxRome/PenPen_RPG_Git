@@ -1,3 +1,4 @@
+import {airportDestination} from './airport-migration.js'
 // Portable saves use the same format as the local server, without session tokens.
 import {Adventure} from '../core/game.js'
 import {heroes,stages} from '../core/data.js'
@@ -20,7 +21,7 @@ export function parsePortableSave(text,currentPreferences){
   if(wrapped&&raw.format!==1)throw Error('Unsupported save format.')
   const game=wrapped?raw.game:raw
   const prefs=wrapped?raw.preferences:currentPreferences
-  if(!object(game)||game.version!==saveVersion||!Number.isSafeInteger(game.stage)||!stages[game.stage]||
+  if(!object(game)||game.version!==saveVersion||!Number.isSafeInteger(game.stage)||!stages[airportDestination(game.stage)]||
      !Number.isSafeInteger(game.id)||!heroes[game.id]||
      !['level','round'].every(k=>Number.isSafeInteger(game[k])&&game[k]>=1)||
      !['hp','xp','x','seed','total'].every(k=>Number.isFinite(game[k]))||

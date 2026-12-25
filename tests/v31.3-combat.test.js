@@ -37,7 +37,7 @@ function patrolKill(g){
 }
 test('55 unaffected v31.2 layouts and all artwork unchanged',()=>{
  const old=read('docs/MAP_LAYOUT_HASHES_v31.2.json')
- assert.equal(activeMapIds.length,128) // v45.00: +3 international airports (130-132)
+ assert.equal(activeMapIds.length,271) // v46.00: 128 + 11 hubs + 132 rooms
  // v40.00 changed maps (skipped here, pinned by v40.0-dtl-forks instead):
  // 31/42 (CCL chain re-link), 32 (Bayfront hub), 45-61 (DTL East re-level),
  // 62-76 (new DTL West, no v31.2 baseline exists).
@@ -45,7 +45,7 @@ test('55 unaffected v31.2 layouts and all artwork unchanged',()=>{
  // v44.02: Bishan (21) — NSL transfer exit added to its zone (layout + artwork unchanged)
 ...Array.from({length:32},(_,i)=>45+i),...Array.from({length:25},(_,i)=>77+i),102,...Array.from({length:6},(_,i)=>103+i),...Array.from({length:7},(_,i)=>109+i),...Array.from({length:5},(_,i)=>116+i),...Array.from({length:9},(_,i)=>121+i),130,131,132]) // v43.00: EWL 77-101 appended — new maps, no v31.2 baseline // v43.11: Changi Airport T3 (102) appended — new map, no v31.2 baseline // v44.00: NSL 103-108 appended — new maps, no v31.2 baseline // v44.01: NSL 109-115 appended // v44.02: NSL 116-120 appended // v44.03: NSL 121-129 appended // v45.00: international airports 130-132 appended — new maps, no v31.2 baseline
  for(const id of activeMapIds){
-  if(changedV40.has(id))continue
+  if(id>=1000||changedV40.has(id))continue
   if([9,3,2,8].includes(id))continue // v33.1 authorized spawn-only change, covered by v33.1 test
   if(id===0)continue // v38.03 authorized Hougang Village panorama: length 4005→4000 + backgroundHeight 2250
   // PenPen Armoury rename authorized 2026-12-21: layout hashes for the 18 town maps updated in docs/MAP_LAYOUT_HASHES_v31.2.json

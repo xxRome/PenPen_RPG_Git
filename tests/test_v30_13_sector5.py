@@ -13,18 +13,18 @@ class Sector5Test(unittest.TestCase):
             # v40.00: City Hall (43) and Raffles Place (44) were removed from
             # the campaign — retired, not active (Downtown 45 keeps its ID
             # as DTL East's first map; DTL West took new IDs 62-76).
-            for seq,stage in enumerate([42,31,32,45],2):
+            for seq,stage in enumerate([42,31,32,45,1000,1001,1010,2000,2045,3000,3045],2):
                 save['game']['stage']=stage
                 self.assertIn(stage,ACTIVE_STAGE_IDS)
                 self.assertEqual(store.write({'session':session,'sequence':seq,'save':save})[0],200)
                 self.assertEqual(store.read()[1]['game']['stage'],stage)
-            self.assertEqual(len(ACTIVE_STAGE_IDS),128) # v45.04: 128 active at v45.03 (72 in the v40.00 era)
-            self.assertEqual(RETIRED_STAGE_IDS,frozenset({43,44}))
-            for stage in [43,44]:
+            self.assertEqual(len(ACTIVE_STAGE_IDS),271) # v46.00
+            self.assertEqual(RETIRED_STAGE_IDS,frozenset({43,44,130,131,132}))
+            for stage in [43,44,130,131,132]:
                 # Retired stages still validate so the client can load and
                 # migrate a save standing on a removed map.
                 save['game']['stage']=stage
                 self.assertEqual(store.write({'session':session,'sequence':90+stage,'save':save})[0],200)
-            for stage in [18,22,30,133]: # v45.04: 99 became an active EWL map in v43.00; 133 is the first never-assigned id past the current max (132) — verified in no active/legacy/retired set
+            for stage in [18,22,30,133]: # retired pre-campaign IDs and an unallocated Singapore ID
                 save['game']['stage']=stage
                 with self.assertRaises(ValueError): valid_save(save)

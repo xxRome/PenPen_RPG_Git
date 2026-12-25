@@ -25,7 +25,7 @@ test('v43.00: 25 EWL records, IDs 77-101, chain order, end level 246',()=>{
   assert.deepEqual(ewlAreas.map(r=>r.id),Array.from({length:25},(_,i)=>77+i))
   assert.equal(ewlEndLevel,246)
   assert.equal(fullCampaignEndLevel,324) // v44.03: superseded — the completed NSL ends the campaign at Lv324 (ewlEndLevel stays 246)
-  assert.equal(activeMapIds.length,128) // v45.00: +3 international airports (130-132)
+  assert.equal(activeMapIds.length,271) // v46.00: 128 + 11 hubs + 132 rooms
   assert.equal(ewlHub,77);assert.equal(ewlChangi,78)
   assert.deepEqual(ewlMain,Array.from({length:23},(_,i)=>79+i))
   assert.equal(stages[77].code,'CG1');assert.equal(stages[78].code,'CG2')

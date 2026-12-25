@@ -1,3 +1,18 @@
+# PenPen RPG v46.00 — International solo dungeons
+
+Fly from Changi T3, then use the city portal at the far left. Travel PenPen connects hubs within a country. Visit Dungeon PenPen to enter an unlocked run. The [map directory](MAP_DIRECTORY.md) lists all 271 active locations.
+
+- On international city and dungeon floors, ↑ and ↓ change depth. Jump with Space or Jump. The front lane needs a double jump. ↓ + Jump drops from an upper platform. Line up with the middle lane at doors and services.
+- Clear three sections, then defeat the boss. The left portal abandons a run. Quitting, reloading or losing ends the instance without paying unearned rewards. A clear banks combat EXP and awards one, two or three items plus Tuna and Pien. First clears grant 10% of the dungeon level's EXP requirement and a commemorative charm per difficulty.
+- Open **Route map → Airports → Passport** to see daily highlights, charms and tours. Finish all Normal clears in a hub or country for its stamp. Country Bags are exchanged at Travel PenPen. Original airport Bag shops are unchanged.
+- Old airport saves migrate automatically. IDs 130–132 stay retired. No launcher or hosting change.
+
+### Provisional v46 tuning
+
+The registry and supplied pilot rules define the release. The separate international design tables and prototype were unavailable. International scenery is procedural and enemy art reuses the existing library. Chambers use common encounters and two shared boss attack patterns. Daily featured is a UTC rotation without a payout modifier. Charms are Passport collectibles. Tours count Normal clears.
+
+See [dungeon numbers](dist/js/progression/dungeon-numbers.js) for values. Normal / Hard / Chaos award 1 / 2 / 3 Pien and dungeon level × 100 / 200 / 300 Tuna. Common through Mythic chances are 30/30/22/12/5/1%, 10/20/30/23/13/4% and 2/8/20/30/28/12%. S raises one rarity by one tier, capped at Mythic. S requires ≤180 seconds and ≤25% starting max HP in cumulative damage, A ≤360 seconds and ≤75%, otherwise B. Malaysia / Korea / Japan Bags cost 15 / 20 / 25 Pien. Chaos casts take 70% time and deal 1.6× pattern damage after 90 engaged seconds.
+
 # PenPen RPG v45.06 — T3 regenerated in three areas, glass partitions on the seams
 
 Changi Airport T3 (map 102) is regenerated fully indoors as three areas, one generated panel each, with the panel seams engineered onto the area boundaries (plain stone columns at x 3200 / 6400): **General** (TERMINAL 3 entrance doors, Green Wall + sandstone waterfall, SIA check-in under the Departures board, ICA immigration with its IMMIGRATION gantry, steel lane counters 11–13 and e-gates), **Retail** (DFS · Kopi · Travel · Lounge under one fascia rhythm), and **Boarding** (Butterfly Garden, the window stretch with the SIA jet and seat clusters, Gate A1). The floor line re-measures at row 676/800 (floorTop .845) at every base across the areas, so the tier drops 92 → 62, and every NPC and portal moves to match the new background: Koo Jii 2150 at the check-in row, DFS 3625, Kopi 4430, Travel 5150, Lounge 5950, Gate A1 facade + boarding node 9200, the EWL doors portal at x 200, and return flights landing beside the gate at 8900. Two **glass partitions** — full-height glass walls with a door, from the approved asset — stand as prop tiles on the two seams, posts on the seam lines, both doors facing the same way, the hall reading through the translucent glass. The destination airports, menus, prices and travel rules are unchanged. Suite 835 / 792 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions, live check clean.

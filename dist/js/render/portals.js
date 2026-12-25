@@ -416,9 +416,9 @@ function t3Interior(view,g){
 function cityPortal(c,a,g,e){
   c.save();c.translate(e.x,e.y)
   tile(c,-170,-262,340,86,'#133e3d',8,'#f7fbf4')
-  text(c,'🔒 LOCKED',-239,16,'#fff4c9',0,300)
+  text(c,'CITY  ›',-239,16,'#fff4c9',0,300)
   text(c,e.name,-205,21,'white',0,300)
-  sprite(c,a.lock,0,-63,48)
+  portalGlow(c,g)
   c.restore()
 }
 function returnGate(c,a,g,e){
@@ -448,6 +448,26 @@ function stubSign(c,a,g,e){
 }
 export function portals(view,g){
   const {c,art:a,x,w}=view
+  if(g.zone.plane25d){
+    for(const e of g.zone.exits){
+      c.save();c.translate(e.x,e.y)
+      const reason=lock(g.s,e.step)
+      if(reason)sprite(c,a.lock,0,-61,61)
+      else portalGlow(c,g)
+      tile(c,-147,-198,294,45,'#092c46ed',14,'#9affef')
+      text(c,reason||e.name,-168,20,'white',0,275)
+      c.restore()
+    }
+    g.zone.nodes.forEach((n,i)=>{
+      c.save();c.translate(n.x,n.y)
+      tile(c,-100,-12,200,24,'#133858a0',12,'#ffe6a0')
+      sprite(c,a['p'+[2,4,7,0,1][i]],0,-57,110)
+      tile(c,-134,-184,268,46,'#112f4bf0',14,'#ffe3a3')
+      text(c,n.name,-154,21,'#fff2ca')
+      c.restore()
+    })
+    return
+  }
   for(const e of g.zone.exits){
     if(e.taxi){if(e.x<x-235||e.x>x+w+235)continue;taxistand(c,a,g,e);continue}
     if(e.grab){if(e.x<x-235||e.x>x+w+235)continue;grabStand(c,a,g,e);continue}

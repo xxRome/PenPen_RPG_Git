@@ -1,3 +1,5 @@
+import {internationalZones} from './international.js'
+import {DUNGEON_HP} from '../progression/dungeon-numbers.js'
 import {mobHP,bossHP,mobXP,pacing,EWL_HP_MULTIPLIER,NSL_HP_MULTIPLIER} from '../progression/balance.js'
 import {stations} from './nel.js'
 import {circleAreas} from './circle.js'
@@ -460,11 +462,13 @@ for(const record of nslAreas)stages[record.id]=nslArea(record)
 // and wired to Changi Airport EWL further down with the other EWL
 // exit wiring.
 stages[T3_ID]=t3Zone()
-// v45.00: the three international airports (Type D, stages 130-132)
+// v45.00: the three international airports (Type D, country block roots)
 // register HERE too, before activeMapIds freezes — built in
 // airports.js, reached only by flying from T3 (no chain wiring:
 // they hang off Koo Jii's route tickets, hub-and-spoke via T3).
 for(const z of airportZones())stages[z.id]=z
+const abroad=internationalZones(stages,mobNames)
+for(const z of abroad)stages[z.id]=z
 // v42.17 (xxRome): every map's DISPLAYED name carries its line —
 // "<Map Name> <LINE>" — so duplicate station names across lines are
 // always disambiguated for the player (Serangoon NEL vs Serangoon CCL).
@@ -477,7 +481,7 @@ for(const z of airportZones())stages[z.id]=z
 // unchanged — no double suffixes.
 // v43.11: interior maps (Changi Airport T3) carry no line suffix —
 // "Changi Airport T3" is the full display name.
-export const lineSuffix=z=>z.interior?'':z.campaign?(z.line==='DT'?'DTL':z.line==='EW'?'EWL':z.line==='NS'?'NSL':'CCL'):'NEL'
+export const lineSuffix=z=>z.plane25d||z.interior?'':z.campaign?(z.line==='DT'?'DTL':z.line==='EW'?'EWL':z.line==='NS'?'NSL':'CCL'):'NEL'
 export const displayName=z=>{if(!z)return z;const s=lineSuffix(z);return !s||z.name.endsWith(' '+s)?z.name:z.name+' '+s}
 export const activeMapIds=Object.freeze(Object.keys(stages).map(Number))
 export const indexOf=code=>{const exact=stages.findIndex(z=>z?.code===code);return exact>=0?exact:stages.findIndex(z=>z?.codes.includes(code))}
@@ -514,7 +518,7 @@ export const branchChain=id=>{const b=branchOf(id);return b==='west'?dtlWest:b==
 // DT by zone branch, CC the circle, else the NEL route. (Pre-v45.04
 // the HUD fell back to the NEL route for NS and EW stages too, so the
 // track dots rendered NEL stops on NSL/EWL maps.)
-export const hudTrack=(id,line,branch)=>branchChain(id)??(line==='EW'?[ewlHub,ewlChangi,...ewlMain]:line==='DT'?(branch==='east'?dtlEast:dtlWest):line==='CC'?circle:route)
+export const hudTrack=(id,line,branch)=>stages[id]?.dungeon?[0,1,2,3].map(i=>stages[id].dungeon+i):stages[id]?.plane25d?[id]:branchChain(id)??(line==='EW'?[ewlHub,ewlChangi,...ewlMain]:line==='DT'?(branch==='east'?dtlEast:dtlWest):line==='CC'?circle:route)
 // v43.00: the campaign ends at Jurong East EWL (Lv244, milestone
 // 246) — fullCampaignEndLevel follows the EWL terminus.
 // v44.03: the NSL completes at Marina South Pier (Lv322, milestone
@@ -852,7 +856,7 @@ stages[ewlMain[13]].exits.push({x:2000,y:0,step:3,transfer:true,dest:nslMain[24]
   z.exits.push({x:3440,y:-185,step:3,transfer:true,dest:nslMain[0],name:'Jurong East NSL'})
 }
 // Derive the live combat economy without changing geometry or stable station records.
-for(const id of [...route,...campaign]){
+for(const id of [...route,...campaign,...abroad.map(z=>z.id)]){
   const z=stages[id],next=stages[z.right]?.level??(z.campaign?z.milestone:z.level)
   const end=next
   const combat=!!z.mobs.length
@@ -871,6 +875,11 @@ for(const id of [...route,...campaign]){
   // x2.5 on an odd base HP lands on a .5, and the NSL levels sheet
   // tabulates the rounded values (e.g. Lv270: 2716723 x 2.5 = 6791808).
   if(z.line==='NS'){z.mobHealth=Math.round(z.mobHealth*NSL_HP_MULTIPLIER);z.bossHealth=Math.round(z.bossHealth*NSL_HP_MULTIPLIER)}
+  if(z.plane25d){
+    z.mobHealth*=DUNGEON_HP;z.bossHealth*=DUNGEON_HP
+    z.mobXP=combat?mobXP(z.level):0
+    continue
+  }
   z.completionLevel=end
   if(combat){
     // XP system (xxRome, 2026-12-23): mob XP is a direct function of the
@@ -930,9 +939,10 @@ export function lock(s,step){
   // v43.11: a first-cleared Changi opens the T3 facade (the map now
   // exists — stage 102); before the clear it stays a boss gate.
   if(exit?.t3)return firstClear(stop(s,s.stage))?'':'Defeat '+from.boss
-  // v45.00: an airport's city portal is LOCKED by design (cities are
-  // a later phase — no unlock logic), and its return gate is free.
-  if(exit?.city)return exit.name+' — city coming in a later phase'
+  if(exit?.city||from.plane25d){
+    if(from.dungeon&&step===3&&!s.bossCleared)return 'Clear this section first'
+    return ''
+  }
   if(exit?.fly)return ''
   const id=neighbor(s.stage,step),to=stages[id]
   if(!to)return 'End of available campaign'
@@ -1016,6 +1026,6 @@ export function lock(s,step){
 }
 export function canRide(s,id){
   const to=stages[id]
-  if(!homeDiscovered(s)||!to||s.stage===id)return false
+  if(stages[s.stage]?.dungeon||to?.plane25d||!homeDiscovered(s)||!to||s.stage===id)return false
   return !!stop(s,id)&&(!to.campaign||s.finished)
 }

@@ -1,3 +1,4 @@
+import {restoreDungeon} from './dungeons.js'
 import {arsenal} from './penah.js'
 import {revisedSkill} from '../combat/revised-config.js'
 import {pinkypenSkill} from '../combat/pinkypen-config.js'
@@ -86,6 +87,7 @@ export function restore(s){
   // v45.00: Koo Jii route tickets owned — strict booleans only, so a
   // tampered or legacy save can never invent a route.
   s.routes={pen:!!s.routes?.pen,hnd:!!s.routes?.hnd,icn:!!s.routes?.icn}
+  restoreDungeon(s)
   s.motionCD=timer(s.motionCD);s.attackCD=timer(s.attackCD)
   const v=values(s)
   s.mp=clamp(Number.isFinite(s.mp)?s.mp:v.mp,0,v.mp)

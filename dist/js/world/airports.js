@@ -7,7 +7,7 @@
 // route ticket bought from Koo Jii — hub-and-spoke via T3, no direct
 // flights between destination airports. Each airport's far-left
 // entrance doors are its CITY portal (Seoul / Tokyo / George Town),
-// shown LOCKED: cities are a later phase, no unlock logic here.
+// open to the destination hub in v46.
 //
 // Floor model — MEASURED from the composited panoramas (pack §2 —
 // do not re-derive, and do NOT reuse T3's constants): each map's
@@ -17,9 +17,9 @@
 // ghost tier out of the map's own floor band.
 import {T3_ID} from './t3.js'
 
-export const PEN_ID=130
-export const HND_ID=131
-export const ICN_ID=132
+export const PEN_ID=1000
+export const HND_ID=2000
+export const ICN_ID=3000
 export const AIRPORT_IDS=[PEN_ID,HND_ID,ICN_ID]
 // Flights arrive beside the destination gate, facing left (pack §1).
 export const AIRPORT_SPAWN_X=9000
@@ -114,15 +114,14 @@ export function airportZone(cfg){
     level:200,population:0,mobs:[],species:[[],[]],styles:[],boss:null,bossName:'',target:0,
     safeHub:true,home:false,restArea:false,restName:cfg.name,
     campaign:false,left:null,right:null,outbound:-1,flavour:cfg.flavour,
-    // step 2: the LOCKED city portal at the far-left entrance doors
-    // (lock() answers for it via the exit's city flag — no dest, no
-    // unlock logic, cities are a later phase). step 3: the return
+    // step 2: the city portal at the far-left entrance doors
+    // step 3: the return
     // gate — free, always available, dest T3 (hub-and-spoke).
     // v45.05 (xxRome): the return gate stands ON the tier (y=-tier),
     // aligned with the painted boarding gate in the panorama; the
     // city portal is not a boarding gate and stays at ground level.
     exits:[
-      {x:250,y:0,step:2,city:true,name:cfg.city},
+      {x:250,y:0,step:2,city:true,dest:cfg.id+1,name:cfg.city},
       {x:cfg.gateX,y:-cfg.tier,step:3,fly:true,dest:T3_ID,name:'Return to Singapore — Changi T3'}
     ],
     airportProps:{signs:cfg.signs,gateName:cfg.gateName},

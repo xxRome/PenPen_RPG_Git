@@ -64,7 +64,7 @@ test('early kill quotas unchanged; mob XP is now the direct level formula',()=>{
  // every other boss zone still takes the raw pacing quota.
  // v43.00: EW zones join DT under the same 700 cap.
  // v44.00: NS zones join DT/EW under the same 700 cap.
- for(const z of stages.filter(Boolean))if(z.boss&&![9,3,2,8].includes(stages.indexOf(z)))assert.equal(z.target,(z.line==='DT'||z.line==='EW'||z.line==='NS')?Math.min(pacing(z.level).quota,700):pacing(z.level).quota)
+ for(const z of stages.filter(Boolean))if(z.boss&&!z.dungeon&&![9,3,2,8].includes(stages.indexOf(z)))assert.equal(z.target,(z.line==='DT'||z.line==='EW'||z.line==='NS')?Math.min(pacing(z.level).quota,700):pacing(z.level).quota)
 })
 test('Kaya Toast heals exactly 150 HP or missing HP, other food unchanged',()=>{
  const g=new Adventure(null);g.ensureLevel(50);g.s.hp=g.maxHP-500;const n=g.s.stock.f0

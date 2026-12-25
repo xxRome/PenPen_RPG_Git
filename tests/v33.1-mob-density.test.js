@@ -21,7 +21,7 @@ function at(id,extra={}){
   return new Adventure(s,()=>{},dice(71))
 }
 test('mob counts come from mob-spawns.js; resampled maps keep slot IDs; all other map data and all terrain unchanged',()=>{
-  assert.equal(activeMapIds.length,128)
+  assert.equal(activeMapIds.length,271) // v46.00: 128 + 11 hubs + 132 rooms
   // v45.06 authorized 2026-12-25: T3 three-area regeneration (xxRome, implemented in the T3 chat) — zone + terrain hashes regenerated for exactly Changi Airport T3 (102): new fully-indoor three-area panorama (General / Retail / Boarding, seams on the area boundaries), floor model re-measured (tier 92 -> 62, floorTop .845, ghost tier lowers with the new tier), every NPC/prop re-centred on the new art (Koo Jii 2150, DFS 3625, Kopi 4430, Travel 5150, Lounge 5950, Gate A1 9200), the EWL doors portal 450 -> 200, two glass partitions on the seams; its spawn hash (empty) verified unchanged, every other map's three hashes verified unchanged, by the regen script (mobhp-work/regen-v45.06-baseline.mjs)
   // v45.05 authorized 2026-12-25: airport polish pack (xxRome) — zone hashes regenerated for exactly the four airport maps (102 T3, 130 Penang, 131 Haneda, 132 Incheon): seam-fix NPC moves (PEN nasi kandar 3600 -> 1755, duty free 4440 -> 2700, city sign 1700 -> 1100; ICN duty free 2900 -> 2840, K-food 3650 -> 4150), T3 alignment fix (tier 82 -> 92, floorTop .770, shop PenPens re-centred on their painted storefronts, Gate A1 9330 -> 9250) and the flight gates lifted onto the tier (return-gate exits y=-tier on 130/131/132; Gate A1 boarding node y=-92 on 102); terrain hash regenerated for exactly T3 (102) (its ghost tier rises with the new tier), the three airports' terrain hashes and every map's spawn hashes verified unchanged, every other map's three hashes verified unchanged, by the regen script (mobhp-work/regen-v45.05-baseline.mjs)
   // v45.02 authorized 2026-12-25: T3 Type D redo (xxRome) — zone + terrain hashes regenerated for exactly Changi Airport T3 (102): the map widens 4800 -> 9600 (tier/offset 84 -> 82, ghost platform 120 -> 9480, floorTop .794) and every NPC/prop/portal coordinate moves per the redo pack table; its spawn hash (empty) verified unchanged, every other map's three hashes verified unchanged, by the regen script (mobhp-work/regen-v45.02-baseline.mjs)
@@ -38,6 +38,7 @@ test('mob counts come from mob-spawns.js; resampled maps keep slot IDs; all othe
   // v43.00 authorized 2026-12-24: EWL expansion — 25 new maps (77-101) gain baseline entries; zone hashes regenerated for exactly the 5 pre-existing maps that gained EWL transfer exits (19 Paya Lebar, 25 Buona Vista, 59 Tampines, 61 Expo, 63 Bugis); every other pre-existing map's zone hash and EVERY map's terrain + spawn hashes verified byte-identical by the regen script (mobhp-work/regen-v43-baseline.mjs)
   // v40.00 authorized 2026-12-23: zone hashes regenerated in docs/MOB_DENSITY_BASELINE_v33.json — campaign zones gained explicit line/branch/blankBackground tags; Bayfront became a mob-free hub (spawns 86 -> 0); CCL chain re-linked (31/42 exits); Telok Blangah re-keyed (telok-blangah-*); DTL East re-levelled (45-61) and DTL West added (62-76). Terrain and spawn hashes for every pre-v40 map outside that set verified byte-identical during regeneration.
   for(const id of activeMapIds){
+    if(stages[id].plane25d)continue // instanced spawns covered by v46.00
     assert.equal(layout(id).spawns.length,mobMaxFor(id),stages[id].name)
     if(id===0)continue // v38.03 authorized Hougang Village panorama: length 4005→4000 + backgroundHeight 2250
     // PenPen Armoury rename authorized 2026-12-21: zone hashes for the 18 town maps updated in docs/MOB_DENSITY_BASELINE_v33.json
@@ -78,10 +79,16 @@ test('mob counts come from mob-spawns.js; resampled maps keep slot IDs; all othe
     // v42.38 authorized 2026-12-24: platform-layout rollout Batch 4 (xxRome, FINAL batch — the rollout is complete) — the 16 DTL East maps (45-60) are rebuilt at the pilot spec (spacing 185 campaign for all sixteen; tiers A 3 / B 4; seeded layouts; Tampines (59), the safe hub, keeps its existing first row verbatim as its single tier, its rest node/shops/exits at ground byte-identical; coin pickups removed, chests kept — coin pickups are now zero on all 72 maps); zone, terrain AND spawn hashes regenerated for exactly these 16 maps (Tampines' empty spawn hash unchanged), every other map's three hashes verified unchanged, and the batch maps' tuned spawn counts, the single-elite rule on all fifteen combat maps (none author eliteSlots; each keeps exactly one elite, its slot remapped under the v38.15 rule) and zero coins verified preserved by the regen script
     // v42.39 authorized 2026-12-24: DTL West mob redo (xxRome) — the 15 west maps (62-76) trade the placeholder names and shared placeholder-cube skin for per-map chibi + related-object pairs with <bg>-west-1/2/boss skins; zone hashes regenerated for exactly these 15 maps, terrain and spawn hashes verified unchanged by the regen script
     // v42.40 authorized 2026-12-24: DTL East mob redo (xxRome) — the 16 east combat maps (45-58, 60, 61) trade their v31 carry-over names for chibi + related-object pairs (skins unchanged, art replaced in place under the <bg>-east-1/2/boss keys); zone hashes regenerated for exactly these 16 maps, terrain and spawn hashes verified unchanged by the regen script
-    const {spawns,...terrain}=layout(id),old=baseline[id]
+    const {spawns,...terrain}=layout(id),old=baseline[stages[id].airport?129+id/1000:id]
     const z=stages[id],prior=expected.has(id)?{...z,target:pacing(z.level).quota,grindPlan:{...z.grindPlan,quota:pacing(z.level).quota}}:z
     if(z.bg==='sengkang'){assert.equal(z.lesson,undefined);prior.lesson=['combo','Finish a combo','Hold basic attack for three strikes. Use food and drinks when needed.']}
-    assert.equal(hash(prior),old.zone,z.name)
+    // Compare the exact v45 form after reversing only the authorized ID and portal wiring.
+    if(z.airport){
+      const original=structuredClone(z)
+      original.id=129+id/1000
+      delete original.exits.find(e=>e.city).dest
+      assert.equal(hash(original),old.zone,z.name)
+    }else assert.equal(hash(prior),old.zone,z.name)
     assert.equal(hash(terrain),old.terrain,stages[id].name)
     if(!expected.has(id)){assert.equal(hash(spawns),old.spawns,stages[id].name);continue}
     assert.equal(spawns.length,expected.get(id))

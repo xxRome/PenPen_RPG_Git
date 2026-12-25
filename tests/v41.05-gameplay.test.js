@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
-import {home,activeMapIds} from '../dist/js/world/network.js'
+import {home,activeMapIds,stages} from '../dist/js/world/network.js'
 import {mobMaxFor} from '../dist/js/world/mob-spawns.js'
 import {spell} from '../dist/js/progression/progression.js'
 
@@ -98,7 +98,8 @@ test('all active maps load and respect their population limits',()=>{
   for(const stage of activeMapIds){
     const g=make(0,stage)
     g.step(1/60)
-    assert.equal(g.wave.length,mobMaxFor(stage))
+    if(stages[stage].dungeon)assert.equal(new Adventure(structuredClone(g.s)).s.stage,stages[stage].hub)
+    else assert.equal(g.wave.length,mobMaxFor(stage))
   }
 })
 

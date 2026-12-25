@@ -1526,3 +1526,15 @@ body{position:fixed;inset:0}
 
 /* v43.11: Koo Jii ticket menu lock chip (Changi Airport T3). */
 .lockChip{font-weight:900;font-size:.8rem;color:#ffd98a;background:#3a2c14;border:1px solid #ffd98a55;border-radius:999px;padding:4px 10px;white-space:nowrap}
+
+/* v46 — international route cards */
+.expedition{display:grid;gap:10px;color:#183750;text-align:left;line-height:1.4}
+.expedition article,.expedition>p{background:linear-gradient(140deg,#fffffff5,#dcf4ffde);border:1px solid #fff;border-radius:18px;box-shadow:inset 0 1px 2px white,0 4px 14px #1732581c;padding:12px 15px;backdrop-filter:blur(14px)}
+.expedition p{margin:4px 0 8px;font-size:14px}
+.expedition section{display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
+.expedition button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border-radius:12px;color:white;background:linear-gradient(#207595,#124c75);text-transform:capitalize;border:1px solid #ffffffae;box-shadow:inset 0 1px 3px #ffffff60;min-height:44px;height:auto;padding:8px;white-space:normal}
+.expedition button:disabled{background:#e1e8ee;color:#465966;opacity:1}
+.expedition small{display:block;font-size:12px}
+.expedition summary{cursor:pointer;padding:4px}
+.expedition .seal{display:inline-block;color:#657079;border:2px dashed currentColor;border-radius:10px;padding:3px 9px;font-weight:900}
+.expedition .earned{color:#036153;background:#d5fff2;border-style:double;border-width:3px}

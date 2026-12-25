@@ -1,3 +1,4 @@
+import {planeFloor} from './expedition.js'
 import {dice} from '../core/data.js'
 import {displayName} from '../world/network.js'
 
@@ -170,36 +171,39 @@ export function paintStreet(g,c,art,left,right,height){
     return
   }
   const {theme}=g.zone
-  const z=theme==='street'?0:theme==='walkway'?1:['river','water','harbour','riverside'].includes(theme)?2:3
-  const prop=(pic,x,y,w)=>{
-    if(x+w/2<left||x-w/2>right)return
-    const h=w*pic.height/pic.width
-    c.drawImage(pic,x-w/2,y-h,w,h)
-  }
-  if(z!==1)fence(c,left,right,z)
-  for(let i=0;i<g.zone.length+1000;i+=1120){
-    if(g.zone.town){
-      prop(art.tropics,i+185,-6,119)
-      prop(art.bench,i+560,-6,155)
-      continue
+  if(g.zone.plane25d)planeFloor(c,g.zone,height)
+  else {
+    const z=theme==='street'?0:theme==='walkway'?1:['river','water','harbour','riverside'].includes(theme)?2:3
+    const prop=(pic,x,y,w)=>{
+      if(x+w/2<left||x-w/2>right)return
+      const h=w*pic.height/pic.width
+      c.drawImage(pic,x-w/2,y-h,w,h)
     }
-    if(['digital','river','water','riverside'].includes(theme)){
-      prop(i%2240?art.tropics:art.bench,i+832,-6,137)
-      continue
+    if(z!==1)fence(c,left,right,z)
+    for(let i=0;i<g.zone.length+1000;i+=1120){
+      if(g.zone.town){
+        prop(art.tropics,i+185,-6,119)
+        prop(art.bench,i+560,-6,155)
+        continue
+      }
+      if(['digital','river','water','riverside'].includes(theme)){
+        prop(i%2240?art.tropics:art.bench,i+832,-6,137)
+        continue
+      }
+      prop(art.hedge,i+25,-5,274)
+      prop(art.hedge,i+526,-6,216)
+      prop(art.tropics,i+607,-5,156)
+      prop(art.hedge,i+998,-5,282)
+      prop(art.tropics,i+1059,-5,193)
+      prop(i%2240===0?art.bicycle:art.bench,i+62,-5,i%2240===0?135:159)
+      if(i>0&&i<g.gate-550)prop(art.bench,i+336,-4,157)
     }
-    prop(art.hedge,i+25,-5,274)
-    prop(art.hedge,i+526,-6,216)
-    prop(art.tropics,i+607,-5,156)
-    prop(art.hedge,i+998,-5,282)
-    prop(art.tropics,i+1059,-5,193)
-    prop(i%2240===0?art.bicycle:art.bench,i+62,-5,i%2240===0?135:159)
-    if(i>0&&i<g.gate-550)prop(art.bench,i+336,-4,157)
+    if(!z){
+      blade(c,241,displayName(g.zone),z)
+      prop(art.tropics,181,2,96)
+    }
+    pavement(c,left,right,z,height,theme)
   }
-  if(!z){
-    blade(c,241,displayName(g.zone),z)
-    prop(art.tropics,181,2,96)
-  }
-  pavement(c,left,right,z,height,theme)
   for(const {x,y,w} of g.map.platforms){
     if(x>right+40||x+w<left-40)continue
     {

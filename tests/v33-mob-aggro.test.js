@@ -51,7 +51,7 @@ test('all active map spawn territories include original spawn and stay on safe p
     for(const spot of map.spawns){
       const t=mobTerritory(map,zone,spot);count++
       assert.ok(t.left<=spot.x&&spot.x<=t.right,`${zone.name}: spawn outside territory`)
-      if(spot.y<0){
+      if(zone.plane25d&&!spot.upper){assert.ok(spot.z>=0&&spot.z<=1)}else if(spot.y<0){
         const ledge=map.platforms.find(a=>a.y===spot.y&&spot.x>=a.x&&spot.x<=a.x+a.w)
         assert.ok(ledge&&t.left>=ledge.x&&t.right<=ledge.x+ledge.w,zone.name)
         if(zone.town)for(const pt of [...(zone.nodes??[]),...map.chests]){

@@ -1,3 +1,5 @@
+import {passportPanel,travelPanel,resultsPanel,dungeonPanel} from '../ui/dungeons.js'
+import {exchangeBag} from '../progression/dungeons.js'
 import {openBackup,backupTransaction} from '../save/browser-backup.js'
 import {skillTitle} from '../progression/tiers.js'
 import {activeSector} from '../world/circle.js'
@@ -32,7 +34,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v45.06' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v46.00' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -459,8 +461,8 @@ function refresh(){
     if(modal.open||mapLoading)return
   }
   if(active.has('mobility')&&!held.mobility)g.mobility({left:active.has('left'),right:active.has('right'),up:active.has('up'),down:active.has('down')})
-  if(active.has('jump')&&!held.jump)active.has('down')?g.drop():g.jump()
-  if(active.has('up')&&!held.up)g.jump()
+  if(active.has('jump')&&!held.jump)active.has('down')?g.drop(true):g.jump()
+  if(!g.zone.plane25d&&active.has('up')&&!held.up)g.jump()
   if(active.has('attack')&&!held.attack)g.attack()
   for(const b of buttons){
     const id=b.dataset.action
@@ -521,7 +523,12 @@ function openMenu(kind,{autosave=true,notice=''}={}){
   const closing='<div class="menu">'+action('resume','Resume',true)+'</div>'
   const saveButtons='<div class="menu">'+action('saveGame','Save Game')+action('saveQuit','Save &amp; Quit')+'</div>'+
     (notice?'<p role="status" class="fine">'+notice+'</p>':'')
-  if(kind==='home'){
+  if(kind==='dungeons')show('Solo dungeons',dungeonPanel(g)+closing)
+  else if(kind==='travel')show('Travel PenPen',travelPanel(g)+closing)
+  else if(kind==='passport')show('Passport',passportPanel(s)+closing)
+  else if(kind==='results')show('Dungeon clear',resultsPanel(g),true)
+  else if(kind==='failed')show('Run ended','<p>No rewards. Your Tuna and Pien are safe.</p>'+action('leaveRun','Return to hub',true),true)
+  else if(kind==='home'){
     show('Hougang Village NEL · Family home','<p>Rest, prepare your equipment and choose an optional contract.</p><div class="menu">'+
       action('restHome','Recover HP / MP',true)+action('gear','Enhancement workshop')+action('training','Training grounds')+action('board','Adventure board')+
       action('classes','Family')+action('stats','Ability Points')+action('map','Travel')+'</div>')
@@ -763,6 +770,8 @@ sheet.onclick=e=>{
   if(act==='saveGame'||act==='saveQuit'){void manualSave(act==='saveQuit');return}
   if(act==='exportSave'){try{downloadPortableSave(portableSave(g.s,map,quick,sound));cue('JSON save exported')}catch{openMenu('pause',{autosave:false,notice:'Export failed. Try again.'})}return}
   if(act==='importSave'){const input=$('saveFileInput');input.value='';input.click();return}
+  if(act==='leaveRun'){if(g.leaveRun())closeMenu();return}
+  if(act==='exchange'){if(exchangeBag(g))openMenu('travel');return}
   if(act==='resume'||act==='cancel'){closeMenu()}
   else if(act==='restHome'){g.restHome();ui();openMenu('home')}
   else if(act==='trainingSpawn'&&g.zone.home){if(g.startTrainingDummy({duration:training.duration,boss:training.type==='boss',placement:training.placement}))closeMenu()}
@@ -783,6 +792,8 @@ sheet.onclick=e=>{
   else if(act==='t3rest'){if(g.t3Rest()){ui();openMenu('t3-lounge')}return}
   else if(act.includes(':')){
     const [kind,i,n]=act.split(':')
+    if(kind==='enter'){if(g.enterDungeon(+i,n))closeMenu();return}
+    if(kind==='travel'){if(g.travelHub(+i))closeMenu();return}
     if(kind==='t3drink'){if(g.t3Drink(i)){ui();openMenu('t3-kopi')}return}
     if(kind==='buyroute'){if(g.buyRoute(i)){ui();openMenu('t3-tickets')}return}
     if(kind==='fly'){const r=ROUTES.find(v=>v.code===i);if(r&&g.flyTo(r.id)){ui();closeMenu()}return}

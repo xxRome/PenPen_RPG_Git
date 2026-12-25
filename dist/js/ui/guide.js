@@ -135,7 +135,7 @@ function airportSection(g,airport){
     }
   }
   return '<h3 class="routeCat">Airports <small>Separate from the MRT lines · flights via Changi Airport T3 only</small></h3>'+
-    '<div class="airportGrid">'+cards+'</div>'+detail
+    '<div class="airportGrid">'+cards+'</div>'+detail+'<button data-do="passport">Passport · Country tours</button>'
 }
 export function routePanel(g,line=g.s.line,sel=null,airport=null){
   const cards=LINE_DEFS.map(def=>lineCard(g,def,def.code===line,sel)).join('')
