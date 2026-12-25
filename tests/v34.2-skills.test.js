@@ -25,7 +25,7 @@ test('all nine skill panels show complete consistent metrics including locked sk
   if(id===1)assert.equal(html.split('Base damage reference</dt>').length-1,steps)
   assert.equal(html.split('class="skillDescription"').length-1,8)
   assert.equal(html.split('class="comboStep"').length-1,steps?steps:id===2?spell(g.s,6).combo.steps+4+mobility(g.s).comboSteps.length:[3,7].includes(id)?spell(g.s,6).combo.steps:id===4?(spell(g.s,6).combo.steps+(spell(g.s,0).comboSteps?.length??0)+(spell(g.s,1).comboSteps?.length??0))+Math.max(0,5-(spell(g.s,0).comboSteps?.length??0)-(spell(g.s,1).comboSteps?.length??0)):0) // id2: Z steps + V's 4 stages (rendered even while V is locked; spell() only populates comboSteps from Lv20) + the Voidstep chain (5 at the top tiers since v37.6, was a flat +6 with the old 2-blink C) // id4 (v38.17): comboStep rows = the three Rev 3 chains' steps + locked X/V placeholder rows (5 baseline, replaced as the chains unlock)
-  assert.equal(html.split('class="skillCooldown"').length-1,id===1?2:id===0?6:5) // v37.10: X gained its real 2s cooldown, so Ah Pen's panel shows 6 cooldown rows
+  assert.equal(html.split('class="skillCooldown"').length-1,id===1?2:id===0?6:5) // v37.10: X gained its real cooldown (2s then; v45.04: standardised to 1s — cooldownInfo renders a row for any non-zero cooldown, so the count is unchanged), so Ah Pen's panel shows 6 cooldown rows
   assert.ok(!html.includes('NaN')&&!html.includes('undefined')&&!html.includes('Infinity'))
   if(level===1)assert.match(html,/Unlock-level stats/)
  }

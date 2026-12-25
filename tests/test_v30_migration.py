@@ -26,7 +26,7 @@ class V30MigrationTest(unittest.TestCase):
     def test_retired_and_pending_map_ids_are_rejected_in_new_saves(self):
         save = fixture(60)
         save['game']['campaignVersion'] = 1
-        for id in [18,22,30,99]:
+        for id in [18,22,30,133]: # v45.04: 99 became an active EWL map in v43.00; 133 is the first never-assigned id past the current max (132) — verified in no active/legacy/retired set
             save['game']['stage'] = id
             with self.assertRaises(ValueError): valid_save(save)
 

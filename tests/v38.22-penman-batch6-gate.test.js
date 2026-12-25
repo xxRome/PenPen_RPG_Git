@@ -41,7 +41,7 @@ const recover = g => step(g, g.player.attack + dt)
 const cast = (g, slot) => slot === 6 ? g.attack() : slot === 7 ? g.mobility() : g.special(slot)
 
 test('§14.1 asset gate: all 49 runtime assets exist, hash-match the manifest and decode at register dimensions', () => {
-  const manifest = JSON.parse(readFileSync(new URL('../../skill-lab/penman-pack/assets/manifest.json', import.meta.url)))
+  const manifest = JSON.parse(readFileSync(new URL('./fixtures/penman-pack-manifest.json', import.meta.url))) // v45.04: vendored snapshot of the pack manifest (was read from ../../skill-lab outside the repo, which broke clean clones)
   assert.equal(manifest.assets.length, 49)
   for (const a of manifest.assets) {
     const rel = REUSED[a.file] || ('assets/skills/penman/' + a.file)

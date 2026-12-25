@@ -676,7 +676,7 @@ export function ahpenController(g) {
       }
     } else if (i === 1) {
       // Pack §3 — X Heavenly Quiver: golden cloud banana rain (replaces
-      // Crescent Tempest). Fresh-press single cast, CD 2.0s from cast
+      // Crescent Tempest). Fresh-press single cast, CD 1.0s from cast
       // start, cast lock = duration x0.3, movement never locked.
       const T = c.tier,
         ratio = skill(1).recovery / skill(1).baseInterval;

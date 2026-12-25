@@ -1,0 +1,957 @@
+{
+ "pack": "penman-pack",
+ "generated": "2026-12-21",
+ "sourcePreview": "penman_skills_preview_muse.html (hybrid baseline + all passes + Rev 3 migration + B backdrop extent + V linger, through 2026-12-22)",
+ "notes": [
+  "All files are runtime copies extracted from the preview's embedded data URIs, re-encoded WebP q78 (PIL method 6).",
+  "Assets whose embedded size exceeded 1.6x their max drawn size in the preview were resized to ~1.5x max drawn size; see resizedFrom per file.",
+  "fx-shadow.webp is shipped unresized: its drawn height is a deliberate squash (64px source drawn at 13px) and its drawn width (190px) exceeds its source width (128px).",
+  "fx-cloud0..2.webp and fx-cinematic-sky0..3.webp: the preview embeds are byte-identical to files already in the repo (dist/assets/skills/penman/materials/cloud-1..3.webp and dream-sky-1..4.webp) - verified by sha256. The cloud files are shipped unresized; the sky files are shipped resized to 462x231 (preview draws them cover-fit into <=308px discs). The Implementer may reuse the repo originals instead.",
+  "Protected sprites (Penman body + family 00-08) are NOT in this pack as files. The preview's embedded copies were verified byte-identical (sha256) to the repo files listed under protectedNotShipped - always take them from the repo.",
+  "Rev 3 recompile (2026-12-21): six fleeting-FX files re-encoded to 1.0x max drawn width per Orchestrator Rev 3 \u00a76 (see resizedFrom); B backdrop assets unchanged \u2014 the extent change is a runtime draw/mask behaviour, the plates were never feathered in-file."
+ ],
+ "assets": [
+  {
+   "file": "fx-backdrop3.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "backdrop3",
+   "width": 1536,
+   "height": 518,
+   "bytes": 15466,
+   "sha256": "1d8538f991ec62501082a2b1b80239335538a8ddef482d8e9f6461d77a80c5ab",
+   "maxDrawnWidth": 1280,
+   "maxDrawnHeight": 440,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 17200
+  },
+  {
+   "file": "fx-backdrop4.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "backdrop4",
+   "width": 1536,
+   "height": 518,
+   "bytes": 26960,
+   "sha256": "3286ec0bcdb9baae01916ab6f990131cd9e1d808ef499c51b73cec8907acefa9",
+   "maxDrawnWidth": 1280,
+   "maxDrawnHeight": 440,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 29812
+  },
+  {
+   "file": "fx-backdrop5.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "backdrop5",
+   "width": 1536,
+   "height": 518,
+   "bytes": 20774,
+   "sha256": "f899ffade1b52e4da52b5c104843416a1181888f54a0dbb783a7a25d22236aa4",
+   "maxDrawnWidth": 1280,
+   "maxDrawnHeight": 440,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 27178
+  },
+  {
+   "file": "fx-backdrop6.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "backdrop6",
+   "width": 1536,
+   "height": 518,
+   "bytes": 25770,
+   "sha256": "0cfe587a41c6079fe0abf6a5fa9b1b2819775249a0f3e433604feda843a80431",
+   "maxDrawnWidth": 1280,
+   "maxDrawnHeight": 440,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 29602
+  },
+  {
+   "file": "fx-backdrop7.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "backdrop7",
+   "width": 1536,
+   "height": 518,
+   "bytes": 45226,
+   "sha256": "42d79753473be579168accca25edb177c4370be5824cc9a5d79a21d79eede19b",
+   "maxDrawnWidth": 1280,
+   "maxDrawnHeight": 440,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 53378
+  },
+  {
+   "file": "fx-bubble.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "bubble",
+   "width": 130,
+   "height": 128,
+   "bytes": 5864,
+   "sha256": "ccb8c9e5c7a369e24940fd3affdafcc6e3ca43d9d985d8bf61c49bc05b36fea7",
+   "maxDrawnWidth": 130,
+   "maxDrawnHeight": 128,
+   "resizedFrom": {
+    "width": 195,
+    "height": 192,
+    "note": "Rev 3 \u00a76: re-encoded to 1.0x max drawn width (fleeting-FX band 0.5-1x); was ~1.5x"
+   },
+   "sourceEmbedBytes": 14072
+  },
+  {
+   "file": "fx-chair.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "chair",
+   "width": 86,
+   "height": 120,
+   "bytes": 3144,
+   "sha256": "d57127dfe6733e14fadb7ca9d193a7d71b55482689adab4f83214d3bc9b89132",
+   "maxDrawnWidth": 58,
+   "maxDrawnHeight": 80,
+   "resizedFrom": {
+    "from": [
+     200,
+     278
+    ],
+    "to": [
+     86,
+     120
+    ]
+   },
+   "sourceEmbedBytes": 7618
+  },
+  {
+   "file": "fx-cotton.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "cotton",
+   "width": 38,
+   "height": 32,
+   "bytes": 1260,
+   "sha256": "9f1127ce9c3e6d999edde9dbaa3914a5e65c7244c6640264bcae68b7583e5575",
+   "maxDrawnWidth": 38,
+   "maxDrawnHeight": 32,
+   "resizedFrom": {
+    "width": 57,
+    "height": 48,
+    "note": "Rev 3 \u00a76: re-encoded to 1.0x max drawn width (fleeting-FX band 0.5-1x); was ~1.5x"
+   },
+   "sourceEmbedBytes": 4912
+  },
+  {
+   "file": "fx-dome-s.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "domeS",
+   "width": 130,
+   "height": 163,
+   "bytes": 1526,
+   "sha256": "b9ca9434ca36638a15a4caca2a950e7df7e384fcea3a68337fd1e61752275dad",
+   "maxDrawnWidth": 130,
+   "maxDrawnHeight": 163,
+   "resizedFrom": {
+    "width": 195,
+    "height": 244,
+    "note": "Rev 3 \u00a76: re-encoded to 1.0x max drawn width (fleeting-FX band 0.5-1x); was ~1.5x"
+   },
+   "sourceEmbedBytes": 3760
+  },
+  {
+   "file": "fx-dream-cloud.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "dreamCloud",
+   "width": 128,
+   "height": 69,
+   "bytes": 3450,
+   "sha256": "5412c17e1a89df888ce67f0f67895f1b697886b8f73791d4782f966a0768c889",
+   "maxDrawnWidth": 138,
+   "maxDrawnHeight": 74,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 3708
+  },
+  {
+   "file": "fx-dust.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "dust",
+   "width": 80,
+   "height": 60,
+   "bytes": 2370,
+   "sha256": "8f0774dccbfab25317e870f47dcd4b5db39b132ede1c44514a28e66f7d8e9a02",
+   "maxDrawnWidth": 200,
+   "maxDrawnHeight": 150,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 2396
+  },
+  {
+   "file": "fx-feather.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "feather",
+   "width": 23,
+   "height": 26,
+   "bytes": 716,
+   "sha256": "99601046da3f7c858b8deb210ff8b8033949edc39569ec181f4bd68f8fc6ec08",
+   "maxDrawnWidth": 23,
+   "maxDrawnHeight": 26,
+   "resizedFrom": {
+    "width": 34,
+    "height": 39,
+    "note": "Rev 3 \u00a76: re-encoded to 1.0x max drawn width (fleeting-FX band 0.5-1x); was ~1.5x"
+   },
+   "sourceEmbedBytes": 2300
+  },
+  {
+   "file": "fx-fin-bed4.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "finBed4",
+   "width": 315,
+   "height": 198,
+   "bytes": 9186,
+   "sha256": "c38273d5b52d7fd0e1c3ab29b54ff770b41258be999307effe8119126b2f7c70",
+   "maxDrawnWidth": 210,
+   "maxDrawnHeight": 132,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 9628
+  },
+  {
+   "file": "fx-fin-bed5.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "finBed5",
+   "width": 357,
+   "height": 270,
+   "bytes": 17700,
+   "sha256": "b86b51d2119dc02787611bf8d76ed0a9f5d8342fde32a506c1ddf8314eb68aac",
+   "maxDrawnWidth": 238,
+   "maxDrawnHeight": 180,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 18938
+  },
+  {
+   "file": "fx-fin-bed6.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "finBed6",
+   "width": 402,
+   "height": 261,
+   "bytes": 13136,
+   "sha256": "abd9a517e9187aac2d9ecfa241767b36b70197e79fad2b3fe6d8e1f3aee9646d",
+   "maxDrawnWidth": 268,
+   "maxDrawnHeight": 174,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 13746
+  },
+  {
+   "file": "fx-fin-bed7.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "finBed7",
+   "width": 453,
+   "height": 436,
+   "bytes": 33656,
+   "sha256": "d2b9c6caff4c7168f8654aa88e0f790fa408f5e5e818cebeb90946db5e934a68",
+   "maxDrawnWidth": 302,
+   "maxDrawnHeight": 291,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 35420
+  },
+  {
+   "file": "fx-fin-rift.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "finRift",
+   "width": 800,
+   "height": 800,
+   "bytes": 43880,
+   "sha256": "3c0b79305a66e0854cce7c6efad56aa6aeccc32b2f26cd5de06fccc3fe19c1a2",
+   "maxDrawnWidth": 797,
+   "maxDrawnHeight": 797,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 46910
+  },
+  {
+   "file": "fx-fin-shaft.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "finShaft",
+   "width": 360,
+   "height": 576,
+   "bytes": 3728,
+   "sha256": "1b5c663cc3fc0432d0df98f6d3300e103228c8385dc0ed4ac68e0cced918acd8",
+   "maxDrawnWidth": 407,
+   "maxDrawnHeight": 600,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 4220
+  },
+  {
+   "file": "fx-portal.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "portal",
+   "width": 191,
+   "height": 225,
+   "bytes": 24282,
+   "sha256": "c88de7cc4609783d4264b7e8d723923a7d104f85c943190cbdefe757b552fbd2",
+   "maxDrawnWidth": 150,
+   "maxDrawnHeight": 150,
+   "resizedFrom": {
+    "from": [
+     210,
+     248
+    ],
+    "to": [
+     191,
+     225
+    ]
+   },
+   "sourceEmbedBytes": 29660
+  },
+  {
+   "file": "fx-realm4.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "realm4",
+   "width": 1280,
+   "height": 829,
+   "bytes": 68404,
+   "sha256": "5e060b9da42b0dd92152ef9575cfb7f49b6715952b279ce9f1eae17c9529da13",
+   "maxDrawnWidth": 960,
+   "maxDrawnHeight": 621,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 77512
+  },
+  {
+   "file": "fx-realm5.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "realm5",
+   "width": 1280,
+   "height": 829,
+   "bytes": 61242,
+   "sha256": "a3a38b19595cb86be930c8b1bdca3f88bd651bbcc1e4e4bf67197555344fd376",
+   "maxDrawnWidth": 960,
+   "maxDrawnHeight": 621,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 66534
+  },
+  {
+   "file": "fx-realm6.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "realm6",
+   "width": 1280,
+   "height": 829,
+   "bytes": 97454,
+   "sha256": "b9c4ccc6f543828fe28cc5415549f81811e0c7d8298d119f500a38fa99b1b64b",
+   "maxDrawnWidth": 960,
+   "maxDrawnHeight": 621,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 108690
+  },
+  {
+   "file": "fx-realm7.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "realm7",
+   "width": 1280,
+   "height": 829,
+   "bytes": 48790,
+   "sha256": "67c53f6b4ec907c71b2c71bd56d15fa93976607be2cdc49dfa63c2c9b4e9b5d5",
+   "maxDrawnWidth": 960,
+   "maxDrawnHeight": 621,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 53260
+  },
+  {
+   "file": "fx-rest-pillow.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "restPillow",
+   "width": 162,
+   "height": 104,
+   "bytes": 3804,
+   "sha256": "7870a5c8d5c95062ae4a9d45247d9d5b8c8a2c0f381518b907298ca0bbd0822d",
+   "maxDrawnWidth": 112,
+   "maxDrawnHeight": 72,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 4086
+  },
+  {
+   "file": "fx-restPillow3.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "restPillow3",
+   "width": 168,
+   "height": 90,
+   "bytes": 8900,
+   "sha256": "f65940f0fb7d2bbcd19166f052acff191e97175686a9b98602207755a6f24b1a",
+   "maxDrawnWidth": 112,
+   "maxDrawnHeight": 60,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 9662
+  },
+  {
+   "file": "fx-restPillow5.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "restPillow5",
+   "width": 168,
+   "height": 107,
+   "bytes": 7092,
+   "sha256": "b20749f8d6c2adc9b09f688d3261e421f7da022935a082ba0b8884759e96e6af",
+   "maxDrawnWidth": 112,
+   "maxDrawnHeight": 71,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 7786
+  },
+  {
+   "file": "fx-restPillow6.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "restPillow6",
+   "width": 168,
+   "height": 106,
+   "bytes": 6670,
+   "sha256": "c3e466d046ec0844a0c925ed389d68e7b6a45fbb52caa3e3a94e91d11337303d",
+   "maxDrawnWidth": 112,
+   "maxDrawnHeight": 71,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 7618
+  },
+  {
+   "file": "fx-restPillow7.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "restPillow7",
+   "width": 168,
+   "height": 106,
+   "bytes": 7648,
+   "sha256": "53b4ed717c8c70ebbb435b640cd47909c24d7ba20bc42123a9dc0721d6375d72",
+   "maxDrawnWidth": 112,
+   "maxDrawnHeight": 71,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 8612
+  },
+  {
+   "file": "fx-rift.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "rift",
+   "width": 384,
+   "height": 133,
+   "bytes": 22916,
+   "sha256": "f2e893905ffcf1fc3c30715fd97eae7e76e83afb92ac248d0637fdbef7f5f090",
+   "maxDrawnWidth": 376,
+   "maxDrawnHeight": 131,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 23138
+  },
+  {
+   "file": "fx-shadow.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "shadow",
+   "width": 128,
+   "height": 64,
+   "bytes": 756,
+   "sha256": "8649835311196cdf069d28630e3ec8ac229a0bc3e3ef733cce4aa037cb69fce0",
+   "maxDrawnWidth": 190,
+   "maxDrawnHeight": 13,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 756
+  },
+  {
+   "file": "fx-spark.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "spark",
+   "width": 170,
+   "height": 170,
+   "bytes": 27824,
+   "sha256": "33f9f649c7214406bf6cf454d15ce62aa9761b0da4d35e8ee20aba5c15f3a5bb",
+   "maxDrawnWidth": 200,
+   "maxDrawnHeight": 200,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 28902
+  },
+  {
+   "file": "fx-trail.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "trail",
+   "width": 130,
+   "height": 43,
+   "bytes": 3180,
+   "sha256": "df9b72fd5ffb3f09bd1b7a561be76c2ebf284320915db316dbfcc600dd5d15ff",
+   "maxDrawnWidth": 130,
+   "maxDrawnHeight": 105,
+   "resizedFrom": {
+    "width": 195,
+    "height": 65,
+    "note": "Rev 3 \u00a76: re-encoded to 1.0x max drawn width (fleeting-FX band 0.5-1x); was ~1.5x"
+   },
+   "sourceEmbedBytes": 10692
+  },
+  {
+   "file": "fx-wardrobe.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "wardrobe",
+   "width": 167,
+   "height": 280,
+   "bytes": 11036,
+   "sha256": "83090108110816096882f276e07c3cc7162d1b14cae93929c37fb8d59acea0de",
+   "maxDrawnWidth": 112,
+   "maxDrawnHeight": 187,
+   "resizedFrom": {
+    "from": [
+     230,
+     386
+    ],
+    "to": [
+     167,
+     280
+    ]
+   },
+   "sourceEmbedBytes": 20618
+  },
+  {
+   "file": "fx-wool.webp",
+   "previewCollection": "FX_SRC",
+   "previewKey": "wool",
+   "width": 38,
+   "height": 31,
+   "bytes": 1348,
+   "sha256": "b88036bc59e5469aea46dbc71ad4d7afdee49b6103d83000cdbb987685ce7db8",
+   "maxDrawnWidth": 38,
+   "maxDrawnHeight": 31,
+   "resizedFrom": {
+    "width": 57,
+    "height": 46,
+    "note": "Rev 3 \u00a76: re-encoded to 1.0x max drawn width (fleeting-FX band 0.5-1x); was ~1.5x"
+   },
+   "sourceEmbedBytes": 5546
+  },
+  {
+   "file": "bedframe-brass.webp",
+   "previewCollection": "Z_ASSET_SRC",
+   "previewKey": "bedframe-brass.webp",
+   "width": 225,
+   "height": 100,
+   "bytes": 3540,
+   "sha256": "5f2d27da6dbc0395a125cb0768a9612cf2e61a69a5fca659821d39067b29d3cd",
+   "maxDrawnWidth": 150,
+   "maxDrawnHeight": 67,
+   "resizedFrom": {
+    "from": [
+     300,
+     134
+    ],
+    "to": [
+     225,
+     100
+    ]
+   },
+   "sourceEmbedBytes": 5620
+  },
+  {
+   "file": "bolster-embroidered.webp",
+   "previewCollection": "Z_ASSET_SRC",
+   "previewKey": "bolster-embroidered.webp",
+   "width": 84,
+   "height": 25,
+   "bytes": 894,
+   "sha256": "fa1b13b31c1a9ecd9ac27734e7debf0e4c1e8555934829445742c2859edb43db",
+   "maxDrawnWidth": 56,
+   "maxDrawnHeight": 17,
+   "resizedFrom": {
+    "from": [
+     140,
+     42
+    ],
+    "to": [
+     84,
+     25
+    ]
+   },
+   "sourceEmbedBytes": 1706
+  },
+  {
+   "file": "celestial-bed.webp",
+   "previewCollection": "Z_ASSET_SRC",
+   "previewKey": "celestial-bed.webp",
+   "width": 284,
+   "height": 134,
+   "bytes": 10358,
+   "sha256": "751459fec1f4fa3042da0f40b19bf9ffb1f9be91e77ab165693fd5eb1a03b64c",
+   "maxDrawnWidth": 190,
+   "maxDrawnHeight": 89,
+   "resizedFrom": {
+    "from": [
+     360,
+     169
+    ],
+    "to": [
+     284,
+     134
+    ]
+   },
+   "sourceEmbedBytes": 14950
+  },
+  {
+   "file": "grand-bed-canopy.webp",
+   "previewCollection": "Z_ASSET_SRC",
+   "previewKey": "grand-bed-canopy.webp",
+   "width": 284,
+   "height": 135,
+   "bytes": 9948,
+   "sha256": "0739441c888803dbb18ddedb603ffcad585dc4bec522f0de92145921fa00dae0",
+   "maxDrawnWidth": 190,
+   "maxDrawnHeight": 90,
+   "resizedFrom": {
+    "from": [
+     360,
+     171
+    ],
+    "to": [
+     284,
+     135
+    ]
+   },
+   "sourceEmbedBytes": 14658
+  },
+  {
+   "file": "mattress-piped.webp",
+   "previewCollection": "Z_ASSET_SRC",
+   "previewKey": "mattress-piped.webp",
+   "width": 219,
+   "height": 50,
+   "bytes": 3008,
+   "sha256": "8eb41d962c94a9a1ea78269937c7e7efc5681e8e17ed99f10dd1b3d7c6f764ea",
+   "maxDrawnWidth": 146,
+   "maxDrawnHeight": 34,
+   "resizedFrom": {
+    "from": [
+     261,
+     60
+    ],
+    "to": [
+     219,
+     50
+    ]
+   },
+   "sourceEmbedBytes": 4072
+  },
+  {
+   "file": "pillow-plain.webp",
+   "previewCollection": "Z_ASSET_SRC",
+   "previewKey": "pillow-plain.webp",
+   "width": 96,
+   "height": 27,
+   "bytes": 974,
+   "sha256": "a4123ef08041beaeeef40e9ac41e57f4e32914ebf57eeba4f78e25bfba6e13b3",
+   "maxDrawnWidth": 64,
+   "maxDrawnHeight": 18,
+   "resizedFrom": {
+    "from": [
+     160,
+     45
+    ],
+    "to": [
+     96,
+     27
+    ]
+   },
+   "sourceEmbedBytes": 1942
+  },
+  {
+   "file": "sofa-crafted.webp",
+   "previewCollection": "Z_ASSET_SRC",
+   "previewKey": "sofa-crafted.webp",
+   "width": 219,
+   "height": 82,
+   "bytes": 3646,
+   "sha256": "d57246e6a39e7d8d21dfbbe5b7ad5c6aafedbe39209ebe5dc01156e9c83f2405",
+   "maxDrawnWidth": 146,
+   "maxDrawnHeight": 55,
+   "resizedFrom": {
+    "from": [
+     318,
+     120
+    ],
+    "to": [
+     219,
+     82
+    ]
+   },
+   "sourceEmbedBytes": 5886
+  },
+  {
+   "file": "twin-embroidered.webp",
+   "previewCollection": "Z_ASSET_SRC",
+   "previewKey": "twin-embroidered.webp",
+   "width": 96,
+   "height": 38,
+   "bytes": 1806,
+   "sha256": "09f48309f067aa62845c5cbeff2ce850d1816a80139b83c219da01b4eb90977f",
+   "maxDrawnWidth": 64,
+   "maxDrawnHeight": 26,
+   "resizedFrom": {
+    "from": [
+     160,
+     64
+    ],
+    "to": [
+     96,
+     38
+    ]
+   },
+   "sourceEmbedBytes": 3390
+  },
+  {
+   "file": "fx-cinematic-sky0.webp",
+   "previewCollection": "cinematicSky",
+   "previewKey": "cinematicSky0",
+   "width": 462,
+   "height": 231,
+   "bytes": 4864,
+   "sha256": "ffcd94312ee9487f1b714521592e3e17a04131bf255f954e62c2639575b47439",
+   "maxDrawnWidth": 308,
+   "maxDrawnHeight": 308,
+   "resizedFrom": {
+    "from": [
+     1280,
+     640
+    ],
+    "to": [
+     462,
+     231
+    ]
+   },
+   "sourceEmbedBytes": 26352
+  },
+  {
+   "file": "fx-cinematic-sky1.webp",
+   "previewCollection": "cinematicSky",
+   "previewKey": "cinematicSky1",
+   "width": 462,
+   "height": 231,
+   "bytes": 5466,
+   "sha256": "84b290b8b654cfd5a3923d02a7ee2eb2a4e37f721b3bbefb2d968320cd85edc6",
+   "maxDrawnWidth": 308,
+   "maxDrawnHeight": 308,
+   "resizedFrom": {
+    "from": [
+     1280,
+     640
+    ],
+    "to": [
+     462,
+     231
+    ]
+   },
+   "sourceEmbedBytes": 30976
+  },
+  {
+   "file": "fx-cinematic-sky2.webp",
+   "previewCollection": "cinematicSky",
+   "previewKey": "cinematicSky2",
+   "width": 462,
+   "height": 231,
+   "bytes": 5922,
+   "sha256": "b309f50f8395ee43ce1ac28b097cd0d7eba17c73240c6ce4bf55a1a1f54ed0fe",
+   "maxDrawnWidth": 308,
+   "maxDrawnHeight": 308,
+   "resizedFrom": {
+    "from": [
+     1280,
+     640
+    ],
+    "to": [
+     462,
+     231
+    ]
+   },
+   "sourceEmbedBytes": 33724
+  },
+  {
+   "file": "fx-cinematic-sky3.webp",
+   "previewCollection": "cinematicSky",
+   "previewKey": "cinematicSky3",
+   "width": 462,
+   "height": 231,
+   "bytes": 6390,
+   "sha256": "3afb668e985b529cb8f867918df7344fcbbedc38624392138fe6a940c208d822",
+   "maxDrawnWidth": 308,
+   "maxDrawnHeight": 308,
+   "resizedFrom": {
+    "from": [
+     1280,
+     640
+    ],
+    "to": [
+     462,
+     231
+    ]
+   },
+   "sourceEmbedBytes": 37146
+  },
+  {
+   "file": "fx-cloud0.webp",
+   "previewCollection": "cloudArt",
+   "previewKey": "cloud0",
+   "width": 320,
+   "height": 180,
+   "bytes": 11626,
+   "sha256": "159c11ba67fb11ffe742e5ab3569aba1e7cda8b3ad0cb852b09a2a800b606948",
+   "maxDrawnWidth": 320,
+   "maxDrawnHeight": 180,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 12540
+  },
+  {
+   "file": "fx-cloud1.webp",
+   "previewCollection": "cloudArt",
+   "previewKey": "cloud1",
+   "width": 320,
+   "height": 180,
+   "bytes": 11864,
+   "sha256": "651ad73f6202d4dd385cae4a4ac7bea7a04dfe1aedac4455dd746bd2ca906c45",
+   "maxDrawnWidth": 320,
+   "maxDrawnHeight": 180,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 12818
+  },
+  {
+   "file": "fx-cloud2.webp",
+   "previewCollection": "cloudArt",
+   "previewKey": "cloud2",
+   "width": 320,
+   "height": 180,
+   "bytes": 10810,
+   "sha256": "c1a3469b1c0305cc7d3b8a4fc8a962255685c670fc242b8e0c91f014ca022e76",
+   "maxDrawnWidth": 320,
+   "maxDrawnHeight": 180,
+   "resizedFrom": null,
+   "sourceEmbedBytes": 11736
+  }
+ ],
+ "protectedNotShipped": [
+  {
+   "repoPath": "dist/assets/characters/bodies/p4.webp",
+   "role": "Penman player body (hero index 4)",
+   "sha256": "6b0c27fe57abbfdf7a1955f5a3426a0326728772801dbb1a57eb2c73d87d1186",
+   "previewEmbedByteIdentical": true
+  },
+  {
+   "repoPath": "dist/assets/skills/penman/sprites/00-ah-pen.webp",
+   "role": "X parade / family id 0",
+   "sha256": "692b3ee4f2f8775edfd52e5950523ac1dad65d1a7e987ee5200d7851f6af77c6",
+   "previewEmbedByteIdentical": true
+  },
+  {
+   "repoPath": "dist/assets/skills/penman/sprites/01-pen-ah.webp",
+   "role": "X parade / family id 1",
+   "sha256": "3b9b4fa821f4368a6224938d8d60fbefb4091532086505962ae1bc4bf5340278",
+   "previewEmbedByteIdentical": true
+  },
+  {
+   "repoPath": "dist/assets/skills/penman/sprites/02-kujipen.webp",
+   "role": "X parade / family id 2",
+   "sha256": "ce825f478e5039da4e28ee3ab8086301dcd3e20b62a5aaf05e3849afcd5cf247",
+   "previewEmbedByteIdentical": true
+  },
+  {
+   "repoPath": "dist/assets/skills/penman/sprites/03-scoopen.webp",
+   "role": "X parade / family id 3",
+   "sha256": "ffe404bd0679c0e929b20ead40036d588548b1a0956e73b28b43f20218339cac",
+   "previewEmbedByteIdentical": true
+  },
+  {
+   "repoPath": "dist/assets/skills/penman/sprites/04-penman.webp",
+   "role": "X parade / family id 4",
+   "sha256": "0126e9326acf5b22364864530546a061d1ec52eec346e7ee4fb7629998b232ec",
+   "previewEmbedByteIdentical": true
+  },
+  {
+   "repoPath": "dist/assets/skills/penman/sprites/05-pendy.webp",
+   "role": "X parade / family id 5; also S dream thought-bubble",
+   "sha256": "e4437cf1e4c4ae3dec158a37ce32da1253f69d0c7ec278ef206a5fb4c3401791",
+   "previewEmbedByteIdentical": true
+  },
+  {
+   "repoPath": "dist/assets/skills/penman/sprites/06-pengu.webp",
+   "role": "X parade / family id 6 (BIG at step 6)",
+   "sha256": "dab35fd1bc093cf7b2fb5ecabefbe3e323d774202837634315d86e0ba361f713",
+   "previewEmbedByteIdentical": true
+  },
+  {
+   "repoPath": "dist/assets/skills/penman/sprites/07-pengy.webp",
+   "role": "X parade / family id 7 (BIG at step 6)",
+   "sha256": "4ae9724d9678834a6ea2e5c57d37c1fdd6d243ade0f6c9f3abefb7bbf0391f6c",
+   "previewEmbedByteIdentical": true
+  },
+  {
+   "repoPath": "dist/assets/skills/penman/sprites/08-pinkypen.webp",
+   "role": "X parade / family id 8",
+   "sha256": "4fd5146cee9c04d83d55a6c9047efd2679f52f242536c71df90f44cc5a15dd91",
+   "previewEmbedByteIdentical": true
+  }
+ ],
+ "excludedFromPack": [
+  {
+   "previewKey": "wisp",
+   "reason": "Embedded in the preview but never referenced or drawn anywhere in its code (dead asset, 180x135, 14378 B)."
+  },
+  {
+   "previewKey": "dome",
+   "reason": "Embedded but never referenced (dead asset, 210x261, 10896 B). S renders with fx-bubble.webp; fx-dome-s.webp is its fallback only."
+  },
+  {
+   "previewKey": "wispS",
+   "reason": "Embedded but never referenced (dead asset, 200x150, 2870 B)."
+  }
+ ],
+ "protectedVerification": [
+  {
+   "item": "player sprite vs repo bodies/p4.webp",
+   "byteIdentical": true
+  },
+  {
+   "item": "family 00-ah-pen.webp vs repo sprites/00-ah-pen.webp",
+   "byteIdentical": true
+  },
+  {
+   "item": "family 01-pen-ah.webp vs repo sprites/01-pen-ah.webp",
+   "byteIdentical": true
+  },
+  {
+   "item": "family 02-kujipen.webp vs repo sprites/02-kujipen.webp",
+   "byteIdentical": true
+  },
+  {
+   "item": "family 03-scoopen.webp vs repo sprites/03-scoopen.webp",
+   "byteIdentical": true
+  },
+  {
+   "item": "family 04-penman.webp vs repo sprites/04-penman.webp",
+   "byteIdentical": true
+  },
+  {
+   "item": "family 05-pendy.webp vs repo sprites/05-pendy.webp",
+   "byteIdentical": true
+  },
+  {
+   "item": "family 06-pengu.webp vs repo sprites/06-pengu.webp",
+   "byteIdentical": true
+  },
+  {
+   "item": "family 07-pengy.webp vs repo sprites/07-pengy.webp",
+   "byteIdentical": true
+  },
+  {
+   "item": "family 08-pinkypen.webp vs repo sprites/08-pinkypen.webp",
+   "byteIdentical": true
+  },
+  {
+   "item": "cloudArt[0] identical to repo materials/cloud-1.webp",
+   "byteIdentical": true
+  },
+  {
+   "item": "cloudArt[1] identical to repo materials/cloud-2.webp",
+   "byteIdentical": true
+  },
+  {
+   "item": "cloudArt[2] identical to repo materials/cloud-3.webp",
+   "byteIdentical": true
+  },
+  {
+   "item": "cinematicSky[0] identical to repo materials/dream-sky-1.webp",
+   "byteIdentical": true
+  },
+  {
+   "item": "cinematicSky[1] identical to repo materials/dream-sky-2.webp",
+   "byteIdentical": true
+  },
+  {
+   "item": "cinematicSky[2] identical to repo materials/dream-sky-3.webp",
+   "byteIdentical": true
+  },
+  {
+   "item": "cinematicSky[3] identical to repo materials/dream-sky-4.webp",
+   "byteIdentical": true
+  }
+ ]
+}

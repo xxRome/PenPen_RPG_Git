@@ -21,7 +21,7 @@ function setup(level = 150) {
 }
 
 test('pack ingest: runtime assets + 10 protected repo files match the manifest sha256', () => {
-  const man = JSON.parse(readFileSync(new URL('../../skill-lab/penman-pack/assets/manifest.json', import.meta.url), 'utf8'))
+  const man = JSON.parse(readFileSync(new URL('./fixtures/penman-pack-manifest.json', import.meta.url), 'utf8')) // v45.04: vendored snapshot of the pack manifest (was read from ../../skill-lab outside the repo, which broke clean clones)
   // The 7 sky/cloud plates are byte-identical duplicates of repo
   // materials (register §1.10) — the kit reuses the repo files, so the
   // pack copies are not duplicated into dist; the other 42 ship.

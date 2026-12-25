@@ -506,6 +506,15 @@ export const bayfront=circle.at(-1)
 export const nslMain=Object.freeze(nslAreas.filter(z=>z.branch==='main').map(z=>z.id))
 export const branchOf=id=>circle.includes(id)?'ccl':dtlWest.includes(id)?'west':dtlEast.includes(id)?'east':id===ewlHub?'hub':id===ewlChangi?'changi':nslMain.includes(id)?'nsl':ewlMain.includes(id)?'main':null
 export const branchChain=id=>{const b=branchOf(id);return b==='west'?dtlWest:b==='east'?dtlEast:b==='ccl'?circle:b==='nsl'?nslMain:b==='main'?ewlMain:null}
+// v45.04: the HUD stop-track chain for the stage the player stands on.
+// branchChain covers every linear line (DTL by membership, CCL, NSL,
+// EWL main); the EWL hub + Changi branch hang off branchChain, so an
+// EW stage outside it shows the route map's EW strip (hub, Changi,
+// then the main line). Everything else keeps the historic fallbacks:
+// DT by zone branch, CC the circle, else the NEL route. (Pre-v45.04
+// the HUD fell back to the NEL route for NS and EW stages too, so the
+// track dots rendered NEL stops on NSL/EWL maps.)
+export const hudTrack=(id,line,branch)=>branchChain(id)??(line==='EW'?[ewlHub,ewlChangi,...ewlMain]:line==='DT'?(branch==='east'?dtlEast:dtlWest):line==='CC'?circle:route)
 // v43.00: the campaign ends at Jurong East EWL (Lv244, milestone
 // 246) — fullCampaignEndLevel follows the EWL terminus.
 // v44.03: the NSL completes at Marina South Pier (Lv322, milestone
