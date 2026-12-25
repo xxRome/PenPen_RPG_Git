@@ -30,6 +30,9 @@ export const AIRPORT_SPAWN_X=9000
 // keeps the same offset from T3's own gate, clear of the facade
 // and boarding-node boxes). Before v45.03 returns landed at x 405,
 // the v43.11 facade-ride arrival point by the entrance doors.
+// v45.05: the Gate A1 facade/node re-centred to x 9250 and lifted
+// onto the tier; the return landing keeps x 9050 (now on the tier
+// beside the gate — flyTo passes the tier as the spawn height).
 export const T3_RETURN_X=9050
 
 // Route tickets (pack §1): one-time purchases that permanently
@@ -54,10 +57,14 @@ const AIRPORTS=[
   {id:PEN_ID,code:'PEN',name:'Penang International Airport',bg:'penang-airport',tier:86,floorTop:.784,
    city:'George Town',gateName:'Gate A4',gateX:9260,
    flavour:'Departure Hall — Nasi Kandar Row · Peranakan Heritage Street · Gate A4',
-   signs:[{x:1700,art:'sign-pen-city'},{x:8400,art:'sign-pen-return'}],
+   // v45.05 (seam-fix pack): the city sign moves 1700 -> 1100 — in
+   // the seam-fixed panorama x 1700 is the Nasi Kandar frontage; the
+   // Peranakan mural's centre is ~1090, so the sign stands on the
+   // mural frontage instead.
+   signs:[{x:1100,art:'sign-pen-city'},{x:8400,art:'sign-pen-return'}],
    shops:[
-     {shop:'pen-nasikandar',x:3600,art:'pen-pen-nasikandar',name:'Nasi Kandar PenPen'},
-     {shop:'dfs',x:4440,art:'pen-pen-dutyfree',name:'Duty Free PenPen'},
+     {shop:'pen-nasikandar',x:1755,art:'pen-pen-nasikandar',name:'Nasi Kandar PenPen'}, // v45.05: seam-pack grid 3600 -> 1755
+     {shop:'dfs',x:2700,art:'pen-pen-dutyfree',name:'Duty Free PenPen'}, // v45.05: seam-pack grid 4440 -> 2700
      {shop:'pen-cendol',x:5435,art:'pen-pen-cendol',name:'Cendol PenPen'},
      {shop:'pen-heritage',x:6290,art:'pen-pen-heritage',name:'Heritage PenPen'},
      {shop:'pen-souvenir',x:7150,art:'pen-pen-souvenir',name:'Souvenir PenPen'}
@@ -78,8 +85,8 @@ const AIRPORTS=[
    flavour:'Departure Hall — K-Food Row · Traditional Craft Street · Gate 12',
    signs:[{x:1700,art:'sign-icn-city'},{x:8400,art:'sign-icn-return'}],
    shops:[
-     {shop:'dfs',x:2900,art:'pen-icn-dutyfree',name:'Duty Free PenPen'},
-     {shop:'icn-kfood',x:3650,art:'pen-icn-kfood',name:'K-Food PenPen'},
+     {shop:'dfs',x:2840,art:'pen-icn-dutyfree',name:'Duty Free PenPen'}, // v45.05: seam-pack grid 2900 -> 2840
+     {shop:'icn-kfood',x:4150,art:'pen-icn-kfood',name:'K-Food PenPen'}, // v45.05: seam-pack grid 3650 -> 4150
      {shop:'icn-craft',x:5375,art:'pen-icn-craft',name:'Traditional Craft PenPen'},
      {shop:'icn-bingsu',x:6200,art:'pen-icn-bingsu',name:'Bingsu Cafe PenPen'},
      {shop:'icn-souvenir',x:7070,art:'pen-icn-souvenir',name:'Souvenir PenPen'}
@@ -107,9 +114,12 @@ export function airportZone(cfg){
     // (lock() answers for it via the exit's city flag — no dest, no
     // unlock logic, cities are a later phase). step 3: the return
     // gate — free, always available, dest T3 (hub-and-spoke).
+    // v45.05 (xxRome): the return gate stands ON the tier (y=-tier),
+    // aligned with the painted boarding gate in the panorama; the
+    // city portal is not a boarding gate and stays at ground level.
     exits:[
       {x:250,y:0,step:2,city:true,name:cfg.city},
-      {x:cfg.gateX,y:0,step:3,fly:true,dest:T3_ID,name:'Return to Singapore — Changi T3'}
+      {x:cfg.gateX,y:-cfg.tier,step:3,fly:true,dest:T3_ID,name:'Return to Singapore — Changi T3'}
     ],
     airportProps:{signs:cfg.signs,gateName:cfg.gateName},
     artAssets:[

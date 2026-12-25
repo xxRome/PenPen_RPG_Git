@@ -215,12 +215,14 @@ export class Adventure {
     if(this.s.stage===T3_ID){
       const r=ROUTES_BY_ID[id]
       if(!r||!routeOwned(this.s,r.code))return false
-      if(!this.#arrive(id,null,AIRPORT_SPAWN_X))return false
+      // v45.05 (xxRome): arrivals land ON the destination tier,
+      // beside the gate (the gates moved up onto the platform).
+      if(!this.#arrive(id,null,AIRPORT_SPAWN_X,-(stages[id].tierY??0)))return false
       this.player.dir=-1
       return true
     }
     if(AIRPORT_IDS.includes(this.s.stage)&&id===T3_ID){
-      if(!this.#arrive(id,null,T3_RETURN_X))return false
+      if(!this.#arrive(id,null,T3_RETURN_X,-(stages[T3_ID].tierY??0)))return false
       this.player.dir=-1
       return true
     }
@@ -799,7 +801,7 @@ export class Adventure {
     if(gate.fly)return this.flyTo(gate.dest)
     return this.#arrive(neighbor(this.s.stage,gate.step),gate.step)
   }
-  #arrive(id,step,spawnX){
+  #arrive(id,step,spawnX,spawnY){
     const s=this.s,prev=s.stage,prior=stop(s,id)
     const returned=id===home&&!prior
     s.stops[prev]=snapshot(s)
@@ -812,8 +814,11 @@ export class Adventure {
     // transfer pair uses it so hub arrivals land at the totem.
     // v45.00: flights pass an explicit spawn (beside the destination
     // gate / the T3 arrival point), which wins over both.
+    // v45.05: flights also pass an explicit spawn HEIGHT (spawnY) —
+    // the airport gates stand on the tier now, so flight arrivals
+    // land on the tier beside them.
     const x=spawnX??reverse?.spawnX??(reverse?.y?reverse.x:reverse?.step===1?rightSpawn:leftSpawn)
-    Object.assign(s,prior??blankStop(),{stage:id,x,y:reverse?.y??0,line:dest.dtl?'DT':dest.nsl?'NS':dest.ewl?'EW':dest.circle?'CC':'NE'})
+    Object.assign(s,prior??blankStop(),{stage:id,x,y:spawnY??reverse?.y??0,line:dest.dtl?'DT':dest.nsl?'NS':dest.ewl?'EW':dest.circle?'CC':'NE'})
     delete s.stops[id]
     if(!prior||id===home){s.hp=this.maxHP;s.mp=this.maxMP}
     if(id===home)s.returned=true

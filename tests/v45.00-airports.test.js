@@ -29,11 +29,13 @@ function saveAt(id,level,extra={}){
 const at=(g,x,y=0)=>{g.player.x=x;g.player.y=y;g.player.grounded=true;g.player.action=null;g.player.motion=null;return g}
 const AIRPORTS=[
   {id:PEN_ID,code:'PEN',name:'Penang International Airport',bg:'penang-airport',tier:86,floorTop:.784,city:'George Town',gateX:9260,
-   shops:[['pen-nasikandar',3600],['dfs',4440],['pen-cendol',5435],['pen-heritage',6290],['pen-souvenir',7150]]},
+   // v45.05: seam-pack grid positions for the two PEN shops on the regenerated panel
+   shops:[['pen-nasikandar',1755],['dfs',2700],['pen-cendol',5435],['pen-heritage',6290],['pen-souvenir',7150]]},
   {id:HND_ID,code:'HND',name:'Haneda Airport',bg:'haneda-airport',tier:93,floorTop:.766,city:'Tokyo',gateX:9288,
    shops:[['hnd-sushi',2880],['hnd-ramen',4100],['hnd-tea',5425],['hnd-sweets',6300],['hnd-souvenir',7190]]},
   {id:ICN_ID,code:'ICN',name:'Incheon International Airport',bg:'incheon-airport',tier:82,floorTop:.794,city:'Seoul',gateX:9240,
-   shops:[['dfs',2900],['icn-kfood',3650],['icn-craft',5375],['icn-bingsu',6200],['icn-souvenir',7070]]}
+   // v45.05: seam-pack grid positions for the two ICN shops on the regenerated panel
+   shops:[['dfs',2840],['icn-kfood',4150],['icn-craft',5375],['icn-bingsu',6200],['icn-souvenir',7070]]}
 ]
 
 test('v45.00: three Type D airports at stages 130-132, safe hubs off the campaign',()=>{
@@ -66,8 +68,8 @@ test('v45.00: measured floor model per map — own tier/offset, one ghost tier 1
     assert.deepEqual(m.spawns,[]);assert.deepEqual(m.coins,[]);assert.deepEqual(m.chests,[])
   }
   // T3 keeps its own constants — the airports did not reuse them.
-  assert.equal(stages[T3_ID].bgGroundDrop,82) // v45.02: T3 redone as Type D with its own new constants (tier 82)
-  assert.deepEqual(layout(T3_ID).platforms,[{x:120,y:-82,w:9360}]) // v45.02
+  assert.equal(stages[T3_ID].bgGroundDrop,92) // v45.05: T3 alignment fix — storefront-threshold re-measure (tier 92)
+  assert.deepEqual(layout(T3_ID).platforms,[{x:120,y:-92,w:9360}]) // v45.05
 })
 
 test('v45.00: engine handles a 9600-wide map — camera clamp and player clamp',()=>{
@@ -104,7 +106,7 @@ test('v45.00: route tickets — prices are the pack calls, Koo Jii sells, routes
   assert.equal(away.buyRoute('PEN'),false)
   // Gate A1's boarding node sells too (same service).
   const gate=new Adventure(saveAt(T3_ID,250,{tuna:200000}),()=>{},dice(19))
-  at(gate,9330,0) // v45.02: Gate A1 boarding node at the far-right gate
+  at(gate,9250,-92) // v45.05: Gate A1 boarding node re-centred on the painted gate and ON the tier (Part C)
   assert.equal(gate.node?.name,'✈ Gate A1 · Boarding')
   assert.ok(gate.buyRoute('HND'))
   // Persistence: a JSON round-trip through restore() keeps the
@@ -130,7 +132,7 @@ test('v45.00: flying — owned routes only, gate-side arrival, hub-and-spoke via
   assert.ok(g.flyTo(PEN_ID))
   assert.equal(g.s.stage,PEN_ID)
   assert.equal(g.player.x,9000) // beside the gate
-  assert.equal(g.player.y,0)
+  assert.equal(g.player.y,-86) // v45.05: ON the tier beside the gate (Part C — PEN tier 86)
   assert.equal(g.player.dir,-1) // facing left
   // Hub-and-spoke: no direct airport -> airport flights.
   assert.equal(g.flyTo(ICN_ID),false)
@@ -140,6 +142,7 @@ test('v45.00: flying — owned routes only, gate-side arrival, hub-and-spoke via
   assert.ok(g.flyTo(T3_ID))
   assert.equal(g.s.stage,T3_ID)
   assert.equal(g.player.x,9050)
+  assert.equal(g.player.y,-92) // v45.05: on the T3 tier beside Gate A1 (Part C)
   assert.equal(g.player.dir,-1)
   // A route never bought stays un-flyable.
   assert.equal(g.flyTo(HND_ID),false)
@@ -150,13 +153,15 @@ test('v45.00: return gate portal — free ride home through lock()/flyTo (v45.03
     assert.equal(neighbor(a.id,3),T3_ID)
     assert.equal(lock(saveAt(a.id,250),3),'')
     const g=new Adventure(saveAt(a.id,250,{x:a.gateX}),()=>{},dice(29))
-    at(g,a.gateX,0)
+    at(g,a.gateX,-a.tier) // v45.05: the return gate stands on the tier now (Part C)
     assert.equal(g.portal?.name,'Return to Singapore — Changi T3')
     assert.ok(g.interact())
     assert.equal(g.s.stage,T3_ID)
     // v45.03: the portal ride delegates to flyTo — same Gate A1
     // landing as the menu return (was the x 405 generic left spawn).
+    // v45.05: that landing is on the T3 tier beside the gate.
     assert.equal(g.player.x,9050)
+    assert.equal(g.player.y,-92)
     assert.equal(g.player.dir,-1)
   }
 })
@@ -195,7 +200,7 @@ test('v45.00: local menus — items sell only at their own shop; DFS is the stan
   // K-Food at ICN: buy there, refused at HND's sushi bar and at DFS.
   const bibimbap=items[local.find(i=>i.shop==='icn-kfood').id]
   const g=new Adventure(saveAt(ICN_ID,250,{tuna:100000}),()=>{},dice(41))
-  at(g,3650,-82)
+  at(g,4150,-82) // v45.05: K-Food moved to the seam-pack grid position
   assert.equal(g.vendor,'icn-kfood')
   assert.ok(g.buy(bibimbap.id,2))
   assert.equal(g.s.stock[bibimbap.id],2)
@@ -204,7 +209,7 @@ test('v45.00: local menus — items sell only at their own shop; DFS is the stan
   assert.equal(hnd.vendor,'hnd-sushi')
   assert.equal(hnd.buy(bibimbap.id,1),false)
   const dfs=new Adventure(saveAt(ICN_ID,250,{tuna:100000}),()=>{},dice(47))
-  at(dfs,2900,-82)
+  at(dfs,2840,-82) // v45.05: ICN Duty Free moved to the seam-pack grid position
   assert.equal(dfs.vendor,'dfs')
   assert.equal(dfs.buy(bibimbap.id,1),false) // local menus stay local
   assert.equal(dfs.price('f0'),Math.max(1,Math.round(items.f0.price*.75))) // 25% duty-free
