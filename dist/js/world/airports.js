@@ -11,7 +11,8 @@
 // Floor model — MEASURED from the composited panoramas (pack §2 —
 // do not re-derive, and do NOT reuse T3's constants): each map's
 // tier elevation and background offset come from its own floor band
-// (ICN 82, HND 93, PEN 86). floorTop is the panorama's floor top
+// (ICN 82, HND 93; PEN 62 since v48.00 — its redo adopts T3's floor
+// model). floorTop is the panorama's floor top
 // line as a fraction of its height, used by streets.js to slice the
 // ghost tier out of the map's own floor band.
 import {T3_ID} from './t3.js'
@@ -57,20 +58,24 @@ export const routeOwned=(s,code)=>!!s.routes?.[routeByCode(code)?.key]
 // resolve in supplies.js (items tagged with the same `shop` key);
 // 'dfs' is the shared duty-free vendor (25% off, game.js price()).
 const AIRPORTS=[
-  {id:PEN_ID,code:'PEN',name:'Penang International Airport',bg:'penang-airport',tier:86,floorTop:.784,
-   city:'George Town',gateName:'Gate A4',gateX:9260,
+  {id:PEN_ID,code:'PEN',name:'Penang International Airport',bg:'penang-airport',tier:62,floorTop:.845,
+   city:'George Town',gateName:'Gate A4',gateX:9030,
    flavour:'Departure Hall — Nasi Kandar Row · Peranakan Heritage Street · Gate A4',
-   // v45.05 (seam-fix pack): the city sign moves 1700 -> 1100 — in
-   // the seam-fixed panorama x 1700 is the Nasi Kandar frontage; the
-   // Peranakan mural's centre is ~1090, so the sign stands on the
-   // mural frontage instead.
-   signs:[{x:1100,art:'sign-pen-city'},{x:8400,art:'sign-pen-return'}],
+   // v48.00 (xxRome): full panorama redo in the T3 three-area format
+   // (General / Retail / Boarding, ratio-locked bands: ceiling edge
+   // row 214, floor line row 676 — the T3 floor model, hence tier 62
+   // / floorTop .845). Grid-measured from the new art: shops on
+   // their painted frontages, Gate A4 on its doorway, city sign
+   // just right of the entrance doors; Divider Glassdoors stand on
+   // the two seam pillars like T3's.
+   signs:[{x:650,art:'sign-pen-city'},{x:8400,art:'sign-pen-return'}],
+   partitions:[{x:3200,art:'divider-glassdoor'},{x:6425,art:'divider-glassdoor'}],
    shops:[
-     {shop:'pen-nasikandar',x:1755,art:'pen-pen-nasikandar',name:'Nasi Kandar PenPen'}, // v45.05: seam-pack grid 3600 -> 1755
-     {shop:'dfs',x:2700,art:'pen-pen-dutyfree',name:'Duty Free PenPen'}, // v45.05: seam-pack grid 4440 -> 2700
-     {shop:'pen-cendol',x:5435,art:'pen-pen-cendol',name:'Cendol PenPen'},
-     {shop:'pen-heritage',x:6290,art:'pen-pen-heritage',name:'Heritage PenPen'},
-     {shop:'pen-souvenir',x:7150,art:'pen-pen-souvenir',name:'Souvenir PenPen'}
+     {shop:'pen-nasikandar',x:3550,art:'pen-pen-nasikandar',name:'Nasi Kandar PenPen'},
+     {shop:'dfs',x:4225,art:'pen-pen-dutyfree',name:'Duty Free PenPen'},
+     {shop:'pen-cendol',x:4825,art:'pen-pen-cendol',name:'Cendol PenPen'},
+     {shop:'pen-heritage',x:5425,art:'pen-pen-heritage',name:'Heritage PenPen'},
+     {shop:'pen-souvenir',x:6050,art:'pen-pen-souvenir',name:'Souvenir PenPen'}
    ]},
   {id:HND_ID,code:'HND',name:'Haneda Airport',bg:'haneda-airport',tier:93,floorTop:.766,
    city:'Tokyo',gateName:'Gate 108',gateX:9288,
@@ -123,10 +128,11 @@ export function airportZone(cfg){
       {x:250,y:0,step:2,city:true,dest:cfg.id+1,name:cfg.city},
       {x:cfg.gateX,y:-cfg.tier,step:3,fly:true,dest:T3_ID,name:'Return to Singapore — Changi T3'}
     ],
-    airportProps:{signs:cfg.signs,gateName:cfg.gateName},
+    airportProps:{signs:cfg.signs,gateName:cfg.gateName,...(cfg.partitions?{partitions:cfg.partitions}:{})},
     artAssets:[
       ...cfg.signs.map(s=>[s.art,'assets/airport/'+s.art+'.webp']),
-      ...cfg.shops.map(n=>[n.art,'assets/airport/'+n.art+'.webp'])
+      ...cfg.shops.map(n=>[n.art,'assets/airport/'+n.art+'.webp']),
+      ...(cfg.partitions?[['divider-glassdoor','assets/airport/divider-glassdoor.webp']]:[])
     ],
     nodes:cfg.shops.map(n=>({shop:n.shop,x:n.x,y:-cfg.tier,art:n.art,name:n.name,label:n.name,hintTop:150})),
     npcs:[]

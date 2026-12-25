@@ -1,3 +1,7 @@
+# PenPen RPG v48.00 — Penang Airport redo
+
+Penang International Airport is rebuilt in Changi T3's three-area format: ratio-locked bands on T3's floor model, grid-measured shops, a busier apron outside the boarding windows (three AirAsia jets at jet bridges), and Divider Glassdoors on both seam pillars — the same doors whose T3 alignment is finalised in this version (centres 3285 / 6465).
+
 # PenPen RPG v47.00 — International maps
 
 The [map directory](MAP_DIRECTORY.md) covers the 11 hubs and 33 four-room dungeons. The [v47 review](docs/v47-international.md) lists every panorama’s floor measurements and the implementation decisions.

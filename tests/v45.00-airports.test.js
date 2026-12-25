@@ -28,9 +28,9 @@ function saveAt(id,level,extra={}){
 }
 const at=(g,x,y=0)=>{g.player.x=x;g.player.y=y;g.player.grounded=true;g.player.action=null;g.player.motion=null;return g}
 const AIRPORTS=[
-  {id:PEN_ID,code:'PEN',name:'Penang International Airport',bg:'penang-airport',tier:86,floorTop:.784,city:'George Town',gateX:9260,
-   // v45.05: seam-pack grid positions for the two PEN shops on the regenerated panel
-   shops:[['pen-nasikandar',1755],['dfs',2700],['pen-cendol',5435],['pen-heritage',6290],['pen-souvenir',7150]]},
+  {id:PEN_ID,code:'PEN',name:'Penang International Airport',bg:'penang-airport',tier:62,floorTop:.845,city:'George Town',gateX:9030,
+   // v48.00: PEN full redo — T3 floor model (tier 62 / floorTop .845) and grid positions from the new three-area panorama
+   shops:[['pen-nasikandar',3550],['dfs',4225],['pen-cendol',4825],['pen-heritage',5425],['pen-souvenir',6050]]},
   {id:HND_ID,code:'HND',name:'Haneda Airport',bg:'haneda-airport',tier:93,floorTop:.766,city:'Tokyo',gateX:9288,
    shops:[['hnd-sushi',2880],['hnd-ramen',4100],['hnd-tea',5425],['hnd-sweets',6300],['hnd-souvenir',7190]]},
   {id:ICN_ID,code:'ICN',name:'Incheon International Airport',bg:'incheon-airport',tier:82,floorTop:.794,city:'Seoul',gateX:9240,
@@ -132,7 +132,7 @@ test('v45.00: flying — owned routes only, gate-side arrival, hub-and-spoke via
   assert.ok(g.flyTo(PEN_ID))
   assert.equal(g.s.stage,PEN_ID)
   assert.equal(g.player.x,9000) // beside the gate
-  assert.equal(g.player.y,-86) // v45.05: ON the tier beside the gate (Part C — PEN tier 86)
+  assert.equal(g.player.y,-62) // v45.05: ON the tier beside the gate (Part C) — PEN tier 62 since the v48.00 redo
   assert.equal(g.player.dir,-1) // facing left
   // Hub-and-spoke: no direct airport -> airport flights.
   assert.equal(g.flyTo(ICN_ID),false)

@@ -148,11 +148,14 @@ export function t3Zone(){
     // painted stone pillar at its seam — the pillars measure
     // ~3200-3322 (DFS corner) and ~6400-6494 (Butterfly Garden
     // frame) from the seam lines, so the centres are 3260 / 6450.
+    // v48.00 (xxRome, held from v46.04/v46.05): nudged right again
+    // from his in-game screenshots — +15px both seams, then +10px
+    // more on seam 1 only: final centres 3285 / 6465.
     t3Props:{
       signs:[{x:1550,art:'sign-departures'},{x:7600,art:'sign-gates'},{x:8500,art:'sign-tickets'}],
       station:{x:2150,art:'station-koo-jii'},
       gate:{x:9200,art:'gate-a1'},
-      partitions:[{x:3260,art:'divider-glassdoor'},{x:6450,art:'divider-glassdoor'}]
+      partitions:[{x:3285,art:'divider-glassdoor'},{x:6465,art:'divider-glassdoor'}]
     },
     artAssets:[
       ['sign-departures','assets/airport/sign-departures.webp'],

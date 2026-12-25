@@ -34,18 +34,19 @@ import {PEN_ID,HND_ID,ICN_ID} from '../dist/js/world/airports.js'
 
 const sha=p=>createHash('sha256').update(readFileSync(new URL('../dist/'+p,import.meta.url))).digest('hex')
 
-test('v45.05 A: seam-fixed panoramas installed byte-identical to the pack; HND untouched (T3 pin moved to v45.06)',()=>{
-  assert.equal(sha('assets/maps/panoramas/penang-airport-panorama.webp'),'f80c0f2cb7b89a21453fba8ca4e40f921158fbfa5d28c5c88a55595202ce1509')
+test('v45.05 A: seam-fixed panoramas installed byte-identical to the pack; HND untouched (T3 pin moved to v45.06; PEN pin superseded by v48.00)',()=>{
+  // v48.00 (xxRome): PEN panorama fully redone — pin moved to tests/v48.00-penang-redo.test.js.
+  assert.equal(sha('assets/maps/panoramas/penang-airport-panorama.webp'),'5ea401a1015c80711ea5596daa86a8bb0c5a3051de91993d308eda23fff56d6d')
   assert.equal(sha('assets/maps/panoramas/incheon-airport-panorama.webp'),'483801355fda7c5fd3c64ac6f8a8ed28eaa83feddcd9874c805341f1a116b86c')
   // Haneda needed no new art (its join already sits at a dark pillar).
   assert.equal(sha('assets/maps/panoramas/haneda-airport-panorama.webp'),'753ba68feb265e05d1b7aad48306293f0805acf44fd2805472168abede4119b5')
 })
 
-test('v45.05 A: grid-measured NPC moves on the regenerated panels; PEN city sign on the mural',()=>{
+test('v45.05 A: grid-measured NPC moves on the regenerated panels; PEN city sign on the mural (PEN values superseded by v48.00)',()=>{
   const pen=stages[PEN_ID],icn=stages[ICN_ID]
-  assert.deepEqual(pen.nodes.map(n=>[n.shop,n.x]),[['pen-nasikandar',1755],['dfs',2700],['pen-cendol',5435],['pen-heritage',6290],['pen-souvenir',7150]])
+  assert.deepEqual(pen.nodes.map(n=>[n.shop,n.x]),[['pen-nasikandar',3550],['dfs',4225],['pen-cendol',4825],['pen-heritage',5425],['pen-souvenir',6050]]) // v48.00 redo grid
   assert.deepEqual(icn.nodes.map(n=>[n.shop,n.x]),[['dfs',2840],['icn-kfood',4150],['icn-craft',5375],['icn-bingsu',6200],['icn-souvenir',7070]])
-  assert.deepEqual(pen.airportProps.signs,[{x:1100,art:'sign-pen-city'},{x:8400,art:'sign-pen-return'}])
+  assert.deepEqual(pen.airportProps.signs,[{x:650,art:'sign-pen-city'},{x:8400,art:'sign-pen-return'}]) // v48.00: just right of the entrance doors
   // The other airports' shops/signs are untouched by the seam pack.
   assert.deepEqual(stages[HND_ID].nodes.map(n=>[n.shop,n.x]),[['hnd-sushi',2880],['hnd-ramen',4100],['hnd-tea',5425],['hnd-sweets',6300],['hnd-souvenir',7190]])
   assert.deepEqual(icn.airportProps.signs,[{x:1700,art:'sign-icn-city'},{x:8400,art:'sign-icn-return'}])
