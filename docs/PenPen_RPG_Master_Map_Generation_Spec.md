@@ -1,14 +1,14 @@
 # PenPen RPG — Master Map Generation Specification
 
-**Effective:** 16 December 2026. Applies to future maps only. Supersedes the legacy A/B/C/D generation templates and earlier composition formulas. Existing maps, approved artwork and gameplay remain unchanged unless explicitly selected for modification. Use the latest verified game source as the implementation baseline.
+**Updated 26 December 2026.** The Singapore A/B art guidance below is historical. For the international rollout use Type C for long airport interiors and Type D for all city hubs and dungeon rooms. Do not resize existing Singapore maps.
 
 ## 1. Standard map templates
 
-| Specification | Type A — Standard | Type B — Elevated | Type C — Interior |
+| Specification | Type A — Standard | Type B — Elevated | Type C — Interior (Long) |
 |---|---:|---:|---:|
-| Background aspect ratio | 16:9 | 4:3 | 6:1 |
-| Background dimensions (px) | 4000 × 2250 | 4000 × 3000 | 4800 × 800 |
-| Runtime map size (world units) | 4000 × 624 | 4000 × 936 | 4800 × 84 |
+| Background aspect ratio | 16:9 | 4:3 | 12:1 |
+| Background dimensions (px) | 4000 × 2250 | 4000 × 3000 | 9600 × 800 |
+| Runtime map size (world units) | 4000 × 624 | 4000 × 936 | 9600 × 84 |
 | Elevated platform tiers | 4 | 6 | 1 |
 | Vertical platform spacing | 156 | 156 | — (single tier) |
 | Platform elevations above street | 156, 312, 468, 624 | 156, 312, 468, 624, 780, 936 | 84 nominal (= ½ floor band; derive from art) |
@@ -31,14 +31,20 @@ Type C suits interior maps — inside a building (airport terminals, malls, stat
 - **Signage.** Follow the venue's real signage system, integrated naturally, spelled correctly and readable at native resolution (Changi: matte black panels, white text, yellow highlights). Place wayfinding totem signs along the route to key NPCs and portals.
 - **Real-life fidelity (xxRome, 2026-12-25).** Interiors must look as close as possible to their real-life venue. Research the real interior first (photographs): its architecture and ceiling, materials and colours, signature features and the real signage system — those become the map's anchors (e.g. Changi T3's Green Wall with its sandstone waterfall and the louvred butterfly-skylight ceiling; Haneda's Edo Ko-ji street; Incheon's dancheong frieze; Penang's Peranakan mural wall). Generic airport filler where the real venue has an identity feature is a defect.
 - **Behaviour.** Type C maps are safe hubs by default (no mobs, boss or quota); other behaviour remains a separate layout decision, as above.
-- **Generation.** Produce at the highest native resolution (currently 4288 × 1072) and resample to 4800 × 800; the resulting mild horizontal stretch is an approved exception to section 4 for this type (xxRome, 2026-12-25). Reference prototype: `~/workspace/penpen-quest/t3-prototype/v2/`.
+- **Generation.** Author each airport to its measured 9600 × 800 geometry. Changi T3 uses three 3200-pixel sections. Keep the shipped door alignment and positions.
 
-Type D — Interior (Long) is Type C at double length, established by xxRome on 2026-12-25 for the international destination airports (Incheon, Haneda, Penang), where the full run is needed to showcase each venue's character. Canvas **9600 × 800 (12:1)**, runtime width 9600, platform elevation derived from the measured floor band exactly as Type C. All Type C rules (floor model, one continuous drop-through platform, PenPen shopkeepers, venue signage, safe-hub default, Closers-inspired style) apply unchanged, plus:
+The destination airports use the following two-panel construction within Type C.
 
-- **Two-panel build.** Generate the hall as two Type C panels (left half: entry/check-in + first shops; right half: remaining shops + windows + gate), the right panel generated with the left as its style reference. Composite side by side into the single 9600 × 800 panorama.
+- **Two-panel build.** Generate the hall as two 4800 × 800 panels (left half: entry/check-in + first shops; right half: remaining shops + windows + gate), the right panel generated with the left as its style reference. Composite side by side into the single 9600 × 800 panorama.
 - **Designed seam (xxRome, 2026-12-25).** The join at x=4800 must be engineered to be invisible: both panels are generated with a **wide plain structural column or blank wall section (≥250px) at the join edge** — no signs, text, plants, murals or objects crossing or touching the join edge (any hanging sign ends ≥200px before it). Colour-match the panels to each other, then crossfade across the join inside the plain zone (the incoming panel rendered ~120–200px wider, fading out over the overlap). A hard cut through content (a sign, mural, plant or shopfront split by the join) is a defect and the panel gets regenerated, not blended over.
 - **Floor alignment.** Measure each panel's floor line from the art — across the FULL panel width (shop interiors have decoy floor steps; the line is where prop bases sit width-wide); if the panels differ, shift one vertically so both floor lines coincide (crop/fill the ceiling or floor edge — never stretch a panel). Verify the seam at native resolution before the art ships: floor line, stripes/tiles and prop bases must run level across it, and no tone step or content cut may be visible at the join.
 - **Content.** The extra run carries more of the venue: 5 storefronts with PenPen keepers is the norm, spread across both panels, plus the venue's signature showcase (e.g. Haneda's Edo street, Incheon's traditional-craft row, Penang's Peranakan food row).
+
+### Type D — International hubs and dungeon rooms
+
+Use one world-anchored 4000 × 1500 WebP per map. Scenery ends at row 1274, the depth plane extends to 1450 and the final 50 pixels form the darker foreground. Measure both transitions in eight 500-pixel slices. Align with one global, piecewise vertical remap. Regenerate bent horizons. Never reshape columns independently.
+
+Use the map’s actual setting and distinct landmarks. Keep the floor free of people and vehicles. Place translucent three-face platforms on scene details at one height, 124 world units above the back edge. Keep services and portals clear. All actors retain one size across the 176-unit plane. See [the v47 audit](v47-international.md) for the measurements.
 
 ## 2. Artwork and architectural accuracy
 

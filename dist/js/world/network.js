@@ -462,13 +462,17 @@ for(const record of nslAreas)stages[record.id]=nslArea(record)
 // and wired to Changi Airport EWL further down with the other EWL
 // exit wiring.
 stages[T3_ID]=t3Zone()
-// v45.00: the three international airports (Type D, country block roots)
+// v45.00: the three international airports (Type C, country block roots)
 // register HERE too, before activeMapIds freezes — built in
 // airports.js, reached only by flying from T3 (no chain wiring:
 // they hang off Koo Jii's route tickets, hub-and-spoke via T3).
 for(const z of airportZones())stages[z.id]=z
-const abroad=internationalZones(stages,mobNames)
-for(const z of abroad)stages[z.id]=z
+const abroad=internationalZones(stages)
+for(const z of abroad){
+  stages[z.id]=z
+  if(z.boss)bosses[z.guardian]=z.boss
+  for(const key of z.mobs)mobNames[key]=z.labels[key]
+}
 // v42.17 (xxRome): every map's DISPLAYED name carries its line —
 // "<Map Name> <LINE>" — so duplicate station names across lines are
 // always disambiguated for the player (Serangoon NEL vs Serangoon CCL).
@@ -859,7 +863,7 @@ stages[ewlMain[13]].exits.push({x:2000,y:0,step:3,transfer:true,dest:nslMain[24]
 for(const id of [...route,...campaign,...abroad.map(z=>z.id)]){
   const z=stages[id],next=stages[z.right]?.level??(z.campaign?z.milestone:z.level)
   const end=next
-  const combat=!!z.mobs.length
+  const combat=!!z.mobs.length||!!z.dungeon
   z.spawnQuota=z.target
   z.legacyMobHealth=z.mobHealth
   z.legacyBossHealth=z.bossHealth

@@ -9,6 +9,7 @@ export function bossCast(g,m,dt){
   m.engaged=true
   m.elapsed=(m.elapsed??0)+dt
   m.enraged=chaos&&m.elapsed>=B.enrage
+  m.enrageBonus=m.enraged?Math.min(B.maxBonus,(1+Math.floor((m.elapsed-B.enrage)/B.interval))*B.step):0
   const speed=chaos?B.fast:1
   if(m.warning){
     const w=m.warning
@@ -16,7 +17,7 @@ export function bossCast(g,m,dt){
     if(w.left>0)return
     m.warning=null;m.cool=B.delay*speed
     if(w.column?Math.abs(p.x-w.x)<B.radius:Math.abs(p.z-w.z)<PLANE.lane&&!p.upper)
-      g.hurt(m.x,B.damage*(m.enraged?B.enrageDamage:1),m)
+      g.hurt(m.x,B.damage,m)
     return
   }
   m.cool-=dt

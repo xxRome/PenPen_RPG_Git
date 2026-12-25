@@ -1,3 +1,4 @@
+import {featured} from '../progression/dungeons.js'
 import {activeSector} from '../world/circle.js'
 import {stages,route,circle,dtlWest,dtlEast,ewlMain,ewlHub,ewlChangi,nslMain,lines,skipped,canRide,stop,firstClear,homeDiscovered,circleStarted,displayName,ccCode,circleSkips} from '../world/network.js'
 import {T3_ID} from '../world/t3.js'
@@ -135,7 +136,7 @@ function airportSection(g,airport){
     }
   }
   return '<h3 class="routeCat">Airports <small>Separate from the MRT lines · flights via Changi Airport T3 only</small></h3>'+
-    '<div class="airportGrid">'+cards+'</div>'+detail+'<button data-do="passport">Passport · Country tours</button>'
+    '<div class="airportGrid">'+cards+'</div>'+detail+'<button data-do="passport">Passport · ★ '+featured().name+'</button>'
 }
 export function routePanel(g,line=g.s.line,sel=null,airport=null){
   const cards=LINE_DEFS.map(def=>lineCard(g,def,def.code===line,sel)).join('')

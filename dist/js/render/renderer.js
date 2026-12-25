@@ -1,5 +1,5 @@
 import {warning} from './expedition.js'
-import {ground as laneFloor} from '../world/plane.js'
+import {surfaceShadow} from '../world/plane.js'
 import {acousticArt} from '../combat/scoopen-adapter.js'
 import {DAMAGE_RISE_SPEED,damageOpacity} from '../combat/damage-text.js'
 import {drawSkills,drawFlights,drawTrail,drawFlashes,castPose,hitPose} from './skill-art.js'
@@ -228,7 +228,7 @@ export class Renderer{
     if(this.stage!==g.s.stage)this.zoneArt(g)
     const {w,h,c,art}=this,p=g.player,t=g.time
     this.trackCamera(p,g.zone.length,dt)
-    const floor=this.floorY-this.y
+    const floor=(g.zone.plane25d?h-g.zone.bgGroundDrop:this.floorY)-this.y
     c.setTransform(this.scale,0,0,this.scale,0,0)
     const comboShake=g.twinFang?.shake||0
     const shakeX=Math.sin(t*73)*g.shake+Math.sin(t*157)*comboShake,shakeY=Math.cos(t*58)*g.shake*.65+Math.sin(t*191)*comboShake*.45
@@ -297,19 +297,21 @@ export class Renderer{
     const {c,art,w}=this,p=g.player,t=g.time
     if(g.s.id===5||g.s.id===1||g.s.id===7)for(const m of g.enemies){
       const img=art[m.skin]
-      if(img?.width)m.renderHeight=m.w*img.height/img.width
+      if(img?.width)m.renderHeight=m.artHeight??m.w*img.height/img.width
     }
     g.kit?.paint(c,true)
     if(g.s.id===7)g.pengy.paint(c,true)
     if(g.s.id===3)g.acoustic?.paintVenues(c)
     drawSkills(c,g,art)
     if(g.s.id===3){acousticArt.paintBassBoost(c,g);acousticArt.paintResonanceBuff(c,g)}
-    for(const m of g.enemies){
+    const actors=g.zone.plane25d?[...g.enemies,p].sort((a,b)=>a.y-b.y):g.enemies
+    for(const m of actors){
+      if(m===p){this.plush(g);continue}
       if(m.hidden)continue // v37.11: inside the washer drum — the kit draws captives behind the glass itself
       if(m.x+160<this.x||m.x-160>this.x+w)continue
       this.monster(m,t,g.zone.boss,g.map.platforms)
     }
-    this.plush(g)
+    if(!g.zone.plane25d)this.plush(g)
     this.foreground(g)
     if(g.s.id===3){g.acoustic?.paint(c);acousticArt.paintPresto(c,g)}
     if(g.s.id===4)g.dream?.paint(c)
@@ -389,7 +391,7 @@ export class Renderer{
     })
   }
   monster(m,t,bossName,platforms=[]){
-    const c=this.c,w=m.w,x=m.x,y=m.y,img=this.art[m.skin],h=w*img.height/img.width
+    const c=this.c,x=m.x,y=m.y,img=this.art[m.skin],h=m.artHeight??m.w*img.height/img.width,w=m.artHeight?h*img.width/img.height:m.w
     // v38.12: on a platform, the shadow sits mid-surface (x+15 on the
     // stand line); on the street it keeps the plain anchor.
     const onPlat=platforms.some(q=>m.base===q.y&&x>=q.x&&x<=q.x+q.w)
@@ -409,7 +411,8 @@ export class Renderer{
       aura(c,x,y-h-16,45,'#ffcb40')
       emblem(c,this.art.star,x,y-h-12,40)
     }
-    if(m.name)label(c,x,y-h-(m.elite?55:38),m.name,14)
+    if(m.name)label(c,x,y-h-(m.elite?55:38),(m.rare?'★ Rare · ':'')+m.name,14)
+    if(m.enraged)label(c,x,y-h-94,'▲ Enrage +'+Math.round(m.enrageBonus*100)+'%',18,'#ff8b74')
     if(m.elite)label(c,x,y-h-34,'Elite',16,'#f6caff')
     statusArt(c,this.art,m,t,h)
     if(!this.preview&&(m.hp<m.max||m.boss)){
@@ -434,13 +437,13 @@ export class Renderer{
       w=img===a.slap?160:img===a.stand?134:img===a.back?96:h.width
     }
     const height=w*img.height/img.width
-    this.revealPlayer(p,this.floorY-this.y,w,height)
+    this.revealPlayer(p,(g.zone.plane25d?this.h-g.zone.bgGroundDrop:this.floorY)-this.y,w,height)
     const hop=p.grounded?(p.vx?Math.abs(Math.sin(t*12))*10:Math.sin(t*3)*2+2):0
     const combo=g.s.id===2&&!p.action&&!p.motion?g.twinFang?.active:null
     const y=combo?p.y:p.y-hop+4-(p.action?.type==='nap'?27:0)
-    let ground=g.zone.plane25d?laneFloor(p.z):0
-    for(const q of g.map.platforms)if(p.x>q.x&&p.x<q.x+q.w&&p.y<=q.y)ground=Math.min(q.y,ground)
-    shadow(c,ground<0?p.x+15:p.x,ground,w*.66) // v38.12: mid-surface on platforms
+    let ground=g.zone.plane25d?surfaceShadow(p):0
+    if(!g.zone.plane25d)for(const q of g.map.platforms)if(p.x>q.x&&p.x<q.x+q.w&&p.y<=q.y)ground=Math.min(q.y,ground)
+    shadow(c,(g.zone.plane25d?p.upper:ground<0)?p.x+15:p.x,ground,w*.66) // v38.12: mid-surface on platforms
     if(p.action?.type==='nap')sprite(c,a.pillow,p.x,p.y-18,122)
     if(g.s.id===7)g.pengy.body(c,img)
     else {

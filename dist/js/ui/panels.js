@@ -24,7 +24,7 @@ function adjust(action,index,n,label,disabled){
 // incl. its Attack % Potential bonus.
 function attackLine(s){
   const b=attackBreakdown(s)
-  return '<p>Attack '+compact(b.total)+' = '+ATTACK_STAT.base+' base + Level +'+ATTACK_STAT.perLevel+' × '+compact(s.level-1)+' ('+compact(b.level)+') + Attack AP +'+ATTACK_STAT.perAP+' × '+compact(allocatedAP(s)[3])+' ('+compact(b.ap)+') + Attack charms +'+ATTACK_STAT.perCharm+' × '+compact(s.power)+' ('+compact(b.charms)+') + flat gear Attack '+compact(b.flat)+'.</p>'+
+  return '<p>Attack '+compact(b.total)+' = '+ATTACK_STAT.base+' base + Level +'+ATTACK_STAT.perLevel+' × '+compact(s.level-1)+' ('+compact(b.level)+') + Attack AP +'+ATTACK_STAT.perAP+' × '+compact(allocatedAP(s)[3])+' ('+compact(b.ap)+') + Attack charms +'+ATTACK_STAT.perCharm+' × '+compact(s.power)+' ('+compact(b.charms)+')'+(b.signature?' + signature charms '+compact(b.signature):'')+' + flat gear Attack '+compact(b.flat)+'.</p>'+
     '<p>Base Damage '+compact(b.baseDamage,1)+' = ('+BASE_DAMAGE.attackFactor+' × Attack '+compact(b.total)+') × Weapon '+compact(b.weapon,1)+' / 100 + '+compact(b.baseDamageFlat)+', where Weapon = '+compact(b.weaponFlat)+' × (1 + '+compact(b.weaponPct)+'% Attack Potential) = '+compact(b.weapon,1)+'.</p>'
 }
 export function statsPanel(g){

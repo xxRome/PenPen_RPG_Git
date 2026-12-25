@@ -6,7 +6,7 @@
 // facade portal once Changi Airport EWL is first-cleared (the lock
 // lives in network.js lock()).
 //
-// v45.02 (T3 redo pack, xxRome via the T3 chat): rebuilt as Type D —
+// v45.02 (T3 redo pack, xxRome via the T3 chat): rebuilt as Type C —
 // Interior (Long) with a new panorama modelled on the REAL Terminal
 // 3 (louvred butterfly-skylight ceiling, the Green Wall with its
 // sandstone waterfall, the SIA check-in row, the Butterfly Garden

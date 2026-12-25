@@ -1,3 +1,22 @@
+# PenPen RPG v47.00 — International maps
+
+The [map directory](MAP_DIRECTORY.md) covers the 11 hubs and 33 four-room dungeons. The [v47 review](docs/v47-international.md) lists every panorama’s floor measurements and the implementation decisions.
+
+Fly from Changi T3, walk left to the airport’s city exit and visit Dungeon PenPen. Traveller PenPen connects the hubs within a country for free. Visit a bench for full HP and MP plus ten minutes of Well Rested. You can explore below the dungeon level.
+
+- **Movement** — Up and Down move through the depth of the floor. A single jump reaches ledges from the back and middle. Double jump from the front. Press Down and Jump together to drop. Use the middle lane at portals and services.
+- **Progress** — Defeat every enemy to open the right exit. The first room has an exit on the left to abandon the run. Death, reloading or quitting ends an unfinished run without rewards. Entry fees are spent when you enter.
+- **Unlocks** — Meet the listed dungeon level and clear the previous dungeon on Normal. Clear all three on Normal to open the next hub’s dungeon chain. Normal unlocks Hard, and Hard unlocks Chaos for that dungeon.
+- **Passport** — Visit a hub for its stamp. Finish a country’s Normal clears for its stamp and Bag. Complete Chaos for the gold marks. The daily featured dungeon gives one bonus chest per Singapore calendar day. Country Tours remain disabled.
+
+| Mode | Entry Pien | Clear Pien | Chests | Par |
+|---|---:|---:|---:|---:|
+| Normal | 0 | 6 | 1 | 8 min |
+| Hard | 10 | 14 | 2 | 10 min |
+| Chaos | 20 | 30 | 3 | 12 min |
+
+An S improves the odds on one chest. Finish within par with less than 25% HP lost for S, or within 1.5 times par with less than 75% lost for A. Other clears earn B, dropping to C beyond twice par. The first clear of each difficulty adds a signature charm worth +15 Attack and EXP worth 10% of the dungeon level’s requirement.
+
 # PenPen RPG v46.03 — T3 Divider Glassdoor alignment
 
 Both Divider Glassdoors at Changi Airport T3 shift right so their posts stand in the middle of the painted stone pillars at the seams (centres 3260 / 6450). Alignment only — nothing else changes.

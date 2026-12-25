@@ -1,5 +1,5 @@
 import {migrateAirports} from '../save/airport-migration.js'
-import {PLANE,RULES} from '../progression/dungeon-numbers.js'
+import {PLANE,RULES,ENCOUNTER} from '../progression/dungeon-numbers.js'
 import {byId,entryLock,settle} from '../progression/dungeons.js'
 import {planeLayout} from '../world/international.js'
 import {ground,inDepth,sameLane,movePlane,dropPlane} from '../world/plane.js'
@@ -268,14 +268,15 @@ export class Adventure {
     this.castLabel=null
     const s=this.s,z=s.stage,r=dice(s.seed+Math.round((stages[z].difficulty??z)*793))
     this.zone=stages[z]
-    this.map=this.zone.plane25d?planeLayout(this.zone,this.runDifficulty):layout(z)
-    const mode=this.zone.dungeon?RULES[this.runDifficulty]:null
+    this.map=this.zone.plane25d?planeLayout(this.zone,this.runDifficulty,this.random):layout(z)
+    const mode=this.zone.dungeon?RULES[this.runDifficulty??'normal']:null
     if(mode)this.zone={...this.zone,mobHealth:Math.round(this.zone.mobHealth*mode.hp),bossHealth:Math.round(this.zone.bossHealth*mode.hp)}
     this.plan=null
     this.homeTimer=0
     const y=this.map.platforms.some(a=>a.y===s.y&&s.x>=a.x-5&&s.x<=a.x+a.w+5)?s.y:0
     this.player={x:clamp(s.x,36,this.zone.length-52),y,vx:0,vy:0,dir:1,grounded:true,
       jumps:2,shield:0,flash:0,immune:1.25,slap:0,attack:s.attackCD,cast:0,pistol:0,knock:0}
+    if(this.zone.safeHub&&this.zone.plane25d)s.passport.hubs[this.zone.id]=true
     if(this.zone.plane25d)Object.assign(this.player,{z:.5,y:ground(.5),upper:false})
     this.shots=[];this.effects=[];this.visuals=[];this.flashes=[];this.enemies=[];this.shake=0;this.events=[];this.combos=heroes.map(()=>0);this.playerTrail=[];this.hitStop=0;this.hsLightAt=-Infinity;this.hsHeavyAt=-Infinity
     this.twinFang=twinFang(this);this.acoustic=scoopenController(this);this.dream=penmanController(this);this._pengy=null;this.makeKit()
@@ -291,7 +292,7 @@ export class Adventure {
       if(stop.bossRespawn>0)this.bossTimers.add(stop)
       if(Object.keys(stop.respawns).length)this.respawnTimers.add(stop.respawns)
     }
-    const skins=roster(s.seed,z,this.map.spawns.length?Math.max(...this.map.spawns.map((spot,i)=>spot.slot??i))+1:0)
+    const skins=mode?this.map.spawns.map(s=>s.skin):roster(s.seed,z,this.map.spawns.length?Math.max(...this.map.spawns.map((spot,i)=>spot.slot??i))+1:0)
     let previousSlot=-1
     this.difficulty=roundHP(s.round)
     this.threat=roundDamage(s.round)*(1+.035*(this.zone.level-1))
@@ -312,6 +313,11 @@ export class Adventure {
       if(mode)enemy.name=this.zone.labels[enemy.skin]
       if(role===2)enemy.speed*=1.36
       if(role===3){enemy.w=91;enemy.speed*=.8}
+      if(mode){
+        enemy.artHeight=enemy.object?ENCOUNTER.objectHeight:ENCOUNTER.chibiHeight
+        enemy.w=72
+        enemy.homeZ=enemy.z
+      }
       if(this.zone.home&&enemy.skin==='crow')enemy.style=2
       const wait=s.respawns?.[id]??0
       this.wave.push({...enemy})
@@ -321,7 +327,7 @@ export class Adventure {
     if(this.goal||this.s.bossCleared||this.s.bossHP>0) this.addBoss()
     if(mode&&this.zone.boss){
       const boss=this.enemies.find(m=>m.boss)
-      Object.assign(boss,{z:.5,y:ground(.5),base:ground(.5),left:240,right:3720})
+      Object.assign(boss,{artHeight:ENCOUNTER.bossHeight,z:.5,y:ground(.5),base:ground(.5),left:240,right:3720})
     }
     this.status=s.hp<=0?'down':'play'
     this.emit('load',s.stage)
@@ -620,6 +626,7 @@ export class Adventure {
       this.float(p.x,p.y-90,'Evade','#95ffe9');p.immune=.7;return
     }
     const guard=(1-Math.min(85,buffValue(s,'guard'))/100)*(buffValue(s,'reflect')?.65:1)
+    if(this.run&&source?.enrageBonus)dmg*=1+source.enrageBonus
     dmg=Math.max(1,Math.round(dmg*this.threat*Math.max(.15,(1-this.stats.reduction)*guard)))
     if(s.id===4){const absorbed=this.dream.absorb(dmg);dmg=Math.max(0,dmg-absorbed);if(absorbed>0)this.float(p.x,p.y-110,'Rested −'+compact(absorbed,Number.isInteger(absorbed)?undefined:2),'#e8dcff');if(!dmg){p.immune=1.25;return}}
     dmg=Math.min(s.hp,dmg)
@@ -775,6 +782,12 @@ export class Adventure {
       // Ordinary mobs only pursue after taking player damage. Bosses keep
       // their original proximity activation as well as hit-triggered aggro.
       const nearby=Math.abs(p.x-m.x)<(m.boss?640:320)&&Math.abs(m.base-p.y)<130
+      if(this.run&&!m.upper&&!m.boss){
+        const drift=m.rare?ENCOUNTER.rareDrift:ENCOUNTER.drift
+        const rate=m.rare?ENCOUNTER.rareRate:ENCOUNTER.driftRate
+        m.z=(m.rare?ENCOUNTER.middle:m.homeZ)+Math.sin(this.time*rate+m.phase)*drift
+        m.base=ground(m.z)
+      }
       const inLane=!this.zone.plane25d||sameLane(p,m)
       const chasing=inLane&&!m.confused&&(m.aggro||m.boss&&this.started&&nearby)
       walkMob(m,p.x,m.slowUntil>this.time?dt*.5:dt,chasing) // v37.12: Baygon slow (the preview's slow only damped knockback decay, which repo mobs don't have — movement slow is the repo equivalent)
@@ -821,14 +834,19 @@ export class Adventure {
     const d=byId(id)
     if(!d||this.status!=='play'||this.run||this.node?.service!=='dungeons'||this.zone.hub!==d?.hub||
       entryLock(this.s.level,this.s.dungeonClears,d,key))return false
+    const cost=RULES[key].entry
+    if(this.s.pien<cost)return false
+    this.s.pien-=cost
     this.runDifficulty=key
     this.run={id,time:0,damage:0,maxHP:this.maxHP,kills:0,xp:0}
     return this.#arrive(id,null)
   }
   travelHub(id){
+    if(this.status!=='play'||this.run)return false
+    if(this.node?.service==='travel'&&id===this.zone.country)return this.#arrive(id,null,460)
     const z=stages[id]
     if(!this.zone.plane25d||this.node?.service!=='travel'||!z?.safeHub||z.country!==this.zone.country||z.id===this.s.stage)return false
-    return this.#arrive(id,null,2550)
+    return this.#arrive(id,null,z.nodes.find(n=>n.service==='travel').x)
   }
   leaveRun(){
     if(!this.run)return false
@@ -838,7 +856,7 @@ export class Adventure {
     return this.#arrive(id,null,680)
   }
   goHome(){
-    if(this.run)return this.cue('Use the left portal to leave the run')
+    if(this.run)return this.cue(this.zone.room===1?'Use the left portal to leave':'Clear the room to continue')
     if(this.status!=='play')return
     if(!homeDiscovered(this.s)){this.cue('Reach Hougang Village first');return}
     if(this.zone.home){this.restHome();return}
@@ -861,13 +879,17 @@ export class Adventure {
     if(this.status!=='play')return false
     const gate=this.portal,node=this.node
     if(node){
-      if(node.service){if(node.service==='rest')this.restHome();else this.emit('facility',node.service)}
+      if(node.service==='rest'){
+        if(this.zone.plane25d)this.s.airportBuffs.well=T3_LOUNGE.seconds
+        this.restHome()
+        if(this.zone.plane25d)this.cue('Well Rested · +15% Attack and +5 HP per second for 10 min')
+      }else if(node.service)this.emit('facility',node.service)
       else if(this.vendor)this.emit('market')
       else this.cue(node.shop?'Shop opens at Lv. '+this.zone.level:node.terminal?'End of line':'Coming later · '+node.name)
       return false
     }
     if(!gate){this.cue('Stand at a portal or market to interact');return false}
-    if(this.plan!=null&&canRide(this.s,this.plan))return this.#arrive(this.plan,null)
+    if(!this.zone.plane25d&&this.plan!=null&&canRide(this.s,this.plan))return this.#arrive(this.plan,null)
     const reason=lock(this.s,gate.step)
     if(reason){this.cue(reason);return false}
     // v45.03: fly gates (the airports' return gates) ride through

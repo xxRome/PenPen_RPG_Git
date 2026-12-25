@@ -1,4 +1,4 @@
-import {restoreDungeon} from './dungeons.js'
+import {restoreDungeon,signatureAttack} from './dungeons.js'
 import {arsenal} from './penah.js'
 import {revisedSkill} from '../combat/revised-config.js'
 import {pinkypenSkill} from '../combat/pinkypen-config.js'
@@ -101,7 +101,7 @@ export function values(s){
   // Clean-numbers rescale (v41.00 spec §3/§4; constants in
   // damage-numbers.js): the Attack stat is a plain count a player can
   // verify — 10 + 1 per level after the first + 1 per Attack AP + 1 per
-  // Attack charm (s.power) + flat gear Attack. The weapon slot's BASE is
+  // legacy charm (s.power) + signature charm Attack + flat gear Attack. The weapon slot's BASE is
   // excluded from the Attack stat: the weapon enters Base Damage through
   // the formula Base = (4 x Attack) x Weapon / 100 + 10 (the flat term
   // is BASE_DAMAGE.flat in damage-numbers.js, v41.03), where Weapon is
@@ -117,7 +117,7 @@ export function values(s){
   // over Attack / Defense / Evasion). The rare bag Attack % line sums
   // into atkD.pct like every other Attack % line. All zero bag-less.
   const allStats=lines.allStats||0
-  const totalAttack=Math.max(1,ATTACK_STAT.base+ATTACK_STAT.perLevel*n+ATTACK_STAT.perAP*atk+ATTACK_STAT.perCharm*s.power+flatGearAttack+((flat.attackFlat||0)+(lines.attackFlat||0))+allStats)
+  const totalAttack=Math.max(1,ATTACK_STAT.base+ATTACK_STAT.perLevel*n+ATTACK_STAT.perAP*atk+ATTACK_STAT.perCharm*s.power+signatureAttack(s)+flatGearAttack+((flat.attackFlat||0)+(lines.attackFlat||0))+allStats)
   const baseDamage=BASE_DAMAGE.attackFactor*totalAttack*weaponTotal/BASE_DAMAGE.divisor+BASE_DAMAGE.flat // v41.03: + flat (damage-numbers.js) at every level
   const defense=stat('defense',2*n+5*def)+allStats,evasion=stat('evasion',n+4*eva)+allStats
   const hpTotal=stat('hp',100+14*n+.22*n*n+20*s.vitality+hp*(18+.35*n))+(lines.hpFlat||0)
@@ -148,9 +148,9 @@ export function values(s){
 // the displayed stats.
 export function attackBreakdown(s){
   const atkD=attackDetail(s),weaponBonus=weaponPotentialBonus(atkD.weapon,atkD.pct)
-  const v=values(s)
+  const v=values(s),signature=signatureAttack(s)
   return {base:ATTACK_STAT.base,level:ATTACK_STAT.perLevel*(s.level-1),ap:ATTACK_STAT.perAP*allocatedAP(s)[3],
-    charms:ATTACK_STAT.perCharm*s.power,flat:atkD.flat-atkD.weapon,total:v.attack,
+    charms:ATTACK_STAT.perCharm*s.power,...(signature?{signature}:{}),flat:atkD.flat-atkD.weapon,total:v.attack,
     weaponFlat:atkD.weapon,weaponPct:atkD.pct,weaponBonus,weapon:v.weapon,baseDamageFlat:BASE_DAMAGE.flat,baseDamage:v.baseDamage}
 }
 // A reversible change of maxima must round-trip without refilling either bar.

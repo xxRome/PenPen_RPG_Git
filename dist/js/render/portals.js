@@ -463,7 +463,7 @@ export function portals(view,g){
     g.zone.nodes.forEach((n,i)=>{
       c.save();c.translate(n.x,n.y)
       tile(c,-100,-12,200,24,'#133858a0',12,'#ffe6a0')
-      sprite(c,a['p'+[2,4,7,0,1][i]],0,-57,110)
+      sprite(c,a['intl-'+n.art],0,-57,n.art==='rest'?156:110)
       tile(c,-134,-184,268,46,'#112f4bf0',14,'#ffe3a3')
       text(c,n.name,-154,21,'#fff2ca')
       c.restore()

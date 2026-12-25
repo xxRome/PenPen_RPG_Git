@@ -429,7 +429,7 @@ export function nextObjective(g){
 }
 export function directions(g){
   if(g.zone.plane25d)return g.zone.dungeon?
-    'Defeat each section to open the right portal. Leave via the left portal to abandon the run.':
+    'Defeat each section to open the right portal. The first room has a left portal to abandon the run.':
     'Use Up and Down to change depth. Services and portals are in the middle lane.'
   const {zone:z,s}=g
   const timer=s.bossRespawn>0?' Boss returns in '+Math.ceil(s.bossRespawn)+'s of active play.':''
@@ -449,7 +449,7 @@ export function direction(g){
   if(z.plane25d){
     if(!z.dungeon)return Math.sign(z.nodes[0].x-p.x)
     const nearest=g.enemies.filter(m=>m.hp>0).reduce((a,b)=>!a||Math.abs(b.x-p.x)<Math.abs(a.x-p.x)?b:a,null)
-    return Math.sign((nearest?.x??z.exits[1].x)-p.x)
+    return Math.sign((nearest?.x??z.exits.find(e=>e.step===3).x)-p.x)
   }
   if(g.plan!=null&&z.exits.length)return Math.sign(z.exits.reduce((a,b)=>Math.abs(a.x-p.x)<Math.abs(b.x-p.x)?a:b).x-p.x)
   if(z.boss&&!g.unlocked){

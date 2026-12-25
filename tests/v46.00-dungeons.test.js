@@ -27,8 +27,9 @@ import {sameLane,ground,ledge} from '../dist/js/world/plane.js'
 import {mapAssets} from '../dist/js/render/art-cache.js'
 import {mobHP} from '../dist/js/progression/mob-hp.js'
 import {xpCost} from '../dist/js/progression/xp.js'
+import {attackBreakdown} from '../dist/js/progression/progression.js'
 import {shop,bagShop} from '../dist/js/progression/gear.js'
-import {difficulties,entryLock,clearRank,firstXP,packageFor,restoreDungeon,exchangeBag} from '../dist/js/progression/dungeons.js'
+import {difficulties,entryLock,clearRank,firstXP,packageFor,restoreDungeon,daySG,featured,settle} from '../dist/js/progression/dungeons.js'
 import {parsePortableSave} from '../dist/js/save/portable-save.js'
 import {bossCast} from '../dist/js/combat/dungeon-boss.js'
 
@@ -97,7 +98,7 @@ test('KOMTAR HP, mode, elite, lane damage, no loot on loss, reload ends instance
   g.strike(m,1e12);assert.equal(m.hp,13501584)
   assert.equal(sameLane({z:0},{z:.14}),false)
   g.player.z=m.z;g.strike(m,1e12);step(g,610)
-  assert.equal(g.enemies.length,8);assert.deepEqual(s.respawns,{})
+  assert.equal(g.enemies.length,9);assert.deepEqual(s.respawns,{})
   position(g,3825);assert.equal(g.interact(),false)
   assert.equal(new Adventure(structuredClone(s)).s.stage,1001)
   g.player.immune=0;g.stats.dodge=0;g.hurt(2,1e10)
@@ -110,7 +111,7 @@ test('entry, ranks, shop ceiling, XP chunk, rarity upgrade and sanitization',()=
   assert.ok(entryLock(500,{},dungeons[0],'hard'))
   assert.ok(entryLock(500,{1010:{normal:true}},dungeons[0],'chaos'))
   assert.equal(entryLock(500,{1010:{normal:true}},dungeons[1],'normal'),'')
-  assert.deepEqual([[100,0],[250,.2],[30,1]].map(a=>clearRank(...a)),['S','A','B'])
+  assert.deepEqual([[100,0],[500,.2],[30,1],[961,0]].map(a=>clearRank(...a)),['S','A','B','C'])
   assert.equal(firstXP(324),xpCost(324)*.1)
   const s=hub().s
   assert.equal(Math.max(...shop(s).map(o=>o.level)),300)
@@ -118,25 +119,29 @@ test('entry, ranks, shop ceiling, XP chunk, rarity upgrade and sanitization',()=
   for(const [i,key] of difficulties.entries()){
     const r=packageFor(s,dungeons[0],key,'S',()=>0)
     assert.equal(r.gear.length+2,i+3);assert.ok(r.tuna&&r.pien)
-    assert.deepEqual(r.gear.map(o=>o.quality),[1,...Array(i).fill(0)])
+    assert.deepEqual(r.gear.map(o=>o.quality),[[0],[0,0],[0,0,1]][i])
     assert.ok(r.gear.every(o=>o.level===324))
   }
   s.passport={countries:{1000:true}};s.dungeonClears={1010:{normal:'true'},22:{normal:true}}
   restoreDungeon(s);assert.deepEqual(s.dungeonClears,{});assert.deepEqual(s.passport,{countries:{},hubs:{}})
 })
-test('all 33 runs × 3 difficulties, clear packages, no repeat first bonus, passport and bag exchange',()=>{
+test('all 33 runs × 3 difficulties, clear packages, no repeat first bonus, passport and automatic country Bags',()=>{
   assert.equal(hubs.length,11);assert.equal(dungeons.length,33)
   const g=hub()
+  g.s.pien=100
   for(const d of dungeons){
     g.s.stage=d.hub;g.s.x=680;g.load()
     for(const [i,key] of [...difficulties,'normal'].entries()){
       assert.ok(g.enterDungeon(d.id,key))
       for(let room=1;room<=4;room++){
         assert.equal(g.zone.id,d.id+room-1)
+        assert.equal(g.enemies.filter(m=>m.rare).length,room===4?0:1)
+        if(room===4)assert.equal(g.enemies.length,1)
+        if(room<4)assert.deepEqual(new Set(g.wave.map(m=>m.skin)),new Set(g.zone.mobs))
         for(const [,path] of mapAssets(g.s.stage))assert.ok(existsSync(new URL('../dist/'+path,import.meta.url)),path)
         assert.equal(g.wave.length,planeLayout(g.zone,key).spawns.length)
         const elite=g.wave.find(m=>m.elite)
-        assert.equal(!!elite,key==='chaos'||room===2||key==='hard'&&room===3)
+        assert.equal(!!elite,key==='chaos'&&room!==4||room===2||key==='hard'&&room===3)
         const hp=mobHP(d.level)*3*[1,1.5,2.5,1][i]
         if(elite)assert.equal(elite.hp,Math.round(Math.round(hp)*2.4))
         if(room===4)assert.equal(g.enemies.find(m=>m.boss).max,Math.round(hp*60))
@@ -146,7 +151,7 @@ test('all 33 runs × 3 difficulties, clear packages, no repeat first bonus, pass
         assert.ok(g.s.bossCleared)
         if(room===4){
           const r=g.run.result
-          assert.equal(r.gear.length,[1,2,3,1][i])
+          assert.equal(r.gear.length,[1,2,3,1][i]+Number(r.featuredBonus))
           assert.ok(r.gear.every(o=>o.level===d.level))
           assert.equal(r.bonus,i===3?0:firstXP(d.level))
         }
@@ -158,7 +163,7 @@ test('all 33 runs × 3 difficulties, clear packages, no repeat first bonus, pass
   const save=new Adventure(structuredClone(g.s))
   assert.equal(Object.keys(save.s.passport.hubs).length,11)
   assert.equal(Object.keys(save.s.passport.countries).length,3)
-  position(save,2800);assert.ok(exchangeBag(save));assert.equal(save.s.gear.at(-1).level,499)
+  assert.deepEqual(save.s.gear.filter(o=>o.slot===7).map(o=>o.level),[399,449,499])
 })
 test('boss phase switch and Chaos soft enrage, lane dodge on telegraph',()=>{
   for(const key of difficulties){
@@ -169,7 +174,7 @@ test('boss phase switch and Chaos soft enrage, lane dodge on telegraph',()=>{
     if(key==='chaos')g.player.x=500
     else g.player.z=0
     bossCast(g,m,2);assert.equal(hits,0)
-    m.hp=50;bossCast(g,m,92)
+    m.hp=50;bossCast(g,m,181)
     assert.equal(m.column,key==='hard');assert.equal(m.enraged,key==='chaos')
   }
 })
@@ -186,4 +191,135 @@ test('all nine classes can attack in lane and movement does not change body size
     assert.equal(g.hero.width,width)
     assert.equal(g.player.z,1)
   }
+})
+
+test('v47 par thresholds, HP lost, daily claim, rank upgrade and SGT reset',()=>{
+  for(const [i,key] of difficulties.entries()){
+    const par=[480,600,720][i]
+    assert.equal(clearRank(par,.249,key),'S')
+    assert.equal(clearRank(par,.25,key),'A')
+    assert.equal(clearRank(par*1.5,.74,key),'A')
+    assert.equal(clearRank(par,.75,key),'B')
+    assert.equal(clearRank(par*2,.1,key),'B')
+    assert.equal(clearRank(par*2+.01,0,key),'C')
+    const r=packageFor(hub().s,dungeons[0],key,'S',()=>[.30,.15,.93][i])
+    assert.equal(r.gear[0].quality,[1,1,5][i])
+    assert.equal(r.tuna,[19440,27216,38880][i])
+    assert.equal(r.pien,[6,14,30][i])
+  }
+  const now=Date.parse('2026-12-25T15:59:59Z')
+  const d=featured(now),g=hub()
+  assert.notEqual(d.id,featured(now+1000).id)
+  assert.equal(daySG(now+1000),'2026-12-26')
+  g.runDifficulty='normal'
+  const run=()=>({id:d.id,time:5,damage:0,maxHP:100,kills:0,xp:0})
+  g.run=run()
+  settle(g,now)
+  assert.equal(g.run.result.gear.length,2)
+  const before=g.s.pien
+  settle(g,now)
+  assert.equal(g.s.pien,before)
+  g.s.featuredClaimed['2026-14-87']=d.id
+  restoreDungeon(g.s)
+  assert.deepEqual(g.s.featuredClaimed,{'2026-12-25':d.id})
+  g.run=run()
+  settle(g,now)
+  assert.equal(g.run.result.gear.length,1)
+  assert.equal(g.run.result.bonus,0)
+})
+
+test('v47 entry fees survive abandonment, and hub mastery crosses country borders',()=>{
+  const g=hub()
+  assert.ok(entryLock(500,{},dungeons[15],'normal'))
+  assert.equal(entryLock(500,Object.fromEntries(dungeons.slice(12,15).map(d=>[d.id,{normal:true}])),dungeons[15],'normal'),'')
+  g.s.dungeonClears[1010]={normal:true,hard:true}
+  g.s.pien=19
+  assert.equal(g.enterDungeon(1010,'chaos'),false)
+  assert.equal(g.s.pien,19)
+  assert.ok(g.enterDungeon(1010,'hard'))
+  assert.equal(g.s.pien,9)
+  g.leaveRun()
+  assert.equal(g.s.pien,9)
+  position(g,1340)
+  g.interact()
+  assert.equal(g.s.airportBuffs.well,600)
+  position(g,2800)
+  assert.ok(g.travelHub(1002))
+  assert.equal(g.node.service,'travel')
+  assert.ok(g.s.passport.hubs[1002])
+  assert.ok(g.travelHub(1000))
+})
+
+test('v47 portal and NPC clearance, Type D geometry and unique assets',()=>{
+  const images=new Set(),species=new Set()
+  for(const id of activeMapIds.filter(i=>stages[i].plane25d)){
+    const z=stages[id],{platforms}=planeLayout(z)
+    assert.equal(z.floorTop,.849)
+    assert.equal(z.backgroundHeight-z.bgGroundDrop+ground(0),1274)
+    assert.equal(z.backgroundHeight-z.bgGroundDrop+ground(1),1450)
+    assert.ok(platforms.length>0&&platforms.every(a=>a.y===-300))
+    images.add(z.bg)
+    for(const m of [...z.mobs,z.guardian].filter(Boolean)){
+      assert.ok(m.startsWith('int-'))
+      species.add(m)
+    }
+    const services=[...z.nodes,...z.exits]
+    for(const n of services){
+      assert.ok(services.every(p=>p===n||Math.abs(n.x-p.x)>190),id)
+      assert.ok(platforms.every(a=>n.x+95<a.x||n.x-95>a.x+a.w),id)
+    }
+    for(const [,path] of mapAssets(id))assert.ok(existsSync(new URL('../dist/'+path,import.meta.url)),path)
+  }
+  assert.equal(images.size,143)
+  assert.equal(species.size,165)
+})
+
+test('v46 country stamps award a missing Bag once, respecting existing purchases and sales',()=>{
+  const s=hub().s
+  for(const d of dungeons.filter(d=>d.country===1000))s.dungeonClears[d.id]={normal:true}
+  s.passport.countries[1000]=true
+  const bags=()=>s.gear.filter(o=>o.slot===7&&o.level===399)
+  restoreDungeon(s)
+  assert.equal(bags().length,1)
+  delete s.passport.bags
+  restoreDungeon(s)
+  assert.equal(bags().length,1)
+  s.gear=s.gear.filter(o=>o.slot!==7)
+  restoreDungeon(s)
+  assert.equal(bags().length,0)
+})
+
+test('Chaos ramps only from second 180, then stops at double damage',()=>{
+  const g={player:{x:350,z:.2},runDifficulty:'chaos',hurt(){}}
+  const m={x:320,hp:100,max:100,cool:9999}
+  bossCast(g,m,179)
+  assert.equal(m.enrageBonus,0)
+  bossCast(g,m,1)
+  assert.equal(m.enrageBonus,.02)
+  bossCast(g,m,10)
+  assert.equal(m.enrageBonus,.04)
+  bossCast(g,m,1000)
+  assert.equal(m.enrageBonus,1)
+})
+
+test('v47 signature Attack counts each validated first clear once across retries and saves',()=>{
+  const g=hub(),start=g.stats.attack
+  const clear=key=>{
+    g.runDifficulty=key
+    g.run={id:1010,maxHP:100,time:5,damage:0,kills:0,xp:0}
+    settle(g,Date.parse('2026-12-24T00:00:00Z'))
+  }
+  clear('normal')
+  assert.equal(g.stats.attack,start+15)
+  clear('normal')
+  assert.equal(g.stats.attack,start+15)
+  clear('hard')
+  assert.equal(g.stats.attack,start+30)
+  assert.equal(g.s.power,0)
+  const copy=JSON.parse(JSON.stringify(g.s))
+  copy.dungeonClears[1010].chaos='true'
+  copy.dungeonClears[9999]={normal:true}
+  const loaded=new Adventure(copy,()=>{},dice(4))
+  assert.equal(loaded.stats.attack,start+30)
+  assert.equal(attackBreakdown(loaded.s).signature,30)
 })

@@ -1538,3 +1538,4 @@ body{position:fixed;inset:0}
 .expedition summary{cursor:pointer;padding:4px}
 .expedition .seal{display:inline-block;color:#657079;border:2px dashed currentColor;border-radius:10px;padding:3px 9px;font-weight:900}
 .expedition .earned{color:#036153;background:#d5fff2;border-style:double;border-width:3px}
+.expedition .gold{color:#734519;background:linear-gradient(145deg,#fff8bf,#f9ce6f);border-style:double;border-width:3px}

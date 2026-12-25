@@ -1,8 +1,7 @@
-// International airports (v45.00) — Type D — Interior (Long) maps
+// International airports (v45.00) — Type C — Interior (Long) maps
 // (master spec §1/§3), built from the v45.00 implementation pack
-// (xxRome via the Changi Airport T3 Map chat, 2026-12-25; revised to
-// Type D the same day). Each airport is a SAFE HUB at double the Type
-// C length (9600x800, one continuous ghost tier x 120 -> 9480),
+// (xxRome via the Changi Airport T3 Map chat, 2026-12-25; renumbered
+// as Type C in v47). Each airport is a SAFE HUB (9600x800, one continuous ghost tier x 120 -> 9480),
 // reached only by flying from Changi Airport T3 (map 102) with a
 // route ticket bought from Koo Jii — hub-and-spoke via T3, no direct
 // flights between destination airports. Each airport's far-left
@@ -101,7 +100,7 @@ const AIRPORTS=[
 // these same records — no city names hardcoded in the UI layer.
 export const AIRPORT_INFO=Object.fromEntries(AIRPORTS.map(a=>[a.id,{city:a.city,gateName:a.gateName}]))
 
-// The airport zone record, built literally like t3Zone(): a Type D
+// The airport zone record, built literally like t3Zone(): a Type C
 // interior does not follow the street-map shape — one ghost tier,
 // ground-level signs/gate/city doors, shop NPCs on the tier.
 export function airportZone(cfg){

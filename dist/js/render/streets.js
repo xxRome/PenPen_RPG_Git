@@ -1,4 +1,4 @@
-import {planeFloor} from './expedition.js'
+import {PLANE} from '../progression/dungeon-numbers.js'
 import {dice} from '../core/data.js'
 import {displayName} from '../world/network.js'
 
@@ -171,8 +171,7 @@ export function paintStreet(g,c,art,left,right,height){
     return
   }
   const {theme}=g.zone
-  if(g.zone.plane25d)planeFloor(c,g.zone,height)
-  else {
+  if(!g.zone.plane25d){
     const z=theme==='street'?0:theme==='walkway'?1:['river','water','harbour','riverside'].includes(theme)?2:3
     const prop=(pic,x,y,w)=>{
       if(x+w/2<left||x-w/2>right)return
@@ -219,6 +218,7 @@ export function paintStreet(g,c,art,left,right,height){
         bazaar:['#d64651','#823140','#ffb441'],river:['#874562','#432557','#ff96d7']
       }[theme]
       c.save()
+      if(g.zone.plane25d)c.globalAlpha=PLANE.opacity
       // v38.12: 3D slab (xxRome's platform redesign, mock v12) — top
       // surface parallelogram (near edge y+6, far edge y-30, slant +33),
       // right end face parallelogram (both verticals exactly 21px, top
