@@ -204,10 +204,12 @@ export class Adventure {
   // v45.00 (pack §1): hub-and-spoke flying via T3. From T3, flying
   // needs the route ticket; arrivals land beside the destination
   // gate facing left. From an airport, the only flight is the free
-  // return to T3, landing at the v43.11 arrival point. (The return
-  // gate in each airport ALSO works as a normal portal exit —
-  // interact() rides it through lock()/neighbor() to the same
-  // landing; flyTo is the menu path from Koo Jii / Gate A1.)
+  // return to T3. (The return gate in each airport is a fly portal
+  // exit — interact() delegates it to this same flyTo, so the menu
+  // path and the portal ride always share one landing.)
+  // v45.03 (xxRome): the return landing moved from the entrance
+  // doors (x 405) to beside Gate A1 (T3_RETURN_X), facing left like
+  // every other flight arrival.
   flyTo(id){
     if(this.status!=='play')return false
     if(this.s.stage===T3_ID){
@@ -219,7 +221,7 @@ export class Adventure {
     }
     if(AIRPORT_IDS.includes(this.s.stage)&&id===T3_ID){
       if(!this.#arrive(id,null,T3_RETURN_X))return false
-      this.player.dir=1
+      this.player.dir=-1
       return true
     }
     return false
@@ -790,6 +792,11 @@ export class Adventure {
     if(this.plan!=null&&canRide(this.s,this.plan))return this.#arrive(this.plan,null)
     const reason=lock(this.s,gate.step)
     if(reason){this.cue(reason);return false}
+    // v45.03: fly gates (the airports' return gates) ride through
+    // flyTo so the portal ride lands exactly where the menu return
+    // lands — beside Gate A1 — instead of #arrive's generic left
+    // spawn (which put returns at the entrance doors, x 405).
+    if(gate.fly)return this.flyTo(gate.dest)
     return this.#arrive(neighbor(this.s.stage,gate.step),gate.step)
   }
   #arrive(id,step,spawnX){

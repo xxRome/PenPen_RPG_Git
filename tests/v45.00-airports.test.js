@@ -135,15 +135,17 @@ test('v45.00: flying — owned routes only, gate-side arrival, hub-and-spoke via
   // Hub-and-spoke: no direct airport -> airport flights.
   assert.equal(g.flyTo(ICN_ID),false)
   assert.equal(g.s.stage,PEN_ID)
-  // The return flight is free and lands at the T3 arrival point.
+  // The return flight is free and lands beside Gate A1 in T3
+  // (v45.03: moved from the x 405 entrance-doors arrival), facing left.
   assert.ok(g.flyTo(T3_ID))
   assert.equal(g.s.stage,T3_ID)
-  assert.equal(g.player.x,405)
+  assert.equal(g.player.x,9050)
+  assert.equal(g.player.dir,-1)
   // A route never bought stays un-flyable.
   assert.equal(g.flyTo(HND_ID),false)
 })
 
-test('v45.00: return gate portal — free ride home through lock()/neighbor()',()=>{
+test('v45.00: return gate portal — free ride home through lock()/flyTo (v45.03)',()=>{
   for(const a of AIRPORTS){
     assert.equal(neighbor(a.id,3),T3_ID)
     assert.equal(lock(saveAt(a.id,250),3),'')
@@ -152,7 +154,10 @@ test('v45.00: return gate portal — free ride home through lock()/neighbor()',(
     assert.equal(g.portal?.name,'Return to Singapore — Changi T3')
     assert.ok(g.interact())
     assert.equal(g.s.stage,T3_ID)
-    assert.equal(g.player.x,405)
+    // v45.03: the portal ride delegates to flyTo — same Gate A1
+    // landing as the menu return (was the x 405 generic left spawn).
+    assert.equal(g.player.x,9050)
+    assert.equal(g.player.dir,-1)
   }
 })
 

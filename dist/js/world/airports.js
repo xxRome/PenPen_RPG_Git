@@ -23,9 +23,14 @@ export const ICN_ID=132
 export const AIRPORT_IDS=[PEN_ID,HND_ID,ICN_ID]
 // Flights arrive beside the destination gate, facing left (pack §1).
 export const AIRPORT_SPAWN_X=9000
-// The return flight lands where every T3 arrival lands (x 405, the
-// v43.11 facade-ride arrival point by the return portal).
-export const T3_RETURN_X=405
+// v45.03 (xxRome, via the T3 chat): the return flight lands beside
+// Gate A1 (facade/node at x 9330), facing left — the same
+// beside-the-gate pattern as the destination arrivals above
+// (AIRPORT_SPAWN_X sits ~260 left of each destination gate; 9050
+// keeps the same offset from T3's own gate, clear of the facade
+// and boarding-node boxes). Before v45.03 returns landed at x 405,
+// the v43.11 facade-ride arrival point by the entrance doors.
+export const T3_RETURN_X=9050
 
 // Route tickets (pack §1): one-time purchases that permanently
 // unlock the route on the save (s.routes, sanitised in progression
