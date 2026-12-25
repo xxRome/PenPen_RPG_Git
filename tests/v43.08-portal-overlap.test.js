@@ -7,6 +7,10 @@
 // DTL 63, Buona Vista CCL 25) whose station art sits entirely behind
 // the centre shop row; those need a design call (relocating the
 // totems off centre ground) and are left for xxRome, NOT fixed here.
+// v44.06 RESOLVES that flag with xxRome's fix: all four totems move
+// up onto Tier 1 at x=3000 — see tests/v44.06-town-totems.test.js
+// for their containment + clearance proofs; the game-wide portal
+// audit now reports ZERO collisions.
 // The box helpers below mirror portals.js draw geometry exactly:
 // entrance art 420 wide (per-line heights), sign board 294x91 at
 // -264..-173 (+boardDy), transfer art 420x161, stub board/panel.

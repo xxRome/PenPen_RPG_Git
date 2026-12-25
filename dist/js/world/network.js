@@ -760,20 +760,35 @@ stages[128].exits.push({x:2000,y:-185,step:2,dest:31,transfer:true,name:'Marina 
 stages[31].exits.push({x:2850,y:0,step:2,dest:128,transfer:true,name:'Marina Bay NSL'})
 // Line-transfer totems (v43.00): step 2 at centre ground on BOTH sides
 // of each interchange (v43.03 exception: the Expo pair's hub side
-// stands on Tier 1 — see the hub block above). lock() gates them: the Expo pair is open
+// stands on Tier 1 — see the hub block above; v44.06 exception: the
+// four EWL-interchange TOWN sides stand on Tier 1 at x=3000 — see
+// the Tampines block below). lock() gates them: the Expo pair is open
 // whenever either side is reached (each side is gated by its own
 // line's chain); every other transfer requires the destination to
 // have been reached on its own line first, so a transfer can never
 // bypass a line's own gates.
 stages[61].exits.push({x:3824,y:0,step:2,dest:ewlHub,transfer:true,spawnX:3595,name:'Expo EWL'})
 stages[ewlMain[1]].exits.push({x:2000,y:0,step:2,dest:59,transfer:true,name:'Tampines DTL'})
-stages[59].exits.push({x:2000,y:0,step:2,dest:ewlMain[1],transfer:true,name:'Tampines EWL'})
+// v44.06 (xxRome's fix for the v43.08 flag): the four town-side
+// centre transfer totems whose 420-wide station art stood ENTIRELY
+// hidden behind the centre shop row (Tampines DTL 59, Paya Lebar
+// CCL 19, Bugis DTL 63, Buona Vista CCL 25) move UP one platform
+// onto Tier 1 — the NSL transfer rule — shifted right along the
+// tier to x=3000, where each totem's structure [2880,3120] sits
+// fully inside its Tier 1 segment (Tampines [2200,3720], Paya
+// Lebar [1840,3320], Bugis [1760,3240], Buona Vista [2160,3640])
+// and its art [2790,3210] clears the shop row (ends 2598) and both
+// ground portals' boards. Arrivals land on Tier 1 beside the totem
+// (the reverse-exit y rule in #arrive, the NSL/Expo pattern). The
+// EWL-side twins above stay at centre ground; ride behaviour and
+// the transfer lock rule are unchanged.
+stages[59].exits.push({x:3000,y:-185,step:2,dest:ewlMain[1],transfer:true,name:'Tampines EWL'})
 stages[ewlMain[7]].exits.push({x:2000,y:0,step:2,dest:19,transfer:true,name:'Paya Lebar CCL'})
-stages[19].exits.push({x:2000,y:0,step:2,dest:ewlMain[7],transfer:true,name:'Paya Lebar EWL'})
+stages[19].exits.push({x:3000,y:-195,step:2,dest:ewlMain[7],transfer:true,name:'Paya Lebar EWL'})
 stages[ewlMain[11]].exits.push({x:2000,y:0,step:2,dest:63,transfer:true,name:'Bugis DTL'})
-stages[63].exits.push({x:2000,y:0,step:2,dest:ewlMain[11],transfer:true,name:'Bugis EWL'})
+stages[63].exits.push({x:3000,y:-185,step:2,dest:ewlMain[11],transfer:true,name:'Bugis EWL'})
 stages[ewlMain[19]].exits.push({x:2000,y:0,step:2,dest:25,transfer:true,name:'Buona Vista CCL'})
-stages[25].exits.push({x:2000,y:0,step:2,dest:ewlMain[19],transfer:true,name:'Buona Vista EWL'})
+stages[25].exits.push({x:3000,y:-195,step:2,dest:ewlMain[19],transfer:true,name:'Buona Vista EWL'})
 // Tanah Merah -> Expo EWL return (v43.00): centre ground, transfer
 // family — the destination-visited rule passes because every EWL
 // player entered the line through Expo EWL.

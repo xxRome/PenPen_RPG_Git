@@ -84,9 +84,13 @@ test('v42.38: every Batch 4 combat map keeps at least one safe platform with no 
 })
 
 test('v42.38: no fixed point sits on a tier — every node and exit on the 16 maps is at ground level',()=>{
+  // v44.06 exception (xxRome): Tampines' EWL transfer totem — added
+  // by v43.00, after this rollout — moves up to Tier 1 (y=-185) so
+  // its station art clears the centre shop row (the v43.08 flag).
+  // Every other node and exit on the 16 maps stays at ground level.
   for(const id of BATCH){const z=stages[id]
     assert.ok(z.nodes.every(n=>n.y===0),`${z.name}: elevated node`)
-    assert.ok(z.exits.every(e=>e.y===0),`${z.name}: elevated exit`)
+    assert.ok(z.exits.every(e=>e.y===0||(id===59&&e.transfer)),`${z.name}: elevated exit`)
   }
   // Downtown's exits are byte-identical (Bayfront arrival side at
   // the left, the Telok Ayer chain exit at the right; the Bukit
@@ -115,7 +119,10 @@ test('v42.38: Tampines — the safe hub keeps its first row verbatim as one tier
     {service:'rest',name:'Tampines Rest Area',x:700,y:0}])
   // v43.00: a third exit joins the pair — the centre-ground EWL
   // transfer totem to Tampines EWL. The original two stay identical.
-  assert.deepEqual(z.exits,[{x:244,y:0,step:-1,name:'Bedok Reservoir'},{x:3824,y:0,step:1,name:'Upper Changi'},{x:2000,y:0,step:2,dest:80,transfer:true,name:'Tampines EWL'}])
+  // v44.06 SUPERSEDES the totem's spot (xxRome's fix for the v43.08
+  // flag): the totem moves up to Tier 1 at x=3000, y=-185, so its
+  // station art clears the centre shop row; the pair stays identical.
+  assert.deepEqual(z.exits,[{x:244,y:0,step:-1,name:'Bedok Reservoir'},{x:3824,y:0,step:1,name:'Upper Changi'},{x:3000,y:-185,step:2,dest:80,transfer:true,name:'Tampines EWL'}])
 })
 
 test('v42.38: the rollout is COMPLETE — all maps converted, zero coins and exact spawns game-wide',()=>{

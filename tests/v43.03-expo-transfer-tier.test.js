@@ -58,8 +58,16 @@ test('v43.03: every other Expo EWL portal/node and the Expo DTL side are unchang
   assert.equal(left61.x,244);assert.equal(neighbor(61,-1),60)
   // No other transfer totem in the game stands above ground: the
   // centre-ground rule still holds everywhere else.
-  for(const id of [59,80,19,86,63,90,25,98,82]){
+  // v44.06 SUPERSEDES this for the four TOWN-side totems (xxRome's
+  // fix for the v43.08 flag): Tampines 59, Paya Lebar 19, Bugis 63
+  // and Buona Vista 25 move up to Tier 1 (see the v44.06 test).
+  // Their EWL twins (80/86/90/98) and Tanah Merah (82) stay at y=0.
+  for(const id of [80,86,90,98,82]){
     for(const e of stages[id].exits)if(e.transfer)assert.equal(e.y,0,stages[id].name)
+  }
+  for(const id of [59,19,63,25]){
+    const t=stages[id].exits.find(e=>e.transfer)
+    assert.equal(t.x,3000,stages[id].name);assert.ok(t.y<0,stages[id].name)
   }
 })
 

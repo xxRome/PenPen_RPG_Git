@@ -80,9 +80,13 @@ test('v42.36: no fixed point sits on a tier — every node and exit on the 24 ma
   // the four street shops; combat maps carry no nodes at all. The
   // town chest is the one tier-pinned item and it re-anchors via
   // platformSpacing (asserted here at the new tier 1 height).
+  // v44.06 exception (xxRome): Paya Lebar (19) and Buona Vista (25)
+  // EWL transfer totems — added by v43.00, after this rollout — move
+  // up to Tier 1 (y=-195) so their station art clears the centre
+  // shop row (the v43.08 flag). Everything else stays at ground.
   for(const id of BATCH){const z=stages[id],m=layout(id)
     assert.ok(z.nodes.every(n=>n.y===0),`${z.name}: elevated node`)
-    assert.ok(z.exits.every(e=>e.y===0),`${z.name}: elevated exit`)
+    assert.ok(z.exits.every(e=>e.y===0||((id===19||id===25)&&e.transfer)),`${z.name}: elevated exit`)
     if(z.town){
       assert.equal(z.nodes.length,4,z.name)
       assert.deepEqual(m.chests.map(c=>[c.x,c.y]),[[Math.round(z.length*.34),-195]],z.name)
