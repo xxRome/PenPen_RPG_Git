@@ -1,3 +1,7 @@
+# PenPen RPG v46.02 — T3 Divider Glassdoor
+
+Changi Airport T3's two seam partitions now use xxRome's Divider Glassdoor: the Entrance-door fin with open sliding doors, panes at ~30% opacity and doors at ~70%, posts standing exactly on the area seams (x 3200 / 6400). Asset swap only — no layout, menu or balance changes.
+
 # PenPen RPG v46.00 — International solo dungeons
 
 Fly from Changi T3, then use the city portal at the far left. Travel PenPen connects hubs within a country. Visit Dungeon PenPen to enter an unlocked run. The [map directory](MAP_DIRECTORY.md) lists all 271 active locations.

@@ -29,7 +29,8 @@ const sha=p=>createHash('sha256').update(readFileSync(new URL('../dist/'+p,impor
 
 test('v45.06: three-area panorama and glass partition asset installed',()=>{
   assert.equal(sha('assets/maps/panoramas/changi-t3-panorama.webp'),'084e63b4767ff91a1ce0051d5e37f9dbb18ce12a17ba11e8b2690dcbd100d52d')
-  assert.equal(sha('assets/airport/glass-partition.webp'),'48109b97f3d94f5e3ed521a2e3f53b724ec667bed5c38410443fc119d3b33494')
+  // Partition asset superseded in v46.02 (Divider Glassdoor fin) —
+  // its hash is pinned in tests/v46.02-divider-glassdoor.test.js.
 })
 
 test('v45.06: floor model — floorTop .845 (row 676), tier 62',()=>{
@@ -55,12 +56,13 @@ test('v45.06: nodes and props re-centred on the three-area art',()=>{
 
 test('v45.06: glass partitions stand on the two area seams, asset registered',()=>{
   const z=stages[T3_ID]
-  // Centres 3050 / 6250: the asset's post sits ~151px right of its
-  // centre at full-height draw, so the posts land on the seams
-  // (x 3200 General|Retail, x 6400 Retail|Boarding). Both entries
-  // use the same art unflipped — both doors face the same way.
-  assert.deepEqual(z.t3Props.partitions,[{x:3050,art:'glass-partition'},{x:6250,art:'glass-partition'}])
-  assert.ok(z.artAssets.some(([k,p])=>k==='glass-partition'&&p==='assets/airport/glass-partition.webp'))
+  // v46.02 superseded the asset and centres: the Divider Glassdoor
+  // fin's post sits at the asset's centre, so the centres are the
+  // seams themselves (x 3200 General|Retail, x 6400
+  // Retail|Boarding) — pinned in
+  // tests/v46.02-divider-glassdoor.test.js. Both entries use the
+  // same art unflipped — both doors face the same way.
+  assert.ok(z.artAssets.some(([k,p])=>k==='divider-glassdoor'&&p==='assets/airport/divider-glassdoor.webp'))
 })
 
 test('v45.06: return flights land beside the re-centred Gate A1',()=>{

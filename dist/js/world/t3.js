@@ -136,21 +136,25 @@ export function t3Zone(){
     // v45.06 positions (grid-measured from the three-area panorama):
     // the station in front of the painted SIA check-in row (x 2150),
     // Gate A1 on the painted gate (fascia/doorway centre x 9200),
-    // signs respaced along the areas, and the two glass partitions
-    // centred so their posts stand on the area seams (x 3200 /
-    // 6400) — the asset's post sits ~151px right of its centre at
-    // full-height draw, so the centres are 3050 / 6250.
+    // signs respaced along the areas, and the two Divider Glassdoor
+    // partitions standing on the area seams (x 3200 / 6400).
+    // v46.02: the partition asset is xxRome's Divider_GlassDoor —
+    // the Entrance-door fin (open sliding doors, panes ~30%
+    // opacity, doors ~70%). Its post sits at the asset's centre at
+    // full-height draw, so the centres are the seams themselves
+    // (the v45.06 fin's post sat ~151px right of centre, hence
+    // the old 3050 / 6250 centres).
     t3Props:{
       signs:[{x:1550,art:'sign-departures'},{x:7600,art:'sign-gates'},{x:8500,art:'sign-tickets'}],
       station:{x:2150,art:'station-koo-jii'},
       gate:{x:9200,art:'gate-a1'},
-      partitions:[{x:3050,art:'glass-partition'},{x:6250,art:'glass-partition'}]
+      partitions:[{x:3200,art:'divider-glassdoor'},{x:6400,art:'divider-glassdoor'}]
     },
     artAssets:[
       ['sign-departures','assets/airport/sign-departures.webp'],
       ['sign-gates','assets/airport/sign-gates.webp'],
       ['sign-tickets','assets/airport/sign-tickets.webp'],
-      ['glass-partition','assets/airport/glass-partition.webp'],
+      ['divider-glassdoor','assets/airport/divider-glassdoor.webp'],
       ['station-koo-jii','assets/airport/station-koo-jii.webp'],
       ['gate-a1','assets/airport/gate-a1.webp'],
       ['pen-dfs','assets/airport/pen-dfs.webp'],

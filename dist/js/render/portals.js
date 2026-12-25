@@ -381,9 +381,11 @@ function t3Interior(view,g){
   // door, standing on the two area seams. Drawn first (behind the
   // signs, station and PenPens), spanning the panorama's full
   // height: bottom on the background's bottom edge (ground +
-  // bgGroundDrop), 800 tall at the asset's native aspect (~316
-  // wide). The glass is translucent in the art, so the hall reads
-  // through it.
+  // bgGroundDrop), 800 tall at the asset's native aspect.
+  // v46.02: the asset is xxRome's Divider Glassdoor — the
+  // Entrance-door fin (open sliding doors under an Entrance sign;
+  // panes ~30% opacity, doors ~70% in the art), so the hall reads
+  // through the panes.
   if(props.partitions)for(const p of props.partitions)pic(a[p.art],p.x,z.bgGroundDrop||0,800)
   // Pack §3 sizes: signs ~165 tall, the Gate A1 facade ~250 tall,
   // Koo Jii's station ~280 wide (168 tall at its aspect).
