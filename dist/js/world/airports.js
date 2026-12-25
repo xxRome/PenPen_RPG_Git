@@ -33,7 +33,11 @@ export const AIRPORT_SPAWN_X=9000
 // v45.05: the Gate A1 facade/node re-centred to x 9250 and lifted
 // onto the tier; the return landing keeps x 9050 (now on the tier
 // beside the gate — flyTo passes the tier as the spawn height).
-export const T3_RETURN_X=9050
+// v45.06: the three-area panorama re-centres Gate A1 at x 9200 and
+// its painted doorway spans ~8980-9410, so the return landing moves
+// to x 8900 — beside the gate, clear of the doorway and the
+// boarding-node box, still on the tier.
+export const T3_RETURN_X=8900
 
 // Route tickets (pack §1): one-time purchases that permanently
 // unlock the route on the save (s.routes, sanitised in progression

@@ -1,3 +1,11 @@
+// v45.06 SUPERSESSION NOTE (T3 only): the three-area panorama
+// regeneration replaced T3's seam-fixed panorama, its floor model
+// (floorTop .845, tier 62), every T3 node position, the EWL doors
+// portal (x 200) and the T3 return landing (8900). The T3 hash pin
+// moved to tests/v45.06-t3-areas.test.js; the Part B / Part C T3
+// assertions below track the current (v45.06) values. Parts A (PEN /
+// ICN / HND) and C (destination airports) are unchanged v45.05 pins.
+//
 // v45.05 Airport polish pack (xxRome via the Changi Airport T3 Map
 // chat, 2026-12-25) — three parts:
 //  A) Type D seam-fix pack: replacement panoramas for T3 (102),
@@ -26,8 +34,7 @@ import {PEN_ID,HND_ID,ICN_ID} from '../dist/js/world/airports.js'
 
 const sha=p=>createHash('sha256').update(readFileSync(new URL('../dist/'+p,import.meta.url))).digest('hex')
 
-test('v45.05 A: seam-fixed panoramas installed byte-identical to the pack; HND untouched',()=>{
-  assert.equal(sha('assets/maps/panoramas/changi-t3-panorama.webp'),'5fc0f50d98d0ba6159297ac1a3f2d9d7ed4ecd870afa16194e34108be21b425f')
+test('v45.05 A: seam-fixed panoramas installed byte-identical to the pack; HND untouched (T3 pin moved to v45.06)',()=>{
   assert.equal(sha('assets/maps/panoramas/penang-airport-panorama.webp'),'f80c0f2cb7b89a21453fba8ca4e40f921158fbfa5d28c5c88a55595202ce1509')
   assert.equal(sha('assets/maps/panoramas/incheon-airport-panorama.webp'),'483801355fda7c5fd3c64ac6f8a8ed28eaa83feddcd9874c805341f1a116b86c')
   // Haneda needed no new art (its join already sits at a dark pillar).
@@ -44,23 +51,23 @@ test('v45.05 A: grid-measured NPC moves on the regenerated panels; PEN city sign
   assert.deepEqual(icn.airportProps.signs,[{x:1700,art:'sign-icn-city'},{x:8400,art:'sign-icn-return'}])
 })
 
-test('v45.05 B: T3 floor model re-measured from the storefront threshold line',()=>{
-  assert.equal(T3_WORLD.tierY,92)
-  assert.equal(T3_WORLD.bgDrop,92)
+test('v45.05 B (values superseded by v45.06): T3 floor model from the panorama floor line',()=>{
+  assert.equal(T3_WORLD.tierY,62)
+  assert.equal(T3_WORLD.bgDrop,62)
   const z=stages[T3_ID]
-  assert.equal(z.bgGroundDrop,92)
-  assert.equal(z.tierY,92)
-  assert.equal(z.floorTop,.770) // row 616 of 800 — every storefront's threshold agrees
-  assert.deepEqual(layout(T3_ID).platforms,[{x:120,y:-92,w:9360}])
+  assert.equal(z.bgGroundDrop,62)
+  assert.equal(z.tierY,62)
+  assert.equal(z.floorTop,.845) // v45.06: row 676 of 800 — every base across the three areas agrees
+  assert.deepEqual(layout(T3_ID).platforms,[{x:120,y:-62,w:9360}])
 })
 
-test('v45.05 B: T3 NPCs centred on their painted storefronts; Koo Jii stands at the SIA row',()=>{
+test('v45.05 B (values superseded by v45.06): T3 NPCs centred on their painted storefronts; Koo Jii at the SIA row',()=>{
   const z=stages[T3_ID]
   assert.deepEqual(z.nodes.map(n=>[n.x,n.y,n.shop||n.service]),[
-    [4305,-92,'dfs'],[5475,-92,'t3-kopi'],[6140,-92,'bags'],[6670,-92,'t3-lounge'],[3260,0,'t3-tickets'],[9250,-92,'t3-tickets']
+    [3625,-62,'dfs'],[4430,-62,'t3-kopi'],[5150,-62,'bags'],[5950,-62,'t3-lounge'],[2150,0,'t3-tickets'],[9200,-62,'t3-tickets']
   ])
-  assert.equal(z.t3Props.station.x,3260)
-  assert.equal(z.t3Props.gate.x,9250) // painted Gate A1 fascia/doorway centre, seam-fixed art
+  assert.equal(z.t3Props.station.x,2150)
+  assert.equal(z.t3Props.gate.x,9200) // painted Gate A1 fascia/doorway centre, three-area art
 })
 
 test('v45.05 C: flight gates stand on the tier on all four airport maps; non-gates stay grounded',()=>{
@@ -71,6 +78,6 @@ test('v45.05 C: flight gates stand on the tier on all four airport maps; non-gat
     assert.equal(city.y,0,z.code) // locked city doors are not boarding gates
   }
   const t3=stages[T3_ID]
-  assert.equal(t3.nodes.find(n=>n.name.includes('Gate A1')).y,-92)
-  assert.deepEqual(t3.exits.map(e=>[e.x,e.y]),[[450,0]]) // EWL entrance-doors portal stays at ground level
+  assert.equal(t3.nodes.find(n=>n.name.includes('Gate A1')).y,-62) // v45.06 tier
+  assert.deepEqual(t3.exits.map(e=>[e.x,e.y]),[[200,0]]) // EWL entrance-doors portal stays at ground level (x 200 in the v45.06 art)
 })

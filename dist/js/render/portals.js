@@ -377,6 +377,14 @@ function t3Interior(view,g){
   const {c,art:a,x,w}=view,z=g.zone,props=z.t3Props||z.airportProps
   if(!props)return
   const pic=(img,cx,y,h)=>{if(!img||!img.width)return;const wd=h*img.width/img.height;if(cx+wd/2<x-60||cx-wd/2>x+w+60)return;c.drawImage(img,cx-wd/2,y-h,wd,h)}
+  // v45.06: T3's glass partitions — full-height glass walls with a
+  // door, standing on the two area seams. Drawn first (behind the
+  // signs, station and PenPens), spanning the panorama's full
+  // height: bottom on the background's bottom edge (ground +
+  // bgGroundDrop), 800 tall at the asset's native aspect (~316
+  // wide). The glass is translucent in the art, so the hall reads
+  // through it.
+  if(props.partitions)for(const p of props.partitions)pic(a[p.art],p.x,z.bgGroundDrop||0,800)
   // Pack §3 sizes: signs ~165 tall, the Gate A1 facade ~250 tall,
   // Koo Jii's station ~280 wide (168 tall at its aspect).
   // v45.00: Type D airports declare airportProps — wayfinding signs

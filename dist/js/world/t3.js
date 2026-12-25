@@ -35,9 +35,28 @@
 // painted kiosk/counter BASES at the check-in row project to ~row
 // 672 — foreground perspective, like the shop furniture; the
 // threshold line is the floor model's line, as on every interior.)
+//
+// v45.06 (xxRome, via the T3 chat — implemented in the T3 chat):
+// the panorama is regenerated FULLY INDOORS as three areas, one
+// generated panel each, with the panel seams engineered onto the
+// area boundaries (plain stone columns at x 3200 / 6400):
+// GENERAL (0-3200: TERMINAL 3 entrance doors, the Green Wall with
+// its sandstone waterfall, the SIA check-in row, ICA immigration —
+// IMMIGRATION gantry, steel lane counters 11-13, e-gates),
+// RETAIL (3200-6400: DFS / Kopi / Travel / Lounge under one fascia
+// rhythm), BOARDING (6400-9600: Butterfly Garden, the window
+// stretch with the SIA jet and seat clusters, Gate A1). The floor
+// line re-measures at row 676 of 800 (floorTop .845) at every
+// storefront, counter and threshold across all three areas, the
+// floor band is 124px, ground = row 738, so tier/bgDrop = 62.
+// Two GLASS PARTITIONS (xxRome's name call: a full-height glass
+// wall with a door, drawn as a prop tile from the approved asset)
+// stand on the two area seams, posts on the seam lines. All menus,
+// prices, buffs, Bags, route tickets, the portal lock and the save
+// format are unchanged.
 
 export const T3_ID=102
-export const T3_WORLD={length:9600,height:800,tierY:92,bgDrop:92,platformX:120,platformW:9360}
+export const T3_WORLD={length:9600,height:800,tierY:62,bgDrop:62,platformX:120,platformW:9360}
 
 // The five T3 services. Prices / durations / strengths the pack left
 // to implementation are balance calls, flagged in the v43.11 report;
@@ -92,15 +111,19 @@ export function t3Zone(){
     // streets.js read them for every interior). v45.02: T3's values
     // are the redo pack's (floorTop .794, tier 82). v45.05: floorTop
     // .770 / tier 92 — the storefront-threshold re-measure above.
-    tierY:T3_WORLD.tierY,floorTop:.770,platformX:T3_WORLD.platformX,platformW:T3_WORLD.platformW,
+    // v45.06: floorTop .845 / tier 62 — the three-area panorama's
+    // floor line (row 676), verified at every base across the areas.
+    tierY:T3_WORLD.tierY,floorTop:.845,platformX:T3_WORLD.platformX,platformW:T3_WORLD.platformW,
     level:200,population:0,mobs:[],species:[[],[]],styles:[],boss:null,bossName:'',target:0,
     safeHub:true,home:false,restArea:false,restName:'Changi Airport T3',
-    campaign:false,left:78,right:null,outbound:1,flavour:'Departure Hall — Entry & Check-in · Retail Street — Green Wall · Boarding Gates',
+    campaign:false,left:78,right:null,outbound:1,flavour:'General — Entrance · Green Wall · Check-in · Immigration · Retail — DFS · Kopi · Travel · Lounge · Boarding — Butterfly Garden · Gate A1',
     // v45.02: the return portal stands at the painted TERMINAL 3
     // entrance doors (x 450); spawnX pins EWL arrivals to the same
     // spot (the redo pack's arrival point), read by #arrive through
-    // this reverse exit.
-    exits:[{x:450,y:0,step:-1,spawnX:450,name:'Changi Airport EWL'}],
+    // this reverse exit. v45.06: the regenerated panorama paints
+    // the entrance doors at the far left (x ~10-320), so the portal
+    // and the EWL arrival move to x 200, centred on the doors.
+    exits:[{x:200,y:0,step:-1,spawnX:200,name:'Changi Airport EWL'}],
     // Prop art drawn by portals.js (keys resolved through art-cache
     // artAssets): hanging/standing signs on the ground, Koo Jii's
     // check-in station (single entity, badge art reads SARA — pack
@@ -110,15 +133,24 @@ export function t3Zone(){
     // SIA check-in row, Gate A1 on the painted far-right doorway.
     // v45.05: Gate A1 re-centred on the seam-fixed panorama's painted
     // gate (fascia/doorway centre measured at x 9250, was 9330).
+    // v45.06 positions (grid-measured from the three-area panorama):
+    // the station in front of the painted SIA check-in row (x 2150),
+    // Gate A1 on the painted gate (fascia/doorway centre x 9200),
+    // signs respaced along the areas, and the two glass partitions
+    // centred so their posts stand on the area seams (x 3200 /
+    // 6400) — the asset's post sits ~151px right of its centre at
+    // full-height draw, so the centres are 3050 / 6250.
     t3Props:{
-      signs:[{x:1000,art:'sign-departures'},{x:4800,art:'sign-gates'},{x:8300,art:'sign-tickets'}],
-      station:{x:3260,art:'station-koo-jii'},
-      gate:{x:9250,art:'gate-a1'}
+      signs:[{x:1550,art:'sign-departures'},{x:7600,art:'sign-gates'},{x:8500,art:'sign-tickets'}],
+      station:{x:2150,art:'station-koo-jii'},
+      gate:{x:9200,art:'gate-a1'},
+      partitions:[{x:3050,art:'glass-partition'},{x:6250,art:'glass-partition'}]
     },
     artAssets:[
       ['sign-departures','assets/airport/sign-departures.webp'],
       ['sign-gates','assets/airport/sign-gates.webp'],
       ['sign-tickets','assets/airport/sign-tickets.webp'],
+      ['glass-partition','assets/airport/glass-partition.webp'],
       ['station-koo-jii','assets/airport/station-koo-jii.webp'],
       ['gate-a1','assets/airport/gate-a1.webp'],
       ['pen-dfs','assets/airport/pen-dfs.webp'],
@@ -139,18 +171,24 @@ export function t3Zone(){
     // SIA check-in row and stands). v45.05 (Part C, xxRome): the
     // Gate A1 boarding node moves ONTO the tier with the painted
     // gate (y=-tierY), re-centred at 9250.
+    // v45.06: every node re-centred on the three-area panorama
+    // (grid-measured from the art): the Retail PenPens on their
+    // painted storefronts (DFS 3625, Kopi 4430, Travel 5150,
+    // Lounge 5950), Koo Jii on the painted SIA check-in row (2150,
+    // ground level as ever), the Gate A1 boarding node on the
+    // painted gate (9200, on the tier).
     nodes:[
-      {shop:'dfs',x:4305,y:-T3_WORLD.tierY,art:'pen-dfs',name:'DFS PenPen',label:'DFS PenPen',hintTop:150},
-      {service:'t3-kopi',x:5475,y:-T3_WORLD.tierY,art:'pen-kopi',name:'Kopi PenPen',label:'Kopi PenPen',hintTop:150},
-      {shop:'bags',x:6140,y:-T3_WORLD.tierY,art:'pen-travel',name:'Travel PenPen',label:'Travel PenPen',hintTop:150},
-      {service:'t3-lounge',x:6670,y:-T3_WORLD.tierY,art:'pen-lounge',name:'Lounge PenPen',label:'Lounge PenPen',hintTop:150},
-      {service:'t3-tickets',x:3260,y:0,art:null,name:'🎫 Koo Jii · Ticket Agent',label:'🎫 Koo Jii · Ticket Agent',hintTop:230},
+      {shop:'dfs',x:3625,y:-T3_WORLD.tierY,art:'pen-dfs',name:'DFS PenPen',label:'DFS PenPen',hintTop:150},
+      {service:'t3-kopi',x:4430,y:-T3_WORLD.tierY,art:'pen-kopi',name:'Kopi PenPen',label:'Kopi PenPen',hintTop:150},
+      {shop:'bags',x:5150,y:-T3_WORLD.tierY,art:'pen-travel',name:'Travel PenPen',label:'Travel PenPen',hintTop:150},
+      {service:'t3-lounge',x:5950,y:-T3_WORLD.tierY,art:'pen-lounge',name:'Lounge PenPen',label:'Lounge PenPen',hintTop:150},
+      {service:'t3-tickets',x:2150,y:0,art:null,name:'🎫 Koo Jii · Ticket Agent',label:'🎫 Koo Jii · Ticket Agent',hintTop:230},
       // v45.00 (pack §1): Gate A1's boarding list — the same ticket
       // menu, opened at the gate itself; owned routes fly from here.
       // v45.02: x 9330, centred on the Gate A1 facade/doorway at the
       // far right (Koo Jii's node is 6,000+ px away at the check-in
       // row, so the portal audit's node boxes stay clear).
-      {service:'t3-tickets',x:9250,y:-T3_WORLD.tierY,art:null,name:'✈ Gate A1 · Boarding',label:'✈ Gate A1 · Boarding',hintTop:230}
+      {service:'t3-tickets',x:9200,y:-T3_WORLD.tierY,art:null,name:'✈ Gate A1 · Boarding',label:'✈ Gate A1 · Boarding',hintTop:230}
     ],
     npcs:[]
   }
