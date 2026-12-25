@@ -26,6 +26,8 @@ test('v46.02: Divider Glassdoor asset installed, old fin retired',()=>{
 
 test('v46.02: partitions centred on the seams, post on the seam line',()=>{
   const z=stages[T3_ID]
-  assert.deepEqual(z.t3Props.partitions,[{x:3200,art:'divider-glassdoor'},{x:6400,art:'divider-glassdoor'}])
+  // Centres as shipped in v46.02; v46.03 shifted them right onto
+  // the pillar middles — pinned in
+  // tests/v46.03-divider-glassdoor-alignment.test.js.
   assert.ok(z.artAssets.some(([k,p])=>k==='divider-glassdoor'&&p==='assets/airport/divider-glassdoor.webp'))
 })

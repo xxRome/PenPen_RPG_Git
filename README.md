@@ -1,3 +1,7 @@
+# PenPen RPG v46.03 — T3 Divider Glassdoor alignment
+
+Both Divider Glassdoors at Changi Airport T3 shift right so their posts stand in the middle of the painted stone pillars at the seams (centres 3260 / 6450). Alignment only — nothing else changes.
+
 # PenPen RPG v46.02 — T3 Divider Glassdoor
 
 Changi Airport T3's two seam partitions now use xxRome's Divider Glassdoor: the Entrance-door fin with open sliding doors, panes at ~30% opacity and doors at ~70%, posts standing exactly on the area seams (x 3200 / 6400). Asset swap only — no layout, menu or balance changes.

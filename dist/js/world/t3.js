@@ -141,14 +141,18 @@ export function t3Zone(){
     // v46.02: the partition asset is xxRome's Divider_GlassDoor —
     // the Entrance-door fin (open sliding doors, panes ~30%
     // opacity, doors ~70%). Its post sits at the asset's centre at
-    // full-height draw, so the centres are the seams themselves
-    // (the v45.06 fin's post sat ~151px right of centre, hence
-    // the old 3050 / 6250 centres).
+    // full-height draw, so the centres started as the seams
+    // themselves (the v45.06 fin's post sat ~151px right of
+    // centre, hence the old 3050 / 6250 centres). v46.03 (xxRome):
+    // shifted right so each post stands in the middle of the
+    // painted stone pillar at its seam — the pillars measure
+    // ~3200-3322 (DFS corner) and ~6400-6494 (Butterfly Garden
+    // frame) from the seam lines, so the centres are 3260 / 6450.
     t3Props:{
       signs:[{x:1550,art:'sign-departures'},{x:7600,art:'sign-gates'},{x:8500,art:'sign-tickets'}],
       station:{x:2150,art:'station-koo-jii'},
       gate:{x:9200,art:'gate-a1'},
-      partitions:[{x:3200,art:'divider-glassdoor'},{x:6400,art:'divider-glassdoor'}]
+      partitions:[{x:3260,art:'divider-glassdoor'},{x:6450,art:'divider-glassdoor'}]
     },
     artAssets:[
       ['sign-departures','assets/airport/sign-departures.webp'],
