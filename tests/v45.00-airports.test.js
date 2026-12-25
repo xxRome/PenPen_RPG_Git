@@ -66,8 +66,8 @@ test('v45.00: measured floor model per map — own tier/offset, one ghost tier 1
     assert.deepEqual(m.spawns,[]);assert.deepEqual(m.coins,[]);assert.deepEqual(m.chests,[])
   }
   // T3 keeps its own constants — the airports did not reuse them.
-  assert.equal(stages[T3_ID].bgGroundDrop,84)
-  assert.deepEqual(layout(T3_ID).platforms,[{x:120,y:-84,w:4560}])
+  assert.equal(stages[T3_ID].bgGroundDrop,82) // v45.02: T3 redone as Type D with its own new constants (tier 82)
+  assert.deepEqual(layout(T3_ID).platforms,[{x:120,y:-82,w:9360}]) // v45.02
 })
 
 test('v45.00: engine handles a 9600-wide map — camera clamp and player clamp',()=>{
@@ -79,13 +79,13 @@ test('v45.00: engine handles a 9600-wide map — camera clamp and player clamp',
   const g=new Adventure(saveAt(PEN_ID,250,{x:99999}),()=>{},dice(7))
   assert.equal(g.player.x,9600-52)
   const t3=new Adventure(saveAt(T3_ID,250,{x:99999}),()=>{},dice(7))
-  assert.equal(t3.player.x,4800-52) // T3 unchanged
+  assert.equal(t3.player.x,9600-52) // v45.02: T3 is 9600 wide now too
 })
 
 test('v45.00: route tickets — prices are the pack calls, Koo Jii sells, routes persist',()=>{
   assert.deepEqual(ROUTES.map(r=>[r.code,r.price]),[['PEN',50000],['HND',120000],['ICN',120000]])
   const g=new Adventure(saveAt(T3_ID,250,{tuna:200000}),()=>{},dice(11))
-  at(g,4404,0) // Koo Jii
+  at(g,3260,0) // Koo Jii // v45.02: station moved to the SIA check-in row
   assert.equal(g.node?.service,'t3-tickets')
   assert.ok(g.buyRoute('PEN'))
   assert.equal(g.s.tuna,150000)
@@ -95,7 +95,7 @@ test('v45.00: route tickets — prices are the pack calls, Koo Jii sells, routes
   assert.equal(g.s.tuna,150000)
   // Insufficient funds refuse cleanly.
   const poor=new Adventure(saveAt(T3_ID,250,{tuna:1000}),()=>{},dice(13))
-  at(poor,4404,0)
+  at(poor,3260,0) // v45.02
   assert.equal(poor.buyRoute('PEN'),false)
   assert.equal(poor.s.routes.pen,false)
   // Away from the ticket service the same call refuses.
@@ -104,7 +104,7 @@ test('v45.00: route tickets — prices are the pack calls, Koo Jii sells, routes
   assert.equal(away.buyRoute('PEN'),false)
   // Gate A1's boarding node sells too (same service).
   const gate=new Adventure(saveAt(T3_ID,250,{tuna:200000}),()=>{},dice(19))
-  at(gate,4704,0)
+  at(gate,9330,0) // v45.02: Gate A1 boarding node at the far-right gate
   assert.equal(gate.node?.name,'✈ Gate A1 · Boarding')
   assert.ok(gate.buyRoute('HND'))
   // Persistence: a JSON round-trip through restore() keeps the
@@ -124,7 +124,7 @@ test('v45.00: route tickets — prices are the pack calls, Koo Jii sells, routes
 
 test('v45.00: flying — owned routes only, gate-side arrival, hub-and-spoke via T3',()=>{
   const g=new Adventure(saveAt(T3_ID,250,{tuna:500000}),()=>{},dice(23))
-  at(g,4404,0)
+  at(g,3260,0) // v45.02
   assert.equal(g.flyTo(PEN_ID),false) // no ticket yet
   assert.ok(g.buyRoute('PEN'))
   assert.ok(g.flyTo(PEN_ID))

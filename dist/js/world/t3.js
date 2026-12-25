@@ -1,22 +1,31 @@
-// Changi Airport T3 (v43.11) — the game's first Type C — Interior map
-// (master spec §1/§3/§6), built from the T3 implementation pack
-// (xxRome, 2026-12-25). Closers-inspired, NOT MapleStory. A SAFE HUB:
-// no mobs, no boss, no quota. It gates the international arc and is
-// reached through the Changi Airport EWL facade portal once Changi
-// Airport EWL is first-cleared (the lock lives in network.js lock()).
+// Changi Airport T3 (v43.11; v45.02) — the game's first Type C —
+// Interior map (master spec §1/§3/§6), built from the T3
+// implementation pack (xxRome, 2026-12-25). Closers-inspired, NOT
+// MapleStory. A SAFE HUB: no mobs, no boss, no quota. It gates the
+// international arc and is reached through the Changi Airport EWL
+// facade portal once Changi Airport EWL is first-cleared (the lock
+// lives in network.js lock()).
 //
-// Floor model (measured from the shipped panorama, pack §2 — do not
-// re-derive): the floor top line sits at 79.1% of the 800px-tall
-// background, the floor band is 167px, the ground level (where the
+// v45.02 (T3 redo pack, xxRome via the T3 chat): rebuilt as Type D —
+// Interior (Long) with a new panorama modelled on the REAL Terminal
+// 3 (louvred butterfly-skylight ceiling, the Green Wall with its
+// sandstone waterfall, the SIA check-in row, the Butterfly Garden
+// enclosure). Background + geometry + coordinates ONLY: every menu,
+// price, buff, Bag, route ticket, the portal lock and the save
+// format are exactly as shipped in v43.11/v44.01/v45.00.
+//
+// Floor model (measured from the new panorama, redo pack — do not
+// re-derive): the floor top line sits at 79.4% of the 800px-tall
+// background, the floor band is 165px, the ground level (where the
 // player stands on the ground) is the MIDDLE of that band, the
-// background is offset -84 (bgGroundDrop), and the single shop tier
-// sits with its top exactly on the floor top line (elevation 84 in
-// world units, i.e. platform y = -84). The tier is one continuous
-// piece, x 120 -> 4680, drawn as the background's own floor material
+// background is offset -82 (bgGroundDrop), and the single shop tier
+// sits with its top exactly on the floor top line (elevation 82 in
+// world units, i.e. platform y = -82). The tier is one continuous
+// piece, x 120 -> 9480, drawn as the background's own floor material
 // at 30% opacity (rendering in streets.js), and Down/S drops through.
 
 export const T3_ID=102
-export const T3_WORLD={length:4800,height:800,tierY:84,bgDrop:84,platformX:120,platformW:4560}
+export const T3_WORLD={length:9600,height:800,tierY:82,bgDrop:82,platformX:120,platformW:9360}
 
 // The five T3 services. Prices / durations / strengths the pack left
 // to implementation are balance calls, flagged in the v43.11 report;
@@ -68,20 +77,28 @@ export function t3Zone(){
     layoutPilot:true,
     interior:true,bg:'changi-t3',length:T3_WORLD.length,backgroundHeight:T3_WORLD.height,bgGroundDrop:T3_WORLD.bgDrop,
     // v45.00: the measured floor model as zone fields (districts.js /
-    // streets.js read them for every interior; T3's values unchanged).
-    tierY:T3_WORLD.tierY,floorTop:.791,platformX:T3_WORLD.platformX,platformW:T3_WORLD.platformW,
+    // streets.js read them for every interior). v45.02: T3's values
+    // are the redo pack's (floorTop .794, tier 82).
+    tierY:T3_WORLD.tierY,floorTop:.794,platformX:T3_WORLD.platformX,platformW:T3_WORLD.platformW,
     level:200,population:0,mobs:[],species:[[],[]],styles:[],boss:null,bossName:'',target:0,
     safeHub:true,home:false,restArea:false,restName:'Changi Airport T3',
     campaign:false,left:78,right:null,outbound:1,flavour:'Departure Hall — Entry & Check-in · Retail Street — Green Wall · Boarding Gates',
-    exits:[{x:176,y:0,step:-1,name:'Changi Airport EWL'}],
+    // v45.02: the return portal stands at the painted TERMINAL 3
+    // entrance doors (x 450); spawnX pins EWL arrivals to the same
+    // spot (the redo pack's arrival point), read by #arrive through
+    // this reverse exit.
+    exits:[{x:450,y:0,step:-1,spawnX:450,name:'Changi Airport EWL'}],
     // Prop art drawn by portals.js (keys resolved through art-cache
     // artAssets): hanging/standing signs on the ground, Koo Jii's
     // check-in station (single entity, badge art reads SARA — pack
     // §7 leaves patching it to xxRome), and the Gate A1 facade.
+    // v45.02 positions (redo pack table): wayfinding signs respaced
+    // along the doubled hall, the station in front of the painted
+    // SIA check-in row, Gate A1 on the painted far-right doorway.
     t3Props:{
-      signs:[{x:600,art:'sign-departures'},{x:2360,art:'sign-gates'},{x:3680,art:'sign-tickets'}],
-      station:{x:4404,art:'station-koo-jii'},
-      gate:{x:4608,art:'gate-a1'}
+      signs:[{x:1000,art:'sign-departures'},{x:4800,art:'sign-gates'},{x:8300,art:'sign-tickets'}],
+      station:{x:3260,art:'station-koo-jii'},
+      gate:{x:9330,art:'gate-a1'}
     },
     artAssets:[
       ['sign-departures','assets/airport/sign-departures.webp'],
@@ -94,20 +111,23 @@ export function t3Zone(){
       ['pen-travel','assets/airport/pen-travel.webp'],
       ['pen-lounge','assets/airport/pen-lounge.webp']
     ],
-    // NPC nodes: the four shop PenPens stand ON the tier (y=-84, the
+    // NPC nodes: the four shop PenPens stand ON the tier (y=-82, the
     // platform top), Koo Jii stands on the ground behind his counter.
     // hintTop lifts the liquid-glass hint above each PenPen's head.
+    // v45.02 positions (redo pack table): each shop PenPen in front
+    // of its painted storefront in the new panorama.
     nodes:[
-      {shop:'dfs',x:1920,y:-T3_WORLD.tierY,art:'pen-dfs',name:'DFS PenPen',label:'DFS PenPen',hintTop:150},
-      {service:'t3-kopi',x:2280,y:-T3_WORLD.tierY,art:'pen-kopi',name:'Kopi PenPen',label:'Kopi PenPen',hintTop:150},
-      {shop:'bags',x:2640,y:-T3_WORLD.tierY,art:'pen-travel',name:'Travel PenPen',label:'Travel PenPen',hintTop:150},
-      {service:'t3-lounge',x:2976,y:-T3_WORLD.tierY,art:'pen-lounge',name:'Lounge PenPen',label:'Lounge PenPen',hintTop:150},
-      {service:'t3-tickets',x:4404,y:0,art:null,name:'🎫 Koo Jii · Ticket Agent',label:'🎫 Koo Jii · Ticket Agent',hintTop:230},
+      {shop:'dfs',x:4420,y:-T3_WORLD.tierY,art:'pen-dfs',name:'DFS PenPen',label:'DFS PenPen',hintTop:150},
+      {service:'t3-kopi',x:5170,y:-T3_WORLD.tierY,art:'pen-kopi',name:'Kopi PenPen',label:'Kopi PenPen',hintTop:150},
+      {shop:'bags',x:6070,y:-T3_WORLD.tierY,art:'pen-travel',name:'Travel PenPen',label:'Travel PenPen',hintTop:150},
+      {service:'t3-lounge',x:7030,y:-T3_WORLD.tierY,art:'pen-lounge',name:'Lounge PenPen',label:'Lounge PenPen',hintTop:150},
+      {service:'t3-tickets',x:3260,y:0,art:null,name:'🎫 Koo Jii · Ticket Agent',label:'🎫 Koo Jii · Ticket Agent',hintTop:230},
       // v45.00 (pack §1): Gate A1's boarding list — the same ticket
       // menu, opened at the gate itself; owned routes fly from here.
-      // x 4704: on the gate facade's right half, far enough from
-      // Koo Jii's node that the portal audit's node boxes stay clear.
-      {service:'t3-tickets',x:4704,y:0,art:null,name:'✈ Gate A1 · Boarding',label:'✈ Gate A1 · Boarding',hintTop:230}
+      // v45.02: x 9330, centred on the Gate A1 facade/doorway at the
+      // far right (Koo Jii's node is 6,000+ px away at the check-in
+      // row, so the portal audit's node boxes stay clear).
+      {service:'t3-tickets',x:9330,y:0,art:null,name:'✈ Gate A1 · Boarding',label:'✈ Gate A1 · Boarding',hintTop:230}
     ],
     npcs:[]
   }
