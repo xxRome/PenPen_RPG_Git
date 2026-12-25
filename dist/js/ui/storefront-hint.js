@@ -18,7 +18,11 @@
 // key itself still goes through the unchanged at()/interact() path.
 export const STOREFRONT_RANGE=95
 // v43.11: the T3 PenPen phrases (pack §3) join the same tables.
-const SHOP_PHRASES={hp:'to Eat',mp:'to Drink',weapon:'to Buy Gear',clothing:'to Buy Clothes',dfs:'to Shop Duty-Free',bags:'to Buy Bags'}
+const SHOP_PHRASES={hp:'to Eat',mp:'to Drink',weapon:'to Buy Gear',clothing:'to Buy Clothes',dfs:'to Shop Duty-Free',bags:'to Buy Bags',
+// v45.00: the international airports' themed PenPen shops.
+'icn-kfood':'to Eat','icn-bingsu':'to Have Dessert','icn-craft':'to Buy Souvenirs','icn-souvenir':'to Buy Souvenirs',
+'hnd-sushi':'to Eat','hnd-ramen':'to Eat','hnd-tea':'to Drink Tea','hnd-sweets':'to Have Dessert','hnd-souvenir':'to Buy Souvenirs',
+'pen-nasikandar':'to Eat','pen-cendol':'to Have Dessert','pen-heritage':'to Buy Souvenirs','pen-souvenir':'to Buy Souvenirs'}
 const SERVICE_PHRASES={gear:'to Enhance Gear',training:'to Train',board:'to View Quests','t3-kopi':'to Buy Drinks','t3-lounge':'to Rest in the Lounge','t3-tickets':'to Book Flights'}
 // The phrase after the interact key for a storefront node, or null when
 // the node is not a storefront (transfer/locked-station nodes, exits and

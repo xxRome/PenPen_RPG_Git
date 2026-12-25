@@ -159,7 +159,9 @@ export function paintStreet(g,c,art,left,right,height){
       c.globalAlpha=.3
       if(bg&&bg.width){
         const sx=x/g.zone.length*bg.width,sw=w/g.zone.length*bg.width
-        const sy=bg.height*.791,sh=26*bg.height/(g.zone.backgroundHeight||800)
+        // v45.00: each interior's ghost slice starts at its OWN
+        // measured floor top line (zone.floorTop; T3's .791 default).
+        const sy=bg.height*(g.zone.floorTop??.791),sh=26*bg.height/(g.zone.backgroundHeight||800)
         c.drawImage(bg,sx,sy,sw,sh,x,y,w,26)
       }else box(c,x,y,w,26,'#cfd8e3')
       c.restore()

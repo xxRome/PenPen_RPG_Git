@@ -82,7 +82,10 @@ export function district(z,id){
   // v43.11: Type C — Interior (T3 pack §2): one continuous ghost tier
   // spanning nearly the whole hall, its top on the panorama's floor
   // top line (y=-84). No spawns, coins or chests — a safe hub.
-  if(z.interior)return {platforms:[{x:120,y:-84,w:4560}],spawns:[],coins:[],chests:[]}
+  // v45.00: Type D airports carry their own measured tier/platform
+  // on the zone (tierY/platformX/platformW); T3's values are the
+  // defaults, so its platform is byte-identical.
+  if(z.interior)return {platforms:[{x:z.platformX??120,y:-(z.tierY??84),w:z.platformW??4560}],spawns:[],coins:[],chests:[]}
   const {bg,length,town}=z
   const map={platforms:[],spawns:[],coins:[],chests:[]}
   // Mob counts come only from mob-spawns.js, keyed by stage ID (xxRome,

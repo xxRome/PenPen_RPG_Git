@@ -35,8 +35,8 @@ test('v43.11: T3 is a Type C interior safe hub at stage 102, off the campaign',(
   assert.equal(z.length,4800);assert.equal(z.backgroundHeight,800)
   assert.equal(z.bgGroundDrop,84)
   assert.ok(!campaign.includes(T3_ID))
-  assert.equal(activeMapIds.length,125)
-  assert.equal(activeMapIds.at(-1),129) // v44.00: NSL maps 103-108 now close the ID list (T3 stays at 102) // v44.01: 109-115 // v44.02: 116-120 // v44.03: 121-129
+  assert.equal(activeMapIds.length,128) // v45.00: +3 international airports (130-132)
+  assert.equal(activeMapIds.at(-1),132) // v44.00: NSL maps 103-108 now close the ID list (T3 stays at 102) // v44.01: 109-115 // v44.02: 116-120 // v44.03: 121-129 // v45.00: airports 130-132 close the list
   // No line suffix on an interior map's display name.
   assert.equal(lineSuffix(z),'')
   assert.equal(displayName(z),'Changi Airport T3')
@@ -87,9 +87,11 @@ test('v43.11: facade portal lock — boss gate before Changi first-clear, open a
 test('v43.11: NPC nodes — five services at the pack positions, hints name them',()=>{
   const z=stages[T3_ID]
   assert.deepEqual(z.nodes.map(n=>[n.x,n.y,n.shop||n.service]),[
-    [1920,-84,'dfs'],[2280,-84,'t3-kopi'],[2640,-84,'bags'],[2976,-84,'t3-lounge'],[4404,0,'t3-tickets']
+    [1920,-84,'dfs'],[2280,-84,'t3-kopi'],[2640,-84,'bags'],[2976,-84,'t3-lounge'],[4404,0,'t3-tickets'],
+    [4704,0,'t3-tickets'] // v45.00: Gate A1 boarding node (same ticket service)
   ])
   assert.equal(z.nodes[4].label,'🎫 Koo Jii · Ticket Agent')
+  assert.equal(z.nodes[5].label,'✈ Gate A1 · Boarding')
   assert.equal(storefrontPhrase(z.nodes[0]),'to Shop Duty-Free')
   assert.equal(storefrontPhrase(z.nodes[1]),'to Buy Drinks')
   assert.equal(storefrontPhrase(z.nodes[2]),'to Buy Bags')

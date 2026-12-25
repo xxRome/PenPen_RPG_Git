@@ -21,7 +21,32 @@ export const catalogue=[
   // buy path and the shop lists both gate on the 'dfs' vendor), full
   // HP restore. Appended last so every existing catalogue index, stock
   // key and save is untouched.
-  {id:'x0',name:'Duty-Free Grand Elixir',pic:'x0',resource:'hp',price:1000,level:200,pct:100,dfsOnly:true} // v44.01: price 900 -> 1000 (xxRome correction 2026-12-25)
+  {id:'x0',name:'Duty-Free Grand Elixir',pic:'x0',resource:'hp',price:1000,level:200,pct:100,dfsOnly:true}, // v44.01: price 900 -> 1000 (xxRome correction 2026-12-25)
+  // v45.00 (airports pack §2/§5): the international airports' local
+  // menus — three items per themed PenPen shop, tagged with the
+  // shop's vendor key (`shop`); game.js buy() sells a tagged item
+  // ONLY at its own shop, and panels.js lists only the matching
+  // shop's items there. The duty-free PenPens use the shared 'dfs'
+  // vendor instead (whole catalogue, 25% off). Dish lists and
+  // prices are implementation balance calls (pack §5 leaves them
+  // open) — flagged in the v45.00 changelog. Appended last so every
+  // existing catalogue index, stock key and save is untouched;
+  // icons reuse the standard food/drink art.
+  ...[
+    ['icn-kfood','Bibimbap','f9','hp',420,45],['icn-kfood','Kimchi Jjigae','f10','hp',460,48],['icn-kfood','Tteokbokki','f5','hp',300,36],
+    ['icn-bingsu','Patbingsu','f12','hp',380,40],['icn-bingsu','Mango Bingsu','f13','hp',440,44],['icn-bingsu','Injeolmi Bingsu','f14','hp',400,42],
+    ['icn-craft','Celadon Tea','d13','mp',360,40],['icn-craft','Hanji Plum Candy','f2','hp',240,28],['icn-craft','Lacquer Box Lunch','f8','hp',560,52],
+    ['icn-souvenir','Gat Hat Choco Pie','f3','hp',350,34],['icn-souvenir','Seoul Tower Pudding','f15','hp',420,40],['icn-souvenir','Lightstick Soda','d14','mp',300,36],
+    ['hnd-sushi','Sushi Set','f9','hp',520,50],['hnd-sushi','Chirashi Don','f8','hp',480,47],['hnd-sushi','Salmon Nigiri Plate','f7','hp',440,44],
+    ['hnd-ramen','Tonkotsu Ramen','f10','hp',460,48],['hnd-ramen','Shoyu Ramen','f6','hp',420,45],['hnd-ramen','Miso Butter Ramen','f11','hp',500,50],
+    ['hnd-tea','Ceremonial Matcha','d12','mp',380,44],['hnd-tea','Sencha','d0','mp',240,30],['hnd-tea','Houjicha Latte','d15','mp',340,40],
+    ['hnd-sweets','Mitarashi Dango','f2','hp',260,30],['hnd-sweets','Dorayaki','f1','hp',300,34],['hnd-sweets','Sakura Mochi','f14','hp',360,38],
+    ['hnd-souvenir','Tokyo Banana Cake','f3','hp',390,38],['hnd-souvenir','Daruma Soda','d11','mp',280,34],['hnd-souvenir','Sakura Jelly Cup','f13','hp',330,36],
+    ['pen-nasikandar','Nasi Kandar','f5','hp',380,44],['pen-nasikandar','Roti Canai Set','f1','hp',260,32],['pen-nasikandar','Murtabak','f4','hp',340,40],
+    ['pen-cendol','Penang Cendol','f12','hp',280,34],['pen-cendol','Ais Kacang','f13','hp',320,38],['pen-cendol','Penang Rojak','f6','hp',300,36],
+    ['pen-heritage','Nyonya Kuih Platter','f14','hp',360,40],['pen-heritage','Kuih Lapis','f15','hp',300,34],['pen-heritage','Penang White Coffee','d3','mp',260,32],
+    ['pen-souvenir','Durian Cake','f3','hp',450,42],['pen-souvenir','Tambun Biscuits','f2','hp',240,28],['pen-souvenir','Nutmeg Juice','d10','mp',270,32]
+  ].map(([shop,name,pic,resource,price,pct],i)=>({id:'a'+i,name,pic,resource,price,level:200,pct,shop}))
 ]
 export const items=Object.fromEntries(catalogue.map(item=>[item.id,item]))
 export const recoveryLabel=item=>item.flat!=null?`${item.flat} ${item.resource.toUpperCase()}`:`${item.pct}% ${item.resource.toUpperCase()}`

@@ -374,14 +374,17 @@ function t3Facade(c,a,g,e){
 // PenPens on the tier with pill name tags. All art is the pack's
 // audited cutouts (art-cache loads them via zone.artAssets).
 function t3Interior(view,g){
-  const {c,art:a,x,w}=view,z=g.zone,props=z.t3Props
+  const {c,art:a,x,w}=view,z=g.zone,props=z.t3Props||z.airportProps
   if(!props)return
   const pic=(img,cx,y,h)=>{if(!img||!img.width)return;const wd=h*img.width/img.height;if(cx+wd/2<x-60||cx-wd/2>x+w+60)return;c.drawImage(img,cx-wd/2,y-h,wd,h)}
   // Pack §3 sizes: signs ~165 tall, the Gate A1 facade ~250 tall,
   // Koo Jii's station ~280 wide (168 tall at its aspect).
+  // v45.00: Type D airports declare airportProps — wayfinding signs
+  // only (their gates and city doors are painted in the panorama;
+  // the return gate / city portal are drawn as exits below).
   for(const s of props.signs)pic(a[s.art],s.x,0,165)
-  pic(a[props.gate.art],props.gate.x,0,250)
-  pic(a[props.station.art],props.station.x,0,168)
+  if(props.gate)pic(a[props.gate.art],props.gate.x,0,250)
+  if(props.station)pic(a[props.station.art],props.station.x,0,168)
   for(const node of z.nodes){
     if(!node.art)continue
     const img=a[node.art]
@@ -396,6 +399,28 @@ function t3Interior(view,g){
     text(c,node.label,-h-13,15,'#eaf6ff')
     c.restore()
   }
+}
+// International airport exits (v45.00): the LOCKED city portal at
+// the far-left entrance doors (the doors themselves are painted in
+// the panorama — this draws the board and lock above them) and the
+// return gate beside the painted gate (board + jumping marker; the
+// ride home is free and always open).
+function cityPortal(c,a,g,e){
+  c.save();c.translate(e.x,e.y)
+  tile(c,-170,-262,340,86,'#133e3d',8,'#f7fbf4')
+  text(c,'🔒 LOCKED',-239,16,'#fff4c9',0,300)
+  text(c,e.name,-205,21,'white',0,300)
+  sprite(c,a.lock,0,-63,48)
+  c.restore()
+}
+function returnGate(c,a,g,e){
+  c.save();c.translate(e.x,e.y)
+  portalGlow(c,g)
+  tile(c,-190,-233,380,86,'#133e3d',8,'#f6d78d')
+  text(c,'Return to Singapore',-210,18,'#f6d78d',0,330)
+  text(c,'Changi Airport T3',-169,24,'white',0,330)
+  sprite(c,a.jump,56,-58+Math.sin(g.time*4)*5,44,Math.PI/2)
+  c.restore()
 }
 // Future-expansion stub (v43.00): a two-post interchange sign for the
 // NSL / Tuas gates — board carries the stub's name and its lock line.
@@ -419,6 +444,8 @@ export function portals(view,g){
     if(e.taxi){if(e.x<x-235||e.x>x+w+235)continue;taxistand(c,a,g,e);continue}
     if(e.grab){if(e.x<x-235||e.x>x+w+235)continue;grabStand(c,a,g,e);continue}
     if(e.t3){if(e.x<x-300||e.x>x+w+300)continue;t3Facade(c,a,g,e);continue}
+    if(e.city){if(e.x<x-235||e.x>x+w+235)continue;cityPortal(c,a,g,e);continue}
+    if(e.fly){if(e.x<x-235||e.x>x+w+235)continue;returnGate(c,a,g,e);continue}
     if(e.transfer){if(e.x<x-235||e.x>x+w+235)continue;transferTotem(c,a,g,e);continue}
     if(e.stub){if(e.x<x-185||e.x>x+w+185)continue;stubSign(c,a,g,e);continue}
     if(e.x<x-175||e.x>x+w+175)continue

@@ -28,6 +28,8 @@ import {reward} from '../progression/loot.js'
 import {migrate,items,consume} from '../progression/supplies.js'
 import {neighbor,home,last,orientation,lock,canRide,stop,firstClear,homeDiscovered,displayName} from '../world/network.js'
 import {airportAttackPct,tickAirportBuffs,T3_DRINKS,T3_LOUNGE,DFS_DISCOUNT} from '../world/t3.js'
+import {T3_ID} from '../world/t3.js'
+import {AIRPORT_IDS,AIRPORT_SPAWN_X,T3_RETURN_X,ROUTES_BY_ID,routeByCode,routeOwned} from '../world/airports.js'
 import {legacyCircleIds,retiredCircleIds} from '../world/circle.js'
 import {blankStop,snapshot,newJourney,restoreJourney,nextObjective} from '../world/journey.js'
 import {respawnWait} from '../world/mob-spawns.js'
@@ -38,7 +40,8 @@ import {heroes,stages,layout,dice,clamp,roster} from './data.js'
 function initial(){
   return {...newJourney(),layoutVersion:2,seed:Math.floor(Math.random()*4294967296),id:0,level:1,xp:0,
     tuna:0,power:0,vitality:0,hp:100,total:0,round:1,
-    airportBuffs:{matcha:0,latte:0,well:0}} // v43.11: T3 drink/lounge buff timers
+    airportBuffs:{matcha:0,latte:0,well:0}, // v43.11: T3 drink/lounge buff timers
+    routes:{pen:false,hnd:false,icn:false}} // v45.00: Koo Jii route tickets owned (permanent unlocks)
 }
 export class Adventure {
   constructor(save,emit=()=>{},random=Math.random){
@@ -186,6 +189,40 @@ export class Adventure {
     this.s.airportBuffs[d.key]=d.seconds
     this.cue(d.name+' · '+d.note)
     this.emit('coin');this.emit('save');return true
+  }
+  // v45.00 (pack §1): Koo Jii route tickets — a one-time purchase
+  // that permanently unlocks the route on the save (s.routes).
+  // Only at Koo Jii's / Gate A1's ticket service in T3.
+  buyRoute(code){
+    const r=routeByCode(code)
+    if(!r||this.s.stage!==T3_ID||this.node?.service!=='t3-tickets'||routeOwned(this.s,code)||this.s.tuna<r.price)return false
+    this.s.tuna-=r.price
+    this.s.routes[r.key]=true
+    this.cue(r.code+' route unlocked · Fly from Koo Jii or Gate A1 any time')
+    this.emit('coin');this.emit('save');return true
+  }
+  // v45.00 (pack §1): hub-and-spoke flying via T3. From T3, flying
+  // needs the route ticket; arrivals land beside the destination
+  // gate facing left. From an airport, the only flight is the free
+  // return to T3, landing at the v43.11 arrival point. (The return
+  // gate in each airport ALSO works as a normal portal exit —
+  // interact() rides it through lock()/neighbor() to the same
+  // landing; flyTo is the menu path from Koo Jii / Gate A1.)
+  flyTo(id){
+    if(this.status!=='play')return false
+    if(this.s.stage===T3_ID){
+      const r=ROUTES_BY_ID[id]
+      if(!r||!routeOwned(this.s,r.code))return false
+      if(!this.#arrive(id,null,AIRPORT_SPAWN_X))return false
+      this.player.dir=-1
+      return true
+    }
+    if(AIRPORT_IDS.includes(this.s.stage)&&id===T3_ID){
+      if(!this.#arrive(id,null,T3_RETURN_X))return false
+      this.player.dir=1
+      return true
+    }
+    return false
   }
   // v43.11: Lounge PenPen paid rest (pack §4): full HP/MP plus the
   // Well Rested buff. Deliberately NOT restHome() — T3 is a safe hub
@@ -372,8 +409,11 @@ export class Adventure {
   // items never sell anywhere else.
   price(item){const base=items[item]?.price;return base==null?base:this.vendor==='dfs'?Math.max(1,Math.round(base*(1-DFS_DISCOUNT))):base}
   buy(item,qty=1){
-    const dfsOk=this.vendor==='dfs'&&!items[item]?.townOnly
-    if(!Object.hasOwn(items,item)||!(dfsOk||this.vendor===items[item].resource)||(items[item].dfsOnly&&this.vendor!=='dfs')||this.s.level<items[item].level)return false
+    const dfsOk=this.vendor==='dfs'&&!items[item]?.townOnly&&!items[item]?.shop
+    // v45.00: airport local-menu items carry their shop's vendor key
+    // (`shop`) and sell ONLY at that shop.
+    const shopOk=!!items[item]?.shop&&this.vendor===items[item].shop
+    if(!Object.hasOwn(items,item)||!(dfsOk||shopOk||this.vendor===items[item].resource)||(items[item].dfsOnly&&this.vendor!=='dfs')||this.s.level<items[item].level)return false
     if(!Number.isSafeInteger(qty)||qty<1)return false
     const total=this.price(item)*qty
     if(!Number.isFinite(total)||this.s.tuna<total)return false
@@ -752,7 +792,7 @@ export class Adventure {
     if(reason){this.cue(reason);return false}
     return this.#arrive(neighbor(this.s.stage,gate.step),gate.step)
   }
-  #arrive(id,step){
+  #arrive(id,step,spawnX){
     const s=this.s,prev=s.stage,prior=stop(s,id)
     const returned=id===home&&!prior
     s.stops[prev]=snapshot(s)
@@ -763,7 +803,9 @@ export class Adventure {
     const reverse=step==null?null:dest.exits.find(e=>neighbor(id,e.step)===prev)
     // v43.00: an exit may pin its arrival x (spawnX) — the Expo
     // transfer pair uses it so hub arrivals land at the totem.
-    const x=reverse?.spawnX??(reverse?.y?reverse.x:reverse?.step===1?rightSpawn:leftSpawn)
+    // v45.00: flights pass an explicit spawn (beside the destination
+    // gate / the T3 arrival point), which wins over both.
+    const x=spawnX??reverse?.spawnX??(reverse?.y?reverse.x:reverse?.step===1?rightSpawn:leftSpawn)
     Object.assign(s,prior??blankStop(),{stage:id,x,y:reverse?.y??0,line:dest.dtl?'DT':dest.nsl?'NS':dest.ewl?'EW':dest.circle?'CC':'NE'})
     delete s.stops[id]
     if(!prior||id===home){s.hp=this.maxHP;s.mp=this.maxMP}

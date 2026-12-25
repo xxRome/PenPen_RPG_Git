@@ -29,8 +29,15 @@ Type C suits interior maps — inside a building (airport terminals, malls, stat
 - **Framing.** Background height is chosen so ~90% of it — floor to near the roof — is visible at once in the 16:9 runtime view (800px tall against the 720-unit view). The ceiling/roof structure closes the top of the frame; there is no sky band.
 - **Storefronts and NPCs.** Storefronts line the back wall. Each storefront has a PenPen NPC keeper — a generic coloured PenPen (no banana), wearing an outfit matching the store's theme — standing at the floor's top line; interaction happens at platform level.
 - **Signage.** Follow the venue's real signage system, integrated naturally, spelled correctly and readable at native resolution (Changi: matte black panels, white text, yellow highlights). Place wayfinding totem signs along the route to key NPCs and portals.
+- **Real-life fidelity (xxRome, 2026-12-25).** Interiors must look as close as possible to their real-life venue. Research the real interior first (photographs): its architecture and ceiling, materials and colours, signature features and the real signage system — those become the map's anchors (e.g. Changi T3's Green Wall with its sandstone waterfall and the louvred butterfly-skylight ceiling; Haneda's Edo Ko-ji street; Incheon's dancheong frieze; Penang's Peranakan mural wall). Generic airport filler where the real venue has an identity feature is a defect.
 - **Behaviour.** Type C maps are safe hubs by default (no mobs, boss or quota); other behaviour remains a separate layout decision, as above.
 - **Generation.** Produce at the highest native resolution (currently 4288 × 1072) and resample to 4800 × 800; the resulting mild horizontal stretch is an approved exception to section 4 for this type (xxRome, 2026-12-25). Reference prototype: `~/workspace/penpen-quest/t3-prototype/v2/`.
+
+Type D — Interior (Long) is Type C at double length, established by xxRome on 2026-12-25 for the international destination airports (Incheon, Haneda, Penang), where the full run is needed to showcase each venue's character. Canvas **9600 × 800 (12:1)**, runtime width 9600, platform elevation derived from the measured floor band exactly as Type C. All Type C rules (floor model, one continuous drop-through platform, PenPen shopkeepers, venue signage, safe-hub default, Closers-inspired style) apply unchanged, plus:
+
+- **Two-panel build.** Generate the hall as two Type C panels (left half: entry/check-in + first shops; right half: remaining shops + windows + gate), the right panel generated with the left as its style reference. Composite side by side into the single 9600 × 800 panorama.
+- **Floor alignment.** Measure each panel's floor line from the art; if they differ, shift one panel vertically so both floor lines coincide (crop/fill the ceiling or floor edge — never stretch a panel). Verify the seam at native resolution: floor line, stripes/tiles and prop bases must run level across it.
+- **Content.** The extra run carries more of the venue: 5 storefronts with PenPen keepers is the norm, spread across both panels, plus the venue's signature showcase (e.g. Haneda's Edo street, Incheon's traditional-craft row, Penang's Peranakan food row).
 
 ## 2. Artwork and architectural accuracy
 
@@ -42,7 +49,7 @@ Type C suits interior maps — inside a building (airport terminals, malls, stat
 
 ## 3. Composition and generation
 
-- Explicitly specify final canvas dimensions, aspect ratio, lower landscape band and upper sky band in every generation brief. Type A: 4000 × 2250, 30:70. Type B: 4000 × 3000, 35:65. Type C: 4800 × 800, wall band : floor band ≈ 74:26, no sky band (ceiling closes the frame).
+- Explicitly specify final canvas dimensions, aspect ratio, lower landscape band and upper sky band in every generation brief. Type A: 4000 × 2250, 30:70. Type B: 4000 × 3000, 35:65. Type C: 4800 × 800, wall band : floor band ≈ 74:26, no sky band (ceiling closes the frame). Type D: 9600 × 800 as two Type C panels composited with floor lines aligned (see section 1).
 - Measure the vertical band from the image bottom to the tallest principal landmark; framing foliage is excluded. These are height bands, not percentages of individual sky-colored pixels. Keep the curb near the bottom and verify the actual landmark-to-platform relationship after alignment.
 - Keep natural architectural proportions; achieve the target through wider/distant framing rather than vertical squeezing. Provide continuous sky/cloud detail and sufficient scenery above the highest platform for jumping and mobility.
 - Use a side-scrolling street-level composition, continuous dry street or pedestrian path at the bottom, no foreground water below the walking line. Avoid aerial or extreme perspective.

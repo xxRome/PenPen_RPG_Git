@@ -12,6 +12,7 @@ import {gearPanel,gearStore,gearInput,gearState,inventoryPanel} from '../ui/gear
 import {title,mobility} from '../progression/classes.js'
 import {home,route,circle,dtlWest,dtlEast,stop,homeDiscovered,displayName} from '../world/network.js'
 import {T3_DRINKS,T3_LOUNGE,T3_DESTINATIONS} from '../world/t3.js'
+import {ROUTES,routeOwned} from '../world/airports.js'
 import {routePanel} from '../ui/guide.js'
 import {positionHint} from '../render/portals.js'
 import {nearestStorefront,storefrontPhrase,positionShopHint} from '../ui/storefront-hint.js'
@@ -31,7 +32,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v44.06' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v45.00' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -555,11 +556,17 @@ function openMenu(kind,{autosave=true,notice=''}={}){
       '<div class="menu">'+confirm+'</div>'+
       '<div id="detail">'+skillArt(chosen,0)+'<div><span class="basic">'+h.basic+'</span><b>'+first.name+' · Lv. 10</b>'+first.note+'</div></div>'+pathPanel(s,chosen))
   }else if(kind==='t3-tickets'){
-    // v43.11 (pack §4): Koo Jii's flight menu — every destination is
-    // LOCKED; the international maps and their unlock conditions are
-    // xxRome's open questions (pack §7), so nothing here can be bought.
-    const rows=T3_DESTINATIONS.map(d=>'<div class="row supplyRow"><div><h3>'+d.city+' · '+d.code+'</h3><small>'+d.country+'</small></div><span class="lockChip">🔒 LOCKED</span></div>').join('')
-    show('Flight Tickets — Koo Jii','<p class="fine">International departures from Gate A1 are not open yet. Koo Jii will sell tickets here once the routes launch.</p>'+rows+closing)
+    // v45.00 (pack §1): Koo Jii's flight menu is LIVE — each route
+    // is a one-time ticket purchase that permanently unlocks the
+    // route (s.routes); owned routes get a Fly button. The same
+    // menu is Gate A1's boarding list. Ticket prices are the T3
+    // chat's balance calls, flagged in the v45.00 changelog.
+    const rows=T3_DESTINATIONS.map(d=>{
+      const r=ROUTES.find(v=>v.code===d.code),owned=routeOwned(s,d.code)
+      const btn=owned?'<button class="buy" data-do="fly:'+d.code+'" aria-label="Fly to '+d.city+'">Fly ✈</button>'
+        :'<button class="buy" data-do="buyroute:'+d.code+'" '+(s.tuna<r.price?'disabled':'')+' aria-label="Buy '+d.city+' route ticket"><img class="tunaIcon" src="'+artPath.equipment('tuna')+'" alt="Tuna">'+compact(r.price)+'</button>'
+      return '<div class="row supplyRow"><div><h3>'+d.city+' · '+d.code+'</h3><small>'+d.country+(owned?' · Route unlocked':' · One-time route ticket')+'</small></div>'+btn+'</div>'}).join('')
+    show('Flight Tickets — Koo Jii','<div class="summary"><b>'+compact(s.tuna)+' Tuna</b></div><p class="fine">Route tickets never expire — buy once, fly from here or Gate A1 any time. All flights route through Changi T3; returns to Singapore are free.</p>'+rows+closing)
   }else if(kind==='t3-kopi'){
     // v43.11 (pack §4): Kopi PenPen sells exactly two drinks.
     const rows=T3_DRINKS.map(d=>{const active=s.airportBuffs[d.key]>0
@@ -777,6 +784,8 @@ sheet.onclick=e=>{
   else if(act.includes(':')){
     const [kind,i,n]=act.split(':')
     if(kind==='t3drink'){if(g.t3Drink(i)){ui();openMenu('t3-kopi')}return}
+    if(kind==='buyroute'){if(g.buyRoute(i)){ui();openMenu('t3-tickets')}return}
+    if(kind==='fly'){const r=ROUTES.find(v=>v.code===i);if(r&&g.flyTo(r.id)){ui();closeMenu()}return}
     if(kind==='contract'){g.startContract(+i,n);openMenu('board');return}
     if(kind==='preview'){previewSkill(...act.split(':').slice(1).map(Number));return}
     if(kind==='gear'){

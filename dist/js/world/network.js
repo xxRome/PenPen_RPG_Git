@@ -5,6 +5,7 @@ import {dtlWestAreas,dtlEastAreas,dtlEndLevel} from './downtown-line.js'
 import {ewlAreas,ewlEndLevel} from './east-west-line.js'
 import {nslAreas,nslEndLevel} from './north-south-line.js'
 import {t3Zone,T3_ID} from './t3.js'
+import {airportZones} from './airports.js'
 
 export const lines={NE:'#8829ad',CC:'#da7400',DT:'#1257a7',NS:'#cd2438',EW:'#008354',CG:'#008354'}
 export const mobNames={}, streetMobs={}
@@ -459,6 +460,11 @@ for(const record of nslAreas)stages[record.id]=nslArea(record)
 // and wired to Changi Airport EWL further down with the other EWL
 // exit wiring.
 stages[T3_ID]=t3Zone()
+// v45.00: the three international airports (Type D, stages 130-132)
+// register HERE too, before activeMapIds freezes — built in
+// airports.js, reached only by flying from T3 (no chain wiring:
+// they hang off Koo Jii's route tickets, hub-and-spoke via T3).
+for(const z of airportZones())stages[z.id]=z
 // v42.17 (xxRome): every map's DISPLAYED name carries its line —
 // "<Map Name> <LINE>" — so duplicate station names across lines are
 // always disambiguated for the player (Serangoon NEL vs Serangoon CCL).
@@ -915,6 +921,10 @@ export function lock(s,step){
   // v43.11: a first-cleared Changi opens the T3 facade (the map now
   // exists — stage 102); before the clear it stays a boss gate.
   if(exit?.t3)return firstClear(stop(s,s.stage))?'':'Defeat '+from.boss
+  // v45.00: an airport's city portal is LOCKED by design (cities are
+  // a later phase — no unlock logic), and its return gate is free.
+  if(exit?.city)return exit.name+' — city coming in a later phase'
+  if(exit?.fly)return ''
   const id=neighbor(s.stage,step),to=stages[id]
   if(!to)return 'End of available campaign'
   // Legacy visits are archived during migration, not travel permissions.

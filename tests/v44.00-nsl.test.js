@@ -28,7 +28,7 @@ test('v44.00: NSL records, IDs 103+ (102 is T3), chain order, levels from 270',(
   assert.equal(stages[102].name,'Changi Airport T3') // the ID-shift reason
   assert.equal(nslEndLevel,324)
   assert.equal(fullCampaignEndLevel,324) // v44.03: the line is complete — the campaign end moved as promised
-  assert.equal(activeMapIds.length,125) // v44.01: Batch 2 appended // v44.02: Batch 3 appended // v44.03: Batch 4 appended
+  assert.equal(activeMapIds.length,128) // v44.01: Batch 2 appended // v44.02: Batch 3 appended // v44.03: Batch 4 appended // v45.00: +3 international airports (130-132)
   assert.deepEqual(nslMain,[103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129]) // v44.01: Batch 2 appended // v44.02: Batch 3 appended // v44.03: Batch 4 appended
   assert.equal(stages[103].code,'NS1');assert.equal(stages[108].code,'NS7') // NS6 Sungei Kadut does not exist
   for(const [i,id] of nslMain.entries()){

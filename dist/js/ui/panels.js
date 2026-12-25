@@ -120,13 +120,17 @@ export function inventory(g,map,market=false){
   const vendor=market&&g.vendor
   // v43.11: the DFS PenPen ('dfs') shops the WHOLE catalogue — food
   // and drinks together — at duty-free prices (Adventure.price).
-  const shopping=vendor==='hp'||vendor==='mp'||vendor==='dfs'
+  // v45.00: the international airports' themed PenPens shop their
+  // OWN local menus — catalogue items tagged with the shop's vendor
+  // key (`shop` in supplies.js); tagged items list only at their
+  // own shop, and the DFS list stays the standard catalogue.
+  const shopping=vendor==='hp'||vendor==='mp'||vendor==='dfs'||catalogue.some(a=>a.shop===vendor)
   const s=g.s
   const key=i=>display(map['potion'+i])
   const buy=(id,name,locked=false)=>'<button class="buy" data-do="buy:'+id+'" '+(locked||s.tuna<g.price(id)?'disabled':'')+' aria-label="Buy '+name+'">'+'<img class="tunaIcon" src="'+artPath.equipment('tuna')+'" alt="Tuna">'+g.price(id)+'</button>'
   const header='<div class="summary"><b>'+compact(s.hp)+' / '+compact(g.maxHP)+' HP</b><b>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</b></div>'+
     (shopping?'':'<div class="shopTabs"><button data-do="gear">Equipment · '+display(map.gear)+'</button></div>')
-  const list=shopping?catalogue.filter(a=>vendor==='dfs'||a.resource===vendor):[...new Set([...s.slots,...Object.keys(s.stock).filter(id=>s.stock[id])])].map(id=>items[id])
+  const list=shopping?catalogue.filter(a=>vendor==='dfs'?!a.shop:(a.shop?a.shop===vendor:a.resource===vendor)):[...new Set([...s.slots,...Object.keys(s.stock).filter(id=>s.stock[id])])].map(id=>items[id])
   const rows=list.map(({id,name,pic,level,resource})=>{
     const isFood=resource==='hp',count=s.stock[id],full=s[resource]>=(isFood?g.maxHP:g.maxMP)
     const locked=shopping&&s.level<level
@@ -136,7 +140,7 @@ export function inventory(g,map,market=false){
       (count||s.slots.includes(id)?'<span class="bindItems">'+buttons+'</span>':'')+
       '</div>'+(count?'<button data-do="use:'+id+'" class="cast" '+(full?'disabled':'')+' aria-label="Use '+name+'">Use</button>':'')+(shopping?buy(id,name,locked):'')+'</div>'
   }).join('')
-  const tip=shopping?(vendor==='dfs'?'Duty-free prices — 25% off everything, only at Changi Airport T3.':vendor==='hp'?'Food restores HP.':'Drinks restore MP.')+' Tap a price, choose a quantity, then confirm to buy.':'Use supplies or tap a key under an item to assign it. Restock at interchange stalls.'
+  const tip=shopping?(vendor==='dfs'?'Duty-free prices — 25% off the standard catalogue at airport DFS shops.':vendor==='hp'?'Food restores HP.':vendor==='mp'?'Drinks restore MP.':'Local airport specialities — each PenPen sells only its own menu.')+' Tap a price, choose a quantity, then confirm to buy.':'Use supplies or tap a key under an item to assign it. Restock at interchange stalls.'
   return header+'<p class="fine">'+tip+'</p>'+rows+
     '<div class="menu"><button data-do="resume" class="primary">Resume</button></div>'
 }

@@ -83,6 +83,9 @@ export function restore(s){
   // v43.11: Changi Airport T3 drink/lounge buff timers (seconds).
   const buffTimer=v=>Number.isFinite(v)?clamp(v,0,3600):0
   s.airportBuffs={matcha:buffTimer(s.airportBuffs?.matcha),latte:buffTimer(s.airportBuffs?.latte),well:buffTimer(s.airportBuffs?.well)}
+  // v45.00: Koo Jii route tickets owned — strict booleans only, so a
+  // tampered or legacy save can never invent a route.
+  s.routes={pen:!!s.routes?.pen,hnd:!!s.routes?.hnd,icn:!!s.routes?.icn}
   s.motionCD=timer(s.motionCD);s.attackCD=timer(s.attackCD)
   const v=values(s)
   s.mp=clamp(Number.isFinite(s.mp)?s.mp:v.mp,0,v.mp)

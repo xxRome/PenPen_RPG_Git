@@ -67,6 +67,9 @@ export function t3Zone(){
     // interior zone — the interior branch returns first.
     layoutPilot:true,
     interior:true,bg:'changi-t3',length:T3_WORLD.length,backgroundHeight:T3_WORLD.height,bgGroundDrop:T3_WORLD.bgDrop,
+    // v45.00: the measured floor model as zone fields (districts.js /
+    // streets.js read them for every interior; T3's values unchanged).
+    tierY:T3_WORLD.tierY,floorTop:.791,platformX:T3_WORLD.platformX,platformW:T3_WORLD.platformW,
     level:200,population:0,mobs:[],species:[[],[]],styles:[],boss:null,bossName:'',target:0,
     safeHub:true,home:false,restArea:false,restName:'Changi Airport T3',
     campaign:false,left:78,right:null,outbound:1,flavour:'Departure Hall — Entry & Check-in · Retail Street — Green Wall · Boarding Gates',
@@ -99,7 +102,12 @@ export function t3Zone(){
       {service:'t3-kopi',x:2280,y:-T3_WORLD.tierY,art:'pen-kopi',name:'Kopi PenPen',label:'Kopi PenPen',hintTop:150},
       {shop:'bags',x:2640,y:-T3_WORLD.tierY,art:'pen-travel',name:'Travel PenPen',label:'Travel PenPen',hintTop:150},
       {service:'t3-lounge',x:2976,y:-T3_WORLD.tierY,art:'pen-lounge',name:'Lounge PenPen',label:'Lounge PenPen',hintTop:150},
-      {service:'t3-tickets',x:4404,y:0,art:null,name:'🎫 Koo Jii · Ticket Agent',label:'🎫 Koo Jii · Ticket Agent',hintTop:230}
+      {service:'t3-tickets',x:4404,y:0,art:null,name:'🎫 Koo Jii · Ticket Agent',label:'🎫 Koo Jii · Ticket Agent',hintTop:230},
+      // v45.00 (pack §1): Gate A1's boarding list — the same ticket
+      // menu, opened at the gate itself; owned routes fly from here.
+      // x 4704: on the gate facade's right half, far enough from
+      // Koo Jii's node that the portal audit's node boxes stay clear.
+      {service:'t3-tickets',x:4704,y:0,art:null,name:'✈ Gate A1 · Boarding',label:'✈ Gate A1 · Boarding',hintTop:230}
     ],
     npcs:[]
   }

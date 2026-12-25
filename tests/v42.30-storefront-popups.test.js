@@ -53,8 +53,10 @@ test('v42.30: every storefront node in the shipped game resolves to a phrase',()
   // fourth rest service (7).
   // v43.11: Changi Airport T3 adds two shops (DFS, Travel PenPen's
   // Bags) and three services (Kopi, Lounge, Koo Jii's tickets).
-  assert.equal(shops,80)
-  assert.equal(services,10)
+  // v45.00: the three international airports add 15 shops (5 themed
+  // PenPens each) and Gate A1's boarding node joins T3's services.
+  assert.equal(shops,95)
+  assert.equal(services,11)
 })
 
 test('v42.30: popup anchors above the drawn front — dome taller than the shop box',()=>{
