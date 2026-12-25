@@ -32,14 +32,14 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v45.00' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v45.01' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
 const set=(id,value)=>{const el=$(id);if(el.textContent!==String(value))el.textContent=value}
 const keys=new Map(),pointers=new Map(),autoKeys=new Map(),held={},skillHolds=new Map() // v37.3: key/pointer id -> held combo slot (0/1/2) for hold-to-cast; v41.19: autoKeys is the Auto MT1 toggle's virtual input source
 let preview=null,bookOffset=0
-let mapLine='NE'
+let mapLine='NE',mapStop=null,mapAirport=null // v45.01: route map expansion + selected station / airport card
 let workshop=gearState(),training=trainingSettings(),trainingResultShown=null,buyItem=null
 let buttons,hotbar,quick=readQuick(null,heroes)
 let g,view,chosen,menu,toastTimer,canSave=true,dirty=false,prevTime,uiId,uiZone,uiLine,sound=true,ctx
@@ -583,7 +583,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
     const stock=market&&gearStore(g,workshop.message)
     show(market?g.node.name+' · '+compact(s.tuna)+' Tuna':'Inventory',market?(stock||inventory(g,map,true)):inventoryPanel(g,map,workshop))
   }else if(kind==='map'){
-    show('Route map','<p class="routeHelp">Stand at a portal and press <kbd>'+display(map.interact)+'</kbd> or tap Interact. Main exits and shops are at street level. Climb to the orange transfer gates.</p>'+routePanel(g,mapLine)+closing)
+    show('Route map','<p class="routeHelp">Stand at a portal and press <kbd>'+display(map.interact)+'</kbd> or tap Interact. Main exits and shops are at street level. Climb to the orange transfer gates.</p>'+routePanel(g,mapLine,mapStop,mapAirport)+closing)
   }else if(kind==='down'){
     show('Time for a breather','<p>'+g.hero.name+' needs a rest. Return a little further back with full HP. You keep your upgrades, Tuna and quest progress.</p><div class="menu">'+action('revive','Revive the family',true)+'</div>'+saveButtons,true)
   }else if(kind==='reset'){
@@ -793,10 +793,16 @@ sheet.onclick=e=>{
       if(['pick','buy','tab','sell'].includes(i))modal.scrollTop=0
       return
     }
-    if(kind==='line'&&['NE','CC','DT'].includes(i)){
-      mapLine=i;openMenu('map')
+    // v45.01 root-cause fix: the allowlist was ['NE','CC','DT'] — 'EW'
+    // was never added when EWL shipped (v43.00), so the East West Line
+    // tab click fell through and did nothing at all; NSL had no entry
+    // either. All five lines now toggle their expanded station strip.
+    if(kind==='line'&&['NE','CC','DT','EW','NS'].includes(i)){
+      mapLine=mapLine===i?null:i;mapStop=null;openMenu('map')
       return
     }
+    if(kind==='stop'){mapStop=+i;openMenu('map');return}
+    if(kind==='airport'){mapAirport=mapAirport===i?null:i;openMenu('map');return}
     if(kind==='plan'&&g.planRide(+i)){
       closeMenu()
       cue(g.plan==null?'Local travel restored':'Interact at a portal for '+displayName(stages[g.plan]))

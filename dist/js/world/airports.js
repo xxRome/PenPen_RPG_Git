@@ -81,6 +81,10 @@ const AIRPORTS=[
    ]}
 ]
 
+// v45.01: the route map reads each destination's city / gate from
+// these same records — no city names hardcoded in the UI layer.
+export const AIRPORT_INFO=Object.fromEntries(AIRPORTS.map(a=>[a.id,{city:a.city,gateName:a.gateName}]))
+
 // The airport zone record, built literally like t3Zone(): a Type D
 // interior does not follow the street-map shape — one ghost tier,
 // ground-level signs/gate/city doors, shop NPCs on the tier.
