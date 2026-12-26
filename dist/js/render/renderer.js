@@ -242,6 +242,7 @@ export class Renderer{
     if(g.s.id===2)g.areaSkills?.paintBackground?.(c,art) // v37.7: Void Starfall's nebula panel draws behind the actors
     if(g.s.id===4)g.dream?.paintBackground(c,{left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})
     this.environment(g)
+    for(const p of g.zone.__edProps||[]){const img=art[p.art];if(img?.width){const wd=p.h*img.width/img.height;c.drawImage(img,p.x-wd/2,(p.y||0)-p.h,wd,p.h)}} // v49.11: editor-placed props (override only)
     if(g.s.id===1)g.kit.background(c,{left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})
     this.battle(g)
     c.restore()

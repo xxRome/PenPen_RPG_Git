@@ -16,6 +16,7 @@ export function toggleDevMode(){
   devMode.on=!devMode.on
   if(!devMode.on){devMode.drag=null;devMode.arm=null}
   refreshDevPanel()
+  refreshEditorPanel()
   return devMode.on
 }
 
@@ -77,9 +78,12 @@ export function formatReadout(t){
 // Screen (css px) -> world: wx = sx + camX, wy = sy - floor.
 export function toWorld(view,sx,sy){return{x:sx+(view?.devCamX||0),y:sy-(view?.devFloor||0)}}
 
+import {editor,editorMouse,drawEditorOverlay,refreshEditorPanel,setEditorMode} from './editor.js'
+
 // ---- overlay drawing (called from Renderer.frame) ----
 export function drawDevOverlay(view,g,floor){
   devMode.view=view;devMode.g=g
+  editor.g=g;editor.zone=g.zone
   view.devCamX=view.x;view.devFloor=floor
   if(!devMode.on)return
   const {c,w,h}=view,camX=view.x
@@ -134,11 +138,13 @@ export function drawDevOverlay(view,g,floor){
     c.beginPath();c.moveTo(sx,0);c.lineTo(sx,h);c.moveTo(0,sy);c.lineTo(w,sy);c.stroke()
   }
   c.restore()
+  drawEditorOverlay(view,g,floor)
   refreshDevPanel()
+  if(editor.mode==='edit')refreshEditorPanel()
 }
 
 // ---- mouse + panel (browser only) ----
-let panel=null,els=null,attached=false
+let panel=null,els=null,elsMode=null,attached=false
 export function attachDevMode(canvas){
   if(attached||!canvas)return
   attached=true
@@ -153,11 +159,19 @@ export function attachDevMode(canvas){
   canvas.addEventListener('mousedown',e=>{
     if(!devMode.on||!devMode.view)return
     const s=pos(e),wxy=toWorld(devMode.view,s.x,s.y)
+    if(editor.mode==='edit'&&devMode.g){editorMouse('down',wxy.x,wxy.y,{g:devMode.g,guides:guidesFor(devMode.g.s.stage)});return}
     devMode.drag={x0:wxy.x,y0:wxy.y,x1:wxy.x,y1:wxy.y}
+  })
+  canvas.addEventListener('mousemove',e=>{
+    if(!devMode.on||!devMode.view||editor.mode!=='edit'||!devMode.g)return
+    const s=pos(e),wxy=toWorld(devMode.view,s.x,s.y)
+    if(editor.drag)editorMouse('move',wxy.x,wxy.y,{g:devMode.g,guides:guidesFor(devMode.g.s.stage)})
   })
   canvas.addEventListener('mouseup',e=>{
     if(!devMode.on||!devMode.view||!devMode.g)return
-    const s=pos(e),wxy=toWorld(devMode.view,s.x,s.y),d=devMode.drag
+    const s=pos(e),wxy=toWorld(devMode.view,s.x,s.y)
+    if(editor.mode==='edit'){editorMouse('up',wxy.x,wxy.y,{g:devMode.g,guides:guidesFor(devMode.g.s.stage)});return}
+    const d=devMode.drag
     devMode.drag=null
     const mapId=devMode.g.s.stage
     if(devMode.arm){
@@ -181,6 +195,13 @@ function buildPanel(){
   panel=el('div','position:fixed;left:10px;bottom:10px;z-index:9999;width:248px;padding:9px 11px;border-radius:12px;background:rgba(12,18,30,.88);border:1px solid rgba(120,200,255,.45);color:#dceeff;font:12px Nunito,sans-serif;backdrop-filter:blur(6px)')
   panel.id='devPanel'
   const title=el('div','font-weight:700;color:#8fd8ff;margin-bottom:4px','DEV MODE')
+  const modeRow=el('div','display:flex;gap:5px;margin-bottom:5px')
+  const mBtn=el('button','flex:1;padding:3px 6px;border-radius:7px;border:1px solid rgba(120,200,255,.5);background:rgba(40,70,110,.6);color:#dceeff;cursor:pointer','Measure')
+  const eBtn=el('button','flex:1;padding:3px 6px;border-radius:7px;border:1px solid rgba(255,140,225,.5);background:rgba(90,35,80,.6);color:#ffd7f4;cursor:pointer','Edit')
+  mBtn.onclick=()=>{setEditorMode('measure');refreshDevPanel()}
+  eBtn.onclick=()=>{setEditorMode('edit');refreshDevPanel()}
+  modeRow.append(mBtn,eBtn)
+  elsMode={mBtn,eBtn}
   const mapLine=el('div','opacity:.9'),mouseLine=el('div','opacity:.9'),rulerLine=el('div','opacity:.9')
   const selLine=el('div','margin-top:4px;color:#ffe97a;word-break:break-word')
   const row1=el('div','display:flex;gap:5px;margin-top:6px;flex-wrap:wrap')
@@ -218,7 +239,7 @@ function buildPanel(){
   clearBtn.onclick=()=>{if(!devMode.g)return;persistGuides(devMode.g.s.stage,[]);refreshDevPanel()}
   row4.append(guideCount,undoBtn,clearBtn)
   const hint=el('div','margin-top:5px;opacity:.6','\\ toggles · drag = ruler · click = inspect')
-  panel.append(title,mapLine,mouseLine,rulerLine,selLine,row1,row2,row3,row4,hint)
+  panel.append(title,modeRow,mapLine,mouseLine,rulerLine,selLine,row1,row2,row3,row4,hint)
   document.body.append(panel)
   els={mapLine,mouseLine,rulerLine,selLine,guideCount,gridBtn,lineBtn,armX,armY}
 }
@@ -235,6 +256,7 @@ export function refreshDevPanel(){
   els.rulerLine.textContent=r?('Ruler X–X '+Math.round(r.x1-r.x0)+' · Y–Y '+Math.round(r.y1-r.y0)+' · diagonal '+Math.round(Math.hypot(r.x1-r.x0,r.y1-r.y0))+'px'):''
   els.selLine.textContent=devMode.selected?formatReadout(devMode.selected):(devMode.arm?('Click the map to place a '+(devMode.arm==='x'?'vertical':'horizontal')+' guide'):'')
   els.guideCount.textContent='Guides: '+guidesFor(g.s.stage).length
+  if(elsMode){elsMode.mBtn.style.outline=editor.mode==='measure'?'2px solid #64c8ff':'';elsMode.eBtn.style.outline=editor.mode==='edit'?'2px solid #ff5ac8':''}
   els.gridBtn.textContent='Grid '+(devMode.grid?'on':'off')
   els.lineBtn.textContent='Lines '+(devMode.lines?'on':'off')
   els.armX.style.outline=devMode.arm==='x'?'2px solid #ff5ac8':''

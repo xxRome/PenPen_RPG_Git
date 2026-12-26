@@ -154,7 +154,18 @@ export const MAP_MOB_MAX=Object.freeze({
 })
 // Effective max mobs alive on a map: its tuned base count scaled by the
 // global rate multiplier. Unknown/retired stage IDs hold no mobs.
-export const mobMaxFor=id=>Math.round((MAP_MOB_MAX[id]??0)*SPAWN_RATE_MULTIPLIER)
+export const mobMaxFor=id=>Math.round(((globalThis.__editorMobMax?.[id])??(MAP_MOB_MAX[id]??0))*SPAWN_RATE_MULTIPLIER)
 // Effective respawn wait in seconds after a kill: 4s for a regular mob,
 // 30s for an elite, scaled by the global timer multiplier.
-export const respawnWait=elite=>(elite?30:4)*SPAWN_TIMER_MULTIPLIER
+export const respawnWait=elite=>(elite?30:4)*SPAWN_TIMER_MULTIPLIER*(globalThis.__editorTimerMult||1)
+// v49.11 map editor hooks (no-ops unless the editor stored an
+// override in this browser): spawn-point ops merge into a layout.
+export function mergeSpawnOps(spawns,ops){
+  if(!ops||!ops.length)return spawns
+  let out=spawns
+  for(const op of ops){
+    if(op.t==='spawndel')out=out.filter(s=>Math.abs(s.x-op.x)>4||Math.abs((s.y||0)-op.y)>4)
+    else if(op.t==='spawnadd')out=[...out,{x:op.x,y:op.y,left:op.x-60,right:op.x+60,elite:false,__ed:true}]
+  }
+  return out
+}

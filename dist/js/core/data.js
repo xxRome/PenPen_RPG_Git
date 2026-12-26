@@ -1,4 +1,5 @@
 import {district} from '../world/districts.js'
+import {mergeSpawnOps} from '../world/mob-spawns.js'
 import {stages,mobNames,streetMobs} from '../world/network.js'
 export {stages}
 // Keep this order stable. Existing saves and keyboard shortcuts refer to these slots.
@@ -35,7 +36,7 @@ export function roster(seed,stage,count){
   }
   return Array.from({length:count},(_,i)=>cards[i%cards.length])
 }
-export const layout=index=>district(stages[index],index)
+export const layout=index=>{const L=district(stages[index],index);const ops=globalThis.__editorSpawnOps?.[index];if(ops?.length&&Array.isArray(L.spawns))L.spawns=mergeSpawnOps(L.spawns,ops);return L}
 export const clamp = (x,low,high)=>Math.max(low,Math.min(high,x))
 export function dice(seed) {
   let v=seed>>>0

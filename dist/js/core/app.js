@@ -30,11 +30,14 @@ import {heroes,stages} from './data.js'
 import {items,recoveryLabel} from '../progression/supplies.js'
 import {Adventure} from './game.js'
 import {devMode,toggleDevMode,attachDevMode} from './devmode.js'
+import {initEditor,applyBootOverrides,configureEditor} from './editor.js'
+import {layout} from './data.js'
+import {mobMaxFor,MAP_MOB_MAX,respawnWait} from '../world/mob-spawns.js'
 import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v49.10' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v49.11' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -1039,6 +1042,9 @@ function tick(now){
 }
 async function boot(){
   const stored=await readSave()
+  // v49.11: map-editor local override (this browser only; no-op when
+  // no ops are stored) + editor hooks for the mob panel.
+  applyBootOverrides(stages);initEditor(GAME_VERSION);configureEditor({layout,mobMaxFor,MAP_MOB_MAX,respawnWait})
   g=new Adventure(stored,onEvent)
   if(g.rejectedSave||(diskSave?.stored&&stored==null))
     throw new Error('Save was rejected by the game. Existing data preserved.')
