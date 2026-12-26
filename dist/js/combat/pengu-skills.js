@@ -702,7 +702,11 @@ export function penguController(g) {
     const tier = tierOf(level), ts = tsOf(level), k = spec.baseInterval > 0 ? spec.recovery / spec.baseInterval : 1;
     const table = D_TABLE(tier);
     if (!table) return false;
-    Object.assign(f, {kind: 'd', tierN: tier, ts, k, dur: D_DUR * k, gy: player.y, slamX: player.x, linesN: table.lines, lines: table.lines, table,
+    // Ulti centring (xxRome, 2026-12-26): slamX is already the player's x;
+    // cenY is the slam/pulse area's geometric centre — total height 432
+    // (the ±216 test) with the player line dividing it Bottom 30% / Top
+    // 70%, so cenY = player.y − .20·432 = player.y − 86.4.
+    Object.assign(f, {kind: 'd', tierN: tier, ts, k, dur: D_DUR * k, gy: player.y, slamX: player.x, cenY: player.y - 86.4, linesN: table.lines, lines: table.lines, table,
       total: spec.power * (f.emp ? 1.15 : 1), targetsHit: new Set(), hitSet: new Set(), mobIds: new Map(), fired: new Set(),
       breached: false, slammed: false, chunks: [], shards: [], spikesFx: [], surges: null, lastFront: 0, lastShed: t});
     f.life = (D_DUR + .8) * k;
@@ -753,7 +757,7 @@ export function penguController(g) {
         // cosmetic overkill), so the scan pool includes f.targetsHit members
         // that may no longer be in g.enemies.
         const pool = new Set(g.enemies); for (const m of f.targetsHit) pool.add(m);
-        for (const m of pool) if ((eligible(m) || f.targetsHit.has(m)) && Math.abs(m.y - f.gy) <= 216 && Math.abs(m.x - f.slamX) <= D_SLAM_R * ts) strikeD(m, f, 0);
+        for (const m of pool) if ((eligible(m) || f.targetsHit.has(m)) && Math.abs(m.y - f.cenY) <= 216 && Math.abs(m.x - f.slamX) <= D_SLAM_R * ts) strikeD(m, f, 0);
       }
       if (f.slammed) {
         const span = sat((asec - D_SLAM) / D_WAVE_SPAN), F = D_RANGE * out(span);
@@ -769,7 +773,7 @@ export function penguController(g) {
           f.fired.add(j);
           const reach = D_RANGE * out(sat((fireT - D_SLAM) / D_WAVE_SPAN)) + 40;
           const pool = new Set(g.enemies); for (const m of f.targetsHit) pool.add(m);
-          for (const m of pool) if ((eligible(m) || f.targetsHit.has(m)) && Math.abs(m.y - f.gy) <= 216 && Math.abs(m.x - f.slamX) <= reach) strikeD(m, f, j);
+          for (const m of pool) if ((eligible(m) || f.targetsHit.has(m)) && Math.abs(m.y - f.cenY) <= 216 && Math.abs(m.x - f.slamX) <= reach) strikeD(m, f, j);
         }
         for (const gz of f.geysers) { // geyser columns erupt as the front passes; droplet fountains + freeze beats
           if (gz.born == null && F >= Math.abs(gz.x - f.slamX)) { gz.born = t; gz.lastPulse = t; }
@@ -2514,7 +2518,7 @@ export function penguController(g) {
     }
     if (f.slamFx && t - f.slamFx.at < .45) {
       const u = (t - f.slamFx.at) / .45;
-      if (GLACIER.impact.naturalWidth) { const w = 360 * ts, ih = w * (SPR.impact[1] / SPR.impact[0]); ctx.save(); ctx.globalAlpha = .85 * (1 - u); ctx.drawImage(GLACIER.impact, f.slamX - w / 2, gy - ih * .8, w, ih); ctx.restore(); }
+      if (GLACIER.impact.naturalWidth) { const w = 360 * ts, ih = w * (SPR.impact[1] / SPR.impact[0]); ctx.save(); ctx.globalAlpha = .85 * (1 - u); ctx.drawImage(GLACIER.impact, f.slamX - w / 2, gy - ih * .7, w, ih); ctx.restore(); }
       if (GLACIER.snow.naturalWidth) { const w = 380 * ts * (.6 + .5 * u); ctx.save(); ctx.globalAlpha = .5 * (1 - u); ctx.drawImage(GLACIER.snow, f.slamX - w / 2, gy - 34 - w * .3, w, w * .8); ctx.restore(); }
     }
     for (const c of f.chunks) { // breach floe chunks (carved forms drawn at 0.62x)
@@ -2982,7 +2986,9 @@ export function penguController(g) {
         const w2 = 2 * D_RANGE * f.ts, h2 = w2 * (SPR.auroraSky[1] / SPR.auroraSky[0]);
         c.save();
         c.globalAlpha = .88 * Math.sin(PI * u);
-        c.translate(f.slamX - w2 / 2 + Math.sin(age * .1) * 12, f.gy - h2 + 30);
+        // Ulti centring (xxRome, 2026-12-26): the plate's player line
+        // (f.gy) sits at 70% from its top / 30% from its bottom.
+        c.translate(f.slamX - w2 / 2 + Math.sin(age * .1) * 12, f.gy - h2 * .7);
         c.drawImage(GLACIER.auroraSky, 0, 0, w2, h2);
         c.restore();
       }

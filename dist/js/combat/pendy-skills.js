@@ -221,7 +221,10 @@ export function pendyController(g) {
   function selectTargets(k, h) {
     const p = state.player;
     const area = k === 'B' || k === 'D';
-    let list = state.mobs.filter(m => isAlive(m) && (k === 'X' ? inTempest(m, p.x, py(), p.dir, h.range) : Math.abs(m.x - p.x) <= h.range && Math.abs(cy(m) - py()) <= (k === 'D' ? 520 : k === 'B' ? 245 : 112) && (area || (m.x - p.x) * p.dir >= -REAR)));
+    // Ulti centring (xxRome, 2026-12-26): D's box keeps its total height
+    // H=1040 (half 520) but the player line divides it Bottom 30% / Top
+    // 70% — dy ∈ [−728, +312] around py(), not the old centred ±520.
+    let list = state.mobs.filter(m => isAlive(m) && (k === 'X' ? inTempest(m, p.x, py(), p.dir, h.range) : Math.abs(m.x - p.x) <= h.range && (k === 'D' ? (cy(m) - py() >= -728 && cy(m) - py() <= 312) : Math.abs(cy(m) - py()) <= (k === 'B' ? 245 : 112)) && (area || (m.x - p.x) * p.dir >= -REAR)));
     list.sort((a, b) => k === 'V' && a.boss !== b.boss ? a.boss ? -1 : 1 : Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
     return list.slice(0, h.targets);
   }
@@ -1494,9 +1497,13 @@ export function pendyController(g) {
   // v38.11: the D garden scene is anchored to the cast point — a
   // 1348x758 world box centred on (f.x, f.foot - 260) — instead of
   // filling the viewport wherever the camera goes.
+  // Ulti centring (xxRome, 2026-12-26): the box stays horizontally
+  // centred on f.x, but vertically the player line (f.y = py() at cast)
+  // sits at 70% from the box's top / 30% from its bottom, so the origin
+  // is f.y − .70·SCENE_H (box centre = f.y − .20·SCENE_H).
   const SCENE_W = 1348,
     SCENE_H = 758;
-  const sceneOrigin = f => ({x: f.x - SCENE_W / 2, y: f.foot - 260 - SCENE_H / 2});
+  const sceneOrigin = f => ({x: f.x - SCENE_W / 2, y: f.y - SCENE_H * .7});
   function castScene(c, f, draw) {
     const o = sceneOrigin(f);
     c.save();

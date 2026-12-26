@@ -149,7 +149,7 @@ function concertBackdrop(t){
 }
 function paintConcertVenue(c,f,time){
  const t=f.tier,age=time-f.start;if(age<0||age>=f.life)return;
- const [w,h]=VENUE_DIMS[t],cx=clamp(f.x,w*.5+8,(f.worldWidth??W)-w*.5-8),y=f.foot-h+h*(60/480);
+ const [w,h]=VENUE_DIMS[t],cx=f.x,y=f.foot-.7*h; // ulti centring (xxRome, 2026-12-26): venue centred on the cast x (no edge clamp shifting the centre) and the player line (f.foot) sits 70% from the venue's top / 30% from its bottom
  const done=f.beats.length===f.lines,last=done?time-f.beats.at(-1).time:-1,form=easeA(age/Math.max(.12,Math.min(.22,f.times[0]))),out=done?1-u01((last-.18)/.72):1;
  if(out<=0||form<=0)return;const pal=ACOUSTIC_PALETTES[f.k],beat=f.beats.at(-1),pulse=beat?Math.exp(-Math.max(0,time-beat.time)*12):0;
  scope(c,()=>{c.translate(cx,y+h);c.scale(w/1000,h/480);c.translate(-500,-480);c.globalAlpha=form*out*.95;c.drawImage(concertBackdrop(t),0,0);
@@ -222,7 +222,12 @@ function acousticController(g){
    return true;
   }
   // Preserve original target rules, original per-line weights and fixed CDR budgets.
-  const group=g.enemies.filter(m=>alive(m)&&Math.hypot(m.x-p.x,m.y-p.y)<=h.range&&((slot!==0&&slot!==1)||(m.x-p.x)*dir>= -g.hero.width/2)).sort((a,b)=>slot===1?(Number(!!b.boss)-Number(!!a.boss)||Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)):Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,h.targets);
+  // Ulti centring (xxRome, 2026-12-26): slot 5's radial hitbox keeps its
+  // radius but its centre shifts up to p.y - .4*range, so the player line
+  // divides the total height (2*range) 30% below / 70% above. Other slots
+  // keep ulCy = p.y, i.e. the exact old centre.
+  const ulCy=slot===5?p.y-.4*h.range:p.y,distC=m=>Math.hypot(m.x-p.x,m.y-ulCy);
+  const group=g.enemies.filter(m=>alive(m)&&distC(m)<=h.range&&((slot!==0&&slot!==1)||(m.x-p.x)*dir>= -g.hero.width/2)).sort((a,b)=>slot===1?(Number(!!b.boss)-Number(!!a.boss)||distC(a)-distC(b)):distC(a)-distC(b)).slice(0,h.targets);
   f.group=group;f.focus=group[0]||null;f.tx=f.focus?f.focus.x:p.x+dir*Math.min(h.range*.65,270);f.ty=f.focus?cy(f.focus):f.y;f.times=Array.from({length:h.lines},(_,i)=>h.delay+i*h.tick);f.finalAt=f.times.at(-1);const scale=g.multiplier,stats=g.attackStats;
   for(let i=0;i<h.lines;i++){
    const last=i===h.lines-1,at=f.times[i];schedule(g.time+at,()=>{

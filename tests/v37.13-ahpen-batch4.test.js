@@ -30,7 +30,7 @@ test('D: CD 30, cast sizes by tier (4 at IV, 15 at VII), X/V/B blocked while act
   assert.ok(Math.abs(g.skillCD[5] - 30) < .05, `D cooldown ${g.skillCD[5]}`)
   const f = g.kit.effects.find(e => e.i === 6)
   assert.equal(f.actors.length, 4)
-  assert.equal(f.fieldX, 1720)
+  assert.equal(f.fieldX, 1600) // ulti centring (xxRome 2026-12-26): field centre = cast x exactly (was 1720 = cast x + dir*120)
   const g2 = arena(150, 1, [])
   g2.special(5)
   const f2 = g2.kit.effects.find(e => e.i === 6)

@@ -43,7 +43,7 @@ function arena(id, level, x, y, mobs = []) {
 const translates = ctx => ctx.calls.filter(c => c[0] === 'translate').map(c => [c[1], c[2]])
 const images = ctx => ctx.calls.filter(c => c[0] === 'drawImage')
 
-test('Ah Pen: bedroom backdrop bed line sits on the cast ground line (platform cast)', () => {
+test('Ah Pen: bedroom backdrop sits 30/70 on the cast ground line (platform cast)', () => {
   const g = arena(0, 150, 1600, -328)
   g.special(5)
   const ult = g.kit.effects.find(e => e.i === 6)
@@ -56,18 +56,18 @@ test('Ah Pen: bedroom backdrop bed line sits on the cast ground line (platform c
   const tr = translates(ctx).find(t => t[0] === VIEW.left && t[1] === VIEW.top)
   assert.ok(tr, 'background entered via the view translate')
   assert.equal(tr[0] + img[2], ult.fieldX - 640, 'centred on the cast field')
-  assert.equal(tr[1] + img[3], -328 - 452, 'bed line on the cast ground line, not world 0')
+  assert.equal(tr[1] + img[3], -328 - 504, 'cast ground line at 70% of the backdrop height (ulti centring 30/70, xxRome 2026-12-26), not world 0')
 })
 
-test('Pinkypen: skyline backdrop stands on the cast ground, centred on the cast field', () => {
+test('Pinkypen: skyline backdrop sits 30/70 on the cast ground, centred on the player', () => {
   const g = arena(8, 150, 1600, -164)
   g.special(5)
   const ctx = recorder()
   g.kit.background(ctx, VIEW)
   const img = images(ctx).find(c => c[4] === 1600) // (img, dx, dy, dw, dh)
   assert.ok(img, 'skyline drawn')
-  assert.equal(img[2] + 800, 1600 + 330, 'centred on cx = cast x + dir*330')
-  assert.equal(img[3] + img[5], -164, 'skyline base on the cast ground line')
+  assert.equal(img[2] + 800, 1600, 'centred on cx = cast x (ulti centring, xxRome 2026-12-26)')
+  assert.equal(img[3] + img[5], -164 + img[5] * .3, 'cast ground line at 70% of the backdrop height (ulti centring 30/70)')
 })
 
 test('Pendy: D garden scene box is anchored to the cast point', () => {
@@ -75,7 +75,9 @@ test('Pendy: D garden scene box is anchored to the cast point', () => {
   g.special(5)
   const ctx = recorder()
   g.kit.background(ctx, VIEW)
-  assert.ok(translates(ctx).some(t => t[0] === 1600 - 674 && t[1] === -164 - 639),
+  // Ulti centring (xxRome, 2026-12-26): box top = player line (py() = -164-32)
+  // minus 70% of SCENE_H 758 — the player line divides the box 30/70.
+  assert.ok(translates(ctx).some(t => t[0] === 1600 - 674 && t[1] === -196 - 758 * .7),
     `scene translated to the cast box, got ${JSON.stringify(translates(ctx).slice(0, 4))}`)
   assert.ok(!translates(ctx).some(t => t[0] === VIEW.left && t[1] === VIEW.top), 'no viewport-anchored translate')
 })
@@ -86,9 +88,10 @@ test('Pengu: D aurora plate is anchored to the slam point (v38.31 aurora model)'
   const ctx = recorder()
   g.kit.background(ctx, VIEW)
   // Tier VII: the auroraSky plate spans the two-way D area (2 * 1066 * TS(150)=1.45)
-  // centred on the slam point, its base at the cast ground line (+30).
+  // centred on the slam point; ulti centring (xxRome, 2026-12-26): the cast
+  // ground line sits at 70% from the plate's top / 30% from its bottom.
   const w2 = 2 * 1066 * 1.45, h2 = w2 * (417 / 1344)
-  const tr = translates(ctx).find(t => Math.abs(t[0] - (1600 - w2 / 2)) <= 13 && Math.abs(t[1] - (-164 - h2 + 30)) < 1)
+  const tr = translates(ctx).find(t => Math.abs(t[0] - (1600 - w2 / 2)) <= 13 && Math.abs(t[1] - (-164 - h2 * .7)) < 1)
   assert.ok(tr, `aurora translated to the slam-anchored box, got ${JSON.stringify(translates(ctx).slice(0, 4))}`)
   const img = images(ctx).find(c => Math.abs(c[4] - w2) < 1)
   assert.ok(img, 'aurora plate drawn at area width')

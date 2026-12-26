@@ -119,7 +119,7 @@ test('§13 hold suite: held X wraps its full cycle; held B recasts on cooldown; 
   assert.ok(bCasts >= 2, `held B recast on its cooldown (${bCasts} casts in 9 s)`)
 })
 
-test('§14.6 platform parity: Dreamfall covers raised mobs while D remains ground-only', () => {
+test('§14.6 platform parity: Dreamfall covers raised mobs, and D falls hit inside their hitbox', () => {
   const g = arena(150, 1, [{dx: -130}, {dx: -130, y: -150}])
   g.map.platforms = [{x: 1200, w: 200, y: -150}]
   const [ground, platform] = g.enemies
@@ -127,12 +127,22 @@ test('§14.6 platform parity: Dreamfall covers raised mobs while D remains groun
   step(g, 1)
   assert.ok(ground.hp < 1e15, 'ground mob in the column was hit')
   assert.ok(platform.hp < 1e15, 'platform mob inside Dreamfall was hit')
-  // D rain keeps its ground-row rule.
+  // Ulti centring + falling-object fix (xxRome, 2026-12-26): D's old
+  // ground-row rule is gone. The hitbox is the circle centred at
+  // (player x, foot - .4R) — 70% above / 30% below the player line — and
+  // the rain/finale land on the player's line, so a platform mob inside
+  // the hitbox IS hit by the falling pieces now.
   const g2 = arena(150, 1, [{dx: 0, y: -150}])
   g2.map.platforms = [{x: 1300, w: 200, y: -150}]
   g2.special(5)
+  const f = g2.dream.effects.find(e => e.slot === 5)
+  assert.ok(f, 'D cast')
+  assert.equal(f.cx, g2.player.x, 'D hitbox horizontally centred on the player')
+  assert.equal(f.cy, g2.player.y - .4 * f.R, 'D hitbox centre shifted up .4R (30/70 split)')
+  assert.equal(f.top, g2.player.y - 1.4 * f.R, 'D hitbox top = player - .70 * total height')
+  assert.equal(f.bottom, g2.player.y + .6 * f.R, 'D hitbox bottom = player + .30 * total height')
   step(g2, 5)
-  assert.equal(g2.enemies[0].hp, 1e15, 'platform mob untouched by the whole D cast (finale box is ground-row too)')
+  assert.ok(g2.enemies[0].hp < 1e15, 'platform mob inside the D hitbox was hit by the falling pieces')
 })
 
 test('§14.4 missed-item sweep: every skill x tier x facing, pack + boss, finite state and clean settle', () => {

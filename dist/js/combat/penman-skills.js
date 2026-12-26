@@ -131,11 +131,11 @@ function dreamScene(t,k){
  if(im.complete&&im.naturalWidth&&cloudArt.every(a=>a.complete&&a.naturalWidth))cinematicCache.set(key,can);return can;
 }
 function paintDreamRealm(c,f,age,time,view){
- const t=f.realm,k=f.k,scale=Math.min(1,view.width/[800,1010,1190,1348][t],view.height/[450,510,565,620][t]),w=[800,1010,1190,1348][t]*scale,h=[450,510,565,620][t]*scale,x=f.x,base=f.foot,top=base-h,form=E(age/.38),out=1-U((age-f.finalAt-.16)/.85),a=form*out; // v38.11: anchored to the cast point (f.x, f.foot) — the old view clamps made the realm slide along the screen edge when the camera moved
+ const t=f.realm,k=f.k,scale=Math.min(1,view.width/[800,1010,1190,1348][t],view.height/[450,510,565,620][t]),w=[800,1010,1190,1348][t]*scale,h=[450,510,565,620][t]*scale,x=f.x,base=f.foot,top=base-.7*h,form=E(age/.38),out=1-U((age-f.finalAt-.16)/.85),a=form*out; // v38.11: anchored to the cast point (f.x, f.foot) — the old view clamps made the realm slide along the screen edge when the camera moved. Ulti centring (xxRome, 2026-12-26): top = base - .7*h puts the player line (base = f.foot) at 70% from the realm's top / 30% from its bottom (was base - h: player at 0%)
  if(age<0||a<=0)return;
  if(f.epic){ // v38.21 (pack §9.1): the pack realm plate cover-fits the
   // 960x620 zone; fadeIn 0.8 s, dissolve over the final 1.0 s of T.
-  const im=packArt['fx-realm'+(t+4)];if(!im?.naturalWidth)return;const bw=960,bh=620,bx=f.x-bw/2,btop=f.foot-bh,ea=E(age/.8)*(age>f.T-1?1-U((age-(f.T-1))/1):1);if(ea<=0)return;const sc=Math.max(bw/im.naturalWidth,bh/im.naturalHeight),dw=im.naturalWidth*sc,dh=im.naturalHeight*sc;
+  const im=packArt['fx-realm'+(t+4)];if(!im?.naturalWidth)return;const bw=960,bh=620,bx=f.x-bw/2,btop=f.foot-.7*bh,ea=E(age/.8)*(age>f.T-1?1-U((age-(f.T-1))/1):1);if(ea<=0)return;const sc=Math.max(bw/im.naturalWidth,bh/im.naturalHeight),dw=im.naturalWidth*sc,dh=im.naturalHeight*sc; // ulti centring: player line at 70% from the plate's top / 30% from its bottom (was f.foot - bh: player at 0%)
   scope(c,()=>{c.globalAlpha=ea*.96;c.beginPath();c.rect(bx,btop,bw,bh);c.clip();c.drawImage(im,bx+(bw-dw)/2,btop+(bh-dh)/2,dw,dh)});
   for(let j=0;j<42;j++){const tw=(R(j,73)+age*(.05+.03*R(j,21)))%1,sx=f.x+(R(j,29)-.5)*bw*.92,sy=btop+bh*(.08+.6*tw);dreamStar(c,sx,sy,1+R(j,31)*2.4,k,ea*(.25+.5*Math.sin(tw*Math.PI)),age*.2+j)}
   cloud(c,f.x,f.foot-8,300,44,k,ea*.4,17);return}
@@ -233,6 +233,18 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  // ground line ({x-w/2, GROUND-46, w, 46} padded 14) — mobs standing
  // on platforms are above it and are never hit by falls.
  function fallTargets(x,w,cap,exclude){return g.enemies.filter(m=>alive(m)&&!exclude?.has(m)&&m.x+m.w/2>=x-w/2-14&&m.x-m.w/2<=x+w/2+14&&m.y>=-60&&m.y-m.w*1.02<=14).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,cap)}
+ // Ulti centring (xxRome, 2026-12-26) + Penman falling-object fix: Eternal
+ // Slumber's hitbox is the circle of radius f.R centred at (f.cx, f.cy) =
+ // (player x, f.foot - .4R) — total height 2R split 70% above / 30% below
+ // the player line (f.top = foot - 1.4R, f.bottom = foot + .6R). The rain
+ // and finale pieces LAND on the player's own line (impactY = f.foot,
+ // inside that span) at x inside [cx - R, cx + R]; a target only takes a
+ // fall hit if it is inside the circle, overlaps the piece in x, and
+ // stands at or above the impact line — never on a lower platform (e.g.
+ // the ground at y=0 when Penman cast from a ledge) that the piece never
+ // reaches. This replaces the ground-zone fallTargets() for slot 5 only;
+ // B (slot 2) and Z keep fallTargets()/dreamfallTargets() unchanged.
+ function ultiFallTargets(f,x,w,cap){return g.enemies.filter(m=>alive(m)&&Math.abs(m.x-x)<=w/2+m.w/2&&Math.hypot(m.x-f.cx,m.y-f.cy)<=f.R&&m.y>=f.top&&m.y<=f.foot+14).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,cap)}
  // Keep direct impacts, including overlapping pieces. Fill gaps with the
  // nearest landing so a stationary mob never takes an extra hit for a miss.
  function dreamfallTargets(f,fall,band){
@@ -296,7 +308,9 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   const dur=st===7&&k>=6?.7:.55,spawnAt=lock*.15;f.falls=[{x:fallX,w:fallDef.w,img:fallDef.img,mat:fallDef.mat,material:fallDef.material,at:spawnAt,dur,rift:st===7&&k>=6}];f.finalAt=spawnAt+dur;f.life=f.finalAt+1.6;
   schedule(g.time+spawnAt+dur,()=>{f.beats.push({i:0,time:g.time});for(const m of fallTargets(fallX,fallDef.w,6))zHit(m,stepAmt);softPuff(fallX,-6,fallDef.mat,1,f.seed);const im=packArt[fallDef.img];spawnDebris(im,fallX,0,fallDef.w,fallDef.w*(im?.naturalWidth?im.naturalHeight/im.naturalWidth:.4),fallDef.material,f.seed)});
   return true;}
- f.group=g.enemies.filter(m=>alive(m)&&dist(m)<=h.range&&((slot!==0&&slot!==1)||(m.x-p.x)*dir>= -g.hero.width/2)).sort((a,b)=>(slot===1?Number(!!b.boss)-Number(!!a.boss):0)||dist(a)-dist(b)).slice(0,h.targets);
+ const ulDist=m=>Math.hypot(m.x-p.x,m.y-(p.y-.4*h.range)); // slot 5 only: circle centre shifted up .4R (ulti centring, above)
+ f.group=g.enemies.filter(m=>alive(m)&&(slot===5?ulDist(m)<=h.range:dist(m)<=h.range)&&((slot!==0&&slot!==1)||(m.x-p.x)*dir>= -g.hero.width/2)).sort((a,b)=>(slot===1?Number(!!b.boss)-Number(!!a.boss):0)||(slot===5?ulDist(a)-ulDist(b):dist(a)-dist(b))).slice(0,h.targets);
+ if(slot===5){f.cx=p.x;f.cy=p.y-.4*h.range;f.R=h.range;f.top=p.y-1.4*h.range;f.bottom=p.y+.6*h.range;f.impactY=f.foot}
  f.points=f.group.map(m=>({m,x:m.x,y:cy(m),foot:m.y}));f.tx=f.points[0]?.x??clamp(f.x+dir*f.range*.5,40,g.zone.length-40);f.ty=f.points[0]?.y??f.y;
  // Native line distribution, same damage budget averaged across each combo.
  f.times=Array.from({length:h.lines},(_,i)=>(h.delay+i*h.tick)*factor);if(slot===5){f.realm=l<80?0:l<100?1:l<150?2:3;f.times=Array.from({length:h.lines},(_,i)=>.65+(.94)*i/Math.max(1,h.lines-1));p.attack=1.62;s.attackCD=1.62;f.lock=1.62;}
@@ -334,14 +348,14 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   let idx=0;const rainTimes=[];
   groups.forEach((cnt,gi)=>{const stag=cnt>1?clamp((p1e-.15-swStart[gi])/(cnt-1),.1,.24):0;
    for(let j=0;j<cnt;j++,idx++){const impact=swStart[gi]+j*stag,x=clamp(p.x+((idx+.5)/lines*760-380)+(R(idx,f.seed)-.5)*44,70,g.zone.length-70),piece=idx%3===0?{img:'fx-chair',mat:'chair',material:'hard',scale:.6}:{img:'sofa-crafted',mat:'sofa',material:'soft',scale:1},hitW=84,drawW=hitW*piece.scale,at=impact-.5;const fall={x,w:hitW,drawW,img:piece.img,mat:piece.mat,material:piece.material,at,dur:.5,final:false,startY:-(320+R(idx,f.seed+3)*140)};f.falls.push(fall);rainTimes.push(impact);
-    schedule(g.time+impact,()=>{f.beats.push({i:idx,time:g.time});for(const m of fallTargets(x,hitW,25)){if(hit(m,idx,amt/lines))f.hitSet.add(m)}softPuff(x,-6,piece.mat,1,f.seed+idx);const im=packArt[piece.img],ih=im?.naturalWidth?drawW*im.naturalHeight/im.naturalWidth:44;spawnDebris(im,x,0,drawW,ih,piece.material,f.seed+idx)});}});
+    schedule(g.time+impact,()=>{f.beats.push({i:idx,time:g.time});for(const m of ultiFallTargets(f,x,hitW,25)){if(hit(m,idx,amt/lines))f.hitSet.add(m)}softPuff(x,f.impactY-6,piece.mat,1,f.seed+idx);const im=packArt[piece.img],ih=im?.naturalWidth?drawW*im.naturalHeight/im.naturalWidth:44;spawnDebris(im,x,f.impactY,drawW,ih,piece.material,f.seed+idx)});}});
   f.times=rainTimes;
   const finImg='fx-fin-bed'+(f.realm+4),finDrawn=[210,238,268,302][f.realm];
   f.finale={x:p.x,drawW:finDrawn,img:finImg,at:finStart,dur:finDur};
   f.falls.push({x:p.x,w:210,drawW:finDrawn,img:finImg,mat:'grand',material:'grand',at:finStart,dur:finDur,final:true,startY:-470});
-  schedule(g.time+finImpact,()=>{f.beats.push({i:lines,time:g.time});for(const m of fallTargets(p.x,210,25)){if(hit(m,lines,amt*.5)){f.hitSet.add(m);sleepFall(m,2.4)}}g.heal(Math.ceil(g.maxHP*.24));if(typeof g.hitStop==='number')g.hitStop=Math.max(g.hitStop,.12);
-   softPuff(p.x,-8,'grand',1.4,f.seed+99);const im=packArt[finImg],ih=im?.naturalWidth?finDrawn*im.naturalHeight/im.naturalWidth:66;spawnDebris(im,p.x,0,finDrawn,ih,'grand',f.seed+99);
-   for(let d=0;d<22;d++){const side=d%2?1:-1;spawnPart(d%3?'dust':'feather',p.x+side*20,2,{vx:side*(180+R(d,f.seed+7)*340),vy:-(10+R(d,f.seed+8)*40),life:.7+R(d,f.seed+9)*.4,size:d%3?44:20,rot:R(d,f.seed+10)*TAU,vr:2,grav:d%3?60:26,drag:1.4,alpha:.85})}});
+  schedule(g.time+finImpact,()=>{f.beats.push({i:lines,time:g.time});for(const m of ultiFallTargets(f,p.x,210,25)){if(hit(m,lines,amt*.5)){f.hitSet.add(m);sleepFall(m,2.4)}}g.heal(Math.ceil(g.maxHP*.24));if(typeof g.hitStop==='number')g.hitStop=Math.max(g.hitStop,.12);
+   softPuff(p.x,f.impactY-8,'grand',1.4,f.seed+99);const im=packArt[finImg],ih=im?.naturalWidth?finDrawn*im.naturalHeight/im.naturalWidth:66;spawnDebris(im,p.x,f.impactY,finDrawn,ih,'grand',f.seed+99);
+   for(let d=0;d<22;d++){const side=d%2?1:-1;spawnPart(d%3?'dust':'feather',p.x+side*20,f.impactY+2,{vx:side*(180+R(d,f.seed+7)*340),vy:-(10+R(d,f.seed+8)*40),life:.7+R(d,f.seed+9)*.4,size:d%3?44:20,rot:R(d,f.seed+10)*TAU,vr:2,grav:d%3?60:26,drag:1.4,alpha:.85})}});
   return true;}
  for(let i=0;i<h.lines;i++){const last=i===h.lines-1;schedule(g.time+f.times[i],()=>{f.beats.push({i,time:g.time});let struck=false;for(const m of f.group){if(!hit(m,i,h.power*factor*h.weights[i]/h.weightSum))continue;if(last){if(slot===2||slot===5)sleep(m,h.move.stun);else lull(m,f);if(slot===0&&!m.boss&&m.hp>0)displaceMob(m,m.x+f.dir*(h.move.push||0));}struck=true;}if(last&&slot===1&&st===count(1)&&struck)g.heal(Math.ceil(g.maxHP*.05));if(last&&slot===5)g.heal(Math.ceil(g.maxHP*.24));})}return true;
  }
@@ -419,7 +433,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   else if(f.slot===5){
    if(f.epic){
     // Gathering darkening (D-6), capped at 0.26, lifts at impact.
-    if(age>=f.gatherAt&&age<f.finImpact)scope(c,()=>{c.globalAlpha=.26*U((age-f.gatherAt)/.5);c.fillStyle='#0a0820';c.fillRect(f.x-480,f.foot-620,960,620)});
+    if(age>=f.gatherAt&&age<f.finImpact)scope(c,()=>{c.globalAlpha=.26*U((age-f.gatherAt)/.5);c.fillStyle='#0a0820';c.fillRect(f.x-480,f.foot-.7*620,960,620)}); // ulti centring: gathering shade matches the realm plate — player line 70% from its top
     // Storm rift + moonbeam shaft (D-7/D-8) through the gathering and descent.
     if(age>=f.gatherAt&&age<f.finImpact){const rw=380+f.realm*110,ri=packArt['fx-fin-rift'],shaft=packArt['fx-fin-shaft'],rcy=f.foot-470+40;
      if(shaft?.naturalWidth)scope(c,()=>{c.globalAlpha=.5*U((age-f.gatherAt)/.4);try{c.globalCompositeOperation='lighter'}catch{}const sw=f.finale.drawW*1.25,sh2=f.foot-rcy;c.drawImage(shaft,f.x-sw/2,rcy,sw,sh2)});

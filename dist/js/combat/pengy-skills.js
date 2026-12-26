@@ -310,13 +310,16 @@ export function pengyController(g) {
     a.sort((a, b) => bossFirst && a.boss !== b.boss ? a.boss ? -1 : 1 : Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
     return cap ? a.slice(0, cap) : a;
   }
-  /* D only: the same box geometry extended BOTH directions (pack §14). */
+  /* D only: the same box geometry extended BOTH directions (pack §14).
+     Ulti centring (xxRome, 2026-12-26): the box keeps its total height
+     but the player line divides it Bottom 30% / Top 70% — it now spans
+     [p.y − .70·height, p.y + .30·height] instead of all above p.y. */
   function skillTargetsBoth(range, height, cap) {
     const p = S.player,
       x0 = p.x - range,
       x1 = p.x + range,
-      y0 = p.y - height,
-      y1 = p.y;
+      y0 = p.y - height * .7,
+      y1 = p.y + height * .3;
     let a = S.targets.filter(d => {
       const bx0 = d.x - d.w / 2,
         bx1 = d.x + d.w / 2,
@@ -334,8 +337,9 @@ export function pengyController(g) {
       p = S.player;
     let a = S.targets.filter(d => {
       const dx = d.x - p.x,
-        dy = Math.abs(d.y - p.y);
-      if (Math.hypot(dx, d.y - p.y) > range + d.w / 2) return false;
+        dy = Math.abs(d.y - p.y),
+        cenY = i === 6 ? p.y - range * .4 : p.y; /* ulti centring (xxRome, 2026-12-26): the ulti's radial test keeps radius R but centres at playerY − .4R, so the player line divides its 2R height Bottom 30% / Top 70% */
+      if (Math.hypot(dx, d.y - cenY) > range + d.w / 2) return false;
       if (i === 6) return true; /* ulti: both directions */
       return dx * p.face >= -g.hero.width/2 && dy < (i === 0 ? 115 : 195);
     });
@@ -686,7 +690,7 @@ export function pengyController(g) {
     ctx.splatScale = 1.5;
     ctx.dir = 0;
     ctx.noGround = true;
-    const cx = clamp(S.player.x + S.player.face * 260, 300, g.zone.length - 300),
+    const cx = S.player.x, /* ulti centring (xxRome, 2026-12-26): the palace centre IS the player's x — the old +face·260 forward offset and its centre-shifting zone clamp are gone */
       baseY = floor(cx, S.player.y);
     const fxD = {
       kind: 'd',
@@ -2102,8 +2106,8 @@ export function pengyController(g) {
       // centred on the viewport — the tower already stands on fx.cx.
       const bw = viewport.width * .94,
         bx = fx.cx - bw / 2,
-        by = GROUND - 388,
-        bh = 430;
+        bh = 430,
+        by = GROUND - bh * .7; /* ulti centring (xxRome, 2026-12-26): band keeps its 430 height, player/ground line at 70% from its top / 30% from its bottom (was GROUND − 388, ≈90/10) */
       ctx.save();
       ctx.globalAlpha = bandA * .95;
       ctx.beginPath();

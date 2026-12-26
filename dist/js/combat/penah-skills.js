@@ -753,7 +753,7 @@ export function penahController(g) {
     y1: 612,
     water: 552,
     pier: 365
-  }; /* x 5%-95% of 1280, y 15%-85% of 720 = 70% tall, more sky; pier above ship hulls/tops */
+  }; /* dimensions + internal offsets only (1152x504; water +444, pier +257 from band top): the band's position is cast-anchored, see drawFleetScenery (ulti centring, xxRome 2026-12-26) */
   const FLEET_PENPENS = [{
     name: 'Ah Pen',
     w: 92,
@@ -979,9 +979,8 @@ export function penahController(g) {
   function shipPos(sh, rt) {
     const f = S.fleet,
       u = rt - f.t0;
-    const inn = easeOutCubic(U(u / 1.5)),
-      drift = easeInOutSine(U((u - 1.5) / Math.max(0.1, f.dur - 1.5)));
-    const x = lerp(sh.cx0, sh.cx, inn) + sh.face * 70 * drift;
+    const inn = easeOutCubic(U(u / 1.5));
+    const x = lerp(sh.cx0, sh.cx, inn); /* no forward drift: ships settle exactly on their centred layout x (ulti centring) */
     return {
       x,
       y: sh.baseY + Math.sin(rt * 0.9 + sh.phase) * 2.5,
@@ -1638,6 +1637,15 @@ export function penahController(g) {
   function targetsInFront(range) {
     const p = S.player;
     return contacts().filter(d => (d.x - p.x) * p.face >= -g.hero.width/(2*scale)-1e-8 && Math.abs(d.x - p.x) < (range || 980)).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
+  }
+  /* Ulti centring (xxRome 2026-12-26): D's pack is a centred AoE — both
+     directions symmetric around Pen Ah, and vertically her centre line
+     divides the fleet band's total height (504) 30/70: a target counts
+     from 0.70x504 above her centre to 0.30x504 below it. */
+  function targetsAround(range) {
+    const p = S.player,
+      centreY = p.y - (g.hero.height || g.hero.width) / scale / 2;
+    return contacts().filter(d => Math.abs(d.x - p.x) < (range || 980) && (d.y - d.h / 2) - centreY >= -504 * .7 && (d.y - d.h / 2) - centreY <= 504 * .3).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
   }
   const firstTarget = range => targetsInFront(range)[0] || null;
   // Ground-relative trapezoids; dimensions are in preview coordinates.
@@ -3495,9 +3503,11 @@ export function penahController(g) {
       tier = skillTier(),
       idx = tier - 2,
       st = dStats(tier),
-      px0 = S.player.x;
-    /* barrage zone captured at cast: mobs in front pack */
-    const pack = targetsInFront(1150);
+      px0 = S.player.x,
+      py0 = S.player.y;
+    /* barrage zone captured at cast: centred AoE pack, both directions
+       symmetric around her (ulti centring, xxRome 2026-12-26) */
+    const pack = targetsAround(1150);
     S.lastTargetId = pack.length ? pack[0].id : null;
     const D_CD = spell(g.s, 5).cooldown;
     S.dCooldownUntil = S.time + D_CD;
@@ -3512,23 +3522,34 @@ export function penahController(g) {
       face
     });
     setMsg(skillDisplayName('D') + ' · ' + st.label + ' · CD ' + D_CD + 's');
-    /* fleet sails in the background layer (translucent = depth) */
+    /* fleet sails in the background layer (translucent = depth).
+       Ulti centring (xxRome 2026-12-26): the fleet band (1152x504, the
+       FLEET_BAND dimensions) is centred on her cast position — band
+       centre x = her screen x, and her line divides its height 30/70
+       (band top = py0 - 0.70x504). Ships keep their old offsets within
+       the band (shipY) but their layout is symmetric around her x:
+       single ships on her x, the top tier's destroyers at +/-440.
+       No clamp may shift a centre off her. */
+    const fleetBandY0 = py0 - 504 * .7,
+      shipY = y => fleetBandY0 + (y - FLEET_BAND.y0);
     const ship = (kind, cx, baseY, alpha, w) => ({
       kind,
       face,
-      cx: clamp((cx * scale - view.left) * W / view.width, 180, 1100),
-      cx0: clamp((cx * scale - view.left) * W / view.width, 180, 1100) - face * 560,
+      cx: (cx * scale - view.left) * W / view.width,
+      cx0: (cx * scale - view.left) * W / view.width - face * 560,
       baseY,
       alpha,
       w: w || SHIP_SPRITES[kind].w,
       phase: mulberry(S.seed += 23)() * 6.28
     });
-    const ships = idx === 0 ? [ship('frigate', px0 + face * 300, 574, 0.92)] : idx === 1 ? [ship('carrier', px0 + face * 210, 574, 0.90)] : [ship('carrier', px0 + face * 150, 574, 0.78), ship('destroyer', px0 - face * 360, 569, 0.92, 440), ship('destroyer', px0 + face * 520, 570, 0.95, 480)];
+    const ships = idx === 0 ? [ship('frigate', px0, shipY(574), 0.92)] : idx === 1 ? [ship('carrier', px0, shipY(574), 0.90)] : [ship('carrier', px0, shipY(574), 0.78), ship('destroyer', px0 - 440, shipY(569), 0.92, 440), ship('destroyer', px0 + 440, shipY(570), 0.95, 480)];
     S.fleet = {
       t0: S.time,
       dur: dBusy(tier) + 0.35,
       tier,
       face,
+      cx: (px0 * scale - view.left) * W / view.width, /* her cast x in backdrop space: the band/ships/sun centre */
+      cy: py0, /* her cast line in backdrop space: the band's 30/70 split line */
       ships
     };
     const anchor = (sh, fx, fy) => {
@@ -3545,8 +3566,9 @@ export function penahController(g) {
       x: pack[i % pack.length].x,
       y: pack[i % pack.length].y - 12
     } : {
-      x: px0 + face * (500 + i * 120),
-      y: GROUND - 12
+      /* no pack: barrage points spread symmetric around her cast x */
+      x: px0 + (i === 0 ? 0 : (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 150),
+      y: py0 - 12
     };
     /* naval gun salvo: ballistic shells, smoke trails, AoE on impact */
     const gunShips = ships.filter(sh => sh.kind !== 'carrier');
@@ -3591,7 +3613,7 @@ export function penahController(g) {
         x0: px0 - face * 620,
         offset: altitude(),
         y0: 104,
-        x1: px0 + face * 60,
+        x1: px0, /* hover point is her cast x, not +face*60 forward (ulti centring) */
         y1: 168
       };
       S.aircraft.push(heli);
@@ -3606,8 +3628,8 @@ export function penahController(g) {
           const primary = line.length ? line[i % line.length] : null;
           const penTargets = primary ? line.slice(line.indexOf(primary), line.indexOf(primary) + st.heliPen) : [];
           const ptp = primary ? dummyPoint(primary) : {
-            x: gx + face * 900,
-            y: GROUND - 46
+            x: px0,
+            y: py0 - 46
           };
           const dirx = ptp.x - gx,
             diry = ptp.y - gy,
@@ -3675,8 +3697,8 @@ export function penahController(g) {
           const w = wingPos(),
             tgt = pack.length ? pack[Math.min(2, pack.length - 1)] : null;
           const tp2 = tgt ? dummyPoint(tgt) : {
-            x: px0 + face * 760,
-            y: GROUND - 46
+            x: px0,
+            y: py0 - 46
           };
           fireRocket(w.x, w.y, tgt, {
             angle: Math.atan2(tp2.y - w.y, tp2.x - w.x),
@@ -3705,10 +3727,10 @@ export function penahController(g) {
         dur: 2.7,
         face,
         trail: [],
-        x0: px0 - face * (780 + j * 140),
+        x0: px0 - face * (1080 + j * 70), /* flyby span recentred on her cast x, same total span as the old -780..+1380 path */
         offset: altitude(),
         y0: 126 - j * 36,
-        x1: px0 + face * 1380,
+        x1: px0 + face * (1080 + j * 70),
         y1: 100 - j * 28
       };
       S.aircraft.push(jet);
@@ -3744,8 +3766,8 @@ export function penahController(g) {
         const lp = anchor(sh, sp.msx, sp.msy);
         const tgt = pack.length ? pack[i * 2 % pack.length] : null;
         const tp2 = tgt ? dummyPoint(tgt) : {
-          x: px0 + face * 820,
-          y: GROUND - 46
+          x: px0,
+          y: py0 - 46
         };
         smoke(lp.x, lp.y, 7, {
           size: 12,
@@ -5321,15 +5343,27 @@ export function penahController(g) {
   }
   let sea;
   function drawFleetScenery(rt) {
-    /* Horizon band (not full screen): sunset-sea strip covering ~70%
-       of screen height (y 15%-85%, more sky above the boats) with
-       horizontal edges cut off 5% each side (x 5%-95%), soft feathered
-       edges into the black arena, ships on the band waterline, sun
-       reflection on the water, and the other 8 PenPens (bigger) lined
-       up on an elevated pier above the ship hulls, watching. */
+    /* Horizon band (not full screen): sunset-sea strip with soft
+       feathered edges into the black arena, ships on the band
+       waterline, sun reflection on the water, and the other 8 PenPens
+       (bigger) lined up on an elevated pier above the ship hulls,
+       watching. Ulti centring (xxRome 2026-12-26): the band keeps the
+       FLEET_BAND dimensions (1152x504) and internal offsets, but is
+       centred on Pen Ah's cast position — centre x = fleet.cx, and her
+       line (fleet.cy) divides its height 30/70 (top = cy - 0.70x504,
+       bottom = cy + 0.30x504) instead of the old fixed screen rect. */
     const a = fleetAlpha(rt);
     if (a <= 0) return;
-    const B = FLEET_BAND,
+    const f0 = S.fleet;
+    if (!f0) return;
+    const B = {
+        x0: f0.cx - (FLEET_BAND.x1 - FLEET_BAND.x0) / 2,
+        x1: f0.cx + (FLEET_BAND.x1 - FLEET_BAND.x0) / 2,
+        y0: f0.cy - (FLEET_BAND.y1 - FLEET_BAND.y0) * .7,
+        y1: f0.cy + (FLEET_BAND.y1 - FLEET_BAND.y0) * .3,
+        water: f0.cy - (FLEET_BAND.y1 - FLEET_BAND.y0) * .7 + (FLEET_BAND.water - FLEET_BAND.y0),
+        pier: f0.cy - (FLEET_BAND.y1 - FLEET_BAND.y0) * .7 + (FLEET_BAND.pier - FLEET_BAND.y0)
+      },
       bh = B.y1 - B.y0,
       bw = B.x1 - B.x0;
     ctx.save();
@@ -5351,7 +5385,7 @@ export function penahController(g) {
     /* sunset tint + sun glow/reflection column on the water */
     ctx.fillStyle = 'rgba(255,130,90,.10)';
     ctx.fillRect(B.x0, B.y0, bw, bh);
-    const sunX = W * 0.68;
+    const sunX = B.x0 + bw / 2; /* sun/reflection column on the band centre = her cast x (was fixed W*0.68) */
     const sg = ctx.createRadialGradient(sunX, B.water - 26, 6, sunX, B.water - 26, 170);
     sg.addColorStop(0, 'rgba(255,236,190,.80)');
     sg.addColorStop(0.3, 'rgba(255,180,110,.38)');

@@ -44,9 +44,14 @@ test('§5 hover assembly completes before the first launch at 0.80 s', () => {
   step(g, .79 * f)
   assert.ok(ds.objs.every(o => o.phase !== 'fly'), 'nothing launches before assembly completes')
   const street = ds.objs.filter(o => !o.finale)
+  // Ulti centring (xxRome, 2026-12-26): the cascade is no longer behind
+  // her — hover slots are symmetric around the player x (mean = player x,
+  // each within the symmetric slot spread), still hovering high.
+  const meanX = street.reduce((a, pr) => a + pr.x, 0) / street.length
+  assert.ok(Math.abs(meanX - g.player.x) <= 1, `cascade centred on her (mean offset ${meanX - g.player.x})`)
   for (const pr of street) {
     assert.equal(pr.phase, 'hover')
-    assert.ok(pr.x < g.player.x, 'cascade sits behind her')
+    assert.ok(Math.abs(pr.x - g.player.x) <= (street.length - 1) / 2 * 124 + 1, 'cascade slot symmetric around her')
     assert.ok(pr.y < -180, 'cascade hovers high')
   }
   step(g, .1 * f)

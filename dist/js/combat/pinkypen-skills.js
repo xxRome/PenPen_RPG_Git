@@ -615,7 +615,7 @@ export function pinkypenController(g){
     if(tr<3)return false // sets begin at tier III (Lv60 unlock is tier III)
     g.showCast?.(5); s.mp-=h.mp; g.skillCD[5]=h.cooldown; g.started=true
     p.attack=Math.max(p.attack,h.recovery)
-    const dir=p.dir,cx=p.x+dir*330,set=D_SETS[tr]
+    const dir=p.dir,cx=p.x,set=D_SETS[tr] // ulti centring (xxRome, 2026-12-26): drop centre is the player x exactly — the old +dir*330 forward offset is gone; street tx and the finale are symmetric around cx
     const mk=(obj,i,finale=false)=>{
       const w=Math.min(obj==='hdb'?620:obj==='mrt'?520:obj==='tank'?460:420,BASE_W[obj]*TIER_SCALE[tr]*(finale?1.02:.80))
       const hh=w*imgAspect(obj),pad=BOT_PAD[obj]||0
@@ -625,7 +625,10 @@ export function pinkypenController(g){
       // level, yank in to the hover cascade slot (arena-clamped).
       const startX=p.x-dir*(560+i*110),startGround=groundAt(startX,p.y)
       const hov=D_HOVER[Math.min(i,D_HOVER.length-1)]
-      const hx=Math.max(w*.3,Math.min(g.zone.length-w*.3,p.x-dir*hov[0]))
+      // Hover staging is centred/symmetric around the player: street props
+      // take symmetric slots around cx (heights keep the D_HOVER ladder),
+      // the finale hovers dead centre. Only the arena clamp remains.
+      const hx=Math.max(w*.3,Math.min(g.zone.length-w*.3,finale?cx:cx+(i-(set.length-1)/2)*124))
       const hy=Math.max(p.y-720,Math.min(p.y-hh*.25,p.y-hov[1]))
       return {kind:'ulti',obj,w,h:hh,pad,finale,
         sx:startX,sy:startGround-bottomOff(w,hh,0,pad),x:startX,y:startGround-bottomOff(w,hh,0,pad),
@@ -638,7 +641,11 @@ export function pinkypenController(g){
     objs.push(mk('hdb',set.length,true))
     const f5=spdF(5),streetImp=objs.filter(o=>!o.finale).map((o,i)=>(D_LAUNCH0+i*D_LAUNCH_STEP+D_FLY[o.obj])*f5)
     recordFx({lines:3,life:(Math.max(...streetImp)+.30+.74)*f5+2.6,lock:h.recovery,events:[...streetImp,(Math.max(...streetImp)+.30+.74)*f5]})
-    dState={t:0,objs,origin:p.x,groundY:p.y,nearest:dir>0?objs[0]:objs[set.length-1],cx,dir,tr,f:spdF(5),finaleLaunched:false,lastImpact:-9,chunks:[],rubbleSettledAt:0,percent:h.percent,ctx:newCtx()}
+    // With the drop layout centred on the player, the impact-extension
+    // anchor is the street prop closest to her (was the forward-most prop
+    // of the old +330 layout).
+    const streetObjs=objs.filter(o=>!o.finale),nearestObj=streetObjs.reduce((a,b)=>Math.abs(b.tx-cx)<Math.abs(a.tx-cx)?b:a,streetObjs[0])
+    dState={t:0,objs,origin:p.x,groundY:p.y,nearest:nearestObj,cx,dir,tr,f:spdF(5),finaleLaunched:false,lastImpact:-9,chunks:[],rubbleSettledAt:0,percent:h.percent,ctx:newCtx()}
     return true
   }
   function ultiImpact(pr){
@@ -1012,12 +1019,14 @@ export function pinkypenController(g){
       // v38.11: anchored to the cast point (dState.cx, dState.groundY) —
       // the skyline and its grid used to be glued to the viewport.
       const bw=1600,bx=dState.cx-bw/2,gy=dState.groundY
-      if(img){const bh=bw*imgAspect('skyline')
-        c.globalAlpha=.85; c.drawImage(img,bx,gy-bh,bw,bh)}
+      // Ulti centring (xxRome, 2026-12-26): the cast ground line divides the
+      // backdrop 30/70 — 70% of its height above the line, 30% below.
+      const bh=bw*imgAspect('skyline'),off=bh*.3
+      if(img){c.globalAlpha=.85; c.drawImage(img,bx,gy-bh+off,bw,bh)}
       c.globalAlpha=.07; c.strokeStyle='rgba('+LAV+',1)'; c.lineWidth=1
       for(let i=0;i<9;i++){const gx=bx+i*bw/8
-        c.beginPath(); c.moveTo(gx,gy-560); c.lineTo(gx,gy-260); c.stroke()
-        const gy2=gy-560+i*300/8
+        c.beginPath(); c.moveTo(gx,gy-560+off); c.lineTo(gx,gy-260+off); c.stroke()
+        const gy2=gy-560+off+i*300/8
         c.beginPath(); c.moveTo(bx,gy2); c.lineTo(bx+bw,gy2); c.stroke()}
       c.restore()
     },

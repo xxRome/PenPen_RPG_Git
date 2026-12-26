@@ -1,3 +1,7 @@
+# PenPen RPG v49.05 — Ulti centring: every ultimate centred on the player
+
+All nine PenPen ultimates (D) — backgrounds, assets and hitbox — are now centred on the player at cast: exactly horizontally centred (player at 50% width, no forward or facing offsets) and vertically with the player sitting at 30% from the bottom, 70% above. Penman's falling objects now also hit mobs standing on the cast platform inside the hitbox, not just the ground row; Pinkypen's entry path is unchanged (props still start from behind her and crash down near the middle), only her cascade and finale are centred. Sizes, damage, cooldowns and timings are untouched. Suite 866 / 823 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.04 — International hit logic: the hitbox decides, not the lane
 
 On the fake-2.5D international maps, player attacks now damage any mob inside the skill's hitbox, exactly like a normal 2D map — a mob on a different depth lane, plane level or upper platform takes the hit instead of only flashing the hit effect with no damage. The `sameLane` gate is removed from `strike()` and from the three projectile filters (cone, blast splash, hit sweep). Movement, platform landing/drop, mob-to-player damage, boss telegraph lane-dodging and NPC/portal lane checks are unchanged. Suite 866 / 823 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.

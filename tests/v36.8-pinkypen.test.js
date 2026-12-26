@@ -172,8 +172,8 @@ test('A and S apply 30s buffs with timers, crit and speed hooks',()=>{
   assert.ok(g.s.boosts[0]>27&&g.s.boosts[0]<29,'timers tick down')
 })
 test('D stages the street set, impacts on the ground line, and the HDB shatters into settling chunks',()=>{
-  const g=at(1,60),m=loneTarget(g,330)
-  Object.assign(m,{x:g.player.x+330})
+  const g=at(1,60),m=loneTarget(g,0)
+  Object.assign(m,{x:g.player.x}) // ulti centring (xxRome, 2026-12-26): D drops on the player, not player + dir*330
   const hp0=m.hp
   assert.ok(g.kit.cast(5))
   assert.equal(Math.round(g.skillCD[5]),30)

@@ -848,7 +848,7 @@ export function ahpenController(g) {
       c.dur = 3.25;
       c.life = 6.2;
       lock = t + .5; // v37.37: xxRome's call (2026-12-21) — D uses the pack's 0.5s plant, not the repo clock's 1.45s floor; X/V/B stay blocked for the whole ulti via the cast() gate regardless
-      c.fieldX = clamp(c.origin.x + c.dir * 120, 280, W - 280);
+      c.fieldX = c.origin.x; // ulti centring (xxRome 2026-12-26): D's centre is Ah Pen's cast x exactly — no facing offset, no edge clamp shifting it off him
       c.targets = [];
       // The finale line carries the pack's 260 vs rain-156 ratio (x5/3).
       c.weights = c.weights.map((w, idx) => idx === c.lines - 1 ? w * (260 / 156) : w);
@@ -2879,6 +2879,11 @@ export function ahpenController(g) {
   ];
   const DITEMW = {avo: 27, pillow: 42, slipper: 36, mug: 27, clock: 31, duck: 31}; // draw widths; banana uses 42 + SCALES x 13
   const FINALE_DROP = 660; // v38.08: the finale meteor falls this far above the field's ground line
+  // Ulti centring (xxRome 2026-12-26): D's hitbox shares the bedroom
+  // backdrop's total height (720) and its 30/70 split — a mob counts
+  // only with its ground line 0.70x720 above to 0.30x720 below his.
+  const ULTI_BAND_UP = 720 * .7,
+    ULTI_BAND_DOWN = 720 * .3;
   const DFAM = {ahpen: 0, penah: 1, kuji: 2, scoop: 3};
   function dPickItem(T, rand) {
     const row = DPOOL[T - 3];
@@ -2908,7 +2913,8 @@ export function ahpenController(g) {
     const u = f.ulti,
       age = t - f.start,
       T = f.tier,
-      gy = u.groundY;
+      gy = u.groundY,
+      inBand = m => m.y - gy >= -ULTI_BAND_UP && m.y - gy <= ULTI_BAND_DOWN; // 30/70 vertical hitbox around the cast line
     for (const ac of f.actors) if (ac.toss > 0) ac.toss -= dt;
     if (age >= .45) u.hefted = true; // the heft beat (preview: player squash — the repo player pose has no squash channel; the throw itself carries the beat)
     if (age >= .60 && !u.thrown && !u.thrownGone) {
@@ -2958,7 +2964,7 @@ export function ahpenController(g) {
       if (age < 3.25) u.lobAcc += dt * 7;
       while (u.lobAcc >= 1) {
         u.lobAcc--;
-        const pool = mobs.filter(m => Math.abs(m.x - p.x) <= 1200);
+        const pool = mobs.filter(m => Math.abs(m.x - u.fieldX) <= 1200 && inBand(m)); // centred on the cast field (= his cast x), not his live position
         if (!pool.length) break;
         const tg = pool[Math.floor(u.rand() * pool.length)],
           ac = f.actors[Math.floor(u.rand() * f.actors.length)];
@@ -2991,7 +2997,7 @@ export function ahpenController(g) {
         u.landed = true;
         g.hitStop = Math.max(g.hitStop || 0, .15); // D finale stop: set directly, outside the hit-stop governor (as in the preview)
         const blast = [125, 150, 175, 200][T - 3];
-        for (const m of mobs) if (Math.abs(m.x - u.fieldX) <= blast) splitHit(f, m, f.lines - 1, 1, 5); // round 32: the finale blast lands as 5 stacked lines // lineDamage skips washer-hidden mobs via alive()
+        for (const m of mobs) if (Math.abs(m.x - u.fieldX) <= blast && inBand(m)) splitHit(f, m, f.lines - 1, 1, 5); // round 32: the finale blast lands as 5 stacked lines // lineDamage skips washer-hidden mobs via alive()
         if (scorches.length >= 24) scorches.shift();
         scorches.push({x: u.fieldX, y: gy, r: blast * .7, born: t, until: t + 6});
         impact(u.fieldX, gy - 10, f, 1.6);
@@ -4021,14 +4027,16 @@ export function ahpenController(g) {
       c.save();
       c.translate(v.left, v.top);
       // Pack §9: while D is active the bedroom photo is the backdrop —
-      // drawn 1:1 (1280x720) centred on fieldX with its bed line (y=452
-      // in backdrop space) on the ULTI's ground line (v38.11: anchored to
+      // drawn 1:1 (1280x720) centred on fieldX (v38.11: anchored to
       // where Ah Pen cast it — ult.groundY — not the world ground line,
-      // so from a platform the room sits at his level). It appears and
-      // leaves with the ulti; no fade.
+      // so from a platform the room sits at his level). Ulti centring
+      // (xxRome 2026-12-26): his ground line sits at 70% of the backdrop
+      // height (top = groundY - 504 = -0.70 x 720), leaving 30% below
+      // him — the old -452 split was 62.8/37.2. It appears and leaves
+      // with the ulti; no fade.
       let ult = fx.filter(f => f.i === 6).at(-1);
       if (ult && sprReady(SPR.bedroom)) {
-        ctx.drawImage(SPR.bedroom, ult.fieldX - 640 - v.left, ult.ulti.groundY - 452 - v.top, 1280, 720);
+        ctx.drawImage(SPR.bedroom, ult.fieldX - 640 - v.left, ult.ulti.groundY - 504 - v.top, 1280, 720);
       }
       c.restore();
     },

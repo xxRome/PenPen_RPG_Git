@@ -54,13 +54,19 @@ export function kujipenEventHorizon(g) {
   if (!g.twinFang.cancelRecovery()) return false;
   const dir = p.dir, sx = p.x, sy = p.y, x = sx, y = sy - PLAYER_H / 2;
   const range = t.range, height = t.height; // UL_AREA rows now hold the effective (x1.2) hitbox
-  const group = g.enemies.filter(m => m.hp > 0 && !m.reserved && Math.abs(center(m) - y) <= height + m.w * .25 && Math.abs(m.x - x) <= range + m.w / 2)
+  // Ulti centring (xxRome, 2026-12-26): height is the hitbox HALF-height, so
+  // the total height is 2*height and the player line (y) must divide it
+  // 30% below / 70% above — the box centre shifts up to y - .4*height and
+  // the test becomes centre(m) - y in [-1.4*height, +.6*height] (same total
+  // height, same form as before, around the shifted centre cy below).
+  const cy = y - .4 * height;
+  const group = g.enemies.filter(m => m.hp > 0 && !m.reserved && Math.abs(center(m) - cy) <= height + m.w * .25 && Math.abs(m.x - x) <= range + m.w / 2)
    .sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x)).slice(0, t.targets);
   const tl = ulTimeline(t.i), times = ulTimes(tl, t.lines), weights = ulWeights(t.lines);
   const fx = {slot: 5, id: 2, rank: skill.rank, tier: t.i + 2, ptier: t.i, dir, x, y, gy: sy, t, start: g.time,
    life: tl.total, group, lines: t.lines, beats: [], impacts: [], slams: [], scale: g.multiplier, stats: g.attackStats,
    range, height, coreR: CORE_R[t.i], timeline: tl.beats, drag: new Map(), skill,
-   cx: x, cy: y - 118, times, finalAt: times.at(-1), flashAt: times.at(-1), weights,
+   cx: x, cy, times, finalAt: times.at(-1), flashAt: times.at(-1), weights,
    weightSum: weights.reduce((a, b) => a + b, 0), castToken: g.beginDamageCast(), nextLine: 0, collapsedAt: 0};
   // INFLOW: mini asteroids + debris on fixed spiral schedules, absorbed at
   // the core before Collapse. Deterministic at cast; fx.inflowAt(age) is the
