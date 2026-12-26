@@ -389,7 +389,7 @@ function t3Interior(view,g){
   // Entrance-door fin (open sliding doors under an Entrance sign;
   // panes ~30% opacity, doors ~70% in the art), so the hall reads
   // through the panes.
-  if(props.partitions)for(const p of props.partitions)pic(a[p.art],p.x,z.bgGroundDrop||0,800)
+  if(props.partitions)for(const p of props.partitions)pic(a[p.art],p.x,(z.bgGroundDrop||0)+(p.dy||0),800)
   // Pack §3 sizes: signs ~165 tall, the Gate A1 facade ~250 tall,
   // Koo Jii's station ~280 wide (168 tall at its aspect).
   // v45.00: Type D airports declare airportProps — wayfinding signs

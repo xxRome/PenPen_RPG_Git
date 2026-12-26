@@ -75,7 +75,8 @@ const AIRPORTS=[
    // Gate A4 on its painted doorway (8840); the seam pillars measure
    // on the tile strips at 3200 / 6425, so the partitions stand.
    signs:[{x:650,art:'sign-pen-city'},{x:8400,art:'sign-pen-return'}],
-   partitions:[{x:3200,art:'divider-glassdoor'},{x:6425,art:'divider-glassdoor'}],
+   // v49.09: both doors nudged 30px right on xxRome's word.
+   partitions:[{x:3230,art:'divider-glassdoor'},{x:6455,art:'divider-glassdoor'}],
    shops:[
      {shop:'pen-nasikandar',x:3640,art:'pen-pen-nasikandar',name:'Nasi Kandar PenPen'},
      {shop:'dfs',x:4225,art:'pen-pen-dutyfree',name:'Duty Free PenPen'},

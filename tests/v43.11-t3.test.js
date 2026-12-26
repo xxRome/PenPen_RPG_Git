@@ -75,8 +75,8 @@ test('v43.11: facade portal lock — boss gate before Changi first-clear, open a
   assert.equal(g.portal?.name,'Changi Airport T3')
   assert.ok(g.interact())
   assert.equal(g.s.stage,102)
-  assert.equal(g.player.x,200) // v45.06: return exit spawnX pins the arrival at the painted entrance doors (was 450 in the v45.02 art)
-  at(g,200,0) // v45.06: return portal at the entrance doors
+  assert.equal(g.player.x,315) // v49.09: arrival centred on the depth-redo door bank (was 200 in the v45.06 art)
+  at(g,315,0) // v49.09: return portal centred on the door bank
   assert.equal(g.portal?.name,'Changi Airport EWL')
   assert.ok(g.interact())
   assert.equal(g.s.stage,78)

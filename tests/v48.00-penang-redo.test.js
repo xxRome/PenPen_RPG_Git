@@ -46,7 +46,7 @@ test('v48.00: PEN shops, gate and signs grid-measured from the new art',()=>{
 
 test('v48.00: PEN Divider Glassdoors on the seam pillars; HND/ICN have none',()=>{
   const z=stages[PEN_ID]
-  assert.deepEqual(z.airportProps.partitions,[{x:3200,art:'divider-glassdoor'},{x:6425,art:'divider-glassdoor'}])
+  assert.deepEqual(z.airportProps.partitions,[{x:3230,art:'divider-glassdoor'},{x:6455,art:'divider-glassdoor'}]) // v49.09: both +30px right
   assert.ok(z.artAssets.some(([k,p])=>k==='divider-glassdoor'&&p==='assets/airport/divider-glassdoor.webp'))
   // v49.08: HND/ICN gained partitions on their own seam pillars
   assert.deepEqual(stages[HND_ID].airportProps.partitions,[{x:3200,art:'divider-glassdoor'},{x:6400,art:'divider-glassdoor'}])
@@ -55,5 +55,6 @@ test('v48.00: PEN Divider Glassdoors on the seam pillars; HND/ICN have none',()=
 
 test('v48.00: T3 Divider Glassdoor final centres (held v46.04 + v46.05 nudges)',()=>{
   // v49.08: re-centred on the depth-redo seam pillars (3200 / 6400)
-  assert.deepEqual(stages[T3_ID].t3Props.partitions,[{x:3200,art:'divider-glassdoor'},{x:6400,art:'divider-glassdoor'}])
+  // v49.09: doors lowered — dy +20 (left) / +10 (right), x unchanged
+  assert.deepEqual(stages[T3_ID].t3Props.partitions,[{x:3200,art:'divider-glassdoor',dy:20},{x:6400,art:'divider-glassdoor',dy:10}])
 })

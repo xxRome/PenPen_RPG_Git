@@ -80,5 +80,5 @@ test('v45.05 C: flight gates stand on the tier on all four airport maps; non-gat
   }
   const t3=stages[T3_ID]
   assert.equal(t3.nodes.find(n=>n.name.includes('Gate A1')).y,-62) // v45.06 tier
-  assert.deepEqual(t3.exits.map(e=>[e.x,e.y]),[[200,0]]) // EWL entrance-doors portal stays at ground level (x 200 in the v45.06 art)
+  assert.deepEqual(t3.exits.map(e=>[e.x,e.y]),[[315,0]]) // EWL entrance-doors portal stays at ground level (v49.09: centred on the depth-redo door bank)
 })

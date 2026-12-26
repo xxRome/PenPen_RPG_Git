@@ -123,7 +123,9 @@ export function t3Zone(){
     // this reverse exit. v45.06: the regenerated panorama paints
     // the entrance doors at the far left (x ~10-320), so the portal
     // and the EWL arrival move to x 200, centred on the doors.
-    exits:[{x:200,y:0,step:-1,spawnX:200,name:'Changi Airport EWL'}],
+    // v49.09: the entrance portal centres on the depth-redo art's
+    // door bank (glass spans x155-475, centre 315; was x200).
+    exits:[{x:315,y:0,step:-1,spawnX:315,name:'Changi Airport EWL'}],
     // Prop art drawn by portals.js (keys resolved through art-cache
     // artAssets): hanging/standing signs on the ground, Koo Jii's
     // check-in station (single entity, badge art reads SARA — pack
@@ -157,7 +159,9 @@ export function t3Zone(){
       gate:{x:9110,art:'gate-a1'},
       // v49.08: depth-redo panorama — partitions re-centred on the
       // new seam pillars (3200 / 6400, measured on the pier faces).
-      partitions:[{x:3200,art:'divider-glassdoor'},{x:6400,art:'divider-glassdoor'}]
+      // v49.09: doors lowered on xxRome's word — left +20px, right
+      // +10px (dy = downward draw offset, x unchanged).
+      partitions:[{x:3200,art:'divider-glassdoor',dy:20},{x:6400,art:'divider-glassdoor',dy:10}]
     },
     artAssets:[
       ['sign-departures','assets/airport/sign-departures.webp'],

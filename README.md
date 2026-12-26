@@ -1,3 +1,7 @@
+# PenPen RPG v49.09 — Airport door and portal nudges
+
+Three alignment nudges on the new airport art: Penang's two Divider Glassdoors shift 30px right (3230/6455), Changi T3's Glassdoors drop lower (left +20px, right +10px via a new per-partition draw offset), and T3's entrance portal moves to x315 — dead centre of the depth-redo panorama's door bank (glass measured x155–475), arrivals landing there too. Suite 866 / 823 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.08 — Airport panorama depth redos
 
 All four airports (Changi T3, Penang, Haneda, Incheon) get their locked depth-redo panoramas in the real-airport depth style, all on the final T3 floor model. Haneda and Incheon adopt that floor model (tier 62, floorTop .845) and every shop, sign and gate is re-measured onto the new art — Haneda's Edo Ko-ji shops now sit compact (Sushi 3700 → Souvenir 5915, Gate 108 at 9050), Incheon's row re-centres (Duty Free 3645 → Souvenir 5955, Gate 12 at 8900), Penang's Nasi Kandar/Souvenir/Gate A4 shift to 3640/5980/8840, and T3's shops and Gate A1 re-centre (DFS 3735, Gate A1 9110). Divider Glassdoors stand centred on the seam pillars in all four: T3 back to 3200/6400, Penang verified at 3200/6425, Haneda and Incheon gain theirs at 3200/6400. Suite 866 / 823 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.

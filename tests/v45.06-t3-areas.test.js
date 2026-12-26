@@ -52,7 +52,7 @@ test('v45.06: nodes and props re-centred on the three-area art',()=>{
   assert.equal(z.t3Props.station.x,2150) // Koo Jii on the painted SIA check-in row
   assert.equal(z.t3Props.gate.x,9110) // v49.08: painted Gate A1 doorway centre, depth-redo art
   assert.deepEqual(z.t3Props.signs,[{x:1550,art:'sign-departures'},{x:7600,art:'sign-gates'},{x:8500,art:'sign-tickets'}])
-  assert.deepEqual(z.exits.map(e=>[e.x,e.y,e.spawnX]),[[200,0,200]]) // EWL portal on the painted entrance doors
+  assert.deepEqual(z.exits.map(e=>[e.x,e.y,e.spawnX]),[[315,0,315]]) // v49.09: centred on the depth-redo door bank (glass x155-475)
 })
 
 test('v45.06: glass partitions stand on the two area seams, asset registered',()=>{

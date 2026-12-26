@@ -18,5 +18,6 @@ test('v46.03: Glassdoor posts stand in the middle of the seam pillars',()=>{
   // v46.04), then seam 1 +10px more (held v46.05) — 3285 / 6465.
   // v49.08 supersedes again: the depth-redo panorama's seam pillars
   // measure on the seams themselves — centres back to 3200 / 6400.
-  assert.deepEqual(z.t3Props.partitions,[{x:3200,art:'divider-glassdoor'},{x:6400,art:'divider-glassdoor'}])
+  // v49.09: doors lowered (dy +20 left / +10 right), x unchanged.
+  assert.deepEqual(z.t3Props.partitions,[{x:3200,art:'divider-glassdoor',dy:20},{x:6400,art:'divider-glassdoor',dy:10}])
 })
