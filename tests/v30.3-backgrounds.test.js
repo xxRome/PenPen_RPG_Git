@@ -76,5 +76,5 @@ test('street renderer draws one fixed full-size campaign image without a viewpor
   const z=stages[circle[0]],height=z.backgroundHeight??CAMPAIGN_BACKGROUND_HEIGHT,img={width:z.length,height},calls=[]
   const c={fillRect(){},drawImage(...args){calls.push(args)}}
   streetPanorama({c,w:1100,h:758,x:400,y:-240,art:{[z.bg]:img}},{zone:z},880,5,2)
-  assert.deepEqual(calls,[[img,-395,882-height,z.length,height]])
+  assert.deepEqual(calls,[[img,-395,882+(z.bgGroundDrop||0)-height,z.length,height]]) // v50.14: circle[0] (Bras Basah) is now a bgGroundDrop zone (50, CCL Korea-grade regen) — streetPanorama hangs it below the street line like coast
 })

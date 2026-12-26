@@ -68,7 +68,7 @@ test('Sector 1 full-height panoramas remain anchored at street and upper-tier ca
   for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w])for(const y of [0,Math.min(...m.platforms.map(q=>q.y))-(unified.has(id)?361:600)]){
    const floor=h*.85-Math.min(0,y+Math.max(0,Math.min(h*.31,h*.45))),calls=[],c={fillRect(){},drawImage(...args){calls.push(args)}}
    streetPanorama({c,w,h,x,y,art:{[z.bg]:img}},{zone:z},floor,4,2)
-   assert.deepEqual(calls,[[img,-x+4,floor-img.height+2,z.length,img.height]])
+   assert.deepEqual(calls,[[img,-x+4,floor+(z.bgGroundDrop||0)-img.height+2,z.length,img.height]]) // v50.14: every id here is now a bgGroundDrop zone (50, CCL Korea-grade regen) — streetPanorama hangs them below the street line like coast
    assert.ok(floor-img.height<=(unified.has(id)?32:0))
   }
  }
@@ -100,7 +100,7 @@ test('v42.06 C1 unify wave 2: current-era saves land at street level once, wave-
  // value moves 9 -> 10 below.
  for(const id of [33,34,35,29]){const z=stages[id]
   assert.equal(z.preUnifyLength,4000);assert.equal(z.unifyWave,2)
-  assert.equal(z.backgroundHeight,id===33||id===35?1800:1500);assert.equal(z.platformLevels,id===33||id===35?4:3) // v42.19: Type B levels 6 -> 5; v42.36: all four are rollout Batch 2 maps (Type B 4 tiers / Type A 3)
+  assert.equal(z.backgroundHeight,id===33||id===35?1700:1400);assert.equal(z.platformLevels,id===33||id===35?4:3) // v42.19: Type B levels 6 -> 5; v42.36: all four are rollout Batch 2 maps (Type B 4 tiers / Type A 3) // v50.14: wave-2 maps take the SG regen heights (Type B 1700 / Type A 1400)
   const old=structuredClone(new Adventure(null).s);old.cclUnifyVersion=1 // v42.05-era save, batch markers already taken
   Object.assign(old,{stage:id,x:2000,y:-312,level:84})
   const s=new Adventure(old).s

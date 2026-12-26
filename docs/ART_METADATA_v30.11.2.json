@@ -3,85 +3,85 @@
     "key": "harbour-cc",
     "target": [
       4000,
-      1800
+      1700
     ],
-    "panoramaSHA256": "c29df5828e185d7d1b88f8641fcb1ab2a2b7817be24667970fa7763020812413",
-    "thumbnailSHA256": "752005cdb5c4cc4b82c717e310fa340d2af1ad8f4c1a9517cf20006063fda870",
-    "status": "v42.23 ground-band fix pack CCL-1 — band thinned under the ~160px cap, xxRome-approved edit",
-    "source": "map-generation/ground-fix-ccl1-pack/harbour-cc-panorama.webp",
-    "sourceSHA256": "c29df5828e185d7d1b88f8641fcb1ab2a2b7817be24667970fa7763020812413",
+    "panoramaSHA256": "2ec6e7ce5ae60bd66f088ef401ee303c99ea709eb41c39d4e7f89bdb0379b125",
+    "thumbnailSHA256": "3954d62619dad79a1cde7dba646e8c3433cf817e7e3ead1da0da206f5d16a94a",
+    "status": "v50.14 CCL full regen \u2014 Korea realistic grade, xxRome-approved generation (SG Map Regen chat)",
+    "source": "sg-regen/kr-ccl/harbour-cc-1700-kr.webp",
+    "sourceSHA256": "2ec6e7ce5ae60bd66f088ef401ee303c99ea709eb41c39d4e7f89bdb0379b125",
     "native": [
-      3200,
-      1440
+      4000,
+      1700
     ],
-    "format": "WebP Q88 method 6; thumbnail Q85"
+    "format": "WebP; thumbnail letterbox-fit 430x235 Q88"
   },
   {
     "key": "keppel",
     "target": [
       4000,
-      1500
+      1400
     ],
-    "panoramaSHA256": "42ab02b0f00bbb31300c2e0331524310557dc7b4b5b93aa00f014a41a1db1cf6",
-    "thumbnailSHA256": "9283cde17e5bd349a1dcce3bb67314d0856600c0e8b906a1881fa7dd758cfd4e",
-    "status": "v42.06 CCL revamp batch C1 — unified Type A, xxRome-approved generation",
-    "source": "map-generation/revamp-c1/keppel-final.webp",
-    "sourceSHA256": "830cc72a20ca435c6cb79e6f714b8c82dc7a23ffb7add413958301d3dbf82f71",
+    "panoramaSHA256": "de6435469bce63956e92c540d1f373526b9242c977d8b8aaf74a87b0812ffc4c",
+    "thumbnailSHA256": "5d3319ed9f818e408abb1c879bacb1a9db2843dcadc2ade432156af5bc14a0b3",
+    "status": "v50.14 CCL full regen \u2014 Korea realistic grade, xxRome-approved generation (SG Map Regen chat)",
+    "source": "sg-regen/kr-ccl/keppel-1400-kr.webp",
+    "sourceSHA256": "de6435469bce63956e92c540d1f373526b9242c977d8b8aaf74a87b0812ffc4c",
     "native": [
-      3200,
-      1200
+      4000,
+      1400
     ],
-    "format": "WebP Q88 method 6; thumbnail Q85"
+    "format": "WebP; thumbnail letterbox-fit 430x235 Q88"
   },
   {
     "key": "telok",
     "target": [
       4000,
-      1800
+      1700
     ],
-    "panoramaSHA256": "4a827c2ade9040475ce2be9febda10c7449ace75d62d25c62ade9cbe1460aa67",
-    "thumbnailSHA256": "b694fb64b1f01cf340621ad080764088611dd4f2eec96871a3660c557cb6d022",
-    "status": "v42.23 ground-band fix pack CCL-1 — band thinned under the ~160px cap, xxRome-approved edit",
-    "source": "map-generation/ground-fix-ccl1-pack/telok-panorama.webp",
-    "sourceSHA256": "4a827c2ade9040475ce2be9febda10c7449ace75d62d25c62ade9cbe1460aa67",
+    "panoramaSHA256": "9a9d2832ece92cf169a00019392ca1167f5ef94dfd924c4abe92b497d46b363c",
+    "thumbnailSHA256": "9876c277ce5f3ab529efb5313d9022146f9eb232235392c562a8c39ed1c24475",
+    "status": "v50.14 CCL full regen \u2014 Korea realistic grade, xxRome-approved generation (SG Map Regen chat)",
+    "source": "sg-regen/kr-ccl/telok-1700-kr.webp",
+    "sourceSHA256": "9a9d2832ece92cf169a00019392ca1167f5ef94dfd924c4abe92b497d46b363c",
     "native": [
-      3200,
-      1440
+      4000,
+      1700
     ],
-    "format": "WebP Q88 method 6; thumbnail Q85"
+    "format": "WebP; thumbnail letterbox-fit 430x235 Q88"
   },
   {
     "key": "labrador",
     "target": [
       4000,
-      1500
+      1400
     ],
-    "panoramaSHA256": "41ab0a480d27a4935bca8c00df153591356736f87869efee317914f65224baf7",
-    "thumbnailSHA256": "5731c6cf1dcf4a2602cae50649fa005a7007e5c9b27b7c558baa6fd9840a6736",
-    "status": "v42.21 ground-band fix pack CCL-2 — band thinned under the ~160px cap, xxRome-approved edit",
-    "source": "map-generation/ground-fix-ccl2-pack/labrador-panorama.webp",
-    "sourceSHA256": "41ab0a480d27a4935bca8c00df153591356736f87869efee317914f65224baf7",
+    "panoramaSHA256": "6334e0d25c4dc1db135d23884b417a57408c8b7445fd69beebb13899eea2dee3",
+    "thumbnailSHA256": "1b49dac38b5ab32e92034f568297559b87476bb0f10165025d5095678a8d461c",
+    "status": "v50.14 CCL full regen \u2014 Korea realistic grade, xxRome-approved generation (SG Map Regen chat)",
+    "source": "sg-regen/kr-ccl/labrador-1400-kr.webp",
+    "sourceSHA256": "6334e0d25c4dc1db135d23884b417a57408c8b7445fd69beebb13899eea2dee3",
     "native": [
-      3200,
-      1200
+      4000,
+      1400
     ],
-    "format": "WebP Q88 method 6; thumbnail Q85"
+    "format": "WebP; thumbnail letterbox-fit 430x235 Q88"
   },
   {
     "key": "pasir",
     "target": [
       4000,
-      1500
+      1400
     ],
-    "panoramaSHA256": "6af5774c3dcd8a594d66190ee218cdba82adee2855adc6a7cc542530ba75aab7",
-    "thumbnailSHA256": "fd7ca9406ae7cd0ac3a53afb24d6af798cf660adf3bf1ec7d08ed6e36f60a4e4",
-    "status": "v42.21 ground-band fix pack CCL-2 — band thinned under the ~160px cap, xxRome-approved edit",
-    "source": "map-generation/ground-fix-ccl2-pack/pasir-panorama.webp",
-    "sourceSHA256": "6af5774c3dcd8a594d66190ee218cdba82adee2855adc6a7cc542530ba75aab7",
+    "panoramaSHA256": "1d6459894b37a503dbfcc6f27f7a857bee2a0ee6133887789999cb929b4ad759",
+    "thumbnailSHA256": "a4663d9ad208fb447af0aff2799ccfe0fcd908540b2fb83e2f302c9306d24869",
+    "status": "v50.14 CCL full regen \u2014 Korea realistic grade, xxRome-approved generation (SG Map Regen chat)",
+    "source": "sg-regen/kr-ccl/pasir-1400-kr.webp",
+    "sourceSHA256": "1d6459894b37a503dbfcc6f27f7a857bee2a0ee6133887789999cb929b4ad759",
     "native": [
-      3200,
-      1200
+      4000,
+      1400
     ],
-    "format": "WebP Q88 method 6; thumbnail Q85"
+    "format": "WebP; thumbnail letterbox-fit 430x235 Q88"
   }
 ]

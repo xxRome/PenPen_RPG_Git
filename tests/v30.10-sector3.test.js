@@ -74,7 +74,7 @@ test('Sector 3 full-height panoramas remain anchored at street and upper-tier ca
   for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w])for(const y of [0,Math.min(...m.platforms.map(q=>q.y))-(unified.has(id)?361:600)]){
    const floor=h*.85-Math.min(0,y+Math.max(0,Math.min(h*.31,h*.45))),calls=[],c={fillRect(){},drawImage(...args){calls.push(args)}}
    streetPanorama({c,w,h,x,y,art:{[z.bg]:img}},{zone:z},floor,4,2)
-   assert.deepEqual(calls,[[img,-x+4,floor-img.height+2,z.length,img.height]])
+   assert.deepEqual(calls,[[img,-x+4,floor+(z.bgGroundDrop||0)-img.height+2,z.length,img.height]]) // v50.14: every id here is now a bgGroundDrop zone (50, CCL Korea-grade regen) — streetPanorama hangs them below the street line like coast
    assert.ok(floor-img.height<=(unified.has(id)?32:0))
   }
  }
@@ -104,7 +104,7 @@ test('v42.07 C4 unify wave 3: current-era saves rescale once from preUnifyLength
  for(const id of [37,38,39,20]){const z=stages[id]
   assert.equal(z.unifyWave,3);assert.equal(z.length,4000)
   assert.equal(z.preUnifyLength,id===37||id===20?3200:4000)
-  assert.equal(z.backgroundHeight,id===38||id===39?1800:1500);assert.equal(z.platformLevels,id===38||id===39?4:3) // v42.19: Type B levels 6 -> 5; v42.36: all four are rollout Batch 2 maps (Type B 4 tiers / Type A 3)
+  assert.equal(z.backgroundHeight,id===38||id===39?1700:1400);assert.equal(z.platformLevels,id===38||id===39?4:3) // v42.19: Type B levels 6 -> 5; v42.36: all four are rollout Batch 2 maps (Type B 4 tiers / Type A 3) // v50.14: wave-3 maps take the SG regen heights (Type B 1700 / Type A 1400)
  }
  // A v42.06-era save (marker 2, batch markers already taken) on Lorong
  // Chuan sits in legacy 3200 coordinates: it rescales once to the
@@ -156,7 +156,7 @@ test('v42.08 C5 unify wave 4: current-era saves rescale once from preUnifyLength
  for(const id of [19,40,17,41]){const z=stages[id]
   assert.equal(z.unifyWave,4);assert.equal(z.length,4000)
   assert.equal(z.preUnifyLength,id===40?3200:4000)
-  assert.equal(z.backgroundHeight,id===40?1500:1800);assert.equal(z.platformLevels,id===40?3:4) // v42.19: Type B levels 6 -> 5; v42.36: all four are rollout Batch 2 maps (Type A 3 tiers / Type B 4)
+  assert.equal(z.backgroundHeight,id===40?1400:1700);assert.equal(z.platformLevels,id===40?3:4) // v42.19: Type B levels 6 -> 5; v42.36: all four are rollout Batch 2 maps (Type A 3 tiers / Type B 4) // v50.14: wave-4 maps take the SG regen heights (Type A 1400 / Type B 1700)
  }
  // A v42.07-era save (marker 3) on Mountbatten sits in legacy 3200
  // coordinates: it rescales once to the unified 4000 and lands at

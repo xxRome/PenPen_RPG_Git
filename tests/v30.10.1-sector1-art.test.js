@@ -41,7 +41,7 @@ test('Sector 1 retains exact geometry and source metadata matches installed art'
  // rebuilt at the rollout spec (185 campaign spacing; Type B 4
  // tiers, top -740; Type A 3 tiers, top -555); heights/lengths and
  // the installed art are unchanged, only the top-platform pins move.
- const exact={33:[1800,-740],35:[1800,-740],34:[1500,-555],29:[1500,-555],36:[1500,-555]}
+ const exact={33:[1700,-740],35:[1700,-740],34:[1400,-555],29:[1400,-555],36:[1400,-555]} // v50.14: all five take the SG regen heights (Type B 1700 / Type A 1400, Korea realistic grade); top platforms unchanged; ART_METADATA targets + panorama/thumbnail hashes refreshed to the installed regen art
  for(const id of ids){const z=stages[id],m=layout(id),a=meta.find(q=>q.key===z.bg)
   assert.equal(z.length,4000); assert.equal(z.backgroundHeight,exact[id][0])
   assert.equal(Math.min(...m.platforms.map(q=>q.y)),exact[id][1])

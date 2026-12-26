@@ -240,6 +240,15 @@ function area(code,bg,length,theme,options={}){
   // superseded here to 1400.
   const nelRegen={coast:1700,punggol:1700,sengkang:1700,quay:1700,buangkok:1400,hougang:1400,central:1400,serangoon:1400,boonkeng:1400,little:1400,dhoby:1400,chinatown:1400,outram:1400,harbour:1400}
   if(nelRegen[bg]!=null)Object.assign(zone,{backgroundHeight:nelRegen[bg],bgGroundDrop:50,paintedGround:true})
+  // v50.14: CCL full regen, Korea realistic grade (xxRome, SG Map
+  // Regen chat) — the same recipe extends to all 26 CCL maps: each
+  // regenerated panorama paints its own ground (floor line at H-276,
+  // 226-deep band, 50px front strip), so every CCL zone takes the SG
+  // heights (Type A 1400 / Type B 1700) + bgGroundDrop 50 +
+  // paintedGround. Bayfront (the mob-free interchange hub) takes the
+  // same ground treatment; its portals/interchange are untouched.
+  const cclRegen={'dhoby-cc':1700,bras:1400,esplanade:1400,promenade:1700,nicoll:1700,stadium:1700,mountbatten:1400,paya:1700,macpherson:1400,taiseng:1700,'serangoon-cc':1700,lorong:1400,bishan:1400,botanic:1400,holland:1400,buona:1700,onenorth:1700,kent:1700,hawpar:1400,pasir:1400,labrador:1400,telok:1700,'harbour-cc':1700,keppel:1400,marina:1700,bayfront:1700}
+  if(cclRegen[bg]!=null)Object.assign(zone,{backgroundHeight:cclRegen[bg],bgGroundDrop:50,paintedGround:true})
   if(pilot?.revampBatch)Object.assign(zone,{revampBatch:pilot.revampBatch,eliteSlots:pilot.eliteSlots})
   if(pilot?.cclRevampBatch)Object.assign(zone,{cclRevampBatch:pilot.cclRevampBatch,eliteSlots:pilot.eliteSlots})
   if(bg==='outram'){zone.species=['Chao Keng MC King',"MC King's Wheelchair Throne"];zone.styles=[0,1]}
