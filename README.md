@@ -1,3 +1,7 @@
+# PenPen RPG v49.19 — Even hub platform layout
+
+The international hub platforms are now even, exactly as drawn: two platforms per tier, all the same width, stacked in two clean vertical columns on every hub — L3 over L2 over L1 over the ground. Heights, 10% transparency, climbing and drop-through behaviour are unchanged; dungeons and Singapore maps untouched. Suite 894 / 851 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.18 — Transparent platform tiers on international hubs
 
 Every international city hub now has the standard three elevated platform tiers above its ground plane, staggered per hub and jump-reachable tier to tier, rendered at just 10% opacity so the backgrounds stay the star of the show. Drop-through now lands you on the next tier down. Dungeon rooms keep their single-ledge layout and physics exactly as before. Suite 894 / 851 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.

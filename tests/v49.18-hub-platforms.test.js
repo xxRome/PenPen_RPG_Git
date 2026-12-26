@@ -21,14 +21,19 @@ function position(g,x,z=.5){Object.assign(g.player,{x,y:ground(z),z,grounded:tru
 function step(g,n,input={}){for(let i=0;i<n;i++)g.step(1/120,input)}
 function settle(g){for(let i=0;i<240&&!g.player.grounded;i++)g.step(1/120)}
 
-test('v49.18: every hub has exactly 3 tiers, in service corridors, BFS-reachable',()=>{
+test('v49.18/v49.19: every hub has 3 even tiers (2 aligned columns), in service corridors, BFS-reachable',()=>{
   assert.equal(hubs.length,11)
   for(const h of hubs){
     const z=stages[h.hub]
     assert.ok(z.safeHub)
     const plats=planeLayout(z).platforms
     const tiers=[-300,-485,-670].map(y=>plats.filter(a=>a.y===y))
-    assert.ok(tiers[0].length>=3&&tiers[1].length>=3&&tiers[2].length>=2,'hub '+h.hub+' tier counts')
+    // v49.19 (xxRome): exactly 2 per tier, equal width, same spans on
+    // all three tiers — two aligned vertical columns, 6 per hub.
+    assert.ok(tiers.every(t=>t.length===2),'hub '+h.hub+' exactly 2 per tier')
+    const spans=y=>tiers[y].map(a=>a.x+':'+a.w).sort().join('|')
+    assert.equal(spans(0),spans(1));assert.equal(spans(1),spans(2))
+    assert.equal(plats.length,6)
     assert.ok(plats.every(a=>[-300,-485,-670].includes(a.y)))
     // v47 clearance: no platform within ±95px of a node/exit column
     for(const n of [...z.nodes,...z.exits])assert.ok(plats.every(a=>n.x+95<a.x||n.x-95>a.x+a.w),'hub '+h.hub+' clearance at '+n.x)
