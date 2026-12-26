@@ -460,11 +460,15 @@ export function portals(view,g){
       c.restore()
     }
     g.zone.nodes.forEach((n,i)=>{
+      // v49.07: hub nodes are whole painted scenes (bot, houses, stalls) —
+      // drawn 340 wide with the base on the ground line, name plate above.
+      const img=a['intl-'+n.art]
       c.save();c.translate(n.x,n.y)
-      tile(c,-100,-12,200,24,'#133858a0',12,'#ffe6a0')
-      sprite(c,a['intl-'+n.art],0,-57,n.art==='rest'?156:110)
-      tile(c,-134,-184,268,46,'#112f4bf0',14,'#ffe3a3')
-      text(c,n.name,-154,21,'INK')
+      tile(c,-180,-12,360,24,'#133858a0',12,'#ffe6a0')
+      let top=-110
+      if(img&&img.width){const W=340,H=Math.round(W*img.height/img.width);sprite(c,img,0,-H/2,W);top=-H}
+      tile(c,-134,top-52,268,46,'#112f4bf0',14,'#ffe3a3')
+      text(c,n.name,top-22,21,'INK')
       c.restore()
     })
     return

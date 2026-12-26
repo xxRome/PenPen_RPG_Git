@@ -26,17 +26,18 @@ export function internationalZones(stages){
   const zones=[]
   for(const {hub:id,country,city,level,dialogue} of hubs){
     const name=id===1001?'George Town · Penang':id===1002?'Sungai Petani · Kedah':city
-    const {shop,guide,clerk}=countries.find(c=>c.id===country)
+    const {shop}=countries.find(c=>c.id===country)
+    const cc={1000:'my',3000:'kr',2000:'jp'}[country]
     const nodes=[
-      {x:680,service:'dungeons',name:'Dungeon PenPen',art:guide},
-      {x:1340,service:'rest',name:'Rest point',art:'rest'},
-      {x:id===1002?2800:2040,shop,name:'Local kitchen',art:shop},
-      {x:id===1002?2040:2800,service:'travel',name:'Traveller PenPen',art:'travel'},
-      {x:3550,service:'passport',name:'Passport office',art:clerk}
+      {x:680,service:'dungeons',name:'Dungeon Bot',art:'dungeon',asset:'assets/international/dungeon-entry-npc.webp'},
+      {x:1340,service:'rest',name:'Rest point',art:'rest-'+cc,asset:'assets/international/rest-'+cc+'.webp'},
+      {x:id===1002?2800:2040,shop,name:'Local kitchen',art:'kitchen-'+cc,asset:'assets/international/kitchen-'+cc+'.webp'},
+      {x:id===1002?2040:2800,service:'travel',name:'Traveller PenPen',art:'traveller',asset:'assets/international/traveller-penpen.webp'},
+      {x:3550,service:'passport',name:'Passport office',art:'passport',asset:'assets/international/passport-office.webp'}
     ].map(n=>({...n,y:mid}))
     zones.push({...common(id,name,level,'plaza'),hub:id,country,safeHub:true,dialogue,restName:name,
       exits:[{x:175,y:mid,step:2,dest:country,name:stages[country].name}],nodes,
-      artAssets:nodes.map(({art})=>['intl-'+art,art==='rest'?'assets/scenery/bench.webp':'assets/airport/pen-'+art+'.webp'])})
+      artAssets:nodes.map(n=>['intl-'+n.art,n.asset])})
   }
   for(const d of dungeons){
     const skins=d.species.map((_,i)=>'int-'+d.id+'-'+i)

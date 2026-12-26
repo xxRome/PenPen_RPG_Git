@@ -1,3 +1,7 @@
+# PenPen RPG v49.07 — International NPC redo: painted PenPens and hub scenes
+
+All 28 international NPCs are redone in the game's painted NPC material. The 19 airport shop PenPens (T3, Penang, Haneda, Incheon) are replaced in place with role-matched versions — pale Ah Pen blue, yellow feet, thin smiley eyes. The 11 hubs get whole-scene assets: the Dungeon Bot with his shuttle and Dungeon Entry hologram (the dungeon node is renamed from Dungeon PenPen), Traveller PenPen with his RV van, per-country Local Kitchen stalls, the Passport office counter, and per-country rest-point family houses replacing the bench. Node interaction and logic are unchanged; hub scenes draw 340 wide on the ground line with the name plate above. Suite 866 / 823 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.06 — Portal redesign: shared vortex and standard signboards
 
 Every portal in the game now draws the same vortex asset for its circle (the old ring/halo recipe and its three drifted copies are removed), with one standard down-arrow on every open portal and the padlock unchanged. All destination signboards are standardised to a single 420×114 liquid-glass board: "Lv. XX · Area type" on top, and code chip(s) + name — or "Country, Map name" for international portals — below. Station models and entrances are unchanged, including the real-T3 facade from v49.01. Suite 866 / 823 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.

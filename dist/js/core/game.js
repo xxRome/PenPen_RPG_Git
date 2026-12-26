@@ -135,7 +135,7 @@ export class Adventure {
   }
   get objective(){
     if(this.run)return this.s.bossCleared?'Exit right · middle lane':this.runDifficulty+' · '+this.zone.room+'/4 · '+this.enemies.filter(m=>m.hp>0).length+' left · '+Math.floor(this.run.time)+'s'
-    if(this.zone.plane25d)return '↑ ↓ move in depth · meet Dungeon PenPen'
+    if(this.zone.plane25d)return '↑ ↓ move in depth · meet the Dungeon Bot'
     const n=this.node
     if(n?.shop&&this.services)return n.name
     return nextObjective(this)
