@@ -45,6 +45,31 @@ function tile(c,x,y,w,h,fill,r=4,stroke){
   if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}
 }
 
+// v49.27 (xxRome, HUD/GUI chat): NPC signboards take the bundle's
+// liquid glass — dimmed smoked body (white text stays readable),
+// light-frame rim with a faint gold tint (NPC identity, distinct
+// from the W prompts), specular top edge + soft drop shadow. Same
+// geometry as the old solid navy pills; text keeps the INK outline.
+function glassSign(c,x,y,w,h,r=12){
+  c.save()
+  c.shadowColor='rgba(8,26,44,0.38)';c.shadowBlur=14;c.shadowOffsetY=5
+  const gr=c.createLinearGradient(0,y,0,y+h)
+  gr.addColorStop(0,'rgba(120,140,165,0.55)');gr.addColorStop(.45,'rgba(52,72,102,0.68)');gr.addColorStop(1,'rgba(22,36,58,0.80)')
+  c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=gr;c.fill()
+  c.shadowBlur=0;c.shadowOffsetY=0
+  c.beginPath();c.roundRect(x,y,w,h,r);c.clip()
+  const bl=c.createRadialGradient(x+w*0.22,y+h*0.05,4,x+w*0.22,y+h*0.05,w*0.5)
+  bl.addColorStop(0,'rgba(255,255,255,0.30)');bl.addColorStop(1,'rgba(255,255,255,0)')
+  c.fillStyle=bl;c.fillRect(x,y,w,h)
+  c.fillStyle='rgba(255,255,255,0.14)';c.fillRect(x,y+h*0.86,w,h*0.14)
+  c.restore()
+  c.save()
+  c.beginPath();c.roundRect(x,y,w,h,r)
+  const rim=c.createLinearGradient(0,y,0,y+h)
+  rim.addColorStop(0,'rgba(255,255,255,0.98)');rim.addColorStop(.55,'rgba(255,227,163,0.55)');rim.addColorStop(1,'rgba(210,235,250,0.55)')
+  c.strokeStyle=rim;c.lineWidth=1.5;c.stroke()
+  c.restore()
+}
 function text(c,label,y,size,fill='#fff',x=0,w=286){
   if(fill==='INK'){
     c.font='900 '+size+'px Nunito, sans-serif';c.textAlign='center'
@@ -408,8 +433,8 @@ function t3Interior(view,g){
     c.save();c.translate(node.x,node.y)
     c.font='900 15px Nunito, sans-serif'
     const tw=c.measureText(node.label).width+22
-    tile(c,-tw/2,-h-30,tw,24,'#10222bd9',12,'#ffffff2e')
-    text(c,node.label,-h-13,15,'#eaf6ff')
+    glassSign(c,-tw/2,-h-30,tw,24,12)
+    text(c,node.label,-h-13,15,'INK')
     c.restore()
   }
 }
@@ -467,7 +492,7 @@ export function portals(view,g){
       tile(c,-180,-12,360,24,'#133858a0',12,'#ffe6a0')
       let top=-110
       if(img&&img.width){const W=340,H=Math.round(W*img.height/img.width);sprite(c,img,0,-H/2,W);top=-H}
-      tile(c,-134,top-52,268,46,'#112f4bf0',14,'#ffe3a3')
+      glassSign(c,-134,top-52,268,46,14)
       text(c,n.name,top-22,21,'INK')
       c.restore()
     })
