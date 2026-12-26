@@ -4,6 +4,7 @@ import {acousticArt} from '../combat/scoopen-adapter.js'
 import {DAMAGE_RISE_SPEED,damageOpacity} from '../combat/damage-text.js'
 import {drawSkills,drawFlights,drawTrail,drawFlashes,castPose,hitPose} from './skill-art.js'
 import {portals,eating} from './portals.js'
+import {drawDevOverlay} from '../core/devmode.js'
 import {clamp,dice} from '../core/data.js'
 import {paintStreet,streetPanorama} from './streets.js'
 import {statusArt,zzz,sprite} from './battle-art.js'
@@ -254,6 +255,7 @@ export class Renderer{
       }else shine(c,x,y,2+s*4,'#fffde0')
     }
     c.globalAlpha=1
+    drawDevOverlay(this,g,floor) // v49.10: dev-mode measuring overlay (off unless toggled)
   }
   // Keep the scene, actors, numbers and UI sharp. Only the translucent
   // effects layer uses a smaller working surface during dense volleys.

@@ -1,3 +1,7 @@
+# PenPen RPG v49.10 — Dev Mode measuring overlay
+
+A playtest measuring overlay (backslash key or the pause menu's new Dev Mode button): world-pixel mouse readout with map name/id, a click-drag ruler showing X–X, Y–Y and diagonal distances, toggleable 100px grid verticals plus each map's floor/ceiling reference lines (rows 676/214 at the airports, 1274/1450 in the 2.5D dungeons), per-map persistent guide lines you can add by click or exact value, and a click inspector that names any NPC, portal, sign or glassdoor partition with its x/y — with a Copy button for the readout. Pure overlay: no gameplay changes, and it's off on every page load (only your guides persist). Suite 872 / 829 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.09 — Airport door and portal nudges
 
 Three alignment nudges on the new airport art: Penang's two Divider Glassdoors shift 30px right (3230/6455), Changi T3's Glassdoors drop lower (left +20px, right +10px via a new per-partition draw offset), and T3's entrance portal moves to x315 — dead centre of the depth-redo panorama's door bank (glass measured x155–475), arrivals landing there too. Suite 866 / 823 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.

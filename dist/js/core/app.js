@@ -29,11 +29,12 @@ import {ap,sp,profile,allocatedAP,saveVersion,spell,unlock} from '../progression
 import {heroes,stages} from './data.js'
 import {items,recoveryLabel} from '../progression/supplies.js'
 import {Adventure} from './game.js'
+import {devMode,toggleDevMode,attachDevMode} from './devmode.js'
 import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v49.09' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v49.10' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -543,7 +544,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
       '<div class="menu pauseResume">'+action('resume','Resume game',true)+'</div><h3 class="pauseHeading">Adventure</h3><div class="pauseGrid">'+
       nav('classes','Family','people','Switch PenPen')+nav('skills','Skills','bolt','Spend Skill Points (SP)')+nav('stats','Ability Points','chart','Allocate AP')+nav('bag','Inventory','bag','Items & supplies')+nav('gear','Equipment','jacket','Equip & enhance')+nav('map','Route map','map','Explore & travel')+
       (g.zone.home?nav('home','Home services','heart','Rest & train'):'')+'</div>'+ 
-      '<h3 class="pauseHeading">Settings &amp; progress</h3><div class="menu pauseSecondary">'+action('guide','Controls')+action('sound','Sound: '+(sound?'On':'Off'))+'</div>'+
+      '<h3 class="pauseHeading">Settings &amp; progress</h3><div class="menu pauseSecondary">'+action('guide','Controls')+action('sound','Sound: '+(sound?'On':'Off'))+action('devmode','Dev Mode: '+((globalThis.__devMode?.on)?'On':'Off'))+'</div>'+
       '<div class="menu pauseSave">'+action('saveGame','Save Game')+action('saveQuit','Save &amp; Quit')+'</div><div class="menu pausePortable">'+action('exportSave','Export JSON')+action('importSave','Import JSON')+'<input id="saveFileInput" type="file" accept=".json,application/json" hidden></div>'+
       (notice?'<p role="status" class="fine">'+notice+'</p>':'')+
       '<p class="fine">'+(diskSave?(canSave?'Auto-save: savefile/penpen-save.json':'Disk save unavailable. Check the local server.'):canSave?(protectedStorage?'Auto-save · Persistent storage granted':'Auto-save · Browser-managed storage'):'Browser storage unavailable.')+'. Clearing site data or ending a private session can erase saves. Export JSON for a separate backup.</p>'+
@@ -781,7 +782,7 @@ sheet.onclick=e=>{
     if(sound){audioOn();play('ui')}
     if(!diskSave){try{localStorage.setItem(storageKey+'.sound',sound?'on':'off')}catch{}}
     openMenu('pause')
-  }else if(act.startsWith('choose')){chosen=Number(act.slice(6));openMenu('classes')}
+  }else if(act==='devmode'){toggleDevMode();openMenu('pause')}else if(act.startsWith('choose')){chosen=Number(act.slice(6));openMenu('classes')}
   else if(act==='equip'){g.select(chosen);closeMenu()}
   else if(act.startsWith('bind-')){waiting=act.slice(5);openMenu('guide')}
   else if(act==='defaults'){map={...defaults};quick=readQuick(null,heroes);saveKeys()}
@@ -857,6 +858,8 @@ function saveKeys(){
 }
 function onKey(e){
   if(saveActions.blocked)return
+  // v49.10: backslash toggles dev mode (not while typing in a field)
+  if(e.key==='\\'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.matches?.('input,textarea,select')){toggleDevMode();e.preventDefault();return}
   if(mapLoading){
     if(e.target===$('retryMap')&&['Enter','Space'].includes(e.code))return
     if(e.code!=='Tab'&&!e.metaKey&&!e.ctrlKey&&!e.altKey)e.preventDefault()
@@ -1042,6 +1045,7 @@ async function boot(){
   set('loading','Loading '+displayName(g.zone)+'…')
   ;[artCache]=await Promise.all([loadArt(g.s.stage),document.fonts.load('700 16px Nunito')])
   bind()
+  attachDevMode($('world')) // v49.10: dev-mode mouse handling (inert while off)
   $('hud').hidden=false;$('splash').hidden=true
   ui()
   view=new Renderer($('world'),artCache.art,$('dock'))
