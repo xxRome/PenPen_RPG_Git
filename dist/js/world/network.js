@@ -224,6 +224,13 @@ function area(code,bg,length,theme,options={}){
   if(pilot)Object.assign(zone,{mapSize:pilot.size,backgroundHeight:size.height,platformLevels:pilot.levels??size.levels,
     previousLength,coinCount:pilot.coins,landmarks:pilot.landmarks??zone.landmarks,
     ...(pilot.unified?{preUnifyLength:pilot.preUnifyLength,...(pilot.unifyWave?{unifyWave:pilot.unifyWave}:{})}:{})})
+  // v50.02: Punggol Coast SG-regen pilot (xxRome, SG Map Regen chat) —
+  // coast ONLY: the regenerated 4000x1700 panorama paints its own
+  // ground (floor line row 1474, band 1474-1650, front strip 1650-1700);
+  // backgroundHeight 1700 + bgGroundDrop 50 lands the front edge (row
+  // 1650) exactly on ground level y=0, and paintedGround makes
+  // paintStreet skip the code-drawn pavement tile (render-only).
+  if(bg==='coast')Object.assign(zone,{backgroundHeight:1700,bgGroundDrop:50,paintedGround:true})
   if(pilot?.revampBatch)Object.assign(zone,{revampBatch:pilot.revampBatch,eliteSlots:pilot.eliteSlots})
   if(pilot?.cclRevampBatch)Object.assign(zone,{cclRevampBatch:pilot.cclRevampBatch,eliteSlots:pilot.eliteSlots})
   if(bg==='outram'){zone.species=['Chao Keng MC King',"MC King's Wheelchair Throne"];zone.styles=[0,1]}

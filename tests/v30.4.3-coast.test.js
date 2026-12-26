@@ -13,7 +13,7 @@ test.skip('v30.4.3 only changes Coast runtime art and preserves approved source'
   const changed=manifest.files.filter(f=>f.path.startsWith('dist/')||f.path==='local_server.py'||f.path==='Play PenPen RPG.bat').filter(f=>!later.has(f.path)).filter(f=>!['dist/campaign-map-ids.json','dist/field-guide.html','dist/js/world/circle.js'].includes(f.path)).filter(f=>!["dist/css/style.css", "dist/js/core/app.js", "dist/js/core/game.js", "dist/js/progression/balance.js", "dist/js/ui/guide.js", "dist/js/world/districts.js"].includes(f.path)).filter(f=>!["dist/js/render/renderer.js","dist/js/render/streets.js"].includes(f.path)).filter(f=>!['dist/js/progression/gear.js', 'dist/js/progression/loot.js', 'dist/js/ui/gear-panel.js'].includes(f.path)).filter(f=>sha(readFileSync(new URL(f.path,root)))!==f.sha256).map(f=>f.path).sort()
   assert.deepEqual(changed,['dist/assets/maps/panoramas/coast-panorama.webp','dist/assets/maps/thumbnails/coast.webp'])
   assert.equal(stages[9].length,3200)
-  assert.equal(stages[9].backgroundHeight,1800)
+  assert.equal(stages[9].backgroundHeight,1700) // v50.02: SG-regen pilot override (1700 panorama, painted ground)
   assert.deepEqual([...new Set(layout(9).platforms.map(p=>p.y))],[-156,-312,-468])
   assert.equal(sha(readFileSync(new URL('docs/art-reference/punggol-coast-approved.png',root))),
     '667caaa4a24e0ad7a297edff7bf642f1b40e19fc4af6bc94d91852abcf0ba608')

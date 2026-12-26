@@ -201,7 +201,10 @@ export function paintStreet(g,c,art,left,right,height){
       blade(c,241,displayName(g.zone),z)
       prop(art.tropics,181,2,96)
     }
-    pavement(c,left,right,z,height,theme)
+    // v50.02: paintedGround zones (Punggol Coast pilot) paint their own
+    // ground in the panorama — the code-drawn tile is purely invisible
+    // there. Render-only: physics, spawns and platform slabs untouched.
+    if(!g.zone.paintedGround)pavement(c,left,right,z,height,theme)
   }
   for(const {x,y,w} of g.map.platforms){
     if(x>right+40||x+w<left-40)continue

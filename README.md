@@ -1,3 +1,7 @@
+# PenPen RPG v50.02 — Punggol Coast SG-Regen Pilot
+
+First map of the Singapore background regeneration: Punggol Coast gets the regenerated 4000×1700 golden-hour panorama that paints its own ground — the code-drawn ground tile is switched off for this map only (paintedGround), with the painted front edge landing exactly on ground level. Suite 903 / 860 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions, combo audit clean, live-verified in game.
+
 # PenPen RPG v50.01 — Readability Pass
 
 Menus get a reading recipe (HUD/GUI chat's approved sample): a dimming scrim under every sheet, milkier menu glass (blur 26px), near-opaque frosted inner rows, and the outline-pop reversed for small text — micro-labels like the AP counts and route-row meta are now full-opacity dark ink. In-game HUD glass unchanged. Suite 903 / 860 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions, combo audit clean, live-verified over George Town.

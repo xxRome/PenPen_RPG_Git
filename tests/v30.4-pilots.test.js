@@ -66,10 +66,10 @@ test('pilot dimensions, landmark counts, population, elite, loot and supporting 
     // resolves through the unified dtlMapSizes (Type A 4000x1500, 4
     // levels), not the legacy mapSizes entry, like the game does.
     const z=stages[id],m=layout(+id),size=(z.preUnifyLength!=null?dtlMapSizes:mapSizes)[key],prior=baseline[id]
-    assert.equal(z.length,size.length);assert.equal(z.backgroundHeight,size.height)
+    assert.equal(z.length,size.length);assert.equal(z.backgroundHeight,+id===9?1700:size.height) // v50.02: Punggol Coast pilot height is 1700 (painted-ground regen), not the Type B 1800
     assert.equal(z.mapSize,key);assert.equal(z.landmarks.length,key==='D'?2:3)
     assert.equal(new Set(m.platforms.map(p=>p.y)).size,rollout.has(+id)?z.platformLevels:size.levels)
-    assert.deepEqual(dimensions(readFileSync(new URL('dist/'+artPath.panorama(z.bg),root))),[size.length,size.height])
+    assert.deepEqual(dimensions(readFileSync(new URL('dist/'+artPath.panorama(z.bg),root))),[size.length,+id===9?1700:size.height])
     // Mob-spawns pass (xxRome, 2026-12-23): counts are pinned to MAP_MOB_MAX in dist/js/world/mob-spawns.js, the single source of truth (the old per-map population values, incl. the coast x0.5 thinning, are gone).
     assert.equal(m.spawns.length,MAP_MOB_MAX[+id]);assert.equal(m.spawns.filter(p=>p.elite).length,prior.elite)
     assert.equal(m.coins.length,rollout.has(+id)?0:prior.coins);assert.equal(m.chests.length,prior.chests);assert.equal(m.stamps,undefined)
@@ -107,7 +107,7 @@ test('pilot world-anchored render covers standard landscape camera and jump head
       assert.ok(f.dy<=(+id===5?32:0),z.name);assert.equal(f.dx+x,0);assert.ok(Math.abs(f.dy+f.height-floor)<1e-8)
       const calls=[],c={fillRect(){},drawImage(...a){calls.push(a)}}
       streetPanorama({c,w,h,x,y:up,art:{[z.bg]:img}},{zone:z},floor,4,2)
-      assert.deepEqual(calls,[[img,-x+4,floor-z.backgroundHeight+2,z.length,z.backgroundHeight]])
+      assert.deepEqual(calls,[[img,-x+4,floor+(z.bgGroundDrop||0)-z.backgroundHeight+2,z.length,z.backgroundHeight]]) // v50.02: streetPanorama hangs bgGroundDrop zones (coast 50) below the street line
     }
   }
 })

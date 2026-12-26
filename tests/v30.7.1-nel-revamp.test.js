@@ -152,7 +152,7 @@ test('v42.12 N2 unify wave 8: Hougang Central, Serangoon NE, Little India NE and
    assert.ok(f.dy<=(z.town?32:0),z.name);assert.equal(f.dx+x,0);assert.ok(Math.abs(f.dy+f.height-floor)<1e-8)
    const calls=[],c={fillRect(){},drawImage(...a){calls.push(a)}}
    streetPanorama({c,w,h,x,y:up,art:{[z.bg]:img}},{zone:z},floor,4,2)
-   assert.deepEqual(calls,[[img,-x+4,floor-z.backgroundHeight+2,z.length,z.backgroundHeight]])
+   assert.deepEqual(calls,[[img,-x+4,floor+(z.bgGroundDrop||0)-z.backgroundHeight+2,z.length,z.backgroundHeight]]) // v50.02: streetPanorama hangs bgGroundDrop zones (coast 50) below the street line
   }
  }
  // Little India NE gains its locked third landmark (Mustafa Centre);
@@ -230,7 +230,7 @@ test('v42.13 N1 unify wave 9: Sengkang, Punggol, Buangkok and Punggol Coast resc
  const rows={2:[[4,22,34,94],[38,94],[48,94],[80,98]],3:[[4,22,34,94],[38,94],[48,94],[80,98]],8:[[6,21,26,44],[4,30],[4,26]],9:[[4,22,34,94],[38,94],[48,94],[80,98]]}
  for(const id of [2,3,8,9]){const z=stages[id],m=layout(id),typeB=id!==8
   assert.equal(z.unifyWave,9);assert.equal(z.mapSize,typeB?'B':'A');assert.equal(z.length,4000)
-  assert.equal(z.backgroundHeight,typeB?1800:1500);assert.equal(z.platformLevels,levels[id]);assert.equal(z.preUnifyLength,pre[id])
+  assert.equal(z.backgroundHeight,id===9?1700:(typeB?1800:1500));assert.equal(z.platformLevels,levels[id]);assert.equal(z.preUnifyLength,pre[id]) // v50.02: Punggol Coast SG-regen pilot — coast ONLY drops to the 1700 painted-ground panorama (bgGroundDrop 50, paintedGround)
   // Full authored rows at the pinned level counts: the pilot/rollout
   // maps (all four, after v42.35) build at the 185 spacing with tops
   // at -740 (Type B family) / -555 (Buangkok), no [30,70] pad row.
@@ -270,7 +270,7 @@ test('v42.13 N1 unify wave 9: Sengkang, Punggol, Buangkok and Punggol Coast resc
    assert.ok(f.dy<=0,z.name);assert.equal(f.dx+x,0);assert.ok(Math.abs(f.dy+f.height-floor)<1e-8)
    const calls=[],c={fillRect(){},drawImage(...a){calls.push(a)}}
    streetPanorama({c,w,h,x,y:up,art:{[z.bg]:img}},{zone:z},floor,4,2)
-   assert.deepEqual(calls,[[img,-x+4,floor-z.backgroundHeight+2,z.length,z.backgroundHeight]])
+   assert.deepEqual(calls,[[img,-x+4,floor+(z.bgGroundDrop||0)-z.backgroundHeight+2,z.length,z.backgroundHeight]]) // v50.02: streetPanorama hangs bgGroundDrop zones (coast 50) below the street line
   }
  }
  // Current-era saves (marker 8, NEL batches long applied) on each
