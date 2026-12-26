@@ -32,7 +32,7 @@ import {title,tiers} from '../progression/classes.js'
 import {operate} from '../progression/gear.js'
 import {reward} from '../progression/loot.js'
 import {migrate,items,consume} from '../progression/supplies.js'
-import {neighbor,home,last,orientation,lock,canRide,stop,firstClear,homeDiscovered,displayName} from '../world/network.js'
+import {neighbor,home,last,orientation,lock,canRide,canFastTravel,stop,firstClear,homeDiscovered,displayName} from '../world/network.js'
 import {airportAttackPct,tickAirportBuffs,T3_DRINKS,T3_LOUNGE,DFS_DISCOUNT} from '../world/t3.js'
 import {T3_ID} from '../world/t3.js'
 import {AIRPORT_IDS,AIRPORT_SPAWN_X,T3_RETURN_X,ROUTES_BY_ID,routeByCode,routeOwned} from '../world/airports.js'
@@ -874,6 +874,20 @@ export class Adventure {
     if(!canRide(this.s,id))return false
     this.plan=this.plan===id?null:id
     return true
+  }
+  // Route map redesign (xxRome, 2026-12-26): direct fast travel from
+  // the route map menu — visited stations only (canFastTravel), no
+  // portal trip in between. T3 arrivals land beside Gate A1 exactly
+  // like a flight return (flyTo's T3 branch); every other station
+  // rides #arrive's normal spawn rules (reverse-exit pins included).
+  fastTravel(id){
+    if(this.status!=='play'||this.run||!canFastTravel(this.s,id))return false
+    if(id===T3_ID){
+      if(!this.#arrive(id,null,T3_RETURN_X,-(stages[T3_ID].tierY??0)))return false
+      this.player.dir=-1
+      return true
+    }
+    return this.#arrive(id,null)
   }
   interact(){
     if(this.status!=='play')return false

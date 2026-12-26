@@ -1033,3 +1033,18 @@ export function canRide(s,id){
   if(stages[s.stage]?.dungeon||to?.plane25d||!homeDiscovered(s)||!to||s.stage===id)return false
   return !!stop(s,id)&&(!to.campaign||s.finished)
 }
+// Route map redesign (xxRome, 2026-12-26): direct fast travel from the
+// route map menu. Eligibility is VISITED ONLY — a stop record unlocks
+// Travel, replacing canRide's extra gates (home discovered, NEL
+// campaign finished) for this menu. Targets are exactly the five MRT
+// lines' stations plus Changi Airport T3 (airport destinations stay
+// ticket-and-fly via T3). Safety limits stay: no travel to the
+// current station, and no travel out of (or into) a dungeon /
+// plane25d stage.
+const FAST_TRAVEL_IDS=new Set([...route,...circle,...dtlWest,...dtlEast,ewlHub,ewlChangi,...ewlMain,...nslMain,T3_ID])
+export function canFastTravel(s,id){
+  const to=stages[id],from=stages[s.stage]
+  if(!to||s.stage===id||!FAST_TRAVEL_IDS.has(id))return false
+  if(from?.dungeon||from?.plane25d||to.dungeon||to.plane25d)return false
+  return !!stop(s,id)
+}
