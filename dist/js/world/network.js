@@ -1,4 +1,5 @@
 import {internationalZones} from './international.js'
+import {tutorialZone,TUT_ID,tutorialComplete} from './tutorial.js'
 import {DUNGEON_HP} from '../progression/dungeon-numbers.js'
 import {mobHP,bossHP,mobXP,pacing,EWL_HP_MULTIPLIER,NSL_HP_MULTIPLIER} from '../progression/balance.js'
 import {stations} from './nel.js'
@@ -467,6 +468,10 @@ stages[T3_ID]=t3Zone()
 // airports.js, reached only by flying from T3 (no chain wiring:
 // they hang off Koo Jii's route tickets, hub-and-spoke via T3).
 for(const z of airportZones())stages[z.id]=z
+// v50.00: the Tutorial Promenade (stage 133) registers HERE too,
+// before activeMapIds freezes. Its exits' dest is wired to Punggol
+// Coast further down, once `coast` is computed.
+stages[TUT_ID]=tutorialZone()
 const abroad=internationalZones(stages)
 for(const z of abroad){
   stages[z.id]=z
@@ -531,6 +536,9 @@ export const fullCampaignEndLevel=nslEndLevel
 export const ccCode=z=>z.codes.find(c=>c.startsWith('CC'))
 export const circleSkips={}
 export const home=indexOf('NE14'),local=indexOf(''),coast=indexOf('NE18'),last=indexOf('NE1')
+// v50.00: wire the Tutorial Promenade's exits to Punggol Coast (its
+// zone record was registered before `coast` existed).
+for(const e of stages[TUT_ID].exits)e.dest=coast
 export const orientation=route.slice(0,route.indexOf(home))
 for(const [pos,id] of route.entries()){
   const z=stages[id]
@@ -1041,10 +1049,19 @@ export function canRide(s,id){
 // ticket-and-fly via T3). Safety limits stay: no travel to the
 // current station, and no travel out of (or into) a dungeon /
 // plane25d stage.
-const FAST_TRAVEL_IDS=new Set([...route,...circle,...dtlWest,...dtlEast,ewlHub,ewlChangi,...ewlMain,...nslMain,T3_ID])
+const FAST_TRAVEL_IDS=new Set([...route,...circle,...dtlWest,...dtlEast,ewlHub,ewlChangi,...ewlMain,...nslMain,T3_ID,TUT_ID])
 export function canFastTravel(s,id){
   const to=stages[id],from=stages[s.stage]
   if(!to||s.stage===id||!FAST_TRAVEL_IDS.has(id))return false
-  if(from?.dungeon||from?.plane25d||to.dungeon||to.plane25d)return false
+  // v50.00: the Tutorial Promenade (133) is plane25d but IS a route
+  // map stop — travel to it (revisits; pre-v50 veterans count as
+  // complete) and away from it (once the tutorial is done) is
+  // allowed; other plane25d stages stay barred. A player mid-
+  // tutorial cannot fast-travel out (skip/exit portals are the way).
+  if(from?.dungeon||to.dungeon)return false
+  const tutTo=id===TUT_ID,tutFrom=s.stage===TUT_ID
+  if(!tutTo&&!tutFrom&&(from?.plane25d||to.plane25d))return false
+  if(tutFrom&&s.tutorial&&!s.tutorial.done)return false
+  if(tutTo)return !!stop(s,id)||tutorialComplete(s)
   return !!stop(s,id)
 }

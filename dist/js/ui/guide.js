@@ -2,6 +2,7 @@ import {featured} from '../progression/dungeons.js'
 import {activeSector} from '../world/circle.js'
 import {stages,route,circle,dtlWest,dtlEast,ewlMain,ewlHub,ewlChangi,nslMain,lines,skipped,canFastTravel,stop,firstClear,circleStarted,displayName,ccCode,circleSkips} from '../world/network.js'
 import {T3_ID} from '../world/t3.js'
+import {tutorialComplete} from '../world/tutorial.js'
 import {ROUTES,routeOwned,AIRPORT_INFO,AIRPORT_IDS} from '../world/airports.js'
 
 const chip=code=>'<b class="lineCode" style="background:'+lines[code.slice(0,2)]+'">'+code+'</b>'
@@ -116,8 +117,24 @@ function lineTab(g,def,sel){
   const segments=def.ids().map((ids,i)=>'<div class="stripSeg">'+(def.labels[i]?'<div class="loopLabel">'+def.labels[i]+'</div>':'')+
     '<div class="stationList">'+ids.map(id=>stationRow(g,id,pickSelected(g,list,sel))).join('')+'</div></div>').join('')
   const chosen=pickSelected(g,list,sel)
+  // v50.00: the Tutorial Promenade sits BEFORE Punggol Coast — a
+  // special card at the head of the NEL tab (not a line station).
+  // During Station 8's lesson its button is the hands-on travel to
+  // the Promenade start; afterwards it is a normal visited-only
+  // fast travel like the T3 hub card.
+  let tutCard=''
+  if(def.code==='NE'){
+    const TUT=133,here=s.stage===TUT,visited=here||!!stop(s,TUT)||tutorialComplete(s)
+    const t=s.tutorial
+    const status=here?'You are here':visited?'Visited':'Not visited'
+    const lesson=here&&t&&!t.done&&t.step===7&&t.routeRead&&!t.routeTravelled
+    const btn=lesson?'<button class="fastBtn" data-do="tut:travelstart">Travel to Start</button>'
+      :canFastTravel(s,TUT)?action('fast:'+TUT,'Travel'):''
+    tutCard='<div class="airportCard hub tutCard'+(here?' sel':'')+'"><span class="acMain"><strong>Singapore Icons Promenade</strong><small>Tutorial · Marina Bay · before Punggol Coast</small></span>'+
+      '<small class="acStatus st-'+status.replace(/ /g,'')+'">'+status+'</small>'+btn+'</div>'
+  }
   return '<div class="lineHead">'+def.name+' · '+count+' / '+list.length+' maps visited · Lv. '+Math.min(...levels)+'–'+Math.max(...levels)+' · Bosses '+cleared+'/'+bosses.length+'</div>'+
-    segments+stationDetail(g,chosen)+'<p class="fine">'+lineHelp(g,def.code)+'</p>'
+    tutCard+segments+stationDetail(g,chosen)+'<p class="fine">'+lineHelp(g,def.code)+'</p>'
 }
 function airportTab(g,airport){
   const s=g.s

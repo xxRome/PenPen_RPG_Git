@@ -1,4 +1,5 @@
 import {stages,lines,lock,neighbor,isBus,canRide,stop,firstClear,displayName,ewlHub} from '../world/network.js'
+import {SAY,STATIONS,DECK_Y} from '../world/tutorial.js'
 import {sprite} from './battle-art.js'
 
 const HOLO=new Set(['#133e3d','#0a4745','#52247c','#092c46ed'])
@@ -438,6 +439,72 @@ function t3Interior(view,g){
     c.restore()
   }
 }
+// v50.00: the Tutorial Promenade's own draw — portal boards for the
+// skip / exit / shuttle portals, the current station's gate barrier,
+// station props (stalls, booths, boards), Pen Ah on the deck, the
+// instructor with his speech bubble, and glass name plates (the
+// v49.27 glassSign) throughout. Positions and text are unchanged
+// from the spec; only the surfaces are drawn here.
+function tutBubble(c,say){
+  c.save()
+  c.font='600 14px Nunito, sans-serif'
+  const words=say.split(' '),lines=[];let line=''
+  for(const wd of words){if(line&&c.measureText(line+' '+wd).width>272){lines.push(line);line=wd}else line=line?line+' '+wd:wd}
+  if(line)lines.push(line)
+  const shown=lines.slice(0,5),bw=292,bh=shown.length*18+18
+  c.translate(0,-132-bh)
+  c.beginPath();c.roundRect(-bw/2,0,bw,bh,12);c.fillStyle='rgba(255,255,255,.94)';c.fill()
+  c.beginPath();c.moveTo(-8,bh);c.lineTo(8,bh);c.lineTo(0,bh+10);c.closePath();c.fill()
+  c.fillStyle='#17304f';c.textAlign='left'
+  shown.forEach((ln,i)=>c.fillText(ln,-bw/2+12,20+i*18))
+  c.restore()
+}
+function drawTutorial(view,g){
+  const {c,art:a,x,w}=view,z=g.zone,t=g.s.tutorial,mid=z.exits[0]?.y??0
+  for(const e of z.exits){
+    if(e.x<x-260||e.x>x+w+260)continue
+    c.save();c.translate(e.x,e.y)
+    if(e.tut==='exit'&&t&&!t.done&&!t.bossDead){sprite(c,a.lock,0,-61,61);stdSign(c,-153,'Graduation · Locked',null,'Singapore, Punggol Coast')}
+    else if(e.tut==='skip'){portalGlow(c,a,g);stdSign(c,-153,'Tutorial · Optional',null,'Skip to Punggol Coast');portalArrow(c,a,g,0,-124)}
+    else if(e.tut==='shuttle'){portalGlow(c,a,g);stdSign(c,-153,'Portal · Return ride',null,'Back to the Progression Board');portalArrow(c,a,g,0,-124)}
+    else{portalGlow(c,a,g);stdSign(c,-153,'Lv. 1 · First map',null,'Singapore, Punggol Coast');portalArrow(c,a,g,0,-124)}
+    c.restore()
+  }
+  if(t&&!t.done){
+    const gate=STATIONS[t.step]?.gate??-1
+    if(gate>0&&gate>x-60&&gate<x+w+60){
+      c.save();c.translate(gate,mid)
+      for(let i=0;i<12;i++){c.fillStyle=i%2?'#ffffff':'#e84560';c.fillRect(-6,-288+i*24,12,24)}
+      c.font='900 15px Nunito, sans-serif';const tw=c.measureText('Complete this station').width+22
+      glassSign(c,-tw/2,-336,tw,24,12);text(c,'Complete this station',-319,15,'INK')
+      c.restore()
+    }
+  }
+  for(const n of z.nodes){
+    if(n.x<x-220||n.x>x+w+220)continue
+    c.save();c.translate(n.x,n.y)
+    if(n.service==='tut-penah'||n.service==='tut-instructor'){
+      const img=a[n.art]
+      if(img&&img.width){
+        const h=118,wd=h*img.width/img.height,lift=n.deck?n.y-DECK_Y:0
+        c.drawImage(img,-wd/2,-lift-h,wd,h)
+        c.font='900 15px Nunito, sans-serif';const tw=c.measureText(n.label).width+22
+        glassSign(c,-tw/2,-lift-h-30,tw,24,12);text(c,n.label,-lift-h-13,15,'INK')
+        if(n.service==='tut-instructor'&&t&&!t.done)tutBubble(c,SAY[Math.min(t.step,9)])
+      }
+    }else if(n.service==='tut-sign'){
+      tile(c,-6,-58,12,58,'#6b4e2e',3)
+      tile(c,-52,-128,104,76,'#7a5c36',7,'#4a3820')
+      text(c,'?',-76,30,'#ffe9a8')
+    }else{
+      tile(c,-72,-62,144,62,n.tint||'#4c3c60',7,'#293746')
+      tile(c,-82,-86,164,26,n.tint||'#4c3c60',7,'#fff7da')
+      c.font='900 15px Nunito, sans-serif';const tw=c.measureText(n.label).width+22
+      glassSign(c,-tw/2,-128,tw,24,12);text(c,n.label,-111,15,'INK')
+    }
+    c.restore()
+  }
+}
 // International airport exits (v45.00): the LOCKED city portal at
 // the far-left entrance doors (the doors themselves are painted in
 // the panorama — this draws the board and lock above them) and the
@@ -474,6 +541,7 @@ function stubSign(c,a,g,e){
 export function portals(view,g){
   const {c,art:a,x,w}=view
   if(g.zone.plane25d){
+    if(g.zone.tutorial){drawTutorial(view,g);return}
     for(const e of g.zone.exits){
       c.save();c.translate(e.x,e.y)
       const reason=lock(g.s,e.step)

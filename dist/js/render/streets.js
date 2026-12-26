@@ -205,6 +205,23 @@ export function paintStreet(g,c,art,left,right,height){
   }
   for(const {x,y,w} of g.map.platforms){
     if(x>right+40||x+w<left-40)continue
+    if(g.zone.tutorial){
+      // v50.00: the Promenade's one platform is a low WOODEN VIEWING
+      // DECK (the Movement lesson) — opaque planks on legs down to
+      // the painted floor line, not a glass tier.
+      c.save()
+      c.shadowColor='#24173766';c.shadowBlur=7;c.shadowOffsetY=5
+      const wood=c.createLinearGradient(0,y-4,0,y+18)
+      wood.addColorStop(0,'#d9c49a');wood.addColorStop(.5,'#b89b62');wood.addColorStop(1,'#8a713f')
+      c.fillStyle=wood;c.fillRect(x,y-4,w,22)
+      c.shadowColor='transparent'
+      c.fillStyle='rgba(255,244,200,.75)';c.fillRect(x,y-4,w,3)
+      c.fillStyle='rgba(90,66,30,.5)'
+      for(let px=x+34;px<x+w-10;px+=68)c.fillRect(px,y+18,13,92)
+      c.fillStyle='rgba(60,42,18,.35)';c.fillRect(x,y+6,w,2)
+      c.restore()
+      continue
+    }
     {
       const [face,edge,glint]={
         street:['#b34742','#6e303e','#ffe7a8'],water:['#996337','#473749','#ffdb9c'],

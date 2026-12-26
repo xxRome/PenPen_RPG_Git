@@ -39,6 +39,7 @@ import {AIRPORT_IDS,AIRPORT_SPAWN_X,T3_RETURN_X,ROUTES_BY_ID,routeByCode,routeOw
 import {legacyCircleIds,retiredCircleIds} from '../world/circle.js'
 import {blankStop,snapshot,newJourney,restoreJourney,nextObjective} from '../world/journey.js'
 import {respawnWait} from '../world/mob-spawns.js'
+import {restoreTutorial,syncTutorialZone,tutorialTick,tutorialKill,tutorialPortal,tutorialLeave,tutorialObjective} from '../progression/tutorial.js'
 import {buffValue,restore,values,rebase,saveVersion,distribute,learn,spell} from '../progression/progression.js'
 import {basic,special,advance} from '../combat/combat.js'
 import {heroes,stages,layout,dice,clamp,roster} from './data.js'
@@ -71,6 +72,7 @@ export class Adventure {
     restoreJourney(this.s)
     for(const id of Object.keys(this.s.stops))if(stages[id]?.dungeon)delete this.s.stops[id]
     restore(this.s)
+    restoreTutorial(this.s) // v50.00: tutorial state sanitisation (brand-new games begin the tutorial via the app entry points, not here)
     this.stats=values(this.s)
     if(!valid)this.s.hp=this.maxHP
     this.cooldowns=this.s.cooldowns
@@ -112,6 +114,9 @@ export class Adventure {
   get gate(){return this.zone.length-176}
   at(n){
     const p=this.player
+    // v50.00: deck nodes (Pen Ah on the viewing deck) are used from
+    // ON the platform, the inverse of the ground-node rule.
+    if(n.deck)return p.grounded&&p.upper&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=95
     if(this.zone.plane25d)return p.grounded&&!p.upper&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=95&&Math.abs(p.z-.5)<PLANE.lane
     return p.grounded&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=95&&Math.abs(p.y-n.y)<2
   }
@@ -137,6 +142,7 @@ export class Adventure {
     if(this.run&&this.runDifficulty==='grind'&&!this.s.bossCleared)
       return this.zone.room===4?'Grind · Boss room · kill the boss':'Grind · Kills '+(this.run.roomKills||0)+' / '+GRIND_QUOTA+' · Room '+this.zone.room+'/4'
     if(this.run)return this.s.bossCleared?'Exit right · middle lane':this.runDifficulty+' · '+this.zone.room+'/4 · '+this.enemies.filter(m=>m.hp>0).length+' left · '+Math.floor(this.run.time)+'s'
+    if(this.zone.tutorial)return tutorialObjective(this)
     if(this.zone.plane25d)return '↑ ↓ move in depth · meet the Dungeon Bot'
     const n=this.node
     if(n?.shop&&this.services)return n.name
@@ -277,6 +283,7 @@ export class Adventure {
     const mode=this.zone.dungeon?RULES[this.runDifficulty??'normal']:null
     if(mode)this.zone={...this.zone,mobHealth:Math.round(this.zone.mobHealth*mode.hp),bossHealth:Math.round(this.zone.bossHealth*mode.hp)}
     this.plan=null
+    syncTutorialZone(this) // v50.00: instructor position + Station 8 shuttle (no-op off the Promenade)
     this.homeTimer=0
     const y=this.map.platforms.some(a=>a.y===s.y&&s.x>=a.x-5&&s.x<=a.x+a.w+5)?s.y:0
     this.player={x:clamp(s.x,36,this.zone.length-52),y,vx:0,vy:0,dir:1,grounded:true,
@@ -571,6 +578,9 @@ export class Adventure {
     }
     if(m.hp)return
     if(this.s.id!==7)this.burst(x,y,'#fff591',22)
+    // v50.00: tutorial mobs are simulation — kills count toward the
+    // station only. No EXP, Tuna, drops, respawn timers or clears.
+    if(m.tut){tutorialKill(this,m);return}
     // XP system (xxRome, 2026-12-23): mob XP is a direct function of the
     // mob's level (zone.mobXP = mobXP(zone level)); boss x10 absorbs the
     // deleted first-clear bonus, elite x2.5. The old downtown preparationXP
@@ -936,6 +946,7 @@ export class Adventure {
       else this.cue(node.shop?'Shop opens at Lv. '+this.zone.level:node.terminal?'End of line':'Coming later · '+node.name)
       return false
     }
+    if(this.zone.tutorial&&gate&&tutorialPortal(this,gate))return false
     if(!gate){this.cue('Stand at a portal or market to interact');return false}
     if(!this.zone.plane25d&&this.plan!=null&&canRide(this.s,this.plan))return this.#arrive(this.plan,null)
     const reason=lock(this.s,gate.step)
@@ -951,6 +962,7 @@ export class Adventure {
   }
   #arrive(id,step,spawnX,spawnY){
     const s=this.s,prev=s.stage,prior=stop(s,id)
+    if(stages[prev]?.tutorial)tutorialLeave(this) // v50.00: leaving the Promenade finalises the tutorial
     const returned=id===home&&!prior
     if(!this.zone.dungeon)s.stops[prev]=snapshot(s)
     // Leave space between the bus and the optional bosses at the east end.
@@ -1066,6 +1078,7 @@ export class Adventure {
       }
       this.emit('save')
     }
+    if(this.zone.tutorial)tutorialTick(this) // v50.00: station checks + gate clamp
     this.patrol(dt)
     if(this.status!=='play')return
     this.projectiles(dt)

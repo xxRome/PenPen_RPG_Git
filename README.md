@@ -1,3 +1,7 @@
+# PenPen RPG v50.00 — The Tutorial Release: Singapore Icons Promenade
+
+New players now start on a Marina Bay tutorial promenade (map 133, before Punggol Coast): ten gated stations teach class switching, movement, combat, consumables, inventory, AP/SP, enhancement (Star Enhancing stays LOCKED until every scroll slot is used), the route map, and a preview of the international dungeons — graduating to Punggol Coast at Level 2 with their leftover Kaya Toast / Teh O stock. Suite 903 / 860 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions, combo audit clean, full live playthrough verified end to end.
+
 # PenPen RPG v49.27 — Glass NPC signboards
 
 The international hub name plates and airport NPC tags now use the same liquid glass as the rest of the GUI: dimmed smoked glass, light-frame rim with a faint gold tint, outlined white text. Suite 894 / 851 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.

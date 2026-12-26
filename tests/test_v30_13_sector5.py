@@ -18,13 +18,13 @@ class Sector5Test(unittest.TestCase):
                 self.assertIn(stage,ACTIVE_STAGE_IDS)
                 self.assertEqual(store.write({'session':session,'sequence':seq,'save':save})[0],200)
                 self.assertEqual(store.read()[1]['game']['stage'],stage)
-            self.assertEqual(len(ACTIVE_STAGE_IDS),271) # v46.00
+            self.assertEqual(len(ACTIVE_STAGE_IDS),272) # v50.00: +1 Tutorial Promenade (133) # v46.00
             self.assertEqual(RETIRED_STAGE_IDS,frozenset({43,44,130,131,132}))
             for stage in [43,44,130,131,132]:
                 # Retired stages still validate so the client can load and
                 # migrate a save standing on a removed map.
                 save['game']['stage']=stage
                 self.assertEqual(store.write({'session':session,'sequence':90+stage,'save':save})[0],200)
-            for stage in [18,22,30,133]: # retired pre-campaign IDs and an unallocated Singapore ID
+            for stage in [18,22,30,134]: # retired pre-campaign IDs and an unallocated Singapore ID (v50.00: 133 became the Tutorial Promenade; 134 is now the first never-assigned id)
                 save['game']['stage']=stage
                 with self.assertRaises(ValueError): valid_save(save)

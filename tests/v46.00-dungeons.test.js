@@ -263,6 +263,12 @@ test('v47 entry fees survive abandonment, and hub mastery crosses country border
 test('v47 portal and NPC clearance, Type D geometry and unique assets',()=>{
   const images=new Set(),species=new Set()
   for(const id of activeMapIds.filter(i=>stages[i].plane25d)){
+    // v50.00: the Tutorial Promenade (133) is a SINGAPORE plane25d
+    // map — coast skins, one viewing deck, dense station spacing —
+    // not an international Type D map. Its geometry and clearance
+    // are pinned by tests/v50.00-tutorial.test.js and the portal
+    // audit instead, so it is excluded from this international pass.
+    if(id===133)continue
     const z=stages[id],{platforms}=planeLayout(z)
     // v49.22/v49.25 playtest (xxRome): George Town (1001) alone runs
     // a 4000x1100 panorama — floor row 874, front edge 1050. Every

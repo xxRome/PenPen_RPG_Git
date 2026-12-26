@@ -41,7 +41,7 @@ const AIRPORTS=[
 ]
 
 test('v45.00: three Type D airports at country block roots, safe hubs off the campaign',()=>{
-  assert.equal(activeMapIds.length,271) // v46.00: 128 + 11 hubs + 132 rooms
+  assert.equal(activeMapIds.length,272) // v50.00: +1 Tutorial Promenade (133) // v46.00: 128 + 11 hubs + 132 rooms
   assert.equal(activeMapIds.at(-1),3045)
   for(const a of AIRPORTS){
     const z=stages[a.id]

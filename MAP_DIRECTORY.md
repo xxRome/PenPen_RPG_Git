@@ -114,6 +114,7 @@
 | 100 | Clementi EWL | 242 | EW line |
 | 101 | Jurong East EWL | 244 | EW line |
 | 102 | Changi Airport T3 | 200 | Interior (Type C) |
+| 133 | Singapore Icons Promenade (Tutorial) | 1 | Tutorial (Type A footprint, international floor) |
 | 103 | Jurong East NSL | 270 | NS line |
 | 104 | Bukit Batok NSL | 272 | NS line |
 | 105 | Bukit Gombak NSL | 274 | NS line |
@@ -190,4 +191,4 @@ The airport maps and Changi T3 are Type C long interiors, 9600 × 800. Every int
 
 **Airport renumbering in v46.00:** PEN 130 → **1000**, HND 131 → **2000**, ICN 132 → **3000**, with a one-time save migration (`{130: 1000, 131: 2000, 132: 3000}`). After the move, 130–132 are retired.
 
-**Free space:** Singapore's next free IDs continue from 133 within 1–999 (skipping retired). Each country block has ~920 spare IDs — new hubs/dungeons for a country take the next free IDs inside its block, dungeon stage blocks stay 4-consecutive.
+**Free space:** Singapore's next free IDs continue from 134 within 1–999 (skipping retired; 133 was taken by the Tutorial Promenade in v50.00). Each country block has ~920 spare IDs — new hubs/dungeons for a country take the next free IDs inside its block, dungeon stage blocks stay 4-consecutive.

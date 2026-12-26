@@ -15,6 +15,7 @@ import {home,route,circle,dtlWest,dtlEast,stop,homeDiscovered,displayName,hudTra
 import {T3_DRINKS,T3_LOUNGE,T3_DESTINATIONS} from '../world/t3.js'
 import {ROUTES,routeOwned} from '../world/airports.js'
 import {routePanel,routeTabForStage} from '../ui/guide.js'
+import '../ui/tutorial-ui.js' // v50.00: registers globalThis.__tutorialUI (app.js uses the bridge — the import-stripped test harness cannot see module bindings)
 import {positionHint} from '../render/portals.js'
 import {nearestStorefront,storefrontPhrase,positionShopHint} from '../ui/storefront-hint.js'
 import {zoneHpLine} from '../ui/zone-hp.js'
@@ -37,7 +38,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v49.27' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v50.00' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -387,6 +388,7 @@ function ui(force=true,now=performance.now()){
   set('questText',g.plan!=null?'Ride · '+displayName(stages[g.plan]):g.node&&prompt&&g.node!==shopHintNode?display(map.interact)+' · '+prompt:g.objective)
   $('interact').classList.toggle('near',!!prompt)
   set('progress',g.progress)
+  globalThis.__tutorialUI?.applyTutHighlights(g,menu) // v50.00: guided tutorial highlights
 }
 // v41.19 Auto MT1: a HUD toggle that spam-casts MT1 (slot 0) by holding a
 // VIRTUAL X input. Registration goes through the exact pressSkill path a
@@ -524,11 +526,13 @@ function openMenu(kind,{autosave=true,notice=''}={}){
   if(kind!=='guide')waiting=null
   if(kind!==menu){workshop.confirm=false;workshop.quickPreview=null;workshop.quickOpen=false;workshop.view='list';workshop.message=''}
   preview=null;menu=kind;clearInputs();if(autosave)save()
+  globalThis.__tutorialUI?.tutOnMenu(g,kind) // v50.00: tutorial read flags (e.g. Gear page seen)
   const s=g.s
   const closing='<div class="menu">'+action('resume','Resume',true)+'</div>'
   const saveButtons='<div class="menu">'+action('saveGame','Save Game')+action('saveQuit','Save &amp; Quit')+'</div>'+
     (notice?'<p role="status" class="fine">'+notice+'</p>':'')
-  if(kind==='dungeons')show('Solo dungeons',dungeonPanel(g)+closing)
+  if((kind.startsWith('tut-')||kind==='guidebook')&&globalThis.__tutorialUI){const T=globalThis.__tutorialUI;T.tutInteractOpen(g,kind);const p=T.tutPanel(g,kind);show(p.title,p.body+closing)}
+  else if(kind==='dungeons')show('Solo dungeons',dungeonPanel(g)+closing)
   else if(kind==='travel')show('Travel PenPen',travelPanel(g)+closing)
   else if(kind==='passport')show('Passport',passportPanel(s)+closing)
   else if(kind==='results')show('Dungeon clear',resultsPanel(g),true)
@@ -548,6 +552,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
     show('Paused','<div class="pauseSummary"><div class="pauseInfo"><strong>'+g.hero.name+' · Lv. '+compact(s.level)+'</strong><span>'+displayName(g.zone)+' · Round '+compact(s.round)+'</span></div><b class="pauseVersion">'+GAME_VERSION+'</b></div>'+
       '<div class="menu pauseResume">'+action('resume','Resume game',true)+'</div><h3 class="pauseHeading">Adventure</h3><div class="pauseGrid">'+
       nav('classes','Family','people','Switch PenPen')+nav('skills','Skills','bolt','Spend Skill Points (SP)')+nav('stats','Ability Points','chart','Allocate AP')+nav('bag','Inventory','bag','Items & supplies')+nav('gear','Equipment','jacket','Equip & enhance')+nav('map','Route map','map','Explore & travel')+
+      (globalThis.__tutorialUI?.guideUnlocked?.(s)?nav('guidebook','Guide Book','note','Re-read the tutorial lessons'):'')+
       (g.zone.home?nav('home','Home services','heart','Rest & train'):'')+'</div>'+ 
       '<h3 class="pauseHeading">Settings &amp; progress</h3><div class="menu pauseSecondary">'+action('guide','Controls')+action('sound','Sound: '+(sound?'On':'Off'))+action('devmode','Dev Mode: '+((globalThis.__devMode?.on)?'On':'Off'))+'</div>'+
       '<div class="menu pauseSave">'+action('saveGame','Save Game')+action('saveQuit','Save &amp; Quit')+'</div><div class="menu pausePortable">'+action('exportSave','Export JSON')+action('importSave','Import JSON')+'<input id="saveFileInput" type="file" accept=".json,application/json" hidden></div>'+
@@ -798,6 +803,7 @@ sheet.onclick=e=>{
   else if(act==='t3rest'){if(g.t3Rest()){ui();openMenu('t3-lounge')}return}
   else if(act.includes(':')){
     const [kind,i,n]=act.split(':')
+    if(kind==='tut'){const T=globalThis.__tutorialUI;if(T){const r=T.tutAction(g,i,n);if(r==='close')closeMenu();else if(r==='skipgo'){closeMenu();g.interact()}else if(r)openMenu(r)}return}
     if(kind==='enter'){if(g.enterDungeon(+i,n))closeMenu();return}
     if(kind==='travel'){if(g.travelHub(+i))closeMenu();return}
     if(kind==='t3drink'){if(g.t3Drink(i)){ui();openMenu('t3-kopi')}return}
@@ -839,7 +845,7 @@ sheet.onclick=e=>{
 
   else if(act==='revive'){g[act]();closeMenu();save()}
   else if(act==='confirmReset'&&menu==='reset'&&resetStep<3)resetPage(resetStep+1)
-  else if(act==='fresh'&&menu==='reset'&&resetStep===3){uiZone=null;g=new Adventure(null,onEvent);closeMenu();save();cue(displayName(g.zone))}
+  else if(act==='fresh'&&menu==='reset'&&resetStep===3){uiZone=null;g=new Adventure(null,onEvent);globalThis.__tutorial?.begin?.(g);closeMenu();save();cue(displayName(g.zone))}
   else openMenu(act)
 }
 modal.oncancel=e=>{
@@ -1052,6 +1058,9 @@ async function boot(){
   g=new Adventure(stored,onEvent)
   if(g.rejectedSave||(diskSave?.stored&&stored==null))
     throw new Error('Save was rejected by the game. Existing data preserved.')
+  // v50.00: a brand-new game (no stored save) begins on the Tutorial
+  // Promenade — via the bridge, like the reset flow above.
+  if(!stored)globalThis.__tutorial?.begin?.(g)
   set('loading','Loading '+displayName(g.zone)+'…')
   ;[artCache]=await Promise.all([loadArt(g.s.stage),document.fonts.load('700 16px Nunito')])
   bind()

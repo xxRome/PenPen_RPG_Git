@@ -24,7 +24,9 @@ const SHOP_PHRASES={hp:'to Eat',mp:'to Drink',weapon:'to Buy Gear',clothing:'to 
 'icn-kfood':'to Eat','icn-bingsu':'to Have Dessert','icn-craft':'to Buy Souvenirs','icn-souvenir':'to Buy Souvenirs',
 'hnd-sushi':'to Eat','hnd-ramen':'to Eat','hnd-tea':'to Drink Tea','hnd-sweets':'to Have Dessert','hnd-souvenir':'to Buy Souvenirs',
 'pen-nasikandar':'to Eat','pen-cendol':'to Have Dessert','pen-heritage':'to Buy Souvenirs','pen-souvenir':'to Buy Souvenirs'}
-const SERVICE_PHRASES={dungeons:'to Enter Dungeons',passport:'to View Passport',travel:'to Travel',gear:'to Enhance Gear',training:'to Train',board:'to View Quests','t3-kopi':'to Buy Drinks','t3-lounge':'to Rest in the Lounge','t3-tickets':'to Book Flights'}
+const SERVICE_PHRASES={dungeons:'to Enter Dungeons',passport:'to View Passport',travel:'to Travel',gear:'to Enhance Gear',training:'to Train',board:'to View Quests','t3-kopi':'to Buy Drinks','t3-lounge':'to Rest in the Lounge','t3-tickets':'to Book Flights',
+// v50.00: the Tutorial Promenade's station services.
+'tut-instructor':'to Talk','tut-penah':'to Talk','tut-hawker':'to Buy Kaya Toast','tut-drinks':'to Buy Teh O','tut-shop':'to Sell Gear','tut-board':'to Spend AP / SP','tut-scroll':'to Scroll Gear','tut-star':'to Star Enhance','tut-pot':'to Reveal Potential','tut-prog':'to View Progression','tut-portal':'to Preview Travel','tut-sign':'to Read'}
 // The phrase after the interact key for a storefront node, or null when
 // the node is not a storefront (transfer/locked-station nodes, exits and
 // plain scenery get no popup). Rest nodes read "to Rest", except the
