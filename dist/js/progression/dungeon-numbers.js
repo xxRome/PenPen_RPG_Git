@@ -16,6 +16,9 @@ export const RULES={
   grind:{hp:3,damage:3,elite:[1,2,3],density:1.6,object:.6,chests:1,entry:0,pien:6,tuna:1,weights:[40,30,18,8,3,1]}
 }
 export const GRIND_QUOTA=50
+// v49.20 (xxRome): Grind mobs respawn a flat 2s after death (regular,
+// elite and boss-room adds alike). Campaign respawnWait is separate.
+export const GRIND_RESPAWN=2
 export const RANK={maxDamage:.25,aDamage:.75,aTime:1.5,cTime:2,chaosTop:2}
 export const FIRST_XP=.1
 export const SIGNATURE_ATTACK=15

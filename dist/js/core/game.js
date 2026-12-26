@@ -1,5 +1,5 @@
 import {migrateAirports} from '../save/airport-migration.js'
-import {PLANE,RULES,ENCOUNTER,GRIND_QUOTA} from '../progression/dungeon-numbers.js'
+import {PLANE,RULES,ENCOUNTER,GRIND_QUOTA,GRIND_RESPAWN} from '../progression/dungeon-numbers.js'
 import {byId,entryLock,settle} from '../progression/dungeons.js'
 import {planeLayout} from '../world/international.js'
 import {ground,inDepth,sameLane,movePlane,dropPlane} from '../world/plane.js'
@@ -596,14 +596,14 @@ export class Adventure {
         settle(this)
       }else if(this.zone.room===4){
         // Boss-room adds respawn until the boss dies.
-        this.run.respawns.push({mob:m,at:this.run.time+respawnWait(m.elite)})
+        this.run.respawns.push({mob:m,at:this.run.time+GRIND_RESPAWN})
       }else if(!this.s.bossCleared){
         this.run.roomKills++
         if(this.run.roomKills>=GRIND_QUOTA){
           this.s.bossCleared=true
           this.run.respawns.length=0 // respawns stop; leftovers are abandoned
           this.cue('Quota met · portal open')
-        }else this.run.respawns.push({mob:m,at:this.run.time+respawnWait(m.elite)})
+        }else this.run.respawns.push({mob:m,at:this.run.time+GRIND_RESPAWN})
       }
       this.emit('save')
       return
@@ -1007,6 +1007,10 @@ export class Adventure {
         const w=this.wave.find(v=>v.id===q.mob.id)
         if(!w||q.mob.boss)continue
         Object.assign(q.mob,{hp:q.mob.max,x:w.x,y:w.y,z:w.z,upper:w.upper,stun:0,hit:0,aggro:false})
+        // v49.20: projectiles.js purges corpses from g.enemies every
+        // tick, so the restored mob must be re-inserted or it stays
+        // invisible and untargetable (the v49.17 bug xxRome hit).
+        if(!this.enemies.includes(q.mob))this.enemies.push(initRoaming(q.mob))
       }
     }
     this.time+=dt;this.tickTrainingDummy(dt);this.shake=Math.max(0,this.shake-dt*35)

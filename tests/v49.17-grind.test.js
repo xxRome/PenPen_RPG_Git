@@ -70,8 +70,12 @@ test('v49.17: Grind pays EXP + Tuna on kill, respawns in-run, quota opens the po
   assert.ok(g.run.xpEarned>0&&g.run.tunaEarned>0)
   assert.equal(g.run.roomKills,1)
   assert.equal(m.hp,0)
-  step(g,600) // 5s > 4s regular respawn wait
+  step(g,300) // 2.5s > the flat 2s Grind respawn wait (v49.20, xxRome)
   assert.equal(m.hp,m.max,'mob respawned at full HP while quota unmet')
+  // v49.20: the corpse purge in projectiles.js removes dead mobs from
+  // g.enemies — the respawn must put the mob BACK in the array, not
+  // just restore HP on a detached object (the original v49.17 bug).
+  assert.ok(g.enemies.includes(m),'respawned mob is back in g.enemies')
   // quota: at 50 the portal opens and respawns stop
   g.run.roomKills=49
   const m2=g.enemies.find(e=>!e.elite&&!e.boss&&e!==m)
@@ -97,8 +101,9 @@ test('v49.17: Grind boss room — adds respawn until the boss dies; clear pays t
   assert.ok(boss&&adds.length>=10)
   const add=adds[0]
   kill(g,add);assert.equal(add.hp,0)
-  step(g,600)
+  step(g,300) // flat 2s wait (v49.20)
   assert.equal(add.hp,add.max,'boss-room adds respawn while the boss lives')
+  assert.ok(g.enemies.includes(add),'respawned boss-room add is back in g.enemies (v49.20)')
   const rankBefore=s.dungeonClears[1010].bestRank,pienBefore=s.pien,gearBefore=s.gear.length
   kill(g,boss)
   const r=g.run.result
