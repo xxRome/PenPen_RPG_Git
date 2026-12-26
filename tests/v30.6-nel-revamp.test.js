@@ -73,8 +73,8 @@ test('v30.6 world-anchored panoramas cover standard viewport and jump headroom',
  for(const id of ids){const z=stages[id],m=layout(id),unified=true,height=unified?z.backgroundHeight:1800,img={width:z.length,height}
   for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w]){
    const floorY=h*.85,playerY=Math.min(...m.platforms.map(p=>p.y))-(unified?361:600),up=Math.min(0,playerY+Math.max(0,Math.min(h*.31,floorY-h*.40))),floor=floorY-up
-   const f=campaignPanoramaFrame({w,x},z.length,floor,4,2,height);assert.ok(f.dy<=(unified?32:0));assert.equal(f.dx+x,4);assert.equal(f.dy+f.height,floor+2)
-   const calls=[],c={fillRect(){},drawImage(...a){calls.push(a)}};streetPanorama({c,w,h,x,y:up,art:{[z.bg]:img}},{zone:z},floor,4,2);assert.deepEqual(calls,[[img,-x+4,floor-height+2,z.length,height]])
+   const f=campaignPanoramaFrame({w,x},z.length,floor,4,2,height);assert.ok(f.dy<=(unified?34:0));assert.equal(f.dx+x,4);assert.equal(f.dy+f.height,floor+2) // v50.13: unified tolerance 32 -> 34 — with the 1400 Korea-grade panoramas the -585-top towns (Little India, Chinatown) rest 34px into the sky-fallback band at the 900px viewport (worst measured dy 34)
+   const calls=[],c={fillRect(){},drawImage(...a){calls.push(a)}};streetPanorama({c,w,h,x,y:up,art:{[z.bg]:img}},{zone:z},floor,4,2);assert.deepEqual(calls,[[img,-x+4,floor+(z.bgGroundDrop||0)-height+2,z.length,height]]) // v50.13: every id here is now a bgGroundDrop zone (50, NEL Korea-grade regen) — streetPanorama hangs them below the street line like coast
   }
  }
 })

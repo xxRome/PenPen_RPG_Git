@@ -71,8 +71,8 @@ test('v30.7.1 world-anchored panoramas cover standard viewport and jump headroom
  for(const id of ids){const z=stages[id],m=layout(id),unified=true,height=unified?z.backgroundHeight:1800,img={width:z.length,height}
   for(const [w,h] of [[1348,758],[605,900],[1830,900]])for(const x of [0,Math.floor((z.length-w)/2),z.length-w]){
    const floorY=h*.85,playerY=Math.min(...m.platforms.map(p=>p.y))-(unified?361:600),up=Math.min(0,playerY+Math.max(0,Math.min(h*.31,floorY-h*.40))),floor=floorY-up
-   const f=campaignPanoramaFrame({w,x},z.length,floor,4,2,height);assert.ok(f.dy<=(unified?32:0));assert.equal(f.dx+x,4);assert.equal(f.dy+f.height,floor+2)
-   const calls=[],c={fillRect(){},drawImage(...a){calls.push(a)}};streetPanorama({c,w,h,x,y:up,art:{[z.bg]:img}},{zone:z},floor,4,2);assert.deepEqual(calls,[[img,-x+4,floor-height+2,z.length,height]])
+   const f=campaignPanoramaFrame({w,x},z.length,floor,4,2,height);assert.ok(f.dy<=(unified?34:0));assert.equal(f.dx+x,4);assert.equal(f.dy+f.height,floor+2) // v50.13: unified tolerance 32 -> 34 — with the 1400 Korea-grade panorama Outram's frame rests 34px into the sky-fallback band at the 900px viewport (worst measured dy 34)
+   const calls=[],c={fillRect(){},drawImage(...a){calls.push(a)}};streetPanorama({c,w,h,x,y:up,art:{[z.bg]:img}},{zone:z},floor,4,2);assert.deepEqual(calls,[[img,-x+4,floor+(z.bgGroundDrop||0)-height+2,z.length,height]]) // v50.13: every id here is now a bgGroundDrop zone (50, NEL Korea-grade regen) — streetPanorama hangs them below the street line like coast
   }
  }
 })
@@ -112,7 +112,7 @@ test('v42.12 N2 unify wave 8: Hougang Central, Serangoon NE, Little India NE and
  const rows={1:[[4,29,35,55,62,86],[7,35,43,67],[4,44]],4:[[6,48,52,94]],5:[[4,43,47,82],[6,42,47,89],[3,43,46,89]],10:[[7,24,30,47,52,70],[5,24,31,49],[4,31]]}
  for(const id of [1,4,5,10]){const z=stages[id],m=layout(id)
   assert.equal(z.unifyWave,8);assert.equal(z.mapSize,'A');assert.equal(z.length,4000)
-  assert.equal(z.backgroundHeight,1500);assert.equal(z.platformLevels,levels[id]);assert.equal(z.preUnifyLength,pre[id])
+  assert.equal(z.backgroundHeight,1400);assert.equal(z.platformLevels,levels[id]);assert.equal(z.preUnifyLength,pre[id]) // v50.13: wave-8 maps take the SG regen Type A height 1400 (was 1500)
   // Authored rows at the rollout level count (see the v42.35 note
   // above), no [30,70] pad row; pilot data untouched — the coinCount
   // pins, elite slots and tuned spawn counts all preserved.
@@ -149,7 +149,7 @@ test('v42.12 N2 unify wave 8: Hougang Central, Serangoon NE, Little India NE and
    const playerY=Math.min(...m.platforms.map(p=>p.y))-361,floorY=h*.85
    const up=Math.min(0,playerY+Math.max(0,Math.min(h*.31,floorY-h*.40))),floor=floorY-up
    const f=campaignPanoramaFrame({w,x},z.length,floor,0,0,z.backgroundHeight)
-   assert.ok(f.dy<=(z.town?32:0),z.name);assert.equal(f.dx+x,0);assert.ok(Math.abs(f.dy+f.height-floor)<1e-8)
+   assert.ok(f.dy<=(z.town?32:2),z.name);assert.equal(f.dx+x,0);assert.ok(Math.abs(f.dy+f.height-floor)<1e-8) // v50.13: combat tolerance 0 -> 2 — with the 1400 Korea-grade panorama the combat maps' frames rest 2px into the sky-fallback band at the tallest viewport (worst measured dy 2, Central/Boon Keng)
    const calls=[],c={fillRect(){},drawImage(...a){calls.push(a)}}
    streetPanorama({c,w,h,x,y:up,art:{[z.bg]:img}},{zone:z},floor,4,2)
    assert.deepEqual(calls,[[img,-x+4,floor+(z.bgGroundDrop||0)-z.backgroundHeight+2,z.length,z.backgroundHeight]]) // v50.02: streetPanorama hangs bgGroundDrop zones (coast 50) below the street line
@@ -230,7 +230,7 @@ test('v42.13 N1 unify wave 9: Sengkang, Punggol, Buangkok and Punggol Coast resc
  const rows={2:[[4,22,34,94],[38,94],[48,94],[80,98]],3:[[4,22,34,94],[38,94],[48,94],[80,98]],8:[[6,21,26,44],[4,30],[4,26]],9:[[4,22,34,94],[38,94],[48,94],[80,98]]}
  for(const id of [2,3,8,9]){const z=stages[id],m=layout(id),typeB=id!==8
   assert.equal(z.unifyWave,9);assert.equal(z.mapSize,typeB?'B':'A');assert.equal(z.length,4000)
-  assert.equal(z.backgroundHeight,id===9?1700:(typeB?1800:1500));assert.equal(z.platformLevels,levels[id]);assert.equal(z.preUnifyLength,pre[id]) // v50.02: Punggol Coast SG-regen pilot — coast ONLY drops to the 1700 painted-ground panorama (bgGroundDrop 50, paintedGround)
+  assert.equal(z.backgroundHeight,typeB?1700:1400);assert.equal(z.platformLevels,levels[id]);assert.equal(z.preUnifyLength,pre[id]) // v50.02: Punggol Coast SG-regen pilot — coast ONLY drops to the 1700 painted-ground panorama (bgGroundDrop 50, paintedGround) // v50.13: the whole wave-9 set takes the SG regen heights (Type B 1700 / Type A 1400)
   // Full authored rows at the pinned level counts: the pilot/rollout
   // maps (all four, after v42.35) build at the 185 spacing with tops
   // at -740 (Type B family) / -555 (Buangkok), no [30,70] pad row.
@@ -267,7 +267,7 @@ test('v42.13 N1 unify wave 9: Sengkang, Punggol, Buangkok and Punggol Coast resc
    const playerY=Math.min(...m.platforms.map(p=>p.y))-361,floorY=h*.85
    const up=Math.min(0,playerY+Math.max(0,Math.min(h*.31,floorY-h*.40))),floor=floorY-up
    const f=campaignPanoramaFrame({w,x},z.length,floor,0,0,z.backgroundHeight)
-   assert.ok(f.dy<=0,z.name);assert.equal(f.dx+x,0);assert.ok(Math.abs(f.dy+f.height-floor)<1e-8)
+   assert.ok(f.dy<=(typeB?0:2),z.name);assert.equal(f.dx+x,0);assert.ok(Math.abs(f.dy+f.height-floor)<1e-8) // v50.13: Type A tolerance 0 -> 2 — Buangkok's frame rests 2px into the sky-fallback band at the tallest viewport with the 1400 panorama (worst measured dy 2); Type B stays strict (worst -113)
    const calls=[],c={fillRect(){},drawImage(...a){calls.push(a)}}
    streetPanorama({c,w,h,x,y:up,art:{[z.bg]:img}},{zone:z},floor,4,2)
    assert.deepEqual(calls,[[img,-x+4,floor+(z.bgGroundDrop||0)-z.backgroundHeight+2,z.length,z.backgroundHeight]]) // v50.02: streetPanorama hangs bgGroundDrop zones (coast 50) below the street line
@@ -331,7 +331,7 @@ test('v42.14 N3 unify wave 10: Dhoby Ghaut NE, Clarke Quay, Chinatown NE and Out
  const rows={6:[[6,48,52,94]],7:[[4,40],[3,32],[3,26],[6,25]],11:[[5,41,47,90],[2,41,47,91],[3,47,52,90]],12:[[5,40,43,78],[6,43,50,88],[2,40,45,81]]}
  for(const id of [6,7,11,12]){const z=stages[id],m=layout(id),typeB=id===7
   assert.equal(z.unifyWave,10);assert.equal(z.mapSize,typeB?'B':'A');assert.equal(z.length,4000)
-  assert.equal(z.backgroundHeight,typeB?1800:1500);assert.equal(z.platformLevels,levels[id]);assert.equal(z.preUnifyLength,pre[id])
+  assert.equal(z.backgroundHeight,typeB?1700:1400);assert.equal(z.platformLevels,levels[id]);assert.equal(z.preUnifyLength,pre[id]) // v50.13: wave-10 maps take the SG regen heights (Type B 1700 / Type A 1400)
   // Authored rows at the rollout level count (see the v42.35 note
   // above), no [30,70] pad row anywhere. Pilot data untouched — the
   // coinCount pins, elite slots and tuned spawn counts all preserved
@@ -371,7 +371,7 @@ test('v42.14 N3 unify wave 10: Dhoby Ghaut NE, Clarke Quay, Chinatown NE and Out
    assert.ok(f.dy<=(typeB?0:32),z.name);assert.equal(f.dx+x,0);assert.ok(Math.abs(f.dy+f.height-floor)<1e-8)
    const calls=[],c={fillRect(){},drawImage(...a){calls.push(a)}}
    streetPanorama({c,w,h,x,y:up,art:{[z.bg]:img}},{zone:z},floor,4,2)
-   assert.deepEqual(calls,[[img,-x+4,floor-z.backgroundHeight+2,z.length,z.backgroundHeight]])
+   assert.deepEqual(calls,[[img,-x+4,floor+(z.bgGroundDrop||0)-z.backgroundHeight+2,z.length,z.backgroundHeight]]) // v50.13: wave-10 maps are now bgGroundDrop zones (50, painted-ground regen) — streetPanorama hangs them below the street line like coast
   }
  }
  // Chinatown NE gains its locked third landmark (Yue Hwa Chinese

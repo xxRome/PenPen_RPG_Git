@@ -230,7 +230,16 @@ function area(code,bg,length,theme,options={}){
   // backgroundHeight 1700 + bgGroundDrop 50 lands the front edge (row
   // 1650) exactly on ground level y=0, and paintedGround makes
   // paintStreet skip the code-drawn pavement tile (render-only).
-  if(bg==='coast')Object.assign(zone,{backgroundHeight:1700,bgGroundDrop:50,paintedGround:true})
+  // v50.13: NEL full regen, Korea realistic grade (xxRome, SG Map
+  // Regen chat) — the pilot recipe extends to all 14 NEL maps: each
+  // regenerated panorama paints its own ground (floor line at H-276,
+  // 226-deep band, 50px front strip; Clarke Quay's band is 276 in-art
+  // on the same values), so every NEL zone takes the SG heights
+  // (Type A 1400 / Type B 1700) + bgGroundDrop 50 + paintedGround.
+  // Hougang Village's stages-list pin (backgroundHeight 2250) is
+  // superseded here to 1400.
+  const nelRegen={coast:1700,punggol:1700,sengkang:1700,quay:1700,buangkok:1400,hougang:1400,central:1400,serangoon:1400,boonkeng:1400,little:1400,dhoby:1400,chinatown:1400,outram:1400,harbour:1400}
+  if(nelRegen[bg]!=null)Object.assign(zone,{backgroundHeight:nelRegen[bg],bgGroundDrop:50,paintedGround:true})
   if(pilot?.revampBatch)Object.assign(zone,{revampBatch:pilot.revampBatch,eliteSlots:pilot.eliteSlots})
   if(pilot?.cclRevampBatch)Object.assign(zone,{cclRevampBatch:pilot.cclRevampBatch,eliteSlots:pilot.eliteSlots})
   if(bg==='outram'){zone.species=['Chao Keng MC King',"MC King's Wheelchair Throne"];zone.styles=[0,1]}

@@ -104,7 +104,7 @@ test('v42.35: Hougang Village converts layout-only — home services at ground, 
   const platform=m.platforms.filter(a=>a.y<0&&training.x>=a.x&&training.x<=a.x+a.w).sort((a,b)=>b.y-a.y)[0]
   assert.ok(platform,'no platform above the Training Grounds')
   assert.equal(platform.y,-195)
-  assert.equal(z.backgroundHeight,2250)
+  assert.equal(z.backgroundHeight,1400) // v50.13: Hougang Village takes the SG regen Type A height 1400 (was the 2250 home pin) with the Korea-grade painted-ground panorama
   assert.equal(z.length,4000)
 })
 

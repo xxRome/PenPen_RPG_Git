@@ -66,10 +66,10 @@ test('pilot dimensions, landmark counts, population, elite, loot and supporting 
     // resolves through the unified dtlMapSizes (Type A 4000x1500, 4
     // levels), not the legacy mapSizes entry, like the game does.
     const z=stages[id],m=layout(+id),size=(z.preUnifyLength!=null?dtlMapSizes:mapSizes)[key],prior=baseline[id]
-    assert.equal(z.length,size.length);assert.equal(z.backgroundHeight,+id===9?1700:size.height) // v50.02: Punggol Coast pilot height is 1700 (painted-ground regen), not the Type B 1800
+    assert.equal(z.length,size.length);assert.equal(z.backgroundHeight,+id===9?1700:+id===5?1400:size.height) // v50.02: Punggol Coast pilot height is 1700 (painted-ground regen), not the Type B 1800 // v50.13: Little India NE (5) takes the SG regen Type A height 1400, not 1500
     assert.equal(z.mapSize,key);assert.equal(z.landmarks.length,key==='D'?2:3)
     assert.equal(new Set(m.platforms.map(p=>p.y)).size,rollout.has(+id)?z.platformLevels:size.levels)
-    assert.deepEqual(dimensions(readFileSync(new URL('dist/'+artPath.panorama(z.bg),root))),[size.length,+id===9?1700:size.height])
+    assert.deepEqual(dimensions(readFileSync(new URL('dist/'+artPath.panorama(z.bg),root))),[size.length,+id===9?1700:+id===5?1400:size.height]) // v50.13: id 5 panorama is the 4000x1400 Korea-grade regen (see the height pin above)
     // Mob-spawns pass (xxRome, 2026-12-23): counts are pinned to MAP_MOB_MAX in dist/js/world/mob-spawns.js, the single source of truth (the old per-map population values, incl. the coast x0.5 thinning, are gone).
     assert.equal(m.spawns.length,MAP_MOB_MAX[+id]);assert.equal(m.spawns.filter(p=>p.elite).length,prior.elite)
     assert.equal(m.coins.length,rollout.has(+id)?0:prior.coins);assert.equal(m.chests.length,prior.chests);assert.equal(m.stamps,undefined)
@@ -156,7 +156,7 @@ test('v42.11 N4 unify wave 7: HarbourFront NE rescales once from its legacy 2400
   // unchanged.
   const z=stages[13],m=layout(13)
   assert.equal(z.unifyWave,7);assert.equal(z.mapSize,'A');assert.equal(z.length,4000)
-  assert.equal(z.backgroundHeight,1500);assert.equal(z.platformLevels,1);assert.equal(z.preUnifyLength,2400)
+  assert.equal(z.backgroundHeight,1400);assert.equal(z.platformLevels,1);assert.equal(z.preUnifyLength,2400) // v50.13: HarbourFront NE takes the SG regen Type A height 1400 (was 1500)
   // Authored row at the v42.35 level count (town spacing 195): one
   // tier, top at -195, no [30,70] pad row; pilot data untouched —
   // the coinCount pin stays 34, elite slots stay empty, and the
@@ -186,7 +186,7 @@ test('v42.11 N4 unify wave 7: HarbourFront NE rescales once from its legacy 2400
     assert.ok(f.dy<=32,z.name);assert.equal(f.dx+x,0);assert.ok(Math.abs(f.dy+f.height-floor)<1e-8)
     const calls=[],c={fillRect(){},drawImage(...a){calls.push(a)}}
     streetPanorama({c,w,h,x,y:up,art:{[z.bg]:img}},{zone:z},floor,4,2)
-    assert.deepEqual(calls,[[img,-x+4,floor-z.backgroundHeight+2,z.length,z.backgroundHeight]])
+    assert.deepEqual(calls,[[img,-x+4,floor+(z.bgGroundDrop||0)-z.backgroundHeight+2,z.length,z.backgroundHeight]]) // v50.13: HarbourFront NE is now a bgGroundDrop zone (50, painted-ground regen) — streetPanorama hangs it below the street line like coast
   }
   // A current-era save (marker 6, NEL batch 3 long applied) on
   // HarbourFront NE sits in legacy 2400 coordinates: it rescales once
