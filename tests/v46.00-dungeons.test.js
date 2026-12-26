@@ -277,7 +277,12 @@ test('v47 portal and NPC clearance, Type D geometry and unique assets',()=>{
     // the 1100 / .795 override becomes the Malaysia-hub standard, so
     // all five MY hubs (1001-1005) now run floor row 874 / front edge
     // 1050; KR/JP hubs and all dungeon rooms keep 1500 / .849.
-    const gt=id>=1001&&id<=1005
+    // v50.17 authorized 2026-12-27: Korea full set (xxRome) — the
+    // same hub standard extends to the three KR hubs (3001-3003)
+    // with their new 4000x1100 panoramas, so they also run floor
+    // row 874 / front edge 1050; JP hubs and all dungeon rooms
+    // (incl. KR 3010-3045) keep 1500 / .849.
+    const gt=(id>=1001&&id<=1005)||(id>=3001&&id<=3003)
     assert.equal(z.floorTop,gt?.795:.849)
     assert.equal(z.backgroundHeight-z.bgGroundDrop+ground(0),gt?874:1274)
     assert.equal(z.backgroundHeight-z.bgGroundDrop+ground(1),gt?1050:1450)
