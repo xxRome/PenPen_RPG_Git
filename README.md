@@ -1,3 +1,7 @@
+# PenPen RPG v49.01 — Changi T3 facade portal from the real Terminal 3
+
+The T3 facade portal at Changi Airport EWL is redrawn from a real Terminal 3 photo — flat steel-lattice canopy and glass facade with TERMINAL 3 / Changi Airport signage — compressed to a 1120×275 webp (~79KB, down from ~250KB). It is drawn 603×148 at its centred position, and the portal glow circle now sits at the asset's middle flushed to its bottom, so the rings' bottom edge lands exactly on the floor line over the central entrance doors. Exit and spawn positions are unchanged. Suite 866 / 823 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.00 — Route map redesign
 
 The route map is now a tabbed liquid-glass menu — NEL / CCL / DTL / EWL / NSL / Airports, one tab at a time, opening on your current line. Every station you have visited gets direct Travel from its tab (all five lines), and the Airports tab's Changi T3 hub card travels straight to Gate A1; Penang, Haneda and Incheon stay ticket-status only via Koo Jii — no direct travel, and no dungeon or current-station travel. JS suite 866 / 823 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0, live route-map check 23/23.

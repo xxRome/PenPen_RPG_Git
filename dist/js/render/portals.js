@@ -269,14 +269,14 @@ function taxistand(c,a,g,e){
 // Changi T3 facade and the future-expansion stubs are their own
 // draws, each following the taxi stand's furniture pattern (merged
 // board, open glow, lock sprite).
-function portalGlow(c,g,x=0){
-  const halo=c.createRadialGradient(x,-70,1,x,-70,110)
+function portalGlow(c,g,x=0,y=0){
+  const halo=c.createRadialGradient(x,-70+y,1,x,-70+y,110)
   halo.addColorStop(0,'#fafff1e6');halo.addColorStop(.55,'#6ff9ffac');halo.addColorStop(1,'#51cdff00')
-  c.fillStyle=halo;c.fillRect(x-150,-185,300,187)
+  c.fillStyle=halo;c.fillRect(x-150,-185+y,300,187)
   for(let i=0;i<3;i++){
     const t=(g.time*.52+i/3)%1
     c.globalAlpha=1-t;c.strokeStyle='#b0ffff';c.lineWidth=4
-    c.beginPath();c.ellipse(x,-62,29+32*t,42+28*t,0,0,2*Math.PI);c.stroke()
+    c.beginPath();c.ellipse(x,-62+y,29+32*t,42+28*t,0,0,2*Math.PI);c.stroke()
   }
   c.globalAlpha=1
 }
@@ -353,19 +353,26 @@ function t3Facade(c,a,g,e){
   const open=!reason
   c.save();c.translate(e.x,e.y)
   const img=a['portal-t3']
-  if(img&&img.width)c.drawImage(img,-280,-147,560,147)
+  // Real-T3 facade asset (1120x275, aspect 4.07): drawn 603 wide,
+  // 148 tall (xxRome: ~10px higher, scaled proportionally, no
+  // stretch), centred on the exit at the original position (the
+  // right/up nudges were reverted at xxRome's direction). The
+  // portal glow sits at the asset's middle (x 0), flushed down to
+  // the asset's bottom: glow y -8 puts the expanding rings' bottom
+  // edge (centre -70, max radius 70) exactly on the floor line.
+  if(img&&img.width)c.drawImage(img,-302,-148,603,148)
   else{
     tile(c,-270,-205,540,200,'#7d8ea0',6,'#42566b')
     tile(c,-270,-205,540,44,'#42566b',6)
     for(let i=0;i<6;i++)tile(c,-250+i*88,-150,72,140,'#bcd9e8',3)
     text(c,'TERMINAL 3',-176,30,'#fff')
   }
-  if(open)portalGlow(c,g)
+  if(open)portalGlow(c,g,0,-8)
   tile(c,-190,-233,380,86,'#133e3d',8,open?'#f6d78d':'#f7fbf4')
   text(c,open?'International departures':reason,-210,18,open?'#f6d78d':'#fff4c9',0,330)
   text(c,'Changi Airport T3',-169,24,'white',0,330)
-  if(open)sprite(c,a.jump,56,-58+Math.sin(g.time*4)*5,44,Math.PI/2)
-  else sprite(c,a.lock,0,-63,48)
+  if(open)sprite(c,a.jump,56,-66+Math.sin(g.time*4)*5,44,Math.PI/2)
+  else sprite(c,a.lock,0,-70,48)
   c.restore()
 }
 // Changi Airport T3 interior props + PenPens (v43.11, pack §2/§3):
