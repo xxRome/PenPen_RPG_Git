@@ -86,7 +86,7 @@ test('back and mid clear; front needs double; walk, drop and edge fall',()=>{
   step(g,90,{up:true});assert.equal(g.player.z,0)
   step(g,160,{down:true});assert.equal(g.player.z,1)
 })
-test('KOMTAR HP, mode, elite, lane damage, no loot on loss, reload ends instance',()=>{
+test('KOMTAR HP, mode, elite, cross-lane damage, no loot on loss, reload ends instance',()=>{
   assert.equal(mobHP(324)*3,13501584)
   assert.equal(stages[1013].bossHealth,810095040)
   const g=hub()
@@ -95,7 +95,9 @@ test('KOMTAR HP, mode, elite, lane damage, no loot on loss, reload ends instance
   assert.equal(m.hp,13501584)
   const purse=()=>[s.tuna,s.pien,s.gear.length,s.xp,s.total]
   const before=purse()
-  g.strike(m,1e12);assert.equal(m.hp,13501584)
+  // v49.04 (xxRome): no lane gate on player->mob damage — an off-lane strike
+  // inside the hitbox lands, exactly like a 2D map.
+  g.strike(m,1e12);assert.ok(m.hp<m.max)
   assert.equal(sameLane({z:0},{z:.14}),false)
   g.player.z=m.z;g.strike(m,1e12);step(g,610)
   assert.equal(g.enemies.length,9);assert.deepEqual(s.respawns,{})
@@ -186,7 +188,10 @@ test('all nine classes can attack in lane and movement does not change body size
     const m=g.enemies[0]
     position(g,m.x-70,m.z);g.attack();step(g,180)
     assert.ok(m.hp<m.max,g.hero.name)
-    assert.ok(g.enemies.filter(e=>!sameLane(g.player,e)).every(e=>e.hp===e.max))
+    // v49.04 (xxRome): lane no longer shields a mob — only distance from the
+    // hitbox does. Off-lane enemies beyond basic-attack reach stay untouched
+    // (Scoopen's wide basic legitimately reaches one at ~258px, dz .33).
+    assert.ok(g.enemies.filter(e=>!sameLane(g.player,e)&&Math.abs(e.x-g.player.x)>300).every(e=>e.hp===e.max))
     step(g,160,{down:true})
     assert.equal(g.hero.width,width)
     assert.equal(g.player.z,1)

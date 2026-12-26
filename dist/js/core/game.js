@@ -514,7 +514,7 @@ export class Adventure {
   strike(m,amount,stun=0,scale=this.multiplier,reflected=false,stats=this.attackStats,cast=null){
     // v37.11: a washer-hidden mob takes exactly its wash ticks and nothing
     // else — every other cast's strikes (and labels) bounce off the drum.
-    if(this.zone.plane25d&&(this.run?.result||this.status!=='play'||!sameLane(this.player,m)))return
+    if(this.zone.plane25d&&(this.run?.result||this.status!=='play'))return
     if(m.hidden&&!cast?.washer)return
     // v37.8: Void Mark (Event Horizon's final line) — every Kujipen strike
     // against a marked mob deals +20% while the mark lasts. (Kit-specific

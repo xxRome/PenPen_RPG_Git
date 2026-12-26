@@ -1,4 +1,3 @@
-import {sameLane} from '../world/plane.js'
 import {displaceMob} from './mob-movement.js'
 import {contact} from './skill-effects.js'
 import {clamp} from '../core/data.js'
@@ -22,7 +21,7 @@ export function targetInCone(g,x,y,dir,range,angle=45,ignore){
   let best=null,min=range
   const tangent=Math.tan(angle*Math.PI/180)
   for(const m of g.enemies){
-    if(g.zone?.plane25d&&!sameLane(g.player,m)||m.hp<=0||m.reserved||ignore?.has(m))continue
+    if(m.hp<=0||m.reserved||ignore?.has(m))continue
     const dx=m.x-x,dy=m.y-35-y
     if(dx*dir<0||Math.abs(dy)>Math.abs(dx)*tangent+1e-9)continue
     const d=Math.hypot(dx,dy)
@@ -73,7 +72,7 @@ function hitEnemy(g,b,m){
     g.ring(m.x,m.y-36,b.blast,b.color)
     for(const other of g.enemies){
       if(b.hit.size>=b.limit)break
-      if(g.zone.plane25d&&!sameLane(g.player,other)||other.hp<=0||!canHit(b,other)||Math.hypot(other.x-m.x,other.y-m.y)>b.blast)continue
+      if(other.hp<=0||!canHit(b,other)||Math.hypot(other.x-m.x,other.y-m.y)>b.blast)continue
       applyHit(g,b,other)
     }
   }
@@ -103,7 +102,7 @@ export function updateShots(g,dt){
     }else{
       const hits=[]
       for(const m of g.enemies){
-        if(g.zone.plane25d&&!sameLane(p,m)||m.hp<=0||m.reserved||!canHit(b,m)||b.onlyTarget&&m!==b.target)continue
+        if(m.hp<=0||m.reserved||!canHit(b,m)||b.onlyTarget&&m!==b.target)continue
         const w=m.w*.48+b.size*.4,h=m.w*.5+b.size*.46,cy=m.y-m.w*.46
         const overlap=(b.acoustic||b.dream)&&b.bodyX!=null&&b.age<=dt&&Math.abs(m.x-b.bodyX)<=g.hero.width/2&&Math.abs(cy-b.y)<=h&&!obstructed(g.map,b.bodyX,b.y,m.x-b.bodyX,cy-b.y)
         const t=overlap?0:sweep(b.x,b.y,dx,dy,m.x-w,cy-h,m.x+w,cy+h)

@@ -1,3 +1,7 @@
+# PenPen RPG v49.04 — International hit logic: the hitbox decides, not the lane
+
+On the fake-2.5D international maps, player attacks now damage any mob inside the skill's hitbox, exactly like a normal 2D map — a mob on a different depth lane, plane level or upper platform takes the hit instead of only flashing the hit effect with no damage. The `sameLane` gate is removed from `strike()` and from the three projectile filters (cone, blast splash, hit sweep). Movement, platform landing/drop, mob-to-player damage, boss telegraph lane-dodging and NPC/portal lane checks are unchanged. Suite 866 / 823 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.03 — Docs cleanup: stale versioned docs removed
 
 148 stale versioned documents are removed from `docs/` — the old HANDOVER, TEST_REPORT and Master_Map_Revamp_Spec_v30 series (v27–v36 era), all superseded by the Version changelog and the current master map generation spec, and verified unreferenced by the game code and tests before removal. Git history keeps every file recoverable. The current master spec, the CCL background standard, the local-save doc, the v47 international doc, the class reference folders and the docs/*.json manifests all stay. No game code changes beyond the version strings. Suite 866 / 823 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
