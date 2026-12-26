@@ -433,9 +433,19 @@
       "sha256": "b4a8acf622c4958848b75038b1f6296a3adac5c808bceb22a977887c6cdbfa45"
     },
     {
+      "path": "dist/assets/fonts/Fredoka_Variable.woff2",
+      "bytes": 39376,
+      "sha256": "b4236d02750a1146a871897cec62d81f68309948a158d9805ccf60f826ebc2b9"
+    },
+    {
       "path": "dist/assets/fonts/Nunito_700Bold.woff2",
       "bytes": 43708,
       "sha256": "54053f81795420a8689e5ca0b6ddb6114462367566ea1415eb490e5d49f7ba46"
+    },
+    {
+      "path": "dist/assets/fonts/OFL-Fredoka.txt",
+      "bytes": 4388,
+      "sha256": "5c9e7eee5c6b25f4b05b8d53b2e470ea4962f9ced742d044a98f7d95d1375bab"
     },
     {
       "path": "dist/assets/fonts/OFL.txt",

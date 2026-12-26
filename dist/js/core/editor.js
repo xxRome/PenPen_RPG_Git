@@ -365,7 +365,7 @@ let edPanel=null,edEls=null
 function el(tag,css,text){const n=document.createElement(tag);if(css)n.style.cssText=css;if(text!=null)n.textContent=text;return n}
 const BTN='padding:3px 6px;border-radius:7px;border:1px solid rgba(120,200,255,.5);background:rgba(40,70,110,.6);color:#dceeff;cursor:pointer'
 function buildEditorPanel(){
-  edPanel=el('div','position:fixed;left:10px;bottom:316px;z-index:9999;width:248px;max-height:52vh;overflow-y:auto;padding:9px 11px;border-radius:12px;background:rgba(24,14,30,.9);border:1px solid rgba(255,140,225,.5);color:#f3e2ff;font:12px Nunito,sans-serif;backdrop-filter:blur(6px);text-shadow:0 1px 2px rgba(0,0,0,.85)')
+  edPanel=el('div','position:fixed;left:10px;bottom:316px;z-index:9999;width:248px;max-height:52vh;overflow-y:auto;padding:9px 11px;border-radius:12px;background:rgba(24,14,30,.9);border:1px solid rgba(255,140,225,.5);color:#f3e2ff;font:12px Fredoka,sans-serif;backdrop-filter:blur(6px);text-shadow:0 1px 2px rgba(0,0,0,.85)')
   edPanel.id='edPanel'
   const title=el('div','font-weight:700;color:#ff9ae2;margin-bottom:4px','MAP EDITOR')
   const sel=el('div','color:#ffe97a;word-break:break-word')
@@ -475,7 +475,7 @@ function showExportBlock(){
   const old=document.querySelector('#edBlock');if(old)old.remove()
   const wrap=el('div','position:fixed;inset:0;z-index:10000;background:rgba(5,8,14,.7);display:flex;align-items:center;justify-content:center')
   wrap.id='edBlock'
-  const box=el('div','width:min(680px,92vw);max-height:84vh;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:14px;background:rgba(12,18,30,.97);border:1px solid rgba(120,200,255,.5);color:#dceeff;font:12px Nunito,sans-serif')
+  const box=el('div','width:min(680px,92vw);max-height:84vh;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:14px;background:rgba(12,18,30,.97);border:1px solid rgba(120,200,255,.5);color:#dceeff;font:12px Fredoka,sans-serif')
   const ta=el('textarea','width:100%;min-height:300px;padding:8px;border-radius:8px;background:rgba(0,0,0,.4);color:#dceeff;border:1px solid rgba(120,200,255,.35)');ta.value=formatExportBlock(editor.ops,editor.base||'unknown');ta.readOnly=true
   const row=el('div','display:flex;gap:6px')
   const cp=el('button',BTN,'Copy block');cp.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);cp.textContent='Copied!'}catch{ta.select();document.execCommand('copy')}}

@@ -88,6 +88,7 @@ test('55 unaffected v31.2 layouts and all artwork unchanged',()=>{
   const data={id,level:z.level,bg:z.bg,length:z.length,exits:z.exits,nodes:z.nodes,map:layout(id)}
   assert.equal(createHash('sha256').update(JSON.stringify(data)).digest('hex'),old[id],z.name)
  }
+ // v50.11 authorized 2026-12-27: Fredoka UI font — MANIFEST_v31.2.json gains entries for dist/assets/fonts/Fredoka_Variable.woff2 and dist/assets/fonts/OFL-Fredoka.txt (new files, hashes pinned here by the manifest check below); the Nunito entries are unchanged (file kept for canvas-rendered text)
  const manifest=read('docs/MANIFEST_v31.2.json')
  const files=Array.isArray(manifest)?manifest:manifest.files
  // v40.00 deleted assets (scrapped v31 DTL + removed-map art): the v31

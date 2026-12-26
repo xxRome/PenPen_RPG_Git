@@ -212,7 +212,7 @@ function el(tag,css,text){
   return n
 }
 function buildPanel(){
-  panel=el('div','position:fixed;left:10px;bottom:10px;z-index:9999;width:248px;padding:9px 11px;border-radius:12px;background:rgba(12,18,30,.88);border:1px solid rgba(120,200,255,.45);color:#dceeff;font:12px Nunito,sans-serif;backdrop-filter:blur(6px);text-shadow:0 1px 2px rgba(0,0,0,.85)')
+  panel=el('div','position:fixed;left:10px;bottom:10px;z-index:9999;width:248px;padding:9px 11px;border-radius:12px;background:rgba(12,18,30,.88);border:1px solid rgba(120,200,255,.45);color:#dceeff;font:12px Fredoka,sans-serif;backdrop-filter:blur(6px);text-shadow:0 1px 2px rgba(0,0,0,.85)')
   panel.id='devPanel'
   const title=el('div','font-weight:700;color:#8fd8ff;margin-bottom:4px','DEV MODE')
   const modeRow=el('div','display:flex;gap:5px;margin-bottom:5px')
