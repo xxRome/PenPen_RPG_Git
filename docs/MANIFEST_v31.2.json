@@ -1154,8 +1154,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/coast-panorama.webp",
-      "bytes": 1171642,
-      "sha256": "06a91de80914e371432a850e7cae9957e4faf1a44ff95e652bcad589958d29b7"
+      "bytes": 1221188,
+      "sha256": "18b948d366a84ac4bcacc39e811fe4f129e20548ac39e96fb73b44aee651ab6c"
     },
     {
       "path": "dist/assets/maps/panoramas/dhoby-cc-panorama.webp",
@@ -1454,8 +1454,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/coast.webp",
-      "bytes": 35204,
-      "sha256": "d6b69ca2fec5191075d43b6305041ebc0a7a330ceb6b7c9cab5eccf3ac4d09b8"
+      "bytes": 28946,
+      "sha256": "7829c5fbdbb307438892ed8ff9d0acff82e547e14a6b3c52c7a2bb429d0bcbd0"
     },
     {
       "path": "dist/assets/maps/thumbnails/dhoby-cc.webp",

@@ -178,6 +178,12 @@ export function paintStreet(g,c,art,left,right,height){
       const h=w*pic.height/pic.width
       c.drawImage(pic,x-w/2,y-h,w,h)
     }
+    // v50.05: paintedGround zones paint ALL their ground dressing in
+    // the panorama — no code fence, street props or street-name blade
+    // either (xxRome's playtest call on the Coast pilot: no handrails,
+    // no benches). Render-only, paintedGround zones only; every other
+    // map keeps its fence/props exactly as before.
+    if(!g.zone.paintedGround){
     if(z!==1)fence(c,left,right,z)
     for(let i=0;i<g.zone.length+1000;i+=1120){
       if(g.zone.town){
@@ -200,6 +206,7 @@ export function paintStreet(g,c,art,left,right,height){
     if(!z){
       blade(c,241,displayName(g.zone),z)
       prop(art.tropics,181,2,96)
+    }
     }
     // v50.02: paintedGround zones (Punggol Coast pilot) paint their own
     // ground in the panorama — the code-drawn tile is purely invisible
