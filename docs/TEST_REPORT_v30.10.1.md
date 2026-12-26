@@ -1,4 +1,0 @@
-- 114/114 JavaScript tests, 23/23 Python tests passed. The two new tests enforce exact runtime asset change scope against v30.10 and preserve geometry/art metadata. Historical Sector 2/3 asset comparison tests allow only the five authorized Sector 1 panorama/thumbnail pairs as subsequent changes; geometry and other assertions retained.
-- 45 JavaScript module syntax checks; 292 WebP decodes. Five panorama sizes and thumbnails verified.
-- No new save migration marker; old v30.10 migration and permanent backup continue to apply when needed. No personal saves included.
-- Static full panorama and camera previews created from installed assets; no live browser or Windows playtest.

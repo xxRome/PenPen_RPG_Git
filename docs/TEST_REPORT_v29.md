@@ -1,9 +1,0 @@
-# v29 verification — 15 December 2026
-
-## Executed tests
-- Node v22.16.0: `npm test`, 53/53 passed, 0 failures. Existing 46 tests retained. Seven v29 tests cover universal weapon use by all nine and shared references/reload; migration of typed scrolls and accepted/pending Potential; flat/percentage stat breakdown; exclusion of successful, failed and fully recovered new scrolls, stars, revealed/pending Potential and equipped gear; exact filter and payout, stale/forged/duplicate confirmations; grid rendering >24 items and identical detail ledger; potion stacks, hotkeys and confirmation flow.
-- Python 3.13.5: `python -m unittest discover -s tests -p "test_*.py"`, 11/11 passed. Previous ten tests retained, plus permanent pre-v29 backup test.
-- Independent cross-version check: created synthetic enhanced level-60 save using original v28.4 source, with old typed scroll and Potential keys for all nine weapons, then loaded in v29. Verified identical active attack multiplier and other derived combat stats for all nine before/after migration. No personal save used.
-- Syntax check of all 45 JS modules (`node --check`); Python compile check (`py_compile`). Existing asset/import regressions passed, and full package byte comparisons verify all 280 original asset files, launcher and unmodified modules.
-- Browser smoke attempt with Chromium/Playwright and a temporary local server: navigation failed `net::ERR_BLOCKED_BY_ADMINISTRATOR`. No real browser visual, keyboard/touch or live gameplay test claimed. Windows CMD behavior not tested. No FPS or memory benchmark claimed. No deployment.
-- Known legacy limitation: past fully recovered failed scroll attempts with no surviving record cannot be detected retrospectively. All successful or otherwise recorded scrolls and all new scroll attempts are protected from quick sell.
