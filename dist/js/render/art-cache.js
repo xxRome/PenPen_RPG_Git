@@ -39,6 +39,7 @@ export function sharedAssets(){
     // v42.31: Bukit Panjang's taxi-stand portal artwork (portals.js
     // taxistand) — a shared asset like the shop fronts, not a map asset.
     ['portal-taxi',artPath.shop('bukit-panjang-taxi-stand')],
+    ['portal-vortex',artPath.shop('portal-vortex')],
     // v42.32: the locked per-line MRT portal models (portals.js
     // entrance) — one shared asset per line, chosen by the
     // destination's line; the code-drawn stairwell stays as fallback.

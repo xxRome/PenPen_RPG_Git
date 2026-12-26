@@ -47,6 +47,9 @@ function mockCtx(){
     fillText(t,x,y,w){calls.texts.push({t,x,y,w,fill:this.fillStyle})},
     drawImage(img,x,y,w,h){calls.images.push({tag:img.tag,x,y,w,h})},
     createRadialGradient:()=>({addColorStop(){}}),
+    createLinearGradient:()=>({addColorStop(){}}),
+    measureText:t=>({width:t.length*11}),
+    strokeText(){},clip(){},
     ellipse(){},moveTo(){},lineTo(){},arc(){}}
 }
 // Art stand-in: every key resolves to a tagged 100x100 image, so any
@@ -95,11 +98,13 @@ test('v42.32: an NEL portal draws the white dome at 420x201 with the merged two-
   const models=calls.images.filter(i=>i.tag==='portal-nel')
   assert.ok(models.length>=2,'both Sengkang exits wear the NEL model')
   for(const m of models)assert.deepEqual([m.x,m.y,m.w,m.h],[-210,-201,420,201])
-  // One merged board per entrance: −264..−173 teal, no pill anywhere.
-  const boards=calls.rects.filter(r=>r.fill==='#133e3d'&&r.r[1]===-264&&r.r[3]===91)
-  assert.ok(boards.length>=2,'merged boards drawn')
+  // Portal redesign: one standard board per entrance — 420x114 liquid
+  // glass, −287..−173, no pill anywhere. (The glass fill records as a
+  // gradient object in the mock, so boards are pinned by geometry.)
+  const boards=calls.rects.filter(r=>r.r[0]===-210&&r.r[1]===-287&&r.r[2]===420&&r.r[3]===114)
+  assert.ok(boards.length>=2,'standard boards drawn')
   assert.ok(!calls.rects.some(r=>PILL_FILLS.includes(r.fill)),'the navy/maroon pill is gone')
-  assert.ok(calls.texts.some(t=>t.y===-237&&/^Lv\. /.test(t.t)),'line 2 carries the Lv/type line at the old pill baseline band')
+  assert.ok(calls.texts.some(t=>t.y===-253&&/^Lv\. /.test(t.t)),'top row carries the Lv/type line')
   assert.ok(calls.texts.some(t=>t.t===displayName(stages[3])), 'line 1 keeps the suffixed destination name')
 })
 
@@ -127,24 +132,24 @@ test('v42.32: the model follows the DESTINATION line at interchanges',()=>{
 
 test('v42.32: Bayfront\'s elevated DT15 exit folds the tier sign into line 2 as ↑ L1',()=>{
   const calls=render(32,200)
-  assert.ok(calls.texts.some(t=>t.y===-237&&t.t.startsWith('↑ L1 · ')),'line 2 carries the ↑ L1 tier prefix')
+  assert.ok(calls.texts.some(t=>t.y===-253&&t.t.startsWith('↑ L1 · ')),'top row carries the ↑ L1 tier prefix')
   assert.ok(calls.texts.some(t=>t.t===displayName(stages[62])), 'line 1 keeps the Promenade DTL destination')
   assert.ok(!calls.rects.some(r=>r.fill==='#633619'), 'the separate brown tier sign at −304 is gone')
 })
 
-test('v42.32: a locked portal shows the lock sprite and the lock reason as line 2 in amber',()=>{
+test('v42.32: a locked portal shows the lock sprite and the lock reason as the board top row',()=>{
   const calls=render(32,150)
   const reason='Complete the '+displayName(stages[76])+' quota'
   assert.ok(calls.images.some(i=>i.tag==='lock'),'lock sprite at the portal mouth')
-  const line2=calls.texts.find(t=>t.y===-237&&t.t===reason)
-  assert.ok(line2,'line 2 is the lock reason verbatim: '+reason)
-  assert.equal(line2.fill,'#fff4c9','locked line 2 keeps the amber treatment')
+  const line2=calls.texts.find(t=>t.y===-253&&t.t===reason)
+  assert.ok(line2,'top row is the lock reason verbatim: '+reason)
+  assert.equal(line2.fill,'#ffffff','board text is the redesign INK (white fill, dark-grey outline)')
   assert.ok(!calls.rects.some(r=>PILL_FILLS.includes(r.fill)),'no pill even when locked')
 })
 
 test('v42.32: the NE terminus boards keep their wording, positions and single-line shape',()=>{
   const calls=render(13,200)
-  assert.ok(calls.rects.some(r=>r.fill==='#133e3d'&&r.r[1]===-221&&r.r[3]===48),'terminus board stays −221..−173')
+  assert.ok(calls.rects.some(r=>r.r[0]===-210&&r.r[1]===-287&&r.r[2]===420&&r.r[3]===114),'terminus sign is the standard 420x114 board (portal redesign)')
   for(const label of ['NE terminus','End of line','Head right for CCL'])
     assert.ok(calls.texts.some(t=>t.t===label),'terminus text kept: '+label)
 })
@@ -152,11 +157,11 @@ test('v42.32: the NE terminus boards keep their wording, positions and single-li
 test('v42.32: the taxi stand keeps its artwork but its board gets the same merge',()=>{
   const calls=render(76,150)
   assert.ok(calls.images.some(i=>i.tag==='portal-taxi'),'taxi artwork unchanged (excluded from the model swap)')
-  assert.ok(calls.rects.some(r=>r.fill==='#133e3d'&&r.r[0]===-150&&r.r[1]===-282&&r.r[2]===300&&r.r[3]===86),'one merged taxi board −282..−196')
+  assert.ok(calls.rects.some(r=>r.r[0]===-210&&r.r[1]===-310&&r.r[2]===420&&r.r[3]===114),'one standard taxi board 420x114, bottom edge −196 (portal redesign)')
   const reason='Complete the '+displayName(stages[76])+' quota'
-  const line2=calls.texts.find(t=>t.y===-259&&t.t===reason)
-  assert.ok(line2,'taxi line 2 is the lock reason at the old pill baseline')
-  assert.equal(line2.fill,'#fff4c9')
+  const line2=calls.texts.find(t=>t.y===-276&&t.t===reason)
+  assert.ok(line2,'taxi top row is the lock reason')
+  assert.equal(line2.fill,'#ffffff')
   assert.ok(calls.texts.some(t=>t.t==='DT17')&&calls.texts.some(t=>t.t===displayName(stages[45])),'taxi line 1 keeps code + destination')
   assert.ok(!calls.rects.some(r=>PILL_FILLS.includes(r.fill)),'the taxi pill is gone too')
 })

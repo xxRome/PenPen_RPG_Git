@@ -1,40 +1,84 @@
 import {stages,lines,lock,neighbor,isBus,canRide,stop,firstClear,displayName,ewlHub} from '../world/network.js'
 import {sprite} from './battle-art.js'
 
+const HOLO=new Set(['#133e3d','#0a4745','#52247c','#092c46ed'])
 function tile(c,x,y,w,h,fill,r=4,stroke){
+  if(HOLO.has(fill)){
+    // Liquid glass signboard: floating frosted glass — soft drop shadow, milky
+    // gradient, edge vignette, specular rim, sheen bands, bottom refraction strip.
+    const gr=c.createLinearGradient(0,y,0,y+h)
+    gr.addColorStop(0,'rgba(255,255,255,0.55)');gr.addColorStop(.45,'rgba(224,241,251,0.27)');gr.addColorStop(1,'rgba(186,218,239,0.40)')
+    c.save()
+    c.shadowColor='rgba(8,26,44,0.38)';c.shadowBlur=18;c.shadowOffsetY=6
+    c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=gr;c.fill()
+    c.shadowBlur=0;c.shadowOffsetY=0
+    c.beginPath();c.roundRect(x,y,w,h,r);c.clip()
+    // edge vignette (inner shade)
+    const vg=c.createRadialGradient(x+w/2,y+h/2,h*0.3,x+w/2,y+h/2,w*0.62)
+    vg.addColorStop(0,'rgba(110,150,185,0)');vg.addColorStop(1,'rgba(110,150,185,0.20)')
+    c.fillStyle=vg;c.fillRect(x,y,w,h)
+    // soft top-left light bloom
+    const bl=c.createRadialGradient(x+w*0.22,y+h*0.05,4,x+w*0.22,y+h*0.05,w*0.5)
+    bl.addColorStop(0,'rgba(255,255,255,0.34)');bl.addColorStop(1,'rgba(255,255,255,0)')
+    c.fillStyle=bl;c.fillRect(x,y,w,h)
+    // diagonal sheen bands
+    c.fillStyle='rgba(255,255,255,0.11)'
+    c.beginPath();c.moveTo(x+w*0.08,y+h);c.lineTo(x+w*0.42,y);c.lineTo(x+w*0.62,y);c.lineTo(x+w*0.28,y+h);c.closePath();c.fill()
+    c.fillStyle='rgba(255,255,255,0.06)'
+    c.beginPath();c.moveTo(x+w*0.55,y+h);c.lineTo(x+w*0.78,y);c.lineTo(x+w*0.88,y);c.lineTo(x+w*0.65,y+h);c.closePath();c.fill()
+    // bottom refraction strip
+    c.fillStyle='rgba(255,255,255,0.16)';c.fillRect(x,y+h*0.86,w,h*0.14)
+    c.fillStyle='rgba(255,255,255,0.35)';c.fillRect(x,y+h*0.86,w,1.5)
+    c.restore()
+    // specular rim: bright top, mid sides, softer bottom
+    c.save()
+    c.beginPath();c.roundRect(x,y,w,h,r)
+    c.strokeStyle='rgba(255,255,255,0.55)';c.lineWidth=1.5;c.stroke()
+    c.beginPath();c.roundRect(x+0.75,y+0.75,w-1.5,h-1.5,Math.max(1,r-1))
+    const rim=c.createLinearGradient(0,y,0,y+h)
+    rim.addColorStop(0,'rgba(255,255,255,0.98)');rim.addColorStop(0.5,'rgba(255,255,255,0.38)');rim.addColorStop(1,'rgba(210,235,250,0.55)')
+    c.strokeStyle=rim;c.lineWidth=1.5;c.stroke()
+    c.restore()
+    return
+  }
   c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill()
   if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}
 }
+
 function text(c,label,y,size,fill='#fff',x=0,w=286){
+  if(fill==='INK'){
+    c.font='900 '+size+'px Nunito, sans-serif';c.textAlign='center'
+    c.lineJoin='round';c.strokeStyle='#343a40';c.lineWidth=Math.max(3,size/6)
+    c.strokeText(label,x,y,w)
+    c.fillStyle='#ffffff';c.fillText(label,x,y,w)
+    return
+  }
   c.fillStyle=fill;c.font='900 '+size+'px Nunito, sans-serif';c.textAlign='center'
   c.fillText(label,x,y,w)
 }
-// v42.32 (xxRome, Portal Design chat): the locked MRT portal models —
-// one image per line, drawn 420 wide at the pack's heights, chosen by
-// the DESTINATION's line (an interchange portal wears the line it
-// leads to; Marina Bay's NS27 code still resolves to CCL via
-// dest.line). entrance() falls back to the code-drawn stairwell when
-// the asset has not loaded, the same pattern as shopfront().
 const PORTAL_ART={NE:['portal-nel',201],CC:['portal-ccl',174],DT:['portal-dtl',161],EW:['portal-ewl',156],NS:['portal-nsl',187]}
-// The destination board. v42.32 (xxRome): when line2 is given, the old
-// hint pill is folded into the board as a second line above the codes +
-// destination line — one taller teal board (−264..−173) instead of two
-// floating boxes. Line 2 carries the pill's content verbatim (Lv/type,
-// the lock reason in the amber treatment when locked, or the Ride
-// label); line 1 keeps its exact geometry. Without line2 (the NE
-// terminus board) the board keeps its classic single-line shape.
+const STD_W=420,STD_H=114
+function stdSign(c,yBot,top,chips,name){
+  tile(c,-STD_W/2,yBot-STD_H,STD_W,STD_H,'#133e3d',10)
+  if(top)text(c,top,yBot-STD_H+34,17,'INK',0,STD_W-36)
+  const hasChips=chips&&chips.length
+  c.font='900 21px Nunito, sans-serif'
+  const chipsW=hasChips?chips.reduce((a,[code])=>a+(code.length>2?64:54)+8,-8):0
+  const nameMax=STD_W-36-(hasChips?chipsW+10:0)
+  const nw=name?Math.min(c.measureText(name).width,nameMax):0
+  const total=chipsW+(hasChips&&name?10:0)+nw
+  let x=-total/2
+  const nameY=yBot-(top?35:47)
+  if(hasChips)for(const [code,lk] of chips){
+    const wch=code.length>2?64:54
+    tile(c,x,nameY-22,wch,30,lines[lk]||'#666',6)
+    text(c,code,nameY+1,15,'white',x+wch/2,wch-6)
+    x+=wch+8
+  }
+  if(name){if(hasChips)x+=2;text(c,name,nameY,21,'INK',x+nw/2,nw+6)}
+}
 function sign(c,z,line2,locked){
-  const codes=z.codes,cell=codes.length===3?51:58
-  const w=codes.length===3?326:294,offset=-w/2+9
-  tile(c,-w/2,line2?-264:-221,w,line2?91:48,'#133e3d',9,'#f7fbf4')
-  if(line2)text(c,line2,-237,18,locked?'#fff4c9':'#eafaf4',0,w-40)
-  codes.forEach((code,i)=>{
-    const x=offset+i*cell
-    tile(c,x,-212,cell-3,30,lines[code.slice(0,2)],6)
-    text(c,code,-191,17,'white',x+(cell-3)/2,cell-9)
-  })
-  const gap=cell*codes.length
-  text(c,displayName(z),-190,21,'white',gap/2,w-gap-29)
+  stdSign(c,-173,line2,(z.codes||[]).map(code=>[code,code.slice(0,2)]),displayName(z))
 }
 // Use the free side of an entrance when the label above its sign would
 // collide with the top HUD or party rail. Work in CSS pixels, independent of DPR.
@@ -84,16 +128,12 @@ function entrance(c,a,g,{x,y,step,code,boardDy}){
     // Ride label (the only cases the old pill ever showed here) rides
     // as a second line in the same purple style.
     const extra=express||reason
-    tile(c,-130,extra?-256:-213,260,extra?91:48,'#52247c',9,'#fcf7ff')
-    if(extra)text(c,hint,-228,18,reason?'#fff4c9':'#ffffff',0,240)
-    text(c,'NE15   '+displayName(dest)+'   ·   Lv. '+dest.level,-181,20)
+stdSign(c,-165,extra?hint:('Lv. '+dest.level+' · '+(dest.town?'Safe station':'Combat area')),(dest.codes||[dest.code]).filter(Boolean).map(code=>[code,code.slice(0,2)]),displayName(dest))
   }else if(bus){
     c.drawImage(a.shelter,-140,-218,280,219)
     // The bus board keeps its own board but gets the same merge: the
     // Local bus / lock / Ride line becomes its second line.
-    tile(c,-142,-250,284,85,'#0a4745',6,'white')
-    text(c,hint,-222,18,reason?'#fff4c9':'#eafaf4',0,264)
-    text(c,displayName(dest).toUpperCase(),-179,20)
+stdSign(c,-165,(express||reason)?hint:('Lv. '+dest.level+' · Local bus'),(code?[code]:((dest.codes&&dest.codes.length?dest.codes:(z.codes&&z.codes.length?z.codes:[dest.code||z.code]).filter(Boolean)))).map(cd=>[cd,cd.slice(0,2)]),displayName(dest))
   }else{
     // v42.32: the locked per-line portal model for the destination's
     // line, base on the floor line; the code-drawn stairwell below is
@@ -129,18 +169,8 @@ function entrance(c,a,g,{x,y,step,code,boardDy}){
     if(boardDy){c.save();c.translate(0,boardDy);sign(c,{...dest,codes:[code||(dest.local?'NE14':dest.code)]},hint,!open);c.restore()}
     else sign(c,{...dest,codes:[code||(dest.local?'NE14':dest.code)]},hint,!open)
   }
-  if(open){
-    const halo=c.createRadialGradient(0,-70,1,0,-70,89)
-    halo.addColorStop(0,'#fafff1e6');halo.addColorStop(.55,'#6ff9ffac');halo.addColorStop(1,'#51cdff00')
-    c.fillStyle=halo;c.fillRect(-96,-165,192,167)
-    for(let i=0;i<3;i++){
-      const t=(g.time*.52+i/3)%1
-      c.globalAlpha=1-t;c.strokeStyle='#b0ffff';c.lineWidth=4
-      c.beginPath();c.ellipse(0,-69,29+32*t,42+28*t,0,0,2*Math.PI);c.stroke()
-    }
-    c.globalAlpha=1
-    sprite(c,back?a.left:a.jump,0,-60+Math.sin(g.time*4)*5,44,back?0:Math.PI/2)
-  }else sprite(c,a.lock,0,-63,48)
+  if(open){portalGlow(c,a,g);portalArrow(c,a,g,0,-136)}
+  else sprite(c,a.lock,0,-63,48)
   c.restore()
 }
 // Storefront artwork (2026-12-21): draw the approved image front, fitted
@@ -226,11 +256,6 @@ function taxistand(c,a,g,e){
   const reason=lock(s,e.step),open=!reason
   const hint=reason||('Lv. '+dest.level+'   ·   '+(dest.town?(dest.mobs.length?'Market patrols':'Safe station'):'Combat area'))
   c.save();c.translate(e.x,e.y)
-  if(open){
-    const halo=c.createRadialGradient(0,-70,1,0,-70,120)
-    halo.addColorStop(0,'#fafff1e6');halo.addColorStop(.55,'#6ff9ffac');halo.addColorStop(1,'#51cdff00')
-    c.fillStyle=halo;c.fillRect(-150,-190,300,192)
-  }
   const img=a['portal-taxi']
   if(img&&img.width)c.drawImage(img,-210,-196,420,196)
   else{
@@ -246,20 +271,9 @@ function taxistand(c,a,g,e){
   // destination line rides as line 2 at the old pill's baseline, the
   // code chip + destination keep line 1 exactly. The separate navy /
   // maroon pill is gone.
-  tile(c,-150,-282,300,86,'#133e3d',8,'#f7fbf4')
-  text(c,hint,-259,18,reason?'#fff4c9':'#eafaf4',0,250)
-  tile(c,-141,-231,48,26,lines[e.code.slice(0,2)],6)
-  text(c,e.code,-210,16,'white',-117,42)
-  text(c,displayName(dest),-210,20,'white',28,235)
-  if(open){
-    for(let i=0;i<3;i++){
-      const t=(g.time*.52+i/3)%1
-      c.globalAlpha=1-t;c.strokeStyle='#b0ffff';c.lineWidth=4
-      c.beginPath();c.ellipse(56,-58,29+32*t,42+28*t,0,0,2*Math.PI);c.stroke()
-    }
-    c.globalAlpha=1
-    sprite(c,a.jump,56,-58+Math.sin(g.time*4)*5,44,Math.PI/2)
-  }else sprite(c,a.lock,0,-63,48)
+  stdSign(c,-196,reason?hint:('Lv. '+dest.level+' · Taxi ride'),[[e.code,e.code.slice(0,2)]],displayName(dest))
+  if(open){portalGlow(c,a,g,56);portalArrow(c,a,g,56,-142)}
+  else sprite(c,a.lock,0,-63,48)
   c.restore()
 }
 // v43.00 EWL portal family. One parameterised transfer totem serves
@@ -269,24 +283,18 @@ function taxistand(c,a,g,e){
 // Changi T3 facade and the future-expansion stubs are their own
 // draws, each following the taxi stand's furniture pattern (merged
 // board, open glow, lock sprite).
-function portalGlow(c,g,x=0,y=0){
-  const halo=c.createRadialGradient(x,-70+y,1,x,-70+y,110)
-  halo.addColorStop(0,'#fafff1e6');halo.addColorStop(.55,'#6ff9ffac');halo.addColorStop(1,'#51cdff00')
-  c.fillStyle=halo;c.fillRect(x-150,-185+y,300,187)
-  for(let i=0;i<3;i++){
-    const t=(g.time*.52+i/3)%1
-    c.globalAlpha=1-t;c.strokeStyle='#b0ffff';c.lineWidth=4
-    c.beginPath();c.ellipse(x,-62+y,29+32*t,42+28*t,0,0,2*Math.PI);c.stroke()
-  }
-  c.globalAlpha=1
+function portalGlow(c,a,g,x=0,y=0){
+  const img=a['portal-vortex']
+  if(img&&img.width)c.drawImage(img,x-75,y-172,150,180)
 }
+function portalArrow(c,a,g,x,y){sprite(c,a.jump,x,y+Math.sin(g.time*4)*5,44,Math.PI)}
 function transferTotem(c,a,g,e){
   const {s,zone:z}=g
   const dest=stages[e.dest]
   const reason=lock(s,e.step),open=!reason
   const hint=reason||('Lv. '+dest.level+'   ·   '+(dest.boss?'Combat area':dest.town?'Safe station':'Interchange'))
   c.save();c.translate(e.x,e.y)
-  if(open)portalGlow(c,g)
+  if(open)portalGlow(c,a,g)
   const model=PORTAL_ART[dest.line]
   const img=model&&a[model[0]]
   if(img&&img.width)c.drawImage(img,-210,-model[1],420,model[1])
@@ -299,16 +307,10 @@ function transferTotem(c,a,g,e){
     tile(c,-122,-171,244,8,'#96cada')
   }
   // Two-chip board: origin line chip + destination line chip + name.
-  tile(c,-160,-282,320,86,'#133e3d',8,'#f7fbf4')
-  text(c,hint,-259,18,reason?'#fff4c9':'#eafaf4',0,270)
   const fromCode=(z.code||'').slice(0,2),toCode=(dest.code||'').slice(0,2)
-  tile(c,-151,-231,44,26,lines[fromCode]||'#133e3d',6)
-  text(c,fromCode,-210,15,'white',-129,40)
-  tile(c,-103,-231,44,26,lines[toCode]||'#133e3d',6)
-  text(c,toCode,-210,15,'white',-81,40)
-  text(c,displayName(dest),-210,20,'white',48,215)
-  if(open)sprite(c,a.jump,0,-60+Math.sin(g.time*4)*5,44,Math.PI/2)
-  else sprite(c,a.lock,0,-63,48)
+  stdSign(c,-196,hint,[[fromCode,fromCode],[toCode,toCode]],displayName(dest))
+  if(!open)sprite(c,a.lock,0,-63,48)
+  if(open)portalArrow(c,a,g,0,-142)
   c.restore()
 }
 // The Grab ride (v43.00; two-way since v43.06 — Pasir Ris's left end
@@ -323,7 +325,7 @@ function grabStand(c,a,g,e){
   // hub (a safe map — no level to quote); the outbound keeps its Lv.
   const hint=reason||(e.dest===ewlHub?'Grab ride back · Safe hub':'Grab ride · Lv. '+dest.level)
   c.save();c.translate(e.x,e.y)
-  if(open)portalGlow(c,g,56)
+  if(open)portalGlow(c,a,g,56)
   const img=a['portal-grab']
   if(img&&img.width)c.drawImage(img,-210,-189,420,189)
   else{
@@ -332,13 +334,9 @@ function grabStand(c,a,g,e){
     tile(c,-152,-82,304,62,'#00a35c',18,'#00703f')
     text(c,'GRAB',-40,22,'#fff',0,140)
   }
-  tile(c,-150,-282,300,86,'#133e3d',8,'#f7fbf4')
-  text(c,hint,-259,18,reason?'#fff4c9':'#eafaf4',0,250)
-  tile(c,-141,-231,48,26,lines[dest.code.slice(0,2)],6)
-  text(c,dest.code,-210,16,'white',-117,42)
-  text(c,displayName(dest),-210,20,'white',28,235)
-  if(open)sprite(c,a.jump,56,-58+Math.sin(g.time*4)*5,44,Math.PI/2)
-  else sprite(c,a.lock,0,-63,48)
+  stdSign(c,-196,reason?hint:(e.dest===ewlHub?'Grab ride back · Safe hub':'Lv. '+dest.level+' · Grab ride'),[[dest.code,dest.code.slice(0,2)]],displayName(dest))
+  if(!open)sprite(c,a.lock,0,-63,48)
+  if(open)portalArrow(c,a,g,56,-142)
   c.restore()
 }
 // Changi Airport T3 facade (v43.00; opened in v43.11): a wide
@@ -367,12 +365,10 @@ function t3Facade(c,a,g,e){
     for(let i=0;i<6;i++)tile(c,-250+i*88,-150,72,140,'#bcd9e8',3)
     text(c,'TERMINAL 3',-176,30,'#fff')
   }
-  if(open)portalGlow(c,g,0,-8)
-  tile(c,-190,-233,380,86,'#133e3d',8,open?'#f6d78d':'#f7fbf4')
-  text(c,open?'International departures':reason,-210,18,open?'#f6d78d':'#fff4c9',0,330)
-  text(c,'Changi Airport T3',-169,24,'white',0,330)
-  if(open)sprite(c,a.jump,56,-66+Math.sin(g.time*4)*5,44,Math.PI/2)
-  else sprite(c,a.lock,0,-70,48)
+  if(open)portalGlow(c,a,g,0,-8)
+  stdSign(c,-147,open?'Lv. 200 · International departures':reason,null,'Singapore, Changi Airport T3')
+  if(!open)sprite(c,a.lock,0,-70,48)
+  if(open)portalArrow(c,a,g,0,-120)
   c.restore()
 }
 // Changi Airport T3 interior props + PenPens (v43.11, pack §2/§3):
@@ -424,19 +420,16 @@ function t3Interior(view,g){
 // ride home is free and always open).
 function cityPortal(c,a,g,e){
   c.save();c.translate(e.x,e.y)
-  tile(c,-170,-262,340,86,'#133e3d',8,'#f7fbf4')
-  text(c,'CITY  ›',-239,16,'#fff4c9',0,300)
-  text(c,e.name,-205,21,'white',0,300)
-  portalGlow(c,g)
+  const dz=stages.find(z2=>z2&&z2.hub&&(z2.name===e.name||z2.name.startsWith(e.name+' · ')))
+  stdSign(c,-176,dz?('Lv. '+dz.level+' · City'):'City',null,(dz&&dz.country?({1000:'Malaysia',2000:'Japan',3000:'South Korea'}[dz.country]||dz.country)+', ':'')+e.name)
+  portalGlow(c,a,g);portalArrow(c,a,g,0,-142)
   c.restore()
 }
 function returnGate(c,a,g,e){
   c.save();c.translate(e.x,e.y)
-  portalGlow(c,g)
-  tile(c,-190,-233,380,86,'#133e3d',8,'#f6d78d')
-  text(c,'Return to Singapore',-210,18,'#f6d78d',0,330)
-  text(c,'Changi Airport T3',-169,24,'white',0,330)
-  sprite(c,a.jump,56,-58+Math.sin(g.time*4)*5,44,Math.PI/2)
+  portalGlow(c,a,g)
+  stdSign(c,-147,'Lv. 200 · Return flight',null,'Singapore, Changi Airport T3')
+  portalArrow(c,a,g,0,-120)
   c.restore()
 }
 // Future-expansion stub (v43.00): a two-post interchange sign for the
@@ -445,9 +438,7 @@ function stubSign(c,a,g,e){
   const reason=lock(g.s,e.step)
   c.save();c.translate(e.x,e.y)
   for(const d of [-1,1])tile(c,d*82-5,-170,10,174,'#425562')
-  tile(c,-150,-262,300,86,'#133e3d',8,'#f7fbf4')
-  text(c,reason,-239,16,'#fff4c9',0,270)
-  text(c,e.name,-205,21,'white',0,270)
+  stdSign(c,-176,reason||'Future expansion',null,e.name)
   tile(c,-81,-170,162,130,'#47556a',0)
   for(let j=0;j<13;j++)tile(c,-80,-167+10*j,160,4,'#8193a2',0)
   tile(c,-90,-118,180,36,'#352841',6,'#d4af77')
@@ -462,9 +453,10 @@ export function portals(view,g){
       c.save();c.translate(e.x,e.y)
       const reason=lock(g.s,e.step)
       if(reason)sprite(c,a.lock,0,-61,61)
-      else portalGlow(c,g)
-      tile(c,-147,-198,294,45,'#092c46ed',14,'#9affef')
-      text(c,reason||e.name,-168,20,'white',0,275)
+      else portalGlow(c,a,g)
+  const dz2=stages.find(z2=>z2&&z2.name===e.name)
+  stdSign(c,-153,reason||('Lv. '+(dz2?dz2.level:'?')+' · Airport'),null,(g.zone.country?({1000:'Malaysia',2000:'Japan',3000:'South Korea'}[g.zone.country]||g.zone.country)+', ':'')+e.name)
+  if(!reason)portalArrow(c,a,g,0,-124)
       c.restore()
     }
     g.zone.nodes.forEach((n,i)=>{
@@ -472,7 +464,7 @@ export function portals(view,g){
       tile(c,-100,-12,200,24,'#133858a0',12,'#ffe6a0')
       sprite(c,a['intl-'+n.art],0,-57,n.art==='rest'?156:110)
       tile(c,-134,-184,268,46,'#112f4bf0',14,'#ffe3a3')
-      text(c,n.name,-154,21,'#fff2ca')
+      text(c,n.name,-154,21,'INK')
       c.restore()
     })
     return
@@ -504,8 +496,8 @@ export function portals(view,g){
     c.save();c.translate(terminusX,0)
     tile(c,-106,-150,212,148,'#33495a',8,'#dcc995')
     sign(c,g.zone)
-    text(c,'NE terminus',-96,22)
-    text(c,'End of line',-56,18,'#f6d78d')
+    text(c,'NE terminus',-96,22,'INK')
+    text(c,'End of line',-56,18,'INK')
     c.restore()
     // "Head right for CCL" board on a post, just right of the terminus
     // structure — the blade-sign furniture in station-sign colours.
@@ -514,7 +506,7 @@ export function portals(view,g){
     tile(c,-2,-130,4,130,'#91ad9d')
     tile(c,-10,-16,20,16,'#254c4c',3)
     tile(c,-137,-138,274,51,'#17453f',7,'#f7fbf4')
-    text(c,'Head right for CCL',-105,20,'#fff',-20,210)
+    text(c,'Head right for CCL',-105,20,'INK',-20,210)
     c.beginPath();c.moveTo(94,-121);c.lineTo(113,-112.5);c.lineTo(94,-104);c.closePath();c.fillStyle='#fff';c.fill()
     c.restore()
   }

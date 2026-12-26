@@ -1,3 +1,7 @@
+# PenPen RPG v49.06 — Portal redesign: shared vortex and standard signboards
+
+Every portal in the game now draws the same vortex asset for its circle (the old ring/halo recipe and its three drifted copies are removed), with one standard down-arrow on every open portal and the padlock unchanged. All destination signboards are standardised to a single 420×114 liquid-glass board: "Lv. XX · Area type" on top, and code chip(s) + name — or "Country, Map name" for international portals — below. Station models and entrances are unchanged, including the real-T3 facade from v49.01. Suite 866 / 823 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.05 — Ulti centring: every ultimate centred on the player
 
 All nine PenPen ultimates (D) — backgrounds, assets and hitbox — are now centred on the player at cast: exactly horizontally centred (player at 50% width, no forward or facing offsets) and vertically with the player sitting at 30% from the bottom, 70% above. Penman's falling objects now also hit mobs standing on the cast platform inside the hitbox, not just the ground row; Pinkypen's entry path is unchanged (props still start from behind her and crash down near the middle), only her cascade and finale are centred. Sizes, damage, cooldowns and timings are untouched. Suite 866 / 823 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
