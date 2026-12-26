@@ -141,7 +141,10 @@ export function tutorialTick(g){
     else if(t.step===1&&t.penah)advance(g)
     else if(t.step===2&&t.kills>=3)advance(g)
     else if(t.step===3&&t.boughtToast>=50&&t.boughtTeh>=50&&s.slots[0]==='f0'&&s.slots[1]==='d0'&&t.usedToast&&t.usedTeh)advance(g)
-    else if(t.step===4&&t.weaponId&&s.profiles.every(pr=>pr.kit[0]===t.weaponId)&&t.gearSeen&&t.soldBoot)advance(g)
+    // v50.07: Station 5 has NO equip sub-step — the weapon has been
+    // equipped since the Station 2 handover. Gear-page view + boot
+    // sale complete the station.
+    else if(t.step===4&&t.gearSeen&&t.soldBoot)advance(g)
     // Station 6 completes when everything SPENDABLE is spent: SP is
     // capped per skill at the character level, so at Lv2 the Basic
     // slot takes 2 of the 3 SP and the last point banks for Lv3 —
@@ -208,7 +211,9 @@ export function grantPracticeGear(g){
   const cap=createGear(s,{slot:3,level:1,quality:0})
   const boot=createGear(s,{slot:5,level:1,quality:0})
   t.gearIds=[weapon.id,cap.id,boot.id];t.weaponId=weapon.id;t.bootId=boot.id
-  for(const pr of s.profiles)pr.kit[3]=cap.id // the cap comes pre-equipped, like the preview
+  // v50.07 (xxRome): the weapon arrives ALREADY EQUIPPED, like the
+  // cap — there is no equip-the-weapon step anywhere in the tutorial.
+  for(const pr of s.profiles){pr.kit[0]=weapon.id;pr.kit[3]=cap.id}
   g.emit('save')
 }
 export function tutBuy(g,id,qty){
@@ -263,8 +268,7 @@ export function tutorialObjective(g){
       if(!t.usedTeh)return 'Drink a Teh O with Ctrl to restore MP.'
       return 'Done — walk to the gate.'
     case 4:
-      if(!(t.weaponId&&s.profiles.every(pr=>pr.kit[0]===t.weaponId)))return 'Open Inventory (I) and equip the Practice Weapon.'
-      if(!t.gearSeen)return 'Open Gear (U) to see where it landed.'
+      if(!t.gearSeen)return 'Open Gear (U) — your Practice Weapon is already equipped. See where it sits.'
       if(!t.soldBoot)return 'Sell the Old Boot to the Tutorial Shop (W at the shop).'
       return 'Done — walk to the gate.'
     case 5:return 'Spend your real AP ('+(5-ap(s))+'/5) — J opens AP. Then SP into your Basic skill (K) until it caps at Lv2 ('+(Object.values(profile(s).learned).reduce((a,b)=>a+b,0))+'/2) — the last SP banks for Lv3.'
@@ -305,7 +309,6 @@ export function tutorialTarget(g){
       if(!t.usedTeh)return {hud:'.supply[data-item="1"]'}
       return null
     case 4:
-      if(!(t.weaponId&&s.profiles.every(pr=>pr.kit[0]===t.weaponId)))return {hud:'#bag'}
       if(!t.gearSeen)return {hud:'#gear'}
       if(!t.soldBoot)return {node:'tut-shop'}
       return null

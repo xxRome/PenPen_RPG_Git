@@ -33,7 +33,7 @@ export function tutPanel(g,kind){
   if(kind==='tut-penah'){
     const just=t?.penah&&t.gearIds.length&&step===1
     return {title:'Pen Ah',body:'<p style="font-size:1.6rem;font-weight:900;text-align:center">Kuruji</p>'+
-      (just?'<p>Pen Ah hands you a <b>Practice Weapon</b> and a <b>Practice Cap</b> (system message — that was her whole dialogue). The cap is already on your head; the weapon waits in your Inventory for Station 5.</p>':'<p>That is all she says. It is enough.</p>')}
+      (just?'<p>Pen Ah hands you a <b>Practice Weapon</b> and a <b>Practice Cap</b> (system message — that was her whole dialogue). The weapon arrives <b>already equipped</b>, and the cap is already on your head.</p>':'<p>That is all she says. It is enough.</p>')}
   }
   if(kind==='tut-sign'){
     const i=g.node?.sign??step

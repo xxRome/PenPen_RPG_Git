@@ -11,7 +11,7 @@ import {stages,canFastTravel,stop,coast} from '../dist/js/world/network.js'
 import {TUT_ID,STATIONS,DECK_Y,SKIP_Y,tutorialComplete} from '../dist/js/world/tutorial.js'
 import {tutBuy,tutScroll,tutStar,tutPotential,TUT_ALLOWANCE,beginTutorial} from '../dist/js/progression/tutorial.js'
 import {tutInteractOpen,tutOnMenu,tutAction} from '../dist/js/ui/tutorial-ui.js'
-import {operate,findGear} from '../dist/js/progression/gear.js'
+import {findGear} from '../dist/js/progression/gear.js'
 import {ap,sp,allocatedAP,profile} from '../dist/js/progression/progression.js'
 import {ground} from '../dist/js/world/plane.js'
 
@@ -29,6 +29,10 @@ function playthrough(){
   const node=g.node;assert.equal(node?.service,'tut-penah')
   tutInteractOpen(g,'tut-penah')
   assert.equal(t().penah,true);assert.equal(t().gearIds.length,3)
+  // v50.07: the Practice Weapon arrives ALREADY EQUIPPED on every
+  // profile the moment Pen Ah hands it over (the cap too).
+  assert.ok(g.s.profiles.every(pr=>pr.kit[0]===t().weaponId))
+  assert.ok(g.s.profiles.every(pr=>pr.kit[3]===t().gearIds[1]))
   Object.assign(g.player,{x:950,y:ground(.5),upper:false,grounded:true})
   ticks(g);assert.equal(t().step,2)
   // Station 3: kill the 3 training mobs — no EXP/Tuna may be paid
@@ -44,8 +48,8 @@ function playthrough(){
   assert.equal(g.tonic(0),true);assert.equal(g.tonic(1),true)
   ticks(g);assert.equal(t().step,4)
   assert.equal(g.s.stock.f0,49);assert.equal(g.s.stock.d0,49)
-  // Station 5: equip weapon, see the Gear page, sell the boot
-  operate(g.s,'equip',t().weaponId,[],Math.random)
+  // Station 5 (v50.07): NO equip step — the weapon has been equipped
+  // since Station 2. See it on the Gear page, sell the boot, done.
   tutOnMenu(g,'gear')
   assert.match(tutAction(g,'sellboot'),/tut-shop/)
   assert.equal(t().soldBoot,true)

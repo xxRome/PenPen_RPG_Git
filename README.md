@@ -1,3 +1,7 @@
+# PenPen RPG v50.07 — Hotfix: Practice Weapon Equipped by Default
+
+The tutorial's Practice Weapon now arrives already equipped the moment Pen Ah hands it over at Station 2 — the equip-the-weapon sub-step is gone from Station 5 entirely (no objective, no highlight, no gating): Station 5 is now just opening the Gear page to see the weapon sitting in its slot, then selling the Old Boot. The Station 7 booths resolve the weapon by id and work unchanged on the default-equipped weapon. Suite 914 / 871 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0, combo clean.
+
 # PenPen RPG v50.06 — Malaysia Locked Set: 5 Hubs at 4000×1100 + 60 Dungeon Stages
 
 The Malaysia set xxRome locked as final lands in one version: all five Malaysia hub panoramas (George Town, Sungai Petani, Kuala Lumpur, Melaka, Johor) are replaced byte-identical with the locked 4000×1100 art, and the 1100 / floorTop .795 override George Town has run since v49.25 becomes the Malaysia-hub standard — plane depth, hub tiers and spans unchanged. All 60 dungeon stage panoramas (KOMTAR through Danga Bay, IDs 1010–1069) are replaced byte-identical with the locked v2 depth art at 4000×1500, no zone changes. Thumbnails regenerated throughout; sha256 verified 65/65. Suite 911 / 868 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0, combo clean; live-verified at Kuala Lumpur, George Town and KOMTAR stage 1.

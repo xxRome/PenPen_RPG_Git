@@ -56,7 +56,7 @@ export const SAY=[
   'Arrows move, Space / ↑ jumps — jump again mid-air to double-jump. Jump onto the viewing deck and say hi to Pen Ah with W: talking to her completes this station. Getting down is up to you: ↓ + Space drops through the deck (mobile: hold the on-screen ↓ arrow and tap Jump) — or just walk off the edge. The Skip Tutorial portal sits on the high platform above spawn, if you ever want it.',
   'Face a mob and hold Z. Watch its HP bar — and yours. Training mobs bite back a little!',
   "You're hurt and low on MP — perfect timing. Buy 50 Kaya Toast and 50 Teh O with your Tutorial Allowance, equip them as Food and Drink, then Shift to eat and Ctrl to drink.",
-  'Loot time. Equip your Practice Weapon, check the Gear page to see it, then sell that Old Boot to the Tutorial Shop.',
+  'Loot time. Your Practice Weapon came equipped — check the Gear page to see it sitting in its slot, then sell that Old Boot to the Tutorial Shop.',
   'Level up! Your training EXP just took you to Level 2 — for real, this one stays. Every level gives 5 AP and 3 SP: AP feeds your stats (J), SP feeds your skills (K). Spend all the AP, and put SP into your Basic skill until it caps — SP per skill is capped at your level, so 1 point banks for Lv3.',
   'Enhance in this order: scrolls first, then stars, then potentials. Important rule: Star Enhancing stays LOCKED until every scroll slot on the weapon is used up. All practice here — your weapon cannot break.',
   "Maps grow stronger line by line, and bosses open after kill quotas. The Route Map fast-travels you to places you've already visited — try it: travel back to the Promenade start, then ride the return portal back.",
