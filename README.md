@@ -1,3 +1,7 @@
+# PenPen RPG v49.22 — George Town 1200 playtest
+
+George Town alone now runs its new 4000×1200 panorama (floor line at row 974, floorTop .812 as a per-map override) so it can be judged in game before any other map converts. Everything else — all other Type D maps, depth, tiers, platforms — is exactly as before. Suite 894 / 851 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.21 — Ultra-realistic liquid glass reskin
 
 The whole HUD and GUI now wear the approved ultra-realistic liquid glass: near-clear tinted glass with a hard specular edge, a caustic glow at the base and a whisper of chromatic fringe — main HUD, meters, dock, hotbar, menus, shops, route map, dungeon menu, pause menu and the W interaction prompts. Nothing moved, nothing resized, skill icons untouched — same game, new glass. Suite 894 / 851 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.

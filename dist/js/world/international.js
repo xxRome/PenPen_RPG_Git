@@ -36,6 +36,11 @@ export function internationalZones(stages){
       {x:3550,service:'passport',name:'Passport office',art:'passport',asset:'assets/international/passport-office.webp'}
     ].map(n=>({...n,y:mid}))
     zones.push({...common(id,name,level,'plaza'),hub:id,country,safeHub:true,dialogue,restName:name,
+      // v49.22 playtest (xxRome): George Town's panorama is 4000x1200
+      // (floor line row 974 -> floorTop .812). Per-map override for
+      // 1001 ONLY — every other Type D map stays 1500 / .849, and no
+      // gameplay geometry (depth, tiers, platforms) changes.
+      ...(id===1001?{backgroundHeight:1200,floorTop:.812}:{}),
       exits:[{x:175,y:mid,step:2,dest:country,name:stages[country].name}],nodes,
       artAssets:nodes.map(n=>['intl-'+n.art,n.asset])})
   }
