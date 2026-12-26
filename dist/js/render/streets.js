@@ -218,7 +218,7 @@ export function paintStreet(g,c,art,left,right,height){
         bazaar:['#d64651','#823140','#ffb441'],river:['#874562','#432557','#ff96d7']
       }[theme]
       c.save()
-      if(g.zone.plane25d)c.globalAlpha=PLANE.opacity
+      if(g.zone.plane25d)c.globalAlpha=g.zone.safeHub?PLANE.hubOpacity:PLANE.opacity // v49.18: hub tiers are near-transparent (10%) so the backgrounds stay visible
       // v38.12: 3D slab (xxRome's platform redesign, mock v12) — top
       // surface parallelogram (near edge y+6, far edge y-30, slant +33),
       // right end face parallelogram (both verticals exactly 21px, top

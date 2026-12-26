@@ -57,7 +57,7 @@ export function internationalZones(stages){
 }
 
 export function planeLayout(zone,difficulty='normal',random=Math.random){
-  const platforms=platformsByMap[zone.id].map(([x,w])=>({x,y:ledge,w}))
+  const platforms=platformsByMap[zone.id].map(([x,w,y])=>({x,y:y??ledge,w}))
   const spawns=[],rule=RULES[difficulty]
   // v49.17 Grind: the boss room (packs: []) borrows room 3's first two
   // packs as respawning adds; other modes keep the empty boss room.

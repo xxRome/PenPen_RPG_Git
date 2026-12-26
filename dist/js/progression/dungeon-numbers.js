@@ -1,7 +1,7 @@
 // Type D world pixels. Art is pinned to the collision plane, never camera-relative.
 export const PLANE={depth:176,speed:190,rise:124,face:27,lane:.14,run:355,
   gravity:1730,jump:900,double:825,drop:60,width:4000,height:1500,
-  floorTop:.849,buffer:50,blend:.16,opacity:.2}
+  floorTop:.849,buffer:50,blend:.16,opacity:.2,hubOpacity:.1}
 export const SHOP_CAP=300
 export const DUNGEON_HP=3
 export const RULES={

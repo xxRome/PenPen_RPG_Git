@@ -1,3 +1,7 @@
+# PenPen RPG v49.18 — Transparent platform tiers on international hubs
+
+Every international city hub now has the standard three elevated platform tiers above its ground plane, staggered per hub and jump-reachable tier to tier, rendered at just 10% opacity so the backgrounds stay the star of the show. Drop-through now lands you on the next tier down. Dungeon rooms keep their single-ledge layout and physics exactly as before. Suite 894 / 851 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.17 — Dungeon Mechanics bundle: Grind mode, kill-EXP line, new dungeon menu
 
 Three tweaks from the Dungeon Mechanics chat. (1) Clear results now show the escrowed kill EXP as its own line — it was always paid on clear, just invisible. (2) New **Grind** mode: unlocks per dungeon after a Chaos clear, free entry, mobs at triple HP/damage with denser packs and in-run respawns, a 50-kill quota per room, EXP + Tuna paid on every kill (kept even if you bail), and the Normal package on clear — no rank, stamps or charms. (3) The Dungeon Bot menu is rebuilt to the approved liquid-glass mockup: selectable dungeon rows, four colour mode tiles, a Pien pill chip and one big Enter button, with no featured banner and no clears pips. Suite 891 / 848 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
