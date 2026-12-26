@@ -1,3 +1,7 @@
+# PenPen RPG v50.09 — Base Damage Flat 10 → 50
+
+One-knob balance tweak at xxRome's direction: the flat term in Base Damage (BASE_DAMAGE.flat) rises from 10 to 50, so Base Damage = (4 × Attack) × Weapon / 100 + 50 at every level — the Lv1 reference build's Base goes 15.2 → 55.2 and a naked Lv1 starts at 50. All formula text (including the in-game "How stats scale" help) and the test pins were updated to match; no skill %, Attack, mob HP/XP or any other balance number changed. Suite 914 / 871 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0, combo clean.
+
 # PenPen RPG v50.08 — Readability v4: Opaque Liquid Glass Menus + All-Light Text
 
 Menus and windows are now fully opaque liquid glass (deep navy, glass rim/sheen kept) with all-light text — no more smoked-glass mud over warm maps, no smeared outlines, and the "Skill details · MP" links read clearly in bright sky blue. Gold buttons and SP/AP pills take white text, steppers are opaque pink/blue/gold, and disabled buttons stay flat grey. The in-world HUD keeps its translucent glass; nothing moved, resized or reworded — CSS only. Suite 914 / 871 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0, combo clean.

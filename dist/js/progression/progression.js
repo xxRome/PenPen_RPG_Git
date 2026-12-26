@@ -103,8 +103,8 @@ export function values(s){
   // verify — 10 + 1 per level after the first + 1 per Attack AP + 1 per
   // legacy charm (s.power) + signature charm Attack + flat gear Attack. The weapon slot's BASE is
   // excluded from the Attack stat: the weapon enters Base Damage through
-  // the formula Base = (4 x Attack) x Weapon / 100 + 10 (the flat term
-  // is BASE_DAMAGE.flat in damage-numbers.js, v41.03), where Weapon is
+  // the formula Base = (4 x Attack) x Weapon / 100 + 50 (the flat term
+  // is BASE_DAMAGE.flat in damage-numbers.js, v41.03; 50 since v50.09), where Weapon is
   // the weapon subtotal (base + scrolls + stars) x (1 + Attack % Potential).
   // Attack % Potential lines are summed across the kit and applied once
   // to the weapon subtotal — never to the Attack stat.

@@ -18,8 +18,10 @@ export const ATTACK_STAT={base:10,perLevel:1,perAP:1,perCharm:1}
 // / 100. The flat term (v41.03, xxRome) is part of Base Damage itself,
 // at every level — buffs apply on top of it exactly as they do to the
 // rest of Base Damage. Intent: a slightly faster early game (Lv1 Base
-// ~5 -> ~15 on the reference build); negligible past Lv50.
-export const BASE_DAMAGE={attackFactor:4,divisor:100,flat:10}
+// ~5 -> ~15 on the reference build at the original flat 10); negligible
+// past Lv50. v50.09 (xxRome): flat raised 10 -> 50 (Lv1 reference Base
+// ~55); nothing else in the formula moves.
+export const BASE_DAMAGE={attackFactor:4,divisor:100,flat:50}
 // Crit defaults: chance starts at CRIT.basePct and caps at capPct;
 // a crit line multiplies by the crit-damage total, which starts at
 // damageBasePct and caps at damageCapPct.

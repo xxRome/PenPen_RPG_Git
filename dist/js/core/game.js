@@ -95,7 +95,7 @@ export class Adventure {
   thresholdAt(level){return xpCost(level)}
   get threshold(){return this.thresholdAt(this.s.level)}
   // v41.00 (xxRome clean-numbers formula): Base Damage comes from
-  // values() — (4 x Attack) x Weapon / 100 + 10 (flat since v41.03),
+  // values() — (4 x Attack) x Weapon / 100 + 50 (flat since v41.03; 50 since v50.09),
   // where Attack is now a plain
   // count, NOT the Base Damage itself. Buffs keep folding into Base
   // Damage BEFORE Skill % exactly as v38.33 (Balancing judgement call,
