@@ -161,7 +161,7 @@ export function t3Zone(){
       // new seam pillars (3200 / 6400, measured on the pier faces).
       // v49.09: doors lowered on xxRome's word — left +20px, right
       // +10px (dy = downward draw offset, x unchanged).
-      partitions:[{x:3200,art:'divider-glassdoor',dy:20},{x:6400,art:'divider-glassdoor',dy:10}]
+      partitions:[{x:3270,art:'divider-glassdoor',dy:50},{x:6465,art:'divider-glassdoor',dy:35}]
     },
     artAssets:[
       ['sign-departures','assets/airport/sign-departures.webp'],

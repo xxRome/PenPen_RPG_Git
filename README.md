@@ -1,3 +1,7 @@
+# PenPen RPG v49.16 — Glassdoor nudges
+
+The airport glass doors shift to xxRome's measured spots: Penang's pair moves right (left 3305, right 6545), and Changi T3's pair moves right and down (left 3270 / dy 50, right 6465 / dy 35). Haneda and Incheon are unchanged. Suite 883 / 840 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.15 — Glass doors move up/down in the editor
 
 The Map Editor can now drag the glassdoor partitions vertically: a door's height is its dy offset, shown in the selected readout and the dev-mode inspector (e.g. `partition divider-glassdoor x=3200 dy=20`), applied by the local override on reload, and patched into the zip export — replacing an existing dy or inserting one for the airports whose doors don't have one yet. Partitions only; everything else is unchanged. Suite 883 / 840 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.

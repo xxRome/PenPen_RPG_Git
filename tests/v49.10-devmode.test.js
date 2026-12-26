@@ -29,20 +29,20 @@ test('v49.10: reference lines — Type C floor/ceiling rows, Type D floor/front 
 
 test('v49.10: inspector targets cover nodes, portals, signs, partitions, gate',()=>{
   const t3=devTargets(stages[T3_ID])
-  assert.ok(t3.some(t=>t.kind==='partition'&&t.id==='divider-glassdoor'&&t.x===3200))
+  assert.ok(t3.some(t=>t.kind==='partition'&&t.id==='divider-glassdoor'&&t.x===3270))
   assert.ok(t3.some(t=>t.kind==='npc'&&t.id==='dfs'&&t.x===3735))
   assert.ok(t3.some(t=>t.kind==='portal'&&t.x===315))
   assert.ok(t3.some(t=>t.kind==='gate'&&t.x===9110))
   const pen=devTargets(stages[PEN_ID])
-  assert.ok(pen.some(t=>t.kind==='partition'&&t.x===3230))
+  assert.ok(pen.some(t=>t.kind==='partition'&&t.x===3305))
   assert.ok(pen.some(t=>t.kind==='sign'&&t.id==='sign-pen-city'&&t.x===650))
   // readout format matches xxRome's example shape
-  assert.equal(formatReadout(pen.find(t=>t.kind==='partition'&&t.x===3230)),'partition divider-glassdoor x=3230')
+  assert.equal(formatReadout(pen.find(t=>t.kind==='partition'&&t.x===3305)),'partition divider-glassdoor x=3305') // v49.16 positions
   // v49.15: a partition with a dy reports it truthfully
-  assert.equal(formatReadout(t3.find(t=>t.kind==='partition'&&t.x===3200)),'partition divider-glassdoor x=3200 dy=20')
+  assert.equal(formatReadout(t3.find(t=>t.kind==='partition'&&t.x===3270)),'partition divider-glassdoor x=3270 dy=50') // v49.16 positions
   assert.equal(formatReadout(t3.find(t=>t.kind==='npc'&&t.id==='dfs')),'npc dfs x=3735 y=-62')
   // picking: nearest within tolerance, nothing far away
-  assert.equal(pickTarget(t3,3205,-10)?.kind,'partition')
+  assert.equal(pickTarget(t3,3275,-10)?.kind,'partition') // v49.16: door now at 3270
   assert.equal(pickTarget(t3,5000,300),null)
 })
 

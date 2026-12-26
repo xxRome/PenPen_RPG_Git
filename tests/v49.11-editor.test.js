@@ -27,7 +27,7 @@ test('v49.11: editor targets resolve and ops move/remove against the real zone d
   assert.equal(zone.nodes.find(n=>n.shop==='dfs').x,3800)
   applyOpsToZone(zone,102,[{t:'remove',map:102,kind:'partition',id:'divider-glassdoor',occ:0,fromX:3200,fromY:0}])
   assert.equal(zone.t3Props.partitions.length,1)
-  assert.equal(zone.t3Props.partitions[0].x,6400)
+  assert.equal(zone.t3Props.partitions[0].x,6465) // v49.16 positions
   applyOpsToZone(zone,102,[{t:'prop',map:102,art:'pen-dfs',x:100,y:0,h:120}])
   assert.deepEqual(zone.__edProps,[{art:'pen-dfs',x:100,y:0,h:120}])
   // two t3-tickets nodes stay distinct via occ
@@ -74,7 +74,7 @@ test('v49.11: source patching — anchored moves in airports.js / t3.js / mob-sp
   const airports=readFileSync(new URL('../dist/js/world/airports.js',import.meta.url),'utf8')
   let r=patchSourceFile('dist/js/world/airports.js',airports,[{t:'move',map:PEN_ID,kind:'npc',id:'pen-nasikandar',occ:0,x:3700,y:-62,fromX:3640,fromY:-62}])
   assert.equal(r.applied.length,1);assert.ok(r.text.includes("{shop:'pen-nasikandar',x:3700"))
-  r=patchSourceFile('dist/js/world/airports.js',airports,[{t:'move',map:PEN_ID,kind:'partition',id:'divider-glassdoor',occ:1,x:6500,y:0,fromX:6455,fromY:0}])
+  r=patchSourceFile('dist/js/world/airports.js',airports,[{t:'move',map:PEN_ID,kind:'partition',id:'divider-glassdoor',occ:1,x:6500,y:0,fromX:6545,fromY:0}])
   assert.equal(r.applied.length,1);assert.ok(r.text.includes("{x:6500,art:'divider-glassdoor'}"))
   const t3=readFileSync(new URL('../dist/js/world/t3.js',import.meta.url),'utf8')
   r=patchSourceFile('dist/js/world/t3.js',t3,[{t:'move',map:102,kind:'npc',id:'dfs',occ:0,x:3800,y:-62,fromX:3735,fromY:-62},{t:'move',map:102,kind:'portal',id:'Changi Airport EWL',occ:0,x:400,y:0,fromX:315,fromY:0}])
@@ -111,20 +111,20 @@ test('v49.15: partitions drag vertically via dy, starting from their existing dy
   const zone=JSON.parse(JSON.stringify(stages[T3_ID]))
   const targets=editorTargets(zone,102)
   const door=targets.find(t=>t.kind==='partition'&&t.ref.occ===0)
-  assert.equal(door.y,20) // T3 left door starts at dy 20, never reset to 0
-  assert.equal(vertOf(door),20)
-  applyOpsToZone(zone,102,[{t:'move',map:102,kind:'partition',id:'divider-glassdoor',occ:0,x:3200,y:55,fromX:3200,fromY:20}])
-  assert.equal(zone.t3Props.partitions[0].dy,55)
-  assert.equal(zone.t3Props.partitions[0].x,3200)
+  assert.equal(door.y,50) // v49.16: T3 left door sits at dy 50 — drags start there, never reset to 0
+  assert.equal(vertOf(door),50)
+  applyOpsToZone(zone,102,[{t:'move',map:102,kind:'partition',id:'divider-glassdoor',occ:0,x:3270,y:75,fromX:3270,fromY:50}])
+  assert.equal(zone.t3Props.partitions[0].dy,75)
+  assert.equal(zone.t3Props.partitions[0].x,3270)
   // zip: T3 dy value replaced inside the entry
   const t3=readFileSync(new URL('../dist/js/world/t3.js',import.meta.url),'utf8')
-  let r=patchSourceFile('dist/js/world/t3.js',t3,[{t:'move',map:102,kind:'partition',id:'divider-glassdoor',occ:0,x:3200,y:55,fromX:3200,fromY:20}])
-  assert.ok(r.text.includes("{x:3200,art:'divider-glassdoor',dy:55}"),r.skipped.join(';'))
+  let r=patchSourceFile('dist/js/world/t3.js',t3,[{t:'move',map:102,kind:'partition',id:'divider-glassdoor',occ:0,x:3270,y:75,fromX:3270,fromY:50}])
+  assert.ok(r.text.includes("{x:3270,art:'divider-glassdoor',dy:75}"),r.skipped.join(';'))
   // zip: a PEN door with no dy gains one, inserted into its own entry only
   const airports=readFileSync(new URL('../dist/js/world/airports.js',import.meta.url),'utf8')
-  r=patchSourceFile('dist/js/world/airports.js',airports,[{t:'move',map:PEN_ID,kind:'partition',id:'divider-glassdoor',occ:0,x:3230,y:15,fromX:3230,fromY:0}])
-  assert.ok(r.text.includes("{x:3230,art:'divider-glassdoor',dy:15}"),r.skipped.join(';'))
-  assert.ok(r.text.includes("{x:6455,art:'divider-glassdoor'}")) // seam 2 untouched
+  r=patchSourceFile('dist/js/world/airports.js',airports,[{t:'move',map:PEN_ID,kind:'partition',id:'divider-glassdoor',occ:0,x:3305,y:15,fromX:3305,fromY:0}])
+  assert.ok(r.text.includes("{x:3305,art:'divider-glassdoor',dy:15}"),r.skipped.join(';'))
+  assert.ok(r.text.includes("{x:6545,art:'divider-glassdoor'}")) // seam 2 untouched
 })
 
 test('v49.14: panel positions persist per panel and both panels are draggable',()=>{
