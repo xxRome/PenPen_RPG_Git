@@ -264,13 +264,13 @@ test('v47 portal and NPC clearance, Type D geometry and unique assets',()=>{
   const images=new Set(),species=new Set()
   for(const id of activeMapIds.filter(i=>stages[i].plane25d)){
     const z=stages[id],{platforms}=planeLayout(z)
-    // v49.22 playtest (xxRome): George Town (1001) alone runs a
-    // 4000x1200 panorama — floor row 974, front edge 1150. Every other
-    // Type D map keeps the standard 1500 / .849 / 1274 / 1450.
+    // v49.22/v49.25 playtest (xxRome): George Town (1001) alone runs
+    // a 4000x1100 panorama — floor row 874, front edge 1050. Every
+    // other Type D map keeps the standard 1500 / .849 / 1274 / 1450.
     const gt=id===1001
-    assert.equal(z.floorTop,gt?.812:.849)
-    assert.equal(z.backgroundHeight-z.bgGroundDrop+ground(0),gt?974:1274)
-    assert.equal(z.backgroundHeight-z.bgGroundDrop+ground(1),gt?1150:1450)
+    assert.equal(z.floorTop,gt?.795:.849)
+    assert.equal(z.backgroundHeight-z.bgGroundDrop+ground(0),gt?874:1274)
+    assert.equal(z.backgroundHeight-z.bgGroundDrop+ground(1),gt?1050:1450)
     // v49.18 (xxRome): hub maps are the exception — three tiers at
     // -300 / -485 (v49.24: two hub tiers). Dungeon rooms keep the single ledge height.
     if(z.safeHub)assert.ok(platforms.length>0&&platforms.every(a=>[-300,-485].includes(a.y))) // v49.24: two hub tiers

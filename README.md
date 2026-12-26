@@ -1,3 +1,7 @@
+# PenPen RPG v49.25 — George Town 1100 playtest
+
+George Town's playtest background is now the 4000×1100 version (floor row 874, floorTop .795 as its per-map override). Everything else is unchanged — the global Type D height stays 1500 until the playtest verdict. Suite 894 / 851 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.24 — Two hub tiers
 
 International hubs drop the top platform tier: two long glass tiers remain (L1 −300, L2 −485; spans 200–1800 and 2200–3800), 4 platforms per hub. Physics and drop-through chain unchanged; dungeons and Singapore maps untouched. Suite 894 / 851 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.

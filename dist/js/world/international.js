@@ -40,7 +40,7 @@ export function internationalZones(stages){
       // (floor line row 974 -> floorTop .812). Per-map override for
       // 1001 ONLY — every other Type D map stays 1500 / .849, and no
       // gameplay geometry (depth, tiers, platforms) changes.
-      ...(id===1001?{backgroundHeight:1200,floorTop:.812}:{}),
+      ...(id===1001?{backgroundHeight:1100,floorTop:.795}:{}),
       exits:[{x:175,y:mid,step:2,dest:country,name:stages[country].name}],nodes,
       artAssets:nodes.map(n=>['intl-'+n.art,n.asset])})
   }
