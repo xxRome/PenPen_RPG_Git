@@ -118,18 +118,15 @@ function lineTab(g,def,sel){
     '<div class="stationList">'+ids.map(id=>stationRow(g,id,pickSelected(g,list,sel))).join('')+'</div></div>').join('')
   const chosen=pickSelected(g,list,sel)
   // v50.00: the Tutorial Promenade sits BEFORE Punggol Coast — a
-  // special card at the head of the NEL tab (not a line station).
-  // During Station 8's lesson its button is the hands-on travel to
-  // the Promenade start; afterwards it is a normal visited-only
-  // fast travel like the T3 hub card.
+  // special card at the head of the NEL tab (not a line station),
+  // a normal visited-only fast travel like the T3 hub card.
+  // (v50.12: the old Station 8 hands-on travel lesson is gone with
+  // the route-map station.)
   let tutCard=''
   if(def.code==='NE'){
     const TUT=133,here=s.stage===TUT,visited=here||!!stop(s,TUT)||tutorialComplete(s)
-    const t=s.tutorial
     const status=here?'You are here':visited?'Visited':'Not visited'
-    const lesson=here&&t&&!t.done&&t.step===7&&t.routeRead&&!t.routeTravelled
-    const btn=lesson?'<button class="fastBtn" data-do="tut:travelstart">Travel to Start</button>'
-      :canFastTravel(s,TUT)?action('fast:'+TUT,'Travel'):''
+    const btn=canFastTravel(s,TUT)?action('fast:'+TUT,'Travel'):''
     tutCard='<div class="airportCard hub tutCard'+(here?' sel':'')+'"><span class="acMain"><strong>Singapore Icons Promenade</strong><small>Tutorial · Marina Bay · before Punggol Coast</small></span>'+
       '<small class="acStatus st-'+status.replace(/ /g,'')+'">'+status+'</small>'+btn+'</div>'
   }

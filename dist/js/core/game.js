@@ -285,7 +285,7 @@ export class Adventure {
     const mode=this.zone.dungeon?RULES[this.runDifficulty??'normal']:null
     if(mode)this.zone={...this.zone,mobHealth:Math.round(this.zone.mobHealth*mode.hp),bossHealth:Math.round(this.zone.bossHealth*mode.hp)}
     this.plan=null
-    syncTutorialZone(this) // v50.00: instructor position + Station 8 shuttle (no-op off the Promenade)
+    syncTutorialZone(this) // v50.00: instructor position (no-op off the Promenade)
     this.homeTimer=0
     const y=this.map.platforms.some(a=>a.y===s.y&&s.x>=a.x-5&&s.x<=a.x+a.w+5)?s.y:0
     this.player={x:clamp(s.x,36,this.zone.length-52),y,vx:0,vy:0,dir:1,grounded:true,

@@ -56,7 +56,8 @@ test('v42.30: every storefront node in the shipped game resolves to a phrase',()
   // v45.00: the three international airports add 15 shops (5 themed
   // PenPens each) and Gate A1's boarding node joins T3's services.
   assert.equal(shops,106) // v46.00 adds one kitchen per hub
-  assert.equal(services,74) // v50.00: +19 Tutorial Promenade station services (11 stations + 8 signboards) // four services per hub
+  assert.equal(services,60) // v50.00: +19 Tutorial Promenade station services (11 stations + 8 signboards) // four services per hub
+  // v50.12 authorized 2026-12-27: Tutorial v2 strips the Promenade to 5 service nodes (instructor + Pen Ah + 3 signboards); the removed stations' 14 nodes are gone, 74 -> 60
 })
 
 test('v42.30: popup anchors above the drawn front — dome taller than the shop box',()=>{

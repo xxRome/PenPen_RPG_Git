@@ -440,11 +440,11 @@ function t3Interior(view,g){
   }
 }
 // v50.00: the Tutorial Promenade's own draw — portal boards for the
-// skip / exit / shuttle portals, the current station's gate barrier,
-// station props (stalls, booths, boards), Pen Ah on the deck, the
-// instructor with his speech bubble, and glass name plates (the
-// v49.27 glassSign) throughout. Positions and text are unchanged
-// from the spec; only the surfaces are drawn here.
+// skip / exit portals, the current station's gate barrier, Pen Ah
+// on the deck, the signboards, the instructor with his speech
+// bubble, and glass name plates (the v49.27 glassSign) throughout.
+// (v50.12: the removed stations' props are gone from the zone, so
+// only the surviving nodes are drawn.)
 function tutBubble(c,say){
   c.save()
   c.font='600 14px Nunito, sans-serif'
@@ -467,9 +467,8 @@ function drawTutorial(view,g){
   for(const e of z.exits){
     if(e.x<x-260||e.x>x+w+260)continue
     c.save();c.translate(e.x,e.y)
-    if(e.tut==='exit'&&t&&!t.done&&!t.bossDead){sprite(c,a.lock,0,-61,61);stdSign(c,-153,'Graduation · Locked',null,'Singapore, Punggol Coast')}
+    if(e.tut==='exit'&&t&&!t.done){sprite(c,a.lock,0,-61,61);stdSign(c,-153,'Tutorial · Locked',null,'Singapore, Punggol Coast')}
     else if(e.tut==='skip'){portalGlow(c,a,g);stdSign(c,-153,'Tutorial · Optional',null,'Skip to Punggol Coast');portalArrow(c,a,g,0,-124)}
-    else if(e.tut==='shuttle'){portalGlow(c,a,g);stdSign(c,-153,'Portal · Return ride',null,'Back to the Progression Board');portalArrow(c,a,g,0,-124)}
     else{portalGlow(c,a,g);stdSign(c,-153,'Lv. 1 · First map',null,'Singapore, Punggol Coast');portalArrow(c,a,g,0,-124)}
     c.restore()
   }
@@ -493,7 +492,7 @@ function drawTutorial(view,g){
         c.drawImage(img,-wd/2,-lift-h,wd,h)
         c.font='900 15px Nunito, sans-serif';const tw=c.measureText(n.label).width+22
         glassSign(c,-tw/2,-lift-h-30,tw,24,12);text(c,n.label,-lift-h-13,15,'INK')
-        if(n.service==='tut-instructor'&&t&&!t.done)tutBubble(c,SAY[Math.min(t.step,9)])
+        if(n.service==='tut-instructor'&&t&&!t.done)tutBubble(c,SAY[Math.min(t.step,SAY.length-1)])
       }
     }else if(n.service==='tut-sign'){
       tile(c,-6,-58,12,58,'#6b4e2e',3)
