@@ -273,7 +273,11 @@ test('v47 portal and NPC clearance, Type D geometry and unique assets',()=>{
     // v49.22/v49.25 playtest (xxRome): George Town (1001) alone runs
     // a 4000x1100 panorama — floor row 874, front edge 1050. Every
     // other Type D map keeps the standard 1500 / .849 / 1274 / 1450.
-    const gt=id===1001
+    // v50.06 authorized 2026-12-27: Malaysia locked set (xxRome) —
+    // the 1100 / .795 override becomes the Malaysia-hub standard, so
+    // all five MY hubs (1001-1005) now run floor row 874 / front edge
+    // 1050; KR/JP hubs and all dungeon rooms keep 1500 / .849.
+    const gt=id>=1001&&id<=1005
     assert.equal(z.floorTop,gt?.795:.849)
     assert.equal(z.backgroundHeight-z.bgGroundDrop+ground(0),gt?874:1274)
     assert.equal(z.backgroundHeight-z.bgGroundDrop+ground(1),gt?1050:1450)
