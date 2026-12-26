@@ -272,8 +272,8 @@ test('v47 portal and NPC clearance, Type D geometry and unique assets',()=>{
     assert.equal(z.backgroundHeight-z.bgGroundDrop+ground(0),gt?974:1274)
     assert.equal(z.backgroundHeight-z.bgGroundDrop+ground(1),gt?1150:1450)
     // v49.18 (xxRome): hub maps are the exception — three tiers at
-    // -300 / -485 / -670. Dungeon rooms keep the single ledge height.
-    if(z.safeHub)assert.ok(platforms.length>0&&platforms.every(a=>[-300,-485,-670].includes(a.y)))
+    // -300 / -485 (v49.24: two hub tiers). Dungeon rooms keep the single ledge height.
+    if(z.safeHub)assert.ok(platforms.length>0&&platforms.every(a=>[-300,-485].includes(a.y))) // v49.24: two hub tiers
     else assert.ok(platforms.length>0&&platforms.every(a=>a.y===-300))
     images.add(z.bg)
     for(const m of [...z.mobs,z.guardian].filter(Boolean)){

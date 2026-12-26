@@ -27,14 +27,14 @@ test('v49.18/v49.19: every hub has 3 even tiers (2 aligned columns), in service 
     const z=stages[h.hub]
     assert.ok(z.safeHub)
     const plats=planeLayout(z).platforms
-    const tiers=[-300,-485,-670].map(y=>plats.filter(a=>a.y===y))
+    const tiers=[-300,-485].map(y=>plats.filter(a=>a.y===y)) // v49.24: two tiers only
     // v49.19 (xxRome): exactly 2 per tier, equal width, same spans on
     // all three tiers — two aligned vertical columns, 6 per hub.
     assert.ok(tiers.every(t=>t.length===2),'hub '+h.hub+' exactly 2 per tier')
     const spans=y=>tiers[y].map(a=>a.x+':'+a.w).sort().join('|')
-    assert.equal(spans(0),spans(1));assert.equal(spans(1),spans(2))
-    assert.equal(plats.length,6)
-    assert.ok(plats.every(a=>[-300,-485,-670].includes(a.y)))
+    assert.equal(spans(0),spans(1))
+    assert.equal(plats.length,4)
+    assert.ok(plats.every(a=>[-300,-485].includes(a.y)))
     // v49.23 (xxRome): hub spans are LONG — exactly x 200-1800 and
     // 2200-3800 on every tier. They deliberately pass over node
     // columns; the v47 ±95px corridor clearance no longer applies
@@ -66,17 +66,13 @@ test('v49.18: dungeon rooms keep the single ledge; hub opacity is 10%',()=>{
   assert.ok(streets.includes('safeHub?PLANE.hubOpacity:PLANE.opacity'))
 })
 
-test('v49.18: hub climbing — double jump to tier 2, single to tier 3, drop-through tier by tier',()=>{
+test('v49.18: hub climbing — double jump to tier 2, drop-through tier by tier (v49.24: two tiers)',()=>{
   const g=hub(1001)
   position(g,1000,.5)
   g.jump();step(g,55);g.jump();settle(g) // full double jump (second at the apex) clears tier 2's face
   assert.equal(g.player.upper,true)
   assert.equal(g.player.y,-485)
-  g.jump();settle(g) // single jump: tier 2 -> tier 3
-  assert.equal(g.player.y,-670)
   g.drop(true);settle(g) // drop-through lands on the next tier down
-  assert.equal(g.player.y,-485)
-  g.drop(true);settle(g)
   assert.equal(g.player.y,-300)
   g.drop(true);settle(g) // and finally the ground plane, depth restored
   assert.equal(g.player.upper,false)
