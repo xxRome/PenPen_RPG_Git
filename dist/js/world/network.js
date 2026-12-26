@@ -259,6 +259,17 @@ function area(code,bg,length,theme,options={}){
   // untouched; platform slabs, portals and chests stay.
   const dtlRegen={'promenade-dtl':1700,bugis:1400,rochor:1400,'little-india-dtl':1700,newton:1400,stevens:1400,'botanic-dtl':1700,'tan-kah-kee':1400,'sixth-avenue':1400,'king-albert-park':1700,'beauty-world':1400,hume:1400,hillview:1400,cashew:1400,'bukit-panjang':1700,downtown:1400,'telok-ayer':1400,'chinatown-dtl':1700,'fort-canning':1700,bencoolen:1400,'jalan-besar':1400,bendemeer:1700,'geylang-bahru':1400,mattar:1400,'macpherson-dtl':1700,ubi:1700,'kaki-bukit':1700,'bedok-north':1400,'bedok-reservoir':1400,tampines:1700,'upper-changi':1400,expo:1700}
   if(dtlRegen[bg]!=null)Object.assign(zone,{backgroundHeight:dtlRegen[bg],bgGroundDrop:50,paintedGround:true})
+  // v50.18: EWL full regen, Korea realistic grade (xxRome, SG Map
+  // Regen chat) — the same recipe extends to all 25 EWL maps (ids
+  // 77-101, incl. Changi Airport EWL): each regenerated panorama
+  // paints its own ground (floor line at H-276, 226-deep band, 50px
+  // front strip), so every EWL zone takes the SG heights (Type A
+  // 1400 / Type B 1700) + bgGroundDrop 50 + paintedGround. Expo EWL's
+  // safe-hub function, the Grab one-way, the line transfers and the
+  // Changi T3 facade portal lock are untouched; platform slabs,
+  // portals and chests stay.
+  const ewlRegen={'expo-ewl':1400,'changi-airport':1700,'pasir-ris':1700,'tampines-ewl':1700,simei:1400,'tanah-merah':1400,bedok:1400,kembangan:1400,eunos:1400,'paya-lebar-ewl':1700,aljunied:1400,kallang:1700,lavender:1400,'bugis-ewl':1700,'city-hall-ewl':1700,'raffles-place-ewl':1700,'tanjong-pagar':1400,'tiong-bahru':1400,redhill:1400,queenstown:1400,commonwealth:1400,'buona-vista-ewl':1700,dover:1400,clementi:1700,'jurong-east-ewl':1700}
+  if(ewlRegen[bg]!=null)Object.assign(zone,{backgroundHeight:ewlRegen[bg],bgGroundDrop:50,paintedGround:true})
   if(pilot?.revampBatch)Object.assign(zone,{revampBatch:pilot.revampBatch,eliteSlots:pilot.eliteSlots})
   if(pilot?.cclRevampBatch)Object.assign(zone,{cclRevampBatch:pilot.cclRevampBatch,eliteSlots:pilot.eliteSlots})
   if(bg==='outram'){zone.species=['Chao Keng MC King',"MC King's Wheelchair Throne"];zone.styles=[0,1]}
