@@ -8,7 +8,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {editorTargets,resolveRef,applyOpsToZone,loadEditorOps,saveEditorOps,patchSourceFile,replaceOnce,buildZip,crc32,formatExportBlock,applyBootOverrides,loadPanelPos,savePanelPos,EDITOR_KEY} from '../dist/js/core/editor.js'
+import {editorTargets,resolveRef,applyOpsToZone,loadEditorOps,saveEditorOps,patchSourceFile,replaceOnce,buildZip,crc32,formatExportBlock,applyBootOverrides,loadPanelPos,savePanelPos,vertOf,EDITOR_KEY} from '../dist/js/core/editor.js'
 import {mergeSpawnOps,mobMaxFor,respawnWait,MAP_MOB_MAX} from '../dist/js/world/mob-spawns.js'
 import {stages} from '../dist/js/world/network.js'
 import {T3_ID} from '../dist/js/world/t3.js'
@@ -105,6 +105,26 @@ test('v49.11: export block + replaceOnce occurrence handling',()=>{
   assert.ok(block.includes('base v49.11'));assert.ok(block.includes('"dfs"'))
   assert.equal(replaceOnce('x:1 x:1','x:1','x:9',1),'x:1 x:9')
   assert.equal(replaceOnce('x:1','nope','x:9'),null)
+})
+
+test('v49.15: partitions drag vertically via dy, starting from their existing dy',()=>{
+  const zone=JSON.parse(JSON.stringify(stages[T3_ID]))
+  const targets=editorTargets(zone,102)
+  const door=targets.find(t=>t.kind==='partition'&&t.ref.occ===0)
+  assert.equal(door.y,20) // T3 left door starts at dy 20, never reset to 0
+  assert.equal(vertOf(door),20)
+  applyOpsToZone(zone,102,[{t:'move',map:102,kind:'partition',id:'divider-glassdoor',occ:0,x:3200,y:55,fromX:3200,fromY:20}])
+  assert.equal(zone.t3Props.partitions[0].dy,55)
+  assert.equal(zone.t3Props.partitions[0].x,3200)
+  // zip: T3 dy value replaced inside the entry
+  const t3=readFileSync(new URL('../dist/js/world/t3.js',import.meta.url),'utf8')
+  let r=patchSourceFile('dist/js/world/t3.js',t3,[{t:'move',map:102,kind:'partition',id:'divider-glassdoor',occ:0,x:3200,y:55,fromX:3200,fromY:20}])
+  assert.ok(r.text.includes("{x:3200,art:'divider-glassdoor',dy:55}"),r.skipped.join(';'))
+  // zip: a PEN door with no dy gains one, inserted into its own entry only
+  const airports=readFileSync(new URL('../dist/js/world/airports.js',import.meta.url),'utf8')
+  r=patchSourceFile('dist/js/world/airports.js',airports,[{t:'move',map:PEN_ID,kind:'partition',id:'divider-glassdoor',occ:0,x:3230,y:15,fromX:3230,fromY:0}])
+  assert.ok(r.text.includes("{x:3230,art:'divider-glassdoor',dy:15}"),r.skipped.join(';'))
+  assert.ok(r.text.includes("{x:6455,art:'divider-glassdoor'}")) // seam 2 untouched
 })
 
 test('v49.14: panel positions persist per panel and both panels are draggable',()=>{

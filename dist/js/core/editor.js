@@ -52,12 +52,16 @@ export function editorTargets(zone,map){
   const props=zone.t3Props||zone.airportProps
   if(props){
     for(const s of props.signs||[])push('sign',s.art,s)
-    for(const p of props.partitions||[])push('partition',p.art,p)
+    // v49.15: a partition's vertical value is its dy (draw offset),
+    // never obj.y — T3's doors carry dy 20/10 and must drag from there.
+    for(const p of props.partitions||[]){push('partition',p.art,p);out[out.length-1].y=p.dy||0}
     if(props.gate)push('gate',props.gateName||'gate',props.gate)
     if(props.station)push('station','station',props.station)
   }
   return out
 }
+// A target's current vertical value: dy for partitions, y otherwise.
+export function vertOf(t){return t.kind==='partition'?(t.obj.dy||0):(t.obj.y||0)}
 export function resolveRef(zone,map,ref){
   return editorTargets(zone,map).find(t=>t.kind===ref.kind&&t.id===ref.id&&t.ref.occ===ref.occ)||null
 }
@@ -66,7 +70,7 @@ export function resolveRef(zone,map,ref){
 export function applyOpsToZone(zone,map,ops){
   for(const op of ops){
     if(op.map!==map)continue
-    if(op.t==='move'){const t=resolveRef(zone,map,op);if(t){t.obj.x=op.x;if(op.kind==='npc'||op.kind==='portal')t.obj.y=op.y}}
+    if(op.t==='move'){const t=resolveRef(zone,map,op);if(t){t.obj.x=op.x;if(op.kind==='npc'||op.kind==='portal')t.obj.y=op.y;else if(op.kind==='partition')t.obj.dy=op.y}}
     else if(op.t==='remove'){
       const t=resolveRef(zone,map,op);if(!t)continue
       for(const arr of[zone.nodes,zone.exits]){if(!arr)continue;const i=arr.indexOf(t.obj);if(i>=0)arr.splice(i,1)}
@@ -141,8 +145,30 @@ export function patchSourceFile(file,text,ops){
       if(op.kind==='station'){find="station:{x:"+op.fromX;replace='station:{x:'+op.x}
       if(op.kind==='portal'&&op.map===102){find='x:'+op.fromX+',y:0,step:-1';replace='x:'+op.x+',y:0,step:-1'}
       if(!find){skipped.push(label(op));continue}
-      const next=inScope(slice=>replaceOnce(slice,find,replace,0))
-      if(next){out=next;applied.push(label(op)+' x '+op.fromX+' -> '+op.x)}else skipped.push(label(op)+' — anchor not found')
+      let next=inScope(slice=>replaceOnce(slice,find,replace,0))
+      if(next){out=next;applied.push(label(op)+' x '+op.fromX+' -> '+op.x)}else{skipped.push(label(op)+' — anchor not found');continue}
+      // v49.15: partition dy — replace the entry's dy value, or
+      // insert one when the entry has none yet (PEN/HND/ICN doors).
+      if(op.kind==='partition'&&op.y!==op.fromY){
+        const patchedDy=inScope(slice=>{
+          const anchor="art:'"+op.id+"'"
+          let idx=slice.indexOf(anchor)
+          for(let n=0;n<(op.occ||0)&&idx>=0;n++)idx=slice.indexOf(anchor,idx+1)
+          if(idx<0)return null
+          const start=slice.lastIndexOf('{',idx)
+          let depth=0,end=-1
+          for(let i=start;i<slice.length;i++){if(slice[i]==='{')depth++;else if(slice[i]==='}'){depth--;if(!depth){end=i;break}}}
+          if(start<0||end<0)return null
+          const entry=slice.slice(start,end)
+          let newEntry
+          if(entry.includes(',dy:'))newEntry=entry.replace(',dy:'+op.fromY,',dy:'+op.y)
+          else if(entry.includes('dy:'))newEntry=entry.replace('dy:'+op.fromY,'dy:'+op.y)
+          else newEntry=entry+',dy:'+op.y
+          if(newEntry===entry)return null
+          return slice.slice(0,start)+newEntry+slice.slice(end)
+        })
+        if(patchedDy){out=patchedDy;applied.push(label(op)+' dy '+op.fromY+' -> '+op.y)}else skipped.push(label(op)+' dy — anchor not found')
+      }
     }else if(op.t==='remove'){
       // Remove the whole {...} entry containing the anchor (nodes /
       // signs / partitions in the two airport files only).
@@ -296,13 +322,14 @@ export function editorMouse(phase,wx,wy,ctx){
     }
     t.obj.x=Math.round(nx)
     if(t.kind==='npc'||t.kind==='portal')t.obj.y=Math.round(ny)
-    t.x=t.obj.x;t.y=t.obj.y||0
+    else if(t.kind==='partition')t.obj.dy=Math.round(ny) // v49.15: glass doors move up/down via dy
+    t.x=t.obj.x;t.y=vertOf(t)
     editor.drag.moved=true
     refreshEditorPanel();return true
   }
   if(phase==='up'&&editor.drag){
     const d=editor.drag;editor.drag=null
-    if(d.moved)recordOp({t:'move',map,kind:d.target.kind,id:d.target.id,occ:d.target.ref.occ,x:d.target.obj.x,y:d.target.obj.y||0,fromX:d.fromX,fromY:d.fromY})
+    if(d.moved)recordOp({t:'move',map,kind:d.target.kind,id:d.target.id,occ:d.target.ref.occ,x:d.target.obj.x,y:vertOf(d.target),fromX:d.fromX,fromY:d.fromY})
     refreshEditorPanel();return true
   }
   return false
@@ -396,7 +423,7 @@ export function refreshEditorPanel(){
   edPanel.style.display='block'
   const g=editor.g;if(!g||!edEls)return
   const zone=g.zone,map=g.s.stage
-  edEls.sel.textContent=editor.selected?('Selected: '+editor.selected.kind+' '+editor.selected.id+' x='+editor.selected.obj.x+' y='+(editor.selected.obj.y||0)):(editor.armPlace?('Click the map to place '+editor.armPlace):(editor.spawnMode?('Click the map to '+(editor.spawnMode==='add'?'add':'remove')+' a spawn point'):'Click a thing to select · drag to move'))
+  edEls.sel.textContent=editor.selected?('Selected: '+editor.selected.kind+' '+editor.selected.id+' x='+editor.selected.obj.x+(editor.selected.kind==='partition'?(' dy='+vertOf(editor.selected)):(' y='+(editor.selected.obj.y||0)))):(editor.armPlace?('Click the map to place '+editor.armPlace):(editor.spawnMode?('Click the map to '+(editor.spawnMode==='add'?'add':'remove')+' a spawn point'):'Click a thing to select · drag to move'))
   edEls.snapBtn.textContent='Snap '+(editor.snap?'on':'off')
   edEls.placeBtn.style.outline=editor.armPlace?'2px solid #ff5ac8':''
   edEls.sAdd.style.outline=editor.spawnMode==='add'?'2px solid #ff5ac8':''

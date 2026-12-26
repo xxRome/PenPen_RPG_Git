@@ -38,6 +38,8 @@ test('v49.10: inspector targets cover nodes, portals, signs, partitions, gate',(
   assert.ok(pen.some(t=>t.kind==='sign'&&t.id==='sign-pen-city'&&t.x===650))
   // readout format matches xxRome's example shape
   assert.equal(formatReadout(pen.find(t=>t.kind==='partition'&&t.x===3230)),'partition divider-glassdoor x=3230')
+  // v49.15: a partition with a dy reports it truthfully
+  assert.equal(formatReadout(t3.find(t=>t.kind==='partition'&&t.x===3200)),'partition divider-glassdoor x=3200 dy=20')
   assert.equal(formatReadout(t3.find(t=>t.kind==='npc'&&t.id==='dfs')),'npc dfs x=3735 y=-62')
   // picking: nearest within tolerance, nothing far away
   assert.equal(pickTarget(t3,3205,-10)?.kind,'partition')

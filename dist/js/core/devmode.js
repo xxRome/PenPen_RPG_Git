@@ -52,7 +52,7 @@ export function devTargets(zone){
   const props=zone.t3Props||zone.airportProps
   if(props){
     for(const s of props.signs||[])out.push({kind:'sign',id:s.art,x:s.x,y:0})
-    for(const p of props.partitions||[])out.push({kind:'partition',id:p.art,x:p.x,y:0})
+    for(const p of props.partitions||[])out.push({kind:'partition',id:p.art,x:p.x,y:0,dy:p.dy||0})
     if(props.gate)out.push({kind:'gate',id:props.gateName||'gate',x:props.gate.x,y:0})
     if(props.station)out.push({kind:'station',id:'station',x:props.station.x,y:0})
   }
@@ -70,7 +70,9 @@ export function pickTarget(targets,wx,wy){
 }
 export function formatReadout(t){
   if(!t)return''
-  return t.kind+' '+t.id+' x='+Math.round(t.x)+(t.y?' y='+Math.round(t.y):'')
+  // v49.15: partitions report their dy (draw offset) when they have
+  // one, so the copyable readout is truthful for the glass doors.
+  return t.kind+' '+t.id+' x='+Math.round(t.x)+(t.dy?' dy='+Math.round(t.dy):'')+(t.y?' y='+Math.round(t.y):'')
 }
 
 // ---- coordinates ----

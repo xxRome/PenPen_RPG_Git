@@ -1,3 +1,7 @@
+# PenPen RPG v49.15 — Glass doors move up/down in the editor
+
+The Map Editor can now drag the glassdoor partitions vertically: a door's height is its dy offset, shown in the selected readout and the dev-mode inspector (e.g. `partition divider-glassdoor x=3200 dy=20`), applied by the local override on reload, and patched into the zip export — replacing an existing dy or inserting one for the airports whose doors don't have one yet. Partitions only; everything else is unchanged. Suite 883 / 840 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.14 — Draggable Dev Mode panels
 
 Both Dev Mode panels (Measure and Map Editor) can now be dragged around by their title bars and stay where you put them — positions persist across reloads, clamped so a panel can't get lost off-screen, and dragging a panel never leaks into the canvas tools underneath. Defaults are unchanged when you've never moved them. Suite 882 / 839 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
