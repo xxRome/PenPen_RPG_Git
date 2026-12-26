@@ -1,3 +1,7 @@
+# PenPen RPG v50.08 — Readability v4: Opaque Liquid Glass Menus + All-Light Text
+
+Menus and windows are now fully opaque liquid glass (deep navy, glass rim/sheen kept) with all-light text — no more smoked-glass mud over warm maps, no smeared outlines, and the "Skill details · MP" links read clearly in bright sky blue. Gold buttons and SP/AP pills take white text, steppers are opaque pink/blue/gold, and disabled buttons stay flat grey. The in-world HUD keeps its translucent glass; nothing moved, resized or reworded — CSS only. Suite 914 / 871 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0, combo clean.
+
 # PenPen RPG v50.07 — Hotfix: Practice Weapon Equipped by Default
 
 The tutorial's Practice Weapon now arrives already equipped the moment Pen Ah hands it over at Station 2 — the equip-the-weapon sub-step is gone from Station 5 entirely (no objective, no highlight, no gating): Station 5 is now just opening the Gear page to see the weapon sitting in its slot, then selling the Old Boot. The Station 7 booths resolve the weapon by id and work unchanged on the default-equipped weapon. Suite 914 / 871 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0, combo clean.

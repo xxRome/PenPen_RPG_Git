@@ -1973,3 +1973,172 @@ dialog button:disabled,#sheet button:disabled,.menu button:disabled,.step:disabl
       summary label kept its dark grey-purple ink — lightened. — */
 .routeMap .loopLabel{color:#cfe2f5}
 .lineHead{color:#cfe2f5}
+
+/* v50.08 — READABILITY v4: OPAQUE LIQUID GLASS MENUS + ALL-LIGHT TEXT
+   (xxRome, HUD/GUI chat; approved render + "ok this looks better.
+   implement it next", 2026-12-27). Sample: hud-liquid-glass-sample.html
+   "v4 — OPAQUE LIQUID GLASS" (.odlg) + the approved Skills render —
+   where this block and the sample could differ, the pack/render
+   governed. Supersedes the v50.04 SMOKED TRANSLUCENT recipe for
+   menus/windows: xxRome's live verdict on v50.04 was that the smoke
+   bled olive-brown mud over warm backdrops, the v3 outline stack
+   smeared small text, and dark-blue links drowned. v4 removes the
+   backdrop variable: every menu surface is fully OPAQUE navy glass
+   (glass styling kept — specular top edge, rim glow, diagonal sheen,
+   inner bottom glow), ALL menu text is light with NO exceptions
+   (gold buttons and SP/AP pills take WHITE text with the dialled
+   dark outline — the v50.04 dark-on-gold rule is gone), and the
+   outline is dialled down to the .odlg stacks (main: .45-alpha 1px
+   outline + soft drop; small/secondary: NO outline, one soft shadow).
+   The light outline survives only on genuinely dark elements (dark
+   text inside solid light form fields — v50.04 section 8 stands).
+   Menus/windows ONLY: the in-game HUD keeps its translucent glass,
+   the dialog::backdrop scrim stays, NPC canvas signboards, skill
+   icons, MRT line colours and rarity hues untouched. Surface-only:
+   no layout, sizes, positions, text content or behaviour change. */
+:root{
+  --v4-text:#f4f9ff;--v4-soft:#dcecfb;--v4-val:#bfe3ff;--v4-count:#ffe9a8;--v4-link:#8ec9ff;
+  --v4-tx:-1px 0 0 rgba(10,20,38,.45),1px 0 0 rgba(10,20,38,.45),0 -1px 0 rgba(10,20,38,.45),0 1px 0 rgba(10,20,38,.45),0 2px 4px rgba(5,10,20,.5);
+  --v4-txs:0 1px 3px rgba(5,10,20,.55);
+  --v4-shell:linear-gradient(115deg,rgba(255,255,255,.20),rgba(255,255,255,0) 42%),linear-gradient(165deg,#41597a,#263950 52%,#182a42);
+  --v4-shellsh:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -18px 26px -12px rgba(130,190,250,.35),inset 0 0 60px rgba(90,150,220,.12),0 0 0 1px rgba(255,255,255,.22),0 0 24px rgba(255,255,255,.18),0 18px 40px rgba(8,20,38,.5);
+  --v4-header:linear-gradient(155deg,#1b2f4a,#101f33);
+  --v4-bar:linear-gradient(155deg,#16283f,#0d1a2c);
+  --v4-row:linear-gradient(150deg,#4d688c,#33496a 60%,#2b3f5e);
+  --v4-rowsh:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px -6px rgba(120,180,240,.3),0 2px 6px rgba(5,12,24,.3);
+  --v4-goldbtn:linear-gradient(155deg,#ffe9a8,#ffc94f 55%,#f0a81e);
+  --v4-plus:linear-gradient(155deg,#7db8ec,#4f93d8);
+  --v4-minus:linear-gradient(155deg,#e88ba0,#d96a84)}
+/* — 1) Menu shell: SMOKED TRANSLUCENT -> fully OPAQUE navy glass
+      (sample .odlg). No backdrop-filter: there is nothing behind an
+      opaque surface to blur. The dialog::backdrop scrim (v50.01)
+      stays — it dims the world OUTSIDE the window. — */
+dialog{background:var(--v4-shell);
+  border-color:rgba(255,255,255,.65);color:var(--v4-text);
+  box-shadow:var(--v4-shellsh);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  text-shadow:var(--v4-txs)}
+dialog:has(.routeMap){background:var(--v4-shell);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+/* — 2) Heading bar + summary bars: the DARKEST opaque bands
+      (sample .odlg header / .summary) — */
+#sheet header{background:var(--v4-header);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 0 rgba(255,255,255,.18);color:var(--v4-text);text-shadow:var(--v4-tx);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.summary,.notice,#detail,.pauseSummary,.stationDetail{
+  background:var(--v4-bar);border:1px solid rgba(255,255,255,.4);color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5);text-shadow:var(--v4-txs);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.summary b{color:var(--v4-count);text-shadow:0 2px 4px rgba(5,10,20,.6)}
+/* — 3) Inner rows/cards/cells: OPAQUE lighter-navy rows (sample
+      .row), incl. the v50.04 fix-round gear panes + Potential area
+      and the skills book's locked rows — */
+.entry,.workbench,.ledger,.choice section,.motionNote,.pathPanel div,.secondary span,.quickSell,.skillMetrics,.shopTag,.hubLinks span,.futureLines span,.gearUI .bagSlot,.routeTabs,.stationRow2,.airportCard,.itemGridScroll,.routeMap,#sheet .statline,#sheet .skillbook>div,.pauseNav,.pauseSecondary button,.pausePortable button,.pauseSave button,.bindings button,.expedition .dhead,.expedition .pienChip,.expedition button.drow,.manageGear .gearBrowse,.manageGear .inventoryDetails,.manageGear .gearCompare,.manageGear .gearInfo,.manageGear .saleConfirm,#sheet .skillbook .locked{
+  background:var(--v4-row);border-color:rgba(255,255,255,.5);color:var(--v4-text);
+  box-shadow:var(--v4-rowsh);backdrop-filter:none;-webkit-backdrop-filter:none}
+/* — 4) Generic glass buttons + tabs + selects take the opaque row
+      gradient and the single soft shadow; pressed tabs take the
+      opaque plus-blue accent — */
+.menu button,.shopTabs button,.lineTabs button,.gearUI button,.rankSelect button,.loadout button,.workbench>button,.gearButtons button,.stockGear button,.bindItems button{
+  background:var(--v4-row);border-color:rgba(255,255,255,.5);color:var(--v4-text);
+  box-shadow:var(--v4-rowsh);text-shadow:var(--v4-txs);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.gearUI select,.bagFilters select,.quickFilters select,.manageGear select{
+  background:var(--v4-row);border-color:rgba(255,255,255,.5);color:var(--v4-text);text-shadow:var(--v4-txs)}
+.shopTabs button[aria-pressed=true],.lineTabs button[aria-pressed=true],.rankSelect button[aria-pressed=true]{
+  background:var(--v4-plus);color:#fff;border-color:rgba(255,255,255,.8);text-shadow:var(--v4-txs)}
+/* — 5) Steppers: opaque Plus Blue / Minus Pink / Max gold (sample
+      .step). Max takes WHITE text with the dialled dark outline —
+      the approved render shows white on gold; v50.04's dark text
+      on gold is superseded. — */
+.step{background:var(--v4-plus);color:var(--v4-text);
+  border-color:rgba(255,255,255,.65);box-shadow:var(--v4-rowsh);text-shadow:0 1px 3px rgba(5,10,20,.5);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.step.refund{background:var(--v4-minus)}
+.step.maximum,#sheet .steps .step.maximum{background:var(--v4-goldbtn);color:var(--v4-text);
+  box-shadow:var(--v4-rowsh);text-shadow:var(--v4-tx)}
+/* — 6) Gold surfaces (confirm / buy / pressed-gold / selected):
+      opaque gold gradient, WHITE text with the dialled dark
+      outline — no dark text on gold anywhere in menus. — */
+.menu .primary,.buy,.cast,.gearUI button[aria-pressed=true],.workbench>button[aria-pressed=true],.gearButtons button[aria-pressed=true],.loadout button[aria-pressed=true],.pauseSave [data-do=saveQuit],#retryMap,.stationRow2 .fastBtn,.bindings button.waiting,.expedition .drank{
+  background:var(--v4-goldbtn);color:var(--v4-text);border-color:rgba(255,255,255,.8);
+  box-shadow:var(--v4-rowsh);text-shadow:var(--v4-tx)}
+.entry.selected,.stationRow2.st-here,.gearUI .bagSlot[aria-pressed=true],.routeTab.on{
+  background:var(--v4-goldbtn);color:var(--v4-text);border-color:rgba(255,255,255,.85);
+  box-shadow:var(--v4-rowsh);text-shadow:var(--v4-tx)}
+/* — 7) Text groups: small/body text = soft shadow only, NO outline
+      (the v3 stack smeared it in-game). Links take the bright light
+      sky blue — this is the "Skill details · MP" fix: the base
+      summary/#sheet a colours were dark blue and drowned on the
+      v50.04 smoke. Values light blue, counts light gold. — */
+#sheet p,#sheet .fine,.minorTitle,#sheet details>summary{text-shadow:var(--v4-txs)}
+#sheet details>summary{color:var(--v4-link)}
+#sheet a{color:var(--v4-link)}
+.srMeta{color:var(--v4-soft);font-weight:800;opacity:1}
+.statline small,.skillline small{color:var(--v4-soft);font-weight:600}
+.statline strong,.skillMetrics dd,.comboStep>b{color:var(--v4-val)}
+.secondary b{color:var(--v4-val)}
+#sheet .steps span{color:var(--v4-count);font-weight:800}
+.pauseNav small{color:var(--v4-soft);font-weight:600}
+.pauseSummary span,.pauseVersion{color:var(--v4-soft)}
+.pauseHeading{color:var(--v4-text)}
+.pauseFooter a{color:var(--v4-link)}
+.pauseNew{color:var(--v4-soft)}
+.bindPair label{color:var(--v4-text);font-weight:700}
+.wallet{color:#dbe9f8}
+.expedition .pienChip{color:#a8ccff}
+.expedition button.enterBtn,.expedition .dlv{color:#fff;text-shadow:var(--v4-txs)}
+.lineCode{text-shadow:var(--v4-txs)}
+.routeTab{color:var(--v4-text);text-shadow:var(--v4-txs)}
+.srMain{color:var(--v4-text)}
+.previewHint{color:var(--v4-link)}
+.previewFoot strong{color:var(--v4-soft)}
+.skillSelect kbd{color:var(--v4-soft)}
+/* — 8) Gear-browser micro-labels lighten to the small-text colour
+      (v50.04 fix-round spots, values carried to v4) — */
+.manageGear .bagItemMeta{color:var(--v4-soft)}
+.manageGear .labelledOptions label,.manageGear .bagSearch label,.manageGear .bagMeta small{color:var(--v4-soft)}
+.manageGear .gearNavTabs button[aria-pressed=true]{text-shadow:var(--v4-txs)}
+.manageGear .bagFilterActions button:last-child{color:#f0b48a}
+#sheet .skillbook .skillContent>small{color:var(--v4-soft)}
+.routeMap .loopLabel{color:var(--v4-soft)}
+.lineHead{color:var(--v4-soft)}
+/* — 9) DISABLED: flat OPAQUE grey, light-grey text, no glow, no
+      halo (state contrast preserved against the opaque accents) — */
+dialog button:disabled,#sheet button:disabled,.menu button:disabled,.step:disabled{
+  background:linear-gradient(160deg,#9aa4ae,#7e8894)!important;
+  color:#e6edf3!important;border-color:rgba(255,255,255,.35)!important;
+  box-shadow:inset 0 1px 2px rgba(90,100,112,.25)!important;
+  text-shadow:none!important;filter:grayscale(.85);cursor:not-allowed;transform:none!important}
+/* — 10) v50.08 live-check fix round: scoped rules that outranked
+      the groups above — the sheet statline stepper glass (translucent
+      + dark ink), the .fine/.statFormat meta ink, the manageGear
+      loadout's solid cream cards, the itemActions first-child gold,
+      the pale .reached banner — plus rarity/quality text hues
+      lightened for the navy ground (hues kept, per the pack). — */
+#sheet .fine{color:var(--v4-soft)}
+.statFormat{color:var(--v4-soft)}
+.row small,.entry small{color:var(--v4-soft)}
+.previewFoot small{color:var(--v4-soft)}
+.skillMetrics dt{color:var(--v4-soft)}
+#sheet .statline .steps span{color:var(--v4-count)}
+#sheet .steps .step:not(.maximum){background:var(--v4-plus);color:var(--v4-text);border-color:rgba(255,255,255,.65);box-shadow:var(--v4-rowsh);text-shadow:0 1px 3px rgba(5,10,20,.5);backdrop-filter:none;-webkit-backdrop-filter:none}
+#sheet .steps .step.refund{background:var(--v4-minus);color:var(--v4-text)}
+#sheet .steps button:disabled{opacity:1}
+#sheet .reached{background:var(--v4-goldbtn);color:var(--v4-text);text-shadow:var(--v4-tx);box-shadow:var(--v4-rowsh)}
+.manageGear .loadoutHero{background:var(--v4-row);color:var(--v4-text);box-shadow:var(--v4-rowsh)}
+.manageGear .loadoutHero small{color:var(--v4-soft)}
+.manageGear .loadout button{background:var(--v4-row);color:var(--v4-text);border-color:rgba(255,255,255,.5);box-shadow:var(--v4-rowsh);text-shadow:var(--v4-txs)}
+.manageGear .loadout button[aria-pressed=true]{background:var(--v4-goldbtn);color:var(--v4-text);text-shadow:var(--v4-tx)}
+.manageGear .loadout .slotType{color:var(--v4-soft)}
+.manageGear .loadout button>b{color:var(--v4-soft)}
+.manageGear .itemActions button:first-child{background:var(--v4-goldbtn);color:var(--v4-text);text-shadow:var(--v4-tx)}
+.manageGear .focusGear small{color:var(--v4-soft)}
+.airportCard .acMain small{color:var(--v4-soft)}
+.locker small{color:var(--v4-soft)}
+.quality,.q0{color:#c9d4e2}
+.q1,.gain{color:#45cf92}
+.q2{color:#6db3f2}
+.q3{color:#c58af0}
+.q4{color:#f5a94e}
+.q5,.loss{color:#ff8296}
