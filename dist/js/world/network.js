@@ -270,6 +270,19 @@ function area(code,bg,length,theme,options={}){
   // portals and chests stay.
   const ewlRegen={'expo-ewl':1400,'changi-airport':1700,'pasir-ris':1700,'tampines-ewl':1700,simei:1400,'tanah-merah':1400,bedok:1400,kembangan:1400,eunos:1400,'paya-lebar-ewl':1700,aljunied:1400,kallang:1700,lavender:1400,'bugis-ewl':1700,'city-hall-ewl':1700,'raffles-place-ewl':1700,'tanjong-pagar':1400,'tiong-bahru':1400,redhill:1400,queenstown:1400,commonwealth:1400,'buona-vista-ewl':1700,dover:1400,clementi:1700,'jurong-east-ewl':1700}
   if(ewlRegen[bg]!=null)Object.assign(zone,{backgroundHeight:ewlRegen[bg],bgGroundDrop:50,paintedGround:true})
+  // v50.19: NSL full regen, Korea realistic grade (xxRome, SG Map
+  // Regen chat) — the same recipe extends to all 27 NSL maps (ids
+  // 103-129), the final SG line: each regenerated panorama paints its
+  // own ground (floor line at H-276, 226-deep band, 50px front strip),
+  // so every NSL zone takes the SG heights (Type A 1400 / Type B 1700)
+  // + bgGroundDrop 50 + paintedGround. All NSL maps stay combat (no
+  // safe hub), the centre-Tier-1 transfers/special exits, the Tier 1
+  // town totems, Marina South Pier's clean terminus and the Jurong
+  // East EWL transfer entry are untouched; platform slabs, portals
+  // and chests stay. With this, all 124 SG campaign maps are
+  // regenerated (paintedGround stages: 14+26+32+25+27).
+  const nslRegen={'jurong-east-nsl':1700,'bukit-batok':1400,'bukit-gombak':1400,'choa-chu-kang':1700,'yew-tee':1400,kranji:1400,marsiling:1400,'woodlands-nsl':1700,admiralty:1400,sembawang:1400,canberra:1400,yishun:1700,khatib:1400,'yio-chu-kang':1400,'ang-mo-kio':1700,'bishan-nsl':1700,braddell:1400,'toa-payoh':1700,novena:1400,'newton-nsl':1400,orchard:1700,somerset:1400,'dhoby-nsl':1700,'city-hall-nsl':1700,'raffles-place-nsl':1700,'marina-bay-nsl':1700,'marina-south-pier':1700}
+  if(nslRegen[bg]!=null)Object.assign(zone,{backgroundHeight:nslRegen[bg],bgGroundDrop:50,paintedGround:true})
   if(pilot?.revampBatch)Object.assign(zone,{revampBatch:pilot.revampBatch,eliteSlots:pilot.eliteSlots})
   if(pilot?.cclRevampBatch)Object.assign(zone,{cclRevampBatch:pilot.cclRevampBatch,eliteSlots:pilot.eliteSlots})
   if(bg==='outram'){zone.species=['Chao Keng MC King',"MC King's Wheelchair Throne"];zone.styles=[0,1]}
