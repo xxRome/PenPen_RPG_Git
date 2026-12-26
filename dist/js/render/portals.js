@@ -460,7 +460,10 @@ function tutBubble(c,say){
   c.restore()
 }
 function drawTutorial(view,g){
-  const {c,art:a,x,w}=view,z=g.zone,t=g.s.tutorial,mid=z.exits[0]?.y??0
+  const {c,art:a,x,w}=view,z=g.zone,t=g.s.tutorial
+  // v50.03: the gate barrier stands on the ground (the nodes' y) —
+  // exits[0] is the Skip portal, whose y is now its high platform.
+  const mid=z.nodes[0]?.y??0
   for(const e of z.exits){
     if(e.x<x-260||e.x>x+w+260)continue
     c.save();c.translate(e.x,e.y)

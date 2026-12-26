@@ -3,7 +3,8 @@
 // spawn here. Type A footprint (4000x1500) on the INTERNATIONAL floor
 // model: the painted promenade floor is the ground (floor line row
 // 1274, floorTop .849, band 1274-1450) — no SG tiles. One painted
-// viewing deck (the Movement lesson) is the only elevated platform:
+// viewing deck (the Movement lesson) was the only elevated platform
+// until v50.03 added the high Skip Tutorial platform above spawn:
 // platformsByMap[133] in international-platforms.js.
 // Spec: ~/workspace/penpen-quest/tutorial-preview/TUTORIAL_IMPLEMENTATION_SPEC.md
 // State machine: progression/tutorial.js. Dialogs: ui/tutorial-ui.js.
@@ -26,6 +27,12 @@ export function tutorialComplete(s){
 // The viewing deck's top edge in world y: 110px above the painted
 // floor line (row 1274 -> world -176). platformsByMap[133] matches.
 export const DECK_Y=-286
+// v50.03 (xxRome, Tutorial design chat): the Skip Tutorial platform's
+// top edge — 1.5x the single-jump apex (~234px) above the mid-lane
+// ground (-88): -439. A single jump cannot reach it; the double jump
+// (combined apex ~431px above ground) can, so skipping first proves
+// the player can jump. platformsByMap[133] matches.
+export const SKIP_Y=-439
 const mid=ground(.5)
 
 // Station layout (preview-approved): x = the station's anchor,
@@ -46,7 +53,7 @@ export const INSTRUCTOR_X=step=>step===0?400:Math.max(120,STATIONS[step].x-300)
 
 export const SAY=[
   'Welcome to PenPen Quest! Every PenPen shares your level, gear and progress — only the kit changes. Try switching: press 1–9 or tap your portrait (top-left) to open the Family page.',
-  'Arrows move, Space / ↑ jumps. Jump onto the viewing deck and say hi to Pen Ah with W, then drop back down with ↓ + Space. On mobile: use the on-screen arrows — hold the ↓ arrow and tap Jump to drop through.',
+  'Arrows move, Space / ↑ jumps — jump again mid-air to double-jump. Jump onto the viewing deck and say hi to Pen Ah with W: talking to her completes this station. Getting down is up to you: ↓ + Space drops through the deck (mobile: hold the on-screen ↓ arrow and tap Jump) — or just walk off the edge. The Skip Tutorial portal sits on the high platform above spawn, if you ever want it.',
   'Face a mob and hold Z. Watch its HP bar — and yours. Training mobs bite back a little!',
   "You're hurt and low on MP — perfect timing. Buy 50 Kaya Toast and 50 Teh O with your Tutorial Allowance, equip them as Food and Drink, then Shift to eat and Ctrl to drink.",
   'Loot time. Equip your Practice Weapon, check the Gear page to see it, then sell that Old Boot to the Tutorial Shop.',
@@ -102,7 +109,9 @@ export function tutorialZone(){
     mobs:['coast-nel-1','coast-nel-2'],boss:null,guardian:null,
     styles:[0,1,0,1],campaign:false,safeHub:true,
     exits:[
-      {x:250,y:mid,step:1,dest:0,name:'Punggol Coast',tut:'skip'},
+      // v50.03: the Skip portal stands ON its high platform (y =
+      // SKIP_Y, deck = used from ON the platform, like Pen Ah).
+      {x:250,y:SKIP_Y,step:1,dest:0,name:'Punggol Coast',tut:'skip',deck:true},
       {x:3965,y:mid,step:2,dest:0,name:'Punggol Coast',tut:'exit'}
     ],
     artAssets:[['tut-instructor','assets/characters/bodies/p4.webp'],

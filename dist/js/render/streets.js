@@ -220,7 +220,10 @@ export function paintStreet(g,c,art,left,right,height){
       c.shadowColor='transparent'
       c.fillStyle='rgba(255,244,200,.75)';c.fillRect(x,y-4,w,3)
       c.fillStyle='rgba(90,66,30,.5)'
-      for(let px=x+34;px<x+w-10;px+=68)c.fillRect(px,y+18,13,92)
+      // Legs run from the slab down to the painted floor line
+      // (world -176): 92px for the viewing deck, longer for the
+      // v50.03 Skip platform.
+      for(let px=x+34;px<x+w-10;px+=68)c.fillRect(px,y+18,13,-194-y)
       c.fillStyle='rgba(60,42,18,.35)';c.fillRect(x,y+6,w,2)
       c.restore()
       continue

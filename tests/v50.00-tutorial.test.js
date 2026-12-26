@@ -8,7 +8,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
 import {stages,canFastTravel,stop,coast} from '../dist/js/world/network.js'
-import {TUT_ID,STATIONS,DECK_Y,tutorialComplete} from '../dist/js/world/tutorial.js'
+import {TUT_ID,STATIONS,DECK_Y,SKIP_Y,tutorialComplete} from '../dist/js/world/tutorial.js'
 import {tutBuy,tutScroll,tutStar,tutPotential,TUT_ALLOWANCE,beginTutorial} from '../dist/js/progression/tutorial.js'
 import {tutInteractOpen,tutOnMenu,tutAction} from '../dist/js/ui/tutorial-ui.js'
 import {operate,findGear} from '../dist/js/progression/gear.js'
@@ -132,7 +132,9 @@ test('replay grants nothing twice: no second level, no second allowance',()=>{
 test('skip portal: confirm path lands on Punggol Coast at Lv1, marked skipped',()=>{
   const kinds=[]
   const g=new Adventure(null,k=>kinds.push(k));beginTutorial(g)
-  Object.assign(g.player,{x:250,y:ground(.5),grounded:true,z:.5})
+  // v50.03: the Skip portal stands on its high platform — the
+  // confirm path starts from ON the platform, not the ground.
+  Object.assign(g.player,{x:250,y:SKIP_Y,upper:true,grounded:true,z:.5})
   g.interact()
   assert.ok(kinds.includes('facility'),'skip asks for confirmation first')
   assert.equal(g.s.stage,TUT_ID)

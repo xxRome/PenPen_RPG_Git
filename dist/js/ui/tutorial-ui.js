@@ -138,7 +138,7 @@ export function tutAction(g,i,n){
 // SP/AP badges (.tut-hl in style.css). Called from app.js ui() each
 // frame and after every sheet render; cached so the DOM is only
 // touched when the target changes.
-let hlKey=''
+let hlKey='',hlRetryKey=''
 export function applyTutHighlights(g,menu){
   const t=g?.s?.tutorial
   let hud=null,sheet=null
@@ -148,17 +148,48 @@ export function applyTutHighlights(g,menu){
       hud=target.hud??null;sheet=target.sheet??null
       if(target.node&&g.node?.service===target.node)hud='#interact'
       if(target.portal&&g.portal?.tut===target.portal)hud='#interact'
+      // v50.03: resolve the consumables equip CHAIN against the
+      // sheet's live DOM state — exactly one link pulses at a time:
+      // Inventory button, then (in the open bag) the Potions tab,
+      // the Kaya Toast row, its Shift assign button, the Teh O row,
+      // its Ctrl assign button.
+      if(target.chain==='supplies'){
+        hud=null;sheet=null
+        if(menu!=='bag')hud='#bag'
+        else{
+          const id=g.s.slots[0]==='f0'?'d0':'f0'
+          const grid=document.querySelector('#sheet .bagLeft')?.dataset.grid||''
+          const detail=document.querySelector('#sheet .inventoryDetails')?.dataset.detail||''
+          if(!grid.startsWith('potions'))sheet='[data-do="gear:bagTab:potions"]'
+          else if(detail!=='potions:'+id)sheet='[data-do="gear:supply:'+id+'"]'
+          else sheet=id==='f0'?'[data-do="put:f0:0"]':'[data-do="put:d0:1"]'
+        }
+      }
     }
     if(menu==='tut-hawker')sheet='[data-do="tut:buy:f0"]'
     if(menu==='tut-drinks')sheet='[data-do="tut:buy:d0"]'
     if(menu==='map'&&t.step===7&&t.routeRead&&!t.routeTravelled)sheet='[data-do="tut:travelstart"]'
   }
   const key=(hud||'')+'|'+(sheet||'')
-  if(key===hlKey)return
+  const hudEl=hud?document.querySelector(hud):null
+  const sheetEl=sheet?document.querySelector('#sheet '+sheet):null
+  // v50.03: a sheet re-render (openMenu runs AFTER ui() in the
+  // action handlers) wipes the class from the fresh DOM, and ui()
+  // does not run per-frame while a modal is open — so a matching
+  // key is not enough: re-paint when the target element is missing
+  // its class, and schedule ONE deferred re-check per key so the
+  // post-render DOM gets painted too.
+  const stale=(hud&&!hudEl?.classList.contains('tut-hl'))||(sheet&&!sheetEl?.classList.contains('tut-hl'))
+  if(key===hlKey&&!stale)return
   hlKey=key
   document.querySelectorAll('.tut-hl').forEach(el=>el.classList.remove('tut-hl'))
-  if(hud)document.querySelector(hud)?.classList.add('tut-hl')
-  if(sheet)document.querySelector('#sheet '+sheet)?.classList.add('tut-hl')
+  hudEl?.classList.add('tut-hl')
+  sheetEl?.classList.add('tut-hl')
+  if(sheet&&hlRetryKey!==key){
+    hlRetryKey=key
+    const g2=g,m2=menu
+    setTimeout(()=>applyTutHighlights(g2,m2),80)
+  }
 }
 // The Guide Book is available once the tutorial is complete —
 // including pre-v50 veterans, who count as complete without ever

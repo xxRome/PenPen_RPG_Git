@@ -80,12 +80,18 @@ export function syncTutorialZone(g){
   if(ins)ins.x=INSTRUCTOR_X(Math.min(t.step,9))
   const base=g.zone.exits.filter(e=>!e.tut||e.tut!=='shuttle')
   if(t.step===7&&t.routeTravelled&&!t.returned)
-    g.zone.exits=[{x:250,y:g.zone.exits[0]?.y??0,step:3,dest:TUT_ID,name:'Progression Board',tut:'shuttle'},...base]
+    // The shuttle waits on the GROUND at spawn — never copy an
+    // exit's y here (since v50.03 exits[0] is the Skip portal,
+    // whose y is its high platform).
+    g.zone.exits=[{x:250,y:ground(.5),step:3,dest:TUT_ID,name:'Progression Board',tut:'shuttle'},...base]
   else g.zone.exits=base
 }
-function spawnTutMob(g,x,boss=false){
+function spawnTutMob(g,x,boss=false,drain=false){
   const y=ground(.5)
   const mob={x,z:.5,y,upper:false,id:-(100+g.enemies.length),tut:true,
+    // v50.03: one Station 3 training mob also drains MP on hit, so
+    // the player reaches the Station 4 drink step with MP spent.
+    ...(drain?{mpDrain:15}:{}),
     hp:boss?260:45,max:boss?260:45,baseHP:boss?260:45,expectedHP:boss?260:45,base:y,
     dir:-1,speed:boss?30:44,skin:boss?'coast-nel-boss':(g.enemies.length%2?'coast-nel-2':'coast-nel-1'),
     seed:7,spark:.3,style:0,phase:1,w:boss?120:72,cool:1.4,stun:0,hit:0,aggro:true,
@@ -96,7 +102,7 @@ function spawnTutMob(g,x,boss=false){
 function advance(g){
   const s=g.s,t=s.tutorial
   t.step++
-  if(t.step===2){spawnTutMob(g,1080);spawnTutMob(g,1220);spawnTutMob(g,1360)}
+  if(t.step===2){spawnTutMob(g,1080,false,true);spawnTutMob(g,1220);spawnTutMob(g,1360)}
   if(t.step===3){
     s.hp=Math.ceil(g.maxHP*.58);s.mp=Math.floor(g.maxMP*.32)
     if(!t.allowance){t.allowance=true;s.tuna+=TUT_ALLOWANCE;g.cue('Tutorial Allowance · +'+TUT_ALLOWANCE+' Tuna — exactly enough for 50 Kaya Toast + 50 Teh O')}
@@ -120,9 +126,19 @@ export function tutorialTick(g){
     if(t.step===3){
       if(s.stock.f0<t.boughtToast)t.usedToast=true
       if(s.stock.d0<t.boughtTeh)t.usedTeh=true
+      // v50.03 failsafe: the drink step can never soft-lock on a
+      // full MP bar (regen can refill MP while the player shops).
+      // The moment the drink objective is live with MP full, the
+      // instructor script-drains it to ~60%.
+      if(t.usedToast&&!t.usedTeh&&s.mp>=g.maxMP){
+        s.mp=Math.floor(g.maxMP*.6)
+        g.cue('Instructor PenPen · "Let me drain your MP so you can practise — now drink up."')
+      }
     }
     if(t.step===0&&s.id!==t.startId)advance(g)
-    else if(t.step===1&&t.penah&&!p.upper&&p.grounded&&p.x>900)advance(g)
+    // v50.03: Station 2 completes on talking to Pen Ah alone — the
+    // drop-through is information only, never a requirement.
+    else if(t.step===1&&t.penah)advance(g)
     else if(t.step===2&&t.kills>=3)advance(g)
     else if(t.step===3&&t.boughtToast>=50&&t.boughtTeh>=50&&s.slots[0]==='f0'&&s.slots[1]==='d0'&&t.usedToast&&t.usedTeh)advance(g)
     else if(t.step===4&&t.weaponId&&s.profiles.every(pr=>pr.kit[0]===t.weaponId)&&t.gearSeen&&t.soldBoot)advance(g)
@@ -237,7 +253,7 @@ export function tutorialObjective(g){
   if(t.done)return 'Tutorial complete · the Promenade stays on your Route Map'
   switch(t.step){
     case 0:return 'Switch to a different PenPen (keys 1–9 or the Family page).'
-    case 1:return t.penah?'Drop through the deck (↓ + Jump · mobile: hold ↓ + tap Jump) and head right.':'Jump (Space / ↑) onto the viewing deck and talk to Pen Ah (W).'
+    case 1:return 'Jump (Space / ↑, again mid-air to double-jump) onto the viewing deck and talk to Pen Ah (W).'
     case 2:return 'Defeat the training mobs with Z. ('+t.kills+'/3)'
     case 3:
       if(t.boughtToast<50)return 'Buy Kaya Toast ×50 at the Hawker Stall (W, then type 50).'
@@ -279,7 +295,12 @@ export function tutorialTarget(g){
     case 3:
       if(t.boughtToast<50)return {node:'tut-hawker'}
       if(t.boughtTeh<50)return {node:'tut-drinks'}
-      if(!(s.slots[0]==='f0'&&s.slots[1]==='d0'))return {hud:'#bag',sheet:'[data-do="put:f0:0"],[data-do="put:d0:1"]'}
+      // v50.03: the equip phase is a guided CHAIN — one target at a
+      // time in the exact order Inventory -> Potions tab -> Kaya
+      // Toast row -> Shift slot -> Teh O row -> Ctrl slot. The UI
+      // layer resolves the current link from the open sheet's DOM
+      // state (see applyTutHighlights in ui/tutorial-ui.js).
+      if(!(s.slots[0]==='f0'&&s.slots[1]==='d0'))return {chain:'supplies'}
       if(!t.usedToast)return {hud:'.supply[data-item="0"]'}
       if(!t.usedTeh)return {hud:'.supply[data-item="1"]'}
       return null

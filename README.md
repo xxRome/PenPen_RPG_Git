@@ -1,3 +1,7 @@
+# PenPen RPG v50.03 — Tutorial Fix Pack
+
+Four playtest fixes to the Singapore Icons Promenade tutorial: the Skip Tutorial portal moves up onto a new high platform above spawn (double-jump reachable only — skipping first proves you can jump), Station 2 completes on talking to Pen Ah alone, the consumables station gets a guided highlight chain (Inventory → Potions tab → Kaya Toast → Shift → Teh O → Ctrl, one target at a time), and the Teh O drink step can no longer soft-lock on a full MP bar (an MP-draining training mob plus an instructor failsafe drain to 60%). Suite 911 / 868 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions, combo audit clean.
+
 # PenPen RPG v50.02 — Punggol Coast SG-Regen Pilot
 
 First map of the Singapore background regeneration: Punggol Coast gets the regenerated 4000×1700 golden-hour panorama that paints its own ground — the code-drawn ground tile is switched off for this map only (paintedGround), with the painted front edge landing exactly on ground level. Suite 903 / 860 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions, combo audit clean, live-verified in game.

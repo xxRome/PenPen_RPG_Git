@@ -116,6 +116,8 @@ export class Adventure {
     const p=this.player
     // v50.00: deck nodes (Pen Ah on the viewing deck) are used from
     // ON the platform, the inverse of the ground-node rule.
+    // v50.03: the Skip Tutorial exit carries deck too — it stands on
+    // its high platform, so it is used from ON that platform.
     if(n.deck)return p.grounded&&p.upper&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=95
     if(this.zone.plane25d)return p.grounded&&!p.upper&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=95&&Math.abs(p.z-.5)<PLANE.lane
     return p.grounded&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=95&&Math.abs(p.y-n.y)<2
@@ -676,6 +678,10 @@ export class Adventure {
     dmg=Math.min(s.hp,dmg)
     if(this.run)this.run.damage+=dmg
     s.hp-=dmg
+    // v50.03: mpDrain mobs (one Station 3 tutorial trainer) also
+    // burn MP on a landed hit, so MP-spending lessons cannot be
+    // reached with a full bar.
+    if(source?.mpDrain&&s.mp>0){const drained=Math.min(s.mp,source.mpDrain);s.mp-=drained;this.float(p.x,p.y-110,'−'+drained+' MP','#9fd8ff',21)}
     this.shake=this.s.id===7?0:6;p.flash=p.immune=1.25
     p.hurtDir=x>p.x?1:-1;p.knock=-p.hurtDir*220*(s.id===6&&s.boosts[1]>0?.25:1)
     this.kit?.hit?.()
