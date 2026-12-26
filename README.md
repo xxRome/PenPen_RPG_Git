@@ -1,3 +1,7 @@
+# PenPen RPG v50.01 — Readability Pass
+
+Menus get a reading recipe (HUD/GUI chat's approved sample): a dimming scrim under every sheet, milkier menu glass (blur 26px), near-opaque frosted inner rows, and the outline-pop reversed for small text — micro-labels like the AP counts and route-row meta are now full-opacity dark ink. In-game HUD glass unchanged. Suite 903 / 860 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions, combo audit clean, live-verified over George Town.
+
 # PenPen RPG v50.00 — The Tutorial Release: Singapore Icons Promenade
 
 New players now start on a Marina Bay tutorial promenade (map 133, before Punggol Coast): ten gated stations teach class switching, movement, combat, consumables, inventory, AP/SP, enhancement (Star Enhancing stays LOCKED until every scroll slot is used), the route map, and a preview of the international dungeons — graduating to Punggol Coast at Level 2 with their leftover Kaya Toast / Teh O stock. Suite 903 / 860 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions, combo audit clean, full live playthrough verified end to end.

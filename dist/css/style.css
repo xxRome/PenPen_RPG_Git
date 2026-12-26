@@ -1773,3 +1773,65 @@ dialog:has(.routeMap){background:var(--glass-bg),url("data:image/svg+xml,%3Csvg 
 #sheet .steps .step.maximum{background:linear-gradient(155deg,rgba(255,242,190,.85),rgba(255,201,79,.85) 55%,rgba(240,168,30,.88));color:#4a3200;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -7px 12px -6px rgba(90,150,205,.28),0 2px 6px rgba(10,30,55,.12)}
 #sheet p,#sheet .fine,#sheet h3,.minorTitle,.secondary span,#sheet details>summary{
   text-shadow:-1px 0 0 rgba(255,255,255,.9),1px 0 0 rgba(255,255,255,.9),0 -1px 0 rgba(255,255,255,.9),0 1px 0 rgba(255,255,255,.9),0 2px 4px rgba(10,30,55,.35),0 0 8px rgba(255,255,255,.5)}
+
+/* v50.01 — READABILITY PASS (xxRome, HUD/GUI chat; MENUS/SHEETS ONLY —
+   the in-game HUD keeps the v49.26 clear recipe). Sample:
+   hud-liquid-glass-sample.html "READABILITY PASS v2" (.rwrap/.scrim/
+   .rdlg). Surface-only: no layout, sizes, positions, text content or
+   behaviour change. Four moves: (1) a dimming SCRIM under every sheet,
+   (2) a MILKIER menu shell (tint up, blur 26px, calmer saturation),
+   (3) inner rows NEAR-OPAQUE frosted white, (4) the v49.26 outline-pop
+   REVERSED for small text — the outline stays only on headings and big
+   labels (>=16px); small text is clean bold ink + one soft shadow,
+   and micro-labels go full opacity in darkened shades. */
+/* — 1) Scrim: dims + desaturates the world behind every sheet — */
+dialog::backdrop{background:rgba(11,21,37,.44);backdrop-filter:saturate(.65) brightness(.82);-webkit-backdrop-filter:saturate(.65) brightness(.82)}
+/* — 2) Milkier menu glass: sample .rdlg shell values — */
+dialog{background:linear-gradient(160deg,rgba(255,255,255,.68),rgba(255,255,255,.50) 55%,rgba(233,243,252,.56)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter="url%28%23n%29"/%3E%3C/svg%3E");
+  border-color:rgba(255,255,255,.85);color:#12263f;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -14px 22px -10px rgba(90,150,205,.35),0 0 0 1px rgba(255,255,255,.28),0 0 24px rgba(255,255,255,.25),0 18px 40px rgba(8,20,38,.45);
+  backdrop-filter:blur(26px) saturate(145%) brightness(1.05);-webkit-backdrop-filter:blur(26px) saturate(145%) brightness(1.05)}
+dialog:has(.routeMap){background:linear-gradient(160deg,rgba(255,255,255,.68),rgba(255,255,255,.50) 55%,rgba(233,243,252,.56)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter="url%28%23n%29"/%3E%3C/svg%3E");
+  backdrop-filter:blur(26px) saturate(145%) brightness(1.05);-webkit-backdrop-filter:blur(26px) saturate(145%) brightness(1.05)}
+/* — heading bar + summary bars: the sample's darker dimmed tint, so
+      white/gold numbers sit on calm ground — */
+#sheet header{background:linear-gradient(155deg,rgba(110,130,158,.45),rgba(38,58,88,.66) 50%,rgba(16,28,50,.78));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85);backdrop-filter:none;-webkit-backdrop-filter:none}
+.summary,.notice,#detail,.pauseSummary,.stationDetail{
+  background:linear-gradient(155deg,rgba(96,116,146,.55),rgba(26,44,72,.80) 60%,rgba(13,24,44,.86));
+  border:1px solid rgba(255,255,255,.55);color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);backdrop-filter:none;-webkit-backdrop-filter:none}
+/* — 3) Inner rows/cards/cells NEAR-OPAQUE frosted (sample .row/.srow),
+      still no backdrop-filter of their own — */
+.entry,.workbench,.ledger,.choice section,.motionNote,.pathPanel div,.secondary span,.quickSell,.skillMetrics,.shopTag,.hubLinks span,.futureLines span,.gearUI .bagSlot,.routeTabs,.stationRow2,.airportCard,.itemGridScroll,.routeMap,#sheet .statline,#sheet .skillbook>div{
+  background:linear-gradient(150deg,rgba(255,255,255,.92),rgba(255,255,255,.82) 60%,rgba(226,238,250,.86));
+  border-color:rgba(255,255,255,.95);
+  box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(10,30,55,.14);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+/* steppers take the sample's near-opaque hues (minus pink / plus blue / Max gold) */
+.step{background:linear-gradient(155deg,rgba(200,235,255,.92),rgba(120,185,235,.75));border-color:rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(10,30,55,.14)}
+.step.refund{background:linear-gradient(155deg,rgba(255,205,215,.9),rgba(240,140,160,.75))}
+.step.maximum,#sheet .steps .step.maximum{background:linear-gradient(155deg,rgba(255,242,190,.95),rgba(255,201,79,.9) 55%,rgba(240,168,30,.92));color:#4a3200;box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(10,30,55,.14)}
+/* — 4) TEXT: outline-pop ONLY on headings/big labels (the #sheet header
+      and h3 stacks from v49.26 stay). Everything smaller: NO outline —
+      clean bold ink + one soft shadow. — */
+.menu button,.step,.entry,.routeTab,.stationRow2,.airportCard,.shopTabs button,.lineTabs button,.gearUI button,.gearUI select,.pauseNav,.routeMap .loopLabel,
+#sheet p,#sheet .fine,.minorTitle,.secondary span,#sheet details>summary{
+  text-shadow:0 1px 1px rgba(255,255,255,.65)}
+.summary,.notice,#detail,.stationDetail{text-shadow:0 1px 2px rgba(10,25,45,.5)}
+.summary b{text-shadow:0 1px 2px rgba(10,25,45,.45)}
+.pauseSummary{text-shadow:0 1px 2px rgba(10,25,45,.55)}
+/* — 5) MICRO-LABELS: full opacity, darkened shades (sample .spent/.st) — */
+.srMeta{color:#3d5875;font-weight:800;opacity:1}
+.statline small,.skillline small{color:#41586e;font-weight:600}
+#sheet .steps span{color:#3d5875;font-weight:800}
+/* — v50.01 amendment (live check): the pause nav + settings rows and
+      the Controls binding rows are inner menu rows too — same
+      near-opaque treatment; their sub-labels take the darkened shade. — */
+.pauseNav,.pauseSecondary button,.pausePortable button,.pauseSave button,.bindings button{
+  background:linear-gradient(150deg,rgba(255,255,255,.92),rgba(255,255,255,.82) 60%,rgba(226,238,250,.86));
+  border-color:rgba(255,255,255,.95);color:#12263f;
+  box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(10,30,55,.14);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.pauseNav small{color:#41586e;font-weight:600}
+.bindPair label{color:#12263f;font-weight:700}
