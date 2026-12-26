@@ -249,6 +249,16 @@ function area(code,bg,length,theme,options={}){
   // same ground treatment; its portals/interchange are untouched.
   const cclRegen={'dhoby-cc':1700,bras:1400,esplanade:1400,promenade:1700,nicoll:1700,stadium:1700,mountbatten:1400,paya:1700,macpherson:1400,taiseng:1700,'serangoon-cc':1700,lorong:1400,bishan:1400,botanic:1400,holland:1400,buona:1700,onenorth:1700,kent:1700,hawpar:1400,pasir:1400,labrador:1400,telok:1700,'harbour-cc':1700,keppel:1400,marina:1700,bayfront:1700}
   if(cclRegen[bg]!=null)Object.assign(zone,{backgroundHeight:cclRegen[bg],bgGroundDrop:50,paintedGround:true})
+  // v50.16: DTL full regen, Korea realistic grade (xxRome, SG Map
+  // Regen chat) — the same recipe extends to all 32 DTL maps (West
+  // fork ids 62-76 + East fork ids 45-61): each regenerated panorama
+  // paints its own ground (floor line at H-276, 226-deep band, 50px
+  // front strip), so every DTL zone takes the SG heights (Type A
+  // 1400 / Type B 1700) + bgGroundDrop 50 + paintedGround. Downtown's
+  // Bayfront-gated unlock and Tampines' safe-hub function are
+  // untouched; platform slabs, portals and chests stay.
+  const dtlRegen={'promenade-dtl':1700,bugis:1400,rochor:1400,'little-india-dtl':1700,newton:1400,stevens:1400,'botanic-dtl':1700,'tan-kah-kee':1400,'sixth-avenue':1400,'king-albert-park':1700,'beauty-world':1400,hume:1400,hillview:1400,cashew:1400,'bukit-panjang':1700,downtown:1400,'telok-ayer':1400,'chinatown-dtl':1700,'fort-canning':1700,bencoolen:1400,'jalan-besar':1400,bendemeer:1700,'geylang-bahru':1400,mattar:1400,'macpherson-dtl':1700,ubi:1700,'kaki-bukit':1700,'bedok-north':1400,'bedok-reservoir':1400,tampines:1700,'upper-changi':1400,expo:1700}
+  if(dtlRegen[bg]!=null)Object.assign(zone,{backgroundHeight:dtlRegen[bg],bgGroundDrop:50,paintedGround:true})
   if(pilot?.revampBatch)Object.assign(zone,{revampBatch:pilot.revampBatch,eliteSlots:pilot.eliteSlots})
   if(pilot?.cclRevampBatch)Object.assign(zone,{cclRevampBatch:pilot.cclRevampBatch,eliteSlots:pilot.eliteSlots})
   if(bg==='outram'){zone.species=['Chao Keng MC King',"MC King's Wheelchair Throne"];zone.styles=[0,1]}
