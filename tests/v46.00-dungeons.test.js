@@ -81,7 +81,12 @@ test('back and mid clear; front needs double; walk, drop and edge fall',()=>{
     g.jump();step(g,120);assert.equal(g.player.y,ground(z))
   }
   const g=hub()
-  position(g,900);g.jump();step(g,145);step(g,108,{right:true})
+  position(g,900);g.jump();step(g,145)
+  // v49.23 (xxRome): hub T1 now spans x 200-1800 (was 820-1180), so
+  // walk right until the edge fall actually happens instead of a
+  // fixed step count, then land in the centre gap as before.
+  let walked=0
+  while(g.player.grounded&&walked<600){step(g,10,{right:true});walked+=10}
   assert.equal(g.player.grounded,false);step(g,80);assert.equal(g.player.y,ground(.5))
   step(g,90,{up:true});assert.equal(g.player.z,0)
   step(g,160,{down:true});assert.equal(g.player.z,1)
@@ -278,7 +283,10 @@ test('v47 portal and NPC clearance, Type D geometry and unique assets',()=>{
     const services=[...z.nodes,...z.exits]
     for(const n of services){
       assert.ok(services.every(p=>p===n||Math.abs(n.x-p.x)>190),id)
-      assert.ok(platforms.every(a=>n.x+95<a.x||n.x-95>a.x+a.w),id)
+      // v49.23 (xxRome): the ±95px platform clearance no longer
+      // applies to HUB platforms (long spans pass over node columns
+      // by design); dungeon rooms keep the pin.
+      if(!z.safeHub)assert.ok(platforms.every(a=>n.x+95<a.x||n.x-95>a.x+a.w),id)
     }
     for(const [,path] of mapAssets(id))assert.ok(existsSync(new URL('../dist/'+path,import.meta.url)),path)
   }

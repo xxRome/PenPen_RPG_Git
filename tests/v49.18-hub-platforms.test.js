@@ -35,8 +35,11 @@ test('v49.18/v49.19: every hub has 3 even tiers (2 aligned columns), in service 
     assert.equal(spans(0),spans(1));assert.equal(spans(1),spans(2))
     assert.equal(plats.length,6)
     assert.ok(plats.every(a=>[-300,-485,-670].includes(a.y)))
-    // v47 clearance: no platform within ±95px of a node/exit column
-    for(const n of [...z.nodes,...z.exits])assert.ok(plats.every(a=>n.x+95<a.x||n.x-95>a.x+a.w),'hub '+h.hub+' clearance at '+n.x)
+    // v49.23 (xxRome): hub spans are LONG — exactly x 200-1800 and
+    // 2200-3800 on every tier. They deliberately pass over node
+    // columns; the v47 ±95px corridor clearance no longer applies
+    // to hub platforms (dungeon clearance pins are untouched).
+    assert.equal(spans(0),'200:1600|2200:1600','hub '+h.hub+' long spans')
     // BFS jump reachability (single jump rise 235, double 430 from ground, gap <= 200)
     const nodes=[{x:0,w:4000,y:0,ground:true},...plats]
     const seen=new Set([0])

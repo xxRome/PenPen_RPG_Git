@@ -1,3 +1,7 @@
+# PenPen RPG v49.23 — Longer hub platforms
+
+International hub platforms are now long glass spans — x 200–1800 and 2200–3800 on every tier (1600 wide each), replacing the short v49.19 slabs. Heights, opacity, physics and drop-through are unchanged; dungeons and Singapore maps untouched. Suite 894 / 851 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.22 — George Town 1200 playtest
 
 George Town alone now runs its new 4000×1200 panorama (floor line at row 974, floorTop .812 as a per-map override) so it can be judged in game before any other map converts. Everything else — all other Type D maps, depth, tiers, platforms — is exactly as before. Suite 894 / 851 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
