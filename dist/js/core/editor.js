@@ -200,6 +200,41 @@ export function formatExportBlock(ops,base){
   return lines.join('\n')
 }
 
+// ---------- draggable panels (v49.14, Dev Mode chat amendment) ----
+// Drag by the title bar only; positions persist per panel in
+// localStorage (penpen.dev.panels.v1). Panels are DOM above the
+// canvas, so panel drags never reach the canvas mouse handlers.
+const PANEL_POS_KEY='penpen.dev.panels.v1'
+export function loadPanelPos(storage,key){
+  try{const all=JSON.parse(storage.getItem(PANEL_POS_KEY)||'{}');const p=all[key];return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)?p:null}catch{return null}
+}
+export function savePanelPos(storage,key,pos){
+  try{const all=JSON.parse(storage.getItem(PANEL_POS_KEY)||'{}');all[key]=pos;storage.setItem(PANEL_POS_KEY,JSON.stringify(all))}catch{}
+}
+export function makeDraggable(panel,handle,posKey){
+  handle.style.cursor='grab';handle.style.userSelect='none';handle.style.touchAction='none'
+  const s=store(),saved=s?loadPanelPos(s,posKey):null
+  if(saved){panel.style.left=saved.x+'px';panel.style.top=saved.y+'px';panel.style.bottom='auto'}
+  handle.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button,input,select,textarea'))return
+    const r=panel.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top
+    handle.style.cursor='grabbing'
+    const move=ev=>{
+      const w=panel.offsetWidth
+      const x=Math.min(Math.max(ev.clientX-dx,-(w-60)),window.innerWidth-60)
+      const y=Math.min(Math.max(ev.clientY-dy,0),window.innerHeight-28)
+      panel.style.left=x+'px';panel.style.top=y+'px';panel.style.bottom='auto'
+    }
+    const up=()=>{
+      handle.style.cursor='grab'
+      window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up)
+      const st=store();if(st)savePanelPos(st,posKey,{x:parseInt(panel.style.left)||0,y:parseInt(panel.style.top)||0})
+    }
+    window.addEventListener('pointermove',move);window.addEventListener('pointerup',up)
+    e.preventDefault()
+  })
+}
+
 // ---------- runtime wiring (injected from app.js; avoids cycles) ----------
 let hooks={}
 export function configureEditor(h){hooks=h}
@@ -351,6 +386,7 @@ function buildEditorPanel(){
   const opsLine=el('div','margin-top:5px;opacity:.7')
   edPanel.append(title,sel,rowA,palTitle,palSel,placeBtn,mobTitle,mobBox,rowS,rowT,expTitle,rowE,opsLine)
   document.body.append(edPanel)
+  makeDraggable(edPanel,title,'ed')
   edEls={sel,snapBtn,palSel,placeBtn,mobBox,opsLine,sAdd,sDel,tIn}
 }
 export function refreshEditorPanel(){

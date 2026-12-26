@@ -78,7 +78,7 @@ export function formatReadout(t){
 // Screen (css px) -> world: wx = sx + camX, wy = sy - floor.
 export function toWorld(view,sx,sy){return{x:sx+(view?.devCamX||0),y:sy-(view?.devFloor||0)}}
 
-import {editor,editorMouse,drawEditorOverlay,refreshEditorPanel,setEditorMode} from './editor.js'
+import {editor,editorMouse,drawEditorOverlay,refreshEditorPanel,setEditorMode,makeDraggable} from './editor.js'
 
 // ---- overlay drawing (called from Renderer.frame) ----
 // v49.13 visibility (xxRome via the Dev Mode chat): every canvas
@@ -259,6 +259,7 @@ function buildPanel(){
   const hint=el('div','margin-top:5px;opacity:.6','\\ toggles · drag = ruler · click = inspect')
   panel.append(title,modeRow,mapLine,mouseLine,rulerLine,selLine,row1,row2,row3,row4,hint)
   document.body.append(panel)
+  makeDraggable(panel,title,'dev')
   els={mapLine,mouseLine,rulerLine,selLine,guideCount,gridBtn,lineBtn,armX,armY}
 }
 export function refreshDevPanel(){

@@ -1,3 +1,7 @@
+# PenPen RPG v49.14 — Draggable Dev Mode panels
+
+Both Dev Mode panels (Measure and Map Editor) can now be dragged around by their title bars and stay where you put them — positions persist across reloads, clamped so a panel can't get lost off-screen, and dragging a panel never leaks into the canvas tools underneath. Defaults are unchanged when you've never moved them. Suite 882 / 839 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.13 — Dev Mode visibility pass
 
 Dev Mode's overlay is now easy to read on any map: every number and label (grid coordinates, floor/ceiling lines, guides, the ruler readout) is drawn with a dark contrasting halo, and the grid, reference lines, guides and ruler are dual-tone — a light halo under a darker core — instead of the old pale single strokes. Checked in game on bright Changi T3 and dusk-lit George Town: legible on both. Overlay visuals only; no behaviour or gameplay changes. Suite 881 / 838 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.

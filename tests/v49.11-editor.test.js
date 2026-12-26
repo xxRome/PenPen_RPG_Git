@@ -8,7 +8,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {editorTargets,resolveRef,applyOpsToZone,loadEditorOps,saveEditorOps,patchSourceFile,replaceOnce,buildZip,crc32,formatExportBlock,applyBootOverrides,EDITOR_KEY} from '../dist/js/core/editor.js'
+import {editorTargets,resolveRef,applyOpsToZone,loadEditorOps,saveEditorOps,patchSourceFile,replaceOnce,buildZip,crc32,formatExportBlock,applyBootOverrides,loadPanelPos,savePanelPos,EDITOR_KEY} from '../dist/js/core/editor.js'
 import {mergeSpawnOps,mobMaxFor,respawnWait,MAP_MOB_MAX} from '../dist/js/world/mob-spawns.js'
 import {stages} from '../dist/js/world/network.js'
 import {T3_ID} from '../dist/js/world/t3.js'
@@ -105,6 +105,19 @@ test('v49.11: export block + replaceOnce occurrence handling',()=>{
   assert.ok(block.includes('base v49.11'));assert.ok(block.includes('"dfs"'))
   assert.equal(replaceOnce('x:1 x:1','x:1','x:9',1),'x:1 x:9')
   assert.equal(replaceOnce('x:1','nope','x:9'),null)
+})
+
+test('v49.14: panel positions persist per panel and both panels are draggable',()=>{
+  const mem=new Map(),storage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v)}
+  assert.equal(loadPanelPos(storage,'dev'),null)
+  savePanelPos(storage,'dev',{x:120,y:80});savePanelPos(storage,'ed',{x:300,y:40})
+  assert.deepEqual(loadPanelPos(storage,'dev'),{x:120,y:80})
+  assert.deepEqual(loadPanelPos(storage,'ed'),{x:300,y:40})
+  const ed=readFileSync(new URL('../dist/js/core/editor.js',import.meta.url),'utf8')
+  assert.ok(ed.includes('export function makeDraggable'))
+  assert.ok(ed.includes("makeDraggable(edPanel,title,'ed')"))
+  const dev=readFileSync(new URL('../dist/js/core/devmode.js',import.meta.url),'utf8')
+  assert.ok(dev.includes("makeDraggable(panel,title,'dev')"))
 })
 
 test('v49.11: wiring — boot applies overrides, panel switch, renderer props',()=>{
