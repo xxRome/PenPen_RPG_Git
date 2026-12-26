@@ -43,10 +43,12 @@ export function internationalZones(stages){
       // standard — all five MY hubs (1001-1005) run it. v50.17
       // (xxRome, Korea full set): the same hub standard extends to
       // the three KR hubs (3001-3003, country===3000) with their new
-      // 4000x1100 panoramas. JP hubs and every dungeon room stay
-      // 1500 / .849, and no gameplay geometry (depth, tiers,
-      // platforms) changes.
-      ...(country===1000||country===3000?{backgroundHeight:1100,floorTop:.795}:{}),
+      // 4000x1100 panoramas. v50.20 (xxRome, Japan full set): the
+      // same hub standard extends to the three JP hubs (2001-2003,
+      // country===2000) with their new 4000x1100 panoramas. Every
+      // dungeon room stays 1500 / .849, and no gameplay geometry
+      // (depth, tiers, platforms) changes.
+      ...(country===1000||country===3000||country===2000?{backgroundHeight:1100,floorTop:.795}:{}),
       exits:[{x:175,y:mid,step:2,dest:country,name:stages[country].name}],nodes,
       artAssets:nodes.map(n=>['intl-'+n.art,n.asset])})
   }

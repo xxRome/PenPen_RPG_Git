@@ -282,7 +282,12 @@ test('v47 portal and NPC clearance, Type D geometry and unique assets',()=>{
     // with their new 4000x1100 panoramas, so they also run floor
     // row 874 / front edge 1050; JP hubs and all dungeon rooms
     // (incl. KR 3010-3045) keep 1500 / .849.
-    const gt=(id>=1001&&id<=1005)||(id>=3001&&id<=3003)
+    // v50.20 authorized 2026-12-27: Japan full set (xxRome) — the
+    // same hub standard extends to the three JP hubs (2001-2003)
+    // with their new 4000x1100 panoramas, so they also run floor
+    // row 874 / front edge 1050; all dungeon rooms (incl. JP
+    // 2010-2045) keep 1500 / .849.
+    const gt=(id>=1001&&id<=1005)||(id>=3001&&id<=3003)||(id>=2001&&id<=2003)
     assert.equal(z.floorTop,gt?.795:.849)
     assert.equal(z.backgroundHeight-z.bgGroundDrop+ground(0),gt?874:1274)
     assert.equal(z.backgroundHeight-z.bgGroundDrop+ground(1),gt?1050:1450)
