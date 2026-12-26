@@ -2142,3 +2142,162 @@ dialog button:disabled,#sheet button:disabled,.menu button:disabled,.step:disabl
 .q3{color:#c58af0}
 .q4{color:#f5a94e}
 .q5,.loss{color:#ff8296}
+
+/* v50.10 — READABILITY v5: DARK-GREY GLASS + ALL-WHITE TEXT + BLACK
+   OUTLINE, NO SHADOWS (xxRome, HUD/GUI chat; approved render + "okie
+   can you try implementing this? also, dont forget about every single
+   text in the inventory too", 2026-12-27). Sample:
+   hud-liquid-glass-sample.html "v5 — DARK-GREY GLASS" (.gdlg / .wt /
+   .wts) + the approved Skills render — where this block and the
+   sample could differ, the pack/render governed. REPLACES the held
+   revert pack (cancelled) and supersedes the v50.08 navy opaque
+   recipe for menus. xxRome's diagnosis: every failed version stacked
+   BLURRED shadows/halos under the text — blur was the smear. v5:
+   (1) menu surfaces become neutral DARK-GREY liquid glass with a
+   slight backdrop blur (blur(8px) saturate(125%)) — the tint, not
+   the map, decides contrast; glass identity kept (specular top
+   edge, light-frame rim, diagonal sheen, inner glow);
+   (2) text is LITERALLY ALL WHITE #FFFFFF in menus AND the HUD —
+   no exceptions: rarity colour moves to the bag-cell border (the
+   .bagSlot.rarityN borders already carry it), gain/loss keep only
+   their +/− sign, links are white + underline, disabled labels are
+   white on the flat grey fill. Colour survives only in backgrounds,
+   borders, badges, button fills and icons. The ONLY carve-out is
+   form FIELD contents (typed text in the solid light inputs, the
+   Controls sheet's solid light bind select, OS dropdown lists);
+   (3) the outline is ONE crisp 1px black stack, ZERO blur — .wt
+   (4-way #000 + .85 diagonals) for main text, .wts (4-way .9) for
+   small text — and every blurred text-shadow/halo from v49.26 /
+   v50.04 / v50.08 is overridden on menu + HUD text.
+   HUD glass SURFACES are unchanged (only their text moves); NPC
+   canvas signboards (v49.27, confirmed twice by xxRome), skill
+   icons, MRT line colours as FILLS, layout, sizes, positions, text
+   content and behaviour untouched. Surface-only. */
+:root{
+  --v5-wt:-1px 0 0 #000,1px 0 0 #000,0 -1px 0 #000,0 1px 0 #000,-1px -1px 0 rgba(0,0,0,.85),1px -1px 0 rgba(0,0,0,.85),-1px 1px 0 rgba(0,0,0,.85),1px 1px 0 rgba(0,0,0,.85);
+  --v5-wts:-1px 0 0 rgba(0,0,0,.9),1px 0 0 rgba(0,0,0,.9),0 -1px 0 rgba(0,0,0,.9),0 1px 0 rgba(0,0,0,.9);
+  --v5-wt4:-1px 0 0 #000,1px 0 0 #000,0 -1px 0 #000,0 1px 0 #000;
+  --v5-shell:linear-gradient(115deg,rgba(255,255,255,.16),rgba(255,255,255,0) 42%),linear-gradient(165deg,rgba(58,63,72,.88),rgba(34,37,44,.92) 55%,rgba(22,24,29,.94));
+  --v5-shellsh:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -16px 24px -12px rgba(200,215,235,.28),0 0 0 1px rgba(255,255,255,.16),0 0 22px rgba(255,255,255,.14),0 18px 40px rgba(5,8,14,.5);
+  --v5-header:linear-gradient(155deg,rgba(24,26,31,.95),rgba(13,14,18,.97));
+  --v5-bar:linear-gradient(155deg,rgba(18,19,24,.96),rgba(9,10,13,.97));
+  --v5-row:linear-gradient(150deg,rgba(88,94,106,.92),rgba(52,56,66,.94) 60%,rgba(40,43,51,.95));
+  --v5-rowsh:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -8px 14px -6px rgba(190,205,225,.25);
+  --v5-goldbtn:linear-gradient(155deg,#ffe9a8,#ffc94f 55%,#f0a81e);
+  --v5-plus:linear-gradient(155deg,#7db8ec,#4f93d8);
+  --v5-minus:linear-gradient(155deg,#e88ba0,#d96a84)}
+/* — 1) Menu shell: navy opaque -> DARK-GREY glass, slight backdrop
+      blur restored (sample .gdlg). The dialog::backdrop scrim
+      (v50.01) stays — it dims the world OUTSIDE the window. — */
+dialog{background:var(--v5-shell);
+  border:1px solid rgba(255,255,255,.55);color:#fff;
+  box-shadow:var(--v5-shellsh);
+  backdrop-filter:blur(8px) saturate(125%);-webkit-backdrop-filter:blur(8px) saturate(125%);
+  text-shadow:var(--v5-wts)}
+dialog:has(.routeMap){background:var(--v5-shell);
+  backdrop-filter:blur(8px) saturate(125%);-webkit-backdrop-filter:blur(8px) saturate(125%)}
+/* — 2) Heading bar + summary bars: the near-black bands (sample
+      .gdlg header / .summary) — */
+#sheet header{background:var(--v5-header);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 1px 0 rgba(255,255,255,.14);color:#fff;text-shadow:var(--v5-wt);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.summary,.notice,#detail,.pauseSummary,.stationDetail{
+  background:var(--v5-bar);border:1px solid rgba(255,255,255,.35);color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45);text-shadow:var(--v5-wts);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.summary b{color:#fff;text-shadow:var(--v5-wt)}
+/* — 3) Inner rows/cards/cells: mid-grey glass (sample .row), incl.
+      the gear panes + Potential area and the locked skill rows — */
+.entry,.workbench,.ledger,.choice section,.motionNote,.pathPanel div,.secondary span,.quickSell,.skillMetrics,.shopTag,.hubLinks span,.futureLines span,.gearUI .bagSlot,.routeTabs,.stationRow2,.airportCard,.itemGridScroll,.routeMap,#sheet .statline,#sheet .skillbook>div,.pauseNav,.pauseSecondary button,.pausePortable button,.pauseSave button,.bindings button,.expedition .dhead,.expedition .pienChip,.expedition button.drow,.manageGear .gearBrowse,.manageGear .inventoryDetails,.manageGear .gearCompare,.manageGear .gearInfo,.manageGear .saleConfirm,#sheet .skillbook .locked{
+  background:var(--v5-row);border-color:rgba(255,255,255,.42);color:#fff;
+  box-shadow:var(--v5-rowsh);backdrop-filter:none;-webkit-backdrop-filter:none}
+/* — 4) Generic glass buttons + tabs + selects take the grey row
+      glass; pressed tabs keep the coloured FILL (plus blue), text
+      white — */
+.menu button,.shopTabs button,.lineTabs button,.gearUI button,.rankSelect button,.loadout button,.workbench>button,.gearButtons button,.stockGear button,.bindItems button{
+  background:var(--v5-row);border-color:rgba(255,255,255,.42);color:#fff;
+  box-shadow:var(--v5-rowsh);text-shadow:var(--v5-wts);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.gearUI select,.bagFilters select,.quickFilters select,.manageGear select{
+  background:var(--v5-row);border-color:rgba(255,255,255,.42);color:#fff;text-shadow:var(--v5-wts)}
+.shopTabs button[aria-pressed=true],.lineTabs button[aria-pressed=true],.rankSelect button[aria-pressed=true]{
+  background:var(--v5-plus);color:#fff;border-color:rgba(255,255,255,.8);text-shadow:var(--v5-wts)}
+/* — 5) Steppers: accent fills kept (sample .step) — plus blue /
+      minus pink / Max gold, WHITE text, the solid-#000 4-way
+      outline from the sample — */
+.step{background:var(--v5-plus);color:#fff;
+  border-color:rgba(255,255,255,.65);box-shadow:var(--v5-rowsh);text-shadow:var(--v5-wt4);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.step.refund{background:var(--v5-minus)}
+.step.maximum,#sheet .steps .step.maximum{background:var(--v5-goldbtn);color:#fff;
+  box-shadow:var(--v5-rowsh);text-shadow:var(--v5-wt4)}
+/* — 6) Gold surfaces (confirm / buy / pressed-gold / selected):
+      gold gradient kept, WHITE text with the full black outline — */
+.menu .primary,.buy,.cast,.gearUI button[aria-pressed=true],.workbench>button[aria-pressed=true],.gearButtons button[aria-pressed=true],.loadout button[aria-pressed=true],.pauseSave [data-do=saveQuit],#retryMap,.stationRow2 .fastBtn,.bindings button.waiting,.expedition .drank{
+  background:var(--v5-goldbtn);color:#fff;border-color:rgba(255,255,255,.8);
+  box-shadow:var(--v5-rowsh);text-shadow:var(--v5-wt)}
+.entry.selected,.stationRow2.st-here,.gearUI .bagSlot[aria-pressed=true],.routeTab.on{
+  background:var(--v5-goldbtn);color:#fff;border-color:rgba(255,255,255,.85);
+  box-shadow:var(--v5-rowsh);text-shadow:var(--v5-wt)}
+/* — 7) THE BLANKET: literally every text in menus + HUD is white
+      with the crisp black outline and NO blurred shadow. The
+      !important pair is deliberate — ~150 scattered colour rules
+      and the v49.26/v50.04/v50.08 stacks all sit below this. Form
+      field contents are excluded here and re-asserted in §8. — */
+#modal *:not(input):not(textarea):not(option),
+#hud *:not(input):not(textarea):not(option){
+  color:#fff!important;text-shadow:var(--v5-wts)!important}
+#modal ::placeholder{color:#fff!important;opacity:.75}
+/* Main text takes the full .wt stack (headings, gold/stepper text
+   set in §2/§5/§6; sheet headings + HUD identity/objective/toast
+   here) — */
+#sheet h2,#sheet h3,.pauseHeading{color:#fff;text-shadow:var(--v5-wt)!important}
+#identity,#objective,#location,#toast,.meter b{color:#fff;text-shadow:var(--v5-wt)!important}
+/* Links: white + underline (sample .link) — */
+#sheet a,#sheet details>summary{color:#fff;text-decoration:underline;text-underline-offset:3px}
+/* Rarity / gain / loss: text white — the rarity hue lives on the
+   bag-cell border (.bagSlot.rarityN), the sign carries gain/loss — */
+.quality,.q0,.q1,.q2,.q3,.q4,.q5,.gain,.loss{color:#fff}
+/* Scoped spots the earlier fix rounds chased (v50.04 §11–13,
+   v50.08 §8/§10 lists) — all simply white now: */
+.srMeta,.statline small,.skillline small,.statline strong,.skillMetrics dd,.skillMetrics dt,.comboStep>b,.secondary b,#sheet .fine,.statFormat,.row small,.entry small,.previewFoot small,.previewFoot strong,.previewHint,.srMain,.routeTab,.lineCode,.wallet,.pauseNav small,.pauseSummary span,.pauseVersion,.pauseNew,.bindPair label,.expedition .pienChip,.manageGear .bagItemMeta,.manageGear .labelledOptions label,.manageGear .bagSearch label,.manageGear .bagMeta small,.manageGear .bagFilterActions button:last-child,.manageGear .loadoutHero small,.manageGear .loadout .slotType,.manageGear .loadout button>b,.manageGear .focusGear small,.airportCard .acMain small,.locker small,#sheet .skillbook .skillContent>small,.routeMap .loopLabel,.lineHead,.skillSelect kbd{color:#fff}
+#sheet .steps span{color:#fff}
+.expedition button.enterBtn,.expedition .dlv{color:#fff}
+/* — 7b) Live-check fix round: the gear detail's progress chips
+      (.gearProgress span) carried solid near-white backgrounds —
+      white text drowned on them; they take the grey row glass like
+      every other menu chip. And .skillType stays as designed: it is
+      the printed type label ON the skill icon itself (pastel badge
+      + dark ink + dark ring, one unit with the icon art) — skill
+      icons are untouchable per xxRome, badge fill included. — */
+.manageGear .gearProgress span{background:var(--v5-row);border:1px solid rgba(255,255,255,.42);box-shadow:var(--v5-rowsh);color:#fff}
+.skillType{color:#101a32!important;text-shadow:none!important}
+/* — 7c) Live-check fix round 2: keycaps. The v49.21 glass recipe
+      made plain kbd a SOLID LIGHT pill (white gradient, dark ink)
+      — the blanket left white text on that white pill, readable
+      only by its outline. Like the §8 field carve-out, a solid
+      light surface keeps its dark ink contents: menu kbds (binding
+      rows, skill-title keys) and the W-prompt keycaps. The dock /
+      Interact kbds sit on their own dark chips (#142749) and are
+      NOT here — they stay white. — */
+#modal kbd,#entryHint kbd,#shopHint kbd{color:var(--glass-ink)!important;text-shadow:none!important}
+/* — 8) FIELD CARVE-OUT: solid light field surfaces keep their dark
+      ink contents (what the player types; the Controls bind
+      select's closed label sits on its solid #fffefa field, and
+      its dropdown list is an OS surface). No shadow at all. — */
+#modal .buyQty input,#modal .manageGear .bagSearch input,#modal .bindPair select{
+  color:var(--ink)!important;text-shadow:none!important}
+/* — 9) DISABLED: flat opaque grey fill, WHITE text (the fill
+      carries the state), black outline kept per the sample's
+      disabled stepper, no glow — */
+dialog button:disabled,#sheet button:disabled,.menu button:disabled,.step:disabled{
+  background:linear-gradient(160deg,#9aa4ae,#7e8894)!important;
+  color:#fff!important;border-color:rgba(255,255,255,.35)!important;
+  box-shadow:inset 0 1px 2px rgba(90,100,112,.25)!important;
+  text-shadow:var(--v5-wt4)!important;filter:grayscale(.85);cursor:not-allowed;transform:none!important}
+#sheet .steps button:disabled{opacity:1}
+/* — 10) HUD text specifics: the root colour + the spots the v3
+      block touched. HUD glass surfaces themselves are NOT in this
+      block — they keep the v49.21/v49.26 clear recipe. — */
+#hud{color:#fff;text-shadow:var(--v5-wts)}
+#lv{text-shadow:var(--v5-wt)!important}
