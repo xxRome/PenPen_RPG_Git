@@ -81,6 +81,27 @@ export function toWorld(view,sx,sy){return{x:sx+(view?.devCamX||0),y:sy-(view?.d
 import {editor,editorMouse,drawEditorOverlay,refreshEditorPanel,setEditorMode} from './editor.js'
 
 // ---- overlay drawing (called from Renderer.frame) ----
+// v49.13 visibility (xxRome via the Dev Mode chat): every canvas
+// label gets a contrasting halo (dark strokeText under the fill),
+// and every line is dual-tone — a light halo stroke under a darker,
+// more opaque core — so grid/lines/numbers read on bright Type C
+// airports and dark Type D maps alike.
+export function devLabel(c,text,x,y,fill){
+  c.save()
+  c.lineWidth=4;c.lineJoin='round';c.strokeStyle='rgba(8,12,20,.92)'
+  c.strokeText(text,x,y)
+  c.fillStyle=fill;c.fillText(text,x,y)
+  c.restore()
+}
+function dualLine(c,x0,y0,x1,y1,core,dash){
+  c.save()
+  if(dash)c.setLineDash(dash)
+  c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=3
+  c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke()
+  c.strokeStyle=core;c.lineWidth=1.4
+  c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke()
+  c.restore()
+}
 export function drawDevOverlay(view,g,floor){
   devMode.view=view;devMode.g=g
   editor.g=g;editor.zone=g.zone
@@ -95,37 +116,34 @@ export function drawDevOverlay(view,g,floor){
     c.font='10px Nunito,sans-serif';c.textAlign='left'
     for(let gx=x0;gx<x1;gx+=100){
       const sx=gx-camX
-      c.strokeStyle=gx%500===0?'rgba(80,200,255,.35)':'rgba(80,200,255,.14)'
-      c.beginPath();c.moveTo(sx,0);c.lineTo(sx,h);c.stroke()
-      c.fillStyle='rgba(160,225,255,.85)';c.fillText(String(gx),sx+3,12)
+      dualLine(c,sx,0,sx,h,gx%500===0?'rgba(10,25,45,.8)':'rgba(10,25,45,.5)')
+      devLabel(c,String(gx),sx+3,12,'#ffffff')
     }
   }
   if(devMode.lines)for(const line of refLines(zone)){
     const sy=floor+line.y
     if(sy<-20||sy>h+20)continue
-    c.strokeStyle='rgba(255,190,60,.55)';c.setLineDash([8,6])
-    c.beginPath();c.moveTo(0,sy);c.lineTo(w,sy);c.stroke();c.setLineDash([])
-    c.font='10px Nunito,sans-serif';c.fillStyle='rgba(255,205,90,.95)';c.fillText(line.label,6,sy-4)
+    dualLine(c,0,sy,w,sy,'rgba(60,35,0,.85)',[8,6])
+    c.font='10px Nunito,sans-serif';devLabel(c,line.label,6,sy-4,'#ffd76a')
   }
   for(const gd of guidesFor(mapId)){
     if(gd.a==='x'){
       const sx=gd.p-camX;if(sx<-20||sx>w+20)continue
-      c.strokeStyle='rgba(255,90,200,.7)';c.beginPath();c.moveTo(sx,0);c.lineTo(sx,h);c.stroke()
-      c.font='10px Nunito,sans-serif';c.fillStyle='rgba(255,140,225,.95)';c.fillText('guide x='+gd.p,sx+3,24)
+      dualLine(c,sx,0,sx,h,'rgba(70,0,50,.85)')
+      c.font='10px Nunito,sans-serif';devLabel(c,'guide x='+gd.p,sx+3,24,'#ff8ae2')
     }else{
       const sy=floor+gd.p;if(sy<-20||sy>h+20)continue
-      c.strokeStyle='rgba(255,90,200,.7)';c.beginPath();c.moveTo(0,sy);c.lineTo(w,sy);c.stroke()
-      c.font='10px Nunito,sans-serif';c.fillStyle='rgba(255,140,225,.95)';c.fillText('guide y='+gd.p,6,sy-4)
+      dualLine(c,0,sy,w,sy,'rgba(70,0,50,.85)')
+      c.font='10px Nunito,sans-serif';devLabel(c,'guide y='+gd.p,6,sy-4,'#ff8ae2')
     }
   }
   const ruler=devMode.drag||devMode.ruler
   if(ruler){
     const ax=ruler.x0-camX,ay=floor+ruler.y0,bx=ruler.x1-camX,by=floor+ruler.y1
-    c.strokeStyle='rgba(120,255,140,.9)';c.lineWidth=1.5
-    c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();c.lineWidth=1
-    c.fillStyle='rgba(160,255,180,.95)';c.font='11px Nunito,sans-serif'
+    dualLine(c,ax,ay,bx,by,'rgba(0,50,15,.9)')
+    c.font='11px Nunito,sans-serif'
     const dx=Math.round(ruler.x1-ruler.x0),dy=Math.round(ruler.y1-ruler.y0),dist=Math.round(Math.hypot(dx,dy))
-    c.fillText('X–X '+dx+' · Y–Y '+dy+' · diagonal '+dist+'px',Math.min(ax,bx),Math.min(ay,by)-6)
+    devLabel(c,'X\u2013X '+dx+' \u00b7 Y\u2013Y '+dy+' \u00b7 diagonal '+dist+'px',Math.min(ax,bx),Math.min(ay,by)-6,'#a6ffb4')
   }
   if(devMode.selected){
     const t=devMode.selected,sx=t.x-camX,sy=floor+t.y
@@ -134,8 +152,8 @@ export function drawDevOverlay(view,g,floor){
   }
   if(devMode.mouse){
     const sx=devMode.mouse.x-camX,sy=floor+devMode.mouse.y
-    c.strokeStyle='rgba(255,255,255,.35)'
-    c.beginPath();c.moveTo(sx,0);c.lineTo(sx,h);c.moveTo(0,sy);c.lineTo(w,sy);c.stroke()
+    dualLine(c,sx,0,sx,h,'rgba(15,23,42,.45)')
+    dualLine(c,0,sy,w,sy,'rgba(15,23,42,.45)')
   }
   c.restore()
   drawEditorOverlay(view,g,floor)
@@ -192,7 +210,7 @@ function el(tag,css,text){
   return n
 }
 function buildPanel(){
-  panel=el('div','position:fixed;left:10px;bottom:10px;z-index:9999;width:248px;padding:9px 11px;border-radius:12px;background:rgba(12,18,30,.88);border:1px solid rgba(120,200,255,.45);color:#dceeff;font:12px Nunito,sans-serif;backdrop-filter:blur(6px)')
+  panel=el('div','position:fixed;left:10px;bottom:10px;z-index:9999;width:248px;padding:9px 11px;border-radius:12px;background:rgba(12,18,30,.88);border:1px solid rgba(120,200,255,.45);color:#dceeff;font:12px Nunito,sans-serif;backdrop-filter:blur(6px);text-shadow:0 1px 2px rgba(0,0,0,.85)')
   panel.id='devPanel'
   const title=el('div','font-weight:700;color:#8fd8ff;margin-bottom:4px','DEV MODE')
   const modeRow=el('div','display:flex;gap:5px;margin-bottom:5px')

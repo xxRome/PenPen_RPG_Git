@@ -303,7 +303,7 @@ let edPanel=null,edEls=null
 function el(tag,css,text){const n=document.createElement(tag);if(css)n.style.cssText=css;if(text!=null)n.textContent=text;return n}
 const BTN='padding:3px 6px;border-radius:7px;border:1px solid rgba(120,200,255,.5);background:rgba(40,70,110,.6);color:#dceeff;cursor:pointer'
 function buildEditorPanel(){
-  edPanel=el('div','position:fixed;left:10px;bottom:316px;z-index:9999;width:248px;max-height:52vh;overflow-y:auto;padding:9px 11px;border-radius:12px;background:rgba(24,14,30,.9);border:1px solid rgba(255,140,225,.5);color:#f3e2ff;font:12px Nunito,sans-serif;backdrop-filter:blur(6px)')
+  edPanel=el('div','position:fixed;left:10px;bottom:316px;z-index:9999;width:248px;max-height:52vh;overflow-y:auto;padding:9px 11px;border-radius:12px;background:rgba(24,14,30,.9);border:1px solid rgba(255,140,225,.5);color:#f3e2ff;font:12px Nunito,sans-serif;backdrop-filter:blur(6px);text-shadow:0 1px 2px rgba(0,0,0,.85)')
   edPanel.id='edPanel'
   const title=el('div','font-weight:700;color:#ff9ae2;margin-bottom:4px','MAP EDITOR')
   const sel=el('div','color:#ffe97a;word-break:break-word')

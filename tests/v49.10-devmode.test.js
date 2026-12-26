@@ -65,6 +65,16 @@ test('v49.10: screen->world conversion uses the renderer camera + floor',()=>{
   assert.deepEqual(toWorld(null,10,10),{x:10,y:10})
 })
 
+test('v49.13: overlay visibility — halo labels and dual-tone dark-core lines',()=>{
+  const src=readFileSync(new URL('../dist/js/core/devmode.js',import.meta.url),'utf8')
+  assert.ok(src.includes('strokeText')) // contrasting halo under every label
+  assert.ok(src.includes('function devLabel'))
+  assert.ok(src.includes('function dualLine'))
+  assert.ok(src.includes("devLabel(c,String(gx)"))
+  assert.ok(src.includes("devLabel(c,line.label"))
+  assert.ok(!src.includes("c.fillStyle='rgba(160,225,255,.85)';c.fillText(String(gx)")) // old low-contrast label gone
+})
+
 test('v49.10: wiring — backslash toggle, pause-menu button, renderer hook',()=>{
   const app=readFileSync(new URL('../dist/js/core/app.js',import.meta.url),'utf8')
   assert.ok(app.includes("e.key==='\\\\'"))

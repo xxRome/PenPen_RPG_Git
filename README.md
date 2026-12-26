@@ -1,3 +1,7 @@
+# PenPen RPG v49.13 — Dev Mode visibility pass
+
+Dev Mode's overlay is now easy to read on any map: every number and label (grid coordinates, floor/ceiling lines, guides, the ruler readout) is drawn with a dark contrasting halo, and the grid, reference lines, guides and ruler are dual-tone — a light halo under a darker core — instead of the old pale single strokes. Checked in game on bright Changi T3 and dusk-lit George Town: legible on both. Overlay visuals only; no behaviour or gameplay changes. Suite 881 / 838 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.12 — George Town depth-style panorama
 
 The George Town hub gets the approved depth-style pilot art: shophouses with side streets receding into the fake-2.5D plane, KOMTAR and Kek Lok Si as the landmarks, on the standard Type D floor model (line row 1274, band to 1450). The route-map thumbnail is regenerated from the new art, and all five hub nodes (Dungeon Bot, Rest, Kitchen, Traveller, Passport) were checked in game — everything sits on the floor line as before, no position changes. Suite 880 / 837 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
