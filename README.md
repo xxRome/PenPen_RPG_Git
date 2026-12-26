@@ -1,3 +1,7 @@
+# PenPen RPG v49.26 — Full-glass dialogs + text pop
+
+The follow-up glass bundle: shortcuts keycaps removed (badges now pulse), dialogs converted to full liquid glass — no cream layer, dimmed heading bars, dark readable summary bands, blur only on the shell — plus outlined "popping" text and flat-grey disabled buttons. Suite 894 / 851 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.25 — George Town 1100 playtest
 
 George Town's playtest background is now the 4000×1100 version (floor row 874, floorTop .795 as its per-map override). Everything else is unchanged — the global Type D height stays 1500 until the playtest verdict. Suite 894 / 851 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.

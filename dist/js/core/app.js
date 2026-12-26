@@ -37,7 +37,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v49.25' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v49.26' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -274,7 +274,9 @@ function syncKeys(){
     hint.hidden=b.classList.contains('move')&&!b.id&&map[id]===defaults[id]
     b.title=b.getAttribute('aria-label')+' ('+display(map[id])+')'
   }
-  for(const id of ['stats','skills','guide','bag','gear'])$(id).querySelector('kbd').textContent=display(map[id])
+  // v49.26: the shortcuts-bar keycaps were removed from index.html at
+  // xxRome's direction, so the label write is null-safe (no-op now).
+  for(const id of ['stats','skills','guide','bag','gear']){const k=$(id).querySelector('kbd');if(k)k.textContent=display(map[id])}
   $('entryHint').querySelector('kbd').textContent=display(map.interact)
   $('shopHint').querySelector('kbd').textContent=display(map.interact)
   $('identity').title='Change PenPen — Open Family ('+display(map.classes)+')'

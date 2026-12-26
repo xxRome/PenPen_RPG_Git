@@ -274,8 +274,7 @@ summary{cursor:pointer;color:#165884}
 #shortcuts button+button:before{content:'';position:absolute;height:75%;width:1px;left:0;background:#83acd673}
 #shortcuts span{width:34px;height:34px;translate:-6px 0}
 #shortcuts #pause span{width:28px}
-#shortcuts kbd,#interact kbd,#dock kbd{position:absolute;min-width:19px;padding:1px 4px;font:900 12px/1.18 Nunito,sans-serif;white-space:nowrap;border:1px solid #aac3e1;border-radius:6px;color:#fff;background:#142749;box-shadow:0 1px 2px #132340b3}
-#shortcuts kbd{right:2px;top:0;color:#fff1ae;border-color:#a4bbd2}
+#interact kbd,#dock kbd{position:absolute;min-width:19px;padding:1px 4px;font:900 12px/1.18 Nunito,sans-serif;white-space:nowrap;border:1px solid #aac3e1;border-radius:6px;color:#fff;background:#142749;box-shadow:0 1px 2px #132340b3}
 #shortcuts b:not(:empty){position:absolute;top:-12px;left:1px;font-size:12px;background:#e84560;padding:0 5px;border:1.5px solid #ffe48e;border-radius:18px}
 #toast,#castLabel{top:max(155px,19dvh);z-index:1}
 #trainingHud{position:absolute;top:calc(max(155px,19dvh) + 56px);left:50%;translate:-50% 0;color:white;font-size:1.05rem;text-shadow:0 2px 2px #162341;padding:7px 18px;background:#14532deb;border:1px solid #a7f3c9;border-radius:18px;max-width:90%;width:max-content;text-align:center;z-index:1}
@@ -348,7 +347,6 @@ summary{cursor:pointer;color:#165884}
   #shortcuts button{width:clamp(50px,5.8vw,61px);font-size:11px;height:49px}
   #shortcuts span{width:28px;height:28px}
   #shortcuts #pause span{width:22px}
-  #shortcuts kbd{font-size:10px;right:0;padding:0 2px;min-width:14px}
   #money{top:calc(var(--pad) + 71px);gap:5px;padding:2px 9px 2px 4px;min-width:60px;font-size:14px}
   #money span{width:21px;height:21px}
   #locationName{font-size:15px;padding:6px 17px 10px}
@@ -387,7 +385,6 @@ summary{cursor:pointer;color:#165884}
 @media(max-width:730px) and (orientation:landscape){
   #shortcuts button{width:41px;font-size:0;height:39px}
   #shortcuts span{translate:0 -4px}
-  #shortcuts kbd{top:auto;bottom:-4px;right:50%;translate:50% 0}
   #statusGroup{scale:.72}
   #location,#objective{left:46%}
   #locationName{font-size:12px;padding:3px 6px 6px}
@@ -399,7 +396,6 @@ summary{cursor:pointer;color:#165884}
   #shortcuts{display:grid;grid-template-columns:repeat(3,1fr);top:var(--pad);gap:2px}
   #shortcuts button{width:42px;height:39px;font-size:0}
   #shortcuts span{translate:0 -4px}
-  #shortcuts kbd{top:auto;bottom:0;font-size:10px}
   #money{top:108px;right:var(--pad)}
   #location{top:88px;left:44%}
   #locationName{font-size:13px;padding:4px 13px 7px}
@@ -1015,7 +1011,6 @@ dialog:has(.gearUI){width:min(94vw,930px)}
   #shortcuts{top:max(var(--pad),env(safe-area-inset-top));display:flex;gap:0;padding:3px;border-radius:12px}
   #shortcuts button{width:clamp(35px,5.2vw,49px);height:38px;font-size:0;gap:0}
   #shortcuts span{translate:0 -3px;width:24px;height:24px}
-  #shortcuts kbd{top:auto;right:50%;bottom:-2px;translate:50% 0;font-size:9px}
   #shortcuts #pause span{width:20px}
   #location{top:calc(max(var(--pad),env(safe-area-inset-top)) + 56px);left:calc(var(--left) + 6px);translate:0 0;max-width:35vw;align-items:flex-start}
   #locationName{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:12px;padding:3px 10px 5px;border-radius:10px}
@@ -1140,7 +1135,6 @@ dialog:has(.gearUI){width:min(94vw,930px)}
   #shortcuts button{width:clamp(30px,4.4vw,36px);height:31px;font-size:0;gap:0;border-radius:6px}
   #shortcuts span{width:19px;height:19px;translate:0 -4px}
   #shortcuts #pause span{width:16px}
-  #shortcuts kbd{font-size:8px;min-width:12px;padding:0 2px;bottom:0;top:auto;right:50%;translate:50% 0;line-height:1.05}
   #shortcuts b:not(:empty){top:-3px;left:0;font-size:9px}
   #barStack{width:max-content;min-width:min(100%,246px);max-width:100%;gap:3px}
   #barStack #hotbar{display:flex;flex-wrap:wrap;justify-content:center;justify-self:center;align-items:center;width:max-content;max-width:100%;gap:4px;padding:3px 4px 4px;border-radius:9px;border-width:1px;background:linear-gradient(165deg,#29456ad9,#142646dc);box-shadow:0 0 0 1px #233250,0 2px 3px #17204466}
@@ -1638,7 +1632,6 @@ body{position:fixed;inset:0}
 /* — Keycaps (sample .key): light glass chip, dark text — */
 kbd{background:linear-gradient(180deg,#ffffff,#e8f2fa 70%,#cfdfec);border-color:rgba(255,255,255,.95);color:var(--glass-ink);
   box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 rgba(120,160,195,.45),0 2px 5px rgba(10,30,55,.3);text-shadow:none}
-#shortcuts kbd{color:var(--glass-ink);border-color:rgba(255,255,255,.95)}
 /* — Dialogs + sheet: light glass surface, dark glass header — */
 dialog{background:linear-gradient(155deg,rgba(255,255,255,.58),rgba(255,255,255,.30) 40%,rgba(214,232,248,.40) 75%,rgba(190,215,240,.48)),linear-gradient(rgba(240,246,252,.60),rgba(228,240,250,.55)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter="url%28%23n%29"/%3E%3C/svg%3E");
   border-color:rgba(255,255,255,.8);box-shadow:var(--glass-sh);
@@ -1693,3 +1686,86 @@ dialog:has(.routeMap){backdrop-filter:var(--glass-fx);-webkit-backdrop-filter:va
 /* — Loading veil — */
 #mapLoading{background:rgba(16,30,54,.55);backdrop-filter:blur(10px) saturate(160%);-webkit-backdrop-filter:blur(10px) saturate(160%)}
 #retryMap{background:var(--glass-gold);color:#4a3200;box-shadow:var(--glass-sh-sm)}
+
+/* v49.26 — FULL-GLASS DIALOGS, TEXT POP, BADGE PULSE (xxRome, HUD/GUI
+   chat; follow-up to v49.21). Sample: hud-liquid-glass-sample.html
+   planning blocks (.dlg / .rm / TEXT POP / BUTTON CONTRAST / .bdg)
+   + the approved target-style image. Surface-only again: no layout,
+   sizes, positions, hitboxes, text or behaviour change. The dialog
+   shell carries ONE 20px blur; inner elements are translucent tints
+   with NO backdrop-filter of their own (sharp text, no nested-blur
+   cost). Skill icons untouched. */
+/* — 1) Shortcuts badges: pulsing glow (keycap boxes removed in HTML) — */
+@keyframes bdgPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(232,69,96,.55),0 2px 6px rgba(10,30,55,.35)}50%{transform:scale(1.14);box-shadow:0 0 0 9px rgba(232,69,96,0),0 0 16px 4px rgba(255,90,110,.75),0 2px 6px rgba(10,30,55,.35)}}
+#shortcuts b:not(:empty){background:linear-gradient(160deg,#f0566e,#d92f47);animation:bdgPulse 1.6s ease-in-out infinite}
+/* — 2) Dialog shell: near-clear full glass, cream base REMOVED,
+      light-frame rim glow (approved ref image) — */
+dialog{background:var(--glass-bg),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter="url%28%23n%29"/%3E%3C/svg%3E");
+  border-color:rgba(255,255,255,.8);
+  box-shadow:var(--glass-sh),0 0 0 1px rgba(255,255,255,.28),0 0 24px rgba(255,255,255,.28);
+  backdrop-filter:var(--glass-fx);-webkit-backdrop-filter:var(--glass-fx)}
+dialog:has(.routeMap){background:var(--glass-bg),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter="url%28%23n%29"/%3E%3C/svg%3E");
+  backdrop-filter:var(--glass-fx);-webkit-backdrop-filter:var(--glass-fx)}
+/* — 3) Heading bar DIMMED (sample .dlg header) + summary bars — */
+#sheet header{background:linear-gradient(155deg,rgba(120,140,165,.38),rgba(52,72,102,.52) 45%,rgba(22,36,58,.66));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -12px 18px -8px rgba(90,150,205,.4);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.summary,.notice,#detail{background:linear-gradient(155deg,rgba(255,255,255,.26),rgba(28,50,84,.38) 60%,rgba(14,28,52,.5));
+  border:1px solid rgba(255,255,255,.6);color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -8px 14px -6px rgba(90,150,205,.4);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.pauseSummary{background:linear-gradient(150deg,rgba(255,255,255,.5),rgba(255,255,255,.16) 60%,rgba(190,220,245,.22));
+  border-color:rgba(255,255,255,.75);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -7px 12px -6px rgba(90,150,205,.28),0 2px 6px rgba(10,30,55,.12);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+/* — 4) Inner rows/cards/cells: translucent tint + rim, NO own blur — */
+.entry,.workbench,.ledger,.choice section,.motionNote,.pathPanel div,.secondary span,.quickSell,.skillMetrics,.shopTag,.hubLinks span,.futureLines span,.gearUI .bagSlot,.routeTabs,.stationRow2,.airportCard{
+  background:linear-gradient(150deg,rgba(255,255,255,.5),rgba(255,255,255,.16) 60%,rgba(190,220,245,.22));
+  border-color:rgba(255,255,255,.75);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -7px 12px -6px rgba(90,150,205,.28),0 2px 6px rgba(10,30,55,.12);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.entry.selected{background:linear-gradient(150deg,rgba(255,242,190,.75),rgba(255,220,130,.45));border-color:rgba(255,214,110,.9)}
+.gearUI .bagSlot[aria-pressed=true]{background:linear-gradient(150deg,rgba(255,242,190,.75),rgba(255,220,130,.45))}
+.itemGridScroll{background:linear-gradient(150deg,rgba(255,255,255,.5),rgba(255,255,255,.16) 60%,rgba(190,220,245,.22));border-color:rgba(255,255,255,.75);backdrop-filter:none;-webkit-backdrop-filter:none}
+.routeMap{background:linear-gradient(150deg,rgba(255,255,255,.5),rgba(255,255,255,.16) 60%,rgba(190,220,245,.22));border-color:rgba(255,255,255,.75);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -7px 12px -6px rgba(90,150,205,.28);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.routeTab.on{background:linear-gradient(150deg,rgba(255,255,255,.85),rgba(215,238,252,.6));border-color:rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(10,30,55,.15)}
+.stationRow2.st-here{background:linear-gradient(150deg,rgba(255,242,190,.75),rgba(255,220,130,.45));border-color:rgba(255,214,110,.9)}
+.stationDetail{background:linear-gradient(155deg,rgba(255,255,255,.26),rgba(28,50,84,.42) 60%,rgba(14,28,52,.55));
+  border-color:rgba(255,255,255,.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -10px 16px -8px rgba(90,150,205,.4);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.stationRow2 .fastBtn{background:var(--glass-gold);color:#4a3200;border-color:rgba(255,255,255,.8);box-shadow:var(--glass-sh-sm)}
+/* — 5) Inner controls keep v49.21 tints but drop their own blur;
+      steppers take the sample hues: minus pink, plus blue, Max gold — */
+.menu button,.menu .primary,.buy,.shopTabs button,.bindItems button,.lineTabs button,.gearUI button,.gearUI select,.pauseNav,.rankSelect button,.loadout button,.workbench>button,.gearButtons button,.stockGear button,.bindings button,.expedition button.enterBtn{
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.step{background:linear-gradient(155deg,rgba(200,235,255,.8),rgba(120,185,235,.6));color:var(--glass-ink);border-color:rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -7px 12px -6px rgba(90,150,205,.28),0 2px 6px rgba(10,30,55,.12);backdrop-filter:none;-webkit-backdrop-filter:none}
+.step.refund{background:linear-gradient(155deg,rgba(255,205,215,.75),rgba(240,140,160,.6))}
+.step.maximum{background:linear-gradient(155deg,rgba(255,242,190,.85),rgba(255,201,79,.85) 55%,rgba(240,168,30,.88));color:#4a3200}
+/* — 6) TEXT POP: shadow outline + soft drop (sample stacks) — */
+.menu button,.step,.entry,.routeTab,.stationRow2,.airportCard,.shopTabs button,.lineTabs button,.gearUI button,.gearUI select,.pauseNav,.pauseSummary,.routeMap .loopLabel,.srMeta{
+  text-shadow:-1px 0 0 rgba(255,255,255,.9),1px 0 0 rgba(255,255,255,.9),0 -1px 0 rgba(255,255,255,.9),0 1px 0 rgba(255,255,255,.9),0 2px 4px rgba(10,30,55,.35),0 0 8px rgba(255,255,255,.5)}
+#sheet header,.summary,.notice,#detail,.stationDetail{
+  text-shadow:-1px 0 0 rgba(18,36,60,.6),1px 0 0 rgba(18,36,60,.6),0 -1px 0 rgba(18,36,60,.6),0 1px 0 rgba(18,36,60,.6),0 2px 5px rgba(10,25,45,.55),0 0 11px rgba(10,25,45,.35)}
+.summary b{text-shadow:-1px 0 0 rgba(90,55,0,.5),1px 0 0 rgba(90,55,0,.5),0 -1px 0 rgba(90,55,0,.5),0 1px 0 rgba(90,55,0,.5),0 2px 4px rgba(90,55,0,.5),0 0 9px rgba(255,190,60,.55)}
+/* — 7) BUTTON CONTRAST: disabled = flat grey, everything off — */
+#sheet button:disabled,.menu button:disabled,.step:disabled{
+  background:linear-gradient(160deg,rgba(150,160,172,.35),rgba(120,130,142,.32))!important;
+  color:rgba(70,84,98,.62)!important;border-color:rgba(255,255,255,.35)!important;
+  box-shadow:inset 0 1px 2px rgba(90,100,112,.25)!important;
+  text-shadow:none!important;filter:grayscale(.85);cursor:not-allowed;transform:none!important}
+/* — v49.26 amendments from the live check: the stats/skills sheets
+   carry older scoped rules (#sheet .steps / .statline) that outrank
+   the generic ones above — same selectors here so the sample values
+   win; sheet body text takes the ink pop (sample TEXT POP .note). — */
+#sheet .statline,#sheet .skillbook>div{
+  background:linear-gradient(150deg,rgba(255,255,255,.5),rgba(255,255,255,.16) 60%,rgba(190,220,245,.22));
+  border-color:rgba(255,255,255,.75);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -7px 12px -6px rgba(90,150,205,.28),0 2px 6px rgba(10,30,55,.12);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+#sheet .steps .step{backdrop-filter:none;-webkit-backdrop-filter:none}
+#sheet .steps .step.maximum{background:linear-gradient(155deg,rgba(255,242,190,.85),rgba(255,201,79,.85) 55%,rgba(240,168,30,.88));color:#4a3200;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -7px 12px -6px rgba(90,150,205,.28),0 2px 6px rgba(10,30,55,.12)}
+#sheet p,#sheet .fine,#sheet h3,.minorTitle,.secondary span,#sheet details>summary{
+  text-shadow:-1px 0 0 rgba(255,255,255,.9),1px 0 0 rgba(255,255,255,.9),0 -1px 0 rgba(255,255,255,.9),0 1px 0 rgba(255,255,255,.9),0 2px 4px rgba(10,30,55,.35),0 0 8px rgba(255,255,255,.5)}
