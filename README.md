@@ -1,3 +1,7 @@
+# PenPen RPG v49.21 — Ultra-realistic liquid glass reskin
+
+The whole HUD and GUI now wear the approved ultra-realistic liquid glass: near-clear tinted glass with a hard specular edge, a caustic glow at the base and a whisper of chromatic fringe — main HUD, meters, dock, hotbar, menus, shops, route map, dungeon menu, pause menu and the W interaction prompts. Nothing moved, nothing resized, skill icons untouched — same game, new glass. Suite 894 / 851 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.20 — Grind respawn bugfix
 
 Grind mobs respawn properly now: a purge in the projectile update was silently removing corpses from the game, so respawned mobs came back on paper but never reappeared. They now return to the field at their spawn point, and the Grind respawn wait is a flat 2 seconds for every non-boss mob. Suite 894 / 851 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.

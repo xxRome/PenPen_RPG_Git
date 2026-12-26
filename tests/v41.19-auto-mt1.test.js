@@ -32,10 +32,10 @@ test('Auto MT1 CSS: liquid glass, 22px radius, size mirrors #goHome at every bre
   for(const [w,h] of [[66,null],[58,48],[50,52],[45,null],[45,39]])
     assert.ok(css.includes('#autoMT1{width:'+w+'px'+(h?';height:'+h+'px':'')+'}'),'breakpoint mirror '+w+'x'+h)
   assert.ok(rule('#autoMT1').includes('border-radius:22px'),'rounder than Go Home on purpose')
-  assert.ok(rule('#autoMT1').includes('backdrop-filter:blur(22px) saturate(210%)'),'clear-glass OFF state')
-  assert.ok(rule('#autoMT1.on').includes('saturate(220%)'),'golden-glass ON state')
+  assert.ok(rule('#autoMT1').includes('backdrop-filter:blur(20px) saturate(185%)'),'clear-glass OFF state (v49.21: approved sample recipe)')
+  assert.ok(rule('#autoMT1.on').includes('blur(20px) saturate(185%)'),'golden-glass ON state (v49.21: same sample recipe, gold tint carries the state)')
   assert.ok(rule('#autoMT1.on').includes('rgba(255,180,40,.55)'),'golden outer glow')
-  assert.ok(!css.includes('#autoMT1')||!css.slice(css.indexOf('#autoMT1')).includes('url('),'no image/filter assets')
+  assert.ok(!css.slice(css.indexOf('#autoMT1'),css.indexOf('#identity')).includes('url('),'no image/filter assets in the Auto MT1 rules (v49.21: dialog glass noise lives elsewhere)')
 })
 
 // The exact held-input shapes app.js produces for a real X-hold per class
