@@ -1,3 +1,7 @@
+# PenPen RPG v48.01 — International background audit fixes
+
+Asset-only pack from the overnight audit of all 143 international panoramas: 5 panoramas replaced. Tokyo hub (2001) ships as the dusk salvage — the original v47 dusk Shibuya art kept, with only the street flattened to a side-view asphalt band; DMZ Tunnels stage 3 (3020) is fully regenerated as a flat side-profile tunnel wall; int-1027, int-2042 and int-2044 are global remaps bringing their floor lines onto the 1274/1450 spec. JS suite 856 / 813 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0.
+
 # PenPen RPG v48.00 — Penang Airport redo
 
 Penang International Airport is rebuilt in Changi T3's three-area format: ratio-locked bands on T3's floor model, grid-measured shops, a busier apron outside the boarding windows (three AirAsia jets at jet bridges), and Divider Glassdoors on both seam pillars — the same doors whose T3 alignment is finalised in this version (centres 3285 / 6465).
