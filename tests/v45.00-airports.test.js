@@ -28,14 +28,16 @@ function saveAt(id,level,extra={}){
 }
 const at=(g,x,y=0)=>{g.player.x=x;g.player.y=y;g.player.grounded=true;g.player.action=null;g.player.motion=null;return g}
 const AIRPORTS=[
-  {id:PEN_ID,code:'PEN',name:'Penang International Airport',bg:'penang-airport',tier:62,floorTop:.845,city:'George Town',gateX:9030,
+  {id:PEN_ID,code:'PEN',name:'Penang International Airport',bg:'penang-airport',tier:62,floorTop:.845,city:'George Town',gateX:8840,
    // v48.00: PEN full redo — T3 floor model (tier 62 / floorTop .845) and grid positions from the new three-area panorama
-   shops:[['pen-nasikandar',3550],['dfs',4225],['pen-cendol',4825],['pen-heritage',5425],['pen-souvenir',6050]]},
-  {id:HND_ID,code:'HND',name:'Haneda Airport',bg:'haneda-airport',tier:93,floorTop:.766,city:'Tokyo',gateX:9288,
-   shops:[['hnd-sushi',2880],['hnd-ramen',4100],['hnd-tea',5425],['hnd-sweets',6300],['hnd-souvenir',7190]]},
-  {id:ICN_ID,code:'ICN',name:'Incheon International Airport',bg:'incheon-airport',tier:82,floorTop:.794,city:'Seoul',gateX:9240,
-   // v45.05: seam-pack grid positions for the two ICN shops on the regenerated panel
-   shops:[['dfs',2840],['icn-kfood',4150],['icn-craft',5375],['icn-bingsu',6200],['icn-souvenir',7070]]}
+   // v49.08: depth-redo panorama — NK 3640, Souvenir 5980, Gate A4 8840 re-measured from the new art
+   shops:[['pen-nasikandar',3640],['dfs',4225],['pen-cendol',4825],['pen-heritage',5425],['pen-souvenir',5980]]},
+  {id:HND_ID,code:'HND',name:'Haneda Airport',bg:'haneda-airport',tier:62,floorTop:.845,city:'Tokyo',gateX:9050,
+   // v49.08: depth-redo panorama — T3 floor model adopted (tier 62 / floorTop .845), whole grid re-measured
+   shops:[['hnd-sushi',3700],['hnd-ramen',4270],['hnd-tea',4830],['hnd-sweets',5365],['hnd-souvenir',5915]]},
+  {id:ICN_ID,code:'ICN',name:'Incheon International Airport',bg:'incheon-airport',tier:62,floorTop:.845,city:'Seoul',gateX:8900,
+   // v49.08: depth-redo panorama — T3 floor model adopted (tier 62 / floorTop .845), whole grid re-measured
+   shops:[['dfs',3645],['icn-kfood',4175],['icn-craft',4780],['icn-bingsu',5405],['icn-souvenir',5955]]}
 ]
 
 test('v45.00: three Type D airports at country block roots, safe hubs off the campaign',()=>{
@@ -200,16 +202,16 @@ test('v45.00: local menus — items sell only at their own shop; DFS is the stan
   // K-Food at ICN: buy there, refused at HND's sushi bar and at DFS.
   const bibimbap=items[local.find(i=>i.shop==='icn-kfood').id]
   const g=new Adventure(saveAt(ICN_ID,250,{tuna:100000}),()=>{},dice(41))
-  at(g,4150,-82) // v45.05: K-Food moved to the seam-pack grid position
+  at(g,4175,-62) // v49.08: K-Food at the depth-redo grid position, on the T3-model tier
   assert.equal(g.vendor,'icn-kfood')
   assert.ok(g.buy(bibimbap.id,2))
   assert.equal(g.s.stock[bibimbap.id],2)
   const hnd=new Adventure(saveAt(HND_ID,250,{tuna:100000}),()=>{},dice(43))
-  at(hnd,2880,-93)
+  at(hnd,3700,-62)
   assert.equal(hnd.vendor,'hnd-sushi')
   assert.equal(hnd.buy(bibimbap.id,1),false)
   const dfs=new Adventure(saveAt(ICN_ID,250,{tuna:100000}),()=>{},dice(47))
-  at(dfs,2840,-82) // v45.05: ICN Duty Free moved to the seam-pack grid position
+  at(dfs,3645,-62) // v49.08: ICN Duty Free at the depth-redo grid position
   assert.equal(dfs.vendor,'dfs')
   assert.equal(dfs.buy(bibimbap.id,1),false) // local menus stay local
   assert.equal(dfs.price('f0'),Math.max(1,Math.round(items.f0.price*.75))) // 25% duty-free

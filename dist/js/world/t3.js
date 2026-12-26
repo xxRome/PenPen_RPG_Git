@@ -154,8 +154,10 @@ export function t3Zone(){
     t3Props:{
       signs:[{x:1550,art:'sign-departures'},{x:7600,art:'sign-gates'},{x:8500,art:'sign-tickets'}],
       station:{x:2150,art:'station-koo-jii'},
-      gate:{x:9200,art:'gate-a1'},
-      partitions:[{x:3285,art:'divider-glassdoor'},{x:6465,art:'divider-glassdoor'}]
+      gate:{x:9110,art:'gate-a1'},
+      // v49.08: depth-redo panorama — partitions re-centred on the
+      // new seam pillars (3200 / 6400, measured on the pier faces).
+      partitions:[{x:3200,art:'divider-glassdoor'},{x:6400,art:'divider-glassdoor'}]
     },
     artAssets:[
       ['sign-departures','assets/airport/sign-departures.webp'],
@@ -189,17 +191,20 @@ export function t3Zone(){
     // ground level as ever), the Gate A1 boarding node on the
     // painted gate (9200, on the tier).
     nodes:[
-      {shop:'dfs',x:3625,y:-T3_WORLD.tierY,art:'pen-dfs',name:'DFS PenPen',label:'DFS PenPen',hintTop:150},
-      {service:'t3-kopi',x:4430,y:-T3_WORLD.tierY,art:'pen-kopi',name:'Kopi PenPen',label:'Kopi PenPen',hintTop:150},
-      {shop:'bags',x:5150,y:-T3_WORLD.tierY,art:'pen-travel',name:'Travel PenPen',label:'Travel PenPen',hintTop:150},
-      {service:'t3-lounge',x:5950,y:-T3_WORLD.tierY,art:'pen-lounge',name:'Lounge PenPen',label:'Lounge PenPen',hintTop:150},
+      // v49.08: depth-redo panorama — shop PenPens re-centred on
+      // their painted storefronts (DFS 3735, Kopi 4520, Travel
+      // 5240, Lounge 5925); Koo Jii's 2150 stands on the SIA row.
+      {shop:'dfs',x:3735,y:-T3_WORLD.tierY,art:'pen-dfs',name:'DFS PenPen',label:'DFS PenPen',hintTop:150},
+      {service:'t3-kopi',x:4520,y:-T3_WORLD.tierY,art:'pen-kopi',name:'Kopi PenPen',label:'Kopi PenPen',hintTop:150},
+      {shop:'bags',x:5240,y:-T3_WORLD.tierY,art:'pen-travel',name:'Travel PenPen',label:'Travel PenPen',hintTop:150},
+      {service:'t3-lounge',x:5925,y:-T3_WORLD.tierY,art:'pen-lounge',name:'Lounge PenPen',label:'Lounge PenPen',hintTop:150},
       {service:'t3-tickets',x:2150,y:0,art:null,name:'🎫 Koo Jii · Ticket Agent',label:'🎫 Koo Jii · Ticket Agent',hintTop:230},
       // v45.00 (pack §1): Gate A1's boarding list — the same ticket
       // menu, opened at the gate itself; owned routes fly from here.
       // v45.02: x 9330, centred on the Gate A1 facade/doorway at the
       // far right (Koo Jii's node is 6,000+ px away at the check-in
       // row, so the portal audit's node boxes stay clear).
-      {service:'t3-tickets',x:9200,y:-T3_WORLD.tierY,art:null,name:'✈ Gate A1 · Boarding',label:'✈ Gate A1 · Boarding',hintTop:230}
+      {service:'t3-tickets',x:9110,y:-T3_WORLD.tierY,art:null,name:'✈ Gate A1 · Boarding',label:'✈ Gate A1 · Boarding',hintTop:230}
     ],
     npcs:[]
   }

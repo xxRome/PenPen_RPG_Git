@@ -56,9 +56,9 @@ test('v43.11: floor model — one continuous ghost tier, drop-through geometry',
   // Player stands on the tier at y=-62 and on the ground at y=0 // v45.06: was -92
   // (the middle of the painted floor band).
   const g=new Adventure(saveAt(T3_ID,250),()=>{},dice(7))
-  at(g,5150,-62)
+  at(g,5240,-62)
   assert.equal(g.node?.shop,'bags') // Travel PenPen is on the tier
-  at(g,5150,0)
+  at(g,5240,0)
   assert.equal(g.node,undefined) // ground level is below the shops
 })
 
@@ -91,8 +91,8 @@ test('v43.11: facade portal lock — boss gate before Changi first-clear, open a
 test('v43.11: NPC nodes — five services at the pack positions, hints name them',()=>{
   const z=stages[T3_ID]
   assert.deepEqual(z.nodes.map(n=>[n.x,n.y,n.shop||n.service]),[
-    [3625,-62,'dfs'],[4430,-62,'t3-kopi'],[5150,-62,'bags'],[5950,-62,'t3-lounge'],[2150,0,'t3-tickets'],
-    [9200,-62,'t3-tickets'] // v45.00: Gate A1 boarding node (same ticket service) // v45.06: all nodes re-centred on the three-area panorama's painted storefronts; Gate A1 node on the painted gate (9200), ON the tier
+    [3735,-62,'dfs'],[4520,-62,'t3-kopi'],[5240,-62,'bags'],[5925,-62,'t3-lounge'],[2150,0,'t3-tickets'],
+    [9110,-62,'t3-tickets'] // v45.00: Gate A1 boarding node (same ticket service) // v45.06: all nodes re-centred on the three-area panorama's painted storefronts; Gate A1 node on the painted gate (9110), ON the tier
   ])
   assert.equal(z.nodes[4].label,'🎫 Koo Jii · Ticket Agent')
   assert.equal(z.nodes[5].label,'✈ Gate A1 · Boarding')
@@ -106,8 +106,8 @@ test('v43.11: NPC nodes — five services at the pack positions, hints name them
   // Koo Jii is met on the ground; the shops only on the tier.
   const g=new Adventure(saveAt(T3_ID,250),()=>{},dice(13))
   at(g,2150,0);assert.equal(g.node?.service,'t3-tickets') // v45.02: Koo Jii at the SIA check-in row
-  at(g,3625,-62);assert.equal(g.vendor,'dfs') // v45.06
-  at(g,5150,-62);assert.equal(g.vendor,'bags') // v45.06
+  at(g,3735,-62);assert.equal(g.vendor,'dfs') // v45.06
+  at(g,5240,-62);assert.equal(g.vendor,'bags') // v45.06
 })
 
 test('v43.11: Koo Jii ticket data — three destinations, all locked by design',()=>{
@@ -116,7 +116,7 @@ test('v43.11: Koo Jii ticket data — three destinations, all locked by design',
 
 test('v43.11: DFS duty-free — 25% off at the DFS vendor only, elixir exclusive',()=>{ // v44.01: discount 20% -> 25% (xxRome correction 2026-12-25)
   const g=new Adventure(saveAt(T3_ID,250,{tuna:100000}),()=>{},dice(17))
-  at(g,3625,-62) // v45.06
+  at(g,3735,-62) // v45.06
   assert.equal(g.price('f0'),Math.max(1,Math.round(items.f0.price*(1-DFS_DISCOUNT))))
   assert.ok(g.buy('x0',1)) // the Duty-Free Grand Elixir sells here
   assert.equal(g.s.stock.x0,1)
@@ -143,7 +143,7 @@ test('v43.11: Kopi drinks — exactly two, buffs tick and apply',()=>{
   assert.equal(T3_DRINKS.length,2)
   assert.deepEqual(T3_DRINKS.map(d=>d.name),['Iced Matcha','Iced Latte'])
   const g=new Adventure(saveAt(T3_ID,250,{tuna:100000}),()=>{},dice(23)) // v44.01: drinks now cost 10,000 each (xxRome correction) — the fixture needs headroom for both
-  at(g,4430,-62) // v45.06
+  at(g,4520,-62) // v45.06
   const base=g.baseDamage
   assert.ok(g.t3Drink('matcha'))
   assert.equal(g.s.airportBuffs.matcha,T3_DRINKS[0].seconds)
@@ -158,7 +158,7 @@ test('v43.11: Kopi drinks — exactly two, buffs tick and apply',()=>{
 
 test('v43.11: Lounge rest — fee, full restore, Well Rested buff',()=>{
   const g=new Adventure(saveAt(T3_ID,250,{tuna:10000}),()=>{},dice(29))
-  at(g,5950,-62) // v45.06
+  at(g,5925,-62) // v45.06
   g.s.hp=1;g.s.mp=0
   assert.ok(g.t3Rest())
   assert.equal(g.s.hp,g.maxHP);assert.equal(g.s.mp,g.maxMP)
@@ -166,7 +166,7 @@ test('v43.11: Lounge rest — fee, full restore, Well Rested buff',()=>{
   assert.equal(airportAttackPct(g.s),15)
   assert.equal(airportRegenPerSecond(g.s),5)
   const poor=new Adventure(saveAt(T3_ID,250,{tuna:100}),()=>{},dice(31))
-  at(poor,5950,-62);assert.equal(poor.t3Rest(),false) // v45.06
+  at(poor,5925,-62);assert.equal(poor.t3Rest(),false) // v45.06
 })
 
 test('v43.11: Bags — slot 8th, pack stats verbatim, shop-only stock',()=>{
@@ -187,7 +187,7 @@ test('v43.11: Bags — slot 8th, pack stats verbatim, shop-only stock',()=>{
 test('v43.11: Bags — buy at Travel PenPen, equip, stats flow into values()',()=>{
   const s=saveAt(T3_ID,400,{tuna:10000000})
   const g=new Adventure(s,()=>{},dice(37))
-  at(g,5150,-62) // v45.06
+  at(g,5240,-62) // v45.06
   const out=g.gearAction('buy',3) // PenPen Luggage
   assert.ok(out)
   const bag=g.s.gear.find(o=>o.slot===BAG_SLOT)
@@ -203,13 +203,13 @@ test('v43.11: Bags — buy at Travel PenPen, equip, stats flow into values()',()
   // Level gate: a Lv250 hero cannot equip the Lv300+ bags.
   const low=saveAt(T3_ID,250,{tuna:10000000})
   const g2=new Adventure(low,()=>{},dice(41))
-  at(g2,5150,-62) // v45.06
+  at(g2,5240,-62) // v45.06
   g2.gearAction('buy',1) // Cabin Tote, Lv300
   const tote=g2.s.gear.find(o=>o.slot===BAG_SLOT)
   assert.equal(g2.gearAction('equip',tote.id),null)
   // The Lv1 plastic bag equips at Lv1 (the joke tier is intentional).
   const g3=new Adventure(saveAt(T3_ID,1,{tuna:1000}),()=>{},dice(43))
-  at(g3,5150,-62) // v45.06
+  at(g3,5240,-62) // v45.06
   g3.gearAction('buy',0)
   const plastic=g3.s.gear.find(o=>o.slot===BAG_SLOT)
   assert.ok(g3.gearAction('equip',plastic.id))
@@ -232,7 +232,7 @@ test('v43.11: Bag potential pool — no Damage%/Boss%, Attack % rare and single'
   // path) a bag never holds duplicate Attack lines and never a
   // Damage/Boss line.
   const g=new Adventure(saveAt(T3_ID,400,{tuna:100000000,pien:100000}),()=>{},dice(53))
-  at(g,5150,-62) // v45.06
+  at(g,5240,-62) // v45.06
   for(let i=0;i<40;i++){
     g.gearAction('buy',3)
     const bag=g.s.gear.at(-1)
@@ -251,7 +251,7 @@ test('v43.11: Bag potential pool — no Damage%/Boss%, Attack % rare and single'
 test('v43.11: bag save round-trip — restore keeps the bag and its lines',()=>{
   const s=saveAt(T3_ID,400,{tuna:10000000})
   const g=new Adventure(s,()=>{},dice(47))
-  at(g,5150,-62) // v45.06
+  at(g,5240,-62) // v45.06
   g.gearAction('buy',2)
   const bag=g.s.gear.find(o=>o.slot===BAG_SLOT)
   g.gearAction('equip',bag.id)

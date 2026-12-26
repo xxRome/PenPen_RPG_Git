@@ -36,20 +36,20 @@ const sha=p=>createHash('sha256').update(readFileSync(new URL('../dist/'+p,impor
 
 test('v45.05 A: seam-fixed panoramas installed byte-identical to the pack; HND untouched (T3 pin moved to v45.06; PEN pin superseded by v48.00)',()=>{
   // v48.00 (xxRome): PEN panorama fully redone — pin moved to tests/v48.00-penang-redo.test.js.
-  assert.equal(sha('assets/maps/panoramas/penang-airport-panorama.webp'),'5ea401a1015c80711ea5596daa86a8bb0c5a3051de91993d308eda23fff56d6d')
-  assert.equal(sha('assets/maps/panoramas/incheon-airport-panorama.webp'),'483801355fda7c5fd3c64ac6f8a8ed28eaa83feddcd9874c805341f1a116b86c')
-  // Haneda needed no new art (its join already sits at a dark pillar).
-  assert.equal(sha('assets/maps/panoramas/haneda-airport-panorama.webp'),'753ba68feb265e05d1b7aad48306293f0805acf44fd2805472168abede4119b5')
+  // v49.08: all three panoramas superseded by the depth-redo art.
+  assert.equal(sha('assets/maps/panoramas/penang-airport-panorama.webp'),'895adfe9a9d0598185f3310e57cc8385e0cbffdf82f10c297e8f3195e569dedc')
+  assert.equal(sha('assets/maps/panoramas/incheon-airport-panorama.webp'),'40a65c030feecdfff87ffb71f58f39732da8441115ac79f71ac7ef334d1c4b44')
+  assert.equal(sha('assets/maps/panoramas/haneda-airport-panorama.webp'),'58eccd8f320111e019dfdefe25ec58a3dcc703097e33dd7c43f81bc6f0d54f4f')
 })
 
 test('v45.05 A: grid-measured NPC moves on the regenerated panels; PEN city sign on the mural (PEN values superseded by v48.00)',()=>{
   const pen=stages[PEN_ID],icn=stages[ICN_ID]
-  assert.deepEqual(pen.nodes.map(n=>[n.shop,n.x]),[['pen-nasikandar',3550],['dfs',4225],['pen-cendol',4825],['pen-heritage',5425],['pen-souvenir',6050]]) // v48.00 redo grid
-  assert.deepEqual(icn.nodes.map(n=>[n.shop,n.x]),[['dfs',2840],['icn-kfood',4150],['icn-craft',5375],['icn-bingsu',6200],['icn-souvenir',7070]])
+  // v49.08: all three grids re-measured on the depth-redo panoramas.
+  assert.deepEqual(pen.nodes.map(n=>[n.shop,n.x]),[['pen-nasikandar',3640],['dfs',4225],['pen-cendol',4825],['pen-heritage',5425],['pen-souvenir',5980]])
+  assert.deepEqual(icn.nodes.map(n=>[n.shop,n.x]),[['dfs',3645],['icn-kfood',4175],['icn-craft',4780],['icn-bingsu',5405],['icn-souvenir',5955]])
   assert.deepEqual(pen.airportProps.signs,[{x:650,art:'sign-pen-city'},{x:8400,art:'sign-pen-return'}]) // v48.00: just right of the entrance doors
-  // The other airports' shops/signs are untouched by the seam pack.
-  assert.deepEqual(stages[HND_ID].nodes.map(n=>[n.shop,n.x]),[['hnd-sushi',2880],['hnd-ramen',4100],['hnd-tea',5425],['hnd-sweets',6300],['hnd-souvenir',7190]])
-  assert.deepEqual(icn.airportProps.signs,[{x:1700,art:'sign-icn-city'},{x:8400,art:'sign-icn-return'}])
+  assert.deepEqual(stages[HND_ID].nodes.map(n=>[n.shop,n.x]),[['hnd-sushi',3700],['hnd-ramen',4270],['hnd-tea',4830],['hnd-sweets',5365],['hnd-souvenir',5915]])
+  assert.deepEqual(icn.airportProps.signs,[{x:950,art:'sign-icn-city'},{x:8400,art:'sign-icn-return'}])
 })
 
 test('v45.05 B (values superseded by v45.06): T3 floor model from the panorama floor line',()=>{
@@ -65,10 +65,10 @@ test('v45.05 B (values superseded by v45.06): T3 floor model from the panorama f
 test('v45.05 B (values superseded by v45.06): T3 NPCs centred on their painted storefronts; Koo Jii at the SIA row',()=>{
   const z=stages[T3_ID]
   assert.deepEqual(z.nodes.map(n=>[n.x,n.y,n.shop||n.service]),[
-    [3625,-62,'dfs'],[4430,-62,'t3-kopi'],[5150,-62,'bags'],[5950,-62,'t3-lounge'],[2150,0,'t3-tickets'],[9200,-62,'t3-tickets']
+    [3735,-62,'dfs'],[4520,-62,'t3-kopi'],[5240,-62,'bags'],[5925,-62,'t3-lounge'],[2150,0,'t3-tickets'],[9110,-62,'t3-tickets'] // v49.08: depth-redo grid
   ])
   assert.equal(z.t3Props.station.x,2150)
-  assert.equal(z.t3Props.gate.x,9200) // painted Gate A1 fascia/doorway centre, three-area art
+  assert.equal(z.t3Props.gate.x,9110) // v49.08: painted Gate A1 doorway centre, depth-redo art
 })
 
 test('v45.05 C: flight gates stand on the tier on all four airport maps; non-gates stay grounded',()=>{

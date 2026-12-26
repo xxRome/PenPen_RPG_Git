@@ -25,7 +25,8 @@ import {PEN_ID,HND_ID,ICN_ID} from '../dist/js/world/airports.js'
 const sha=p=>createHash('sha256').update(readFileSync(new URL('../dist/'+p,import.meta.url))).digest('hex')
 
 test('v48.00: PEN panorama is the ratio-locked three-area redo',()=>{
-  assert.equal(sha('assets/maps/panoramas/penang-airport-panorama.webp'),'5ea401a1015c80711ea5596daa86a8bb0c5a3051de91993d308eda23fff56d6d')
+  // v49.08: superseded by the depth-redo panorama (same T3 floor model)
+  assert.equal(sha('assets/maps/panoramas/penang-airport-panorama.webp'),'895adfe9a9d0598185f3310e57cc8385e0cbffdf82f10c297e8f3195e569dedc')
   const z=stages[PEN_ID]
   assert.equal(z.tierY,62)
   assert.equal(z.bgGroundDrop,62)
@@ -34,11 +35,12 @@ test('v48.00: PEN panorama is the ratio-locked three-area redo',()=>{
 
 test('v48.00: PEN shops, gate and signs grid-measured from the new art',()=>{
   const z=stages[PEN_ID]
-  assert.deepEqual(z.nodes.map(n=>[n.shop,n.x]),[['pen-nasikandar',3550],['dfs',4225],['pen-cendol',4825],['pen-heritage',5425],['pen-souvenir',6050]])
+  // v49.08: NK / Souvenir / gate re-measured on the depth-redo art
+  assert.deepEqual(z.nodes.map(n=>[n.shop,n.x]),[['pen-nasikandar',3640],['dfs',4225],['pen-cendol',4825],['pen-heritage',5425],['pen-souvenir',5980]])
   assert.ok(z.nodes.every(n=>n.y===-62))
   assert.deepEqual(z.airportProps.signs,[{x:650,art:'sign-pen-city'},{x:8400,art:'sign-pen-return'}])
   const gate=z.exits.find(e=>e.fly)
-  assert.equal(gate.x,9030)
+  assert.equal(gate.x,8840)
   assert.equal(gate.y,-62)
 })
 
@@ -46,10 +48,12 @@ test('v48.00: PEN Divider Glassdoors on the seam pillars; HND/ICN have none',()=
   const z=stages[PEN_ID]
   assert.deepEqual(z.airportProps.partitions,[{x:3200,art:'divider-glassdoor'},{x:6425,art:'divider-glassdoor'}])
   assert.ok(z.artAssets.some(([k,p])=>k==='divider-glassdoor'&&p==='assets/airport/divider-glassdoor.webp'))
-  assert.equal(stages[HND_ID].airportProps.partitions,undefined)
-  assert.equal(stages[ICN_ID].airportProps.partitions,undefined)
+  // v49.08: HND/ICN gained partitions on their own seam pillars
+  assert.deepEqual(stages[HND_ID].airportProps.partitions,[{x:3200,art:'divider-glassdoor'},{x:6400,art:'divider-glassdoor'}])
+  assert.deepEqual(stages[ICN_ID].airportProps.partitions,[{x:3200,art:'divider-glassdoor'},{x:6400,art:'divider-glassdoor'}])
 })
 
 test('v48.00: T3 Divider Glassdoor final centres (held v46.04 + v46.05 nudges)',()=>{
-  assert.deepEqual(stages[T3_ID].t3Props.partitions,[{x:3285,art:'divider-glassdoor'},{x:6465,art:'divider-glassdoor'}])
+  // v49.08: re-centred on the depth-redo seam pillars (3200 / 6400)
+  assert.deepEqual(stages[T3_ID].t3Props.partitions,[{x:3200,art:'divider-glassdoor'},{x:6400,art:'divider-glassdoor'}])
 })

@@ -28,7 +28,8 @@ import {T3_RETURN_X} from '../dist/js/world/airports.js'
 const sha=p=>createHash('sha256').update(readFileSync(new URL('../dist/'+p,import.meta.url))).digest('hex')
 
 test('v45.06: three-area panorama and glass partition asset installed',()=>{
-  assert.equal(sha('assets/maps/panoramas/changi-t3-panorama.webp'),'084e63b4767ff91a1ce0051d5e37f9dbb18ce12a17ba11e8b2690dcbd100d52d')
+  // v49.08: superseded by the depth-redo panorama (same three-area layout and floor model)
+  assert.equal(sha('assets/maps/panoramas/changi-t3-panorama.webp'),'3c4a1e81a6a0ccfb4a8512c1a63ddac2e801d826177d95bdd9641d899c7cfd1e')
   // Partition asset superseded in v46.02 (Divider Glassdoor fin) —
   // its hash is pinned in tests/v46.02-divider-glassdoor.test.js.
 })
@@ -46,10 +47,10 @@ test('v45.06: floor model — floorTop .845 (row 676), tier 62',()=>{
 test('v45.06: nodes and props re-centred on the three-area art',()=>{
   const z=stages[T3_ID]
   assert.deepEqual(z.nodes.map(n=>[n.x,n.y,n.shop||n.service]),[
-    [3625,-62,'dfs'],[4430,-62,'t3-kopi'],[5150,-62,'bags'],[5950,-62,'t3-lounge'],[2150,0,'t3-tickets'],[9200,-62,'t3-tickets']
+    [3735,-62,'dfs'],[4520,-62,'t3-kopi'],[5240,-62,'bags'],[5925,-62,'t3-lounge'],[2150,0,'t3-tickets'],[9110,-62,'t3-tickets'] // v49.08: depth-redo grid
   ])
   assert.equal(z.t3Props.station.x,2150) // Koo Jii on the painted SIA check-in row
-  assert.equal(z.t3Props.gate.x,9200) // painted Gate A1 fascia/doorway centre
+  assert.equal(z.t3Props.gate.x,9110) // v49.08: painted Gate A1 doorway centre, depth-redo art
   assert.deepEqual(z.t3Props.signs,[{x:1550,art:'sign-departures'},{x:7600,art:'sign-gates'},{x:8500,art:'sign-tickets'}])
   assert.deepEqual(z.exits.map(e=>[e.x,e.y,e.spawnX]),[[200,0,200]]) // EWL portal on the painted entrance doors
 })

@@ -10,9 +10,11 @@
 //
 // Floor model — MEASURED from the composited panoramas (pack §2 —
 // do not re-derive, and do NOT reuse T3's constants): each map's
-// tier elevation and background offset come from its own floor band
-// (ICN 82, HND 93; PEN 62 since v48.00 — its redo adopts T3's floor
-// model). floorTop is the panorama's floor top
+// tier elevation and background offset come from its own floor band.
+// v49.08: all four airports now use the final T3 floor model
+// (ceiling edge row 214, floor line row 676 -> tier 62 / floorTop
+// .845), so HND (was 93 / .766) and ICN (was 82 / .794) adopt it too.
+// floorTop is the panorama's floor top
 // line as a fraction of its height, used by streets.js to slice the
 // ghost tier out of the map's own floor band.
 import {T3_ID} from './t3.js'
@@ -59,7 +61,7 @@ export const routeOwned=(s,code)=>!!s.routes?.[routeByCode(code)?.key]
 // 'dfs' is the shared duty-free vendor (25% off, game.js price()).
 const AIRPORTS=[
   {id:PEN_ID,code:'PEN',name:'Penang International Airport',bg:'penang-airport',tier:62,floorTop:.845,
-   city:'George Town',gateName:'Gate A4',gateX:9030,
+   city:'George Town',gateName:'Gate A4',gateX:8840,
    flavour:'Departure Hall — Nasi Kandar Row · Peranakan Heritage Street · Gate A4',
    // v48.00 (xxRome): full panorama redo in the T3 three-area format
    // (General / Retail / Boarding, ratio-locked bands: ceiling edge
@@ -68,36 +70,55 @@ const AIRPORTS=[
    // their painted frontages, Gate A4 on its doorway, city sign
    // just right of the entrance doors; Divider Glassdoors stand on
    // the two seam pillars like T3's.
+   // v49.08: depth-redo panorama verified against the grid — NK and
+   // Souvenir re-centred on their painted frontages (3640 / 5980),
+   // Gate A4 on its painted doorway (8840); the seam pillars measure
+   // on the tile strips at 3200 / 6425, so the partitions stand.
    signs:[{x:650,art:'sign-pen-city'},{x:8400,art:'sign-pen-return'}],
    partitions:[{x:3200,art:'divider-glassdoor'},{x:6425,art:'divider-glassdoor'}],
    shops:[
-     {shop:'pen-nasikandar',x:3550,art:'pen-pen-nasikandar',name:'Nasi Kandar PenPen'},
+     {shop:'pen-nasikandar',x:3640,art:'pen-pen-nasikandar',name:'Nasi Kandar PenPen'},
      {shop:'dfs',x:4225,art:'pen-pen-dutyfree',name:'Duty Free PenPen'},
      {shop:'pen-cendol',x:4825,art:'pen-pen-cendol',name:'Cendol PenPen'},
      {shop:'pen-heritage',x:5425,art:'pen-pen-heritage',name:'Heritage PenPen'},
-     {shop:'pen-souvenir',x:6050,art:'pen-pen-souvenir',name:'Souvenir PenPen'}
+     {shop:'pen-souvenir',x:5980,art:'pen-pen-souvenir',name:'Souvenir PenPen'}
    ]},
-  {id:HND_ID,code:'HND',name:'Haneda Airport',bg:'haneda-airport',tier:93,floorTop:.766,
-   city:'Tokyo',gateName:'Gate 108',gateX:9288,
+  {id:HND_ID,code:'HND',name:'Haneda Airport',bg:'haneda-airport',tier:62,floorTop:.845,
+   city:'Tokyo',gateName:'Gate 108',gateX:9050,
    flavour:'Departure Hall — Edo Ko-ji Street · Tea House & Sweets · Gate 108',
-   signs:[{x:1700,art:'sign-hnd-city'},{x:8400,art:'sign-hnd-return'}],
+   // v49.08: depth-redo panorama — adopts the T3 floor model (tier
+   // 62 / floorTop .845) and the whole grid is re-measured from the
+   // new art: the Edo Ko-ji shops sit compact in the retail zone
+   // (Sushi 3700, Ramen 4270, Tea 4830, Sweets 5365, Souvenir 5915),
+   // Gate 108 on its recessed doorway (9050), city sign just right
+   // of the entrance doors (1250), Divider Glassdoors added on the
+   // seam pillars (3200 / 6400).
+   signs:[{x:1250,art:'sign-hnd-city'},{x:8400,art:'sign-hnd-return'}],
+   partitions:[{x:3200,art:'divider-glassdoor'},{x:6400,art:'divider-glassdoor'}],
    shops:[
-     {shop:'hnd-sushi',x:2880,art:'pen-hnd-sushi',name:'Sushi PenPen'},
-     {shop:'hnd-ramen',x:4100,art:'pen-hnd-ramen',name:'Ramen PenPen'},
-     {shop:'hnd-tea',x:5425,art:'pen-hnd-tea',name:'Tea House PenPen'},
-     {shop:'hnd-sweets',x:6300,art:'pen-hnd-sweets',name:'Sweets PenPen'},
-     {shop:'hnd-souvenir',x:7190,art:'pen-hnd-souvenir',name:'Souvenir PenPen'}
+     {shop:'hnd-sushi',x:3700,art:'pen-hnd-sushi',name:'Sushi PenPen'},
+     {shop:'hnd-ramen',x:4270,art:'pen-hnd-ramen',name:'Ramen PenPen'},
+     {shop:'hnd-tea',x:4830,art:'pen-hnd-tea',name:'Tea House PenPen'},
+     {shop:'hnd-sweets',x:5365,art:'pen-hnd-sweets',name:'Sweets PenPen'},
+     {shop:'hnd-souvenir',x:5915,art:'pen-hnd-souvenir',name:'Souvenir PenPen'}
    ]},
-  {id:ICN_ID,code:'ICN',name:'Incheon International Airport',bg:'incheon-airport',tier:82,floorTop:.794,
-   city:'Seoul',gateName:'Gate 12',gateX:9240,
+  {id:ICN_ID,code:'ICN',name:'Incheon International Airport',bg:'incheon-airport',tier:62,floorTop:.845,
+   city:'Seoul',gateName:'Gate 12',gateX:8900,
    flavour:'Departure Hall — K-Food Row · Traditional Craft Street · Gate 12',
-   signs:[{x:1700,art:'sign-icn-city'},{x:8400,art:'sign-icn-return'}],
+   // v49.08: depth-redo panorama — adopts the T3 floor model (tier
+   // 62 / floorTop .845) and the whole grid is re-measured from the
+   // new art (Duty Free 3645, K-Food 4175, Craft 4780, Bingsu 5405,
+   // Souvenir 5955), Gate 12 on its painted doorway (8900), city
+   // sign just right of the entrance doors (950), Divider
+   // Glassdoors added on the seam pillars (3200 / 6400).
+   signs:[{x:950,art:'sign-icn-city'},{x:8400,art:'sign-icn-return'}],
+   partitions:[{x:3200,art:'divider-glassdoor'},{x:6400,art:'divider-glassdoor'}],
    shops:[
-     {shop:'dfs',x:2840,art:'pen-icn-dutyfree',name:'Duty Free PenPen'}, // v45.05: seam-pack grid 2900 -> 2840
-     {shop:'icn-kfood',x:4150,art:'pen-icn-kfood',name:'K-Food PenPen'}, // v45.05: seam-pack grid 3650 -> 4150
-     {shop:'icn-craft',x:5375,art:'pen-icn-craft',name:'Traditional Craft PenPen'},
-     {shop:'icn-bingsu',x:6200,art:'pen-icn-bingsu',name:'Bingsu Cafe PenPen'},
-     {shop:'icn-souvenir',x:7070,art:'pen-icn-souvenir',name:'Souvenir PenPen'}
+     {shop:'dfs',x:3645,art:'pen-icn-dutyfree',name:'Duty Free PenPen'},
+     {shop:'icn-kfood',x:4175,art:'pen-icn-kfood',name:'K-Food PenPen'},
+     {shop:'icn-craft',x:4780,art:'pen-icn-craft',name:'Traditional Craft PenPen'},
+     {shop:'icn-bingsu',x:5405,art:'pen-icn-bingsu',name:'Bingsu Cafe PenPen'},
+     {shop:'icn-souvenir',x:5955,art:'pen-icn-souvenir',name:'Souvenir PenPen'}
    ]}
 ]
 
