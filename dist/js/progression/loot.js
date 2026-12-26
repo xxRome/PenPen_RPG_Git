@@ -22,6 +22,13 @@ export function rollQuality(kind,level,rng){
   for(let i=0;i<weights.length;i++){n-=weights[i];if(n<0)return i}
   return weights.findLastIndex(w=>w>0)
 }
+// v49.17: the kill-Tuna formula on its own (same expression reward()
+// uses, Bag Tuna % included) for Grind's on-kill payout, which must
+// NOT roll Pien pity or gear drops the way the full reward() does.
+export function killTuna(g,m){
+  const level=g.zone.level+7*(g.s.round-1)
+  return Math.round((5+Math.floor(level*1.5))*(m.boss?20:m.elite?5:1)*(1+(g.stats?.tunaGain||0)/100))
+}
 export function reward(g,m){
   const s=g.s,rng=g.random
   const level=g.zone.level+7*(s.round-1)

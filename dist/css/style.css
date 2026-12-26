@@ -1548,6 +1548,38 @@ body{position:fixed;inset:0}
 .expedition section{display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
 .expedition button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border-radius:12px;color:white;background:linear-gradient(#207595,#124c75);text-transform:capitalize;border:1px solid #ffffffae;box-shadow:inset 0 1px 3px #ffffff60;min-height:44px;height:auto;padding:8px;white-space:normal}
 .expedition button:disabled{background:#e1e8ee;color:#465966;opacity:1}
+/* v49.17 — dungeon menu redesign (approved mockup): header + Pien
+   chip, selectable rows, four colour mode tiles, one Enter button. */
+.expedition .dhead{display:flex;align-items:center;gap:12px;background:linear-gradient(140deg,#fffffff5,#dcf4ffde);border:1px solid #fff;border-radius:18px;box-shadow:inset 0 1px 2px white,0 4px 14px #1732581c;padding:10px 14px;backdrop-filter:blur(14px)}
+.expedition .dbot{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(160deg,#3d8ab5,#17557e);border:1px solid #ffffffcc;box-shadow:inset 0 1px 3px #ffffff8c,0 4px 10px #0f32504d}
+.expedition .dtitle{display:flex;flex-direction:column}
+.expedition .dtitle strong{font-size:19px}
+.expedition .dtitle small{opacity:.75}
+.expedition .pienChip{margin-left:auto;flex:none;font-weight:700;font-size:14px;padding:8px 14px;border-radius:999px;background:linear-gradient(160deg,#ffffffe6,#d6eefcd9);border:1px solid #fff;box-shadow:inset 0 1px 2px #fff,0 3px 8px #0f32502e;color:#17334d}
+.expedition .pienChip b{color:#b97f14}
+.expedition .dlist{display:grid;gap:9px}
+.expedition button.drow{flex-direction:row;align-items:center;gap:13px;text-align:left;padding:11px 14px;border-radius:16px;background:linear-gradient(150deg,#ffffff8c,#ffffff47);border:1px solid #ffffffbf;color:#17334d;text-transform:none;box-shadow:inset 0 1px 1px #ffffff9e;min-height:0}
+.expedition button.drow.sel{background:linear-gradient(150deg,#ffffffeb,#dbf0fde6);outline:2px solid #2075958c;box-shadow:inset 0 1px 2px #fff,0 5px 14px #0f325038}
+.expedition .dlv{flex:none;width:52px;text-align:center;padding:7px 0;border-radius:12px;color:#fff;background:linear-gradient(165deg,#2b7ea6,#144d74);font-weight:800;font-size:15px;line-height:1.15;box-shadow:inset 0 1px 3px #ffffff80}
+.expedition .dlv small{font-size:9.5px;letter-spacing:1.2px;opacity:.85}
+.expedition .dmain{display:flex;flex-direction:column;gap:1px}
+.expedition .dmain strong{font-size:16px}
+.expedition .dmain small{opacity:.72}
+.expedition .drank{margin-left:auto;flex:none;font-weight:800;font-size:12.5px;padding:3px 10px;border-radius:999px;background:linear-gradient(160deg,#ffe9a8,#ffc94f);border:1px solid #ffffff8c;color:#17334d;box-shadow:inset 0 1px 2px #fff,0 2px 5px #78500033}
+.expedition .drank.none{background:#ffffff80;color:#5a748c;box-shadow:none}
+.expedition .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+@media (max-width:640px){.expedition .tiles{grid-template-columns:repeat(2,1fr)}}
+.expedition button.tile{width:100%;justify-self:stretch;align-items:flex-start;text-align:left;padding:11px 12px 10px;border-radius:16px;border:1px solid #ffffffbf;box-shadow:inset 0 1px 3px #ffffff80,0 4px 10px #0a233c40;text-transform:none;min-height:0}
+.expedition button.tile .tt{font-weight:800;font-size:16.5px}
+.expedition button.tile small{opacity:.94;line-height:1.5}
+.expedition button.tile.sel{outline:3px solid #fffffff2;box-shadow:inset 0 1px 3px #ffffff99,0 7px 16px #0a233c59}
+.expedition button.tile.normal{background:linear-gradient(160deg,#2f8cb8,#155a80)}
+.expedition button.tile.hard{background:linear-gradient(160deg,#e09a2b,#a8640f)}
+.expedition button.tile.chaos{background:linear-gradient(160deg,#a03d63,#5e1e44)}
+.expedition button.tile.grind{background:linear-gradient(160deg,#2ea37c,#14634a)}
+.expedition button.tile.locked{filter:grayscale(.75);opacity:.62;background:linear-gradient(160deg,#8a9aa8,#5d7182)}
+.expedition .dfoot{text-align:center;opacity:.66;font-size:12px;background:none;border:none;box-shadow:none;backdrop-filter:none}
+.expedition button.enterBtn{width:100%;padding:14px;border-radius:16px;font-size:17px;font-weight:800;background:linear-gradient(165deg,#207595,#0f4266);border:1px solid #ffffffd9;box-shadow:inset 0 1px 3px #ffffff8c,0 8px 18px #0a1e3759;text-transform:none}
 .expedition small{display:block;font-size:12px}
 .expedition summary{cursor:pointer;padding:4px}
 .expedition .seal{display:inline-block;color:#657079;border:2px dashed currentColor;border-radius:10px;padding:3px 9px;font-weight:900}

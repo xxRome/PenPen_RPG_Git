@@ -44,7 +44,9 @@ export function internationalZones(stages){
     const labels=Object.fromEntries(skins.map((k,j)=>[k,d.species[j]]))
     d.rooms.forEach(({title,packs},i)=>{
       const room=i+1,id=d.id+i,boss=room===4
-      const mobs=[skins.slice(0,2),skins.slice(2),skins,[]][i]
+      // Room 4 lists the full skin set (v49.17) so Grind's borrowed
+      // room-3 adds resolve their roles; its own spawns stay boss-only.
+      const mobs=[skins.slice(0,2),skins.slice(2),skins,skins][i]
       zones.push({...common(id,d.name+' · '+title,d.level,d.theme),dungeon:d.id,hub:d.hub,room,
         mobs,labels,packs,skins,boss:boss?d.boss:null,guardian:boss?'int-'+d.id+'-boss':null,
         exits:[...(room===1?[{x:175,y:mid,step:2,dest:d.hub,name:'Abandon run'}]:[]),
@@ -57,15 +59,20 @@ export function internationalZones(stages){
 export function planeLayout(zone,difficulty='normal',random=Math.random){
   const platforms=platformsByMap[zone.id].map(([x,w])=>({x,y:ledge,w}))
   const spawns=[],rule=RULES[difficulty]
-  if(!zone.packs?.length)return {platforms,spawns,coins:[],chests:[]}
+  // v49.17 Grind: the boss room (packs: []) borrows room 3's first two
+  // packs as respawning adds; other modes keep the empty boss room.
+  const packs=zone.room===4&&difficulty==='grind'
+    ?dungeons.find(d=>d.id===zone.dungeon)?.rooms[2].packs.slice(0,2):zone.packs
+  if(!packs?.length)return {platforms,spawns,coins:[],chests:[]}
   function add(x,z,species,extra={}){
     const upper=!!extra.upper
     spawns.push({x,z,upper,y:upper?ledge:ground(z),skin:zone.skins[species],object:species%2===1,
       left:x-E.patrol,right:x+E.patrol,...extra})
   }
   let total=0,objects=0
-  for(const [index,[centre,lane,base,species]] of zone.packs.entries()){
-    const n=Math.min(base+E.packGrowth,Math.ceil(base*rule.density))
+  for(const [index,[centre,lane,base,species]] of packs.entries()){
+    // Grind raises the pack cap: n = min(base + 6, ceil(base x 1.6)).
+    const n=Math.min(base+(difficulty==='grind'?6:E.packGrowth),Math.ceil(base*rule.density))
     const platform=platforms[index]
     for(let i=0;i<n;i++){
       const object=Math.round(++total*rule.object)>objects
@@ -77,8 +84,8 @@ export function planeLayout(zone,difficulty='normal',random=Math.random){
       }else add(centre+(i-(n-1)/2)*E.spacing,lane,role)
     }
   }
-  const [, , , pair]=zone.packs[1]
-  if(rule.elite.includes(zone.room))add(zone.packs[1][0],E.middle,pair+1,{elite:true})
-  add(600+random()*2800,random(),zone.packs[0][3],{rare:true,left:380,right:3620})
+  const [, , , pair]=packs[1]
+  if(rule.elite.includes(zone.room))add(packs[1][0],E.middle,pair+1,{elite:true})
+  if(zone.room!==4)add(600+random()*2800,random(),packs[0][3],{rare:true,left:380,right:3620})
   return {platforms,spawns,coins:[],chests:[]}
 }

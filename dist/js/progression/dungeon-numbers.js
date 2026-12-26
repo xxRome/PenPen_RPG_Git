@@ -7,8 +7,15 @@ export const DUNGEON_HP=3
 export const RULES={
   normal:{hp:1,damage:1,elite:[2],density:1,object:.5,chests:1,entry:0,pien:6,tuna:1,par:480,weights:[40,30,18,8,3,1]},
   hard:{hp:1.5,damage:1.5,elite:[2,3],density:1.2,object:.55,chests:2,entry:10,pien:14,tuna:1.4,par:600,weights:[22,28,26,15,7,2]},
-  chaos:{hp:2.5,damage:2.5,elite:[1,2,3],density:1.4,object:.6,chests:3,entry:20,pien:30,tuna:2,par:720,weights:[10,20,28,24,13,5]}
+  chaos:{hp:2.5,damage:2.5,elite:[1,2,3],density:1.4,object:.6,chests:3,entry:20,pien:30,tuna:2,par:720,weights:[10,20,28,24,13,5]},
+  // v49.17 Grind (xxRome, Dungeon Mechanics bundle): a MODE outside the
+  // progression chain — unlocks per dungeon after a Chaos clear, pays
+  // EXP + Tuna on kill, 50-kill room quota, in-run respawns, and pays
+  // the Normal package on clear (pien 6 / tuna x1 / 1 chest, Normal
+  // weights). No rank, stamps, charms or first-clear chunk.
+  grind:{hp:3,damage:3,elite:[1,2,3],density:1.6,object:.6,chests:1,entry:0,pien:6,tuna:1,weights:[40,30,18,8,3,1]}
 }
+export const GRIND_QUOTA=50
 export const RANK={maxDamage:.25,aDamage:.75,aTime:1.5,cTime:2,chaosTop:2}
 export const FIRST_XP=.1
 export const SIGNATURE_ATTACK=15

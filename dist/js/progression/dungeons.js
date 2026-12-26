@@ -3,11 +3,15 @@ import {RULES,RANK,FIRST_XP,SIGNATURE_ATTACK,tunaReward,countryBags,FEATURED} fr
 import {createGear,template,BAG_SLOT,qualities} from './gear.js'
 import {xpCost} from './xp.js'
 
-export const difficulties=Object.keys(RULES)
+// The progression chain. Grind (v49.17) is a mode outside it: it has
+// a RULES row but is never part of difficulties, so signature charms,
+// stamp completion and the difficulty loops never see it.
+export const difficulties=['normal','hard','chaos']
+export const modes=[...difficulties,'grind']
 const ranks=['C','B','A','S']
 export const byId=id=>dungeons.find(d=>d.id===id)
 export function entryLock(level,records,d,key){
-  if(!d||!difficulties.includes(key))return 'Unknown dungeon or mode'
+  if(!d||!modes.includes(key))return 'Unknown dungeon or mode'
   if(level<d.level)return 'Requires Lv. '+d.level
   if(!records[d.id]?.normal){
     if(d.previous&&!records[d.previous]?.normal)return 'Clear '+byId(d.previous).name+' on Normal'
@@ -16,7 +20,7 @@ export function entryLock(level,records,d,key){
       if(!hub.dungeons.every(v=>records[v.id]?.normal))return 'Clear all of '+hub.city+' on Normal'
     }
   }
-  const prior=difficulties[difficulties.indexOf(key)-1]
+  const prior=key==='grind'?'chaos':difficulties[difficulties.indexOf(key)-1]
   return prior&&!records[d.id]?.[prior]?'Clear '+prior+' first':''
 }
 export function clearRank(seconds,damage,key='normal'){
@@ -59,6 +63,12 @@ function stamp(s){
   }
 }
 export function restoreDungeon(s){
+  const grindInput=s.grindClears
+  s.grindClears={}
+  for(const {id} of dungeons){
+    const n=grindInput?.[id]
+    if(Number.isSafeInteger(n)&&n>0)s.grindClears[id]=n
+  }
   const input=s.dungeonClears
   s.dungeonClears={}
   for(const {id} of dungeons){
@@ -99,14 +109,33 @@ export function packageFor(s,d,key,rank,random=Math.random,featuredBonus=false){
 export function settle(g,now=Date.now()){
   const {run,s}=g
   if(!run||run.result)return
-  const d=byId(run.id),key=g.runDifficulty,rank=clearRank(run.time,run.damage/run.maxHP,key)
+  const d=byId(run.id),key=g.runDifficulty
+  if(key==='grind'){
+    // v49.17 Grind clear: the Normal package only — no rank, no
+    // featured bonus, no first-clear chunk, no stamp/charm, and the
+    // progression record and bestRank are never touched. EXP/Tuna
+    // were already paid per kill; run.xp stays 0.
+    const loot=packageFor(s,d,'normal','B',g.random,false)
+    run.result={...loot,grind:true,first:false,rank:null,bonus:0,featuredBonus:false,
+      kills:run.kills,xpEarned:run.xpEarned||0,tunaEarned:run.tunaEarned||0}
+    s.grindClears??={}
+    s.grindClears[d.id]=(s.grindClears[d.id]||0)+1
+    s.tuna+=loot.tuna;s.pien+=loot.pien
+    s.total+=run.kills
+    g.emit('save')
+    g.emit('facility','results')
+    return
+  }
+  const rank=clearRank(run.time,run.damage/run.maxHP,key)
   const r=s.dungeonClears[d.id]??={normal:false,hard:false,chaos:false,bestRank:'C'}
   const first=!r[key],day=daySG(now)
   const featuredBonus=featured(now).id===d.id&&!s.featuredClaimed[day]
   const loot=packageFor(s,d,key,rank,g.random,featuredBonus)
   if(featuredBonus)s.featuredClaimed[day]=d.id
   const bonus=first?firstXP(d.level):0
-  run.result={...loot,first,rank,bonus,featuredBonus}
+  // v49.17 (Tweak 1): the escrowed kill-EXP total rides the result so
+  // the clear panel can show it — it was always paid, just invisible.
+  run.result={...loot,first,rank,bonus,featuredBonus,xpKills:run.xp}
   r[key]=true
   if(ranks.indexOf(rank)>ranks.indexOf(r.bestRank))r.bestRank=rank
   if(first){

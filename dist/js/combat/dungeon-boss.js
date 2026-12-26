@@ -4,7 +4,7 @@ import {ground} from '../world/plane.js'
 // Snapshot the threatened lane at wind-up. Crossing the lane boundary
 // before impact avoids a sweep, while a column requires horizontal motion.
 export function bossCast(g,m,dt){
-  const p=g.player,chaos=g.runDifficulty==='chaos'
+  const p=g.player,chaos=g.runDifficulty==='chaos'||g.runDifficulty==='grind' // v49.17: Grind boss uses Chaos behaviour
   if(!m.engaged&&Math.abs(p.x-m.x)>B.activate&&!m.aggro)return
   m.engaged=true
   m.elapsed=(m.elapsed??0)+dt

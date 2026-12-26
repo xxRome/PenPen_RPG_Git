@@ -37,7 +37,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v49.16' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v49.17' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -530,7 +530,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
   else if(kind==='travel')show('Travel PenPen',travelPanel(g)+closing)
   else if(kind==='passport')show('Passport',passportPanel(s)+closing)
   else if(kind==='results')show('Dungeon clear',resultsPanel(g),true)
-  else if(kind==='failed')show('Run ended','<p>No rewards. The entry fee is spent. No further currency was lost.</p>'+action('leaveRun','Return to hub',true),true)
+  else if(kind==='failed')show('Run ended',(g.runDifficulty==='grind'?'<p>Grind run ended. EXP and Tuna earned on kills are kept — only the clear package is lost.</p>':'<p>No rewards. The entry fee is spent. No further currency was lost.</p>')+action('leaveRun','Return to hub',true),true)
   else if(kind==='home'){
     show('Hougang Village NEL · Family home','<p>Rest, prepare your equipment and choose an optional contract.</p><div class="menu">'+
       action('restHome','Recover HP / MP',true)+action('gear','Enhancement workshop')+action('training','Training grounds')+action('board','Adventure board')+
@@ -774,6 +774,8 @@ sheet.onclick=e=>{
   if(act==='exportSave'){try{downloadPortableSave(portableSave(g.s,map,quick,sound));cue('JSON save exported')}catch{openMenu('pause',{autosave:false,notice:'Export failed. Try again.'})}return}
   if(act==='importSave'){const input=$('saveFileInput');input.value='';input.click();return}
   if(act==='leaveRun'){if(g.leaveRun())closeMenu();return}
+  if(act.startsWith('dsel:')){g.dungeonSel={dungeon:+act.slice(5),mode:g.dungeonSel?.mode??'normal'};openMenu('dungeons');return}
+  if(act.startsWith('msel:')){g.dungeonSel={dungeon:g.dungeonSel?.dungeon,mode:act.slice(5)};openMenu('dungeons');return}
   if(act==='resume'||act==='cancel'){closeMenu()}
   else if(act==='restHome'){g.restHome();ui();openMenu('home')}
   else if(act==='trainingSpawn'&&g.zone.home){if(g.startTrainingDummy({duration:training.duration,boss:training.type==='boss',placement:training.placement}))closeMenu()}

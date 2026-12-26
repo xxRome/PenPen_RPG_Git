@@ -1,5 +1,5 @@
 import {migrateAirports} from '../save/airport-migration.js'
-import {PLANE,RULES,ENCOUNTER} from '../progression/dungeon-numbers.js'
+import {PLANE,RULES,ENCOUNTER,GRIND_QUOTA} from '../progression/dungeon-numbers.js'
 import {byId,entryLock,settle} from '../progression/dungeons.js'
 import {planeLayout} from '../world/international.js'
 import {ground,inDepth,sameLane,movePlane,dropPlane} from '../world/plane.js'
@@ -30,7 +30,7 @@ import {moveSkill,dash} from '../combat/motion.js'
 import {launchShot,updateShots} from '../combat/projectiles.js'
 import {title,tiers} from '../progression/classes.js'
 import {operate} from '../progression/gear.js'
-import {reward} from '../progression/loot.js'
+import {reward,killTuna} from '../progression/loot.js'
 import {migrate,items,consume} from '../progression/supplies.js'
 import {neighbor,home,last,orientation,lock,canRide,canFastTravel,stop,firstClear,homeDiscovered,displayName} from '../world/network.js'
 import {airportAttackPct,tickAirportBuffs,T3_DRINKS,T3_LOUNGE,DFS_DISCOUNT} from '../world/t3.js'
@@ -134,6 +134,8 @@ export class Adventure {
     return this.status==='play'&&this.services?this.node?.shop:null
   }
   get objective(){
+    if(this.run&&this.runDifficulty==='grind'&&!this.s.bossCleared)
+      return this.zone.room===4?'Grind · Boss room · kill the boss':'Grind · Kills '+(this.run.roomKills||0)+' / '+GRIND_QUOTA+' · Room '+this.zone.room+'/4'
     if(this.run)return this.s.bossCleared?'Exit right · middle lane':this.runDifficulty+' · '+this.zone.room+'/4 · '+this.enemies.filter(m=>m.hp>0).length+' left · '+Math.floor(this.run.time)+'s'
     if(this.zone.plane25d)return '↑ ↓ move in depth · meet the Dungeon Bot'
     const n=this.node
@@ -266,6 +268,9 @@ export class Adventure {
   }
   load(){
     this.castLabel=null
+    // v49.17 Grind: the 50-kill quota and the in-run respawn queue are
+    // per room — both reset whenever a room loads.
+    if(this.run&&this.runDifficulty==='grind'){this.run.roomKills=0;this.run.respawns=[]}
     const s=this.s,z=s.stage,r=dice(s.seed+Math.round((stages[z].difficulty??z)*793))
     this.zone=stages[z]
     this.map=this.zone.plane25d?planeLayout(this.zone,this.runDifficulty,this.random):layout(z)
@@ -574,6 +579,35 @@ export class Adventure {
     const baseXP=this.zone.mobXP??mobXP(this.zone.level)
     const newFirstClear=!!m.boss&&!this.s.bossCleared
     const exp=Math.round((m.boss?BOSS_XP_MULTIPLE:m.elite?ELITE_XP_MULTIPLE:1)*baseXP*roundHP(this.s.round))
+    if(this.run&&this.runDifficulty==='grind'){
+      // v49.17 Grind: EXP + Tuna pay ON KILL (no escrow, no Pien pity,
+      // no gear drops — killTuna only). Earnings survive abandon/death.
+      this.run.kills++
+      const tuna=killTuna(this,m)
+      this.s.tuna+=tuna;this.run.xpEarned+=exp;this.run.tunaEarned+=tuna
+      this.xp(exp)
+      this.effects.push({kind:'reward',x,y:y+7,vy:-86,life:.91,max:.91,parts:[
+        {text:'+'+compact(exp)+' EXP',color:'#63d986'},
+        {text:'+'+compact(tuna)+' Tuna',color:'#58ddeb'}
+      ]})
+      if(m.boss){
+        this.s.bossCleared=true
+        this.enemies=[];this.shots=[]
+        settle(this)
+      }else if(this.zone.room===4){
+        // Boss-room adds respawn until the boss dies.
+        this.run.respawns.push({mob:m,at:this.run.time+respawnWait(m.elite)})
+      }else if(!this.s.bossCleared){
+        this.run.roomKills++
+        if(this.run.roomKills>=GRIND_QUOTA){
+          this.s.bossCleared=true
+          this.run.respawns.length=0 // respawns stop; leftovers are abandoned
+          this.cue('Quota met · portal open')
+        }else this.run.respawns.push({mob:m,at:this.run.time+respawnWait(m.elite)})
+      }
+      this.emit('save')
+      return
+    }
     if(this.run){
       // Escrow kill XP until victory. Never touch regular loot, pity or timers.
       this.run.kills++;this.run.xp+=exp
@@ -838,7 +872,7 @@ export class Adventure {
     if(this.s.pien<cost)return false
     this.s.pien-=cost
     this.runDifficulty=key
-    this.run={id,time:0,damage:0,maxHP:this.maxHP,kills:0,xp:0}
+    this.run={id,time:0,damage:0,maxHP:this.maxHP,kills:0,xp:0,roomKills:0,xpEarned:0,tunaEarned:0,respawns:[]}
     return this.#arrive(id,null)
   }
   travelHub(id){
@@ -961,6 +995,20 @@ export class Adventure {
   step(dt,input={}){
     if(this.status!=='play')return
     if(this.run&&!this.run.result)this.run.time+=this.realDt??dt
+    // v49.17 Grind in-run respawns: a dead mob returns at its own spawn
+    // point (wave snapshot), full HP, once its wait elapses — only
+    // while its room's quota is unmet (boss room: while the boss lives,
+    // which is implied, since the boss's death ends the run).
+    if(this.run?.respawns?.length){
+      for(let i=this.run.respawns.length-1;i>=0;i--){
+        const q=this.run.respawns[i]
+        if(this.run.time<q.at)continue
+        this.run.respawns.splice(i,1)
+        const w=this.wave.find(v=>v.id===q.mob.id)
+        if(!w||q.mob.boss)continue
+        Object.assign(q.mob,{hp:q.mob.max,x:w.x,y:w.y,z:w.z,upper:w.upper,stun:0,hit:0,aggro:false})
+      }
+    }
     this.time+=dt;this.tickTrainingDummy(dt);this.shake=Math.max(0,this.shake-dt*35)
     for(const k of ['immune','flash','attack','slap','shield','cast','pistol'])
       this.player[k]=Math.max(0,this.player[k]-dt)

@@ -1,33 +1,59 @@
 import {countries,hubs,dungeons} from '../world/international.js'
-import {difficulties,entryLock,signature,featured,byId,daySG,stampComplete} from '../progression/dungeons.js'
+import {difficulties,modes,entryLock,signature,featured,byId,daySG,stampComplete} from '../progression/dungeons.js'
 import {countryBags,RULES,tunaReward,SIGNATURE_ATTACK} from '../progression/dungeon-numbers.js'
 import {itemName,qualities} from '../progression/gear.js'
 
 const button=(action,label,disabled=false)=>'<button data-do="'+action+'" '+(disabled?'disabled':'')+'>'+label+'</button>'
 const glass=body=>'<div class="expedition">'+body+'</div>'
 const card=(title,sub,content)=>'<article><strong>'+title+'</strong><p>'+sub+'</p>'+content+'</article>'
-const modes=(s,d)=>difficulties.map(k=>s.dungeonClears[d.id]?.[k]?'◆':'◇').join(' ')
+const modesPips=(s,d)=>difficulties.map(k=>s.dungeonClears[d.id]?.[k]?'◆':'◇').join(' ')
 const cap=k=>k[0].toUpperCase()+k.slice(1)
 const number=n=>n.toLocaleString('en-US',{maximumFractionDigits:1})
 const star=s=>s.featuredClaimed[daySG()]?'★ Claimed':'★ Bonus chest'
+// v49.17 (Dungeon Mechanics bundle, Tweak 3): the dungeon menu is the
+// approved liquid-glass redesign — selectable dungeon rows, four
+// colour tiles for the selected dungeon only, one big Enter button,
+// a one-line footer hint. Per xxRome's simplification there is NO
+// Daily Featured element and NO clears pips/badges anywhere here.
+const TILE_LINES={
+  normal:d=>['Par '+(RULES.normal.par/60)+' min · '+(RULES.normal.chests+2)+' drops','Entry 0 · Pays '+RULES.normal.pien+' Pien','1 chest · '+number(tunaReward(d.level,RULES.normal))+' Tuna'],
+  hard:d=>['Par '+(RULES.hard.par/60)+' min · '+(RULES.hard.chests+2)+' drops','Entry '+RULES.hard.entry+' · Pays '+RULES.hard.pien+' Pien','2 chests · '+number(tunaReward(d.level,RULES.hard))+' Tuna'],
+  chaos:d=>['Par '+(RULES.chaos.par/60)+' min · '+(RULES.chaos.chests+2)+' drops','Entry '+RULES.chaos.entry+' · Pays '+RULES.chaos.pien+' Pien','3 chests · '+number(tunaReward(d.level,RULES.chaos))+' Tuna'],
+  grind:()=>['50 kills / room · Mobs respawn','Entry 0 · EXP + Tuna on kill','Clear pays the Normal package']
+}
 export function dungeonPanel(g){
-  const s=g.s,f=featured()
-  return glass('<p>'+s.pien+' Pien available · Entry fees are spent on departure. Leave through the first room’s left portal or finish the run. Reloading ends it.</p>'+
-    dungeons.filter(d=>d.hub===g.zone.hub).map(d=>{
-      const options=difficulties.map(key=>{
-        const r=RULES[key],lock=entryLock(s.level,s.dungeonClears,d,key)
-        const reason=lock||(s.pien<r.entry?'Need '+(r.entry-s.pien)+' more Pien':'')
-        return button('enter:'+d.id+':'+key,(s.dungeonClears[d.id]?.[key]?'✓ ':'')+cap(key)+
-          '<small>Par '+r.par/60+' min · '+(r.chests+2)+' drops</small>'+
-          '<small>Entry '+r.entry+' · Pays '+r.pien+' Pien</small>'+
-          '<small>'+r.chests+(r.chests===1?' chest':' chests')+' · '+number(tunaReward(d.level,r))+' Tuna</small>'+
-          (reason?'<small>'+reason+'</small>':''),!!reason)
-      }).join('')
-      return card('Lv. '+d.level+' · '+d.name+(f===d?' · '+star(s):''),d.boss+' · Best '+(s.dungeonClears[d.id]?.bestRank??'—'),'<section>'+options+'</section>')
-    }).join('')+
-    '<p>↑ ↓ change lanes. Double jump from the front, ↓ + Jump to drop. Clear each room, then use the right portal in the middle lane.</p>'+
-    '<p>Finish within par with less than 25% HP lost to improve one chest. Each difficulty awards EXP and a signature charm (+'+SIGNATURE_ATTACK+' Attack) on first clear.</p>'+
-    button('tour','Country Tour · Unavailable',true))
+  const s=g.s
+  const list=dungeons.filter(d=>d.hub===g.zone.hub)
+  if(!list.length)return glass('<p>No dungeons here.</p>')
+  const sel=g.dungeonSel&&list.some(d=>d.id===g.dungeonSel.dungeon)?g.dungeonSel:{dungeon:list[0].id,mode:'normal'}
+  const d=list.find(v=>v.id===sel.dungeon)
+  let mode=modes.includes(sel.mode)?sel.mode:'normal'
+  if(entryLock(s.level,s.dungeonClears,d,mode))mode='normal'
+  g.dungeonSel={dungeon:d.id,mode}
+  const rows=list.map(v=>{
+    const rec=s.dungeonClears[v.id]
+    return '<button data-do="dsel:'+v.id+'" class="drow'+(v.id===d.id?' sel':'')+'">'+
+      '<span class="dlv"><small>LV</small>'+v.level+'</span>'+
+      '<span class="dmain"><strong>'+v.name+'</strong><small>Boss · '+v.boss+'</small></span>'+
+      (rec?'<span class="drank">Best · '+rec.bestRank+'</span>':'<span class="drank none">Not cleared</span>')+
+      '</button>'
+  }).join('')
+  const tiles=modes.map(key=>{
+    const lock=entryLock(s.level,s.dungeonClears,d,key)
+    // Tile lock text names the mode capitalised ("Clear Chaos first").
+    const reason=(lock?lock.replace(/Clear (\w+) first/,(m,w)=>'Clear '+cap(w)+' first'):'')||(s.pien<RULES[key].entry?'Need '+(RULES[key].entry-s.pien)+' more Pien':'')
+    return '<button data-do="msel:'+key+'" class="tile '+key+(key===mode&&!reason?' sel':'')+(reason?' locked':'')+'" '+(reason?'disabled':'')+'>'+
+      '<span class="tt">'+cap(key)+'</span>'+
+      (reason?'<small>🔒 '+reason+'</small>':TILE_LINES[key](d).map(l=>'<small>'+l+'</small>').join(''))+
+      '</button>'
+  }).join('')
+  const enterLock=entryLock(s.level,s.dungeonClears,d,mode)
+  return glass(
+    '<div class="dhead"><span class="dbot">🤖</span><span class="dtitle"><strong>Dungeon Bot</strong><small>'+g.zone.name+' — pick a dungeon, pick a mode</small></span><span class="pienChip">◆ <b>'+s.pien+'</b> Pien</span></div>'+
+    '<div class="dlist">'+rows+'</div>'+
+    '<div class="tiles">'+tiles+'</div>'+
+    '<button data-do="enter:'+d.id+':'+mode+'" class="enterBtn" '+(enterLock?'disabled':'')+'>Enter '+d.name+' · '+cap(mode)+' →</button>'+
+    '<p class="dfoot">↑ ↓ change lanes · Double jump from the front lane · ↓ + Jump to drop · Leaving or reloading ends the run</p>')
 }
 export function travelPanel(g){
   const c=g.zone.country,b=countryBags.find(b=>b.country===c)
@@ -47,14 +73,23 @@ export function passportPanel(s){
         hubs.filter(h=>h.country===c.id).map(h=>'<details><summary>'+stamp(h.city,s.passport.hubs[h.hub],stampComplete(s,'hub',h.hub,'chaos'))+'</summary>'+
           list.filter(d=>d.hub===h.hub).map(d=>{
             const r=s.dungeonClears[d.id]
-            return '<p>'+(d===f?'★ ':'')+d.name+' · '+modes(s,d)+(r?' · Rank '+r.bestRank+' · '+signature(d)+' ×'+difficulties.filter(key=>r[key]).length:'')+'</p>'
+            return '<p>'+(d===f?'★ ':'')+d.name+' · '+modesPips(s,d)+(r?' · Rank '+r.bestRank+' · '+signature(d)+' ×'+difficulties.filter(key=>r[key]).length:'')+'</p>'
           }).join('')+'</details>').join(''))
     }).join('')+'<p>◆ Normal / Hard / Chaos · Visit a hub to stamp it. Clear every dungeon on Normal to earn a country stamp. Each signature charm adds '+SIGNATURE_ATTACK+' Attack. Gold ✦ marks full Chaos clears.</p>')
 }
 export function resultsPanel(g){
   const r=g.run.result
+  if(r.grind){
+    // v49.17 Grind results: no rank/par — totals earned on kill plus
+    // the Normal clear package.
+    return glass(card('Grind clear · '+Math.floor(g.run.time)+'s',
+      r.kills+' kills · +'+number(r.xpEarned)+' EXP earned · +'+number(r.tunaEarned)+' Tuna earned (paid on kill)',
+      r.gear.map(o=>'<p>Lv. '+o.level+' '+qualities[o.quality]+' '+itemName(o)+'</p>').join('')+
+      '<p>Clear package · '+number(r.tuna)+' Tuna · '+r.pien+' Pien</p>')+button('leaveRun','Return to hub'))
+  }
   return glass(card('Rank '+r.rank+' · '+Math.floor(g.run.time)+'s',number(g.run.damage)+' damage taken · '+number(r.tuna)+' Tuna · '+r.pien+' Pien',
     r.gear.map(o=>'<p>Lv. '+o.level+' '+qualities[o.quality]+' '+itemName(o)+'</p>').join('')+
+    (r.xpKills?'<p>Kill EXP +'+number(r.xpKills)+'</p>':'')+
     (r.featuredBonus?'<p>★ Daily chest included</p>':'')+
     (r.bag?'<p>Country stamp · '+r.bag+'</p>':'')+
     (r.first?'<p>First clear · +'+number(r.bonus)+' EXP · '+signature(byId(g.run.id))+' · '+cap(g.runDifficulty)+' · +'+SIGNATURE_ATTACK+' Attack</p>':''))+button('leaveRun','Return to hub'))

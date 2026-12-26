@@ -1,3 +1,7 @@
+# PenPen RPG v49.17 — Dungeon Mechanics bundle: Grind mode, kill-EXP line, new dungeon menu
+
+Three tweaks from the Dungeon Mechanics chat. (1) Clear results now show the escrowed kill EXP as its own line — it was always paid on clear, just invisible. (2) New **Grind** mode: unlocks per dungeon after a Chaos clear, free entry, mobs at triple HP/damage with denser packs and in-run respawns, a 50-kill quota per room, EXP + Tuna paid on every kill (kept even if you bail), and the Normal package on clear — no rank, stamps or charms. (3) The Dungeon Bot menu is rebuilt to the approved liquid-glass mockup: selectable dungeon rows, four colour mode tiles, a Pien pill chip and one big Enter button, with no featured banner and no clears pips. Suite 891 / 848 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.16 — Glassdoor nudges
 
 The airport glass doors shift to xxRome's measured spots: Penang's pair moves right (left 3305, right 6545), and Changi T3's pair moves right and down (left 3270 / dy 50, right 6465 / dy 35). Haneda and Incheon are unchanged. Suite 883 / 840 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
