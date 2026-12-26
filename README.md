@@ -1,3 +1,7 @@
+# PenPen RPG v49.12 — George Town depth-style panorama
+
+The George Town hub gets the approved depth-style pilot art: shophouses with side streets receding into the fake-2.5D plane, KOMTAR and Kek Lok Si as the landmarks, on the standard Type D floor model (line row 1274, band to 1450). The route-map thumbnail is regenerated from the new art, and all five hub nodes (Dungeon Bot, Rest, Kitchen, Traveller, Passport) were checked in game — everything sits on the floor line as before, no position changes. Suite 880 / 837 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
+
 # PenPen RPG v49.11 — Map Editor
 
 Dev Mode grows an Edit mode (Measure/Edit switch on the dev panel): drag NPCs, portals, signs, glassdoor partitions, gates and stations with snapping to your guides and the floor/tier lines, place props from the current map's art palette, remove items, and tune each map's mobs — spawn points added/removed by clicking, max-alive count +/−, and a respawn timer multiplier, all against the game's real data (mob-spawns.js counts and respawn waits). Edits record as ops with three ways out: a localStorage override that applies at boot in your browser only, a .zip of the anchored-patched source files at their repo paths (stamped with the version you edited against, ready to extract over your clone and git-diff), and a copy-paste export block for Muse. Off by default, and inert when unused. Suite 880 / 837 pass / 0 fail / 43 skipped, python 30/30, bug sweep 756/0, portal audit 0 collisions.
