@@ -9,6 +9,10 @@ import { SKILLS as PENDY_NUMBERS } from '../skill-numbers/pendy.js';
 // (A module buff.base) — flat +30% at every tier, applied as a x1.30
 // multiplier on the cast clock (see springSpeed below).
 const SPRING_PCT = PENDY_NUMBERS[3].buff.base;
+// v52.02: D's fixed cast lock and B's lock floor live in the numbers
+// file (D module CAST_LOCK, B module LOCK_FLOOR) — read them from there.
+const PENDY_D_LOCK = PENDY_NUMBERS[5].CAST_LOCK,
+  PENDY_B_LOCK_FLOOR = PENDY_NUMBERS[2].LOCK_FLOOR;
 const Image = globalThis.Image ?? class {};
 
 // Ported from the approved Ribbon Dancer arena. Native enemy objects own
@@ -272,8 +276,8 @@ export function pendyController(g) {
       factor = h.skill.factors[step - 1],
       speed = Math.min(300, values(s).speed + flowSpeed() + springSpeed()),
       lock = Math.max(.18, h.baseInterval / (1 + speed / 100)) * factor;
-    if (k === 'D') lock = 2.35;
-    if (k === 'B') lock = Math.max(.85, lock);
+    if (k === 'D') lock = PENDY_D_LOCK;
+    if (k === 'B') lock = Math.max(PENDY_B_LOCK_FLOOR, lock);
     if (k === 'C') lock = GLIDE_DURATIONS[step - 1];
     s.mp -= h.mp;
     if (slot === 7) s.motionCD = .18;else if (slot < 6) cdTable[cdKey] = h.cooldown;

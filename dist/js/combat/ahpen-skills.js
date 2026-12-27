@@ -5,6 +5,11 @@ import { mobility } from '../progression/classes.js';
 import { sweep, land } from './skill-motion.js';
 import { obstructed } from './projectiles.js';
 import { displaceMob } from './mob-movement.js';
+import { SKILLS as AHPEN_NUMBERS } from '../skill-numbers/ahpen.js';
+// v52.02: D's cast lock and the V stream clock factors live in the
+// numbers file (skill-numbers/ahpen.js) — read them from there only.
+const AHPEN_D_LOCK = AHPEN_NUMBERS['5'].CAST_LOCK,
+  AHPEN_V_STREAM = AHPEN_NUMBERS['1'].STREAM;
 const Image = globalThis.Image ?? class {},
   TAU = Math.PI * 2,
   artCache = new Map(),
@@ -884,7 +889,7 @@ export function ahpenController(g) {
       const T = tier();
       c.dur = 3.25;
       c.life = 6.2;
-      lock = t + .5; // v37.37: xxRome's call (2026-12-21) — D uses the pack's 0.5s plant, not the repo clock's 1.45s floor; X/V/B stay blocked for the whole ulti via the cast() gate regardless
+      lock = t + AHPEN_D_LOCK; // v37.37: xxRome's call (2026-12-21) — D uses the pack's 0.5s plant, not the repo clock's 1.45s floor; X/V/B stay blocked for the whole ulti via the cast() gate regardless. v52.02: the 0.5s value lives in the numbers file (D module CAST_LOCK)
       c.fieldX = c.origin.x; // ulti centring (xxRome 2026-12-26): D's centre is Ah Pen's cast x exactly — no facing offset, no edge clamp shifting it off him
       c.targets = [];
       // The finale line carries the pack's 260 vs rain-156 ratio (x5/3).
@@ -942,8 +947,11 @@ export function ahpenController(g) {
     // interval scales x1.25 again (rate x0.8 exactly), paired with per-line
     // damage x1.25 in the numbers file (1154/18 -> 1443/23), so sustained
     // DPS is unchanged by design and each shot lands chunkier.
+    // v52.02: the factors live in the numbers file (V module STREAM:
+    // base .045, spanFactor 2, rateDivisor .7, tweakFactor 1.25,
+    // helpDivisor 1.25) — same arithmetic, same order.
     c.range = [620, 660, 700, 740, 780][c.tier - 2];
-    c.interval = .045 * 2 / .7 * 1.25 * (skill(2).recovery / skill(2).baseInterval) / (wind() ? 1.25 : 1);
+    c.interval = AHPEN_V_STREAM.base * AHPEN_V_STREAM.spanFactor / AHPEN_V_STREAM.rateDivisor * AHPEN_V_STREAM.tweakFactor * (skill(2).recovery / skill(2).baseInterval) / (wind() ? AHPEN_V_STREAM.helpDivisor : 1);
     c.targets = eligible(2, c).slice(0, 1); // the opening shot's aim; re-evaluated per shot (§1 first-contact — boss-priority removed)
     c.life = c.dur + .35;
     channel = {

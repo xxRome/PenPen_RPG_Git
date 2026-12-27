@@ -1,4 +1,7 @@
 // SKILL NUMBERS — the ONE place this class's skill numbers live.
+// v52.02: B carries LOCK_FLOOR and D carries CAST_LOCK — the cast locks
+// the controller used to hard-code; the stage-row raw profile fields
+// were renamed solver* -> raw* (live raw-spell inputs, not debris).
 // Standing rule (xxRome, 2026-12-22): any FUTURE skill's numbers module is
 // added to its class's file in dist/js/skill-numbers/, nowhere else — not in
 // a controller, not in progression.js, not in a new config file.
@@ -28,7 +31,7 @@
 // delayFrac/tickFrac are delay/tick as a fraction of the cast's recovery
 // (the absolute anchor values are in delay/tick); controllers read the
 // spell() values derived from these, so animations track these numbers.
-// solverLines/solverRange keep the pre-rework generic solver's lines and
+// rawLines/rawRange keep the pre-rework generic solver's lines and
 // range for the two kits whose overrides consumed them (Pen Ah's arsenal
 // tick spacing, Pinkypen's combo-step range) — value-identical to before.
 // Stage 0 rows (where present) are the locked, pre-unlock spell() values.
@@ -63,12 +66,12 @@ export const SKILLS={
     "tickFrac": 0.73,
     "cooldown": 0,
     "mp": 7,
-    "solverLines": 2,
-    "solverRange": 460,
+    "rawLines": 2,
+    "rawRange": 460,
     "rawDelayFrac": 0.11875,
     "rawTickFrac": 0.82125,
-    "solverTargets": 3,
-    "solverCooldown": 0
+    "rawTargets": 3,
+    "rawCooldown": 0
    },
    {
     "stage": 1,
@@ -84,12 +87,12 @@ export const SKILLS={
     "tickFrac": 0.73,
     "cooldown": 0,
     "mp": 7,
-    "solverLines": 2,
-    "solverRange": 460,
+    "rawLines": 2,
+    "rawRange": 460,
     "rawDelayFrac": 0.11875,
     "rawTickFrac": 0.82125,
-    "solverTargets": 3,
-    "solverCooldown": 0
+    "rawTargets": 3,
+    "rawCooldown": 0
    },
    {
     "stage": 2,
@@ -105,12 +108,12 @@ export const SKILLS={
     "tickFrac": 0.365,
     "cooldown": 0,
     "mp": 7,
-    "solverLines": 3,
-    "solverRange": 508,
+    "rawLines": 3,
+    "rawRange": 508,
     "rawDelayFrac": 0.11875,
     "rawTickFrac": 0.410625,
-    "solverTargets": 4,
-    "solverCooldown": 0
+    "rawTargets": 4,
+    "rawCooldown": 0
    },
    {
     "stage": 3,
@@ -126,12 +129,12 @@ export const SKILLS={
     "tickFrac": 0.243333,
     "cooldown": 0,
     "mp": 7,
-    "solverLines": 4,
-    "solverRange": 652,
+    "rawLines": 4,
+    "rawRange": 652,
     "rawDelayFrac": 0.11875,
     "rawTickFrac": 0.27375,
-    "solverTargets": 6,
-    "solverCooldown": 0
+    "rawTargets": 6,
+    "rawCooldown": 0
    },
    {
     "stage": 4,
@@ -147,12 +150,12 @@ export const SKILLS={
     "tickFrac": 0.146,
     "cooldown": 0,
     "mp": 7,
-    "solverLines": 6,
-    "solverRange": 700,
+    "rawLines": 6,
+    "rawRange": 700,
     "rawDelayFrac": 0.11875,
     "rawTickFrac": 0.16425,
-    "solverTargets": 9,
-    "solverCooldown": 0
+    "rawTargets": 9,
+    "rawCooldown": 0
    },
    {
     "stage": 5,
@@ -168,12 +171,12 @@ export const SKILLS={
     "tickFrac": 0.121667,
     "cooldown": 0,
     "mp": 7,
-    "solverLines": 7,
-    "solverRange": 748,
+    "rawLines": 7,
+    "rawRange": 748,
     "rawDelayFrac": 0.11875,
     "rawTickFrac": 0.136875,
-    "solverTargets": 10,
-    "solverCooldown": 0
+    "rawTargets": 10,
+    "rawCooldown": 0
    },
    {
     "stage": 6,
@@ -189,12 +192,12 @@ export const SKILLS={
     "tickFrac": 0.081111,
     "cooldown": 0,
     "mp": 7,
-    "solverLines": 10,
-    "solverRange": 796,
+    "rawLines": 10,
+    "rawRange": 796,
     "rawDelayFrac": 0.11875,
     "rawTickFrac": 0.09125,
-    "solverTargets": 14,
-    "solverCooldown": 0
+    "rawTargets": 14,
+    "rawCooldown": 0
    }
   ]
  },
@@ -222,12 +225,12 @@ export const SKILLS={
     "tickFrac": 0.243333,
     "cooldown": 0,
     "mp": 9,
-    "solverLines": 4,
-    "solverRange": 530,
+    "rawLines": 4,
+    "rawRange": 530,
     "rawDelayFrac": 0.11875,
     "rawTickFrac": 0.27375,
-    "solverTargets": 1,
-    "solverCooldown": 0
+    "rawTargets": 1,
+    "rawCooldown": 0
    },
    {
     "stage": 1,
@@ -243,12 +246,12 @@ export const SKILLS={
     "tickFrac": 0.243333,
     "cooldown": 0,
     "mp": 9,
-    "solverLines": 4,
-    "solverRange": 530,
+    "rawLines": 4,
+    "rawRange": 530,
     "rawDelayFrac": 0.11875,
     "rawTickFrac": 0.27375,
-    "solverTargets": 1,
-    "solverCooldown": 0
+    "rawTargets": 1,
+    "rawCooldown": 0
    },
    {
     "stage": 2,
@@ -264,12 +267,12 @@ export const SKILLS={
     "tickFrac": 0.146,
     "cooldown": 0,
     "mp": 9,
-    "solverLines": 6,
-    "solverRange": 674,
+    "rawLines": 6,
+    "rawRange": 674,
     "rawDelayFrac": 0.11875,
     "rawTickFrac": 0.16425,
-    "solverTargets": 1,
-    "solverCooldown": 0
+    "rawTargets": 1,
+    "rawCooldown": 0
    },
    {
     "stage": 3,
@@ -285,12 +288,12 @@ export const SKILLS={
     "tickFrac": 0.09125,
     "cooldown": 0,
     "mp": 9,
-    "solverLines": 9,
-    "solverRange": 722,
+    "rawLines": 9,
+    "rawRange": 722,
     "rawDelayFrac": 0.11875,
     "rawTickFrac": 0.102656,
-    "solverTargets": 1,
-    "solverCooldown": 0
+    "rawTargets": 1,
+    "rawCooldown": 0
    },
    {
     "stage": 4,
@@ -306,12 +309,12 @@ export const SKILLS={
     "tickFrac": 0.081111,
     "cooldown": 0,
     "mp": 9,
-    "solverLines": 10,
-    "solverRange": 770,
+    "rawLines": 10,
+    "rawRange": 770,
     "rawDelayFrac": 0.11875,
     "rawTickFrac": 0.09125,
-    "solverTargets": 1,
-    "solverCooldown": 0
+    "rawTargets": 1,
+    "rawCooldown": 0
    },
    {
     "stage": 5,
@@ -327,12 +330,12 @@ export const SKILLS={
     "tickFrac": 0.066364,
     "cooldown": 0,
     "mp": 9,
-    "solverLines": 12,
-    "solverRange": 818,
+    "rawLines": 12,
+    "rawRange": 818,
     "rawDelayFrac": 0.11875,
     "rawTickFrac": 0.074659,
-    "solverTargets": 1,
-    "solverCooldown": 0
+    "rawTargets": 1,
+    "rawCooldown": 0
    }
   ],
   "steps": [
@@ -392,7 +395,8 @@ export const SKILLS={
   "base": 957,
   "rate": 14,
   "mp": 14,
-  "stages": [
+    "LOCK_FLOOR": 0.85,
+"stages": [
    {
     "stage": 0,
     "level": 1,
@@ -407,12 +411,12 @@ export const SKILLS={
     "tickFrac": 0.305,
     "cooldown": 3,
     "mp": 14,
-    "solverLines": 3,
-    "solverRange": 410,
+    "rawLines": 3,
+    "rawRange": 410,
     "rawDelayFrac": 0.2375,
     "rawTickFrac": 0.35125,
-    "solverTargets": 5,
-    "solverCooldown": 6
+    "rawTargets": 5,
+    "rawCooldown": 6
    },
    {
     "stage": 1,
@@ -428,12 +432,12 @@ export const SKILLS={
     "tickFrac": 0.305,
     "cooldown": 3,
     "mp": 14,
-    "solverLines": 3,
-    "solverRange": 410,
+    "rawLines": 3,
+    "rawRange": 410,
     "rawDelayFrac": 0.2375,
     "rawTickFrac": 0.35125,
-    "solverTargets": 5,
-    "solverCooldown": 6
+    "rawTargets": 5,
+    "rawCooldown": 6
    },
    {
     "stage": 2,
@@ -449,12 +453,12 @@ export const SKILLS={
     "tickFrac": 0.1525,
     "cooldown": 3,
     "mp": 14,
-    "solverLines": 5,
-    "solverRange": 554,
+    "rawLines": 5,
+    "rawRange": 554,
     "rawDelayFrac": 0.2375,
     "rawTickFrac": 0.175625,
-    "solverTargets": 8,
-    "solverCooldown": 6
+    "rawTargets": 8,
+    "rawCooldown": 6
    },
    {
     "stage": 3,
@@ -470,12 +474,12 @@ export const SKILLS={
     "tickFrac": 0.101667,
     "cooldown": 3,
     "mp": 14,
-    "solverLines": 7,
-    "solverRange": 602,
+    "rawLines": 7,
+    "rawRange": 602,
     "rawDelayFrac": 0.2375,
     "rawTickFrac": 0.117083,
-    "solverTargets": 11,
-    "solverCooldown": 6
+    "rawTargets": 11,
+    "rawCooldown": 6
    },
    {
     "stage": 4,
@@ -491,12 +495,12 @@ export const SKILLS={
     "tickFrac": 0.07625,
     "cooldown": 3,
     "mp": 14,
-    "solverLines": 9,
-    "solverRange": 650,
+    "rawLines": 9,
+    "rawRange": 650,
     "rawDelayFrac": 0.2375,
     "rawTickFrac": 0.087812,
-    "solverTargets": 13,
-    "solverCooldown": 6
+    "rawTargets": 13,
+    "rawCooldown": 6
    },
    {
     "stage": 5,
@@ -512,12 +516,12 @@ export const SKILLS={
     "tickFrac": 0.055455,
     "cooldown": 3,
     "mp": 14,
-    "solverLines": 12,
-    "solverRange": 698,
+    "rawLines": 12,
+    "rawRange": 698,
     "rawDelayFrac": 0.2375,
     "rawTickFrac": 0.063864,
-    "solverTargets": 18,
-    "solverCooldown": 6
+    "rawTargets": 18,
+    "rawCooldown": 6
    }
   ]
  },
@@ -549,8 +553,8 @@ export const SKILLS={
     "mp": 15,
     "value": 30,
     "duration": 12,
-    "solverLines": null,
-    "solverRange": null
+    "rawLines": null,
+    "rawRange": null
    },
    {
     "stage": 1,
@@ -565,8 +569,8 @@ export const SKILLS={
     "range": 148,
     "lines": 1,
     "targets": 0,
-    "solverLines": null,
-    "solverRange": null
+    "rawLines": null,
+    "rawRange": null
    },
    {
     "stage": 2,
@@ -581,8 +585,8 @@ export const SKILLS={
     "range": 148,
     "lines": 1,
     "targets": 0,
-    "solverLines": null,
-    "solverRange": null
+    "rawLines": null,
+    "rawRange": null
    },
    {
     "stage": 3,
@@ -597,8 +601,8 @@ export const SKILLS={
     "range": 148,
     "lines": 1,
     "targets": 0,
-    "solverLines": null,
-    "solverRange": null
+    "rawLines": null,
+    "rawRange": null
    },
    {
     "stage": 4,
@@ -613,8 +617,8 @@ export const SKILLS={
     "range": 148,
     "lines": 1,
     "targets": 0,
-    "solverLines": null,
-    "solverRange": null
+    "rawLines": null,
+    "rawRange": null
    },
    {
     "stage": 5,
@@ -629,8 +633,8 @@ export const SKILLS={
     "range": 148,
     "lines": 1,
     "targets": 0,
-    "solverLines": null,
-    "solverRange": null
+    "rawLines": null,
+    "rawRange": null
    }
   ],
   "special": {
@@ -667,8 +671,8 @@ export const SKILLS={
     "mp": 18,
     "value": 38,
     "duration": 12,
-    "solverLines": null,
-    "solverRange": null
+    "rawLines": null,
+    "rawRange": null
    },
    {
     "stage": 1,
@@ -683,8 +687,8 @@ export const SKILLS={
     "range": 148,
     "lines": 1,
     "targets": 0,
-    "solverLines": null,
-    "solverRange": null
+    "rawLines": null,
+    "rawRange": null
    },
    {
     "stage": 2,
@@ -699,8 +703,8 @@ export const SKILLS={
     "range": 148,
     "lines": 1,
     "targets": 0,
-    "solverLines": null,
-    "solverRange": null
+    "rawLines": null,
+    "rawRange": null
    },
    {
     "stage": 3,
@@ -715,8 +719,8 @@ export const SKILLS={
     "range": 148,
     "lines": 1,
     "targets": 0,
-    "solverLines": null,
-    "solverRange": null
+    "rawLines": null,
+    "rawRange": null
    },
    {
     "stage": 4,
@@ -731,8 +735,8 @@ export const SKILLS={
     "range": 148,
     "lines": 1,
     "targets": 0,
-    "solverLines": null,
-    "solverRange": null
+    "rawLines": null,
+    "rawRange": null
    },
    {
     "stage": 5,
@@ -747,8 +751,8 @@ export const SKILLS={
     "range": 148,
     "lines": 1,
     "targets": 0,
-    "solverLines": null,
-    "solverRange": null
+    "rawLines": null,
+    "rawRange": null
    }
   ],
   "special": {
@@ -766,7 +770,8 @@ export const SKILLS={
   "base": 2837,
   "rate": 43,
   "mp": 32,
-  "stages": [
+    "CAST_LOCK": 2.35,
+"stages": [
    {
     "stage": 0,
     "level": 1,
@@ -781,12 +786,12 @@ export const SKILLS={
     "tickFrac": 0.1,
     "cooldown": 40,
     "mp": 32,
-    "solverLines": 8,
-    "solverRange": 970,
+    "rawLines": 8,
+    "rawRange": 970,
     "rawDelayFrac": 0.4,
     "rawTickFrac": 0.077143,
-    "solverTargets": 15,
-    "solverCooldown": 40
+    "rawTargets": 15,
+    "rawCooldown": 40
    },
    {
     "stage": 1,
@@ -802,12 +807,12 @@ export const SKILLS={
     "tickFrac": 0.1,
     "cooldown": 40,
     "mp": 32,
-    "solverLines": 8,
-    "solverRange": 970,
+    "rawLines": 8,
+    "rawRange": 970,
     "rawDelayFrac": 0.4,
     "rawTickFrac": 0.077143,
-    "solverTargets": 15,
-    "solverCooldown": 40
+    "rawTargets": 15,
+    "rawCooldown": 40
    },
    {
     "stage": 2,
@@ -823,12 +828,12 @@ export const SKILLS={
     "tickFrac": 0.077778,
     "cooldown": 40,
     "mp": 32,
-    "solverLines": 10,
-    "solverRange": 1002,
+    "rawLines": 10,
+    "rawRange": 1002,
     "rawDelayFrac": 0.4,
     "rawTickFrac": 0.06,
-    "solverTargets": 18,
-    "solverCooldown": 40
+    "rawTargets": 18,
+    "rawCooldown": 40
    },
    {
     "stage": 3,
@@ -844,12 +849,12 @@ export const SKILLS={
     "tickFrac": 0.063636,
     "cooldown": 40,
     "mp": 32,
-    "solverLines": 12,
-    "solverRange": 1034,
+    "rawLines": 12,
+    "rawRange": 1034,
     "rawDelayFrac": 0.4,
     "rawTickFrac": 0.049091,
-    "solverTargets": 21,
-    "solverCooldown": 40
+    "rawTargets": 21,
+    "rawCooldown": 40
    },
    {
     "stage": 4,
@@ -865,12 +870,12 @@ export const SKILLS={
     "tickFrac": 0.063636,
     "cooldown": 40,
     "mp": 32,
-    "solverLines": 12,
-    "solverRange": 1066,
+    "rawLines": 12,
+    "rawRange": 1066,
     "rawDelayFrac": 0.4,
     "rawTickFrac": 0.049091,
-    "solverTargets": 28,
-    "solverCooldown": 40
+    "rawTargets": 28,
+    "rawCooldown": 40
    }
   ]
  },
@@ -898,12 +903,12 @@ export const SKILLS={
     "tickFrac": 0,
     "cooldown": 0.6794,
     "mp": 0,
-    "solverLines": 1,
-    "solverRange": 430,
+    "rawLines": 1,
+    "rawRange": 430,
     "rawDelayFrac": 0,
     "rawTickFrac": 0,
-    "solverTargets": 1,
-    "solverCooldown": 0
+    "rawTargets": 1,
+    "rawCooldown": 0
    },
    {
     "stage": 2,
@@ -919,12 +924,12 @@ export const SKILLS={
     "tickFrac": 0,
     "cooldown": 0.653269,
     "mp": 0,
-    "solverLines": 1,
-    "solverRange": 442,
+    "rawLines": 1,
+    "rawRange": 442,
     "rawDelayFrac": 0,
     "rawTickFrac": 0,
-    "solverTargets": 1,
-    "solverCooldown": 0
+    "rawTargets": 1,
+    "rawCooldown": 0
    },
    {
     "stage": 3,
@@ -940,12 +945,12 @@ export const SKILLS={
     "tickFrac": 0,
     "cooldown": 0.653269,
     "mp": 0,
-    "solverLines": 1,
-    "solverRange": 454,
+    "rawLines": 1,
+    "rawRange": 454,
     "rawDelayFrac": 0,
     "rawTickFrac": 0,
-    "solverTargets": 1,
-    "solverCooldown": 0
+    "rawTargets": 1,
+    "rawCooldown": 0
    },
    {
     "stage": 4,
@@ -961,12 +966,12 @@ export const SKILLS={
     "tickFrac": 0.66,
     "cooldown": 0.653269,
     "mp": 0,
-    "solverLines": 2,
-    "solverRange": 490,
+    "rawLines": 2,
+    "rawRange": 490,
     "rawDelayFrac": 0,
     "rawTickFrac": 0.94,
-    "solverTargets": 2,
-    "solverCooldown": 0
+    "rawTargets": 2,
+    "rawCooldown": 0
    },
    {
     "stage": 5,
@@ -982,12 +987,12 @@ export const SKILLS={
     "tickFrac": 0.33,
     "cooldown": 0.617636,
     "mp": 0,
-    "solverLines": 3,
-    "solverRange": 502,
+    "rawLines": 3,
+    "rawRange": 502,
     "rawDelayFrac": 0,
     "rawTickFrac": 0.47,
-    "solverTargets": 3,
-    "solverCooldown": 0
+    "rawTargets": 3,
+    "rawCooldown": 0
    },
    {
     "stage": 6,
@@ -1003,12 +1008,12 @@ export const SKILLS={
     "tickFrac": 0.33,
     "cooldown": 0.617636,
     "mp": 0,
-    "solverLines": 3,
-    "solverRange": 514,
+    "rawLines": 3,
+    "rawRange": 514,
     "rawDelayFrac": 0,
     "rawTickFrac": 0.47,
-    "solverTargets": 3,
-    "solverCooldown": 0
+    "rawTargets": 3,
+    "rawCooldown": 0
    },
    {
     "stage": 7,
@@ -1024,12 +1029,12 @@ export const SKILLS={
     "tickFrac": 0.22,
     "cooldown": 0.617636,
     "mp": 0,
-    "solverLines": 4,
-    "solverRange": 526,
+    "rawLines": 4,
+    "rawRange": 526,
     "rawDelayFrac": 0,
     "rawTickFrac": 0.313333,
-    "solverTargets": 4,
-    "solverCooldown": 0
+    "rawTargets": 4,
+    "rawCooldown": 0
    }
   ],
   "steps": [

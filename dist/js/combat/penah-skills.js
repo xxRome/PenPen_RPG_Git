@@ -1608,7 +1608,7 @@ export function penahController(g) {
   const rocketName = () => zMax() >= 4 ? ROCKETS[Math.max(1, skillTier())] : null;
   const zMax = () => comboStepsForTier(4, tierOf(S.level), 1, 2);
   const COMBO_WINDOW = COMBO_RESET_SECONDS; /* s of inactivity after a combo cast finishes before chain resets to stage 1 */
-  const X_STAGE1_LOCKOUT = 0.50; /* s from X stage 1 (shotgun) cast start until stage 2 (heli) can trigger (xxRome 2026-12-18: ~400ms delay; v50.31: x1.25 -> 0.50s); X pressed during it is buffered. COMBO_WINDOW (1200ms inactivity) still runs after the cast finishes. */
+  const X_STAGE1_LOCKOUT = PENAH_MODULES['0'].CHAIN.stage1Lockout; /* s from X stage 1 (shotgun) cast start until stage 2 (heli) can trigger (xxRome 2026-12-18: ~400ms delay; v50.31: x1.25 -> 0.50s); X pressed during it is buffered. COMBO_WINDOW (1200ms inactivity) still runs after the cast finishes. v52.02: the value lives in the numbers file (X module CHAIN). */
   /* v50.28 (xxRome, via skill-names chat): X stage 2 is a lot faster and
      FIRE-AND-FORGET — the cast lock is a short 0.30s call-in (was 2.2s);
      the heli then finishes its strafe independently (scheduled events and
@@ -1623,11 +1623,13 @@ export function penahController(g) {
      0.60 -> 0.75s. Heli duration (1.4s) and the ordnance launch times
      were NOT in the pack's enumerated list and are unchanged; every
      launch and tick still lands inside the 1.4s pass. */
-  const X_STAGE2_LOCKOUT = 0.375,
-    X_STAGE2_LASER = 0.375,
-    X_STAGE2_FIRST_FIRE = 0.375,
-    X_STAGE2_SPAN = 0.75,
-    X_STAGE2_HELI_DUR = 1.4;
+  // v52.02: the stage-2 timeline values live in the numbers file
+  // (X module CHAIN) — same values, read from there only.
+  const X_STAGE2_LOCKOUT = PENAH_MODULES['0'].CHAIN.stage2Lockout,
+    X_STAGE2_LASER = PENAH_MODULES['0'].CHAIN.stage2Laser,
+    X_STAGE2_FIRST_FIRE = PENAH_MODULES['0'].CHAIN.stage2FirstFire,
+    X_STAGE2_SPAN = PENAH_MODULES['0'].CHAIN.stage2Span,
+    X_STAGE2_HELI_DUR = PENAH_MODULES['0'].CHAIN.stage2HeliDuration;
   /* Double jump, exact game values (dist/js/core/game.js): grounded jumps=2,
      1st vy=-900, air vy=-825 (91.7%), gravity 1730, ring r=42 '#fffada'.
      v42.33: jump strengthened (-824/-755 -> -900/-825) with the

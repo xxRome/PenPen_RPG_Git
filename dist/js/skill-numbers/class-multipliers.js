@@ -5,3 +5,10 @@
 // at 1.00 this file changes nothing.
 export const CLASS_DAMAGE_MULTIPLIER={0:1.00,1:1.00,2:1.00,3:1.00,4:1.00,5:1.00,6:1.00,7:1.00,8:1.00};
 export const classMultiplier=id=>CLASS_DAMAGE_MULTIPLIER[id]??1;
+
+// Spell-layer cast-clock factors per slot [X,V,B,A,S,D,Z]: the native
+// cast interval is hero rate x factor (the two ranged classes override
+// whole slots via RANGED_CLOCKS in their own class files). v52.02:
+// moved here from progression.js so every timing constant lives under
+// skill-numbers/; progression.js re-exports it as castFactors.
+export const CAST_FACTORS=Object.freeze([1,1.15,.85,.60,.60,1.35,1]);

@@ -11,6 +11,11 @@ import {ap,sp,spell,nativeSpell,unlock,attributes,skillSpendable,attackBreakdown
 import {skillArt} from './icons.js'
 import {display} from './controls.js'
 import {inventoryPanel,gearState} from './gear-panel.js'
+import {SKILLS as AHPEN_NUMBERS} from '../skill-numbers/ahpen.js'
+// v52.02: the Ah Pen V stream factors live in the numbers file (V module
+// STREAM), shared with the controller — no second copy of the formula's
+// constants here.
+const AHPEN_V_STREAM=AHPEN_NUMBERS['1'].STREAM
 
 const pct=f=>(f*100).toFixed(1)+'%'
 function adjust(action,index,n,label,disabled){
@@ -82,10 +87,11 @@ function skillDetails(h,s){
   // single projectiles — 1 projectile = 1 hit — so its window shows the
   // per-shot % and the live shots/sec instead of a lines count and a
   // per-hit total. The interval mirrors the controller's startChannel
-  // formula (innate .045 x2/.7 x1.25, recovery ratio, A's x1.25 speed).
-  // Scoped to Ah Pen V only; every other skill keeps the standard block.
+  // formula (STREAM factors from the numbers file, recovery ratio, A's
+  // x1.25 speed). Scoped to Ah Pen V only; every other skill keeps the
+  // standard block.
   if(s?.id===0&&h.slot===1){
-    const ns=nativeSpell(s,1),interval=.045*2/.7*1.25*(ns.recovery/ns.baseInterval)/(s.boosts[0]>0?1.25:1)
+    const ns=nativeSpell(s,1),interval=AHPEN_V_STREAM.base*AHPEN_V_STREAM.spanFactor/AHPEN_V_STREAM.rateDivisor*AHPEN_V_STREAM.tweakFactor*(ns.recovery/ns.baseInterval)/(s.boosts[0]>0?AHPEN_V_STREAM.helpDivisor:1)
     const entries=[['Damage per shot',percent(h.percent)],['Shots per second',compact(1/interval,2)],['Number of lines',1],['Mob Count',h.targets],['Base Delay (ms)',Math.round(h.baseInterval*1000)]]
     return '<dl class="skillMetrics">'+entries.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'+cooldownInfo(h.cooldown)
   }

@@ -80,11 +80,13 @@ export const D_PULL_DUR=DM.D_PULL_DUR;
 // C Castling Drift (distance/cooldown also live in classes.js mobility()).
 export const C_DIST=CM.C_DIST;
 
-const stepBase=(h,extra)=>({range:h.solverRange??h.range,targets:99,baseDelay:0,delay:0,tick:0,...extra})
+const stepBase=(h,extra)=>({range:h.rawRange??h.range,targets:99,baseDelay:0,delay:0,tick:0,...extra})
 
 // Spell-data override for hero 8, in the arsenal/revisedSkill pattern:
 // nativeSpell supplies rank/mp/budget; this supplies the kit's names,
-// notes, combo steps, line counts and cooldowns.
+// notes, combo steps, line counts and cooldowns. v52.02: the fixed
+// recovery/delay/tick values below are read from the numbers modules
+// (ADAPTER_* fields on the V/B/D modules in skill-numbers/pinkypen.js).
 export function pinkypenSkill(h,s,stage=0,ulti5=null,spdF2=1){
   const tier=tierOf(s.level),slot=h.slot,power=h.power
   if(slot===6){
@@ -121,17 +123,17 @@ export function pinkypenSkill(h,s,stage=0,ulti5=null,spdF2=1){
     const moves=V_MOVES.map((m,i)=>i===4
       ?stepBase(h,{step:5,lines:lines+2,percent:power*mult/(lines+2)})
       :stepBase(h,{step:i+1,lines,percent:power*mult/lines}))
-    return {...h,name:'Chess',lines,percent:power*mult/lines,range:V_RANGE,targets:1,delay:.64,tick:.05,
+    return {...h,name:'Chess',lines,percent:power*mult/lines,range:V_RANGE,targets:1,delay:VM.ADAPTER_DELAY,tick:VM.ADAPTER_TICK,
       combo:{steps:5,range:V_RANGE},comboSteps:moves,
       note:'Hold: trap one target while knight, bishop, rook and queen attack in pattern, ending in a book-crush Checkmate. Each cycle is 8% faster.'}
   }
-  if(slot===2)return {...h,name:'Big Chess',cooldown:B_CD,lines:2,delay:.35*spdF2,tick:.16*spdF2,targets:99,recovery:4.6,
+  if(slot===2)return {...h,name:'Big Chess',cooldown:B_CD,lines:2,delay:BM.ADAPTER_DELAY*spdF2,tick:BM.ADAPTER_TICK*spdF2,targets:99,recovery:BM.ADAPTER_RECOVERY,
     note:'A perspective chessboard strikes column by column, collapses into falling objects, and finishes with a heavy drop.'}
   if(slot===3)return {...h,name:"Big Brain",value:69.4,duration:30,cooldown:30,
     note:'+69.4% critical chance for 30s. 300 IQ.'}
   if(slot===4)return {...h,name:'IQ Up',value:26,duration:30,cooldown:30,
     note:'Faster movement and Z lifts, with afterimages, for 30s. IQ UP.'}
-  if(slot===5)return {...h,name:'Throw ByeBye',cooldown:D_CD,lines:3,delay:.93,tick:.05,targets:99,recovery:2.7,
+  if(slot===5)return {...h,name:'Throw ByeBye',cooldown:D_CD,lines:3,delay:DM.ADAPTER_DELAY,tick:DM.ADAPTER_TICK,targets:99,recovery:DM.ADAPTER_RECOVERY,
     note:'The street set rains from the sky, finished by an HDB block that shatters on the ground.'}
   return h
 }

@@ -15,6 +15,9 @@ import {techniques,basics,buffLabels,stageAt,types,unlock} from './techniques.js
 import {heroes,clamp} from '../core/data.js'
 import {tierOf,TIER_BOUNDS,skillTitle} from './tiers.js'
 import {skillModule,stageRow as numbersStageRow,classMultiplier} from '../skill-numbers/index.js'
+import {CAST_FACTORS} from '../skill-numbers/class-multipliers.js'
+import {RANGED_CLOCKS as AHPEN_RANGED_CLOCKS} from '../skill-numbers/ahpen.js'
+import {RANGED_CLOCKS as PENAH_RANGED_CLOCKS} from '../skill-numbers/penah.js'
 
 export const attributes=['Max HP','Max MP','Defense','Attack','Evasion']
 import {kitStats,restoreGear,attackDetail,weaponPotentialBonus} from './gear.js'
@@ -197,10 +200,15 @@ export const spBonus=points=>.5*points/(points+60)
 export const recoveryInterval=(base,speed)=>Math.max(.18,base/(1+speed/100))
 // All combat and buff casts use the same class clock. Cooldown and mobility
 // are deliberately independent of attack speed; CDR affects fixed cooldowns.
-export const castFactors=Object.freeze([1,1.15,.85,.60,.60,1.35,1])
+// v52.02: the definition lives in skill-numbers/class-multipliers.js
+// (CAST_FACTORS) so every timing constant sits in the numbers files;
+// this re-export keeps existing importers (and tests) working unchanged.
+export const castFactors=CAST_FACTORS
 const legacyCastInterval=(id,slot)=>heroes[id].rate*castFactors[slot]
 // v34.2: explicit ranged attack clocks; buff and basic clocks stay unchanged.
-const rangedClocks=[[.60,.69,.55,null,null,.85,.62],[.96,1.104,.88,null,null,1.30,1.00]]
+// v52.02: the two tables moved into the ranged classes' own numbers files
+// (RANGED_CLOCKS in skill-numbers/ahpen.js and skill-numbers/penah.js).
+const rangedClocks=[AHPEN_RANGED_CLOCKS,PENAH_RANGED_CLOCKS]
 export const baseCastInterval=(id,slot)=>rangedClocks[id]?.[slot]??legacyCastInterval(id,slot)
 const bossFactor=(id,level)=>1+([-.05,.45,-.20,0,.60,0,.25,0,0][id])*Math.max(0,Math.min(1,(level-20)/30))
 function originalBudget(id,slot,level){
@@ -431,24 +439,24 @@ function rawNativeSpell(s,slot){
   // scales buff durations above. The old solver functions remain below
   // only as legacy exports (hierarchyFactor / skillTable reference).
   const nRow=numbersStageRow(id,slot,r)||{lines:1,targets:1,range:0,cooldown:0}
-  // The RAW spell's lines/targets/range are the numbers file's solver
+  // The RAW spell's lines/targets/range are the numbers file's raw*
   // values (the pre-rework generic spell values); the stage row's
   // lines/targets/range are the final dispatched spell's, which the
   // dispatch layers (arsenal / revisedSkill / pengySkill / pinkypenSkill)
   // re-derive from their own tables in the numbers files, as before.
-  const lines=nRow.solverLines??nRow.lines,targets=nRow.solverTargets??nRow.targets,interval=nRow.solverCooldown??nRow.cooldown
+  const lines=nRow.rawLines??nRow.lines,targets=nRow.rawTargets??nRow.targets,interval=nRow.rawCooldown??nRow.cooldown
   const mod=skillModule(id,slot)
   // A locked slot has no Skill Lv (info.skillLv = 0); its spell preview
   // is computed at the Skill Lv it will have on unlock, 1.
   const newPercent=(mod?.rate!=null)?((mod.base??0)+((skillLv||1)-1)*mod.rate)*classMultiplier(id):0
   const budget=newPercent*lines,area=slot===5
-  const range=nRow.solverRange??nRow.range
+  const range=nRow.rawRange??nRow.range
   const cooldown=basic?recovery:slot===2||area?Math.round(interval*(1-stats.cdr/100)*100)/100:0
   const weights=Array.from({length:lines},(_,i)=>(1+i*(move?.ramp||0))*(i===lines-1?(move?.final||1):1))
   const weightSum=weights.reduce((a,b)=>a+b,0)
   // Raw delay/tick come from the numbers file's rawDelayFrac/rawTickFrac
   // (the pre-rework generic wind-up formula, stored per stage): the raw
-  // spell's delay + (solverLines-1) x tick = 0.94 x recovery by
+  // spell's delay + (rawLines-1) x tick = 0.94 x recovery by
   // construction, as before. Dispatch layers (arsenal, revisedSkill,
   // pengySkill, pinkypenSkill, Ah Pen's absolute schedules) override
   // delay/tick for the final spell() exactly as they did pre-rework.
@@ -493,7 +501,7 @@ function rawNativeSpell(s,slot){
   const comboSteps=combo?Array.from({length:combo.steps},(_,i)=>{
     const c=BASIC_COMBO_CONFIGS[i+1];return {step:i+1,lines:c.lines,percent:budget*c.linePower,range:combo.range*c.reach,targets:combo.targets,baseDelay:comboTiming(i+1,.48).recovery,...comboTiming(i+1,recovery)}
   }):null
-  return {...info,lines,targets,range,solverRange:nRow.solverRange??range,power:budget,percent:budget/lines,weights,weightSum,cooldown,tick,delay,...(combo?{combo,comboSteps}:{})}
+  return {...info,lines,targets,range,rawRange:nRow.rawRange??range,power:budget,percent:budget/lines,weights,weightSum,cooldown,tick,delay,...(combo?{combo,comboSteps}:{})}
 }
 // Pengy retains the underlying native budget and rank calculations.
 function dispatchSpell(s,slot,stage=0,raw=false){
