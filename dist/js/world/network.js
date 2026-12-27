@@ -240,6 +240,15 @@ function area(code,bg,length,theme,options={}){
   // superseded here to 1400.
   const nelRegen={coast:1700,punggol:1700,sengkang:1700,quay:1700,buangkok:1400,hougang:1400,central:1400,serangoon:1400,boonkeng:1400,little:1400,dhoby:1400,chinatown:1400,outram:1400,harbour:1400}
   if(nelRegen[bg]!=null)Object.assign(zone,{backgroundHeight:nelRegen[bg],bgGroundDrop:50,paintedGround:true})
+  // v50.30: SG background offset pilot (xxRome, Redo SG maps
+  // background offset chat) — punggol + central ONLY: first maps
+  // under the new SG spec (bottom edge = 0: floor area 0-160,
+  // landmark zone 160-900, sky above), so their art is placed 60px
+  // lower than the regen set: bgGroundDrop 110 instead of 50.
+  // backgroundHeight + paintedGround stay as the NEL regen set
+  // them; every other SG zone keeps bgGroundDrop 50.
+  const offsetPilot={punggol:110,central:110}
+  if(offsetPilot[bg]!=null)zone.bgGroundDrop=offsetPilot[bg]
   // v50.14: CCL full regen, Korea realistic grade (xxRome, SG Map
   // Regen chat) — the same recipe extends to all 26 CCL maps: each
   // regenerated panorama paints its own ground (floor line at H-276,

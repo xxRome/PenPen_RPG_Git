@@ -1144,8 +1144,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/central-panorama.webp",
-      "bytes": 914230,
-      "sha256": "58e92938450b8401fcd901490998ffbdd98af7d724da35317510fc8a6d72853d"
+      "bytes": 589264,
+      "sha256": "317b71848fa010fc6eb86d75185892ba55188a64c60d32ea241de050e82ad25e"
     },
     {
       "path": "dist/assets/maps/panoramas/chinatown-dtl-panorama.webp",
@@ -1319,8 +1319,8 @@
     },
     {
       "path": "dist/assets/maps/panoramas/punggol-panorama.webp",
-      "bytes": 1260024,
-      "sha256": "f8b7aff96f8668e302711197b330df021d740434af55617e83bf7f768093726f"
+      "bytes": 824996,
+      "sha256": "5947519e0059373b08d0ea53bd3b643cb3e0d81edada17a5e5bf35156a2eaa44"
     },
     {
       "path": "dist/assets/maps/panoramas/quay-panorama.webp",
@@ -1444,8 +1444,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/central.webp",
-      "bytes": 25246,
-      "sha256": "7fdc5c534e8e2873dd890ba79dd8d68a4e830507d14f1b04660702ccd8bc80c9"
+      "bytes": 23186,
+      "sha256": "5a848514d953259360daf63d138604d9b2656f413685f9b7b41627dbce5b9e46"
     },
     {
       "path": "dist/assets/maps/thumbnails/chinatown-dtl.webp",
@@ -1614,8 +1614,8 @@
     },
     {
       "path": "dist/assets/maps/thumbnails/punggol.webp",
-      "bytes": 30258,
-      "sha256": "8a056d5cd4819727220d788f1093af150ba529afe1f4be13dd326fa3aedaaaa6"
+      "bytes": 27264,
+      "sha256": "11965f2d7e53e494395b5783f2015a661b2a3d21eb33f4d927f3465b69977ec1"
     },
     {
       "path": "dist/assets/maps/thumbnails/quay.webp",
