@@ -367,8 +367,17 @@ export function penguController(g) {
   // visual envelope — XCREST_H x ts is 112..580 tall), and the rear
   // strip [ox - dir*REAR, origin] is part of the box on EVERY line for
   // the whole cast. The surf patch span extends to the rear line too,
-  // so the water visual covers the full box.
-  const X_HIT_UP = 150, X_HIT_DOWN = 90;
+  // so the water visual covers the full box. (The flat 150 up value is
+  // superseded in v50.33 — see the note at X_HIT_DOWN below.)
+  // v50.33 (xxRome, via Skills Edit chat): "the reach should roughly
+  // match the tier's effects" — the flat v50.31 up value (150) is
+  // replaced by a per-cast reach equal to the stage's PEAK crest
+  // height at the cast tier, XCREST_H[stage] x ts (the crest lifecycle
+  // factor peaks at 1.0 and pop peaks at 1.0, so this is the tallest
+  // the drawn wave gets): the hit window grows exactly as the visible
+  // water grows and never extends beyond it. The per-cast value lands
+  // on f.hitUp in castX. Down stays 90.
+  const X_HIT_DOWN = 90;
   let lastSurf = null;
   const XPOSE = [ // [windup, wuSx, wuSy, wuRot, pushSx, pushSy, pushRot, peak, release] (seconds at k=1)
     [.15, .96, 1.03, -.06, 1.06, .95, .09, .24, .40],
@@ -390,11 +399,11 @@ export function penguController(g) {
   function castX(f, spec) {
     const tier = tierOf(level), ts = tsOf(level), k = spec.baseInterval > 0 ? spec.recovery / spec.baseInterval : 1;
     const stage = f.stage, lines = xLines(stage, tier), range = XRANGE_T[tier], hw = XHEAD_W[stage] * ts;
-    Object.assign(f, {kind: 'x', tierN: tier, ts, k, dur: X_DUR[stage] * k, gy: player.y, ox: player.x, origin: player.x + f.dir * 110, total: spec.power, lines, fired: 0, targetsHit: new Set(), momDone: false, spent: false, spendAt: 0, ended: false, waveDist: 0});
+    Object.assign(f, {kind: 'x', tierN: tier, ts, k, dur: X_DUR[stage] * k, gy: player.y, ox: player.x, origin: player.x + f.dir * 110, total: spec.power, lines, fired: 0, targetsHit: new Set(), momDone: false, spent: false, spendAt: 0, ended: false, waveDist: 0, hitUp: XCREST_H[stage] * ts}); // v50.33: hitUp = peak crest height for this stage/tier
     f.life = f.dur + .5;
     s.attackCD = player.attack = f.dur;
     combo[1].expires = t + f.dur + COMBO_RESET_SECONDS; // 1,200ms window from the actual cast end
-    const x0 = Math.min(f.origin, f.origin + f.dir * (range + hw + 30), f.ox - f.dir * REAR), x1 = Math.max(f.origin, f.origin + f.dir * (range + hw + 30), f.ox - f.dir * REAR); // v50.31: span includes the rear strip (see X_HIT_UP note)
+    const x0 = Math.min(f.origin, f.origin + f.dir * (range + hw + 30), f.ox - f.dir * REAR), x1 = Math.max(f.origin, f.origin + f.dir * (range + hw + 30), f.ox - f.dir * REAR); // v50.31: span includes the rear strip (see the X hitbox notes above)
     let surf = null;
     if (lastSurf && water.patches.includes(lastSurf.patch) && lastSurf.gy === f.gy && lastSurf.dir === f.dir && lastSurf.tier === tier && Math.abs(lastSurf.ox - f.ox) <= 1 && lastSurf.patch.x0 <= x0 + 1 && lastSurf.patch.x1 >= x1 - 1) surf = lastSurf.patch; // xSurfAdopt: chained cast reuses the live surface
     if (!surf) { surf = water.newPatch(x0, x1, f.gy, f.dur + 2.6, SURF_DX); surf.surf = true; }
@@ -440,7 +449,7 @@ export function penguController(g) {
         // mob rides the crest instead of outrunning it). Lines whose pulses
         // fired before the wave reached a far mob still cannot land — those
         // would put damage numbers ahead of the visible front.
-        const targets = g.enemies.filter(eligible).filter(m => f.gy - m.y <= X_HIT_UP && m.y - f.gy <= X_HIT_DOWN && (ivHit(m, f.origin, lineFront + d * hw) || ivHit(m, f.ox - d * REAR, f.origin)))
+        const targets = g.enemies.filter(eligible).filter(m => f.gy - m.y <= f.hitUp && m.y - f.gy <= X_HIT_DOWN && (ivHit(m, f.origin, lineFront + d * hw) || ivHit(m, f.ox - d * REAR, f.origin)))
           .sort((a, b) => Math.abs(a.x - front) - Math.abs(b.x - front) || a.id - b.id);
         for (const m of targets) {
           if (!f.targetsHit.has(m) && f.targetsHit.size >= X_CAP) continue;
