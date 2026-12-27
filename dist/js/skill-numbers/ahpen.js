@@ -18,6 +18,12 @@
 // v50.28 (xxRome, via skill-names chat): X (BananaRain) damage DOUBLED —
 // Base 574 -> 1148, Rate 9 -> 18 (Skill Lv 100 anchor 1465% -> 2930%);
 // lines/targets/range/cooldown/MP unchanged, delivery unchanged.
+// v50.29 (xxRome, via skill-names chat): CORRECTION — xxRome replaced the
+// doubling with a 1.6x increase over the ORIGINAL values. Whole numbers
+// cannot hit 1.6x exactly (574 x 1.6 = 918.4, 9 x 1.6 = 14.4), so X ships
+// the closest fit that never overshoots: Base 918, Rate 14 (Skill Lv 100
+// anchor 2304% vs the 2344% exact target; x1.599 at Skill Lv 1, x1.573 at
+// the anchor). Everything else about X unchanged.
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -38,8 +44,8 @@ export const SKILLS={
   "name": "BananaRain",
   "type": "MT1",
   "unlock": 10,
-  "base": 1148,
-  "rate": 18,
+  "base": 918,
+  "rate": 14,
   "mp": 7,
   "stages": [
    {

@@ -37,7 +37,11 @@ test('ST has a higher repeatable DPS than MT1 and MT2 at the reference build',()
   // repeatable DPS above V's at this reference build by design (17688 vs
   // 16413.9) — the ST > MT1 assertion is scoped to the other eight
   // classes; Ah Pen's MT2 assertion above still applies.
-  if(id!==0)assert.ok(dpm(st)>dpm(mt),`${id}/${level}/MT1`)
+  // v50.29 (xxRome, via skill-names chat): CORRECTION — the doubling was
+  // replaced by a 1.6x increase (Base 918, Rate 14), which puts Ah Pen's
+  // MT1 DPS back below his ST at this build (13908 vs 16413.9), so the
+  // v50.28 scoping is reverted: the ST > MT1 assertion is universal again.
+  assert.ok(dpm(st)>dpm(mt),`${id}/${level}/MT1`)
  }
 })
 test('ST locks onto one target even when several enemies overlap',()=>{

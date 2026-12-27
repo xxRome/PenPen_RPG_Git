@@ -48,7 +48,11 @@ test('v41.00 clean-numbers: module Base/Rate are the spec §5 whole-number table
   // v50.28 (xxRome, via skill-names chat): Ah Pen's slot-0 (X BananaRain)
   // row only — Base 574 -> 1148, Rate 9 -> 18 (damage deliberately
   // doubled; Skill Lv 100 anchor 1465% -> 2930%).
-  const TABLE={0:{6:[114,1],0:[1148,18],1:[444,7],2:[1038,16],5:[4043,61]},
+  // v50.29 (xxRome, via skill-names chat): CORRECTION — the doubling is
+  // replaced by a 1.6x increase over the ORIGINAL row; whole numbers
+  // cannot hit 1.6x exactly, so the row ships the closest fit that never
+  // overshoots: Base 918, Rate 14 (anchor 2304% vs the 2344% target).
+  const TABLE={0:{6:[114,1],0:[918,14],1:[444,7],2:[1038,16],5:[4043,61]},
     1:{6:[285,4],0:[657,11],1:[1043,17],2:[1798,28],5:[4263,65]},
     2:{6:[38,1],0:[111,2],1:[108,1],2:[511,8],5:[2523,38]},
     3:{6:[223,3],0:[213,3],1:[404,6],2:[1552,23],5:[2079,32]},
@@ -65,7 +69,7 @@ test('v41.00 clean-numbers: module Base/Rate are the spec §5 whole-number table
   // spell() consumes the table: spot pins of its derived percent at
   // Skill Lv 100 / 151 (spell percent is the stage-weighted value
   // spell() derives from the module, as in the retired calibration).
-  const ref={ '0,0':[2604.4444,3420.4444] /* v50.28: exactly 2x the pre-doubling pin, as derived */,'0,6':[181.05,224.4],'6,5':[3904.3333,5111.3333] /* v41.04 Item 1: Pengu D re-anchored (4684/71); spell percent = anchor/3 as before */,'8,1':[3149,4047.875],'2,1':[477.9216,595.6704],'7,6':[1782.45,2302.65] } // '2,1' (ByeBye Void step 1) measured after the v41 chaosStageCap fix — the legacy-solver cap is read through the x10 rescale, so the step is uncapped as shipped pre-v41
+  const ref={ '0,0':[2048,2682.6667] /* v50.29: recomputed from Base 918 / Rate 14, as derived (anchor 2304 / 3018 x the module's 8/9 stage weighting) */,'0,6':[181.05,224.4],'6,5':[3904.3333,5111.3333] /* v41.04 Item 1: Pengu D re-anchored (4684/71); spell percent = anchor/3 as before */,'8,1':[3149,4047.875],'2,1':[477.9216,595.6704],'7,6':[1782.45,2302.65] } // '2,1' (ByeBye Void step 1) measured after the v41 chaosStageCap fix — the legacy-solver cap is read through the x10 rescale, so the step is uncapped as shipped pre-v41
   for(const [key,[pct100,pct151]] of Object.entries(ref)){
     const [id,slot]=key.split(',').map(Number)
     const g=new Adventure(null,()=>{},()=>.5); g.ensureLevel(150); g.select(id)
