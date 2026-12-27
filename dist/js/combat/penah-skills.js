@@ -492,11 +492,11 @@ export function penahController(g) {
     h: 46 * 384 / 621,
     src: 'banana-exact-head.webp'
   };
-  /* v50.43 (xxRome, via Skills Edit chat): thrown-banana size ladder by
-     character tier (I..VII) — the family volley's bananas (Ah Pen's and
-     Kujipen's throws in V) grow to x4 at tier VII. Visual only: the
-     volley banana's hit is its locked target, not a point test. */
-  const BANANA_LADDER = [1, 1, 1.5, 2, 2.5, 3, 4];
+  /* v52.01 (xxRome, via Skills Edit chat): the v50.43 thrown-banana
+     size ladder is REMOVED — the family volley's bananas (Ah Pen's
+     and Kujipen's throws in V) are back to their original size at
+     every tier (the volley banana's hit is its locked target, not a
+     point test, so this was always visual only). */
   const BANANA_IMG = spriteFile(BANANA_SPRITE.src);
   const SPEAKER_SPRITE = {
     w: 118,
@@ -2958,7 +2958,7 @@ export function penahController(g) {
           dur: 0.44,
           target,
           power: 0.5,
-          scale: BANANA_LADDER[tierOf(S.level) - 1],
+          scale: 1,
           spin: 10
         });
         schedule(p.dur, () => {
