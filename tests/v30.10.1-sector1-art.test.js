@@ -43,6 +43,7 @@ test('Sector 1 retains exact geometry and source metadata matches installed art'
  // the installed art are unchanged, only the top-platform pins move.
  const exact={33:[1700,-740],35:[1700,-740],34:[1400,-555],29:[1400,-555],36:[1400,-555]} // v50.14: all five take the SG regen heights (Type B 1700 / Type A 1400, Korea realistic grade); top platforms unchanged; ART_METADATA targets + panorama/thumbnail hashes refreshed to the installed regen art
  // v50.42: CCL offset part 1 — Keppel (34), Labrador Park (29) and Pasir Panjang (36) panoramas/thumbnails replaced with the new-spec offset art (art only; heights, lengths, top platforms unchanged); their ART_METADATA_v30.11.2 entries (panorama/thumbnail/source hashes, source + status) refreshed to the installed offset art; HarbourFront CCL (33) and Telok Blangah (35) entries unchanged until offset part 2
+ // v50.50: CCL full-180 — all five Sector 1 maps (HarbourFront CCL 33, Telok Blangah 35, Keppel 34, Labrador Park 29, Pasir Panjang 36) take the floor-180 offset art (art only; heights, lengths, top platforms unchanged) and their ART_METADATA_v30.11.2 entries (panorama/thumbnail/source hashes, source + status) are refreshed to the installed floor-180 art
  for(const id of ids){const z=stages[id],m=layout(id),a=meta.find(q=>q.key===z.bg)
   assert.equal(z.length,4000); assert.equal(z.backgroundHeight,exact[id][0])
   assert.equal(Math.min(...m.platforms.map(q=>q.y)),exact[id][1])

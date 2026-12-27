@@ -261,7 +261,14 @@ function area(code,bg,length,theme,options={}){
   // mountbatten) join the pilot under the new spec with their
   // offset art installed; the other 11 CCL zones keep their current
   // art at bgGroundDrop 50 until part 2.
-  const offsetPilot={punggol:110,central:110,coast:110,sengkang:110,quay:110,buangkok:110,hougang:110,serangoon:110,boonkeng:110,little:110,dhoby:110,chinatown:110,outram:110,harbour:110,bras:110,esplanade:110,promenade:110,stadium:110,paya:110,macpherson:110,bishan:110,botanic:110,holland:110,hawpar:110,labrador:110,keppel:110,pasir:110,lorong:110,mountbatten:110}
+  // v50.50: CCL full-180 (xxRome, same chat) — all 26 CCL zones now
+  // carry floor-180 offset art (the 15 part-1 zones fully redone
+  // from their floor-160 versions, Nicoll Highway redone for
+  // fidelity, the 10 part-2 finals as approved), so the remaining
+  // 11 part-2 zones (buona, onenorth, kent, harbour-cc, marina,
+  // bayfront, telok, serangoon-cc, taiseng, nicoll, dhoby-cc) join
+  // the pilot at bgGroundDrop 110. Every CCL zone is now at 110.
+  const offsetPilot={punggol:110,central:110,coast:110,sengkang:110,quay:110,buangkok:110,hougang:110,serangoon:110,boonkeng:110,little:110,dhoby:110,chinatown:110,outram:110,harbour:110,bras:110,esplanade:110,promenade:110,stadium:110,paya:110,macpherson:110,bishan:110,botanic:110,holland:110,hawpar:110,labrador:110,keppel:110,pasir:110,lorong:110,mountbatten:110,buona:110,onenorth:110,kent:110,'harbour-cc':110,marina:110,bayfront:110,telok:110,'serangoon-cc':110,taiseng:110,nicoll:110,'dhoby-cc':110}
   // NOTE: the pilot override is APPLIED after the line regen blocks
   // below (they Object.assign bgGroundDrop 50 over it) — see the
   // application line after nslRegen.

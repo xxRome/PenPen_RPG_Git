@@ -5,11 +5,11 @@
       4000,
       1700
     ],
-    "panoramaSHA256": "2ec6e7ce5ae60bd66f088ef401ee303c99ea709eb41c39d4e7f89bdb0379b125",
-    "thumbnailSHA256": "3954d62619dad79a1cde7dba646e8c3433cf817e7e3ead1da0da206f5d16a94a",
-    "status": "v50.14 CCL full regen \u2014 Korea realistic grade, xxRome-approved generation (SG Map Regen chat)",
-    "source": "sg-regen/kr-ccl/harbour-cc-1700-kr.webp",
-    "sourceSHA256": "2ec6e7ce5ae60bd66f088ef401ee303c99ea709eb41c39d4e7f89bdb0379b125",
+    "panoramaSHA256": "297fd0d447fb93acf5c56fbd3372a28de275f8483729355c89c2f902873e24fe",
+    "thumbnailSHA256": "7806f2d26f4b43b009d9ea78a9bef58d2ab61623aad8d75f184d3a29e269ff21",
+    "status": "v50.50 CCL full-180 \u2014 floor-180 offset art, xxRome-approved generation (Redo SG maps background offset chat)",
+    "source": "sg-redo-offset/harbour-cc-1700-offset-v2r.webp",
+    "sourceSHA256": "297fd0d447fb93acf5c56fbd3372a28de275f8483729355c89c2f902873e24fe",
     "native": [
       4000,
       1700
@@ -22,11 +22,11 @@
       4000,
       1400
     ],
-    "panoramaSHA256": "8bb94bd4795148be8227683f2eb5e1b148c8c382049844e2d43460d863751872",
-    "thumbnailSHA256": "7a910d8e0dbe5d9eccf5e66c5794a943868b70e69dbecd34cceaf336e25d3398",
-    "status": "v50.42 CCL offset part 1 \u2014 new-spec offset art, xxRome-approved generation (Redo SG maps background offset chat)",
-    "source": "sg-redo-offset/keppel-1400-offset-v1r.webp",
-    "sourceSHA256": "8bb94bd4795148be8227683f2eb5e1b148c8c382049844e2d43460d863751872",
+    "panoramaSHA256": "4142c652477241f504ae6c6b88795831726b69f54c6ae6996255d87ddc6e8a1c",
+    "thumbnailSHA256": "d99241bb71c77d2192420cb36a350aa6bf60900ebbcdd523d39a737991e28577",
+    "status": "v50.50 CCL full-180 \u2014 floor-180 offset art, xxRome-approved generation (Redo SG maps background offset chat)",
+    "source": "sg-redo-offset/keppel-1400-offset-v2r.webp",
+    "sourceSHA256": "4142c652477241f504ae6c6b88795831726b69f54c6ae6996255d87ddc6e8a1c",
     "native": [
       4000,
       1400
@@ -39,11 +39,11 @@
       4000,
       1700
     ],
-    "panoramaSHA256": "9a9d2832ece92cf169a00019392ca1167f5ef94dfd924c4abe92b497d46b363c",
-    "thumbnailSHA256": "9876c277ce5f3ab529efb5313d9022146f9eb232235392c562a8c39ed1c24475",
-    "status": "v50.14 CCL full regen \u2014 Korea realistic grade, xxRome-approved generation (SG Map Regen chat)",
-    "source": "sg-regen/kr-ccl/telok-1700-kr.webp",
-    "sourceSHA256": "9a9d2832ece92cf169a00019392ca1167f5ef94dfd924c4abe92b497d46b363c",
+    "panoramaSHA256": "bf7a6a9a33c42338c650ebe781ae4287f7ec3a7139fc58747380d7960fe2179f",
+    "thumbnailSHA256": "26c0ff6b6152c6073cb004cbc7beb5f3978966fe10e52ed30d73dfc3e6c6d263",
+    "status": "v50.50 CCL full-180 \u2014 floor-180 offset art, xxRome-approved generation (Redo SG maps background offset chat)",
+    "source": "sg-redo-offset/telok-1700-offset-v1r.webp",
+    "sourceSHA256": "bf7a6a9a33c42338c650ebe781ae4287f7ec3a7139fc58747380d7960fe2179f",
     "native": [
       4000,
       1700
@@ -56,11 +56,11 @@
       4000,
       1400
     ],
-    "panoramaSHA256": "9e3be2d576bda9a59ed4ce016be3e050f382be5dc373566f9c1251953301e87f",
-    "thumbnailSHA256": "639d863bf1fcd05677d0723f0b2feec3722a1a3655d8f5f15950395e4f66d4d1",
-    "status": "v50.42 CCL offset part 1 \u2014 new-spec offset art, xxRome-approved generation (Redo SG maps background offset chat)",
-    "source": "sg-redo-offset/labrador-1400-offset-v1r.webp",
-    "sourceSHA256": "9e3be2d576bda9a59ed4ce016be3e050f382be5dc373566f9c1251953301e87f",
+    "panoramaSHA256": "01a58b8f8d7012ac6e99c1b2dd8b527beb8df77a4116353348e575a71fbfe81a",
+    "thumbnailSHA256": "684e1a4a39cfb05645937ed66a4bff64509dd6274a774a925b7936de7f969ae8",
+    "status": "v50.50 CCL full-180 \u2014 floor-180 offset art, xxRome-approved generation (Redo SG maps background offset chat)",
+    "source": "sg-redo-offset/labrador-1400-offset-v2r.webp",
+    "sourceSHA256": "01a58b8f8d7012ac6e99c1b2dd8b527beb8df77a4116353348e575a71fbfe81a",
     "native": [
       4000,
       1400
@@ -73,11 +73,11 @@
       4000,
       1400
     ],
-    "panoramaSHA256": "6040c92cc0e7e920f69bba052221d1a67e0ae291bd6e512e38f2a275381a9e43",
-    "thumbnailSHA256": "6c469d1e92e88e9e96e4a73da9ee68a8b9ba498e5419e459b2449d2c7cbe8f40",
-    "status": "v50.42 CCL offset part 1 \u2014 new-spec offset art, xxRome-approved generation (Redo SG maps background offset chat)",
-    "source": "sg-redo-offset/pasir-1400-offset-v1r.webp",
-    "sourceSHA256": "6040c92cc0e7e920f69bba052221d1a67e0ae291bd6e512e38f2a275381a9e43",
+    "panoramaSHA256": "cfc7c42a1718dea75a56fc2f9ba6f1c26e009d66fe8dc4df45cabfd8e407de87",
+    "thumbnailSHA256": "d5cfe34af6d0cb84ecb5206c1b5a9bd3a538dc6b69076f853a7e4f3ba0c02137",
+    "status": "v50.50 CCL full-180 \u2014 floor-180 offset art, xxRome-approved generation (Redo SG maps background offset chat)",
+    "source": "sg-redo-offset/pasir-1400-offset-v2r.webp",
+    "sourceSHA256": "cfc7c42a1718dea75a56fc2f9ba6f1c26e009d66fe8dc4df45cabfd8e407de87",
     "native": [
       4000,
       1400
