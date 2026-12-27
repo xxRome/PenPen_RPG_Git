@@ -2378,3 +2378,60 @@ dialog button:disabled,#sheet button:disabled,.menu button:disabled,.step:disabl
 .expedition button.drow.sel{background:linear-gradient(150deg,rgba(96,103,116,.96),rgba(58,63,74,.97) 60%,rgba(44,48,58,.98));outline:2px solid rgba(255,255,255,.85);box-shadow:var(--v5-rowsh),0 0 0 1px rgba(255,255,255,.35),0 0 16px rgba(255,255,255,.28);color:#fff}
 .expedition button.enterBtn{background:linear-gradient(165deg,rgba(23,58,78,.95),rgba(10,32,48,.97));border-color:rgba(255,255,255,.85);box-shadow:var(--v5-rowsh),0 0 0 1px rgba(255,255,255,.3),0 0 16px rgba(120,200,240,.35);color:#fff}
 .routeTab:hover{background:rgba(255,255,255,.16)}
+
+/* v50.23 — READABILITY v7: MENUS BACK TO LIQUID GLASS, 65% TINT +
+   REAL BLUR (xxRome, HUD/GUI chat, after v50.21: "ok for the
+   background of all menus and windows, make it liquid glass again,
+   with about 65% tinting/darkening" + "and blurring too",
+   2026-12-27). v50.21's deepening pushed the menu surfaces
+   near-opaque (tint alphas .93–.985, blur still 8px) and the glass
+   feel — translucency, blurred backdrop, light play — was mostly
+   gone. v7 restores real glass behaviour on the MENU/WINDOW scope
+   only (sheets, dialogs, NPC dialog family, Passport, dungeon
+   menu, route map, pause, shops — the full v5/v6 menu scope):
+   (1) TINT ~65%: the --v5-* variables land back on translucent
+   dark-grey glass — shell tint alphas .66/.70/.72, header + summary
+   bands a step darker (.78/.80), rows a step lighter (.58/.60/.62)
+   — over a properly blurred backdrop, NOT the near-solid v50.21
+   fill and NOT the pale washes of v49–v50.04. Sheen layer and the
+   specular/inner-glow shadows return to full v50.10 strength.
+   (2) BLUR IS A REQUIREMENT, not a side effect: --v7-blur =
+   blur(20px) saturate(130%) (strong end of the pack's 16–20px
+   range) on the shell AND every menu glass family that v50.10 /
+   v50.21 set to backdrop-filter:none (sheet header, summary bars,
+   inner rows/cards/cells, generic menu buttons, steppers, NPC
+   dialog cards, Passport seals, dungeon selection/Enter) — no
+   menu-scope glass surface ships with the backdrop filter off, so
+   the map visibly blurs through the whole window, not just its
+   shell edge.
+   Everything else from v5/v6 stands: ALL text white + crisp
+   zero-blur black outline, Fredoka at the x1.12 sizes, accent
+   button fills with white text, dungeon selection via rim/glow
+   (never a pale fill), disabled flat grey, Passport seals as dark
+   chips. HUD surfaces and in-world overlays keep the v50.21 dark
+   family (NOT in this pack); NPC canvas signboards, skill icons,
+   layout, sizes, content and behaviour untouched. Surface-only. */
+:root{
+  --v7-blur:blur(20px) saturate(130%);
+  --v5-shell:linear-gradient(115deg,rgba(255,255,255,.18),rgba(255,255,255,0) 42%),linear-gradient(165deg,rgba(52,56,64,.66),rgba(32,35,41,.70) 55%,rgba(21,23,28,.72));
+  --v5-header:linear-gradient(155deg,rgba(22,24,29,.78),rgba(12,13,16,.80));
+  --v5-bar:linear-gradient(155deg,rgba(17,18,22,.78),rgba(9,10,12,.80));
+  --v5-row:linear-gradient(150deg,rgba(82,88,100,.58),rgba(48,52,60,.60) 60%,rgba(37,40,47,.62));
+  --v5-shellsh:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -16px 24px -12px rgba(200,215,235,.32),0 0 0 1px rgba(255,255,255,.22),0 0 22px rgba(255,255,255,.16),0 18px 40px rgba(5,8,14,.45);
+  --v5-rowsh:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -8px 14px -6px rgba(190,205,225,.28)}
+/* — Shell: the dialog (and the route-map dialog) blur the world
+      behind the whole window at full strength — */
+dialog{backdrop-filter:var(--v7-blur);-webkit-backdrop-filter:var(--v7-blur)}
+dialog:has(.routeMap){backdrop-filter:var(--v7-blur);-webkit-backdrop-filter:var(--v7-blur)}
+/* — Every inner menu glass family that v50.10/v50.21 switched the
+      backdrop filter OFF takes the same real blur, so no panel,
+      row or button inside the window reads as a flat cut-out over
+      the shell's blur edge — */
+#sheet header,
+.summary,.notice,#detail,.pauseSummary,.stationDetail,
+.entry,.workbench,.ledger,.choice section,.motionNote,.pathPanel div,.secondary span,.quickSell,.skillMetrics,.shopTag,.hubLinks span,.futureLines span,.gearUI .bagSlot,.routeTabs,.stationRow2,.airportCard,.itemGridScroll,.routeMap,#sheet .statline,#sheet .skillbook>div,.pauseNav,.pauseSecondary button,.pausePortable button,.pauseSave button,.bindings button,.expedition .dhead,.expedition .pienChip,.expedition button.drow,.manageGear .gearBrowse,.manageGear .inventoryDetails,.manageGear .gearCompare,.manageGear .gearInfo,.manageGear .saleConfirm,#sheet .skillbook .locked,
+.menu button,.shopTabs button,.lineTabs button,.gearUI button,.rankSelect button,.loadout button,.workbench>button,.gearButtons button,.stockGear button,.bindItems button,
+.gearUI select,.bagFilters select,.quickFilters select,.manageGear select,
+.step,.manageGear .gearProgress span,
+.expedition article,.expedition>p,.expedition .drank.none,.expedition .seal,.expedition button.drow.sel,.expedition button.enterBtn{
+  backdrop-filter:var(--v7-blur);-webkit-backdrop-filter:var(--v7-blur)}
