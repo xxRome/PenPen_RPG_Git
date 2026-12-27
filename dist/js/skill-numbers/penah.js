@@ -29,6 +29,10 @@
 // v50.38 (xxRome, via Skills Edit chat): the EXTRA table is GONE —
 // DIRECT_STATS/DIRECT_AIM_PROFILES live on the Z module, X carries its
 // DIRECT_STATS slice + DIRECT_AIM_PROFILE row, ROCKET_HOP sits on C.
+// v50.43 (xxRome, via Skills Edit chat): V carries its V_AIM_PROFILE
+// [range, far-height factor] — Pew Banana's eligibility is a trapezium
+// (near = body height at Pen Ah, widening to x3 at 1050), appended to
+// DIRECT_AIM_PROFILES as row 5 by progression/penah.js.
 export const CLASS_ID=1;
 export const CLASS_NAME="Pen Ah";
 export const SKILLS={
@@ -413,7 +417,11 @@ export const SKILLS={
   ],
   "special": {
    "channel": true
-  }
+  },
+  "V_AIM_PROFILE": [
+   1050,
+   3
+  ]
  },
  "2": {
   "key": "B",

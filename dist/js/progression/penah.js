@@ -8,8 +8,10 @@ import {SKILLS as PENAH_MODULES} from '../skill-numbers/penah.js'
 // SKILLS modules in skill-numbers/penah.js — DIRECT_AIM_PROFILES +
 // DIRECT_STATS on Z (slot 6), X's DIRECT_STATS slice + its
 // DIRECT_AIM_PROFILE row on X (slot 0), ROCKET_HOP on C (slot 7).
-const PENAH_Z = PENAH_MODULES['6'], PENAH_X = PENAH_MODULES['0'], PENAH_C = PENAH_MODULES['7']
-export const DIRECT_AIM_PROFILES = Object.freeze([...PENAH_Z.DIRECT_AIM_PROFILES, PENAH_X.DIRECT_AIM_PROFILE].map(Object.freeze))
+// v50.43: V's V_AIM_PROFILE row (slot 1) appends as row 5 — Pew
+// Banana's trapezium. Rows 0-4 keep their indices and values.
+const PENAH_Z = PENAH_MODULES['6'], PENAH_X = PENAH_MODULES['0'], PENAH_V = PENAH_MODULES['1'], PENAH_C = PENAH_MODULES['7']
+export const DIRECT_AIM_PROFILES = Object.freeze([...PENAH_Z.DIRECT_AIM_PROFILES, PENAH_X.DIRECT_AIM_PROFILE, PENAH_V.V_AIM_PROFILE].map(Object.freeze))
 export const penAhModelTier = lv => [0,0,1,2,2,3,4][tierOf(lv)-1]
 // Model-indexed projectile counts and per-projectile penetration. Keep the
 // existing damage-budget rows separate: changing those would rebalance combat.

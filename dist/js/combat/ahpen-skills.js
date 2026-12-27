@@ -221,6 +221,14 @@ export function ahpenController(g) {
     };
   p.recoil = 0;
   const scales = [.75, 1, 1.25, 1.6, 2.1, 2.7, 3.4],
+    // v50.43 (xxRome, via Skills Edit chat): thrown-banana size ladder
+    // by tier (I..VII) — Z shots, X rain bananas and V stream bananas
+    // draw up to x4 their current size at tier VII. Z stage 4 is
+    // exempt: its banana is already the kit's deliberate giant (x3.5
+    // stage param, 305px design cap, ~4x a standard banana by design).
+    // C's recoil banana, D's cast lobs and S's orbit bananas are not
+    // thrown Z/X/V projectiles and keep x1.
+    BANANA_LADDER = [1, 1, 1.5, 2, 2.5, 3, 4],
     tier = () => tierOf(level) - 1, // v37.1: shared ladder (was [10,20,30,60,100,150])
     steps = () => comboStepsForTier(4, tierOf(level), 1, 2);
   let level = 150,
@@ -306,9 +314,16 @@ export function ahpenController(g) {
   // edge = the model height (72.3px) at the shot origin; far heights are
   // the round-28 table (round-27 x 1.10); the rear box reaches 10px
   // behind the model's back edge with a +-48px same-level band.
+  // v50.43 (xxRome, via Skills Edit chat): V's far heights are now a
+  // true CONE — the same widening slope as Pen Ah's Pew Banana
+  // trapezium (half-height grows 114 per 1050 of range per side):
+  // far full height = 72.2 + range x 0.2171, ranges 620..780 by tier
+  // -> 206.8 / 215.5 / 224.2 / 232.9 / 241.6 (was 127.1..154.4). Z's
+  // table is untouched. vContact also gates on this trapezoid now, so
+  // the cone is V's hitbox, not only its aim filter.
   const TRAP_NEAR = 36.1,
     TRAP_Z_FAR = [153.3, 158.0, 183.4, 188.3, 215.9, 221.7, 252.4],
-    TRAP_V_FAR = [0, 0, 127.1, 130.2, 138.7, 142.0, 154.4];
+    TRAP_V_FAR = [0, 0, 206.8, 215.5, 224.2, 232.9, 241.6];
   function trapHit(i, s, origin, dir, m) {
     const T = tier(), // 0-based (kit convention): tables index [T]
       // Shot origin: the muzzle; tier VII Z uses its own portal mouth
@@ -437,21 +452,31 @@ export function ahpenController(g) {
     });
     return true;
   }
-  function segmentHit(x0, y0, x1, y1, m) {
+  function segmentHit(x0, y0, x1, y1, m, pad = 0) {
     let z = center(m),
       dx = x1 - x0,
       dy = y1 - y0,
       k = clamp(((z.x - x0) * dx + (z.y - y0) * dy) / (dx * dx + dy * dy || 1), 0, 1);
-    return Math.hypot(z.x - (x0 + k * dx), z.y - (y0 + k * dy)) <= m.w * .51 ? k : null;
+    return Math.hypot(z.x - (x0 + k * dx), z.y - (y0 + k * dy)) <= m.w * .51 + pad ? k : null;
   }
+  // v50.43: a grown banana projectile's hit pad — the draw-size growth
+  // (bananaSize - size) converted to a half-height (drawn height is
+  // ~0.624 x width, so half of that is ~0.312 x the growth). Zero
+  // wherever the ladder is x1, so un-grown tiers test exactly as before.
+  const bananaPad = a => Math.max(0, (a.bananaSize ?? a.size) - a.size) * .312;
   function pierce(c, a, x0, y0, x1, y1, limit, stopFirst) {
+    // v50.43: a tier-VII shot still emerging from the portal mouth
+    // (t < a.start) registers no hits — the grown banana's pad would
+    // otherwise spend the shot on a mob near the mouth before it ever
+    // flies (pre-v50.43 the unpadded test could not reach it either).
+    if (t < a.start) return false;
     if (c.hitSet.size >= limit) return false;
     // §1 FIRST-CONTACT: hits are decided by the swept body test along the
     // projectile's actual path — every live mob is a candidate (a mob
     // that walked into the lane mid-flight is hit), nearest contact first.
     let list = (c.i === 7 ? c.targets : mobs).filter(m => alive(m) && !c.hitSet.has(m)).map(m => ({
       m,
-      u: segmentHit(x0, y0, x1, y1, m)
+      u: segmentHit(x0, y0, x1, y1, m, bananaPad(a))
     })).filter(z => z.u !== null).sort((a, b) => a.u - b.u);
     for (let {
       m
@@ -949,16 +974,31 @@ export function ahpenController(g) {
   // endpoint and the swept body test along its path decides the hit —
   // the first mob touched absorbs the shot (cap 1, no pierce). A lane
   // mob in front of a boss is hit; the boss behind it is not.
-  function vContact(c, x0, y0, x1, y1, line) {
+  function vContact(c, x0, y0, x1, y1, line, a, origin, dir) {
     let best = null,
       bu = Infinity;
     for (const m of mobs) {
       if (!alive(m)) continue;
-      const u = segmentHit(x0, y0, x1, y1, m);
-      if (u !== null && u < bu) {
-        bu = u;
-        best = m;
-      }
+      // v50.43: the cone is the hitbox — a mob outside V's trapezoid
+      // can no longer absorb a shot aimed into the cone (previously the
+      // swept body test alone decided, so an off-cone body crossing
+      // the line stole the shot). The grown banana's pad applies too.
+      if (!trapHit(2, c, origin, dir, m)) continue;
+      if (segmentHit(x0, y0, x1, y1, m, bananaPad(a)) === null) continue;
+      // First contact is ordered by the mob's projection along the
+      // shot's FULL path (a.from -> a.to), not the per-frame segment's
+      // clamped u: with the x4 pad, a mob beside the muzzle and the
+      // aim target both touch the opening frame's segment and the
+      // clamped u ties at 0, paying the wrong mob. Mobs projecting
+      // outside [0, 1] (behind the muzzle, past the endpoint) never
+      // absorb — the pad reaches them only geometrically.
+      const z = center(m),
+        pdx = a.to.x - a.from.x,
+        pdy = a.to.y - a.from.y,
+        k = ((z.x - a.from.x) * pdx + (z.y - a.from.y) * pdy) / (pdx * pdx + pdy * pdy || 1);
+      if (k < 0 || k > 1 || k >= bu) continue;
+      bu = k;
+      best = m;
     }
     if (!best) return false;
     c.targets = [best]; // contact FX anchor follows the mob actually hit
@@ -981,7 +1021,7 @@ export function ahpenController(g) {
         y: o.y
       };
     launch(c, o, z, clamp(Math.hypot(z.x - o.x, z.y - o.y) / 2400, .07, .36), 1.35, {
-      sweep: (a, x0, y0, x1, y1) => vContact(c, x0, y0, x1, y1, i % c.lines)
+      sweep: (a, x0, y0, x1, y1) => vContact(c, x0, y0, x1, y1, i % c.lines, a, p, dir)
     });
     ch.next += c.interval;
     if (ch.next < t - c.interval) ch.next = t; // lag resync: never burst-fire to catch up
@@ -1011,6 +1051,7 @@ export function ahpenController(g) {
     events.sort((a, b) => a.at - b.at);
   }
   function launch(c, o, z, dur, size, opts = {}) {
+    const baseSize = Math.min(c.i === 0 && c.stage === 3 ? 305 : c.i === 6 ? 240 : 170, (28 + c.size * 16) * size);
     let a = {
       c,
       start: t,
@@ -1024,7 +1065,10 @@ export function ahpenController(g) {
       to: {
         ...z
       },
-      size: Math.min(c.i === 0 && c.stage === 3 ? 305 : c.i === 6 ? 240 : 170, (28 + c.size * 16) * size),
+      size: baseSize,
+      // v50.43: the DRAWN banana size for Z/X/V projectiles (ladder);
+      // a.size itself (trails, wakes, ribbons, zone radii) is unchanged.
+      bananaSize: baseSize * ([0, 1, 2].includes(c.i) && !(c.i === 0 && c.stage === 3) ? BANANA_LADDER[c.tier] : 1),
       arc: opts.arc || 0,
       target: opts.target || null,
       onHit: opts.onHit,
@@ -2411,7 +2455,7 @@ export function ahpenController(g) {
     // and hangs (0.14s) before its flight starts.
     if (a.emerge && t < a.start) {
       const grow = clamp((t - (a.start - .36)) / .22, 0, 1);
-      drawBananaProjectile(a.emerge.x, a.emerge.y, a.angle, a.size * (.3 + .7 * grow), a.c.tier, 1, true, a.c.gold);
+      drawBananaProjectile(a.emerge.x, a.emerge.y, a.angle, a.bananaSize * (.3 + .7 * grow), a.c.tier, 1, true, a.c.gold);
       return;
     }
     drawStreakRibbon(a); // preview draws the ribbon for every projectile
@@ -2421,7 +2465,7 @@ export function ahpenController(g) {
       hurricaneRibbons(a);
       stProjectileParticles(a);
     }
-    drawBananaProjectile(a.x, a.y, a.angle, a.size, a.c.tier, 1, true, a.c.gold);
+    drawBananaProjectile(a.x, a.y, a.angle, a.bananaSize, a.c.tier, 1, true, a.c.gold);
   }
   /* Pre-baked basicShock sprites (v37.23 render fix): the shell sequence
      and the wisp/flash/dust blobs are baked once to offscreen canvases —

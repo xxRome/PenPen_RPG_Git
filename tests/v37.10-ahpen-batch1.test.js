@@ -52,13 +52,16 @@ test('Z tier VII: every banana of a step spawns at the single portal mouth', () 
   }
   const g2 = arena(100, 1) // tier VI: bow muzzle, no portal
   g2.attack()
-  step(g2, .1) // checked mid-flight (the stage-1 banana lands by ~0.14s)
-  assert.ok(g2.kit.shots.length >= 1)
-  for (const a of g2.kit.shots) {
-    assert.equal(a.from.x, 1600 + 46)
-    assert.equal(a.from.y, -52)
-    assert.equal(a.emerge, undefined)
-  }
+  // v50.43: the tier-VI banana is x3 (banana ladder) — its leading edge
+  // reaches the mob almost at once (lands by ~0.07s, was ~0.14s), so
+  // the shot is caught in flight by stepping finely instead of at a
+  // fixed 0.1s mark. Spawn point and no-emerge pins are unchanged.
+  let seen = null
+  for (let i = 0; i < 24 && !seen; i++) { step(g2, 1 / 120); seen = g2.kit.shots[0] || null }
+  assert.ok(seen, 'stage-1 banana observed in flight')
+  assert.equal(seen.from.x, 1600 + 46)
+  assert.equal(seen.from.y, -52)
+  assert.equal(seen.emerge, undefined)
 })
 
 test('A active: Z recovery carries both the x0.85 and the /1.25 factors', () => {

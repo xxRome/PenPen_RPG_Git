@@ -492,6 +492,11 @@ export function penahController(g) {
     h: 46 * 384 / 621,
     src: 'banana-exact-head.webp'
   };
+  /* v50.43 (xxRome, via Skills Edit chat): thrown-banana size ladder by
+     character tier (I..VII) — the family volley's bananas (Ah Pen's and
+     Kujipen's throws in V) grow to x4 at tier VII. Visual only: the
+     volley banana's hit is its locked target, not a point test. */
+  const BANANA_LADDER = [1, 1, 1.5, 2, 2.5, 3, 4];
   const BANANA_IMG = spriteFile(BANANA_SPRITE.src);
   const SPEAKER_SPRITE = {
     w: 118,
@@ -2453,14 +2458,30 @@ export function penahController(g) {
             x: m.x + face * 900,
             y: m.y
           };
+          /* v50.43 (xxRome, via Skills Edit chat): the pellets FAN in a
+             cone from the muzzle — each pellet flies its own ray, spread
+             across the stage-1 trapezium's slope angle (DIRECT_AIM_
+             PROFILES[4]: half-height grows 57 -> 125.4 over its 588
+             range, slope 0.1163, half-angle ~6.64 deg), so the drawn fan
+             and the profile-4 hitbox are one geometry. Replaces the old
+             parallel +-52px end-offset spread. penTargets (the
+             trapezium's first `pen` mobs) and delivery are unchanged;
+             with no target, a fan-centre anchor keeps the fan visible. */
+          const sgProfile = DIRECT_AIM_PROFILES[4],
+            sgHeight = (g.hero.height || g.hero.width) / scale,
+            fanHalf = Math.atan((sgHeight * (sgProfile[1] - 1) / 2) / sgProfile[0]),
+            baseAng = Math.atan2(end.y - m.y, end.x - m.x),
+            fanLen = Math.hypot(end.x - m.x, end.y - m.y) || 1;
           const n = Math.min(per, st.b - v * per);
           for (let i = 0; i < n; i++) {
-            const idx = v * per + i;
-            const spread = (st.b === 1 ? 0 : idx / (st.b - 1) - 0.5) * 104; /* cone around first target */
-            fireBullet(m.x, m.y, target, {
+            const frac = n === 1 ? 0 : (i / (n - 1) - 0.5) * 2,
+              ang = baseAng + frac * fanHalf,
+              ex = m.x + Math.cos(ang) * fanLen,
+              ey = m.y + Math.sin(ang) * fanLen;
+            fireBullet(m.x, m.y, target || {x: ex, y: ey + 46, h: 92}, {
               face,
-              xOff: end.x - tp.x,
-              yOff: end.y - tp.y + spread,
+              xOff: target ? ex - tp.x : 0,
+              yOff: target ? ey - tp.y : 0,
               penTargets,
               shell: false,
               power: X_FX.pellet.impact,
@@ -2773,7 +2794,15 @@ export function penahController(g) {
       fx = vFx(tier);
     sess.face = face;
     sess.volleys++;
-    const front = targetsInFront(1050);
+    /* v50.43 (xxRome, via Skills Edit chat): Pew Banana's eligibility is
+       a TRAPEZIUM — narrow at Pen Ah (body height), widening to x3 at
+       the 1050 range (V_AIM_PROFILE, DIRECT_AIM_PROFILES row 5) —
+       replacing the old lane pick (targetsInFront had NO vertical
+       limit). Every volley projectile (sniper tracers, family bananas,
+       speaker blasts, railgun beam) converges on the locked target
+       inside the cone, so the drawn fire fills the hit area. Boss
+       priority and the single-target lock are unchanged. */
+    const front = directTargets(5, face);
     const target = front.find(d => d.boss) || front[0] || null,
       tp = dummyPoint(target);
     S.lastTargetId = target ? target.id : null;
@@ -2929,7 +2958,7 @@ export function penahController(g) {
           dur: 0.44,
           target,
           power: 0.5,
-          scale: 1,
+          scale: BANANA_LADDER[tierOf(S.level) - 1],
           spin: 10
         });
         schedule(p.dur, () => {
