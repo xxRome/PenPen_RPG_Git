@@ -59,7 +59,7 @@ test('V: first-contact aim (v37.39 §1 port — boss-priority superseded), rear-
   assert.equal(hits2.length, 0)
   const g3 = arena(150, 1, [{dx: 300}])
   g3.special(1)
-  step(g3, .12, {barrage: true})
+  step(g3, .3, {barrage: true}) // v50.46: the stream's shot interval rose x1.25 (~0.146s at Lv150), so the old .12s window could end between shots with none in flight; .3s guarantees one
   assert.ok(g3.kit.shots.length > 0)
   for (const a of g3.kit.shots) { // tier VII origin is the portal point
     assert.equal(a.from.x, 1600 + 158)

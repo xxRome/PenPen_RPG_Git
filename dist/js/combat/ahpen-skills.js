@@ -948,8 +948,12 @@ export function ahpenController(g) {
     // per-shot interval scales x(2/0.7): x2 because a hit now spans half
     // the shots, x(1/0.7) for the rate cut — so a full hit lands every
     // x(1/0.7) of the old cycle: per-hit total x1.3, sustained DPS x~0.91.
+    // v50.46 (xxRome, via Skills Edit chat): fire rate -20% more — the
+    // interval scales x1.25 again (rate x0.8 exactly), paired with per-line
+    // damage x1.25 in the numbers file (1154/18 -> 1443/23), so sustained
+    // DPS is unchanged by design and each shot lands chunkier.
     c.range = [620, 660, 700, 740, 780][c.tier - 2];
-    c.interval = .045 * 2 / .7 * (skill(2).recovery / skill(2).baseInterval) / (wind() ? 1.25 : 1);
+    c.interval = .045 * 2 / .7 * 1.25 * (skill(2).recovery / skill(2).baseInterval) / (wind() ? 1.25 : 1);
     c.targets = eligible(2, c).slice(0, 1); // the opening shot's aim; re-evaluated per shot (§1 first-contact — boss-priority removed)
     c.life = c.dur + .35;
     channel = {

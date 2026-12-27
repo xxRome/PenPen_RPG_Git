@@ -212,8 +212,8 @@ export const SKILLS={
   "name": "BananaPewPewPew",
   "type": "ST",
   "unlock": 20,
-  "base": 1154,
-  "rate": 18,
+  "base": 1443,
+  "rate": 23,
   "mp": 9,
   "stages": [
    {

@@ -65,7 +65,12 @@ test('v41.00 clean-numbers: module Base/Rate are the spec §5 whole-number table
   // 2936 vs the exact 2956 target x2.582). Lines per hit halved in the
   // stage rows (4/4/6/8/9/12 -> 2/2/3/4/5/6, the 9 rounds up to 5) and the
   // stream fire rate cut x0.7 in ahpen-skills.js.
-  const TABLE={0:{6:[114,1],0:[2754,42],1:[1154,18],2:[1038,16],5:[4043,61]},
+  // v50.46 (xxRome, via Skills Edit chat): Ah Pen's slot-1 row again —
+  // Base 1154 -> 1443, Rate 18 -> 23 (per-line damage x1.25; whole-number
+  // fit, Lv1 x1.250, Lv100 anchor x1.267 vs the exact 3670 target), with
+  // the stream fire rate cut a further x0.8 (shot interval x1.25) in
+  // ahpen-skills.js — sustained DPS x1.00 by design.
+  const TABLE={0:{6:[114,1],0:[2754,42],1:[1443,23],2:[1038,16],5:[4043,61]},
     1:{6:[285,4],0:[657,11],1:[1043,17],2:[1798,28],5:[4263,65]},
     2:{6:[38,1],0:[178,3],1:[108,1],2:[511,8],5:[2523,38]},
     3:{6:[223,3],0:[213,3],1:[404,6],2:[1552,23],5:[2079,32]},

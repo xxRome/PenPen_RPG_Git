@@ -7,7 +7,7 @@ import {classes,title,tiers,milestones,mobility,tier} from '../progression/class
 import {labels,secondary} from '../progression/gear.js'
 import {REGEN_INTERVAL,baseManaRate} from '../progression/regeneration.js'
 import {catalogue,items,recoveryLabel} from '../progression/supplies.js'
-import {ap,sp,spell,unlock,attributes,skillSpendable,attackBreakdown} from '../progression/progression.js'
+import {ap,sp,spell,nativeSpell,unlock,attributes,skillSpendable,attackBreakdown} from '../progression/progression.js'
 import {skillArt} from './icons.js'
 import {display} from './controls.js'
 import {inventoryPanel,gearState} from './gear-panel.js'
@@ -75,9 +75,20 @@ function skillMetrics(damage,lines,targets,delay,projectile=false,total=null){
   return '<dl class="skillMetrics">'+entries.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'
 }
 function cooldownInfo(seconds){return seconds?'<small class="skillCooldown">Cooldown: <b>'+compact(seconds,2)+'s</b></small>':''}
-function skillDetails(h){
+function skillDetails(h,s){
   if(h.combo)return '<div class="comboMetrics">'+h.comboSteps.map(a=>{const lines=a.projectileCount??a.lines,range=a.minPercent!==undefined&&Math.abs(a.maxPercent-a.minPercent)>1e-8,total=range?percent(a.minPercent*lines)+'–'+percent(a.maxPercent*lines):a.percent!=null?percent(a.percent*lines):null;return '<div class="comboStep"><b>Combo '+a.step+'</b>'+skillMetrics(range?percent(a.minPercent)+'–'+percent(a.maxPercent):percent(a.percent),lines,a.penetration??a.targets,a.baseDelay,a.projectileCount!==undefined,total)+(a.blastRadius?'<small>Blast radius: '+Math.round(a.blastRadius)+' px</small>':'')+(Number.isFinite(a.range)?'<small>Range: '+Math.round(a.range)+' px</small>':'')+(Number.isFinite(a.recovery)?'<small> · Recovery: '+compact(a.recovery,2)+'s</small>':'')+'</div>'}).join('')+'</div>'
   const buff=!!h.move?.stat
+  // v50.46 (xxRome, via Skills Edit chat): Ah Pen's V is a hold-stream of
+  // single projectiles — 1 projectile = 1 hit — so its window shows the
+  // per-shot % and the live shots/sec instead of a lines count and a
+  // per-hit total. The interval mirrors the controller's startChannel
+  // formula (innate .045 x2/.7 x1.25, recovery ratio, A's x1.25 speed).
+  // Scoped to Ah Pen V only; every other skill keeps the standard block.
+  if(s?.id===0&&h.slot===1){
+    const ns=nativeSpell(s,1),interval=.045*2/.7*1.25*(ns.recovery/ns.baseInterval)/(s.boosts[0]>0?1.25:1)
+    const entries=[['Damage per shot',percent(h.percent)],['Shots per second',compact(1/interval,2)],['Number of lines',1],['Mob Count',h.targets],['Base Delay (ms)',Math.round(h.baseInterval*1000)]]
+    return '<dl class="skillMetrics">'+entries.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'+cooldownInfo(h.cooldown)
+  }
   return skillMetrics(lineDamage(h),buff?0:h.lines,h.targets,h.baseInterval,false,h.power!=null?percent(h.power):null)+(h.slot===6?'':cooldownInfo(h.cooldown))
 }
 export function skillsPanel(g,map){
@@ -86,13 +97,14 @@ export function skillsPanel(g,map){
   const row=i=>{
     if(i===7)return '<div class="motionNote"><button class="tile previewSkill" aria-label="Preview '+m.name+'" data-do="preview:7:'+Math.max(10,s.level)+'">'+skillArt(s.id,7)+'</button><div class="skillContent"><div class="skilltitle"><kbd>'+display(map.mobility)+'</kbd> <b class="kind">Movement</b> '+m.name+'</div><small class="skillDescription">'+m.note+'</small>'+(!m.ready?'<small>Unlocks at Lv. 10</small>':'')+'<details><summary>Movement details</summary>'+(m.comboSteps?'<div class="comboMetrics">'+m.comboSteps.map((factor,i)=>'<div class="comboStep"><b>Combo '+(i+1)+'</b>'+skillMetrics(percent(spell({...s,level:Math.max(10,s.level)},6).power*factor),1,m.targets,0)+'</div>').join('')+'</div>':skillMetrics(m.damage?percent(m.damage):'—',m.damage?1:0,m.targets,m.baseInterval))+cooldownInfo(m.cooldown)+'<small>'+m.cost+' MP</small></details></div></div>'
     const active=i!==6,locked=s.level<unlock(i)
-    const h=spell(locked?{...s,level:unlock(i),boosts:[0,0]}:s,i)
+    const hs=locked?{...s,level:unlock(i),boosts:[0,0]}:s
+    const h=spell(hs,i)
     h.name=skillTitle(h.name,s.level,!locked)
     const tile='<button class="tile previewSkill" aria-label="Preview '+h.name+'" data-do="preview:'+i+':'+Math.max(s.level,unlock(i))+'">'+skillArt(s.id,i)+'</button>'
     const heading='<div class="skilltitle"><kbd>'+display(map[active?'skill'+i:'attack'])+'</kbd> <b class="kind">'+h.type+'</b> '+h.name+'</div>'
     const description=s.id===2&&h.combo&&i===6?'Chain banana stabs, downward and rising slashes, and an overhead cleave as combos unlock. Resets 1.2s after recovery.':h.note
     const body=heading+(locked?'<small>Unlocks at Lv. '+unlock(i)+' · Unlock-level stats</small>':'')+
-      '<details><summary>Skill details'+(active?' · '+h.mp+' MP':'')+'</summary><small class="skillDescription">'+description+'</small>'+skillDetails(h)+'</details>'
+      '<details><summary>Skill details'+(active?' · '+h.mp+' MP':'')+'</summary><small class="skillDescription">'+description+'</small>'+skillDetails(h,hs)+'</details>'
     if(locked)return '<div class="locked">'+tile+'<div class="skillContent">'+body+'</div></div>'
     const available=skillSpendable(s,i)
     const btn=d=>adjust('skill',i,d,(d>0?'Raise ':'Lower ')+h.name+' by up to '+Math.abs(d)+' SP',d>0?!available:!h.points)
