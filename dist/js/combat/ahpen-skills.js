@@ -221,14 +221,19 @@ export function ahpenController(g) {
     };
   p.recoil = 0;
   const scales = [.75, 1, 1.25, 1.6, 2.1, 2.7, 3.4],
-    // v50.43 (xxRome, via Skills Edit chat): thrown-banana size ladder
-    // by tier (I..VII) — Z shots, X rain bananas and V stream bananas
-    // draw up to x4 their current size at tier VII. Z stage 4 is
+    // Thrown-banana size ladder by tier (I..VII) for Ah Pen's own
+    // Z shots, X rain bananas and V stream bananas.
+    // v50.43 (xxRome, via Skills Edit chat) grew them to x4 at tier
+    // VII; v50.51 (xxRome, reversal via Skills Edit chat) SUPERSEDES
+    // that for these three skills: the bananas now SHRINK with tier,
+    // ending at x.33 (~1/3 of the original pre-v50.43 size) at tier
+    // VII. Pen Ah's family-volley bananas keep the v50.43 growth
+    // ladder (separate constant in penah-skills.js). Z stage 4 is
     // exempt: its banana is already the kit's deliberate giant (x3.5
     // stage param, 305px design cap, ~4x a standard banana by design).
     // C's recoil banana, D's cast lobs and S's orbit bananas are not
     // thrown Z/X/V projectiles and keep x1.
-    BANANA_LADDER = [1, 1, 1.5, 2, 2.5, 3, 4],
+    BANANA_LADDER = [1, .875, .75, .625, .5, .42, .33],
     tier = () => tierOf(level) - 1, // v37.1: shared ladder (was [10,20,30,60,100,150])
     steps = () => comboStepsForTier(4, tierOf(level), 1, 2);
   let level = 150,
@@ -459,17 +464,29 @@ export function ahpenController(g) {
       k = clamp(((z.x - x0) * dx + (z.y - y0) * dy) / (dx * dx + dy * dy || 1), 0, 1);
     return Math.hypot(z.x - (x0 + k * dx), z.y - (y0 + k * dy)) <= m.w * .51 + pad ? k : null;
   }
-  // v50.43: a grown banana projectile's hit pad — the draw-size growth
+  // A banana projectile's hit pad — the draw-size delta
   // (bananaSize - size) converted to a half-height (drawn height is
-  // ~0.624 x width, so half of that is ~0.312 x the growth). Zero
-  // wherever the ladder is x1, so un-grown tiers test exactly as before.
+  // ~0.624 x width, so half of that is ~0.312 x the delta), clamped
+  // at 0: the pad only ever adds the drawn size's EXCESS over the
+  // standard banana. v50.43 grew the ladder (pad up to +104 at tier
+  // VII); v50.51's shrink ladder brings the pad back to 0 — the x1
+  // point-projectile baseline every tier tested at pre-v50.43. It
+  // never goes negative: a sub-x1 banana still travels as a point
+  // for hit purposes, so a mob whose body overlaps the shot's path
+  // or spawn point still absorbs it (the v36.2 §1 spawn-overlap
+  // case: centre 24.8px off the segment, inside its own 40.8 body
+  // radius — a negative pad would let the shot pass through it).
   const bananaPad = a => Math.max(0, (a.bananaSize ?? a.size) - a.size) * .312;
   function pierce(c, a, x0, y0, x1, y1, limit, stopFirst) {
-    // v50.43: a tier-VII shot still emerging from the portal mouth
-    // (t < a.start) registers no hits — the grown banana's pad would
-    // otherwise spend the shot on a mob near the mouth before it ever
-    // flies (pre-v50.43 the unpadded test could not reach it either).
-    if (t < a.start) return false;
+    // v50.51: the v50.43 emerge guard (t < a.start -> no hits) is
+    // removed. It existed only because the GROWN banana's pad (+104
+    // at tier VII) would otherwise spend a still-emerging shot on a
+    // mob merely near the mouth; with the shrink ladder the pad is
+    // back to the x1 baseline (0), so emerge contact once again
+    // requires the mob's body to actually overlap the portal mouth
+    // point — the pre-v50.43 behaviour the v50.37 audit verified
+    // (the banana is drawn emerging at the mouth during the hang,
+    // so the contact is visually honest).
     if (c.hitSet.size >= limit) return false;
     // §1 FIRST-CONTACT: hits are decided by the swept body test along the
     // projectile's actual path — every live mob is a candidate (a mob
