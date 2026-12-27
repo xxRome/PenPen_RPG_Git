@@ -362,6 +362,11 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  function update(){if(backdrop){if(!backdrop.outAt&&g.time>=backdrop.holdUntil)backdrop.outAt=g.time;if(backdrop.outAt&&g.time>=backdrop.outAt+.9)backdrop=null}rested=Math.min(rested,g.maxHP*.12);if(g.time>=restUntil)rested=0;for(const [m,d] of drowsy)if(!alive(m)||g.time>=Math.max(d.expiry,d.resist))drowsy.delete(m);for(let i=effects.length-1;i>=0;i--)if(g.time-effects[i].start>=effects[i].life)effects.splice(i,1)
   const dt=Math.min(.05,Math.max(0,g.time-lastT));lastT=g.time;if(dt<=0)return;
   // Marcher sim (pack §4): CROUCH -> AIR -> LAND leaps, per-marcher hits.
+  // v50.31 (xxRome, via skill-names chat): MT1 balance pass — X's leap
+  // box extends 150px HIGHER (vertical-UP range +150; horizontal
+  // unchanged), so the parade also strikes mobs standing on a platform
+  // above the marcher's line.
+  const X_UP_BONUS=150;
   for(const f of effects)if(f.marchers)for(const mc of f.marchers){if(mc.done)continue;if(g.time<mc.born)continue;
    if(!mc.spawned){mc.spawned=true;softPuff(mc.x,f.foot-4,'pillow',.5,mc.seed)}
    // Preview-exact lifetime (2.6 s, dissolve at expiry). NOTE: the
@@ -378,7 +383,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
    // Contact is tested in every phase: the leap box sits on the ground
    // through crouch/land, so a marcher never steps over a mob.
    if(mc.spawned&&!mc.done){const mw=mc.big?93:62,mh=mw/FAMILY_ASPECT[mc.id];
-    for(const m of g.enemies){if(mc.hits.has(m))continue;if(m.x+m.w/2<mc.x-mw/2||m.x-m.w/2>mc.x+mw/2)continue;if(m.y<f.foot-mc.h-mh||m.y-m.w*1.02>f.foot-mc.h)continue;marcherHit(f,mc,m)}}}
+    for(const m of g.enemies){if(mc.hits.has(m))continue;if(m.x+m.w/2<mc.x-mw/2||m.x-m.w/2>mc.x+mw/2)continue;if(m.y<f.foot-mc.h-mh-X_UP_BONUS||m.y-m.w*1.02>f.foot-mc.h)continue;marcherHit(f,mc,m)}}}
   for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.age+=dt;if(q.age>=q.life){parts.splice(i,1);continue}const dr=1/(1+q.drag*dt);q.vx*=dr;q.vy=q.vy*dr+q.grav*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=q.vr*dt;if(q.y>0&&q.kind!=='dust'){q.y=0;q.vy=0}}
   for(let i=debris.length-1;i>=0;i--){const d=debris[i];d.age+=dt;
    if(d.rest>0){d.rest+=dt;if(d.rest>=d.restFor){debris.splice(i,1);spawnPart('feather',d.x,d.groundY-6,{vx:0,vy:-12,life:.5,size:16,alpha:.6})}continue}

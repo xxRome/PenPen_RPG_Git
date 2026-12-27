@@ -64,11 +64,14 @@ test('Pew PewPew held stages, exact penetration, first target and intended rocke
  assert.equal(g.kit.state.comboStage,gap<1.2?1:0)
  }
 })
-test('Buffered Crossfire fires at 400ms, shotgun and helicopter loadouts survive movement',()=>{
+test('Buffered Crossfire fires at 500ms, shotgun and helicopter loadouts survive movement',()=>{
+ // v50.31 (xxRome, via skill-names chat): the X stage-1 lockout is
+ // 0.50s (x1.25 on the v50.28 400ms), so the buffered stage 2 fires at
+ // 500ms; loadouts and counts are unchanged.
  for(const [i,lv] of levels.entries()){
- const g=arena(lv);g.special(0);g.special(0);run(g,.39,{left:true})
+ const g=arena(lv);g.special(0);g.special(0);run(g,.49,{left:true})
  assert.equal(g.player.x,1400);assert.equal(g.kit.state.casts.length,1)
- run(g,.03);close(g.kit.state.casts[1].t0,.4)
+ run(g,.03);close(g.kit.state.casts[1].t0,.5)
  g.jump();run(g,.2,{left:true});g.jump();assert.equal(g.player.jumps,0)
  run(g,3.6,{left:true});const shots=[...g.rounds]
  assert.equal(shots.filter(p=>p.sub==='pellet').length,[6,7,8,9,12][i])

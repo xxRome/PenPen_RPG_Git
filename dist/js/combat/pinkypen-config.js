@@ -39,7 +39,7 @@ export const GRAB_RANGE=EXTRA.GRAB_RANGE;
 export const HOLD_H=EXTRA.HOLD_H;
 export const CLUSTER_OFF=EXTRA.CLUSTER_OFF;
 export const X_TICK_EVERY=EXTRA.X_TICK_EVERY;
-export const SMASH_TRAVEL=i=>200+(i%5)*34+Math.floor(i/5)*22
+export const SMASH_TRAVEL=i=>250+(i%5)*34+Math.floor(i/5)*22 // v50.31 (xxRome, via skill-names chat): throw/smash forward reach +50 (base 200 -> 250); damage unchanged
 
 // V Chess.
 export const V_MOVES=[

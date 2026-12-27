@@ -24,6 +24,9 @@
 // the closest fit that never overshoots: Base 918, Rate 14 (Skill Lv 100
 // anchor 2304% vs the 2344% exact target; x1.599 at Skill Lv 1, x1.573 at
 // the anchor). Everything else about X unchanged.
+// v50.31 (xxRome, via skill-names chat): MT1 balance pass — X (BananaRain)
+// damage x3 on the v50.29 values: Base 918 -> 2754, Rate 14 -> 42 (exact
+// x3 at every Skill Lv). Lines/targets/range/cooldown/MP unchanged.
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -44,8 +47,8 @@ export const SKILLS={
   "name": "BananaRain",
   "type": "MT1",
   "unlock": 10,
-  "base": 918,
-  "rate": 14,
+  "base": 2754,
+  "rate": 42,
   "mp": 7,
   "stages": [
    {

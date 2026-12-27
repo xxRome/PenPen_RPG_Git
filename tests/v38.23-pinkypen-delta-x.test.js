@@ -131,7 +131,7 @@ test('§4 cleanup: killing a held mob mid-hold and swapping heroes leaves no X s
   step(g, .5)
   const victim = g.enemies.find(m => m.grabbed)
   victim.hp = 0 // dies mid-hold
-  step(g, 1.4)
+  step(g, 1.7) // v50.31: smash travel +50 lengthens the far items' flights (~+0.05s); the cycle still completes inside the wider window
   assert.equal(g.kit.xPhase, 'idle', 'smash completed without the dead mob')
   const kit = g.kit
   g.special(0)

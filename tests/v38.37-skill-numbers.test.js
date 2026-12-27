@@ -52,14 +52,21 @@ test('v41.00 clean-numbers: module Base/Rate are the spec §5 whole-number table
   // replaced by a 1.6x increase over the ORIGINAL row; whole numbers
   // cannot hit 1.6x exactly, so the row ships the closest fit that never
   // overshoots: Base 918, Rate 14 (anchor 2304% vs the 2344% target).
-  const TABLE={0:{6:[114,1],0:[918,14],1:[444,7],2:[1038,16],5:[4043,61]},
+  // v50.31 (xxRome, via skill-names chat): MT1 balance pass — slot-0 (X)
+  // rows only, for five classes: Ah Pen x3 (918/14 -> 2754/42, exact),
+  // Kujipen x1.6 closest whole fit (111/2 -> 178/3), Penman x1.2
+  // (248/5 -> 298/6), Pendy x1.1 with Rate held (250/3 -> 275/3),
+  // Pengy x2.2 closest whole fit (209/3 -> 460/7). Pengu's X row
+  // (729/12) is deliberately UNCHANGED — its pack change is lines x4
+  // in EXTRA.X_LINES, not Base/Rate.
+  const TABLE={0:{6:[114,1],0:[2754,42],1:[444,7],2:[1038,16],5:[4043,61]},
     1:{6:[285,4],0:[657,11],1:[1043,17],2:[1798,28],5:[4263,65]},
-    2:{6:[38,1],0:[111,2],1:[108,1],2:[511,8],5:[2523,38]},
+    2:{6:[38,1],0:[178,3],1:[108,1],2:[511,8],5:[2523,38]},
     3:{6:[223,3],0:[213,3],1:[404,6],2:[1552,23],5:[2079,32]},
-    4:{6:[332,5],0:[248,5],1:[611,10],2:[1373,21],5:[3418,52]},
-    5:{6:[291,4],0:[250,3],1:[540,8],2:[957,14],5:[2837,43]},
+    4:{6:[332,5],0:[298,6],1:[611,10],2:[1373,21],5:[3418,52]},
+    5:{6:[291,4],0:[275,3],1:[540,8],2:[957,14],5:[2837,43]},
     6:{6:[867,14],0:[729,12],1:[1472,23],2:[4299,65],5:[4684,71]},
-    7:{6:[303,4],0:[209,3],1:[579,9],2:[1452,21],5:[1059,16]},
+    7:{6:[303,4],0:[460,7],1:[579,9],2:[1452,21],5:[1059,16]},
     8:{6:[208,2],0:[64,2],1:[239,3],2:[855,13],5:[960,14]}}
   for(let id=0;id<9;id++)for(const slot of [6,0,1,2,5]){
     const m=skillModule(id,slot),[base,rate]=TABLE[id][slot]
@@ -69,7 +76,7 @@ test('v41.00 clean-numbers: module Base/Rate are the spec §5 whole-number table
   // spell() consumes the table: spot pins of its derived percent at
   // Skill Lv 100 / 151 (spell percent is the stage-weighted value
   // spell() derives from the module, as in the retired calibration).
-  const ref={ '0,0':[2048,2682.6667] /* v50.29: recomputed from Base 918 / Rate 14, as derived (anchor 2304 / 3018 x the module's 8/9 stage weighting) */,'0,6':[181.05,224.4],'6,5':[3904.3333,5111.3333] /* v41.04 Item 1: Pengu D re-anchored (4684/71); spell percent = anchor/3 as before */,'8,1':[3149,4047.875],'2,1':[477.9216,595.6704],'7,6':[1782.45,2302.65] } // '2,1' (ByeBye Void step 1) measured after the v41 chaosStageCap fix — the legacy-solver cap is read through the x10 rescale, so the step is uncapped as shipped pre-v41
+  const ref={ '0,0':[6144,8048] /* v50.31: recomputed from Base 2754 / Rate 42 (the v50.29 row x3 exactly; anchor 6912 / 9054 x the module's 8/9 stage weighting) */,'0,6':[181.05,224.4],'6,5':[3904.3333,5111.3333] /* v41.04 Item 1: Pengu D re-anchored (4684/71); spell percent = anchor/3 as before */,'8,1':[3149,4047.875],'2,1':[477.9216,595.6704],'7,6':[1782.45,2302.65] } // '2,1' (ByeBye Void step 1) measured after the v41 chaosStageCap fix — the legacy-solver cap is read through the x10 rescale, so the step is uncapped as shipped pre-v41
   for(const [key,[pct100,pct151]] of Object.entries(ref)){
     const [id,slot]=key.split(',').map(Number)
     const g=new Adventure(null,()=>{},()=>.5); g.ensureLevel(150); g.select(id)

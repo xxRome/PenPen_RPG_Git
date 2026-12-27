@@ -15,6 +15,11 @@
 // v41.04 (audit Item 1): D %s recalibrated to the LITERAL reading —
 // delivered cast total = 5.0 x delivered ST (V) DPS at the Lv100/max-SP
 // reference; Base ~40% of the new anchor (anchor = Base + 99 x Rate).
+// v50.31 (xxRome, via skill-names chat): MT1 balance pass — X (Many
+// Cakes) damage x2.2, closest whole-number fit: Base 209 -> 460, Rate
+// 3 -> 7 (x2.201 at Skill Lv 1, x2.279 at the Skill Lv 100 anchor —
+// the anchor drift is the accepted fit). Everything else about X
+// unchanged.
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -35,8 +40,8 @@ export const SKILLS={
   "name": "Many Cakes",
   "type": "MT1",
   "unlock": 10,
-  "base": 209,
-  "rate": 3,
+  "base": 460,
+  "rate": 7,
   "mp": 7,
   "stages": [
    {

@@ -207,7 +207,11 @@ export function pinkypenController(g){
   // ---------- X: Grab Throw ----------
   function xTargets(){
     const tr=tier(),cap=X_CAP[tr]
-    const inWin=m=>{const dx=(m.x-p.x)*p.dir;return dx>= -g.hero.width/2&&dx<=GRAB_RANGE&&Math.abs(m.y-p.y)<=130}
+    // v50.31 (xxRome, via skill-names chat): grab window vertical-UP
+    // tolerance +200 (130 -> 330 above the player's line; the downward
+    // tolerance stays 130). Forward reach is GRAB_RANGE (580 -> 630 in
+    // skill-numbers EXTRA, same pack). Damage/caps/cycle unchanged.
+    const inWin=m=>{const dx=(m.x-p.x)*p.dir;return dx>= -g.hero.width/2&&dx<=GRAB_RANGE&&(p.y-m.y)<=330&&(m.y-p.y)<=130}
     const mobs=g.enemies.filter(m=>m.hp>0&&!m.boss&&inWin(m)).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x)).slice(0,cap)
     const boss=g.enemies.filter(m=>m.hp>0&&m.boss&&inWin(m)).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0]||null
     return {mobs,boss}

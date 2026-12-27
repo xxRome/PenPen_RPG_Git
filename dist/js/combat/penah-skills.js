@@ -1603,18 +1603,25 @@ export function penahController(g) {
   const rocketName = () => zMax() >= 4 ? ROCKETS[Math.max(1, skillTier())] : null;
   const zMax = () => comboStepsForTier(4, tierOf(S.level), 1, 2);
   const COMBO_WINDOW = COMBO_RESET_SECONDS; /* s of inactivity after a combo cast finishes before chain resets to stage 1 */
-  const X_STAGE1_LOCKOUT = 0.40; /* s from X stage 1 (shotgun) cast start until stage 2 (heli) can trigger (xxRome 2026-12-18: ~400ms delay); X pressed during it is buffered. COMBO_WINDOW (1200ms inactivity) still runs after the cast finishes. */
+  const X_STAGE1_LOCKOUT = 0.50; /* s from X stage 1 (shotgun) cast start until stage 2 (heli) can trigger (xxRome 2026-12-18: ~400ms delay; v50.31: x1.25 -> 0.50s); X pressed during it is buffered. COMBO_WINDOW (1200ms inactivity) still runs after the cast finishes. */
   /* v50.28 (xxRome, via skill-names chat): X stage 2 is a lot faster and
      FIRE-AND-FORGET — the cast lock is a short 0.30s call-in (was 2.2s);
      the heli then finishes its strafe independently (scheduled events and
      projectiles carry their own cast source, like Skyfall's flyby), so
      Pen Ah can cast other skills while it is still firing. Compressed
      stage-2 timeline: laser 0.85 -> 0.30s, first fire 0.68 -> 0.30s,
-     tick span 1.18-1.45 -> 0.60s, heli duration 2.7 -> 1.4s. */
-  const X_STAGE2_LOCKOUT = 0.30,
-    X_STAGE2_LASER = 0.30,
-    X_STAGE2_FIRST_FIRE = 0.30,
-    X_STAGE2_SPAN = 0.60,
+     tick span 1.18-1.45 -> 0.60s, heli duration 2.7 -> 1.4s.
+     v50.31 (xxRome, via skill-names chat): MT1 balance pass — ALL X
+     lock/delay timings x1.25 (damage unchanged): stage-1 lockout
+     0.40 -> 0.50s, stage-2 call-in lock 0.30 -> 0.375s, laser delay
+     0.30 -> 0.375s, first-fire delay 0.30 -> 0.375s, firing span
+     0.60 -> 0.75s. Heli duration (1.4s) and the ordnance launch times
+     were NOT in the pack's enumerated list and are unchanged; every
+     launch and tick still lands inside the 1.4s pass. */
+  const X_STAGE2_LOCKOUT = 0.375,
+    X_STAGE2_LASER = 0.375,
+    X_STAGE2_FIRST_FIRE = 0.375,
+    X_STAGE2_SPAN = 0.75,
     X_STAGE2_HELI_DUR = 1.4;
   /* Double jump, exact game values (dist/js/core/game.js): grounded jumps=2,
      1st vy=-900, air vy=-825 (91.7%), gravity 1730, ring r=42 '#fffada'.

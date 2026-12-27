@@ -196,7 +196,11 @@ export function pendyController(g) {
     return 1 + .06 * (rank('X') - 1);
   }
   function tempestHalfHeight(distance, range) {
-    return 24 + (112 * tempestTipScale() - 24) * U(distance / Math.max(1, range));
+    // v50.31 (xxRome, via skill-names chat): MT1 balance pass — X's cone
+    // vertical tolerance grows +70px up AND +70px down (half-height +70
+    // at every distance; horizontal reach unchanged). The paint envelope
+    // reads this same function, so the ribbons cover the new box.
+    return 24 + 70 + (112 * tempestTipScale() - 24) * U(distance / Math.max(1, range));
   }
   // Rear rule (in-game standard, same as Pengu's REAR): forward-facing
   // attacks stay eligible until 135px behind the player's centre —

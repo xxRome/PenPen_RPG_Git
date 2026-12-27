@@ -41,7 +41,11 @@ test('all unlocked attack stages retain native mean budget and line weights over
      const s={...g.s,level},base=nativeSpell(s,slot)
      if(!base.rank)continue
      const h=spell(s,slot),steps=h.comboSteps||[h]
-     close(steps.reduce((a,b)=>a+b.power,0)/steps.length,base.power)
+     // v50.31 (xxRome, via skill-names chat): Pengu's X (id 6, slot 0)
+     // step powers are deliberately x4 — lines x4 with the per-line
+     // percent unchanged puts the cast total ~x4 over the native mean
+     // budget by design; every other stage keeps the native mean.
+     close(steps.reduce((a,b)=>a+b.power,0)/steps.length,id===6&&slot===0?base.power*4:base.power)
      for(const a of steps){
        assert.equal(a.targets,base.targets);assert.equal(a.weights.length,a.lines)
        close(a.weights.reduce((x,y)=>x+y,0),a.weightSum)
@@ -71,7 +75,7 @@ test('Pengu lunge and recoil, all stages, both directions and independent wave c
    // (lead + trailing blade) + 1 (roll) + 3 (rise/collapse/burst) = 8.
    assert.equal(hits.length,8)
    for(let i=0;i<4;i++){
-     const f=fire(g,0);assert.equal(f.lines,[3,4,4,6][i]);finish(g) // v38.28: Tier VII X line counts per stage (X_LINES)
+     const f=fire(g,0);assert.equal(f.lines,[12,16,16,24][i]);finish(g) // v38.28: Tier VII X line counts per stage (X_LINES) // v50.31: X_LINES x4
    }
    assert.equal(g.kit.momentum,5)
  }
@@ -157,7 +161,12 @@ test('Tempest checks live cone membership, stops on release and repeats at nativ
  const r=spell(g.s,0).range
  m.x=g.player.x+r;m.y=m.base=-144
  const f=fire(g,0);assert.equal(f.targets.length,1)
- m.y=m.base=-165;step(g,f.lock*.45,{acousticMT1:true});assert.equal(hits.length,0)
+ // v50.31 (xxRome, via skill-names chat): the cone's vertical tolerance
+ // grew +70px each way, so the old outside probe (-165, centre ~171px
+ // above the aim line at full reach vs the old ~152px half-height) is
+ // INSIDE the widened cone now; the outside probe moves to -230
+ // (centre ~235px above, beyond the new ~222px half-height).
+ m.y=m.base=-230;step(g,f.lock*.45,{acousticMT1:true});assert.equal(hits.length,0)
  m.y=m.base=0;step(g,f.lock*.66,{acousticMT1:true});assert.ok(hits.length>0)
  assert.equal(g.s.mp,9986);const n=hits.length;g.kit.release()
  step(g,1,{acousticMT1:false});assert.equal(hits.length,n)

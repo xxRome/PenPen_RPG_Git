@@ -15,6 +15,13 @@
 // v41.04 (audit Item 1): D %s recalibrated to the LITERAL reading —
 // delivered cast total = 5.0 x delivered ST (V) DPS at the Lv100/max-SP
 // reference; Base ~40% of the new anchor (anchor = Base + 99 x Rate).
+// v50.31 (xxRome, via skill-names chat): MT1 balance pass — X (Splash
+// Splash) LINES x4 (EXTRA.X_LINES chain totals per tier 5/9/14/15/16/17
+// -> 20/36/56/60/64/68) with the literal damage PER LINE unchanged:
+// X's Base/Rate (729/12) are NOT touched, and comboSpec scales X's step
+// power x4 alongside the lines so percent (= power / lines) is exactly
+// as before and the cast total rises ~x4. Targets/cooldown/MP unchanged.
+// (X's hitbox extension lives in pengu-skills.js.)
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -1290,39 +1297,39 @@ export const EXTRA={
  "X_LINES": [
   [
    0,
-   2,
-   2,
-   2,
-   3,
-   3,
-   3
+   8,
+   8,
+   8,
+   12,
+   12,
+   12
   ],
   [
    0,
-   3,
-   3,
-   3,
-   3,
-   3,
-   4
-  ],
-  [
-   0,
-   0,
-   4,
-   4,
-   4,
-   4,
-   4
+   12,
+   12,
+   12,
+   12,
+   12,
+   16
   ],
   [
    0,
    0,
+   16,
+   16,
+   16,
+   16,
+   16
+  ],
+  [
    0,
-   5,
-   5,
-   6,
-   6
+   0,
+   0,
+   20,
+   20,
+   24,
+   24
   ]
  ],
  "XRANGE_T": [

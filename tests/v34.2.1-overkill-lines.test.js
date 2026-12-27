@@ -77,6 +77,15 @@ test('all nine classes, all five damaging slots and both directions retain hit c
       // landed labels are a prefix of the durable run's.
       const durable=groupTrace(a.lines).flat(),fragile=groupTrace(b.lines).flat()
       assert.ok(fragile.length>0&&fragile.every(t=>durable.includes(t)),name)
+    }else if(id===6&&slot===0){
+      // v50.31 (xxRome, via skill-names chat): Splash Splash lines x4 —
+      // every line strike pushes the LIVE target, so with 4x pulses the
+      // durable target is carried along the wave and its later pulse
+      // timings diverge from the unpushed fragile run. The retained
+      // invariant (same family as the prefix cases): every fragile-run
+      // label time still occurs in the durable run.
+      const durable=groupTrace(a.lines).flat(),fragile=groupTrace(b.lines).flat()
+      assert.ok(fragile.length>0&&fragile.every(t=>durable.includes(t)),name)
     }else if(id===6&&slot===5){
       // v38.31: Seafood ByeBye's wash pulses are distance-timed and
       // every hit pushes a LIVE target 100px away from the slam point, so a

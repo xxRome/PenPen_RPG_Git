@@ -15,6 +15,12 @@
 // v41.04 (audit Item 1): D %s recalibrated to the LITERAL reading —
 // delivered cast total = 5.0 x delivered ST (V) DPS at the Lv100/max-SP
 // reference; Base ~40% of the new anchor (anchor = Base + 99 x Rate).
+// v50.31 (xxRome, via skill-names chat): MT1 balance pass — X (Spin
+// Spin) damage x1.1, closest whole-number fit with Rate held: Base
+// 250 -> 275, Rate 3 unchanged (x1.10 exactly at Skill Lv 1, x1.046 at
+// the Skill Lv 100 anchor — the anchor drift is the accepted fit).
+// Everything else about X unchanged. (X's cone vertical tolerance
+// extension lives in pendy-skills.js.)
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -35,7 +41,7 @@ export const SKILLS={
   "name": "Spin Spin",
   "type": "MT1",
   "unlock": 10,
-  "base": 250,
+  "base": 275,
   "rate": 3,
   "mp": 7,
   "stages": [

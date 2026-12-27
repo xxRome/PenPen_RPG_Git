@@ -41,7 +41,15 @@ test('ST has a higher repeatable DPS than MT1 and MT2 at the reference build',()
   // replaced by a 1.6x increase (Base 918, Rate 14), which puts Ah Pen's
   // MT1 DPS back below his ST at this build (13908 vs 16413.9), so the
   // v50.28 scoping is reverted: the ST > MT1 assertion is universal again.
-  assert.ok(dpm(st)>dpm(mt),`${id}/${level}/MT1`)
+  // v50.31 (xxRome, via skill-names chat): MT1 balance pass — Ah Pen's X
+  // damage is deliberately TRIPLED on the v50.29 row (Base 918 -> 2754,
+  // Rate 14 -> 42), which puts his MT1 DPS above his ST at this build by
+  // design (41724.0 vs 16413.9, measured) — the ST > MT1 assertion is
+  // scoped to the other eight classes again; Ah Pen's MT2 assertion
+  // above still applies, and every other class in this pack (Kujipen
+  // x1.6, Penman x1.2, Pendy x1.1, Pengu lines x4, Pengy x2.2) was
+  // measured to still satisfy ST > MT1 at this build.
+  if(id!==0)assert.ok(dpm(st)>dpm(mt),`${id}/${level}/MT1`);else assert.ok(dpm(mt)>dpm(st),`${id}/${level}/MT1 deliberate v50.31 inversion`)
  }
 })
 test('ST locks onto one target even when several enemies overlap',()=>{

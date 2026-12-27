@@ -32,8 +32,10 @@ test('X stage counts by level: 2 at Lv10, 3 at Lv20, 4 at Lv50+', () => {
   }
 })
 
-test('X chain line totals in spell data: 5 / 9 / 14 / 15 / 16 / 17 at tiers II..VII', () => {
-  for (const [lv, total] of [[10, 5], [20, 9], [50, 14], [80, 15], [100, 16], [150, 17]]) {
+test('X chain line totals in spell data: 20 / 36 / 56 / 60 / 64 / 68 at tiers II..VII', () => {
+  // v50.31 (xxRome, via skill-names chat): X_LINES x4 (per-line percent
+  // unchanged, cast total ~x4) — chain totals 5/9/14/15/16/17 x4.
+  for (const [lv, total] of [[10, 20], [20, 36], [50, 56], [80, 60], [100, 64], [150, 68]]) {
     const g = arena(lv)
     const h = spell(g.s, 0)
     assert.equal(h.comboSteps.reduce((a, s) => a + s.lines, 0), total, `Lv${lv}`)

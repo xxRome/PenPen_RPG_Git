@@ -12,13 +12,19 @@ export function comboSpec(i, stage, q, level) {
     r = [[.82, .94, 1.04, 1.2], [.9, 1, 1.1, 1.24], [.82, 1.12, 1.06]][i].slice(0, n);
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
   return {
-    power: q.power * w[stage] / mean(w),
+    // v50.31 (xxRome, via skill-names chat): Pengu X (i===1) step power
+    // x4 alongside its x4 lines (below), so the literal per-line percent
+    // (power / lines) is unchanged and the cast total rises ~x4. X's
+    // Base/Rate in skill-numbers are untouched.
+    power: q.power * w[stage] / mean(w) * (i === 1 ? 4 : 1),
     recovery: q.recovery * r[stage] / mean(r),
     // v38.27 (Pengu pack): Z's line table is tier-aware (water shock at VII,
     // trailing blade from IV, water burst from VI) per pengu-config Z_LINES.
     // v38.28 (Pengu pack): X's line table is tier-aware too (X_LINES in
     // pengu-config: chain totals 5/9/14/15/16/17 at tiers II..VII).
-    lines: i === 0 ? [tierOf(level) >= 7 ? 2 : 1, tierOf(level) >= 4 ? 2 : 1, 1, tierOf(level) >= 6 ? 3 : 2][stage] : i === 1 ? [[0, 2, 2, 2, 3, 3, 3], [0, 3, 3, 3, 3, 3, 4], [0, 0, 4, 4, 4, 4, 4], [0, 0, 0, 5, 5, 6, 6]][stage][Math.max(2, tierOf(level)) - 1] : stage === 0 ? 2 : tierOf(level) < 4 ? (tierOf(level) >= 6 ? 3 : 2) : stage === 1 ? (tierOf(level) >= 5 ? 6 : 4) : (tierOf(level) >= 6 ? 3 : 2) // v38.29: V lines by chain step (step 1 is the Judgment finisher below Tier IV)
+    // v50.31: X_LINES x4 — chain totals 20/36/56/60/64/68 at tiers II..VII
+    // (this inline copy must stay identical to EXTRA.X_LINES).
+    lines: i === 0 ? [tierOf(level) >= 7 ? 2 : 1, tierOf(level) >= 4 ? 2 : 1, 1, tierOf(level) >= 6 ? 3 : 2][stage] : i === 1 ? [[0, 8, 8, 8, 12, 12, 12], [0, 12, 12, 12, 12, 12, 16], [0, 0, 16, 16, 16, 16, 16], [0, 0, 0, 20, 20, 24, 24]][stage][Math.max(2, tierOf(level)) - 1] : stage === 0 ? 2 : tierOf(level) < 4 ? (tierOf(level) >= 6 ? 3 : 2) : stage === 1 ? (tierOf(level) >= 5 ? 6 : 4) : (tierOf(level) >= 6 ? 3 : 2) // v38.29: V lines by chain step (step 1 is the Judgment finisher below Tier IV)
   };
 }
 export function splitPhases(n, weights, times) {

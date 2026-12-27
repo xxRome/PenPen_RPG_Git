@@ -15,6 +15,10 @@
 // v41.04 (audit Item 1): D %s recalibrated to the LITERAL reading —
 // delivered cast total = 5.0 x delivered ST (V) DPS at the Lv100/max-SP
 // reference; Base ~40% of the new anchor (anchor = Base + 99 x Rate).
+// v50.31 (xxRome, via skill-names chat): MT1 balance pass — X (Very Fast)
+// damage x1.6, closest whole-number fit: Base 111 -> 178, Rate 2 -> 3
+// (x1.604 at Skill Lv 1, x1.537 at the Skill Lv 100 anchor). Everything
+// else about X unchanged.
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -43,8 +47,8 @@ export const SKILLS={
   "name": "Very Fast",
   "type": "MT1",
   "unlock": 10,
-  "base": 111,
-  "rate": 2,
+  "base": 178,
+  "rate": 3,
   "mp": 7,
   "stages": [
    {

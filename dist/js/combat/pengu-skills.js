@@ -358,6 +358,17 @@ export function penguController(g) {
     }
   }
   // ---- v38.28: Glacier X (Splash Splash) — 4-stage wave combo, spring-chain surface ----
+  // v50.31 (xxRome, via skill-names chat): MT1 balance pass — X hitbox
+  // extension. BEFORE (measured): vertical window |m.y - gy| <= 60;
+  // rear coverage reached the kit rear line (centre - 135) only through
+  // the first-line bleed gate (lines with lineDist < head width), i.e.
+  // only in the opening moment of each cast. AFTER: vertical window is
+  // 150 up / 90 down (down +30 as directed; up +90, inside the crest
+  // visual envelope — XCREST_H x ts is 112..580 tall), and the rear
+  // strip [ox - dir*REAR, origin] is part of the box on EVERY line for
+  // the whole cast. The surf patch span extends to the rear line too,
+  // so the water visual covers the full box.
+  const X_HIT_UP = 150, X_HIT_DOWN = 90;
   let lastSurf = null;
   const XPOSE = [ // [windup, wuSx, wuSy, wuRot, pushSx, pushSy, pushRot, peak, release] (seconds at k=1)
     [.15, .96, 1.03, -.06, 1.06, .95, .09, .24, .40],
@@ -383,7 +394,7 @@ export function penguController(g) {
     f.life = f.dur + .5;
     s.attackCD = player.attack = f.dur;
     combo[1].expires = t + f.dur + COMBO_RESET_SECONDS; // 1,200ms window from the actual cast end
-    const x0 = Math.min(f.origin, f.origin + f.dir * (range + hw + 30)), x1 = Math.max(f.origin, f.origin + f.dir * (range + hw + 30));
+    const x0 = Math.min(f.origin, f.origin + f.dir * (range + hw + 30), f.ox - f.dir * REAR), x1 = Math.max(f.origin, f.origin + f.dir * (range + hw + 30), f.ox - f.dir * REAR); // v50.31: span includes the rear strip (see X_HIT_UP note)
     let surf = null;
     if (lastSurf && water.patches.includes(lastSurf.patch) && lastSurf.gy === f.gy && lastSurf.dir === f.dir && lastSurf.tier === tier && Math.abs(lastSurf.ox - f.ox) <= 1 && lastSurf.patch.x0 <= x0 + 1 && lastSurf.patch.x1 >= x1 - 1) surf = lastSurf.patch; // xSurfAdopt: chained cast reuses the live surface
     if (!surf) { surf = water.newPatch(x0, x1, f.gy, f.dur + 2.6, SURF_DX); surf.surf = true; }
@@ -414,7 +425,7 @@ export function penguController(g) {
         // not the frame-overshot front — the bleed gate (threshold < head
         // width) must not depend on the step rate.
         const lineDist = range * (line + .5) / f.lines, lineFront = f.origin + d * lineDist;
-        const targets = g.enemies.filter(eligible).filter(m => Math.abs(m.y - f.gy) <= 60 && (ivHit(m, lineFront, lineFront + d * hw) || (lineDist < hw && ivHit(m, f.ox - d * REAR, f.origin))))
+        const targets = g.enemies.filter(eligible).filter(m => f.gy - m.y <= X_HIT_UP && m.y - f.gy <= X_HIT_DOWN && (ivHit(m, lineFront, lineFront + d * hw) || ivHit(m, f.ox - d * REAR, f.origin)))
           .sort((a, b) => Math.abs(a.x - front) - Math.abs(b.x - front) || a.id - b.id);
         for (const m of targets) {
           if (!f.targetsHit.has(m) && f.targetsHit.size >= X_CAP) continue;
@@ -429,7 +440,7 @@ export function penguController(g) {
         }
       }
       if (f.surf && !water.patches.includes(f.surf)) { // settled out from under the cast — rebuild at rest
-        const x0 = Math.min(f.origin, f.origin + d * (range + hw + 30)), x1 = Math.max(f.origin, f.origin + d * (range + hw + 30));
+        const x0 = Math.min(f.origin, f.origin + d * (range + hw + 30), f.ox - d * REAR), x1 = Math.max(f.origin, f.origin + d * (range + hw + 30), f.ox - d * REAR); // v50.31: span includes the rear strip
         f.surf = water.newPatch(x0, x1, f.gy, f.dur + 2.6, SURF_DX); f.surf.surf = true; f.surf.damp = XDAMP[stage];
       }
       if (f.surf) {

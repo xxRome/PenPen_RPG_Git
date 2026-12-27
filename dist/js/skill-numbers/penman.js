@@ -15,6 +15,10 @@
 // v41.04 (audit Item 1): D %s recalibrated to the LITERAL reading —
 // delivered cast total = 5.0 x delivered ST (V) DPS at the Lv100/max-SP
 // reference; Base ~40% of the new anchor (anchor = Base + 99 x Rate).
+// v50.31 (xxRome, via skill-names chat): MT1 balance pass — X (Many
+// Penpen) damage x1.2: Base 248 -> 298, Rate 5 -> 6 (x1.202 at Skill
+// Lv 1, x1.200 at the Skill Lv 100 anchor). Everything else about X
+// unchanged. (X's vertical-UP hitbox extension lives in penman-skills.js.)
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -35,8 +39,8 @@ export const SKILLS={
   "name": "Many Penpen",
   "type": "MT1",
   "unlock": 10,
-  "base": 248,
-  "rate": 5,
+  "base": 298,
+  "rate": 6,
   "mp": 7,
   "stages": [
    {

@@ -15,6 +15,10 @@
 // v41.04 (audit Item 1): D %s recalibrated to the LITERAL reading —
 // delivered cast total = 5.0 x delivered ST (V) DPS at the Lv100/max-SP
 // reference; Base ~40% of the new anchor (anchor = Base + 99 x Rate).
+// v50.31 (xxRome, via skill-names chat): MT1 balance pass — X (Grab
+// Throw) forward range +50 (EXTRA.GRAB_RANGE 580 -> 630; damage
+// unchanged). The +200 vertical-UP grab tolerance and the +50 throw
+// reach live in pinkypen-skills.js / pinkypen-config.js.
 // v41.07 (xxRome): Pinkypen's D cast is quantised by street-object
 // connections, so the v41.04 small-sample mean (5.02) was an artifact —
 // pooled sampling (460 casts) puts her true mean ratio at ~5.50 at the
@@ -50,7 +54,7 @@ export const SKILLS={
     "level": 1,
     "lines": 2,
     "targets": 6,
-    "range": 580,
+    "range": 630,
     "baseInterval": 0.82,
     "recovery": 0.82,
     "delay": 0.164,
@@ -71,7 +75,7 @@ export const SKILLS={
     "level": 10,
     "lines": 2,
     "targets": 6,
-    "range": 580,
+    "range": 630,
     "baseInterval": 0.82,
     "recovery": 0.788462,
     "delay": 0.157692,
@@ -92,7 +96,7 @@ export const SKILLS={
     "level": 20,
     "lines": 2,
     "targets": 7,
-    "range": 580,
+    "range": 630,
     "baseInterval": 0.82,
     "recovery": 0.788462,
     "delay": 0.157692,
@@ -113,7 +117,7 @@ export const SKILLS={
     "level": 50,
     "lines": 3,
     "targets": 8,
-    "range": 580,
+    "range": 630,
     "baseInterval": 0.82,
     "recovery": 0.788462,
     "delay": 0.157692,
@@ -134,7 +138,7 @@ export const SKILLS={
     "level": 80,
     "lines": 3,
     "targets": 9,
-    "range": 580,
+    "range": 630,
     "baseInterval": 0.82,
     "recovery": 0.745455,
     "delay": 0.149091,
@@ -155,7 +159,7 @@ export const SKILLS={
     "level": 100,
     "lines": 3,
     "targets": 9,
-    "range": 580,
+    "range": 630,
     "baseInterval": 0.82,
     "recovery": 0.745455,
     "delay": 0.149091,
@@ -176,7 +180,7 @@ export const SKILLS={
     "level": 150,
     "lines": 4,
     "targets": 10,
-    "range": 580,
+    "range": 630,
     "baseInterval": 0.82,
     "recovery": 0.745455,
     "delay": 0.149091,
@@ -1405,7 +1409,7 @@ export const EXTRA={
    -102
   ]
  ],
- "GRAB_RANGE": 580,
+ "GRAB_RANGE": 630,
  "GRAB_LIFT": 0.45,
  "HOLD_WINDOW": 1.2,
  "HOLD_H": 258,
