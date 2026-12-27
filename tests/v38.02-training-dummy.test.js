@@ -46,14 +46,15 @@ test('flow: 5s countdown, dummy spawns on the ground (default placement), static
   assert.equal(typeof d.id, 'number', 'dummy id must be numeric — kits do arithmetic on m.id (v38.05)');
   // v50.36: the dummy spawns at the Training Grounds node, which the
   // home respacing moved 2950 -> 3219.
-  assert.equal(d.x, 3219);
+  // v50.41: home layout v2 spread the storefronts — Training 3219 -> 3190.
+  assert.equal(d.x, 3190);
   // v41.08: default placement is 'ground' since v41.05 (was the platform
   // above the grounds, base -164, before the placement setting existed).
   assert.equal(d.base, 0, 'on the ground at the training grounds (default placement)');
   assert.equal(d.boss, false);
   g.strike(d, 100000, 0, 1, false, STATS);
   step(g, 1);
-  assert.equal(d.x, 3219); assert.equal(d.base, 0); // static even after taking a hit (x: v50.36 respacing)
+  assert.equal(d.x, 3190); assert.equal(d.base, 0); // static even after taking a hit (x: v50.41 storefront spread)
   assert.ok(d.hp > 1e199, 'unlimited HP');
 });
 

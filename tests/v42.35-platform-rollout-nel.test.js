@@ -97,10 +97,17 @@ test('v42.35: Hougang Village converts layout-only — home services at ground, 
   // v50.36: the home layout pack respaced the services and added the
   // 9 PenPen talk residents — service/shop nodes stay at ground (y 0),
   // the two deck residents stand on the tier at y -195.
+  // v50.41: home layout v2 (xxRome, Designing the home map chat) —
+  // ALL 9 residents move to the tier (deck:true, y -195, no ground
+  // talk nodes remain) and the storefronts spread to ~440 spacing.
   assert.ok(z.nodes.filter(n=>!n.talk).every(n=>n.y===0))
-  assert.deepEqual(z.nodes.filter(n=>n.talk&&n.deck).map(n=>n.y),[-195,-195])
+  // (Kujipen 1703, not the pack's 1735: at 1735 his sprite overlapped
+  // Pen Ah's by 20px — portal audit — so he takes the pack's own 12px
+  // gap on both sides; group span 1531-1869 unchanged. See network.js.)
+  assert.deepEqual(z.nodes.filter(n=>n.talk).map(n=>[n.hero,n.x,n.y,n.deck]),
+    [[4,433,-195,true],[5,572,-195,true],[0,1594,-195,true],[2,1703,-195,true],[1,1809,-195,true],[6,2368,-195,true],[7,2531,-195,true],[3,3359,-195,true],[8,3450,-195,true]])
   assert.deepEqual(z.nodes.filter(n=>n.service).map(n=>[n.service,n.x]),
-    [['rest',793],['gear',1095],['training',3219],['board',3520]])
+    [['rest',550],['gear',990],['training',3190],['board',3520]])
   // The training dummy's platform placement is a dynamic lookup for
   // the platform covering the Training Grounds node — the single new
   // tier still provides it (segment x 2080-3760 at y -195).

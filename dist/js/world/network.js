@@ -334,12 +334,14 @@ function area(code,bg,length,theme,options={}){
   if(zone.home){
     // v50.36: home layout respacing (xxRome, Designing the home map
     // chat) — the four home services take their approved x.
-    const services=[['rest','Family Home',793],['gear','Enhancement Workshop',1095],['training','Training Grounds',3219],['board','Adventure Board',3520]]
+    // v50.41: the storefronts spread further to near-even ~440
+    // spacing (xxRome, same chat) — services and shops below.
+    const services=[['rest','Family Home',550],['gear','Enhancement Workshop',990],['training','Training Grounds',3190],['board','Adventure Board',3520]]
     services.forEach(([service,name,x])=>zone.nodes.push({service,name,x,y:0}))
     // v50.36: the generic town store loop above keeps its formula
     // (every other town's nodes stay byte-identical); the home shops
     // are pinned by key to their approved x after the fact.
-    const homeShopX={hp:1737,mp:2005,weapon:2272,clothing:2569}
+    const homeShopX={hp:1430,mp:1870,weapon:2310,clothing:2750}
     for(const n of zone.nodes)if(n.shop&&homeShopX[n.shop]!=null)n.x=homeShopX[n.shop]
     // v50.36: the 9 PenPens live in the Village as foreground NPC
     // residents (canonical body sprites, drawn by portals.js; the
@@ -348,14 +350,27 @@ function area(code,bg,length,theme,options={}){
     // the deck pair carry deck:true, so they are used from ON the
     // platform, like the tutorial deck node. No collision, no
     // combat/shop function: talking opens a name + line panel.
+    // v50.41: ALL 9 residents move up to the 1st platform tier
+    // (xxRome, same chat) — every talk node is deck:true at y -195,
+    // west slab: Penman/Pendy + the Ah Pen family (clear of the
+    // tier chest at 1360); east slab: Pengu/Pengy + the kids
+    // (unchanged). No ground talk nodes remain in the Village.
+    // Gate adjustment within v50.41: the pack's Kujipen x (1735)
+    // put his 68-wide sprite 20px INSIDE Pen Ah's (centres 74 apart,
+    // half-widths 34+60) — the portal audit flagged a 20x56px body
+    // overlap. Kujipen sits at 1703 instead: exactly the 12px gap
+    // the pack's other pairs use, on both sides (Ah Pen's right edge
+    // 1657, Pen Ah's left edge 1749), and the family group span is
+    // unchanged (1531-1869). One number moved; xxRome's call to
+    // revert if he preferred the tuck.
     zone.residents=[
-      {hero:4,name:'Penman',x:425,y:0,line:"Director of Sleep Operations reporting. The bench is at full capacity: me."},
-      {hero:5,name:'Pendy',x:564,y:0,line:"I practised my ribbon dance here this morning. The park stone was my audience."},
-      {hero:0,name:'Ah Pen',x:1312,y:0,line:"Welcome home! Banana's on my head, everything's in order."},
-      {hero:2,name:'Kujipen',x:1421,y:0,line:"kuji?? …I live here too. I'm just small."},
-      {hero:1,name:'Pen Ah',x:1527,y:0,line:"Home sweet home. Avocado secured, family accounted for."},
-      {hero:6,name:'Pengu',x:2813,y:0,line:"The drinks stall knows my order. Glacier-cold, obviously."},
-      {hero:7,name:'Pengy',x:2975,y:0,line:"I saved you a slice of cake. It's by the drinks stall. Probably."},
+      {hero:4,name:'Penman',x:433,y:-195,deck:true,line:"Director of Sleep Operations reporting. The bench is at full capacity: me."},
+      {hero:5,name:'Pendy',x:572,y:-195,deck:true,line:"I practised my ribbon dance here this morning. The park stone was my audience."},
+      {hero:0,name:'Ah Pen',x:1594,y:-195,deck:true,line:"Welcome home! Banana's on my head, everything's in order."},
+      {hero:2,name:'Kujipen',x:1703,y:-195,deck:true,line:"kuji?? …I live here too. I'm just small."},
+      {hero:1,name:'Pen Ah',x:1809,y:-195,deck:true,line:"Home sweet home. Avocado secured, family accounted for."},
+      {hero:6,name:'Pengu',x:2368,y:-195,deck:true,line:"The drinks stall knows my order. Glacier-cold, obviously."},
+      {hero:7,name:'Pengy',x:2531,y:-195,deck:true,line:"I saved you a slice of cake. It's by the drinks stall. Probably."},
       {hero:3,name:'Scoopen',x:3359,y:-195,deck:true,line:"We claimed the deck! Best view in the whole village."},
       {hero:8,name:'Pinkypen',x:3450,y:-195,deck:true,line:"I can see the whole park from up here. Even the stone sign."}
     ]
