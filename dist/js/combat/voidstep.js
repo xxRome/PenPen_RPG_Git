@@ -10,7 +10,11 @@ export function voidstep(g){
  // v52.03: the chain window is the standard 1.2s combo reset and the CD
  // is the standard 0.8s mobility cooldown (were .6s / .5s — the v50.49
  // 0.5s CD is overridden by the v52.03 standard), starting at chain end
- // in both endings (final step cast, or window lapse). Holding C advances
+ // in both endings (final step cast, or window lapse).
+ // v52.05 (xxRome ruling, via Skills Edit chat): the chain-end CD is now
+ // 0.3s — a DELIBERATE exception to the 0.8s mobility standard, Kujipen
+ // only ("that shall be his identity — quick, zoomy"). The 1.2s chain
+ // window is unchanged. Holding C advances
  // the chain paced at .15s/step via holdAdvance; fresh presses are unpaced.
  // v50.49 (xxRome, via Skills Edit chat): ALL travel is purely HORIZONTAL —
  // the v37.6 step-3 diagonal rise (64 + 4*tier px, leaving him airborne
@@ -20,11 +24,12 @@ export function voidstep(g){
  // paint are always level; vy/jumps/grounded are never touched by a step
  // (the pre-existing off-platform un-grounding below still applies, and
  // gravity — not the blink — settles him afterwards).
+ const CHAIN_END_CD=.3; // v52.05: Kujipen's identity exception (see header)
  let step=0,expires=0,nextStepAt=0,ready=g.time+(g.s.id===2?g.s.motionCD:0);const effects=[];
  const tier=()=>voidTier(g.s.level);
  const maxSteps=()=>Math.min(5,1+Math.max(0,tier()));
  const STEP_FACTOR=[1,1.15,1.15,1.3,1.5],STEP_HALF=[1,1.2,1.1,1.1,1.35];
- function update(){if(step>0&&step<maxSteps()&&g.time>=expires){step=0;ready=expires+.8;}if(step>0&&step>=maxSteps()&&g.time>=ready)step=0;g.s.motionCD=Math.max(0,ready-g.time);while(effects.length&&g.time-effects[0].start>.25)effects.shift();}
+ function update(){if(step>0&&step<maxSteps()&&g.time>=expires){step=0;ready=expires+CHAIN_END_CD;}if(step>0&&step>=maxSteps()&&g.time>=ready)step=0;g.s.motionCD=Math.max(0,ready-g.time);while(effects.length&&g.time-effects[0].start>.25)effects.shift();}
  function holdAdvance(input={}){update();if(step>0&&step<maxSteps()&&g.time>=nextStepAt&&g.time<expires)cast(input);}
  function cast(input={}){update();const p=g.player,i=tier();if(i<0){g.cue('Mobility unlocks at Lv. 10');return false;}if(g.status!=='play'||p.motion||g.time<ready||g.s.mp<8)return false;
  const row=VOIDSTEP_TIERS[i];
@@ -38,7 +43,7 @@ export function voidstep(g){
  p.x=dest;p.dir=dir;p.y=destY;
  if(p.grounded&&y!==0&&!g.map.platforms.some(a=>a.y===y&&dest>=a.x&&dest<=a.x+a.w))p.grounded=false;
  p.knock=0;g.s.x=dest;g.s.y=p.y;g.s.mp-=8;g.started=true;g.showCast?.(7,n,max); g.emit('blink');step=n;
- if(n>=max)ready=g.time+.8;else{expires=g.time+1.2;nextStepAt=g.time+.15;ready=g.time;}
+ if(n>=max)ready=g.time+CHAIN_END_CD;else{expires=g.time+1.2;nextStepAt=g.time+.15;ready=g.time;}
  g.s.motionCD=Math.max(0,ready-g.time);
  // Capsule hit test around the actual blink segment (start centre -> dest
  // centre), allowing contact up to the back of the player.

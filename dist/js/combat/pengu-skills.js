@@ -461,12 +461,21 @@ export function penguController(g) {
         // mob rides the crest instead of outrunning it). Lines whose pulses
         // fired before the wave reached a far mob still cannot land — those
         // would put damage numbers ahead of the visible front.
+        // v52.05 (xxRome ruling, option B, via Skills Edit chat): FULL
+        // damage on first contact — the first line whose swept interval
+        // (or the rear strip) touches a mob pays the cast's FULL line
+        // count at once, even lines whose crests have not visibly
+        // arrived. Per-stage/per-cast totals are now position-
+        // independent (this closes the last v50.37 delivery exemption);
+        // the wave visual and the per-line push are unchanged — later
+        // lines still push a paid mob, they just never strike it again.
         const targets = g.enemies.filter(eligible).filter(m => f.gy - m.y <= f.hitUp && m.y - f.gy <= X_HIT_DOWN && (ivHit(m, f.origin, lineFront + d * hw) || ivHit(m, f.ox - d * REAR, f.origin)))
           .sort((a, b) => Math.abs(a.x - front) - Math.abs(b.x - front) || a.id - b.id);
         for (const m of targets) {
           if (!f.targetsHit.has(m) && f.targetsHit.size >= X_CAP) continue;
+          const firstContact = !f.targetsHit.has(m);
           f.targetsHit.add(m);
-          strikeX(m, f, line);
+          if (firstContact) for (let q = 0; q < f.lines; q++) strikeX(m, f, q);
           const edge = lineFront + d * hw, room = d > 0 ? edge - (m.x + m.w / 2) : (m.x - m.w / 2) - edge;
           push(m, Math.min(X_PUSH, Math.max(0, room)), d);
         }

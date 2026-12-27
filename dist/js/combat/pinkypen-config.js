@@ -44,6 +44,10 @@ export const GRAB_RANGE=XM.GRAB_RANGE;
 export const HOLD_H=XM.HOLD_H;
 export const CLUSTER_OFF=XM.CLUSTER_OFF;
 export const X_TICK_EVERY=XM.X_TICK_EVERY;
+// v52.05 (xxRome ruling, via Skills Edit chat): Psychic Crush pays a
+// fixed per-cast total — exactly X_TICK_CAP ticks per held mob; an
+// early smash pays the remaining ticks at once (see doSmash).
+export const X_TICK_CAP=XM.X_TICK_CAP;
 export const SMASH_TRAVEL=i=>250+(i%5)*34+Math.floor(i/5)*22 // v50.31 (xxRome, via skill-names chat): throw/smash forward reach +50 (base 200 -> 250); damage unchanged
 
 // V Chess.
@@ -65,6 +69,11 @@ export const B_COLS=BM.B_COLS;
 export const B_DROP_OBJ=BM.B_DROP_OBJ;
 export const B_FINALE=BM.B_FINALE;
 export const B_CD=BM.B_CD;
+// v52.05 (xxRome ruling, via Skills Edit chat): Big Chess pays ONE fixed
+// line count (B_LINES, in the B numbers module) to every mob it hits,
+// regardless of board position — the old column/drop/finale overlap
+// lottery (measured 2-12 lines by position) is gone.
+export const B_LINES=BM.B_LINES;
 
 // D Throw ByeBye.
 export const D_SETS=DM.D_SETS;
@@ -105,7 +114,7 @@ export function pinkypenSkill(h,s,stage=0,ulti5=null,spdF2=1){
     const thrown=stepBase(h,{step:2,lines,percent:power*1.6/lines})
     return {...h,name:'Grab Throw',lines,percent:power/lines,range:GRAB_RANGE,targets:X_CAP[tier],
       combo:{steps:2,range:GRAB_RANGE},comboSteps:[grab,thrown],
-      note:'Grab: lift up to '+X_CAP[tier]+' mobs ahead into a cluster above you; Psychic Crush ticks while held. Smash: press again (or wait) to slam the pile diagonally into the ground; '+lines+' landing lines. No cooldown.'}
+      note:'Grab: lift up to '+X_CAP[tier]+' mobs ahead into a cluster above you; Psychic Crush ticks while held — always '+X_TICK_CAP+' ticks per grab (smashing early pays the remaining ticks at once). Smash: press again (or wait) to slam the pile diagonally into the ground; '+lines+' landing lines. No cooldown.'}
   }
   if(slot===1){
     const lines=V_LINES[tier]||2
@@ -127,8 +136,8 @@ export function pinkypenSkill(h,s,stage=0,ulti5=null,spdF2=1){
       combo:{steps:5,range:V_RANGE},comboSteps:moves,
       note:'Hold: trap one target while knight, bishop, rook and queen attack in pattern, ending in a book-crush Checkmate. Each cycle is 8% faster.'}
   }
-  if(slot===2)return {...h,name:'Big Chess',cooldown:B_CD,lines:2,delay:BM.ADAPTER_DELAY*spdF2,tick:BM.ADAPTER_TICK*spdF2,targets:99,
-    note:'A perspective chessboard strikes column by column, collapses into falling objects, and finishes with a heavy drop.'} // v52.03: recovery is h's standard native clock (the ADAPTER_RECOVERY 4.6 override is retired)
+  if(slot===2)return {...h,name:'Big Chess',cooldown:B_CD,lines:B_LINES,delay:BM.ADAPTER_DELAY*spdF2,tick:BM.ADAPTER_TICK*spdF2,targets:99,
+    note:'A perspective chessboard strikes column by column, collapses into falling objects, and finishes with a heavy drop. Every mob the board catches takes the same '+B_LINES+' lines, wherever it stands.'} // v52.03: recovery is h's standard native clock (the ADAPTER_RECOVERY 4.6 override is retired); v52.05: lines is the fixed per-mob count B_LINES (was a nominal 2 the board never actually paid)
   if(slot===3)return {...h,name:"Big Brain",value:69.4,duration:30,cooldown:30,
     note:'+69.4% critical chance for 30s. 300 IQ.'}
   if(slot===4)return {...h,name:'IQ Up',value:26,duration:30,cooldown:30,

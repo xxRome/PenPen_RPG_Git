@@ -8,6 +8,9 @@
 // v52.03 (timing standard): the chain window is the uniform combo window
 // 1.2s (was .6s) and the chain-end CD is the standard mobility 0.8s (was
 // 0.5s — the standard overrides the v50.49 value).
+// v52.05 (xxRome ruling): the chain-end CD is 0.3s — a deliberate
+// exception to the 0.8s standard, Kujipen only (his quick, zoomy
+// identity). The 1.2s chain window is unchanged.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
@@ -31,29 +34,29 @@ test('chain length follows the ladder prefix: 1/2/3/4/5/5 steps at Lv10/20/50/80
   for (const [level, want] of rows) assert.equal(arena(level).voidstep.maxSteps, want, `Lv${level}`)
 })
 
-test('Tier IV runs exactly steps 1-3; the 4th press is refused, then the .8s CD releases', () => {
+test('Tier IV runs exactly steps 1-3; the 4th press is refused, then the .3s CD releases', () => {
   const g = arena(50)
   g.player.x = 1200 // room to blink forward; at the arena wall a fresh cast is a refused zero-travel blink
   assert.equal(g.mobility(), true); assert.equal(g.mobility(), true); assert.equal(g.mobility(), true)
   assert.equal(g.voidstep.step, 3)
   assert.equal(g.mobility(), false, 'chain is complete — no 4th step at tier IV')
-  frames(g, .5) // v52.03: a completed chain starts its .8s CD at once (a lapsed chain starts it at the lapse)
+  frames(g, .2) // v52.05: a completed chain starts its .3s CD at once (a lapsed chain starts it at the lapse)
   assert.equal(g.mobility(), false, 'still on the chain-end CD')
-  frames(g, .4)
+  frames(g, .2)
   assert.equal(g.voidstep.step, 0)
   assert.equal(g.mobility(), true, 'CD over — a fresh chain starts')
 })
 
-test('window lapse at 1.2s ends the chain and starts the .8s CD at the lapse', () => {
+test('window lapse at 1.2s ends the chain and starts the .3s CD at the lapse', () => {
   const g = arena(100)
   assert.equal(g.mobility(), true)
   frames(g, 1.3)
   assert.equal(g.voidstep.step, 0, 'chain lapsed')
   assert.equal(g.mobility(), false, 'still on the post-lapse CD')
+  frames(g, .1)
+  assert.equal(g.mobility(), false, 'CD (lapse + .3s) has not passed yet')
   frames(g, .45)
-  assert.equal(g.mobility(), false, 'CD (lapse + .8s) has not passed yet')
-  frames(g, .45)
-  assert.equal(g.mobility(), true, 'CD (lapse + .8s) has passed')
+  assert.equal(g.mobility(), true, 'CD (lapse + .3s) has passed')
 })
 
 test('rear bleed is half the body width: a mob 8px behind is hit, one 35px behind is not', () => {

@@ -40,16 +40,16 @@ test('Voidstep tiers, chain steps with independent directions, one hit per targe
  for(const level of [10,59,60,99,100,150,200])for(const dir of [-1,1]){
   const g=arena(level,dir),t=VOIDSTEP_TIERS.findLast(t=>level>=t[0]),i=VOIDSTEP_TIERS.indexOf(t),seen=trace(g),power=spell(g.s,6).power*[.236,.267,.314,.353,.393,.435][i],mp=g.s.mp,max=Math.min(5,1+i)
   assert.equal(g.mobility(),true);close(g.player.x,1500+dir*t[1]);assert.equal(g.voidstep.step,1);assert.equal(g.player.attack,0);assert.equal(g.s.mp,mp-8);assert.equal(seen.size,[4,5,6,7,8,9][i]);for(const hits of seen.values()){assert.equal(hits.length,1);close(hits[0].amount,power)}
-  if(max===1){close(g.s.motionCD,.8);assert.equal(g.mobility(),false);tick(g,.85);assert.equal(g.voidstep.step,0);assert.equal(g.mobility(),true);continue} // v52.03: chain-end CD is the standard mobility 0.8s (was .5)
+  if(max===1){close(g.s.motionCD,.3);assert.equal(g.mobility(),false);tick(g,.35);assert.equal(g.voidstep.step,0);assert.equal(g.mobility(),true);continue} // v52.05: chain-end CD is 0.3s — xxRome's deliberate Kujipen identity exception to the v52.03 0.8s mobility standard (was .5 pre-standard)
   assert.equal(g.s.motionCD,0)
   tick(g,.1);assert.equal(g.mobility({left:dir>0,right:dir<0}),true);close(g.player.x,1500+dir*(t[1]-t[2]));assert.equal(g.voidstep.step,2);assert.equal(g.s.mp,mp-16)
   assert.ok([...seen.values()].flat().some(h=>Math.abs(h.amount-power*1.15)<1e-8))
  }
- // Lv20: the 2-step chain ends on the second blink — fixed .8s cooldown (v52.03 standard; was .5), then it releases.
- const g=arena(20);g.mobility();g.mobility({left:true});assert.equal(g.voidstep.step,2);close(g.s.motionCD,.8);assert.equal(g.s.mp,10000-16);assert.equal(g.mobility(),false);assert.equal(new Set(labels(g).map(f=>f.anchor.order)).size,2);tick(g,.85);assert.equal(g.voidstep.step,0);assert.equal(g.mobility(),true)
+ // Lv20: the 2-step chain ends on the second blink — fixed .3s cooldown (v52.05 Kujipen identity exception; the v52.03 standard was .8), then it releases.
+ const g=arena(20);g.mobility();g.mobility({left:true});assert.equal(g.voidstep.step,2);close(g.s.motionCD,.3);assert.equal(g.s.mp,10000-16);assert.equal(g.mobility(),false);assert.equal(new Set(labels(g).map(f=>f.anchor.order)).size,2);tick(g,.35);assert.equal(g.voidstep.step,0);assert.equal(g.mobility(),true)
 })
 test('Voidstep expiration, low MP, bounds, walls, aerial momentum and basic recovery safety',()=>{
- const g=arena(100);g.mobility();tick(g,1.31);assert.equal(g.voidstep.step,0);assert.ok(g.s.motionCD>0);assert.equal(g.mobility(),false);tick(g,.75);assert.equal(g.mobility(),true) // v52.03: the chain window is the uniform combo window 1.2s and the post-lapse CD is the standard .8s (v37.6 had .6s / .5s)
+ const g=arena(100);g.mobility();tick(g,1.31);assert.equal(g.voidstep.step,0);assert.ok(g.s.motionCD>0);assert.equal(g.mobility(),false);tick(g,.75);assert.equal(g.mobility(),true) // v52.03: the chain window is the uniform combo window 1.2s; v52.05: the post-lapse CD is the .3s Kujipen exception (v37.6 had .6s / .5s, v52.03 .8s)
  const air=arena(100,1,0,1e15,-312);Object.assign(air.player,{grounded:false,vy:-250,jumps:1});assert.equal(air.mobility(),true);close(air.player.y,-312);assert.equal(air.player.vy,-250);assert.equal(air.player.jumps,1)
  const wall=arena();wall.map.solids=[{x:1560,y:-100,w:30,h:100}];assert.equal(wall.mobility(),true);assert.ok(wall.player.x<1560)
  const bound=arena();bound.player.x=bound.zone.length-52;assert.equal(bound.mobility(),false);bound.player.dir=-1;assert.equal(bound.mobility(),true)

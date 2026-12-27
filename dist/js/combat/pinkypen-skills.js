@@ -11,8 +11,8 @@ import {clamp} from '../core/data.js'
 import {displaceMob} from './mob-movement.js'
 import {safeDash} from './kujipen-special-geometry.js'
 import {tierOf,TIER_SCALE,BOT_PAD,BASE_W,Z_STAGES,zMaxStage,zWidth,zSplash,
-  X_CAP,X_LAND_LINES,GRAB_RANGE,GRAB_LIFT,HOLD_WINDOW,HOLD_H,CLUSTER_OFF,X_TICK_EVERY,X_TICK_FRAC,SMASH_SPLASH,SMASH_TRAVEL,
-  V_MOVES,V_LINES,V_MULT,V_BOOK,V_BOOK_H,V_RANGE,B_COLS,B_DROP_OBJ,B_FINALE,
+  X_CAP,X_LAND_LINES,GRAB_RANGE,GRAB_LIFT,HOLD_WINDOW,HOLD_H,CLUSTER_OFF,X_TICK_EVERY,X_TICK_CAP,X_TICK_FRAC,SMASH_SPLASH,SMASH_TRAVEL,
+  V_MOVES,V_LINES,V_MULT,V_BOOK,V_BOOK_H,V_RANGE,B_COLS,B_DROP_OBJ,B_FINALE,B_LINES,
   D_SETS,D_FLY,D_HOVER,D_PULL_DUR,D_PULL_STAGGER,D_LAUNCH0,D_LAUNCH_STEP,D_RISE_DUR,D_FINALE_HOVER_LIFT,C_DIST,C_CD} from './pinkypen-config.js'
 
 const FILES={iphone18:'iphone18.webp',thinkpad:'thinkpad.webp',nzxt:'nzxt-h5.webp',rock:'rock.webp',taxi:'taxi.webp',bus:'bus.webp',
@@ -80,7 +80,21 @@ export function pinkypenController(g){
   // the speed-adjusted recovery over the raw base interval, floored at .45.
   const spdF=slot=>{const b=baseCastInterval(8,slot);return Math.max(.45,Math.min(1,recoveryInterval(b,attackSpeed(g.s,values(g.s)))/b))}
   const recordFx=rec=>fxRecords.push({t:0,...rec})
-  const hit=(m,amount,ctx,stun=0)=>{if(m&&ctx)g.strike(m,amount,stun,ctx.scale,false,ctx.stats,ctx.cast)}
+  const hit=(m,amount,ctx,stun=0)=>{
+    // v52.05 (xxRome ruling, via Skills Edit chat): Big Chess uniformity
+    // gate — a payment carrying the chess ctx pays the cast's FIXED line
+    // count (B_LINES at the skill's per-line percent) the first time it
+    // touches a mob, and nothing on any later event of the same cast
+    // (column, collapse drop or finale — whichever reaches it first).
+    // Board position no longer changes what a hit pays.
+    if(ctx&&ctx.chess){
+      if(!m||ctx.chess.paid.has(m))return
+      ctx.chess.paid.add(m)
+      for(let i=0;i<ctx.chess.lines;i++)g.strike(m,ctx.chess.percent,stun,ctx.scale,false,ctx.stats,ctx.cast)
+      return
+    }
+    if(m&&ctx)g.strike(m,amount,stun,ctx.scale,false,ctx.stats,ctx.cast)
+  }
   const later=(delay,fn)=>g.events.push({at:now()+delay,fn})
 
   function spawnDust(x,y,n,spread,base=1){
@@ -255,6 +269,12 @@ export function pinkypenController(g){
   }
   function doSmash(){
     const h=spell(s,0)
+    // v52.05 (xxRome ruling, via Skills Edit chat): Psychic Crush pays a
+    // fixed per-cast total — top up any crush ticks the hold has not
+    // reached yet, so an early smash pays exactly as many ticks
+    // (X_TICK_CAP) as a full hold. The hold still extends the
+    // visual/control; only the damage total is fixed.
+    while(xTicks<X_TICK_CAP){xTicks++;crushTick()}
     p.attack=Math.max(p.attack,h.recovery)
     g.showCast?.(0,2,2); xSmash=xPile.map((m,i)=>{const {lx,ly}=smashTarget(i,m),dist=Math.hypot(lx-m.x,ly-m.y)
       return {m,sx:m.x,sy:m.y,lx,ly,dur:Math.max(.18,Math.min(.34,dist/1600)),t:0,landed:false}})
@@ -310,7 +330,7 @@ export function pinkypenController(g){
       }
       // Crush ticks at 0.4 / 0.8 / 1.2 s — the 1.2 s tick is processed
       // before the expiry smash in the same frame (pack §4.1).
-      while(xTicks<3&&xT>=(xTicks+1)*X_TICK_EVERY){xTicks++;crushTick()}
+      while(xTicks<X_TICK_CAP&&xT>=(xTicks+1)*X_TICK_EVERY){xTicks++;crushTick()}
       if(xT>=HOLD_WINDOW)doSmash()
     }else if(xPhase==='smash'){
       for(const it of xSmash){
@@ -498,13 +518,13 @@ export function pinkypenController(g){
     if(bState||g.skillCD[2]>0)return false
     if(s.mp<h.mp){g.cue('Need '+h.mp+' MP');return false}
     s.mp-=h.mp; g.skillCD[2]=h.cooldown; g.started=true
-    g.showCast?.(2); bCtx=newCtx(); p.attack=Math.max(p.attack,h.recovery)
+    g.showCast?.(2); bCtx=newCtx(); bCtx.chess={paid:new Set(),lines:B_LINES,percent:h.percent}; p.attack=Math.max(p.attack,h.recovery)
     { // honest hit schedule for the effect record: strikes, drop impacts, finale
       const tr0=tier(),cols=B_COLS[tr0].length,n=3+Math.ceil(tr0/2),bf=spdF(2),end=(.35+cols*.16)*bf,ev=[]
       for(let i=0;i<cols;i++)ev.push((.35+i*.16)*bf)
       for(let i=0;i<n;i++)ev.push(end+.25+i*.22+.72)
       ev.push(end+.25+n*.22+.6+.72)
-      recordFx({lines:2,life:5.6,lock:h.recovery,events:ev})
+      recordFx({lines:B_LINES,life:5.6,lock:h.recovery,events:ev}) // v52.05: the fixed per-mob line count (was a nominal 2)
     }
     const tr=tier(),W=560+60*tr
     bState={t:0,tr,W,cx:p.x+p.dir*W*.30,ground:p.y,dir:p.dir,stage:'strikes',idx:0,nextAt:.35*spdF(2),f:spdF(2),dropsAt:0,finaleAt:0,finaleDone:false}

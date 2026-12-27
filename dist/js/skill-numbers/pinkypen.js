@@ -302,6 +302,7 @@ export const SKILLS={
   "HOLD_WINDOW": 1.2,
   "HOLD_H": 258,
   "X_TICK_EVERY": 0.4,
+  "X_TICK_CAP": 3,
   "X_TICK_FRAC": 0.3,
   "SMASH_SPLASH": 95
  },
@@ -761,7 +762,8 @@ export const SKILLS={
     "scale": 1
    }
   },
-  "B_CD": 4
+  "B_CD": 4,
+  "B_LINES": 6
  },
  "3": {
   "key": "A",
