@@ -188,7 +188,7 @@ const pilotMaps=Object.freeze({
   // v42.33: sengkang and buangkok join the platform-layout pilot —
   // levels are their pilot tier counts (Type B pilot 4, Type A pilot
   // 3); their coins pins are ignored under the pilot.
-  sengkang:{size:'B',unified:true,preUnifyLength:4000,unifyWave:9,coins:85,eliteSlots:[55,60],revampBatch:1,levels:4,landmarks:['Compass One','Sengkang Riverside Park','Sengkang Sculpture Park']},
+  sengkang:{size:'B',unified:true,preUnifyLength:4000,unifyWave:9,coins:85,eliteSlots:[55,60],revampBatch:1,levels:4,landmarks:['Compass One','Sengkang Riverside Park','Sengkang General Hospital']},
   buangkok:{size:'A',unified:true,preUnifyLength:3200,unifyWave:9,coins:54,eliteSlots:[28,29],revampBatch:1,levels:3,landmarks:['Institute of Mental Health','Kampong Lorong Buangkok','Sengkang Grand Mall']},
   central:{size:'A',unified:true,preUnifyLength:3200,unifyWave:8,coins:65,eliteSlots:[41],revampBatch:1,levels:3,landmarks:['Hougang Mall','Hougang Central Bus Interchange','Hougang Central HDB blocks']},
   serangoon:{size:'A',unified:true,preUnifyLength:2400,unifyWave:8,coins:32,eliteSlots:[],revampBatch:1,levels:1,landmarks:['NEX','Serangoon MRT interchange','Serangoon Central HDB estate']},
@@ -247,7 +247,13 @@ function area(code,bg,length,theme,options={}){
   // lower than the regen set: bgGroundDrop 110 instead of 50.
   // backgroundHeight + paintedGround stay as the NEL regen set
   // them; every other SG zone keeps bgGroundDrop 50.
-  const offsetPilot={punggol:110,central:110}
+  // v50.34: NEL offset rollout (xxRome, same chat) — the remaining
+  // 13 NEL zones join the pilot under the new spec, so ALL 14 NEL
+  // zones now take bgGroundDrop 110 (central's art is also swapped
+  // to the deeper-floor v2r; its drop was already 110). Hougang
+  // Village's panorama is the special home version with all 9
+  // PenPen models baked into the art (xxRome-directed).
+  const offsetPilot={punggol:110,central:110,coast:110,sengkang:110,quay:110,buangkok:110,hougang:110,serangoon:110,boonkeng:110,little:110,dhoby:110,chinatown:110,outram:110,harbour:110}
   if(offsetPilot[bg]!=null)zone.bgGroundDrop=offsetPilot[bg]
   // v50.14: CCL full regen, Korea realistic grade (xxRome, SG Map
   // Regen chat) — the same recipe extends to all 26 CCL maps: each
