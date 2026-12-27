@@ -249,6 +249,7 @@ export function paintStreet(g,c,art,left,right,height){
       }[theme]
       c.save()
       if(g.zone.plane25d)c.globalAlpha=g.zone.safeHub?PLANE.hubOpacity:PLANE.opacity // v49.18: hub tiers are near-transparent (10%) so the backgrounds stay visible
+      else if(g.zone.platformOpacity!=null)c.globalAlpha=g.zone.platformOpacity // v50.26: per-map platform opacity override (Hougang Village .4, xxRome) — render-only, all other maps unchanged
       // v38.12: 3D slab (xxRome's platform redesign, mock v12) — top
       // surface parallelogram (near edge y+6, far edge y-30, slant +33),
       // right end face parallelogram (both verticals exactly 21px, top

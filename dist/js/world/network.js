@@ -407,7 +407,10 @@ export const stages=[
   // platformLevels:1). Home services stay at ground; the training
   // dummy's platform placement is a dynamic lookup and still finds
   // the tier above the Training Grounds (the row covers x=2950).
-  area('NE14','hougang',5333,'street',{home:true,town:true,backgroundHeight:2250,layoutPilot:true,layoutRollout:1,platformSpacing:195,platformLevels:1}),
+  // v50.26: platformOpacity .4 (xxRome) — Hougang-only per-map
+  // override, read by paintStreet; its panorama is also reverted to
+  // the pre-v50.13 art (zone height/drop/paintedGround unchanged).
+  area('NE14','hougang',5333,'street',{home:true,town:true,backgroundHeight:2250,layoutPilot:true,layoutRollout:1,platformSpacing:195,platformLevels:1,platformOpacity:.4}),
   // v42.12: central's rows are authored in full at the unified Type A
   // level count — its districts pattern's four rows pinned in full
   // (the fourth is the pattern's own top row, no [30,70] pad).
