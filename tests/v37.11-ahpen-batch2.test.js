@@ -23,13 +23,17 @@ const countStrikes = g => {
   return hits
 }
 
-test('V: hold-stream fires at the 0.045s innate interval and stops the frame V is released', () => {
+test('V: hold-stream fires at the innate interval and stops the frame V is released', () => {
+  // v50.39 (xxRome, via Skills Edit chat): the innate interval is now
+  // 0.045 x (2/0.7) ~= 0.1286s — lines per hit halved (x2 shot spacing)
+  // and the fire rate cut x0.7 — so a full hit lands every x(1/0.7) of
+  // the old cycle (per-hit x1.3, sustained DPS x~0.91).
   const g = arena(150, 1, [{dx: 300}])
   const hits = countStrikes(g)
   g.special(1)
   step(g, 1.05, {barrage: true})
   const during = hits.length
-  assert.ok(during >= 18 && during <= 28, `stream shots in 1.05s: ${during}`) // ~1 + 1.05/0.045 at ratio ~1
+  assert.ok(during >= 7 && during <= 13, `stream shots in 1.05s: ${during}`) // ~1 + 1.05/0.117 at this build's recovery ratio
   step(g, .6, {barrage: false}) // in-flight shots land and settle
   const settled = hits.length
   step(g, .6, {barrage: false})

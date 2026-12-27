@@ -59,7 +59,13 @@ test('v41.00 clean-numbers: module Base/Rate are the spec §5 whole-number table
   // Pengy x2.2 closest whole fit (209/3 -> 460/7). Pengu's X row
   // (729/12) is deliberately UNCHANGED — its pack change is lines x4
   // in the X module's X_LINES, not Base/Rate.
-  const TABLE={0:{6:[114,1],0:[2754,42],1:[444,7],2:[1038,16],5:[4043,61]},
+  // v50.39 (xxRome, via Skills Edit chat): Ah Pen's slot-1 (V
+  // BananaPewPewPew) row only — Base 444 -> 1154, Rate 7 -> 18 (per-line
+  // damage x2.6: x2 then x1.3; whole-number fit, Lv1 x2.599, Lv100 anchor
+  // 2936 vs the exact 2956 target x2.582). Lines per hit halved in the
+  // stage rows (4/4/6/8/9/12 -> 2/2/3/4/5/6, the 9 rounds up to 5) and the
+  // stream fire rate cut x0.7 in ahpen-skills.js.
+  const TABLE={0:{6:[114,1],0:[2754,42],1:[1154,18],2:[1038,16],5:[4043,61]},
     1:{6:[285,4],0:[657,11],1:[1043,17],2:[1798,28],5:[4263,65]},
     2:{6:[38,1],0:[178,3],1:[108,1],2:[511,8],5:[2523,38]},
     3:{6:[223,3],0:[213,3],1:[404,6],2:[1552,23],5:[2079,32]},

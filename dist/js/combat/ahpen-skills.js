@@ -918,8 +918,13 @@ export function ahpenController(g) {
     let c = snapshot(2);
     // Pack §5: open-ended hold-stream (no fixed volley). Range by tier;
     // interval = innate 0.045s / attack speed (A's x1.25 included).
+    // v50.39 (xxRome, via Skills Edit chat): V rebalanced — half the lines
+    // per hit and per-line damage x2.6 (numbers file), fire rate x0.7. The
+    // per-shot interval scales x(2/0.7): x2 because a hit now spans half
+    // the shots, x(1/0.7) for the rate cut — so a full hit lands every
+    // x(1/0.7) of the old cycle: per-hit total x1.3, sustained DPS x~0.91.
     c.range = [620, 660, 700, 740, 780][c.tier - 2];
-    c.interval = .045 * (skill(2).recovery / skill(2).baseInterval) / (wind() ? 1.25 : 1);
+    c.interval = .045 * 2 / .7 * (skill(2).recovery / skill(2).baseInterval) / (wind() ? 1.25 : 1);
     c.targets = eligible(2, c).slice(0, 1); // the opening shot's aim; re-evaluated per shot (§1 first-contact — boss-priority removed)
     c.life = c.dur + .35;
     channel = {
