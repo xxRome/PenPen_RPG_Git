@@ -38,7 +38,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v50.39' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v50.40' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -1042,12 +1042,13 @@ function tick(now){
   const dt=Math.min(.20,Math.max(0,(now-prevTime)/1000));prevTime=now
   if(modal.open&&preview)preview(dt)
   if(!modal.open&&!mapLoading&&!saveActions.blocked){
-    // v37.10 hit-stop (Ah Pen pack §1): while g.hitStop is positive, game
-    // time runs at x0.07; the hit-stop clock itself ticks in real time.
-    g.realTime=(g.realTime||0)+dt // v37.24: governor clock — the same real dt that ticks hit-stop down
-    const hs=g.hitStop>0;if(hs)g.hitStop=Math.max(0,g.hitStop-dt)
-    const sdt=dt*(hs?.07:1),frames=Math.ceil(sdt*120)
-    g.realDt=dt/Math.max(1,frames) // Ah Pen pack §1 round 24: per-substep REAL dt — player locomotion integrates on this during hit-stop; the world steps on sdt
+    // v50.40: hit-stop removed game-wide (xxRome) — the v37.10 x0.07
+    // slowdown branch is deleted; game time always runs at full speed.
+    // realTime/realDt still advance: locomotion, Ah Pen combo grace,
+    // Penman combo expiry and the run timer read the real clock.
+    g.realTime=(g.realTime||0)+dt
+    const sdt=dt,frames=Math.ceil(sdt*120)
+    g.realDt=dt/Math.max(1,frames) // Ah Pen pack §1 round 24: per-substep REAL dt — player locomotion integrates on this; the world steps on sdt
     for(let i=0;i<frames&&!mapLoading;i++)g.step(sdt/frames,held)
     if(!mapLoading){view.frame(g,dt);ui(false,now)}
   }

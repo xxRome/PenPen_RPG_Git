@@ -77,9 +77,11 @@ export class Adventure {
     if(!valid)this.s.hp=this.maxHP
     this.cooldowns=this.s.cooldowns
     this.skillCD=this.s.skillCD
-    this.time=0;this.hitStop=0;this.trainingDummy=null;this.trainingResult=null // v38.02: live training-dummy session (Hougang Village training grounds)
-    // v37.10: hit-stop clock (Ah Pen pack §1) — app.js scales step dt to x0.07 while this is positive; only Ah Pen's kit requests it
-    this.realTime=0;this.hsLightAt=-Infinity;this.hsHeavyAt=-Infinity // v37.24: hit-stop governor clocks (real time, advanced by app.js tick)
+    this.time=0;this.trainingDummy=null;this.trainingResult=null // v38.02: live training-dummy session (Hougang Village training grounds)
+    // v50.40: hit-stop removed game-wide (xxRome) — the hitStop field and
+    // governor clocks are gone; realTime stays (advanced by app.js tick)
+    // for the systems that read the real clock (Penman combo expiry).
+    this.realTime=0
     this.regeneration=newRegenClock()
     this.damageCastSequence=0
     this.load()
@@ -296,7 +298,7 @@ export class Adventure {
       jumps:2,shield:0,flash:0,immune:1.25,slap:0,attack:s.attackCD,cast:0,pistol:0,knock:0}
     if(this.zone.safeHub&&this.zone.plane25d)s.passport.hubs[this.zone.id]=true
     if(this.zone.plane25d)Object.assign(this.player,{z:.5,y:ground(.5),upper:false})
-    this.shots=[];this.effects=[];this.visuals=[];this.flashes=[];this.enemies=[];this.shake=0;this.events=[];this.combos=heroes.map(()=>0);this.playerTrail=[];this.hitStop=0;this.hsLightAt=-Infinity;this.hsHeavyAt=-Infinity
+    this.shots=[];this.effects=[];this.visuals=[];this.flashes=[];this.enemies=[];this.shake=0;this.events=[];this.combos=heroes.map(()=>0);this.playerTrail=[]
     this.twinFang=twinFang(this);this.acoustic=scoopenController(this);this.dream=penmanController(this);this._pengy=null;this.makeKit()
     this.phantom=phantomPursuit(this);this.voidstep=voidstep(this);this.chaosExecution=chaosExecution(this);this.areaSkills=kujipenAreaSkills(this)
     this.started=false
@@ -360,23 +362,9 @@ export class Adventure {
       w:this.s.stage?137:182,cool:1.5,stun:0,hit:0,boss:true,aggro:false})
   }
   cue(text){this.emit('cue',text)}
-  /* Hit-stop governor (v37.24 — xxRome trialled this as the HS-EXP preview
-     build and approved promoting it): light stops (0.045s) fire at most
-     once per 0.15s of REAL time; heavy stops (0.12s) at most once per
-     0.35s — a heavy request inside its window downgrades to a light
-     request (itself subject to the light cap; a firing downgrade stamps
-     the light clock). Requests inside a window are dropped, never
-     queued. Merge-by-max unchanged. The governor clock is this.realTime,
-     advanced by app.js tick() with the same real dt that ticks hitStop
-     down. D's finale stop (0.15s) is set directly by the ulti and stays
-     outside this governor. */
-  requestHitStop(d){
-    const now=this.realTime||0
-    if(d>.045){ // heavy class
-      if(now-this.hsHeavyAt>=.35){this.hsHeavyAt=now;this.hitStop=Math.max(this.hitStop||0,d)}
-      else if(now-this.hsLightAt>=.15){this.hsLightAt=now;this.hitStop=Math.max(this.hitStop||0,.045)}
-    }else if(now-this.hsLightAt>=.15){this.hsLightAt=now;this.hitStop=Math.max(this.hitStop||0,d)}
-  }
+  /* v50.40: hit-stop removed game-wide (xxRome) — the v37.24 governor
+     (requestHitStop) and every call site are deleted; no skill can slow
+     game time any more. */
   burst(x,y,color,n=12){
     for(let i=0;i<n;i++){
       const a=Math.random()*Math.PI*2,v=35+Math.random()*195
@@ -710,12 +698,13 @@ export class Adventure {
     if(advance(this,dt))return
     if(motion===true){this.kit.after(input);return}
     const p=this.player,dir=Number(!!input.right)-Number(!!input.left)
-    // Ah Pen pack §1 round 24 (movement exemption): during hit-stop the
-    // player's own locomotion — run x-integration and gravity/jump —
-    // integrates on REAL dt (this.realDt, set by app.js); everything
-    // else in the step (mobs, projectiles, skill/cooldown clocks,
-    // knockback, motion dashes) stays on the scaled dt. With no
-    // hit-stop active realDt === dt and nothing changes.
+    // Ah Pen pack §1 round 24 (movement exemption): the player's own
+    // locomotion — run x-integration and gravity/jump — integrates on
+    // REAL dt (this.realDt, set by app.js); everything else in the step
+    // (mobs, projectiles, skill/cooldown clocks, knockback, motion
+    // dashes) stays on the step dt. (v50.40: hit-stop is gone, so the
+    // two clocks now advance together; the split is kept because the
+    // combo-grace and run-timer systems also read the real clock.)
     const rdt=this.realDt??dt
     if(!motion){
       if(dir&&!p.motion?.pengy){this.started=true;p.dir=dir}

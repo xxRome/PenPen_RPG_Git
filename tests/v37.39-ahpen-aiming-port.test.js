@@ -68,19 +68,21 @@ test('V rear box: stream fires backward and hits a rear mob (low tier)', () => {
   assert.ok(g.enemies[0].hp < 1e12, 'rear mob absorbed stream shots');
 });
 
-test('movement exemption: run + C dash cover full distance on real time during hit-stop', () => {
+test('movement: run + C dash integrate on real dt even when the world dt is scaled (realDt split)', () => {
+  // Was the hit-stop movement-exemption test. v50.40 removed hit-stop
+  // game-wide, so no slowdown ever occurs in play; this now guards the
+  // realDt locomotion split itself (combo grace and the run timer also
+  // read the real clock) by driving step() with a scaled world dt.
   // Run: world dt scaled to x0.07, real dt full — the player still runs
   // at full speed while the world crawls.
   const g = arena(150, 1, []);
-  g.hitStop = 10;
   g.realDt = 1 / 120;
   const x0 = g.player.x;
   for (let i = 0; i < 120; i++) g.step((1 / 120) * .07, {right: true});
   const ran = g.player.x - x0;
-  assert.ok(ran > 200, `player ran ${ran.toFixed(0)}px in 1 real second under hit-stop (full speed ~240)`);
+  assert.ok(ran > 200, `player ran ${ran.toFixed(0)}px in 1 real second at scaled world dt (full speed ~240)`);
   // Dash at tier VII: exactly 720px, timed on the real clock.
   const g2 = arena(150, 1, []);
-  g2.hitStop = 10;
   g2.realDt = 1 / 120;
   const dx0 = g2.player.x;
   g2.mobility({right: true});
@@ -88,7 +90,7 @@ test('movement exemption: run + C dash cover full distance on real time during h
   while (!g2.kit.gliding && steps < 40) { g2.step((1 / 120) * .07, {}); steps++; }
   while (g2.kit.gliding && steps < 300) { g2.step((1 / 120) * .07, {}); steps++; }
   const travelled = Math.abs(g2.player.x - dx0);
-  assert.ok(Math.abs(travelled - 720) <= 6, `dash travelled ${travelled.toFixed(1)}px under hit-stop (spec 720)`);
+  assert.ok(Math.abs(travelled - 720) <= 6, `dash travelled ${travelled.toFixed(1)}px at scaled world dt (spec 720)`);
 });
 
 test('X cloud: U anchor is the round-26 lowered column; the rain starts at the underside', () => {

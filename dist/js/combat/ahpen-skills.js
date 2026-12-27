@@ -386,15 +386,15 @@ export function ahpenController(g) {
     // Round 32 (Batch 7): `part` carries the stacked-line split — frac
     // overrides the native-line share (X zone strikes), scale is this
     // line's share of the hit, quiet lines deal damage only (no second
-    // hit-stop request, no second burst, no repeated side effects).
+    // burst, no repeated side effects).
     // line < 0 means the hit carries the cast's whole power (Z impacts:
     // the native lines summed, re-split by the §1 table in pierce()).
     const share = part?.frac != null ? c.power * part.frac : c.power * (line < 0 ? c.weightSum : c.weights?.[line] ?? 1) / c.weightSum;
     const amount = share * (part?.scale ?? 1) * fall * (m.boss ? c.bossBonus || 1 : 1);
     g.strike(m, amount, 0, c.mult, false, c.stats, c.cast);
     if (part?.quiet) return;
-    // Pack §1 hit-stop: light 0.045s per projectile hit; Z stage 4 heavy 0.12s.
-    if (c.i === 0) g.requestHitStop(c.stage === 3 ? .12 : .045);else if (c.i === 1 || c.i === 2) g.requestHitStop(.045);
+    // v50.40: hit-stop removed game-wide (xxRome) — hits no longer
+    // request any slowdown beat.
     if (!live) return;
     if (c.i === 6 && line === c.lines - 1) m.stun = Math.max(m.stun, (m.boss ? .5 : 1) * 1.8); // D finale stun (line 1 of the split only — quiet lines returned above)
     if (part?.stun) m.stun = Math.max(m.stun || 0, (m.boss ? .5 : 1) * part.stun); // round 31: X strike stun, refresh-never-stack
@@ -403,8 +403,8 @@ export function ahpenController(g) {
     else impact(o.x, o.y, c, c.i === 2 ? .43 : c.i === 0 && c.stage === 3 ? 1.2 : .68);
   }
   // Pack §1 round 32: one HIT lands as n stacked damage lines — line 1
-  // immediately (the full hit: burst plate + the hit's ONE hit-stop
-  // request + side effects), the rest quiet. Lines 1..n-1 carry 1/n of
+  // immediately (the full hit: burst plate + side effects), the rest
+  // quiet. Lines 1..n-1 carry 1/n of
   // the hit, the last carries the remainder, so a hit's lines sum to
   // exactly the hit's power — split, never multiply.
   // v50.37 (xxRome Rule 3): the stacked lines now land in the SAME step
@@ -3025,7 +3025,8 @@ export function ahpenController(g) {
       u.finale.w = fin;
       if (fu >= 1) {
         u.landed = true;
-        g.hitStop = Math.max(g.hitStop || 0, .15); // D finale stop: set directly, outside the hit-stop governor (as in the preview)
+        // v50.40: the D finale's direct 0.15s hit-stop is removed with
+        // hit-stop game-wide (xxRome) — the finale lands at full speed.
         const blast = [125, 150, 175, 200][T - 3];
         // v50.37: the finale blast is first contact for any mob no lob
         // touched — it pays the same full-lines hit; mobs already paid

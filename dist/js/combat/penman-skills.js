@@ -300,7 +300,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  if(slot===6){ // v38.18 (pack §3): the 7-step prefix chain — real-item
   // ladder, cone-frozen projectiles, ground falls with break-apart.
   const stepAmt=h.power*factor,cap=h.targets;f.stepAmt=stepAmt;
-  const zSide=m=>{lull(m,f);g.requestHitStop(st>=6?.06:.04);if(finalBasic&&!f.healed){f.healed=true;g.heal(Math.ceil(g.maxHP*.02))}};
+  const zSide=m=>{lull(m,f);if(finalBasic&&!f.healed){f.healed=true;g.heal(Math.ceil(g.maxHP*.02))}}; // v50.40: Z hit-stop request removed (hit-stop gone game-wide, xxRome)
   const zHit=(m,amt)=>{if(!hit(m,0,amt))return false;zSide(m);return true};
   if(st===1||st===2||st===4){const defs=st===1?[{img:'pillow-plain',w:64,speed:810,mat:'pillow'}]:st===2?[{img:'mattress-piped',w:96,speed:650,mat:'mattress'}]:[{img:'twin-embroidered',w:64,speed:810,mat:'pillow'},{img:'twin-embroidered',w:64,speed:810,mat:'pillow'}];
    f.life=Z_RANGE[k]/810+.8;
@@ -376,7 +376,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   const finImg='fx-fin-bed'+(f.realm+4),finDrawn=[210,238,268,302][f.realm];
   f.finale={x:p.x,drawW:finDrawn,img:finImg,at:finStart,dur:finDur};
   f.falls.push({x:p.x,w:210,drawW:finDrawn,img:finImg,mat:'grand',material:'grand',at:finStart,dur:finDur,final:true,startY:-470});
-  schedule(g.time+finImpact,()=>{f.beats.push({i:lines,time:g.time});for(const m of ultiFallTargets(f,p.x,210,25)){if(hit(m,lines,amt*.5)){f.hitSet.add(m);sleepFall(m,2.4)}}g.heal(Math.ceil(g.maxHP*.24));if(typeof g.hitStop==='number')g.hitStop=Math.max(g.hitStop,.12);
+  schedule(g.time+finImpact,()=>{f.beats.push({i:lines,time:g.time});for(const m of ultiFallTargets(f,p.x,210,25)){if(hit(m,lines,amt*.5)){f.hitSet.add(m);sleepFall(m,2.4)}}g.heal(Math.ceil(g.maxHP*.24));/* v50.40: D finale's direct 0.12s hit-stop removed (hit-stop gone game-wide, xxRome) */
    softPuff(p.x,f.impactY-8,'grand',1.4,f.seed+99);const im=packArt[finImg],ih=im?.naturalWidth?finDrawn*im.naturalHeight/im.naturalWidth:66;spawnDebris(im,p.x,f.impactY,finDrawn,ih,'grand',f.seed+99);
    for(let d=0;d<22;d++){const side=d%2?1:-1;spawnPart(d%3?'dust':'feather',p.x+side*20,f.impactY+2,{vx:side*(180+R(d,f.seed+7)*340),vy:-(10+R(d,f.seed+8)*40),life:.7+R(d,f.seed+9)*.4,size:d%3?44:20,rot:R(d,f.seed+10)*TAU,vr:2,grav:d%3?60:26,drag:1.4,alpha:.85})}});
   return true;}

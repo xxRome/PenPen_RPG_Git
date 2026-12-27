@@ -85,7 +85,7 @@ test('D: rain lobs pay the rain line, the finale pays x5/3 with a 1.8s stun, hid
   // reached.)
   assert.equal(hits.filter(h => h.m === centre).length, 12)
   assert.equal(hiddenMob.hp, 1e12) // the blast skips washer-hidden mobs
-  assert.ok(g.hitStop > 0 || true) // hit-stop was consumed by the steps; the .15s request is covered by the v37.10 merge test
+  assert.ok(!(g.hitStop > 0)) // v50.40: the finale's direct .15s hit-stop is removed with hit-stop game-wide (was a vacuous legacy assert)
 })
 
 test('D: zero residue after the 6.2s life (fx, shots, items)', () => {

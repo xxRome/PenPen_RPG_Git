@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
 import {nativeSpell} from '../dist/js/progression/progression.js'
 
-// v37.10 — Ah Pen pack batch 1: cross-cutting (hit-stop, A recovery
-// factors), Z BananaPew (tier-VII single portal), X BananaRain
-// (cloud rain), C Gale Recoil (measured dash profile).
+// v37.10 — Ah Pen pack batch 1: cross-cutting (hit-stop — removed
+// game-wide in v50.40, A recovery factors), Z BananaPew (tier-VII
+// single portal), X BananaRain (cloud rain), C Gale Recoil (dash).
 function arena(level = 150, dir = 1, mobs = 6) {
   const g = new Adventure(null, () => {}, () => .99)
   g.ensureLevel(level)
@@ -19,25 +19,24 @@ function arena(level = 150, dir = 1, mobs = 6) {
 }
 const step = (g, s, input = {}) => { for (let i = 0; i < Math.ceil(s * 120); i++) g.step(1 / 120, input) }
 
-test('hit-stop merges by max and Z hits request light/heavy stops', () => {
+test('v50.40: hit-stop is gone — Z stage 1 and stage 4 request no stop', () => {
+  // Was: 'hit-stop merges by max and Z hits request light/heavy stops'.
+  // v50.40 removed hit-stop game-wide (xxRome): the governor API is
+  // deleted and Z hits (light .045, stage-4 heavy .12) request nothing.
   const g = arena()
-  g.requestHitStop(.045)
-  g.requestHitStop(.12)
-  assert.equal(g.hitStop, .12)
-  g.requestHitStop(.045)
-  assert.equal(g.hitStop, .12) // never stacks, never shrinks
+  assert.equal(g.requestHitStop, undefined)
+  assert.ok(!(g.hitStop > 0))
   const g2 = arena(20)
   g2.attack() // stage 1
   step(g2, .6)
-  assert.ok(g2.hitStop > 0 && g2.hitStop <= .045, `stage 1 hit-stop ${g2.hitStop}`)
+  assert.ok(!(g2.hitStop > 0), 'stage 1 requests no stop')
   const g3 = arena(150)
   for (let i = 0; i < 3; i++) { g3.attack(); step(g3, .8) } // walk the chain to stage 4
-  g3.hitStop = 0
   g3.attack()
   const f = g3.kit.effects.at(-1)
   assert.equal(f.stage, 3)
   step(g3, 1)
-  assert.ok(g3.hitStop > 0 && g3.hitStop <= .12, `stage 4 hit-stop ${g3.hitStop}`)
+  assert.ok(!(g3.hitStop > 0), 'stage 4 requests no heavy stop')
 })
 
 test('Z tier VII: every banana of a step spawns at the single portal mouth', () => {
