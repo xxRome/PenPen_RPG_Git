@@ -34,9 +34,12 @@ test('v43.02: app refreshes the HP line on map change through the HUD gate',()=>
 test('v43.02: Tap line is the largest of the three lines (CSS)',()=>{
   const css=read('dist/css/style.css')
   const block=css.slice(css.indexOf('/* v43.02'))
-  assert.match(block,/#familyLabel\{font-size:1\.3rem/)
-  assert.match(block,/#identity #hero\{font-size:1\.12rem\}/)
-  assert.match(block,/#zoneHp\{font-size:\.8rem/)
+  // v50.21 authorized 2026-12-27: xxRome's font bump (all menu/HUD text
+  // one step up, x1.12) scaled these three pins 1.3->1.46rem,
+  // 1.12->1.25rem, .8->.9rem; the size ORDER (Tap largest) is unchanged.
+  assert.match(block,/#familyLabel\{font-size:1\.46rem/)
+  assert.match(block,/#identity #hero\{font-size:1\.25rem\}/)
+  assert.match(block,/#zoneHp\{font-size:\.9rem/)
 })
 
 test('v43.02: safe maps show "Safe area"',()=>{
