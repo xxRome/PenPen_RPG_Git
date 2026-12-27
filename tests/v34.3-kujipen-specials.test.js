@@ -24,7 +24,7 @@ test('Very Fast reference tiers, split damage, target caps, haste clock, return 
   close(h.recovery,pursuitDuration(t,recoveryInterval(baseCastInterval(2,0),attackSpeed(g.s,values(g.s)))))
   g.special(0);const a=g.phantom.active;assert.ok(a);assert.equal(g.player.action,a);close(a.x,1500+dir*t.range);assert.equal(a.first,t.level>=30?Math.ceil(t.lines*.6):t.lines);assert.equal(a.second,t.lines-a.first);assert.ok(g.s.mp===mp-h.mp)
   tick(g,a.duration+.03);close(g.player.x,1500);assert.equal(g.player.action,null);assert.equal(seen.size,t.targets)
-  for(const [m,hits] of seen){assert.equal(hits.length,t.lines);assert.equal(new Set(hits.map(x=>x.cast)).size,1);for(const hit of hits)close(hit.amount,h.power/t.lines);assert.equal(a.damageCast.targets.get(m).lines.length,t.lines);if(a.second)assert.ok(hits[a.first].time>hits[0].time)}
+  for(const [m,hits] of seen){assert.equal(hits.length,t.lines);assert.equal(new Set(hits.map(x=>x.cast)).size,1);for(const hit of hits)close(hit.amount,h.power/t.lines);assert.equal(a.damageCast.targets.get(m).lines.length,t.lines);if(a.second)assert.ok(hits.every(x=>x.time===hits[0].time),'v50.37: the first/second split lands together on the outward pass (was: return pass paid the second share later)')}
   assert.equal(g.s.total,hp===1?t.targets:0);if(PURSUIT_TIERS.indexOf(t)>=3)assert.equal(a.bursts.length,[5,8,10][PURSUIT_TIERS.indexOf(t)-3]);assert.equal(g.visuals.length,0)
  }
 })
@@ -63,7 +63,7 @@ test('ByeBye Void all tiers, exact per-stage coefficients, beat timing, attack-s
   for(let stage=1;stage<=4;stage++){
    const c=h.comboSteps[stage-1];assert.equal(c.lines,t.lines[stage-1]);close(c.baseDelay,LOCKS[stage-1]*f);close(c.percent,Math.min(h.power*POWER[stage-1]*(1+CHAOS_TIERS.indexOf(t)*.12),stageCap)/c.lines)
    g.special(1);const a=g.chaosExecution.active;assert.equal(a.stage,stage);assert.equal(a.targetRef,boss);close(g.player.attack,LOCKS[stage-1]*f);assert.equal(g.skillCD[1],0);assert.equal(g.s.mp,mp-stage*14)
-   const start=g.time;tick(g,LOCKS[stage-1]);const hits=seen.get(boss).slice(-c.lines);assert.equal(hits.length,c.lines);assert.equal(new Set(hits.map(x=>x.cast)).size,1);for(let j=0;j<hits.length;j++){close(hits[j].amount,c.percent);assert.ok(Math.abs(hits[j].time-start-(.022+j*SPACING[stage-1]*f))<=dt+1e-7)}
+   const start=g.time;tick(g,LOCKS[stage-1]);const hits=seen.get(boss).slice(-c.lines);assert.equal(hits.length,c.lines);assert.equal(new Set(hits.map(x=>x.cast)).size,1);for(let j=0;j<hits.length;j++){close(hits[j].amount,c.percent);assert.ok(Math.abs(hits[j].time-start-.022)<=dt+1e-7,'v50.37: stage lines land together at the first beat (was .022 + j x spacing)')}
    ready(g);close(g.player.x,1500);assert.equal(g.events.length,0)
   }
   assert.equal(seen.size,1);assert.equal(seen.get(boss).length,t.lines.reduce((a,b)=>a+b,0));g.special(1);assert.equal(g.chaosExecution.active.stage,1)

@@ -84,8 +84,8 @@ test('B: CD 4.0s, pull cap by tier, hidden captives untargetable by everything b
   g.attack() // Z cannot target it either (shared eligibility excludes hidden)
   step(g, .05) // still inside the gap before wash tick 2 (ticks at .87/1.04/1.21)
   assert.equal(captive.hp, hp)
-  step(g, .35) // the remaining wash ticks are the washer's own — those DO land
-  assert.ok(captive.hp < hp)
+  step(g, .35) // v50.37: the washer's full lines already landed at tick 1 — the remaining ticks are visual only, so nothing more lands
+  assert.equal(captive.hp, hp)
 })
 
 test('B: boss is dragged to the door, never hidden, and takes exactly 3 ticks (2 lines each)', () => {
@@ -98,7 +98,7 @@ test('B: boss is dragged to the door, never hidden, and takes exactly 3 ticks (2
   for (let i = 0; i < Math.ceil(1.35 * 120); i++) { g.step(1 / 120, {}); if (boss.hidden) sawHidden = true }
   assert.equal(sawHidden, false)
   assert.ok(boss.x < x0 - 90, `boss dragged ${x0 - boss.x}px toward the door`)
-  assert.equal(hits.filter(m => m === boss).length, 6) // round 32: 3 ticks x 2 stacked lines
+  assert.equal(hits.filter(m => m === boss).length, 3) // v50.37: all 3 displayed lines at the first wash tick (was round 32: 3 ticks x 2 stacked lines = 6)
   assert.equal(boss.washHeld, false)
 })
 

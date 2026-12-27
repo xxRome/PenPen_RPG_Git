@@ -59,11 +59,12 @@ test('Gale Recoil lands on a crossed ledge, fires opposite travel and respects m
 test('Laundry Cyclone capture, hidden wash ticks, eject landing stun and Bananana ByeBye cleanup',()=>{
  // v37.11: slot 2 is the pack's washer now — the v36.2 portal-rain
  // assertions are superseded; the D cleanup half is unchanged.
- const g=arena();g.special(2);const f=g.kit.effects[0];assert.ok(f.wash)
+ const g=arena();const hpFull=g.enemies[0].hp;g.special(2);const f=g.kit.effects[0];assert.ok(f.wash)
  assert.ok(f.wash.captives.length>0);assert.ok(f.wash.captives.every(cp=>cp.m.washHeld))
  advance(g,.95);assert.ok(f.wash.captives.every(cp=>cp.m.hidden)) // all inside the drum after the pull
  const hpAtDrum=g.enemies[0].hp
- advance(g,.4);assert.ok(g.enemies[0].hp<hpAtDrum) // wash ticks land while hidden
+ assert.ok(hpAtDrum<hpFull) // v50.37: the wash damage lands while hidden — all of it at the first tick (0.87s)
+ advance(g,.4);assert.equal(g.enemies[0].hp,hpAtDrum) // v50.37: ticks 2-3 are visual only (was: each tick landed 2 more lines)
  advance(g,.8);assert.ok(g.enemies[0].stun>0) // eject flight from the porthole lands ~2.0s; landing stun (0.25s)
  assert.ok(f.wash.captives.every(cp=>!cp.m.hidden&&!cp.m.washHeld))
  g.special(5);advance(g,6.5)

@@ -86,6 +86,19 @@ export function kujipenEventHorizon(g) {
   return true;
  }
 
+ // v50.37 (xxRome Rule 3): every line's strikes land together at the
+ // first line's moment; payLine's scheduled calls keep the beats,
+ // slams, impacts and collapse bookkeeping (visuals) but skip strikes
+ // once the merged payment has fired.
+ function strikeAllLines(a) {
+  a.paidAll = true;
+  for (let j = 0; j < a.lines; j++) for (const m of a.group) {
+   const landed = a.castToken?.landed?.has(m);
+   if (!landed && (!g.enemies.includes(m) || m.hp <= 0 || m.reserved)) continue;
+   if (m.hp > 0 && j === 0) { contact(g, {...a, action: 5}, m, 0); g.flashes.pop(); }
+   g.strike(m, a.skill.power * a.weights[j] / a.weightSum, 0, a.scale, false, a.stats, a.castToken);
+  }
+ }
  function payLine(a, j) {
   a.beats.push({i: j, time: g.time});
   const last = j === a.lines - 1;
@@ -93,7 +106,7 @@ export function kujipenEventHorizon(g) {
    const landed = a.castToken?.landed?.has(m);
    if (!landed && (!g.enemies.includes(m) || m.hp <= 0 || m.reserved)) continue;
    if (m.hp > 0) { contact(g, {...a, action: 5}, m, j); g.flashes.pop(); }
-   g.strike(m, a.skill.power * a.weights[j] / a.weightSum, 0, a.scale, false, a.stats, a.castToken);
+   if (!a.paidAll) g.strike(m, a.skill.power * a.weights[j] / a.weightSum, 0, a.scale, false, a.stats, a.castToken);
    if (j === 0 || last || j % 3 === 0) a.impacts.push({x: m.x, y: m.y - m.w * .55, time: g.time, i: j});
   }
   if (!last) { for (let s = 0; s < Math.min(3, a.group.length); s++) { const m = a.group[(j * 3 + s) % a.group.length]; a.slams.push({x: m.x, y: m.y - m.w * .55, t: g.time, seed: j * 3 + s}); } }
@@ -104,6 +117,7 @@ export function kujipenEventHorizon(g) {
  function update() {
   const dt = Math.min(.05, Math.max(0, g.time - prevT)); prevT = g.time;
   for (let i = effects.length - 1; i >= 0; i--) { const a = effects[i], age = g.time - a.start;
+   if (!a.paidAll && age >= a.times[0]) strikeAllLines(a); // v50.37: merged first-contact payment
    while (a.nextLine < a.lines && age >= a.times[a.nextLine]) payLine(a, a.nextLine++);
    if (dt > 0) { const pf = phasePull(a.timeline, age);
     if (pf > 0) { for (const m of a.group) { if (!g.enemies.includes(m) || m.hp <= 0) continue; const dx = a.cx - m.x, dist = Math.abs(dx);

@@ -279,8 +279,13 @@ export function penguController(g) {
       f.cx = cx; f.cx2 = cx + d * 62;
       f.patch = water.newPatch(cx - 190 * ts, cx + 250 * ts, gy, 2.4);
       water.addWet(cx - 190 * ts, cx + 250 * ts, gy);
+      // v50.37 (xxRome Rules 1-3): the first pulse to reach a mob pays
+      // ALL the stage's shares in one hit event; later pulses pass it
+      // by (previously each pulse paid only its own share, so a mob's
+      // total depended on how many pulse intervals covered it).
+      f.zPaid = new Set();
       const pulse = (centre, r, line) => {
-        for (const m of zTargets(f, player.x - d * REAR, centre + d * r, f.lineSets[line])) { f.lineSets[line].add(m); strikeZ(m, f, shares[line], line); push(m, Z_PUSH[3], d); }
+        for (const m of zTargets(f, player.x - d * REAR, centre + d * r, f.lineSets[line])) { f.lineSets[line].add(m); if (f.zPaid.has(m)) continue; f.zPaid.add(m); shares.forEach((sh, q) => strikeZ(m, f, sh, q)); push(m, Z_PUSH[3], d); }
       };
       schedule(t + .33 * k, () => { waterPoke(f.patch, f.cx, 30, 62); pulse(f.cx, 118 * ts, 0); });
       schedule(t + .66 * k, () => { waterPoke(f.patch, f.cx2, 48, 74); if (tier >= 4) waterPoke(f.patch, f.cx2, 26, 70); pulse(f.cx2, 140 * ts, 1); });
@@ -302,7 +307,10 @@ export function penguController(g) {
         schedule(t + .43 * k, () => {
           const p = water.newPatch(sx - 80 * ts, sx + 80 * ts, gy, 1.5);
           waterPoke(p, sx, 44, 52);
-          for (const m of shockTargets) strikeZ(m, f, shares[1], 1);
+          // v50.37 (xxRome Rule 2): the shock share lands on EVERY
+          // volley target, not only the ones inside the shock interval
+          // (a point-blank/near mob previously missed share 2 of 2).
+          for (const m of [...new Set([...lineTargets, ...shockTargets])]) strikeZ(m, f, shares[1], 1);
           for (let j = 0; j < 16; j++) water.spawnDrop(sx + (rnd(j, 11) - .5) * 90, gy - 20, gy, (rnd(j, 13) - .5) * 120, -160 - rnd(j, 17) * 160, 1.8 + rnd(j, 19) * 1.6);
         });
       }
@@ -316,7 +324,11 @@ export function penguController(g) {
       if (f.stage === 1) {
         const edge = out(sat((age - .2 * k) / (.3 * k))) * 235 * ts;
         if (edge > 4 && age < .56 * k && f.patch) waterPoke(f.patch, player.x + d * (104 + edge), 12 + 20 * Math.sin(PI * sat((age - .2 * k) / (.3 * k))), 44);
-        for (const m of zTargets(f, player.x - d * REAR, player.x + d * (104 + edge), f.hit)) { f.hit.add(m); strikeZ(m, f, f.shares[0], 0); push(m, Z_PUSH[1], d); }
+        // v50.37 (xxRome Rule 2): edge 1 pays BOTH shares at first
+        // contact — edge 2's interval is a subset of edge 1's, so a mob
+        // in the outer band previously never received share 2. Edge 2
+        // still pays share 2 first to mobs it reaches earlier.
+        for (const m of zTargets(f, player.x - d * REAR, player.x + d * (104 + edge), f.hit)) { f.hit.add(m); strikeZ(m, f, f.shares[0], 0); if (f.tierN >= 4 && !f.hit2.has(m)) { f.hit2.add(m); strikeZ(m, f, f.shares[1], 1); } push(m, Z_PUSH[1], d); }
         if (f.tierN >= 4) {
           const e2 = out(sat((age - .33 * k) / (.3 * k))) * 235 * ts * .7;
           if (e2 > 0) for (const m of zTargets(f, player.x - d * REAR, player.x + d * (104 + e2), f.hit2)) { f.hit2.add(m); strikeZ(m, f, f.shares[1], 1); push(m, Z_PUSH[1], d); }
@@ -546,24 +558,34 @@ export function penguController(g) {
       if (!f.momDone) { f.momDone = true; gain(1); }
       if (vmark && vmark.target === m) vmark.pulse = .3;
     };
+    // v50.37 (xxRome Rule 3): the stage's strikes land together in one
+    // hit event at first contact — the scheduled beats keep their
+    // flip/burst visuals but only the first pays (the stage's push is
+    // applied once, with the payment, instead of once per line).
+    const payAllV = () => {
+      if (f.vPaid) return;
+      f.vPaid = true;
+      if (pvStage === 2) {
+        const scales = vStage2Scales(tier), sum = scales.reduce((a, b) => a + b, 0);
+        scales.forEach((sc, q) => strikeV(q, sc / sum, q === scales.length - 1 ? V_PUSH[2] : 0));
+      } else for (let q = 0; q < lines; q++) strikeV(q, 1 / lines, q === 0 ? V_PUSH[pvStage] : 0);
+    };
     if (pvStage === 0) {
       V_STRIKES0.forEach((at, j) => schedule(t + at * k, () => {
-        strikeV(j, 1 / lines, V_PUSH[0]);
+        payAllV();
         f.flipFx = {side: j === 0 ? 1 : -1, at: t, scale: 1};
         for (let n = 0; n < 5; n++) water.spawnDrop(target.x + (rnd(n, f.seed) - .5) * target.w, target.y - 30, target.y, (rnd(n, 3) - .5) * 160, -60 - rnd(n, 5) * 120, 1.5 + rnd(n, 7) * 1.5);
       }));
     } else if (pvStage === 1) {
       for (let j = 0; j < lines; j++) schedule(t + (.3 + .11 * j) * k, () => {
-        strikeV(j, 1 / lines, V_PUSH[1]);
+        payAllV();
         f.flipFx = {side: j % 2 ? -1 : 1, at: t, scale: .58};
         for (let n = 0; n < 2; n++) water.spawnDrop(target.x + (rnd(n, f.seed + j) - .5) * target.w, target.y - 30, target.y, (rnd(n, 3) - .5) * 140, -50 - rnd(n, 5) * 100, 1.3 + rnd(n, 7) * 1.3);
       });
     } else {
-      const scales = vStage2Scales(tier), sum = scales.reduce((a, b) => a + b, 0);
-      schedule(t + .14 * k, () => strikeV(0, scales[0] / sum, 0));
-      if (tier >= 6) schedule(t + .7 * k, () => strikeV(1, scales[1] / sum, 0));
+      schedule(t + .14 * k, () => payAllV());
+      if (tier >= 6) schedule(t + .7 * k, () => {});
       schedule(t + (tier >= 6 ? 1.15 : .9) * k, () => {
-        strikeV(scales.length - 1, scales[scales.length - 1] / sum, V_PUSH[2]);
         f.burstFx = {x: target.x, gy: target.y, at: t, w: (f.emp ? 320 : 240) * ts, ringR: 150 * ts * (f.emp ? 1.2 : 1), aurora: f.emp || tier >= 7};
         for (let n = 0; n < 6; n++) water.spawnDrop(target.x + (rnd(n, f.seed) - .5) * 60, target.y - 24, target.y, (n % 2 ? 1 : -1) * (120 + rnd(n, 3) * 160), -80 - rnd(n, 5) * 90, 1.6 + rnd(n, 7) * 1.5, .42);
         vmark = null; // the burst consumes the mark silently
@@ -582,7 +604,7 @@ export function penguController(g) {
     if (Math.abs(landX - px) < 120) landX = px + d * 120;
     landX = clamp(landX, 110, g.zone.length - 110);
     const rowLen = B_RANGE * ts, colW = rowLen / table.cols;
-    Object.assign(f, {kind: 'b', tierN: tier, ts, k, dur: B_DUR * k, gy: player.y, leapFrom: px, landX, rowLen, colW, cols: table.cols, linesN: table.lines, lines: table.lines, phases: table.phases, total: spec.power * (f.emp ? 1.15 : 1), momDone: !!f.emp, targetsHit: new Set(), lineHit: new Map(), virtX: new Map(), geysers: [], shards: [], webs: [], landedFx: false, ridgeShattered: 0, colDone: new Set()});
+    Object.assign(f, {kind: 'b', tierN: tier, ts, k, dur: B_DUR * k, gy: player.y, leapFrom: px, landX, rowLen, colW, cols: table.cols, linesN: table.lines, lines: table.lines, phases: table.phases, total: spec.power * (f.emp ? 1.15 : 1), momDone: !!f.emp, targetsHit: new Set(), paidB: new Set(), lineHit: new Map(), virtX: new Map(), geysers: [], shards: [], webs: [], landedFx: false, ridgeShattered: 0, colDone: new Set()});
     f.life = f.dur + 2.4;
     s.attackCD = player.attack = f.dur;
     action = f;
@@ -620,8 +642,13 @@ export function penguController(g) {
         // Membership is tested at the target's virtual position: where this
         // cast's own pushes have carried it (a corpse is not pushed, but the
         // durable trace reaches the next band only via that push).
+        // v50.37 (xxRome Rules 1-3, converted from per-column shares):
+        // the first column to reach a mob pays the cast's full lines in
+        // one hit event; later columns are visual only for it (the
+        // overkill trace below likewise stops — the mob already holds
+        // its full lines). Push/stun/momentum fire once, at payment.
         for (const m of [...f.targetsHit]) {
-          if (seen.has(m) || (g.enemies.includes(m) && eligible(m))) continue;
+          if (seen.has(m) || f.paidB.has(m) || (g.enemies.includes(m) && eligible(m))) continue;
           const vx = f.virtX.get(m);
           if (!inBand(vx === undefined ? m : {...m, x: vx})) continue;
           seen.add(m);
@@ -630,9 +657,10 @@ export function penguController(g) {
         }
         for (const m of targets) {
           if (seen.has(m)) continue;
+          if (f.paidB.has(m)) { seen.add(m); continue; }
           if (!f.targetsHit.has(m) && f.targetsHit.size >= B_CAP) continue;
-          seen.add(m); f.targetsHit.add(m);
-          g.strike(m, f.total / f.linesN, 0, f.scale, false, f.stats, f.cast);
+          seen.add(m); f.targetsHit.add(m); f.paidB.add(m);
+          for (let q = 0; q < f.linesN; q++) g.strike(m, f.total / f.linesN, 0, f.scale, false, f.stats, f.cast);
           f.contactAt = t;
           burst(m.x, m.y - m.w * .45, d, .9 + f.tierN * .07, f.id * 141 + line * 17 + m.id, 15, f);
           push(m, B_PUSH, d);
@@ -758,13 +786,19 @@ export function penguController(g) {
   }
   function strikeD(m, f, j) {
     if (!f.mobIds.has(m)) f.mobIds.set(m, f.mobIds.size + 1);
-    const key = j * 1000 + f.mobIds.get(m);
-    if (f.hitSet.has(key)) return;
-    if (!f.targetsHit.has(m) && f.targetsHit.size >= D_CAP) return; // 22 distinct targets per cast
-    f.hitSet.add(key);
+    // v50.37 (xxRome Rule 3, NAMED conversion — Pengu D wash pulses):
+    // the first pulse/slam contact pays the cast's full lines in one
+    // hit event (push + stun once); later pulses are visual only for
+    // that mob. Before, a mob's lines grew with how long it stood in
+    // the wash (11/9/6/3 by position in the audit probe).
+    if (f.targetsHit.has(m)) return;
+    if (f.targetsHit.size >= D_CAP) return; // 22 distinct targets per cast
     f.targetsHit.add(m);
-    impact(m, f, f.total / f.linesN, j);
-    if (m.hp > 0) { // pack: push 100 away from the slam point + stun that refreshes per hit (Math.max)
+    for (let q = 0; q < f.linesN; q++) {
+      f.hitSet.add(q * 1000 + f.mobIds.get(m));
+      impact(m, f, f.total / f.linesN, q);
+    }
+    if (m.hp > 0) { // pack: push 100 away from the slam point + stun (was refresh-per-hit; now applied once at full payment)
       push(m, D_PUSH, Math.sign(m.x - f.slamX) || f.dir);
       m.stun = Math.max(m.stun || 0, f.emp ? D_STUN_EMP : D_STUN);
     }

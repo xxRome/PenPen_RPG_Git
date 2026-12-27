@@ -1,5 +1,5 @@
 import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
-import {DREAM,tierOf,nameOf,visualTier,comboFactors,penmanStepCount,DREAM_WARP_DIST} from './penman-config.js'
+import {DREAM,tierOf,nameOf,visualTier,comboFactors,penmanStepCount,DREAM_WARP_DIST,PENMAN_X_ROSTER} from './penman-config.js'
 import {displaceMob} from './mob-movement.js'
 // Extracted from the approved Penman arena; asset URLs and dependencies injected.
 // Browser module; production integration must adapt map bounds, camera, lifecycle and controls.
@@ -258,8 +258,13 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   }).sort((a,b)=>Math.abs(a.x-fall.x)-Math.abs(b.x-fall.x))
  }
  const FAMILY_ASPECT=[1.546,1.509,1.208,0.878,1.584,1.391,1.25,1.25,0.944];
- function marcherHit(f,mc,m){if(!alive(m)){if(m.hp<=0&&f.cast.landed.has(m))g.strike(m,f.stepAmt/f.roster,0,g.multiplier,false,g.attackStats,f.cast);return}
-  if(!f.hitSet.has(m)){if(f.hitSet.size>=12)return;f.hitSet.add(m)}mc.hits.add(m);contact(g,f.fx,m,0);g.strike(m,f.stepAmt/f.roster,0,g.multiplier,false,g.attackStats,f.cast);f.hits.push({x:m.x,y:cy(m),time:g.time,i:0});sparkBurst(m.x,cy(m),.8);
+ // v50.37 (xxRome Rules 1-3, converted from distributed parade hits):
+ // the FIRST marcher to reach a mob pays the step's full lines
+ // (roster strikes of stepAmt/roster) in one hit event; the rest of
+ // the parade passes that mob by. Before, each marcher paid 1/roster,
+ // so a mob's damage depended on how many marchers reached it.
+ function marcherHit(f,mc,m){if(!alive(m)){if(m.hp<=0&&f.cast.landed.has(m)&&!f.hitSet.has(m)){f.hitSet.add(m);for(let q=0;q<f.roster;q++)g.strike(m,f.stepAmt/f.roster,0,g.multiplier,false,g.attackStats,f.cast)}return}
+  if(f.hitSet.has(m)||f.hitSet.size>=12)return;f.hitSet.add(m);mc.hits.add(m);contact(g,f.fx,m,0);for(let q=0;q<f.roster;q++)g.strike(m,f.stepAmt/f.roster,0,g.multiplier,false,g.attackStats,f.cast);f.hits.push({x:m.x,y:cy(m),time:g.time,i:0});sparkBurst(m.x,cy(m),.8);
   if(f.finalStep){lull(m,f);if(!m.boss&&m.hp>0&&!f.pushed.has(m)){f.pushed.add(m);displaceMob(m,m.x+f.dir*56)}}}
  let warpPending=false;
  // v38.19 (pack §6): Bed Drop pieces cycle in this order; the chair
@@ -299,9 +304,17 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   const zHit=(m,amt)=>{if(!hit(m,0,amt))return false;zSide(m);return true};
   if(st===1||st===2||st===4){const defs=st===1?[{img:'pillow-plain',w:64,speed:810,mat:'pillow'}]:st===2?[{img:'mattress-piped',w:96,speed:650,mat:'mattress'}]:[{img:'twin-embroidered',w:64,speed:810,mat:'pillow'},{img:'twin-embroidered',w:64,speed:810,mat:'pillow'}];
    f.life=Z_RANGE[k]/810+.8;
-   for(const [j,d] of defs.entries()){const a=zDispersion(()=>R(f.seed,j*7+1));g.shoot({bodyX:f.x,x:f.x+dir*24,y:f.y,vx:dir*d.speed*Math.cos(a),vy:d.speed*Math.sin(a),dir,size:d.w,range:Z_RANGE[k],icon:'pillow',pierce:true,limit:cap,targetLimit:cap,castTargets:new Set(),amount:stepAmt,lines:1,fx,scale,attackStats:stats,damageCast,dream:'z',k,stage:st,seed:f.seed+j,zImg:d.img,zMat:d.mat,noAim:true,turn:0,cone:4,onHit:m=>{zSide(m);softPuff(m.x,cy(m),d.mat,.55,f.seed)}})}
+   // v50.37 (xxRome Rule 2): step 4's twin pillows SHARE one cast
+   // registry — whichever pillow reaches a mob first pays the full
+   // step amount once; before, each carried the full amount with its
+   // own registry, so a mob both pillows crossed took 2x the step.
+   const sharedCT=defs.length>1?new Set():null;
+   for(const [j,d] of defs.entries()){const a=zDispersion(()=>R(f.seed,j*7+1));g.shoot({bodyX:f.x,x:f.x+dir*24,y:f.y,vx:dir*d.speed*Math.cos(a),vy:d.speed*Math.sin(a),dir,size:d.w,range:Z_RANGE[k],icon:'pillow',pierce:true,limit:cap,targetLimit:cap,castTargets:sharedCT||new Set(),amount:stepAmt,lines:1,fx,scale,attackStats:stats,damageCast,dream:'z',k,stage:st,seed:f.seed+j,zImg:d.img,zMat:d.mat,noAim:true,turn:0,cone:4,onHit:m=>{zSide(m);softPuff(m.x,cy(m),d.mat,.55,f.seed)}})}
    return true;}
-  if(st===5){f.life=Z_RANGE[k]/330+.8;for(let j=0;j<2;j++)g.shoot({bodyX:f.x,x:f.x+dir*24,y:-18,vx:dir*330,vy:0,dir,size:56,range:Z_RANGE[k],icon:'pillow',pierce:true,limit:cap,targetLimit:cap,castTargets:new Set(),amount:stepAmt*.6,lines:1,fx,scale,attackStats:stats,damageCast,dream:'bolster',k,stage:st,seed:f.seed+j,zImg:'bolster-embroidered',zMat:'bolster',noAim:true,turn:0,cone:4,onHit:m=>{zSide(m);softPuff(m.x,cy(m),'bolster',.55,f.seed)}});return true;}
+  // v50.37: step 5's twin sky bolsters share one registry and each
+  // carries the full step amount (was x0.6 each with separate
+  // registries: a mob both crossed took 1.2x, a mob one crossed 0.6x).
+  if(st===5){f.life=Z_RANGE[k]/330+.8;const bolsterCT=new Set();for(let j=0;j<2;j++)g.shoot({bodyX:f.x,x:f.x+dir*24,y:-18,vx:dir*330,vy:0,dir,size:56,range:Z_RANGE[k],icon:'pillow',pierce:true,limit:cap,targetLimit:cap,castTargets:bolsterCT,amount:stepAmt,lines:1,fx,scale,attackStats:stats,damageCast,dream:'bolster',k,stage:st,seed:f.seed+j,zImg:'bolster-embroidered',zMat:'bolster',noAim:true,turn:0,cone:4,onHit:m=>{zSide(m);softPuff(m.x,cy(m),'bolster',.55,f.seed)}});return true;}
   const fallDef=st===3?{img:'sofa-crafted',w:146,mat:'sofa',material:'soft'}:st===6?{img:'bedframe-brass',w:150,mat:'bedframe',material:'hard'}:{img:k>=6?'celestial-bed':'grand-bed-canopy',w:190,mat:'grand',material:'grand'};
   const cone=coneGeo(f.x,f.y,dir,Z_RANGE[k]),near=cone.targets(g.enemies.filter(alive),cy).sort((a,b)=>Math.abs(a.x-f.x)-Math.abs(b.x-f.x))[0];
   const fallX=st===3?clamp(p.x+dir*(240+st*22),60,g.zone.length-60):near?near.x:clamp(p.x+dir*(240+st*22),60,g.zone.length-60);
@@ -317,7 +330,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  f.finalAt=f.times.at(-1);f.life=Math.max(f.life,f.finalAt+(slot===5?1.05:.72));
  if(slot===0){ // v38.18 (pack §4/§12): the leaping parade — cumulative
   // roster, per-marcher leap boxes, cap 12, final-step push + Drowsiness.
-  const ROSTER=[2,8,0,3,1,4,5,6,7],n=[2,4,5,6,7,9][st-1],ids=ROSTER.slice(0,n),behind=(dir>0?p.x:g.zone.length-p.x)+60,spacing=n>1?Math.min(44,Math.max(14,behind/(n-1))):44;
+  const ROSTER=[2,8,0,3,1,4,5,6,7],n=PENMAN_X_ROSTER[st-1],ids=ROSTER.slice(0,n),behind=(dir>0?p.x:g.zone.length-p.x)+60,spacing=n>1?Math.min(44,Math.max(14,behind/(n-1))):44;
   f.marchers=ids.map((id,i)=>({id,big:st===6&&(id===6||id===7),x:clamp(p.x-dir*i*spacing,30,g.zone.length-30),h:0,vy:0,phase:'crouch',pt:0,dir,born:f.start+i*.16,spawned:false,hits:new Set(),done:false,seed:f.seed+i}));
   f.roster=n;f.stepAmt=h.power*factor;f.hitSet=new Set();f.pushed=new Set();f.finalStep=st===count(0);f.fx=fx;f.cast=damageCast;f.life=(n-1)*.16+3.4;
   return true;}
@@ -326,7 +339,9 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   // the cycle, finisher +5% heal, linger-amended visual life.
   const stepAmt=h.power*factor,finalStep=st===count(1);f.target=vTarget;f.group=[vTarget];f.points=[{m:vTarget,x:vTarget.x,y:cy(vTarget),foot:vTarget.y}];f.tx=vTarget.x;f.ty=cy(vTarget);f.visStage=finalStep?3:(st<=2?1:2);f.stepAmt=stepAmt;
   f.times=Array.from({length:st},(_,i)=>lock*.455+i*lock*.0545);f.finalAt=f.times.at(-1);f.life=Math.max(.25+(st-1)*.03+(finalStep?.58:.52),f.finalAt+.35);
-  for(let i=0;i<st;i++){const last=i===st-1;schedule(g.time+f.times[i],()=>{f.beats.push({i,time:g.time});if(hit(vTarget,i,stepAmt/st)){lull(vTarget,f);if(last&&finalStep)g.heal(Math.ceil(g.maxHP*.05))}})}
+  // v50.37 (xxRome Rule 3): the step's st strikes land together in one
+  // hit event at the first-contact time (visual arc times unchanged).
+  schedule(g.time+f.times[0],()=>{for(let i=0;i<st;i++){const last=i===st-1;f.beats.push({i,time:g.time});if(hit(vTarget,i,stepAmt/st)){lull(vTarget,f);if(last&&finalStep)g.heal(Math.ceil(g.maxHP*.05))}}});
   return true;}
  if(slot===2){ // v38.19 (pack §6): Bed Drop — not a combo; bilateral
   // furniture falls, distinct-target cap 16, final wave Sleep 2.1 s
@@ -336,7 +351,11 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   if(!backdrop||backdrop.tier!==k){backdrop={tier:k,x:p.x,bottom:p.y,top:p.y-band,band,dim:B_DIM[clamp(k-2,0,4)],start:g.time,holdUntil,outAt:0}}else{Object.assign(backdrop,{x:f.x,bottom:f.foot,top:f.foot-band});backdrop.holdUntil=Math.max(backdrop.holdUntil,holdUntil);if(backdrop.outAt){backdrop.outAt=0;backdrop.start=Math.min(backdrop.start,g.time-.45)}}
   f.backdrop=backdrop;
   for(let wi=0;wi<waves;wi++){const piece=B_PIECES[wi],side=wi%2?1:-1,hitW=96+wi*10,drawW=hitW*piece.scale,x=clamp(p.x+side*(130+Math.floor(wi/2)*95),70,g.zone.length-70),at=wi*.22+.24,dur=.5,final=wi===waves-1;const fall={x,w:hitW,drawW,img:piece.img,mat:piece.mat,material:piece.material,at,dur,final,startY:-(300+wi*36)};f.falls.push(fall);f.times.push(at+dur);
-   schedule(g.time+at+dur,()=>{f.beats.push({i:wi,time:g.time});const targets=dreamfallTargets(f,fall,band);for(const m of targets){if(!f.hitSet.has(m)&&f.hitSet.size>=16)continue;if(hit(m,wi,stepAmt/waves)){f.hitSet.add(m);if(final)sleepFall(m,2.1)}}softPuff(x,f.foot-6,piece.mat,1,f.seed+wi);const im=packArt[piece.img],ih=im?.naturalWidth?drawW*im.naturalHeight/im.naturalWidth:48;spawnDebris(im,x,f.foot,drawW,ih,piece.material,f.seed+wi);if(piece.material!=='soft')for(let d=0;d<4;d++)spawnPart('dust',x+(R(d,f.seed+wi)-.5)*hitW*.7,f.foot+2,{vx:(R(d,f.seed+wi+3)-.5)*60,vy:-8,life:.45,size:30,alpha:.5})});}
+   // v50.37 (xxRome Rules 1+3, converted from per-wave shares): the
+   // first fall to reach a mob pays ALL waves' lines in one hit event;
+   // later falls are visual only for it. The final wave's Sleep now
+   // lands on every mob the cast paid, at the final wave's moment.
+   schedule(g.time+at+dur,()=>{f.beats.push({i:wi,time:g.time});const targets=dreamfallTargets(f,fall,band);for(const m of targets){if(f.hitSet.has(m)||f.hitSet.size>=16)continue;f.hitSet.add(m);for(let q=0;q<waves;q++)hit(m,q,stepAmt/waves)}if(final)for(const m of f.hitSet)sleepFall(m,2.1);softPuff(x,f.foot-6,piece.mat,1,f.seed+wi);const im=packArt[piece.img],ih=im?.naturalWidth?drawW*im.naturalHeight/im.naturalWidth:48;spawnDebris(im,x,f.foot,drawW,ih,piece.material,f.seed+wi);if(piece.material!=='soft')for(let d=0;d<4;d++)spawnPart('dust',x+(R(d,f.seed+wi)-.5)*hitW*.7,f.foot+2,{vx:(R(d,f.seed+wi+3)-.5)*60,vy:-8,life:.45,size:30,alpha:.5})});}
   f.finalAt=f.times.at(-1);f.life=f.finalAt+1.8;return true;}
  if(slot===5){ // v38.21 (pack §9): Goodnight ByeBye — epic timeline.
   // Realm + escalating rain in three sub-waves, storm-rift finale bed
@@ -348,7 +367,11 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   let idx=0;const rainTimes=[];
   groups.forEach((cnt,gi)=>{const stag=cnt>1?clamp((p1e-.15-swStart[gi])/(cnt-1),.1,.24):0;
    for(let j=0;j<cnt;j++,idx++){const impact=swStart[gi]+j*stag,x=clamp(p.x+((idx+.5)/lines*760-380)+(R(idx,f.seed)-.5)*44,70,g.zone.length-70),piece=idx%3===0?{img:'fx-chair',mat:'chair',material:'hard',scale:.6}:{img:'sofa-crafted',mat:'sofa',material:'soft',scale:1},hitW=84,drawW=hitW*piece.scale,at=impact-.5;const fall={x,w:hitW,drawW,img:piece.img,mat:piece.mat,material:piece.material,at,dur:.5,final:false,startY:-(320+R(idx,f.seed+3)*140)};f.falls.push(fall);rainTimes.push(impact);
-    schedule(g.time+impact,()=>{f.beats.push({i:idx,time:g.time});for(const m of ultiFallTargets(f,x,hitW,25)){if(hit(m,idx,amt/lines))f.hitSet.add(m)}softPuff(x,f.impactY-6,piece.mat,1,f.seed+idx);const im=packArt[piece.img],ih=im?.naturalWidth?drawW*im.naturalHeight/im.naturalWidth:44;spawnDebris(im,x,f.impactY,drawW,ih,piece.material,f.seed+idx)});}});
+    // v50.37 (xxRome Rules 1+3, converted from per-piece rain shares):
+    // the first rain piece to reach a mob pays ALL the cast's lines in
+    // one hit event; later pieces are visual only for it. The finale
+    // bed below stays a separate hit (its own +50% beat, unchanged).
+    schedule(g.time+impact,()=>{f.beats.push({i:idx,time:g.time});for(const m of ultiFallTargets(f,x,hitW,25)){if(f.hitSet.has(m))continue;f.hitSet.add(m);for(let q=0;q<lines;q++)hit(m,q,amt/lines)}softPuff(x,f.impactY-6,piece.mat,1,f.seed+idx);const im=packArt[piece.img],ih=im?.naturalWidth?drawW*im.naturalHeight/im.naturalWidth:44;spawnDebris(im,x,f.impactY,drawW,ih,piece.material,f.seed+idx)});}});
   f.times=rainTimes;
   const finImg='fx-fin-bed'+(f.realm+4),finDrawn=[210,238,268,302][f.realm];
   f.finale={x:p.x,drawW:finDrawn,img:finImg,at:finStart,dur:finDur};

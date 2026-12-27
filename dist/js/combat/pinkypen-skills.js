@@ -155,8 +155,9 @@ export function pinkypenController(g){
   function zImpact(pr){
     const st=Z_STAGES[pr.stage],splash=zSplash(pr.stage,pr.tier),ground=pr.ground
     const mobs=g.enemies.filter(m=>m.hp>0&&Math.abs(m.x-pr.destX)<=splash&&Math.abs(m.y-ground)<=95)
-    for(const m of mobs)for(let li=0;li<pr.step.lines;li++)
-      later(li*.07,()=>hit(m,pr.step.percent,pr.ctx))
+    // v50.37 (xxRome Rule 3): the step's lines land together in one hit
+    // event (was staggered li*.07).
+    for(const m of mobs)for(let li=0;li<pr.step.lines;li++) hit(m,pr.step.percent,pr.ctx)
     spawnDust(pr.destX,ground,10+pr.stage*6,splash*.9,.8+pr.stage*.22)
     spawnDebris(pr.destX,ground-4,ground,4+pr.stage*2,pr.stage===0?'tech':pr.stage===4?'glass':'dirt',1)
     if(pr.stage===0)spawnDebris(pr.destX,ground-4,ground,5,'rgb',.8)
@@ -244,7 +245,7 @@ export function pinkypenController(g){
   function liftHits(){
     const h=spell(s,0)
     for(const m of xPile)hit(m,h.percent*.55,xCtx)
-    if(xBoss){const lines=2+tier();for(let i=0;i<lines;i++)later(i*.06,()=>hit(xBoss,h.percent,xCtx))}
+    if(xBoss){const lines=2+tier();for(let i=0;i<lines;i++)hit(xBoss,h.percent,xCtx)} // v50.37: lines together (was staggered i*.06)
     if(xBoss)spawnDebris(xBoss.x,xBoss.y-10,xBoss.y,8,'concrete')
   }
   function crushTick(){
@@ -271,18 +272,18 @@ export function pinkypenController(g){
   function landItem(it){
     const h=spell(s,0),lines=X_LAND_LINES[tier()],m=it.m
     if(m){m.grabbed=false;m.x=it.lx;m.y=it.ly;m.stun=Math.max(m.stun,.35)
-      for(let i=0;i<lines;i++)later(i*.06,()=>hit(m,h.percent*1.6,xCtx))}
+      for(let i=0;i<lines;i++)hit(m,h.percent*1.6,xCtx)} // v50.37: lines together (was staggered i*.06)
     xRings.push({kind:'shock',x:it.lx,ground:it.ly,t:0,max:.38},{kind:'flash',x:it.lx,ground:it.ly,t:0,max:.09})
     spawnDust(it.lx,it.ly,12,92,1); spawnDebris(it.lx,it.ly-4,it.ly,6,'dirt',1); decal(it.lx,it.ly,90)
     // Bystanders within 95 px take the lines at x1.3, once each per smash.
     for(const mm of g.enemies){
       if(mm.hp<=0||mm.boss||xPile.includes(mm)||xHitSet.has(mm))continue
-      if(Math.abs(mm.x-it.lx)<=SMASH_SPLASH&&Math.abs(mm.y-it.ly)<=100){xHitSet.add(mm);for(let i=0;i<lines;i++)later(i*.06,()=>hit(mm,h.percent*1.3,xCtx))}
+      if(Math.abs(mm.x-it.lx)<=SMASH_SPLASH&&Math.abs(mm.y-it.ly)<=100){xHitSet.add(mm);for(let i=0;i<lines;i++)hit(mm,h.percent*1.3,xCtx)} // v50.37: lines together
     }
     // A boss within 170 px of a landing point takes the lines at x1.6, once.
     if(xBoss&&!xBossHit&&Math.abs(xBoss.x-it.lx)<=170){
       xBossHit=true
-      for(let i=0;i<lines;i++)later(i*.06,()=>hit(xBoss,h.percent*1.6,xCtx))
+      for(let i=0;i<lines;i++)hit(xBoss,h.percent*1.6,xCtx) // v50.37: lines together
       if(xBoss.territory)displaceMob(xBoss,xBoss.x+p.dir*60)
       spawnDebris(xBoss.x,xBoss.y-10,xBoss.y,7,'concrete')
     }
@@ -343,7 +344,7 @@ export function pinkypenController(g){
     pr.y=pr.ground-bottomOff(pr.w*pr.sqx,pr.h*pr.sqy,pr.rot,pr.pad) // v37.30: squashed anchor, same as zImpact
     if(pr.lines>0){
       const mobs=g.enemies.filter(m=>Math.abs(m.x-pr.x)<=pr.splash&&Math.abs(m.y-pr.ground)<=100)
-      for(const m of mobs)for(let i=0;i<pr.lines;i++)later(i*.06,()=>hit(m,pr.percent,pr.ctx))
+      for(const m of mobs)for(let i=0;i<pr.lines;i++)hit(m,pr.percent,pr.ctx) // v50.37: one hit event per impact (was staggered i*.06)
     }
     spawnDust(pr.x,pr.ground,14,pr.splash*.9,.9); spawnDebris(pr.x,pr.ground-4,pr.ground,7,pr.mat,1)
     decal(pr.x,pr.ground,pr.splash*1.2)
@@ -440,9 +441,9 @@ export function pinkypenController(g){
     const target=vSess.target
     if(idx===4){
       const mobs=g.enemies.filter(m=>target&&Math.abs(m.x-target.x)<=58&&Math.abs(m.y-target.y)<=80)
-      for(const m of mobs)for(let i=0;i<step.lines;i++)later(i*.05,()=>hit(m,step.percent,vCtx))
+      for(const m of mobs)for(let i=0;i<step.lines;i++)hit(m,step.percent,vCtx) // v50.37: lines together (was staggered i*.05)
     }else if(target){
-      for(let i=0;i<step.lines;i++)later(i*.05,()=>hit(target,step.percent,vCtx))
+      for(let i=0;i<step.lines;i++)hit(target,step.percent,vCtx) // v50.37: lines together
     }
   }
   function endV(next){
@@ -534,7 +535,7 @@ export function pinkypenController(g){
       if(bs.idx<cols.length&&bs.t>=bs.nextAt){
         const colW=geo.midW/8,x=bs.cx-geo.midW/2+colW*(cols[bs.idx]+.5)
         const mobs=g.enemies.filter(m=>Math.abs(m.x-x)<=colW*.85&&Math.abs(m.y-bs.ground)<=110)
-        for(const m of mobs)for(let i=0;i<2;i++)later(i*.05,()=>hit(m,h.percent,bCtx))
+        for(const m of mobs)for(let i=0;i<2;i++)hit(m,h.percent,bCtx) // v50.37: one hit event per column impact (was staggered i*.05)
         spawnDust(x,bs.ground,7,44,.7); spawnDebris(x,bs.ground-2,bs.ground,3,'concrete',.8)
         bs.idx++; bs.nextAt+=.16*bs.f
       }
@@ -649,7 +650,7 @@ export function pinkypenController(g){
     // anchor is the street prop closest to her (was the forward-most prop
     // of the old +330 layout).
     const streetObjs=objs.filter(o=>!o.finale),nearestObj=streetObjs.reduce((a,b)=>Math.abs(b.tx-cx)<Math.abs(a.tx-cx)?b:a,streetObjs[0])
-    dState={t:0,objs,origin:p.x,groundY:p.y,nearest:nearestObj,cx,dir,tr,f:spdF(5),finaleLaunched:false,lastImpact:-9,chunks:[],rubbleSettledAt:0,percent:h.percent,ctx:newCtx()}
+    dState={t:0,objs,origin:p.x,groundY:p.y,nearest:nearestObj,cx,dir,tr,f:spdF(5),finaleLaunched:false,lastImpact:-9,chunks:[],rubbleSettledAt:0,percent:h.percent,ctx:newCtx(),ultiPaid:new Set(),finalePaid:new Set()} // v50.37: per-mob payment registries
     return true
   }
   function ultiImpact(pr){
@@ -657,7 +658,11 @@ export function pinkypenController(g){
     if(pr.finale){shatterFinale(pr);return}
     const percent=dState.percent*2.0
     const mobs=g.enemies.filter(m=>(Math.abs(m.x-pr.tx)<=70||(pr===dState.nearest&&(m.x-dState.origin)*dState.dir>=-g.hero.width/2&&(m.x-pr.tx)*dState.dir<=0))&&Math.abs(m.y-pr.ground)<=100)
-    for(const m of mobs)for(let i=0;i<3;i++)later(i*.02,()=>hit(m,percent,dState.ctx))
+    // v50.37 (xxRome Rules 1+3, converted from per-prop hits): the
+    // first prop to reach a mob pays the cast's 3 lines in one hit
+    // event; later props are visual only for that mob (a mob standing
+    // where several props landed previously ate 3 lines per prop).
+    for(const m of mobs){if(dState.ultiPaid.has(m))continue;dState.ultiPaid.add(m);for(let i=0;i<3;i++)hit(m,percent,dState.ctx)}
     spawnDust(pr.tx,pr.ground,16,90,1); spawnDebris(pr.tx,pr.ground-4,pr.ground,8,'dirt',1)
     decal(pr.tx,pr.ground,150)
     dState.lastImpact=dState.t
@@ -741,7 +746,9 @@ export function pinkypenController(g){
           ch.settled=true; ch.vy=0; ch.vx=0; ch.vr=0
           if(ch.line){
             const mobs=g.enemies.filter(m=>Math.abs(m.x-ch.x)<=130&&Math.abs(m.y-(floorY+ch.h/2))<=110)
-            for(const m of mobs)hit(m,ds.percentFinale,ds.ctx)
+            // v50.37: the finale line lands once per mob (first
+            // settling line-chunk that reaches it), not once per chunk.
+            for(const m of mobs){if(ds.finalePaid.has(m))continue;ds.finalePaid.add(m);hit(m,ds.percentFinale,ds.ctx)}
           }
         }
       }

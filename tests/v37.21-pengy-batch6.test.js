@@ -26,14 +26,14 @@ test('D cast is refused at Lv59 and allowed at Lv60',()=>{
  const ok=arena(60);castD(ok.g);
 })
 
-test('D fx: layers = tier, dur = busy + 2.6, damage lines land at busy - .85 + j x .075',()=>{
+test('D fx: layers = tier, dur = busy + 2.6, damage lines land together at busy - .85 (v50.37)',()=>{
  const {g}=arena(150),busy=SKILLS[6].t[6][4]*CADENCE[6];
  const hits=trace(g),t0=g.time,fx=castD(g);
  assert.equal(fx.layers,7);
  assert.ok(Math.abs(fx.dur-(busy+2.6))<1e-9,`dur ${fx.dur} vs ${busy+2.6}`);
  advance(g,busy+1);
  assert.equal(hits.length,12,`12 lines at VII, got ${hits.length}`);
- for(let j=0;j<12;j++)assert.ok(Math.abs(hits[j].t-(t0+busy-.85+j*.075))<dt*2,`line ${j} at ${hits[j].t}`);
+ for(let j=0;j<12;j++)assert.ok(Math.abs(hits[j].t-(t0+busy-.85))<dt*2,`line ${j} at ${hits[j].t} (v50.37: one hit event, was busy - .85 + j x .075)`);
 })
 
 test('D collapse plan is deterministic and complete (layers + topper)',()=>{

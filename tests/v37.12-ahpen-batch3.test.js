@@ -120,5 +120,5 @@ test('S: CD 40 / duration 30; gold scales Z and X by x1.15 and Z cap +1, but nev
   step(g2, 1.35)
   const budget = nativeSpell(g2.s, 2).power
   assert.ok(hits2.length >= 6)
-  assert.ok(hits2.every(h => close(h.amount, budget / 6)), `B ticks at budget/3 split into 2 lines of budget/6, got ${hits2.map(h => Math.round(h.amount))} vs ${Math.round(budget / 6)}`)
+  assert.ok(hits2.every(h => close(h.amount, budget / 3)), `B lines pay the full native line (budget/3) at the first wash tick (v50.37; was budget/3 ticks split into 2 lines of budget/6), got ${hits2.map(h => Math.round(h.amount))} vs ${Math.round(budget / 3)}`)
 })

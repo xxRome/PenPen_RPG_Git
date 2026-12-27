@@ -89,9 +89,11 @@ test('X: CD 1.0s from cast start, no recast while held, zone strikes pay 3 lines
   const f = g.kit.effects.find(e => e.i === 1)
   assert.ok(f && f.cloud, 'cloud state rides the cast fx')
   step(g, 3.2)
-  const perLine = nativeSpell(g.s, 0).power / 15 / 3
-  assert.ok(amounts.length >= 3 && amounts.length % 3 === 0, `strike lines in whole 3-line hits: ${amounts.length}`)
-  assert.ok(amounts.every(a => Math.abs(a - perLine) < 1e-6 * Math.max(1, perLine)), `every line pays power/15/3: ${amounts.slice(0, 3)} vs ${perLine}`)
+  // v50.37 (converted from distributed zone strikes): the first column
+  // contact pays the cast's full displayed lines in one hit event.
+  const perLine = nativeSpell(g.s, 0).power / nativeSpell(g.s, 0).lines
+  assert.equal(amounts.length, nativeSpell(g.s, 0).lines, `full displayed lines in one hit: ${amounts.length}`)
+  assert.ok(amounts.every(a => Math.abs(a - perLine) < 1e-6 * Math.max(1, perLine)), `every line pays power/lines: ${amounts.slice(0, 3)} vs ${perLine}`)
   // cloud and shots fully gone after the fx lifetime (dur + 0.95) elapses
   step(g, 1.5)
   assert.equal(g.kit.effects.filter(e => e.i === 1).length, 0)

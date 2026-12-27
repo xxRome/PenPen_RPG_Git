@@ -50,8 +50,12 @@ export function phantomPursuit(g){
    if(u>=returnStart&&u<=returnEnd+.005){if(!B.debInit){B.debInit=true;B.lastDebrisX=p.x;B.lastFrontX=p.x;}let guard=0;
     while(B.debris.length<XDEB[a.xr].cap&&Math.abs(p.x-B.lastDebrisX)>=XDEB[a.xr].int&&guard++<6){B.lastDebrisX+=Math.sign(p.x-B.lastDebrisX)*XDEB[a.xr].int;spawnDebris(a,B.lastDebrisX);}
     if(Math.abs(p.x-B.lastFrontX)>=80){B.lastFrontX=p.x;B.blasts.push({x:p.x,h:26,t:g.time,r:104,pow:270,done:false});}}}
-   if(u>=dashStart)for(const target of a.targets){if(!target.hit&&a.progress+1e-7>=target.at){target.hit=true;hit(a,target,a.first,0);}}
-   if(a.t.level<80){if(u>=collapse&&!a.cut){a.cut=true;a.collapseAt=g.time;for(const target of a.targets)if(target.hit)hit(a,target,a.second,a.first);}}
+   // v50.37 (xxRome Rule 3): the outward pass pays the target's FULL
+   // lines in one hit event; the collapse/return pass keeps its visual
+   // but deals no second hit (the first/second split is retired —
+   // budget unchanged: first+second == lines).
+   if(u>=dashStart)for(const target of a.targets){if(!target.hit&&a.progress+1e-7>=target.at){target.hit=true;target.returnHit=true;target.fullPaid=true;hit(a,target,a.first+a.second,0);}}
+   if(a.t.level<80){if(u>=collapse&&!a.cut){a.cut=true;a.collapseAt=g.time;for(const target of a.targets)if(target.hit&&!target.fullPaid)hit(a,target,a.second,a.first);}}
    else if(u>=returnStart){
      const progress=ease((u-returnStart)/(returnEnd-returnStart)),front=1-progress;
      if(!a.cut){a.cut=true;a.collapseAt=g.time;a.ruptureNodes=cutNodes(a);}

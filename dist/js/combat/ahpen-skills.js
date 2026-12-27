@@ -404,9 +404,11 @@ export function ahpenController(g) {
   }
   // Pack §1 round 32: one HIT lands as n stacked damage lines — line 1
   // immediately (the full hit: burst plate + the hit's ONE hit-stop
-  // request + side effects), the rest quiet at +0.055s steps. Lines
-  // 1..n-1 carry 1/n of the hit, the last carries the remainder, so a
-  // hit's lines sum to exactly the hit's power — split, never multiply.
+  // request + side effects), the rest quiet. Lines 1..n-1 carry 1/n of
+  // the hit, the last carries the remainder, so a hit's lines sum to
+  // exactly the hit's power — split, never multiply.
+  // v50.37 (xxRome Rule 3): the stacked lines now land in the SAME step
+  // (one hit event), not staggered at +0.055s steps.
   function splitHit(c, m, line, fall, n, opts = {}) {
     if (n <= 1) {
       lineDamage(c, m, line, fall, Object.keys(opts).length ? opts : null);
@@ -416,11 +418,24 @@ export function ahpenController(g) {
       ...opts,
       scale: 1 / n
     });
-    for (let k = 1; k < n; k++) schedule(.055 * k, () => lineDamage(c, m, line, fall, {
+    for (let k = 1; k < n; k++) lineDamage(c, m, line, fall, {
       ...opts,
       scale: k === n - 1 ? 1 - (n - 1) / n : 1 / n,
       quiet: true
-    }));
+    });
+  }
+  // v50.37 (xxRome Rules 1+3): a zone/distributed cast pays a mob its
+  // FULL displayed lines in ONE hit event at first contact; later
+  // contacts from the same cast are visual only. `cap` bounds how many
+  // distinct mobs the cast may pay (the spell's target cap).
+  function fullHit(c, m, firstPart = null, cap = Infinity) {
+    const paid = c.fullPaid ??= new Set();
+    if (paid.has(m) || paid.size >= cap) return false;
+    paid.add(m);
+    for (let j = 0; j < c.lines; j++) lineDamage(c, m, j, 1, j === 0 ? firstPart : j === c.lines - 1 ? null : {
+      quiet: true
+    });
+    return true;
   }
   function segmentHit(x0, y0, x1, y1, m) {
     let z = center(m),
@@ -772,10 +787,15 @@ export function ahpenController(g) {
                 if (Math.abs(m.x - sx) > m.w / 2 + r) continue;
                 if (segHi < m.y - m.w * 1.02 || segLo > m.y) continue;
                 hitSet.add(m);
-                splitHit(c, m, 0, 1, 3, {
-                  frac: 1 / strikes,
+                // v50.37 (xxRome Rules 1+3, converted from distributed
+                // zone strikes): the first column to reach a mob pays
+                // the cast's full displayed lines in one hit event;
+                // later columns are visual only for that mob. The old
+                // per-column frac (1/strikes of power, split x3) meant a
+                // lone mob ate only the columns it stood under.
+                fullHit(c, m, {
                   stun: .3
-                });
+                }, skill(1).targets);
               }
               return false;
             },
@@ -828,17 +848,19 @@ export function ahpenController(g) {
         parts: [], bubbleAcc: 0, sprayAcc: 0, landed: false, ejected: false
       };
       // Wash ticks at wash-start (0.80) + 0.07 / +0.24 / +0.41.
+      // v50.37 (xxRome Rule 3, converted from 3 wash ticks): the FIRST
+      // tick pays each captive the cast's full displayed lines in one
+      // hit event (SOAP pulse, never the burst kit); ticks 2-3 keep the
+      // wash visuals (suds) but deal no further damage.
       for (let k = 0; k < 3; k++) schedule(.87 + k * .17, () => {
-        // 'done' inside the tick window means the captive died in the
-        // drum — its remaining ticks still land as overkill labels.
-        // Round 32 + 34: each tick lands as 2 stacked lines with the
-        // SOAP hit pulse (bubbles/suds/droplets) — never the burst kit.
-        for (const cp of captives) if (cp.state !== 'fly') splitHit(c, cp.m, k, 1, 2, {
-          soap: true
-        });
-        if (boss) splitHit(c, boss, k, 1, 2, {
-          soap: true
-        });
+        if (k === 0) {
+          for (const cp of captives) if (cp.state !== 'fly') fullHit(c, cp.m, {
+            soap: true
+          });
+          if (boss) fullHit(c, boss, {
+            soap: true
+          });
+        }
         washSuds(c);
       });
     } else if (i === 6) {
@@ -2969,9 +2991,12 @@ export function ahpenController(g) {
         const tg = pool[Math.floor(u.rand() * pool.length)],
           ac = f.actors[Math.floor(u.rand() * f.actors.length)];
         ac.toss = .3;
-        const hand = actorHand(f, ac),
-          line = u.lobLine++ % Math.max(1, f.lines - 1);
-        launch(f, hand, center(tg), .48, 1.35, {target: tg, onHit: () => splitHit(f, tg, line, 1, 2)}); // round 32: D rain shots land as 2 stacked lines
+        const hand = actorHand(f, ac);
+        u.lobLine++; // lob cadence kept for the toss rhythm; damage no longer rotates lines per lob
+        // v50.37 (xxRome Rules 1+3, converted from distributed rain):
+        // the first lob to reach a mob pays the cast's full displayed
+        // lines in one hit event; later lobs are visual only for it.
+        launch(f, hand, center(tg), .48, 1.35, {target: tg, onHit: () => fullHit(f, tg)});
       }
     }
     for (const it of u.items) {
@@ -2997,7 +3022,10 @@ export function ahpenController(g) {
         u.landed = true;
         g.hitStop = Math.max(g.hitStop || 0, .15); // D finale stop: set directly, outside the hit-stop governor (as in the preview)
         const blast = [125, 150, 175, 200][T - 3];
-        for (const m of mobs) if (Math.abs(m.x - u.fieldX) <= blast && inBand(m)) splitHit(f, m, f.lines - 1, 1, 5); // round 32: the finale blast lands as 5 stacked lines // lineDamage skips washer-hidden mobs via alive()
+        // v50.37: the finale blast is first contact for any mob no lob
+        // touched — it pays the same full-lines hit; mobs already paid
+        // by a lob take no second hit from the blast.
+        for (const m of mobs) if (Math.abs(m.x - u.fieldX) <= blast && inBand(m)) fullHit(f, m); // lineDamage skips washer-hidden mobs via alive()
         if (scorches.length >= 24) scorches.shift();
         scorches.push({x: u.fieldX, y: gy, r: blast * .7, born: t, until: t + 6});
         impact(u.fieldX, gy - 10, f, 1.6);

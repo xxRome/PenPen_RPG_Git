@@ -1901,6 +1901,24 @@ export function penahController(g) {
   }
   function markHit(d) {
     if (!d?.mob || !current || !g.enemies.includes(d.mob) && !current.cast.landed.has(d.mob)) return;
+    // v50.37 (xxRome Rules 1-3): for the damaging slots, the FIRST hit
+    // registration on a mob pays the cast's full displayed lines in one
+    // hit event; later registrations from the same cast are ignored.
+    // This converts the over-time identities (X stage-2 heli ticks, V
+    // barrage stream, B banana rain, D missile rain, Z burst) to
+    // first-contact delivery — totals per mob are unchanged wherever
+    // the old delivery already reached the mob with every line, and
+    // mobs the old delivery short-changed now receive the full count.
+    if (current.lines > 1) {
+      const paid = current.paid ??= new Set();
+      if (paid.has(d.mob)) return;
+      paid.add(d.mob);
+      for (let q = 0; q < current.lines; q++) {
+        S.hits++;
+        g.strike(d.mob, current.amount, 0, current.mult, false, current.stats, current.cast);
+      }
+      return;
+    }
     S.hits++;
     g.strike(d.mob, current.amount, 0, current.mult, false, current.stats, current.cast);
   }
@@ -6350,6 +6368,9 @@ export function penahController(g) {
     current = {
       group: S.dummies.slice(),
       slot,
+      // v50.37: damaging slots carry their displayed line count into
+      // markHit's first-contact conversion; A/S/C keep single strikes.
+      lines: [6, 0, 1, 2, 5].includes(slot) ? Math.max(1, h.lines || 1) : 1,
       amount: basic ? basic.power * (1 + h.bonus) : h.percent,
       stats: {
         ...g.attackStats

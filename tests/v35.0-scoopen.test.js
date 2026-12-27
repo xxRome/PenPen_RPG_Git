@@ -57,7 +57,7 @@ test('X/V/B/D preserve native damage, hit schedules, cooldown and lethal visuals
   if(slot===1){assert.equal(f.focus,g.enemies[1]);assert.equal(f.group.length,1)}
   const hits=[];const strike=g.strike.bind(g);g.strike=(m,amount,...rest)=>{hits.push({m,amount,time:g.time});return strike(m,amount,...rest)}
   advance(g,h.recovery+.05);assert.equal(hits.length,h.lines*f.group.length)
-  for(const m of f.group){const a=hits.filter(x=>x.m===m);near(a.reduce((n,v)=>n+v.amount,0),h.power*(m.boss?h.move.boss||1:1),1e-5);a.forEach((v,i)=>near(v.time,f.times[i],dt+1e-6))}
+  for(const m of f.group){const a=hits.filter(x=>x.m===m);near(a.reduce((n,v)=>n+v.amount,0),h.power*(m.boss?h.move.boss||1:1),1e-5);a.forEach((v,i)=>near(v.time,f.times[0],dt+1e-6))} // v50.37: all lines land at the first beat (was f.times[i] per line)
   const lethal=setup(level,dir,1);lethal.special(slot);const lf=lethal.acoustic.effects.at(-1),seen=new Set();for(let i=0;i<Math.ceil((h.recovery+.1)/dt);i++){lethal.step(dt,{});for(const q of lethal.effects)if(q.kind==='damage')seen.add(q)}
   assert.equal(seen.size,h.lines*lf.group.length);assert.equal(lethal.s.total,lf.group.length)
  }

@@ -424,6 +424,35 @@ export function pendyController(g) {
     const last = i === f.lines - 1,
       k = f.k,
       consume = k === 'D' || k === 'V' && f.step === 3;
+    // v50.37 (xxRome Rule 3, NAMED conversion — Pendy X channel
+    // pulses): the first pulse that reaches a mob pays the cast's full
+    // lines in one hit event (seal applied once); later pulses pass it
+    // by. The tempest visual/channel itself is unchanged.
+    if (k === 'X') {
+      const paid = f.hitDone ??= new Set();
+      for (const {
+        m
+      } of f.targets) {
+        const live = isAlive(m) && !m.reserved && g.enemies.includes(m);
+        if (!live && (m.hp > 0 || !f.cast.landed.has(m))) continue;
+        if (paid.has(m)) continue;
+        if (live && !inTempest(m, player.x, py(), f.dir, f.range)) continue;
+        paid.add(m);
+        if (!f.sealBonus.has(m)) f.sealBonus.set(m, 1);
+        for (let j = 0; j < f.lines; j++) g.strike(m, f.budget * f.weights[j] / f.weightSum * f.sealBonus.get(m), 0, f.scale, false, f.stats, f.cast);
+        if (!live) continue;
+        f.didHit = true;
+        f.lastHit = g.time;
+        if (state.tempest) state.tempest.lastHit = g.time;
+        if (isAlive(m)) seal(m);
+      }
+      if (f.didHit && !f.done) {
+        gainFlow();
+        f.done = true;
+      }
+      if (f.didHit) g.shake = Math.max(g.shake, 2.8);
+      return;
+    }
     for (const {
       m
     } of f.targets) {
@@ -590,7 +619,15 @@ export function pendyController(g) {
     for (const f of state.effects) {
       while (f.events.length && now - f.start + 1e-7 >= f.events[0]) {
         f.events.shift();
-        impact(f, f.lines - f.events.length - 1);
+        // v50.37 (xxRome Rule 3): a non-X cast's lines land together in
+        // one hit event at its first impact time; the remaining event
+        // times were the sequential line schedule. X keeps its pulse
+        // events — impact() itself converts X per mob at first contact.
+        if (f.k !== 'X' && !f.merged) {
+          f.merged = true;
+          f.events.length = 0;
+          for (let j = 0; j < f.lines; j++) impact(f, j);
+        } else impact(f, f.lines - f.events.length - 1);
       }
     }
     if (t) {

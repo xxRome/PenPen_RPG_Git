@@ -229,10 +229,16 @@ function acousticController(g){
   const ulCy=slot===5?p.y-.4*h.range:p.y,distC=m=>Math.hypot(m.x-p.x,m.y-ulCy);
   const group=g.enemies.filter(m=>alive(m)&&distC(m)<=h.range&&((slot!==0&&slot!==1)||(m.x-p.x)*dir>= -g.hero.width/2)).sort((a,b)=>slot===1?(Number(!!b.boss)-Number(!!a.boss)||distC(a)-distC(b)):distC(a)-distC(b)).slice(0,h.targets);
   f.group=group;f.focus=group[0]||null;f.tx=f.focus?f.focus.x:p.x+dir*Math.min(h.range*.65,270);f.ty=f.focus?cy(f.focus):f.y;f.times=Array.from({length:h.lines},(_,i)=>h.delay+i*h.tick);f.finalAt=f.times.at(-1);const scale=g.multiplier,stats=g.attackStats;
+  // v50.37 (xxRome Rule 3): all lines land together in one hit event at
+  // the first beat; the later beats keep their visual rhythm (beats +
+  // shot cleanup) but deal no further damage.
   for(let i=0;i<h.lines;i++){
-   const last=i===h.lines-1,at=f.times[i];schedule(g.time+at,()=>{
+   const at=f.times[i];schedule(g.time+at,()=>{
     f.beats.push({i,time:g.time});if(h.move.clear)cleanShots(h.range);
-    for(const m of group){const dead=m.hp<=0;if(dead?!damageCast.landed.has(m):!alive(m))continue;if(!dead)contact(g,fx,m,i);g.strike(m,h.power*h.weights[i]/h.weightSum*(m.boss?h.move.boss||1:1),last?(h.move.stun||0):0,scale,false,stats,damageCast);if(last&&h.move.stun&&m.hp>0)m.effect=h.move.status||'daze';f.hits.push({m,x:m.x,y:cy(m),time:g.time,last,i});}
+    if(i>0)return;
+    for(let q=0;q<h.lines;q++){const last=q===h.lines-1;
+     for(const m of group){const dead=m.hp<=0;if(dead?!damageCast.landed.has(m):!alive(m))continue;if(!dead)contact(g,fx,m,q);g.strike(m,h.power*h.weights[q]/h.weightSum*(m.boss?h.move.boss||1:1),last?(h.move.stun||0):0,scale,false,stats,damageCast);if(last&&h.move.stun&&m.hp>0)m.effect=h.move.status||'daze';f.hits.push({m,x:m.x,y:cy(m),time:g.time,last,i:q});}
+    }
    });
   }
   return true;

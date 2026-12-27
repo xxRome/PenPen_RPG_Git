@@ -16,5 +16,8 @@ export const PENMAN_B_WAVES=EXTRA.PENMAN_B_WAVES;
 export const PENMAN_D_LINES=EXTRA.PENMAN_D_LINES;
 export const PENMAN_BUFF_DURATION=EXTRA.PENMAN_BUFF_DURATION;
 export const penmanStepCount=(level,slot)=>PENMAN_STEPS[slot]?.[sharedTierOf(level)-1]??0;
+// v50.37: X (Many Penpen) marcher roster per combo step — single source
+// for the kit's delivery and the skill window's per-step line counts.
+export const PENMAN_X_ROSTER=[2,4,5,6,7,9];
 export const comboFactors=(level,slot)=>{const n=penmanStepCount(level,slot);return n?Array(n).fill(1):null};
 export const dreamNotes=EXTRA.dreamNotes;

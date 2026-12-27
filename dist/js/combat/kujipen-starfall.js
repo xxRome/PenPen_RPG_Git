@@ -184,14 +184,17 @@ export function kujipenStarfall(g) {
   if (a.tier >= 2) { for (let j = 0; j < 4; j++) { const ang = noise(j, s.idx * 37 + 11) * 6.283, sp = 12 + noise(j, s.idx * 41 + 3) * 30;
    a.embers.push({x: s.x, y: s.y, t: g.time, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp + 8, i: j + s.idx * 7}); }
    if (a.embers.length > 80) a.embers.splice(0, a.embers.length - 80); }
-  // A star exploding near an eligible mob with unpaid share pays 1 line of
-  // that share on the spot.
+  // v50.37 (xxRome Rules 1+3, converted from per-star rain shares):
+  // the first star to reach a mob pays its FULL displayed lines in one
+  // hit event (rain share + the dive/collapse lines, which previously
+  // went only to the single nearest mob); later stars, the sweep, the
+  // dive and the collapse are visual only for that mob.
   let best = null; const rr = VRAD[a.tier] + 14;
-  for (const e of a.group) { if (e.rainPaid >= e.share) continue; const d = Math.hypot(e.mx - s.x, e.my - s.y) - e.m.w * .3;
+  for (const e of a.group) { if (e.paid || e.rainPaid >= e.share) continue; const d = Math.hypot(e.mx - s.x, e.my - s.y) - e.m.w * .3;
    if (d <= rr && (!best || d < best.d)) best = {e, d}; }
-  if (best) { strikeMob(a, best.e, 1, 'rain'); best.e.rainPaid++; } }
- function rainSweep(a) { for (const e of a.group) { const rem = e.share - e.rainPaid;
-  if (rem > 0) { strikeMob(a, e, rem, 'rain'); e.rainPaid = e.share; } } }
+  if (best) { strikeMob(a, best.e, a.row.lines, 'rain'); best.e.rainPaid = best.e.share; best.e.paid = true; } }
+ function rainSweep(a) { for (const e of a.group) { if (e.paid) continue;
+  strikeMob(a, e, a.row.lines, 'rain'); e.rainPaid = e.share; e.paid = true; } }
  function finish(a) {
   a.finished = true; a.finale = g.time; const p = g.player; p.x = a.sx; p.y = a.sy; p.vy = 0; p.vx = 0; p.grounded = true;
   if (p.action === a) p.action = null;
@@ -205,7 +208,7 @@ export function kujipenStarfall(g) {
   let best = null;
   for (const e of a.group) { if (e.m.reserved) continue;
    const d = distSeg(e.mx, e.my, a.hx, a.hy, 0, 0); if (!best || d < best.d) best = {e, d}; }
-  if (best) strikeMob(a, best.e, 1, 'dive');
+  if (best && !best.e.paid) strikeMob(a, best.e, 1, 'dive'); // v50.37: dive line is inside the full-lines payment above; unpaid only if the sweep never ran
   a.bursts.push({x: 0, y: 0, t: g.time, i: 97, hit: 0});
   a.starBursts.push({x: 0, y: 0, t: g.time, i: 98, life: .42, big: a.tier >= 2});
   if (a.tier >= 2) a.shock = g.time; // ground slash shockwave (visual only)
@@ -213,9 +216,9 @@ export function kujipenStarfall(g) {
    a.embers.push({x: a.cx, y: a.cy, t: g.time, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp + 6, i: j + 90}); }
    if (a.embers.length > 80) a.embers.splice(0, a.embers.length - 80); } }
  function payCollapse(a) {
-  const cand = a.group.filter(e => !e.m.reserved)
+  const cand = a.group.filter(e => !e.m.reserved && !e.paid)
    .sort((p, q) => Math.hypot(p.mx - a.cx, p.my - a.cy) - Math.hypot(q.mx - a.cx, q.my - a.cy));
-  if (cand.length) strikeMob(a, cand[0], 1, 'collapse'); }
+  if (cand.length) strikeMob(a, cand[0], 1, 'collapse'); } // v50.37: collapse line likewise prepaid; fires only for a mob the rain never reached
  // His position (pattern space, feet) at a cast-local age: rise -> hang -> comet dive home.
  function posAtAge(a, age) {
   if (age <= 0) return {x: 0, y: 0, phase: 'rise'};

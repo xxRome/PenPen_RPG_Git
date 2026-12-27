@@ -98,23 +98,25 @@ test('actual ranged attacks use displayed line count, shared target cap and per-
     continue
   }
   if(id===0&&slot===0){
-    // Round 30/32 (v38.16): BananaRain is a zone skill — strikes
-    // rain down shuffled columns (cols x falls per cast) and every
-    // strike-hit lands as 3 stacked lines of (power / strikes) / 3.
-    // Per-target counts vary with the columns crossed by design.
-    const T=[10,20,50,80,100,150].filter(b=>level>=b).length,strikes=[0,4,5,6,7,8,9][T]*[0,3,3,3,3,4,4][T],perLine=h.power/strikes/3
-    assert.ok(seen.size>0,`${id}/${level}/${dir}/${slot}`)
-    for(const amounts of seen.values())for(const amount of amounts)close(amount,perLine)
+    // v50.37 (xxRome Rules 1-3, converted from distributed zone
+    // strikes): BananaRain's first column contact pays the cast's full
+    // displayed lines (h.lines strikes of power/lines) in one hit
+    // event; at most h.targets mobs are paid. (Round 30/32's per-column
+    // frac strikes — power/strikes/3 per stacked line, counts varying
+    // with the columns crossed — are retired.)
+    assert.ok(seen.size>0&&seen.size<=h.targets,`${id}/${level}/${dir}/${slot}`)
+    for(const amounts of seen.values()){assert.equal(amounts.length,h.lines,`${id}/${level}/${dir}/${slot} lines`);for(const amount of amounts)close(amount,h.power/h.lines)}
     continue
   }
   if(id===0&&slot===5){
-    // v37.13: Bedroom Barrage — ~13 random rain lobs (rain line) plus the
-    // finale line (x5/3) on every mob inside the blast radius; there is
-    // no per-cast target cap. Round 32: rain hits land as 2 stacked
-    // lines (rain/2 each), the finale as 5 (fin/5 = rain/3 each).
+    // v50.37 (converted from distributed rain lobs): the first lob to
+    // reach a mob pays all h.lines weighted lines in one hit event —
+    // (lines-1) rain lines plus the finale-weighted last line (x5/3);
+    // the finale blast is first contact for mobs no lob touched.
+    // (v37.13/Round 32's per-lob rain/2 splits are retired.)
     const ws=(h.lines-1)+5/3,rain=h.power/ws,fin=rain*5/3
     assert.ok(seen.size>0,`${id}/${level}/${dir}/${slot}`)
-    for(const amounts of seen.values())for(const amount of amounts)assert.ok(Math.abs(amount-rain/2)<=1e-6*Math.max(1,rain)||Math.abs(amount-fin/5)<=1e-6*Math.max(1,fin),`${id}/${level}/${dir}/${slot} amount ${amount}`)
+    for(const amounts of seen.values()){assert.equal(amounts.length,h.lines,`${id}/${level}/${dir}/${slot} lines`);assert.equal(amounts.filter(a=>Math.abs(a-fin)<=1e-6*Math.max(1,fin)).length,1,`${id}/${level}/${dir}/${slot} finale line`);for(const amount of amounts)assert.ok(Math.abs(amount-rain)<=1e-6*Math.max(1,rain)||Math.abs(amount-fin)<=1e-6*Math.max(1,fin),`${id}/${level}/${dir}/${slot} amount ${amount}`)}
     continue
   }
   if(id===0&&slot===6){
@@ -125,10 +127,11 @@ test('actual ranged attacks use displayed line count, shared target cap and per-
     continue
   }
   if(id===0&&slot===2){
-    // Round 32: each Laundry Cyclone wash tick lands as 2 stacked
-    // lines — 3 ticks x 2 lines of power/6 per captured target.
+    // v50.37: the first wash tick pays all 3 displayed lines of
+    // power/3 per captured target (was Round 32: 3 ticks x 2 stacked
+    // lines of power/6).
     assert.ok(seen.size>0,`${id}/${level}/${dir}/${slot}`)
-    for(const amounts of seen.values()){assert.equal(amounts.length,6,`${id}/${level}/${dir}/${slot}`);for(const amount of amounts)close(amount,h.power/6)}
+    for(const amounts of seen.values()){assert.equal(amounts.length,3,`${id}/${level}/${dir}/${slot}`);for(const amount of amounts)close(amount,h.power/3)}
     continue
   }
   assert.equal(seen.size,h.targets,`${id}/${level}/${dir}/${slot}`)

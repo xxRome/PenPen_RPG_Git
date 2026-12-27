@@ -40,7 +40,7 @@ test('a lone mob takes the weighted lines at every tier, summing to the spell po
     assert.ok(Math.abs(hits[0].amount - s.power * .45 / wsum) < 1e-6, 'first lines are the x0.45 band')
     assert.ok(Math.abs(hits.at(-1).amount - s.power * 2.5 / wsum) < 1e-6, 'final line is x2.5')
     assert.ok(Math.abs(hits[0].time - (t0 + a.times[0])) <= dt + 1e-6, 'first tick lands inside the Gravity Well')
-    assert.ok(Math.abs(hits.at(-1).time - (t0 + a.finalAt)) <= dt + 1e-6, 'final line lands at the collapse flash')
+    assert.ok(Math.abs(hits.at(-1).time - (t0 + a.times[0])) <= dt + 1e-6, 'v50.37: final line lands with the first (was: at the collapse flash)')
   }
 })
 

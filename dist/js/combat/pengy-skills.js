@@ -361,9 +361,14 @@ export function pengyController(g) {
     const amount = ctx.skill.percent * ctx.dmgMul * (ctx.marked.has(d) && (i === 2 || i === 6) ? 1 + ctx.markBonus : 1) * (m.boss && i === 2 ? ctx.skill.move.boss : 1);
     g.strike(m, amount, 0, ctx.scale, false, ctx.stats, ctx.cast);
   }
+  // v50.37 (xxRome Rule 3): a cast's lines land together in one hit
+  // event per target at the first line's moment (the step stagger was
+  // the sequential-line schedule; totals per target are unchanged).
   function scheduleLines(i, targets, ctx, firstAt, step) {
     const lines = skillRow(i)[1];
-    for (const d of targets) for (let j = 0; j < lines; j++) schedule(firstAt + j * step, () => hitLine(i, d, ctx, j));
+    for (const d of targets) schedule(firstAt, () => {
+      for (let j = 0; j < lines; j++) hitLine(i, d, ctx, j);
+    });
   }
   function newCtx(i, targets, stage, frag, fragN) {
     active.targets = targets.map(d => d.mob);
@@ -463,7 +468,10 @@ export function pengyController(g) {
       });
       schedule(travel, () => splatHit(tx, p.y - 52, ctx.mat, ctx.splatScale, floor(tx, fx.y), ctx.dir));
     }
-    for (const d of targets) for (let j = 0; j < def.lines; j++) schedule(travel + j * .07, () => hitLine(0, d, ctx, j));
+    // v50.37 (xxRome Rule 3): the step's lines land together at arrival.
+    for (const d of targets) schedule(travel, () => {
+      for (let j = 0; j < def.lines; j++) hitLine(0, d, ctx, j);
+    });
     if (stepIdx === stageCount(S.level) - 1 && targets.length) schedule(travel, () => {
       for (const d of targets) if (S.targets.includes(d)) S.fx.push({
         kind: 'ring',

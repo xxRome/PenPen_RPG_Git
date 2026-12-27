@@ -76,7 +76,7 @@ test('v41.00 clean-numbers: module Base/Rate are the spec §5 whole-number table
   // spell() consumes the table: spot pins of its derived percent at
   // Skill Lv 100 / 151 (spell percent is the stage-weighted value
   // spell() derives from the module, as in the retired calibration).
-  const ref={ '0,0':[6144,8048] /* v50.31: recomputed from Base 2754 / Rate 42 (the v50.29 row x3 exactly; anchor 6912 / 9054 x the module's 8/9 stage weighting) */,'0,6':[181.05,224.4],'6,5':[3904.3333,5111.3333] /* v41.04 Item 1: Pengu D re-anchored (4684/71); spell percent = anchor/3 as before */,'8,1':[3149,4047.875],'2,1':[477.9216,595.6704],'7,6':[1782.45,2302.65] } // '2,1' (ByeBye Void step 1) measured after the v41 chaosStageCap fix — the legacy-solver cap is read through the x10 rescale, so the step is uncapped as shipped pre-v41
+  const ref={ '0,0':[6144,8048] /* v50.31: recomputed from Base 2754 / Rate 42 (the v50.29 row x3 exactly; anchor 6912 / 9054 x the module's 8/9 stage weighting) */,'0,6':[452.625,561] /* v50.37: Ah Pen Z display corrected to the delivered lines (2 per step, 3 at stage 4) — percent is now step power / 2 instead of / 5; step power itself is unchanged (181.05 x 5/2, 224.4 x 5/2) */,'6,5':[3904.3333,5111.3333] /* v41.04 Item 1: Pengu D re-anchored (4684/71); spell percent = anchor/3 as before */,'8,1':[3149,4047.875],'2,1':[477.9216,595.6704],'7,6':[1782.45,2302.65] } // '2,1' (ByeBye Void step 1) measured after the v41 chaosStageCap fix — the legacy-solver cap is read through the x10 rescale, so the step is uncapped as shipped pre-v41
   for(const [key,[pct100,pct151]] of Object.entries(ref)){
     const [id,slot]=key.split(',').map(Number)
     const g=new Adventure(null,()=>{},()=>.5); g.ensureLevel(150); g.select(id)

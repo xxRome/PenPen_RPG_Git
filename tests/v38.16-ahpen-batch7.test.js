@@ -101,7 +101,7 @@ test('stacked lines: per-hit totals parity — Z stage 1, B full cycle, C recoil
   const captive = gb.enemies[0]
   const bTotal = bHits.filter(h => h.m === captive).reduce((n, h) => n + h.amount, 0)
   assert.ok(close(bTotal, nativeSpell(gb.s, 2).power), `B cycle total ${bTotal} == spell power`)
-  assert.equal(bHits.filter(h => h.m === captive).length, 6, 'B cycle = 3 ticks x 2 lines')
+  assert.equal(bHits.filter(h => h.m === captive).length, 3, 'B cycle = the 3 displayed lines at the first tick (v50.37; was 3 ticks x 2 lines = 6)')
 
   const gc = arena(20, 1, [{dx: -200}]) // behind the player: the recoil banana's corridor
   const cHits = recordStrikes(gc)

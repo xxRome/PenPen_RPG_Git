@@ -38,13 +38,18 @@ export function chaosExecution(g){
    const fx={id:2,rank:base.rank,tier:profile.index,action:1,dir,x:p.x,y:cy,lines,combo:stage};
    const impactX=target?target.x:p.x+dir*(92+profile.range*.48),impactY=target?target.y-target.w*.55:cy-8;
    const scale=g.multiplier,stats=g.attackStats,beats=[],cast=g.beginDamageCast();
-   for(let i=0;i<lines;i++)g.events.push({kind:'kujipenST',at:g.time+.022+i*spacing,fn:()=>{
-     beats.push({line:i,time:g.time});
-     if(g.s.id!==2||g.status!=='play')return;
-     if(target&&(cast.landed.has(target)||g.enemies.includes(target)&&target.hp>0&&!target.reserved)){
-       if(target.hp>0){contact(g,fx,target,i);g.flashes.pop();}
-       g.strike(target,amount,0,scale,false,stats,cast);
-       pushEcho(g,target.x,target.y-target.w*.55,dir);
+   // v50.37 (xxRome Rule 3): the stage's lines land together in one hit
+   // event at the first beat (beats are still recorded per line for the
+   // paint layer; the spacing survives only in the visuals' timing data).
+   g.events.push({kind:'kujipenST',at:g.time+.022,fn:()=>{
+     for(let i=0;i<lines;i++){
+       beats.push({line:i,time:g.time});
+       if(g.s.id!==2||g.status!=='play')return;
+       if(target&&(cast.landed.has(target)||g.enemies.includes(target)&&target.hp>0&&!target.reserved)){
+         if(target.hp>0){contact(g,fx,target,i);g.flashes.pop();}
+         g.strike(target,amount,0,scale,false,stats,cast);
+         pushEcho(g,target.x,target.y-target.w*.55,dir);
+       }
      }
    }});
    return {x:impactX,y:impactY,beats};

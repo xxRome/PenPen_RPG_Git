@@ -71,13 +71,13 @@ test('D is two-way: a target BEHIND Pengu takes wash pulses; a point-blank targe
   assert.equal(counts.get(g.enemies[1]) || 0, 12, 'point-blank target takes every line')
 })
 
-test('D: a far target (1000px) takes only the later pulses, never line 0', () => {
+test('D: a far target (1000px) takes the full lines at first pulse contact (v50.37)', () => {
   const g = arena(150, 1, [{dx: 1000}])
   const counts = countStrikes(g)
   g.kit.cast(5)
   step(g, 4.6)
   const n = counts.get(g.enemies[0]) || 0
-  assert.ok(n >= 1 && n < 12, `far target took a subset (${n})`)
+  assert.equal(n, 12, `far target took the full 12 lines (v50.37 converted wash pulses; was a subset of later pulses)`)
 })
 
 test('D cap: at most 22 distinct targets per cast', () => {
