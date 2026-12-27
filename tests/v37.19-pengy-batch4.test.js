@@ -13,7 +13,7 @@ const trace=g=>{let out=[];const native=g.strike.bind(g);g.strike=(m,amount,...a
 const castB=g=>{g.s.mp=g.maxMP;assert.equal(g.pengy.cast(2),true);return g.pengy.fx.find(f=>f.kind==='b')}
 
 test('pack §14 B config rows exact',()=>{
- assert.deepEqual(SKILLS[3].t,[[0,3,5,380,.572,5,14],[0,3,5,380,.572,5,14],[0,3,5,380,.572,5,14],[0,5,8,572,.541,5,14],[0,5,8,572,.541,5,14],[0,7,11,620,.541,5,14],[0,10,14,668,.541,5,14]])
+ assert.deepEqual(SKILLS[3].t,[[0,3,5,380,1,4,14],[0,3,5,380,1,4,14],[0,3,5,380,1,4,14],[0,5,8,572,1,4,14],[0,5,8,572,1,4,14],[0,7,11,620,1,4,14],[0,10,14,668,1,4,14]]) // v52.03: B rows carry the standard 1.00s clock and 4s cooldown at every tier
 })
 
 test('B waves = max(3, tier); every wave pastry has a real launch origin (stand tier heights cycle)',()=>{
@@ -36,12 +36,12 @@ test('B damage lines land as the last wave launches (+0.42s), and B applies Suga
  assert.equal(g.pengy.marked(m),true,'Sugarcoat applied');
 })
 
-test('B stand stays planted at the cast point while Pengy walks away; B has a 5s cooldown',()=>{
+test('B stand stays planted at the cast point while Pengy walks away; B has a 4s cooldown',()=>{ // v52.03: standard MT2 cooldown (was 5s)
  const {g}=arena(150);
  const fx=castB(g),plant=fx.plantX;
  advance(g,1.2,{right:true});
  assert.ok(g.player.x>1500,'she walked away');
  assert.equal(fx.x,plant,'stand did not follow');
  assert.equal(fx.plantX,plant);
- assert.ok(g.skillCD[2]>3,'CD 5s running');
+ assert.ok(Math.abs(g.skillCD[2]-2.8)<.05,'CD 4s running (2.8s left after 1.2s)'); // v52.03: standard 4s cooldown (was 5s, 3.8s left at this read)
 })

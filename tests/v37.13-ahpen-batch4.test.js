@@ -24,10 +24,10 @@ const recordStrikes = g => {
 }
 const close = (a, b) => Math.abs(a - b) < Math.max(1, Math.abs(b) * 1e-6)
 
-test('D: CD 30, cast sizes by tier (4 at IV, 15 at VII), X/V/B blocked while active but S allowed', () => {
+test('D: CD 40, cast sizes by tier (4 at IV, 15 at VII), X/V/B blocked while active but S allowed', () => {
   const g = arena(60, 1, [])
   g.special(5)
-  assert.ok(Math.abs(g.skillCD[5] - 30) < .05, `D cooldown ${g.skillCD[5]}`)
+  assert.ok(Math.abs(g.skillCD[5] - 40) < .05, `D cooldown ${g.skillCD[5]}`) // v52.03: D cooldown is the standard 40s (was the pack's 30s)
   const f = g.kit.effects.find(e => e.i === 6)
   assert.equal(f.actors.length, 4)
   assert.equal(f.fieldX, 1600) // ulti centring (xxRome 2026-12-26): field centre = cast x exactly (was 1720 = cast x + dir*120)

@@ -109,7 +109,7 @@ test('spell data carries the new kit names and combo steps',()=>{
   assert.equal(spell(g.s,0).name,'Grab Throw IV')
   assert.equal(spell(g.s,1).name,'Chess IV')
   assert.equal(spell(g.s,2).name,'Big Chess IV')
-  assert.equal(spell(g.s,2).cooldown,6)
+  assert.equal(spell(g.s,2).cooldown,4) // v52.03: B cooldown is the standard 4s (was 6)
   assert.equal(spell(g.s,3).name,"Big Brain IV")
   assert.equal(spell(g.s,5).name,'Throw ByeBye IV')
 })
@@ -143,19 +143,19 @@ test('V traps a target, cycles piece moves while held, ends after release',()=>{
     assert.ok(g.kit.cast(1),'recast after cooldown')
   }
 })
-test('V needs a target and B runs strikes, collapse and finale on a 6s cooldown',()=>{
+test('V needs a target and B runs strikes, collapse and finale on a 4s cooldown',()=>{ // v52.03: standard MT2 cooldown (was 6s)
   const g=at(1,60)
   for(const e of g.enemies)Object.assign(e,{x:g.player.x-1500,y:e.y})
   assert.equal(g.kit.cast(1),false,'no target in range: no session')
   const m=loneTarget(g,180),hp0=m.hp // on a tier-III strike column (board centre +180)
   assert.ok(g.kit.cast(2))
-  assert.equal(Math.round(g.skillCD[2]),6)
+  assert.equal(Math.round(g.skillCD[2]),4)
   assert.ok(g.kit.bState)
   steps(g,90) // strikes land from 0.35s
   assert.ok(m.hp<hp0,'board strikes hit mobs over the board')
+  assert.equal(g.kit.cast(2),false,'still on cooldown from cast') // v52.03: checked here at ~3.5s — the standard 4s cooldown has not elapsed (the old 6s check sat after the ~5.5s cleanup, which the 4s cooldown now beats)
   steps(g,240) // collapse + finale + fade (~5.5s total)
   assert.equal(g.kit.bState,null,'board cleaned up')
-  assert.equal(g.kit.cast(2),false,'still on cooldown from cast')
   steps(g,60)
   assert.ok(g.kit.cast(2),'recast once cooldown elapsed')
 })
@@ -176,7 +176,7 @@ test('D stages the street set, impacts on the ground line, and the HDB shatters 
   Object.assign(m,{x:g.player.x}) // ulti centring (xxRome, 2026-12-26): D drops on the player, not player + dir*330
   const hp0=m.hp
   assert.ok(g.kit.cast(5))
-  assert.equal(Math.round(g.skillCD[5]),30)
+  assert.equal(Math.round(g.skillCD[5]),40) // v52.03: D cooldown is the standard 40s (was 30)
   const ds=g.kit.dState
   assert.ok(ds&&ds.objs.length===3,'tier III set: tank + MRT + HDB finale')
   let sawChunks=false,maxSink=0
@@ -198,7 +198,7 @@ test('C dashes the tier distance, sets its cooldown, and works from the mobility
   assert.ok(g.mobility())
   steps(g,25)
   assert.ok(g.player.x>x0+300,'dashed forward: '+(g.player.x-x0))
-  assert.ok(g.s.motionCD>1.2&&g.s.motionCD<1.76,'motion cooldown running (1.76 minus elapsed): '+g.s.motionCD)
+  assert.ok(g.s.motionCD>0.3&&g.s.motionCD<0.8,'motion cooldown running (standard 0.8s minus elapsed): '+g.s.motionCD) // v52.03: C cooldown is the standard 0.8s at every tier (was the 1.0-1.76 ladder)
   assert.equal(g.mobility(),false,'blocked during cooldown')
   const g2=at(1,5)
   assert.equal(g2.mobility(),false,'locked before level 10')

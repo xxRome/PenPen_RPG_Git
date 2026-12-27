@@ -20,14 +20,14 @@ const trace=g=>{let out=[];const native=g.strike.bind(g);g.strike=(m,amount,...a
 const cast=(g,slot)=>{g.s.mp=g.maxMP;const ok=g.pengy.cast(slot);assert.equal(ok,true,`Lv${g.s.level} slot${slot}`);return g.pengy.effects.at(-1)}
 const fill=g=>{for(let i=0;i<4;i++){cast(g,6);finish(g)}};
 test('all 200 reference levels retain native budgets with approved power factors',()=>{
- const {g}=arena();const factors=[1.9,2.4,1.6,1,1,1.75,1.65],timing=[1.9,3.6,2.8,1.6,1.6,3.5,1.65];
+ const {g}=arena();const factors=[1.9,2.4,1.6,1,1,1.75,1.65],timing=[1,1,1,1,1,1,1]; // v52.03: recovery cadences are 1 — recovery IS the standard cast clock (baseRecovery x 1); the old cadence factors (1.9/3.6/2.8/1.6/1.6/3.5/1.65) are retired. Power factors unchanged.
  for(let level=1;level<=200;level++){
   const s={...g.s,level,boosts:[0,0]};for(const [slotString,refBase] of Object.entries(ref[level].skills)){
    const slot=+slotString;if(slot===7)continue;const h=spell(s,slot);const base={power:nativeSpell(s,slot).power};
    /* Pack §15: Z stage-0 power = basic x step dmg% / row lines; recovery = base x Z_CADENCE[0] (x0.4 gate, §17). */
    const rowLines=[1,1,1,2,2,2,3][tierOf(level)-1];
    close(h.power,base.power*(slot===6?(Z_STEPS[0].dmg/100)*rowLines/Z_STEPS[0].lines:factors[slot]));close(h.recovery,h.baseRecovery*(slot===6?Z_CADENCE[0]:timing[slot]));
-   if(slot===6){const n=tierOf(level)+1;assert.equal(h.combo.steps,n);for(let i=0;i<n;i++){close(h.comboSteps[i].power,base.power*(Z_STEPS[i].dmg/100));close(h.comboSteps[i].recovery,h.baseRecovery*Z_CADENCE[i])}}
+   if(slot===6){const n=tierOf(level)+1;assert.equal(h.combo.steps,n);for(let i=0;i<n;i++){close(h.comboSteps[i].power,base.power*(Z_STEPS[i].dmg/100));close(h.comboSteps[i].recovery,h.baseRecovery*Z_CADENCE[i]*(i===n-1?1.25:1))}} // v52.03: the final Z step takes the standard x1.25 time
   }
  }
 })
@@ -36,13 +36,13 @@ test('unlock, both directions, actual hit schedules, target caps and no old skil
   const {g,add}=arena(level,dir);g.enemies=Array.from({length:30},(_,i)=>add(70+i*2,i===29));const calls=trace(g);const h=slot===7?mobility(g.s):spell(g.s,slot),mp=g.s.mp;
   const ok=g.pengy.cast(slot);assert.equal(ok,level>=unlock(slot));if(!ok)continue;
   assert.equal(g.s.mp,mp-(slot===7?8:h.mp));const f=g.pengy.effects[0];assert.ok(f);assert.equal(g.visuals.length,0);assert.equal(g.player.shield,0);
-  if([6,0,1,2,5].includes(slot)){const bDelay=.34+(Math.max(3,tierOf(level))-1)*.34+.42;advance(g,(slot===0?.5:slot===2?bDelay:h.delay)-.02);assert.equal(calls.length,0);advance(g,2);const expT=slot===6?Z_STEPS[0].cap:h.targets,expL=slot===6?Z_STEPS[0].lines:h.lines;assert.equal(new Set(calls.map(x=>x.m)).size,expT>30?30:expT);assert.equal(calls.length,Math.min(expT,30)*expL);for(const m of new Set(calls.map(x=>x.m))){const a=calls.filter(x=>x.m===m);const k=f.targets.indexOf(m),delay=slot===0?.5:slot===2?bDelay:h.delay;for(let j=0;j<a.length;j++){close(a[j].amount,h.power*h.weights[j]/h.weightSum*(m.boss&&slot===1?1.3:1));assert.ok(Math.abs(a[j].t-delay)<=dt+1e-7,'v50.37: lines land together at the first line time (was delay + j x tick)')}}}
+  if([6,0,1,2,5].includes(slot)){const bDelay=.34+(Math.max(3,tierOf(level))-1)*.34+.42;advance(g,(slot===0?.5:slot===2?bDelay:slot===1?46/120:slot===5?.65:h.delay)-.02);assert.equal(calls.length,0);advance(g,2);const expT=slot===6?Z_STEPS[0].cap:h.targets,expL=slot===6?Z_STEPS[0].lines:h.lines;assert.equal(new Set(calls.map(x=>x.m)).size,expT>30?30:expT);assert.equal(calls.length,Math.min(expT,30)*expL);for(const m of new Set(calls.map(x=>x.m))){const a=calls.filter(x=>x.m===m);const k=f.targets.indexOf(m),delay=slot===0?.5:slot===2?bDelay:slot===1?46/120:slot===5?.65:h.delay;for(let j=0;j<a.length;j++){close(a[j].amount,h.power*h.weights[j]/h.weightSum*(m.boss&&slot===1?1.3:1));assert.ok(Math.abs(a[j].t-delay)<=dt+1e-7,'v50.37: lines land together at the first line time (was delay + j x tick)')}}} // v52.03: V and D first lines land on the kit's own timelines (46/120s and .65s — projectile/rain travel), not the standard spell delays (.25/.50); X (.5s) and B (bDelay) are unchanged
   else{finish(g);assert.equal(calls.length,0)}
  }
 })
 test('Chantilly Glide uses full tier distance, trapezoid cadence, exact MP and cooldown, left/right and airborne',()=>{
  const distances=[520,620,620,720,830,940],levels=[10,20,30,60,100,150]; /* pack §14 C remap (tiers II,III,III,IV,VI,VII) */for(let j=0;j<levels.length;j++)for(const dir of [-1,1]){
-  const {g}=arena(levels[j],dir);g.player.x=g.zone.length/2;const x=g.player.x;g.player.y=-250;g.player.grounded=false;g.player.vy=-150;const mp=g.s.mp,seen=trace(g),m=mobility(g.s);assert.equal(m.distance,distances[j]);assert.ok(g.mobility({[dir===1?'right':'left']:true}));assert.equal(g.s.mp,mp-8);assert.equal(g.s.motionCD,1);const f=g.pengy.effects[0];advance(g,m.baseInterval/2);close((g.player.x-x)*dir,distances[j]*slideProgress(g.time/m.baseInterval),1e-3);assert.equal(g.player.motion?.pengy,true);advance(g,1);close(g.player.x,x+dir*distances[j]);assert.ok(!g.player.motion);assert.equal(g.player.shield,0);assert.equal(seen.length,0);assert.ok(g.player.y<=0);
+  const {g}=arena(levels[j],dir);g.player.x=g.zone.length/2;const x=g.player.x;g.player.y=-250;g.player.grounded=false;g.player.vy=-150;const mp=g.s.mp,seen=trace(g),m=mobility(g.s);assert.equal(m.distance,distances[j]);assert.ok(g.mobility({[dir===1?'right':'left']:true}));assert.equal(g.s.mp,mp-8);assert.equal(g.s.motionCD,.8);const f=g.pengy.effects[0]; // v52.03: C cooldown is the standard 0.8s (was 1)advance(g,m.baseInterval/2);close((g.player.x-x)*dir,distances[j]*slideProgress(g.time/m.baseInterval),1e-3);assert.equal(g.player.motion?.pengy,true);advance(g,1);close(g.player.x,x+dir*distances[j]);assert.ok(!g.player.motion);assert.equal(g.player.shield,0);assert.equal(seen.length,0);assert.ok(g.player.y<=0);
  }
 })
 test('slide clamps map bounds, sweeps solid obstacles, and falls from ledges with native gravity',()=>{
@@ -66,7 +66,7 @@ test('exact original Pengy body and ultimate image SHA-256 hashes',()=>{
 })
 test('Roman suffix, table rows, locks, cooldowns and target range',()=>{
  const rows=[[1,1,212,2,3,335,4,1,410,3,5,380,8,15,970],[1,1,212,2,3,335,4,1,410,3,5,380,8,15,970],[1,1,224,2,4,383,4,1,410,3,5,380,8,15,970],[2,2,272,4,6,575,6,1,602,5,8,572,8,15,970],[2,2,272,4,6,575,6,1,602,5,8,572,8,15,970],[2,2,284,6,8,623,9,1,650,7,11,620,12,19,1018],[3,3,296,8,10,671,12,1,698,10,14,668,12,24,1066]]
- const REC={0:[.673,.673,.673,.636,.636,.636,.636],1:[.774,.774,.774,.732,.732,.732,.732],2:[.572,.572,.572,.541,.541,.541,.541],3:[.404,.404,.404,.382,.382,.382,.382],4:[.404,.404,.404,.382,.382,.382,.382],5:[.859,.859,.859,.859,.859,.859,.859],6:[.673,.673,.673,.636,.636,.636,.636],7:[.56,.56,.59,.62,.62,.65,.68]}
+ const REC={0:Array(7).fill(.6/1.9),1:Array(7).fill(.8/3.6),2:Array(7).fill(1/2.8),3:Array(7).fill(.25),4:Array(7).fill(.25),5:Array(7).fill(1.5/3.5),6:Array(7).fill(.45/.66),7:[.56,.56,.59,.62,.62,.65,.68]} // v52.03: kit effect durations are now exactly the flat standard cast clocks (Z .45 / X .60 / V .80 / B 1.00 / A,S .40 / D 1.50) at every tier, so REC (= dur / the slot's life factor) is the standard clock divided by that factor; slot 7's slide-duration ladder is unchanged (only C's cooldown was standardized)
  for(const l of [1,9,10,19,20,29,30,39,40,50,59,60,80,99,100,149,150]){
   const t=tierOf(l)-1
   for(const slot of [6,0,1,2,5,3,4,7]){
@@ -76,7 +76,7 @@ test('Roman suffix, table rows, locks, cooldowns and target range',()=>{
    if(h.lines){const n=[6,0,1,2,5].indexOf(slot)*3;assert.deepEqual([h.lines,h.targets,h.range],rows[t].slice(n,n+3));g.enemies=[add(h.range+27)]}
    const f=cast(g,slot);assert.equal(f.targets.length,0)
    close(f.dur,REC[slot][t]*[1.9,3.6,2.8,1.6,1.6,3.5,.66,1][slot])
-   if(slot<6){close(g.skillCD[slot],[0,0,5,24,28,40][slot]);assert.equal(h.mp,[7,9,14,15,18,32][slot])}
+   if(slot<6){close(g.skillCD[slot],[0,0,4,30,30,40][slot]);assert.equal(h.mp,[7,9,14,15,18,32][slot])} // v52.03: B/A/S cooldowns are the standard 4s / 30s / 30s (were 5 / 24 / 28)
    if(slot===3||slot===4)close(g.s.boosts[slot-3],l<50?12:l<80?14:16)
   }
  }
@@ -96,7 +96,7 @@ test('mark duration and first-contact consumption, buff factors and expiry',()=>
  cast(g,3);finish(g);cast(g,builder)
  advance(g,builder===0?.5:2.8);close(g.pengy.remaining(m),royal?9:6,.002);if(builder===2)advance(g,.75);finish(g)
  const log=trace(g),h=spell(g.s,spender)
- cast(g,spender);advance(g,h.delay-.02);assert.ok(g.pengy.marked(m));advance(g,.04);assert.ok(!g.pengy.marked(m))
+ cast(g,spender);advance(g,(spender===1?46/120:.65)-.02);assert.ok(g.pengy.marked(m));advance(g,.04);assert.ok(!g.pengy.marked(m)) // v52.03: the mark is consumed at the spender's first line, which lands on the kit timeline (V 46/120s, D .65s), not at the standard spell delay
  close(log[0].amount,h.percent*1.525*(royal?1.18:1.1)) // Rebalanced 35pct: Sugar Good snapshot is +52.5% (was +15%)
  advance(g,17);cast(g,6);advance(g,.3);close(log.at(-1).amount,spell(g.s,6).percent)
  }

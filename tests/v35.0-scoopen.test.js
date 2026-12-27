@@ -23,7 +23,7 @@ test('Do Re Mi stages, normalized budget, speaker release, projectile target cap
   const g=setup(level,dir);const h=spell(g.s,6),t=acousticTier(level,6),count=level<10?2:3
   assert.equal(h.combo.steps,count);assert.equal(g.acoustic.basicCount,count)
   near(h.comboSteps.reduce((n,c)=>n+c.percent*c.lines,0),h.power*count)
-  near(h.comboSteps.reduce((n,c)=>n+c.recovery,0),h.recovery*count)
+  near(h.comboSteps.reduce((n,c)=>n+c.recovery,0),h.recovery*(count+(count===3?.25:0))) // v52.03: step time multipliers are [1, 1, 1.25] (standard final-stage x1.25, un-normalized — the old mean-1 normalized set summed to exactly count x recovery)
   for(let j=1;j<=count;j++){
    g.attack();const f=g.acoustic.effects.at(-1);assert.equal(f.stage,j);assert.equal(f.lines,j);near(g.player.attack,h.comboSteps[j-1].recovery)
    const order=g.damageCastSequence
@@ -70,7 +70,7 @@ test('Double Time multiplies pre-buff speed by 1.30 within 300% cap; Not Therapy
   // skill-numbers/scoopen.js (A module buff.base). No more doubling.
   if(level>=20){const h=spell(g.s,3),speed=values(g.s).speed;g.special(3);assert.equal(h.value,30);near(g.s.boosts[0],h.duration);assert.equal(attackSpeed(g.s,values(g.s)),Math.min(300,speed+30*(100+speed)/100));assert.equal(attackSpeed(g.s,{speed:200}),290);assert.equal(attackSpeed(g.s,{speed:300}),300);recover(g)}
   if(level>=30){const h=spell(g.s,4);g.special(4);near(g.s.boosts[1],h.duration);assert.ok(h.value>=5);recover(g)}
-  if(level>=10){const m=mobility(g.s),x=g.player.x;g.s.mp=g.maxMP;const mp=g.s.mp;assert.ok(g.mobility());near(g.s.mp,mp-8);near(g.player.vy,-m.rise);near(g.s.motionCD,1);assert.ok(!g.mobility());advance(g,.36);near(g.player.x-x,m.distance,1e-5);assert.equal(g.visuals.find(f=>f.path).duration,.69);assert.ok(g.player.y<0);advance(g,.4);assert.ok(!g.visuals.some(f=>f.path))}
+  if(level>=10){const m=mobility(g.s),x=g.player.x;g.s.mp=g.maxMP;const mp=g.s.mp;assert.ok(g.mobility());near(g.s.mp,mp-8);near(g.player.vy,-m.rise);near(g.s.motionCD,.8);assert.ok(!g.mobility());advance(g,.36);near(g.player.x-x,m.distance,1e-5);assert.equal(g.visuals.find(f=>f.path).duration,.69);assert.ok(g.player.y<0);advance(g,.4);assert.ok(!g.visuals.some(f=>f.path))} // v52.03: C cooldown is the standard 0.8s (was 1)
  }
 })
 test('held MT1/ST, world anchoring, locked targets and reset on map/hero transitions',()=>{

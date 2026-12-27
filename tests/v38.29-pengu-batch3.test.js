@@ -103,12 +103,12 @@ test('V empowered Judgment: at 5 Momentum the finisher consumes all 5 and deals 
 })
 
 // ---------- B ----------
-test('B growth table in spell data: lines 4 / 5 / 6 / 7 / 8 at tiers III..VII, cooldown 6s', () => {
+test('B growth table in spell data: lines 4 / 5 / 6 / 7 / 8 at tiers III..VII, cooldown 4s', () => { // v52.03: standard MT2 cooldown (was 6s)
   for (const [lv, lines] of [[20, 4], [50, 5], [80, 6], [100, 7], [150, 8]]) {
     const g = arena(lv)
     const h = spell(g.s, 2)
     assert.equal(h.lines, lines, `Lv${lv}`)
-    assert.equal(h.cooldown, 6)
+    assert.equal(h.cooldown, 4)
   }
 })
 

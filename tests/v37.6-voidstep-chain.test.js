@@ -1,10 +1,13 @@
 // v37.6 (Kujipen pack batch 2): C Voidstep becomes the 5-step chain —
-// steps 1/2/3/4/5/5 across tiers II–VII, .6s window, .5s CD at chain end,
-// capsule hit test with an exact 10px rear bleed, diagonal rise/dive steps,
-// and hold-C advancement paced at .15s/step.
+// steps 1/2/3/4/5/5 across tiers II–VII, capsule hit test with an exact
+// 10px rear bleed, diagonal rise/dive steps, and hold-C advancement
+// paced at .15s/step.
 // v50.49 (xxRome, via Skills Edit chat): travel is now purely HORIZONTAL at
 // every step — the step-3 rise and step-4 dive are removed (see the
 // rewritten steps 3/4/5 test and the platform test below); CD stays 0.5s.
+// v52.03 (timing standard): the chain window is the uniform combo window
+// 1.2s (was .6s) and the chain-end CD is the standard mobility 0.8s (was
+// 0.5s — the standard overrides the v50.49 value).
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
@@ -28,25 +31,29 @@ test('chain length follows the ladder prefix: 1/2/3/4/5/5 steps at Lv10/20/50/80
   for (const [level, want] of rows) assert.equal(arena(level).voidstep.maxSteps, want, `Lv${level}`)
 })
 
-test('Tier IV runs exactly steps 1-3; the 4th press is refused, then the .5s CD releases', () => {
+test('Tier IV runs exactly steps 1-3; the 4th press is refused, then the .8s CD releases', () => {
   const g = arena(50)
   g.player.x = 1200 // room to blink forward; at the arena wall a fresh cast is a refused zero-travel blink
   assert.equal(g.mobility(), true); assert.equal(g.mobility(), true); assert.equal(g.mobility(), true)
   assert.equal(g.voidstep.step, 3)
   assert.equal(g.mobility(), false, 'chain is complete — no 4th step at tier IV')
-  frames(g, .6)
+  frames(g, .5) // v52.03: a completed chain starts its .8s CD at once (a lapsed chain starts it at the lapse)
+  assert.equal(g.mobility(), false, 'still on the chain-end CD')
+  frames(g, .4)
   assert.equal(g.voidstep.step, 0)
   assert.equal(g.mobility(), true, 'CD over — a fresh chain starts')
 })
 
-test('window lapse at .6s ends the chain and starts the .5s CD at the lapse', () => {
+test('window lapse at 1.2s ends the chain and starts the .8s CD at the lapse', () => {
   const g = arena(100)
   assert.equal(g.mobility(), true)
-  frames(g, .7)
+  frames(g, 1.3)
   assert.equal(g.voidstep.step, 0, 'chain lapsed')
   assert.equal(g.mobility(), false, 'still on the post-lapse CD')
   frames(g, .45)
-  assert.equal(g.mobility(), true, 'CD (lapse + .5s) has passed')
+  assert.equal(g.mobility(), false, 'CD (lapse + .8s) has not passed yet')
+  frames(g, .45)
+  assert.equal(g.mobility(), true, 'CD (lapse + .8s) has passed')
 })
 
 test('rear bleed is half the body width: a mob 8px behind is hit, one 35px behind is not', () => {

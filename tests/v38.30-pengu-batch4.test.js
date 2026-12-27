@@ -95,7 +95,7 @@ test('C tip phase: no travel during the 280ms tip, then the slide moves at pack 
   assert.equal(g.s.motionCD, 0, 'no cooldown while sliding')
 })
 
-test('C cooldown (1s) starts at slide end; release during the tip still completes the tip first', () => {
+test('C cooldown (0.8s) starts at slide end; release during the tip still completes the tip first', () => { // v52.03: standard mobility cooldown (was 1s)
   const g = arena(20, 1, [])
   g.kit.cast(7, {right: true})
   step(g, .1, {mobility: true, right: true})
@@ -103,7 +103,7 @@ test('C cooldown (1s) starts at slide end; release during the tip still complete
   close(g.player.x, 2400, 1)
   step(g, .3, {})
   assert.equal(g.kit.surfing, false)
-  assert.ok(g.s.motionCD > .6 && g.s.motionCD <= 1, `cooldown was set at slide end and is ticking down (${g.s.motionCD})`)
+  assert.ok(g.s.motionCD > .4 && g.s.motionCD <= .8, `cooldown was set at slide end and is ticking down (${g.s.motionCD})`)
 })
 
 test('C hit geometry is two-way: a mob BEHIND centre (-150) is struck, pushed 115', () => {

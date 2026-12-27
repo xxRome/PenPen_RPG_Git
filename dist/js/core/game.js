@@ -281,9 +281,29 @@ export class Adventure {
   // Capture the committed step before the controller advances its next-input counter.
   showCast(slot,step=1,total=1){
     this.castLabel={slot,step,total,until:this.time+1.2}
+    this.lastCast={slot,step,at:this.time}
+  }
+  // v52.03 (combo standard): a combo stage cancels into a new skill the
+  // moment its hit schedule has fully landed — delay + (lines-1) x tick
+  // of the stage just cast, read from that stage's spell. Non-combo
+  // casts stay uninterruptible except by C, as before; stages whose
+  // schedule is instant (span 0, e.g. basic projectiles) keep running
+  // on their cast clock, which is the standard 0.45s press pace.
+  cancelLandedCombo(){
+    const c=this.lastCast,p=this.player
+    if(!c||!p||p.attack<=1e-6||p.action)return
+    let sp;try{sp=spell(this.s,c.slot,Math.max(0,c.step-1))}catch{return}
+    if(!sp?.comboSteps)return
+    // The schedule of the stage just cast: step rows carry their own
+    // delay/tick (for Kujipen's Z the step delay IS the impact moment,
+    // duration x impact fraction — the headline spell reads delay 0).
+    const st=sp.comboSteps[c.step-1]??sp
+    const span=(st.delay||0)+Math.max(0,(st.lines||1)-1)*(st.tick||0)
+    if(span>0&&this.time>=c.at+span){p.attack=0;p.cast=0;this.s.attackCD=0;if(this.s.id===2&&c.slot===1)this.chaosExecution?.cancelLock?.();if(this.s.id===2&&c.slot===6)this.twinFang?.cancelRecovery?.()}
   }
   load(){
     this.castLabel=null
+    this.lastCast=null
     // v49.17 Grind: the 50-kill quota and the in-run respawn queue are
     // per room — both reset whenever a room loads.
     if(this.run&&this.runDifficulty==='grind'){this.run.roomKills=0;this.run.respawns=[]}
@@ -690,9 +710,10 @@ export class Adventure {
     this.emit('save')
   }
   shoot(options={}){launchShot(this,options)}
-  attack(){this.cancelHome();this.started=true;basic(this);this.lesson('attack')}
+  attack(){this.cancelHome();this.cancelLandedCombo();this.started=true;basic(this);this.lesson('attack')}
   special(slot=0){
     this.cancelHome()
+    this.cancelLandedCombo()
     this.started=true;special(this,slot)
   }
   move(dt,input){
@@ -763,7 +784,7 @@ export class Adventure {
         this.cancelHome()
         special(this,1,true)
       }
-    }else if([0,3,4,5,6,7].includes(this.s.id)&&(input.acousticST||input.acousticMT1)){this.cancelHome();special(this,input.acousticST?1:0,true)}else if(input.chaos&&this.s.id===2){if(p.attack<=1e-6)this.chaosExecution.cast(input)}else if(input.heldSlot!=null){this.cancelHome();special(this,input.heldSlot,true)}else if(input.attack)this.attack() // v37.3: held combo slot auto-casts through its chain at the recovery clock
+    }else if([0,3,4,5,6,7].includes(this.s.id)&&(input.acousticST||input.acousticMT1)){this.cancelHome();special(this,input.acousticST?1:0,true)}else if(input.chaos&&this.s.id===2){this.cancelLandedCombo();if(p.attack<=1e-6)this.chaosExecution.cast(input)}else if(input.heldSlot!=null){this.cancelHome();special(this,input.heldSlot,true)}else if(input.attack)this.attack() // v37.3: held combo slot auto-casts through its chain at the recovery clock
   }
   // v38.02: live training dummy (replaces the old offline benchmark sim).
   // Configure at the Hougang Village training grounds -> 5s countdown ->

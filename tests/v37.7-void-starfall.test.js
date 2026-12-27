@@ -31,7 +31,7 @@ test('a lone mob takes exactly the table lines at every tier, totalling the spel
     assert.ok(a, `Lv${level}: starfall active`)
     assert.equal(a.group.length, 1)
     assert.equal(g.s.mp, mp - s.mp); assert.equal(s.mp, 14)
-    assert.equal(g.skillCD[2], 1.5, 'CD is 1.5s, enforced by the controller')
+    assert.equal(g.skillCD[2], 4, 'CD is the standard MT2 4s, enforced by the controller') // v52.03: was 1.5s
     assert.equal(g.events.length, 0, 'B no longer delivers through scheduled area events')
     tick(g, 3)
     const hits = seen.get(g.enemies[0]) || []

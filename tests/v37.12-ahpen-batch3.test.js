@@ -26,12 +26,12 @@ const recordStrikes = g => {
 const close = (a, b) => Math.abs(a - b) < Math.max(1, Math.abs(b) * 1e-6)
 const sig = (a, b) => Math.abs(a - b) <= Math.abs(b) * 0.02 // strike-amount signature matcher: relative, because at low levels the amounts are < 1 and close()'s absolute floor of 1 swallows every signature (the A tests below were unpassable with close() for this reason)
 
-test('A: CD 35 / duration 30; anchor discipline — no lunge: a mob 200px from Xxrome draws no smack, contact mobs are smacked from the anchor (Batch 8)', () => {
+test('A: CD 30 / duration 30; // v52.03: buff cooldown is the standard 30s (was 35) anchor discipline — no lunge: a mob 200px from Xxrome draws no smack, contact mobs are smacked from the anchor (Batch 8)', () => {
   const g = arena(20, 1, [{dx: -278}]) // 200px behind Xxrome's anchor: the dead zone
   const hits = recordStrikes(g)
   g.special(3)
   assert.equal(g.s.boosts[0], 30)
-  assert.ok(Math.abs(g.skillCD[3] - 35) < .05, `A cooldown ${g.skillCD[3]}`)
+  assert.ok(Math.abs(g.skillCD[3] - 30) < .05, `A cooldown ${g.skillCD[3]}`)
   const basic = nativeSpell(g.s, 6).power
   step(g, 1) // spawn walk-in first (110px out, spec'd) — the probe is the settled anchor
   let anchorDrift = 0
@@ -99,13 +99,13 @@ test('A: washer-hidden mobs are never targeted by xxRome', () => {
   assert.equal(hits.length, 0)
 })
 
-test('S: CD 40 / duration 30; gold scales Z and X by x1.15 and Z cap +1, but never B', () => {
+test('S: CD 30 / duration 30; // v52.03: buff cooldown is the standard 30s (was 40) gold scales Z and X by x1.15 and Z cap +1, but never B', () => {
   const g = arena(150, 1, [{dx: 200}, {dx: 260}, {dx: 320}])
   const basic = nativeSpell(g.s, 6).power
   const hits = recordStrikes(g)
   g.special(4)
   assert.equal(g.s.boosts[1], 30)
-  assert.ok(Math.abs(g.skillCD[4] - 40) < .05, `S cooldown ${g.skillCD[4]}`)
+  assert.ok(Math.abs(g.skillCD[4] - 30) < .05, `S cooldown ${g.skillCD[4]}`)
   step(g, .7) // let the buff cast's own lock expire before attacking
   g.attack() // Z stage 1 with gold: power x.85 x1.15, cap 1 + 1 = 2 targets
   step(g, .8)

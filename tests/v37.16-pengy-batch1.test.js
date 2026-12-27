@@ -14,9 +14,9 @@ const trace=g=>{let out=[];const native=g.strike.bind(g);g.strike=(m,amount,...a
 const castZ=g=>{g.s.mp=g.maxMP;const ok=g.pengy.cast(6);assert.equal(ok,true);return g.pengy.effects.at(-1)}
 const finish=g=>advance(g,g.player.attack+.03)
 
-test('pack §14/§17 Z config: rows exact, cast-gate cooldown x0.4, cadence table, stage counts',()=>{
- assert.deepEqual(SKILLS[0].t,[[0,1,1,212,.673,.269,0],[0,1,1,212,.673,.269,0],[0,1,1,224,.673,.269,0],[0,2,2,272,.636,.254,0],[0,2,2,272,.636,.254,0],[0,2,2,284,.636,.254,0],[0,3,3,296,.636,.254,0]])
- assert.deepEqual(Z_CADENCE,[.66,.70,.78,.82,.80,.84,.88,.92])
+test('pack §14/§17 Z config: rows exact, cadence table, stage counts',()=>{
+ assert.deepEqual(SKILLS[0].t,[[0,1,1,212,.45,0,0],[0,1,1,212,.45,0,0],[0,1,1,224,.45,0,0],[0,2,2,272,.45,0,0],[0,2,2,272,.45,0,0],[0,2,2,284,.45,0,0],[0,3,3,296,.45,0,0]]) // v52.03: Z rows carry the standard .45s clock (col4) and no cooldown (col5 — the spell's cooldown field is the recovery gate); the x0.4 cast-gate table is retired
+ assert.deepEqual(Z_CADENCE,[1,1,1,1,1,1,1,1]) // v52.03: cadence is 1 — step recovery IS the standard clock (final step x1.25 applied separately)
  for(const [lv,n] of [[1,2],[9,2],[10,3],[19,3],[20,4],[49,4],[50,5],[79,5],[80,6],[99,6],[100,7],[149,7],[150,8]])assert.equal(stageCount(lv),n,`Lv${lv}`)
  assert.equal(Z_STEPS.length,8)
 })

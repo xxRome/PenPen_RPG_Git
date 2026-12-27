@@ -285,7 +285,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   // locked at cast (input frozen, gravity still applies), teleport and
   // cooldown at droop end, obstruction re-validated at arrival.
   g.showCast?.(7); warpPending=true;s.mp-=8;p.attack=Math.max(p.attack,.25);effects.push({slot,k,tier,x,y:y-32,dx:endX,dy:endY-32,start:g.time,life:1.05,seed:++serial,droop:true});
-  schedule(g.time+.25,()=>{warpPending=false;if(obstructed(g.map,x,y-32,endX-x,endY-y))return;p.x=endX;p.y=endY;p.dir=dir;if(vertical){p.vy=0;p.grounded=true;p.jumps=2;}else if(p.grounded&&p.y<0&&!g.map.platforms.some(a=>a.y===p.y&&p.x>=a.x&&p.x<=a.x+a.w)){p.grounded=false;p.jumps=1;}s.x=p.x;s.y=p.y;s.motionCD=1;p.knock=0;g.started=true;g.emit('blink');g.emit('save');});return true;}
+  schedule(g.time+.25,()=>{warpPending=false;if(obstructed(g.map,x,y-32,endX-x,endY-y))return;p.x=endX;p.y=endY;p.dir=dir;if(vertical){p.vy=0;p.grounded=true;p.jumps=2;}else if(p.grounded&&p.y<0&&!g.map.platforms.some(a=>a.y===p.y&&p.x>=a.x&&p.x<=a.x+a.w)){p.grounded=false;p.jumps=1;}s.x=p.x;s.y=p.y;s.motionCD=.8;p.knock=0;g.started=true;g.emit('blink');g.emit('save');});return true;} // v52.03: warp cooldown is the standard 0.8s mobility cooldown (was 1)
  const h=spell(s,slot),cd=slot===0?g.cooldowns:g.skillCD,key=slot===0?s.id:slot;if((slot!==6&&cd[key]>1e-6)||s.mp<h.mp)return false;const dir=input.left?-1:input.right?1:p.dir,chain=combos[slot],st=chain?stage(slot)%count(slot)+1:0,finalBasic=slot===6&&st===count(),weights=comboFactors(l,slot)??[1],factor=chain?weights[st-1]:1,lock=h.recovery*factor;
  // v38.19 (pack §5): V eligibility is the declared player-anchored
  // area box, checked BEFORE anything is committed — a whiff consumes
@@ -326,7 +326,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  if(slot===5){f.cx=p.x;f.cy=p.y-.4*h.range;f.R=h.range;f.top=p.y-1.4*h.range;f.bottom=p.y+.6*h.range;f.impactY=f.foot}
  f.points=f.group.map(m=>({m,x:m.x,y:cy(m),foot:m.y}));f.tx=f.points[0]?.x??clamp(f.x+dir*f.range*.5,40,g.zone.length-40);f.ty=f.points[0]?.y??f.y;
  // Native line distribution, same damage budget averaged across each combo.
- f.times=Array.from({length:h.lines},(_,i)=>(h.delay+i*h.tick)*factor);if(slot===5){f.realm=l<80?0:l<100?1:l<150?2:3;f.times=Array.from({length:h.lines},(_,i)=>.65+(.94)*i/Math.max(1,h.lines-1));p.attack=1.62;s.attackCD=1.62;f.lock=1.62;}
+ f.times=Array.from({length:h.lines},(_,i)=>(h.delay+i*h.tick)*factor);if(slot===5){f.realm=l<80?0:l<100?1:l<150?2:3;f.times=Array.from({length:h.lines},(_,i)=>h.delay+i*h.tick);} // v52.03: D hit times and lock come from the spell (standard 1.50 cast, hits .50 -> 1.50) — the hard-coded 1.62 lock / .65+.94 schedule is retired; p.attack/f.lock already hold h.recovery from the cast line above
  f.finalAt=f.times.at(-1);f.life=Math.max(f.life,f.finalAt+(slot===5?1.05:.72));
  if(slot===0){ // v38.18 (pack §4/§12): the leaping parade — cumulative
   // roster, per-marcher leap boxes, cap 12, final-step push + Drowsiness.

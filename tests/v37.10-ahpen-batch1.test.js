@@ -74,7 +74,7 @@ test('A active: Z recovery carries both the x0.85 and the /1.25 factors', () => 
     `${buffed.player.attack} vs ${plain.player.attack}`)
 })
 
-test('X: CD 1.0s from cast start, no recast while held, zone strikes pay 3 lines each, strike stun 0.3/0.15', () => {
+test('X: no cooldown (v52.03 standard — recast is gated by the rain cycle itself), no recast while held, zone strikes pay 3 lines each, strike stun 0.3/0.15', () => {
   // Round 30/31/32 (v38.16): the homing dives are deleted — the rain
   // itself is the damage. One target in the zone eats only its own
   // column's strikes; every strike-hit lands as 3 lines of
@@ -84,7 +84,7 @@ test('X: CD 1.0s from cast start, no recast while held, zone strikes pay 3 lines
   const strike = g.strike.bind(g)
   g.strike = (m, amount, ...args) => { amounts.push(amount); return strike(m, amount, ...args) }
   g.special(0)
-  assert.ok(Math.abs(g.cooldowns[0] - 1) < .05, `cooldowns[0] ${g.cooldowns[0]}`) // slot 0 lives in g.cooldowns
+  assert.ok(Math.abs(g.cooldowns[0]) < .05, `cooldowns[0] ${g.cooldowns[0]}`) // slot 0 lives in g.cooldowns // v52.03: X cooldown is the standard NONE (was 1s); the recast block below is the kit's rain-cycle gate
   const fxCount = g.kit.effects.length
   g.special(0) // fresh-press only: still on CD, no second cloud
   assert.equal(g.kit.effects.length, fxCount)

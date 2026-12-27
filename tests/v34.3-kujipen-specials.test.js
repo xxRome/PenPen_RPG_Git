@@ -40,20 +40,20 @@ test('Voidstep tiers, chain steps with independent directions, one hit per targe
  for(const level of [10,59,60,99,100,150,200])for(const dir of [-1,1]){
   const g=arena(level,dir),t=VOIDSTEP_TIERS.findLast(t=>level>=t[0]),i=VOIDSTEP_TIERS.indexOf(t),seen=trace(g),power=spell(g.s,6).power*[.236,.267,.314,.353,.393,.435][i],mp=g.s.mp,max=Math.min(5,1+i)
   assert.equal(g.mobility(),true);close(g.player.x,1500+dir*t[1]);assert.equal(g.voidstep.step,1);assert.equal(g.player.attack,0);assert.equal(g.s.mp,mp-8);assert.equal(seen.size,[4,5,6,7,8,9][i]);for(const hits of seen.values()){assert.equal(hits.length,1);close(hits[0].amount,power)}
-  if(max===1){close(g.s.motionCD,.5);assert.equal(g.mobility(),false);tick(g,.51);assert.equal(g.voidstep.step,0);assert.equal(g.mobility(),true);continue}
+  if(max===1){close(g.s.motionCD,.8);assert.equal(g.mobility(),false);tick(g,.85);assert.equal(g.voidstep.step,0);assert.equal(g.mobility(),true);continue} // v52.03: chain-end CD is the standard mobility 0.8s (was .5)
   assert.equal(g.s.motionCD,0)
   tick(g,.1);assert.equal(g.mobility({left:dir>0,right:dir<0}),true);close(g.player.x,1500+dir*(t[1]-t[2]));assert.equal(g.voidstep.step,2);assert.equal(g.s.mp,mp-16)
   assert.ok([...seen.values()].flat().some(h=>Math.abs(h.amount-power*1.15)<1e-8))
  }
- // Lv20: the 2-step chain ends on the second blink — fixed .5s cooldown, then it releases.
- const g=arena(20);g.mobility();g.mobility({left:true});assert.equal(g.voidstep.step,2);close(g.s.motionCD,.5);assert.equal(g.s.mp,10000-16);assert.equal(g.mobility(),false);assert.equal(new Set(labels(g).map(f=>f.anchor.order)).size,2);tick(g,.51);assert.equal(g.voidstep.step,0);assert.equal(g.mobility(),true)
+ // Lv20: the 2-step chain ends on the second blink — fixed .8s cooldown (v52.03 standard; was .5), then it releases.
+ const g=arena(20);g.mobility();g.mobility({left:true});assert.equal(g.voidstep.step,2);close(g.s.motionCD,.8);assert.equal(g.s.mp,10000-16);assert.equal(g.mobility(),false);assert.equal(new Set(labels(g).map(f=>f.anchor.order)).size,2);tick(g,.85);assert.equal(g.voidstep.step,0);assert.equal(g.mobility(),true)
 })
 test('Voidstep expiration, low MP, bounds, walls, aerial momentum and basic recovery safety',()=>{
- const g=arena(100);g.mobility();tick(g,.61);assert.equal(g.voidstep.step,0);assert.ok(g.s.motionCD>0);assert.equal(g.mobility(),false);tick(g,.51);assert.equal(g.mobility(),true) // v37.6: the chain window is the standard .6s (was a bespoke 2s)
+ const g=arena(100);g.mobility();tick(g,1.31);assert.equal(g.voidstep.step,0);assert.ok(g.s.motionCD>0);assert.equal(g.mobility(),false);tick(g,.75);assert.equal(g.mobility(),true) // v52.03: the chain window is the uniform combo window 1.2s and the post-lapse CD is the standard .8s (v37.6 had .6s / .5s)
  const air=arena(100,1,0,1e15,-312);Object.assign(air.player,{grounded:false,vy:-250,jumps:1});assert.equal(air.mobility(),true);close(air.player.y,-312);assert.equal(air.player.vy,-250);assert.equal(air.player.jumps,1)
  const wall=arena();wall.map.solids=[{x:1560,y:-100,w:30,h:100}];assert.equal(wall.mobility(),true);assert.ok(wall.player.x<1560)
  const bound=arena();bound.player.x=bound.zone.length-52;assert.equal(bound.mobility(),false);bound.player.dir=-1;assert.equal(bound.mobility(),true)
- const b=arena();b.attack();assert.equal(b.mobility(),false);tick(b,.17);assert.equal(b.mobility(),true);assert.equal(b.twinFang.active,null)
+ const b=arena();b.attack();assert.equal(b.mobility(),false);tick(b,.45);assert.equal(b.mobility(),true);assert.equal(b.twinFang.active,null) // v52.03: the basic lock is the standard Z clock (~.41s at Lv150, was ~.17)
  for(const level of [1,9,10]){const n=arena(level);if(level===10)n.s.mp=7;assert.equal(n.mobility(),false)}
 })
 test('ByeBye Void all tiers, exact per-stage coefficients, beat timing, attack-speed-scaled locks, boss priority and single target',()=>{
@@ -61,21 +61,21 @@ test('ByeBye Void all tiers, exact per-stage coefficients, beat timing, attack-s
   const g=arena(level,dir,4),t=CHAOS_TIERS.findLast(t=>level>=t.level),h=spell(g.s,1),seen=trace(g),boss=g.enemies[3];boss.boss=true;boss.w=137;const mp=g.s.mp
   const f=chaosSpeedFactor(g.s),stageCap=chaosStageCap(level) // v41.00: the cap reads the legacy solver budget through the x10 rescale (chaosStageCap in progression.js); the formula this test mirrors is unchanged in shape
   for(let stage=1;stage<=4;stage++){
-   const c=h.comboSteps[stage-1];assert.equal(c.lines,t.lines[stage-1]);close(c.baseDelay,LOCKS[stage-1]*f);close(c.percent,Math.min(h.power*POWER[stage-1]*(1+CHAOS_TIERS.indexOf(t)*.12),stageCap)/c.lines)
+   const c=h.comboSteps[stage-1];assert.equal(c.lines,t.lines[stage-1]);close(c.baseDelay,LOCKS[stage-1]);close(c.percent,Math.min(h.power*POWER[stage-1]*(1+CHAOS_TIERS.indexOf(t)*.12),stageCap)/c.lines) // v52.03: baseDelay is the unscaled standard stage lock (the window's Base Delay); the speed factor f applies to recovery only
    g.special(1);const a=g.chaosExecution.active;assert.equal(a.stage,stage);assert.equal(a.targetRef,boss);close(g.player.attack,LOCKS[stage-1]*f);assert.equal(g.skillCD[1],0);assert.equal(g.s.mp,mp-stage*14)
-   const start=g.time;tick(g,LOCKS[stage-1]);const hits=seen.get(boss).slice(-c.lines);assert.equal(hits.length,c.lines);assert.equal(new Set(hits.map(x=>x.cast)).size,1);for(let j=0;j<hits.length;j++){close(hits[j].amount,c.percent);assert.ok(Math.abs(hits[j].time-start-.022)<=dt+1e-7,'v50.37: stage lines land together at the first beat (was .022 + j x spacing)')}
+   const start=g.time;tick(g,LOCKS[stage-1]);const hits=seen.get(boss).slice(-c.lines);assert.equal(hits.length,c.lines);assert.equal(new Set(hits.map(x=>x.cast)).size,1);for(let j=0;j<hits.length;j++){close(hits[j].amount,c.percent);assert.ok(Math.abs(hits[j].time-start-.25)<=dt+1e-7,'v50.37: stage lines land together at the first beat; v52.03: the beat is the standard ST delay .25 (was .022)')}
    ready(g);close(g.player.x,1500);assert.equal(g.events.length,0)
   }
   assert.equal(seen.size,1);assert.equal(seen.get(boss).length,t.lines.reduce((a,b)=>a+b,0));g.special(1);assert.equal(g.chaosExecution.active.stage,1)
  }
 })
 test('Chaos hold, expiry, dead-target line completion, stage 2+ retargeting (v42.18), MP exhaustion and switch cleanup',()=>{
- const g=arena(150);const stages=[];for(let i=0;i<180;i++){g.step(dt,{chaos:true});const a=g.chaosExecution.active;if(a&&!stages.includes(a))stages.push(a)}assert.deepEqual(stages.slice(0,5).map(a=>a.stage),[1,2,3,4,1]);assert.ok(g.s.mp<10000)
- const h=arena();h.special(1);tick(h,1.65);h.special(1);assert.equal(h.chaosExecution.active.stage,1)
+ const g=arena(150);const stages=[];for(let i=0;i<600;i++){g.step(dt,{chaos:true});const a=g.chaosExecution.active;if(a&&!stages.includes(a))stages.push(a)}assert.deepEqual(stages.slice(0,5).map(a=>a.stage),[1,2,3,4,1]);assert.ok(g.s.mp<10000) // v52.03: held stages advance on the standard .8s stage locks, so the 5-stage sequence needs ~5s of steps (was 1.5s on the old ~.19s effective locks)
+ const h=arena();h.special(1);tick(h,2.1);h.special(1);assert.equal(h.chaosExecution.active.stage,1) // v52.03: chain expiry is lock end + the uniform 1.2s combo window (~1.93s here, was ~1.65)
  // v42.18: stage 1 still completes its lines on the target it killed
  // (landed-gate), but stage 2 now RETARGETS the next in-range mob
  // instead of whiffing the whole stage (was: total stays 1, seen.size 1).
- const k=arena(150,1,3,1),seen=trace(k);k.special(1);ready(k);assert.equal(k.s.total,1);assert.equal(labels(k).length,6);k.special(1);ready(k);assert.equal(k.s.total,2);assert.equal(labels(k).length,14);assert.equal(seen.size,2)
+ const k=arena(150,1,3,1),seen=trace(k);const hitsOn=id=>[...seen.entries()].filter(([m])=>m.id===id).reduce((n,[,v])=>n+v.length,0);k.special(1);ready(k);assert.equal(k.s.total,1);assert.equal(hitsOn(100),6);k.special(1);ready(k);assert.equal(k.s.total,2);assert.equal(hitsOn(101),8);assert.equal(seen.size,2) // v52.03: line counts read from the strike trace by mob id, not live damage labels — labels expire after .8s and the standard's longer stage locks (.73s each) outlive them before the count; ids because a killed mob's object is replaced by its respawn
  const mp=arena();mp.s.mp=13;mp.special(1);assert.equal(mp.chaosExecution.active,null);mp.s.mp=14;mp.special(1);assert.equal(mp.s.mp,0);ready(mp);mp.special(1);assert.equal(mp.chaosExecution.active.stage,1)
  const s=arena();s.special(1);s.select(0);tick(s,.5);assert.equal(s.chaosExecution.active,null);assert.equal(labels(s).length,0)
  const lock=arena(19);lock.special(1);assert.equal(lock.chaosExecution.active,null)
@@ -92,5 +92,5 @@ test('v42.18 ByeBye Void retargets when the locked target leaves range or dies (
  const e=arena(150,1,1,1e15),eSeen=trace(e);e.special(1);ready(e);e.enemies[0].x=3500;e.special(1);ready(e);assert.equal([...eSeen.values()].flat().length,6)
 })
 test('new skill panels use Roman names, all combo rows and real coefficients; legacy damage animation untouched',()=>{
- const g=arena();const html=skillsPanel(g,defaults);assert.match(html,/Very Fast VI/);assert.match(html,/ByeBye Void V/);assert.match(html,/Voidstep VII/);assert.equal(html.split('class="comboStep"').length-1,13); // Z 4 + V 4 + Voidstep chain 5 (v37.6; was 2)assert.match(html,/0\.5s/);for(const c of spell(g.s,1).comboSteps)assert.ok(html.includes(c.percent.toFixed(1)+'%</dd>'))
+ const g=arena();const html=skillsPanel(g,defaults);assert.match(html,/Very Fast VI/);assert.match(html,/ByeBye Void V/);assert.match(html,/Voidstep VII/);assert.equal(html.split('class="comboStep"').length-1,13); // Z 4 + V 4 + Voidstep chain 5 (v37.6; was 2)assert.match(html,/0\.8s/); // v52.03: the panel's Voidstep cooldown is the standard .8s (was .5s)for(const c of spell(g.s,1).comboSteps)assert.ok(html.includes(c.percent.toFixed(1)+'%</dd>'))
 })

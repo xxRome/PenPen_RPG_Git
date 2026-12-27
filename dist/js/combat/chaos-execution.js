@@ -41,7 +41,9 @@ export function chaosExecution(g){
    // v50.37 (xxRome Rule 3): the stage's lines land together in one hit
    // event at the first beat (beats are still recorded per line for the
    // paint layer; the spacing survives only in the visuals' timing data).
-   g.events.push({kind:'kujipenST',at:g.time+.022,fn:()=>{
+   // v52.03: the first beat is the spell's standard ST delay (.25s, read
+   // from the stage's own spell row — was a hard-coded .022s).
+   g.events.push({kind:'kujipenST',at:g.time+(base.comboSteps[stage-1]?.delay??.25),fn:()=>{
      for(let i=0;i<lines;i++){
        beats.push({line:i,time:g.time});
        if(g.s.id!==2||g.status!=='play')return;
@@ -90,5 +92,5 @@ export function chaosExecution(g){
    const ang=a.stage===1?-.18+.10*Math.sin(Math.PI*phase):a.stage===4?-1.65+2.45*q:a.stage===3?(-1.8+2.65*q)+.25*Math.sin(beat*2.4):direction*(-1.03+2.06*q),reach=14+23*Math.sin(Math.PI*phase);
    c.save();c.translate(g.player.x+a.dir*(18+reach*Math.cos(ang)),g.player.y-32+reach*Math.sin(ang)*.6);c.scale(a.dir,1);c.rotate(ang-Math.atan2(-131,175));const scale=38/Math.hypot(175,131);c.scale(scale,scale);c.drawImage(art.cast,224,0,224,224,-12,-157,224,224);c.restore();}
 
- return {cast,update,paint,paintWeapon,reset,tierName(){return 'ByeBye Void '+(tier()?.roman||'I')},get step(){return active&&now()<active.start+active.duration?active.stage:step},get chainExpires(){return chainExpires},get cooldownBase(){return COOLDOWN},get effects(){return effects},get active(){return active}};
+ return {cast,update,paint,paintWeapon,reset,cancelLock(){lockUntil=0},tierName(){return 'ByeBye Void '+(tier()?.roman||'I')},get step(){return active&&now()<active.start+active.duration?active.stage:step},get chainExpires(){return chainExpires},get cooldownBase(){return COOLDOWN},get effects(){return effects},get active(){return active}}; // v52.03: cancelLock clears only this controller's lock mirror for the game-level combo cancel (chain step/expiry untouched)
 }

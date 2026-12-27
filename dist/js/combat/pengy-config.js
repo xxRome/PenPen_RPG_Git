@@ -37,14 +37,20 @@ export function slideProgress(u) {
 export function pengySkill(h, level, stage = 0) {
   const i = slots.indexOf(h.slot);
   const [, lines, targets, range, baseRecovery, cooldown, mp] = SKILLS[i].t[tierOf(level) - 1];
-  const recovery = baseRecovery * cadence(i, stage);
+  // v52.03: the t tables now carry the standard cast per slot and every
+  // cadence is 1, so recovery IS the standard clock; the Z chain's
+  // current final step takes the standard x1.25 final-step time.
+  const recovery = baseRecovery * cadence(i, stage) * (i === 0 && stage === stageCount(level) - 1 ? 1.25 : 1);
   /* Z damage (pack §15): each step's per-target total is the basic
      budget x the step's dmg%; power is set so percent (= power / row
      lines) x step lines lands exactly on that total. */
   const stepDef = i === 0 ? Z_STEPS[Math.min(stage, Z_STEPS.length - 1)] : null;
   const power = stepDef ? h.power * (stepDef.dmg / 100) * (lines / stepDef.lines) : h.power * [0, 1.9, 2.4, 1.6, 1, 1, 1.75][i];
   const duration = buffDur(level);
-  const delay = [stepDef ? stepDef.travel : 0, .42, recovery - .42, .76, 0, 0, recovery - .85][i];
+  // v52.03: delays are the standard absolute slot delays (were .42 /
+  // recovery-.42 / .76 / 0 / 0 / recovery-.85); Z step travel is 0 in
+  // the numbers file now, so Z delay is the standard 0.
+  const delay = [stepDef ? stepDef.travel : 0, .2, .25, .35, .1, .1, .5][i];
   return {
     ...h,
     name: title(i, level),
@@ -56,7 +62,7 @@ export function pengySkill(h, level, stage = 0) {
     baseRecovery,
     recovery,
     baseInterval: recovery,
-    cooldown,
+    cooldown: i === 0 ? recovery : cooldown, // v52.03: Z has no cooldown — the field is the next-press gate, like every other class's Z
     duration,
     power,
     percent: lines ? power / lines : 0,

@@ -24,7 +24,7 @@ test('Ultimate all tiers, both directions, weighted lines, lethal completion and
  // beat totals) live in tests/v37.8-event-horizon.test.js.
  for(const level of [60,99,100,149,150,200])for(const dir of [-1,1])for(const hp of [1,1e15]){
   const slot=5,g=arena(level,dir,24,hp),t=areaTier(level,slot),s=spell(g.s,slot),seen=trace(g),mp=g.s.mp;
-  const outside=g.enemies.at(-1);outside.x=1500-dir*(t.range+100);g.special(slot);const f=g.areaSkills.horizon.effects[0];assert.ok(f);assert.equal(f.group.length,t.targets);assert.ok(!f.group.includes(outside));assert.equal(s.lines,t.lines);assert.equal(s.targets,t.targets);close(g.player.attack,t.lock+.012);close(g.skillCD[slot],45);close(g.s.mp,mp-s.mp);assert.equal(g.areaSkills.cast(slot),false);assert.equal(g.events.length,0);
+  const outside=g.enemies.at(-1);outside.x=1500-dir*(t.range+100);g.special(slot);const f=g.areaSkills.horizon.effects[0];assert.ok(f);assert.equal(f.group.length,t.targets);assert.ok(!f.group.includes(outside));assert.equal(s.lines,t.lines);assert.equal(s.targets,t.targets);close(g.player.attack,t.lock+.012);close(g.skillCD[slot],40); // v52.03: ulti CD is the standard 40s (was 45)close(g.s.mp,mp-s.mp);assert.equal(g.areaSkills.cast(slot),false);assert.equal(g.events.length,0);
   const start=g.time,weights=areaWeights(slot,t.lines),sum=weights.reduce((a,b)=>a+b,0);tick(g,f.life+.3);assert.equal(seen.size,t.targets);for(const hits of seen.values()){assert.equal(hits.length,t.lines);assert.equal(new Set(hits.map(h=>h.cast)).size,1);for(let i=0;i<t.lines;i++)close(hits[i].amount,s.power*weights[i]/sum);close(hits.reduce((a,h)=>a+h.amount,0),s.power);assert.ok(Math.abs(hits.at(-1).time-start-f.times[0])<=dt,'v50.37: all lines land together at the first line moment (was: final line at the collapse flash)')}assert.equal(g.s.total,hp===1?t.targets:0);assert.equal(g.areaSkills.horizon.effects.length,0)
  }
 })
@@ -49,5 +49,5 @@ test('Area effects and delayed hits cancel on hero switch and map reload',()=>{
 test('Area skills UI reports correct per-line range, cooldown and evolution names',()=>{
  const g=arena(),html=skillsPanel(g,defaults);for(const name of ['Hehe Big Bang VII','Everything ByeBye VII'])assert.ok(html.includes(name));for(const slot of [2,5]){const s=spell(g.s,slot);assert.equal(s.hitTimes.length,s.lines);assert.ok(html.includes(s.cooldown.toFixed(2)+'s'))}
  // v37.7: Starfall pays equal lines (power/lines each); Everything ByeBye keeps its weighted tail.
- assert.equal(spell(g.s,2).weights.at(-1),spell(g.s,2).weights[0]);assert.ok(spell(g.s,5).weights.at(-1)>spell(g.s,5).weights[0]);assert.equal(spell(g.s,2).cooldown,1.5)
+ assert.equal(spell(g.s,2).weights.at(-1),spell(g.s,2).weights[0]);assert.ok(spell(g.s,5).weights.at(-1)>spell(g.s,5).weights[0]);assert.equal(spell(g.s,2).cooldown,4) // v52.03: standard MT2 cooldown (was 1.5)
 })

@@ -2397,7 +2397,7 @@ export function pengyController(g) {
         age: 0,
         duration: dur
       };
-      s.motionCD = 1;
+      s.motionCD = .8; // v52.03: standard mobility cooldown (was 1)
     } else {
       p.attack = s.attackCD = dur;
       if (slot < 6) g.skillCD[slot] = h.cooldown;

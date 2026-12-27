@@ -13,7 +13,7 @@ function arena(level=150,dir=1){
 const trace=g=>{let out=[];const native=g.strike.bind(g);g.strike=(m,amount,...args)=>{out.push({m,amount,t:g.time});native(m,amount,...args)};return out}
 
 test('pack §14 X config rows exact',()=>{
- assert.deepEqual(SKILLS[1].t,[[0,2,3,335,.673,0,7],[0,2,3,335,.673,0,7],[0,2,4,383,.673,0,7],[0,4,6,575,.636,0,7],[0,4,6,575,.636,0,7],[0,6,8,623,.636,0,7],[0,8,10,671,.636,0,7]])
+ assert.deepEqual(SKILLS[1].t,[[0,2,3,335,.6,0,7],[0,2,3,335,.6,0,7],[0,2,4,383,.6,0,7],[0,4,6,575,.6,0,7],[0,4,6,575,.6,0,7],[0,6,8,623,.6,0,7],[0,8,10,671,.6,0,7]]) // v52.03: X rows carry the standard .60s clock at every tier
 })
 
 test('X volley count = 4 + tier pastries; damage lands on the .5s parade beat, capped by row targets',()=>{

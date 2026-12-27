@@ -15,7 +15,7 @@ export const chaosTier=level=>{const i=CHAOS_TIERS.findLastIndex(t=>level>=t.lev
 // distances interpolated between the old 10/60/100 anchors (+150 row).
 export const VOIDSTEP_TIERS=KUJIPEN_MODULES['7'].VOIDSTEP_TIERS;
 export const voidTier=level=>level<10?-1:tierOf(level)-2;
-export const pursuitDuration=(t,clock)=>t.duration*Math.max(.78,Math.min(1.20,clock/.48));
+export const pursuitDuration=(t,clock)=>t.duration*Math.max(.78,Math.min(1.20,clock/.6)); // v52.03: clock reference is the standard .60 MT1 cast (was .48); PURSUIT_TIERS durations are flat .6 now, so the pursuit clock IS the standard at every tier
 
 // v37.7: MT_AREA rows are now Hehe Big Bang's table — [level, rectangle width,
 // rectangle height, targets, lines, nominal cast duration]. Widths are the

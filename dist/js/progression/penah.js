@@ -26,7 +26,7 @@ export function rocketHop(level, role) {
   const T = tierOf(level), ready = level >= 10
   const model = ['Rocket Boots', 'Rocket Boots', 'Jetpack', 'Jetpack', 'Twin-Thruster Jetpack', 'VTOL Flight Pack', 'Exo Thruster Wings'][T - 1]
   return {name: 'Rocket Hop' + (ready ? ' ' + tierRoman(T) : ''), role, ready, cost: 8, damage: PENAH_C.ROCKET_HOP.damage, targets: null,
-    distance: PENAH_C.ROCKET_HOP.distance[T - 1] * 120 / 114, cooldown: PENAH_C.ROCKET_HOP.cooldown[T - 1],
+    distance: Math.round(PENAH_C.ROCKET_HOP.distance[T - 1] * 120 / 114 * 100) / 100, cooldown: PENAH_C.ROCKET_HOP.cooldown[T - 1], // v52.03: derived distance rounded to 2dp (was repeating fractions like 273.684211); cooldown is the 0.8s standard at every tier
     baseInterval: PENAH_C.ROCKET_HOP.baseInterval[T - 1], note: model + ' · Launch forward or in the held direction, even in midair.' + (T >= 4 ? ' Steer in flight.' : '') + (T >= 6 ? ' Restores one air jump.' : '') + (T === 7 ? ' Glide for 0.45s.' : '')}
 }
 export function arsenal(h, level, stage) {
@@ -37,18 +37,18 @@ export function arsenal(h, level, stage) {
   }
   if (slot === 6 || slot === 0) {
     const steps = slot === 6 ? [
-      stats([1, 1, 1, 2, 2, 2, 3][t], [2, 2, 3, 3, 3, 4, 5][t], .34),
-      stats([3, 3, 4, 5, 5, 6, 8][t], [3, 3, 3, 4, 4, 4, 5][t], .46, 2),
-      stats([3, 3, 3, 4, 4, 5, 6][t], [3, 3, 3, 5, 5, 6, 8][t], .52, 3), stats(1, 'AoE', .55, 4)
-    ].slice(0, comboStepsForTier(4, T, 1, 2)) : [
+      stats([1, 1, 1, 2, 2, 2, 3][t], [2, 2, 3, 3, 3, 4, 5][t], .45),
+      stats([3, 3, 4, 5, 5, 6, 8][t], [3, 3, 3, 4, 4, 4, 5][t], .45, 2),
+      stats([3, 3, 3, 4, 4, 5, 6][t], [3, 3, 3, 5, 5, 6, 8][t], .45, 3), stats(1, 'AoE', .5625, 4)
+    ].slice(0, comboStepsForTier(4, T, 1, 2)) : [ // v52.03: standard Z press clock .45, final step x1.25 (were .34/.46/.52/.55)
       stats([6, 7, 7, 8, 8, 9, 12][t], [1, 2, 2, 2, 2, 3, 3][t], .40),
       stats([8, 10, 12, 14, 16, 19, 28][t], [2, 2, 2, 3, 3, 3, 4][t], 2.2, 2)]
     const rows=steps.map((row,i)=>({...row,...penAhDirectStats(slot,i,level),range:(slot===6?DIRECT_AIM_PROFILES[i][0]:i===0?DIRECT_AIM_PROFILES[4][0]:1050)*120/114}))
     return {...(rows[stage] || rows[0]), comboSteps: rows, combo: {steps: rows.length, range: rows[0].range}}
   }
-  if (slot === 1) return {...stats([2, 2, 2, 4, 5, 6, 7][t], 1, [1.2, 1.2, 1.2, 1.18, 1.05, .95, 1.1][t]), range: 1050}
-  if (slot === 2) return {...stats([3, 3, 3, 7, 10, 16, 10][t], 'AoE', [3.3, 3.3, 3.3, 3.3, 3.4, 3.5, 3.8][t]), range: 1050}
-  if (slot === 5) return {...stats([14, 14, 14, 14, 12, 10, 41][t], 'AoE', [3.9, 3.9, 3.9, 3.9, 4.1, 4.3, 4.6][t]), range: 1150, cooldown: 30}
+  if (slot === 1) return {...stats([2, 2, 2, 4, 5, 6, 7][t], 1, .8), range: 1050} // v52.03: flat standard ST clock (was the non-monotonic 1.2/1.2/1.2/1.18/1.05/.95/1.1 ladder)
+  if (slot === 2) return {...stats([3, 3, 3, 7, 10, 16, 10][t], 'AoE', 1), range: 1050} // v52.03: flat standard MT2 clock (was 3.3->3.8 per-tier drift)
+  if (slot === 5) return {...stats([14, 14, 14, 14, 12, 10, 41][t], 'AoE', 1.5), range: 1150, cooldown: 40} // v52.03: flat standard ulti clock + 40s CD (were 3.9->4.6 drift, CD 30)
   const duration = slot === 3 ? [20, 20, 20, 23, 25, 30, 40][t] : [25, 25, 25, 28, 30, 35, 45][t]
   const note = slot === 3 ? 'Ah Pen follows and throws bananas every ' + [2, 2, 2, 1.85, 1.7, 1.4, 1.1][t] + 's.' : 'Restore ' + h.value + '% of max HP and MP per supply crate and lob a grenade every ' + [8, 8, 8, 7, 7, 6, 5][t] + 's.'
   // MP costs travel with the skills in the 2026-12-22 A/S swap (Assist

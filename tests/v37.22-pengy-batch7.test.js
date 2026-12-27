@@ -11,8 +11,8 @@ function arena(level=150,dir=1){
  const src=g.enemies[0];const add=(x=100,boss=false,y=0)=>({...src,id:100+Math.abs(x)*7+(boss?1:0),x:1400+x,y,base:y,w:boss?92:53,boss,hp:1e14,max:1e14,stun:0,bound:0,reserved:false,speed:0});g.enemies=[add()];return {g,add};
 }
 
-test('pack §14 C rows exact: [520,.56] x2, [620,.59], [720,.62] x2, [830,.65], [940,.68], CD 1',()=>{
- assert.deepEqual(SKILLS[7].t,[[520,.56,1],[520,.56,1],[620,.59,1],[720,.62,1],[720,.62,1],[830,.65,1],[940,.68,1]]);
+test('pack §14 C rows exact: [520,.56] x2, [620,.59], [720,.62] x2, [830,.65], [940,.68], CD 0.8',()=>{ // v52.03: C cooldown is the standard 0.8s (was 1)
+ assert.deepEqual(SKILLS[7].t,[[520,.56,.8],[520,.56,.8],[620,.59,.8],[720,.62,.8],[720,.62,.8],[830,.65,.8],[940,.68,.8]]);
 })
 
 test('slide distance/duration follow the tier table at every boundary',()=>{
@@ -20,16 +20,16 @@ test('slide distance/duration follow the tier table at every boundary',()=>{
   assert.equal(slideDistance(lv),d,`Lv${lv} distance`);
   assert.equal(slideDuration(lv),du,`Lv${lv} duration`);
   const {g}=arena(lv),m=mobility(g.s);
-  assert.equal(m.distance,d);assert.equal(m.baseInterval,du);assert.equal(m.cooldown,1);
+  assert.equal(m.distance,d);assert.equal(m.baseInterval,du);assert.equal(m.cooldown,.8);
  }
 })
 
-test('Lv150 spot-check (pack §13/30): C travels 940px in .68s, CD 1s, no damage',()=>{
+test('Lv150 spot-check (pack §13/30): C travels 940px in .68s, CD 0.8s, no damage',()=>{ // v52.03: standard mobility cooldown (was 1s)
  const {g}=arena(150);
  let strikes=0;const native=g.strike.bind(g);g.strike=(...a)=>{strikes++;return native(...a)};
  const x0=g.player.x;
  assert.ok(g.mobility({right:true}));
- assert.equal(g.s.motionCD,1);
+ assert.equal(g.s.motionCD,.8);
  advance(g,.7);
  assert.ok(Math.abs(g.player.x-(x0+940))<1e-6,`travelled ${g.player.x-x0}`);
  assert.equal(strikes,0);

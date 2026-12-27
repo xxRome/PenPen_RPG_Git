@@ -10,27 +10,31 @@ import {rehearsal} from '../dist/js/combat/rehearsal.js'
 import {flightAt} from '../dist/js/combat/skill-effects.js'
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7*Math.max(1,Math.abs(b)),`${a} != ${b}`)
 const fresh=()=>{const g=new Adventure(null,()=>{},()=>.5);g.ensureLevel(150);return g}
-test('nine distinct class clocks govern seven casts at base, gear haste and cap',()=>{
+test('the v52.03 standard clock governs seven casts at base, gear haste and cap',()=>{
+ // v52.03: the nine per-class clocks are retired — every class reads the
+ // same flat slot timings (X .60 / V .80 / B 1.00 / buffs .40 / D 1.50 /
+ // Z .45) with recovery = the standard attack-speed scaling. Hero rates
+ // remain distinct data (they feed other systems), they no longer set
+ // cast clocks. Kujipen's custom slots stay covered by v34.3.
  const g=fresh();assert.deepEqual(heroes.map(h=>h.rate),[.62,1,.48,.76,.96,.86,1.12,.70,.82])
  assert.equal(new Set(heroes.map(h=>h.rate)).size,9)
+ const STD=[.6,.8,1,.4,.4,1.5,.45]
  for(let id=0;id<9;id++){
   g.select(id);const s=g.s
   const old=Array.from({length:7},(_,slot)=>(g.kit||id===7?nativeSpell:spell)(s,slot))
   for(const slot of [0,1,2,3,4,5,6]){
-   if(id===4&&slot===5){close(old[slot].recovery,1.62);continue}
    if(id===2&&[0,1,2,5].includes(slot))continue // custom clocks covered in v34.3
-   const expected=id<2?[[.60,.69,.55,.372,.372,.85,.62],[.96,1.104,.88,.60,.60,1.30,1]][id][slot]:heroes[id].rate*castFactors[slot]
+   const expected=STD[slot]
    close(old[slot].baseInterval,expected);close(old[slot].recovery,recoveryInterval(expected,10))
   }
   const previous=s.profiles[id].kit.slice()
   const gear=createGear(s,template(4,null,150));gear.potential=3;gear.lines=['speed','speed','speed'];s.profiles[id].kit[4]=gear.id
   assert.equal(attackSpeed(s,values(s)),46)
   for(let slot=0;slot<7;slot++){
-   if(id===4&&slot===5){close(spell(s,slot).recovery,1.62);continue}
    if(id===2&&[0,1,2,5].includes(slot))continue
    const h=(g.kit||id===7?nativeSpell:spell)(s,slot);close(h.recovery,recoveryInterval(h.baseInterval,46));assert.ok(h.recovery<=old[slot].recovery)
    close(h.power,old[slot].power);if(slot>=2&&slot<=5)close(h.cooldown,old[slot].cooldown)
-   assert.ok(h.delay+(h.lines-1)*(h.tick||0)<=h.recovery+1e-8)
+   assert.ok(h.delay+(h.lines-1)*(h.tick||0)<=h.recovery+1e-8) // v52.03: absolute standard delays + the tick-span cap keep every hit inside recovery
   }
   s.profiles[id].kit=previous
   // Native speed buffs independently affect the same clock.
@@ -44,7 +48,7 @@ test('historical budgets match at unchanged tier anchors',()=>{
  for(const {id,level,slot,spell:previous} of old){
   if(([3,4].includes(slot)&&level>=50&&level<80)|| (level>=30&&level<50||level>=60&&level<100)||id===7||id<2||id===4||id===2&&[0,1,2,5].includes(slot))continue // id4 (v38.17): Penman's budgets flow from the pack ladders through the shipped hierarchy normalizer — the v34.1 baseline predates the rework; per-cast totals are asserted by v35.2/v38.17 instead
   const h=([5,6].includes(id)?nativeSpell:spell)({...g.s,id,level,boosts:[0,0]},slot)
-  for(const key of ['lines','targets','baseInterval','recovery','cooldown','delay','tick','weightSum','duration']) // skill-numbers rework: 'power' is superseded — per-line % is now Skill Lv x Rate % (calibrated at Lv150 max Skill Lv, asserted by v38.35 + the diff table), not the v34.1 solver budgetif(previous[key]!==undefined&&!(id===4&&(slot===2&&['cooldown','lines'].includes(key)||slot===5&&['baseInterval','recovery','delay','tick','lines'].includes(key)))&&!(id===8&&slot===0&&key==='targets')&&!(id===6&&[0,2,6].includes(slot)&&key==='power')&&!(id===5&&[3,4].includes(slot)&&key==='duration')&&!(id===6&&[3,4].includes(slot)&&key==='duration'))close(h[key],previous[key]) // id8 slot 0 targets (v38.23): delta cap table // id4 lines (v38.17): B waves / D lines are pack-ladder values now // id6 power (v38.28/v38.29): the pack stage/line ladders (X, then V's 2-step Tier III chain) change the chain totals the hierarchy normalizer prices from, re-pricing Z/B/D stage powers by a shared factor — the v34.1 baseline predates the rework; per-cast totals are asserted by the batch gate tests // id5 buff durations (Pendy ladder cleanup): A/S durations follow the tier ladder 12/14/16/18/20 at tiers III-VII — the v34.1 baseline predates the extension past Lv50 // id6 buff durations (v38.30): Pengu A/S durations are the pack 5-rung tier ladder (12-16s), not the rank-capped baseline values
+  for(const key of ['lines','targets','weightSum','duration']) // skill-numbers rework: 'power' is superseded — per-line % is now Skill Lv x Rate % (calibrated at Lv150 max Skill Lv, asserted by v38.35 + the diff table), not the v34.1 solver budget // v52.03: the timing keys (baseInterval/recovery/cooldown/delay/tick) are superseded game-wide by the flat timing standard, asserted by the clock test above — the v34.1 baseline timings no longer apply to any classif(previous[key]!==undefined&&!(id===4&&(slot===2&&['cooldown','lines'].includes(key)||slot===5&&['baseInterval','recovery','delay','tick','lines'].includes(key)))&&!(id===8&&slot===0&&key==='targets')&&!(id===6&&[0,2,6].includes(slot)&&key==='power')&&!(id===5&&[3,4].includes(slot)&&key==='duration')&&!(id===6&&[3,4].includes(slot)&&key==='duration'))close(h[key],previous[key]) // id8 slot 0 targets (v38.23): delta cap table // id4 lines (v38.17): B waves / D lines are pack-ladder values now // id6 power (v38.28/v38.29): the pack stage/line ladders (X, then V's 2-step Tier III chain) change the chain totals the hierarchy normalizer prices from, re-pricing Z/B/D stage powers by a shared factor — the v34.1 baseline predates the rework; per-cast totals are asserted by the batch gate tests // id5 buff durations (Pendy ladder cleanup): A/S durations follow the tier ladder 12/14/16/18/20 at tiers III-VII — the v34.1 baseline predates the extension past Lv50 // id6 buff durations (v38.30): Pengu A/S durations are the pack 5-rung tier ladder (12-16s), not the rank-capped baseline values
   assert.deepEqual(h.weights,previous.weights)
  }
 })
@@ -55,7 +59,7 @@ test('actual casts capture the class clock and all hit events finish before reco
   if(id===2&&[0,1,2,5].includes(slot)){close(g.player.attack,h.recovery);assert.ok(slot===0?g.phantom.active:slot===1?g.chaosExecution.active:slot===2?g.areaSkills.starfall.effects.length:g.areaSkills.horizon.effects.length);continue} // v37.7/v37.8: slots 2/5 live in their own modules now
   if(id===1){close(g.player.attack,slot===0?.5:h.recovery);close(g.kit.state.busyUntil,slot===0?.5:h.recovery);continue} // v50.31 (xxRome, via skill-names chat): Pen Ah's X stage-1 lockout is deliberately 0.50s (x1.25 on the v50.28 0.40s) in penah-skills.js — the controller lock, not the numbers-file recovery (0.4, unchanged)
   if(g.kit){const a=g.kit.effects.at(-1);if(id===6&&(slot===6||slot===0||slot===1||slot===2||slot===5)){close(g.player.attack,a.dur);assert.ok(g.events.every(e=>e.at<=g.time+a.dur+1e-8));continue} // v38.27/v38.28/v38.29/v38.31: Pengu Z, X, V, B and D cast locks are the pack stage durations scaled by the stage cast-speed ratio (preview clocks), not the headline recovery
-  close(g.player.attack,id===0&&slot===5?.5:h.recovery);close(a.lock??a.dur,id===0&&slot===0?2.35*h.recovery/h.baseInterval:id===0&&slot===2?2.65:id===0&&slot===5?3.25:h.recovery);assert.ok((a.events||[]).every(t=>t<=h.recovery));assert.ok(g.events.every(e=>e.at<=g.time+h.recovery+1e-8));continue} // v37.10: Ah Pen X's fx lifetime is the 2.35s rain duration scaled by the cast-speed ratio (its cast lock stays the spell recovery) // v37.37: Ah Pen D's player recovery is xxRome's 0.5s pack plant, not the spell recovery
+  close(g.player.attack,(id===0||id===5)&&slot===5?1.5:h.recovery);close(a.lock??a.dur,id===0&&slot===0?2.35*h.recovery/h.baseInterval:id===0&&slot===2?2.65:id===0&&slot===5?3.25:id===5&&slot===5?1.5:h.recovery);const timeline=Math.max(h.recovery,a.lock??0,a.life??0,a.dur??0);assert.ok((a.events||[]).every(t=>t<=timeline));assert.ok(g.events.every(e=>e.at<=g.time+timeline+1e-8));continue} // v52.03: hit events finish inside the effect's own timeline — for cinematic kits that timeline legitimately outlives the standard cast lock (Pendy D events run to its 1.5s CAST_LOCK; Pinkypen's B/D timelines are the flagged >2x adapter cases, cooldown-gated like Penman B's waves); the lock itself is asserted at the standard above // v37.10: Ah Pen X's fx lifetime is the 2.35s rain duration scaled by the cast-speed ratio (its cast lock stays the spell recovery) // v52.03: Ah Pen D's and Pendy D's player locks are the standard ulti cast 1.50s (their CAST_LOCK fields, flat) — the v37.37 0.5s Ah Pen plant and Pendy's 2.35s lock are retired by the standard; their spell recoveries speed-scale as usual
   if(id===7){const a=g.pengy.effects.at(-1);close(g.player.attack,h.recovery);close(a.dur,h.recovery);assert.ok(g.events.every(e=>e.at<=g.time+h.recovery+1e-8));continue}
   if(id===4){const a=g.dream.effects.at(-1);close(g.player.attack,h.comboSteps?.[0].recovery??h.recovery);close(a.lock,g.player.attack);assert.ok(g.events.every(e=>e.at<=g.time+((slot===2||slot===5)?a.finalAt:g.player.attack)+1e-8));continue} // v38.19: Bed Drop's six waves land over ~1.84s, past the 0.82s cast clock — the 3s cooldown, not the clock, gates recast (pack §6). v38.21: Goodnight ByeBye's events run to the finale impact at 0.74*T (pack §9), gated by its 40s cooldown
   if(id===3){const a=g.acoustic.effects.at(-1);close(g.player.attack,slot===6?h.comboSteps[0].recovery:h.recovery);close(a.lock,g.player.attack);if(slot!==6)assert.ok(g.events.every(e=>e.at<=g.time+h.recovery+1e-8));continue}

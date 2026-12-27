@@ -859,7 +859,7 @@ export function penahController(g) {
     dist: 260,
     height: 150,
     flight: 0.55,
-    cd: 2.0,
+    cd: 0.8,
     flame: 44,
     steer: 0,
     refresh: 0,
@@ -868,7 +868,7 @@ export function penahController(g) {
     dist: 340,
     height: 185,
     flight: 0.62,
-    cd: 1.8,
+    cd: 0.8,
     flame: 56,
     steer: 0,
     refresh: 0,
@@ -877,7 +877,7 @@ export function penahController(g) {
     dist: 430,
     height: 220,
     flight: 0.68,
-    cd: 1.6,
+    cd: 0.8,
     flame: 66,
     steer: 90,
     refresh: 0,
@@ -886,7 +886,7 @@ export function penahController(g) {
     dist: 520,
     height: 255,
     flight: 0.74,
-    cd: 1.4,
+    cd: 0.8,
     flame: 78,
     steer: 110,
     refresh: 1,
@@ -895,7 +895,7 @@ export function penahController(g) {
     dist: 620,
     height: 290,
     flight: 0.82,
-    cd: 1.2,
+    cd: 0.8,
     flame: 90,
     steer: 130,
     refresh: 1,
@@ -973,8 +973,10 @@ export function penahController(g) {
       trailLife: 1.0
     }
   };
-  const D_BUSY = [3.9, 4.3, 4.6]; /* cinematic recast lock; movement free after 0.8s radio/salute */
+  const D_BUSY = [1.5, 1.5, 1.5]; /* v52.03: cast lock converges to the standard ulti cast 1.50s (was the 3.9/4.3/4.6 cinematic recast lock); the 40s spell cooldown gates recast */
   const dBusy = tier => D_BUSY[Math.max(0, Math.min(2, (tier == null ? skillTier() : tier) - 2))];
+  const FLEET_DUR = [3.9, 4.3, 4.6]; /* the fleet session's own cinematic life (sail-in, salvos, barrage, sail-out) — NOT a cast lock. It was previously read off dBusy, which coupled the session life to the lock; v52.03 decouples them: the session keeps its full course while the player lock is the standard 1.50s. */
+  const fleetDur = tier => FLEET_DUR[Math.max(0, Math.min(2, (tier == null ? skillTier() : tier) - 2))];
   function fleetAlpha(rt) {
     const f = S.fleet;
     if (!f) return 0;
@@ -1096,9 +1098,9 @@ export function penahController(g) {
       trailLife: 1.1
     }
   };
-  const B_BUSY = [3.3, 3.3, 3.5, 3.8]; /* flyby lock (recast), movement free after radio */
+  const B_BUSY = [1, 1, 1, 1]; /* v52.03: cast lock converges to the standard MT2 cast 1.00s (was the 3.3-3.8 flyby recast lock); the flyby session still runs its full pass, and the 4s spell cooldown gates recast */
   const bBusy = tier => B_BUSY[Math.max(0, Math.min(3, (tier == null ? skillTier() : tier) - 1))];
-  const V_CYCLE = [1.20, 1.15, 0.95, 1.10];
+  const V_CYCLE = [.8, .8, .8, .8]; /* v52.03: flat standard ST cast 0.80s (was the non-monotonic 1.20/1.15/0.95/1.10 ladder); also the held-V repeat cycle */
   const vCycle = tier => V_CYCLE[Math.max(0, Math.min(3, (tier == null ? skillTier() : tier) - 1))];
   const V_FX = [{
     flash: 1.05,
@@ -1416,7 +1418,7 @@ export function penahController(g) {
     const z = zWeaponSize(stage, tier);
     return z ? ' (' + z.mm + 'mm · ' + z.w + 'px)' : '';
   };
-  const Z_TIMES = [.34, .46, .52, .55];
+  const Z_TIMES = [.45, .45, .45, .5625]; /* v52.03: standard Z press clock 0.45s, final stage x1.25 (were .34/.46/.52/.55) */
   /* Z bullets x penetration per skill tier (xxRome 2026-12-18: T1 handgun hits
      2 mobs, SMG 3, scale up). Rocket: 1 rocket, explosion radius px. */
   const zStats = (stage, tier) => { const a=penAhDirectStats(6,stage,S.level,tier ?? skillTier()); return stage===3?{r:Math.round(a.blastRadius*114/120)}:{b:a.projectileCount,pen:a.penetration}; };
@@ -3628,7 +3630,7 @@ export function penahController(g) {
     const ships = idx === 0 ? [ship('frigate', px0, shipY(574), 0.92)] : idx === 1 ? [ship('carrier', px0, shipY(574), 0.90)] : [ship('carrier', px0, shipY(574), 0.78), ship('destroyer', px0 - 440, shipY(569), 0.92, 440), ship('destroyer', px0 + 440, shipY(570), 0.95, 480)];
     S.fleet = {
       t0: S.time,
-      dur: dBusy(tier) + 0.35,
+      dur: fleetDur(tier) + 0.35,
       tier,
       face,
       cx: (px0 * scale - view.left) * W / view.width, /* her cast x in backdrop space: the band/ships/sun centre */
@@ -6441,7 +6443,7 @@ export function penahController(g) {
     if (!descriptor || g.s.level < descriptor.unlock) return false;
     if (S.time < S.busyUntil - 1e-9) return cast(key);
     if (g.player.attack > 1e-6 && !S.casts.length) return false;
-    if (slot === 7 ? g.s.motionCD > 1e-6 || g.s.mp < 8 : g.skillCD[slot] > 1e-6 || g.s.mp < spell(g.s, slot).mp) return false;
+    if (slot === 7 ? g.s.motionCD > 1e-6 || g.s.mp < 8 : (g.skillCD[slot] > 1e-6 && !(slot === 3 && S.assist) && !(slot === 4 && S.supply)) || g.s.mp < spell(g.s, slot).mp) return false; // v52.03: A/S carry the standard 30s cooldown for a fresh cast; recasting while the session is live is her documented refresh (the arsenal note 'Recast to refresh') and bypasses the gate, as it did when her buff spells read cooldown 0
     S.level = g.s.level;
     if (!cast(key)) return false;
     if (slot === 4) S.supply.source = current;

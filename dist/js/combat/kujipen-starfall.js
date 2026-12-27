@@ -3,8 +3,8 @@
 // hang point of a ground rectangle centred on his cast position, generated
 // objects rain on fixed per-tier layouts while he moves FREELY (the rain is
 // not a lock), then he comet-dives from his live position back to the cast
-// origin. CD 1.5s (parked #13: enforced here via g.skillCD, never through
-// the generic spell cooldown), MP 14 (spell table).
+// origin. CD via g.skillCD from the spell's cooldown — v52.03: the
+// standard MT2 4s (the parked 1.5s is retired), MP 14 (spell table).
 // Ported from the approved preview module; repo adaptations: the spell
 // object is passed in by kujipen-area-skills, art comes from the art cache
 // (the preview embedded data URIs), the timeline is driven from update()
@@ -17,7 +17,7 @@ import {TK, setTail} from './trail-kit.js';
 export function kujipenStarfall(g) {
  const ESC = [1, 1.35, 1.65, 2, 3.1]; // explosion visual scale by ladder rung III..VII
  const VRAD = [34, 46, 68, 90, 127]; // burst visual radius by rung = hitbox fringe + star-hit delivery radius
- // [level, targets, lines] — CD 1.5s (halved from Entropy Rift's 3s, xxRome 2026-12-20), MP 14 (spell table).
+ // [level, targets, lines] — CD 4s (v52.03 standard MT2; was 1.5s, halved from Entropy Rift's 3s, xxRome 2026-12-20), MP 14 (spell table).
  const MT = [[20, 5, 3], [50, 7, 5], [80, 9, 7], [100, 11, 9], [150, 12, 12]];
  const WIDTH = [494, 611, 728, 787, 845], HEIGHTS = [175, 216, 274, 315, 364]; // widths = old [380,470,560,605,650] x1.3 (+15% per side, xxRome 2026-12-20); heights frozen at the pre-widen values
  const WAVES = [1, 2, 2, 3, 3], STARS = [10, 18, 23, 27, 30]; // rain waves + total falling stars by rung
@@ -142,7 +142,13 @@ export function kujipenStarfall(g) {
   const halfF = Math.min(Wd / 2, Math.max(30, availF)), halfB = Math.min(Wd / 2, Math.max(30, availB));
   const R = {tier, W: halfF + halfB, H, cx: (halfF - halfB) / 2, cy: H / 2, x0: -halfB, x1: halfF, fringe: VRAD[tier]};
   const stars = buildStars(tier, R.cx, (halfF + halfB) / 2, H);
-  const rainEnd = Math.max(...stars.map(s => s.land)), diveStart = rainEnd + .04, duration = diveStart + DIVE;
+  // v52.03: the layout's natural duration (1.21-1.72s by tier) is
+  // time-scaled to the standard 1.00s MT2 cast — every star start/land,
+  // the post-rain gap and the dive scale by one factor, so the rain's
+  // shape is unchanged and its last hit lands at the cast end.
+  const timeK = 1 / (Math.max(...stars.map(s => s.land)) + .04 + DIVE);
+  for (const s of stars) { s.start *= timeK; s.land *= timeK; }
+  const rainEnd = Math.max(...stars.map(s => s.land)), diveStart = rainEnd + .04 * timeK, duration = diveStart + DIVE * timeK;
   const cand = [];
   for (const m of g.enemies) { if (m.hp <= 0 || m.reserved) continue; const mx = (m.x - sx) * dir, my = sy - center(m);
    if (!insideRect(R, mx, my, m.w * .3)) continue;
@@ -154,7 +160,7 @@ export function kujipenStarfall(g) {
   // sweep decide only WHEN a mob's share lands, never WHETHER.
   const group = cand.slice(0, r.targets).map(e => ({m: e.m, mx: e.mx, my: e.my, share: rainLines, rainPaid: 0}));
   const a = {type: 'voidStarfall', duration, age: 0, sx, sy, x: sx, y: sy, dir, tier, row: r, skill, start: g.time, castToken: g.beginDamageCast(),
-   W: R.W, H, x0: R.x0, x1: R.x1, cx: R.cx, cy: R.cy, fringe: R.fringe, hx: R.cx, hy: H * .94, tRise: RISE, diveStart, stars, group,
+   W: R.W, H, x0: R.x0, x1: R.x1, cx: R.cx, cy: R.cy, fringe: R.fringe, hx: R.cx, hy: H * .94, tRise: RISE * timeK, diveStart, stars, group,
    hitLog: [], totalStrikes: 0, bursts: [], starBursts: [], embers: [], tear: [], tearLast: null, tearN: 0, tearMaxHW: 0, tfx: [], shedT: 0,
    swept: false, finished: false, finale: 0, shock: 0, collapsePaid: false, finLines, rainLines, freeMove: false, diveFrom: null,
    scale: g.multiplier, stats: g.attackStats};
@@ -480,5 +486,5 @@ export function kujipenStarfall(g) {
   else ang += Math.sin(a.age * 22) * .18;
   const draw = (alpha, off) => { c.save(); c.globalAlpha = alpha; c.translate(g.player.x + a.dir * 19 * Math.cos(ang + off), g.player.y - 32 + 19 * Math.sin(ang + off) * .6); c.scale(a.dir, 1); c.rotate(ang + off - Math.atan2(-131, 175)); const sc = 38 / Math.hypot(175, 131); c.scale(sc, sc); c.drawImage(art.cast, 224, 0, 224, 224, -12, -157, 224, 224); c.restore(); };
   if (a.tier >= 1 && (p0.phase === 'rise' || p0.phase === 'dive')) draw(.15, -.38); draw(1, 0); }
- return {cast, advance, update, reset, paint, paintBackground, paintWeapon, name, buildRect, cd: () => 1.5, get active() { return active; }, get effects() { return effects; }};
+ return {cast, advance, update, reset, paint, paintBackground, paintWeapon, name, buildRect, cd: () => 4, get active() { return active; } /* v52.03: standard MT2 cooldown 4s (was 1.5) */, get effects() { return effects; }};
 }

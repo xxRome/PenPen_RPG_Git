@@ -6,8 +6,10 @@ import {PLAYER_H,center,safeDash,afterimage} from './kujipen-special-geometry.js
 export function voidstep(g){
  // v37.6 (Kujipen pack batch 2): the 5-step Voidstep chain. Steps per tier
  // II–VII = 1/2/3/4/5/5 (the ladder prefix; VII's reward is the finisher on
- // the top rows, not a 6th step). Step 5 is the finisher. The chain
- // window is the standard .6s combo reset; the .5s CD starts at chain end
+ // the top rows, not a 6th step). Step 5 is the finisher.
+ // v52.03: the chain window is the standard 1.2s combo reset and the CD
+ // is the standard 0.8s mobility cooldown (were .6s / .5s — the v50.49
+ // 0.5s CD is overridden by the v52.03 standard), starting at chain end
  // in both endings (final step cast, or window lapse). Holding C advances
  // the chain paced at .15s/step via holdAdvance; fresh presses are unpaced.
  // v50.49 (xxRome, via Skills Edit chat): ALL travel is purely HORIZONTAL —
@@ -22,7 +24,7 @@ export function voidstep(g){
  const tier=()=>voidTier(g.s.level);
  const maxSteps=()=>Math.min(5,1+Math.max(0,tier()));
  const STEP_FACTOR=[1,1.15,1.15,1.3,1.5],STEP_HALF=[1,1.2,1.1,1.1,1.35];
- function update(){if(step>0&&step<maxSteps()&&g.time>=expires){step=0;ready=expires+.5;}if(step>0&&step>=maxSteps()&&g.time>=ready)step=0;g.s.motionCD=Math.max(0,ready-g.time);while(effects.length&&g.time-effects[0].start>.25)effects.shift();}
+ function update(){if(step>0&&step<maxSteps()&&g.time>=expires){step=0;ready=expires+.8;}if(step>0&&step>=maxSteps()&&g.time>=ready)step=0;g.s.motionCD=Math.max(0,ready-g.time);while(effects.length&&g.time-effects[0].start>.25)effects.shift();}
  function holdAdvance(input={}){update();if(step>0&&step<maxSteps()&&g.time>=nextStepAt&&g.time<expires)cast(input);}
  function cast(input={}){update();const p=g.player,i=tier();if(i<0){g.cue('Mobility unlocks at Lv. 10');return false;}if(g.status!=='play'||p.motion||g.time<ready||g.s.mp<8)return false;
  const row=VOIDSTEP_TIERS[i];
@@ -36,7 +38,7 @@ export function voidstep(g){
  p.x=dest;p.dir=dir;p.y=destY;
  if(p.grounded&&y!==0&&!g.map.platforms.some(a=>a.y===y&&dest>=a.x&&dest<=a.x+a.w))p.grounded=false;
  p.knock=0;g.s.x=dest;g.s.y=p.y;g.s.mp-=8;g.started=true;g.showCast?.(7,n,max); g.emit('blink');step=n;
- if(n>=max)ready=g.time+.5;else{expires=g.time+.6;nextStepAt=g.time+.15;ready=g.time;}
+ if(n>=max)ready=g.time+.8;else{expires=g.time+1.2;nextStepAt=g.time+.15;ready=g.time;}
  g.s.motionCD=Math.max(0,ready-g.time);
  // Capsule hit test around the actual blink segment (start centre -> dest
  // centre), allowing contact up to the back of the player.

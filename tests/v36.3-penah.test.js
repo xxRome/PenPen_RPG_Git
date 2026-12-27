@@ -60,8 +60,8 @@ test('Pew PewPew held stages, exact penetration, first target and intended rocke
  if(t===4){const j=shots.at(-1);assert.equal(j.kind,'javelin');assert.ok(j.apex.y<j.y1-300);close(j.dur,1.45,.03)}
  }
  for(const gap of [1.19,1.21]){
- const g=arena();g.attack();run(g,.34+gap);g.attack()
- assert.equal(g.kit.state.comboStage,gap<1.2?1:0)
+ const g=arena();g.attack();run(g,.45+gap);g.attack()
+ assert.equal(g.kit.state.comboStage,gap<1.2?1:0) // v52.03: Z step 1 is the standard .45s press (was .34); the 1.2s combo window runs from its completion
  }
 })
 test('Buffered Crossfire fires at 500ms, shotgun and helicopter loadouts survive movement',()=>{
@@ -83,7 +83,7 @@ test('Buffered Crossfire fires at 500ms, shotgun and helicopter loadouts survive
 })
 test('Pew Banana tap, hold, boss priority, release and impact clustering',()=>{
  for(const [i,lv] of levels.slice(1).entries())for(const hold of [false,true]){
- const g=arena(lv),n=[2,4,6,7][i],cycle=[1.2,1.15,.95,1.1][i]
+ const g=arena(lv),n=[2,4,6,7][i],cycle=[.8,.8,.8,.8][i] // v52.03: the V cycle is the flat standard ST cast .80s (was the non-monotonic 1.20/1.15/.95/1.10 ladder)
  g.enemies[4].boss=true;g.special(1)
  if(hold){run(g,cycle+.02,{barrage:true,right:true});assert.equal(g.player.x,1400);assert.equal(g.kit.state.vHold.volleys,2);close(g.kit.state.telegraphs.filter(t=>t.kind==='laser').at(-1).t0,cycle)}
  run(g,2)
@@ -102,7 +102,7 @@ test('Hehe BoomBoom and Fleet deploy prescribed loadouts, release movement and e
  assert.ok(g.player.x<100);assert.ok(g.trace.length)
  assert.equal(g.rounds.size,(slot===2?[3,10,16,10]:[14,10,41])[i])
  assert.equal(g.kit.state.fleet,null)
- if(slot===5){assert.equal(g.kit.cast(5),false);run(g,30-g.time);assert.ok(g.kit.cast(5))}
+ if(slot===5){assert.equal(g.kit.cast(5),false);run(g,40-g.time);assert.ok(g.kit.cast(5))} // v52.03: Fleet cooldown is the standard 40s (was 30)
  }
 })
 test('Supply and Assist cadence, refresh, resources and expiry',()=>{
@@ -120,7 +120,7 @@ test('Supply and Assist cadence, refresh, resources and expiry',()=>{
 })
 test('Rocket Hop distance, apex, cooldown, steering and air jump refresh',()=>{
  for(const [i,lv] of levels.entries()){
- const g=arena(lv);assert.ok(g.mobility({left:true}));close(g.s.motionCD,[2,1.8,1.6,1.4,1.2][i])
+ const g=arena(lv);assert.ok(g.mobility({left:true}));close(g.s.motionCD,.8) // v52.03: Rocket Hop cooldown is the standard 0.8s at every tier (was the 2.0-1.2 tier ladder)
  run(g,.14+[.55,.62,.68,.74,.82][i]/2)
  close(-g.player.y/scale,[150,185,220,255,322][i],3)
  assert.ok(!g.mobility());run(g,1.6)

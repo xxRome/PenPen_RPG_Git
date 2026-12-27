@@ -127,14 +127,14 @@ export function pinkypenSkill(h,s,stage=0,ulti5=null,spdF2=1){
       combo:{steps:5,range:V_RANGE},comboSteps:moves,
       note:'Hold: trap one target while knight, bishop, rook and queen attack in pattern, ending in a book-crush Checkmate. Each cycle is 8% faster.'}
   }
-  if(slot===2)return {...h,name:'Big Chess',cooldown:B_CD,lines:2,delay:BM.ADAPTER_DELAY*spdF2,tick:BM.ADAPTER_TICK*spdF2,targets:99,recovery:BM.ADAPTER_RECOVERY,
-    note:'A perspective chessboard strikes column by column, collapses into falling objects, and finishes with a heavy drop.'}
+  if(slot===2)return {...h,name:'Big Chess',cooldown:B_CD,lines:2,delay:BM.ADAPTER_DELAY*spdF2,tick:BM.ADAPTER_TICK*spdF2,targets:99,
+    note:'A perspective chessboard strikes column by column, collapses into falling objects, and finishes with a heavy drop.'} // v52.03: recovery is h's standard native clock (the ADAPTER_RECOVERY 4.6 override is retired)
   if(slot===3)return {...h,name:"Big Brain",value:69.4,duration:30,cooldown:30,
     note:'+69.4% critical chance for 30s. 300 IQ.'}
   if(slot===4)return {...h,name:'IQ Up',value:26,duration:30,cooldown:30,
     note:'Faster movement and Z lifts, with afterimages, for 30s. IQ UP.'}
-  if(slot===5)return {...h,name:'Throw ByeBye',cooldown:D_CD,lines:3,delay:DM.ADAPTER_DELAY,tick:DM.ADAPTER_TICK,targets:99,recovery:DM.ADAPTER_RECOVERY,
-    note:'The street set rains from the sky, finished by an HDB block that shatters on the ground.'}
+  if(slot===5)return {...h,name:'Throw ByeBye',cooldown:D_CD,lines:3,delay:DM.ADAPTER_DELAY,tick:DM.ADAPTER_TICK,targets:99,
+    note:'The street set rains from the sky, finished by an HDB block that shatters on the ground.'} // v52.03: recovery is h's standard native clock (the ADAPTER_RECOVERY 2.7 override is retired)
   return h
 }
 

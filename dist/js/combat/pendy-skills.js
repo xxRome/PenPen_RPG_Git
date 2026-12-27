@@ -44,6 +44,7 @@ const skills = [{
   stages: [1, 10, 20, 50, 80, 100, 150],
   combos: 3,
   factors: [.79, .96, 1.25],
+  timeFactors: [1, 1, 1.25], /* v52.03: step TIME follows the standard (flat 0.45s presses, final step x1.25); factors above remain the per-step POWER weights only */
   desc: 'Clockwise ribbon swing: north-west → overhead → forward → south-west (mirrored when facing left). Follow-through sweep → outward whip that continues from the second sweep, with a forceful spiralling snap. A light advancing step → flowing dash → sharp whip lunge with recoil; the ribbon roots travel with Pendy. Later tiers add finer strands and sakura glints without increasing thickness. Applies one seal and Flow per successful cast.'
 }, {
   key: 'X',
@@ -64,6 +65,7 @@ const skills = [{
   stages: [20, 50, 80, 100, 150],
   combos: 3,
   factors: [.78, .98, 1.24],
+  timeFactors: [1, 1, 1], /* v52.03: step TIME is the flat standard ST cast 0.80s per stage; factors above remain the per-step POWER weights only */
   desc: 'Deploy sweeping ribbons → weave the same silk into crossing figure-eights → reshape into a grand sakura pattern, tighten and whip. Ribbons remain visible during the 1.2s combo window; follow-ups inherit their current pose, with no relaunch. Boss priority, single target; finisher consumes seals and binds.'
 }, {
   key: 'B',
@@ -254,7 +256,7 @@ export function pendyController(g) {
       };
       return true;
     }
-    if (p.attack > 1e-6 || state.glide || (slot === 7 ? s.motionCD > 0 : slot < 6 && cdTable[cdKey] > 0)) return false;
+    if (p.attack > 1e-6 || state.glide || (slot === 7 ? (s.motionCD > 0 && !(state.glideHoverUntil > now)) : slot < 6 && cdTable[cdKey] > 0)) return false; // v52.03: the 0.8s mobility cooldown gates a FRESH Petal Glide activation; chain steps 2-3 recast inside the GLIDE_LINK hover window (the skill's own recast rule, like Voidstep's chain) — the .18s CD this replaced never lived long enough to block them
     const h = slot === 7 ? {
       mp: 8,
       range: mobility(s).distance,
@@ -274,13 +276,14 @@ export function pendyController(g) {
     }
     let step = stageFor(k),
       factor = h.skill.factors[step - 1],
+      timeFactor = h.skill.timeFactors?.[step - 1] ?? 1, /* v52.03: locks read the TIME factors, never the power weights */
       speed = Math.min(300, values(s).speed + flowSpeed() + springSpeed()),
-      lock = Math.max(.18, h.baseInterval / (1 + speed / 100)) * factor;
+      lock = Math.max(.18, h.baseInterval / (1 + speed / 100)) * timeFactor;
     if (k === 'D') lock = PENDY_D_LOCK;
     if (k === 'B') lock = Math.max(PENDY_B_LOCK_FLOOR, lock);
     if (k === 'C') lock = GLIDE_DURATIONS[step - 1];
     s.mp -= h.mp;
-    if (slot === 7) s.motionCD = .18;else if (slot < 6) cdTable[cdKey] = h.cooldown;
+    if (slot === 7) s.motionCD = mobility(s).cooldown;else if (slot < 6) cdTable[cdKey] = h.cooldown; // v52.03: C cooldown is the standard 0.8s from mobility() (was a hard-coded .18)
     g.started = true;
     s.attackCD = p.attack = lock;
     state.combo[k] = {
@@ -2139,7 +2142,9 @@ export function pendyController(g) {
       return state.flow;
     },
     get basicRecovery() {
-      return Math.max(.18, g.hero.rate / (1 + Math.min(300, values(s).speed + flowSpeed() + springSpeed()) / 100)) * byKey.Z.factors[0];
+      // v52.03: the basic clock is the standard 0.45s (was hero.rate x the
+      // Z power weight .79, which showed 0.62s against the spell's 0.41s)
+      return Math.max(.18, .45 / (1 + Math.min(300, values(s).speed + flowSpeed() + springSpeed()) / 100)) * (byKey.Z.timeFactors?.[0] ?? 1);
     },
     get channeling() {
       return state.tempest?.released === null;

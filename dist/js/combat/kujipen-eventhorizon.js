@@ -276,5 +276,5 @@ export function kujipenEventHorizon(g) {
   const q = unit(a / f.t.lock), ang = -1.5 + .65 * Math.sin(q * Math.PI), reach = 18 + 21 * Math.sin(Math.PI * q);
   c.save(); c.translate(p.x + p.dir * (18 + reach * Math.cos(ang)), p.y - 32 + reach * Math.sin(ang)); c.scale(p.dir, 1); c.rotate(ang - Math.atan2(-131, 175)); const scale = 39 / Math.hypot(175, 131); c.scale(scale, scale); c.drawImage(art.cast, 224, 0, 224, 224, -12, -157, 224, 224); c.restore(); }
 
- return {cast, update, reset, paint, paintWeapon, name, cd: () => 45, get active() { return effects.length > 0; }, effects};
+ return {cast, update, reset, paint, paintWeapon, name, cd: () => 40, get active() { return effects.length > 0; } /* v52.03: standard ulti cooldown 40s (was 45) */, effects};
 }

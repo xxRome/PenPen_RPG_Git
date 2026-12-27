@@ -124,7 +124,7 @@ test('surf reverses without re-hitting, costs once, expires at five seconds and 
  step(g,2,{mobility:true,left:true});assert.ok(g.player.x<1300)
  assert.equal(g.s.motionCD,0)
  step(g,2.3,{mobility:true,right:true});close(f.ended,5.28,.02) // v38.30: the 280ms TIP precedes the slide — the 5s cap is on the slide phase (pack §3.2), so the activation ends at 5.28s
- assert.equal(hits.length,1);assert.equal(g.kit.surfing,false);close(g.s.motionCD,1,.03)
+ assert.equal(hits.length,1);assert.equal(g.kit.surfing,false);close(g.s.motionCD,.8,.03) // v52.03: surf cooldown is the standard 0.8s (was 1)
  step(g,.56,{mobility:true});assert.equal(g.kit.effects.length,0);assert.equal(g.kit.waterCount,0)
  step(g,1,{mobility:true});assert.equal(g.kit.surfing,false)
 })
@@ -133,7 +133,7 @@ test('surf ground gate, falling from ledges, obstruction, release and cooldown',
  g.player.grounded=false;assert.equal(g.mobility(),false)
  g.player.grounded=true;g.player.y=-160;g.map.platforms=[{x:1200,y:-160,w:215}]
  fire(g,7);step(g,.6,{mobility:true});assert.ok(g.player.y>-160) // v38.30: the 280ms tip precedes travel, so he slides off the ledge slightly later than the legacy instant-start surf
- g.kit.release();close(g.s.motionCD,1);step(g,1.1)
+ g.kit.release();close(g.s.motionCD,.8);step(g,1.1) // v52.03: standard 0.8s mobility cooldown
  const x=g.player.x;g.map.solids=[{x:x+50,y:-120,w:10,h:125}]
  fire(g,7);step(g,.4,{mobility:true});assert.ok(g.player.x<x+50);assert.equal(g.kit.surfing,false)
 })
@@ -192,9 +192,9 @@ test('Petal Glide buffers airborne links, crosses the first descending platform 
  close(g.player.y,-118);step(g,.22);close(g.player.y,-118)
  assert.equal(g.player.grounded,false)
  g.map.platforms=[{x:g.player.x+50,w:420,y:-60}]
- fire(g,7);step(g,.4);close(g.player.y,-60);assert.equal(g.player.grounded,true)
+ g.s.motionCD=0;fire(g,7);step(g,.4);close(g.player.y,-60);assert.equal(g.player.grounded,true) // v52.03: the standard 0.8s C cooldown (was .18) is still running at this point in the choreography — the glide-link mechanics under test here are not the cooldown (pinned separately), so the test clears it, as the warp tests do
  assert.equal(g.s.mp,9976)
- fire(g,7,{left:true});step(g,.27);const y=g.player.y;fire(g,6);step(g,.2);assert.ok(g.player.y>y)
+ g.s.motionCD=0;fire(g,7,{left:true});step(g,.27);const y=g.player.y;fire(g,6);step(g,.2);assert.ok(g.player.y>y)
 })
 test('kit cleanup does not persist targets, pending strikes or effects across hero changes',()=>{
  for(const id of [5,6]){

@@ -25,7 +25,7 @@ function countStrikes(g) {
 }
 
 // ---------- D table / cast shape ----------
-test('D line counts by tier: 5 (IV) / 7 (V) / 9 (VI) / 12 (VII); cast lock is 3.4s x k, CD 45 from cast start', () => {
+test('D line counts by tier: 5 (IV) / 7 (V) / 9 (VI) / 12 (VII); cast lock is 3.4s x k, CD 40 from cast start', () => { // v52.03: D cooldown is the standard 40s (was 45); the kit's 3.4s x k timeline/lock is unchanged
   for (const [lv, lines] of [[60, 5], [80, 7], [100, 9], [150, 12]]) {
     const g = arena(lv, 1, [])
     assert.equal(g.kit.cast(5), true, `cast at Lv${lv}`)
@@ -35,7 +35,7 @@ test('D line counts by tier: 5 (IV) / 7 (V) / 9 (VI) / 12 (VII); cast lock is 3.
     assert.equal(f.slamX, 2400, 'centred on Pengu')
     close(f.dur, 3.4 * f.k, .01)
     close(g.player.attack, f.dur, .01)
-    assert.equal(g.skillCD[5], 45)
+    assert.equal(g.skillCD[5], 40)
   }
 })
 

@@ -183,7 +183,7 @@ function acousticController(g){
   if(g.status!=='play'||p.attack>1e-6||p.action||p.motion||(slot!==6&&cds[cdkey]>1e-6)||s.mp<h.mp)return false;
   const dir=input.left?-1:input.right?1:p.dir;
   const count=basicCount(),stage=slot===6?(basicStage()%count)+1:0;
-  const recovery=slot===6?h.recovery*normalised([.72,.88,1.08,1.32],stage,count):h.recovery;
+  const recovery=slot===6?h.recovery*[1,1,1.25][stage-1]:h.recovery; // v52.03: Z step locks read the same standard time factors as the spell layer (acousticBasicSteps) — the mean-normalized [.72,.88,1.08,1.32] tempo ladder is retired at both layers
   if(slot===6){basicStep=stage;basicExpires=g.time+recovery+COMBO_RESET_SECONDS;}
   p.dir=dir;p.pendingSkill=null;p.attack=recovery;p.cast=recovery*.25;s.attackCD=p.attack;s.mp-=h.mp;g.started=true;
   if(slot!==6)cds[cdkey]=h.cooldown||h.recovery;

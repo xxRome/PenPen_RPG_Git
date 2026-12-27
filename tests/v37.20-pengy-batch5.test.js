@@ -13,9 +13,9 @@ function arena(level=150,dir=1){
 const trace=g=>{let out=[];const native=g.strike.bind(g);g.strike=(m,amount,...args)=>{out.push({m,amount,t:g.time});native(m,amount,...args)};return out}
 const cast=(g,slot)=>{g.s.mp=g.maxMP;assert.equal(g.pengy.cast(slot),true)}
 
-test('pack §14 A/S rows exact: recovery .404 (I-III) / .382 (IV-VII), CD 24/28, MP 15/18',()=>{
- for(const [i,cd,mp] of [[4,24,15],[5,28,18]]){
-  assert.deepEqual(SKILLS[i].t.map(r=>r[4]),[.404,.404,.404,.382,.382,.382,.382]);
+test('pack §14 A/S rows exact: recovery .40 flat, CD 30/30, MP 15/18',()=>{ // v52.03: buff rows carry the standard .40s clock and 30s cooldown (were .404/.382 and 24/28)
+ for(const [i,cd,mp] of [[4,30,15],[5,30,18]]){
+  assert.deepEqual(SKILLS[i].t.map(r=>r[4]),[.4,.4,.4,.4,.4,.4,.4]);
   assert.ok(SKILLS[i].t.every(r=>r[5]===cd&&r[6]===mp));
  }
 })
@@ -24,7 +24,7 @@ test('buff durations step 12s / 14s / 16s at Lv20 / 50 / 80 for both buffs (shar
  for(const [lv,dur] of [[20,12],[49,12],[50,14],[79,14],[80,16],[150,16]]){
   assert.equal(buffDur(lv),dur,`Lv${lv}`);
   const {g}=arena(lv);
-  for(const slot of [3,4]){const h=spell(g.s,slot);assert.equal(h.duration,dur,`Lv${lv} slot ${slot}`);assert.equal(h.cooldown,slot===3?24:28)}
+  for(const slot of [3,4]){const h=spell(g.s,slot);assert.equal(h.duration,dur,`Lv${lv} slot ${slot}`);assert.equal(h.cooldown,30)} // v52.03: both buffs on the standard 30s cooldown
  }
 })
 

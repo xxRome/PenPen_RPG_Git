@@ -73,12 +73,12 @@ test('#2 D shock ring anchor puts the ring centre on the ground', () => {
   assert.ok(!SRC.includes('gy - 6'), 'old floating box-centre anchor gone');
 });
 
-test('#8 D cast lock is the pack 0.5s plant (xxRome, 2026-12-21)', () => {
+test('#8 D cast lock is the standard 1.50s cast (v52.03 — the pack 0.5s plant is retired)', () => {
   const g = arena(150);
   assert.equal(g.kit.cast(5), true); // spell slot 5 = D Bedroom Barrage
-  assert.ok(Math.abs(g.player.attack - .5) < 1e-6, `player recovery after D = ${g.player.attack}, expected .5`);
+  assert.ok(Math.abs(g.player.attack - 1.5) < 1e-6, `player recovery after D = ${g.player.attack}, expected 1.5`);
   step(g, .3);
   assert.equal(g.kit.cast(6), false, 'Z still locked at .3s');
-  step(g, .3);
-  assert.equal(g.kit.cast(6), true, 'Z free at .6s (lock was .5s, not 1.45s)');
+  step(g, 1.3);
+  assert.equal(g.kit.cast(6), true, 'Z free at 1.6s (lock was the standard 1.5s)');
 });

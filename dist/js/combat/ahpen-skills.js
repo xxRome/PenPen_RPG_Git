@@ -10,6 +10,11 @@ import { SKILLS as AHPEN_NUMBERS } from '../skill-numbers/ahpen.js';
 // numbers file (skill-numbers/ahpen.js) — read them from there only.
 const AHPEN_D_LOCK = AHPEN_NUMBERS['5'].CAST_LOCK,
   AHPEN_V_STREAM = AHPEN_NUMBERS['1'].STREAM;
+// v52.03: X/B/D effect lifetimes (rain life, wash tick schedule, barrage
+// duration/life) live in the numbers file too (EFFECTS fields).
+const AHPEN_X_FX = AHPEN_NUMBERS['0'].EFFECTS,
+  AHPEN_B_FX = AHPEN_NUMBERS['2'].EFFECTS,
+  AHPEN_D_FX = AHPEN_NUMBERS['5'].EFFECTS;
 const Image = globalThis.Image ?? class {},
   TAU = Math.PI * 2,
   artCache = new Map(),
@@ -277,7 +282,7 @@ export function ahpenController(g) {
     quiver = () => S.boosts[1] > 0;
   const stats = () => g.attackStats,
     skill = i => nativeSpell(S, slots[i]);
-  const baseRecovery = (i, j = combo) => i === 0 ? [.30, .35, .40, .55][j] * (skill(0).recovery / skill(0).baseInterval) : skill(i).recovery;
+  const baseRecovery = (i, j = combo) => i === 0 ? [.45, .45, .45, .5625][j] * (skill(0).recovery / skill(0).baseInterval) : skill(i).recovery; // v52.03: Z step bases are the standard press clock, final step x1.25 (were .30/.35/.40/.55) — matches the spell-layer dispatch steps
   function recovery(i, j = combo) {
     // Pack §1/§7: while A is active, recovery x0.85 AND innate delays are
     // divided by the x1.25 attack-speed factor.
@@ -711,15 +716,16 @@ export function ahpenController(g) {
       }
     } else if (i === 1) {
       // Pack §3 — X BananaRain: golden cloud banana rain (replaces
-      // Crescent Tempest). Fresh-press single cast, CD 1.0s from cast
-      // start, cast lock = duration x0.3, movement never locked.
+      // Crescent Tempest). Fresh-press single cast; v52.03: the spell
+      // cooldown is 0 (standard MT1) and the kit's recast gate is the
+      // rain's own cycle (cd = c.dur below), movement never locked.
       const T = c.tier,
         ratio = skill(1).recovery / skill(1).baseInterval;
       // The cast lock stays the spell recovery (repo clock contract);
       // c.dur is the rain's own lifetime. The cast's power is the
       // carried budget, redistributed over the zone strikes below.
-      c.dur = 2.35 * ratio / (wind() ? 1.25 : 1);
-      c.life = c.dur + .95; // cloud fully gone by dur + 0.95
+      c.dur = AHPEN_X_FX.rainBase * ratio / (wind() ? 1.25 : 1);
+      c.life = c.dur + AHPEN_X_FX.fadeTail; // cloud fully gone by dur + fadeTail
       const fieldW = [0, 590, 640, 690, 740, 790, 840][T],
         fieldX = clamp(c.origin.x + c.dir * (fieldW / 2 - 10 + 30), fieldW / 2 + 36, W - 52 - fieldW / 2),
         // §3 round 26: the whole cloud column lowered 25% — one anchor U
@@ -841,8 +847,8 @@ export function ahpenController(g) {
       // lock the repo clock allows (lock = spell recovery, as with X).
       const T = c.tier;
       c.cast.washer = true; // this cast's token may strike hidden captives
-      c.dur = 2.65;
-      c.life = 2.65;
+      c.dur = AHPEN_B_FX.life;
+      c.life = AHPEN_B_FX.life;
       const zoneW = [560, 590, 640, 690, 740, 790, 840][T],
         cap = [2, 3, 4, 5, 6, 7, 9][T];
       // Round 33 (Batch 7): the machine deploys 20% closer — centre
@@ -872,7 +878,7 @@ export function ahpenController(g) {
       // tick pays each captive the cast's full displayed lines in one
       // hit event (SOAP pulse, never the burst kit); ticks 2-3 keep the
       // wash visuals (suds) but deal no further damage.
-      for (let k = 0; k < 3; k++) schedule(.87 + k * .17, () => {
+      for (let k = 0; k < AHPEN_B_FX.ticks; k++) schedule(AHPEN_B_FX.firstTick + k * AHPEN_B_FX.tickGap, () => {
         if (k === 0) {
           for (const cp of captives) if (cp.state !== 'fly') fullHit(c, cp.m, {
             soap: true
@@ -887,8 +893,8 @@ export function ahpenController(g) {
       // Pack §9: Bedroom Barrage. The finale banana is SUMMONED at Ah
       // Pen and THROWN by him at 0.60s — there is no sky bow anywhere.
       const T = tier();
-      c.dur = 3.25;
-      c.life = 6.2;
+      c.dur = AHPEN_D_FX.dur;
+      c.life = AHPEN_D_FX.life;
       lock = t + AHPEN_D_LOCK; // v37.37: xxRome's call (2026-12-21) — D uses the pack's 0.5s plant, not the repo clock's 1.45s floor; X/V/B stay blocked for the whole ulti via the cast() gate regardless. v52.02: the 0.5s value lives in the numbers file (D module CAST_LOCK)
       c.fieldX = c.origin.x; // ulti centring (xxRome 2026-12-26): D's centre is Ah Pen's cast x exactly — no facing offset, no edge clamp shifting it off him
       c.targets = [];
@@ -1209,7 +1215,7 @@ export function ahpenController(g) {
     if (!cast(i)) return false;
     g.started = true;
     p.attack = S.attackCD = lock - t;
-    if (slot === 7) S.motionCD = 1;else if (slot < 6) table[slot] = skill(i).cooldown;
+    if (slot === 7) S.motionCD = .8;else if (slot < 6) table[slot] = skill(i).cooldown; // v52.03: C cooldown is the standard 0.8s (was 1)
     if(slot!==6 && slot!==1)g.showCast?.(slot);
     g.emit(slot === 6 ? 'attack' : slot === 7 ? 'blink' : 'skill', slot);
     g.emit('save');

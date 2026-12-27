@@ -1,5 +1,9 @@
 import {tierOf, comboStepsForTier} from '../progression/tiers.js';
 import {SKILLS as PENGU_SKILLS} from '../skill-numbers/pengu.js';
+import {SKILLS as PENDY_SKILLS} from '../skill-numbers/pendy.js';
+// v52.03: Pendy B's lock floor is the B module's LOCK_FLOOR field
+// (skill-numbers/pendy.js), now equal to the standard 1.00s MT2 cast.
+const PENDY_B_LOCK_FLOOR = PENDY_SKILLS['2'].LOCK_FLOOR;
 // v50.38 (xxRome, via Skills Edit chat): this pipeline's Pengu tables are
 // derived from the SKILLS modules in skill-numbers/pengu.js (single
 // home) — keys/slots/names/unlocks from the modules' own fields, the
@@ -16,7 +20,7 @@ const X_LINES = PENGU_SKILLS['0'].X_LINES;
 export function comboSpec(i, stage, q, level) {
   const n = count(i, level),
     w = [[.75, .90, 1.05, 1.30], [.90, 1, 1.10, 1.22], [.80, 1, 1.20]][i].slice(0, n),
-    r = [[.82, .94, 1.04, 1.2], [.9, 1, 1.1, 1.24], [.82, 1.12, 1.06]][i].slice(0, n);
+    r = [[1, 1, 1, 1.25], [1, 1, 1, 1], [1, 1, 1]][i].slice(0, n); // v52.03: step timing ratios — flat standard cast per step, Z final step x1.25 (the power weights w above are damage and unchanged)
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
   return {
     // v50.31 (xxRome, via skill-names chat): Pengu X (i===1) step power
@@ -24,7 +28,12 @@ export function comboSpec(i, stage, q, level) {
     // (power / lines) is unchanged and the cast total rises ~x4. X's
     // Base/Rate in skill-numbers are untouched.
     power: q.power * w[stage] / mean(w) * (i === 1 ? 4 : 1),
-    recovery: q.recovery * r[stage] / mean(r),
+    // v52.03: step recovery is NOT mean-normalized any more — each step
+    // runs at the standard cast x its r ratio (Z final step x1.25), so
+    // the chain total grows by the final step's extra quarter, exactly
+    // as the standard's Z row prescribes. Power keeps its mean(w)
+    // normalization (damage totals unchanged).
+    recovery: q.recovery * r[stage],
     // v38.27 (Pengu pack): Z's line table is tier-aware (water shock at VII,
     // trailing blade from IV, water burst from VI) per pengu-config Z_LINES.
     // v38.28 (Pengu pack): X's line table is tier-aware too (X_LINES in
@@ -87,27 +96,36 @@ export function revisedSkill(h, s, stage) {
         if (i === 2 && j === count(i, level) - 1) weights[lines - 1] = 2; // v38.29: the Judgment step's final line is double-weighted wherever the step sits in the chain (step 2 from Tier IV, step 1 at Tier III)
       } else {
         lines = i === 3 ? 4 + getTier(i, level) : [5, 7, 9, 12][getTier(i, level)];
-        recovery = Math.max(recovery, i === 3 ? 1.08 : 1.65);
-        baseInterval = Math.max(baseInterval, i === 3 ? 1.08 : 1.65);
+        // v52.03: the old B/D cast floors (1.08 / 1.65) are retired —
+        // h already carries the standard cast clock (1.00 / 1.50).
         weights = splitPhases(lines, i === 3 ? [.4, .2, .15, .25] : [.1, .15, .45, .2, .1], Array(lines).fill(0)).map(q => q.w);
       }
       weightSum = weights.reduce((a, b) => a + b, 0);
     } else {
       const factor = i === 0 ? [.79, .96, 1.25][j] : i === 2 ? [.78, .98, 1.24][j] : 1;
+      // v52.03: power keeps the tuned per-step factors (damage), but
+      // step TIMING is the flat standard — Z steps x[1, 1, 1.25]
+      // (final step x1.25), V steps and singles x1.
+      const timeFactor = i === 0 ? [1, 1, 1.25][j] : 1;
       power *= factor;
-      recovery *= factor;
-      baseInterval *= factor;
+      recovery *= timeFactor;
+      baseInterval *= timeFactor;
       if (i === 3) {
-        cooldown = 3;
-        recovery = Math.max(.85, recovery);
-        baseInterval = Math.max(.85, baseInterval);
+        cooldown = 4;
+        recovery = Math.max(PENDY_B_LOCK_FLOOR, recovery);
+        baseInterval = Math.max(PENDY_B_LOCK_FLOOR, baseInterval);
       }
-      if (i === 6) baseInterval = recovery = 2.35;
+      // v52.03: D no longer hard-sets 2.35 — h carries the standard
+      // 1.50s cast clock (the numbers file's CAST_LOCK agrees).
     }
     // For distance-dependent waves the latest possible line is at 96%.
     const first = s.id === 5 ? lines === 1 ? .82 : i === 0 ? .28 : i === 2 && j === 2 ? .43 : i === 3 ? .33 : i === 6 ? .24 : .21 : i === 1 ? .16 : i === 3 ? .43 : i === 6 ? .26 : lines === 1 ? .43 : .29;
     const last = s.id === 5 ? .94 : i === 1 ? .96 : i === 3 ? .87 : i === 6 ? .88 : .84;
-    const delay = first * recovery,
+    // v52.03: single (non-combo) skills take the standard absolute slot
+    // delay; combo steps keep their recovery-fraction phase delays
+    // (wave/ribbon impact geometry — the steps' cast clocks are the
+    // standard, read from baseDelay/recovery).
+    const delay = (s.id === 6 ? i >= 3 : i === 1 || i === 3 || i === 6) ? {0: .2, 2: .35, 5: .5}[slots[i]] : first * recovery,
       tick = lines > 1 ? (last - first) * recovery / (lines - 1) : 0;
     const minPercent = power * Math.min(...weights) / weightSum,
       maxPercent = power * Math.max(...weights) / weightSum;

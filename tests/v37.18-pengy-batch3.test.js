@@ -13,7 +13,7 @@ function arena(level=150,dir=1){
 const castV=g=>{g.s.mp=g.maxMP;assert.equal(g.pengy.cast(1),true);return g.pengy.fx.find(f=>f.kind==='v')}
 
 test('pack §14 V config rows exact',()=>{
- assert.deepEqual(SKILLS[2].t,[[0,4,1,410,.774,0,9],[0,4,1,410,.774,0,9],[0,4,1,410,.774,0,9],[0,6,1,602,.732,0,9],[0,6,1,602,.732,0,9],[0,9,1,650,.732,0,9],[0,12,1,698,.732,0,9]])
+ assert.deepEqual(SKILLS[2].t,[[0,4,1,410,.8,0,9],[0,4,1,410,.8,0,9],[0,4,1,410,.8,0,9],[0,6,1,602,.8,0,9],[0,6,1,602,.8,0,9],[0,9,1,650,.8,0,9],[0,12,1,698,.8,0,9]]) // v52.03: V rows carry the standard .80s clock at every tier
 })
 
 test('V layers = 2 + tier, fx life = busy + 3.0s (collapse + remains window)',()=>{
@@ -21,7 +21,7 @@ test('V layers = 2 + tier, fx life = busy + 3.0s (collapse + remains window)',()
   const {g}=arena(lv),fx=castV(g);
   assert.equal(fx.layers,layers,`Lv${lv}`);
   assert.equal(fx._vcol.bodies.length,layers);
-  const busy=SKILLS[2].t[Math.min(6,Math.floor(lv/1)&& (lv<10?0:lv<20?1:lv<50?2:lv<80?3:lv<100?4:lv<150?5:6))][4]*3.6;
+  const busy=SKILLS[2].t[Math.min(6,Math.floor(lv/1)&& (lv<10?0:lv<20?1:lv<50?2:lv<80?3:lv<100?4:lv<150?5:6))][4]*1; // v52.03: cadence is 1 — busy is the standard .80s clock itself (was col4 x the 3.6 cadence)
   assert.ok(Math.abs(fx.dur-(busy+3.0))<1e-9,`dur ${fx.dur} vs busy ${busy}+3`);
  }
 })
