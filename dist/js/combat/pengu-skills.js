@@ -425,13 +425,29 @@ export function penguController(g) {
         // not the frame-overshot front — the bleed gate (threshold < head
         // width) must not depend on the step rate.
         const lineDist = range * (line + .5) / f.lines, lineFront = f.origin + d * lineDist;
-        const targets = g.enemies.filter(eligible).filter(m => f.gy - m.y <= X_HIT_UP && m.y - f.gy <= X_HIT_DOWN && (ivHit(m, lineFront, lineFront + d * hw) || ivHit(m, f.ox - d * REAR, f.origin)))
+        // v50.32 (xxRome report via skill-names chat: "pengu's MT1 seem to
+        // do lesser lines when the mob is nearer?"): measured on v50.31, a
+        // lone mob landed as few as 5/12 (tier V stage 1, far) and 17/24
+        // (tier VII stage 4, point-blank). Root cause: each line tested
+        // only the window [lineFront, lineFront + hw] at its fire point, so
+        // a mob collected a line only while that sliding window overlapped
+        // it — and the +85 push exceeds the x4-era front spacing (39-78px),
+        // shoving near mobs ahead of the following windows in a sawtooth.
+        // Fix: a line tests the SWEPT interval [origin, lineFront + hw] —
+        // everything the wave has covered up to this line's pulse — so once
+        // the wave reaches a mob, every later line lands on it; and the
+        // push is clamped at this line's leading edge (push is flavour, the
+        // mob rides the crest instead of outrunning it). Lines whose pulses
+        // fired before the wave reached a far mob still cannot land — those
+        // would put damage numbers ahead of the visible front.
+        const targets = g.enemies.filter(eligible).filter(m => f.gy - m.y <= X_HIT_UP && m.y - f.gy <= X_HIT_DOWN && (ivHit(m, f.origin, lineFront + d * hw) || ivHit(m, f.ox - d * REAR, f.origin)))
           .sort((a, b) => Math.abs(a.x - front) - Math.abs(b.x - front) || a.id - b.id);
         for (const m of targets) {
           if (!f.targetsHit.has(m) && f.targetsHit.size >= X_CAP) continue;
           f.targetsHit.add(m);
           strikeX(m, f, line);
-          push(m, X_PUSH, d);
+          const edge = lineFront + d * hw, room = d > 0 ? edge - (m.x + m.w / 2) : (m.x - m.w / 2) - edge;
+          push(m, Math.min(X_PUSH, Math.max(0, room)), d);
         }
         if (f.fired === f.lines && !f.spent) { // doBreak: the wave is spent, bursting at the front
           f.spent = true; f.spendAt = t; f.breakFx = {x: front, at: t};
