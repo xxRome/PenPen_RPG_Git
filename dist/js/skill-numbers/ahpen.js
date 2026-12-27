@@ -15,6 +15,9 @@
 // v41.04 (audit Item 1): D %s recalibrated to the LITERAL reading —
 // delivered cast total = 5.0 x delivered ST (V) DPS at the Lv100/max-SP
 // reference; Base ~40% of the new anchor (anchor = Base + 99 x Rate).
+// v50.28 (xxRome, via skill-names chat): X (BananaRain) damage DOUBLED —
+// Base 574 -> 1148, Rate 9 -> 18 (Skill Lv 100 anchor 1465% -> 2930%);
+// lines/targets/range/cooldown/MP unchanged, delivery unchanged.
 // Lines/targets/range/delay/tick/cooldown/MP are per-stage values below
 // (stage = stageAt(character level, slot)); they do NOT use the Rate
 // formula. Combo skills: each step is its own child module under `steps`;
@@ -35,8 +38,8 @@ export const SKILLS={
   "name": "BananaRain",
   "type": "MT1",
   "unlock": 10,
-  "base": 574,
-  "rate": 9,
+  "base": 1148,
+  "rate": 18,
   "mp": 7,
   "stages": [
    {

@@ -68,7 +68,7 @@ test('ranged pair retains expected throughput budget at unchanged evolution mile
   // v36.9: MT2 may also be RAISED to the MT1 x1.15 floor (MT2 > MT1 rule),
   // so its pair throughput may grow by up to that floor ratio per class;
   // every other slot's pair throughput still never grows.
-  const growCap=slot===2?Math.max(1,...rows.map((r,id)=>hierarchyFactor(r.s,2))):slot===5?4/3:1+1e-5 // epsilon widened from 1e-7: Rate % stored to 6dp // v37.13: Ah Pen's D cooldown 40 -> 30 (pack) grows his slot-5 pair share by up to x4/3
+  const growCap=slot===2?Math.max(1,...rows.map((r,id)=>hierarchyFactor(r.s,2))):slot===5?4/3:slot===0?2:1+1e-5 // epsilon widened from 1e-7: Rate % stored to 6dp // v37.13: Ah Pen's D cooldown 40 -> 30 (pack) grows his slot-5 pair share by up to x4/3 // v50.28 (xxRome, via skill-names chat): Ah Pen's X (BananaRain) damage deliberately DOUBLED (Base 574->1148, Rate 9->18), so the slot-0 pair total may grow by up to his share of the pair (bound 2x; measured 1.6623) — Pen Ah's X share is unchanged
   assert.ok(total<=before*growCap,`${level}/${slot} ${total/before}`)
   // v36.9: the ladder trims inverted skills hard (Ah Pen's basic mirror
   // total was ~2.7x his MT1; Pen Ah's MT1 out-totalled her MT2), so the

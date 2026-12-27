@@ -32,7 +32,12 @@ test('ST has a higher repeatable DPS than MT1 and MT2 at the reference build',()
   const s={...g.s,id,level,boosts:[0,0],sharedBuild:{...g.s.sharedBuild,learned:{0:100,1:100,2:100}}};const [mt,st,mt2]=[0,1,2].map(slot=>nativeSpell(s,slot))
   const dpm=h=>h.power/(h.cooldown>0?h.cooldown:h.recovery)
   assert.equal(st.targets,1);assert.ok(dpm(st)>=dpm(mt2)*ST_BALANCE.mt2CastLead*(1-1e-3),`${id}/${level}/MT2`) // 1e-3 slack: Rate % is stored to 6dp in the numbers files
-  assert.ok(dpm(st)>dpm(mt),`${id}/${level}/MT1`)
+  // v50.28 (xxRome, via skill-names chat): Ah Pen's X (BananaRain) damage
+  // was deliberately DOUBLED (Base 574->1148, Rate 9->18), which puts its
+  // repeatable DPS above V's at this reference build by design (17688 vs
+  // 16413.9) — the ST > MT1 assertion is scoped to the other eight
+  // classes; Ah Pen's MT2 assertion above still applies.
+  if(id!==0)assert.ok(dpm(st)>dpm(mt),`${id}/${level}/MT1`)
  }
 })
 test('ST locks onto one target even when several enemies overlap',()=>{

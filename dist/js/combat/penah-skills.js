@@ -1604,6 +1604,18 @@ export function penahController(g) {
   const zMax = () => comboStepsForTier(4, tierOf(S.level), 1, 2);
   const COMBO_WINDOW = COMBO_RESET_SECONDS; /* s of inactivity after a combo cast finishes before chain resets to stage 1 */
   const X_STAGE1_LOCKOUT = 0.40; /* s from X stage 1 (shotgun) cast start until stage 2 (heli) can trigger (xxRome 2026-12-18: ~400ms delay); X pressed during it is buffered. COMBO_WINDOW (1200ms inactivity) still runs after the cast finishes. */
+  /* v50.28 (xxRome, via skill-names chat): X stage 2 is a lot faster and
+     FIRE-AND-FORGET — the cast lock is a short 0.30s call-in (was 2.2s);
+     the heli then finishes its strafe independently (scheduled events and
+     projectiles carry their own cast source, like Skyfall's flyby), so
+     Pen Ah can cast other skills while it is still firing. Compressed
+     stage-2 timeline: laser 0.85 -> 0.30s, first fire 0.68 -> 0.30s,
+     tick span 1.18-1.45 -> 0.60s, heli duration 2.7 -> 1.4s. */
+  const X_STAGE2_LOCKOUT = 0.30,
+    X_STAGE2_LASER = 0.30,
+    X_STAGE2_FIRST_FIRE = 0.30,
+    X_STAGE2_SPAN = 0.60,
+    X_STAGE2_HELI_DUR = 1.4;
   /* Double jump, exact game values (dist/js/core/game.js): grounded jumps=2,
      1st vy=-900, air vy=-825 (91.7%), gravity 1730, ring r=42 '#fffada'.
      v42.33: jump strengthened (-824/-755 -> -900/-825) with the
@@ -2244,7 +2256,7 @@ export function penahController(g) {
     S.activeKey = key;
     const busy = {
       Z: Z_TIMES[stage],
-      X: stage === 0 ? X_STAGE1_LOCKOUT : 2.2,
+      X: stage === 0 ? X_STAGE1_LOCKOUT : X_STAGE2_LOCKOUT,
       V: vCycle(),
       B: bBusy(),
       A: 0.4,
@@ -2488,7 +2500,7 @@ export function penahController(g) {
       S.telegraphs.push({
         kind: 'laser',
         t0: S.time,
-        life: 0.85,
+        life: X_STAGE2_LASER,
         x1: tp.x,
         y1: tp.y,
         target
@@ -2497,7 +2509,7 @@ export function penahController(g) {
         kind: 'xheli',
         tier,
         t0: S.time,
-        dur: 2.7,
+        dur: X_STAGE2_HELI_DUR,
         face,
         x0: S.player.x - face * 620,
         offset: altitude(),
@@ -2507,9 +2519,19 @@ export function penahController(g) {
         trail: []
       };
       S.aircraft.push(heli);
-      const interval = load.span / st.b; /* T1 LMG slower/heavier; others minigun/autocannon rate */
+      /* v50.28 (xxRome, via skill-names chat): ZONE delivery — the strafe's
+         gun damage lands as area ticks over the front pack captured at
+         cast time (line0) instead of per-bullet penetration. Tick i hits
+         exactly the target set bullet i's pen slice would have hit (same
+         primary sweep, same cap = st.pen, same per-hit amount), so the
+         stage-2 gun budget is unchanged — only the delivery (simultaneous
+         zone ticks on the compressed timeline) changed. One tracer is
+         still fired per tick, aimed at the tick's primary, as a pure
+         visual: its aim dummy is not a real target, so its endpoint
+         impact registers no hit. */
+      const interval = X_STAGE2_SPAN / st.b;
       for (let i = 0; i < st.b; i++) {
-        schedule(0.68 + i * interval, () => {
+        schedule(X_STAGE2_FIRST_FIRE + i * interval, () => {
           const hp = aircraftPos(heli, S.time),
             sp = HELI_SPRITES[tier];
           const gx = hp.x + face * (sp.gunx - 0.5) * sp.w,
@@ -2518,26 +2540,26 @@ export function penahController(g) {
              stage 2 must not disturb heli targeting/strafe. */
           const line = line0.filter(d => contacts().includes(d));
           const primary = line.length ? line[i % line.length] : null; /* sweep across front pack */
-          const penTargets = primary ? line.slice(line.indexOf(primary), line.indexOf(primary) + st.pen) : [];
-          const ptp = primary ? dummyPoint(primary) : {
-            x: gx + face * 900,
-            y: GROUND - 46
-          };
-          const dirx = ptp.x - gx,
-            diry = ptp.y - gy,
-            dl = Math.hypot(dirx, diry) || 1;
-          const last = penTargets.length ? dummyPoint(penTargets[penTargets.length - 1]) : ptp;
-          const end = penTargets.length ? {
-            x: last.x + dirx / dl * 65,
-            y: last.y + diry / dl * 65
+          const tickTargets = primary ? line.slice(line.indexOf(primary), line.indexOf(primary) + st.pen) : [];
+          const fx2 = heliFx(tier);
+          for (const d of tickTargets) {
+            const c = dummyPoint(d);
+            registerHit(d, c.x, c.y, load.power, false, fx2);
+          }
+          const aim = primary ? {
+            x: primary.x,
+            y: primary.y,
+            h: primary.h,
+            mob: null
           } : {
             x: gx + face * 900,
-            y: GROUND - 46
+            y: GROUND,
+            h: 92,
+            mob: null
           };
-          fireBullet(gx, gy, primary, {
-            xOff: end.x - ptp.x,
-            yOff: end.y - ptp.y + Math.sin(i * 2.3) * 9,
-            penTargets,
+          fireBullet(gx, gy, aim, {
+            xOff: 0,
+            yOff: Math.sin(i * 2.3) * 9,
             shell: tier === 0 ? i % 2 === 0 : tier === 1 ? i % 3 === 0 : true,
             shellX: gx - face * 14,
             shellY: gy + 10,
@@ -2550,14 +2572,19 @@ export function penahController(g) {
             flash: load.flash,
             color: load.color,
             speed: load.speed,
-            fx: heliFx(tier)
+            fx: fx2
           });
         });
       }
       /* Tier ordnance (xxRome): unguided rockets to front-pack ground points,
          Hellfire/Stinger homing to captured pack targets. Launch from stub
          wing / rail position on the heli; target pack captured at cast time,
-         so free movement during stage 2 does not disturb it. */
+         so free movement during stage 2 does not disturb it.
+         v50.28: launch times compressed with the strafe (rockets
+         0.95+i*0.22/0.14 -> 0.50+i*0.12/0.07, Hellfire 1.28+i*0.38 ->
+         0.66+i*0.20, Stinger 1.08+i*0.24 -> 0.56+i*0.12) so every launch
+         happens inside the 1.4s heli pass; counts, powers and blast radii
+         unchanged. */
       const wingPos = () => {
         const hp = aircraftPos(heli, S.time),
           sp = HELI_SPRITES[tier];
@@ -2575,7 +2602,7 @@ export function penahController(g) {
         y: GROUND - 10
       };
       for (let i = 0; i < load.rockets; i++) {
-        schedule(0.95 + i * (tier === 4 ? 0.14 : 0.22), () => {
+        schedule(0.50 + i * (tier === 4 ? 0.07 : 0.12), () => {
           const w = wingPos(),
             gp = groundPt(i);
           fireRocket(w.x, w.y, null, {
@@ -2598,7 +2625,7 @@ export function penahController(g) {
         });
       }
       for (let i = 0; i < load.hellfire; i++) {
-        schedule(1.28 + i * 0.38, () => {
+        schedule(0.66 + i * 0.20, () => {
           const w = wingPos(),
             tgt = pack.length ? pack[Math.min(i * 2, pack.length - 1)] : null;
           const tp2 = tgt ? dummyPoint(tgt) : {
@@ -2623,7 +2650,7 @@ export function penahController(g) {
         });
       }
       for (let i = 0; i < load.stinger; i++) {
-        schedule(1.08 + i * 0.24, () => {
+        schedule(0.56 + i * 0.12, () => {
           const w = wingPos(),
             tgt = pack.length ? pack[(i + 1) % pack.length] : null;
           const tp2 = tgt ? dummyPoint(tgt) : {
