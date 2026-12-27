@@ -425,13 +425,20 @@ export const stages=[
   // v50.26: platformOpacity .4 (xxRome) — Hougang-only per-map
   // override, read by paintStreet; its panorama is also reverted to
   // the pre-v50.13 art (zone height/drop/paintedGround unchanged).
-  area('NE14','hougang',5333,'street',{home:true,town:true,backgroundHeight:2250,layoutPilot:true,layoutRollout:1,platformSpacing:195,platformLevels:1,platformOpacity:.4}),
+  // v50.35: NE14 moves to Hougang Central (xxRome) — the Village is
+  // the non-MRT home map, so its record lookup code is now '' (the
+  // Village record in nel.js carries code ''); Central's area below
+  // takes 'NE14' in exchange. Home routing is untouched: the `home`
+  // export below still resolves to this stage.
+  area('','hougang',5333,'street',{home:true,town:true,backgroundHeight:2250,layoutPilot:true,layoutRollout:1,platformSpacing:195,platformLevels:1,platformOpacity:.4}),
   // v42.12: central's rows are authored in full at the unified Type A
   // level count — its districts pattern's four rows pinned in full
   // (the fourth is the pattern's own top row, no [30,70] pad).
   // v42.35: seeded rollout layout (seed attempt 0): 3 tiers at 185,
   // 43 mobs allocated ground 11 / tiers 13 / 11 / 8.
-  area('','central',4250,'market',{local:true,layoutPilot:true,layoutRollout:1,platformSpacing:185,platformRows:[[4,29,35,55,62,86],[7,35,43,67],[4,44]]}),
+  // v50.35: Central takes the 'NE14' lookup code (see the Village
+  // area above) — NE14 is Hougang MRT, which stands at Central.
+  area('NE14','central',4250,'market',{local:true,layoutPilot:true,layoutRollout:1,platformSpacing:185,platformRows:[[4,29,35,55,62,86],[7,35,43,67],[4,44]]}),
   // v42.13: sengkang's and punggol's rows are authored in full at
   // the unified Type B level count — their districts patterns pinned
   // in full plus two progressively centred continuation rows for the
@@ -612,7 +619,12 @@ export const hudTrack=(id,line,branch)=>stages[id]?.dungeon?[0,1,2,3].map(i=>sta
 export const fullCampaignEndLevel=nslEndLevel
 export const ccCode=z=>z.codes.find(c=>c.startsWith('CC'))
 export const circleSkips={}
-export const home=indexOf('NE14'),local=indexOf(''),coast=indexOf('NE18'),last=indexOf('NE1')
+// v50.35: home/local follow the NE14 move — home is the code-less
+// Village (indexOf('') -> stage 0, the first stage) and local is the
+// NE14 station beside it, Central (stage 1). Both exports keep their
+// pre-v50.35 values, so isBus, transitStops and every home consumer
+// are unchanged.
+export const home=indexOf(''),local=indexOf('NE14'),coast=indexOf('NE18'),last=indexOf('NE1')
 // v50.00: wire the Tutorial Promenade's exits to Punggol Coast (its
 // zone record was registered before `coast` existed).
 for(const e of stages[TUT_ID].exits)e.dest=coast

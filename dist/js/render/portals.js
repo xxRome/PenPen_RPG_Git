@@ -164,7 +164,11 @@ stdSign(c,-165,(express||reason)?hint:('Lv. '+dest.level+' · Local bus'),(code?
     // v42.32: the locked per-line portal model for the destination's
     // line, base on the floor line; the code-drawn stairwell below is
     // the load-failure fallback.
-    const model=PORTAL_ART[dest.line||(code||(dest.local?'NE14':dest.code)||'').slice(0,2)]
+    // v50.35: the home Village is code-less now (NE14 sits on
+    // Central), so a portal bound for home resolves its line model
+    // through the same NE14 stand-in the local stop uses — the
+    // Village is an NEL-route map, only its station code is gone.
+    const model=PORTAL_ART[dest.line||(code||(dest.local||dest.home?'NE14':dest.code)||'').slice(0,2)]
     const img=model&&a[model[0]]
     if(img&&img.width)c.drawImage(img,-210,-model[1],420,model[1])
     else{
@@ -192,8 +196,11 @@ stdSign(c,-165,(express||reason)?hint:('Lv. '+dest.level+' · Local bus'),(code?
     // the standard float (Expo EWL's Changi board drops 76px so the
     // Tier 1 totem's art above it no longer covers it). Art, glow and
     // trigger are unaffected — only the board translates.
-    if(boardDy){c.save();c.translate(0,boardDy);sign(c,{...dest,codes:[code||(dest.local?'NE14':dest.code)]},hint,!open);c.restore()}
-    else sign(c,{...dest,codes:[code||(dest.local?'NE14':dest.code)]},hint,!open)
+    // v50.35: empty codes are filtered out — the code-less home
+    // Village's board carries no station chip (non-MRT map); every
+    // coded destination's chip is unchanged.
+    if(boardDy){c.save();c.translate(0,boardDy);sign(c,{...dest,codes:[code||(dest.local?'NE14':dest.code)].filter(Boolean)},hint,!open);c.restore()}
+    else sign(c,{...dest,codes:[code||(dest.local?'NE14':dest.code)].filter(Boolean)},hint,!open)
   }
   if(open){portalGlow(c,a,g);portalArrow(c,a,g,0,-136)}
   else sprite(c,a.lock,0,-63,48)
