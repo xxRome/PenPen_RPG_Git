@@ -22,11 +22,11 @@
       4000,
       1400
     ],
-    "panoramaSHA256": "de6435469bce63956e92c540d1f373526b9242c977d8b8aaf74a87b0812ffc4c",
-    "thumbnailSHA256": "5d3319ed9f818e408abb1c879bacb1a9db2843dcadc2ade432156af5bc14a0b3",
-    "status": "v50.14 CCL full regen \u2014 Korea realistic grade, xxRome-approved generation (SG Map Regen chat)",
-    "source": "sg-regen/kr-ccl/keppel-1400-kr.webp",
-    "sourceSHA256": "de6435469bce63956e92c540d1f373526b9242c977d8b8aaf74a87b0812ffc4c",
+    "panoramaSHA256": "8bb94bd4795148be8227683f2eb5e1b148c8c382049844e2d43460d863751872",
+    "thumbnailSHA256": "7a910d8e0dbe5d9eccf5e66c5794a943868b70e69dbecd34cceaf336e25d3398",
+    "status": "v50.42 CCL offset part 1 \u2014 new-spec offset art, xxRome-approved generation (Redo SG maps background offset chat)",
+    "source": "sg-redo-offset/keppel-1400-offset-v1r.webp",
+    "sourceSHA256": "8bb94bd4795148be8227683f2eb5e1b148c8c382049844e2d43460d863751872",
     "native": [
       4000,
       1400
@@ -56,11 +56,11 @@
       4000,
       1400
     ],
-    "panoramaSHA256": "6334e0d25c4dc1db135d23884b417a57408c8b7445fd69beebb13899eea2dee3",
-    "thumbnailSHA256": "1b49dac38b5ab32e92034f568297559b87476bb0f10165025d5095678a8d461c",
-    "status": "v50.14 CCL full regen \u2014 Korea realistic grade, xxRome-approved generation (SG Map Regen chat)",
-    "source": "sg-regen/kr-ccl/labrador-1400-kr.webp",
-    "sourceSHA256": "6334e0d25c4dc1db135d23884b417a57408c8b7445fd69beebb13899eea2dee3",
+    "panoramaSHA256": "9e3be2d576bda9a59ed4ce016be3e050f382be5dc373566f9c1251953301e87f",
+    "thumbnailSHA256": "639d863bf1fcd05677d0723f0b2feec3722a1a3655d8f5f15950395e4f66d4d1",
+    "status": "v50.42 CCL offset part 1 \u2014 new-spec offset art, xxRome-approved generation (Redo SG maps background offset chat)",
+    "source": "sg-redo-offset/labrador-1400-offset-v1r.webp",
+    "sourceSHA256": "9e3be2d576bda9a59ed4ce016be3e050f382be5dc373566f9c1251953301e87f",
     "native": [
       4000,
       1400
@@ -73,11 +73,11 @@
       4000,
       1400
     ],
-    "panoramaSHA256": "1d6459894b37a503dbfcc6f27f7a857bee2a0ee6133887789999cb929b4ad759",
-    "thumbnailSHA256": "a4663d9ad208fb447af0aff2799ccfe0fcd908540b2fb83e2f302c9306d24869",
-    "status": "v50.14 CCL full regen \u2014 Korea realistic grade, xxRome-approved generation (SG Map Regen chat)",
-    "source": "sg-regen/kr-ccl/pasir-1400-kr.webp",
-    "sourceSHA256": "1d6459894b37a503dbfcc6f27f7a857bee2a0ee6133887789999cb929b4ad759",
+    "panoramaSHA256": "6040c92cc0e7e920f69bba052221d1a67e0ae291bd6e512e38f2a275381a9e43",
+    "thumbnailSHA256": "6c469d1e92e88e9e96e4a73da9ee68a8b9ba498e5419e459b2449d2c7cbe8f40",
+    "status": "v50.42 CCL offset part 1 \u2014 new-spec offset art, xxRome-approved generation (Redo SG maps background offset chat)",
+    "source": "sg-redo-offset/pasir-1400-offset-v1r.webp",
+    "sourceSHA256": "6040c92cc0e7e920f69bba052221d1a67e0ae291bd6e512e38f2a275381a9e43",
     "native": [
       4000,
       1400

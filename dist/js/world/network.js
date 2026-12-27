@@ -255,8 +255,16 @@ function area(code,bg,length,theme,options={}){
   // (no PenPens in the art) — the v50.34 v6r PenPen-baked version is
   // superseded; the 9 PenPens live in the Village as foreground NPC
   // residents instead (see the zone.home block below).
-  const offsetPilot={punggol:110,central:110,coast:110,sengkang:110,quay:110,buangkok:110,hougang:110,serangoon:110,boonkeng:110,little:110,dhoby:110,chinatown:110,outram:110,harbour:110}
-  if(offsetPilot[bg]!=null)zone.bgGroundDrop=offsetPilot[bg]
+  // v50.42: CCL offset part 1 (xxRome, same chat) — 15 CCL zones
+  // (bras, esplanade, promenade, stadium, paya, macpherson, bishan,
+  // botanic, holland, hawpar, labrador, keppel, pasir, lorong,
+  // mountbatten) join the pilot under the new spec with their
+  // offset art installed; the other 11 CCL zones keep their current
+  // art at bgGroundDrop 50 until part 2.
+  const offsetPilot={punggol:110,central:110,coast:110,sengkang:110,quay:110,buangkok:110,hougang:110,serangoon:110,boonkeng:110,little:110,dhoby:110,chinatown:110,outram:110,harbour:110,bras:110,esplanade:110,promenade:110,stadium:110,paya:110,macpherson:110,bishan:110,botanic:110,holland:110,hawpar:110,labrador:110,keppel:110,pasir:110,lorong:110,mountbatten:110}
+  // NOTE: the pilot override is APPLIED after the line regen blocks
+  // below (they Object.assign bgGroundDrop 50 over it) — see the
+  // application line after nslRegen.
   // v50.14: CCL full regen, Korea realistic grade (xxRome, SG Map
   // Regen chat) — the same recipe extends to all 26 CCL maps: each
   // regenerated panorama paints its own ground (floor line at H-276,
@@ -300,6 +308,9 @@ function area(code,bg,length,theme,options={}){
   // regenerated (paintedGround stages: 14+26+32+25+27).
   const nslRegen={'jurong-east-nsl':1700,'bukit-batok':1400,'bukit-gombak':1400,'choa-chu-kang':1700,'yew-tee':1400,kranji:1400,marsiling:1400,'woodlands-nsl':1700,admiralty:1400,sembawang:1400,canberra:1400,yishun:1700,khatib:1400,'yio-chu-kang':1400,'ang-mo-kio':1700,'bishan-nsl':1700,braddell:1400,'toa-payoh':1700,novena:1400,'newton-nsl':1400,orchard:1700,somerset:1400,'dhoby-nsl':1700,'city-hall-nsl':1700,'raffles-place-nsl':1700,'marina-bay-nsl':1700,'marina-south-pier':1700}
   if(nslRegen[bg]!=null)Object.assign(zone,{backgroundHeight:nslRegen[bg],bgGroundDrop:50,paintedGround:true})
+  // v50.42: the offsetPilot override (table above) applies LAST, so
+  // it wins over every line regen block's bgGroundDrop 50.
+  if(offsetPilot[bg]!=null)zone.bgGroundDrop=offsetPilot[bg]
   if(pilot?.revampBatch)Object.assign(zone,{revampBatch:pilot.revampBatch,eliteSlots:pilot.eliteSlots})
   if(pilot?.cclRevampBatch)Object.assign(zone,{cclRevampBatch:pilot.cclRevampBatch,eliteSlots:pilot.eliteSlots})
   if(bg==='outram'){zone.species=['Chao Keng MC King',"MC King's Wheelchair Throne"];zone.styles=[0,1]}
