@@ -1,4 +1,5 @@
 import {stages,lines,lock,neighbor,isBus,canRide,stop,firstClear,displayName,ewlHub} from '../world/network.js'
+import {heroes} from '../core/data.js'
 import {SAY,STATIONS,DECK_Y} from '../world/tutorial.js'
 import {sprite} from './battle-art.js'
 
@@ -617,7 +618,7 @@ export function portals(view,g){
     c.restore()
   }
   for(const node of g.zone.nodes){
-    if(node.dest!=null||node.x<x-150||node.x>x+w+150)continue
+    if(node.dest!=null||node.talk||node.x<x-150||node.x>x+w+150)continue // v50.36: talk nodes are the home residents, drawn by the residents pass below
     c.save();c.translate(node.x,node.y)
     if(node.shop==='hp'||node.shop==='mp')hawker(c,a,node.shop==='mp')
     else if(node.shop)outfitter(c,a,node.shop==='clothing',g.s.id)
@@ -649,6 +650,35 @@ export function portals(view,g){
       for(let j=0;j<13;j++)tile(c,-80,-132+10*j,160,4,'#8193a2',0)
       tile(c,-90,-88,180,36,'#352841',6,'#d4af77')
       text(c,node.terminal?'End of line':'Later · Lv. '+node.level,-63,17,'#ffe694')
+    }
+    c.restore()
+  }
+  // v50.36 (xxRome, Designing the home map chat): the home map's
+  // PenPen residents — foreground NPCs on the canonical body sprites
+  // (art keys p<heroId>, referenced, never copied/re-encoded), drawn
+  // at each hero's game-data width. Ground shadow ellipse, a gentle
+  // ~2px idle bob, walk-through (no collision, no combat). Deck
+  // residents stand ON the tier slab (their y is its stand line) —
+  // portals() runs after paintStreet's platforms, so they sit on top
+  // of the slab. The nameplate (the v49.27 NPC glassSign) shows only
+  // while the player is near (<=140, same level), so plates never
+  // collide with the shop signs at rest.
+  if(g.zone.residents)for(const r of g.zone.residents){
+    if(r.x<x-200||r.x>x+w+200)continue
+    const img=a['p'+r.hero],hw=heroes[r.hero].width
+    if(!img||!img.width)continue
+    const hh=hw*img.height/img.width,bob=Math.sin(g.time*2+r.hero*1.7)*2
+    c.save();c.translate(r.x,r.y)
+    c.fillStyle='rgba(20,16,40,.28)'
+    c.beginPath();c.ellipse(r.deck?15:0,0,hw*.36,7,0,0,Math.PI*2);c.fill()
+    // Drawn like the player (plush): feet on the stand line, width =
+    // the hero's game-data width, height by the sprite's own aspect.
+    c.drawImage(img,-hw/2,-hh-bob,hw,hh)
+    if(Math.abs(g.player.x-r.x)<=140&&Math.abs(g.player.y-r.y)<40){
+      c.font='900 15px Nunito, sans-serif'
+      const tw=c.measureText(r.name).width+28
+      glassSign(c,-tw/2,-hh-38-bob,tw,24,12)
+      text(c,r.name,-hh-21-bob,15,'INK')
     }
     c.restore()
   }

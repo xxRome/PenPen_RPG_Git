@@ -55,7 +55,9 @@ export function sharedAssets(){
     // sheared onto the v38.12 slabs in streets.js, which falls back to
     // the flat top fill when a key is absent. No top-track tile: no map
     // uses the track theme (palette entry only).
-    ...['plaza','digital','park','heritage','railway','market','harbour','street','mall','campus','water','riverside','river','garden','bazaar','walkway','kampong'].map(t=>['platform-top-'+t,artPath.platform('top-'+t)]),
+    // v50.36: 'cement' joins the tiles — Hougang Village's per-map
+    // platform override texture (zone.platformTile in streets.js).
+    ...['plaza','digital','park','heritage','railway','market','harbour','street','mall','campus','water','riverside','river','garden','bazaar','walkway','kampong','cement'].map(t=>['platform-top-'+t,artPath.platform('top-'+t)]),
     ...Array.from({length:9},(_,i)=>['p'+i,artPath.body(i)]),
     // Rehearsal uses the Punggol Coast encounter, irrespective of current map.
     ...enemyAssets(stages[coast]),

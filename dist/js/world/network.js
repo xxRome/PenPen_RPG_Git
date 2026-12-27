@@ -250,9 +250,11 @@ function area(code,bg,length,theme,options={}){
   // v50.34: NEL offset rollout (xxRome, same chat) — the remaining
   // 13 NEL zones join the pilot under the new spec, so ALL 14 NEL
   // zones now take bgGroundDrop 110 (central's art is also swapped
-  // to the deeper-floor v2r; its drop was already 110). Hougang
-  // Village's panorama is the special home version with all 9
-  // PenPen models baked into the art (xxRome-directed).
+  // to the deeper-floor v2r; its drop was already 110).
+  // v50.36: Hougang Village's panorama is now the CLEAN v5r version
+  // (no PenPens in the art) — the v50.34 v6r PenPen-baked version is
+  // superseded; the 9 PenPens live in the Village as foreground NPC
+  // residents instead (see the zone.home block below).
   const offsetPilot={punggol:110,central:110,coast:110,sengkang:110,quay:110,buangkok:110,hougang:110,serangoon:110,boonkeng:110,little:110,dhoby:110,chinatown:110,outram:110,harbour:110}
   if(offsetPilot[bg]!=null)zone.bgGroundDrop=offsetPilot[bg]
   // v50.14: CCL full regen, Korea realistic grade (xxRome, SG Map
@@ -330,8 +332,34 @@ function area(code,bg,length,theme,options={}){
   }
   if(zone.safeHub)zone.nodes.push({service:'rest',name:'Tampines Rest Area',x:700,y:0})
   if(zone.home){
-    const services=[['rest','Family Home',725],['gear','Enhancement Workshop',1050],['training','Training Grounds',2950],['board','Adventure Board',3300]]
+    // v50.36: home layout respacing (xxRome, Designing the home map
+    // chat) — the four home services take their approved x.
+    const services=[['rest','Family Home',793],['gear','Enhancement Workshop',1095],['training','Training Grounds',3219],['board','Adventure Board',3520]]
     services.forEach(([service,name,x])=>zone.nodes.push({service,name,x,y:0}))
+    // v50.36: the generic town store loop above keeps its formula
+    // (every other town's nodes stay byte-identical); the home shops
+    // are pinned by key to their approved x after the fact.
+    const homeShopX={hp:1737,mp:2005,weapon:2272,clothing:2569}
+    for(const n of zone.nodes)if(n.shop&&homeShopX[n.shop]!=null)n.x=homeShopX[n.shop]
+    // v50.36: the 9 PenPens live in the Village as foreground NPC
+    // residents (canonical body sprites, drawn by portals.js; the
+    // clean v5r panorama has none baked in). Their talk nodes join
+    // zone.nodes so the standard at()/interact() path finds them —
+    // the deck pair carry deck:true, so they are used from ON the
+    // platform, like the tutorial deck node. No collision, no
+    // combat/shop function: talking opens a name + line panel.
+    zone.residents=[
+      {hero:4,name:'Penman',x:425,y:0,line:"Director of Sleep Operations reporting. The bench is at full capacity: me."},
+      {hero:5,name:'Pendy',x:564,y:0,line:"I practised my ribbon dance here this morning. The park stone was my audience."},
+      {hero:0,name:'Ah Pen',x:1312,y:0,line:"Welcome home! Banana's on my head, everything's in order."},
+      {hero:2,name:'Kujipen',x:1421,y:0,line:"kuji?? …I live here too. I'm just small."},
+      {hero:1,name:'Pen Ah',x:1527,y:0,line:"Home sweet home. Avocado secured, family accounted for."},
+      {hero:6,name:'Pengu',x:2813,y:0,line:"The drinks stall knows my order. Glacier-cold, obviously."},
+      {hero:7,name:'Pengy',x:2975,y:0,line:"I saved you a slice of cake. It's by the drinks stall. Probably."},
+      {hero:3,name:'Scoopen',x:3359,y:-195,deck:true,line:"We claimed the deck! Best view in the whole village."},
+      {hero:8,name:'Pinkypen',x:3450,y:-195,deck:true,line:"I can see the whole park from up here. Even the stone sign."}
+    ]
+    for(const r of zone.residents)zone.nodes.push({talk:true,hero:r.hero,name:r.name,line:r.line,x:r.x,y:r.y,...(r.deck?{deck:true}:{})})
   }
   return zone
 }
@@ -425,12 +453,15 @@ export const stages=[
   // v50.26: platformOpacity .4 (xxRome) — Hougang-only per-map
   // override, read by paintStreet; its panorama is also reverted to
   // the pre-v50.13 art (zone height/drop/paintedGround unchanged).
+  // v50.36: opacity drops to .25 and the platforms take the cement
+  // tile override (platformTile, read by paintStreet) — Hougang
+  // only; the shared street theme is untouched.
   // v50.35: NE14 moves to Hougang Central (xxRome) — the Village is
   // the non-MRT home map, so its record lookup code is now '' (the
   // Village record in nel.js carries code ''); Central's area below
   // takes 'NE14' in exchange. Home routing is untouched: the `home`
   // export below still resolves to this stage.
-  area('','hougang',5333,'street',{home:true,town:true,backgroundHeight:2250,layoutPilot:true,layoutRollout:1,platformSpacing:195,platformLevels:1,platformOpacity:.4}),
+  area('','hougang',5333,'street',{home:true,town:true,backgroundHeight:2250,layoutPilot:true,layoutRollout:1,platformSpacing:195,platformLevels:1,platformOpacity:.25,platformTile:'cement'}),
   // v42.12: central's rows are authored in full at the unified Type A
   // level count — its districts pattern's four rows pinned in full
   // (the fourth is the pattern's own top row, no [30,70] pad).

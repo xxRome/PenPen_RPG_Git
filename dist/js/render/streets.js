@@ -236,7 +236,11 @@ export function paintStreet(g,c,art,left,right,height){
       continue
     }
     {
-      const [face,edge,glint]={
+      // v50.36: per-map platform tile override (Hougang Village's
+      // cement, xxRome) — neutral cement-grey faces with the cement
+      // top tile below; every other map keeps its theme colours and
+      // texture untouched (the shared street theme included).
+      const [face,edge,glint]=g.zone.platformTile?['#9a958c','#6f6a63','#e8e2d6']:{
         street:['#b34742','#6e303e','#ffe7a8'],water:['#996337','#473749','#ffdb9c'],
         track:['#cc442c','#632b31','#ffea98'],campus:['#996743','#5a3532','#f2b15d'],
         garden:['#708c44','#415524','#d7f18d'],railway:['#725450','#3b3444','#e7b77c'],
@@ -249,7 +253,7 @@ export function paintStreet(g,c,art,left,right,height){
       }[theme]
       c.save()
       if(g.zone.plane25d)c.globalAlpha=g.zone.safeHub?PLANE.hubOpacity:PLANE.opacity // v49.18: hub tiers are near-transparent (10%) so the backgrounds stay visible
-      else if(g.zone.platformOpacity!=null)c.globalAlpha=g.zone.platformOpacity // v50.26: per-map platform opacity override (Hougang Village .4, xxRome) — render-only, all other maps unchanged
+      else if(g.zone.platformOpacity!=null)c.globalAlpha=g.zone.platformOpacity // v50.26: per-map platform opacity override (Hougang Village, xxRome; .25 since v50.36) — render-only, all other maps unchanged
       // v38.12: 3D slab (xxRome's platform redesign, mock v12) — top
       // surface parallelogram (near edge y+6, far edge y-30, slant +33),
       // right end face parallelogram (both verticals exactly 21px, top
@@ -264,7 +268,7 @@ export function paintStreet(g,c,art,left,right,height){
       // horizontally (1024x256 tile scaled to the 36px surface depth =
       // 144px per repeat, never stretched). The flat fill above stays
       // as the fallback when a texture is missing or not loaded yet.
-      const topTex=art['platform-top-'+theme]
+      const topTex=art['platform-top-'+(g.zone.platformTile||theme)]
       if(topTex&&topTex.width){
         c.save()
         c.beginPath();c.moveTo(x,y+6);c.lineTo(x+w,y+6);c.lineTo(x+w+33,y-30);c.lineTo(x+33,y-30);c.closePath();c.clip()

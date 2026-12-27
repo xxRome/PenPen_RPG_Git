@@ -94,9 +94,13 @@ test('v42.35: HarbourFront NE ground features are exactly as v42.26 left them',(
 test('v42.35: Hougang Village converts layout-only — home services at ground, training platform overhead',()=>{
   const z=stages[0],m=layout(0)
   assert.equal(z.home,true)
-  assert.ok(z.nodes.every(n=>n.y===0))
+  // v50.36: the home layout pack respaced the services and added the
+  // 9 PenPen talk residents — service/shop nodes stay at ground (y 0),
+  // the two deck residents stand on the tier at y -195.
+  assert.ok(z.nodes.filter(n=>!n.talk).every(n=>n.y===0))
+  assert.deepEqual(z.nodes.filter(n=>n.talk&&n.deck).map(n=>n.y),[-195,-195])
   assert.deepEqual(z.nodes.filter(n=>n.service).map(n=>[n.service,n.x]),
-    [['rest',725],['gear',1050],['training',2950],['board',3300]])
+    [['rest',793],['gear',1095],['training',3219],['board',3520]])
   // The training dummy's platform placement is a dynamic lookup for
   // the platform covering the Training Grounds node — the single new
   // tier still provides it (segment x 2080-3760 at y -195).

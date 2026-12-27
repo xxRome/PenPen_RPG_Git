@@ -38,13 +38,14 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v50.35' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v50.36' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
 const set=(id,value)=>{const el=$(id);if(el.textContent!==String(value))el.textContent=value}
 const keys=new Map(),pointers=new Map(),autoKeys=new Map(),held={},skillHolds=new Map() // v37.3: key/pointer id -> held combo slot (0/1/2) for hold-to-cast; v41.19: autoKeys is the Auto MT1 toggle's virtual input source
 let preview=null,bookOffset=0
+let talkNode=null // v50.36: the home-map resident whose talk panel is open (set by the 'talk' event)
 let mapTab=null,mapStop=null,mapAirport=null // route map redesign (2026-12-26): active heading tab (null = derive from current stage on open) + selected station / airport card
 let workshop=gearState(),training=trainingSettings(),trainingResultShown=null,buyItem=null
 let buttons,hotbar,quick=readQuick(null,heroes)
@@ -224,6 +225,7 @@ function onEvent(kind,v){
   if(kind==='load'&&view){view.reset=true;uiZone=null;prepareMap(v)}
   if(kind==='market')openMenu('market')
   if(kind==='facility')openMenu(v)
+  if(kind==='talk'){talkNode=v;openMenu('talk')} // v50.36: home-map resident dialogue
   if(kind==='down'){
     if(mapLoading)pendingMenu='down';else openMenu('down')
   }
@@ -532,6 +534,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
   const saveButtons='<div class="menu">'+action('saveGame','Save Game')+action('saveQuit','Save &amp; Quit')+'</div>'+
     (notice?'<p role="status" class="fine">'+notice+'</p>':'')
   if((kind.startsWith('tut-')||kind==='guidebook')&&globalThis.__tutorialUI){const T=globalThis.__tutorialUI;T.tutInteractOpen(g,kind);const p=T.tutPanel(g,kind);show(p.title,p.body+closing)}
+  else if(kind==='talk'&&talkNode)show(talkNode.name,'<p>'+talkNode.line+'</p>'+closing) // v50.36: resident dialogue — name + their line, nothing else
   else if(kind==='dungeons')show('Solo dungeons',dungeonPanel(g)+closing)
   else if(kind==='travel')show('Travel PenPen',travelPanel(g)+closing)
   else if(kind==='passport')show('Passport',passportPanel(s)+closing)

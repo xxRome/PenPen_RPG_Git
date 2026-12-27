@@ -118,7 +118,11 @@ export class Adventure {
     // ON the platform, the inverse of the ground-node rule.
     // v50.03: the Skip Tutorial exit carries deck too — it stands on
     // its high platform, so it is used from ON that platform.
-    if(n.deck)return p.grounded&&p.upper&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=95
+    // v50.36: the tutorial is plane25d, where movePlane tracks
+    // p.upper; in a plain SG zone the physics never sets upper, so a
+    // deck node there (the home map's deck residents) tests the same
+    // thing directly — grounded at the node's own stand height.
+    if(n.deck)return p.grounded&&(this.zone.plane25d?p.upper:Math.abs(p.y-n.y)<2)&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=95
     if(this.zone.plane25d)return p.grounded&&!p.upper&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=95&&Math.abs(p.z-.5)<PLANE.lane
     return p.grounded&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=95&&Math.abs(p.y-n.y)<2
   }
@@ -943,6 +947,9 @@ export class Adventure {
     if(this.status!=='play')return false
     const gate=this.portal,node=this.node
     if(node){
+      // v50.36: home-map PenPen residents — a talk node opens its
+      // dialogue panel (name + flavour line); no shop/quest function.
+      if(node.talk){this.emit('talk',node);return false}
       if(node.service==='rest'){
         if(this.zone.plane25d)this.s.airportBuffs.well=T3_LOUNGE.seconds
         this.restHome()
