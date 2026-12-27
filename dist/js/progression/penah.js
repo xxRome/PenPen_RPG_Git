@@ -3,24 +3,29 @@
 // values anchor at tiers I / III / V / VI / VII; rungs II and IV are
 // interpolated so every ladder level (10/20/50/80/100/150) upgrades.
 import {tierOf, tierRoman, comboStepsForTier} from './tiers.js'
-import {EXTRA} from '../skill-numbers/penah.js'
-export const DIRECT_AIM_PROFILES = Object.freeze(EXTRA.DIRECT_AIM_PROFILES.map(Object.freeze))
+import {SKILLS as PENAH_MODULES} from '../skill-numbers/penah.js'
+// v50.38 (xxRome, via Skills Edit chat): Pen Ah's tables live on the
+// SKILLS modules in skill-numbers/penah.js — DIRECT_AIM_PROFILES +
+// DIRECT_STATS on Z (slot 6), X's DIRECT_STATS slice + its
+// DIRECT_AIM_PROFILE row on X (slot 0), ROCKET_HOP on C (slot 7).
+const PENAH_Z = PENAH_MODULES['6'], PENAH_X = PENAH_MODULES['0'], PENAH_C = PENAH_MODULES['7']
+export const DIRECT_AIM_PROFILES = Object.freeze([...PENAH_Z.DIRECT_AIM_PROFILES, PENAH_X.DIRECT_AIM_PROFILE].map(Object.freeze))
 export const penAhModelTier = lv => [0,0,1,2,2,3,4][tierOf(lv)-1]
 // Model-indexed projectile counts and per-projectile penetration. Keep the
 // existing damage-budget rows separate: changing those would rebalance combat.
 export function penAhDirectStats(slot,step,level,model=penAhModelTier(level)){
   const m=model
   if(slot===6&&step===3)return {projectileCount:1,blastRadius:[90,90,115,140,170][m]*120/114}
-  const row=EXTRA.DIRECT_STATS[slot][step][m]
+  const row=(slot===0?PENAH_X.DIRECT_STATS:slot===6?PENAH_Z.DIRECT_STATS:undefined)[step][m]
   return {projectileCount:row.projectileCount,penetration:row.penetration}
 }
 export const arsenalTier = lv => tierOf(lv) - 1
 export function rocketHop(level, role) {
   const T = tierOf(level), ready = level >= 10
   const model = ['Rocket Boots', 'Rocket Boots', 'Jetpack', 'Jetpack', 'Twin-Thruster Jetpack', 'VTOL Flight Pack', 'Exo Thruster Wings'][T - 1]
-  return {name: 'Rocket Hop' + (ready ? ' ' + tierRoman(T) : ''), role, ready, cost: 8, damage: EXTRA.ROCKET_HOP.damage, targets: null,
-    distance: EXTRA.ROCKET_HOP.distance[T - 1] * 120 / 114, cooldown: EXTRA.ROCKET_HOP.cooldown[T - 1],
-    baseInterval: EXTRA.ROCKET_HOP.baseInterval[T - 1], note: model + ' · Launch forward or in the held direction, even in midair.' + (T >= 4 ? ' Steer in flight.' : '') + (T >= 6 ? ' Restores one air jump.' : '') + (T === 7 ? ' Glide for 0.45s.' : '')}
+  return {name: 'Rocket Hop' + (ready ? ' ' + tierRoman(T) : ''), role, ready, cost: 8, damage: PENAH_C.ROCKET_HOP.damage, targets: null,
+    distance: PENAH_C.ROCKET_HOP.distance[T - 1] * 120 / 114, cooldown: PENAH_C.ROCKET_HOP.cooldown[T - 1],
+    baseInterval: PENAH_C.ROCKET_HOP.baseInterval[T - 1], note: model + ' · Launch forward or in the held direction, even in midair.' + (T >= 4 ? ' Steer in flight.' : '') + (T >= 6 ? ' Restores one air jump.' : '') + (T === 7 ? ' Glide for 0.45s.' : '')}
 }
 export function arsenal(h, level, stage) {
   const T = tierOf(level), t = T - 1, slot = h.slot

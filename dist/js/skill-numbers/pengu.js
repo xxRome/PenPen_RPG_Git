@@ -16,7 +16,7 @@
 // delivered cast total = 5.0 x delivered ST (V) DPS at the Lv100/max-SP
 // reference; Base ~40% of the new anchor (anchor = Base + 99 x Rate).
 // v50.31 (xxRome, via skill-names chat): MT1 balance pass — X (Splash
-// Splash) LINES x4 (EXTRA.X_LINES chain totals per tier 5/9/14/15/16/17
+// Splash) LINES x4 (the X module's X_LINES chain totals per tier 5/9/14/15/16/17
 // -> 20/36/56/60/64/68) with the literal damage PER LINE unchanged:
 // X's Base/Rate (729/12) are NOT touched, and comboSpec scales X's step
 // power x4 alongside the lines so percent (= power / lines) is exactly
@@ -33,6 +33,12 @@
 // range for the two kits whose overrides consumed them (Pen Ah's arsenal
 // tick spacing, Pinkypen's combo-step range) — value-identical to before.
 // Stage 0 rows (where present) are the locked, pre-unlock spell() values.
+// v50.38 (xxRome, via Skills Edit chat): the EXTRA table is GONE —
+// every table now lives on its owning skill's module under its old
+// name (X_LINES on X, B_TABLE_BY_TIER on B, ...); the kit-wide tier
+// scale TS sits on the Z module, PENGU_NAMES was a duplicate of the
+// modules' name fields (pengu-config derives it), and each module
+// carries its revised-config tier thresholds as tierThresholds.
 export const CLASS_ID=6;
 export const CLASS_NAME="Pengu";
 export const SKILLS={
@@ -256,6 +262,132 @@ export const SKILLS={
     "cooldown": 0
    }
   ]
+ ,
+  "X_DUR": [
+   1.15,
+   1.2,
+   1.3,
+   1.45
+  ],
+  "X_CHAIN": [
+   0.92,
+   1,
+   1.08,
+   1.26
+  ],
+  "X_LINES": [
+   [
+    0,
+    8,
+    8,
+    8,
+    12,
+    12,
+    12
+   ],
+   [
+    0,
+    12,
+    12,
+    12,
+    12,
+    12,
+    16
+   ],
+   [
+    0,
+    0,
+    16,
+    16,
+    16,
+    16,
+    16
+   ],
+   [
+    0,
+    0,
+    0,
+    20,
+    20,
+    24,
+    24
+   ]
+  ],
+  "XRANGE_T": [
+   0,
+   614,
+   614,
+   678,
+   743,
+   808,
+   872,
+   937
+  ],
+  "XHEAD_W": [
+   180,
+   210,
+   250,
+   330
+  ],
+  "XCREST_H": [
+   112,
+   200,
+   310,
+   400
+  ],
+  "XSIGMA": [
+   46,
+   60,
+   78,
+   110
+  ],
+  "XDAMP": [
+   3.4,
+   2.8,
+   2.3,
+   1.9
+  ],
+  "XBREAK": [
+   0.55,
+   0.7,
+   0.82,
+   0.92
+  ],
+  "XSPRAY": [
+   0.1,
+   0.2,
+   0.32,
+   0.45
+  ],
+  "XCREST_W": [
+   215,
+   265,
+   330,
+   440
+  ],
+  "XCREST_HS": [
+   0.5,
+   0.75,
+   1,
+   0.88
+  ],
+  "XFEED_W": [
+   46,
+   60,
+   78,
+   108
+  ],
+  "X_CAP": 10,
+  "X_PUSH": 85,
+  "X_WINDUP": 0.18,
+  "tierThresholds": [
+   10,
+   20,
+   50,
+   80,
+   100,
+   150
+  ]
  },
  "1": {
   "key": "V",
@@ -444,6 +576,38 @@ export const SKILLS={
   "special": {
    "final": 2
   }
+ ,
+  "V_DUR": [
+   1.05,
+   1.15,
+   1.5
+  ],
+  "VZONE_T": [
+   0,
+   280,
+   280,
+   280,
+   300,
+   320,
+   340,
+   360
+  ],
+  "V_STRIKES0": [
+   0.33,
+   0.72
+  ],
+  "V_PUSH": [
+   10,
+   6,
+   24
+  ],
+  "tierThresholds": [
+   20,
+   50,
+   80,
+   100,
+   150
+  ]
  },
  "2": {
   "key": "B",
@@ -582,6 +746,109 @@ export const SKILLS={
     "solverCooldown": 6
    }
   ]
+ ,
+  "B_DUR": 2.4,
+  "B_ANT": 0.35,
+  "B_LAND": 0.9,
+  "B_RANGE": 658,
+  "B_CAP": 14,
+  "B_PUSH": 54,
+  "B_STUN": 1.3,
+  "B_STUN_EMP": 1.7,
+  "B_CD": 6,
+  "B_SWEEP_V": 0.76,
+  "B_TABLE_BY_TIER": [
+   null,
+   null,
+   null,
+   {
+    "phases": 2,
+    "cols": 7,
+    "lines": 4,
+    "rolls": 1
+   },
+   {
+    "phases": 3,
+    "cols": 9,
+    "lines": 5,
+    "rolls": 1
+   },
+   {
+    "phases": 3,
+    "cols": 11,
+    "lines": 6,
+    "rolls": 1
+   },
+   {
+    "phases": 4,
+    "cols": 13,
+    "lines": 7,
+    "rolls": 2
+   },
+   {
+    "phases": 4,
+    "cols": 15,
+    "lines": 8,
+    "rolls": 2
+   }
+  ],
+  "BFORM": [
+   null,
+   null,
+   null,
+   {
+    "body": "geyser",
+    "bw": 124,
+    "bh": 232,
+    "form": "spikes",
+    "fw": 170,
+    "fh": 155,
+    "sheet": "sheet"
+   },
+   {
+    "body": "geyserSlush",
+    "bw": 165,
+    "bh": 250,
+    "form": "spikes",
+    "fw": 170,
+    "fh": 155,
+    "sheet": "sheet"
+   },
+   {
+    "body": "geyser",
+    "bw": 124,
+    "bh": 232,
+    "form": "pillarCarved",
+    "fw": 120,
+    "fh": 309,
+    "sheet": "sheetBand"
+   },
+   {
+    "body": "geyser",
+    "bw": 124,
+    "bh": 232,
+    "form": "spirePressure",
+    "fw": 105,
+    "fh": 313,
+    "sheet": "sheetBand"
+   },
+   {
+    "body": "geyser",
+    "bw": 124,
+    "bh": 232,
+    "form": "spirePressure",
+    "fw": 105,
+    "fh": 313,
+    "sheet": "sheetBand"
+   }
+  ],
+  "tierThresholds": [
+   20,
+   50,
+   80,
+   100,
+   150
+  ]
  },
  "3": {
   "key": "A",
@@ -700,6 +967,41 @@ export const SKILLS={
    "base": 29,
    "step": 8
   }
+ ,
+  "A_TABLE": [
+   null,
+   null,
+   null,
+   {
+    "pct": 39,
+    "dur": 12
+   },
+   {
+    "pct": 44,
+    "dur": 13
+   },
+   {
+    "pct": 49,
+    "dur": 14
+   },
+   {
+    "pct": 55,
+    "dur": 15
+   },
+   {
+    "pct": 60,
+    "dur": 16
+   }
+  ],
+  "A_CAST": 0.7,
+  "A_CD": 24,
+  "tierThresholds": [
+   20,
+   50,
+   80,
+   100,
+   150
+  ]
  },
  "4": {
   "key": "S",
@@ -818,6 +1120,57 @@ export const SKILLS={
    "base": 45,
    "step": 8
   }
+ ,
+  "S_TABLE": [
+   null,
+   null,
+   null,
+   {
+    "dr": 45,
+    "dur": 12,
+    "plates": 2
+   },
+   {
+    "dr": 49,
+    "dur": 13,
+    "plates": 3
+   },
+   {
+    "dr": 53,
+    "dur": 14,
+    "plates": 3
+   },
+   {
+    "dr": 57,
+    "dur": 15,
+    "plates": 4
+   },
+   {
+    "dr": 61,
+    "dur": 16,
+    "plates": 5
+   }
+  ],
+  "S_CAST": 0.8,
+  "S_CD": 28,
+  "S_KB_MULT": 0.25,
+  "SFORM": [
+   null,
+   null,
+   null,
+   "berg",
+   "wallLashed",
+   "wallCarved",
+   "wallPressure",
+   "wallRampart"
+  ],
+  "tierThresholds": [
+   30,
+   50,
+   80,
+   100,
+   150
+  ]
  },
  "5": {
   "key": "D",
@@ -938,6 +1291,69 @@ export const SKILLS={
   "special": {
    "slam": true
   }
+ ,
+  "D_DUR": 3.4,
+  "D_BREACH": 0.85,
+  "D_SLAM": 1.95,
+  "D_WAVE_SPAN": 1.2,
+  "D_SETTLE": 2.2,
+  "D_RANGE": 1066,
+  "D_CAP": 22,
+  "D_PUSH": 100,
+  "D_STUN": 1.6,
+  "D_STUN_EMP": 2.1,
+  "D_CD": 45,
+  "D_SLAM_R": 210,
+  "D_TABLE_BY_TIER": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "lines": 5,
+    "geys": 0,
+    "food": "foodNigiri",
+    "ar": 0.5084,
+    "sheet": "sheet",
+    "segW": 391,
+    "chunk": "chunk"
+   },
+   {
+    "lines": 7,
+    "geys": 5,
+    "food": "foodMaki",
+    "ar": 0.3433,
+    "sheet": "sheetLashed",
+    "segW": 425,
+    "chunk": "chunkCarved"
+   },
+   {
+    "lines": 9,
+    "geys": 6,
+    "food": "foodBoat",
+    "ar": 0.373,
+    "sheet": "sheetBand",
+    "segW": 459,
+    "chunk": "chunkCarved"
+   },
+   {
+    "lines": 12,
+    "geys": 7,
+    "food": "foodFeast",
+    "ar": 0.3684,
+    "sheet": "sheetSpirit",
+    "segW": 493,
+    "chunk": "chunkCarved"
+   }
+  ],
+  "D_RAIN_FROM": 8,
+  "D_RAIN_FALL": 0.38,
+  "tierThresholds": [
+   60,
+   80,
+   100,
+   150
+  ]
  },
  "6": {
   "key": "Z",
@@ -1159,6 +1575,49 @@ export const SKILLS={
     "cooldown": 1.221818
    }
   ]
+ ,
+  "Z_DUR": [
+   1,
+   1.05,
+   1.35,
+   1.2
+  ],
+  "Z_CHAIN": [
+   0.52,
+   0.64,
+   1.01,
+   0.7
+  ],
+  "Z_PUSH": [
+   12,
+   20,
+   34,
+   55
+  ],
+  "Z_EXTRA_W": {
+   "trail": 0.6,
+   "burst": 0.8,
+   "shock": 0.5
+  },
+  "TS": [
+   0,
+   0.85,
+   0.95,
+   1.05,
+   1.15,
+   1.25,
+   1.35,
+   1.45
+  ],
+  "tierThresholds": [
+   1,
+   10,
+   20,
+   50,
+   80,
+   100,
+   150
+  ]
  },
  "7": {
   "key": "C",
@@ -1246,433 +1705,35 @@ export const SKILLS={
     "ready": true
    }
   ]
- }
-};
-export const EXTRA={
- "TS": [
-  0,
-  0.85,
-  0.95,
-  1.05,
-  1.15,
-  1.25,
-  1.35,
-  1.45
- ],
- "Z_DUR": [
-  1,
-  1.05,
-  1.35,
-  1.2
- ],
- "Z_CHAIN": [
-  0.52,
-  0.64,
-  1.01,
-  0.7
- ],
- "Z_PUSH": [
-  12,
-  20,
-  34,
-  55
- ],
- "Z_EXTRA_W": {
-  "trail": 0.6,
-  "burst": 0.8,
-  "shock": 0.5
- },
- "X_DUR": [
-  1.15,
-  1.2,
-  1.3,
-  1.45
- ],
- "X_CHAIN": [
-  0.92,
-  1,
-  1.08,
-  1.26
- ],
- "X_LINES": [
-  [
+ ,
+  "C_TIP": 0.28,
+  "C_POP": 0.18,
+  "C_DUR_MAX": 5,
+  "C_CD": 1,
+  "C_PUSH": 115,
+  "C_STUN": 0.35,
+  "C_MELT": 0.55,
+  "C_BUDGET": [
    0,
-   8,
-   8,
-   8,
-   12,
-   12,
-   12
+   0,
+   300,
+   310,
+   320,
+   330,
+   340,
+   350
   ],
-  [
-   0,
-   12,
-   12,
-   12,
-   12,
-   12,
-   16
-  ],
-  [
-   0,
-   0,
-   16,
-   16,
-   16,
-   16,
-   16
-  ],
-  [
-   0,
-   0,
-   0,
+  "C_ICE_H": 15,
+  "C_ICE_LEAD": 210,
+  "C_ICE_FORM": 0.26,
+  "C_ICE_REAR": 158,
+  "tierThresholds": [
+   10,
    20,
-   20,
-   24,
-   24
+   50,
+   80,
+   100,
+   150
   ]
- ],
- "XRANGE_T": [
-  0,
-  614,
-  614,
-  678,
-  743,
-  808,
-  872,
-  937
- ],
- "XHEAD_W": [
-  180,
-  210,
-  250,
-  330
- ],
- "XCREST_H": [
-  112,
-  200,
-  310,
-  400
- ],
- "XSIGMA": [
-  46,
-  60,
-  78,
-  110
- ],
- "XDAMP": [
-  3.4,
-  2.8,
-  2.3,
-  1.9
- ],
- "XBREAK": [
-  0.55,
-  0.7,
-  0.82,
-  0.92
- ],
- "XSPRAY": [
-  0.1,
-  0.2,
-  0.32,
-  0.45
- ],
- "XCREST_W": [
-  215,
-  265,
-  330,
-  440
- ],
- "XCREST_HS": [
-  0.5,
-  0.75,
-  1,
-  0.88
- ],
- "XFEED_W": [
-  46,
-  60,
-  78,
-  108
- ],
- "X_CAP": 10,
- "X_PUSH": 85,
- "X_WINDUP": 0.18,
- "V_DUR": [
-  1.05,
-  1.15,
-  1.5
- ],
- "VZONE_T": [
-  0,
-  280,
-  280,
-  280,
-  300,
-  320,
-  340,
-  360
- ],
- "V_STRIKES0": [
-  0.33,
-  0.72
- ],
- "V_PUSH": [
-  10,
-  6,
-  24
- ],
- "B_DUR": 2.4,
- "B_ANT": 0.35,
- "B_LAND": 0.9,
- "B_RANGE": 658,
- "B_CAP": 14,
- "B_PUSH": 54,
- "B_STUN": 1.3,
- "B_STUN_EMP": 1.7,
- "B_CD": 6,
- "B_SWEEP_V": 0.76,
- "B_TABLE_BY_TIER": [
-  null,
-  null,
-  null,
-  {
-   "phases": 2,
-   "cols": 7,
-   "lines": 4,
-   "rolls": 1
-  },
-  {
-   "phases": 3,
-   "cols": 9,
-   "lines": 5,
-   "rolls": 1
-  },
-  {
-   "phases": 3,
-   "cols": 11,
-   "lines": 6,
-   "rolls": 1
-  },
-  {
-   "phases": 4,
-   "cols": 13,
-   "lines": 7,
-   "rolls": 2
-  },
-  {
-   "phases": 4,
-   "cols": 15,
-   "lines": 8,
-   "rolls": 2
-  }
- ],
- "BFORM": [
-  null,
-  null,
-  null,
-  {
-   "body": "geyser",
-   "bw": 124,
-   "bh": 232,
-   "form": "spikes",
-   "fw": 170,
-   "fh": 155,
-   "sheet": "sheet"
-  },
-  {
-   "body": "geyserSlush",
-   "bw": 165,
-   "bh": 250,
-   "form": "spikes",
-   "fw": 170,
-   "fh": 155,
-   "sheet": "sheet"
-  },
-  {
-   "body": "geyser",
-   "bw": 124,
-   "bh": 232,
-   "form": "pillarCarved",
-   "fw": 120,
-   "fh": 309,
-   "sheet": "sheetBand"
-  },
-  {
-   "body": "geyser",
-   "bw": 124,
-   "bh": 232,
-   "form": "spirePressure",
-   "fw": 105,
-   "fh": 313,
-   "sheet": "sheetBand"
-  },
-  {
-   "body": "geyser",
-   "bw": 124,
-   "bh": 232,
-   "form": "spirePressure",
-   "fw": 105,
-   "fh": 313,
-   "sheet": "sheetBand"
-  }
- ],
- "A_TABLE": [
-  null,
-  null,
-  null,
-  {
-   "pct": 39,
-   "dur": 12
-  },
-  {
-   "pct": 44,
-   "dur": 13
-  },
-  {
-   "pct": 49,
-   "dur": 14
-  },
-  {
-   "pct": 55,
-   "dur": 15
-  },
-  {
-   "pct": 60,
-   "dur": 16
-  }
- ],
- "S_TABLE": [
-  null,
-  null,
-  null,
-  {
-   "dr": 45,
-   "dur": 12,
-   "plates": 2
-  },
-  {
-   "dr": 49,
-   "dur": 13,
-   "plates": 3
-  },
-  {
-   "dr": 53,
-   "dur": 14,
-   "plates": 3
-  },
-  {
-   "dr": 57,
-   "dur": 15,
-   "plates": 4
-  },
-  {
-   "dr": 61,
-   "dur": 16,
-   "plates": 5
-  }
- ],
- "A_CAST": 0.7,
- "A_CD": 24,
- "S_CAST": 0.8,
- "S_CD": 28,
- "S_KB_MULT": 0.25,
- "SFORM": [
-  null,
-  null,
-  null,
-  "berg",
-  "wallLashed",
-  "wallCarved",
-  "wallPressure",
-  "wallRampart"
- ],
- "D_DUR": 3.4,
- "D_BREACH": 0.85,
- "D_SLAM": 1.95,
- "D_WAVE_SPAN": 1.2,
- "D_SETTLE": 2.2,
- "D_RANGE": 1066,
- "D_CAP": 22,
- "D_PUSH": 100,
- "D_STUN": 1.6,
- "D_STUN_EMP": 2.1,
- "D_CD": 45,
- "D_SLAM_R": 210,
- "D_TABLE_BY_TIER": [
-  null,
-  null,
-  null,
-  null,
-  {
-   "lines": 5,
-   "geys": 0,
-   "food": "foodNigiri",
-   "ar": 0.5084,
-   "sheet": "sheet",
-   "segW": 391,
-   "chunk": "chunk"
-  },
-  {
-   "lines": 7,
-   "geys": 5,
-   "food": "foodMaki",
-   "ar": 0.3433,
-   "sheet": "sheetLashed",
-   "segW": 425,
-   "chunk": "chunkCarved"
-  },
-  {
-   "lines": 9,
-   "geys": 6,
-   "food": "foodBoat",
-   "ar": 0.373,
-   "sheet": "sheetBand",
-   "segW": 459,
-   "chunk": "chunkCarved"
-  },
-  {
-   "lines": 12,
-   "geys": 7,
-   "food": "foodFeast",
-   "ar": 0.3684,
-   "sheet": "sheetSpirit",
-   "segW": 493,
-   "chunk": "chunkCarved"
-  }
- ],
- "D_RAIN_FROM": 8,
- "D_RAIN_FALL": 0.38,
- "C_TIP": 0.28,
- "C_POP": 0.18,
- "C_DUR_MAX": 5,
- "C_CD": 1,
- "C_PUSH": 115,
- "C_STUN": 0.35,
- "C_MELT": 0.55,
- "C_BUDGET": [
-  0,
-  0,
-  300,
-  310,
-  320,
-  330,
-  340,
-  350
- ],
- "C_ICE_H": 15,
- "C_ICE_LEAD": 210,
- "C_ICE_FORM": 0.26,
- "C_ICE_REAR": 158,
- "PENGU_NAMES": [
-  "Slap RollRoll",
-  "Splash Splash",
-  "Plop Plop",
-  "Big Splash",
-  "Cold Cold",
-  "Hehe Cold",
-  "Seafood ByeBye",
-  "Pengu Slide"
- ]
+ }
 };

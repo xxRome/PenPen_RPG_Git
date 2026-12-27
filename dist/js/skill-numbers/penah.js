@@ -26,6 +26,9 @@
 // range for the two kits whose overrides consumed them (Pen Ah's arsenal
 // tick spacing, Pinkypen's combo-step range) — value-identical to before.
 // Stage 0 rows (where present) are the locked, pre-unlock spell() values.
+// v50.38 (xxRome, via Skills Edit chat): the EXTRA table is GONE —
+// DIRECT_STATS/DIRECT_AIM_PROFILES live on the Z module, X carries its
+// DIRECT_STATS slice + DIRECT_AIM_PROFILE row, ROCKET_HOP sits on C.
 export const CLASS_ID=1;
 export const CLASS_NAME="Pen Ah";
 export const SKILLS={
@@ -218,6 +221,57 @@ export const SKILLS={
     "baseInterval": 2.2,
     "cooldown": 0
    }
+  ]
+ ,
+  "DIRECT_STATS": {
+   "0": [
+    {
+     "projectileCount": 6,
+     "penetration": 1
+    },
+    {
+     "projectileCount": 7,
+     "penetration": 2
+    },
+    {
+     "projectileCount": 8,
+     "penetration": 2
+    },
+    {
+     "projectileCount": 9,
+     "penetration": 3
+    },
+    {
+     "projectileCount": 12,
+     "penetration": 3
+    }
+   ],
+   "1": [
+    {
+     "projectileCount": 8,
+     "penetration": 2
+    },
+    {
+     "projectileCount": 10,
+     "penetration": 2
+    },
+    {
+     "projectileCount": 12,
+     "penetration": 3
+    },
+    {
+     "projectileCount": 14,
+     "penetration": 3
+    },
+    {
+     "projectileCount": 18,
+     "penetration": 4
+    }
+   ]
+  },
+  "DIRECT_AIM_PROFILE": [
+   588,
+   2.2
   ]
  },
  "1": {
@@ -1072,166 +1126,8 @@ export const SKILLS={
     "cooldown": 0
    }
   ]
- },
- "7": {
-  "key": "C",
-  "slot": 7,
-  "name": "Rocket Hop",
-  "type": "Mobility",
-  "unlock": 10,
-  "mp": 8,
-  "stages": [
-   {
-    "stage": 1,
-    "level": 1,
-    "distance": 273.684211,
-    "cooldown": 2,
-    "cost": 8,
-    "damage": 101.5,
-    "targets": null,
-    "baseInterval": 0.55,
-    "ready": false
-   },
-   {
-    "stage": 2,
-    "level": 10,
-    "distance": 315.789474,
-    "cooldown": 1.9,
-    "cost": 8,
-    "damage": 101.5,
-    "targets": null,
-    "baseInterval": 0.585,
-    "ready": true
-   },
-   {
-    "stage": 3,
-    "level": 20,
-    "distance": 357.894737,
-    "cooldown": 1.8,
-    "cost": 8,
-    "damage": 101.5,
-    "targets": null,
-    "baseInterval": 0.62,
-    "ready": true
-   },
-   {
-    "stage": 4,
-    "level": 50,
-    "distance": 405.263158,
-    "cooldown": 1.7,
-    "cost": 8,
-    "damage": 101.5,
-    "targets": null,
-    "baseInterval": 0.65,
-    "ready": true
-   },
-   {
-    "stage": 5,
-    "level": 80,
-    "distance": 452.631579,
-    "cooldown": 1.6,
-    "cost": 8,
-    "damage": 101.5,
-    "targets": null,
-    "baseInterval": 0.68,
-    "ready": true
-   },
-   {
-    "stage": 6,
-    "level": 100,
-    "distance": 547.368421,
-    "cooldown": 1.4,
-    "cost": 8,
-    "damage": 101.5,
-    "targets": null,
-    "baseInterval": 0.74,
-    "ready": true
-   },
-   {
-    "stage": 7,
-    "level": 150,
-    "distance": 652.631579,
-    "cooldown": 1.2,
-    "cost": 8,
-    "damage": 101.5,
-    "targets": null,
-    "baseInterval": 0.82,
-    "ready": true
-   }
-  ]
- }
-};
-export const EXTRA={
- "DIRECT_AIM_PROFILES": [
-  [
-   980,
-   1.5
-  ],
-  [
-   784,
-   2.2
-  ],
-  [
-   1470,
-   1.3
-  ],
-  [
-   1274,
-   1.8
-  ],
-  [
-   588,
-   2.2
-  ]
- ],
- "DIRECT_STATS": {
-  "0": {
-   "0": [
-    {
-     "projectileCount": 6,
-     "penetration": 1
-    },
-    {
-     "projectileCount": 7,
-     "penetration": 2
-    },
-    {
-     "projectileCount": 8,
-     "penetration": 2
-    },
-    {
-     "projectileCount": 9,
-     "penetration": 3
-    },
-    {
-     "projectileCount": 12,
-     "penetration": 3
-    }
-   ],
-   "1": [
-    {
-     "projectileCount": 8,
-     "penetration": 2
-    },
-    {
-     "projectileCount": 10,
-     "penetration": 2
-    },
-    {
-     "projectileCount": 12,
-     "penetration": 3
-    },
-    {
-     "projectileCount": 14,
-     "penetration": 3
-    },
-    {
-     "projectileCount": 18,
-     "penetration": 4
-    }
-   ]
-  },
-  "6": {
+ ,
+  "DIRECT_STATS": {
    "0": [
     {
      "projectileCount": 1,
@@ -1320,36 +1216,142 @@ export const EXTRA={
      "blastRadius": 178.94736842105263
     }
    ]
-  }
- },
- "ROCKET_HOP": {
-  "damage": 101.5,
-  "distance": [
-   260,
-   300,
-   340,
-   385,
-   430,
-   520,
-   620
-  ],
-  "cooldown": [
-   2,
-   1.9,
-   1.8,
-   1.7,
-   1.6,
-   1.4,
-   1.2
-  ],
-  "baseInterval": [
-   0.55,
-   0.585,
-   0.62,
-   0.65,
-   0.68,
-   0.74,
-   0.82
+  },
+  "DIRECT_AIM_PROFILES": [
+   [
+    980,
+    1.5
+   ],
+   [
+    784,
+    2.2
+   ],
+   [
+    1470,
+    1.3
+   ],
+   [
+    1274,
+    1.8
+   ]
   ]
+ },
+ "7": {
+  "key": "C",
+  "slot": 7,
+  "name": "Rocket Hop",
+  "type": "Mobility",
+  "unlock": 10,
+  "mp": 8,
+  "stages": [
+   {
+    "stage": 1,
+    "level": 1,
+    "distance": 273.684211,
+    "cooldown": 2,
+    "cost": 8,
+    "damage": 101.5,
+    "targets": null,
+    "baseInterval": 0.55,
+    "ready": false
+   },
+   {
+    "stage": 2,
+    "level": 10,
+    "distance": 315.789474,
+    "cooldown": 1.9,
+    "cost": 8,
+    "damage": 101.5,
+    "targets": null,
+    "baseInterval": 0.585,
+    "ready": true
+   },
+   {
+    "stage": 3,
+    "level": 20,
+    "distance": 357.894737,
+    "cooldown": 1.8,
+    "cost": 8,
+    "damage": 101.5,
+    "targets": null,
+    "baseInterval": 0.62,
+    "ready": true
+   },
+   {
+    "stage": 4,
+    "level": 50,
+    "distance": 405.263158,
+    "cooldown": 1.7,
+    "cost": 8,
+    "damage": 101.5,
+    "targets": null,
+    "baseInterval": 0.65,
+    "ready": true
+   },
+   {
+    "stage": 5,
+    "level": 80,
+    "distance": 452.631579,
+    "cooldown": 1.6,
+    "cost": 8,
+    "damage": 101.5,
+    "targets": null,
+    "baseInterval": 0.68,
+    "ready": true
+   },
+   {
+    "stage": 6,
+    "level": 100,
+    "distance": 547.368421,
+    "cooldown": 1.4,
+    "cost": 8,
+    "damage": 101.5,
+    "targets": null,
+    "baseInterval": 0.74,
+    "ready": true
+   },
+   {
+    "stage": 7,
+    "level": 150,
+    "distance": 652.631579,
+    "cooldown": 1.2,
+    "cost": 8,
+    "damage": 101.5,
+    "targets": null,
+    "baseInterval": 0.82,
+    "ready": true
+   }
+  ]
+ ,
+  "ROCKET_HOP": {
+   "damage": 101.5,
+   "distance": [
+    260,
+    300,
+    340,
+    385,
+    430,
+    520,
+    620
+   ],
+   "cooldown": [
+    2,
+    1.9,
+    1.8,
+    1.7,
+    1.6,
+    1.4,
+    1.2
+   ],
+   "baseInterval": [
+    0.55,
+    0.585,
+    0.62,
+    0.65,
+    0.68,
+    0.74,
+    0.82
+   ]
+  }
  }
 };

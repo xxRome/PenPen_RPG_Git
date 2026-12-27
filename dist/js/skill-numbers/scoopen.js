@@ -26,6 +26,9 @@
 // range for the two kits whose overrides consumed them (Pen Ah's arsenal
 // tick spacing, Pinkypen's combo-step range) — value-identical to before.
 // Stage 0 rows (where present) are the locked, pre-unlock spell() values.
+// v50.38 (xxRome, via Skills Edit chat): the EXTRA table is GONE —
+// SCOOP_SKILLS' levels/desc now live on each owning skill's module;
+// scoopen-config rebuilds the table from the modules.
 export const CLASS_ID=3;
 export const CLASS_NAME="Scoopen";
 export const SKILLS={
@@ -191,6 +194,16 @@ export const SKILLS={
    "stun": 1.1,
    "status": "phones"
   }
+ ,
+  "levels": [
+   10,
+   20,
+   50,
+   80,
+   100,
+   150
+  ],
+  "desc": "Short-lived, forward-travelling compression fronts."
  },
  "1": {
   "key": "V",
@@ -332,6 +345,15 @@ export const SKILLS={
   "special": {
    "ramp": 0.1
   }
+ ,
+  "levels": [
+   20,
+   50,
+   80,
+   100,
+   150
+  ],
+  "desc": "Focused harmonic beam; successive pulses converge on one foe."
  },
  "2": {
   "key": "B",
@@ -473,6 +495,15 @@ export const SKILLS={
   "special": {
    "clear": true
   }
+ ,
+  "levels": [
+   20,
+   50,
+   80,
+   100,
+   150
+  ],
+  "desc": "Radial bass pulses, refracting air and dispersing incoming shots."
  },
  "3": {
   "key": "A",
@@ -831,6 +862,14 @@ export const SKILLS={
    "stun": 1,
    "status": "phones"
   }
+ ,
+  "levels": [
+   60,
+   80,
+   100,
+   150
+  ],
+  "desc": "Small stage, theatre, concert hall and stadium concert."
  },
  "6": {
   "key": "Z",
@@ -1022,6 +1061,17 @@ export const SKILLS={
     "baseDelay": 0.918806
    }
   ]
+ ,
+  "levels": [
+   1,
+   10,
+   20,
+   50,
+   80,
+   100,
+   150
+  ],
+  "desc": "Ricochet a minim and paired quavers to nearby unhit enemies; from Lv10, finish with a piercing speaker soundwave. Resets 1.2s after recovery."
  },
  "7": {
   "key": "C",
@@ -1109,66 +1159,5 @@ export const SKILLS={
     "ready": true
    }
   ]
- }
-};
-export const EXTRA={
- "SCOOP_SKILLS": {
-  "0": {
-   "name": "Loud Loud",
-   "levels": [
-    10,
-    20,
-    50,
-    80,
-    100,
-    150
-   ],
-   "desc": "Short-lived, forward-travelling compression fronts."
-  },
-  "1": {
-   "name": "Screeeee",
-   "levels": [
-    20,
-    50,
-    80,
-    100,
-    150
-   ],
-   "desc": "Focused harmonic beam; successive pulses converge on one foe."
-  },
-  "2": {
-   "name": "Loud Boom",
-   "levels": [
-    20,
-    50,
-    80,
-    100,
-    150
-   ],
-   "desc": "Radial bass pulses, refracting air and dispersing incoming shots."
-  },
-  "5": {
-   "name": "Concert ByeBYe",
-   "levels": [
-    60,
-    80,
-    100,
-    150
-   ],
-   "desc": "Small stage, theatre, concert hall and stadium concert."
-  },
-  "6": {
-   "name": "Do Re Mi",
-   "levels": [
-    1,
-    10,
-    20,
-    50,
-    80,
-    100,
-    150
-   ],
-   "desc": "Ricochet a minim and paired quavers to nearby unhit enemies; from Lv10, finish with a piercing speaker soundwave. Resets 1.2s after recovery."
-  }
  }
 };

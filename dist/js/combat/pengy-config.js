@@ -2,15 +2,20 @@
 // Old 5-rung values anchor at tiers I / III / V / VI / VII; rungs II and IV
 // are interpolated, so every ladder level brings an upgrade. Column zero
 // is unused. Damage comes from nativeSpell.
-import {EXTRA} from '../skill-numbers/pengy.js';
+import {SKILLS as PENGY_MODULES} from '../skill-numbers/pengy.js';
 export const slots = [6, 0, 1, 2, 3, 4, 5, 7];
 import {tierOf as sharedTierOf, ROMAN as SHARED_ROMAN, comboStepsForTier} from '../progression/tiers.js';
 export const ROMAN = SHARED_ROMAN;
 export const tierOf = sharedTierOf;
-export const SKILLS=EXTRA.SKILLS;
-export const CADENCE=EXTRA.CADENCE;
-export const Z_CADENCE=EXTRA.Z_CADENCE;
-export const Z_STEPS=EXTRA.Z_STEPS;
+// v50.38 (xxRome, via Skills Edit chat): the kit tables' single home is
+// the SKILLS modules in skill-numbers/pengy.js — each module carries its
+// tier table as `t`, the config-layer type label as `configType` and its
+// cadence as `cadence`; the views below are rebuilt from the modules in
+// slots order, value-identical to the old EXTRA tables.
+export const SKILLS=slots.map(s=>{const m=PENGY_MODULES[String(s)];return {key:m.key,name:m.name,type:m.configType,unlock:m.unlock,t:m.t}});
+export const CADENCE=slots.map(s=>PENGY_MODULES[String(s)].cadence);
+export const Z_CADENCE=PENGY_MODULES['6'].Z_CADENCE;
+export const Z_STEPS=PENGY_MODULES['6'].Z_STEPS;
 export const buffDur = lv => lv>=80?16:lv>=50?14:12;
 export const stageCount = lv => comboStepsForTier(8, tierOf(lv), 1, 2);
 export const names = SKILLS.map(s => s.name);

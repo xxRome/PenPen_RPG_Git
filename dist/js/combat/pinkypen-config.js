@@ -6,21 +6,26 @@
 // Damage bases come from the native spell budget; the tables here carry
 // the MD's line counts, multipliers, sizes and timings.
 import {tierOf as sharedTierOf, ROMAN as SHARED_ROMAN, comboStepsForTier} from '../progression/tiers.js'
-import {EXTRA} from '../skill-numbers/pinkypen.js';
+import {SKILLS} from '../skill-numbers/pinkypen.js';
+// v50.38 (xxRome, via Skills Edit chat): every table below reads its
+// owning skill's SKILLS module in skill-numbers/pinkypen.js (Z=6, X=0,
+// V=1, B=2, D=5, C=7; the kit-wide object tables TIER_SCALE/BOT_PAD/
+// BASE_W sit on the Z module, whose Z_STAGES defines the objects).
+const ZM=SKILLS['6'],XM=SKILLS['0'],VM=SKILLS['1'],BM=SKILLS['2'],DM=SKILLS['5'],CM=SKILLS['7'];
 export const tierOf=sharedTierOf
 export const ROMAN=SHARED_ROMAN
-export const TIER_SCALE=EXTRA.TIER_SCALE;
+export const TIER_SCALE=ZM.TIER_SCALE;
 
 // Bottom transparent-pad fraction per object (preview OBJ_PAD /
 // ULTI_BOT_PAD measurements): used so a sprite's *visible* bottom is what
 // touches the ground, never its transparent padding.
-export const BOT_PAD=EXTRA.BOT_PAD;
+export const BOT_PAD=ZM.BOT_PAD;
 
 // One base width per object everywhere it appears (MD proportional table).
-export const BASE_W=EXTRA.BASE_W;
+export const BASE_W=ZM.BASE_W;
 
 // Z Throw Throw stages. Stage 1's object is the tech ladder by tier.
-export const Z_STAGES=EXTRA.Z_STAGES;
+export const Z_STAGES=ZM.Z_STAGES;
 export const zMaxStage=level=>comboStepsForTier(5,tierOf(level),1,2)
 export const zCaps={mrt:620,tank:560,bus:520}
 export const zWidth=(stage,tier)=>{
@@ -33,12 +38,12 @@ export const zSplash=(stage,tier)=>Math.min(290,Z_STAGES[stage].splash*[.97,.985
 // X Grab Throw. v38.23 (delta pack §4): cap +2/tier, cluster above
 // the player, Psychic Crush DoT while held, diagonal ground smash,
 // and NO cooldown — X is gated only by its own cycle and 7 MP.
-export const X_CAP=EXTRA.X_CAP;
-export const X_LAND_LINES=EXTRA.X_LAND_LINES;
-export const GRAB_RANGE=EXTRA.GRAB_RANGE;
-export const HOLD_H=EXTRA.HOLD_H;
-export const CLUSTER_OFF=EXTRA.CLUSTER_OFF;
-export const X_TICK_EVERY=EXTRA.X_TICK_EVERY;
+export const X_CAP=XM.X_CAP;
+export const X_LAND_LINES=XM.X_LAND_LINES;
+export const GRAB_RANGE=XM.GRAB_RANGE;
+export const HOLD_H=XM.HOLD_H;
+export const CLUSTER_OFF=XM.CLUSTER_OFF;
+export const X_TICK_EVERY=XM.X_TICK_EVERY;
 export const SMASH_TRAVEL=i=>250+(i%5)*34+Math.floor(i/5)*22 // v50.31 (xxRome, via skill-names chat): throw/smash forward reach +50 (base 200 -> 250); damage unchanged
 
 // V Chess.
@@ -49,31 +54,31 @@ export const V_MOVES=[
   {piece:'queen',name:"Queen's Gambit",note:'Qh5+'},
   {piece:'king',name:'Checkmate',note:'#'},
 ]
-export const V_LINES=EXTRA.V_LINES;
-export const V_MULT=EXTRA.V_MULT;
-export const V_BOOK=EXTRA.V_BOOK;
-export const V_BOOK_H=EXTRA.V_BOOK_H;
-export const V_RANGE=EXTRA.V_RANGE;
+export const V_LINES=VM.V_LINES;
+export const V_MULT=VM.V_MULT;
+export const V_BOOK=VM.V_BOOK;
+export const V_BOOK_H=VM.V_BOOK_H;
+export const V_RANGE=VM.V_RANGE;
 
 // B Big Chess.
-export const B_COLS=EXTRA.B_COLS;
-export const B_DROP_OBJ=EXTRA.B_DROP_OBJ;
-export const B_FINALE=EXTRA.B_FINALE;
-export const B_CD=EXTRA.B_CD;
+export const B_COLS=BM.B_COLS;
+export const B_DROP_OBJ=BM.B_DROP_OBJ;
+export const B_FINALE=BM.B_FINALE;
+export const B_CD=BM.B_CD;
 
 // D Throw ByeBye.
-export const D_SETS=EXTRA.D_SETS;
-export const D_FLY=EXTRA.D_FLY;
-export const D_CD=EXTRA.D_CD;
+export const D_SETS=DM.D_SETS;
+export const D_FLY=DM.D_FLY;
+export const D_CD=DM.D_CD;
 // v38.24 (delta pack §5): D staging — props are pulled in from off-screen
 // behind her, assemble in a hover cascade, then slam near-straight. The
 // HDB finale rises to a high hover (bottom edge 430 px above the ground
 // line) before its slam. Damage/sets/durations are unchanged.
-export const D_HOVER=EXTRA.D_HOVER;
-export const D_PULL_DUR=EXTRA.D_PULL_DUR;
+export const D_HOVER=DM.D_HOVER;
+export const D_PULL_DUR=DM.D_PULL_DUR;
 
 // C Castling Drift (distance/cooldown also live in classes.js mobility()).
-export const C_DIST=EXTRA.C_DIST;
+export const C_DIST=CM.C_DIST;
 
 const stepBase=(h,extra)=>({range:h.solverRange??h.range,targets:99,baseDelay:0,delay:0,tick:0,...extra})
 
@@ -131,13 +136,13 @@ export function pinkypenSkill(h,s,stage=0,ulti5=null,spdF2=1){
   return h
 }
 
-export const GRAB_LIFT=EXTRA.GRAB_LIFT;
-export const HOLD_WINDOW=EXTRA.HOLD_WINDOW;
-export const X_TICK_FRAC=EXTRA.X_TICK_FRAC;
-export const SMASH_SPLASH=EXTRA.SMASH_SPLASH;
-export const D_PULL_STAGGER=EXTRA.D_PULL_STAGGER;
-export const D_LAUNCH0=EXTRA.D_LAUNCH0;
-export const D_LAUNCH_STEP=EXTRA.D_LAUNCH_STEP;
-export const D_RISE_DUR=EXTRA.D_RISE_DUR;
-export const D_FINALE_HOVER_LIFT=EXTRA.D_FINALE_HOVER_LIFT;
-export const C_CD=EXTRA.C_CD;
+export const GRAB_LIFT=XM.GRAB_LIFT;
+export const HOLD_WINDOW=XM.HOLD_WINDOW;
+export const X_TICK_FRAC=XM.X_TICK_FRAC;
+export const SMASH_SPLASH=XM.SMASH_SPLASH;
+export const D_PULL_STAGGER=DM.D_PULL_STAGGER;
+export const D_LAUNCH0=DM.D_LAUNCH0;
+export const D_LAUNCH_STEP=DM.D_LAUNCH_STEP;
+export const D_RISE_DUR=DM.D_RISE_DUR;
+export const D_FINALE_HOVER_LIFT=DM.D_FINALE_HOVER_LIFT;
+export const C_CD=CM.C_CD;

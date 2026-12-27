@@ -32,6 +32,10 @@
 // range for the two kits whose overrides consumed them (Pen Ah's arsenal
 // tick spacing, Pinkypen's combo-step range) — value-identical to before.
 // Stage 0 rows (where present) are the locked, pre-unlock spell() values.
+// v50.38 (xxRome, via Skills Edit chat): the EXTRA block is GONE —
+// it was a dead mirror of Pengu's revised-config tables (Pengu skill
+// names and all) with no consumers; that data's single home is now
+// Pengu's SKILLS modules, which revised-config reads.
 export const CLASS_ID=5;
 export const CLASS_NAME="Pendy";
 export const SKILLS={
@@ -1163,87 +1167,4 @@ export const SKILLS={
    }
   ]
  }
-};
-export const EXTRA={
- "revisedTiers": [
-  [
-   1,
-   10,
-   20,
-   50,
-   80,
-   100,
-   150
-  ],
-  [
-   10,
-   20,
-   50,
-   80,
-   100,
-   150
-  ],
-  [
-   20,
-   50,
-   80,
-   100,
-   150
-  ],
-  [
-   20,
-   50,
-   80,
-   100,
-   150
-  ],
-  [
-   20,
-   50,
-   80,
-   100,
-   150
-  ],
-  [
-   30,
-   50,
-   80,
-   100,
-   150
-  ],
-  [
-   60,
-   80,
-   100,
-   150
-  ],
-  [
-   10,
-   20,
-   50,
-   80,
-   100,
-   150
-  ]
- ],
- "revisedUnlocks": [
-  1,
-  10,
-  20,
-  20,
-  20,
-  30,
-  60,
-  10
- ],
- "revisedNames": [
-  "Slap RollRoll",
-  "Splash Splash",
-  "Plop Plop",
-  "Big Splash",
-  "Cold Cold",
-  "Hehe Cold",
-  "Seafood ByeBye",
-  "Pengu Slide"
- ]
 };

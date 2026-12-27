@@ -4,7 +4,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 globalThis.Image=class{constructor(){this.naturalWidth=100;this.naturalHeight=100;this.complete=true}}
-const {SKILL_NUMBERS,SKILL_EXTRA,skillModule,stageRow,CLASS_DAMAGE_MULTIPLIER,classMultiplier}=await import('../dist/js/skill-numbers/index.js')
+const {SKILL_NUMBERS,skillModule,stageRow,CLASS_DAMAGE_MULTIPLIER,classMultiplier}=await import('../dist/js/skill-numbers/index.js')
 const prog=await import('../dist/js/progression/progression.js')
 const {Adventure}=await import('../dist/js/core/game.js')
 
@@ -58,7 +58,7 @@ test('v41.00 clean-numbers: module Base/Rate are the spec §5 whole-number table
   // (248/5 -> 298/6), Pendy x1.1 with Rate held (250/3 -> 275/3),
   // Pengy x2.2 closest whole fit (209/3 -> 460/7). Pengu's X row
   // (729/12) is deliberately UNCHANGED — its pack change is lines x4
-  // in EXTRA.X_LINES, not Base/Rate.
+  // in the X module's X_LINES, not Base/Rate.
   const TABLE={0:{6:[114,1],0:[2754,42],1:[444,7],2:[1038,16],5:[4043,61]},
     1:{6:[285,4],0:[657,11],1:[1043,17],2:[1798,28],5:[4263,65]},
     2:{6:[38,1],0:[178,3],1:[108,1],2:[511,8],5:[2523,38]},
@@ -95,8 +95,10 @@ test('stage rows drive lines/targets/range (numbers file = spell output)',()=>{
     assert.equal(sp.lines,row.lines); assert.equal(sp.range,row.range)
   }
 })
-test('EXTRA tables exist for rewired configs',()=>{
-  assert.ok(SKILL_EXTRA[6].A_TABLE[7].pct===60) // Rebalanced 35pct: Cold Cold tier-VII pct 45 -> 60
-  assert.ok(SKILL_EXTRA[8].C_CD.length===7)
-  assert.ok(SKILL_EXTRA[2].PURSUIT_TIERS.length===6)
+test('folded config tables live on the SKILLS modules (v50.38)',()=>{
+  // v50.38: the old EXTRA tables were folded into the owning skills'
+  // SKILLS modules — same values, read from their new homes.
+  assert.ok(SKILL_NUMBERS[6]['3'].A_TABLE[7].pct===60) // Rebalanced 35pct: Cold Cold tier-VII pct 45 -> 60
+  assert.ok(SKILL_NUMBERS[8]['7'].C_CD.length===7)
+  assert.ok(SKILL_NUMBERS[2]['0'].PURSUIT_TIERS.length===6)
 })

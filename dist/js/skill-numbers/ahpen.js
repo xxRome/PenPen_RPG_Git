@@ -38,6 +38,8 @@
 // range for the two kits whose overrides consumed them (Pen Ah's arsenal
 // tick spacing, Pinkypen's combo-step range) — value-identical to before.
 // Stage 0 rows (where present) are the locked, pre-unlock spell() values.
+// v50.38 (xxRome, via Skills Edit chat): the EXTRA table is GONE —
+// its galeRecoilDistance now lives on the C module it belongs to.
 export const CLASS_ID=0;
 export const CLASS_NAME="Ah Pen";
 export const SKILLS={
@@ -1147,16 +1149,15 @@ export const SKILLS={
     "ready": true
    }
   ]
+ ,
+  "galeRecoilDistance": [
+   0,
+   300,
+   380,
+   460,
+   540,
+   620,
+   720
+  ]
  }
-};
-export const EXTRA={
- "galeRecoilDistance": [
-  0,
-  300,
-  380,
-  460,
-  540,
-  620,
-  720
- ]
 };

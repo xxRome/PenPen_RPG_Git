@@ -1,8 +1,12 @@
 import {tierOf, comboStepsForTier} from '../progression/tiers.js';
 // v37.1: acoustic tier thresholds re-levelled onto the shared ladder.
 const ROMANS=['I','II','III','IV','V','VI','VII']
-import {EXTRA} from '../skill-numbers/scoopen.js';
-export const SCOOP_SKILLS=EXTRA.SCOOP_SKILLS;
+import {SKILLS as SCOOPEN_MODULES} from '../skill-numbers/scoopen.js';
+// v50.38 (xxRome, via Skills Edit chat): SCOOP_SKILLS' single home is
+// the SKILLS modules in skill-numbers/scoopen.js — each module carries
+// its acoustic `levels` ladder and `desc`; the table below is rebuilt
+// from the modules, value-identical to the old EXTRA table.
+export const SCOOP_SKILLS=Object.fromEntries(['0','1','2','5','6'].map(s=>{const m=SCOOPEN_MODULES[s];return [s,{name:m.name,levels:m.levels,desc:m.desc}]}));
 export const acousticTier=(level,slot)=>SCOOP_SKILLS[slot].levels.findLastIndex(v=>level>=v);
 export const acousticName=(level,slot)=>SCOOP_SKILLS[slot].name+(acousticTier(level,slot)>=0?' '+ROMANS[tierOf(level)-1]:'');
 

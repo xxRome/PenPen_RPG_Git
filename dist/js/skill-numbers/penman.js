@@ -30,6 +30,10 @@
 // range for the two kits whose overrides consumed them (Pen Ah's arsenal
 // tick spacing, Pinkypen's combo-step range) — value-identical to before.
 // Stage 0 rows (where present) are the locked, pre-unlock spell() values.
+// v50.38 (xxRome, via Skills Edit chat): the EXTRA table is GONE —
+// DREAM/dreamNotes slices live on each skill's module; B/D/A/C carry
+// PENMAN_B_WAVES / PENMAN_D_LINES / PENMAN_BUFF_DURATION /
+// DREAM_WARP_DIST, and X/V/Z carry their PENMAN_STEPS ladders.
 export const CLASS_ID=4;
 export const CLASS_NAME="Penman";
 export const SKILLS={
@@ -274,6 +278,28 @@ export const SKILLS={
   "special": {
    "push": 56
   }
+ ,
+  "DREAM": [
+   "Many Penpen",
+   [
+    10,
+    20,
+    50,
+    80,
+    100,
+    150
+   ]
+  ],
+  "dreamNotes": "Two-stage plush parade; final line pushes regular enemies and applies Drowsiness.",
+  "PENMAN_STEPS": [
+   0,
+   2,
+   3,
+   4,
+   5,
+   6,
+   6
+  ]
  },
  "1": {
   "key": "V",
@@ -508,6 +534,27 @@ export const SKILLS={
   "special": {
    "leech": 5
   }
+ ,
+  "DREAM": [
+   "Sweet Dreams",
+   [
+    20,
+    50,
+    80,
+    100,
+    150
+   ]
+  ],
+  "dreamNotes": "Three-stage boss-priority nightmare; final stage heals 5% HP on hit. Applies Drowsiness.",
+  "PENMAN_STEPS": [
+   0,
+   0,
+   3,
+   4,
+   5,
+   6,
+   7
+  ]
  },
  "2": {
   "key": "B",
@@ -650,6 +697,27 @@ export const SKILLS={
    "stun": 2.1,
    "status": "sleep"
   }
+ ,
+  "DREAM": [
+   "Bed Drop",
+   [
+    20,
+    50,
+    80,
+    100,
+    150
+   ]
+  ],
+  "dreamNotes": "Falling furniture on both sides; final hit sleeps enemies for 2.1s (bosses 1.05s).",
+  "PENMAN_B_WAVES": [
+   0,
+   0,
+   2,
+   3,
+   4,
+   5,
+   6
+  ]
  },
  "3": {
   "key": "A",
@@ -768,6 +836,27 @@ export const SKILLS={
    "base": 4,
    "step": 1
   }
+ ,
+  "DREAM": [
+   "Sleepy",
+   [
+    20,
+    50,
+    80,
+    100,
+    150
+   ]
+  ],
+  "dreamNotes": "Restores HP and half as much MP relative to each maximum. Excess healing feeds Rested.",
+  "PENMAN_BUFF_DURATION": [
+   0,
+   0,
+   12,
+   14,
+   16,
+   18,
+   20
+  ]
  },
  "4": {
   "key": "S",
@@ -886,6 +975,18 @@ export const SKILLS={
    "base": 50,
    "step": 7
   }
+ ,
+  "DREAM": [
+   "Deep Sleep",
+   [
+    30,
+    50,
+    80,
+    100,
+    150
+   ]
+  ],
+  "dreamNotes": "Damage reduction and a reactive dream shield."
  },
  "5": {
   "key": "D",
@@ -1007,6 +1108,23 @@ export const SKILLS={
    "heal": 24,
    "stun": 2.4,
    "status": "sleep"
+  }
+ ,
+  "DREAM": [
+   "Goodnight ByeBye",
+   [
+    60,
+    80,
+    100,
+    150
+   ]
+  ],
+  "dreamNotes": "Transform the battlefield; final hit restores 24% HP and sleeps enemies for 2.4s (bosses 1.2s).",
+  "PENMAN_D_LINES": {
+   "4": 4,
+   "5": 6,
+   "6": 8,
+   "7": 10
   }
  },
  "6": {
@@ -1260,6 +1378,29 @@ export const SKILLS={
     "baseDelay": 0.96
    }
   ]
+ ,
+  "DREAM": [
+   "Pillows",
+   [
+    1,
+    10,
+    20,
+    50,
+    80,
+    100,
+    150
+   ]
+  ],
+  "dreamNotes": "Piercing pillow, mattress, then falling sofa and bedframe. Final combo heals 2% HP on hit. Applies Drowsiness.",
+  "PENMAN_STEPS": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   7
+  ]
  },
  "7": {
   "key": "C",
@@ -1347,83 +1488,8 @@ export const SKILLS={
     "ready": true
    }
   ]
- }
-};
-export const EXTRA={
- "DREAM": {
-  "0": [
-   "Many Penpen",
-   [
-    10,
-    20,
-    50,
-    80,
-    100,
-    150
-   ]
-  ],
-  "1": [
-   "Sweet Dreams",
-   [
-    20,
-    50,
-    80,
-    100,
-    150
-   ]
-  ],
-  "2": [
-   "Bed Drop",
-   [
-    20,
-    50,
-    80,
-    100,
-    150
-   ]
-  ],
-  "3": [
-   "Sleepy",
-   [
-    20,
-    50,
-    80,
-    100,
-    150
-   ]
-  ],
-  "4": [
-   "Deep Sleep",
-   [
-    30,
-    50,
-    80,
-    100,
-    150
-   ]
-  ],
-  "5": [
-   "Goodnight ByeBye",
-   [
-    60,
-    80,
-    100,
-    150
-   ]
-  ],
-  "6": [
-   "Pillows",
-   [
-    1,
-    10,
-    20,
-    50,
-    80,
-    100,
-    150
-   ]
-  ],
-  "7": [
+ ,
+  "DREAM": [
    "Dream Warp",
    [
     10,
@@ -1433,77 +1499,15 @@ export const EXTRA={
     100,
     150
    ]
-  ]
- },
- "DREAM_WARP_DIST": [
-  245,
-  256,
-  289,
-  327,
-  355,
-  410
- ],
- "PENMAN_STEPS": {
-  "0": [
-   0,
-   2,
-   3,
-   4,
-   5,
-   6,
-   6
   ],
-  "1": [
-   0,
-   0,
-   3,
-   4,
-   5,
-   6,
-   7
-  ],
-  "6": [
-   2,
-   3,
-   4,
-   5,
-   6,
-   7,
-   7
+  "dreamNotes": "Instant horizontal or directional vertical warp; no damage.",
+  "DREAM_WARP_DIST": [
+   245,
+   256,
+   289,
+   327,
+   355,
+   410
   ]
- },
- "PENMAN_B_WAVES": [
-  0,
-  0,
-  2,
-  3,
-  4,
-  5,
-  6
- ],
- "PENMAN_D_LINES": {
-  "4": 4,
-  "5": 6,
-  "6": 8,
-  "7": 10
- },
- "PENMAN_BUFF_DURATION": [
-  0,
-  0,
-  12,
-  14,
-  16,
-  18,
-  20
- ],
- "dreamNotes": {
-  "0": "Two-stage plush parade; final line pushes regular enemies and applies Drowsiness.",
-  "1": "Three-stage boss-priority nightmare; final stage heals 5% HP on hit. Applies Drowsiness.",
-  "2": "Falling furniture on both sides; final hit sleeps enemies for 2.1s (bosses 1.05s).",
-  "3": "Restores HP and half as much MP relative to each maximum. Excess healing feeds Rested.",
-  "4": "Damage reduction and a reactive dream shield.",
-  "5": "Transform the battlefield; final hit restores 24% HP and sleeps enemies for 2.4s (bosses 1.2s).",
-  "6": "Piercing pillow, mattress, then falling sofa and bedframe. Final combo heals 2% HP on hit. Applies Drowsiness.",
-  "7": "Instant horizontal or directional vertical warp; no damage."
  }
 };

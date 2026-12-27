@@ -1,11 +1,18 @@
 import {tierOf, comboStepsForTier} from '../progression/tiers.js';
-export const keys = ['Z', 'X', 'V', 'B', 'A', 'S', 'D', 'C'],
-  slots = [6, 0, 1, 2, 3, 4, 5, 7],
-  names = ['Slap RollRoll', 'Splash Splash', 'Plop Plop', 'Big Splash', 'Cold Cold', 'Hehe Cold', 'Seafood ByeBye', 'Pengu Slide'],
-  unlocks = [1, 10, 20, 20, 20, 30, 60, 10],
+import {SKILLS as PENGU_SKILLS} from '../skill-numbers/pengu.js';
+// v50.38 (xxRome, via Skills Edit chat): this pipeline's Pengu tables are
+// derived from the SKILLS modules in skill-numbers/pengu.js (single
+// home) — keys/slots/names/unlocks from the modules' own fields, the
+// per-skill tier thresholds from each module's tierThresholds field.
+const PENGU_ORDER = [6, 0, 1, 2, 3, 4, 5, 7].map(s => PENGU_SKILLS[String(s)]);
+export const keys = PENGU_ORDER.map(m => m.key),
+  slots = PENGU_ORDER.map(m => m.slot),
+  names = PENGU_ORDER.map(m => m.name),
+  unlocks = PENGU_ORDER.map(m => m.unlock),
   // v37.1: per-skill tier thresholds re-levelled onto the shared ladder
   // (progression/tiers.js): the old 30s fold into the 50 rung.
-  tiers = [[1, 10, 20, 50, 80, 100, 150], [10, 20, 50, 80, 100, 150], [20, 50, 80, 100, 150], [20, 50, 80, 100, 150], [20, 50, 80, 100, 150], [30, 50, 80, 100, 150], [60, 80, 100, 150], [10, 20, 50, 80, 100, 150]];
+  tiers = PENGU_ORDER.map(m => m.tierThresholds);
+const X_LINES = PENGU_SKILLS['0'].X_LINES;
 export function comboSpec(i, stage, q, level) {
   const n = count(i, level),
     w = [[.75, .90, 1.05, 1.30], [.90, 1, 1.10, 1.22], [.80, 1, 1.20]][i].slice(0, n),
@@ -22,9 +29,10 @@ export function comboSpec(i, stage, q, level) {
     // trailing blade from IV, water burst from VI) per pengu-config Z_LINES.
     // v38.28 (Pengu pack): X's line table is tier-aware too (X_LINES in
     // pengu-config: chain totals 5/9/14/15/16/17 at tiers II..VII).
-    // v50.31: X_LINES x4 — chain totals 20/36/56/60/64/68 at tiers II..VII
-    // (this inline copy must stay identical to EXTRA.X_LINES).
-    lines: i === 0 ? [tierOf(level) >= 7 ? 2 : 1, tierOf(level) >= 4 ? 2 : 1, 1, tierOf(level) >= 6 ? 3 : 2][stage] : i === 1 ? [[0, 8, 8, 8, 12, 12, 12], [0, 12, 12, 12, 12, 12, 16], [0, 0, 16, 16, 16, 16, 16], [0, 0, 0, 20, 20, 24, 24]][stage][Math.max(2, tierOf(level)) - 1] : stage === 0 ? 2 : tierOf(level) < 4 ? (tierOf(level) >= 6 ? 3 : 2) : stage === 1 ? (tierOf(level) >= 5 ? 6 : 4) : (tierOf(level) >= 6 ? 3 : 2) // v38.29: V lines by chain step (step 1 is the Judgment finisher below Tier IV)
+    // v50.31: X_LINES x4 — chain totals 20/36/56/60/64/68 at tiers II..VII.
+    // v50.38: read from the X module in skill-numbers/pengu.js (the old
+    // inline copy of the table is deleted).
+    lines: i === 0 ? [tierOf(level) >= 7 ? 2 : 1, tierOf(level) >= 4 ? 2 : 1, 1, tierOf(level) >= 6 ? 3 : 2][stage] : i === 1 ? X_LINES[stage][Math.max(2, tierOf(level)) - 1] : stage === 0 ? 2 : tierOf(level) < 4 ? (tierOf(level) >= 6 ? 3 : 2) : stage === 1 ? (tierOf(level) >= 5 ? 6 : 4) : (tierOf(level) >= 6 ? 3 : 2) // v38.29: V lines by chain step (step 1 is the Judgment finisher below Tier IV)
   };
 }
 export function splitPhases(n, weights, times) {

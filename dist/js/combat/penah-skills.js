@@ -1,5 +1,5 @@
 import { DIRECT_AIM_PROFILES, penAhModelTier, penAhDirectStats } from '../progression/penah.js';
-import { EXTRA as PENAH_EXTRA } from '../skill-numbers/penah.js';
+import { SKILLS as PENAH_MODULES } from '../skill-numbers/penah.js';
 import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 import { spell, nativeSpell } from '../progression/progression.js';
 import { tierOf, comboStepsForTier } from '../progression/tiers.js';
@@ -3879,10 +3879,10 @@ export function penahController(g) {
     const hLaunchY = p.y;
     schedule(p.hop.crouch, () => {
       /* launch blast damage: every enemy within 175px of the launch point takes
-         EXTRA.ROCKET_HOP.damage % (skill-numbers/penah.js) — mirrors the motion.js
-         mobility blast for this skill. */
+         the C module's ROCKET_HOP.damage % (skill-numbers/penah.js) — mirrors the
+         motion.js mobility blast for this skill. */
       const blastCast = g.beginDamageCast();
-      for (const e of g.enemies) if (e.hp > 0 && Math.hypot(e.x / scale - p.hop.fromX, GROUND + e.y / scale - p.hop.fromY) < 175 / scale) g.strike(e, PENAH_EXTRA.ROCKET_HOP.damage, 0, g.multiplier, false, g.attackStats, blastCast);
+      for (const e of g.enemies) if (e.hp > 0 && Math.hypot(e.x / scale - p.hop.fromX, GROUND + e.y / scale - p.hop.fromY) < 175 / scale) g.strike(e, PENAH_MODULES['7'].ROCKET_HOP.damage, 0, g.multiplier, false, g.attackStats, blastCast);
       /* launch: exhaust blast + ground dust, no rings */
       for (const nz of hopNozzles(p.hop, p.x, p.y)) {
         smoke(nz.x, nz.y, 5 + tier * 2, {

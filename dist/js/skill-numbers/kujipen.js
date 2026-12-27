@@ -38,6 +38,9 @@
 // the stage rows — it comes from progression's baseCastInterval, which
 // is global and parity-locked, so no cadence lever was taken here.) The
 // matching tier-I lunge damping lives in combat/kujipen-combo.js.
+// v50.38 (xxRome, via Skills Edit chat): the EXTRA table is GONE —
+// every table now lives on its owning skill's module (Z combo, X
+// pursuit, V chaos set, B MT_AREA, D UL_AREA, C VOIDSTEP_TIERS).
 export const CLASS_ID=2;
 export const CLASS_NAME="Kujipen";
 export const SKILLS={
@@ -202,6 +205,69 @@ export const SKILLS={
   "special": {
    "pace": 0.8
   }
+ ,
+  "PURSUIT_TIERS": [
+   {
+    "level": 10,
+    "lines": 2,
+    "targets": 4,
+    "range": 255,
+    "height": 82,
+    "duration": 0.45,
+    "color": "#a6b6c5",
+    "light": "#fffdf3"
+   },
+   {
+    "level": 20,
+    "lines": 3,
+    "targets": 5,
+    "range": 310,
+    "height": 96,
+    "duration": 0.48,
+    "color": "#9cabbc",
+    "light": "#f7fbff"
+   },
+   {
+    "level": 50,
+    "lines": 4,
+    "targets": 6,
+    "range": 365,
+    "height": 115,
+    "duration": 0.51,
+    "color": "#594477",
+    "light": "#e3d9f3"
+   },
+   {
+    "level": 80,
+    "lines": 6,
+    "targets": 8,
+    "range": 430,
+    "height": 145,
+    "duration": 0.54,
+    "color": "#a475ef",
+    "light": "#f3e4ff"
+   },
+   {
+    "level": 100,
+    "lines": 9,
+    "targets": 10,
+    "range": 505,
+    "height": 190,
+    "duration": 0.57,
+    "color": "#9176ff",
+    "light": "#e1eaff"
+   },
+   {
+    "level": 150,
+    "lines": 12,
+    "targets": 12,
+    "range": 580,
+    "height": 235,
+    "duration": 0.6,
+    "color": "#c393ff",
+    "light": "#fff3e5"
+   }
+  ]
  },
  "1": {
   "key": "V",
@@ -397,6 +463,108 @@ export const SKILLS={
   "special": {
    "final": 2
   }
+ ,
+  "CHAOS_TIERS": [
+   {
+    "level": 20,
+    "lines": [
+     2,
+     3,
+     4,
+     5
+    ],
+    "range": 264,
+    "height": 110,
+    "accent": "#8a96ad",
+    "edge": "#53647e",
+    "hot": "#c6d1e2",
+    "void": "#1b1f28"
+   },
+   {
+    "level": 50,
+    "lines": [
+     3,
+     4,
+     5,
+     6
+    ],
+    "range": 298,
+    "height": 118,
+    "accent": "#8151bd",
+    "edge": "#493477",
+    "hot": "#b895df",
+    "void": "#1f1730"
+   },
+   {
+    "level": 80,
+    "lines": [
+     4,
+     5,
+     6,
+     8
+    ],
+    "range": 336,
+    "height": 130,
+    "accent": "#6960bb",
+    "edge": "#423385",
+    "hot": "#a5a0e5",
+    "void": "#111627"
+   },
+   {
+    "level": 100,
+    "lines": [
+     5,
+     6,
+     8,
+     10
+    ],
+    "range": 378,
+    "height": 144,
+    "accent": "#994cbb",
+    "edge": "#53338d",
+    "hot": "#c2a0eb",
+    "void": "#170f23"
+   },
+   {
+    "level": 150,
+    "lines": [
+     6,
+     8,
+     10,
+     12
+    ],
+    "range": 418,
+    "height": 158,
+    "accent": "#a045b2",
+    "edge": "#4f439c",
+    "hot": "#b8a4ee",
+    "void": "#120b1c"
+   }
+  ],
+  "LOCKS": [
+   0.21,
+   0.25,
+   0.3,
+   0.38
+  ],
+  "POWER": [
+   0.78,
+   1,
+   1.24,
+   1.75
+  ],
+  "SPACING": [
+   0.028,
+   0.024,
+   0.021,
+   0.019
+  ],
+  "VISUAL_LIFE": [
+   0.46,
+   0.52,
+   0.62,
+   0.8
+  ]
  },
  "2": {
   "key": "B",
@@ -538,6 +706,49 @@ export const SKILLS={
   "special": {
    "blink": true
   }
+ ,
+  "MT_AREA": [
+   [
+    20,
+    494,
+    175,
+    5,
+    3,
+    1.2141164595541343
+   ],
+   [
+    50,
+    611,
+    216,
+    7,
+    5,
+    1.5102367377468182
+   ],
+   [
+    80,
+    728,
+    274,
+    9,
+    7,
+    1.6376074408864953
+   ],
+   [
+    100,
+    787,
+    315,
+    11,
+    9,
+    1.7180867335485892
+   ],
+   [
+    150,
+    845,
+    364,
+    12,
+    12,
+    1.6443422254248437
+   ]
+  ]
  },
  "3": {
   "key": "A",
@@ -894,6 +1105,41 @@ export const SKILLS={
   "special": {
    "final": 2
   }
+ ,
+  "UL_AREA": [
+   [
+    60,
+    420,
+    264,
+    12,
+    8,
+    0.95
+   ],
+   [
+    80,
+    480,
+    306,
+    14,
+    9,
+    0.95
+   ],
+   [
+    100,
+    540,
+    348,
+    16,
+    10,
+    0.95
+   ],
+   [
+    150,
+    660,
+    432,
+    20,
+    12,
+    0.95
+   ]
+  ]
  },
  "6": {
   "key": "Z",
@@ -1103,6 +1349,99 @@ export const SKILLS={
     "baseDelay": 0.57
    }
   ]
+ ,
+  "BASIC_COMBO_CONFIGS": {
+   "1": {
+    "duration": 260,
+    "gap": 65,
+    "reach": 0.72,
+    "linePower": 0.35,
+    "lines": 1,
+    "impact": 0.34
+   },
+   "2": {
+    "duration": 320,
+    "gap": 75,
+    "reach": 0.84,
+    "linePower": 0.5,
+    "lines": 2,
+    "impact": 0.43
+   },
+   "3": {
+    "duration": 410,
+    "gap": 85,
+    "reach": 0.94,
+    "linePower": 0.65,
+    "lines": 4,
+    "impact": 0.44
+   },
+   "4": {
+    "duration": 470,
+    "gap": 100,
+    "reach": 1,
+    "linePower": 0.8,
+    "lines": 5,
+    "impact": 0.48
+   }
+  },
+  "BASIC_EVOLUTIONS": [
+   {
+    "level": 1,
+    "steps": 4,
+    "targets": 2,
+    "range": 260,
+    "height": 82,
+    "style": "Twin Fang"
+   },
+   {
+    "level": 10,
+    "steps": 4,
+    "targets": 3,
+    "range": 220,
+    "height": 94,
+    "style": "Crimson Fang"
+   },
+   {
+    "level": 20,
+    "steps": 4,
+    "targets": 4,
+    "range": 260,
+    "height": 106,
+    "style": "Phantom Fang"
+   },
+   {
+    "level": 50,
+    "steps": 4,
+    "targets": 4,
+    "range": 305,
+    "height": 118,
+    "style": "Shadow Echo"
+   },
+   {
+    "level": 80,
+    "steps": 4,
+    "targets": 5,
+    "range": 350,
+    "height": 130,
+    "style": "Abyssal Fang"
+   },
+   {
+    "level": 100,
+    "steps": 4,
+    "targets": 5,
+    "range": 395,
+    "height": 144,
+    "style": "Void Crescent"
+   },
+   {
+    "level": 150,
+    "steps": 4,
+    "targets": 6,
+    "range": 440,
+    "height": 158,
+    "style": "Eclipse Fang"
+   }
+  ]
  },
  "7": {
   "key": "C",
@@ -1197,370 +1536,38 @@ export const SKILLS={
     "ready": true
    }
   ]
- }
-};
-export const EXTRA={
- "BASIC_COMBO_CONFIGS": {
-  "1": {
-   "duration": 260,
-   "gap": 65,
-   "reach": 0.72,
-   "linePower": 0.35,
-   "lines": 1,
-   "impact": 0.34
-  },
-  "2": {
-   "duration": 320,
-   "gap": 75,
-   "reach": 0.84,
-   "linePower": 0.5,
-   "lines": 2,
-   "impact": 0.43
-  },
-  "3": {
-   "duration": 410,
-   "gap": 85,
-   "reach": 0.94,
-   "linePower": 0.65,
-   "lines": 4,
-   "impact": 0.44
-  },
-  "4": {
-   "duration": 470,
-   "gap": 100,
-   "reach": 1,
-   "linePower": 0.8,
-   "lines": 5,
-   "impact": 0.48
-  }
- },
- "BASIC_EVOLUTIONS": [
-  {
-   "level": 1,
-   "steps": 4,
-   "targets": 2,
-   "range": 260,
-   "height": 82,
-   "style": "Twin Fang"
-  },
-  {
-   "level": 10,
-   "steps": 4,
-   "targets": 3,
-   "range": 220,
-   "height": 94,
-   "style": "Crimson Fang"
-  },
-  {
-   "level": 20,
-   "steps": 4,
-   "targets": 4,
-   "range": 260,
-   "height": 106,
-   "style": "Phantom Fang"
-  },
-  {
-   "level": 50,
-   "steps": 4,
-   "targets": 4,
-   "range": 305,
-   "height": 118,
-   "style": "Shadow Echo"
-  },
-  {
-   "level": 80,
-   "steps": 4,
-   "targets": 5,
-   "range": 350,
-   "height": 130,
-   "style": "Abyssal Fang"
-  },
-  {
-   "level": 100,
-   "steps": 4,
-   "targets": 5,
-   "range": 395,
-   "height": 144,
-   "style": "Void Crescent"
-  },
-  {
-   "level": 150,
-   "steps": 4,
-   "targets": 6,
-   "range": 440,
-   "height": 158,
-   "style": "Eclipse Fang"
-  }
- ],
- "PURSUIT_TIERS": [
-  {
-   "level": 10,
-   "lines": 2,
-   "targets": 4,
-   "range": 255,
-   "height": 82,
-   "duration": 0.45,
-   "color": "#a6b6c5",
-   "light": "#fffdf3"
-  },
-  {
-   "level": 20,
-   "lines": 3,
-   "targets": 5,
-   "range": 310,
-   "height": 96,
-   "duration": 0.48,
-   "color": "#9cabbc",
-   "light": "#f7fbff"
-  },
-  {
-   "level": 50,
-   "lines": 4,
-   "targets": 6,
-   "range": 365,
-   "height": 115,
-   "duration": 0.51,
-   "color": "#594477",
-   "light": "#e3d9f3"
-  },
-  {
-   "level": 80,
-   "lines": 6,
-   "targets": 8,
-   "range": 430,
-   "height": 145,
-   "duration": 0.54,
-   "color": "#a475ef",
-   "light": "#f3e4ff"
-  },
-  {
-   "level": 100,
-   "lines": 9,
-   "targets": 10,
-   "range": 505,
-   "height": 190,
-   "duration": 0.57,
-   "color": "#9176ff",
-   "light": "#e1eaff"
-  },
-  {
-   "level": 150,
-   "lines": 12,
-   "targets": 12,
-   "range": 580,
-   "height": 235,
-   "duration": 0.6,
-   "color": "#c393ff",
-   "light": "#fff3e5"
-  }
- ],
- "CHAOS_TIERS": [
-  {
-   "level": 20,
-   "lines": [
-    2,
-    3,
-    4,
-    5
-   ],
-   "range": 264,
-   "height": 110,
-   "accent": "#8a96ad",
-   "edge": "#53647e",
-   "hot": "#c6d1e2",
-   "void": "#1b1f28"
-  },
-  {
-   "level": 50,
-   "lines": [
-    3,
-    4,
-    5,
-    6
-   ],
-   "range": 298,
-   "height": 118,
-   "accent": "#8151bd",
-   "edge": "#493477",
-   "hot": "#b895df",
-   "void": "#1f1730"
-  },
-  {
-   "level": 80,
-   "lines": [
-    4,
-    5,
-    6,
-    8
-   ],
-   "range": 336,
-   "height": 130,
-   "accent": "#6960bb",
-   "edge": "#423385",
-   "hot": "#a5a0e5",
-   "void": "#111627"
-  },
-  {
-   "level": 100,
-   "lines": [
-    5,
-    6,
-    8,
-    10
-   ],
-   "range": 378,
-   "height": 144,
-   "accent": "#994cbb",
-   "edge": "#53338d",
-   "hot": "#c2a0eb",
-   "void": "#170f23"
-  },
-  {
-   "level": 150,
-   "lines": [
-    6,
-    8,
+ ,
+  "VOIDSTEP_TIERS": [
+   [
     10,
-    12
+    200,
+    220
    ],
-   "range": 418,
-   "height": 158,
-   "accent": "#a045b2",
-   "edge": "#4f439c",
-   "hot": "#b8a4ee",
-   "void": "#120b1c"
-  }
- ],
- "MT_AREA": [
-  [
-   20,
-   494,
-   175,
-   5,
-   3,
-   1.2141164595541343
-  ],
-  [
-   50,
-   611,
-   216,
-   7,
-   5,
-   1.5102367377468182
-  ],
-  [
-   80,
-   728,
-   274,
-   9,
-   7,
-   1.6376074408864953
-  ],
-  [
-   100,
-   787,
-   315,
-   11,
-   9,
-   1.7180867335485892
-  ],
-  [
-   150,
-   845,
-   364,
-   12,
-   12,
-   1.6443422254248437
+   [
+    20,
+    212,
+    233
+   ],
+   [
+    50,
+    248,
+    272
+   ],
+   [
+    80,
+    284,
+    312
+   ],
+   [
+    100,
+    300,
+    330
+   ],
+   [
+    150,
+    330,
+    363
+   ]
   ]
- ],
- "UL_AREA": [
-  [
-   60,
-   420,
-   264,
-   12,
-   8,
-   0.95
-  ],
-  [
-   80,
-   480,
-   306,
-   14,
-   9,
-   0.95
-  ],
-  [
-   100,
-   540,
-   348,
-   16,
-   10,
-   0.95
-  ],
-  [
-   150,
-   660,
-   432,
-   20,
-   12,
-   0.95
-  ]
- ],
- "VOIDSTEP_TIERS": [
-  [
-   10,
-   200,
-   220
-  ],
-  [
-   20,
-   212,
-   233
-  ],
-  [
-   50,
-   248,
-   272
-  ],
-  [
-   80,
-   284,
-   312
-  ],
-  [
-   100,
-   300,
-   330
-  ],
-  [
-   150,
-   330,
-   363
-  ]
- ],
- "LOCKS": [
-  0.21,
-  0.25,
-  0.3,
-  0.38
- ],
- "POWER": [
-  0.78,
-  1,
-  1.24,
-  1.75
- ],
- "SPACING": [
-  0.028,
-  0.024,
-  0.021,
-  0.019
- ],
- "VISUAL_LIFE": [
-  0.46,
-  0.52,
-  0.62,
-  0.8
- ]
+ }
 };

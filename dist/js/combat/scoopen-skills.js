@@ -1,16 +1,15 @@
 import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
+import { SCOOP_SKILLS } from './scoopen-config.js';
 // Dependency adapter around the exact approved preview source.
 // Pass production engine functions and sizes; create once per game world.
 export function createScoopenSkills({spell, contact, obstructed, clamp, worldWidth, PLAYER_H=64, MOB_W=74, BOSS_H=99, ROMANS=['I','II','III','IV','V','VI','VII','VIII','IX','X'], TEXTURE_DATA}) {
  const M={'combat/skill-effects.js':{contact},'combat/projectiles.js':{obstructed}};
  const W=worldWidth;
-const SCOOP_SKILLS={
-  6:{name:'Do Re Mi',levels:[1,10,20,50,80,100,150],desc:'Ricocheting musical notes: each strike jumps to a nearby unhit enemy.'},
-  0:{name:'Loud Loud',levels:[10,20,50,80,100,150],desc:'Short-lived, forward-travelling compression fronts.'},
-  1:{name:'Screeeee',levels:[20,50,80,100,150],desc:'Focused harmonic beam; successive pulses converge on one foe.'},
-  2:{name:'Loud Boom',levels:[20,50,80,100,150],desc:'Radial bass pulses, refracting air and dispersing incoming shots.'},
-  5:{name:'Concert ByeBYe',levels:[60,80,100,150],desc:'Small stage, theatre, concert hall and stadium concert.'}
-};
+// v50.38 (xxRome, via Skills Edit chat): the kit's old internal copy of
+// SCOOP_SKILLS is deleted — the single table is the one scoopen-config
+// rebuilds from the SKILLS modules in skill-numbers/scoopen.js. (The
+// internal copy's Z desc wording differed from the panel table's; the
+// desc is never read inside this controller, only levels/name are.)
 const acousticTier=(level,slot)=>SCOOP_SKILLS[slot].levels.findLastIndex(v=>level>=v);
 const acousticName=(level,slot)=>SCOOP_SKILLS[slot].name+(acousticTier(level,slot)>=0?' '+ROMANS[acousticTier(level,slot)]:'');
 const paletteFor=level=>level<20?0:level<50?1:level<80?2:level<100?3:level<150?4:5; // v37.1: shared ladder thresholds mapped onto the 6 palettes

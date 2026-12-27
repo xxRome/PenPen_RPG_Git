@@ -16,7 +16,7 @@
 // delivered cast total = 5.0 x delivered ST (V) DPS at the Lv100/max-SP
 // reference; Base ~40% of the new anchor (anchor = Base + 99 x Rate).
 // v50.31 (xxRome, via skill-names chat): MT1 balance pass — X (Grab
-// Throw) forward range +50 (EXTRA.GRAB_RANGE 580 -> 630; damage
+// Throw) forward range +50 (the X module's GRAB_RANGE 580 -> 630; damage
 // unchanged). The +200 vertical-UP grab tolerance and the +50 throw
 // reach live in pinkypen-skills.js / pinkypen-config.js.
 // v41.07 (xxRome): Pinkypen's D cast is quantised by street-object
@@ -36,6 +36,11 @@
 // range for the two kits whose overrides consumed them (Pen Ah's arsenal
 // tick spacing, Pinkypen's combo-step range) — value-identical to before.
 // Stage 0 rows (where present) are the locked, pre-unlock spell() values.
+// v50.38 (xxRome, via Skills Edit chat): the EXTRA table is GONE —
+// every table now lives on its owning skill's module under its old
+// name (GRAB_RANGE on X, D_SETS on D, ...); the kit-wide object
+// tables (TIER_SCALE, BOT_PAD, BASE_W) sit on the Z module, whose
+// Z_STAGES defines the objects they measure.
 export const CLASS_ID=8;
 export const CLASS_NAME="Pinkypen";
 export const SKILLS={
@@ -223,6 +228,76 @@ export const SKILLS={
     "baseDelay": 0
    }
   ]
+ ,
+  "X_CAP": [
+   0,
+   6,
+   6,
+   7,
+   8,
+   9,
+   9,
+   10
+  ],
+  "X_LAND_LINES": [
+   0,
+   2,
+   2,
+   2,
+   3,
+   3,
+   3,
+   4
+  ],
+  "CLUSTER_OFF": [
+   [
+    0,
+    0
+   ],
+   [
+    -52,
+    -6
+   ],
+   [
+    52,
+    -6
+   ],
+   [
+    -26,
+    -56
+   ],
+   [
+    26,
+    -56
+   ],
+   [
+    -80,
+    -48
+   ],
+   [
+    80,
+    -48
+   ],
+   [
+    0,
+    -108
+   ],
+   [
+    -54,
+    -102
+   ],
+   [
+    54,
+    -102
+   ]
+  ],
+  "GRAB_RANGE": 630,
+  "GRAB_LIFT": 0.45,
+  "HOLD_WINDOW": 1.2,
+  "HOLD_H": 258,
+  "X_TICK_EVERY": 0.4,
+  "X_TICK_FRAC": 0.3,
+  "SMASH_SPLASH": 95
  },
  "1": {
   "key": "V",
@@ -423,6 +498,41 @@ export const SKILLS={
     "baseDelay": 0
    }
   ]
+ ,
+  "V_LINES": [
+   0,
+   0,
+   2,
+   2,
+   3,
+   3,
+   3,
+   4
+  ],
+  "V_MULT": [
+   1.55,
+   1.57,
+   1.6,
+   1.66,
+   1.72,
+   1.88,
+   2.35
+  ],
+  "V_BOOK": {
+   "3": "textbook",
+   "4": "encyclopedias",
+   "5": "bookshelf",
+   "6": "library",
+   "7": "library"
+  },
+  "V_BOOK_H": {
+   "3": 240,
+   "4": 282,
+   "5": 342,
+   "6": 402,
+   "7": 402
+  },
+  "V_RANGE": 900
  },
  "2": {
   "key": "B",
@@ -561,6 +671,87 @@ export const SKILLS={
     "solverCooldown": 6
    }
   ]
+ ,
+  "B_COLS": {
+   "3": [
+    1,
+    3,
+    4,
+    6
+   ],
+   "4": [
+    0,
+    2,
+    5,
+    7,
+    3
+   ],
+   "5": [
+    0,
+    2,
+    5,
+    7,
+    3
+   ],
+   "6": [
+    0,
+    2,
+    4,
+    6,
+    1,
+    5
+   ],
+   "7": [
+    0,
+    1,
+    3,
+    4,
+    6,
+    7,
+    2,
+    5
+   ]
+  },
+  "B_DROP_OBJ": {
+   "3": "rock",
+   "4": "rock",
+   "5": "rock",
+   "6": "taxi",
+   "7": "tank"
+  },
+  "B_FINALE": {
+   "3": {
+    "obj": "tank",
+    "lines": 4,
+    "mult": 2.2,
+    "scale": 0.85
+   },
+   "4": {
+    "obj": "mrt",
+    "lines": 4,
+    "mult": 2.2,
+    "scale": 0.85
+   },
+   "5": {
+    "obj": "mrt",
+    "lines": 4,
+    "mult": 2.2,
+    "scale": 0.85
+   },
+   "6": {
+    "obj": "hdb",
+    "lines": 5,
+    "mult": 2.8,
+    "scale": 1
+   },
+   "7": {
+    "obj": "hdb",
+    "lines": 5,
+    "mult": 2.8,
+    "scale": 1
+   }
+  },
+  "B_CD": 6
  },
  "3": {
   "key": "A",
@@ -914,6 +1105,72 @@ export const SKILLS={
     "solverCooldown": 45
    }
   ]
+ ,
+  "D_SETS": {
+   "4": [
+    "tank",
+    "mrt"
+   ],
+   "5": [
+    "rock",
+    "taxi",
+    "tank",
+    "mrt"
+   ],
+   "6": [
+    "rock",
+    "taxi",
+    "tank",
+    "mrt"
+   ],
+   "7": [
+    "rock",
+    "taxi",
+    "bus",
+    "tank",
+    "mrt"
+   ]
+  },
+  "D_FLY": {
+   "rock": 0.4,
+   "taxi": 0.44,
+   "bus": 0.52,
+   "tank": 0.48,
+   "mrt": 0.56
+  },
+  "D_CD": 30,
+  "D_HOVER": [
+   [
+    150,
+    268
+   ],
+   [
+    212,
+    312
+   ],
+   [
+    274,
+    356
+   ],
+   [
+    336,
+    400
+   ],
+   [
+    398,
+    444
+   ],
+   [
+    430,
+    330
+   ]
+  ],
+  "D_PULL_DUR": 0.38,
+  "D_PULL_STAGGER": 0.05,
+  "D_LAUNCH0": 0.8,
+  "D_LAUNCH_STEP": 0.095,
+  "D_RISE_DUR": 0.55,
+  "D_FINALE_HOVER_LIFT": 430
  },
  "6": {
   "key": "Z",
@@ -1150,6 +1407,114 @@ export const SKILLS={
     "cooldown": 0.745455
    }
   ]
+ ,
+  "Z_STAGES": [
+   {
+    "piece": "pawn",
+    "objs": {
+     "1": "iphone18",
+     "2": "iphone18",
+     "3": "thinkpad",
+     "4": "thinkpad",
+     "5": "nzxt",
+     "6": "nzxt",
+     "7": "nzxt"
+    },
+    "lines": 2,
+    "mult": 1,
+    "splash": 88,
+    "lift": 0.2,
+    "rec": 0.08,
+    "note": "e4",
+    "word": ""
+   },
+   {
+    "piece": "knight",
+    "obj": "taxi",
+    "lines": 3,
+    "mult": 1.3,
+    "splash": 114,
+    "lift": 0.24,
+    "rec": 0.1,
+    "note": "Nf3",
+    "word": ""
+   },
+   {
+    "piece": "rook",
+    "obj": "bus",
+    "lines": 3,
+    "mult": 1.65,
+    "splash": 142,
+    "lift": 0.28,
+    "rec": 0.12,
+    "note": "Re1",
+    "word": "CRASH!"
+   },
+   {
+    "piece": "queen",
+    "obj": "tank",
+    "lines": 4,
+    "mult": 2.15,
+    "splash": 170,
+    "lift": 0.32,
+    "rec": 0.14,
+    "note": "Qh5",
+    "word": ""
+   },
+   {
+    "piece": "king",
+    "obj": "mrt",
+    "lines": 5,
+    "mult": 2.7,
+    "splash": 210,
+    "lift": 0.38,
+    "rec": 0.2,
+    "note": "Kg1",
+    "word": "SMASH!"
+   }
+  ],
+  "TIER_SCALE": [
+   0,
+   0.9,
+   0.95,
+   1,
+   1.04,
+   1.08,
+   1.16,
+   1.26
+  ],
+  "BOT_PAD": {
+   "iphone18": 0,
+   "thinkpad": 0,
+   "nzxt": 0,
+   "rock": 0,
+   "taxi": 0.007,
+   "bus": 0,
+   "tank": 0.006,
+   "mrt": 0.017,
+   "hdb": 0,
+   "pawn": 0,
+   "knight": 0,
+   "rook": 0,
+   "queen": 0,
+   "king": 0,
+   "bishop": 0,
+   "textbook": 0,
+   "encyclopedias": 0,
+   "bookshelf": 0,
+   "library": 0
+  },
+  "BASE_W": {
+   "iphone18": 66,
+   "thinkpad": 131,
+   "nzxt": 121,
+   "rock": 172,
+   "taxi": 300,
+   "bus": 390,
+   "tank": 440,
+   "mrt": 510,
+   "hdb": 470
+  }
  },
  "7": {
   "key": "C",
@@ -1237,380 +1602,24 @@ export const SKILLS={
     "ready": true
    }
   ]
+ ,
+  "C_DIST": [
+   285,
+   308,
+   330,
+   353,
+   375,
+   420,
+   465
+  ],
+  "C_CD": [
+   2.12,
+   2.03,
+   1.94,
+   1.85,
+   1.76,
+   1.58,
+   1.4
+  ]
  }
-};
-export const EXTRA={
- "TIER_SCALE": [
-  0,
-  0.9,
-  0.95,
-  1,
-  1.04,
-  1.08,
-  1.16,
-  1.26
- ],
- "BOT_PAD": {
-  "iphone18": 0,
-  "thinkpad": 0,
-  "nzxt": 0,
-  "rock": 0,
-  "taxi": 0.007,
-  "bus": 0,
-  "tank": 0.006,
-  "mrt": 0.017,
-  "hdb": 0,
-  "pawn": 0,
-  "knight": 0,
-  "rook": 0,
-  "queen": 0,
-  "king": 0,
-  "bishop": 0,
-  "textbook": 0,
-  "encyclopedias": 0,
-  "bookshelf": 0,
-  "library": 0
- },
- "BASE_W": {
-  "iphone18": 66,
-  "thinkpad": 131,
-  "nzxt": 121,
-  "rock": 172,
-  "taxi": 300,
-  "bus": 390,
-  "tank": 440,
-  "mrt": 510,
-  "hdb": 470
- },
- "Z_STAGES": [
-  {
-   "piece": "pawn",
-   "objs": {
-    "1": "iphone18",
-    "2": "iphone18",
-    "3": "thinkpad",
-    "4": "thinkpad",
-    "5": "nzxt",
-    "6": "nzxt",
-    "7": "nzxt"
-   },
-   "lines": 2,
-   "mult": 1,
-   "splash": 88,
-   "lift": 0.2,
-   "rec": 0.08,
-   "note": "e4",
-   "word": ""
-  },
-  {
-   "piece": "knight",
-   "obj": "taxi",
-   "lines": 3,
-   "mult": 1.3,
-   "splash": 114,
-   "lift": 0.24,
-   "rec": 0.1,
-   "note": "Nf3",
-   "word": ""
-  },
-  {
-   "piece": "rook",
-   "obj": "bus",
-   "lines": 3,
-   "mult": 1.65,
-   "splash": 142,
-   "lift": 0.28,
-   "rec": 0.12,
-   "note": "Re1",
-   "word": "CRASH!"
-  },
-  {
-   "piece": "queen",
-   "obj": "tank",
-   "lines": 4,
-   "mult": 2.15,
-   "splash": 170,
-   "lift": 0.32,
-   "rec": 0.14,
-   "note": "Qh5",
-   "word": ""
-  },
-  {
-   "piece": "king",
-   "obj": "mrt",
-   "lines": 5,
-   "mult": 2.7,
-   "splash": 210,
-   "lift": 0.38,
-   "rec": 0.2,
-   "note": "Kg1",
-   "word": "SMASH!"
-  }
- ],
- "X_CAP": [
-  0,
-  6,
-  6,
-  7,
-  8,
-  9,
-  9,
-  10
- ],
- "X_LAND_LINES": [
-  0,
-  2,
-  2,
-  2,
-  3,
-  3,
-  3,
-  4
- ],
- "CLUSTER_OFF": [
-  [
-   0,
-   0
-  ],
-  [
-   -52,
-   -6
-  ],
-  [
-   52,
-   -6
-  ],
-  [
-   -26,
-   -56
-  ],
-  [
-   26,
-   -56
-  ],
-  [
-   -80,
-   -48
-  ],
-  [
-   80,
-   -48
-  ],
-  [
-   0,
-   -108
-  ],
-  [
-   -54,
-   -102
-  ],
-  [
-   54,
-   -102
-  ]
- ],
- "GRAB_RANGE": 630,
- "GRAB_LIFT": 0.45,
- "HOLD_WINDOW": 1.2,
- "HOLD_H": 258,
- "X_TICK_EVERY": 0.4,
- "X_TICK_FRAC": 0.3,
- "SMASH_SPLASH": 95,
- "V_LINES": [
-  0,
-  0,
-  2,
-  2,
-  3,
-  3,
-  3,
-  4
- ],
- "V_MULT": [
-  1.55,
-  1.57,
-  1.6,
-  1.66,
-  1.72,
-  1.88,
-  2.35
- ],
- "V_BOOK": {
-  "3": "textbook",
-  "4": "encyclopedias",
-  "5": "bookshelf",
-  "6": "library",
-  "7": "library"
- },
- "V_BOOK_H": {
-  "3": 240,
-  "4": 282,
-  "5": 342,
-  "6": 402,
-  "7": 402
- },
- "V_RANGE": 900,
- "B_COLS": {
-  "3": [
-   1,
-   3,
-   4,
-   6
-  ],
-  "4": [
-   0,
-   2,
-   5,
-   7,
-   3
-  ],
-  "5": [
-   0,
-   2,
-   5,
-   7,
-   3
-  ],
-  "6": [
-   0,
-   2,
-   4,
-   6,
-   1,
-   5
-  ],
-  "7": [
-   0,
-   1,
-   3,
-   4,
-   6,
-   7,
-   2,
-   5
-  ]
- },
- "B_DROP_OBJ": {
-  "3": "rock",
-  "4": "rock",
-  "5": "rock",
-  "6": "taxi",
-  "7": "tank"
- },
- "B_FINALE": {
-  "3": {
-   "obj": "tank",
-   "lines": 4,
-   "mult": 2.2,
-   "scale": 0.85
-  },
-  "4": {
-   "obj": "mrt",
-   "lines": 4,
-   "mult": 2.2,
-   "scale": 0.85
-  },
-  "5": {
-   "obj": "mrt",
-   "lines": 4,
-   "mult": 2.2,
-   "scale": 0.85
-  },
-  "6": {
-   "obj": "hdb",
-   "lines": 5,
-   "mult": 2.8,
-   "scale": 1
-  },
-  "7": {
-   "obj": "hdb",
-   "lines": 5,
-   "mult": 2.8,
-   "scale": 1
-  }
- },
- "B_CD": 6,
- "D_SETS": {
-  "4": [
-   "tank",
-   "mrt"
-  ],
-  "5": [
-   "rock",
-   "taxi",
-   "tank",
-   "mrt"
-  ],
-  "6": [
-   "rock",
-   "taxi",
-   "tank",
-   "mrt"
-  ],
-  "7": [
-   "rock",
-   "taxi",
-   "bus",
-   "tank",
-   "mrt"
-  ]
- },
- "D_FLY": {
-  "rock": 0.4,
-  "taxi": 0.44,
-  "bus": 0.52,
-  "tank": 0.48,
-  "mrt": 0.56
- },
- "D_CD": 30,
- "D_HOVER": [
-  [
-   150,
-   268
-  ],
-  [
-   212,
-   312
-  ],
-  [
-   274,
-   356
-  ],
-  [
-   336,
-   400
-  ],
-  [
-   398,
-   444
-  ],
-  [
-   430,
-   330
-  ]
- ],
- "D_PULL_DUR": 0.38,
- "D_PULL_STAGGER": 0.05,
- "D_LAUNCH0": 0.8,
- "D_LAUNCH_STEP": 0.095,
- "D_RISE_DUR": 0.55,
- "D_FINALE_HOVER_LIFT": 430,
- "C_DIST": [
-  285,
-  308,
-  330,
-  353,
-  375,
-  420,
-  465
- ],
- "C_CD": [
-  2.12,
-  2.03,
-  1.94,
-  1.85,
-  1.76,
-  1.58,
-  1.4
- ]
 };
