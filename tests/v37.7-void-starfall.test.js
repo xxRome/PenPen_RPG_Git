@@ -1,4 +1,4 @@
-// v37.7 (Kujipen pack batch 3): B Void Starfall replaces Entropy Rift —
+// v37.7 (Kujipen pack batch 3): B Hehe Big Bang replaces Entropy Rift —
 // centred rectangle, fixed per-tier star layouts, equal per-target lines
 // (rain share + dive + VII collapse), CD 1.5s, free movement during rain,
 // dive from the live position back to the exact cast origin.

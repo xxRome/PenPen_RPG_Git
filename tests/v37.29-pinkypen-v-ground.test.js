@@ -4,7 +4,7 @@ import {Adventure} from '../dist/js/core/game.js'
 import {dice} from '../dist/js/core/data.js'
 import {blankStop} from '../dist/js/world/journey.js'
 
-// v37.29 — V Checkmate Sequence ground contact. The piece sprites are
+// v37.29 — V Chess ground contact. The piece sprites are
 // tightly trimmed (measured bottom pads <= 0.006), so a piece's visible
 // bottom is its frame bottom: centre-anchored pieces land when
 // f.y + h/2 == target ground (target.y, the kit's feet-line convention);

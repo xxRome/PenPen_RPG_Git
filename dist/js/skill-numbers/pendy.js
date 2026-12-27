@@ -32,7 +32,7 @@ export const SKILLS={
  "0": {
   "key": "X",
   "slot": 0,
-  "name": "Sakura Tempest",
+  "name": "Spin Spin",
   "type": "MT1",
   "unlock": 10,
   "base": 250,
@@ -191,7 +191,7 @@ export const SKILLS={
  "1": {
   "key": "V",
   "slot": 1,
-  "name": "Crimson Embrace",
+  "name": "Flowers Wow",
   "type": "ST",
   "unlock": 20,
   "base": 540,
@@ -376,7 +376,7 @@ export const SKILLS={
  "2": {
   "key": "B",
   "slot": 2,
-  "name": "Thousand Ribbons",
+  "name": "Tied Up Hehe",
   "type": "MT2",
   "unlock": 20,
   "base": 957,
@@ -514,7 +514,7 @@ export const SKILLS={
  "3": {
   "key": "A",
   "slot": 3,
-  "name": "Dance of Spring",
+  "name": "Spin Fast",
   "type": "Buff",
   "unlock": 20,
   "buff": {
@@ -632,7 +632,7 @@ export const SKILLS={
  "4": {
   "key": "S",
   "slot": 4,
-  "name": "Silken Aegis",
+  "name": "Hehe Missed",
   "type": "Buff",
   "unlock": 30,
   "buff": {
@@ -750,7 +750,7 @@ export const SKILLS={
  "5": {
   "key": "D",
   "slot": 5,
-  "name": "Eternal Sakura",
+  "name": "Flowers ByeBye",
   "type": "AOE",
   "unlock": 60,
   "base": 2837,
@@ -867,7 +867,7 @@ export const SKILLS={
  "6": {
   "key": "Z",
   "slot": 6,
-  "name": "Silk Waltz",
+  "name": "Ribbons",
   "type": "Basic",
   "unlock": 1,
   "base": 291,
@@ -1231,13 +1231,13 @@ export const EXTRA={
   10
  ],
  "revisedNames": [
-  "Flipper Assault",
-  "Floe Rush",
-  "Glacial Judgment",
-  "Floe Breaker",
-  "Glacier Heart",
-  "Berg Stance",
-  "Leviathan Sovereignty",
+  "Slap RollRoll",
+  "Splash Splash",
+  "Plop Plop",
+  "Big Splash",
+  "Cold Cold",
+  "Hehe Cold",
+  "Seafood ByeBye",
   "Pengu Slide"
  ]
 };

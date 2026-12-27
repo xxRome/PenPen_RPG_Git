@@ -17,7 +17,7 @@ function ready(g){for(let i=0;i<300&& (g.player.attack>1e-6||g.player.action);i+
 function trace(g){const seen=new Map(),strike=g.strike.bind(g);g.strike=(m,amount,...args)=>{if(!seen.has(m))seen.set(m,[]);seen.get(m).push({amount,time:g.time,cast:args.at(-1)});return strike(m,amount,...args)};return seen}
 const labels=g=>g.effects.filter(f=>f.kind==='damage')
 
-test('Void Reaver reference tiers, split damage, target caps, haste clock, return and overkill in both directions',()=>{
+test('Very Fast reference tiers, split damage, target caps, haste clock, return and overkill in both directions',()=>{
  for(const level of [10,19,20,29,30,59,60,99,100,149,150,200])for(const dir of [-1,1])for(const hp of [1,1e15]){
   const g=arena(level,dir,16,hp),h=spell(g.s,0),t=PURSUIT_TIERS.findLast(t=>level>=t.level),seen=trace(g),mp=g.s.mp
   assert.equal(h.lines,t.lines);assert.equal(h.targets,t.targets);assert.equal(h.range,t.range)
@@ -28,7 +28,7 @@ test('Void Reaver reference tiers, split damage, target caps, haste clock, retur
   assert.equal(g.s.total,hp===1?t.targets:0);if(PURSUIT_TIERS.indexOf(t)>=3)assert.equal(a.bursts.length,[5,8,10][PURSUIT_TIERS.indexOf(t)-3]);assert.equal(g.visuals.length,0)
  }
 })
-test('Void Reaver haste clamp, aerial return, wall safety, recovery cancel and unlock/MP guards',()=>{
+test('Very Fast haste clamp, aerial return, wall safety, recovery cancel and unlock/MP guards',()=>{
  const g=arena(150);g.s.boosts[1]=30;const h=spell(g.s,0);close(h.recovery,.60*.78);g.special(0);const a=g.phantom.active
  assert.equal(g.mobility(),false);tick(g,a.duration*.9);assert.equal(g.mobility(),true);assert.equal(g.player.action,null);assert.ok(g.phantom.active===null);assert.ok(g.player.x>1500)
  const air=arena(60,1,3,1e15,-312);Object.assign(air.player,{grounded:false,vy:-220,jumps:1});air.special(0);tick(air,air.phantom.active.duration);close(air.player.x,1500);close(air.player.y,-312);assert.equal(air.player.vy,-220);assert.equal(air.player.jumps,1)
@@ -56,7 +56,7 @@ test('Voidstep expiration, low MP, bounds, walls, aerial momentum and basic reco
  const b=arena();b.attack();assert.equal(b.mobility(),false);tick(b,.17);assert.equal(b.mobility(),true);assert.equal(b.twinFang.active,null)
  for(const level of [1,9,10]){const n=arena(level);if(level===10)n.s.mp=7;assert.equal(n.mobility(),false)}
 })
-test('Chaos Execution all tiers, exact per-stage coefficients, beat timing, attack-speed-scaled locks, boss priority and single target',()=>{
+test('ByeBye Void all tiers, exact per-stage coefficients, beat timing, attack-speed-scaled locks, boss priority and single target',()=>{
  for(const level of [20,29,30,59,60,99,100,149,150,200])for(const dir of [-1,1]){
   const g=arena(level,dir,4),t=CHAOS_TIERS.findLast(t=>level>=t.level),h=spell(g.s,1),seen=trace(g),boss=g.enemies[3];boss.boss=true;boss.w=137;const mp=g.s.mp
   const f=chaosSpeedFactor(g.s),stageCap=chaosStageCap(level) // v41.00: the cap reads the legacy solver budget through the x10 rescale (chaosStageCap in progression.js); the formula this test mirrors is unchanged in shape
@@ -80,7 +80,7 @@ test('Chaos hold, expiry, dead-target line completion, stage 2+ retargeting (v42
  const s=arena();s.special(1);s.select(0);tick(s,.5);assert.equal(s.chaosExecution.active,null);assert.equal(labels(s).length,0)
  const lock=arena(19);lock.special(1);assert.equal(lock.chaosExecution.active,null)
 })
-test('v42.18 Chaos Execution retargets when the locked target leaves range or dies (0/8 -> 8/8); in-range chain still lands 36/36',()=>{
+test('v42.18 ByeBye Void retargets when the locked target leaves range or dies (0/8 -> 8/8); in-range chain still lands 36/36',()=>{
  // Baseline: one target stays in range — stages 1-4 land all 36 lines on it.
  const b=arena(150,1,1,1e15),bSeen=trace(b);for(let s=0;s<4;s++){b.special(1);ready(b)}assert.equal([...bSeen.values()].flat().length,36)
  // Walk-out repro: locked target leaves range after stage 1 while another
@@ -92,5 +92,5 @@ test('v42.18 Chaos Execution retargets when the locked target leaves range or di
  const e=arena(150,1,1,1e15),eSeen=trace(e);e.special(1);ready(e);e.enemies[0].x=3500;e.special(1);ready(e);assert.equal([...eSeen.values()].flat().length,6)
 })
 test('new skill panels use Roman names, all combo rows and real coefficients; legacy damage animation untouched',()=>{
- const g=arena();const html=skillsPanel(g,defaults);assert.match(html,/Void Reaver VI/);assert.match(html,/Chaos Execution V/);assert.match(html,/Voidstep VII/);assert.equal(html.split('class="comboStep"').length-1,13); // Z 4 + V 4 + Voidstep chain 5 (v37.6; was 2)assert.match(html,/0\.5s/);for(const c of spell(g.s,1).comboSteps)assert.ok(html.includes(c.percent.toFixed(1)+'%</dd>'))
+ const g=arena();const html=skillsPanel(g,defaults);assert.match(html,/Very Fast VI/);assert.match(html,/ByeBye Void V/);assert.match(html,/Voidstep VII/);assert.equal(html.split('class="comboStep"').length-1,13); // Z 4 + V 4 + Voidstep chain 5 (v37.6; was 2)assert.match(html,/0\.5s/);for(const c of spell(g.s,1).comboSteps)assert.ok(html.includes(c.percent.toFixed(1)+'%</dd>'))
 })

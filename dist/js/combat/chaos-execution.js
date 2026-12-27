@@ -73,7 +73,7 @@ export function chaosExecution(g){
    g.skillCD[1]=Math.max(0,cooldownUntil-now());
    return true;
  }
- // Share the textured material renderer with Entropy Rift and Event Horizon.
+ // Share the textured material renderer with Entropy Rift and Everything ByeBye.
  function paint(c,art){for(const f of effects){
    const age=now()-f.start;if(age<0||age>=f.life)continue;
    const m=f.targetRef,valid=m&&g.enemies.includes(m)&&m.hp>0,tx=valid?m.x:f.tx,ty=valid?m.y-m.w*.55:f.ty;
@@ -85,5 +85,5 @@ export function chaosExecution(g){
    const ang=a.stage===1?-.18+.10*Math.sin(Math.PI*phase):a.stage===4?-1.65+2.45*q:a.stage===3?(-1.8+2.65*q)+.25*Math.sin(beat*2.4):direction*(-1.03+2.06*q),reach=14+23*Math.sin(Math.PI*phase);
    c.save();c.translate(g.player.x+a.dir*(18+reach*Math.cos(ang)),g.player.y-32+reach*Math.sin(ang)*.6);c.scale(a.dir,1);c.rotate(ang-Math.atan2(-131,175));const scale=38/Math.hypot(175,131);c.scale(scale,scale);c.drawImage(art.cast,224,0,224,224,-12,-157,224,224);c.restore();}
 
- return {cast,update,paint,paintWeapon,reset,tierName(){return 'Chaos Execution '+(tier()?.roman||'I')},get step(){return active&&now()<active.start+active.duration?active.stage:step},get chainExpires(){return chainExpires},get cooldownBase(){return COOLDOWN},get effects(){return effects},get active(){return active}};
+ return {cast,update,paint,paintWeapon,reset,tierName(){return 'ByeBye Void '+(tier()?.roman||'I')},get step(){return active&&now()<active.start+active.duration?active.stage:step},get chainExpires(){return chainExpires},get cooldownBase(){return COOLDOWN},get effects(){return effects},get active(){return active}};
 }

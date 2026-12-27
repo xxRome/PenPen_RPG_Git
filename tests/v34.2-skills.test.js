@@ -62,7 +62,7 @@ test('ranged pair retains expected throughput budget at unchanged evolution mile
   if(level<unlock(slot))continue
   const fixed=slot===2||slot===5,rows=[0,1].map(id=>{const g=fresh(id,level);g.s.sharedBuild.learned={[slot]:150};return {s:g.s,h:nativeSpell(g.s,slot),boss:values(g.s).bossFactor}})
   const a=rows[0],buff=nativeSpell(a.s,3),uptime=level>=20?buff.duration/buff.cooldown:0,training=values(a.s).speed
-  function rate(h,id,boss){const weight=slot===1?boss*(h.move?.boss||1):slot===6?1:Math.sqrt(h.targets);const period=fixed?h.cooldown:h.recovery;const gain=id===0&&!fixed&&uptime?(buff.name==='Kujikuji'?1+uptime*(1/(.85/1.25)-1):1+uptime*(h.recovery/recoveryInterval(h.baseInterval,training+buff.value)-1)):1;return h.power*weight/period*gain} // v37.12: Ah Pen's A is the Kujikuji buff now — attack speed x1.25 and recovery x0.85 while active (rate x1/0.68), not the old +speed stat
+  function rate(h,id,boss){const weight=slot===1?boss*(h.move?.boss||1):slot===6?1:Math.sqrt(h.targets);const period=fixed?h.cooldown:h.recovery;const gain=id===0&&!fixed&&uptime?(buff.name==='Kuji Help'?1+uptime*(1/(.85/1.25)-1):1+uptime*(h.recovery/recoveryInterval(h.baseInterval,training+buff.value)-1)):1;return h.power*weight/period*gain} // v37.12: Ah Pen's A is the Kuji Help buff now — attack speed x1.25 and recovery x0.85 while active (rate x1/0.68), not the old +speed stat
   const before=rows.reduce((n,r,id)=>n+rate(old.find(x=>x.id===id&&x.level===level&&x.slot===slot).spell,id,r.boss),0)
   const after=rows.map((r,id)=>rate(r.h,id,r.boss));const total=after[0]+after[1]
   // v36.9: MT2 may also be RAISED to the MT1 x1.15 floor (MT2 > MT1 rule),
@@ -74,7 +74,7 @@ test('ranged pair retains expected throughput budget at unchanged evolution mile
   // total was ~2.7x his MT1; Pen Ah's MT1 out-totalled her MT2), so the
   // anti-gutting floor for MT1/Basic is .25; MT2 keeps the .70 floor.
   if(slot===0||slot===6)assert.ok(total>=before*.25);else if(slot===2)assert.ok(total>=before*.70);else if(slot!==5)assert.ok(Math.abs(total-before)<1e-3,`${level}/${slot} total`) // was close() at 1e-7 relative: Rate % stored to 6dp // v37.13: slot 5's total grows by the deliberate D cooldown change (bounded by the 4/3 growCap above)
-  if(slot===1){const ratio=after[0]/after[1];assert.ok(ratio>=1.41&&ratio<=1.66,`${level}/${slot} pair ratio ${ratio}`)}else if(slot===5)assert.ok(Math.abs(after[0]/after[1]-1.73970)<1e-2,'slot5 pair ratio') // Rebalanced 35pct (2026-12-23): pair ratios re-anchored to the approved factor table (ST 6.5 vs 5.7 at the Lv100 reference; Lv150 native-layer ratios 1.5346 / 1.4005) — bounds guard drift from the new balance, not the retired pre-rebalance equality // widened from close() 1e-7: Rate % stored to 6dp // v37.12: the pair's ST equality was tuned against the old Windrunner buff model (12-16s/+speed stat). The pack's Kujikuji is a different buff (30s uptime, rate x1.4706 while active), so the buff-modelled pair now drifts within ~+/-11% by level (raw budgets unchanged) — bounded here, flagged to xxRome in the v37.12 report. v37.13: D's pack cooldown (30s vs the old 40s) scales Ah Pen's slot-5 rate by exactly 4/3 // v41.00 (2026-12-23): baseline re-captured from the post-rescale build and the slot-5 ratio re-anchored to 2.10209 — ultis left the DPM ladder for the 5s-of-ST burst budget (spec §6), and Pen Ah's old ulti sat further above her ST-implied budget than Ah Pen's, so her cut is deeper (÷14.8 vs ÷9.9 in sustained terms) // v41.04 (audit Item 1): baseline re-captured and ratio re-anchored to 1.73970 — D %s now follow the literal delivered reading (cast total = 5.0 x delivered V DPS at Lv100); Pen Ah's D rose x1.48 while Ah Pen's rose x1.22, so the pair ratio falls
+  if(slot===1){const ratio=after[0]/after[1];assert.ok(ratio>=1.41&&ratio<=1.66,`${level}/${slot} pair ratio ${ratio}`)}else if(slot===5)assert.ok(Math.abs(after[0]/after[1]-1.73970)<1e-2,'slot5 pair ratio') // Rebalanced 35pct (2026-12-23): pair ratios re-anchored to the approved factor table (ST 6.5 vs 5.7 at the Lv100 reference; Lv150 native-layer ratios 1.5346 / 1.4005) — bounds guard drift from the new balance, not the retired pre-rebalance equality // widened from close() 1e-7: Rate % stored to 6dp // v37.12: the pair's ST equality was tuned against the old Windrunner buff model (12-16s/+speed stat). The pack's Kuji Help is a different buff (30s uptime, rate x1.4706 while active), so the buff-modelled pair now drifts within ~+/-11% by level (raw budgets unchanged) — bounded here, flagged to xxRome in the v37.12 report. v37.13: D's pack cooldown (30s vs the old 40s) scales Ah Pen's slot-5 rate by exactly 4/3 // v41.00 (2026-12-23): baseline re-captured from the post-rescale build and the slot-5 ratio re-anchored to 2.10209 — ultis left the DPM ladder for the 5s-of-ST burst budget (spec §6), and Pen Ah's old ulti sat further above her ST-implied budget than Ah Pen's, so her cut is deeper (÷14.8 vs ÷9.9 in sustained terms) // v41.04 (audit Item 1): baseline re-captured and ratio re-anchored to 1.73970 — D %s now follow the literal delivered reading (cast total = 5.0 x delivered V DPS at Lv100); Pen Ah's D rose x1.48 while Ah Pen's rose x1.22, so the pair ratio falls
  }
 })
 test('actual ranged attacks use displayed line count, shared target cap and per-line power in both directions',()=>{
@@ -98,7 +98,7 @@ test('actual ranged attacks use displayed line count, shared target cap and per-
     continue
   }
   if(id===0&&slot===0){
-    // Round 30/32 (v38.16): Heavenly Quiver is a zone skill — strikes
+    // Round 30/32 (v38.16): BananaRain is a zone skill — strikes
     // rain down shuffled columns (cols x falls per cast) and every
     // strike-hit lands as 3 stacked lines of (power / strikes) / 3.
     // Per-target counts vary with the columns crossed by design.
@@ -118,7 +118,7 @@ test('actual ranged attacks use displayed line count, shared target cap and per-
     continue
   }
   if(id===0&&slot===6){
-    // Round 32: a Golden Fang hit (the native lines summed) lands as 2
+    // Round 32: a BananaPew hit (the native lines summed) lands as 2
     // stacked lines of power/2 — totals unchanged.
     assert.ok(seen.size>0,`${id}/${level}/${dir}/${slot}`)
     for(const amounts of seen.values()){assert.equal(amounts.length,2,`${id}/${level}/${dir}/${slot}`);for(const amount of amounts)close(amount,h.power/2)}

@@ -19,7 +19,7 @@ export const BOT_PAD=EXTRA.BOT_PAD;
 // One base width per object everywhere it appears (MD proportional table).
 export const BASE_W=EXTRA.BASE_W;
 
-// Z Calculated Throw stages. Stage 1's object is the tech ladder by tier.
+// Z Throw Throw stages. Stage 1's object is the tech ladder by tier.
 export const Z_STAGES=EXTRA.Z_STAGES;
 export const zMaxStage=level=>comboStepsForTier(5,tierOf(level),1,2)
 export const zCaps={mrt:620,tank:560,bus:520}
@@ -30,7 +30,7 @@ export const zWidth=(stage,tier)=>{
 // Splash grows ~0.97 -> 1.33 across tiers, capped at 290 (MD).
 export const zSplash=(stage,tier)=>Math.min(290,Z_STAGES[stage].splash*[.97,.985,1,1.04,1.08,1.19,1.33][tier-1])
 
-// X Psychic Grab. v38.23 (delta pack §4): cap +2/tier, cluster above
+// X Grab Throw. v38.23 (delta pack §4): cap +2/tier, cluster above
 // the player, Psychic Crush DoT while held, diagonal ground smash,
 // and NO cooldown — X is gated only by its own cycle and 7 MP.
 export const X_CAP=EXTRA.X_CAP;
@@ -41,7 +41,7 @@ export const CLUSTER_OFF=EXTRA.CLUSTER_OFF;
 export const X_TICK_EVERY=EXTRA.X_TICK_EVERY;
 export const SMASH_TRAVEL=i=>200+(i%5)*34+Math.floor(i/5)*22
 
-// V Checkmate Sequence.
+// V Chess.
 export const V_MOVES=[
   {piece:'knight',name:'Knight Fork',note:'Nf7+'},
   {piece:'bishop',name:'Bishop Cross',note:'Bb5+'},
@@ -55,13 +55,13 @@ export const V_BOOK=EXTRA.V_BOOK;
 export const V_BOOK_H=EXTRA.V_BOOK_H;
 export const V_RANGE=EXTRA.V_RANGE;
 
-// B Board Collapse.
+// B Big Chess.
 export const B_COLS=EXTRA.B_COLS;
 export const B_DROP_OBJ=EXTRA.B_DROP_OBJ;
 export const B_FINALE=EXTRA.B_FINALE;
 export const B_CD=EXTRA.B_CD;
 
-// D Cityfall Checkmate.
+// D Throw ByeBye.
 export const D_SETS=EXTRA.D_SETS;
 export const D_FLY=EXTRA.D_FLY;
 export const D_CD=EXTRA.D_CD;
@@ -86,7 +86,7 @@ export function pinkypenSkill(h,s,stage=0,ulti5=null,spdF2=1){
     const max=zMaxStage(s.level)
     const steps=Z_STAGES.slice(0,max).map((st,i)=>{
       const lines=st.lines+(tier>=6?1:0)
-      return {...h,step:i+1,name:'Calculated Throw',power:power*st.mult,percent:power*st.mult/lines,
+      return {...h,step:i+1,name:'Throw Throw',power:power*st.mult,percent:power*st.mult/lines,
         lines,targets:99,range:h.range,baseDelay:st.lift,
         note:'Telekinetically throw the stage object: tech, taxi, bus, tank, then the MRT.'}
     })
@@ -96,7 +96,7 @@ export function pinkypenSkill(h,s,stage=0,ulti5=null,spdF2=1){
     const lines=X_LAND_LINES[tier]
     const grab=stepBase(h,{step:1,lines:1,percent:power*.55})
     const thrown=stepBase(h,{step:2,lines,percent:power*1.6/lines})
-    return {...h,name:'Psychic Grab',lines,percent:power/lines,range:GRAB_RANGE,targets:X_CAP[tier],
+    return {...h,name:'Grab Throw',lines,percent:power/lines,range:GRAB_RANGE,targets:X_CAP[tier],
       combo:{steps:2,range:GRAB_RANGE},comboSteps:[grab,thrown],
       note:'Grab: lift up to '+X_CAP[tier]+' mobs ahead into a cluster above you; Psychic Crush ticks while held. Smash: press again (or wait) to slam the pile diagonally into the ground; '+lines+' landing lines. No cooldown.'}
   }
@@ -116,17 +116,17 @@ export function pinkypenSkill(h,s,stage=0,ulti5=null,spdF2=1){
     const moves=V_MOVES.map((m,i)=>i===4
       ?stepBase(h,{step:5,lines:lines+2,percent:power*mult/(lines+2)})
       :stepBase(h,{step:i+1,lines,percent:power*mult/lines}))
-    return {...h,name:'Checkmate Sequence',lines,percent:power*mult/lines,range:V_RANGE,targets:1,delay:.64,tick:.05,
+    return {...h,name:'Chess',lines,percent:power*mult/lines,range:V_RANGE,targets:1,delay:.64,tick:.05,
       combo:{steps:5,range:V_RANGE},comboSteps:moves,
       note:'Hold: trap one target while knight, bishop, rook and queen attack in pattern, ending in a book-crush Checkmate. Each cycle is 8% faster.'}
   }
-  if(slot===2)return {...h,name:'Board Collapse',cooldown:B_CD,lines:2,delay:.35*spdF2,tick:.16*spdF2,targets:99,recovery:4.6,
+  if(slot===2)return {...h,name:'Big Chess',cooldown:B_CD,lines:2,delay:.35*spdF2,tick:.16*spdF2,targets:99,recovery:4.6,
     note:'A perspective chessboard strikes column by column, collapses into falling objects, and finishes with a heavy drop.'}
-  if(slot===3)return {...h,name:"Grandmaster's Eye",value:69.4,duration:30,cooldown:30,
+  if(slot===3)return {...h,name:"Big Brain",value:69.4,duration:30,cooldown:30,
     note:'+69.4% critical chance for 30s. 300 IQ.'}
-  if(slot===4)return {...h,name:'Accelerated Mind',value:26,duration:30,cooldown:30,
+  if(slot===4)return {...h,name:'IQ Up',value:26,duration:30,cooldown:30,
     note:'Faster movement and Z lifts, with afterimages, for 30s. IQ UP.'}
-  if(slot===5)return {...h,name:'Cityfall Checkmate',cooldown:D_CD,lines:3,delay:.93,tick:.05,targets:99,recovery:2.7,
+  if(slot===5)return {...h,name:'Throw ByeBye',cooldown:D_CD,lines:3,delay:.93,tick:.05,targets:99,recovery:2.7,
     note:'The street set rains from the sky, finished by an HDB block that shatters on the ground.'}
   return h
 }

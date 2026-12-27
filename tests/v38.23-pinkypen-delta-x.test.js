@@ -5,7 +5,7 @@ globalThis.Image = class { constructor() { this.naturalWidth = 100; this.natural
 const {Adventure} = await import('../dist/js/core/game.js')
 const {spell} = await import('../dist/js/progression/progression.js')
 
-// v38.23 — Pinkypen delta pack Batch 1 (X Psychic Grab rework, MD §4):
+// v38.23 — Pinkypen delta pack Batch 1 (X Grab Throw rework, MD §4):
 // cap +2/tier, overhead cluster, Psychic Crush DoT (0.4 s ticks at 30%
 // of the per-line landing percent), diagonal down-forward ground smash
 // with per-point splash, and the cooldown REMOVED. Driven through the

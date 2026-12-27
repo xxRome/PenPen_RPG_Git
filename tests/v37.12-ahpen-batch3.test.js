@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
 import {nativeSpell} from '../dist/js/progression/progression.js'
 
-// v37.12 — Ah Pen pack batch 3: A Kujikuji (xxRome summon) and
+// v37.12 — Ah Pen pack batch 3: A Kuji Help (xxRome summon) and
 // S Sovereign's Quiver (gold empowerment scoped to Z/V/X).
 function arena(level = 150, dir = 1, mobSpecs = []) {
   const g = new Adventure(null, () => {}, () => .99)

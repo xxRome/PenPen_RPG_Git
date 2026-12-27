@@ -18,7 +18,7 @@ function setup(level=150,dir=1,hp=1e12){
 function advance(g,seconds,input={}){for(let i=0;i<Math.ceil(seconds/dt);i++)g.step(dt,input)}
 const recover=g=>advance(g,g.player.attack+dt)
 const cast=(g,slot)=>slot===6?g.attack():slot===7?g.mobility():g.special(slot)
-test('Sound Check stages, normalized budget, speaker release, projectile target caps and distinct damage stacks',()=>{
+test('Do Re Mi stages, normalized budget, speaker release, projectile target caps and distinct damage stacks',()=>{
  for(const level of levels)for(const dir of [-1,1]){
   const g=setup(level,dir);const h=spell(g.s,6),t=acousticTier(level,6),count=level<10?2:3
   assert.equal(h.combo.steps,count);assert.equal(g.acoustic.basicCount,count)
@@ -62,10 +62,10 @@ test('X/V/B/D preserve native damage, hit schedules, cooldown and lethal visuals
   assert.equal(seen.size,h.lines*lf.group.length);assert.equal(lethal.s.total,lf.group.length)
  }
 })
-test('Presto multiplies pre-buff speed by 1.30 within 300% cap; Blue Refrain and Bass Boost preserve native timers and physics',()=>{
+test('Double Time multiplies pre-buff speed by 1.30 within 300% cap; Not Therapy and Bass Boost preserve native timers and physics',()=>{
  for(const level of levels){
   const g=setup(level)
-  // xxRome rebalance 2026-12-22: Presto is a flat +30% attack speed — the
+  // xxRome rebalance 2026-12-22: Double Time is a flat +30% attack speed — the
   // pre-buff speed multiplier (1 + speed/100) x 1.30, pct stored in
   // skill-numbers/scoopen.js (A module buff.base). No more doubling.
   if(level>=20){const h=spell(g.s,3),speed=values(g.s).speed;g.special(3);assert.equal(h.value,30);near(g.s.boosts[0],h.duration);assert.equal(attackSpeed(g.s,values(g.s)),Math.min(300,speed+30*(100+speed)/100));assert.equal(attackSpeed(g.s,{speed:200}),290);assert.equal(attackSpeed(g.s,{speed:300}),300);recover(g)}
@@ -79,5 +79,5 @@ test('held MT1/ST, world anchoring, locked targets and reset on map/hero transit
  g.select(3);g.player.attack=0;g.skillCD.fill(0);g.s.mp=g.maxMP;g.special(5);const f=g.acoustic.effects.at(-1);assert.equal(f.worldWidth,g.zone.length);assert.equal(f.x,g.player.x);g.load();assert.equal(g.acoustic.effects.length,0);assert.equal(g.events.length,0)
 })
 test('skill names and combo metrics use approved evolution and unlocked stages',()=>{
- for(const level of levels){const g=setup(level);const ui=skillsPanel(g,defaults);assert.match(ui,/Sound Check/);assert.match(ui,/Sonic Resonance/);assert.match(ui,/Perfect Frequency/);assert.match(ui,/Bass Drop/);assert.match(ui,/Presto/);assert.match(ui,/Blue Refrain/);assert.match(ui,/Supersonic Concert/);assert.match(ui,/Bass Boost/);assert.equal(spell(g.s,6).comboSteps.length,level<10?2:3)}
+ for(const level of levels){const g=setup(level);const ui=skillsPanel(g,defaults);assert.match(ui,/Do Re Mi/);assert.match(ui,/Loud Loud/);assert.match(ui,/Screeeee/);assert.match(ui,/Loud Boom/);assert.match(ui,/Double Time/);assert.match(ui,/Not Therapy/);assert.match(ui,/Concert ByeBYe/);assert.match(ui,/Bass Boost/);assert.equal(spell(g.s,6).comboSteps.length,level<10?2:3)}
 })

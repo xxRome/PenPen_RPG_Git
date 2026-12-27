@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Renderer} from '../dist/js/render/renderer.js'
 
-test('Void Reaver holds the current view through both passes and resumes smoothing',()=>{
+test('Very Fast holds the current view through both passes and resumes smoothing',()=>{
   for(const dir of [-1,1])for(const w of [605,1350]){
     const view={w,h:750,floorY:600,x:900,y:-100}
     const p={y:0,action:{type:'phantomPursuit',sx:2000}}

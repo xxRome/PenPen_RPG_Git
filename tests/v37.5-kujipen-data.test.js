@@ -20,7 +20,7 @@ test('Z Twin Fang table matches the MD (steps/targets/range per tier)', () => {
   }
 })
 
-test('X Void Reaver table matches the MD (lines/targets/range per tier)', () => {
+test('X Very Fast table matches the MD (lines/targets/range per tier)', () => {
   const rows = [[10, 2, 4, 255], [20, 3, 5, 310], [50, 4, 6, 365], [80, 6, 8, 430], [100, 9, 10, 505], [150, 12, 12, 580]]
   for (const [level, lines, targets, range] of rows) {
     const t = pursuitTier(level)
@@ -28,7 +28,7 @@ test('X Void Reaver table matches the MD (lines/targets/range per tier)', () => 
   }
 })
 
-test('V Chaos Execution table matches the MD (4 stages, lines/range per tier)', () => {
+test('V ByeBye Void table matches the MD (4 stages, lines/range per tier)', () => {
   // v42.18: range ladder x1.2 (220/248/280/315/348 -> 264/298/336/378/418,
   // rounded); lines unchanged.
   const rows = [[20, [2, 3, 4, 5], 264], [50, [3, 4, 5, 6], 298], [80, [4, 5, 6, 8], 336], [100, [5, 6, 8, 10], 378], [150, [6, 8, 10, 12], 418]]
@@ -44,7 +44,7 @@ test('A Kuji Double echo runs 39/47/55/63/71 across tiers III–VII', () => {
     assert.equal(buffValue({id: 2, level, boosts: [1, 0]}, 'echo'), want, `Lv${level}`)
 })
 
-test('S Lightning Feet speed runs 90/110/130/150/170 across tiers III–VII', () => {
+test('S Kuji Faster speed runs 90/110/130/150/170 across tiers III–VII', () => {
   const rows = [[30, 90], [50, 110], [80, 130], [100, 150], [150, 170]]
   for (const [level, want] of rows)
     assert.equal(buffValue({id: 2, level, boosts: [0, 1]}, 'speed'), want, `Lv${level}`)

@@ -15,7 +15,7 @@ const {Adventure} = await import('../dist/js/core/game.js')
 //     held branches on p.attack<=1e-6 while a fresh keydown reaches the
 //     cast immediately. The pre-gate is gone; every destination
 //     self-gates (kit cd/lock/phase/busy, or special()'s own checks).
-//  3. Pendy X (Sakura Tempest) hit a boss only once when held: the cone
+//  3. Pendy X (Spin Spin) hit a boss only once when held: the cone
 //     test compared the target's CENTRE against a half-height of 24 px
 //     near the player, so a tall boss (h 182, centre ~61 px above the aim
 //     line) fell out of the cone for good once it walked inside ~240 px,

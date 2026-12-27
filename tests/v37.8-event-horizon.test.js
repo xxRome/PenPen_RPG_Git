@@ -1,4 +1,4 @@
-// v37.8 (Kujipen pack batch 4): D Event Horizon replaces the old scheduled-
+// v37.8 (Kujipen pack batch 4): D Everything ByeBye replaces the old scheduled-
 // event ulti — 7-beat timeline, weighted lines (first 30% x0.45, middle
 // x1.2, final x2.5), REAL pull toward the core (bosses x0.33), and Void Mark
 // (6s, +20% on Kujipen strikes) applied by the final line.

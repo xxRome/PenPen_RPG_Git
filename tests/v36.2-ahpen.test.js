@@ -16,7 +16,7 @@ function arena(level=150,dir=1){
 }
 function advance(g,time,input={}){for(let i=0;i<Math.ceil(time*120);i++)g.step(1/120,input)}
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' vs '+b)
-test('Golden Fang tiers, shared caps, damage and reset in both directions',()=>{
+test('BananaPew tiers, shared caps, damage and reset in both directions',()=>{
  for(const level of [1,10,20,30,60,100,150])for(const dir of [-1,1]){
   const g=arena(level,dir),h=nativeSpell(g.s,6)
   for(let i=0;i<(level<10?2:level<20?3:4);i++){
@@ -41,7 +41,7 @@ test('Solar Piercer commits MP once and preserves only launched shots on release
  assert.ok(g.enemies[1].hp<1e12);assert.equal(g.enemies[0].hp,1e12);assert.equal(g.enemies[2].hp,1e12)
  g.s.mp=8;g.special(1);assert.equal(g.s.mp,8);assert.equal(g.kit.shots.length,0)
 })
-test('Kujikuji movement, Quiver snapshots and class cleanup',()=>{
+test('Kuji Help movement, Quiver snapshots and class cleanup',()=>{
  // v37.12: A is the xxRome summon — Windrunner's +15% move speed is
  // gone (pack §7: attack speed + recovery only), so he walks at 355.
  const g=arena();g.special(3);advance(g,.5,{right:true});close(g.player.x,1450+355*.5)
@@ -56,7 +56,7 @@ test('Gale Recoil lands on a crossed ledge, fires opposite travel and respects m
  assert.equal(g.enemies.filter(m=>m.hp<1e12).length,3)
  g.player.x=60;g.mobility({left:true});advance(g,1.4);assert.equal(g.player.x,36)
 })
-test('Laundry Cyclone capture, hidden wash ticks, eject landing stun and Banana Kuji Kuji cleanup',()=>{
+test('Laundry Cyclone capture, hidden wash ticks, eject landing stun and Bananana ByeBye cleanup',()=>{
  // v37.11: slot 2 is the pack's washer now — the v36.2 portal-rain
  // assertions are superseded; the D cleanup half is unchanged.
  const g=arena();g.special(2);const f=g.kit.effects[0];assert.ok(f.wash)

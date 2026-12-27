@@ -1,7 +1,7 @@
 import {tierOf, comboStepsForTier} from '../progression/tiers.js';
 export const keys = ['Z', 'X', 'V', 'B', 'A', 'S', 'D', 'C'],
   slots = [6, 0, 1, 2, 3, 4, 5, 7],
-  names = ['Flipper Assault', 'Floe Rush', 'Glacial Judgment', 'Floe Breaker', 'Glacier Heart', 'Berg Stance', 'Leviathan Sovereignty', 'Pengu Slide'],
+  names = ['Slap RollRoll', 'Splash Splash', 'Plop Plop', 'Big Splash', 'Cold Cold', 'Hehe Cold', 'Seafood ByeBye', 'Pengu Slide'],
   unlocks = [1, 10, 20, 20, 20, 30, 60, 10],
   // v37.1: per-skill tier thresholds re-levelled onto the shared ladder
   // (progression/tiers.js): the old 30s fold into the 50 rung.

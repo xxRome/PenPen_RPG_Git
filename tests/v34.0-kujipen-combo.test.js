@@ -54,5 +54,5 @@ test('boss, kill, skill transition, mobility cancellation and hero switch do not
  const k=setup(1,1,0,1);k.s.sharedBuild.learned={6:1}; // skill-numbers rework: max Skill Lv (cap 1 at Lv1)k.enemies[0].hp=1;k.attack();advance(k,.2);assert.equal(k.s.total,1);assert.equal(k.effects.filter(f=>f.kind==='damage').length,1)
 })
 test('combo skill panel describes line counts, while shared SP still scales the provisional multiplier',()=>{
- const g=setup(150);const a=spell(g.s,6);assert.equal(a.comboSteps.length,4);g.train(6,20);const b=spell(g.s,6);assert.ok(b.comboSteps[0].percent>a.comboSteps[0].percent);assert.deepEqual(b.comboSteps.map(x=>x.lines),[1,2,4,5]);assert.equal(b.name,'Twin Fang Combo VII')
+ const g=setup(150);const a=spell(g.s,6);assert.equal(a.comboSteps.length,4);g.train(6,20);const b=spell(g.s,6);assert.ok(b.comboSteps[0].percent>a.comboSteps[0].percent);assert.deepEqual(b.comboSteps.map(x=>x.lines),[1,2,4,5]);assert.equal(b.name,'Swing Swing VII')
 })

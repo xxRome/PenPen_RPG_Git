@@ -14,7 +14,7 @@ export const VOIDSTEP_TIERS=EXTRA.VOIDSTEP_TIERS;
 export const voidTier=level=>level<10?-1:tierOf(level)-2;
 export const pursuitDuration=(t,clock)=>t.duration*Math.max(.78,Math.min(1.20,clock/.48));
 
-// v37.7: MT_AREA rows are now Void Starfall's table — [level, rectangle width,
+// v37.7: MT_AREA rows are now Hehe Big Bang's table — [level, rectangle width,
 // rectangle height, targets, lines, nominal cast duration]. Widths are the
 // pack's x1.3 ladder (494/611/728/787/845), heights the frozen table
 // (175/216/274/315/364); the module itself lives in kujipen-starfall.js and
@@ -23,7 +23,7 @@ export const pursuitDuration=(t,clock)=>t.duration*Math.max(.78,Math.min(1.20,cl
 // (max star land time + .04 gap + .30 dive), so spell().recovery matches the
 // real cast clock to float precision.
 export const MT_AREA=EXTRA.MT_AREA;
-// v37.8: UL_AREA rows now hold Event Horizon's EFFECTIVE hitbox — the pack's
+// v37.8: UL_AREA rows now hold Everything ByeBye's EFFECTIVE hitbox — the pack's
 // x1.2 ladder (range 420/480/540/660, height 264/306/348/432) — so spell()
 // metadata and the module read the same numbers (the module used to multiply
 // the old base rows by 1.2 at cast time in the preview).

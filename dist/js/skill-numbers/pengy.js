@@ -32,7 +32,7 @@ export const SKILLS={
  "0": {
   "key": "X",
   "slot": 0,
-  "name": "Pâtisserie Parade",
+  "name": "Many Cakes",
   "type": "MT1",
   "unlock": 10,
   "base": 209,
@@ -192,7 +192,7 @@ export const SKILLS={
  "1": {
   "key": "V",
   "slot": 1,
-  "name": "Royal Entremet",
+  "name": "Tall Cake",
   "type": "ST",
   "unlock": 20,
   "base": 579,
@@ -334,7 +334,7 @@ export const SKILLS={
  "2": {
   "key": "B",
   "slot": 2,
-  "name": "Grand Dessert Carousel",
+  "name": "Cakes SpinSpin",
   "type": "MT2",
   "unlock": 20,
   "base": 1452,
@@ -473,7 +473,7 @@ export const SKILLS={
  "3": {
   "key": "A",
   "slot": 3,
-  "name": "Sugarcraft",
+  "name": "Sugar Good",
   "type": "Buff",
   "unlock": 20,
   "buff": {
@@ -592,7 +592,7 @@ export const SKILLS={
  "4": {
   "key": "S",
   "slot": 4,
-  "name": "Royal Icing",
+  "name": "Hehe Cut Leg",
   "type": "Buff",
   "unlock": 30,
   "buff": {
@@ -711,7 +711,7 @@ export const SKILLS={
  "5": {
   "key": "D",
   "slot": 5,
-  "name": "Palace of Sweetness",
+  "name": "Cake ByeBye",
   "type": "AOE",
   "unlock": 60,
   "base": 1059,
@@ -829,7 +829,7 @@ export const SKILLS={
  "6": {
   "key": "Z",
   "slot": 6,
-  "name": "Pastry Atelier",
+  "name": "Cake Pew",
   "type": "Basic",
   "unlock": 1,
   "base": 303,
@@ -1199,7 +1199,7 @@ export const EXTRA={
  "SKILLS": [
   {
    "key": "Z",
-   "name": "Pastry Atelier",
+   "name": "Cake Pew",
    "type": "Basic",
    "unlock": 1,
    "t": [
@@ -1270,7 +1270,7 @@ export const EXTRA={
   },
   {
    "key": "X",
-   "name": "Pâtisserie Parade",
+   "name": "Many Cakes",
    "type": "MT1",
    "unlock": 10,
    "t": [
@@ -1341,7 +1341,7 @@ export const EXTRA={
   },
   {
    "key": "V",
-   "name": "Royal Entremet",
+   "name": "Tall Cake",
    "type": "ST",
    "unlock": 20,
    "t": [
@@ -1412,7 +1412,7 @@ export const EXTRA={
   },
   {
    "key": "B",
-   "name": "Grand Dessert Carousel",
+   "name": "Cakes SpinSpin",
    "type": "MT2",
    "unlock": 20,
    "t": [
@@ -1483,7 +1483,7 @@ export const EXTRA={
   },
   {
    "key": "A",
-   "name": "Sugarcraft",
+   "name": "Sugar Good",
    "type": "Buff 1",
    "unlock": 20,
    "t": [
@@ -1554,7 +1554,7 @@ export const EXTRA={
   },
   {
    "key": "S",
-   "name": "Royal Icing",
+   "name": "Hehe Cut Leg",
    "type": "Buff 2",
    "unlock": 30,
    "t": [
@@ -1625,7 +1625,7 @@ export const EXTRA={
   },
   {
    "key": "D",
-   "name": "Palace of Sweetness",
+   "name": "Cake ByeBye",
    "type": "Ultimate",
    "unlock": 60,
    "t": [

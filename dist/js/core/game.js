@@ -530,7 +530,7 @@ export class Adventure {
     // else — every other cast's strikes (and labels) bounce off the drum.
     if(this.zone.plane25d&&(this.run?.result||this.status!=='play'))return
     if(m.hidden&&!cast?.washer)return
-    // v37.8: Void Mark (Event Horizon's final line) — every Kujipen strike
+    // v37.8: Void Mark (Everything ByeBye's final line) — every Kujipen strike
     // against a marked mob deals +20% while the mark lasts. (Kit-specific
     // layer outside xxRome's core formula — retained, flagged in v38.33.)
     if(this.s.id===2&&m.voidMarkUntil>this.time)amount*=1.2

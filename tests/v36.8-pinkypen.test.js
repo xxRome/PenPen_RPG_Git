@@ -104,17 +104,17 @@ test('X auto-throws at hold expiry and whiffs safely with no targets',()=>{
 
 test('spell data carries the new kit names and combo steps',()=>{
   const g=at(1,60)
-  assert.equal(spell(g.s,6).name,'Calculated Throw IV')
+  assert.equal(spell(g.s,6).name,'Throw Throw IV')
   assert.equal(spell(g.s,6).comboSteps.length,5)
-  assert.equal(spell(g.s,0).name,'Psychic Grab IV')
-  assert.equal(spell(g.s,1).name,'Checkmate Sequence IV')
-  assert.equal(spell(g.s,2).name,'Board Collapse IV')
+  assert.equal(spell(g.s,0).name,'Grab Throw IV')
+  assert.equal(spell(g.s,1).name,'Chess IV')
+  assert.equal(spell(g.s,2).name,'Big Chess IV')
   assert.equal(spell(g.s,2).cooldown,6)
-  assert.equal(spell(g.s,3).name,"Grandmaster's Eye IV")
-  assert.equal(spell(g.s,5).name,'Cityfall Checkmate IV')
+  assert.equal(spell(g.s,3).name,"Big Brain IV")
+  assert.equal(spell(g.s,5).name,'Throw ByeBye IV')
 })
 
-// ---- Batch 2: V Checkmate Sequence + B Board Collapse ----
+// ---- Batch 2: V Chess + B Big Chess ----
 function loneTarget(g,dx=300){
   const m=g.enemies.find(e=>e.hp>0&&!e.boss)
   for(const e of g.enemies)if(e!==m)Object.assign(e,{x:g.player.x-1500,y:e.y})
@@ -160,7 +160,7 @@ test('V needs a target and B runs strikes, collapse and finale on a 6s cooldown'
   assert.ok(g.kit.cast(2),'recast once cooldown elapsed')
 })
 
-// ---- Batch 3: A/S buffs, D Cityfall Checkmate, C Castling Drift ----
+// ---- Batch 3: A/S buffs, D Throw ByeBye, C Castling Drift ----
 test('A and S apply 30s buffs with timers, crit and speed hooks',()=>{
   const g=at(1,60)
   assert.ok(g.kit.cast(3))

@@ -90,11 +90,11 @@ test('12(f) bubbles: the girl rotates her three lines in order; Ah Pen bubbles k
   assert.ok(penShown, "Ah Pen's kuji?? bubble showed while A was active")
 })
 
-test('12(g) renames live: V = Banana PewPew, B = Washing hehe, S = bananananana', () => {
+test('12(g) renames live: V = BananaPewPewPew, B = Wash Hehe, S = Hehe Bananas', () => {
   const g = arena(150, 1, [])
-  assert.ok(spell(g.s, 1).name.startsWith('Banana PewPew'), spell(g.s, 1).name) // names carry the tier suffix
-  assert.ok(spell(g.s, 2).name.startsWith('Washing hehe'), spell(g.s, 2).name)
-  assert.ok(spell(g.s, 4).name.startsWith('bananananana'), spell(g.s, 4).name)
+  assert.ok(spell(g.s, 1).name.startsWith('BananaPewPewPew'), spell(g.s, 1).name) // names carry the tier suffix
+  assert.ok(spell(g.s, 2).name.startsWith('Wash Hehe'), spell(g.s, 2).name)
+  assert.ok(spell(g.s, 4).name.startsWith('Hehe Bananas'), spell(g.s, 4).name)
 })
 
 test('12(h) girl sprite bytes are the pack un-narrowed encodes (width lives in the draw factor)', () => {

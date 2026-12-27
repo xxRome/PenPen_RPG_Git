@@ -6,8 +6,8 @@ globalThis.Image = class { constructor() { this.naturalWidth = 100; this.natural
 const {Adventure} = await import('../dist/js/core/game.js')
 const {spell} = await import('../dist/js/progression/progression.js')
 
-// v38.19 — Penman pack Batch 3 (V / B): §5 Lucid Nightmare targeting,
-// arcs, whiff rule, finisher heal and linger life; §6 Dreamfall wave
+// v38.19 — Penman pack Batch 3 (V / B): §5 Sweet Dreams targeting,
+// arcs, whiff rule, finisher heal and linger life; §6 Bed Drop wave
 // geometry, sleep guard, distinct-target cap and backdrop sharing.
 const dt = 1 / 120
 function arena(level = 150, dir = 1, mobSpecs = [{dx: 200}]) {
@@ -160,7 +160,7 @@ test('Penman X stays on the cast platform after Penman drops',()=>{
     assert.equal(g.enemies[1].hp,1e12)
   }
 })
-test('Dreamfall covers gaps, elevated mobs and bosses within its cast area',()=>{
+test('Bed Drop covers gaps, elevated mobs and bosses within its cast area',()=>{
   for(const lv of [20,50,80,100,150]){
     const g=arena(lv,1,[{dx:0,y:-180,w:32},{dx:260,y:-330},{dx:-130,y:-180},{dx:0},{dx:900,y:-180}])
     g.enemies[2].boss=true

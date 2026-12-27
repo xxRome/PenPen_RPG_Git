@@ -33,7 +33,7 @@ test('Arsenal unlocks, panel names, model boundaries and stage unlocks',()=>{
  const html=skillsPanel(g,defaults)
  for(const [slot,min] of [10,20,20,20,30,60,1,10].entries()){
  const h=slot===7?mobility(g.s):spell(g.s,slot)
- const name=['Pink Crossfire','Family Volley','Skyfall','Ah Pen Assist','Supply Drop','Fleet Command','Avocado Rush','Rocket Hop'][slot]
+ const name=['Pew Heli','Pew Banana','Hehe BoomBoom','Ah Pen Help','Hehe Boxes','Boom Everything','Pew PewPew','Rocket Hop'][slot]
  assert.equal(h.name,name+(lv>=min?' '+['I','II','III','IV','V','VI','VII'][T-1]:''))
  assert.ok(html.includes(h.name))
  if(lv<min){assert.equal(g.kit.cast(slot),false);assert.ok(!html.includes(name+' I'))}
@@ -43,7 +43,7 @@ test('Arsenal unlocks, panel names, model boundaries and stage unlocks',()=>{
  assert.ok(g.kit.state.msg.includes(['Taurus','Glock','SIG','Desert','Laugo'][i]))
  }
 })
-test('Avocado Rush held stages, exact penetration, first target and intended rocket radii',()=>{
+test('Pew PewPew held stages, exact penetration, first target and intended rocket radii',()=>{
  for(const [t,lv] of levels.entries())for(const dir of [-1,1]){
  const g=arena(lv,dir)
  g.enemies.push({...g.enemies[0],x:1400-dir*61,id:25})
@@ -78,7 +78,7 @@ test('Buffered Crossfire fires at 400ms, shotgun and helicopter loadouts survive
  if(i===4)assert.equal(new Set(shots.filter(p=>p.sub==='pellet').map(p=>p.t0)).size,3)
  }
 })
-test('Family Volley tap, hold, boss priority, release and impact clustering',()=>{
+test('Pew Banana tap, hold, boss priority, release and impact clustering',()=>{
  for(const [i,lv] of levels.slice(1).entries())for(const hold of [false,true]){
  const g=arena(lv),n=[2,4,6,7][i],cycle=[1.2,1.15,.95,1.1][i]
  g.enemies[4].boss=true;g.special(1)
@@ -90,7 +90,7 @@ test('Family Volley tap, hold, boss priority, release and impact clustering',()=
  assert.equal(g.kit.state.family.length,0);assert.equal(g.kit.state.weapons.length,0)
  }
 })
-test('Skyfall and Fleet deploy prescribed loadouts, release movement and enforce Fleet cooldown',()=>{
+test('Hehe BoomBoom and Fleet deploy prescribed loadouts, release movement and enforce Fleet cooldown',()=>{
  for(const slot of [2,5])for(const [i,lv] of levels.slice(slot===2?1:2).entries()){
  const g=arena(lv);g.special(slot);run(g,slot===2?.48:.78,{left:true})
  assert.equal(g.player.x,1400)

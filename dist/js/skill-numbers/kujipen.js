@@ -40,7 +40,7 @@ export const SKILLS={
  "0": {
   "key": "X",
   "slot": 0,
-  "name": "Void Reaver",
+  "name": "Very Fast",
   "type": "MT1",
   "unlock": 10,
   "base": 111,
@@ -202,7 +202,7 @@ export const SKILLS={
  "1": {
   "key": "V",
   "slot": 1,
-  "name": "Chaos Execution",
+  "name": "ByeBye Void",
   "type": "ST",
   "unlock": 20,
   "base": 108,
@@ -397,7 +397,7 @@ export const SKILLS={
  "2": {
   "key": "B",
   "slot": 2,
-  "name": "Void Starfall",
+  "name": "Hehe Big Bang",
   "type": "MT2",
   "unlock": 20,
   "base": 511,
@@ -656,7 +656,7 @@ export const SKILLS={
  "4": {
   "key": "S",
   "slot": 4,
-  "name": "Lightning Feet",
+  "name": "Kuji Faster",
   "type": "Buff",
   "unlock": 30,
   "buff": {
@@ -774,7 +774,7 @@ export const SKILLS={
  "5": {
   "key": "D",
   "slot": 5,
-  "name": "Event Horizon",
+  "name": "Everything ByeBye",
   "type": "AOE",
   "unlock": 60,
   "base": 2523,
@@ -894,7 +894,7 @@ export const SKILLS={
  "6": {
   "key": "Z",
   "slot": 6,
-  "name": "Twin Fang Combo",
+  "name": "Swing Swing",
   "type": "Basic",
   "unlock": 1,
   "base": 38,

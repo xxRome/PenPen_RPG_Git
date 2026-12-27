@@ -62,7 +62,7 @@ test('v41.00 clean-numbers: module Base/Rate are the spec §5 whole-number table
   // spell() consumes the table: spot pins of its derived percent at
   // Skill Lv 100 / 151 (spell percent is the stage-weighted value
   // spell() derives from the module, as in the retired calibration).
-  const ref={ '0,0':[1302.2222,1710.2222],'0,6':[181.05,224.4],'6,5':[3904.3333,5111.3333] /* v41.04 Item 1: Pengu D re-anchored (4684/71); spell percent = anchor/3 as before */,'8,1':[3149,4047.875],'2,1':[477.9216,595.6704],'7,6':[1782.45,2302.65] } // '2,1' (Chaos Execution step 1) measured after the v41 chaosStageCap fix — the legacy-solver cap is read through the x10 rescale, so the step is uncapped as shipped pre-v41
+  const ref={ '0,0':[1302.2222,1710.2222],'0,6':[181.05,224.4],'6,5':[3904.3333,5111.3333] /* v41.04 Item 1: Pengu D re-anchored (4684/71); spell percent = anchor/3 as before */,'8,1':[3149,4047.875],'2,1':[477.9216,595.6704],'7,6':[1782.45,2302.65] } // '2,1' (ByeBye Void step 1) measured after the v41 chaosStageCap fix — the legacy-solver cap is read through the x10 rescale, so the step is uncapped as shipped pre-v41
   for(const [key,[pct100,pct151]] of Object.entries(ref)){
     const [id,slot]=key.split(',').map(Number)
     const g=new Adventure(null,()=>{},()=>.5); g.ensureLevel(150); g.select(id)
@@ -82,7 +82,7 @@ test('stage rows drive lines/targets/range (numbers file = spell output)',()=>{
   }
 })
 test('EXTRA tables exist for rewired configs',()=>{
-  assert.ok(SKILL_EXTRA[6].A_TABLE[7].pct===60) // Rebalanced 35pct: Glacier Heart tier-VII pct 45 -> 60
+  assert.ok(SKILL_EXTRA[6].A_TABLE[7].pct===60) // Rebalanced 35pct: Cold Cold tier-VII pct 45 -> 60
   assert.ok(SKILL_EXTRA[8].C_CD.length===7)
   assert.ok(SKILL_EXTRA[2].PURSUIT_TIERS.length===6)
 })

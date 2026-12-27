@@ -29,7 +29,7 @@ function arena(level, dir = 1, mobs = [{dx: 300}]) {
 const step = (g, seconds, input = {}) => { for (let i = 0; i < Math.round(seconds * 120); i++) g.step(1 / 120, input); };
 
 test('#6 buff casts spawn fx-mote particles (A and S)', () => {
-  for (const slot of [3, 4]) { // spell slots: 3 = A Kujikuji, 4 = S Sovereign's Quiver
+  for (const slot of [3, 4]) { // spell slots: 3 = A Kuji Help, 4 = S Sovereign's Quiver
     const g = arena(150);
     assert.equal(g.kit.cast(slot), true);
     const motes = g.kit.particles.filter(q => q.kind === 3);
@@ -51,7 +51,7 @@ test('#6 C dash pushes one fx-wind streak with the preview spec', () => {
 
 test('#6 X ground strikes leave fx-decal dust decals', () => {
   const g = arena(20, 1, []); // no mobs: every rain column is a ground strike
-  assert.equal(g.kit.cast(0), true); // spell slot 0 = X Heavenly Quiver (MT1)
+  assert.equal(g.kit.cast(0), true); // spell slot 0 = X BananaRain (MT1)
   step(g, 3);
   assert.ok(g.kit.dustDecals.length >= 1, 'ground strikes left dust decals');
   assert.ok(g.kit.dustDecals.every(d => d.r === 26 && d.life === 6), 'decal spec: r26, 6s life (preview)');

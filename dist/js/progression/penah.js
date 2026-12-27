@@ -45,7 +45,7 @@ export function arsenal(h, level, stage) {
   const duration = slot === 3 ? [20, 20, 20, 23, 25, 30, 40][t] : [25, 25, 25, 28, 30, 35, 45][t]
   const note = slot === 3 ? 'Ah Pen follows and throws bananas every ' + [2, 2, 2, 1.85, 1.7, 1.4, 1.1][t] + 's.' : 'Restore ' + h.value + '% of max HP and MP per supply crate and lob a grenade every ' + [8, 8, 8, 7, 7, 6, 5][t] + 's.'
   // MP costs travel with the skills in the 2026-12-22 A/S swap (Assist
-  // 18, Supply Drop 15); the generic slot table in progression.js would
+  // 18, Hehe Boxes 15); the generic slot table in progression.js would
   // otherwise charge the slot's cost (15/18) instead of the skill's.
   return {...h, name, duration, mp: slot === 3 ? 18 : 15, note: note + ' Lasts ' + duration + 's. Recast to refresh.', baseInterval: .4, recovery: .4, cooldown: 0}
 }

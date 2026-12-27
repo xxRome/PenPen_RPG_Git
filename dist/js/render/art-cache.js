@@ -23,7 +23,7 @@ export function sharedAssets(){
   return [
     ['cast',artPath.atlas('cast')],
     ...['cloud1', 'cloud2', 'cloud3', 'cloud4', 'disk2', 'disk3', 'disk4', 'lens2', 'lens3', 'lens4'].map(k=>[k,`assets/effects/materials/${k}.webp`]),
-    // v37.7: Void Starfall assets (Kujipen pack) — falling-object bodies, burst
+    // v37.7: Hehe Big Bang assets (Kujipen pack) — falling-object bodies, burst
     // sprites, the Lagoon Nebula panel photo and the shared comet-tail sprite.
     ...['stone', 'rock', 'boulder', 'asteroid'].flatMap(k=>[0, 1].map(v=>[`sf-${k}-${v}`, `assets/skills/kujipen/sfart-${k}-${v}.webp`])),
     ['sf-bg', 'assets/skills/kujipen/starfall-bg-lagoon-nebula.webp'],

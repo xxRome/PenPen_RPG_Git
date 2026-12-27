@@ -32,7 +32,7 @@ export const SKILLS={
  "0": {
   "key": "X",
   "slot": 0,
-  "name": "Floe Rush",
+  "name": "Splash Splash",
   "type": "MT1",
   "unlock": 10,
   "base": 729,
@@ -253,7 +253,7 @@ export const SKILLS={
  "1": {
   "key": "V",
   "slot": 1,
-  "name": "Glacial Judgment",
+  "name": "Plop Plop",
   "type": "ST",
   "unlock": 20,
   "base": 1472,
@@ -441,7 +441,7 @@ export const SKILLS={
  "2": {
   "key": "B",
   "slot": 2,
-  "name": "Floe Breaker",
+  "name": "Big Splash",
   "type": "MT2",
   "unlock": 20,
   "base": 4299,
@@ -579,7 +579,7 @@ export const SKILLS={
  "3": {
   "key": "A",
   "slot": 3,
-  "name": "Glacier Heart",
+  "name": "Cold Cold",
   "type": "Buff",
   "unlock": 20,
   "buff": {
@@ -697,7 +697,7 @@ export const SKILLS={
  "4": {
   "key": "S",
   "slot": 4,
-  "name": "Berg Stance",
+  "name": "Hehe Cold",
   "type": "Buff",
   "unlock": 30,
   "buff": {
@@ -815,7 +815,7 @@ export const SKILLS={
  "5": {
   "key": "D",
   "slot": 5,
-  "name": "Leviathan Sovereignty",
+  "name": "Seafood ByeBye",
   "type": "AOE",
   "unlock": 60,
   "base": 4684,
@@ -935,7 +935,7 @@ export const SKILLS={
  "6": {
   "key": "Z",
   "slot": 6,
-  "name": "Flipper Assault",
+  "name": "Slap RollRoll",
   "type": "Basic",
   "unlock": 1,
   "base": 867,
@@ -1659,13 +1659,13 @@ export const EXTRA={
  "C_ICE_FORM": 0.26,
  "C_ICE_REAR": 158,
  "PENGU_NAMES": [
-  "Flipper Assault",
-  "Floe Rush",
-  "Glacial Judgment",
-  "Floe Breaker",
-  "Glacier Heart",
-  "Berg Stance",
-  "Leviathan Sovereignty",
+  "Slap RollRoll",
+  "Splash Splash",
+  "Plop Plop",
+  "Big Splash",
+  "Cold Cold",
+  "Hehe Cold",
+  "Seafood ByeBye",
   "Pengu Slide"
  ]
 };

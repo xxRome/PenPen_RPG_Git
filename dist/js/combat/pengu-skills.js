@@ -243,7 +243,7 @@ export function penguController(g) {
       stun(m, .35, .38);
     }
   }
-  // ---- v38.27: Glacier Z (Flipper Assault) — preview port, spec tables ----
+  // ---- v38.27: Glacier Z (Slap RollRoll) — preview port, spec tables ----
   const ivHit = (m, x0, x1) => m.x + m.w / 2 >= Math.min(x0, x1) && m.x - m.w / 2 <= Math.max(x0, x1);
   function zTargets(f, x0, x1, hitSet) {
     return g.enemies.filter(eligible).filter(m => !hitSet.has(m) && Math.abs(m.y - f.gy) <= 60 && ivHit(m, x0, x1))
@@ -357,7 +357,7 @@ export function penguController(g) {
       }
     }
   }
-  // ---- v38.28: Glacier X (Floe Rush) — 4-stage wave combo, spring-chain surface ----
+  // ---- v38.28: Glacier X (Splash Splash) — 4-stage wave combo, spring-chain surface ----
   let lastSurf = null;
   const XPOSE = [ // [windup, wuSx, wuSy, wuRot, pushSx, pushSy, pushRot, peak, release] (seconds at k=1)
     [.15, .96, 1.03, -.06, 1.06, .95, .09, .24, .40],
@@ -444,7 +444,7 @@ export function penguController(g) {
       }
     }
   }
-  // ---- v38.29: Glacier V (Glacial Judgment) — lock-on ST chain ----
+  // ---- v38.29: Glacier V (Plop Plop) — lock-on ST chain ----
   let vmark = null; // {target, pulse, gy} — the foam water mark on the locked target
   function disperseVMark() {
     if (!vmark) return;
@@ -484,7 +484,7 @@ export function penguController(g) {
       fx.splice(fx.indexOf(f), 1);
       combo[2].stage = 0; combo[2].target = null; combo[2].expires = -1;
       disperseVMark();
-      cue('Glacial Judgment — no target within lock range.');
+      cue('Plop Plop — no target within lock range.');
       return true;
     }
     Object.assign(f, {kind: 'v', pvStage, tierN: tier, ts, k, dur: V_DUR[pvStage] * k, target, lines: spec.lines, total: spec.power * (f.emp && pvStage === 2 ? 1.2 : 1), momDone: !!(f.emp && pvStage === 2), gy: target.y});
@@ -535,7 +535,7 @@ export function penguController(g) {
     }
     return true;
   }
-  // ---- v38.29: Glacier B (Floe Breaker) — leap-slam + one-by-one eruption sweep ----
+  // ---- v38.29: Glacier B (Big Splash) — leap-slam + one-by-one eruption sweep ----
   function castB(f, spec) {
     const tier = tierOf(level), ts = tsOf(level), k = spec.baseInterval > 0 ? spec.recovery / spec.baseInterval : 1;
     const table = B_TABLE(tier), d = f.dir, px = player.x;
@@ -634,7 +634,7 @@ export function penguController(g) {
       }
     }
   }
-  // ---- v38.30: Glacier A (Glacier Heart) + S (Berg Stance) — pack buff casts ----
+  // ---- v38.30: Glacier A (Cold Cold) + S (Hehe Cold) — pack buff casts ----
   function onBuffExpire(j) {
     const ts = tsOf(level);
     if (j === 0) { // A expiry: crack-apart chips off each flipper anchor + ring contraction (aExpireAt)
@@ -690,7 +690,7 @@ export function penguController(g) {
       for (let j = 0; j < 4; j++) sChips.push({x: player.x + hd * 90, y: player.y - 60, vx: hd * (80 + rnd(j, 3) * 110), vy: -30 - rnd(j, 5) * 80, at: t, art: 'shardS', rot: rnd(j, 7) * 3});
     }
   }
-  // ---- v38.31: D Leviathan Sovereignty — pack ult (centred slam, wash pulses, food ladder) ----
+  // ---- v38.31: D Seafood ByeBye — pack ult (centred slam, wash pulses, food ladder) ----
   function dFoodRot(asec) {
     if (asec < D_BREACH) return -1.2;
     if (asec < 1.4) return lerp(-1.2, -.5, out(sat((asec - D_BREACH) / .55)));
@@ -1030,15 +1030,15 @@ export function penguController(g) {
       if (t - a.start >= a.dur - 1e-8) action = null;
       return 'gravity';
     }
-    if (a.kind === 'd') { // Leviathan Sovereignty: movement locked for the whole 3.4s cast (centred on Pengu)
+    if (a.kind === 'd') { // Seafood ByeBye: movement locked for the whole 3.4s cast (centred on Pengu)
       if (t - a.start >= a.dur - 1e-8) action = null;
       return 'gravity';
     }
-    if (a.kind === 'v') { // Glacial Judgment: movement is FREE — the stage completes on its locked target
+    if (a.kind === 'v') { // Plop Plop: movement is FREE — the stage completes on its locked target
       if (t - a.start >= a.dur - 1e-8) action = null;
       return false;
     }
-    if (a.kind === 'b') { // Floe Breaker: free during anticipation and after landing; the leap itself is the somersault
+    if (a.kind === 'b') { // Big Splash: free during anticipation and after landing; the leap itself is the somersault
       const age = t - a.start, k = a.k;
       if (age >= .35 * k && age < .9 * k) {
         const p = sat((age - .35 * k) / (.55 * k)), e = p < .5 ? 2 * p * p : 1 - ((-2 * p + 2) ** 2) / 2;
@@ -1051,7 +1051,7 @@ export function penguController(g) {
       if (age >= a.dur - 1e-8) action = null;
       return false;
     }
-    if (a.kind === 'x') { // Floe Rush: movement is FREE for the whole cast — origin/facing/surface were captured at cast
+    if (a.kind === 'x') { // Splash Splash: movement is FREE for the whole cast — origin/facing/surface were captured at cast
       const age = t - a.start;
       if (!a.ended && age >= X_CHAIN[a.stage] * a.k && input.heldSlot === 0) {
         a.ended = true;
@@ -1203,7 +1203,7 @@ export function penguController(g) {
       });
     }
     if (particles.length > 950) particles.splice(0, particles.length - 950);
-    // v38.30: Glacier Heart hit-material shed — while A is active, landed
+    // v38.30: Cold Cold hit-material shed — while A is active, landed
     // hits shed by tier (35% chance): III snow puff, IV 2 shardS chips,
     // V 3 droplets, VI 3 shardS chips, VII a short spiritmote.
     if (owner && owner.i !== 4 && activeBuff(0) && Math.random() >= .65) {
@@ -2824,7 +2824,7 @@ export function penguController(g) {
         c.translate(ox, h / 2); c.scale(1 + .07 * pulse, 1 - .05 * pulse); c.translate(0, -h / 2);
         return true;
       }
-      if (f.kind === 'a') { // Glacier Heart cast: rear-back anticipation, then the exhale lean eases out
+      if (f.kind === 'a') { // Cold Cold cast: rear-back anticipation, then the exhale lean eases out
         const age = t - f.start, k = f.k;
         let rt = 0, sy = 1;
         if (age < .18 * k) { const q = sat(age / (.18 * k)); rt = -.07 * q; sy = 1 + .03 * q; }
@@ -2832,12 +2832,12 @@ export function penguController(g) {
         c.translate(0, h / 2); c.scale(2 - sy, sy); c.rotate(f.dir * rt); c.translate(0, -h / 2);
         return true;
       }
-      if (f.kind === 's') { // Berg Stance cast: crouch-and-rise as the plates rear up behind him
+      if (f.kind === 's') { // Hehe Cold cast: crouch-and-rise as the plates rear up behind him
         const age = t - f.start, k = f.k, q = sat(age / (.5 * k));
         c.translate(0, h / 2); c.scale(1 + .06 * q, 1 - .05 * q); c.translate(0, -h / 2);
         return true;
       }
-      if (f.kind === 'd') { // Leviathan Sovereignty: leap to the meeting height, hang, ride the food down, settle squash
+      if (f.kind === 'd') { // Seafood ByeBye: leap to the meeting height, hang, ride the food down, settle squash
         const age = t - f.start, k = f.k, ts = f.ts, asec = age / k;
         let lift = 0, rt = 0, sx = 1, sy = 1;
         if (asec < .5) lift = 120 * ts * out(asec / .5);

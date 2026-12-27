@@ -32,7 +32,7 @@ export const SKILLS={
  "0": {
   "key": "X",
   "slot": 0,
-  "name": "Pink Crossfire",
+  "name": "Pew Heli",
   "type": "MT1",
   "unlock": 10,
   "base": 657,
@@ -223,7 +223,7 @@ export const SKILLS={
  "1": {
   "key": "V",
   "slot": 1,
-  "name": "Family Volley",
+  "name": "Pew Banana",
   "type": "ST",
   "unlock": 20,
   "base": 1043,
@@ -364,7 +364,7 @@ export const SKILLS={
  "2": {
   "key": "B",
   "slot": 2,
-  "name": "Skyfall",
+  "name": "Hehe BoomBoom",
   "type": "MT2",
   "unlock": 20,
   "base": 1798,
@@ -502,7 +502,7 @@ export const SKILLS={
  "3": {
   "key": "A",
   "slot": 3,
-  "name": "Ah Pen Assist",
+  "name": "Ah Pen Help",
   "type": "Buff",
   "unlock": 20,
   "buff": {
@@ -620,7 +620,7 @@ export const SKILLS={
  "4": {
   "key": "S",
   "slot": 4,
-  "name": "Supply Drop",
+  "name": "Hehe Boxes",
   "type": "Buff",
   "unlock": 30,
   "buff": {
@@ -738,7 +738,7 @@ export const SKILLS={
  "5": {
   "key": "D",
   "slot": 5,
-  "name": "Fleet Command",
+  "name": "Boom Everything",
   "type": "AOE",
   "unlock": 60,
   "base": 4263,
@@ -855,7 +855,7 @@ export const SKILLS={
  "6": {
   "key": "Z",
   "slot": 6,
-  "name": "Avocado Rush",
+  "name": "Pew PewPew",
   "type": "Basic",
   "unlock": 1,
   "base": 285,

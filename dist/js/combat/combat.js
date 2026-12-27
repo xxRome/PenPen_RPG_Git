@@ -101,7 +101,7 @@ export function advance(g,dt){
   const pending=g.events;g.events=[]
   for(const e of pending)if(e.at<=g.time+1e-7)e.fn();else g.events.push(e)
   if(!p.action&&p.swap!=null){const id=p.swap;p.swap=null;g.select(id)}
-  // v37.7: an action flagged freeMove (Void Starfall's rain phase) drives its
+  // v37.7: an action flagged freeMove (Hehe Big Bang's rain phase) drives its
   // own timeline in advance() but does NOT suppress normal movement — the
   // player stays in control while it runs.
   return !!a&&!a.freeMove

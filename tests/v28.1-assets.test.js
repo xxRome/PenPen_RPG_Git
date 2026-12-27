@@ -51,7 +51,7 @@ const expectedImages=()=>new Set([
   // from the v37.29 backups.
   ...[...text('js/combat/penman-skills.js').matchAll(/assetUrl\("([^"]+\.webp)"\)/g)].map(m=>'assets/skills/penman/'+m[1]),
   ...sharedAssets().filter(([k,url])=>url.startsWith('assets/effects/materials/')).map(([,url])=>url),
-  ...sharedAssets().filter(([k,url])=>url.startsWith('assets/skills/kujipen/')).map(([,url])=>url), // v37.7: Void Starfall pack assets, registered in sharedAssets
+  ...sharedAssets().filter(([k,url])=>url.startsWith('assets/skills/kujipen/')).map(([,url])=>url), // v37.7: Hehe Big Bang pack assets, registered in sharedAssets
   ...sharedAssets().filter(([k,url])=>url.startsWith('assets/shops/')).map(([,url])=>url), // 2026-12-21: storefront artwork pack, registered in sharedAssets
   ...sharedAssets().filter(([k,url])=>url.startsWith('assets/platforms/')).map(([,url])=>url), // 2026-12-22: platform top-surface textures, registered in sharedAssets
   ...['top','bottom','hat','gloves','shoes','belt','tuna','pien','scroll','recovery','star',...heroes.map((_,i)=>'w'+i)].map(artPath.equipment),

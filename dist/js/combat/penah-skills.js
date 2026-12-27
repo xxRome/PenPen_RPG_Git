@@ -278,7 +278,7 @@ export function penahController(g) {
     return im;
   });
   const rocketIdx = () => Math.max(0, Math.min(3, skillTier() - 1));
-  /* X MT1 Pink Crossfire (xxRome approved 2026-12-18): 2-combo all tiers,
+  /* X MT1 Pew Heli (xxRome approved 2026-12-18): 2-combo all tiers,
      stage 1 shotgun -> stage 2 heli strafe. T5 3rd stage recorded only.
      Shotgun sprites: generated ultra-realistic pink+white+yellow, facing
      right, black keyed to alpha, trimmed, 720px WebP; real lengths scaled
@@ -398,7 +398,7 @@ export function penahController(g) {
     const im = spriteFile(s.src);
     return im;
   });
-  /* V ST Family Volley (xxRome approved 2026-12-18, unlock Lv20 = T2+):
+  /* V ST Pew Banana (xxRome approved 2026-12-18, unlock Lv20 = T2+):
      sniper/railgun sprites generated ultra-realistic pink+white+yellow,
      facing right, black keyed, 900px WebP; real lengths at XM8 scale
      (railgun ~1300mm prototype estimate). Index = skillTier-1:
@@ -524,7 +524,7 @@ export function penahController(g) {
     speaker: 2
   }];
   const vStats = tier => V_STATS[Math.max(0, Math.min(3, (tier == null ? skillTier() : tier) - 1))];
-  /* A Buff1 Ah Pen Assist (xxRome 2026-12-18: Ah Pen lasts longer,
+  /* A Buff1 Ah Pen Help (xxRome 2026-12-18: Ah Pen lasts longer,
      throwing bananas around; unlock Lv20 = T2+; moved from S to A in
      the 2026-12-22 A/S standardisation swap, stats unchanged): exact in-game Ah Pen
      (p0) hovers beside/behind Pen Ah for the whole buff, spring-follow,
@@ -554,7 +554,7 @@ export function penahController(g) {
     label: '3-banana spread / 0.89s, big banana every 5th'
   }]; /* intervals tightened x1/1.233 in the Rebalanced 35pct pass (2026-12-23) to hit the Assist A factor; damage per banana is unchanged */
   const aStats = tier => A_STATS[Math.max(0, Math.min(3, (tier == null ? skillTier() : tier) - 1))];
-  /* S Buff2 Supply Drop (xxRome chose 2026-12-18, originally Buff1;
+  /* S Buff2 Hehe Boxes (xxRome chose 2026-12-18, originally Buff1;
      moved from A to S in the 2026-12-22 A/S standardisation swap,
      stats unchanged; unlock Lv30 = T2+): periodic supply crate parachutes down near Pen Ah,
      lands, opens (heal/MP + ammo sparkle) and lobs a grenade into the
@@ -620,7 +620,7 @@ export function penahController(g) {
   /* V keydown cycle (xxRome 2026-12-18): hold V to keep volleying;
      start-to-start delay by tier (bolt tiers slower, Barrett fastest,
      railgun charges each cycle). Tap = one volley. */
-  /* B MT2 Skyfall (design 2026-12-18, xxRome: "your call", unlock Lv20
+  /* B MT2 Hehe BoomBoom (design 2026-12-18, xxRome: "your call", unlock Lv20
      = T2+): Pen Ah radios in an airstrike, marker smoke flares on the
      front pack, aircraft flies across dropping/firing. Aircraft sprites
      generated REALISTIC-ANIME (vehicles rule), pink+white+bit yellow,
@@ -683,7 +683,7 @@ export function penahController(g) {
   const planeIdx = () => Math.max(0, Math.min(3, skillTier() - 1));
   const PLANES = ['Sopwith Camel', 'P-51 Mustang', 'A-10 Thunderbolt II', 'B-2 Spirit'];
   const planeName = () => PLANES[planeIdx()];
-  /* D Ultimate Fleet Command (design 2026-12-18, unlock Lv60 = T3+):
+  /* D Ultimate Boom Everything (design 2026-12-18, unlock Lv60 = T3+):
      cinematic sunset-sea backdrop (existing scenery asset, downscaled
      1280px q78 for lag) fades in behind actors, fleet sails in the
      background layer (slightly translucent for depth), barrage hits the
@@ -1343,37 +1343,37 @@ export function penahController(g) {
   const LEVELS = [1, 10, 20, 30, 40, 60, 80, 100, 150];
   const SKILLS = [{
     key: 'Z',
-    name: 'Avocado Rush',
+    name: 'Pew PewPew',
     type: 'Basic Attack',
     unlock: 1
   }, {
     key: 'X',
-    name: 'Pink Crossfire',
+    name: 'Pew Heli',
     type: 'MT1',
     unlock: 10
   }, {
     key: 'V',
-    name: 'Family Volley',
+    name: 'Pew Banana',
     type: 'ST · boss priority · HOLD',
     unlock: 20
   }, {
     key: 'B',
-    name: 'Skyfall',
+    name: 'Hehe BoomBoom',
     type: 'MT2',
     unlock: 20
   }, {
     key: 'A',
-    name: 'Ah Pen Assist',
+    name: 'Ah Pen Help',
     type: 'Buff 1 · 20-40s',
     unlock: 20
   }, {
     key: 'S',
-    name: 'Supply Drop',
+    name: 'Hehe Boxes',
     type: 'Buff 2 · 25-45s',
     unlock: 30
   }, {
     key: 'D',
-    name: 'Fleet Command',
+    name: 'Boom Everything',
     type: 'Ulti · CD 30s',
     unlock: 60
   }, {
@@ -1384,7 +1384,7 @@ export function penahController(g) {
   }];
   /* Naming rule (xxRome 2026-12-18): each skill has ONE name, displayed with
      its current skill tier in Roman numerals (T1=I..T5=V), e.g.
-     "Pink Crossfire III". Weapon/heli model names are equipment labels,
+     "Pew Heli III". Weapon/heli model names are equipment labels,
      shown separately. Locked skills show name + unlock level (no Roman). */
   const TIER_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
   const tierRoman = lv => TIER_ROMAN[tierOf(lv)-1];
@@ -4032,7 +4032,7 @@ export function penahController(g) {
         }
       }
     }
-    /* held V: next Family Volley cycle, weapon/family stay out;
+    /* held V: next Pew Banana cycle, weapon/family stay out;
        released: session ends after current volley (movement locked while firing) */
     if (S.time >= S.busyUntil - 1e-9 && S.activeKey === 'V') {
       if (S.held.has('V') && S.vHold && S.vHold.active && commit(1, 0)) {
@@ -4250,9 +4250,9 @@ export function penahController(g) {
     }
     S.shells = S.shells.filter(sh => sh.age < sh.life);
     current = S.assist?.source;
-    updateAssist(dt); /* Ah Pen Assist hover follow + banana throws */
+    updateAssist(dt); /* Ah Pen Help hover follow + banana throws */
     current = S.supply?.source;
-    updateSupply(dt); /* Supply Drop crates parachute/open/grenade */
+    updateSupply(dt); /* Hehe Boxes crates parachute/open/grenade */
     /* aircraft contrails */
     for (const a of S.aircraft) {
       const pos = aircraftPos(a, S.time);

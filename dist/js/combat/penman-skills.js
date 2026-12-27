@@ -150,7 +150,7 @@ function dreamfallPortal(c,x,y,r,k,age,a,seed){if(a<=0||r<=0)return;scope(c,()=>
 function dreamfallTrail(c,x,y,drop,sz,k,u,a,seed){if(a<=0||u<0||u>1)return;const head=y-drop,top=y-(150+k*23),len=Math.max(5,head-top);scope(c,()=>{const g=c.createLinearGradient(0,top,0,head);g.addColorStop(0,'#d6cbff00');g.addColorStop(.22,'#bfafe52c');g.addColorStop(.8,'#b4cde56a');g.addColorStop(1,'#fff2df00');c.globalAlpha=a*.68;c.fillStyle=g;c.beginPath();c.moveTo(x-sz*.12,top);c.bezierCurveTo(x-sz*.34,top+len*.35,x-sz*.48,head-25,x-sz*.39,head);c.lineTo(x+sz*.39,head);c.bezierCurveTo(x+sz*.48,head-25,x+sz*.34,top+len*.35,x+sz*.12,top);c.closePath();c.fill();for(let i=0;i<6+k;i++){const xx=x+(R(i,seed)-.5)*sz*.85,yy=top+R(i,seed+1)*len;c.strokeStyle=i%2?'#d4e4ff88':'#ffe6c3a0';c.lineWidth=.8+R(i,seed+2)*1.5;c.beginPath();c.moveTo(xx,yy-15-u*35);c.quadraticCurveTo(xx+Math.sin(i+u*8)*8,yy,xx,yy+9);c.stroke()}})}
 function dreamfallBurst(c,x,y,age,k,sz,seed){if(age<0||age>.60)return;const q=U(age/.60),a=(1-q)**1.65,r=12+sz*.83*E(q);cloud(c,x,y+9,r*1.6,Math.max(15,r*.38),k,a*.62,seed);for(let i=0;i<2+(k>=3?1:0);i++){const z=U((age-i*.065)/.50);if(age<i*.065)continue;halo(c,x,y+12,10+sz*(.54+i*.12)*E(z),.24+i*.09,k,a*(.81-i*.18),seed+i)};scope(c,()=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#fff0d9ba');g.addColorStop(.28,'#d5c2ff48');g.addColorStop(1,'#0000');c.globalAlpha=a*.58;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)});for(let i=0;i<7+k*2;i++){const ang=i*2.399+seed,dd=r*(.38+.65*R(i,seed+6));dreamStar(c,x+Math.cos(ang)*dd,y+Math.sin(ang)*dd*.50-q*29,2+k*.42+R(i,seed+2)*2,k,a*.86,ang+q);if(i%2===0)feather(c,x+Math.cos(ang)*dd*.9,y+Math.sin(ang)*dd*.45-q*37,10+k,ang+q*2,k,a*.74)}}
 
-// Lucid Nightmare: separate dream scenery behind target and translucent foreground.
+// Sweet Dreams: separate dream scenery behind target and translucent foreground.
 function nightmareArc(c,x,y,r,aspect,angle,start,end,k,a,width=2){
  if(a<=0||r<1)return;
  scope(c,()=>{c.translate(x,y);c.rotate(angle);c.scale(1,aspect);const gr=c.createLinearGradient(-r,-r,r,r);gr.addColorStop(0,'#c1b7ea00');gr.addColorStop(.23,P[k][4]+'85');gr.addColorStop(.52,'#fff0d5');gr.addColorStop(.78,P[k][1]+'a0');gr.addColorStop(1,'#c1b7ea00');c.globalAlpha=U(a);c.strokeStyle=gr;c.lineCap='round';c.lineWidth=width;c.beginPath();c.arc(0,0,r,start,end);c.stroke();c.globalAlpha*=.28;c.lineWidth=width*3.5;c.stroke()});
@@ -262,7 +262,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   if(!f.hitSet.has(m)){if(f.hitSet.size>=12)return;f.hitSet.add(m)}mc.hits.add(m);contact(g,f.fx,m,0);g.strike(m,f.stepAmt/f.roster,0,g.multiplier,false,g.attackStats,f.cast);f.hits.push({x:m.x,y:cy(m),time:g.time,i:0});sparkBurst(m.x,cy(m),.8);
   if(f.finalStep){lull(m,f);if(!m.boss&&m.hp>0&&!f.pushed.has(m)){f.pushed.add(m);displaceMob(m,m.x+f.dir*56)}}}
  let warpPending=false;
- // v38.19 (pack §6): Dreamfall pieces cycle in this order; the chair
+ // v38.19 (pack §6): Bed Drop pieces cycle in this order; the chair
  // draws at x0.6 of the fall width, the wardrobe at x0.82 (hit width
  // stays the full fall width, as in the preview).
  const B_PIECES=[{img:'fx-chair',scale:.6,mat:'chair',material:'hard'},{img:'sofa-crafted',scale:1,mat:'sofa',material:'soft'},{img:'mattress-piped',scale:1,mat:'mattress',material:'soft'},{img:'bedframe-brass',scale:1,mat:'bedframe',material:'hard'},{img:'fx-wardrobe',scale:.82,mat:'wardrobe',material:'hard'},{img:'grand-bed-canopy',scale:1,mat:'grand',material:'grand'}];
@@ -286,7 +286,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  // area box, checked BEFORE anything is committed — a whiff consumes
  // no step, resource or cooldown and does not advance the combo.
  let vTarget=null;
- if(slot===1){const ax=p.x-560,ay=p.y-180;const eligible=g.enemies.filter(m=>alive(m)&&m.x+m.w/2>=ax&&m.x-m.w/2<=ax+1120&&m.y>=ay&&m.y-m.w*1.02<=ay+180);eligible.sort((a,b)=>Number(!!b.boss)-Number(!!a.boss)||Math.abs(a.x-p.x)-Math.abs(b.x-p.x));vTarget=eligible[0]||null;if(!vTarget){g.cue('Lucid Nightmare — no target in range');return false}}
+ if(slot===1){const ax=p.x-560,ay=p.y-180;const eligible=g.enemies.filter(m=>alive(m)&&m.x+m.w/2>=ax&&m.x-m.w/2<=ax+1120&&m.y>=ay&&m.y-m.w*1.02<=ay+180);eligible.sort((a,b)=>Number(!!b.boss)-Number(!!a.boss)||Math.abs(a.x-p.x)-Math.abs(b.x-p.x));vTarget=eligible[0]||null;if(!vTarget){g.cue('Sweet Dreams — no target in range');return false}}
  p.dir=dir;p.attack=lock;p.cast=lock*.25;s.attackCD=lock;s.mp-=h.mp;p.pendingSkill=null;if(slot!==6)cd[key]=h.cooldown||lock;if(chain){chain.step=st;chain.expiry=g.time+lock+COMBO_RESET_SECONDS;chain.expiryReal=(g.realTime||0)+lock+COMBO_RESET_SECONDS;}g.showCast?.(slot,st,chain?count(slot):1); g.emit(slot===6?'attack':'skill',slot);g.emit('save');
  const f={slot,k,tier,stage:st,dir,x:p.x,y:p.y-PLAYER_H*.54,foot:p.y,start:g.time,life:lock+.75,lock,range:h.range,seed:++serial,hits:[],beats:[],group:[],lines:h.lines,lulled:new Set()};effects.push(f);
  if(slot===3||slot===4){s.boosts[slot-3]=h.duration;if(slot===3){pillow={rung:k+1,start:g.time,x:p.x-p.dir*60,side:p.dir,hop:null,out:0};zzzAt=g.time+.5;zzzSide=1}else{pendy={start:g.time,x:p.x,y:p.y-PLAYER_H-40,out:0,popped:false}}g.emit('save');return true;}
@@ -321,14 +321,14 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   f.marchers=ids.map((id,i)=>({id,big:st===6&&(id===6||id===7),x:clamp(p.x-dir*i*spacing,30,g.zone.length-30),h:0,vy:0,phase:'crouch',pt:0,dir,born:f.start+i*.16,spawned:false,hits:new Set(),done:false,seed:f.seed+i}));
   f.roster=n;f.stepAmt=h.power*factor;f.hitSet=new Set();f.pushed=new Set();f.finalStep=st===count(0);f.fx=fx;f.cast=damageCast;f.life=(n-1)*.16+3.4;
   return true;}
- if(slot===1){ // v38.19 (pack §5): Lucid Nightmare — one eligible
+ if(slot===1){ // v38.19 (pack §5): Sweet Dreams — one eligible
   // target, step-count arcs of amt/step, first contact at 45.5% of
   // the cycle, finisher +5% heal, linger-amended visual life.
   const stepAmt=h.power*factor,finalStep=st===count(1);f.target=vTarget;f.group=[vTarget];f.points=[{m:vTarget,x:vTarget.x,y:cy(vTarget),foot:vTarget.y}];f.tx=vTarget.x;f.ty=cy(vTarget);f.visStage=finalStep?3:(st<=2?1:2);f.stepAmt=stepAmt;
   f.times=Array.from({length:st},(_,i)=>lock*.455+i*lock*.0545);f.finalAt=f.times.at(-1);f.life=Math.max(.25+(st-1)*.03+(finalStep?.58:.52),f.finalAt+.35);
   for(let i=0;i<st;i++){const last=i===st-1;schedule(g.time+f.times[i],()=>{f.beats.push({i,time:g.time});if(hit(vTarget,i,stepAmt/st)){lull(vTarget,f);if(last&&finalStep)g.heal(Math.ceil(g.maxHP*.05))}})}
   return true;}
- if(slot===2){ // v38.19 (pack §6): Dreamfall — not a combo; bilateral
+ if(slot===2){ // v38.19 (pack §6): Bed Drop — not a combo; bilateral
   // furniture falls, distinct-target cap 16, final wave Sleep 2.1 s
   // with the §12c no-refresh guard, shared tier backdrop instance.
   const waves=h.lines,stepAmt=h.power;f.waves=waves;f.stepAmt=stepAmt;f.hitSet=new Set();f.falls=[];f.times=[];
@@ -338,7 +338,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   for(let wi=0;wi<waves;wi++){const piece=B_PIECES[wi],side=wi%2?1:-1,hitW=96+wi*10,drawW=hitW*piece.scale,x=clamp(p.x+side*(130+Math.floor(wi/2)*95),70,g.zone.length-70),at=wi*.22+.24,dur=.5,final=wi===waves-1;const fall={x,w:hitW,drawW,img:piece.img,mat:piece.mat,material:piece.material,at,dur,final,startY:-(300+wi*36)};f.falls.push(fall);f.times.push(at+dur);
    schedule(g.time+at+dur,()=>{f.beats.push({i:wi,time:g.time});const targets=dreamfallTargets(f,fall,band);for(const m of targets){if(!f.hitSet.has(m)&&f.hitSet.size>=16)continue;if(hit(m,wi,stepAmt/waves)){f.hitSet.add(m);if(final)sleepFall(m,2.1)}}softPuff(x,f.foot-6,piece.mat,1,f.seed+wi);const im=packArt[piece.img],ih=im?.naturalWidth?drawW*im.naturalHeight/im.naturalWidth:48;spawnDebris(im,x,f.foot,drawW,ih,piece.material,f.seed+wi);if(piece.material!=='soft')for(let d=0;d<4;d++)spawnPart('dust',x+(R(d,f.seed+wi)-.5)*hitW*.7,f.foot+2,{vx:(R(d,f.seed+wi+3)-.5)*60,vy:-8,life:.45,size:30,alpha:.5})});}
   f.finalAt=f.times.at(-1);f.life=f.finalAt+1.8;return true;}
- if(slot===5){ // v38.21 (pack §9): Eternal Slumber — epic timeline.
+ if(slot===5){ // v38.21 (pack §9): Goodnight ByeBye — epic timeline.
   // Realm + escalating rain in three sub-waves, storm-rift finale bed
   // on a single anchor, bomb shockwave, Sleep 2.4 s, +24% heal, all
   // on the finale impact frame at 0.74*T.

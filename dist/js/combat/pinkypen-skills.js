@@ -1,7 +1,7 @@
 import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
-// Pinkypen (hero 8) bespoke skill controller — Calculated Throw, Psychic
-// Grab, Checkmate Sequence, Board Collapse, Grandmaster's Eye,
-// Accelerated Mind, Cityfall Checkmate, Castling Drift.
+// Pinkypen (hero 8) bespoke skill controller — Throw Throw, Psychic
+// Grab, Chess, Big Chess, Big Brain,
+// IQ Up, Throw ByeBye, Castling Drift.
 // Mechanics per PINKYPEN_IMPLEMENTATION.md (slim pack 2026-12-19):
 // hits land when effects reach targets, no screen shake, and every
 // thrown/dropped object impacts exactly at visible-bottom ground contact
@@ -107,7 +107,7 @@ export function pinkypenController(g){
   function floater(x,y,text,col,size=17){floaters.push({x,y,text,col,size,life:0,max:1.05})}
   function decal(x,ground,w){decals.push({x,ground,w,life:0,max:2.6});if(decals.length>14)decals.shift()}
 
-  // ---------- Z: Calculated Throw ----------
+  // ---------- Z: Throw Throw ----------
   function castZ(){
     const h=spell(s,6)
     if(!h.rank){g.cue('Unlocks at level '+unlock(6));return false}
@@ -204,7 +204,7 @@ export function pinkypenController(g){
     projectiles=projectiles.filter(pr=>pr.kind!=='z'||pr.phase!=='settle'||pr.settleT<1.15)
   }
 
-  // ---------- X: Psychic Grab ----------
+  // ---------- X: Grab Throw ----------
   function xTargets(){
     const tr=tier(),cap=X_CAP[tr]
     const inWin=m=>{const dx=(m.x-p.x)*p.dir;return dx>= -g.hero.width/2&&dx<=GRAB_RANGE&&Math.abs(m.y-p.y)<=130}
@@ -360,7 +360,7 @@ export function pinkypenController(g){
     projectiles=projectiles.filter(pr=>pr.kind!=='fall'||pr.phase!=='settle'||pr.settleT<1.15)
   }
 
-  // ---------- V: Checkmate Sequence (keydown) ----------
+  // ---------- V: Chess (keydown) ----------
   let vSess=null,vFx=[],vCdUntil=0,heldV=false,vCtx=null,vPending=null
   const V_GRACE=COMBO_RESET_SECONDS // v37.28: seconds after a step ends during which a fresh V press resumes the sequence at the next step instead of restarting (xxRome plays V tap-per-step; value is Muse's call, flagged for his veto)
   const vTarget=()=>{
@@ -485,7 +485,7 @@ export function pinkypenController(g){
     }
   }
 
-  // ---------- B: Board Collapse ----------
+  // ---------- B: Big Chess ----------
   let bState=null,bCtx=null
   function castB(){
     const h=spell(s,2)
@@ -578,7 +578,7 @@ export function pinkypenController(g){
   }
 
 
-  // ---------- A: Grandmaster's Eye / S: Accelerated Mind ----------
+  // ---------- A: Big Brain / S: IQ Up ----------
   let nextPopA=0,nextPopS=0,ghostAt=0
   const buffA=()=>s.boosts[0]>0
   function buffS(){return s.boosts[1]>0}
@@ -604,7 +604,7 @@ export function pinkypenController(g){
     }
   }
 
-  // ---------- D: Cityfall Checkmate ----------
+  // ---------- D: Throw ByeBye ----------
   let dState=null
   function castD(){
     const h=spell(s,5)

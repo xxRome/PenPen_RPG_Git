@@ -5,11 +5,11 @@ export function createScoopenSkills({spell, contact, obstructed, clamp, worldWid
  const M={'combat/skill-effects.js':{contact},'combat/projectiles.js':{obstructed}};
  const W=worldWidth;
 const SCOOP_SKILLS={
-  6:{name:'Sound Check',levels:[1,10,20,50,80,100,150],desc:'Ricocheting musical notes: each strike jumps to a nearby unhit enemy.'},
-  0:{name:'Sonic Resonance',levels:[10,20,50,80,100,150],desc:'Short-lived, forward-travelling compression fronts.'},
-  1:{name:'Perfect Frequency',levels:[20,50,80,100,150],desc:'Focused harmonic beam; successive pulses converge on one foe.'},
-  2:{name:'Bass Drop',levels:[20,50,80,100,150],desc:'Radial bass pulses, refracting air and dispersing incoming shots.'},
-  5:{name:'Supersonic Concert',levels:[60,80,100,150],desc:'Small stage, theatre, concert hall and stadium concert.'}
+  6:{name:'Do Re Mi',levels:[1,10,20,50,80,100,150],desc:'Ricocheting musical notes: each strike jumps to a nearby unhit enemy.'},
+  0:{name:'Loud Loud',levels:[10,20,50,80,100,150],desc:'Short-lived, forward-travelling compression fronts.'},
+  1:{name:'Screeeee',levels:[20,50,80,100,150],desc:'Focused harmonic beam; successive pulses converge on one foe.'},
+  2:{name:'Loud Boom',levels:[20,50,80,100,150],desc:'Radial bass pulses, refracting air and dispersing incoming shots.'},
+  5:{name:'Concert ByeBYe',levels:[60,80,100,150],desc:'Small stage, theatre, concert hall and stadium concert.'}
 };
 const acousticTier=(level,slot)=>SCOOP_SKILLS[slot].levels.findLastIndex(v=>level>=v);
 const acousticName=(level,slot)=>SCOOP_SKILLS[slot].name+(acousticTier(level,slot)>=0?' '+ROMANS[acousticTier(level,slot)]:'');
@@ -321,7 +321,7 @@ function acousticController(g){
 }
 
 
-// Presto: a mechanical pendulum, ticking at 184 BPM in simulation time.
+// Double Time: a mechanical pendulum, ticking at 184 BPM in simulation time.
 // Read the live native boost timer rather than keeping an independent buff clock.
 function paintPresto(c,g){
  const remain=g.s.boosts[0];if(!(remain>0))return;
@@ -353,7 +353,7 @@ function paintBassBoost(c,g){for(const f of g.visuals){if(f.id!==3||!f.path)cont
  if(age<.42){const form=smoothA(age/.028),out=1-u01((age-.29)/.13),pulse=.5+.5*Math.cos(age*TAU_A*22);bassCabinet(c,cx-f.dir*9,cy-4,size,pal,pulse,f.dir,form*out);}
  if(k>=2&&age<.55){const q=age/.55;haze(c,f.x,f.y+36,Math.max(1,75*easeA(q)),18+k*4,k,(1-q)*.48);shock(c,f.x,f.y+36,age,48+k*17,k,pal,.60,75,.45,.24);}
  }}
-// Persistent but unobtrusive second-buff resonance field, separate from Presto.
+// Persistent but unobtrusive second-buff resonance field, separate from Double Time.
 function paintResonanceBuff(c,g){const remain=g.s.boosts[1];if(remain<=0)return;const h=spell(g.s,4),age=Math.max(0,h.duration-remain),k=paletteFor(g.s.level),pal=ACOUSTIC_PALETTES[k],alpha=Math.min(smoothA(age/.16),u01(remain/.22));for(let j=0;j<2;j++){const q=(age*1.4+j*.5)%1,r=26+q*(35+k*4);compression(c,g.player.x,g.player.y-32,r,1.18,-Math.PI*.84,Math.PI*.84,2+k*.6,pal,alpha*(1-q)*.47,161+j,k,j*Math.PI);}if(age<.32)shock(c,g.player.x,g.player.y-8,age,62+k*7,k,pal,.63,131,.32,.34);}
 
  return {ready:()=>Promise.all(Object.values(acousticTextures).map(im=>im.decode())),SCOOP_SKILLS, acousticTier, acousticName, acousticController, paintPresto, paintBassBoost, paintResonanceBuff, jblModel, jblDimensions, VENUE_NAMES};

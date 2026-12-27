@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
 import {nativeSpell} from '../dist/js/progression/progression.js'
 
-// v37.13 — Ah Pen pack batch 4: D Banana Kuji Kuji — Bedroom Barrage.
+// v37.13 — Ah Pen pack batch 4: D Bananana ByeBye — Bedroom Barrage.
 function arena(level = 150, dir = 1, mobSpecs = []) {
   const g = new Adventure(null, () => {}, () => .99)
   g.ensureLevel(level)

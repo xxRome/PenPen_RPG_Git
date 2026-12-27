@@ -248,7 +248,7 @@ export function ahpenController(g) {
   // active (state set by showBow at cast time) — never idle/walk/C/A/S/B/D.
   let bowState = null,
     portalState = null; // Z tier VII: the single portal at the bow's middle
-  let summon = null; // Pack §7: the Kujikuji followers — Xxrome (behind)
+  let summon = null; // Pack §7: the Kuji Help followers — Xxrome (behind)
   let girl = null; // the girl (front anchor, rounds 35-41)
   let thrown = []; // thrown items + drumset debris (rounds 39-41)
   let penBubble = null; // Ah Pen's own 'kuji??' bubble while A is active
@@ -675,7 +675,7 @@ export function ahpenController(g) {
         });
       }
     } else if (i === 1) {
-      // Pack §3 — X Heavenly Quiver: golden cloud banana rain (replaces
+      // Pack §3 — X BananaRain: golden cloud banana rain (replaces
       // Crescent Tempest). Fresh-press single cast, CD 1.0s from cast
       // start, cast lock = duration x0.3, movement never locked.
       const T = c.tier,
@@ -2862,7 +2862,7 @@ export function ahpenController(g) {
       if (u >= 1) f.flare = null;
     }
   }
-  /* ---- D Banana Kuji Kuji — Bedroom Barrage (pack §9). Cast lists and
+  /* ---- D Bananana ByeBye — Bedroom Barrage (pack §9). Cast lists and
      item pools are the preview's DCAST/DPOOL tables verbatim (tiers
      IV–VII, index = tier-3). ---- */
   const DCAST = [
@@ -3097,7 +3097,7 @@ export function ahpenController(g) {
       }
     }
   }
-  /* ---- A Kujikuji (pack §7, rounds 35-41): TWO followers. Xxrome
+  /* ---- A Kuji Help (pack §7, rounds 35-41): TWO followers. Xxrome
      (locked chibi model, exactly 2.0x Ah Pen's drawn height) holds the
      -78px behind anchor; the girl (0.90x his height, GIRL_W draw-time
      width factor) holds the +78px FRONT anchor. ANCHOR DISCIPLINE: no

@@ -119,14 +119,14 @@ test('§13 hold suite: held X wraps its full cycle; held B recasts on cooldown; 
   assert.ok(bCasts >= 2, `held B recast on its cooldown (${bCasts} casts in 9 s)`)
 })
 
-test('§14.6 platform parity: Dreamfall covers raised mobs, and D falls hit inside their hitbox', () => {
+test('§14.6 platform parity: Bed Drop covers raised mobs, and D falls hit inside their hitbox', () => {
   const g = arena(150, 1, [{dx: -130}, {dx: -130, y: -150}])
   g.map.platforms = [{x: 1200, w: 200, y: -150}]
   const [ground, platform] = g.enemies
-  g.special(2) // Dreamfall wave 0 lands at -130
+  g.special(2) // Bed Drop wave 0 lands at -130
   step(g, 1)
   assert.ok(ground.hp < 1e15, 'ground mob in the column was hit')
-  assert.ok(platform.hp < 1e15, 'platform mob inside Dreamfall was hit')
+  assert.ok(platform.hp < 1e15, 'platform mob inside Bed Drop was hit')
   // Ulti centring + falling-object fix (xxRome, 2026-12-26): D's old
   // ground-row rule is gone. The hitbox is the circle centred at
   // (player x, foot - .4R) — 70% above / 30% below the player line — and

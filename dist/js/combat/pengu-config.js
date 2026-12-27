@@ -10,7 +10,7 @@ export const TS=EXTRA.TS;
 export const tsOf = level => TS[tierOf(level)]; // TS is 1-based (index 0 unused): tier VII = 1.45
 export const PENGU_NAMES=EXTRA.PENGU_NAMES;
 export const BODY_HALF = 125, REAR_MARGIN = 10, REAR = BODY_HALF + REAR_MARGIN; // rear line = centre - facing*135
-// --- Z Flipper Assault (basic, slot 6, index 0) ---
+// --- Z Slap RollRoll (basic, slot 6, index 0) ---
 export const Z_DUR=EXTRA.Z_DUR;
 export const Z_CHAIN=EXTRA.Z_CHAIN;
 export const zChainAt = (stage, tier) => stage === 3 && tier >= 6 ? 0.84 : Z_CHAIN[stage];
@@ -18,7 +18,7 @@ export const Z_LINES = (stage, tier) => stage === 0 ? (tier >= 7 ? 2 : 1) : stag
 export const Z_EXTRA_W=EXTRA.Z_EXTRA_W;
 export const Z_PUSH=EXTRA.Z_PUSH;
 export const zCap = level => level >= 60 ? 4 : level >= 20 ? 3 : level >= 10 ? 2 : 1;
-// --- X Floe Rush (MT1, slot 0, index 1) ---
+// --- X Splash Splash (MT1, slot 0, index 1) ---
 export const X_DUR=EXTRA.X_DUR;
 export const X_CHAIN=EXTRA.X_CHAIN;
 export const X_LINES=EXTRA.X_LINES;
@@ -34,7 +34,7 @@ export const XCREST_W=EXTRA.XCREST_W;
 export const XCREST_HS=EXTRA.XCREST_HS;
 export const XFEED_W=EXTRA.XFEED_W;
 export const X_CAP=EXTRA.X_CAP;
-// --- V Glacial Judgment (ST, slot 1, index 2) ---
+// --- V Plop Plop (ST, slot 1, index 2) ---
 export const V_SEQ = tier => tier >= 4 ? [0, 1, 2] : [0, 2];
 export const V_DUR=EXTRA.V_DUR;
 export const V_LINES = (stage, tier) => stage === 0 ? 2 : stage === 1 ? (tier >= 5 ? 6 : 4) : (tier >= 6 ? 3 : 2);
@@ -42,20 +42,20 @@ export const VZONE_T=EXTRA.VZONE_T;
 export const V_STRIKES0=EXTRA.V_STRIKES0;
 export const vStage2Scales = tier => tier >= 6 ? [.38, .38, .76] : [.5, 1.0];
 export const V_PUSH=EXTRA.V_PUSH;
-// --- B Floe Breaker (MT2, slot 2, index 3) ---
+// --- B Big Splash (MT2, slot 2, index 3) ---
 export const B_DUR=EXTRA.B_DUR;
 export const B_STUN=EXTRA.B_STUN;
 export const B_TABLE=tier=>EXTRA.B_TABLE_BY_TIER[tier];
 export const bFreezePhase = tier => tier >= 7 ? 0 : tier >= 6 ? 1 : tier >= 5 ? 2 : 99;
 export const BFORM=EXTRA.BFORM;
-// --- A Glacier Heart (Buff 1, slot 3, index 4) / S Berg Stance (Buff 2, slot 4, index 5) ---
+// --- A Cold Cold (Buff 1, slot 3, index 4) / S Hehe Cold (Buff 2, slot 4, index 5) ---
 // Indexed by shared tier (1..7); rungs below the unlock tier are unused.
 export const A_TABLE=EXTRA.A_TABLE;
 export const S_TABLE=EXTRA.S_TABLE;
 export const A_CAST=EXTRA.A_CAST;
 export const SFORM=EXTRA.SFORM;
 export const CRACK_SEAL = tier => tier >= 7 ? {delay: .7, dur: 1.2} : {delay: 2.6, dur: .35};
-// --- D Leviathan Sovereignty (Ulti, slot 5, index 6) ---
+// --- D Seafood ByeBye (Ulti, slot 5, index 6) ---
 export const D_DUR=EXTRA.D_DUR;
 export const D_RANGE=EXTRA.D_RANGE;
 export const D_TABLE=tier=>EXTRA.D_TABLE_BY_TIER[tier];

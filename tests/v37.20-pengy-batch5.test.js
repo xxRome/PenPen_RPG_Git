@@ -28,7 +28,7 @@ test('buff durations step 12s / 14s / 16s at Lv20 / 50 / 80 for both buffs (shar
  }
 })
 
-test('Sugarcraft (A) is a +52.5% cast-time damage snapshot while active',()=>{ // Rebalanced 35pct: 15% -> 52.5% for the A 1.35 factor
+test('Sugar Good (A) is a +52.5% cast-time damage snapshot while active',()=>{ // Rebalanced 35pct: 15% -> 52.5% for the A 1.35 factor
  const {g}=arena(150),m=g.enemies[0];
  const base=trace(g);cast(g,6);advance(g,.6);const plain=base[0].amount;
  advance(g,g.player.attack+.1);
@@ -37,7 +37,7 @@ test('Sugarcraft (A) is a +52.5% cast-time damage snapshot while active',()=>{ /
  assert.ok(Math.abs(buffed[0].amount-plain*1.525)<plain*.001,`A on: ${buffed[0].amount} vs ${plain} x1.525`);
 })
 
-test('Royal Icing (S) stretches Sugarcoat to 9s while active',()=>{
+test('Hehe Cut Leg (S) stretches Sugarcoat to 9s while active',()=>{
  const {g}=arena(150),m=g.enemies[0];
  cast(g,4);advance(g,g.player.attack+.1);
  cast(g,0);advance(g,.55);

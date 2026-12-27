@@ -372,10 +372,10 @@ export function pengyController(g) {
       markDuration: buffSOn() ? 9 : 6,
       contacted: new Set(),
       stage: stage || 0,
-      dmgMul: buffAOn() ? 1.525 : 1, /* Sugarcraft +52.5% (Rebalanced 35pct, 2026-12-23): mirrors skill-numbers/pengy.js A buff base 52.5 */
-      /* Sugarcraft snapshot at cast */
+      dmgMul: buffAOn() ? 1.525 : 1, /* Sugar Good +52.5% (Rebalanced 35pct, 2026-12-23): mirrors skill-numbers/pengy.js A buff base 52.5 */
+      /* Sugar Good snapshot at cast */
       markBonus: buffSOn() ? .18 : .10,
-      /* Royal Icing raises finisher bonus */
+      /* Hehe Cut Leg raises finisher bonus */
       marked: new Set(targets.filter(d => S.time < d.markUntil)),
       frag: frag || 'crumb',
       fragN: fragN || 12,
@@ -402,7 +402,7 @@ export function pengyController(g) {
     S.busyUntil = S.time + busy;
     if (cd) S.cooldowns[i] = S.time + (active?.skill?.cooldown ?? cd);
   }
-  /* Z — Pastry Atelier combo (pack §15: 8 unique steps, prefix by tier;
+  /* Z — Cake Pew combo (pack §15: 8 unique steps, prefix by tier;
      per-step range/cap/lines from Z_STEPS, shared box geometry) */
   function castZ() {
     if (!castGate(0)) return false;
@@ -483,7 +483,7 @@ export function pengyController(g) {
     S.comboUntil = S.time + busy + COMBO_RESET_SECONDS;
     return true;
   }
-  /* X — Pâtisserie Parade */
+  /* X — Many Cakes */
   // Keep the approved stagger and flight paths. Damage starts at each
   // target's first arrival, even if the next cast has already begun.
   function castX() {
@@ -537,7 +537,7 @@ export function pengyController(g) {
     beginCast(1, busy, 0);
     return true;
   }
-  /* V — Royal Entremet */
+  /* V — Tall Cake */
   function castV() {
     if (!castGate(2)) return false;
     const row = skillRow(2),
@@ -603,7 +603,7 @@ export function pengyController(g) {
     beginCast(2, busy, 0);
     return true;
   }
-  /* B — Grand Dessert Carousel */
+  /* B — Cakes SpinSpin */
   function castB() {
     if (!castGate(3)) return false;
     const row = skillRow(3),
@@ -677,7 +677,7 @@ export function pengyController(g) {
     beginCast(i, row[4] * CADENCE[i], row[5]);
     return true;
   }
-  /* D — Palace of Sweetness */
+  /* D — Cake ByeBye */
   function castD() {
     if (!castGate(6)) return false;
     const row = skillRow(6),
@@ -867,7 +867,7 @@ export function pengyController(g) {
       dAlive++;
     }
     decalCount = dAlive;
-    /* Royal Icing sparkle, throttled (Sugarcraft motes are analytic) */
+    /* Hehe Cut Leg sparkle, throttled (Sugar Good motes are analytic) */
     if (buffSOn() && rnd() < dt * 7) spawn('spark', p.x + (rnd() - .5) * 90, p.y - 30 - rnd() * 80, (rnd() - .5) * 30, -34, 9 + rnd() * 8, .7, -40, 0, '', SPR.pink);
   }
   /* ---- rendering helpers ---- */
@@ -1287,10 +1287,10 @@ export function pengyController(g) {
     for (const ch of b.chunks)
       spawn('chunk', b.restX + (rnd() - .5) * b.w * .35, GROUND - b.h * b.squashY * .55, b.dir * (50 + rnd() * 130) + (rnd() - .5) * 70, -(170 + rnd() * 230), ch.r, 2.1 + rnd() * .5, 1500, .12, '', null, ch.cv);
   }
-  /* Sugarcraft: ONE pulled-sugar ribbon halo — glossy amber ring with a
+  /* Sugar Good: ONE pulled-sugar ribbon halo — glossy amber ring with a
      gentle undulation, the real whisk riding it slowly like a charm, a few
      analytic gold motes. Back half behind Pengy, front arc over her feet;
-     warm + wide + low so it never collides with Royal Icing's cool pearl
+     warm + wide + low so it never collides with Hehe Cut Leg's cool pearl
      orbit (higher, tighter) or crown. Fades/scales in on cast, dissolves
      over the last 0.6s — no pop, no particles. */
   function drawSugarHalo(front) {

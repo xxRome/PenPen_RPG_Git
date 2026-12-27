@@ -4,7 +4,7 @@ import { tierOf } from '../progression/tiers.js';
 import { mobility } from '../progression/classes.js';
 import { sweep, land } from './skill-motion.js';
 import { SKILLS as PENDY_NUMBERS } from '../skill-numbers/pendy.js';
-// Dance of Spring rebalance (Balancing, xxRome 2026-12-22, LOCAL ONLY):
+// Spin Fast rebalance (Balancing, xxRome 2026-12-22, LOCAL ONLY):
 // the A buff's attack-speed percent is stored in skill-numbers/pendy.js
 // (A module buff.base) — flat +30% at every tier, applied as a x1.30
 // multiplier on the cast clock (see springSpeed below).
@@ -33,7 +33,7 @@ const rnd = (i, seed = 0) => {
   roman = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
 const skills = [{
   key: 'Z',
-  name: 'Silk Waltz',
+  name: 'Ribbons',
   type: 'Basic',
   slot: 6,
   unlock: 1,
@@ -43,7 +43,7 @@ const skills = [{
   desc: 'Clockwise ribbon swing: north-west → overhead → forward → south-west (mirrored when facing left). Follow-through sweep → outward whip that continues from the second sweep, with a forceful spiralling snap. A light advancing step → flowing dash → sharp whip lunge with recoil; the ribbon roots travel with Pendy. Later tiers add finer strands and sakura glints without increasing thickness. Applies one seal and Flow per successful cast.'
 }, {
   key: 'X',
-  name: 'Sakura Tempest',
+  name: 'Spin Spin',
   type: 'MT1',
   slot: 0,
   unlock: 10,
@@ -53,7 +53,7 @@ const skills = [{
   desc: 'Hold X to extend a long forward cone of spinning silk ribbons, widening toward the far end, with tip width increasing by 6% per evolution tier (30% at Lv 150), and continuously attack at full reach. A continuous sakura vortex, blooming flowers and petal streams surround the thin ribbons. Each damage cycle uses native MP, damage and recovery; release to stop and retract.'
 }, {
   key: 'V',
-  name: 'Crimson Embrace',
+  name: 'Flowers Wow',
   type: 'ST',
   slot: 1,
   unlock: 20,
@@ -63,7 +63,7 @@ const skills = [{
   desc: 'Deploy sweeping ribbons → weave the same silk into crossing figure-eights → reshape into a grand sakura pattern, tighten and whip. Ribbons remain visible during the 1.2s combo window; follow-ups inherit their current pose, with no relaunch. Boss priority, single target; finisher consumes seals and binds.'
 }, {
   key: 'B',
-  name: 'Thousand Ribbons',
+  name: 'Tied Up Hehe',
   type: 'MT2',
   slot: 2,
   unlock: 20,
@@ -73,7 +73,7 @@ const skills = [{
   desc: 'Petals gather; silk descends, weaves, contracts and snaps across nearby platforms. Bilateral area attack. 3s cooldown, applies seals and entanglement.'
 }, {
   key: 'A',
-  name: 'Dance of Spring',
+  name: 'Spin Fast',
   type: 'Buff 1',
   slot: 3,
   unlock: 20,
@@ -83,7 +83,7 @@ const skills = [{
   desc: 'Continuous flowing dance. +30% attack speed while active (flat at every tier), and double Flow gains.'
 }, {
   key: 'S',
-  name: 'Silken Aegis',
+  name: 'Hehe Missed',
   type: 'Buff 2',
   slot: 4,
   unlock: 30,
@@ -93,7 +93,7 @@ const skills = [{
   desc: 'Woven translucent silk barrier. Native guard 38/47/56/65/74% and +5/8/11/14/17 percentage points evasion (tiers III–VII). Press Receive hit to inspect recoil.'
 }, {
   key: 'D',
-  name: 'Eternal Sakura',
+  name: 'Flowers ByeBye',
   type: 'Ultimate',
   slot: 5,
   unlock: 60,
@@ -793,7 +793,7 @@ export function pendyController(g) {
       // quantised to 3-point steps and consecutive segments sharing a
       // (face, brightness) run are filled as ONE strip with ONE gradient
       // instead of a gradient + fill + stroke per segment — at tier VII
-      // Thousand Ribbons alone built ~7,500 gradients per frame. The
+      // Tied Up Hehe alone built ~7,500 gradients per frame. The
       // strip polygon is the exact union of the run's segment quads, the
       // gradient uses the run's middle segment cross-line, and the run
       // outline keeps the old .6 seam stroke. Brightness steps of 3 are
@@ -1348,7 +1348,7 @@ export function pendyController(g) {
       y: mix(startY, guideY, grow)
     };
   }
-  // Crimson Embrace: stable ribbon identities, geometry and fabric phase through all three casts.
+  // Flowers Wow: stable ribbon identities, geometry and fabric phase through all three casts.
   const EMBRACE_DETAIL = 96;
   function embraceCount(f) {
     return 2 + Math.floor(f.tier / 2);

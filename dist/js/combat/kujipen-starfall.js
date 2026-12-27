@@ -1,4 +1,4 @@
-// B — Void Starfall (MT2, unlock III). v37.7 (Kujipen pack batch 3): the
+// B — Hehe Big Bang (MT2, unlock III). v37.7 (Kujipen pack batch 3): the
 // preview design replaces Entropy Rift wholesale. He blinks to the top-centre
 // hang point of a ground rectangle centred on his cast position, generated
 // objects rain on fixed per-tier layouts while he moves FREELY (the rain is
@@ -41,7 +41,7 @@ export function kujipenStarfall(g) {
  const noise = (i, k) => { const n = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return n - Math.floor(n); };
  const row = () => { const i = MT.findLastIndex(v => g.s.level >= v[0]); return i < 0 ? null : {i, targets: MT[i][1], lines: MT[i][2]}; };
  const ptier = () => Math.min(4, Math.max(0, tierOf(g.s.level) - 3));
- function name() { const r = row(); return 'Void Starfall' + (r ? ' ' + roman[r.i] : ''); }
+ function name() { const r = row(); return 'Hehe Big Bang' + (r ? ' ' + roman[r.i] : ''); }
  function distSeg(x, y, ax, ay, bx, by) { const vx = bx - ax, vy = by - ay, L = vx * vx + vy * vy;
   const u = L ? clamp01(((x - ax) * vx + (y - ay) * vy) / L) : 0; return Math.hypot(x - (ax + vx * u), y - (ay + vy * u)); }
  // Fixed per-tier star landing spots (deterministic hash, tier-seeded — identical

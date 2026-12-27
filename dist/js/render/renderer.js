@@ -216,7 +216,7 @@ export class Renderer{
     const aim=cameraTarget(p,w,length)
     const up=Math.min(0,p.y+Math.max(0,Math.min(h*.31,this.floorY-h*.40)))
     if(this.reset){this.x=aim;this.y=up;this.reset=false}
-    // Void Reaver returns to its origin. Hold the actual view, including any
+    // Very Fast returns to its origin. Hold the actual view, including any
     // tracking lag left from running or jumping immediately before the cast.
     if(p.action?.type==='phantomPursuit')return
     this.x+=(aim-this.x)*(1-Math.exp(-6*dt))
@@ -239,7 +239,7 @@ export class Renderer{
     c.translate(-this.x+shakeX,floor+shakeY)
     if(g.s.id!==1)g.kit?.background(c,{left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})
     if(g.s.id===7)g.pengy.paintBackground(c)
-    if(g.s.id===2)g.areaSkills?.paintBackground?.(c,art) // v37.7: Void Starfall's nebula panel draws behind the actors
+    if(g.s.id===2)g.areaSkills?.paintBackground?.(c,art) // v37.7: Hehe Big Bang's nebula panel draws behind the actors
     if(g.s.id===4)g.dream?.paintBackground(c,{left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})
     this.environment(g)
     for(const p of g.zone.__edProps||[]){const img=art[p.art];if(img?.width){const wd=p.h*img.width/img.height;c.drawImage(img,p.x-wd/2,(p.y||0)-p.h,wd,p.h)}} // v49.11: editor-placed props (override only)

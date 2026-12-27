@@ -1,4 +1,4 @@
-// Kujipen D — Event Horizon (v37.8, pack batch 4): the 7-beat singularity.
+// Kujipen D — Everything ByeBye (v37.8, pack batch 4): the 7-beat singularity.
 // Ported from the approved preview module; geometry and timing are the
 // preview's, delivery follows the repo's invariants (one damage-cast token,
 // landed-gated overkill labels, contact only on the living).
@@ -46,7 +46,7 @@ export function kujipenEventHorizon(g) {
  const effects = [];
  let ART = {}, prevT = 0;
  const row = () => areaTier(g.s.level, 5);
- const name = () => { const t = row(); return 'Event Horizon' + (t ? ' ' + ROMAN[t.i + 3] : ''); };
+ const name = () => { const t = row(); return 'Everything ByeBye' + (t ? ' ' + ROMAN[t.i + 3] : ''); };
 
  function cast(skill) {
   const p = g.player, t = row(); if (!t) return false;

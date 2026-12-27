@@ -42,11 +42,11 @@ test('basic combo readout at rest is 1/max for every combo class, max tracking l
 
 test('skill-slot combo readouts at rest cover every combo skill',()=>{
   const cases=[
-    [1,1,0,''],[1,150,0,'1/2'],                  // Pen Ah Pink Crossfire
-    [2,19,1,''],[2,20,1,'1/4'],[2,150,1,'1/4'],     // Kujipen Chaos Execution
+    [1,1,0,''],[1,150,0,'1/2'],                  // Pen Ah Pew Heli
+    [2,19,1,''],[2,20,1,'1/4'],[2,150,1,'1/4'],     // Kujipen ByeBye Void
     [4,1,0,''],[4,1,1,''],                    // Penman X and V
-    [5,1,1,''],[5,150,1,'1/3'],                  // Pendy Crimson Embrace
-    [6,1,0,''],[6,30,0,'1/3'],[6,60,0,'1/4'],   // Pengu Floe Rush (v38.28 pack ladder: III:3 stages, IV:4)
+    [5,1,1,''],[5,150,1,'1/3'],                  // Pendy Flowers Wow
+    [6,1,0,''],[6,30,0,'1/3'],[6,60,0,'1/4'],   // Pengu Splash Splash (v38.28 pack ladder: III:3 stages, IV:4)
     [6,1,1,''],[6,150,1,'1/3'],                  // Pengu Yokozuna's Judgment
   ]
   for(const [id,level,slot,want] of cases)
@@ -54,7 +54,7 @@ test('skill-slot combo readouts at rest cover every combo skill',()=>{
   // Non-combo slots and classes stay blank.
   assert.equal(slotComboText(make(0,60),0),'')
   assert.equal(slotComboText(make(7,60),0),'')
-  assert.equal(slotComboText(make(8,60),0),'1/2') // Psychic Grab: Grab -> Throw
+  assert.equal(slotComboText(make(8,60),0),'1/2') // Grab Throw: Grab -> Throw
   assert.equal(slotComboText(make(3,60),1),'')
 })
 

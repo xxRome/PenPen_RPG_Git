@@ -32,7 +32,7 @@ export const SKILLS={
  "0": {
   "key": "X",
   "slot": 0,
-  "name": "Counting PenPen",
+  "name": "Many Penpen",
   "type": "MT1",
   "unlock": 10,
   "base": 248,
@@ -274,7 +274,7 @@ export const SKILLS={
  "1": {
   "key": "V",
   "slot": 1,
-  "name": "Lucid Nightmare",
+  "name": "Sweet Dreams",
   "type": "ST",
   "unlock": 20,
   "base": 611,
@@ -508,7 +508,7 @@ export const SKILLS={
  "2": {
   "key": "B",
   "slot": 2,
-  "name": "Dreamfall",
+  "name": "Bed Drop",
   "type": "MT2",
   "unlock": 20,
   "base": 1373,
@@ -650,7 +650,7 @@ export const SKILLS={
  "3": {
   "key": "A",
   "slot": 3,
-  "name": "Restorative Dreams",
+  "name": "Sleepy",
   "type": "Buff",
   "unlock": 20,
   "buff": {
@@ -768,7 +768,7 @@ export const SKILLS={
  "4": {
   "key": "S",
   "slot": 4,
-  "name": "Dream Sanctuary",
+  "name": "Deep Sleep",
   "type": "Buff",
   "unlock": 30,
   "buff": {
@@ -886,7 +886,7 @@ export const SKILLS={
  "5": {
   "key": "D",
   "slot": 5,
-  "name": "Eternal Slumber",
+  "name": "Goodnight ByeBye",
   "type": "AOE",
   "unlock": 60,
   "base": 3418,
@@ -1008,7 +1008,7 @@ export const SKILLS={
  "6": {
   "key": "Z",
   "slot": 6,
-  "name": "Pillow Toss",
+  "name": "Pillows",
   "type": "Basic",
   "unlock": 1,
   "base": 332,
@@ -1348,7 +1348,7 @@ export const SKILLS={
 export const EXTRA={
  "DREAM": {
   "0": [
-   "Counting PenPen",
+   "Many Penpen",
    [
     10,
     20,
@@ -1359,7 +1359,7 @@ export const EXTRA={
    ]
   ],
   "1": [
-   "Lucid Nightmare",
+   "Sweet Dreams",
    [
     20,
     50,
@@ -1369,7 +1369,7 @@ export const EXTRA={
    ]
   ],
   "2": [
-   "Dreamfall",
+   "Bed Drop",
    [
     20,
     50,
@@ -1379,7 +1379,7 @@ export const EXTRA={
    ]
   ],
   "3": [
-   "Restorative Dreams",
+   "Sleepy",
    [
     20,
     50,
@@ -1389,7 +1389,7 @@ export const EXTRA={
    ]
   ],
   "4": [
-   "Dream Sanctuary",
+   "Deep Sleep",
    [
     30,
     50,
@@ -1399,7 +1399,7 @@ export const EXTRA={
    ]
   ],
   "5": [
-   "Eternal Slumber",
+   "Goodnight ByeBye",
    [
     60,
     80,
@@ -1408,7 +1408,7 @@ export const EXTRA={
    ]
   ],
   "6": [
-   "Pillow Toss",
+   "Pillows",
    [
     1,
     10,

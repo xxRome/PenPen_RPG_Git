@@ -316,7 +316,7 @@ function rangedBudget(id,slot,level){
 const hierCache=new Map()
 // v41.00: hierBudget is the legacy solver — its budgets are pre-v41 %
 // units. The clean-numbers rescale multiplied every live % by 10, so
-// the one live consumer of a legacy budget (the Chaos Execution stage
+// the one live consumer of a legacy budget (the ByeBye Void stage
 // cap: no stage may out-damage the ulti benchmark / 1.25) reads it
 // through this factor. The shipped cap ratio (~5x a stage total,
 // non-binding at reference builds) is unchanged.
@@ -386,13 +386,13 @@ function rawNativeSpell(s,slot){
   if(move?.stat){
     const value=move.base+move.step*step,duration=Math.round((12+Math.min(step,2)*2)*(1+bonus)*10)/10
     const cooldown=Math.round([0,0,0,24,28][slot]*(1-stats.cdr/100)*100)/100
-    // v38.30 (Pengu pack): Glacier Heart / Berg Stance use the five-rung
+    // v38.30 (Pengu pack): Cold Cold / Hehe Cold use the five-rung
     // tier ladders in pengu-config (A +29/33/37/41/45, S 45/49/53/57/61;
     // both 12/13/14/15/16s), not the generic rank ladder capped at rung 3.
     const penguBuff=id===6&&(slot===3||slot===4)?(slot===3?PENGU_A_TABLE[tierOf(s.level)]:PENGU_S_TABLE[tierOf(s.level)]):null
     const penguValue=penguBuff?(slot===3?penguBuff.pct:penguBuff.dr):value
     const penguDuration=penguBuff?Math.round(penguBuff.dur*(1+bonus)*10)/10:duration
-    return {...info,...(id===3&&slot===3&&r?{name:'Presto '+['I','II','III'][step]}:{}),value,duration,cooldown,delay:recovery*.30,note:'+'+value+'% '+buffLabels[move.stat]+' for '+compact(duration)+'s.'+(id===3&&slot===3?' Multiplies the total pre-buff speed multiplier by '+(1+prestoSpeedPct()/100).toFixed(2)+', capped at +300%.':'')+(['regen','mana'].includes(move.stat)?' Recovery is applied every 3s.':'')+(id===4&&slot===3?' Also restores '+(value/2)+'% max MP per second; excess HP healing feeds Rested.':''),range:148,lines:1,targets:0,power:0,
+    return {...info,...(id===3&&slot===3&&r?{name:'Double Time '+['I','II','III'][step]}:{}),value,duration,cooldown,delay:recovery*.30,note:'+'+value+'% '+buffLabels[move.stat]+' for '+compact(duration)+'s.'+(id===3&&slot===3?' Multiplies the total pre-buff speed multiplier by '+(1+prestoSpeedPct()/100).toFixed(2)+', capped at +300%.':'')+(['regen','mana'].includes(move.stat)?' Recovery is applied every 3s.':'')+(id===4&&slot===3?' Also restores '+(value/2)+'% max MP per second; excess HP healing feeds Rested.':''),range:148,lines:1,targets:0,power:0,
     ...(penguBuff?{value:penguValue,duration:penguDuration,note:slot===3?`+${penguValue}% damage for ${compact(penguDuration)}s. Every third successful Z, X or V builder hit grants +1 Momentum.`:`${penguValue}% damage reduction and 75% less knockback for ${compact(penguDuration)}s.`}:{}),
     // v38.17 (Penman pack §1.1): A/S durations follow the tier ladder
     // (12/14/16/18/20 s at tiers III-VII), not the SP-rank ladder.
@@ -416,8 +416,8 @@ function rawNativeSpell(s,slot){
     // v37.12 (Ah Pen pack §7/§8): A summons xxRome (30s, CD 35); S is the
     // gold empowerment (30s, CD 40). Pack base values, still scaled by
     // the repo's SP duration bonus and CDR like every other buff.
-    ...(id===0&&slot===3?{name:'Kujikuji',duration:Math.round(30*(1+bonus)*10)/10,cooldown:Math.round(35*(1-stats.cdr/100)*100)/100,note:'Summon xxRome for 30s: he follows Ah Pen and smacks enemies with a gaming keyboard (Baygon spray from tier V). While he is here: 25% faster attacks, 15% shorter recovery.'}:{}),
-    ...(id===0&&slot===4?{name:'bananananana',duration:Math.round(30*(1+bonus)*10)/10,cooldown:Math.round(40*(1-stats.cdr/100)*100)/100,note:'Golden empowerment for 30s: Z, V and X deal 15% more damage with 25% larger bananas, and Z targets one extra enemy.'}:{})}
+    ...(id===0&&slot===3?{name:'Kuji Help',duration:Math.round(30*(1+bonus)*10)/10,cooldown:Math.round(35*(1-stats.cdr/100)*100)/100,note:'Summon xxRome for 30s: he follows Ah Pen and smacks enemies with a gaming keyboard (Baygon spray from tier V). While he is here: 25% faster attacks, 15% shorter recovery.'}:{}),
+    ...(id===0&&slot===4?{name:'Hehe Bananas',duration:Math.round(30*(1+bonus)*10)/10,cooldown:Math.round(40*(1-stats.cdr/100)*100)/100,note:'Golden empowerment for 30s: Z, V and X deal 15% more damage with 25% larger bananas, and Z targets one extra enemy.'}:{})}
   }
   // Skill-numbers rework (xxRome, 2026-12-22, LOCAL ONLY): lines, targets,
   // range, interval and the delay/tick fractions come from the class's
@@ -454,23 +454,23 @@ function rawNativeSpell(s,slot){
   // delay/tick for the final spell() exactly as they did pre-rework.
   const delay=recovery*(nRow.rawDelayFrac??windFraction(id,slot,move))
   const tick=recovery*(nRow.rawTickFrac??0)
-  if(id===2&&slot===0&&r){const t=pursuitTier(s.level),duration=pursuitDuration(t,recovery),base=pursuitDuration(t,baseInterval);return {...info,name:'Void Reaver '+ROMAN.concat('VI')[PURSUIT_TIERS.indexOf(t)],note:'Dash through enemies and return to the starting point. Higher tiers split hits between the outward and return passes.',lines:t.lines,targets:t.targets,range:t.range,power:budget,percent:budget/t.lines,weights:Array(t.lines).fill(1),weightSum:t.lines,baseInterval:base,recovery:duration,cooldown:0,delay:duration*.16,tick:(duration*.89-duration*.16)/Math.max(1,t.lines-1)}}
-  if(id===2&&slot===1&&r){const t=chaosTier(s.level),f=chaosSpeedFactor(s),stageCap=chaosStageCap(s.level),comboSteps=t.lines.map((lines,i)=>{const total=budget*POWER[i]*(1+t.index*.12),scale=Math.min(1,stageCap/Math.max(1,total));return {step:i+1,lines,targets:1,range:t.range,percent:total*scale/lines,baseDelay:LOCKS[i]*f,recovery:LOCKS[i]*f,delay:.022,tick:SPACING[i]*f}});return {...info,name:'Chaos Execution '+t.roman,note:'Four-stage execution chain against one locked enemy; hold V to repeat. Resets after 1.2s. 14 MP per stage.',mp:14,combo:{...t,steps:4,targets:1},comboSteps,lines:t.lines[0],targets:1,range:t.range,power:budget,percent:comboSteps[0].percent,baseInterval:LOCKS[0]*f,recovery:LOCKS[0]*f,cooldown:0,delay:.022,tick:SPACING[0]*f,weights:Array(t.lines[0]).fill(1),weightSum:t.lines[0]}}
-  if(id===2&&r&&(slot===2||slot===5)){const t=areaTier(s.level,slot),weights=slot===2?Array(t.lines).fill(1):areaWeights(slot,t.lines),weightSum=weights.reduce((a,b)=>a+b,0),hitTimes=areaTimes(slot,t);return {...info,name:slot===2?'Void Starfall '+ROMAN[t.i+2]:'Event Horizon '+ROMAN[t.i+3],note:slot===2?'Blink above a starfall rectangle centred on you, rain void objects on it while you move freely, then comet-dive back to where you cast. 1.5s cooldown.':'A singularity tears open, drags enemies to its core while tick lines land, then collapses — survivors are Void Marked for 6s, taking +20% from all your strikes.',lines:t.lines,targets:t.targets,range:t.range,power:budget,percent:budget/t.lines,weights,weightSum,baseInterval:t.lock+.012,recovery:t.lock+.012,cooldown:slot===2?1.5:45,delay:hitTimes[0],tick:(hitTimes.at(-1)-hitTimes[0])/(t.lines-1),hitTimes}}
-  // v37.10 (Ah Pen pack §3): X is the Heavenly Quiver cloud rain — one
+  if(id===2&&slot===0&&r){const t=pursuitTier(s.level),duration=pursuitDuration(t,recovery),base=pursuitDuration(t,baseInterval);return {...info,name:'Very Fast '+ROMAN.concat('VI')[PURSUIT_TIERS.indexOf(t)],note:'Dash through enemies and return to the starting point. Higher tiers split hits between the outward and return passes.',lines:t.lines,targets:t.targets,range:t.range,power:budget,percent:budget/t.lines,weights:Array(t.lines).fill(1),weightSum:t.lines,baseInterval:base,recovery:duration,cooldown:0,delay:duration*.16,tick:(duration*.89-duration*.16)/Math.max(1,t.lines-1)}}
+  if(id===2&&slot===1&&r){const t=chaosTier(s.level),f=chaosSpeedFactor(s),stageCap=chaosStageCap(s.level),comboSteps=t.lines.map((lines,i)=>{const total=budget*POWER[i]*(1+t.index*.12),scale=Math.min(1,stageCap/Math.max(1,total));return {step:i+1,lines,targets:1,range:t.range,percent:total*scale/lines,baseDelay:LOCKS[i]*f,recovery:LOCKS[i]*f,delay:.022,tick:SPACING[i]*f}});return {...info,name:'ByeBye Void '+t.roman,note:'Four-stage execution chain against one locked enemy; hold V to repeat. Resets after 1.2s. 14 MP per stage.',mp:14,combo:{...t,steps:4,targets:1},comboSteps,lines:t.lines[0],targets:1,range:t.range,power:budget,percent:comboSteps[0].percent,baseInterval:LOCKS[0]*f,recovery:LOCKS[0]*f,cooldown:0,delay:.022,tick:SPACING[0]*f,weights:Array(t.lines[0]).fill(1),weightSum:t.lines[0]}}
+  if(id===2&&r&&(slot===2||slot===5)){const t=areaTier(s.level,slot),weights=slot===2?Array(t.lines).fill(1):areaWeights(slot,t.lines),weightSum=weights.reduce((a,b)=>a+b,0),hitTimes=areaTimes(slot,t);return {...info,name:slot===2?'Hehe Big Bang '+ROMAN[t.i+2]:'Everything ByeBye '+ROMAN[t.i+3],note:slot===2?'Blink above a starfall rectangle centred on you, rain void objects on it while you move freely, then comet-dive back to where you cast. 1.5s cooldown.':'A singularity tears open, drags enemies to its core while tick lines land, then collapses — survivors are Void Marked for 6s, taking +20% from all your strikes.',lines:t.lines,targets:t.targets,range:t.range,power:budget,percent:budget/t.lines,weights,weightSum,baseInterval:t.lock+.012,recovery:t.lock+.012,cooldown:slot===2?1.5:45,delay:hitTimes[0],tick:(hitTimes.at(-1)-hitTimes[0])/(t.lines-1),hitTimes}}
+  // v37.10 (Ah Pen pack §3): X is the BananaRain cloud rain — one
   // damage dive per rain column (lines = columns by tier), cycling over
   // up to 6 targets. The cast's total power stays the MT1 budget (the
   // v36.9 hierarchy factors read this slot's total to cap the basic, so
-  // inflating it would leak into Golden Fang's budget); the dives split
+  // inflating it would leak into BananaPew's budget); the dives split
   // it equally and carry the stun.
-  if(id===0&&slot===0&&r){const t=tierOf(s.level),cols=[4,4,5,6,7,8,9][t-1],power=budget;return {...info,name:'Heavenly Quiver '+ROMAN[t-1],note:'Raise a golden cloud that rains bananas over a wide field. Each dive stuns for 1.2s (0.6s on bosses). 1s cooldown.',lines:cols,targets:[3,3,4,6,6,6,6][t-1],range:900,power,percent:power/cols,weights:Array(cols).fill(1),weightSum:cols,cooldown:1,delay:recovery*.3,tick:0}} // targets keeps the baseline 3->6 growth (the kit cycles dives over up to 6 field targets at every tier)
+  if(id===0&&slot===0&&r){const t=tierOf(s.level),cols=[4,4,5,6,7,8,9][t-1],power=budget;return {...info,name:'BananaRain '+ROMAN[t-1],note:'Raise a golden cloud that rains bananas over a wide field. Each dive stuns for 1.2s (0.6s on bosses). 1s cooldown.',lines:cols,targets:[3,3,4,6,6,6,6][t-1],range:900,power,percent:power/cols,weights:Array(cols).fill(1),weightSum:cols,cooldown:1,delay:recovery*.3,tick:0}} // targets keeps the baseline 3->6 growth (the kit cycles dives over up to 6 field targets at every tier)
   // v37.11 (Ah Pen pack §6): B is the Laundry Cyclone — 3 wash ticks over
   // the pull cap for its tier, 4.0s cooldown from cast start.
-  if(id===0&&slot===2&&r){const t=tierOf(s.level);return {...info,name:'Washing hehe '+ROMAN[t-1],note:'Deploy a washing machine that vacuums enemies into the drum, washes them for three ticks and throws them back out. 4s cooldown.',lines:3,targets:[2,3,4,5,6,7,9][t-1],range:[560,590,640,690,740,790,840][t-1],power:budget,percent:budget/3,weights:[1,1,1],weightSum:3,cooldown:4,delay:recovery*.3,tick:0}} // delay/tick stay recovery-derived like X: the real tick times (0.87/1.04/1.21) are kit behaviour, beyond any cast clock
+  if(id===0&&slot===2&&r){const t=tierOf(s.level);return {...info,name:'Wash Hehe '+ROMAN[t-1],note:'Deploy a washing machine that vacuums enemies into the drum, washes them for three ticks and throws them back out. 4s cooldown.',lines:3,targets:[2,3,4,5,6,7,9][t-1],range:[560,590,640,690,740,790,840][t-1],power:budget,percent:budget/3,weights:[1,1,1],weightSum:3,cooldown:4,delay:recovery*.3,tick:0}} // delay/tick stay recovery-derived like X: the real tick times (0.87/1.04/1.21) are kit behaviour, beyond any cast clock
   // v37.13 (Ah Pen pack §9): D is the Bedroom Barrage — pack cooldown
   // 30s (the generic area formula gave 40). The v34.2 pair test's slot-5
   // expectations are updated to the deliberate new ratio (x4/3).
-  if(id===0&&slot===5&&r){const t=tierOf(s.level);return {...info,name:'Banana Kuji Kuji '+ROMAN[t-1],note:'The whole family barrages the field with bedroom items from a giant bed, then Ah Pen’s own giant banana crashes down: heavy damage and a 1.8s stun (0.9s on bosses). 30s cooldown.',lines,targets,range,power:budget,percent:budget/lines,weights,weightSum,cooldown:30,delay:recovery*.3,tick:0}}
+  if(id===0&&slot===5&&r){const t=tierOf(s.level);return {...info,name:'Bananana ByeBye '+ROMAN[t-1],note:'The whole family barrages the field with bedroom items from a giant bed, then Ah Pen’s own giant banana crashes down: heavy damage and a 1.8s stun (0.9s on bosses). 30s cooldown.',lines,targets,range,power:budget,percent:budget/lines,weights,weightSum,cooldown:30,delay:recovery*.3,tick:0}}
   if(id===3&&SCOOP_SKILLS[slot]){
     const info2={...info,name:acousticName(s.level,slot),note:SCOOP_SKILLS[slot].desc,lines,targets,range,power:budget,percent:budget/lines,weights,weightSum,cooldown,tick,delay}
     if(basic){const comboSteps=acousticBasicSteps(s.level,info2);return {...info2,combo:{steps:comboSteps.length,range},comboSteps}}
@@ -544,12 +544,12 @@ export function buffValue(s,stat){
       // 50-78 % at tiers III-VII (rank ladder would cap at 6 / 64).
       if(s.id===4&&stat==='regen')return 4+(tierOf(s.level)-3)
       if(s.id===4&&stat==='guard')return 50+7*(tierOf(s.level)-3)
-      // v38.30 (Pengu pack): live Glacier Heart / Berg Stance values follow
+      // v38.30 (Pengu pack): live Cold Cold / Hehe Cold values follow
       // the same tier ladders as spell(), not the rank-3 cap.
       if(s.id===6){const penguLive=stat==='power'?PENGU_A_TABLE[tierOf(s.level)]?.pct:stat==='guard'?PENGU_S_TABLE[tierOf(s.level)]?.dr:null;if(penguLive!=null)return penguLive}
-      // Pendy ladder cleanup: live Silken Aegis values follow the tier
+      // Pendy ladder cleanup: live Hehe Missed values follow the tier
       // ladder, matching spell() — S guard 38-74% at tiers III-VII.
-      // Dance of Spring rebalance (Balancing, xxRome 2026-12-22, LOCAL
+      // Spin Fast rebalance (Balancing, xxRome 2026-12-22, LOCAL
       // ONLY): flat +30% attack speed at every tier as a MULTIPLIER
       // (x1.30 on the cast clock), percent stored in
       // skill-numbers/pendy.js (A module buff.base). buffValue feeds
@@ -564,24 +564,24 @@ export function buffValue(s,stat){
   }
   return 0
 }
-// Scoopen Presto rebalance (xxRome, 2026-12-22): while buff-1 is active,
-// Presto multiplies Scoopen's total pre-buff speed multiplier
+// Scoopen Double Time rebalance (xxRome, 2026-12-22): while buff-1 is active,
+// Double Time multiplies Scoopen's total pre-buff speed multiplier
 // (1 + speed/100) by 1 + pct/100 — a flat +% attack speed, nothing more.
 // The pct is the single source of the effect and lives in the A module of
 // dist/js/skill-numbers/scoopen.js (buff.base, currently 30). The generic
-// buffValue('speed') path is NOT used for Scoopen while Presto is active,
+// buffValue('speed') path is NOT used for Scoopen while Double Time is active,
 // so the effect can never double-apply.
 function prestoSpeedPct(){return skillModule(3,3)?.buff?.base??30}
 export const attackSpeed=(s,stats)=>{
   if(s.id===3&&s.boosts[0]>0){const pct=prestoSpeedPct();return Math.min(300,stats.speed+pct*(100+stats.speed)/100)}
   return Math.min(300,stats.speed+buffValue(s,'speed'))
 }
-// v36.9: Chaos Execution's stage locks/spacing scale with attack speed like
+// v36.9: ByeBye Void's stage locks/spacing scale with attack speed like
 // every other skill's recovery/tick. Factor is the speed-adjusted recovery
 // over the raw base interval for Kujipen's ST clock, floored at 0.45.
 export const chaosSpeedFactor=s=>{const base=baseCastInterval(2,1);return Math.max(.45,Math.min(1,recoveryInterval(base,attackSpeed(s,values(s)))/base))}
 // Same factor for any class/slot clock — used to keep Pinkypen's reported
-// Board Collapse schedule in step with her attack-speed-scaled controller.
+// Big Chess schedule in step with her attack-speed-scaled controller.
 export const kitSpeedFactor=(s,slot)=>{const base=baseCastInterval(s.id,slot);return Math.max(.45,Math.min(1,recoveryInterval(base,attackSpeed(s,values(s)))/base))}
 // The Lv150 reference table reflects final (hierarchy-factored) powers, so
 // it agrees with the spells players actually cast.

@@ -6,8 +6,8 @@ import {areaTier,areaWeights,areaTimes} from './kujipen-special-config.js';
 import {kujipenStarfall} from './kujipen-starfall.js';
 import {kujipenEventHorizon} from './kujipen-eventhorizon.js';
 export function kujipenAreaSkills(g){
- // v37.7: slot 2 (B) is Void Starfall — its own module (kujipen-starfall.js).
- // v37.8: slot 5 (D) is Event Horizon — its own module (kujipen-eventhorizon.js).
+ // v37.7: slot 2 (B) is Hehe Big Bang — its own module (kujipen-starfall.js).
+ // v37.8: slot 5 (D) is Everything ByeBye — its own module (kujipen-eventhorizon.js).
  // This controller is now only the delegating shell (plus paintST for Chaos).
  const starfall=kujipenStarfall(g);
  const horizon=kujipenEventHorizon(g);
@@ -27,7 +27,7 @@ export function kujipenAreaSkills(g){
  const mix=(a,b,t)=>a+(b-a)*t;
  const profile=slot=>areaTier(g.s.level,slot);
  const cd=slot=>spell(g.s,slot).cooldown;
- function name(slot){if(slot===2)return starfall.name();if(slot===5)return horizon.name();const t=profile(slot);return 'Event Horizon'+(t?' '+roman[t.i]:'')}
+ function name(slot){if(slot===2)return starfall.name();if(slot===5)return horizon.name();const t=profile(slot);return 'Everything ByeBye'+(t?' '+roman[t.i]:'')}
  function cast(slot,input={}){
    if(slot===2){if(!profile(2)){g.cue('Unlocks at level 20');return false;}return starfall.cast(spell(g.s,2));}
    if(slot===5){if(!profile(5)){g.cue('Unlocks at level 60');return false;}return horizon.cast(spell(g.s,5));}

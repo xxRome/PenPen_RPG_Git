@@ -137,7 +137,7 @@ test('all nine Lv150 class skill budgets, line caps, target caps, SP and recover
   g.select(id)
   for(const [i,slot] of [0,1,2,5,6].entries()){
    if(id===2&&[0,1,2,5].includes(slot))continue // v34.3 exact reference configurations covered by v34.3 tests
-   if(id===0&&slot===0)continue // v37.10: Heavenly Quiver's dive lines/targets are pack-defined in the progression branch, covered by v34.2/v37.10 tests
+   if(id===0&&slot===0)continue // v37.10: BananaRain's dive lines/targets are pack-defined in the progression branch, covered by v34.2/v37.10 tests
    if(id===0&&slot===2)continue // v37.11: Laundry Cyclone's 3 wash ticks / pull cap are pack-defined in the progression branch, covered by v34.2/v37.11 tests
    if(id===4&&(slot===2||slot===5))continue // v38.17: Penman B waves (2-6) and D lines (4/6/8/10) are pack-ladder-defined in the progression branch, covered by v38.17-penman-batch1 tests; budget totals unchanged
    g.s.sharedBuild.learned={[slot]:150} // skill-numbers rework: budgets are calibrated at max Skill Lv (151)

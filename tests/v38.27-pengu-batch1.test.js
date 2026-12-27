@@ -6,7 +6,7 @@ const {Adventure} = await import('../dist/js/core/game.js')
 
 // v38.27 — Pengu Glacier Brawler pack, Batch 1 (Skill Rework Pengu2):
 // foundation (pengu-config tables, spring-patch water, techniques layer)
-// + the Z Flipper Assault port. Spec: pengu-implementation.md tail wins.
+// + the Z Slap RollRoll port. Spec: pengu-implementation.md tail wins.
 const dt = 1 / 120
 function arena(level = 150, dir = 1, mobSpecs = [{dx: 300}]) {
   const g = new Adventure(null, () => {}, () => .99)

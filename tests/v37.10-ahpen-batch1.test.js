@@ -4,7 +4,7 @@ import {Adventure} from '../dist/js/core/game.js'
 import {nativeSpell} from '../dist/js/progression/progression.js'
 
 // v37.10 — Ah Pen pack batch 1: cross-cutting (hit-stop, A recovery
-// factors), Z Golden Fang (tier-VII single portal), X Heavenly Quiver
+// factors), Z BananaPew (tier-VII single portal), X BananaRain
 // (cloud rain), C Gale Recoil (measured dash profile).
 function arena(level = 150, dir = 1, mobs = 6) {
   const g = new Adventure(null, () => {}, () => .99)

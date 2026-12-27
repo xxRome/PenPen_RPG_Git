@@ -6,13 +6,13 @@ import {dice} from '../dist/js/core/data.js'
 import {blankStop} from '../dist/js/world/journey.js'
 
 // v37.25 — Pinkypen in-game fixes.
-// FIX 1: V Checkmate Sequence never advanced past move 1 in the real
+// FIX 1: V Chess never advanced past move 1 in the real
 // game: her controller reads input.barrage as heldV, but app.js only
 // registered the barrage key for heroes 0 and 1 — Pinkypen is id 8, so
 // heldV was permanently false, every session ended after move 1, and
 // the heldSlot auto-recast restarted at move 0 forever. (Rehearsals
 // passed because rehearsal.js synthesises barrage for id 8.)
-// FIX 2: B Board Collapse strike pieces were static ~74px ground
+// FIX 2: B Big Chess strike pieces were static ~74px ground
 // stamps; the preview drops a large piece (128+stage*28+tier*7 px)
 // from 190px above the board mid-depth point, easeIn, landing on the
 // strike tick, over a 0.7s life.

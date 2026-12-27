@@ -32,7 +32,7 @@ export const SKILLS={
  "0": {
   "key": "X",
   "slot": 0,
-  "name": "Sonic Resonance",
+  "name": "Loud Loud",
   "type": "MT1",
   "unlock": 10,
   "base": 213,
@@ -195,7 +195,7 @@ export const SKILLS={
  "1": {
   "key": "V",
   "slot": 1,
-  "name": "Perfect Frequency",
+  "name": "Screeeee",
   "type": "ST",
   "unlock": 20,
   "base": 404,
@@ -336,7 +336,7 @@ export const SKILLS={
  "2": {
   "key": "B",
   "slot": 2,
-  "name": "Bass Drop",
+  "name": "Loud Boom",
   "type": "MT2",
   "unlock": 20,
   "base": 1552,
@@ -477,7 +477,7 @@ export const SKILLS={
  "3": {
   "key": "A",
   "slot": 3,
-  "name": "Presto",
+  "name": "Double Time",
   "type": "Buff",
   "unlock": 20,
   "buff": {
@@ -595,7 +595,7 @@ export const SKILLS={
  "4": {
   "key": "S",
   "slot": 4,
-  "name": "Blue Refrain",
+  "name": "Not Therapy",
   "type": "Buff",
   "unlock": 30,
   "buff": {
@@ -713,7 +713,7 @@ export const SKILLS={
  "5": {
   "key": "D",
   "slot": 5,
-  "name": "Supersonic Concert",
+  "name": "Concert ByeBYe",
   "type": "AOE",
   "unlock": 60,
   "base": 2079,
@@ -835,7 +835,7 @@ export const SKILLS={
  "6": {
   "key": "Z",
   "slot": 6,
-  "name": "Sound Check",
+  "name": "Do Re Mi",
   "type": "Basic",
   "unlock": 1,
   "base": 223,
@@ -1114,7 +1114,7 @@ export const SKILLS={
 export const EXTRA={
  "SCOOP_SKILLS": {
   "0": {
-   "name": "Sonic Resonance",
+   "name": "Loud Loud",
    "levels": [
     10,
     20,
@@ -1126,7 +1126,7 @@ export const EXTRA={
    "desc": "Short-lived, forward-travelling compression fronts."
   },
   "1": {
-   "name": "Perfect Frequency",
+   "name": "Screeeee",
    "levels": [
     20,
     50,
@@ -1137,7 +1137,7 @@ export const EXTRA={
    "desc": "Focused harmonic beam; successive pulses converge on one foe."
   },
   "2": {
-   "name": "Bass Drop",
+   "name": "Loud Boom",
    "levels": [
     20,
     50,
@@ -1148,7 +1148,7 @@ export const EXTRA={
    "desc": "Radial bass pulses, refracting air and dispersing incoming shots."
   },
   "5": {
-   "name": "Supersonic Concert",
+   "name": "Concert ByeBYe",
    "levels": [
     60,
     80,
@@ -1158,7 +1158,7 @@ export const EXTRA={
    "desc": "Small stage, theatre, concert hall and stadium concert."
   },
   "6": {
-   "name": "Sound Check",
+   "name": "Do Re Mi",
    "levels": [
     1,
     10,
