@@ -6,11 +6,18 @@ import {PLAYER_H,center,safeDash,afterimage} from './kujipen-special-geometry.js
 export function voidstep(g){
  // v37.6 (Kujipen pack batch 2): the 5-step Voidstep chain. Steps per tier
  // II–VII = 1/2/3/4/5/5 (the ladder prefix; VII's reward is the finisher on
- // the top rows, not a 6th step). Step 3 rises diagonally, step 4 dives to
- // the floor (slamming if airborne), step 5 is the finisher. The chain
+ // the top rows, not a 6th step). Step 5 is the finisher. The chain
  // window is the standard .6s combo reset; the .5s CD starts at chain end
  // in both endings (final step cast, or window lapse). Holding C advances
  // the chain paced at .15s/step via holdAdvance; fresh presses are unpaced.
+ // v50.49 (xxRome, via Skills Edit chat): ALL travel is purely HORIZONTAL —
+ // the v37.6 step-3 diagonal rise (64 + 4*tier px, leaving him airborne
+ // with vy zeroed) and the step-4 dive to the floor below (grounded, jumps
+ // refreshed, slam burst when it fell) are REMOVED. Every step now keeps
+ // destY === y, so the blink segment, the capsule hit test and the blade
+ // paint are always level; vy/jumps/grounded are never touched by a step
+ // (the pre-existing off-platform un-grounding below still applies, and
+ // gravity — not the blink — settles him afterwards).
  let step=0,expires=0,nextStepAt=0,ready=g.time+(g.s.id===2?g.s.motionCD:0);const effects=[];
  const tier=()=>voidTier(g.s.level);
  const maxSteps=()=>Math.min(5,1+Math.max(0,tier()));
@@ -22,16 +29,12 @@ export function voidstep(g){
  if(g.events.length||p.action&&!(p.action.type==='phantomPursuit'&&p.action.age/p.action.duration>=.89))return false;
  const max=maxSteps();if(step>=max)return false;
  const dir=input.left?-1:input.right?1:p.dir,n=step+1,x=p.x,y=p.y,dest=safeDash(g,x,y,dir,[row[1],row[2],row[1],row[2],Math.round(row[2]*1.15+1e-9)][n-1]);if(Math.abs(dest-x)<1)return false; // +1e-9: 330*1.15 is 379.49999… in binary, but the spec's step-5 distance at that row is 380
- let destY=y,slam=false;
- if(n===3)destY=y-(64+i*4);
- if(n===4){let floor=0;for(const a of g.map.platforms){if(y<=a.y&&dest>a.x-5&&dest<a.x+a.w+5)floor=Math.min(floor,a.y);}destY=floor;slam=destY>y+1;}
+ const destY=y; // v50.49: horizontal-only — the destination height is always the cast height (the step-3 rise / step-4 dive floor scan are gone)
  if(!g.twinFang.cancelRecovery())return false;
  if(p.action&&!g.phantom.cancelRecovery())return false;
  p.attack=0;p.cast=0;g.s.attackCD=0;p.pendingSkill=null;
- p.x=dest;p.dir=dir;
- if(n===3){p.y=destY;p.vy=0;p.grounded=false;p.jumps=1;}
- else if(n===4){p.y=destY;p.vy=0;p.grounded=true;p.jumps=2;}
- else if(p.grounded&&y!==0&&!g.map.platforms.some(a=>a.y===y&&dest>=a.x&&dest<=a.x+a.w))p.grounded=false;
+ p.x=dest;p.dir=dir;p.y=destY;
+ if(p.grounded&&y!==0&&!g.map.platforms.some(a=>a.y===y&&dest>=a.x&&dest<=a.x+a.w))p.grounded=false;
  p.knock=0;g.s.x=dest;g.s.y=p.y;g.s.mp-=8;g.started=true;g.showCast?.(7,n,max); g.emit('blink');step=n;
  if(n>=max)ready=g.time+.5;else{expires=g.time+.6;nextStepAt=g.time+.15;ready=g.time;}
  g.s.motionCD=Math.max(0,ready-g.time);
@@ -46,7 +49,7 @@ export function voidstep(g){
    contact(g,{id:2,rank:base.rank,tier:i,basic:true,dir,x,y:cy,lines:1,combo:0},m,0);g.flashes.pop();
    g.strike(m,power,0,g.multiplier,false,g.attackStats,cast);hits.push({x:m.x,y:center(m)});
  }
- effects.push({x,y:cy,dest,destCy,destFeet:destY,dir,i,n,slam,hits,start:g.time});if(effects.length>4)effects.shift();g.emit('save');return true;}
+ effects.push({x,y:cy,dest,destCy,destFeet:destY,dir,i,n,hits,start:g.time});if(effects.length>4)effects.shift();g.emit('save');return true;} // v50.49: no slam field on the effect — there is no dive left to slam
  function reset(){step=0;expires=0;nextStepAt=0;ready=g.time+g.s.motionCD;effects.length=0;}
  // Visual-only transit: simulation still teleports and hits immediately.
  const lifeByTier=[.16,.19,.22,.235,.25,.27];
@@ -56,7 +59,7 @@ export function voidstep(g){
  function paint(c,art){for(const f of effects){
  const age=g.time-f.start,life=lifeByTier[f.i],q=clamp(age/life,0,1);if(q>=1)continue;
  const fade=(1-q)**1.5,len=Math.hypot(f.dest-f.x,f.destCy-f.y),grow=easeOut((age+.009)/.035),reach=len*grow,boost=f.n===2?1.18:1,vi=Math.floor(f.i/2),w=[10,15,5][vi]*boost,hot='#fff9e4',edge=['#a9d0e5','#bd8aff','#69e4e5'][vi]; // v37.6: visual stages pair up [0,0,1,1,2,2] over tiers II–VII (clean -> fracture -> portals); floor(i/2) also keeps the paint tables in range — the v37.3 freeze was i>=3 reading past them into NaN gradients
- c.save();c.translate(f.x,f.y);c.scale(f.dir,1);c.rotate(Math.atan2(f.destCy-f.y,Math.abs(f.dest-f.x))); // v37.6: the blade follows the actual segment on the diagonal steps (3 up, 4 down)
+ c.save();c.translate(f.x,f.y);c.scale(f.dir,1);c.rotate(Math.atan2(f.destCy-f.y,Math.abs(f.dest-f.x))); // the blade follows the actual segment (v50.49: always level — destCy === y on every step)
  // Swept blade surface: bright spine, shaded metal, tapered ends and fine striations.
  const envelope=t=>Math.sin(Math.PI*t)**.65;
  const center=t=>Math.sin(Math.PI*t)*(-6+3*f.i);
@@ -82,9 +85,7 @@ export function voidstep(g){
  if(age<.045&&art.cast){const t=clamp((age+.008)/.045,0,1),x=len*easeOut(t);c.save();c.globalAlpha=fade*.9;c.translate(x+15,center(t));c.rotate(.25-Math.atan2(-131,175));const scale=35/Math.hypot(175,131);c.scale(scale,scale);c.drawImage(art.cast,224,0,224,224,-12,-157,224,224);c.restore();}
  c.restore();
  for(const hit of f.hits){c.save();c.translate(hit.x,hit.y);c.globalAlpha=fade;c.strokeStyle=hot;for(let j=0;j<6+f.i*3;j++){const a=j*2.39996,r=(4+q*(18+f.i*6))*(1+.12*(f.n-1)),l=(10+8*rnd(j,51))*(1-q);c.lineWidth=j%2?.7:1.4;c.beginPath();c.moveTo(Math.cos(a)*r,Math.sin(a)*r);c.lineTo(Math.cos(a)*(r+l),Math.sin(a)*(r+l));c.stroke();}c.restore();}
- // v37.6: step 4's slam (only when the dive actually fell) — a flat ground
- // burst, kept small: this is a mobility read, not a damage AoE.
- if(f.slam){c.save();c.translate(f.dest,f.destFeet);const r=10+q*46;c.globalAlpha=fade*.9;c.strokeStyle=edge;c.lineWidth=2;c.beginPath();c.ellipse(0,0,r,r*.3,0,0,Math.PI*2);c.stroke();for(let j=0;j<10;j++){c.globalAlpha=fade*(1-q)*.8;c.fillStyle=j%3?edge:hot;c.fillRect((rnd(j,61)-.5)*r*1.6,-q*(14+22*rnd(j,62)),2.4,2.4);}c.restore();}
+ // v50.49: the v37.6 step-4 slam burst paint is removed with the dive itself.
  // v37.6: step 5 finisher — double cross-slash + 8-ray void star at arrival.
  if(f.n===5){c.save();c.translate(f.dest,f.destCy);c.globalAlpha=fade;c.strokeStyle=hot;for(let j=0;j<8;j++){const a=j*Math.PI/4+q*.35,r1=(20+14*Math.sin(q*Math.PI))*1.48;c.lineWidth=j%2?1:1.8;c.beginPath();c.moveTo(Math.cos(a)*6,Math.sin(a)*6);c.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);c.stroke();}c.lineWidth=2.2;c.beginPath();c.moveTo(-16,-10);c.lineTo(16,10);c.moveTo(-16,10);c.lineTo(16,-10);c.stroke();c.restore();}
  }}

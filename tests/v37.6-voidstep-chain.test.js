@@ -2,6 +2,9 @@
 // steps 1/2/3/4/5/5 across tiers II–VII, .6s window, .5s CD at chain end,
 // capsule hit test with an exact 10px rear bleed, diagonal rise/dive steps,
 // and hold-C advancement paced at .15s/step.
+// v50.49 (xxRome, via Skills Edit chat): travel is now purely HORIZONTAL at
+// every step — the step-3 rise and step-4 dive are removed (see the
+// rewritten steps 3/4/5 test and the platform test below); CD stays 0.5s.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
@@ -58,19 +61,32 @@ test('rear bleed is half the body width: a mob 8px behind is hit, one 35px behin
   assert.ok(ahead.enemies[0].hp < 1e13, 'mob ahead in the corridor is hit')
 })
 
-test('steps 3/4/5: rise, dive to the floor, finisher — with the table distances', () => {
+test('steps 3/4/5: all horizontal — no rise, no dive, finisher — with the table distances', () => {
+  // v50.49: step 3 used to rise 64 + 4*tier (80 at tier VI, y=-80, airborne)
+  // and step 4 used to dive back to the floor; both are gone — y, grounded
+  // and vy never change on any step, distances unchanged.
   const g = arena(100)
   g.player.dir = -1
   assert.equal(g.mobility(), true); assert.equal(g.player.x, 2100) // step 1: 300
   assert.equal(g.mobility(), true); assert.equal(g.player.x, 1770) // step 2: 330
-  assert.equal(g.mobility(), true) // step 3: 300 across, rise 64 + 4*4 = 80 at tier VI
-  assert.equal(g.player.x, 1470); assert.equal(g.player.y, -80)
-  assert.equal(g.player.grounded, false); assert.equal(g.player.vy, 0)
-  assert.equal(g.mobility(), true) // step 4: 330 across, dives back to the floor
+  assert.equal(g.mobility(), true) // step 3: 300 across, level (was: rise 80)
+  assert.equal(g.player.x, 1470); assert.equal(g.player.y, 0)
+  assert.equal(g.player.grounded, true); assert.equal(g.player.vy, 0)
+  assert.equal(g.mobility(), true) // step 4: 330 across, level (was: dive to the floor)
   assert.equal(g.player.x, 1140); assert.equal(g.player.y, 0); assert.equal(g.player.grounded, true)
   assert.equal(g.mobility(), true) // step 5 finisher: 330 * 1.15 = 380
   assert.equal(g.player.x, 760); assert.equal(g.voidstep.step, 5)
   assert.equal(g.mobility(), false, 'chain complete')
+})
+
+test('v50.49: a chain cast on a platform never changes height — step 4 no longer dives off it', () => {
+  const g = arena(80)
+  g.map = {...g.map, platforms: [{x: 1800, y: -195, w: 1200, h: 18}]}
+  Object.assign(g.player, {x: 2000, y: -195, dir: 1, grounded: true})
+  for (let n = 0; n < 4; n++) {
+    assert.equal(g.mobility(), true)
+    assert.equal(g.player.y, -195, `step ${n + 1} keeps the platform height (pre-v50.49 step 3 rose to -271 and step 4 landed on the ground at y=0)`)
+  }
 })
 
 test('holding C advances the chain paced at .15s/step, never faster', () => {
