@@ -15,7 +15,7 @@ class Sector4Test(unittest.TestCase):
                 self.assertIn(stage,ACTIVE_STAGE_IDS)
                 self.assertEqual(store.write({'session':session,'sequence':seq,'save':save})[0],200)
                 self.assertEqual(store.read()[1]['game']['stage'],stage)
-            self.assertEqual(len(ACTIVE_STAGE_IDS),272) # v50.00: +1 Tutorial Promenade (133) # v46.00
+            self.assertEqual(len(ACTIVE_STAGE_IDS),324) # v52.00: +52 international expansion (4 hubs + 48 rooms) # v50.00: +1 Tutorial Promenade (133) # v46.00
             for stage in [18,22,30]:
                 save['game']['stage']=stage
                 with self.assertRaises(ValueError):valid_save(save)

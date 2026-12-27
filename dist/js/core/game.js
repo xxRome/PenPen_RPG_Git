@@ -66,7 +66,9 @@ export class Adventure {
     // Instances never resume. An interrupted run restores the safe hub.
     if(stages[this.s.stage]?.dungeon){
       const hub=stages[this.s.stage].hub
-      Object.assign(this.s,blankStop(),{stage:hub,x:680,y:0})
+      // v52.00: restore beside the Dungeon Bot (its node x follows
+      // the hub service order, like leaveRun above).
+      Object.assign(this.s,blankStop(),{stage:hub,x:stages[hub].nodes.find(n=>n.service==='dungeons')?.x??2040,y:0})
       this.s.hp=Math.max(1,this.s.hp)
     }
     restoreJourney(this.s)
@@ -898,7 +900,10 @@ export class Adventure {
     const id=this.zone.hub
     this.run=null;this.runDifficulty=undefined
     this.s.hp=this.maxHP;this.s.mp=this.maxMP
-    return this.#arrive(id,null,680)
+    // v52.00: land back at the Dungeon Bot — resolve its x from
+    // the hub's nodes (the pre-v52 hardcoded 680 was the bot's
+    // old slot; the hub service order moved it to 2040).
+    return this.#arrive(id,null,stages[id].nodes.find(n=>n.service==='dungeons')?.x??2040)
   }
   goHome(){
     if(this.run)return this.cue(this.zone.room===1?'Use the left portal to leave':'Clear the room to continue')

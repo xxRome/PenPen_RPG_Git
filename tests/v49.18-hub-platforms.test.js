@@ -1,6 +1,7 @@
 // v49.18 — transparent platform tiers on international hubs (xxRome):
-// all 11 hubs get SG-style 3-tier one-way platforms at 10% opacity;
-// dungeon rooms keep the single-ledge rule.
+// all hubs get SG-style 3-tier one-way platforms at 10% opacity
+// (v52.00: 15 hubs with the expansion); dungeon rooms keep the
+// single-ledge rule.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -22,7 +23,7 @@ function step(g,n,input={}){for(let i=0;i<n;i++)g.step(1/120,input)}
 function settle(g){for(let i=0;i<240&&!g.player.grounded;i++)g.step(1/120)}
 
 test('v49.18/v49.19: every hub has 3 even tiers (2 aligned columns), in service corridors, BFS-reachable',()=>{
-  assert.equal(hubs.length,11)
+  assert.equal(hubs.length,15) // v52.00: 11 -> 15 hubs
   for(const h of hubs){
     const z=stages[h.hub]
     assert.ok(z.safeHub)

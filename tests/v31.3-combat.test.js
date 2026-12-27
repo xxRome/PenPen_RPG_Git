@@ -37,7 +37,7 @@ function patrolKill(g){
 }
 test('55 unaffected v31.2 layouts and all artwork unchanged',()=>{
  const old=read('docs/MAP_LAYOUT_HASHES_v31.2.json')
- assert.equal(activeMapIds.length,272) // v50.00: +1 Tutorial Promenade (133) // v46.00: 128 + 11 hubs + 132 rooms
+ assert.equal(activeMapIds.length,324) // v52.00: +52 international expansion (4 hubs + 48 rooms) // v50.00: +1 Tutorial Promenade (133) // v46.00: 128 + 11 hubs + 132 rooms
  // v40.00 changed maps (skipped here, pinned by v40.0-dtl-forks instead):
  // 31/42 (CCL chain re-link), 32 (Bayfront hub), 45-61 (DTL East re-level),
  // 62-76 (new DTL West, no v31.2 baseline exists).

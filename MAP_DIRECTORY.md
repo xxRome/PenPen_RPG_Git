@@ -143,15 +143,15 @@
 | 128 | Marina Bay NSL | 320 | NS line |
 | 129 | Marina South Pier NSL | 322 | NS line |
 
-## International (1000–3999) — v47.00
+## International (1000–3999) — v47.00 (expanded in v52.00)
 
 The airport maps and Changi T3 are Type C long interiors, 9600 × 800. Every international hub and dungeon room uses Type D, 4000 × 1500 with 176 pixels of walkable depth and a 50-pixel foreground. [Measured boundaries and room titles](docs/v47-international.md) are listed in progression order.
 
 | Country block | Airport map | Hubs | Dungeon stage maps |
 |---|---|---|---|
 | **Malaysia** (1000–1999) | Penang Intl Airport (PEN) — was map 130 = **1000** | Penang 1001, Kedah 1002, Kuala Lumpur 1003, Melaka 1004, Johor 1005 | 1010–1069 |
-| **Japan** (2000–2999) | Haneda Airport (HND) — was map 131 = **2000** | Tokyo 2001, Kyoto 2002, Sapporo 2003 | 2010–2045 |
-| **South Korea** (3000–3999) | Incheon Intl Airport (ICN) — was map 132 = **3000** | Seoul 3001, Busan 3002, Jeju 3003 | 3010–3045 |
+| **Japan** (2000–2999) | Haneda Airport (HND) — was map 131 = **2000** | Tokyo 2001, Osaka 2004, Kyoto 2002, Fukuoka 2005, Sapporo 2003 | 2010–2069 |
+| **South Korea** (3000–3999) | Incheon Intl Airport (ICN) — was map 132 = **3000** | Seoul 3001, Incheon 3004, Gyeongju 3005, Busan 3002, Jeju 3003 | 3010–3069 |
 
 | Dungeon | Lv | Hub (map ID) | Stage map IDs | Boss |
 |---|---|---|---|---|
@@ -171,23 +171,35 @@ The airport maps and Changi T3 are Type C long interiors, 9600 × 800. Every int
 | Gunung Ledang | 393 | Johor (1005) | 1062–1065 | Ledang Princess Shade |
 | Danga Bay | 399 | Johor (1005) | 1066–1069 | Bay Carnival Boss |
 | Gyeongbokgung | 403 | Seoul (3001) | 3010–3013 | Palace Gate General |
-| N Seoul Tower | 409 | Seoul (3001) | 3014–3017 | Namsan Signal Wraith |
-| DMZ Tunnels | 415 | Seoul (3001) | 3018–3021 | Tunnel Boring Machine |
-| BIFF Square — Midnight Screening | 420 | Busan (3002) | 3022–3025 | Phantom Projectionist |
-| Gamcheon Culture Village | 426 | Busan (3002) | 3026–3029 | Gamcheon Maze Keeper |
-| Jagalchi Market | 432 | Busan (3002) | 3030–3033 | Jagalchi Kraken |
-| Seongsan Ilchulbong | 437 | Jeju (3003) | 3034–3037 | Crater Sunrise Drake |
-| Manjanggul Lava Tube | 443 | Jeju (3003) | 3038–3041 | Lava Tube Wyrm |
-| Hallasan | 449 | Jeju (3003) | 3042–3045 | Hallasan Summit Spirit |
-| Senso-ji Depths | 453 | Tokyo (2001) | 2010–2013 | Thunder Gate Oni |
-| Akihabara Arcades | 459 | Tokyo (2001) | 2014–2017 | Arcade Cabinet Boss |
-| Tokyo Skytree | 465 | Tokyo (2001) | 2018–2021 | Skytree Antenna Core |
-| Fushimi Inari | 470 | Kyoto (2002) | 2022–2025 | Inari Fox Matriarch |
-| Arashiyama Grove | 476 | Kyoto (2002) | 2026–2029 | Grove Bamboo Golem |
-| Kinkaku-ji | 482 | Kyoto (2002) | 2030–2033 | Golden Phoenix |
-| Sapporo Clock Tower | 487 | Sapporo (2003) | 2034–2037 | Clockwork Curator |
-| Mt Moiwa | 493 | Sapporo (2003) | 2038–2041 | Moiwa Night Panther |
-| Shiroi Koibito Park — Finale | 499 | Sapporo (2003) | 2042–2045 | Grand Chocolatier (FINAL BOSS) |
+| N Seoul Tower | 408 | Seoul (3001) | 3014–3017 | Namsan Signal Wraith |
+| DMZ Tunnels | 413 | Seoul (3001) | 3018–3021 | Tunnel Boring Machine |
+| Songdo Central Park | 419 | Incheon (3004) | 3046–3049 | G-Tower Observation Core |
+| Chinatown & Old Port | 424 | Incheon (3004) | 3050–3053 | Old Port Crane Golem |
+| Wolmido Coast | 429 | Incheon (3004) | 3054–3057 | Wolmido Lighthouse Wraith |
+| Bulguksa Temple | 435 | Gyeongju (3005) | 3058–3061 | Dabotap Pagoda Guardian |
+| Royal Tombs & Cheomseongdae | 440 | Gyeongju (3005) | 3062–3065 | Silla Crown Tomb Warden |
+| Anapji (Donggung Pond) | 445 | Gyeongju (3005) | 3066–3069 | Anapji Moon Pond Spirit |
+| BIFF Square — Midnight Screening | 451 | Busan (3002) | 3022–3025 | Phantom Projectionist |
+| Gamcheon Culture Village | 456 | Busan (3002) | 3026–3029 | Gamcheon Maze Keeper |
+| Jagalchi Market | 461 | Busan (3002) | 3030–3033 | Jagalchi Kraken |
+| Seongsan Ilchulbong | 467 | Jeju (3003) | 3034–3037 | Crater Sunrise Drake |
+| Manjanggul Lava Tube | 472 | Jeju (3003) | 3038–3041 | Lava Tube Wyrm |
+| Hallasan | 477 | Jeju (3003) | 3042–3045 | Hallasan Summit Spirit |
+| Senso-ji Depths | 483 | Tokyo (2001) | 2010–2013 | Thunder Gate Oni |
+| Akihabara Arcades | 488 | Tokyo (2001) | 2014–2017 | Arcade Cabinet Boss |
+| Tokyo Skytree | 493 | Tokyo (2001) | 2018–2021 | Skytree Antenna Core |
+| Dotonbori & Shinsaibashi | 499 | Osaka (2004) | 2046–2049 | Dotonbori Canal Diva |
+| Osaka Castle | 504 | Osaka (2004) | 2050–2053 | Osaka Castle Keep Guardian |
+| Shinsekai & Tsutenkaku | 509 | Osaka (2004) | 2054–2057 | Tsutenkaku Tower Idol |
+| Fushimi Inari | 515 | Kyoto (2002) | 2022–2025 | Inari Fox Matriarch |
+| Arashiyama Grove | 520 | Kyoto (2002) | 2026–2029 | Grove Bamboo Golem |
+| Kinkaku-ji | 525 | Kyoto (2002) | 2030–2033 | Golden Phoenix |
+| Nakasu Yatai | 531 | Fukuoka (2005) | 2058–2061 | Nakasu Yatai King |
+| Canal City & Hakata | 536 | Fukuoka (2005) | 2062–2065 | Grand Canal Fountain Core |
+| Ohori Park & Castle Ruins | 541 | Fukuoka (2005) | 2066–2069 | Fukuoka Castle Ruin Warden |
+| Sapporo Clock Tower | 547 | Sapporo (2003) | 2034–2037 | Clockwork Curator |
+| Mt Moiwa | 552 | Sapporo (2003) | 2038–2041 | Moiwa Night Panther |
+| Shiroi Koibito Park — Finale | 557 | Sapporo (2003) | 2042–2045 | Grand Chocolatier (FINAL BOSS) |
 
 **Airport renumbering in v46.00:** PEN 130 → **1000**, HND 131 → **2000**, ICN 132 → **3000**, with a one-time save migration (`{130: 1000, 131: 2000, 132: 3000}`). After the move, 130–132 are retired.
 

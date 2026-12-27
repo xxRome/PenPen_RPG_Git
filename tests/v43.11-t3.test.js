@@ -39,8 +39,8 @@ test('v43.11: T3 is a Type C interior safe hub at stage 102, off the campaign',(
   assert.equal(z.length,9600);assert.equal(z.backgroundHeight,800) // v45.02: Type D redo — 4800 -> 9600
   assert.equal(z.bgGroundDrop,62) // v45.06: tier/offset 92 -> 62 (three-area panorama floor line, row 676)
   assert.ok(!campaign.includes(T3_ID))
-  assert.equal(activeMapIds.length,272) // v50.00: +1 Tutorial Promenade (133) // v46.00: 128 + 11 hubs + 132 rooms
-  assert.equal(activeMapIds.at(-1),3045)
+  assert.equal(activeMapIds.length,324) // v52.00: +52 international expansion (4 hubs + 48 rooms) // v50.00: +1 Tutorial Promenade (133) // v46.00: 128 + 11 hubs + 132 rooms
+  assert.equal(activeMapIds.at(-1),3069) // v52.00: last active map is now Anapji room 4 (3069)
   // No line suffix on an interior map's display name.
   assert.equal(lineSuffix(z),'')
   assert.equal(displayName(z),'Changi Airport T3')

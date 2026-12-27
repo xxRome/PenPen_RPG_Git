@@ -12,7 +12,7 @@ import {dungeonPanel,resultsPanel} from '../dist/js/ui/dungeons.js'
 
 function hub(){
   const g=new Adventure(null,()=>{},dice(3))
-  Object.assign(g.s,{stage:1001,x:680,level:500,seed:43})
+  Object.assign(g.s,{stage:1001,x:2040,level:500,seed:43}) // v52.00: x 680 -> 2040, the Dungeon Bot's new slot in the hub service order
   g.recalculate();g.load();g.s.hp=g.maxHP;g.s.mp=g.maxMP
   g.s.pien=100
   g.s.dungeonClears={1010:{normal:true,hard:true,chaos:true,bestRank:'A'}}

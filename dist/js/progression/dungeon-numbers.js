@@ -29,8 +29,11 @@ export const BOSS={cast:1.15,delay:2.4,fast:.8,enrage:180,interval:10,step:.02,m
 export const ENCOUNTER={tier:3,patrol:220,middle:.5,packGrowth:2,spacing:95,drift:.085,driftRate:.35,rareDrift:.42,rareRate:.72,
   chibiHeight:108,objectHeight:78,bossHeight:170}
 // Country stamp rewards. Separate from T3 stock.
+// v52.00: a country's Bag level is its finale dungeon's level —
+// the expansion rescaled KR/JP, so Hallasan 449 -> 477 and Shiroi
+// Koibito 499 -> 557 move with it (Malaysia's 399 is unchanged).
 export const countryBags=[
   {country:1000,level:399,name:'Batik Weekender',attack:20,hp:1500,moveSpeed:15,jump:8,dropRate:16,tunaGain:18},
-  {country:3000,level:449,name:'Bojagi Pack',attack:25,hp:2000,moveSpeed:16,jump:8,dropRate:18,tunaGain:20},
-  {country:2000,level:499,name:'Nishiki Carryall',attack:30,hp:2500,moveSpeed:17,jump:8,dropRate:20,tunaGain:22}
+  {country:3000,level:477,name:'Bojagi Pack',attack:25,hp:2000,moveSpeed:16,jump:8,dropRate:18,tunaGain:20},
+  {country:2000,level:557,name:'Nishiki Carryall',attack:30,hp:2500,moveSpeed:17,jump:8,dropRate:20,tunaGain:22}
 ].map(b=>({...b,price:1,icon:'bag-luggage'}))

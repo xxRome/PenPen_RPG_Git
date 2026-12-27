@@ -38,7 +38,11 @@ test('v45.06 movement and combat trace for all 128 original maps, baseline 1ef98
 })
 function hub(stage=1001){
   const g=new Adventure(null,()=>{},dice(3))
-  Object.assign(g.s,{stage,x:680,level:500,seed:43})
+  // v52.00: fixture level 500 -> 560 (the new cap) — entryLock
+  // requires player level >= dungeon level and JP now tops at 557;
+  // fixture x 680 -> 2040 — the Dungeon Bot's new slot in the
+  // pack's hub service order (Passport 680, Rest 1340, Bot 2040).
+  Object.assign(g.s,{stage,x:2040,level:560,seed:43})
   g.recalculate();g.load();g.s.hp=g.maxHP;g.s.mp=g.maxMP
   return g
 }
@@ -132,12 +136,12 @@ test('entry, ranks, shop ceiling, XP chunk, rarity upgrade and sanitization',()=
   s.passport={countries:{1000:true}};s.dungeonClears={1010:{normal:'true'},22:{normal:true}}
   restoreDungeon(s);assert.deepEqual(s.dungeonClears,{});assert.deepEqual(s.passport,{countries:{},hubs:{}})
 })
-test('all 33 runs × 3 difficulties, clear packages, no repeat first bonus, passport and automatic country Bags',()=>{
-  assert.equal(hubs.length,11);assert.equal(dungeons.length,33)
+test('all 45 runs × 3 difficulties, clear packages, no repeat first bonus, passport and automatic country Bags',()=>{ // v52.00: 33 -> 45 dungeons, 11 -> 15 hubs (Incheon/Gyeongju/Osaka/Fukuoka)
+  assert.equal(hubs.length,15);assert.equal(dungeons.length,45)
   const g=hub()
   g.s.pien=100
   for(const d of dungeons){
-    g.s.stage=d.hub;g.s.x=680;g.load()
+    g.s.stage=d.hub;g.s.x=2040;g.load() // v52.00: stand at the Dungeon Bot (x 2040 in the new hub order)
     for(const [i,key] of [...difficulties,'normal'].entries()){
       assert.ok(g.enterDungeon(d.id,key))
       for(let room=1;room<=4;room++){
@@ -168,9 +172,9 @@ test('all 33 runs × 3 difficulties, clear packages, no repeat first bonus, pass
     }
   }
   const save=new Adventure(structuredClone(g.s))
-  assert.equal(Object.keys(save.s.passport.hubs).length,11)
+  assert.equal(Object.keys(save.s.passport.hubs).length,15) // v52.00: 11 -> 15 hubs
   assert.equal(Object.keys(save.s.passport.countries).length,3)
-  assert.deepEqual(save.s.gear.filter(o=>o.slot===7).map(o=>o.level),[399,449,499])
+  assert.deepEqual(save.s.gear.filter(o=>o.slot===7).map(o=>o.level),[399,477,557]) // v52.00: country Bag levels follow the finale dungeons (Hallasan 477, Shiroi Koibito 557)
 })
 test('boss phase switch and Chaos soft enrage, lane dodge on telegraph',()=>{
   for(const key of difficulties){
@@ -287,7 +291,10 @@ test('v47 portal and NPC clearance, Type D geometry and unique assets',()=>{
     // with their new 4000x1100 panoramas, so they also run floor
     // row 874 / front edge 1050; all dungeon rooms (incl. JP
     // 2010-2045) keep 1500 / .849.
-    const gt=(id>=1001&&id<=1005)||(id>=3001&&id<=3003)||(id>=2001&&id<=2003)
+    // v52.00: the expansion hubs (3004/3005 KR, 2004/2005 JP)
+    // run the same 1100 / .795 hub standard; the new dungeon
+    // rooms (2046-2069, 3046-3069) keep 1500 / .849.
+    const gt=(id>=1001&&id<=1005)||(id>=3001&&id<=3005)||(id>=2001&&id<=2005)
     assert.equal(z.floorTop,gt?.795:.849)
     assert.equal(z.backgroundHeight-z.bgGroundDrop+ground(0),gt?874:1274)
     assert.equal(z.backgroundHeight-z.bgGroundDrop+ground(1),gt?1050:1450)
@@ -310,8 +317,8 @@ test('v47 portal and NPC clearance, Type D geometry and unique assets',()=>{
     }
     for(const [,path] of mapAssets(id))assert.ok(existsSync(new URL('../dist/'+path,import.meta.url)),path)
   }
-  assert.equal(images.size,143)
-  assert.equal(species.size,165)
+  assert.equal(images.size,195) // v52.00: +52 expansion backgrounds (4 hubs + 48 stages)
+  assert.equal(species.size,225) // v52.00: +60 expansion skins (12 dungeons x 4 species + boss)
 })
 
 test('v46 country stamps award a missing Bag once, respecting existing purchases and sales',()=>{

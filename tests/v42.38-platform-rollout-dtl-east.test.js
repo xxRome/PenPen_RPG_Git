@@ -139,7 +139,7 @@ test('v42.38: the rollout is COMPLETE — all maps converted, zero coins and exa
   for(const id of [62,63,64,65,66,67,68,69,70,71,72,73,74,75,76])assert.equal(stages[id].layoutRollout,3,stages[id].name)
   // The end state: every active map is a pilot/rollout map, builds
   // zero coin pickups and exactly its tuned spawn count.
-  assert.equal(activeMapIds.length,272) // v50.00: +1 Tutorial Promenade (133) // v46.00: 128 + 11 hubs + 132 rooms
+  assert.equal(activeMapIds.length,324) // v52.00: +52 international expansion (4 hubs + 48 rooms) // v50.00: +1 Tutorial Promenade (133) // v46.00: 128 + 11 hubs + 132 rooms
   for(const id of activeMapIds){const z=stages[id],m=layout(id)
     if(z.plane25d){assert.equal(m.coins.length,0);continue}
     assert.equal(z.layoutPilot,true,z.name)

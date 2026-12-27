@@ -41,8 +41,8 @@ const AIRPORTS=[
 ]
 
 test('v45.00: three Type D airports at country block roots, safe hubs off the campaign',()=>{
-  assert.equal(activeMapIds.length,272) // v50.00: +1 Tutorial Promenade (133) // v46.00: 128 + 11 hubs + 132 rooms
-  assert.equal(activeMapIds.at(-1),3045)
+  assert.equal(activeMapIds.length,324) // v52.00: +52 international expansion (4 hubs + 48 rooms) // v50.00: +1 Tutorial Promenade (133) // v46.00: 128 + 11 hubs + 132 rooms
+  assert.equal(activeMapIds.at(-1),3069) // v52.00: last active map is now Anapji room 4 (3069)
   for(const a of AIRPORTS){
     const z=stages[a.id]
     assert.ok(z,a.code)

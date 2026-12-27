@@ -570,8 +570,17 @@ export function portals(view,g){
       tile(c,-180,-12,360,24,'#133858a0',12,'#ffe6a0')
       let top=-110
       if(img&&img.width){const W=340,H=Math.round(W*img.height/img.width);sprite(c,img,0,-H/2,W);top=-H}
-      glassSign(c,-134,top-52,268,46,14)
-      text(c,n.name,top-22,21,'INK')
+      // v52.00 (xxRome, expansion pack item D): the Traveller
+      // PenPen's sign carries a second line — "Travel To Different
+      // Area" — on a taller plate; every other hub sign is unchanged.
+      if(n.service==='travel'){
+        glassSign(c,-134,top-70,268,64,14)
+        text(c,n.name,top-40,21,'INK')
+        text(c,'Travel To Different Area',top-15,14,'INK')
+      }else{
+        glassSign(c,-134,top-52,268,46,14)
+        text(c,n.name,top-22,21,'INK')
+      }
       c.restore()
     })
     return

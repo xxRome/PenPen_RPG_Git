@@ -28,12 +28,17 @@ export function internationalZones(stages){
     const name=id===1001?'George Town · Penang':id===1002?'Sungai Petani · Kedah':city
     const {shop}=countries.find(c=>c.id===country)
     const cc={1000:'my',3000:'kr',2000:'jp'}[country]
+    // v52.00 (xxRome, expansion pack item C): the service order on
+    // EVERY international hub is Passport Office, Rest Point,
+    // Dungeon Bot, Traveller PenPen, Local Kitchen. Kedah's old
+    // kitchen/traveller swap is retired — all 15 hubs share the
+    // one layout.
     const nodes=[
-      {x:680,service:'dungeons',name:'Dungeon Bot',art:'dungeon',asset:'assets/international/dungeon-entry-npc.webp'},
+      {x:680,service:'passport',name:'Passport office',art:'passport',asset:'assets/international/passport-office.webp'},
       {x:1340,service:'rest',name:'Rest point',art:'rest-'+cc,asset:'assets/international/rest-'+cc+'.webp'},
-      {x:id===1002?2800:2040,shop,name:'Local kitchen',art:'kitchen-'+cc,asset:'assets/international/kitchen-'+cc+'.webp'},
-      {x:id===1002?2040:2800,service:'travel',name:'Traveller PenPen',art:'traveller',asset:'assets/international/traveller-penpen.webp'},
-      {x:3550,service:'passport',name:'Passport office',art:'passport',asset:'assets/international/passport-office.webp'}
+      {x:2040,service:'dungeons',name:'Dungeon Bot',art:'dungeon',asset:'assets/international/dungeon-entry-npc.webp'},
+      {x:2800,service:'travel',name:'Traveller PenPen',art:'traveller',asset:'assets/international/traveller-penpen.webp'},
+      {x:3550,shop,name:'Local kitchen',art:'kitchen-'+cc,asset:'assets/international/kitchen-'+cc+'.webp'}
     ].map(n=>({...n,y:mid}))
     zones.push({...common(id,name,level,'plaza'),hub:id,country,safeHub:true,dialogue,restName:name,
       // v49.22/v49.25 playtest (xxRome): George Town's panorama went
@@ -45,9 +50,11 @@ export function internationalZones(stages){
       // the three KR hubs (3001-3003, country===3000) with their new
       // 4000x1100 panoramas. v50.20 (xxRome, Japan full set): the
       // same hub standard extends to the three JP hubs (2001-2003,
-      // country===2000) with their new 4000x1100 panoramas. Every
-      // dungeon room stays 1500 / .849, and no gameplay geometry
-      // (depth, tiers, platforms) changes.
+      // country===2000) with their new 4000x1100 panoramas. v52.00:
+      // the expansion hubs (2004/2005 JP, 3004/3005 KR) join the
+      // same country-based standard. Every dungeon room stays
+      // 1500 / .849, and no gameplay geometry (depth, tiers,
+      // platforms) changes.
       ...(country===1000||country===3000||country===2000?{backgroundHeight:1100,floorTop:.795}:{}),
       exits:[{x:175,y:mid,step:2,dest:country,name:stages[country].name}],nodes,
       artAssets:nodes.map(n=>['intl-'+n.art,n.asset])})
