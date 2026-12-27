@@ -2435,3 +2435,37 @@ dialog:has(.routeMap){backdrop-filter:var(--v7-blur);-webkit-backdrop-filter:var
 .step,.manageGear .gearProgress span,
 .expedition article,.expedition>p,.expedition .drank.none,.expedition .seal,.expedition button.drow.sel,.expedition button.enterBtn{
   backdrop-filter:var(--v7-blur);-webkit-backdrop-filter:var(--v7-blur)}
+
+/* v50.24 — ARIAL TRIAL FOR ALL MENUS (xxRome, HUD/GUI chat:
+   "also, maybe for all menus - literally all, try Arial font",
+   2026-12-27). A TRIAL, shipped as its own version so it can be
+   kept or reverted on its own merits.
+   SCOPE: every menu/window surface switches from Fredoka to the
+   system Arial stack — and in this build every menu/window
+   renders inside the single <dialog id="modal"> (sheets, dialogs
+   incl. the NPC/Travel family, Passport, dungeon menu, route
+   map, pause, shops, Guide Book, confirm dialogs), so the split
+   is by container: #modal = Arial, everything outside = Fredoka.
+   No asset: Arial is a system font (Arial, Helvetica, sans-serif).
+   The HUD is NOT in this ask — class card, dock, hotbar,
+   shortcuts, hints and toasts keep Fredoka (the v50.11 state),
+   as do the dev-mode/editor panels and the standalone
+   field-guide.html, which are not game menus. Canvas text stays
+   Nunito, untouched as always. The Fredoka asset, license and
+   preload stay (the HUD still loads it).
+   HOW: (1) #modal sets the family — all menu text that inherits
+   (incl. every font:inherit rule) follows. (2) The four explicit
+   Fredoka shorthands that can render inside the modal get scoped
+   family overrides (their sizes/weights stand): the base kbd
+   keycap, the .skillType icon label, the .mastery badge and the
+   .skillSelect kbd. .skillType/.mastery also sit on HUD ability
+   icons — the container split keeps those Fredoka and flips
+   only their in-menu instances.
+   Arial ships 400/700 only: 500/600 requests resolve to the
+   nearest face and 800/900 to Arial Bold — expected; body
+   font-synthesis stays none, so nothing is smeared. Everything
+   else stands: all-white text + crisp zero-blur black outline,
+   the x1.12 sizes (v50.21), the v50.23 glass recipe, accent
+   fills, layout, content and behaviour. Surface-only. */
+#modal{font-family:Arial,Helvetica,sans-serif}
+#modal kbd,#modal .skillType,#modal .mastery,#modal .skillSelect kbd{font-family:Arial,Helvetica,sans-serif}
