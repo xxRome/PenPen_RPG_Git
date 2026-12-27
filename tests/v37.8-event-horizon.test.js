@@ -30,7 +30,7 @@ test('a lone mob takes the weighted lines at every tier, summing to the spell po
     const a = g.areaSkills.horizon.effects[0]
     assert.ok(a, `Lv${level}: horizon active`)
     assert.ok(Math.abs(a.life - life) < 1e-9, `timeline total ${a.life} ≈ ${life}`); assert.equal(a.group.length, 1)
-    assert.equal(g.skillCD[5], 40); assert.ok(Math.abs(g.player.attack - 1.512) < 1e-9, 'cast lock is the standard ulti clock (1.50 lock + the .012 convention)') // v52.03: CD 45 -> standard 40s; lock .95 -> flat standard 1.50 at every tier
+    assert.equal(g.skillCD[5], 40); assert.ok(Math.abs(g.player.attack - 3.812) < 1e-9, 'cast lock is the ulti-band clock (3.80 lock + the .012 convention)') // v52.04: the band gives Everything ByeBye its fullest timeline length 3.80 at every tier (v52.03: CD 45 -> standard 40s; lock .95 -> flat standard 1.50)
     assert.equal(g.events.length, 0, 'D no longer delivers through scheduled area events')
     tick(g, life + .3)
     const hits = seen.get(g.enemies[0]) || []
@@ -88,9 +88,11 @@ test('Void Mark: the final line marks survivors 6s and Kujipen strikes gain +20%
 test('he moves freely while the timeline runs; unlock and MP guards hold', () => {
   const g = arena(150, [[1700]])
   g.special(5)
-  tick(g, 1.6)
+  tick(g, 3.7)
   assert.equal(g.areaSkills.horizon.effects.length, 1, 'effect still running')
-  assert.ok(g.player.attack <= 0, 'the 1.512s cast lock has expired — he is free') // v52.03: lock is the standard 1.50 + .012
+  assert.ok(g.player.attack > 0, 'the 3.812s band lock is still running inside the 3.80s timeline') // v52.04: lock = fullest timeline 3.80 + .012 — it now outlives the show by the .012 convention
+  tick(g, .2)
+  assert.ok(g.player.attack <= 0, 'the 3.812s cast lock has expired — he is free')
   const low = arena(59, [[1700]]); low.special(5)
   assert.equal(low.areaSkills.horizon.effects.length, 0)
   const broke = arena(150, [[1700]]); broke.s.mp = spell(broke.s, 5).mp - 1; broke.special(5)

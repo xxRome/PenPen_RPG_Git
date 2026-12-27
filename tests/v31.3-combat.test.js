@@ -150,7 +150,7 @@ test('all nine Lv150 class skill budgets, line caps, target caps, SP and recover
    g.s.sharedBuild.learned={[slot]:150} // skill-numbers rework: budgets are calibrated at max Skill Lv (151)
    const [pct,lines,targets,interval]=skillTable[id][i],h=(g.kit?nativeSpell:spell)(g.s,slot)
    assert.equal(h.lines,lines);assert.equal(h.targets,targets);assert.ok(Math.abs(h.power-pct*lines*(id===7?[1.9,2.4,1.6,1.75,.85*3][i]:1))<1e-8)
-   assert.ok(Math.abs(h.baseInterval-[.6,.8,1,1.5,.45][i])<1e-8) // v52.03: baseInterval is the flat timing standard for slots [X,V,B,D,Z]; the per-class clocks, Penman D 1.62 and Pengy's table products are retired (Pen Ah X reads .6 here too — its CHAIN .4 stage profile only replaces the spell at full rank via the arsenal layer)
+   assert.ok(Math.abs(h.baseInterval-[.6,.8,1,[3.25,4.6,3.8,3,5,3,3.4,3,3][id],.45][i])<1e-8) // v52.03: baseInterval is the flat timing standard for slots [X,V,B,D,Z]; the per-class clocks, Penman D 1.62 and Pengy's table products are retired (Pen Ah X reads .6 here too — its CHAIN .4 stage profile only replaces the spell at full rank via the arsenal layer) // v52.04: D is the ulti band — per-class animation length in [3,5] (id order: Ah Pen 3.25, Pen Ah 4.6, Kujipen 3.8, Scoopen 3, Penman 5, Pendy 3, Pengu 3.4, Pengy 3, Pinkypen 3)
    assert.ok(Math.abs(h.weights.reduce((s,w)=>s+h.power*w/h.weightSum,0)-h.power)<1e-8)
    const future=(g.kit?nativeSpell:spell)({...g.s,level:500},slot)
    assert.equal(future.lines,lines);assert.equal(future.targets,targets)

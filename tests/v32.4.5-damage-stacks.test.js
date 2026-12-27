@@ -55,7 +55,8 @@ test('one cast has distinct stacks on different enemies and respawned enemy obje
 test('every class real basic attack and scheduled offensive skill keeps one stack per target per cast',()=>{
  for(let id=0;id<9;id++)for(const slot of [6,0,1,2,5]){
   const g=rehearsal(id,slot,150),skill=spell(g.s,slot),fx=g.visuals[0]
-  const seen=new Map(),end=id===6&&slot===5?3.6:id===4&&slot===5?4.7:id===4&&slot===2?2.2: // v38.21: D's finale lands at 0.74*T = 4.44s at Lv150 (pack §9)
+  const seen=new Map(),end=id===7&&slot===5?3.6: // v52.04: Pengy D's lines land on her restored authored schedule (busy 3.0: first line 2.15s, last ~3.2s)
+  id===6&&slot===5?3.6:id===4&&slot===5?4.7:id===4&&slot===2?2.2: // v38.21: D's finale lands at 0.74*T = 4.44s at Lv150 (pack §9)
   id===8&&slot===1?1.2: // v52.03: Pinkypen V's grab lands its lines together at ~.58s, past the generic spell-schedule window (delay + capped tick span + .15 = .55s)
   id===8&&slot===2?4.8: // v38.31: Pengu D's wash pulses land over (1.95+1.2)*k ≈ 2.86s at Lv150 — the window must cover the wave span // v38.19: Bed Drop's waves land over 1.84s (pack §6)
   id===8&&slot===5?3.6: // v38.24: Cityfall's first launch is at 0.80s (delta §5) — first impact 1.28s, finale impact ~2.78s, chunk lines on settle

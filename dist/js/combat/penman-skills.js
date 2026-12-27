@@ -303,7 +303,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   const zSide=m=>{lull(m,f);if(finalBasic&&!f.healed){f.healed=true;g.heal(Math.ceil(g.maxHP*.02))}}; // v50.40: Z hit-stop request removed (hit-stop gone game-wide, xxRome)
   const zHit=(m,amt)=>{if(!hit(m,0,amt))return false;zSide(m);return true};
   if(st===1||st===2||st===4){const defs=st===1?[{img:'pillow-plain',w:64,speed:810,mat:'pillow'}]:st===2?[{img:'mattress-piped',w:96,speed:650,mat:'mattress'}]:[{img:'twin-embroidered',w:64,speed:810,mat:'pillow'},{img:'twin-embroidered',w:64,speed:810,mat:'pillow'}];
-   f.life=Z_RANGE[k]/810+.8;
+   f.life=Z_RANGE[k]/810+.45; // v52.04 light trim: settle tail +.8 -> +.45 (flight beat untouched)
    // v50.37 (xxRome Rule 2): step 4's twin pillows SHARE one cast
    // registry — whichever pillow reaches a mob first pays the full
    // step amount once; before, each carried the full amount with its
@@ -314,11 +314,12 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   // v50.37: step 5's twin sky bolsters share one registry and each
   // carries the full step amount (was x0.6 each with separate
   // registries: a mob both crossed took 1.2x, a mob one crossed 0.6x).
-  if(st===5){f.life=Z_RANGE[k]/330+.8;const bolsterCT=new Set();for(let j=0;j<2;j++)g.shoot({bodyX:f.x,x:f.x+dir*24,y:-18,vx:dir*330,vy:0,dir,size:56,range:Z_RANGE[k],icon:'pillow',pierce:true,limit:cap,targetLimit:cap,castTargets:bolsterCT,amount:stepAmt,lines:1,fx,scale,attackStats:stats,damageCast,dream:'bolster',k,stage:st,seed:f.seed+j,zImg:'bolster-embroidered',zMat:'bolster',noAim:true,turn:0,cone:4,onHit:m=>{zSide(m);softPuff(m.x,cy(m),'bolster',.55,f.seed)}});return true;}
+  // v52.04 light trim: step 5's settle tail +.8 -> +.45 (below).
+  if(st===5){f.life=Z_RANGE[k]/330+.45;const bolsterCT=new Set();for(let j=0;j<2;j++)g.shoot({bodyX:f.x,x:f.x+dir*24,y:-18,vx:dir*330,vy:0,dir,size:56,range:Z_RANGE[k],icon:'pillow',pierce:true,limit:cap,targetLimit:cap,castTargets:bolsterCT,amount:stepAmt,lines:1,fx,scale,attackStats:stats,damageCast,dream:'bolster',k,stage:st,seed:f.seed+j,zImg:'bolster-embroidered',zMat:'bolster',noAim:true,turn:0,cone:4,onHit:m=>{zSide(m);softPuff(m.x,cy(m),'bolster',.55,f.seed)}});return true;}
   const fallDef=st===3?{img:'sofa-crafted',w:146,mat:'sofa',material:'soft'}:st===6?{img:'bedframe-brass',w:150,mat:'bedframe',material:'hard'}:{img:k>=6?'celestial-bed':'grand-bed-canopy',w:190,mat:'grand',material:'grand'};
   const cone=coneGeo(f.x,f.y,dir,Z_RANGE[k]),near=cone.targets(g.enemies.filter(alive),cy).sort((a,b)=>Math.abs(a.x-f.x)-Math.abs(b.x-f.x))[0];
   const fallX=st===3?clamp(p.x+dir*(240+st*22),60,g.zone.length-60):near?near.x:clamp(p.x+dir*(240+st*22),60,g.zone.length-60);
-  const dur=st===7&&k>=6?.7:.55,spawnAt=lock*.15;f.falls=[{x:fallX,w:fallDef.w,img:fallDef.img,mat:fallDef.mat,material:fallDef.material,at:spawnAt,dur,rift:st===7&&k>=6}];f.finalAt=spawnAt+dur;f.life=f.finalAt+1.6;
+  const dur=st===7&&k>=6?.7:.55,spawnAt=lock*.15;f.falls=[{x:fallX,w:fallDef.w,img:fallDef.img,mat:fallDef.mat,material:fallDef.material,at:spawnAt,dur,rift:st===7&&k>=6}];f.finalAt=spawnAt+dur;f.life=f.finalAt+1.0; // v52.04 light trim: settle tail +1.6 -> +1.0 (fall duration untouched)
   schedule(g.time+spawnAt+dur,()=>{f.beats.push({i:0,time:g.time});for(const m of fallTargets(fallX,fallDef.w,6))zHit(m,stepAmt);softPuff(fallX,-6,fallDef.mat,1,f.seed);const im=packArt[fallDef.img];spawnDebris(im,fallX,0,fallDef.w,fallDef.w*(im?.naturalWidth?im.naturalHeight/im.naturalWidth:.4),fallDef.material,f.seed)});
   return true;}
  const ulDist=m=>Math.hypot(m.x-p.x,m.y-(p.y-.4*h.range)); // slot 5 only: circle centre shifted up .4R (ulti centring, above)

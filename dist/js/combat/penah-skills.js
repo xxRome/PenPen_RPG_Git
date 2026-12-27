@@ -973,7 +973,7 @@ export function penahController(g) {
       trailLife: 1.0
     }
   };
-  const D_BUSY = [1.5, 1.5, 1.5]; /* v52.03: cast lock converges to the standard ulti cast 1.50s (was the 3.9/4.3/4.6 cinematic recast lock); the 40s spell cooldown gates recast */
+  const D_BUSY = [3.9, 4.3, 4.6]; /* v52.04 (ulti band): the lock matches the fleet show per tier again (= FLEET_DUR); the standard D spell cast is the top-tier 4.6 (v52.03's flat 1.5 superseded for D by the band ruling) */
   const dBusy = tier => D_BUSY[Math.max(0, Math.min(2, (tier == null ? skillTier() : tier) - 2))];
   const FLEET_DUR = [3.9, 4.3, 4.6]; /* the fleet session's own cinematic life (sail-in, salvos, barrage, sail-out) — NOT a cast lock. It was previously read off dBusy, which coupled the session life to the lock; v52.03 decouples them: the session keeps its full course while the player lock is the standard 1.50s. */
   const fleetDur = tier => FLEET_DUR[Math.max(0, Math.min(2, (tier == null ? skillTier() : tier) - 2))];
@@ -1098,7 +1098,7 @@ export function penahController(g) {
       trailLife: 1.1
     }
   };
-  const B_BUSY = [1, 1, 1, 1]; /* v52.03: cast lock converges to the standard MT2 cast 1.00s (was the 3.3-3.8 flyby recast lock); the flyby session still runs its full pass, and the 4s spell cooldown gates recast */
+  const B_BUSY = [1, 1, 1, 1]; /* v52.03: cast lock converges to the standard MT2 cast 1.00s (was the 3.3-3.8 flyby recast lock); v52.04: the flyby session itself now plays at B_RATE x3.8 so the pass fits the slot; the 4s spell cooldown gates recast */
   const bBusy = tier => B_BUSY[Math.max(0, Math.min(3, (tier == null ? skillTier() : tier) - 1))];
   const V_CYCLE = [.8, .8, .8, .8]; /* v52.03: flat standard ST cast 0.80s (was the non-monotonic 1.20/1.15/0.95/1.10 ladder); also the held-V repeat cycle */
   const vCycle = tier => V_CYCLE[Math.max(0, Math.min(3, (tier == null ? skillTier() : tier) - 1))];
@@ -3052,13 +3052,21 @@ export function penahController(g) {
       tier = skillTier(),
       idx = planeIdx(),
       st = bStats(tier);
+    /* v52.04 (xxRome ruling): the flyby runs at a flat B_RATE playback
+       speed-up so the whole pass fits the 1.00s MT2 slot (the authored
+       session was ~3.8s, x3.80 over). Every session-relative time below
+       is divided by B_RATE and every projectile speed/accel/turn is
+       multiplied by it; damage powers are untouched. Shared helpers
+       (dropBomb/fireRocket/fireBullet) keep their own clocks — only the
+       B call-site arguments are scaled. */
+    const BR = 3.8;
     const px0 = S.player.x;
     /* target zone captured at cast: mobs in front pack */
     const pack = targetsInFront(1050);
     S.lastTargetId = pack.length ? pack[0].id : null;
     setMsg(skillDisplayName('B') + ' · ' + planeName() + ' · ' + st.label + ' · airstrike inbound');
     /* radio call: handset prop at flipper, ~0.5s lock, then free move */
-    S.bRadioUntil = S.time + 0.5;
+    S.bRadioUntil = S.time + 0.5; /* the radio movement gate stays at its designed ~0.5s (a gameplay lock inside the 1.00s cast, not flyby playback — v52.04 scales the pass only) */
     S.telegraphs.push({
       kind: 'radio',
       t0: S.time,
@@ -3076,18 +3084,18 @@ export function penahController(g) {
       y: GROUND
     }));
     flarePts.forEach((fp, i) => {
-      schedule(0.10 + i * 0.07, () => {
+      schedule((0.10 + i * 0.07) / BR, () => {
         S.telegraphs.push({
           kind: 'flare',
           t0: S.time,
-          life: 2.4,
+          life: 2.4 / BR,
           x1: fp.x,
           y1: fp.y,
           face
         });
         smoke(fp.x, fp.y - 6, 7, {
           size: 8,
-          life: 1.6,
+          life: 1.6 / BR,
           vy: -52,
           vx: face * 8,
           color: 'rgba(255,110,140,'
@@ -3098,8 +3106,8 @@ export function penahController(g) {
     const plane = {
       kind: 'skyfall',
       tier: idx,
-      t0: S.time + 0.35,
-      dur: 2.9,
+      t0: S.time + 0.35 / BR,
+      dur: 2.9 / BR,
       face,
       trail: [],
       x0: px0 - face * 760,
@@ -3127,11 +3135,11 @@ export function penahController(g) {
     /* bombs: ballistic, gravity, explode at impact with AoE radius */
     const bombFx = idx === 3 ? B_FX.carpet : B_FX.bomb;
     for (let i = 0; i < st.bombs; i++) {
-      const at = idx === 3 ? 0.95 + i * 0.17 : 1.05 + i * 0.30;
+      const at = (idx === 3 ? 0.95 + i * 0.17 : 1.05 + i * 0.30) / BR;
       schedule(at, () => {
         const bp = anchor(sp.bombx, sp.bomby),
           gp = packPt(i);
-        dropBomb(bp.x, bp.y, face * (idx === 3 ? 430 : 300), 18, null, {
+        dropBomb(bp.x, bp.y, face * (idx === 3 ? 430 : 300) * BR, 18, null, {
           kind: 'bomb',
           sub: 'bomb',
           tx: gp.x,
@@ -3139,15 +3147,15 @@ export function penahController(g) {
           blastRadius: st.bombR,
           power: idx === 3 ? 1.9 : 1.5,
           scale: idx === 3 ? 1.15 : 0.95,
-          flight: idx === 3 ? 0.72 : 0.80,
-          inherit: 0.30,
+          flight: (idx === 3 ? 0.72 : 0.80) / BR,
+          inherit: 0, /* v52.04: pure solved trajectory — at the compressed flight time the old .30 velocity inherit overshoots the target entirely (the solver's arc is exact only at inherit 0) */
           fx: bombFx
         });
       });
     }
     /* unguided rockets to front-pack ground points */
     for (let i = 0; i < st.rockets; i++) {
-      schedule(1.02 + i * 0.20, () => {
+      schedule((1.02 + i * 0.20) / BR, () => {
         const wp = anchor(sp.bombx, sp.bomby),
           gp = packPt(i + 1);
         fireRocket(wp.x, wp.y, null, {
@@ -3158,12 +3166,12 @@ export function penahController(g) {
           blastRadius: idx === 1 ? 75 : 82,
           power: 1.3,
           scale: 0.74,
-          speed: 580,
-          accel: 780,
-          maxSpeed: 1000,
+          speed: 580 * BR,
+          accel: 780 * BR,
+          maxSpeed: 1000 * BR,
           recoil: 0,
           sub: 'hydra',
-          life: 2.2,
+          life: 2.2 / BR,
           fx: X_FX.hydra,
           flashScale: X_FX.hydra.flash
         });
@@ -3172,7 +3180,7 @@ export function penahController(g) {
     /* gun strafe: MG (P-51) / GAU-8 cannon (A-10), sweep + penetration */
     if (st.gun) {
       const gfx = idx === 2 ? B_FX.gau : B_FX.mg;
-      const interval = idx === 2 ? 0.075 : 0.11;
+      const interval = (idx === 2 ? 0.075 : 0.11) / BR;
       for (let i = 0; i < st.gun; i++) {
         schedule(0.82 + i * interval, () => {
           const gp2 = anchor(sp.gunx, sp.guny);
@@ -3209,7 +3217,7 @@ export function penahController(g) {
             recoil: 0,
             flash: gfx.flash,
             color: idx === 2 ? '#ff9440' : '#ffc98a',
-            speed: 2800,
+            speed: 2800 * BR,
             fx: gfx
           });
         });
@@ -3217,7 +3225,7 @@ export function penahController(g) {
     }
     /* B-2 guided missiles: homing, explode on intended target */
     for (let i = 0; i < st.guided; i++) {
-      schedule(1.30 + i * 0.42, () => {
+      schedule((1.30 + i * 0.42) / BR, () => {
         const bp = anchor(sp.bombx, sp.bomby);
         const tgt = pack.length ? pack[Math.min(i * 2, pack.length - 1)] : null;
         const tp2 = tgt ? dummyPoint(tgt) : {
@@ -3229,13 +3237,13 @@ export function penahController(g) {
           blastRadius: 120,
           power: 2.1,
           scale: 1.25,
-          speed: 520,
-          accel: 700,
-          maxSpeed: 940,
-          turn: 4.8,
+          speed: 520 * BR,
+          accel: 700 * BR,
+          maxSpeed: 940 * BR,
+          turn: 4.8 * BR,
           recoil: 0,
           sub: 'guided',
-          life: 2.8,
+          life: 2.8 / BR,
           fx: B_FX.guided,
           flashScale: B_FX.guided.flash
         });

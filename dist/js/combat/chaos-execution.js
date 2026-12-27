@@ -75,14 +75,40 @@ export function chaosExecution(g){
    effects.push({start:now(),life:VISUAL_LIFE[next-1]+profile.index*.014,stage:next,tier:profile.index,roman:profile.roman,dir,
      x:p.x,y:p.y-PLAYER_H/2,tx:impact.x,ty:impact.y,target:!!target,accent:profile.accent,edge:profile.edge,hot:profile.hot,void:profile.void});
    active=effects.at(-1);active.beats=impact.beats;active.lines=profile.lines[next-1];active.spacing=SPACING[next-1]*chaosSpeedFactor(g.s);active.duration=LOCKS[next-1]*chaosSpeedFactor(g.s);active.sx=p.x;active.sy=p.y;active.targetRef=target;
+   // v52.04: void-rift afterglow — the slash visual (VISUAL_LIFE .46-.8)
+   // ends before the .80s cast window closes; a lingering rift at the
+   // impact point fills the rest of the window. VISUAL ONLY: no hits,
+   // no damage, no lock or delivery change.
+   effects.push({rift:true,start:now(),life:.8,stage:next,tier:profile.index,dir,x:impact.x,y:impact.y,accent:profile.accent,edge:profile.edge,hot:profile.hot,void:profile.void});
    if(effects.length>10)effects.shift();
    if(next===4){step=0;chainExpires=0;cooldownUntil=now()+COOLDOWN;} else cooldownUntil=0;
    g.skillCD[1]=Math.max(0,cooldownUntil-now());
    return true;
  }
+ // v52.04: the lingering void rift — a dark lens with a tier-coloured
+ // rim, two slowly counter-rotating shard arcs and rising motes. The
+ // envelope ramps in as the strike lands (~.25s), holds, then fades to
+ // nothing exactly at the .80s window edge.
+ function paintRift(c,f,age){
+   const env=age<.25?age/.25:age>.55?Math.max(0,1-(age-.55)/.25):1;
+   if(env<=0)return;
+   const h=92+f.tier*7,w=h*.30;
+   c.save();c.globalAlpha=env;
+   const gr=c.createRadialGradient(f.x,f.y,2,f.x,f.y,h*.62);
+   gr.addColorStop(0,f.void);gr.addColorStop(.72,f.void);gr.addColorStop(.92,f.edge);gr.addColorStop(1,'rgba(0,0,0,0)');
+   c.fillStyle=gr;c.beginPath();c.ellipse(f.x,f.y,w,h/2,0,0,Math.PI*2);c.fill();
+   c.strokeStyle=f.hot;c.globalAlpha=env*.75;c.lineWidth=1.6;
+   c.beginPath();c.ellipse(f.x,f.y,w*.62,h*.36,0,0,Math.PI*2);c.stroke();
+   c.strokeStyle=f.accent;c.globalAlpha=env;c.lineWidth=2.4;
+   for(const s of[-1,1]){const a0=age*1.7*s+f.stage*1.3;c.beginPath();c.ellipse(f.x,f.y,w*1.04,h*.54,0,a0,a0+1.15);c.stroke();}
+   c.fillStyle=f.hot;
+   for(let i=0;i<5;i++){const seed=i*2.399+f.stage,ph=(age*.55+(Math.sin(seed*7.3)*.5+.5)*.8)%1,mx=f.x+Math.sin(seed*13.7)*w*.8,my=f.y+h*.34-ph*h*.68;c.globalAlpha=env*.8*(1-ph);c.beginPath();c.arc(mx,my,1.8,0,Math.PI*2);c.fill();}
+   c.restore();
+ }
  // Share the textured material renderer with Entropy Rift and Everything ByeBye.
  function paint(c,art){for(const f of effects){
    const age=now()-f.start;if(age<0||age>=f.life)continue;
+   if(f.rift){paintRift(c,f,age);continue;}
    const m=f.targetRef,valid=m&&g.enemies.includes(m)&&m.hp>0,tx=valid?m.x:f.tx,ty=valid?m.y-m.w*.55:f.ty;
    const superseded=effects.some(other=>other.start>f.start&&other.stage===4&&other.targetRef===f.targetRef&&other.start-f.start<1.2);
    c.save();c.globalCompositeOperation='source-over';g.areaSkills.paintST(c,f,age,tx,ty,superseded,art);c.restore();

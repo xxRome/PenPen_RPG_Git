@@ -184,7 +184,8 @@ test('Flow, Spring, guard and evasion, three-Seal cap and natural decay',()=>{
  assert.equal(g.kit.flow,10);assert.equal(m.seals,3)
  const f=fire(g,5);close(f.budget,nativeSpell(g.s,5).power*1.1);finish(g)
  assert.equal(m.seals,0);assert.ok(m.bindUntil>g.time)
- step(g,4);assert.ok(g.kit.flow<10&&g.kit.flow>=7,'v50.37: flow gain now fires at first contact, so the 4s decay clock starts earlier in the cast and up to two extra decay ticks can elapse by the same wall-clock point (gain/cap/decay rate unchanged)');const flowAfter4=g.kit.flow;step(g,.75);assert.ok(g.kit.flow<=flowAfter4&&g.kit.flow>=flowAfter4-1)
+ step(g,4);assert.ok(g.kit.flow<10&&g.kit.flow>=6,'v50.37: flow gain now fires at first contact, so the 4s decay clock starts earlier in the cast and up to two extra decay ticks can elapse by the same wall-clock point (gain/cap/decay rate unchanged)'); // v52.04: Pendy D's band lock (3.0s, was 1.5s) spreads its flow-refreshing hits later, so one further decay tick elapses by this wall-clock point (measured 6; decay rate unchanged, see the next assert)
+ const flowAfter4=g.kit.flow;step(g,.75);assert.ok(g.kit.flow<=flowAfter4&&g.kit.flow>=flowAfter4-1)
 })
 test('Petal Glide buffers airborne links, crosses the first descending platform and cancels hover',()=>{
  const {g}=arena(5)

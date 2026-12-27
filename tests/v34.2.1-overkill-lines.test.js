@@ -45,7 +45,8 @@ test('all nine classes, all five damaging slots and both directions retain hit c
     const durable=create(1e10),fragile=create(1)
     const skill=spell(durable.s,slot),expected=skill.combo?skill.comboSteps[0].lines:skill.lines
     for(const g of [durable,fragile]){g.patrol=()=>{};g.loot=()=>{}}
-    const duration=id===4&&slot===5?4.7:id===6&&slot===5?3.6:id===4&&slot===2?2.2:id===8&&slot===5?3.6: // v38.21: D's finale lands at 0.74*T = 4.44s at Lv150 (pack §9) // v38.31: Pengu D's wash pulses land over (1.95+1.2)*k ≈ 2.86s at Lv150 — the window must cover the whole wave span // v52.03: Pinkypen D (Cityfall) keeps its kit timeline (first impact ~1.1s, finale ~2.78s, v38.24) — the generic spell-schedule window no longer covers it now that the headline tick is capped to the standard cast
+    const duration=id===7&&slot===5?3.6: // v52.04: Pengy D's lines land on her restored authored schedule (busy 3.0: first line 2.15s, last ~3.2s)
+    id===4&&slot===5?4.7:id===6&&slot===5?3.6:id===4&&slot===2?2.2:id===8&&slot===5?3.6: // v38.21: D's finale lands at 0.74*T = 4.44s at Lv150 (pack §9) // v38.31: Pengu D's wash pulses land over (1.95+1.2)*k ≈ 2.86s at Lv150 — the window must cover the whole wave span // v52.03: Pinkypen D (Cityfall) keeps its kit timeline (first impact ~1.1s, finale ~2.78s, v38.24) — the generic spell-schedule window no longer covers it now that the headline tick is capped to the standard cast
     id===7&&slot===2?3.6: // v38.19: Bed Drop's waves land over 1.84s (pack §6)
     id===7&&slot===0?3:id===1?6:id===0?3.6:id===2&&slot===2?2.6:id===2&&slot===5?4.2:slot===6?1.6:skill.delay+(skill.lines-1)*skill.tick+.3 // v37.7: Starfall's collapse line lands .59s after the cast ends; the window must cover it in both runs. v37.8: Everything ByeBye's final line lands at 2.87s at Lv150. v37.19: Pengy B's lines land as the last carousel wave launches — the final line is at 3.43s at Lv150
     const old=durable.s.total,before=0

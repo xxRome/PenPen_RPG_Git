@@ -508,7 +508,7 @@ function rawNativeSpell(s,slot){
     const penTier=tierOf(s.level);
     const penLines=slot===2?(PENMAN_B_WAVES[penTier-1]||lines):slot===5?(PENMAN_D_LINES[penTier]??lines):lines;
     const result={...info,lines:penLines,targets,range,power:budget,percent:budget/Math.max(1,penLines),weights,weightSum,cooldown:cd,tick,delay};
-    if(slot===5)return {...result,delay:.5,tick:1/Math.max(1,result.lines-1)}; // v52.03: D cast/delay are the standard 1.50/0.50 (were hard-set 1.62/0.65); tick spans delay->cast end as before
+    if(slot===5)return {...result,delay:.5,tick:4.5/Math.max(1,result.lines-1)}; // v52.04 (ulti band): D cast is the band-clamped 5.0, delay .5; tick spans delay->cast end (4.5s over the lines; was 1s at the v52.03 1.5 cast). The epic show stays decoupled from the lock (runs to 6.0s at realm 3 — flagged)
     if(factors){const comboSteps=factors.map((factor,i)=>{const n=slot===6?1:slot===0?(PENMAN_X_ROSTER[i]??lines):slot===1?i+1:basic?Math.min(12,lines+i):lines;const tf=slot===6&&i===factors.length-1?1.25:1;return {step:i+1,lines:n,targets,range,percent:budget*factor/n,...(!basic?{minPercent:budget*factor*Math.min(...weights)/weightSum,maxPercent:budget*factor*Math.max(...weights)/weightSum}:{}),baseDelay:baseInterval*factor*tf,recovery:recovery*factor*tf,delay:delay*factor*tf,tick:tick*factor*tf}});return {...result,combo:{steps:factors.length,range},comboSteps}}
     return result;
   }

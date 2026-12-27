@@ -494,6 +494,9 @@ export function pengyController(g) {
   /* X — Many Cakes */
   // Keep the approved stagger and flight paths. Damage starts at each
   // target's first arrival, even if the next cast has already begun.
+  // v52.04 light trim (was x2.17 over the .60s slot incl. tail): launch
+  // stagger .085 -> .065, flight base .42 -> .38, fx tail +.7 -> +.5;
+  // action beats and the fixed damage beat (.5 + i*.075) untouched.
   function castX() {
     if (!castGate(1)) return false;
     const row = skillRow(1),
@@ -508,7 +511,7 @@ export function pengyController(g) {
       fx = {
         kind: 'x',
         t0: S.time,
-        dur: busy + .7,
+        dur: busy + .5,
         face: p.face,
         x: p.x,
         y: p.y,
@@ -520,8 +523,8 @@ export function pengyController(g) {
       const d = targets.length ? targets[j % targets.length] : null;
       const tx = d ? d.x : p.x + p.face * (240 + j * 46),
         ty = d ? d.y - d.h * .55 : p.y - 46;
-      const launch = j * .085,
-        flight = .42 + Math.abs(tx - p.x) / 1400;
+      const launch = j * .065,
+        flight = .38 + Math.abs(tx - p.x) / 1400;
       fx.projs.push({
         d,
         tx,
@@ -546,6 +549,13 @@ export function pengyController(g) {
     return true;
   }
   /* V — Tall Cake */
+  /* v52.04 (xxRome ruling): the collapse phase plays at a flat V_RATE
+     playback speed-up so the show fits the .80s ST slot (the authored
+     collapse ran ~2.6s past impact, x3.29 over). The formation phase,
+     the impact moment and the damage line schedule keep their clocks;
+     only the collapse clock (paint ct, the scheduled crumble events and
+     the fx life) is divided by V_RATE. */
+  const V_RATE = 3.29;
   function castV() {
     if (!castGate(2)) return false;
     const row = skillRow(2),
@@ -583,9 +593,11 @@ export function pengyController(g) {
     };
     S.fx.push(fxV);
     buildVCollapse(fxV); /* deterministic burst/spread/rest plan, computed once at cast */
+    /* v52.04: the fx life shrinks to the sped-up collapse (was busy+3.0) */
+    fxV.dur = impact + .30 + (fxV._vcol.clearAt + .9) / V_RATE + .25;
     for (const b of fxV._vcol.bodies) {
-      schedule(impact + .30 + b.impactAt, () => spawnVImpact(fxV, b)); /* crumble & splat at each layer's own landing */
-      schedule(impact + .30 + fxV._vcol.clearAt + .05 + (b.i % 3) * .17, () => burst(b.restX, ty - 10, 7, 'crumb', b.w * .5, 210, 4));
+      schedule(impact + .30 + b.impactAt / V_RATE, () => spawnVImpact(fxV, b)); /* crumble & splat at each layer's own landing */
+      schedule(impact + .30 + (fxV._vcol.clearAt + .05 + (b.i % 3) * .17) / V_RATE, () => burst(b.restX, ty - 10, 7, 'crumb', b.w * .5, 210, 4));
     } /* remains keep crumbling as they clear */
     scheduleLines(2, targets, ctx, impact, .06);
     schedule(impact, () => {
@@ -2052,7 +2064,7 @@ export function pengyController(g) {
            soft squash landing, sprite chunks + glaze splats, remains
            crumble-clear into the ground line */
         const plan = buildVCollapse(fx),
-          ct = age - (fx.impact + .30);
+          ct = (age - (fx.impact + .30)) * V_RATE; /* v52.04: collapse clock sped up (see castV) */
         const clearU = clamp((ct - plan.clearAt) / .9, 0, 1);
         if (ct < .35) {
           const swC = widths[0] * tierScale * 2.28;

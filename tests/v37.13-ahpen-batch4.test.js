@@ -35,12 +35,12 @@ test('D: CD 40, cast sizes by tier (4 at IV, 15 at VII), X/V/B blocked while act
   g2.special(5)
   const f2 = g2.kit.effects.find(e => e.i === 6)
   assert.equal(f2.actors.length, 15)
-  step(g2, .7) // ulti active (the repo cast lock runs to ~1.45s)
+  step(g2, .7) // ulti active (the cast lock runs to 3.25s under the v52.04 ulti band)
   g2.special(0)
   g2.special(1)
   g2.special(2)
   assert.equal(g2.kit.effects.filter(e => [1, 2, 3].includes(e.i)).length, 0) // no X/V/B casts during D
-  step(g2, 1) // past the cast lock, still inside the 6.2s ulti
+  step(g2, 2.6) // past the 3.25s cast lock, still inside the 6.2s ulti
   g2.special(4) // the preview's key handlers leave A/S available during D
   assert.ok(g2.s.boosts[1] > 0)
 })
