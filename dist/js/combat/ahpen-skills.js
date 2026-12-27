@@ -3185,13 +3185,17 @@ export function ahpenController(g) {
      honest ballistic throws (swept first contact, else the ground-
      impact hit; one hit per item; no homing), and at tier V Xxrome's
      ranged slot IS the Baygon spray. Preview powers translate at full
-     strength (power N = N% of the Z spell power, xxRome's directive). ---- */
+     strength (power N = N% of the Z spell power, xxRome's directive).
+     v50.45 (xxRome, via Skills Edit chat): every summon-sourced damage
+     power x20 at every tier — both throw tables, both melee mults and
+     the Baygon tick; durations/cooldowns/behaviour/targeting and the
+     A speed buff itself unchanged. ---- */
   const xxRome_H = 145;
   const GIRL_H = 130.5, GIRL_W = .748;
   const BUBBLE_LINES = ["Don't bully Ah Pen", 'kuji kuji kuruji', 'Ahpen Penah Penman Pendy Pengu\nPengy Kujipen Pinkypen Scoopen'];
   const GIRL_LINES = ['kuji kuji', 'Shakebubu bing bong bing bong', 'Ah Pen! Pen Ah!'];
-  const XX_THROW = {2: {spr: 'sum-iphone', power: 27.5, cd: 1.6, w: 28, vr: 9}, 3: {spr: 'sum-thinkpad', power: 44, cd: 2.0, w: 100, vr: 5}, 5: {spr: 'sum-snaredrum', power: 77, cd: 2.2, w: 72, vr: 4}, 6: {spr: 'sum-drumset', power: 110, cd: 2.5, w: 140, vr: 1.5, crash: true}};
-  const GIRL_THROW = {2: {spr: 'aid-bigplaster', power: 27.5, cd: 1.6, w: 84, vr: 6}, 3: {spr: 'aid-bigbandage', power: 33, cd: 1.7, w: 72, vr: 6}, 4: {spr: 'aid-bigsyringe', power: 44, cd: 1.8, w: 88, vr: 6}, 5: {spr: 'aid-monitor', power: 60.5, cd: 2.0, w: 52, vr: .6, tip: .7}, 6: {spr: 'aid-bed', power: 77, cd: 2.2, w: 124, vr: 1.2, tip: .85, thud: true}}; /* throw powers x1.10 in the Rebalanced 35pct pass (2026-12-23), with the melee mults below */
+  const XX_THROW = {2: {spr: 'sum-iphone', power: 550, cd: 1.6, w: 28, vr: 9}, 3: {spr: 'sum-thinkpad', power: 880, cd: 2.0, w: 100, vr: 5}, 5: {spr: 'sum-snaredrum', power: 1540, cd: 2.2, w: 72, vr: 4}, 6: {spr: 'sum-drumset', power: 2200, cd: 2.5, w: 140, vr: 1.5, crash: true}};
+  const GIRL_THROW = {2: {spr: 'aid-bigplaster', power: 550, cd: 1.6, w: 84, vr: 6}, 3: {spr: 'aid-bigbandage', power: 660, cd: 1.7, w: 72, vr: 6}, 4: {spr: 'aid-bigsyringe', power: 880, cd: 1.8, w: 88, vr: 6}, 5: {spr: 'aid-monitor', power: 1210, cd: 2.0, w: 52, vr: .6, tip: .7}, 6: {spr: 'aid-bed', power: 1540, cd: 2.2, w: 124, vr: 1.2, tip: .85, thud: true}}; /* throw powers x1.10 in the Rebalanced 35pct pass (2026-12-23), with the melee mults below; v50.45 (xxRome, via Skills Edit chat): ALL summon damage x20 — throw powers 27.5/44/77/110 and 27.5/33/44/60.5/77 -> x20, melee mults and the spray tick below likewise; the A buff itself (speed 55/15) is NOT summon damage and is unchanged */
   function mkFollower(kind, x) {
     return {kind, x, groundY: p.y, dir: p.dir, pose: 'idle', state: 'follow', stateT: 0, target: null, struck: false, released: false, nextSmack: 0, nextRanged: 0, nextSpray: 0, sprayToken: null, sprayTicks: 0, mistAcc: 0, parts: [], bubbleAt: t + (kind === 'girl' ? 1.6 : 1), bubble: null, lineIdx: 0, leaving: false};
   }
@@ -3416,9 +3420,9 @@ export function ahpenController(g) {
         f.nextSmack = t + (f.kind === 'girl' ? .9 : .8);
         const m = f.target;
         if (alive(m) && Math.hypot(m.x - f.x, center(m).y - followerHitY(f)) <= 125 + m.w * .25 + 14) {
-          if (f.kind === 'girl') summonHit(m, .33, g.beginDamageCast());
+          if (f.kind === 'girl') summonHit(m, 6.6, g.beginDamageCast()); // v50.45: x20 (was .33)
           else {
-            summonHit(m, .44, g.beginDamageCast());
+            summonHit(m, 8.8, g.beginDamageCast()); // v50.45: x20 (was .44)
             smackKeycaps(f, m);
             displaceMob(m, m.x + f.dir * 12); // small knockback
           }
@@ -3434,7 +3438,7 @@ export function ahpenController(g) {
       while (f.sprayTicks < 3 && f.stateT >= f.sprayTicks * .2) { // ticks at 0 / .2 / .4 of the 0.6s spray
         f.sprayTicks++;
         for (const m of mobs) if (inSpray(f, m)) {
-          summonStrike(m, .132, f.sprayToken);
+          summonStrike(m, 2.64, f.sprayToken); // v50.45: x20 (was .132)
           m.slowUntil = Math.max(m.slowUntil || 0, t + 1.2);
           m.hit = .14; // twitch flinch
         }

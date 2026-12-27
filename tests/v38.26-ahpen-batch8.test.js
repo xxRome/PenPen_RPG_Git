@@ -104,7 +104,7 @@ test('12(h) girl sprite bytes are the pack un-narrowed encodes (width lives in t
   assert.ok(/GIRL_W = \.748/.test(src) && /GIRL_W/.test(src.split('drawFollower')[1] || ''), 'GIRL_W applied at draw time')
 })
 
-test('12(i) damage stays high: the VII drumset lands 2 lines totalling x1.10 of the Z power', () => { // Rebalanced 35pct: follower throw powers x1.10 for the A 1.70 factor
+test('12(i) damage stays high: the VII drumset lands 2 lines totalling x22 of the Z power', () => { // Rebalanced 35pct: follower throw powers x1.10 for the A 1.70 factor; v50.45 (xxRome, via Skills Edit chat): summon damage x20 — drumset power 110 -> 2200, lines at basic x11
   const g = arena(150, 1, [{dx: 330}])
   const hits = []
   const strike = g.strike.bind(g)
@@ -112,6 +112,6 @@ test('12(i) damage stays high: the VII drumset lands 2 lines totalling x1.10 of 
   const basic = nativeSpell(g.s, 6).power
   g.special(3)
   step(g, 3)
-  const drum = hits.filter(a => Math.abs(a - basic * .55) < .05)
-  assert.ok(drum.length >= 2, `drumset lines at basic x0.55 (saw ${hits.map(a => Math.round(a))})`)
+  const drum = hits.filter(a => Math.abs(a - basic * 11) < .05)
+  assert.ok(drum.length >= 2, `drumset lines at basic x11 (saw ${hits.map(a => Math.round(a))})`)
 })
