@@ -487,7 +487,10 @@ export const stages=[
   // Village record in nel.js carries code ''); Central's area below
   // takes 'NE14' in exchange. Home routing is untouched: the `home`
   // export below still resolves to this stage.
-  area('','hougang',5333,'street',{home:true,town:true,backgroundHeight:2250,layoutPilot:true,layoutRollout:1,platformSpacing:195,platformLevels:1,platformOpacity:.25,platformTile:'cement'}),
+  // v50.48: artAssets carries the training dummy's dedicated skin —
+  // the Village has no mobs of its own, so enemyAssets(zone) would
+  // never load it; mapAssets picks artAssets up for the art cache.
+  area('','hougang',5333,'street',{home:true,town:true,backgroundHeight:2250,layoutPilot:true,layoutRollout:1,platformSpacing:195,platformLevels:1,platformOpacity:.25,platformTile:'cement',artAssets:[['training-dummy','assets/enemies/training-dummy.webp']]}),
   // v42.12: central's rows are authored in full at the unified Type A
   // level count — its districts pattern's four rows pinned in full
   // (the fourth is the pattern's own top row, no [30,70] pad).

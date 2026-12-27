@@ -792,15 +792,17 @@ export class Adventure {
       const node=(this.zone.nodes||[]).find(n=>n.service==='training'),x=node?node.x:this.player.x
       const platform=(this.map.platforms||[]).filter(a=>a.y<0&&x>=a.x&&x<=a.x+a.w).sort((a,b)=>b.y-a.y)[0]
       const y=s.placement==='platform'&&platform?platform.y:0
-      // The home zone has no roaming mobs of its own — borrow a skin from
-      // the first campaign stage (normal: its first mob; boss: its guardian).
-      const donor=stages.find(z=>z&&(z.mobs||[]).length)
+      // v50.48: the dummy has its own dedicated skin (an archery target
+      // on a stick stand) for BOTH types — it no longer borrows the
+      // first campaign stage's mob/guardian skin. The home zone has no
+      // mobs of its own, so the asset rides in the zone's artAssets
+      // (network.js) to be in the art cache while the Village is active.
       // Numeric id: kits do arithmetic on m.id (seeds, sort keys) — a
       // string id NaN-poisoned Pendy's bound-ribbon draw and froze the
       // frame loop (v38.05 fix). -901 clears wave ids (>= 0) and boss (-1).
       const mob={id:-901,x,y,base:y,anchor:x,left:x,right:x,dir:-1,speed:0,roamVelocity:0,roamState:'idle',roamTime:1e9,roamTarget:x,roamSpeed:0,roamSeed:1,roamTurn:0,
         hp:1e200,max:1e200,baseHP:1e200,expectedHP:1e200,boss:s.boss,elite:false,dummy:true,aggro:false,stun:0,hit:0,cool:100,bound:0,confused:0,
-        hidden:false,washHeld:false,reserved:false,skin:s.boss?(donor?.guardian||donor?.mobs?.[0]):donor?.mobs?.[0],seed:92835,spark:.5,style:s.boss?4:0,phase:0,w:s.boss?137:72,territory:{left:x,right:x}}
+        hidden:false,washHeld:false,reserved:false,skin:'training-dummy',seed:92835,spark:.5,style:s.boss?4:0,phase:0,w:s.boss?137:72,territory:{left:x,right:x}}
       this.enemies.push(mob)
       s.mob=mob;s.x=x;s.y=y;s.phase='active';s.t=s.duration
       this.onTrainingHit=(amount,crit,m)=>{if(m===s.mob&&amount>0){s.damage+=amount;s.lines++;s.crits+=crit?1:0;s.highest=Math.max(s.highest,amount)}}
