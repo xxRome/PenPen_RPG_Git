@@ -200,7 +200,10 @@ export function pendyController(g) {
     // vertical tolerance grows +70px up AND +70px down (half-height +70
     // at every distance; horizontal reach unchanged). The paint envelope
     // reads this same function, so the ribbons cover the new box.
-    return 24 + 70 + (112 * tempestTipScale() - 24) * U(distance / Math.max(1, range));
+    // v50.44 (xxRome, via Skills Edit chat): +100px further each way on
+    // top of v50.31 — cumulative +170 over the original cone (near
+    // half-height 24 -> 194, tip 112*scale -> 170 + 112*scale).
+    return 24 + 170 + (112 * tempestTipScale() - 24) * U(distance / Math.max(1, range));
   }
   // Rear rule (in-game standard, same as Pengu's REAR): forward-facing
   // attacks stay eligible until 135px behind the player's centre —

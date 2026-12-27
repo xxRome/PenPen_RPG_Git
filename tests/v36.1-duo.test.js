@@ -167,7 +167,11 @@ test('Tempest checks live cone membership, stops on release and repeats at nativ
  // above the aim line at full reach vs the old ~152px half-height) is
  // INSIDE the widened cone now; the outside probe moves to -230
  // (centre ~235px above, beyond the new ~222px half-height).
- m.y=m.base=-230;step(g,f.lock*.45,{acousticMT1:true});assert.equal(hits.length,0)
+ // v50.44 (xxRome, via Skills Edit chat): +100px further each way
+ // (cumulative +170 over the original), so the -230 probe is inside
+ // again; the outside probe moves to -340 (centre ~345px above,
+ // beyond the new ~322px half-height at full reach).
+ m.y=m.base=-340;step(g,f.lock*.45,{acousticMT1:true});assert.equal(hits.length,0)
  m.y=m.base=0;step(g,f.lock*.66,{acousticMT1:true});assert.ok(hits.length>0)
  assert.equal(g.s.mp,9986);const n=hits.length;g.kit.release()
  step(g,1,{acousticMT1:false});assert.equal(hits.length,n)
