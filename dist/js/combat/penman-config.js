@@ -23,5 +23,5 @@ export const penmanStepCount=(level,slot)=>PENMAN_STEPS[slot]?.[sharedTierOf(lev
 // v50.37: X (Many Penpen) marcher roster per combo step — single source
 // for the kit's delivery and the skill window's per-step line counts.
 export const PENMAN_X_ROSTER=[2,4,5,6,7,9];
-export const comboFactors=(level,slot)=>{const n=penmanStepCount(level,slot);return n?Array(n).fill(1):null};
+export const comboFactors=(level,slot)=>{const n=penmanStepCount(level,slot);if(!n)return null;const f=Array(n).fill(1);if(slot===6&&n>1)f[n-1]=1.25;return f}; // v52.07: Z's final press pays x1.25 damage (rebalance framework); progression.js applies factors to damage only, never to step timing
 export const dreamNotes=Object.fromEntries(Object.entries(PENMAN_MODULES).map(([s,m])=>[s,m.dreamNotes]));

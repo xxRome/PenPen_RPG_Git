@@ -22,7 +22,7 @@ test('BananaPew tiers, shared caps, damage and reset in both directions',()=>{
   for(let i=0;i<(level<10?2:level<20?3:4);i++){
    g.attack();const f=g.kit.effects.at(-1)
    assert.equal(f.stage,i);assert.equal(f.arrowCount,[1,2,5,1][i]);assert.equal(f.limit,[1,2,3,5][i])
-   close(f.power,h.power*[.85,1,1,1.5][i]);close(g.player.attack,spell(g.s,6,i).recovery) // v37.10 pack §2: stage powers are 85/100/100/150 (stage 3 was x1.15 in the old kit)
+   close(f.power,h.power*(i===(level<10?2:level<20?3:4)-1?1.25:1));close(g.player.attack,spell(g.s,6,i).recovery) // v37.10 pack §2: stage powers are 85/100/100/150 (stage 3 was x1.15 in the old kit) // v52.07: stage powers follow the framework — flat 100% presses with a x1.25 finisher on the ACTIVE last press (the .85 opener and 1.5 closer are retired)
    advance(g,.68);assert.equal(f.hitSet.size,f.limit)
   }
   g.attack();advance(g,2);g.attack();assert.equal(g.kit.effects.at(-1).stage,0)
@@ -46,7 +46,7 @@ test('Kuji Help movement, Quiver snapshots and class cleanup',()=>{
  // gone (pack §7: attack speed + recovery only), so he walks at 355.
  const g=arena();g.special(3);advance(g,.5,{right:true});close(g.player.x,1450+355*.5)
  g.special(4);advance(g,.5);g.attack();const f=g.kit.effects.at(-1)
- close(f.size,3.4*1.25);close(f.power,nativeSpell(g.s,6).power*.85*1.15);assert.equal(f.limit,2)
+ close(f.size,3.4*1.25);close(f.power,nativeSpell(g.s,6).power*1.15);assert.equal(f.limit,2) // v52.07: the Z stage-1 factor is a flat 1 now (was .85); the gold x1.15 is unchanged
  g.select(6);advance(g,1);assert.deepEqual(g.s.boosts,[0,0])
  const hpAfterSelect=g.enemies.map(m=>m.hp);advance(g,1);assert.deepEqual(g.enemies.map(m=>m.hp),hpAfterSelect) // xxRome is gone after the swap: no further summon damage
 })

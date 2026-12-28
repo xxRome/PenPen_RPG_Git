@@ -43,7 +43,7 @@ const skills = [{
   unlock: 1,
   stages: [1, 10, 20, 50, 80, 100, 150],
   combos: 3,
-  factors: [.79, .96, 1.25],
+  factors: [1, 1, 1.25], /* v52.07: power weights follow the rebalance framework (flat presses, x1.25 finisher), matching revised-config pendyFactors */
   timeFactors: [1, 1, 1.25], /* v52.03: step TIME follows the standard (flat 0.45s presses, final step x1.25); factors above remain the per-step POWER weights only */
   desc: 'Clockwise ribbon swing: north-west → overhead → forward → south-west (mirrored when facing left). Follow-through sweep → outward whip that continues from the second sweep, with a forceful spiralling snap. A light advancing step → flowing dash → sharp whip lunge with recoil; the ribbon roots travel with Pendy. Later tiers add finer strands and sakura glints without increasing thickness. Applies one seal and Flow per successful cast.'
 }, {
@@ -64,7 +64,7 @@ const skills = [{
   unlock: 20,
   stages: [20, 50, 80, 100, 150],
   combos: 3,
-  factors: [.78, .98, 1.24],
+  factors: [1, 1, 1.25], /* v52.07: power weights follow the rebalance framework (flat stages, x1.25 finisher), matching revised-config pendyFactors */
   timeFactors: [1, 1, 1], /* v52.03: step TIME is the flat standard ST cast 0.80s per stage; factors above remain the per-step POWER weights only */
   desc: 'Deploy sweeping ribbons → weave the same silk into crossing figure-eights → reshape into a grand sakura pattern, tighten and whip. Ribbons remain visible during the 1.2s combo window; follow-ups inherit their current pose, with no relaunch. Boss priority, single target; finisher consumes seals and binds.'
 }, {

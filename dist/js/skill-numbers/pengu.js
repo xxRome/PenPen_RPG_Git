@@ -43,6 +43,11 @@
 // carries its revised-config tier thresholds as tierThresholds.
 export const CLASS_ID=6;
 export const CLASS_NAME="Pengu";
+// v52.07 (xxRome, via Skills Edit chat): full rebalance to the fitted
+// targets in rebalance-targets-v52 — rate = 0.5% of base per SP
+// (fractional, stored to 2dp, no floor); per-tier fitted values sit
+// on stage-row base/rate overrides where the spell layer weights
+// lines; timings, line counts and delivery unchanged.
 export const SKILLS={
  "0": {
   "key": "X",
@@ -50,12 +55,14 @@ export const SKILLS={
   "name": "Splash Splash",
   "type": "MT1",
   "unlock": 10,
-  "base": 729,
-  "rate": 12,
+  "base": 133,
+  "rate": 0.67,
   "mp": 7,
   "stages": [
    {
     "stage": 0,
+    "base": 56,
+    "rate": 0.28,
     "level": 1,
     "lines": 2,
     "targets": 3,
@@ -77,6 +84,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 56,
+    "rate": 0.28,
     "level": 10,
     "lines": 2,
     "targets": 3,
@@ -98,6 +107,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 62,
+    "rate": 0.31,
     "level": 20,
     "lines": 2,
     "targets": 4,
@@ -119,6 +130,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 67,
+    "rate": 0.34,
     "level": 50,
     "lines": 2,
     "targets": 5,
@@ -140,6 +153,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 44,
+    "rate": 0.22,
     "level": 80,
     "lines": 3,
     "targets": 7,
@@ -161,6 +176,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 44,
+    "rate": 0.22,
     "level": 100,
     "lines": 3,
     "targets": 8,
@@ -182,6 +199,8 @@ export const SKILLS={
    },
    {
     "stage": 6,
+    "base": 44,
+    "rate": 0.22,
     "level": 150,
     "lines": 3,
     "targets": 10,
@@ -397,12 +416,14 @@ export const SKILLS={
   "name": "Plop Plop",
   "type": "ST",
   "unlock": 20,
-  "base": 1472,
-  "rate": 23,
+  "base": 467,
+  "rate": 2.34,
   "mp": 9,
   "stages": [
    {
     "stage": 0,
+    "base": 316,
+    "rate": 1.58,
     "level": 1,
     "lines": 2,
     "targets": 1,
@@ -424,6 +445,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 316,
+    "rate": 1.58,
     "level": 20,
     "lines": 2,
     "targets": 1,
@@ -445,6 +468,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 326,
+    "rate": 1.63,
     "level": 50,
     "lines": 2,
     "targets": 1,
@@ -466,6 +491,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 326,
+    "rate": 1.63,
     "level": 80,
     "lines": 2,
     "targets": 1,
@@ -487,6 +514,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 325,
+    "rate": 1.63,
     "level": 100,
     "lines": 2,
     "targets": 1,
@@ -508,6 +537,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 325,
+    "rate": 1.63,
     "level": 150,
     "lines": 2,
     "targets": 1,
@@ -617,11 +648,11 @@ export const SKILLS={
   "name": "Big Splash",
   "type": "MT2",
   "unlock": 20,
-  "base": 4299,
-  "rate": 65,
+  "base": 593,
+  "rate": 2.97,
   "mp": 14,
   "stages": [
-   {
+   { "rate": 5.93, "base": 1186,
     "stage": 0,
     "level": 1,
     "lines": 4,
@@ -642,7 +673,7 @@ export const SKILLS={
     "rawTargets": 5,
     "rawCooldown": 4
    },
-   {
+   { "rate": 5.93, "base": 1186,
     "stage": 1,
     "level": 20,
     "lines": 4,
@@ -663,7 +694,7 @@ export const SKILLS={
     "rawTargets": 5,
     "rawCooldown": 4
    },
-   {
+   { "rate": 5.93, "base": 1186,
     "stage": 2,
     "level": 50,
     "lines": 5,
@@ -684,7 +715,7 @@ export const SKILLS={
     "rawTargets": 7,
     "rawCooldown": 4
    },
-   {
+   { "rate": 5.93, "base": 1186,
     "stage": 3,
     "level": 80,
     "lines": 6,
@@ -705,7 +736,7 @@ export const SKILLS={
     "rawTargets": 9,
     "rawCooldown": 4
    },
-   {
+   { "rate": 4.45, "base": 890,
     "stage": 4,
     "level": 100,
     "lines": 7,
@@ -726,7 +757,7 @@ export const SKILLS={
     "rawTargets": 11,
     "rawCooldown": 4
    },
-   {
+   { "rate": 4.45, "base": 890,
     "stage": 5,
     "level": 150,
     "lines": 8,
@@ -1180,8 +1211,8 @@ export const SKILLS={
   "name": "Seafood ByeBye",
   "type": "AOE",
   "unlock": 60,
-  "base": 4684,
-  "rate": 71,
+  "base": 834,
+  "rate": 4.17,
   "mp": 32,
   "stages": [
    {
@@ -1363,8 +1394,8 @@ export const SKILLS={
   "name": "Slap RollRoll",
   "type": "Basic",
   "unlock": 1,
-  "base": 867,
-  "rate": 14,
+  "base": 100,
+  "rate": 0.5,
   "mp": 0,
   "stages": [
    {

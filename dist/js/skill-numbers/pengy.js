@@ -40,6 +40,11 @@
 // its SKILLS/CADENCE views from the modules.
 export const CLASS_ID=7;
 export const CLASS_NAME="Pengy";
+// v52.07 (xxRome, via Skills Edit chat): full rebalance to the fitted
+// targets in rebalance-targets-v52 — rate = 0.5% of base per SP
+// (fractional, stored to 2dp, no floor); per-tier fitted values sit
+// on stage-row base/rate overrides where the spell layer weights
+// lines; timings, line counts and delivery unchanged.
 export const SKILLS={
  "0": {
   "key": "X",
@@ -47,12 +52,14 @@ export const SKILLS={
   "name": "Many Cakes",
   "type": "MT1",
   "unlock": 10,
-  "base": 460,
-  "rate": 7,
+  "base": 234,
+  "rate": 1.17,
   "mp": 7,
   "stages": [
    {
     "stage": 0,
+    "base": 117,
+    "rate": 0.59,
     "level": 1,
     "lines": 2,
     "targets": 3,
@@ -75,6 +82,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 117,
+    "rate": 0.59,
     "level": 10,
     "lines": 2,
     "targets": 3,
@@ -96,6 +105,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 117,
+    "rate": 0.59,
     "level": 20,
     "lines": 2,
     "targets": 4,
@@ -117,6 +128,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 58,
+    "rate": 0.29,
     "level": 50,
     "lines": 4,
     "targets": 6,
@@ -138,6 +151,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 47,
+    "rate": 0.24,
     "level": 80,
     "lines": 4,
     "targets": 6,
@@ -159,6 +174,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 39,
+    "rate": 0.2,
     "level": 100,
     "lines": 6,
     "targets": 8,
@@ -180,6 +197,8 @@ export const SKILLS={
    },
    {
     "stage": 6,
+    "base": 29,
+    "rate": 0.14,
     "level": 150,
     "lines": 8,
     "targets": 10,
@@ -275,12 +294,14 @@ export const SKILLS={
   "name": "Tall Cake",
   "type": "ST",
   "unlock": 20,
-  "base": 579,
-  "rate": 9,
+  "base": 487,
+  "rate": 2.44,
   "mp": 9,
   "stages": [
    {
     "stage": 0,
+    "base": 122,
+    "rate": 0.61,
     "level": 1,
     "lines": 4,
     "targets": 1,
@@ -303,6 +324,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 122,
+    "rate": 0.61,
     "level": 20,
     "lines": 4,
     "targets": 1,
@@ -324,6 +347,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 81,
+    "rate": 0.41,
     "level": 50,
     "lines": 6,
     "targets": 1,
@@ -345,6 +370,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 61,
+    "rate": 0.31,
     "level": 80,
     "lines": 6,
     "targets": 1,
@@ -366,6 +393,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 54,
+    "rate": 0.27,
     "level": 100,
     "lines": 9,
     "targets": 1,
@@ -387,6 +416,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 40,
+    "rate": 0.2,
     "level": 150,
     "lines": 12,
     "targets": 1,
@@ -485,12 +516,14 @@ export const SKILLS={
   "name": "Cakes SpinSpin",
   "type": "MT2",
   "unlock": 20,
-  "base": 1452,
-  "rate": 21,
+  "base": 2224,
+  "rate": 11.12,
   "mp": 14,
   "stages": [
    {
     "stage": 0,
+    "base": 741,
+    "rate": 3.71,
     "level": 1,
     "lines": 3,
     "targets": 5,
@@ -513,6 +546,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 741,
+    "rate": 3.71,
     "level": 20,
     "lines": 3,
     "targets": 5,
@@ -534,6 +569,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 445,
+    "rate": 2.23,
     "level": 50,
     "lines": 5,
     "targets": 8,
@@ -555,6 +592,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 371,
+    "rate": 1.86,
     "level": 80,
     "lines": 5,
     "targets": 8,
@@ -576,6 +615,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 317,
+    "rate": 1.59,
     "level": 100,
     "lines": 7,
     "targets": 11,
@@ -597,6 +638,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 223,
+    "rate": 1.12,
     "level": 150,
     "lines": 10,
     "targets": 14,
@@ -1066,12 +1109,14 @@ export const SKILLS={
   "name": "Cake ByeBye",
   "type": "AOE",
   "unlock": 60,
-  "base": 1059,
-  "rate": 16,
+  "base": 1906,
+  "rate": 9.53,
   "mp": 32,
   "stages": [
    {
     "stage": 0,
+    "base": 238,
+    "rate": 1.19,
     "level": 1,
     "lines": 8,
     "targets": 15,
@@ -1094,6 +1139,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 238,
+    "rate": 1.19,
     "level": 60,
     "lines": 8,
     "targets": 15,
@@ -1115,6 +1162,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 191,
+    "rate": 0.96,
     "level": 80,
     "lines": 8,
     "targets": 15,
@@ -1136,6 +1185,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 159,
+    "rate": 0.8,
     "level": 100,
     "lines": 12,
     "targets": 19,
@@ -1157,6 +1208,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 159,
+    "rate": 0.8,
     "level": 150,
     "lines": 12,
     "targets": 24,
@@ -1252,12 +1305,14 @@ export const SKILLS={
   "name": "Cake Pew",
   "type": "Basic",
   "unlock": 1,
-  "base": 303,
-  "rate": 4,
+  "base": 100,
+  "rate": 0.5,
   "mp": 0,
   "stages": [
    {
     "stage": 1,
+    "base": 100,
+    "rate": 0.5,
     "level": 1,
     "lines": 1,
     "targets": 1,
@@ -1279,6 +1334,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 100,
+    "rate": 0.5,
     "level": 10,
     "lines": 1,
     "targets": 1,
@@ -1300,6 +1357,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 100,
+    "rate": 0.5,
     "level": 20,
     "lines": 1,
     "targets": 1,
@@ -1321,6 +1380,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 50,
+    "rate": 0.25,
     "level": 50,
     "lines": 2,
     "targets": 2,
@@ -1342,6 +1403,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 50,
+    "rate": 0.25,
     "level": 80,
     "lines": 2,
     "targets": 2,
@@ -1363,6 +1426,8 @@ export const SKILLS={
    },
    {
     "stage": 6,
+    "base": 50,
+    "rate": 0.25,
     "level": 100,
     "lines": 2,
     "targets": 2,
@@ -1384,6 +1449,8 @@ export const SKILLS={
    },
    {
     "stage": 7,
+    "base": 33,
+    "rate": 0.17,
     "level": 150,
     "lines": 3,
     "targets": 3,
@@ -1610,7 +1677,7 @@ export const SKILLS={
     "lines": 1,
     "cap": 2,
     "range": 120,
-    "dmg": 85,
+    "dmg": 100,
     "mat": "cream",
     "splat": 0.85,
     "travel": 0
@@ -1620,7 +1687,7 @@ export const SKILLS={
     "lines": 1,
     "cap": 2,
     "range": 260,
-    "dmg": 95,
+    "dmg": 100,
     "mat": "macaron",
     "splat": 0.9,
     "travel": 0
@@ -1630,7 +1697,7 @@ export const SKILLS={
     "lines": 2,
     "cap": 3,
     "range": 240,
-    "dmg": 70,
+    "dmg": 100,
     "mat": "sponge",
     "splat": 1,
     "travel": 0
@@ -1640,7 +1707,7 @@ export const SKILLS={
     "lines": 3,
     "cap": 3,
     "range": 200,
-    "dmg": 60,
+    "dmg": 100,
     "mat": "petit",
     "splat": 0.8,
     "travel": 0
@@ -1650,7 +1717,7 @@ export const SKILLS={
     "lines": 2,
     "cap": 4,
     "range": 300,
-    "dmg": 95,
+    "dmg": 100,
     "mat": "tart",
     "splat": 1.05,
     "travel": 0
@@ -1660,7 +1727,7 @@ export const SKILLS={
     "lines": 3,
     "cap": 4,
     "range": 320,
-    "dmg": 80,
+    "dmg": 100,
     "mat": "sponge",
     "splat": 1,
     "travel": 0
@@ -1670,7 +1737,7 @@ export const SKILLS={
     "lines": 3,
     "cap": 5,
     "range": 330,
-    "dmg": 110,
+    "dmg": 100,
     "mat": "glaze",
     "splat": 1.3,
     "travel": 0
@@ -1680,7 +1747,7 @@ export const SKILLS={
     "lines": 4,
     "cap": 6,
     "range": 340,
-    "dmg": 130,
+    "dmg": 100,
     "mat": "glaze",
     "splat": 1.55,
     "travel": 0

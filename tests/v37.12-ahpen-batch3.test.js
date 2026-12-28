@@ -107,11 +107,11 @@ test('S: CD 30 / duration 30; // v52.03: buff cooldown is the standard 30s (was 
   assert.equal(g.s.boosts[1], 30)
   assert.ok(Math.abs(g.skillCD[4] - 30) < .05, `S cooldown ${g.skillCD[4]}`)
   step(g, .7) // let the buff cast's own lock expire before attacking
-  g.attack() // Z stage 1 with gold: power x.85 x1.15, cap 1 + 1 = 2 targets
+  g.attack() // Z stage 1 with gold: power x1.15 (v52.07: the stage-1 factor is a flat 1 now, was x.85), cap 1 + 1 = 2 targets
   step(g, .8)
   // Round 32: a Z stage-1 hit lands as 2 stacked lines, so count
   // distinct mobs struck at the gold stacked-line amount.
-  const zMobs = new Set(hits.filter(h => close(h.amount, basic * .85 * 1.15 / 2)).map(h => h.m))
+  const zMobs = new Set(hits.filter(h => close(h.amount, basic * 1.15 / 2)).map(h => h.m))
   assert.equal(zMobs.size, 2)
   const g2 = arena(150, 1, [{dx: 300}, {dx: 380}, {dx: 460}, {dx: 540}, {dx: 620}, {dx: 700}, {dx: 780}])
   const hits2 = recordStrikes(g2)

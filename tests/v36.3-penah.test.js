@@ -52,7 +52,7 @@ test('Pew PewPew held stages, exact penetration, first target and intended rocke
  const counts=[[1,3,3],[1,4,3],[2,5,4],[2,6,5],[3,8,6]][t]
  const pen=[[2,3,3],[3,3,3],[3,4,5],[4,4,6],[5,5,8]][t]
  assert.equal(shots.length,counts.reduce((a,b)=>a+b)+Number(t>0))
- const hits=counts.reduce((n,b,i)=>n+b*pen[i],0)
+ const hits=counts.reduce((n,b,i)=>n+b*pen[i],0)+(t===4?pen[1]:0) // v52.07: at tier VII press 2's arsenal lines go 8 -> 9 (the sheet's one line change) — the controller fires 9 bullets, so press 2 pays 9 x pen[1] strike events; the rounds Set still counts 18 because the projectile pool recycles an object identity
  const blast=g.kit.state.lastBlast
  assert.equal(g.trace.length,hits+(blast?.hits||0))
  assert.ok(g.trace.every(r=>r[0]!==25))

@@ -33,6 +33,11 @@
 // scoopen-config rebuilds the table from the modules.
 export const CLASS_ID=3;
 export const CLASS_NAME="Scoopen";
+// v52.07 (xxRome, via Skills Edit chat): full rebalance to the fitted
+// targets in rebalance-targets-v52 — rate = 0.5% of base per SP
+// (fractional, stored to 2dp, no floor); per-tier fitted values sit
+// on stage-row base/rate overrides where the spell layer weights
+// lines; timings, line counts and delivery unchanged.
 export const SKILLS={
  "0": {
   "key": "X",
@@ -40,12 +45,14 @@ export const SKILLS={
   "name": "Loud Loud",
   "type": "MT1",
   "unlock": 10,
-  "base": 213,
-  "rate": 3,
+  "base": 37,
+  "rate": 0.19,
   "mp": 7,
   "stages": [
    {
     "stage": 0,
+    "base": 223,
+    "rate": 1.12,
     "level": 1,
     "lines": 2,
     "targets": 3,
@@ -67,6 +74,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 223,
+    "rate": 1.12,
     "level": 10,
     "lines": 2,
     "targets": 3,
@@ -88,6 +97,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 148,
+    "rate": 0.74,
     "level": 20,
     "lines": 3,
     "targets": 4,
@@ -109,6 +120,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 89,
+    "rate": 0.45,
     "level": 50,
     "lines": 5,
     "targets": 6,
@@ -130,6 +143,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 64,
+    "rate": 0.32,
     "level": 80,
     "lines": 7,
     "targets": 9,
@@ -151,6 +166,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 56,
+    "rate": 0.28,
     "level": 100,
     "lines": 8,
     "targets": 10,
@@ -172,6 +189,8 @@ export const SKILLS={
    },
    {
     "stage": 6,
+    "base": 37,
+    "rate": 0.19,
     "level": 150,
     "lines": 12,
     "targets": 14,
@@ -213,12 +232,14 @@ export const SKILLS={
   "name": "Screeeee",
   "type": "ST",
   "unlock": 20,
-  "base": 404,
-  "rate": 6,
+  "base": 97,
+  "rate": 0.49,
   "mp": 9,
   "stages": [
    {
     "stage": 0,
+    "base": 292,
+    "rate": 1.46,
     "level": 1,
     "lines": 4,
     "targets": 1,
@@ -240,6 +261,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 292,
+    "rate": 1.46,
     "level": 20,
     "lines": 4,
     "targets": 1,
@@ -261,6 +284,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 195,
+    "rate": 0.98,
     "level": 50,
     "lines": 6,
     "targets": 1,
@@ -282,6 +307,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 130,
+    "rate": 0.65,
     "level": 80,
     "lines": 9,
     "targets": 1,
@@ -303,6 +330,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 117,
+    "rate": 0.59,
     "level": 100,
     "lines": 10,
     "targets": 1,
@@ -324,6 +353,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 97,
+    "rate": 0.49,
     "level": 150,
     "lines": 12,
     "targets": 1,
@@ -363,12 +394,14 @@ export const SKILLS={
   "name": "Loud Boom",
   "type": "MT2",
   "unlock": 20,
-  "base": 1552,
-  "rate": 23,
+  "base": 297,
+  "rate": 1.49,
   "mp": 14,
   "stages": [
    {
     "stage": 0,
+    "base": 1187,
+    "rate": 5.94,
     "level": 1,
     "lines": 3,
     "targets": 5,
@@ -390,6 +423,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 1187,
+    "rate": 5.94,
     "level": 20,
     "lines": 3,
     "targets": 5,
@@ -411,6 +446,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 594,
+    "rate": 2.97,
     "level": 50,
     "lines": 6,
     "targets": 8,
@@ -432,6 +469,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 445,
+    "rate": 2.23,
     "level": 80,
     "lines": 8,
     "targets": 11,
@@ -453,6 +492,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 356,
+    "rate": 1.78,
     "level": 100,
     "lines": 10,
     "targets": 13,
@@ -474,6 +515,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 297,
+    "rate": 1.49,
     "level": 150,
     "lines": 12,
     "targets": 18,
@@ -749,12 +792,14 @@ export const SKILLS={
   "name": "Concert ByeBYe",
   "type": "AOE",
   "unlock": 60,
-  "base": 2079,
-  "rate": 32,
+  "base": 278,
+  "rate": 1.39,
   "mp": 32,
   "stages": [
    {
     "stage": 0,
+    "base": 417,
+    "rate": 2.09,
     "level": 1,
     "lines": 8,
     "targets": 15,
@@ -776,6 +821,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 417,
+    "rate": 2.09,
     "level": 60,
     "lines": 8,
     "targets": 15,
@@ -797,6 +844,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 334,
+    "rate": 1.67,
     "level": 80,
     "lines": 10,
     "targets": 18,
@@ -818,6 +867,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 278,
+    "rate": 1.39,
     "level": 100,
     "lines": 12,
     "targets": 21,
@@ -839,6 +890,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 278,
+    "rate": 1.39,
     "level": 150,
     "lines": 12,
     "targets": 28,
@@ -879,12 +932,14 @@ export const SKILLS={
   "name": "Do Re Mi",
   "type": "Basic",
   "unlock": 1,
-  "base": 223,
-  "rate": 3,
+  "base": 108,
+  "rate": 0.54,
   "mp": 0,
   "stages": [
    {
     "stage": 1,
+    "base": 113,
+    "rate": 0.57,
     "level": 1,
     "lines": 1,
     "targets": 1,
@@ -906,6 +961,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 108,
+    "rate": 0.54,
     "level": 10,
     "lines": 1,
     "targets": 1,
@@ -927,6 +984,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 108,
+    "rate": 0.54,
     "level": 20,
     "lines": 1,
     "targets": 1,
@@ -948,6 +1007,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 54,
+    "rate": 0.27,
     "level": 50,
     "lines": 2,
     "targets": 2,
@@ -969,6 +1030,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 36,
+    "rate": 0.18,
     "level": 80,
     "lines": 3,
     "targets": 3,
@@ -990,6 +1053,8 @@ export const SKILLS={
    },
    {
     "stage": 6,
+    "base": 36,
+    "rate": 0.18,
     "level": 100,
     "lines": 3,
     "targets": 3,
@@ -1011,6 +1076,8 @@ export const SKILLS={
    },
    {
     "stage": 7,
+    "base": 27,
+    "rate": 0.14,
     "level": 150,
     "lines": 4,
     "targets": 4,

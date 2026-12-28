@@ -38,11 +38,12 @@ export function arsenal(h, level, stage) {
   if (slot === 6 || slot === 0) {
     const steps = slot === 6 ? [
       stats([1, 1, 1, 2, 2, 2, 3][t], [2, 2, 3, 3, 3, 4, 5][t], .45),
-      stats([3, 3, 4, 5, 5, 6, 8][t], [3, 3, 3, 4, 4, 4, 5][t], .45, 2),
+      stats([3, 3, 4, 5, 5, 6, 9][t], [3, 3, 3, 4, 4, 4, 5][t], .45, 2), // v52.07: press 2 at tier VII pays 9 lines (was 8) — the rebalance sheet's one line change
       stats([3, 3, 3, 4, 4, 5, 6][t], [3, 3, 3, 5, 5, 6, 8][t], .45, 3), stats(1, 'AoE', .5625, 4)
     ].slice(0, comboStepsForTier(4, T, 1, 2)) : [ // v52.03: standard Z press clock .45, final step x1.25 (were .34/.46/.52/.55)
       stats([6, 7, 7, 8, 8, 9, 12][t], [1, 2, 2, 2, 2, 3, 3][t], .40),
       stats([8, 10, 12, 14, 16, 19, 28][t], [2, 2, 2, 3, 3, 3, 4][t], 2.2, 2)]
+    if (slot === 6 && steps.length) { const last = steps[steps.length - 1]; last.percent *= 1.25; last.power *= 1.25 } // v52.07: the final Z press pays x1.25 (rebalance framework; every other press pays the flat budget)
     const rows=steps.map((row,i)=>({...row,...penAhDirectStats(slot,i,level),range:(slot===6?DIRECT_AIM_PROFILES[i][0]:i===0?DIRECT_AIM_PROFILES[4][0]:1050)*120/114}))
     return {...(rows[stage] || rows[0]), comboSteps: rows, combo: {steps: rows.length, range: rows[0].range}}
   }

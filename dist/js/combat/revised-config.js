@@ -19,15 +19,22 @@ export const keys = PENGU_ORDER.map(m => m.key),
 const X_LINES = PENGU_SKILLS['0'].X_LINES;
 export function comboSpec(i, stage, q, level) {
   const n = count(i, level),
-    w = [[.75, .90, 1.05, 1.30], [.90, 1, 1.10, 1.22], [.80, 1, 1.20]][i].slice(0, n),
+    // v52.07 (rebalance): Z/X step weights are flat 1s — every press pays
+    // the same share and the chain's FINAL press pays x1.25 (applied in
+    // power below); V keeps its [u, u, 1.25u] finisher shape as weights
+    // [.80, .80, 1] (mean-normalized to [1, 1, 1.25] shares at 3 stages);
+    // at 2 stages the finisher share sits on stage 2 instead: [.80, 1]
+    // mean-normalizes to [1, 1.25].
+    w = [[1, 1, 1, 1], [1, 1, 1, 1], n === 2 ? [.80, 1] : [.80, .80, 1]][i].slice(0, n),
     r = [[1, 1, 1, 1.25], [1, 1, 1, 1], [1, 1, 1]][i].slice(0, n); // v52.03: step timing ratios — flat standard cast per step, Z final step x1.25 (the power weights w above are damage and unchanged)
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
   return {
     // v50.31 (xxRome, via skill-names chat): Pengu X (i===1) step power
     // x4 alongside its x4 lines (below), so the literal per-line percent
-    // (power / lines) is unchanged and the cast total rises ~x4. X's
-    // Base/Rate in skill-numbers are untouched.
-    power: q.power * w[stage] / mean(w) * (i === 1 ? 4 : 1),
+    // (power / lines) is unchanged and the cast total rises ~x4.
+    // v52.07: Z and X pay x1.25 on the chain's final press (rebalance
+    // framework finisher rule); V's finisher rides its weights instead.
+    power: q.power * w[stage] / mean(w) * (i === 1 ? 4 : 1) * (i < 2 && stage === n - 1 ? 1.25 : 1),
     // v52.03: step recovery is NOT mean-normalized any more — each step
     // runs at the standard cast x its r ratio (Z final step x1.25), so
     // the chain total grows by the final step's extra quarter, exactly
@@ -102,7 +109,9 @@ export function revisedSkill(h, s, stage) {
       }
       weightSum = weights.reduce((a, b) => a + b, 0);
     } else {
-      const factor = i === 0 ? [.79, .96, 1.25][j] : i === 2 ? [.78, .98, 1.24][j] : 1;
+      const factor = i === 0 ? [1, 1, 1.25][j] : i === 2 ? [1, 1, 1.25][j] : 1;
+      // v52.07: Z/V per-step damage factors are the framework's flat
+      // [1, 1, 1.25] finisher shape (were [.79,.96,1.25] / [.78,.98,1.24]).
       // v52.03: power keeps the tuned per-step factors (damage), but
       // step TIMING is the flat standard — Z steps x[1, 1, 1.25]
       // (final step x1.25), V steps and singles x1.

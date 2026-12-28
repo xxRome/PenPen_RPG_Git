@@ -102,7 +102,10 @@ export function pinkypenSkill(h,s,stage=0,ulti5=null,spdF2=1){
     const max=zMaxStage(s.level)
     const steps=Z_STAGES.slice(0,max).map((st,i)=>{
       const lines=st.lines+(tier>=6?1:0)
-      return {...h,step:i+1,name:'Throw Throw',power:power*st.mult,percent:power*st.mult/lines,
+      // v52.07: stage mults are flat 1 in the numbers file; the chain's
+      // final stage pays x1.25 (rebalance framework finisher rule).
+      const fin=i===max-1?1.25:1
+      return {...h,step:i+1,name:'Throw Throw',power:power*st.mult*fin,percent:power*st.mult*fin/lines,
         lines,targets:99,range:h.range,baseDelay:st.lift,
         note:'Telekinetically throw the stage object: tech, taxi, bus, tank, then the MRT.'}
     })
@@ -118,13 +121,12 @@ export function pinkypenSkill(h,s,stage=0,ulti5=null,spdF2=1){
   }
   if(slot===1){
     const lines=V_LINES[tier]||2
-    // v36.9: Checkmate is capped against Cityfall's real cycle total
-    // (street objects at x2.0, HDB finale at x4.0 of the ulti percent):
-    // no single move may exceed D/1.25, and a full 5-step cycle may not
-    // exceed D's whole cycle total.
-    const dSet=D_SETS[Math.max(4,tier)]||D_SETS[4]
-    const dTotal=ulti5?dSet.reduce((a)=>a+3*ulti5.percent*2.0,0)+5*ulti5.percent*4.0:Infinity
-    const mult=Math.min(V_MULT[tier-1],(dTotal/1.25)/Math.max(1,power),dTotal/(5*Math.max(1,power)))
+    // v52.07: the v36.9 Checkmate cap (V cycle may not exceed D's cycle
+    // total) is RETIRED — the rebalance framework sets V and D
+    // independently (a full held V cycle at 5x basic DPM over ~4.29s
+    // legitimately out-totals one 15x D cast), and the fitted V_MULT
+    // values in the numbers file are the whole multiplier now.
+    const mult=V_MULT[tier-1]
     // v36.11: the cycle is 5 steps per the design MD/preview — step 5
     // (Checkmate) is the king orbit + book finisher in ONE move. The old
     // data split it into a visual-less king step plus a 6th book step,

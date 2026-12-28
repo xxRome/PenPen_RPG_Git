@@ -363,7 +363,8 @@ export function ahpenController(g) {
   function snapshot(i, stage = 0) {
     let s = skill(i),
       T = tier(),
-      q = quiver();
+      q = quiver(),
+      zN = i === 0 ? (T >= 2 ? 4 : T >= 1 ? 3 : 2) : 0; // v52.07: Z press count by tier (mirrors the dispatch slice) for the final-press factor below
     let c = {
       id: ++serial,
       i,
@@ -377,7 +378,7 @@ export function ahpenController(g) {
         y: p.y
       },
       dir: p.dir,
-      power: s.power * (i === 0 ? [.85, 1, 1, 1.5][stage] : 1) * (q && [0, 1, 2].includes(i) ? 1.15 : 1), // pack §8: gold power applies to Z/V/X only
+      power: s.power * (i === 0 ? (stage === zN - 1 ? 1.25 : 1) : 1) * (q && [0, 1, 2].includes(i) ? 1.15 : 1), // v52.07: Z stage factors [.85,1,1,1.5] retired — flat budget per press, final press x1.25 (mirrors progression.js); pack §8: gold power applies to Z/V/X only
       cast: g.beginDamageCast(),
       stats: {
         ...g.attackStats

@@ -91,7 +91,7 @@ test('stacked lines: per-hit totals parity — Z stage 1, B full cycle, C recoil
   gz.attack()
   step(gz, 1.2)
   const zTotal = zHits.filter(h => h.m === gz.enemies[0]).reduce((n, h) => n + h.amount, 0)
-  assert.ok(close(zTotal, nativeSpell(gz.s, 6).power * .85), `Z stage-1 total ${zTotal} == power x0.85`)
+  assert.ok(close(zTotal, nativeSpell(gz.s, 6).power), `Z stage-1 total ${zTotal} == power x1 (v52.07: the stage-1 factor is flat 1 now, was x0.85)`)
   assert.equal(zHits.length, 2, 'Z stage-1 hit = 2 lines')
 
   const gb = arena(150, 1, [{dx: 300}])

@@ -41,6 +41,11 @@
 // Pengu's SKILLS modules, which revised-config reads.
 export const CLASS_ID=5;
 export const CLASS_NAME="Pendy";
+// v52.07 (xxRome, via Skills Edit chat): full rebalance to the fitted
+// targets in rebalance-targets-v52 — rate = 0.5% of base per SP
+// (fractional, stored to 2dp, no floor); per-tier fitted values sit
+// on stage-row base/rate overrides where the spell layer weights
+// lines; timings, line counts and delivery unchanged.
 export const SKILLS={
  "0": {
   "key": "X",
@@ -48,12 +53,14 @@ export const SKILLS={
   "name": "Spin Spin",
   "type": "MT1",
   "unlock": 10,
-  "base": 275,
-  "rate": 3,
+  "base": 45,
+  "rate": 0.23,
   "mp": 7,
   "stages": [
    {
     "stage": 0,
+    "base": 223,
+    "rate": 1.12,
     "level": 1,
     "lines": 2,
     "targets": 3,
@@ -75,6 +82,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 223,
+    "rate": 1.12,
     "level": 10,
     "lines": 2,
     "targets": 3,
@@ -96,6 +105,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 148,
+    "rate": 0.74,
     "level": 20,
     "lines": 3,
     "targets": 4,
@@ -117,6 +128,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 111,
+    "rate": 0.56,
     "level": 50,
     "lines": 4,
     "targets": 6,
@@ -138,6 +151,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 74,
+    "rate": 0.37,
     "level": 80,
     "lines": 6,
     "targets": 9,
@@ -159,6 +174,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 64,
+    "rate": 0.32,
     "level": 100,
     "lines": 7,
     "targets": 10,
@@ -180,6 +197,8 @@ export const SKILLS={
    },
    {
     "stage": 6,
+    "base": 45,
+    "rate": 0.23,
     "level": 150,
     "lines": 10,
     "targets": 14,
@@ -207,12 +226,14 @@ export const SKILLS={
   "name": "Flowers Wow",
   "type": "ST",
   "unlock": 20,
-  "base": 540,
-  "rate": 8,
+  "base": 359,
+  "rate": 1.8,
   "mp": 9,
   "stages": [
    {
     "stage": 0,
+    "base": 231,
+    "rate": 1.16,
     "level": 1,
     "lines": 4,
     "targets": 1,
@@ -234,6 +255,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 231,
+    "rate": 1.16,
     "level": 20,
     "lines": 4,
     "targets": 1,
@@ -255,6 +278,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 154,
+    "rate": 0.77,
     "level": 50,
     "lines": 6,
     "targets": 1,
@@ -276,6 +301,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 103,
+    "rate": 0.52,
     "level": 80,
     "lines": 9,
     "targets": 1,
@@ -297,6 +324,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 92,
+    "rate": 0.46,
     "level": 100,
     "lines": 10,
     "targets": 1,
@@ -318,6 +347,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 77,
+    "rate": 0.39,
     "level": 150,
     "lines": 12,
     "targets": 1,
@@ -392,13 +423,15 @@ export const SKILLS={
   "name": "Tied Up Hehe",
   "type": "MT2",
   "unlock": 20,
-  "base": 957,
-  "rate": 14,
+  "base": 297,
+  "rate": 1.49,
   "mp": 14,
     "LOCK_FLOOR": 1,
 "stages": [
    {
     "stage": 0,
+    "base": 1187,
+    "rate": 5.94,
     "level": 1,
     "lines": 3,
     "targets": 5,
@@ -420,6 +453,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 1187,
+    "rate": 5.94,
     "level": 20,
     "lines": 3,
     "targets": 5,
@@ -441,6 +476,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 712,
+    "rate": 3.56,
     "level": 50,
     "lines": 5,
     "targets": 8,
@@ -462,6 +499,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 509,
+    "rate": 2.55,
     "level": 80,
     "lines": 7,
     "targets": 11,
@@ -483,6 +522,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 396,
+    "rate": 1.98,
     "level": 100,
     "lines": 9,
     "targets": 13,
@@ -504,6 +545,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 297,
+    "rate": 1.49,
     "level": 150,
     "lines": 12,
     "targets": 18,
@@ -767,13 +810,15 @@ export const SKILLS={
   "name": "Flowers ByeBye",
   "type": "AOE",
   "unlock": 60,
-  "base": 2837,
-  "rate": 43,
+  "base": 278,
+  "rate": 1.39,
   "mp": 32,
     "CAST_LOCK": 3,
 "stages": [
    {
     "stage": 0,
+    "base": 417,
+    "rate": 2.09,
     "level": 1,
     "lines": 8,
     "targets": 15,
@@ -795,6 +840,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 417,
+    "rate": 2.09,
     "level": 60,
     "lines": 8,
     "targets": 15,
@@ -816,6 +863,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 334,
+    "rate": 1.67,
     "level": 80,
     "lines": 10,
     "targets": 18,
@@ -837,6 +886,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 278,
+    "rate": 1.39,
     "level": 100,
     "lines": 12,
     "targets": 21,
@@ -858,6 +909,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 278,
+    "rate": 1.39,
     "level": 150,
     "lines": 12,
     "targets": 28,
@@ -885,12 +938,14 @@ export const SKILLS={
   "name": "Ribbons",
   "type": "Basic",
   "unlock": 1,
-  "base": 291,
-  "rate": 4,
+  "base": 100,
+  "rate": 0.5,
   "mp": 0,
   "stages": [
    {
     "stage": 1,
+    "base": 100,
+    "rate": 0.5,
     "level": 1,
     "lines": 1,
     "targets": 1,
@@ -912,6 +967,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 100,
+    "rate": 0.5,
     "level": 10,
     "lines": 1,
     "targets": 1,
@@ -933,6 +990,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 100,
+    "rate": 0.5,
     "level": 20,
     "lines": 1,
     "targets": 1,
@@ -954,6 +1013,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 50,
+    "rate": 0.25,
     "level": 50,
     "lines": 2,
     "targets": 2,
@@ -975,6 +1036,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 33,
+    "rate": 0.17,
     "level": 80,
     "lines": 3,
     "targets": 3,
@@ -996,6 +1059,8 @@ export const SKILLS={
    },
    {
     "stage": 6,
+    "base": 33,
+    "rate": 0.17,
     "level": 100,
     "lines": 3,
     "targets": 3,
@@ -1017,6 +1082,8 @@ export const SKILLS={
    },
    {
     "stage": 7,
+    "base": 25,
+    "rate": 0.13,
     "level": 150,
     "lines": 4,
     "targets": 4,

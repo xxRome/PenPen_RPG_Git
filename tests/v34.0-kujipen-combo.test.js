@@ -17,7 +17,7 @@ function ready(g){while(g.player.attack>1e-8)tick(g,1)}
 test('approved seven evolution tiers and all combo step data',()=>{
  const rows=[[1,4,2,260,82],[10,4,3,220,94],[20,4,4,260,106],[50,4,4,305,118],[80,4,5,350,130],[100,4,5,395,144],[150,4,6,440,158]] // v41.04 (audit Item 3): Lv1 row steps 2->4 / range 180->260 and Lv10 steps 3->4 (monotonic step counts); Lv20+ rows unchanged
  for(const [level,steps,targets,range,height] of rows){const e=basicEvolution(level);assert.deepEqual([e.steps,e.targets,e.range,e.height],[steps,targets,range,height]);assert.equal(basicEvolution(level===150?200:level).steps,steps)}
- assert.deepEqual(Object.values(BASIC_COMBO_CONFIGS).map(c=>[c.duration,c.gap,c.reach,c.linePower,c.lines,c.impact]),[[450,65,.72,.35,1,.34],[450,75,.84,.5,2,.43],[450,85,.94,.65,4,.44],[562.5,100,1,.8,5,.48]]) // v52.03: step durations are the standard Z press clock (450ms, final step x1.25); gaps/reach/line powers unchanged
+ assert.deepEqual(Object.values(BASIC_COMBO_CONFIGS).map(c=>[c.duration,c.gap,c.reach,c.linePower,c.lines,c.impact]),[[450,65,.72,.235294,1,.34],[450,75,.84,.117647,2,.43],[450,85,.94,.058824,4,.44],[562.5,100,1,.058824,5,.48]]) // v52.03: step durations are the standard Z press clock (450ms, final step x1.25); gaps/reach unchanged // v52.07: linePower is the fitted PER-LINE share of the 425 budget (per-line 100/50/25/25 — the controller strikes power x linePower per line, so press totals land on the framework's 100/100/100/125)
 })
 test('every evolution and both facing directions produce approved steps, target caps and independent damage stacks',()=>{
  for(const level of [1,10,20,30,60,100,150,200])for(const dir of [-1,1]){

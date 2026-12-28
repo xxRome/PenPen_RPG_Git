@@ -38,6 +38,11 @@
 // DREAM_WARP_DIST, and X/V/Z carry their PENMAN_STEPS ladders.
 export const CLASS_ID=4;
 export const CLASS_NAME="Penman";
+// v52.07 (xxRome, via Skills Edit chat): full rebalance to the fitted
+// targets in rebalance-targets-v52 — rate = 0.5% of base per SP
+// (fractional, stored to 2dp, no floor); per-tier fitted values sit
+// on stage-row base/rate overrides where the spell layer weights
+// lines; timings, line counts and delivery unchanged.
 export const SKILLS={
  "0": {
   "key": "X",
@@ -45,12 +50,14 @@ export const SKILLS={
   "name": "Many Penpen",
   "type": "MT1",
   "unlock": 10,
-  "base": 298,
-  "rate": 6,
+  "base": 486,
+  "rate": 2.43,
   "mp": 7,
   "stages": [
    {
     "stage": 0,
+    "base": 222,
+    "rate": 1.11,
     "level": 1,
     "lines": 2,
     "targets": 3,
@@ -72,6 +79,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 243,
+    "rate": 1.22,
     "level": 10,
     "lines": 2,
     "targets": 3,
@@ -93,6 +102,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 243,
+    "rate": 1.22,
     "level": 20,
     "lines": 2,
     "targets": 4,
@@ -114,6 +125,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 122,
+    "rate": 0.61,
     "level": 50,
     "lines": 4,
     "targets": 6,
@@ -135,6 +148,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 97,
+    "rate": 0.49,
     "level": 80,
     "lines": 5,
     "targets": 8,
@@ -156,6 +171,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 81,
+    "rate": 0.41,
     "level": 100,
     "lines": 6,
     "targets": 9,
@@ -177,6 +194,8 @@ export const SKILLS={
    },
    {
     "stage": 6,
+    "base": 61,
+    "rate": 0.31,
     "level": 150,
     "lines": 8,
     "targets": 12,
@@ -309,12 +328,14 @@ export const SKILLS={
   "name": "Sweet Dreams",
   "type": "ST",
   "unlock": 20,
-  "base": 611,
-  "rate": 10,
+  "base": 1116,
+  "rate": 5.58,
   "mp": 9,
   "stages": [
    {
     "stage": 0,
+    "base": 292,
+    "rate": 1.46,
     "level": 1,
     "lines": 4,
     "targets": 1,
@@ -336,6 +357,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 279,
+    "rate": 1.4,
     "level": 20,
     "lines": 4,
     "targets": 1,
@@ -357,6 +380,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 223,
+    "rate": 1.12,
     "level": 50,
     "lines": 5,
     "targets": 1,
@@ -378,6 +403,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 159,
+    "rate": 0.8,
     "level": 80,
     "lines": 7,
     "targets": 1,
@@ -399,6 +426,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 140,
+    "rate": 0.7,
     "level": 100,
     "lines": 8,
     "targets": 1,
@@ -420,6 +449,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 112,
+    "rate": 0.56,
     "level": 150,
     "lines": 10,
     "targets": 1,
@@ -564,12 +595,14 @@ export const SKILLS={
   "name": "Bed Drop",
   "type": "MT2",
   "unlock": 20,
-  "base": 1373,
-  "rate": 21,
+  "base": 593,
+  "rate": 2.97,
   "mp": 14,
   "stages": [
    {
     "stage": 0,
+    "base": 1186,
+    "rate": 5.93,
     "level": 1,
     "lines": 3,
     "targets": 5,
@@ -591,6 +624,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 1186,
+    "rate": 5.93,
     "level": 20,
     "lines": 2,
     "targets": 5,
@@ -612,6 +647,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 890,
+    "rate": 4.45,
     "level": 50,
     "lines": 3,
     "targets": 8,
@@ -633,6 +670,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 712,
+    "rate": 3.56,
     "level": 80,
     "lines": 4,
     "targets": 10,
@@ -654,6 +693,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 593,
+    "rate": 2.97,
     "level": 100,
     "lines": 5,
     "targets": 12,
@@ -675,6 +716,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 445,
+    "rate": 2.23,
     "level": 150,
     "lines": 6,
     "targets": 16,
@@ -996,12 +1039,14 @@ export const SKILLS={
   "name": "Goodnight ByeBye",
   "type": "AOE",
   "unlock": 60,
-  "base": 3418,
-  "rate": 52,
+  "base": 278,
+  "rate": 1.39,
   "mp": 32,
   "stages": [
    {
     "stage": 0,
+    "base": 278,
+    "rate": 1.39,
     "level": 1,
     "lines": 8,
     "targets": 15,
@@ -1023,6 +1068,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 278,
+    "rate": 1.39,
     "level": 60,
     "lines": 4,
     "targets": 15,
@@ -1044,6 +1091,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 247,
+    "rate": 1.24,
     "level": 80,
     "lines": 6,
     "targets": 17,
@@ -1065,6 +1114,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 222,
+    "rate": 1.11,
     "level": 100,
     "lines": 8,
     "targets": 19,
@@ -1086,6 +1137,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 185,
+    "rate": 0.93,
     "level": 150,
     "lines": 10,
     "targets": 25,
@@ -1135,11 +1188,11 @@ export const SKILLS={
   "name": "Pillows",
   "type": "Basic",
   "unlock": 1,
-  "base": 332,
-  "rate": 5,
+  "base": 100,
+  "rate": 0.5,
   "mp": 0,
   "stages": [
-   {
+   { "rate": 0.5, "base": 100,
     "stage": 1,
     "level": 1,
     "lines": 1,
@@ -1160,7 +1213,7 @@ export const SKILLS={
     "rawTargets": 1,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.5, "base": 100,
     "stage": 2,
     "level": 10,
     "lines": 1,
@@ -1181,7 +1234,7 @@ export const SKILLS={
     "rawTargets": 1,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.5, "base": 100,
     "stage": 3,
     "level": 20,
     "lines": 1,
@@ -1202,7 +1255,7 @@ export const SKILLS={
     "rawTargets": 1,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.25, "base": 50,
     "stage": 4,
     "level": 50,
     "lines": 2,
@@ -1223,7 +1276,7 @@ export const SKILLS={
     "rawTargets": 2,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.25, "base": 50,
     "stage": 5,
     "level": 80,
     "lines": 2,
@@ -1244,7 +1297,7 @@ export const SKILLS={
     "rawTargets": 2,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.25, "base": 50,
     "stage": 6,
     "level": 100,
     "lines": 2,
@@ -1265,7 +1318,7 @@ export const SKILLS={
     "rawTargets": 2,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.17, "base": 33,
     "stage": 7,
     "level": 150,
     "lines": 3,

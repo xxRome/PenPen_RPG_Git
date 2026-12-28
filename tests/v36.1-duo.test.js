@@ -45,7 +45,7 @@ test('all unlocked attack stages retain native mean budget and line weights over
      // step powers are deliberately x4 — lines x4 with the per-line
      // percent unchanged puts the cast total ~x4 over the native mean
      // budget by design; every other stage keeps the native mean.
-     close(steps.reduce((a,b)=>a+b.power,0)/steps.length,id===6&&slot===0?base.power*4:base.power)
+     close(steps.reduce((a,b)=>a+b.power,0)/steps.length,(id===6&&slot===0?base.power*4:base.power)*(steps.length>1?(id===5?[1,1,1.25].slice(0,steps.length).reduce((a,b)=>a+b,0)/steps.length:slot===1?1:(steps.length+.25)/steps.length):1)) // v52.07: chain finishers — Pendy's factor table [1, 1, 1.25] averages over the ACTIVE steps (2-step chains at low tiers carry no finisher), Pengu's Z/X carry the x1.25 on the active last step (mean x (n + .25) / n; X keeps its deliberate x4 on top), and Pengu's V stages are flat by design (no finisher)
      for(const a of steps){
        assert.equal(a.targets,base.targets);assert.equal(a.weights.length,a.lines)
        close(a.weights.reduce((x,y)=>x+y,0),a.weightSum)

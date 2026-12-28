@@ -46,6 +46,11 @@ export const CLASS_NAME="Pen Ah";
 // (null = hero rate x CAST_FACTORS), moved here from progression.js so
 // every timing constant lives in the numbers files.
 export const RANGED_CLOCKS=Object.freeze([.60,.80,1,null,null,1.50,.45]); // v52.03: converged to the timing standard [X,V,B,A,S,D,Z]
+// v52.07 (xxRome, via Skills Edit chat): full rebalance to the fitted
+// targets in rebalance-targets-v52 — rate = 0.5% of base per SP
+// (fractional, stored to 2dp, no floor); per-tier fitted values sit
+// on stage-row base/rate overrides where the spell layer weights
+// lines; timings, line counts and delivery unchanged.
 export const SKILLS={
  "0": {
   "key": "X",
@@ -53,12 +58,14 @@ export const SKILLS={
   "name": "Pew Heli",
   "type": "MT1",
   "unlock": 10,
-  "base": 657,
-  "rate": 11,
+  "base": 144,
+  "rate": 0.72,
   "mp": 7,
   "stages": [
    {
     "stage": 0,
+    "base": 363,
+    "rate": 1.82,
     "level": 1,
     "lines": 6,
     "targets": 1,
@@ -80,6 +87,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 361,
+    "rate": 1.81,
     "level": 10,
     "lines": 7,
     "targets": 2,
@@ -101,6 +110,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 361,
+    "rate": 1.81,
     "level": 20,
     "lines": 7,
     "targets": 2,
@@ -122,6 +133,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 240,
+    "rate": 1.2,
     "level": 50,
     "lines": 8,
     "targets": 2,
@@ -143,6 +156,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 180,
+    "rate": 0.9,
     "level": 80,
     "lines": 8,
     "targets": 2,
@@ -164,6 +179,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 180,
+    "rate": 0.9,
     "level": 100,
     "lines": 9,
     "targets": 3,
@@ -185,6 +202,8 @@ export const SKILLS={
    },
    {
     "stage": 6,
+    "base": 144,
+    "rate": 0.72,
     "level": 150,
     "lines": 12,
     "targets": 3,
@@ -303,12 +322,14 @@ export const SKILLS={
   "name": "Pew Banana",
   "type": "ST",
   "unlock": 20,
-  "base": 1043,
-  "rate": 17,
+  "base": 195,
+  "rate": 0.98,
   "mp": 9,
   "stages": [
    {
     "stage": 0,
+    "base": 292,
+    "rate": 1.46,
     "level": 1,
     "lines": 2,
     "targets": 1,
@@ -330,6 +351,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 292,
+    "rate": 1.46,
     "level": 20,
     "lines": 2,
     "targets": 1,
@@ -351,6 +374,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 292,
+    "rate": 1.46,
     "level": 50,
     "lines": 4,
     "targets": 1,
@@ -372,6 +397,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 234,
+    "rate": 1.17,
     "level": 80,
     "lines": 5,
     "targets": 1,
@@ -393,6 +420,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 234,
+    "rate": 1.17,
     "level": 100,
     "lines": 6,
     "targets": 1,
@@ -414,6 +443,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 195,
+    "rate": 0.98,
     "level": 150,
     "lines": 7,
     "targets": 1,
@@ -448,12 +479,14 @@ export const SKILLS={
   "name": "Hehe BoomBoom",
   "type": "MT2",
   "unlock": 20,
-  "base": 1798,
-  "rate": 28,
+  "base": 593,
+  "rate": 2.97,
   "mp": 14,
   "stages": [
    {
     "stage": 0,
+    "base": 1187,
+    "rate": 5.94,
     "level": 1,
     "lines": 3,
     "targets": "AoE",
@@ -475,6 +508,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 1187,
+    "rate": 5.94,
     "level": 20,
     "lines": 3,
     "targets": "AoE",
@@ -496,6 +531,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 891,
+    "rate": 4.46,
     "level": 50,
     "lines": 7,
     "targets": "AoE",
@@ -517,6 +554,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 890,
+    "rate": 4.45,
     "level": 80,
     "lines": 10,
     "targets": "AoE",
@@ -538,6 +577,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 714,
+    "rate": 3.57,
     "level": 100,
     "lines": 16,
     "targets": "AoE",
@@ -559,6 +600,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 593,
+    "rate": 2.97,
     "level": 150,
     "lines": 10,
     "targets": "AoE",
@@ -822,12 +865,14 @@ export const SKILLS={
   "name": "Boom Everything",
   "type": "AOE",
   "unlock": 60,
-  "base": 4263,
-  "rate": 65,
+  "base": 369,
+  "rate": 1.85,
   "mp": 32,
   "stages": [
    {
     "stage": 0,
+    "base": 417,
+    "rate": 2.09,
     "level": 1,
     "lines": 14,
     "targets": "AoE",
@@ -849,6 +894,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 417,
+    "rate": 2.09,
     "level": 60,
     "lines": 14,
     "targets": "AoE",
@@ -870,6 +917,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 417,
+    "rate": 2.09,
     "level": 80,
     "lines": 12,
     "targets": "AoE",
@@ -891,6 +940,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 418,
+    "rate": 2.09,
     "level": 100,
     "lines": 10,
     "targets": "AoE",
@@ -912,6 +963,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 369,
+    "rate": 1.85,
     "level": 150,
     "lines": 41,
     "targets": "AoE",
@@ -939,12 +992,14 @@ export const SKILLS={
   "name": "Pew PewPew",
   "type": "Basic",
   "unlock": 1,
-  "base": 285,
-  "rate": 4,
+  "base": 100,
+  "rate": 0.5,
   "mp": 0,
   "stages": [
    {
     "stage": 1,
+    "base": 100,
+    "rate": 0.5,
     "level": 1,
     "lines": 1,
     "targets": 2,
@@ -966,6 +1021,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 100,
+    "rate": 0.5,
     "level": 10,
     "lines": 1,
     "targets": 2,
@@ -987,6 +1044,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 100,
+    "rate": 0.5,
     "level": 20,
     "lines": 1,
     "targets": 3,
@@ -1008,6 +1067,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 100,
+    "rate": 0.5,
     "level": 50,
     "lines": 2,
     "targets": 3,
@@ -1029,6 +1090,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 50,
+    "rate": 0.25,
     "level": 80,
     "lines": 2,
     "targets": 3,
@@ -1050,6 +1113,8 @@ export const SKILLS={
    },
    {
     "stage": 6,
+    "base": 50,
+    "rate": 0.25,
     "level": 100,
     "lines": 2,
     "targets": 4,
@@ -1071,6 +1136,8 @@ export const SKILLS={
    },
    {
     "stage": 7,
+    "base": 50,
+    "rate": 0.25,
     "level": 150,
     "lines": 3,
     "targets": 5,

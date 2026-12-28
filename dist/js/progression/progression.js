@@ -465,7 +465,11 @@ function rawNativeSpell(s,slot){
   const mod=skillModule(id,slot)
   // A locked slot has no Skill Lv (info.skillLv = 0); its spell preview
   // is computed at the Skill Lv it will have on unlock, 1.
-  const newPercent=(mod?.rate!=null)?((mod.base??0)+((skillLv||1)-1)*mod.rate)*classMultiplier(id):0
+  // v52.07 (xxRome, via Skills Edit chat): a stage row may carry its own
+  // fitted base/rate (the rebalance's per-tier values); rows without them
+  // fall back to the module base/rate exactly as before.
+  const rowBase=nRow.base??mod?.base,rowRate=nRow.rate??mod?.rate
+  const newPercent=(rowRate!=null)?((rowBase??0)+((skillLv||1)-1)*rowRate)*classMultiplier(id):0
   const budget=newPercent*lines,area=slot===5
   const range=nRow.rawRange??nRow.range
   const cooldown=basic?recovery:slot===2||area?Math.round(interval*(1-stats.cdr/100)*100)/100:0
@@ -509,7 +513,7 @@ function rawNativeSpell(s,slot){
     const penLines=slot===2?(PENMAN_B_WAVES[penTier-1]||lines):slot===5?(PENMAN_D_LINES[penTier]??lines):lines;
     const result={...info,lines:penLines,targets,range,power:budget,percent:budget/Math.max(1,penLines),weights,weightSum,cooldown:cd,tick,delay};
     if(slot===5)return {...result,delay:.5,tick:4.5/Math.max(1,result.lines-1)}; // v52.04 (ulti band): D cast is the band-clamped 5.0, delay .5; tick spans delay->cast end (4.5s over the lines; was 1s at the v52.03 1.5 cast). The epic show stays decoupled from the lock (runs to 6.0s at realm 3 — flagged)
-    if(factors){const comboSteps=factors.map((factor,i)=>{const n=slot===6?1:slot===0?(PENMAN_X_ROSTER[i]??lines):slot===1?i+1:basic?Math.min(12,lines+i):lines;const tf=slot===6&&i===factors.length-1?1.25:1;return {step:i+1,lines:n,targets,range,percent:budget*factor/n,...(!basic?{minPercent:budget*factor*Math.min(...weights)/weightSum,maxPercent:budget*factor*Math.max(...weights)/weightSum}:{}),baseDelay:baseInterval*factor*tf,recovery:recovery*factor*tf,delay:delay*factor*tf,tick:tick*factor*tf}});return {...result,combo:{steps:factors.length,range},comboSteps}}
+    if(factors){const comboSteps=factors.map((factor,i)=>{const n=slot===6?1:slot===0?(PENMAN_X_ROSTER[i]??lines):slot===1?i+1:basic?Math.min(12,lines+i):lines;const tf=slot===6&&i===factors.length-1?1.25:1;return {step:i+1,lines:n,targets,range,percent:budget*factor/n,...(!basic?{minPercent:budget*factor*Math.min(...weights)/weightSum,maxPercent:budget*factor*Math.max(...weights)/weightSum}:{}),baseDelay:baseInterval*tf,recovery:recovery*tf,delay:delay*tf,tick:tick*tf}});return {...result,combo:{steps:factors.length,range},comboSteps}} // v52.07: factor is DAMAGE-only now (Z's final-press 1.25 lives in comboFactors); step timing keeps the tf term only, exactly as when every factor was 1
     return result;
   }
   const combo=id===2&&basic?basicEvolution(s.level):null
@@ -528,14 +532,14 @@ function dispatchSpell(s,slot,stage=0,raw=false){
     const haste=s.boosts[0]>0?.85:1,gold=s.boosts[1]>0
     if(slot===3||slot===4)return {...h,value:15,note:(slot===3?'xxRome fights beside you. While active: 25% faster attacks, 15% shorter recovery':'15% more projectile damage, 25% larger projectiles and one extra basic or MT1 target')+' for '+h.duration+'s.',recovery:h.recovery*haste}
     if(slot===6){
-      const steps=[.45,.45,.45,.5625].slice(0,s.level>=20?4:s.level>=10?3:2).map((baseDelay,j)=>{ // v52.03: standard Z press clock, final step x1.25
+      const steps=[.45,.45,.45,.5625].slice(0,s.level>=20?4:s.level>=10?3:2).map((baseDelay,j,arr)=>{ // v52.03: standard Z press clock, final step x1.25
         // v50.37 (xxRome Rule 1, display side): the kit's Z impact lands
-        // as 2 stacked lines per step (3 at stage 4) with stage factors
-        // [.85,1,1,1.5] — the window now shows exactly that instead of
-        // the numbers-file 5 lines and a 1.15 stage-3 factor the kit
-        // never used. Step totals are unchanged at stages 1/2/4; stage
-        // 3's displayed total drops from x1.15 to the delivered x1.
-        const power=h.power*[.85,1,1,1.5][j]*(gold?1.15:1),stepLines=[2,2,2,3][j]
+        // as 2 stacked lines per step (3 at stage 4) — the window shows
+        // exactly that instead of the numbers-file 5 lines the kit never
+        // used. v52.07: the old [.85,1,1,1.5] stage factors are retired —
+        // every press pays the flat basic budget and the FINAL press of
+        // the chain pays x1.25, per the rebalance framework.
+        const power=h.power*(j===arr.length-1?1.25:1)*(gold?1.15:1),stepLines=[2,2,2,3][j]
         const recovery=Math.max(.12,baseDelay*h.recovery/h.baseInterval*haste)
         return {...h,step:j+1,power,lines:stepLines,percent:power/stepLines,targets:[1,2,3,5][j]+Number(gold),baseDelay,baseInterval:baseDelay,recovery,cooldown:recovery,delay:0,tick:0}
       })

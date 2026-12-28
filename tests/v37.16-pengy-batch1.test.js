@@ -35,7 +35,7 @@ test('Z chain: steps advance in order, wrap, per-step caps/lines/totals follow Z
     assert.equal(c,def.lines,`Lv${lv} step ${s+1} lines`);
     const total=log.slice(before).filter(h=>h.m===m).reduce((a,h)=>a+h.amount,0);
     const budget=nativeSpell(g.s,6).power;
-    assert.ok(Math.abs(total-budget*def.dmg/100)<budget*.02,`Lv${lv} step ${s+1} total ${total} vs budget x ${def.dmg}% = ${budget*def.dmg/100}`);
+    assert.ok(Math.abs(total-budget*def.dmg/100*(s===n-1?1.25:1))<budget*.02,`Lv${lv} step ${s+1} total ${total} vs budget x ${def.dmg}%${s===n-1?' x1.25 finisher':''} = ${budget*def.dmg/100*(s===n-1?1.25:1)}`); // v52.07: the chain's final step carries the framework's x1.25 finisher
    }
    finish(g);
   }

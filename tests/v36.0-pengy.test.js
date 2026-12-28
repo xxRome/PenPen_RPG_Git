@@ -27,7 +27,7 @@ test('all 200 reference levels retain native budgets with approved power factors
    /* Pack §15: Z stage-0 power = basic x step dmg% / row lines; recovery = base x Z_CADENCE[0] (x0.4 gate, §17). */
    const rowLines=[1,1,1,2,2,2,3][tierOf(level)-1];
    close(h.power,base.power*(slot===6?(Z_STEPS[0].dmg/100)*rowLines/Z_STEPS[0].lines:factors[slot]));close(h.recovery,h.baseRecovery*(slot===6?Z_CADENCE[0]:timing[slot]));
-   if(slot===6){const n=tierOf(level)+1;assert.equal(h.combo.steps,n);for(let i=0;i<n;i++){close(h.comboSteps[i].power,base.power*(Z_STEPS[i].dmg/100));close(h.comboSteps[i].recovery,h.baseRecovery*Z_CADENCE[i]*(i===n-1?1.25:1))}} // v52.03: the final Z step takes the standard x1.25 time
+   if(slot===6){const n=tierOf(level)+1;assert.equal(h.combo.steps,n);for(let i=0;i<n;i++){close(h.comboSteps[i].power,base.power*(Z_STEPS[i].dmg/100)*(i===n-1?1.25:1));close(h.comboSteps[i].recovery,h.baseRecovery*Z_CADENCE[i]*(i===n-1?1.25:1))}} // v52.03: the final Z step takes the standard x1.25 time // v52.07: Z_STEPS dmg is a flat 100 and the final step also takes the framework's x1.25 POWER finisher (pengy-config), so its power is budget x 1.25
   }
  }
 })

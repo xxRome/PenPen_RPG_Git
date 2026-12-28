@@ -50,6 +50,11 @@ export const CLASS_NAME="Ah Pen";
 // (null = hero rate x CAST_FACTORS), moved here from progression.js so
 // every timing constant lives in the numbers files.
 export const RANGED_CLOCKS=Object.freeze([.60,.80,1,null,null,1.50,.45]); // v52.03: converged to the timing standard [X,V,B,A,S,D,Z]
+// v52.07 (xxRome, via Skills Edit chat): full rebalance to the fitted
+// targets in rebalance-targets-v52 — rate = 0.5% of base per SP
+// (fractional, stored to 2dp, no floor); per-tier fitted values sit
+// on stage-row base/rate overrides where the spell layer weights
+// lines; timings, line counts and delivery unchanged.
 export const SKILLS={
  "0": {
   "key": "X",
@@ -57,8 +62,8 @@ export const SKILLS={
   "name": "BananaRain",
   "type": "MT1",
   "unlock": 10,
-  "base": 2754,
-  "rate": 42,
+  "base": 445,
+  "rate": 2.23,
   "mp": 7,
   "EFFECTS": {
     "rainBase": 2.35,
@@ -67,6 +72,8 @@ export const SKILLS={
   "stages": [
    {
     "stage": 0,
+    "base": 223,
+    "rate": 1.12,
     "level": 1,
     "lines": 2,
     "targets": 3,
@@ -88,6 +95,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 223,
+    "rate": 1.12,
     "level": 10,
     "lines": 4,
     "targets": 3,
@@ -109,6 +118,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 223,
+    "rate": 1.12,
     "level": 20,
     "lines": 5,
     "targets": 4,
@@ -130,6 +141,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 111,
+    "rate": 0.56,
     "level": 50,
     "lines": 6,
     "targets": 6,
@@ -151,6 +164,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 89,
+    "rate": 0.45,
     "level": 80,
     "lines": 7,
     "targets": 6,
@@ -172,6 +187,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 74,
+    "rate": 0.37,
     "level": 100,
     "lines": 8,
     "targets": 10,
@@ -193,6 +210,8 @@ export const SKILLS={
    },
    {
     "stage": 6,
+    "base": 56,
+    "rate": 0.28,
     "level": 150,
     "lines": 9,
     "targets": 10,
@@ -224,8 +243,8 @@ export const SKILLS={
   "name": "BananaPewPewPew",
   "type": "ST",
   "unlock": 20,
-  "base": 1443,
-  "rate": 23,
+  "base": 179,
+  "rate": 0.9,
   "mp": 9,
     "STREAM": {
    "base": 0.045,
@@ -373,8 +392,8 @@ export const SKILLS={
   "name": "Wash Hehe",
   "type": "MT2",
   "unlock": 20,
-  "base": 1038,
-  "rate": 16,
+  "base": 3561,
+  "rate": 17.81,
   "mp": 14,
   "EFFECTS": {
     "deploy": 0.35,
@@ -388,6 +407,8 @@ export const SKILLS={
   "stages": [
    {
     "stage": 0,
+    "base": 1187,
+    "rate": 5.94,
     "level": 1,
     "lines": 3,
     "targets": 5,
@@ -409,6 +430,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 1187,
+    "rate": 5.94,
     "level": 20,
     "lines": 3,
     "targets": 4,
@@ -430,6 +453,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 712,
+    "rate": 3.56,
     "level": 50,
     "lines": 3,
     "targets": 5,
@@ -451,6 +476,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 509,
+    "rate": 2.55,
     "level": 80,
     "lines": 3,
     "targets": 6,
@@ -472,6 +499,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 396,
+    "rate": 1.98,
     "level": 100,
     "lines": 3,
     "targets": 7,
@@ -493,6 +522,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 297,
+    "rate": 1.49,
     "level": 150,
     "lines": 3,
     "targets": 9,
@@ -756,8 +787,8 @@ export const SKILLS={
   "name": "Bananana ByeBye",
   "type": "AOE",
   "unlock": 60,
-  "base": 4043,
-  "rate": 61,
+  "base": 3337,
+  "rate": 16.68,
   "mp": 32,
     "CAST_LOCK": 3.25,
   "EFFECTS": {
@@ -768,6 +799,8 @@ export const SKILLS={
 "stages": [
    {
     "stage": 0,
+    "base": 417,
+    "rate": 2.09,
     "level": 1,
     "lines": 8,
     "targets": 15,
@@ -789,6 +822,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 417,
+    "rate": 2.09,
     "level": 60,
     "lines": 8,
     "targets": 15,
@@ -810,6 +845,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 371,
+    "rate": 1.86,
     "level": 80,
     "lines": 9,
     "targets": 17,
@@ -831,6 +868,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 334,
+    "rate": 1.67,
     "level": 100,
     "lines": 10,
     "targets": 19,
@@ -852,6 +891,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 278,
+    "rate": 1.39,
     "level": 150,
     "lines": 12,
     "targets": 25,
@@ -882,11 +923,11 @@ export const SKILLS={
   "name": "BananaPew",
   "type": "Basic",
   "unlock": 1,
-  "base": 114,
-  "rate": 1,
+  "base": 100,
+  "rate": 0.5,
   "mp": 0,
   "stages": [
-   {
+   { "rate": 0.5, "base": 100,
     "stage": 1,
     "level": 1,
     "lines": 1,
@@ -907,7 +948,7 @@ export const SKILLS={
     "rawTargets": 1,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.5, "base": 100,
     "stage": 2,
     "level": 10,
     "lines": 1,
@@ -928,7 +969,7 @@ export const SKILLS={
     "rawTargets": 1,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.25, "base": 50,
     "stage": 3,
     "level": 20,
     "lines": 2,
@@ -949,7 +990,7 @@ export const SKILLS={
     "rawTargets": 1,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.25, "base": 50,
     "stage": 4,
     "level": 50,
     "lines": 2,
@@ -970,7 +1011,7 @@ export const SKILLS={
     "rawTargets": 2,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.17, "base": 33,
     "stage": 5,
     "level": 80,
     "lines": 3,
@@ -991,7 +1032,7 @@ export const SKILLS={
     "rawTargets": 3,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.13, "base": 25,
     "stage": 6,
     "level": 100,
     "lines": 4,
@@ -1012,7 +1053,7 @@ export const SKILLS={
     "rawTargets": 3,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.1, "base": 20,
     "stage": 7,
     "level": 150,
     "lines": 5,

@@ -49,6 +49,11 @@
 // Z_STAGES defines the objects they measure.
 export const CLASS_ID=8;
 export const CLASS_NAME="Pinkypen";
+// v52.07 (xxRome, via Skills Edit chat): full rebalance to the fitted
+// targets in rebalance-targets-v52 — rate = 0.5% of base per SP
+// (fractional, stored to 2dp, no floor); per-tier fitted values sit
+// on stage-row base/rate overrides where the spell layer weights
+// lines; timings, line counts and delivery unchanged.
 export const SKILLS={
  "0": {
   "key": "X",
@@ -56,11 +61,11 @@ export const SKILLS={
   "name": "Grab Throw",
   "type": "MT1",
   "unlock": 10,
-  "base": 64,
-  "rate": 2,
+  "base": 168,
+  "rate": 0.84,
   "mp": 7,
   "stages": [
-   {
+   { "rate": 0.42, "base": 84,
     "stage": 0,
     "level": 1,
     "lines": 2,
@@ -81,7 +86,7 @@ export const SKILLS={
     "rawTargets": 3,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.42, "base": 84,
     "stage": 1,
     "level": 10,
     "lines": 2,
@@ -102,7 +107,7 @@ export const SKILLS={
     "rawTargets": 3,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.28, "base": 56,
     "stage": 2,
     "level": 20,
     "lines": 2,
@@ -123,7 +128,7 @@ export const SKILLS={
     "rawTargets": 4,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.21, "base": 42,
     "stage": 3,
     "level": 50,
     "lines": 3,
@@ -144,7 +149,7 @@ export const SKILLS={
     "rawTargets": 7,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.14, "base": 28,
     "stage": 4,
     "level": 80,
     "lines": 3,
@@ -165,7 +170,7 @@ export const SKILLS={
     "rawTargets": 10,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.12, "base": 24,
     "stage": 5,
     "level": 100,
     "lines": 3,
@@ -186,7 +191,7 @@ export const SKILLS={
     "rawTargets": 11,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.09, "base": 17,
     "stage": 6,
     "level": 150,
     "lines": 4,
@@ -313,12 +318,12 @@ export const SKILLS={
   "type": "ST",
   "unlock": 20,
   "base": 239,
-  "rate": 3,
+  "rate": 1.2,
   "mp": 9,
     "ADAPTER_DELAY": 0.25,
   "ADAPTER_TICK": 0.05,
 "stages": [
-   {
+   { "rate": 1.2, "base": 239,
     "stage": 0,
     "level": 1,
     "lines": 2,
@@ -339,7 +344,7 @@ export const SKILLS={
     "rawTargets": 1,
     "rawCooldown": 0
    },
-   {
+   { "rate": 1.2, "base": 239,
     "stage": 1,
     "level": 20,
     "lines": 2,
@@ -360,7 +365,7 @@ export const SKILLS={
     "rawTargets": 1,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.96, "base": 191,
     "stage": 2,
     "level": 50,
     "lines": 3,
@@ -381,7 +386,7 @@ export const SKILLS={
     "rawTargets": 1,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.69, "base": 137,
     "stage": 3,
     "level": 80,
     "lines": 3,
@@ -402,7 +407,7 @@ export const SKILLS={
     "rawTargets": 1,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.6, "base": 120,
     "stage": 4,
     "level": 100,
     "lines": 3,
@@ -423,7 +428,7 @@ export const SKILLS={
     "rawTargets": 1,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.48, "base": 96,
     "stage": 5,
     "level": 150,
     "lines": 4,
@@ -519,13 +524,13 @@ export const SKILLS={
    4
   ],
   "V_MULT": [
-   1.55,
-   1.57,
-   1.6,
-   1.66,
-   1.72,
-   1.88,
-   2.35
+   0.99791,
+   0.99791,
+   0.99791,
+   0.99791,
+   0.99791,
+   0.99791,
+   0.99582
   ],
   "V_BOOK": {
    "3": "textbook",
@@ -549,8 +554,8 @@ export const SKILLS={
   "name": "Big Chess",
   "type": "MT2",
   "unlock": 20,
-  "base": 855,
-  "rate": 13,
+  "base": 593,
+  "rate": 2.97,
   "mp": 14,
     "ADAPTER_DELAY": 0.35,
   "ADAPTER_TICK": 0.16,
@@ -1007,8 +1012,8 @@ export const SKILLS={
   "name": "Throw ByeBye",
   "type": "AOE",
   "unlock": 60,
-  "base": 960,
-  "rate": 14,
+  "base": 128,
+  "rate": 0.64,
   "mp": 32,
     "ADAPTER_DELAY": 0.5,
   "ADAPTER_TICK": 0.05,
@@ -1192,11 +1197,11 @@ export const SKILLS={
   "name": "Throw Throw",
   "type": "Basic",
   "unlock": 1,
-  "base": 208,
-  "rate": 2,
+  "base": 100,
+  "rate": 0.5,
   "mp": 0,
   "stages": [
-   {
+   { "rate": 0.5, "base": 100,
     "stage": 1,
     "level": 1,
     "lines": 2,
@@ -1217,7 +1222,7 @@ export const SKILLS={
     "rawTargets": 1,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.5, "base": 100,
     "stage": 2,
     "level": 10,
     "lines": 2,
@@ -1238,7 +1243,7 @@ export const SKILLS={
     "rawTargets": 1,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.5, "base": 100,
     "stage": 3,
     "level": 20,
     "lines": 2,
@@ -1259,7 +1264,7 @@ export const SKILLS={
     "rawTargets": 2,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.25, "base": 50,
     "stage": 4,
     "level": 50,
     "lines": 2,
@@ -1280,7 +1285,7 @@ export const SKILLS={
     "rawTargets": 2,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.17, "base": 33,
     "stage": 5,
     "level": 80,
     "lines": 2,
@@ -1301,7 +1306,7 @@ export const SKILLS={
     "rawTargets": 3,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.17, "base": 33,
     "stage": 6,
     "level": 100,
     "lines": 3,
@@ -1322,7 +1327,7 @@ export const SKILLS={
     "rawTargets": 4,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.13, "base": 25,
     "stage": 7,
     "level": 150,
     "lines": 3,
@@ -1446,7 +1451,7 @@ export const SKILLS={
     "piece": "knight",
     "obj": "taxi",
     "lines": 3,
-    "mult": 1.3,
+    "mult": 1,
     "splash": 114,
     "lift": 0.32,
     "rec": 0.13,
@@ -1457,7 +1462,7 @@ export const SKILLS={
     "piece": "rook",
     "obj": "bus",
     "lines": 3,
-    "mult": 1.65,
+    "mult": 1,
     "splash": 142,
     "lift": 0.31,
     "rec": 0.14,
@@ -1468,7 +1473,7 @@ export const SKILLS={
     "piece": "queen",
     "obj": "tank",
     "lines": 4,
-    "mult": 2.15,
+    "mult": 1,
     "splash": 170,
     "lift": 0.31,
     "rec": 0.14,
@@ -1479,7 +1484,7 @@ export const SKILLS={
     "piece": "king",
     "obj": "mrt",
     "lines": 5,
-    "mult": 2.7,
+    "mult": 1,
     "splash": 210,
     "lift": 0.37,
     "rec": 0.1925,

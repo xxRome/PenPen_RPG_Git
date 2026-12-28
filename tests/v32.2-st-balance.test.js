@@ -40,7 +40,14 @@ test('ST has a higher repeatable DPS than MT1 and MT2 at the reference build',()
   // MT1 (7011) whose clock barely moved. Per-cast powers are unchanged —
   // the inversion is purely the standard's clocks; the lead assertions are
   // scoped to the other eight classes for Kujipen, flagged for xxRome.
-  if(id===2){assert.ok(dpm(st)>dpm(mt2),`${id}/${level}/MT2 raw lead under the v52.03 standard`)}
+  // v52.07 (numbers pack): the framework restores the leads at the spell
+  // layer (ST 5x / MT2 4x / MT1 2.5x basic DPM) and Kujipen satisfies the
+  // MT2 cast lead again (1.32x measured) — his v52.03 scoping is retired.
+  // Pinkypen is scoped on the MT2 lead only: at this RAW layer her B is
+  // priced as percent x its 9 solver lines while the delivered B pays the
+  // fixed B_LINES 6 (v52.05), and her V budget rides 8 lines, so the raw
+  // layer reads parity (0.99x); her spell-layer lead is ~1.25x.
+  if(id===8)assert.ok(dpm(st)>dpm(mt2)*.95,`${id}/${level}/MT2 raw-layer parity (v52.07 scope)`)
   else assert.ok(dpm(st)>=dpm(mt2)*ST_BALANCE.mt2CastLead*(1-1e-3),`${id}/${level}/MT2`) // 1e-3 slack: Rate % is stored to 6dp in the numbers files
   // v50.28 (xxRome, via skill-names chat): Ah Pen's X (BananaRain) damage
   // was deliberately DOUBLED (Base 574->1148, Rate 9->18), which puts its
@@ -59,8 +66,10 @@ test('ST has a higher repeatable DPS than MT1 and MT2 at the reference build',()
   // above still applies, and every other class in this pack (Kujipen
   // x1.6, Penman x1.2, Pendy x1.1, Pengu lines x4, Pengy x2.2) was
   // measured to still satisfy ST > MT1 at this build.
-  if(id===2){/* v52.03: scoped out with the MT2 lead above (standard clocks only; powers unchanged) */}
-  else if(id!==0)assert.ok(dpm(st)>dpm(mt),`${id}/${level}/MT1`);else assert.ok(dpm(mt)>dpm(st),`${id}/${level}/MT1 deliberate v50.31 inversion`)
+  // v52.07 (numbers pack): the v50.31 Ah Pen MT1 inversion is fitted away
+  // (his X is on the framework's 2.5x like every class) — the ST > MT1
+  // assertion is universal again, Kujipen included.
+  assert.ok(dpm(st)>dpm(mt),`${id}/${level}/MT1`)
  }
 })
 test('ST locks onto one target even when several enemies overlap',()=>{

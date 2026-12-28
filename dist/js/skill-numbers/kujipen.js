@@ -45,6 +45,11 @@
 // pursuit, V chaos set, B MT_AREA, D UL_AREA, C VOIDSTEP_TIERS).
 export const CLASS_ID=2;
 export const CLASS_NAME="Kujipen";
+// v52.07 (xxRome, via Skills Edit chat): full rebalance to the fitted
+// targets in rebalance-targets-v52 — rate = 0.5% of base per SP
+// (fractional, stored to 2dp, no floor); per-tier fitted values sit
+// on stage-row base/rate overrides where the spell layer weights
+// lines; timings, line counts and delivery unchanged.
 export const SKILLS={
  "0": {
   "key": "X",
@@ -52,12 +57,14 @@ export const SKILLS={
   "name": "Very Fast",
   "type": "MT1",
   "unlock": 10,
-  "base": 178,
-  "rate": 3,
+  "base": 444,
+  "rate": 2.22,
   "mp": 7,
   "stages": [
    {
     "stage": 0,
+    "base": 222,
+    "rate": 1.11,
     "level": 1,
     "lines": 2,
     "targets": 3,
@@ -79,6 +86,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 222,
+    "rate": 1.11,
     "level": 10,
     "lines": 2,
     "targets": 4,
@@ -100,6 +109,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 148,
+    "rate": 0.74,
     "level": 20,
     "lines": 3,
     "targets": 5,
@@ -121,6 +132,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 89,
+    "rate": 0.45,
     "level": 50,
     "lines": 4,
     "targets": 6,
@@ -142,6 +155,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 63,
+    "rate": 0.32,
     "level": 80,
     "lines": 6,
     "targets": 8,
@@ -163,6 +178,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 56,
+    "rate": 0.28,
     "level": 100,
     "lines": 9,
     "targets": 10,
@@ -184,6 +201,8 @@ export const SKILLS={
    },
    {
     "stage": 6,
+    "base": 37,
+    "rate": 0.19,
     "level": 150,
     "lines": 12,
     "targets": 12,
@@ -277,12 +296,14 @@ export const SKILLS={
   "name": "ByeBye Void",
   "type": "ST",
   "unlock": 20,
-  "base": 108,
-  "rate": 1,
+  "base": 584,
+  "rate": 2.92,
   "mp": 14,
   "stages": [
    {
     "stage": 0,
+    "base": 292,
+    "rate": 1.46,
     "level": 1,
     "lines": 4,
     "targets": 1,
@@ -304,6 +325,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 289,
+    "rate": 1.45,
     "level": 20,
     "lines": 2,
     "targets": 1,
@@ -325,6 +348,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 147,
+    "rate": 0.74,
     "level": 50,
     "lines": 3,
     "targets": 1,
@@ -346,6 +371,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 93,
+    "rate": 0.47,
     "level": 80,
     "lines": 4,
     "targets": 1,
@@ -367,6 +394,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 71,
+    "rate": 0.36,
     "level": 100,
     "lines": 5,
     "targets": 1,
@@ -388,6 +417,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 65,
+    "rate": 0.33,
     "level": 150,
     "lines": 6,
     "targets": 1,
@@ -550,10 +581,10 @@ export const SKILLS={
    0.8
   ],
   "POWER": [
-   0.78,
-   1,
-   1.24,
-   1.75
+   0.235294,
+   0.235294,
+   0.235294,
+   0.294118
   ],
   "SPACING": [
    0.028,
@@ -574,12 +605,14 @@ export const SKILLS={
   "name": "Hehe Big Bang",
   "type": "MT2",
   "unlock": 20,
-  "base": 511,
-  "rate": 8,
+  "base": 3562,
+  "rate": 17.81,
   "mp": 14,
   "stages": [
    {
     "stage": 0,
+    "base": 1187,
+    "rate": 5.94,
     "level": 1,
     "lines": 3,
     "targets": 5,
@@ -601,6 +634,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 1187,
+    "rate": 5.94,
     "level": 20,
     "lines": 3,
     "targets": 5,
@@ -622,6 +657,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 594,
+    "rate": 2.97,
     "level": 50,
     "lines": 5,
     "targets": 7,
@@ -643,6 +680,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 445,
+    "rate": 2.23,
     "level": 80,
     "lines": 7,
     "targets": 9,
@@ -664,6 +703,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 356,
+    "rate": 1.78,
     "level": 100,
     "lines": 9,
     "targets": 11,
@@ -685,6 +726,8 @@ export const SKILLS={
    },
    {
     "stage": 5,
+    "base": 297,
+    "rate": 1.49,
     "level": 150,
     "lines": 12,
     "targets": 12,
@@ -994,12 +1037,14 @@ export const SKILLS={
   "name": "Everything ByeBye",
   "type": "AOE",
   "unlock": 60,
-  "base": 2523,
-  "rate": 38,
+  "base": 3337,
+  "rate": 16.68,
   "mp": 32,
   "stages": [
    {
     "stage": 0,
+    "base": 417,
+    "rate": 2.09,
     "level": 1,
     "lines": 8,
     "targets": 15,
@@ -1021,6 +1066,8 @@ export const SKILLS={
    },
    {
     "stage": 1,
+    "base": 417,
+    "rate": 2.09,
     "level": 60,
     "lines": 8,
     "targets": 12,
@@ -1042,6 +1089,8 @@ export const SKILLS={
    },
    {
     "stage": 2,
+    "base": 334,
+    "rate": 1.67,
     "level": 80,
     "lines": 9,
     "targets": 14,
@@ -1063,6 +1112,8 @@ export const SKILLS={
    },
    {
     "stage": 3,
+    "base": 278,
+    "rate": 1.39,
     "level": 100,
     "lines": 10,
     "targets": 16,
@@ -1084,6 +1135,8 @@ export const SKILLS={
    },
    {
     "stage": 4,
+    "base": 278,
+    "rate": 1.39,
     "level": 150,
     "lines": 12,
     "targets": 20,
@@ -1149,11 +1202,11 @@ export const SKILLS={
   "name": "Swing Swing",
   "type": "Basic",
   "unlock": 1,
-  "base": 38,
-  "rate": 1,
+  "base": 425,
+  "rate": 2.13,
   "mp": 0,
   "stages": [
-   {
+   { "rate": 2.13, "base": 425,
     "stage": 1,
     "level": 1,
     "lines": 1,
@@ -1174,7 +1227,7 @@ export const SKILLS={
     "rawTargets": 1,
     "rawCooldown": 0
    },
-   {
+   { "rate": 2.13, "base": 425,
     "stage": 2,
     "level": 10,
     "lines": 1,
@@ -1195,7 +1248,7 @@ export const SKILLS={
     "rawTargets": 1,
     "rawCooldown": 0
    },
-   {
+   { "rate": 1.06, "base": 212,
     "stage": 3,
     "level": 20,
     "lines": 2,
@@ -1216,7 +1269,7 @@ export const SKILLS={
     "rawTargets": 1,
     "rawCooldown": 0
    },
-   {
+   { "rate": 1.06, "base": 212,
     "stage": 4,
     "level": 50,
     "lines": 2,
@@ -1237,7 +1290,7 @@ export const SKILLS={
     "rawTargets": 1,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.71, "base": 142,
     "stage": 5,
     "level": 80,
     "lines": 3,
@@ -1258,7 +1311,7 @@ export const SKILLS={
     "rawTargets": 2,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.53, "base": 106,
     "stage": 6,
     "level": 100,
     "lines": 4,
@@ -1279,7 +1332,7 @@ export const SKILLS={
     "rawTargets": 2,
     "rawCooldown": 0
    },
-   {
+   { "rate": 0.43, "base": 85,
     "stage": 7,
     "level": 150,
     "lines": 5,
@@ -1357,7 +1410,7 @@ export const SKILLS={
     "duration": 450,
     "gap": 65,
     "reach": 0.72,
-    "linePower": 0.35,
+    "linePower": 0.235294,
     "lines": 1,
     "impact": 0.34
    },
@@ -1365,7 +1418,7 @@ export const SKILLS={
     "duration": 450,
     "gap": 75,
     "reach": 0.84,
-    "linePower": 0.5,
+    "linePower": 0.117647,
     "lines": 2,
     "impact": 0.43
    },
@@ -1373,7 +1426,7 @@ export const SKILLS={
     "duration": 450,
     "gap": 85,
     "reach": 0.94,
-    "linePower": 0.65,
+    "linePower": 0.058824,
     "lines": 4,
     "impact": 0.44
    },
@@ -1381,7 +1434,7 @@ export const SKILLS={
     "duration": 562.5,
     "gap": 100,
     "reach": 1,
-    "linePower": 0.8,
+    "linePower": 0.058824,
     "lines": 5,
     "impact": 0.48
    }

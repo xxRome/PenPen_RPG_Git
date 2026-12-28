@@ -45,7 +45,9 @@ export function pengySkill(h, level, stage = 0) {
      budget x the step's dmg%; power is set so percent (= power / row
      lines) x step lines lands exactly on that total. */
   const stepDef = i === 0 ? Z_STEPS[Math.min(stage, Z_STEPS.length - 1)] : null;
-  const power = stepDef ? h.power * (stepDef.dmg / 100) * (lines / stepDef.lines) : h.power * [0, 1.9, 2.4, 1.6, 1, 1, 1.75][i];
+  // v52.07: Z step dmg% is a flat 100 in the numbers file and the chain's
+  // final step pays x1.25 (rebalance framework finisher rule).
+  const power = stepDef ? h.power * (stepDef.dmg / 100) * (lines / stepDef.lines) * (stage === stageCount(level) - 1 ? 1.25 : 1) : h.power * [0, 1.9, 2.4, 1.6, 1, 1, 1.75][i];
   const duration = buffDur(level);
   // v52.03: delays are the standard absolute slot delays (were .42 /
   // recovery-.42 / .76 / 0 / 0 / recovery-.85); Z step travel is 0 in

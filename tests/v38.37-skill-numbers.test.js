@@ -70,24 +70,37 @@ test('v41.00 clean-numbers: module Base/Rate are the spec §5 whole-number table
   // fit, Lv1 x1.250, Lv100 anchor x1.267 vs the exact 3670 target), with
   // the stream fire rate cut a further x0.8 (shot interval x1.25) in
   // ahpen-skills.js — sustained DPS x1.00 by design.
-  const TABLE={0:{6:[114,1],0:[2754,42],1:[1443,23],2:[1038,16],5:[4043,61]},
-    1:{6:[285,4],0:[657,11],1:[1043,17],2:[1798,28],5:[4263,65]},
-    2:{6:[38,1],0:[178,3],1:[108,1],2:[511,8],5:[2523,38]},
-    3:{6:[223,3],0:[213,3],1:[404,6],2:[1552,23],5:[2079,32]},
-    4:{6:[332,5],0:[298,6],1:[611,10],2:[1373,21],5:[3418,52]},
-    5:{6:[291,4],0:[275,3],1:[540,8],2:[957,14],5:[2837,43]},
-    6:{6:[867,14],0:[729,12],1:[1472,23],2:[4299,65],5:[4684,71]},
-    7:{6:[303,4],0:[460,7],1:[579,9],2:[1452,21],5:[1059,16]},
-    8:{6:[208,2],0:[64,2],1:[239,3],2:[855,13],5:[960,14]}}
+  // v52.07 (xxRome, via Skills Edit chat): THE NUMBERS PACK — every
+  // damaging module is refitted to the rebalance framework (Z 100%/press
+  // with a x1.25 finisher, MT1 2.5x / ST 5x / MT2 4x basic DPM, ulti =
+  // 15x basic DPS per cast; fitted sheet rebalance-targets-v52). The
+  // RATE RULE changes with it: Rate = exactly 0.5% of Base per SP,
+  // FRACTIONAL, stored to 2 decimal places (the whole-number rate pin
+  // below is superseded — a floored rate of 1 made small-base skills
+  // grow up to 19x at max SP); Bases stay whole numbers. Per-stage row
+  // base/rate overrides (same rule) carry the per-tier fits where a
+  // dispatch layer weights the budget. The TABLE below is the new
+  // module-level table.
+  const TABLE={0:{6:[100,0.5],0:[445,2.23],1:[179,0.9],2:[3561,17.81],5:[3337,16.68]},
+    1:{6:[100,0.5],0:[144,0.72],1:[195,0.98],2:[593,2.97],5:[369,1.85]},
+    2:{6:[425,2.13],0:[444,2.22],1:[584,2.92],2:[3562,17.81],5:[3337,16.68]},
+    3:{6:[108,0.54],0:[37,0.19],1:[97,0.49],2:[297,1.49],5:[278,1.39]},
+    4:{6:[100,0.5],0:[486,2.43],1:[1116,5.58],2:[593,2.97],5:[278,1.39]},
+    5:{6:[100,0.5],0:[45,0.23],1:[359,1.8],2:[297,1.49],5:[278,1.39]},
+    6:{6:[100,0.5],0:[133,0.67],1:[467,2.34],2:[593,2.97],5:[834,4.17]},
+    7:{6:[100,0.5],0:[234,1.17],1:[487,2.44],2:[2224,11.12],5:[1906,9.53]},
+    8:{6:[100,0.5],0:[168,0.84],1:[239,1.2],2:[593,2.97],5:[128,0.64]}}
   for(let id=0;id<9;id++)for(const slot of [6,0,1,2,5]){
     const m=skillModule(id,slot),[base,rate]=TABLE[id][slot]
     assert.equal(m.base,base,`id${id} slot${slot} base`); assert.equal(m.rate,rate,`id${id} slot${slot} rate`)
-    assert.ok(Number.isInteger(m.base)&&Number.isInteger(m.rate),`id${id} slot${slot} whole numbers`)
+    // v52.07: Bases whole; Rate is exactly 0.5% of Base to 2dp (was: both whole).
+    assert.ok(Number.isInteger(m.base),`id${id} slot${slot} base whole`)
+    assert.equal(m.rate,Math.round(0.005*m.base*100)/100,`id${id} slot${slot} rate = 0.5% of base (2dp)`)
   }
   // spell() consumes the table: spot pins of its derived percent at
   // Skill Lv 100 / 151 (spell percent is the stage-weighted value
   // spell() derives from the module, as in the retired calibration).
-  const ref={ '0,0':[6144,8048] /* v50.31: recomputed from Base 2754 / Rate 42 (the v50.29 row x3 exactly; anchor 6912 / 9054 x the module's 8/9 stage weighting) */,'0,6':[452.625,561] /* v50.37: Ah Pen Z display corrected to the delivered lines (2 per step, 3 at stage 4) — percent is now step power / 2 instead of / 5; step power itself is unchanged (181.05 x 5/2, 224.4 x 5/2) */,'6,5':[3904.3333,5111.3333] /* v41.04 Item 1: Pengu D re-anchored (4684/71); spell percent = anchor/3 as before */,'8,1':[3149,4047.875],'2,1':[477.9216,595.6704],'7,6':[1782.45,2302.65] } // '2,1' (ByeBye Void step 1) measured after the v41 chaosStageCap fix — the legacy-solver cap is read through the x10 rescale, so the step is uncapped as shipped pre-v41
+  const ref={ '0,0':[74.4178,87.1111] /* v52.07: recomputed from the fitted table (Ah Pen X row s6 base 56 / rate 0.28 over 8 budget lines, 9 delivered cols) */,'0,6':[74.75,87.5] /* v52.07: Z step-1 percent = (100 + SP x 0.5) / 2 lines */,'6,5':[415.61,486.5] /* v52.07: Pengu D row-fitted (module 834 / 4.17, budget over 4 lines, 12 delivered) */,'8,1':[357.3002,418.2444],'2,1':[68.0242,79.7458],'7,6':[149.49,175.5] } // v52.07: all six anchors recomputed from the fitted numbers (spell percent at Skill Lv 100 / 151)
   for(const [key,[pct100,pct151]] of Object.entries(ref)){
     const [id,slot]=key.split(',').map(Number)
     const g=new Adventure(null,()=>{},()=>.5); g.ensureLevel(150); g.select(id)
