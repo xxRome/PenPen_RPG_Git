@@ -171,6 +171,12 @@ test('Tempest checks live cone membership, stops on release and repeats at nativ
  // (cumulative +170 over the original), so the -230 probe is inside
  // again; the outside probe moves to -340 (centre ~345px above,
  // beyond the new ~322px half-height at full reach).
+ // v52.10 (xxRome, via Skills Edit chat): Spin Spin is now a true
+ // cone/trapezium (full width 150 at Pendy -> 450 at the far end at
+ // the top rank; far half-height 225 at full reach), superseding the
+ // v50.31/v50.44 band. Both probes still hold unchanged: the -144
+ // placement (centre ~150px above the aim line) is inside 225, and
+ // -340 (centre ~345px above) is outside it.
  m.y=m.base=-340;step(g,f.lock*.45,{acousticMT1:true});assert.equal(hits.length,0)
  m.y=m.base=0;step(g,f.lock*.66,{acousticMT1:true});assert.ok(hits.length>0)
  assert.equal(g.s.mp,9986);const n=hits.length;g.kit.release()

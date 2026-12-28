@@ -201,15 +201,21 @@ export function pendyController(g) {
   function tempestTipScale() {
     return 1 + .06 * (rank('X') - 1);
   }
+  // v52.10 (xxRome, via Skills Edit chat): Spin Spin is now a TRUE
+  // cone/trapezium, superseding the v50.31/v50.44 parallel band (near
+  // half-height 194 at every tier, tip 170 + 112*scale). At the top
+  // rank the cone's FULL width is 150px at Pendy widening to 450px at
+  // the far end of its range (half-heights 75 -> 225). Lower ranks
+  // scale both widths by the old tip-growth ratio (170 + 112*scale)
+  // normalised to its top-rank value (170 + 112*1.30 = 315.6), so the
+  // cone grows across tiers exactly as the old tip did. The hit test
+  // (inTempest) and the paint envelope read this same function, so the
+  // ribbons ARE the hitbox (the v50.43 shared-profile pattern).
+  function tempestConeScale() {
+    return (170 + 112 * tempestTipScale()) / (170 + 112 * 1.3);
+  }
   function tempestHalfHeight(distance, range) {
-    // v50.31 (xxRome, via skill-names chat): MT1 balance pass — X's cone
-    // vertical tolerance grows +70px up AND +70px down (half-height +70
-    // at every distance; horizontal reach unchanged). The paint envelope
-    // reads this same function, so the ribbons cover the new box.
-    // v50.44 (xxRome, via Skills Edit chat): +100px further each way on
-    // top of v50.31 — cumulative +170 over the original cone (near
-    // half-height 24 -> 194, tip 112*scale -> 170 + 112*scale).
-    return 24 + 170 + (112 * tempestTipScale() - 24) * U(distance / Math.max(1, range));
+    return tempestConeScale() * (75 + (225 - 75) * U(distance / Math.max(1, range)));
   }
   // Rear rule (in-game standard, same as Pengu's REAR): forward-facing
   // attacks stay eligible until 135px behind the player's centre —
