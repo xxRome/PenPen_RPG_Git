@@ -82,15 +82,31 @@ test('legacy snapshot: resolved spells for the nine original classes are unchang
     '0b478df4311b05e0390901a3c8ae454b4d3040e23003d6bafedc0b41ad941003')
 })
 
-test('Z: three-step dagger combo pays 1 / 1 / 2 lines, final step x1.25 total', () => {
+test('Z: four-step combo at Lv150 pays 1 / 1 / 2 / 3 lines, finisher x1.25 on step 4 only', () => {
   const {g, mob, strikes} = arena()
   const m = mob(150); g.enemies = [m]
+  const perLine = []
+  let prev = m.hp
+  g.attack(); step(g, .5); assert.equal(strikes.get(m), 1); perLine.push(prev - m.hp); prev = m.hp
+  g.attack(); step(g, .5); assert.equal(strikes.get(m), 2); perLine.push(prev - m.hp); prev = m.hp
+  g.attack(); step(g, .6); assert.equal(strikes.get(m), 4); perLine.push((prev - m.hp) / 2); prev = m.hp // step 3: 2 lines at x1.0 (not the finisher any more)
+  g.attack(); step(g, .7); assert.equal(strikes.get(m), 7); perLine.push((prev - m.hp) / 3) // step 4: 3 lines at x1.25
+  assert.ok(Math.abs(perLine[2] / perLine[0] - 1) < .02, 'step 3 per-line equals step 1 at Lv150')
+  assert.ok(Math.abs(perLine[3] / perLine[0] - 1.25) < .02, 'step 4 per-line is x1.25')
+  assert.equal(g.kit.comboNext(6), 1) // chain wrapped after step 4
+})
+
+test('Z: below Lv50 the chain is 3 steps and step 3 carries the x1.25 finisher', () => {
+  const {g, mob, strikes} = arena(20)
+  const m = mob(150); g.enemies = [m]
+  let prev = m.hp
   g.attack(); step(g, .5); assert.equal(strikes.get(m), 1)
-  g.attack(); step(g, .5); assert.equal(strikes.get(m), 2)
-  const hpBefore = m.hp; g.attack(); step(g, .5)
-  assert.equal(strikes.get(m), 4) // step 3 pays its 2 lines
-  assert.ok(m.hp < hpBefore)
-  assert.equal(g.kit.comboNext(6), 1) // chain wrapped
+  const d1 = prev - m.hp; prev = m.hp
+  g.attack(); step(g, .5); assert.equal(strikes.get(m), 2); prev = m.hp
+  g.attack(); step(g, .6); assert.equal(strikes.get(m), 4) // step 3 pays its 2 lines
+  const perLine3 = (prev - m.hp) / 2
+  assert.ok(Math.abs(perLine3 / d1 - 1.25) < .02, 'step 3 per-line is x1.25 below Lv50')
+  assert.equal(g.kit.comboNext(6), 1) // chain wrapped after step 3
 })
 
 test('X: swarm wave pays every line to a lone mob, both facings', () => {
@@ -110,22 +126,36 @@ test('V: railgun pays all lines to the single target', () => {
   assert.equal(strikes.get(other) || 0, 0)
 })
 
-test('rear rule: X and V keep the standard 135px rear eligibility', () => {
-  // ~100px behind her centre: inside REAR — both forward skills pay
-  // the mob its full lines, exactly as if it stood in front.
+test('rear rule: her forward skills use the narrow 53.1px rear reach (pack §3.1)', () => {
+  // 40px behind her centre: inside the 53.1px rear reach — V's beam
+  // eligibility pays the mob its full lines (X's stream physically
+  // launches from +26 forward, so its rear probe sits at her centre).
+  { const {g, mob, strikes} = arena(150, 1)
+    const m = mob(-40); g.enemies = [m]
+    g.special(1); step(g, 1.6)
+    assert.equal(strikes.get(m), spell(g.s, 1).lines, 'V at -40') }
+  { const {g, mob, strikes} = arena(150, 1)
+    const m = mob(0); g.enemies = [m]
+    g.special(0); step(g, 1.6)
+    assert.equal(strikes.get(m), spell(g.s, 0).lines, 'X at 0 (stream reach)') }
+  // 100px behind: outside 53.1 (the old game-wide 135 no longer
+  // applies to her) — neither X nor V reaches it.
   for (const slot of [0, 1]) {
     const {g, mob, strikes} = arena(150, 1)
     const m = mob(-100); g.enemies = [m]
     g.special(slot); step(g, 1.6)
-    assert.equal(strikes.get(m), spell(g.s, slot).lines, 'slot ' + slot + ' at -100')
+    assert.equal(strikes.get(m) || 0, 0, 'slot ' + slot + ' at -100')
   }
-  // ~160px behind: outside the 135px rear margin — neither reaches it.
-  for (const slot of [0, 1]) {
-    const {g, mob, strikes} = arena(150, 1)
-    const m = mob(-160); g.enemies = [m]
-    g.special(slot); step(g, 1.6)
-    assert.equal(strikes.get(m) || 0, 0, 'slot ' + slot + ' at -160')
-  }
+  // Z's trapezoid rear test uses the same reach from its origin
+  // (30px ahead of centre): -40 pays, -100 does not.
+  { const {g, mob, strikes} = arena(150, 1)
+    const m = mob(-40); g.enemies = [m]
+    g.attack(); step(g, .6)
+    assert.equal(strikes.get(m), 1, 'Z at -40') }
+  { const {g, mob, strikes} = arena(150, 1)
+    const m = mob(-100); g.enemies = [m]
+    g.attack(); step(g, .6)
+    assert.equal(strikes.get(m) || 0, 0, 'Z at -100') }
 })
 
 test('B: Gravity Flux lifts non-bosses, slams ground-exact, bosses never lift but take full lines', () => {
@@ -137,16 +167,22 @@ test('B: Gravity Flux lifts non-bosses, slams ground-exact, bosses never lift bu
   for (let i = 0; i < 110; i++) { g.step(1 / 60, {}); if (boss.y !== 0) bossLifted = true; if (m.y < -60) mobLifted = true }
   assert.ok(mobLifted, 'mob rose into the field')
   assert.equal(bossLifted, false, 'boss stayed grounded')
-  assert.equal(m.y, 0, 'mob landed ground-exact where it was picked up')
+  assert.equal(m.y, 0, 'mob landed ground-exact')
+  // v55.01 convergence (ruled IN): the mob lands GATHERED toward the
+  // field centre (gx = cx + (x-cx)*0.22), it does NOT return to origin.
+  const gx = 1490 + (1650 - 1490) * .22
+  assert.ok(Math.abs(m.x - gx) <= 40, 'mob landed gathered near the centre (' + m.x + ' vs ' + gx + ')')
+  assert.ok(m.x < 1600, 'mob did not return to its origin x')
   assert.equal(m.reserved, false)
   assert.equal(strikes.get(m), lines, 'all lines on the slam, none while floating')
   assert.equal(strikes.get(boss), lines, 'boss takes full lines')
   assert.ok(g.skillCD[2] > 0, '4s cooldown running')
 })
 
-test('A/S: Phase Amplification buffs damage; Psychic Satellite orbits and zaps', () => {
+test('A/S: Phase Amplification buffs damage; Shakebubu orbits and zaps', () => {
   const {g, mob, strikes} = arena()
   const m = mob(200); g.enemies = [m]
+  assert.ok(spell(g.s, 4).name.includes('Shakebubu'), 'S renamed to Shakebubu')
   g.special(3); assert.ok(g.s.boosts[0] > 0); assert.ok(buffValue(g.s, 'power') > 0)
   g.special(4); assert.ok(g.s.boosts[1] > 0)
   step(g, 2.6); assert.ok((strikes.get(m) || 0) >= 1, 'satellite zapped the nearby mob')
@@ -158,18 +194,39 @@ test('D: Satellite Crash is centred on the player and pays all lines inside the 
   const px = g.player.x
   g.special(5)
   assert.equal(g.kit.crash.cx, px, 'hitbox centred exactly on the caster')
-  step(g, 2)
+  step(g, 2.6) // v55.01: the fall takes 2.1s (was 1.5s in the shipped build)
   assert.equal(strikes.get(inside), spell(g.s, 5).lines)
   assert.equal(strikes.get(outside) || 0, 0)
 })
 
 test('C: Wormhole blinks forward the numbers-file distance on a 0.8s cooldown', () => {
-  const {g} = arena()
+  // Below Tier VII: a single blink, then the 0.8s cooldown runs.
+  const {g} = arena(20)
   const m = mobility(g.s); assert.equal(m.name.startsWith('Wormhole'), true); assert.equal(m.cooldown, .8)
   const x0 = g.player.x
   g.mobility({right: true})
   assert.equal(g.player.x, x0 + m.distance)
   assert.ok(g.s.motionCD > 0)
+})
+
+test('C: Tier VII blink chain — 5 blinks inside the window, CD only at chain end', () => {
+  const {g} = arena(150)
+  const m = mobility(g.s)
+  let x = g.player.x
+  for (let i = 1; i <= 5; i++) {
+    g.mobility({right: true})
+    x += m.distance
+    assert.equal(g.player.x, x, 'blink ' + i + ' moved the full distance')
+    if (i < 5) assert.equal(g.s.motionCD, 0, 'no cooldown mid-chain (blink ' + i + ')')
+    step(g, .1)
+  }
+  assert.ok(g.s.motionCD > 0, '0.8s cooldown starts at the 5th blink')
+  // Window-expiry path: one blink, let the .6s window lapse, CD starts.
+  const {g: g2} = arena(150)
+  g2.mobility({right: true})
+  assert.equal(g2.s.motionCD, 0)
+  step(g2, .8)
+  assert.ok(g2.s.motionCD > 0, 'cooldown starts when the chain window expires')
 })
 
 // Regression (xxRome's first Ah Nine playtest, 2026-12-28): casting any Ah Nine
@@ -226,7 +283,7 @@ test('boss: Ah Nine damages a boss-flagged mob with Z, X, V, B and D (HP and bos
     ['X', 260, g => g.special(0), 1.2],
     ['V', 300, g => g.special(1), 1.4],
     ['B', 320, g => g.special(2), 2],
-    ['D', 200, g => g.special(5), 2],
+    ['D', 200, g => g.special(5), 2.6],
   ]
   for (const [name, dx, cast, secs] of cases) {
     const {g, mob, strikes} = arena()

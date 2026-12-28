@@ -26,7 +26,7 @@ export const AH_NINE_MANIFEST = {
   icon: 'core',
   accent: '#b18cff',
   speed: 340, power: 45, rate: 0.78, reach: 480,
-  basicText: 'Fling telekinetic daggers in a three-step combo. The final step throws a paired dagger and hits harder.',
+  basicText: 'Fling telekinetic weapons in a combo of real blades — three steps, four from Lv. 50 when the carrot pen joins as the finisher. The last step hits harder (x1.25).',
   basicName: 'Psychic Daggers',
   // Original chibi-human body (NOT a PenPen). Master: assets/ah-nine-body.png;
   // runtime: assets/ah-nine-body.webp. A runtime copy also sits at
@@ -43,9 +43,9 @@ export const AH_NINE_MANIFEST = {
   techniques: [
     {name: 'Blade of Discipline', motion: 1, note: 'Orbiting daggers swarm forward in a psychic cone.'},
     {name: 'Railgun', motion: 4, note: 'Charge a piercing rail beam into one foe, prioritising bosses.'},
-    {name: 'Gravity Flux', motion: 6, note: 'Lift enemies in a gravity field, hold them, then slam them back down where they stood.'},
+    {name: 'Gravity Flux', motion: 6, note: 'Gather enemies into a holo-dome field, lift and hold them above its apex, then slam them down together at its centre.'},
     {name: 'Phase Amplification', stat: 'power', base: 25, step: 3},
-    {name: 'Psychic Satellite', motion: 8, note: 'An orbiting satellite follows Ah Nine, zapping the nearest foe.'},
+    {name: 'Shakebubu', motion: 8, note: 'A little orbiting family follows Ah Nine — Kujipen first, then Scoopen, Ah Pen, Pen Ah, her carrot pen and a banana — taking turns zapping foes, preferring Psychic-Marked ones.'},
     {name: 'Satellite Crash', motion: 8, note: 'Call a satellite down on the centre of the field.'},
   ],
   // Derived one-value tables: FX colour pair, cast-label colour, cast

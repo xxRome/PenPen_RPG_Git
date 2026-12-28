@@ -1,20 +1,25 @@
 // Ah Nine (hero 9) bespoke skill controller — Psychic Daggers, Blade of
-// Discipline, Railgun, Gravity Flux, Phase Amplification, Psychic
-// Satellite, Satellite Crash, Wormhole.
-// Design notes (fork-local, Ah Nine pack):
+// Discipline, Railgun, Gravity Flux, Phase Amplification, Shakebubu,
+// Satellite Crash, Wormhole.
+// v55.01 (xxRome, via the Ah Nine Skills chat implementation pack): the
+// full preview kit lands — Z trapezoid + weapon ladders + step-4 carrot
+// pen + Psychic Mark, X sine-braid stream + weapon-envelope hitbox +
+// convergence finales, V spacecraft fleet with staggered visual-only
+// fire, B convergence + holo-dome + caster levitation, S renamed
+// Shakebubu with the orbiting family, D gravity gather + huge tumbling
+// satellite + staged booms + Tier VII echo, C Tier VII blink chain.
+// Design notes:
 // - ALL numbers come from ./skill-numbers.js via spell()/skillModule().
-// - No hit-stop anywhere. No Bits/resource mechanic.
+// - No hit-stop anywhere. No screen shake. No Bits/resource mechanic.
 // - Delivery honesty: displayed lines = delivered lines; one cast pays
-//   each in-range mob its full lines exactly once, at any distance in
-//   range and in both facings. Gravity Flux is the documented exception
-//   in TIMING only: its lines are converted to a single slam payment.
-// - Gravity Flux fakes physics the Pinkypen-X way: a scripted state
-//   machine (rise -> hold -> slam), no physics engine. Lifted mobs are
-//   moved on m.y (their render/feet offset), reserved so no other cast
-//   can hit them mid-flight, and restored ground-exact to the y they
-//   were picked up from. Bosses are never lifted: reaction only.
-// - The PenPen/Ah Nine body sprite is untouched while idle; daggers and the
-//   satellite exist only during their casts/buffs.
+//   each eligible mob its full lines exactly once (cast-shared paid
+//   sets), at any distance in range and in both facings. Gravity Flux
+//   converts its lines to the single slam tick; D pays only on impact;
+//   V's fleet and D's echo are VISUAL ONLY and pay zero, always.
+// - Rear reach for her forward skills is 53.1px from centre (her narrow
+//   chibi body), NOT the game-wide 135 — pack §3.1.
+// - The static starburst (fx-hit-burst) is retired from ALL her hit
+//   duty: every hit read is a dynamic per-skill system (§1.9).
 import {spell, unlock, rank} from '../../progression/progression.js'
 import {skillModule, stageRow} from '../../skill-numbers/index.js'
 import {mobility} from '../../progression/classes.js'
@@ -22,7 +27,12 @@ import {contact} from '../../combat/skill-effects.js'
 import {clamp} from '../../core/data.js'
 import {COMBO_RESET_SECONDS} from '../../progression/tiers.js'
 
-import {VIO, VIO2, DEEP, easeOut, easeIn, TAU, panelTop, CRASH_PANEL, satellitePos} from './effects.js'
+import {VIO, VIO2, CY, DEEP, GOLD, easeOut, easeIn, smooth, TAU, panelTop, CRASH_PANEL,
+  REAR, FXT, HSZ, ZHALF, zTrap, inTrap, ZTURN, zPenTurn, ZAURA, XAURA, ZSPARK, XSPARK,
+  PROJ, XSZ, escortTypes, clusterTypes, zOrigins, zSlotFor, zColumn,
+  coneHH, XSPD, XINT, XJIT, XWAVES, xStrands,
+  domeHeightAt, domeGeom, boomStage, sboomStage, xfinScale,
+  FAMSTAGE, famRoster, famPos, MARKDUR} from './effects.js'
 
 let bodyImg = null
 if (typeof Image !== 'undefined') {
@@ -30,106 +40,218 @@ if (typeof Image !== 'undefined') {
   bodyImg.src = new URL('./assets/ah-nine-body.webp', import.meta.url).href
 }
 
-// Sprite-asset upgrade (fork-local): real sprite art for Ah Nine's skills,
-// loaded the same module-level way as the body and the other packs' fx-*
-// art (cf. penman's packArt). All live under dist/assets/skills/ah-nine/
-// with the game's fx- naming: Z fx-dagger + fx-hit-burst, X fx-slash-arc
-// (plus fx-dagger for the swarm), V fx-railgun-beam, B fx-gravity-well
-// (slam reuses fx-hit-burst, scaled up), A fx-phase-aura, S
-// fx-satellite-orb (zap impact reuses fx-hit-burst, small), D
-// fx-satellite + fx-crash-burst, C fx-wormhole. If any fails to load,
-// painting falls back to the procedural drawing for that piece, so
-// behaviour never depends on the art arriving.
-let daggerImg = null, burstImg = null, slashImg = null, beamImg = null, wellImg = null, auraImg = null
-let orbImg = null, satImg = null, crashImg = null, wormImg = null
+// Sprite art (v55.01): every effect renders from its sprite asset —
+// the §2 inventory in dist/assets/skills/ah-nine/. Weapons are the
+// real-weapon lineup; family bodies are the repo's own p0-p3 sprites
+// loaded as plain images (never routed through player-model paths).
+const FX = {}
 if (typeof Image !== 'undefined') {
-  daggerImg = new Image()
-  daggerImg.src = new URL('../../../assets/skills/ah-nine/fx-dagger.webp', import.meta.url).href
-  burstImg = new Image()
-  burstImg.src = new URL('../../../assets/skills/ah-nine/fx-hit-burst.webp', import.meta.url).href
-  slashImg = new Image()
-  slashImg.src = new URL('../../../assets/skills/ah-nine/fx-slash-arc.webp', import.meta.url).href
-  beamImg = new Image()
-  beamImg.src = new URL('../../../assets/skills/ah-nine/fx-railgun-beam.webp', import.meta.url).href
-  wellImg = new Image()
-  wellImg.src = new URL('../../../assets/skills/ah-nine/fx-gravity-well.webp', import.meta.url).href
-  auraImg = new Image()
-  auraImg.src = new URL('../../../assets/skills/ah-nine/fx-phase-aura.webp', import.meta.url).href
-  orbImg = new Image()
-  orbImg.src = new URL('../../../assets/skills/ah-nine/fx-satellite-orb.webp', import.meta.url).href
-  satImg = new Image()
-  satImg.src = new URL('../../../assets/skills/ah-nine/fx-satellite.webp', import.meta.url).href
-  crashImg = new Image()
-  crashImg.src = new URL('../../../assets/skills/ah-nine/fx-crash-burst.webp', import.meta.url).href
-  wormImg = new Image()
-  wormImg.src = new URL('../../../assets/skills/ah-nine/fx-wormhole.webp', import.meta.url).href
+  // Literal asset URLs (the asset-accounting test regex-scans this file
+  // for assets/skills/ah-nine/*.webp references — keep them literal).
+  const load = (key, url) => { const im = new Image(); im.src = url.href; FX[key] = im }
+  load('dagger', new URL('../../../assets/skills/ah-nine/fx-wep-dagger.webp', import.meta.url))
+  load('knife', new URL('../../../assets/skills/ah-nine/fx-wep-throwknife.webp', import.meta.url))
+  load('kunai', new URL('../../../assets/skills/ah-nine/fx-wep-kunai.webp', import.meta.url))
+  load('shuriken', new URL('../../../assets/skills/ah-nine/fx-wep-shuriken.webp', import.meta.url))
+  load('scalpel', new URL('../../../assets/skills/ah-nine/fx-wep-scalpel.webp', import.meta.url))
+  load('spike', new URL('../../../assets/skills/ah-nine/fx-wep-spike.webp', import.meta.url))
+  load('sai', new URL('../../../assets/skills/ah-nine/fx-wep-sai.webp', import.meta.url))
+  load('chakram', new URL('../../../assets/skills/ah-nine/fx-wep-chakram.webp', import.meta.url))
+  load('pen', new URL('../../../assets/skills/ah-nine/fx-carrot-pen.webp', import.meta.url))
+  load('slash', new URL('../../../assets/skills/ah-nine/fx-slash-arc.webp', import.meta.url))
+  load('beam', new URL('../../../assets/skills/ah-nine/fx-railgun-beam.webp', import.meta.url))
+  load('aura', new URL('../../../assets/skills/ah-nine/fx-phase-aura.webp', import.meta.url))
+  load('sat', new URL('../../../assets/skills/ah-nine/fx-satellite.webp', import.meta.url))
+  load('crash', new URL('../../../assets/skills/ah-nine/fx-crash-burst.webp', import.meta.url))
+  load('worm', new URL('../../../assets/skills/ah-nine/fx-wormhole.webp', import.meta.url))
+  load('craftwar', new URL('../../../assets/skills/ah-nine/fx-craft-warship.webp', import.meta.url))
+  load('craftgun', new URL('../../../assets/skills/ah-nine/fx-craft-gunship.webp', import.meta.url))
+  load('craftfig', new URL('../../../assets/skills/ah-nine/fx-craft-fighter.webp', import.meta.url))
+  load('beamtex', new URL('../../../assets/skills/ah-nine/fx-beamtex.webp', import.meta.url))
+  load('beamhot', new URL('../../../assets/skills/ah-nine/fx-beamhot.webp', import.meta.url))
+  load('missile', new URL('../../../assets/skills/ah-nine/fx-missiletrail.webp', import.meta.url))
+  load('smoketex', new URL('../../../assets/skills/ah-nine/fx-smoketrail.webp', import.meta.url))
+  load('blast', new URL('../../../assets/skills/ah-nine/fx-cannonblast.webp', import.meta.url))
+  load('laserstart', new URL('../../../assets/skills/ah-nine/fx-laserstart.webp', import.meta.url))
+  load('laserhit', new URL('../../../assets/skills/ah-nine/fx-laserhit.webp', import.meta.url))
+  load('dome25d', new URL('../../../assets/skills/ah-nine/fx-dome25d.webp', import.meta.url))
+  load('hexshock', new URL('../../../assets/skills/ah-nine/fx-hexshock.webp', import.meta.url))
+  load('uiring', new URL('../../../assets/skills/ah-nine/fx-uiring.webp', import.meta.url))
+  load('holoshards', new URL('../../../assets/skills/ah-nine/fx-holoshards.webp', import.meta.url))
+  load('tractor', new URL('../../../assets/skills/ah-nine/fx-tractor.webp', import.meta.url))
+  load('scansweep', new URL('../../../assets/skills/ah-nine/fx-scansweep.webp', import.meta.url))
+  load('discBase', new URL('../../../assets/skills/ah-nine/fx-disc-base.webp', import.meta.url))
+  load('discRing1', new URL('../../../assets/skills/ah-nine/fx-disc-ring1.webp', import.meta.url))
+  load('discRing2', new URL('../../../assets/skills/ah-nine/fx-disc-ring2.webp', import.meta.url))
+  load('cone', new URL('../../../assets/skills/ah-nine/fx-cone.webp', import.meta.url))
+  load('fireball2', new URL('../../../assets/skills/ah-nine/fx-fireball2.webp', import.meta.url))
+  load('smokecloud', new URL('../../../assets/skills/ah-nine/fx-smokecloud.webp', import.meta.url))
+  load('fireball', new URL('../../../assets/skills/ah-nine/fx-fireball.webp', import.meta.url))
+  load('space', new URL('../../../assets/skills/ah-nine/fx-d-backdrop-orbital.webp', import.meta.url))
+  load('xburst2', new URL('../../../assets/skills/ah-nine/fx-xburst2.webp', import.meta.url))
+  load('xaura', new URL('../../../assets/skills/ah-nine/fx-xauraburst.webp', import.meta.url))
+  load('xsparkpop', new URL('../../../assets/skills/ah-nine/fx-xsparkburst.webp', import.meta.url))
+  load('xsparkcone', new URL('../../../assets/skills/ah-nine/fx-xsparkcone.webp', import.meta.url))
+  load('mainhit', new URL('../../../assets/skills/ah-nine/fx-mainhit.webp', import.meta.url))
+  load('trail', new URL('../../../assets/skills/ah-nine/fx-trail-streak.webp', import.meta.url))
+  load('frag0', new URL('../../../assets/skills/ah-nine/fx-frag-rock.webp', import.meta.url))
+  load('frag1', new URL('../../../assets/skills/ah-nine/fx-frag-metal.webp', import.meta.url))
+  load('frag2', new URL('../../../assets/skills/ah-nine/fx-frag-glass.webp', import.meta.url))
+  load('frag3', new URL('../../../assets/skills/ah-nine/fx-frag-crystal.webp', import.meta.url))
+  load('frag4', new URL('../../../assets/skills/ah-nine/fx-frag-plate.webp', import.meta.url))
+  const body = (key, file) => { const im = new Image(); im.src = new URL('../../../assets/characters/bodies/' + file, import.meta.url).href; FX[key] = im }
+  body('famAh', 'p0.webp'); body('famPa', 'p1.webp'); body('famKu', 'p2.webp'); body('famSc', 'p3.webp')
+  const banana = new Image(); banana.src = new URL('../../../assets/skills/ahpen/sacred-banana.png', import.meta.url).href; FX.banana = banana
 }
 const imgReady = im => !!(im && im.complete && im.naturalWidth)
+const aspK = key => { const im = FX[key]; return im && im.naturalWidth ? im.naturalHeight / im.naturalWidth : 1 }
+// Tinted ghost-afterimage caches (violet for Z, blue for aura ghosts,
+// gold for X aura ghosts), built lazily off the weapon sprites.
+const GHOSTC = {}
+function ghostImg(key, tint) {
+  const ck = key + '|' + tint
+  if (GHOSTC[ck]) return GHOSTC[ck]
+  const im = FX[key]
+  if (!im || !im.naturalWidth || typeof document === 'undefined') return null
+  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight
+  const g2 = c.getContext('2d'); g2.drawImage(im, 0, 0)
+  g2.globalCompositeOperation = 'source-atop'; g2.fillStyle = tint; g2.fillRect(0, 0, c.width, c.height)
+  GHOSTC[ck] = c; return c
+}
+// Soft dust puff sprite (radial gradient), one per colour.
+const PUFFC = {}
+function puffFor(col) {
+  if (PUFFC[col]) return PUFFC[col]
+  if (typeof document === 'undefined') return null
+  const c = document.createElement('canvas'); c.width = c.height = 64
+  const g2 = c.getContext('2d')
+  const gr = g2.createRadialGradient(32, 32, 2, 32, 32, 31)
+  gr.addColorStop(0, 'rgba(' + col + ',.85)'); gr.addColorStop(.55, 'rgba(' + col + ',.36)'); gr.addColorStop(1, 'rgba(' + col + ',0)')
+  g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); PUFFC[col] = c; return c
+}
+const FRAGSETS = {crystalglass: [3, 2, 3, 2], rockmetal: [0, 1, 4, 0], mix: [0, 1, 2, 3, 4], crystal: [3], glass: [2]}
+const SHARDRECTS = [[0, 0, .506, .496], [.570, 0, .430, .484], [.515, .504, .397, .496], [0, .540, .420, .435], [0, .383, .213, .254], [.666, .358, .334, .254], [.350, 0, .287, .375], [.281, .297, .424, .375]]
+const TRACC = [.083, .249, .418, .584, .751, .918]
+const ZLEN = t => 64 * (PROJ[t]?.len ?? 1)
+const XLEN = t => 56 * (XSZ[t] ?? 1)
+const CRAFTS = ['warship', 'gunship', 'fighter']
+const CRAFTIMG = {warship: () => FX.craftwar, gunship: () => FX.craftgun, fighter: () => FX.craftfig}
+const CRAFTMUZ = {warship: {x: .992, y: .115}, gunship: {x: .992, y: .725}, fighter: {x: .992, y: 0}}
 
 export function ahNineController(g) {
   const s = g.s, p = g.player
   let busyUntil = 0, chainStage = 0, chainUntil = 0, wantChain = false
-  let projectiles = [], waves = [], beams = [], particles = [], decals = [], portals = [], bursts = [], slashes = [], crashFx = []
-  let grav = null, crash = null, satTimer = 0, fxRecords = []
+  let zform = null, projs = [], pens = [], waves = [], beams = [], minis = [], bolts = []
+  let particles = [], flashes = [], rings = [], slashes = [], portals = [], decals = [], scorch = [], fissures = []
+  let scars = [], shards = [], hexshocks = [], smears = [], afters = [], blasts = [], lstart = [], lhit = []
+  let mhits = [], booms = [], sbooms = [], xfin = [], crashFx = null
+  let grav = null, crash = null, satTimer = 0, satT = 0, zapShooter = 0, satKick = -9, prevSat = false
+  let cChain = null, fxRecords = [], castSeq = 0
   const now = () => g.time
   const tier = () => [10, 20, 50, 80, 100, 150].filter(b => s.level >= b).length + 1
+  const fxT = () => FXT[tier()] || FXT[7]
+  const hsz = () => HSZ[tier()]
+  const cy = m => m.y - m.w * .46
   const newCtx = () => ({cast: g.beginDamageCast(), scale: g.multiplier, stats: {...g.attackStats}})
   const recordFx = rec => fxRecords.push({t: 0, ...rec})
   const later = (delay, fn) => g.events.push({at: now() + delay, fn})
   const fxFor = (slot, lines) => ({id: 9, rank: rank(s, slot), action: slot, basic: slot === 6,
     lines, tier: tier(), x: p.x, y: p.y - 40, dir: p.dir, combo: 0, start: now()})
 
-  // ---- particle pool (capped; oldest recycled) ----
-  function spawn(pt) { if (particles.length >= 420) particles.shift(); particles.push({life: 0, max: .6, ...pt}) }
+  // ---- particle pool (cap 1200, preview parity; oldest recycled) ----
+  function spawn(pt) { if (particles.length >= 1200) particles.shift(); particles.push({life: 0, max: .5, vx: 0, vy: 0, size: 3, col: VIO, rot: 0, vr: 0, grav: 0, ...pt}) }
   function sparks(x, y, n, col, spd = 160, up = -40) {
+    n = Math.max(1, Math.round(n * fxT().sparks))
     for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = 30 + Math.random() * spd
       spawn({kind: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + up, col, size: 2 + Math.random() * 3, max: .3 + Math.random() * .3}) }
   }
-  function shards(x, y, n, col = VIO) {
-    for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = 40 + Math.random() * 130
-      spawn({kind: 'shard', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, rot: Math.random() * TAU, vr: (Math.random() - .5) * 9,
-        col, size: 4 + Math.random() * 6, max: .45 + Math.random() * .4}) }
+  let lastDirSpark = null
+  function dirSparks(x, y, heading, n, col, spd = 190) {
+    spd *= hsz(); let mx = 0, my = 0, cnt = 0
+    for (let i = 0; i < n; i++) { const fwd = i % 4 !== 3, a = heading + (fwd ? (Math.random() - .5) * 1.0 : (Math.random() - .5) * 1.2 + Math.PI),
+        v = (fwd ? .55 + Math.random() * .75 : .25 + Math.random() * .35) * spd
+      const vx = Math.cos(a) * v, vy = Math.sin(a) * v
+      spawn({kind: 'spark', x, y, vx, vy, col, size: 2 + Math.random() * 2.6, max: .3 + Math.random() * .25})
+      if (fwd) { mx += vx; my += vy; cnt++ } }
+    if (cnt) lastDirSpark = {ang: heading, mx: mx / cnt, my: my / cnt}
+  }
+  function frags(x, y, n, set, big) {
+    const pool = FRAGSETS[set] || FRAGSETS.mix; n = Math.max(1, Math.round(n * fxT().sparks))
+    for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = 40 + Math.random() * 150
+      spawn({kind: 'frag', frag: pool[i % pool.length], x, y, vx: Math.cos(a) * v + p.dir * 14, vy: Math.sin(a) * v - 40,
+        rot: Math.random() * TAU, vr: (Math.random() - .5) * 11, size: big ? 9 + Math.random() * 9 : 5 + Math.random() * 8,
+        flip: Math.random() < .5, max: big ? 1 + Math.random() * .5 : .55 + Math.random() * .35, ground: y, grav: 560, settled: 0}) }
   }
   function dust(x, y, n, spread = 60) {
+    n = Math.max(1, Math.round(n * fxT().p))
     for (let i = 0; i < n; i++) spawn({kind: 'dust', x: x + (Math.random() - .5) * spread, y: y - Math.random() * 5,
-      vx: (Math.random() - .5) * 70, vy: -10 - Math.random() * 26, col: '196,178,152', size: 14 + Math.random() * 24, max: .6 + Math.random() * .6})
+      vx: (Math.random() - .5) * 80, vy: -10 - Math.random() * 28, col: '196,178,152', size: 13 + Math.random() * 22, max: .6 + Math.random() * .6})
   }
-  function debris(x, y, ground, n, base = 1) {
-    const cols = ['#8d9299', '#6f747a', '#a49a8b', '#cfd6dd', '#b18cff']
-    for (let i = 0; i < n; i++) spawn({kind: 'debris', x, y, vx: (Math.random() - .5) * 260, vy: -70 - Math.random() * 210,
-      rot: Math.random() * TAU, vr: (Math.random() - .5) * 10, ground, col: cols[i % cols.length],
-      size: (3 + Math.random() * 6) * base, max: 1 + Math.random() * .8})
+  function debris(x, y, ground, n, all) {
+    n = Math.max(2, Math.round(n * fxT().p)); const pool = FRAGSETS.mix
+    for (let i = 0; i < n; i++) { const a = all ? -Math.random() * Math.PI + (Math.random() < .5 ? 0 : Math.PI) : -Math.random() * Math.PI, v = 90 + Math.random() * 240
+      spawn({kind: 'frag', frag: pool[i % pool.length], x, y, vx: Math.cos(a) * v * (all ? 1 : .6), vy: Math.sin(a) * v - 60,
+        rot: Math.random() * TAU, vr: (Math.random() - .5) * 11, size: 8 + Math.random() * 10, max: 1.1 + Math.random() * .8,
+        ground, grav: 520, flip: Math.random() < .5, settled: 0}) }
   }
-  function ringFx(x, y, r, col, max = .35) { spawn({kind: 'ring', x, y, r, col, size: 2.5, max}) }
-  function hitBurst(m, slot, lines) { contact(g, fxFor(slot, lines), m, lines - 1); sparks(m.x, m.y - m.w * .46, 5, VIO)
-    // Sprite hit art pops on the target at the impact moment (same hit
-    // point contact() uses): Z its burst, X a slash arc per swarm hit,
-    // B the burst scaled up on the slam, S the burst small on each zap.
-    // Other slots keep sparks only.
-    if (slot === 6) { if (bursts.length >= 24) bursts.shift()
-      bursts.push({x: m.x, y: m.y - m.w * .46, rot: Math.random() * TAU, life: 0, max: .22}) }
-    else if (slot === 0) { if (slashes.length >= 24) slashes.shift()
-      slashes.push({x: m.x, y: m.y - m.w * .46, rot: (Math.random() - .5) * 1.1, flip: Math.random() < .5 ? -1 : 1, life: 0, max: .18}) }
-    else if (slot === 2) { if (bursts.length >= 24) bursts.shift()
-      bursts.push({x: m.x, y: m.y - m.w * .46, rot: Math.random() * TAU, life: 0, max: .3, size: 175}) }
-    else if (slot === 4) { if (bursts.length >= 24) bursts.shift()
-      bursts.push({x: m.x, y: m.y - m.w * .46, rot: Math.random() * TAU, life: 0, max: .22, size: 60}) } }
+  function ringFx(x, y, r, col, max = .35, flat) { rings.push({x, y, r, col, w: 2.5, life: 0, max, flat: flat ? 1 : 0}); if (rings.length > 40) rings.shift() }
+  // hitPulse: light-the-world flash + expanding shockwave ring — the
+  // light component of every composed hit read (never the whole read).
+  function hitPulse(x, y, size, col) {
+    flashes.push({x, y, r: size * .62, life: 0, max: .2, col}); if (flashes.length > 40) flashes.shift()
+    ringFx(x, y, Math.max(6, size * .14), col, .3)
+  }
+  function slashAt(x, y, flip, rot, size) { if (slashes.length >= 28) slashes.shift(); slashes.push({x, y, flip: flip || 1, rot: rot || 0, size: size || 118, life: 0, max: .22}) }
+  function zglint(x, y, big) {
+    const z = ZSPARK[tier()]; if (!z) return
+    const a = Math.random() * TAU, rr = Math.random() * z.spread
+    spawn({kind: 'glint', x: x + Math.cos(a) * rr, y: y + Math.sin(a) * rr,
+      vx: z.drift ? (Math.random() - .5) * 1.4 * z.drift : 0, vy: z.drift ? (Math.random() - .5) * 1.4 * z.drift : 0,
+      size: (big ? 8 : 5.5) + Math.random() * 3, col: '255,255,255', max: (.16 + Math.random() * .06) * z.life, z: 1})
+  }
+  function xglint(x, y, big, multi) {
+    const z = XSPARK[tier()]; if (!z) return
+    let n = 1
+    if (multi) { n = Math.floor(z.mul) + (Math.random() < (z.mul - Math.floor(z.mul)) ? 1 : 0); if (n < 1) n = Math.random() < z.mul ? 1 : 0 }
+    for (let i = 0; i < n; i++) spawn({kind: 'glint', x: x + (Math.random() - .5) * 12, y: y + (Math.random() - .5) * 12,
+      vx: 0, vy: 0, size: (big ? 8 : 5.5) + Math.random() * 3, col: '255,255,255', max: .16 + Math.random() * .06})
+  }
+  // Staged boom spawners (D crashes + V shells share the language).
+  function spawnBoom(x, y, size, kind) {
+    booms.push({x, y, life: 0, max: 1.9 * (kind === 'main' ? 1 : kind === 'echo' ? .68 : .5), size, kind, rot: Math.random() * TAU, seed: Math.random() * 7})
+    flashes.push({x, y, r: size * .2, life: 0, max: .16, col: '255,236,200'})
+    const n = kind === 'main' ? 26 : kind === 'echo' ? 10 : 8
+    for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = (kind === 'main' ? 130 : 85) + Math.random() * (kind === 'main' ? 320 : 210)
+      spawn({kind: 'frag', frag: [0, 1, 4, 1][i % 4], x: x + (Math.random() - .5) * size * .2, y: y - 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .75 - 70,
+        rot: Math.random() * TAU, vr: (Math.random() - .5) * 10, size: (kind === 'main' ? 10 : 7) + Math.random() * 9, flip: Math.random() < .5,
+        max: 1.2 + Math.random() * .9, ground: y, grav: 560, settled: 0, burn: 1}) }
+  }
+  function spawnSBoom(x, y, size) { sbooms.push({x, y, life: 0, max: 1.05, size, rot: Math.random() * TAU, seed: Math.random() * 7, stg: 0}) }
+  function spawnSatPieces(x, y, n, scale, ground) {
+    const im = FX.sat; if (!imgReady(im)) return
+    const cells = [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]]
+    for (let i = 0; i < n; i++) { const c9 = cells[i % cells.length], a = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = 90 + Math.random() * 220
+      spawn({kind: 'satpiece', sx: c9[0] * im.naturalWidth / 3, sy: c9[1] * im.naturalHeight / 3, sw: im.naturalWidth / 3, sh: im.naturalHeight / 3,
+        x: x + (Math.random() - .5) * 60, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 70, rot: Math.random() * TAU, vr: (Math.random() - .5) * 9,
+        size: (110 + Math.random() * 55) * scale, flip: Math.random() < .5, max: 1.25 + Math.random() * .6, ground, grav: 560, settled: 0}) }
+  }
+  function spawnShards(x, y) {
+    const im = FX.holoshards; if (!imgReady(im)) return
+    for (let i = 0; i < 8; i++) { const r = SHARDRECTS[i % SHARDRECTS.length], a = -Math.PI / 2 + (i / 8 - .5) * 2.6 + (Math.random() - .5) * .4, v = 110 + Math.random() * 180
+      shards.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 70, rot: Math.random() * TAU, vr: (Math.random() - .5) * 7,
+        sx: r[0] * im.naturalWidth, sy: r[1] * im.naturalHeight, sw: r[2] * im.naturalWidth, sh: r[3] * im.naturalHeight,
+        w: 46 + Math.random() * 42, life: 0, max: .85}) }
+  }
 
-  // Pay a mob its full lines for one cast, one line per strike call.
+  // Pay a mob its full lines for one cast: one strike call per line,
+  // ONE engine contact (damage numbers/flash/reaction), and a Psychic
+  // Mark refresh when the paying skill is Z.
   function pay(m, total, lines, ctx, slot) {
-    if (!m) return
+    if (!m || m.hp <= 0) return
     for (let i = 0; i < lines; i++) g.strike(m, total / lines, 0, ctx.scale, false, ctx.stats, ctx.cast)
-    hitBurst(m, slot, lines)
+    contact(g, fxFor(slot, lines), m, lines - 1)
+    if (slot === 6) m._markT = MARKDUR
   }
-  // Rear rule (in-game standard, same as Pendy/Pengu's REAR): forward-
-  // facing attacks stay eligible until 135px behind the player's
-  // centre — body half 125 + ~10px rear margin — not just the sprite's
-  // half width. Ah Nine used a stricter 28px margin before this alignment.
-  const REAR = 135
-  const inFront = (m, range, back = REAR) => (m.x - p.x) * p.dir >= -back && Math.abs(m.y - p.y) < 110
-  const targetsAhead = (range, cap, back) => g.enemies.filter(m => m.hp > 0 && !m.reserved && inFront(m, range, back) &&
-    Math.abs(m.x - p.x) <= range).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x)).slice(0, cap)
-
   function gate(slot, h) {
     if (!h.rank) { g.cue('Unlocks at level ' + unlock(slot)); return false }
     if (s.mp < h.mp) { g.cue('Need ' + h.mp + ' MP'); return false }
@@ -140,493 +262,1388 @@ export function ahNineController(g) {
     busyUntil = Math.max(busyUntil, now() + h.recovery)
     g.showCast?.(slot); g.emit('skill', slot); g.emit('save')
   }
+  const alive = m => m.hp > 0 && !m.reserved
 
-  // ---------- Z: Psychic Daggers (3-step combo) ----------
+  // ---------- Z · Psychic Daggers ----------
+  function zSteps() {
+    const zm = skillModule(9, 6), maxS = s.level >= (zm.step4Level || 50) ? 4 : 3
+    return (zm.steps || []).slice(0, maxS).map((st, i) => ({...st, factor: i === maxS - 1 ? (zm.finisherFactor || 1.25) : 1}))
+  }
+  function zAssign(locked, n) {
+    const qs = []
+    for (let i = 0; i < n; i++) qs.push(locked.length ? [locked[i % locked.length]] : [])
+    return qs
+  }
   function castZ() {
     const h = spell(s, 6)
     if (!gate(6, h)) return false
-    if (now() < busyUntil) { wantChain = true; return false }
-    if (now() > chainUntil) chainStage = 0
-    const steps = skillModule(9, 6).steps, step = steps[chainStage]
-    const total = h.power * step.factor
-    g.showCast?.(6, chainStage + 1, steps.length)
-    chainStage = (chainStage + 1) % steps.length; chainUntil = now() + h.recovery + COMBO_RESET_SECONDS
-    startCast(6, h)
+    if (now() < busyUntil || now() < chainUntil - COMBO_RESET_SECONDS) { wantChain = true; return false }
+    if (now() >= chainUntil) chainStage = 0
+    const steps = zSteps(), step = steps[chainStage], ti = tier(), zm = skillModule(9, 6)
+    g.showCast(6, chainStage + 1, steps.length)
+    chainStage = (chainStage + 1) % steps.length
+    chainUntil = now() + h.recovery + COMBO_RESET_SECONDS
+    startCast(6, h); wantChain = false
     const ctx = newCtx()
-    recordFx({lines: step.lines, life: 1.2, lock: h.recovery, events: [.18]})
-    // Cast beat: two daggers materialise beside her hands, then streak out.
-    shards(p.x + p.dir * 20, p.y - 66, 4)
-    projectiles.push({kind: 'dagger', x: p.x + p.dir * 26, y: p.y - 62, vx: p.dir * 1450, dir: p.dir,
-      range: h.range, travelled: 0, lines: step.lines, total, targets: h.targets, hitSet: new Set(), ctx, slot: 6, size: 30 + tier() * 2})
-    if (step.step === 3) projectiles.push({kind: 'dagger', x: p.x + p.dir * 26, y: p.y - 40, vx: p.dir * 1450, dir: p.dir,
-      range: h.range, travelled: 0, lines: step.lines, total: 0, targets: h.targets, hitSet: new Set(), ctx, slot: 6, size: 24 + tier() * 2, ghost: true})
+    recordFx({slot: 6, cast: castSeq++, events: [0]})
+    const perLine = h.percent * step.factor, range = h.range
+    const tr = zTrap(p, range, ti)
+    const locked = g.enemies.filter(m => alive(m) && inTrap(m, cy(m), tr, p))
+      .sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x)).slice(0, (zm.ztargets?.[step.step]?.[ti]) ?? 2)
+    const nW = (zm.zweapons?.[step.step]?.[ti]) ?? step.step
+    const hx = p.x + p.dir * 24, hy = p.y - 58
+    if (step.step === 4) {
+      // Step 4: the carrot pen leads a column of nTot weapons (pen at
+      // the middle slot, nTot-1 escorts); queue 0 is the pen's own.
+      const len = 235 * (ti >= 7 ? 1.15 : 1)
+      const col = zColumn(nW, p), escPat = escortTypes(ti)
+      const queues = zAssign(locked, nW)
+      const items = col.slots.map((sp, k) => {
+        const o = zOrigins(castSeq * 7919 + 4 * 104729 + 7 + k * 331, sp.x, sp.y, p.dir, 1)[0]
+        return {x0: o.x, y0: o.y, x1: sp.x, y1: sp.y, x: o.x, y: o.y, delay: o.delay || 0,
+          isPen: k === col.penIdx, type: k === col.penIdx ? 'pen' : escPat[(k < col.penIdx ? k : k - 1) % escPat.length]}
+      })
+      zform = {kind: 'pen', step: 4, t: 0, pull: .17, charge: .13, len, items, penIdx: col.penIdx,
+        lines: step.lines, perLine, range, paid: new Set(), ctx, penQueue: queues[0] || [], escQueues: queues.slice(1),
+        visT: locked[0] || null, dead: false}
+      return true
+    }
+    // Steps 1-3: ZWEAPONS[step][tier] weapons, one per slot, each with
+    // its ONE assigned mob from zAssign (cycling); the cast-shared paid
+    // set makes pile-on weapons land without paying twice.
+    const queues = zAssign(locked, nW)
+    const types = step.step === 3
+      ? [...clusterTypes(3, 0, Math.ceil(nW / 2), ti), ...clusterTypes(3, 1, Math.floor(nW / 2), ti)]
+      : clusterTypes(step.step, 0, nW, ti)
+    const slots = []
+    for (let i = 0; i < nW; i++) {
+      const sp = zSlotFor(step.step, i, nW, tr, p)
+      const o = zOrigins(castSeq * 7919 + step.step * 104729 + i * 331, sp.x, sp.y, p.dir, 1)[0]
+      slots.push({x0: o.x, y0: o.y, x1: sp.x, y1: sp.y, x: o.x, y: o.y, delay: o.delay || 0,
+        queue: queues[i] || [], type: types[i] || 'dagger', fan: nW > 1 ? (i - (nW - 1) / 2) / ((nW - 1) / 2) : 0})
+    }
+    zform = {kind: 'dag', step: step.step, t: 0, pull: .13, charge: .10, slots, count: nW,
+      lines: step.lines, perLine, range, paid: new Set(), ctx, visT: locked[0] || null, dead: false,
+      flare: step.step >= 2, types: slots.map(sl => sl.type)}
     return true
   }
+  function flareLeg(pr) {
+    const q = pr.queue || [], m = pr.qi < q.length ? q[pr.qi] : null
+    pr.legMob = m; pr.target = m || null
+    pr.visPt = m ? null : (pr.qi === 0 ? pr.visT : null)
+    const t = m || pr.visPt
+    if (t) { pr.tx = t.x; pr.ty = cy(t) }
+    else { const tr = zTrap(p, pr.range, tier()); pr.tx = tr.ox + p.dir * pr.range; pr.ty = tr.oy }
+    pr.fx0 = pr.x; pr.fy0 = pr.y; pr.u = 0
+    pr.dist0 = Math.max(1, Math.hypot(pr.tx - pr.fx0, pr.ty - pr.fy0))
+    pr.amp = (pr.step === 2 ? 110 : 190) * Math.min(1, pr.dist0 / 380) * (pr.qi > 0 ? .55 : 1)
+    pr.prevDpos = null
+  }
+  function launchZ() {
+    const zf = zform, ti = tier()
+    for (const it of zf.slots) {
+      const t0 = (it.queue && it.queue[0]) || zf.visT || null
+      const head = t0 ? Math.atan2(cy(t0) - it.y1, t0.x - it.x1) : (p.dir > 0 ? 0 : Math.PI)
+      const pr = {kind: 'z', step: zf.step, flare: zf.flare, x: it.x1 - p.dir * 15, y: it.y1, dir: p.dir, heading: head,
+        bent: 0, turn: ZTURN[ti], cap: 35 * Math.PI / 180, spd: 1500, range: zf.range, traveled: 0, legBase: 0,
+        trail: [], mtrails: [[]], spinA: 0, count: 1, types: [it.type], dpos: [{x: it.x1, y: it.y1, dep: 0, type: it.type, rot: head}],
+        paid: zf.paid, noPay: !(it.queue && it.queue.length), lines: zf.lines, perLine: zf.perLine, ctx: zf.ctx,
+        queue: it.queue || [], qi: 0, target: it.queue && it.queue.length ? it.queue[0] : null, visT: zf.visT,
+        fan: it.fan || 0, dead: false, launchT: 0, formDpos: null}
+      if (zf.flare) flareLeg(pr)
+      projs.push(pr)
+    }
+    smears.push({type: zf.types[0], x: p.x, y: p.y - 58, dir: p.dir, life: 0, max: .22, step: zf.step, visT: zf.visT})
+    flashes.push({x: p.x + p.dir * 46, y: p.y - 62, r: 26 + 10 * fxT().p, life: 0, max: .14, col: '103,232,255'})
+    slashAt(p.x + p.dir * 36, p.y - 58, zf.step === 2 ? -1 : 1, (zf.step - 1) * .7 - .6, 104 * hsz())
+    dust(p.x + p.dir * 16, p.y, 2, 24)
+  }
+  function zHitRead(pr, m, nick) {
+    const hs = hsz(), step3 = pr.step === 3
+    if (nick) {
+      slashAt(m.x, cy(m), 1, pr.heading, 52 * hs)
+      dirSparks(m.x, cy(m), pr.heading, 3, VIO, 150); return
+    }
+    slashAt(m.x, cy(m), 1, pr.heading, (step3 ? 118 : 96) * hs)
+    hitPulse(m.x, cy(m), (step3 ? 100 : 78) * hs, '176,96,255')
+    dirSparks(m.x, cy(m), pr.heading, step3 ? 10 : 7, VIO, 215)
+    frags(m.x, cy(m), step3 ? 6 : 3, 'crystalglass')
+  }
+  const smooth01 = q => { q = clamp(q, 0, 1); return q * q * (3 - 2 * q) }
+  function updateProj(pr, dt) {
+    if (pr.dead) return
+    if (pr.flare) return updateFlare(pr, dt)
+    const ti = tier()
+    pr.launchT += dt
+    if (pr.target && (pr.target.hp <= 0 || pr.target.reserved)) {
+      if (pr.queue && pr.qi < pr.queue.length - 1) { pr.qi++; pr.target = pr.queue[pr.qi]; pr.bent = 0; pr.legBase = pr.traveled }
+      else { pr.target = null; pr.noPay = true }
+    }
+    if (pr.target) {
+      const want = Math.atan2(cy(pr.target) - pr.y, pr.target.x - pr.x)
+      let dd = want - pr.heading
+      while (dd > Math.PI) dd -= TAU; while (dd < -Math.PI) dd += TAU
+      const capR = Math.max(0, pr.cap - Math.abs(pr.bent))
+      const mx = Math.min(pr.turn * dt * Math.min(1, pr.launchT / .10), capR)
+      const turn = clamp(dd, -mx, mx)
+      pr.heading += turn; pr.bent += turn
+    }
+    const spdE = pr.spd * (.22 + .78 * smooth01(pr.launchT / .085))
+    pr.x += Math.cos(pr.heading) * spdE * dt; pr.y += Math.sin(pr.heading) * spdE * dt; pr.traveled += spdE * dt
+    pr.trail.push({x: pr.x, y: pr.y, life: 0}); if (pr.trail.length > fxT().trail + 3) pr.trail.shift()
+    pr.spinA += dt * 13
+    pr.dpos = [{x: pr.x, y: pr.y, dep: 0, type: pr.types[0], rot: PROJ[pr.types[0]]?.spin ? pr.spinA : pr.heading}]
+    if (Math.random() < .65) { const g2 = pr.trail[Math.max(0, pr.trail.length - 3)]; if (g2) zglint(g2.x, g2.y, false) }
+    const lockOK = !!pr.target
+    for (const m of g.enemies) {
+      if (pr.noPay) break
+      if (lockOK && m !== pr.target) continue
+      if (m.hp <= 0 || m.reserved) continue
+      if (!inTrap(m, cy(m), zTrap(p, pr.range, ti), p)) continue
+      if (Math.abs(m.x - pr.x) <= 32 && Math.abs(cy(m) - pr.y) <= 54) {
+        // A weapon LANDS on its assigned mob and dies whether or not a
+        // pile-on partner already paid it — the shared paid set blocks
+        // the second PAYMENT, never the landing.
+        if (!pr.paid.has(m)) { pr.paid.add(m); pay(m, pr.perLine * pr.lines, pr.lines, pr.ctx, 6); zHitRead(pr, m, false) }
+        else zHitRead(pr, m, true)
+        if (pr.queue && pr.qi < pr.queue.length - 1) { pr.qi++; pr.target = pr.queue[pr.qi]; pr.bent = 0; pr.legBase = pr.traveled }
+        else pr.dead = true
+        break
+      }
+    }
+    if (pr.traveled - (pr.legBase || 0) >= pr.range) pr.dead = true
+  }
+  function updateFlare(pr, dt) {
+    const ti = tier()
+    pr.launchT += dt
+    if (pr.legMob && (pr.legMob.hp <= 0 || pr.legMob.reserved)) {
+      if (pr.qi < pr.queue.length - 1) { pr.qi++; flareLeg(pr) }
+      else { pr.legMob = null; pr.visPt = null; pr.dead = true }
+    }
+    if (pr.dead) return
+    if (pr.legMob) { pr.tx = pr.legMob.x; pr.ty = cy(pr.legMob) }
+    const ramp = .22 + .78 * smooth01(pr.launchT / .085)
+    pr.u = Math.min(1, pr.u + dt * 1500 * ramp / Math.max(1, pr.dist0))
+    const ox = pr.x, oy = pr.y
+    pr.x = pr.fx0 + (pr.tx - pr.fx0) * pr.u; pr.y = pr.fy0 + (pr.ty - pr.fy0) * pr.u
+    if (pr.x !== ox || pr.y !== oy) pr.heading = Math.atan2(pr.y - oy, pr.x - ox)
+    pr.traveled = (pr.traveled || 0) + Math.hypot(pr.x - ox, pr.y - oy)
+    pr.trail.push({x: pr.x, y: pr.y, life: 0}); if (pr.trail.length > fxT().trail + 3) pr.trail.shift()
+    pr.spinA += dt * 13
+    const dT = pr.legMob ? Math.hypot(pr.legMob.x - pr.x, cy(pr.legMob) - pr.y) : Math.max(1, pr.dist0 * (1 - pr.u))
+    const f = pr.legMob ? clamp(dT / 280, .18, 1) : (1 - pr.u * .45)
+    const bump = pr.u < .80 ? Math.pow(Math.sin(Math.PI * pr.u / .80), 2) : 0
+    const tp = pr.types[0]
+    let bx = pr.x, by = pr.y + (pr.fan || 0) * pr.amp * bump
+    if (by > p.y - 2) by = p.y - 2 + (by - (p.y - 2)) * .28
+    const rr = PROJ[tp]?.spin ? pr.spinA : pr.heading
+    pr.dpos = [{x: bx, y: by, dep: 0, type: tp, rot: rr}]
+    pr.trails = [[...pr.trail.map(t2 => ({...t2}))]]
+    if (Math.random() < .8) zglint(pr.x + Math.cos(pr.heading) * 34, pr.y + Math.sin(pr.heading) * 34, false)
+    void f
+    const m = pr.legMob
+    if (m && !pr.paid.has(m) && inTrap(m, cy(m), zTrap(p, pr.range, ti), p) &&
+        Math.abs(m.x - pr.x) <= 32 && Math.abs(cy(m) - pr.y) <= 54) {
+      pr.paid.add(m); pay(m, pr.perLine * pr.lines, pr.lines, pr.ctx, 6); zHitRead(pr, m, false)
+      if (pr.qi < pr.queue.length - 1) { pr.qi++; flareLeg(pr) } else pr.dead = true
+    } else if (pr.u >= 1) {
+      if (pr.qi < pr.queue.length - 1) { pr.qi++; flareLeg(pr) } else pr.dead = true
+    }
+  }
+  // Step 4: the carrot pen + escort column.
+  function escLeg(e) {
+    const q = e.queue || [], m = e.qi < q.length ? q[e.qi] : null
+    e.legMob = m; e.visPt = m ? null : (e.qi === 0 ? e.visT : null)
+    const t = m || e.visPt
+    if (t) { e.tx = t.x; e.ty = cy(t) }
+    else { const tr = zTrap(p, e.range, tier()); e.tx = tr.ox + e.dir * e.range; e.ty = tr.oy }
+    e.fx0 = e.x; e.fy0 = e.y; e.u = 0
+    e.dist0 = Math.max(1, Math.hypot(e.tx - e.fx0, e.ty - e.fy0))
+    e.bumpAmp = e.colOff * .9 * Math.min(1, e.dist0 / 380) * (e.qi > 0 ? .55 : 1)
+  }
+  function launchPen(zf) {
+    const ti = tier()
+    const penItem = zf.items[zf.penIdx], px = penItem.x1 - p.dir * 18, py = penItem.y1
+    const q0 = zf.penQueue && zf.penQueue.length ? zf.penQueue[0] : null
+    const head = q0 ? Math.atan2(cy(q0) - py, q0.x - px) : (p.dir > 0 ? 0 : Math.PI)
+    // Travel limit derives from the spawn -> assigned-target path
+    // (x1.05 bend allowance + 66), never below the nominal range.
+    let penLimit = zf.range
+    { let tot = 0, prev = {x: px, y: py}
+      for (const m of (zf.penQueue || [])) { tot += Math.hypot(m.x - prev.x, cy(m) - prev.y); prev = {x: m.x, y: cy(m)} }
+      if (tot > 0) penLimit = Math.max(zf.range, tot * 1.05 + 66) }
+    const pn = {x: px, y: py, dir: p.dir, heading: head, bent: 0, t: 0, launchT: 0, turn: zPenTurn(ti),
+      cap: 15 * Math.PI / 180, spd: 1250, range: zf.range, limit: penLimit, traveled: 0, legBase: 0, trail: [], len: zf.len,
+      lines: zf.lines, perLine: zf.perLine, ctx: zf.ctx, paid: zf.paid, queue: zf.penQueue || [], qi: 0,
+      target: q0, noPay: !(zf.penQueue && zf.penQueue.length), dead: false, escs: []}
+    let ei = 0
+    for (const it of zf.items) {
+      if (it.isPen) continue
+      const eq = zf.escQueues[ei] || []
+      const e = {kind: 'esc', type: it.type, dir: p.dir, x: it.x1 - p.dir * 18, y: it.y1, slotX: it.x1, slotY: it.y1,
+        colOff: it.y1 - py, queue: eq, qi: 0, visT: eq[0] || zf.visT || null, range: zf.range, lines: zf.lines,
+        perLine: zf.perLine, ctx: zf.ctx, paid: zf.paid, u: 0, fx0: it.x1 - p.dir * 18, fy0: it.y1, tx: 0, ty: 0,
+        dist0: 1, bumpAmp: 0, legMob: null, visPt: null, trail: [], dead: false, spinA: 0, launchT: 0,
+        r: p.dir > 0 ? 0 : Math.PI, types: [it.type], dpos: [{x: it.x1, y: it.y1, dep: 0, type: it.type, rot: p.dir > 0 ? 0 : Math.PI}]}
+      escLeg(e); pn.escs.push(e); ei++
+    }
+    pens.push(pn)
+    smears.push({type: 'pen', x: px, y: py, dir: p.dir, life: 0, max: .3, step: 4, visT: zf.visT})
+    flashes.push({x: px, y: py, r: 52, life: 0, max: .18, col: '176,96,255'})
+    if (ti >= 5) ringFx(px, py, 20, '176,96,255', .35)
+  }
+  function updatePen(pn, dt) {
+    if (pn.dead && !(pn.escs && pn.escs.some(e => !e.dead))) return
+    const ti = tier(), hs = hsz()
+    pn.t += dt; pn.launchT += dt
+    if (pn.target && (pn.target.hp <= 0 || pn.target.reserved)) {
+      if (pn.queue && pn.qi < pn.queue.length - 1) { pn.qi++; pn.target = pn.queue[pn.qi]; pn.bent = 0 }
+      else pn.target = null
+    }
+    if (!pn.dead) {
+      if (pn.target) {
+        const want = Math.atan2(cy(pn.target) - pn.y, pn.target.x - pn.x)
+        let dd = want - pn.heading
+        while (dd > Math.PI) dd -= TAU; while (dd < -Math.PI) dd += TAU
+        const capR = Math.max(0, pn.cap - Math.abs(pn.bent))
+        const mx = Math.min(pn.turn * dt * Math.min(1, pn.launchT / .10), capR)
+        const turn = clamp(dd, -mx, mx)
+        pn.heading += turn; pn.bent += turn
+      }
+      const spd = 1250 * (.25 + .75 * smooth01(pn.launchT / .09))
+      pn.x += Math.cos(pn.heading) * spd * dt; pn.y += Math.sin(pn.heading) * spd * dt; pn.traveled += spd * dt
+      pn.trail.push({x: pn.x - Math.cos(pn.heading) * pn.len * .42, y: pn.y - Math.sin(pn.heading) * pn.len * .42, life: 0})
+      if (pn.trail.length > 52) pn.trail.shift()
+      const sp = ZSPARK[ti]
+      if (sp && Math.random() < dt * 45 * .5) { const sa = Math.random() * TAU, sr = Math.random() * sp.spread
+        spawn({kind: 'spark', x: pn.x - Math.cos(pn.heading) * pn.len * .5 + Math.cos(sa) * sr, y: pn.y - Math.sin(pn.heading) * pn.len * .5 + Math.sin(sa) * sr,
+          vx: (Math.random() - .5) * 36, vy: (Math.random() - .5) * 36, col: '255,170,80', size: 2.2, max: .3 * sp.life}) }
+      const qm = pn.target
+      if (qm && !pn.paid.has(qm) && inTrap(qm, cy(qm), zTrap(p, pn.range, ti), p) && Math.hypot(qm.x - pn.x, cy(qm) - pn.y) <= 54) {
+        pn.paid.add(qm); pay(qm, pn.perLine * pn.lines, pn.lines, pn.ctx, 6)
+        hitPulse(qm.x, cy(qm), 170 * hs, '255,140,40')
+        slashAt(qm.x, cy(qm), 1, pn.heading, 190 * hs); slashAt(qm.x, cy(qm), 1, pn.heading + .85, 150 * hs)
+        dirSparks(qm.x, cy(qm), pn.heading, 14, '255,140,40', 260); frags(qm.x, cy(qm), 7, 'rockmetal', true); frags(qm.x, cy(qm), 4, 'crystalglass')
+        if (fxT().echo) frags(qm.x, cy(qm), 4, 'glass')
+        for (let i = 0; i < 8; i++) spawn({kind: 'mote', x: pn.x, y: pn.y, vx: (qm.x - pn.x) * 2, vy: -20, col: VIO, size: 2.4, max: .55})
+        if (pn.queue && pn.qi < pn.queue.length - 1) { pn.qi++; pn.target = pn.queue[pn.qi]; pn.bent = 0;
+          pn.heading = Math.atan2(cy(pn.target) - pn.y, pn.target.x - pn.x) }
+        else pn.dead = true
+      }
+      if (pn.traveled >= (pn.limit || pn.range) && !pn.dead) pn.dead = true
+    }
+    if (pn.escs) for (const e of pn.escs) updateEscort(e, dt)
+  }
+  function updateEscort(e, dt) {
+    if (e.dead) return
+    const ti = tier(), hs = hsz()
+    e.launchT += dt
+    if (e.legMob && (e.legMob.hp <= 0 || e.legMob.reserved)) {
+      if (e.qi < e.queue.length - 1) { e.qi++; escLeg(e) }
+      else { e.legMob = null; e.dead = true }
+    }
+    if (e.dead) return
+    if (e.legMob) { e.tx = e.legMob.x; e.ty = cy(e.legMob) }
+    const ramp = .25 + .75 * smooth01(e.launchT / .09)
+    e.u = Math.min(1, e.u + dt * 1500 * ramp / Math.max(1, e.dist0))
+    const bump = e.u < .80 ? Math.pow(Math.sin(Math.PI * e.u / .80), 2) : 0
+    const ox = e.x, oy = e.y
+    e.x = e.fx0 + (e.tx - e.fx0) * e.u; e.y = e.fy0 + (e.ty - e.fy0) * e.u + e.bumpAmp * bump
+    if (e.y > p.y - 2) e.y = p.y - 2 + (e.y - (p.y - 2)) * .28
+    if (e.x !== ox || e.y !== oy) e.r = Math.atan2(e.y - oy, e.x - ox)
+    e.spinA += dt * 13
+    e.trail.push({x: e.x, y: e.y, life: 0}); if (e.trail.length > 26) e.trail.shift()
+    e.dpos = [{x: e.x, y: e.y, dep: 0, type: e.type, rot: PROJ[e.type]?.spin ? e.spinA : e.r}]
+    if (Math.random() < .6) zglint(e.x - Math.cos(e.r) * 30, e.y - Math.sin(e.r) * 30, false)
+    const m = e.legMob
+    if (m && !e.paid.has(m) && inTrap(m, cy(m), zTrap(p, e.range, ti), p) &&
+        Math.abs(m.x - e.x) <= 30 && Math.abs(cy(m) - e.y) <= 50) {
+      e.paid.add(m); pay(m, e.perLine * e.lines, e.lines, e.ctx, 6)
+      hitPulse(m.x, cy(m), 88 * hs, '255,140,40'); slashAt(m.x, cy(m), 1, e.r, 100 * hs)
+      dirSparks(m.x, cy(m), e.r, 7, '255,140,40', 205); frags(m.x, cy(m), 3, 'crystalglass')
+      if (e.qi < e.queue.length - 1) { e.qi++; escLeg(e) } else e.dead = true
+    } else if (e.u >= 1) {
+      if (e.qi < e.queue.length - 1) { e.qi++; escLeg(e) } else e.dead = true
+    }
+  }
+  function updateZform(dt) {
+    if (!zform) return
+    zform.t += dt; zform.visT = zform.t
+    const ease = t => .5 - .5 * Math.cos(Math.PI * clamp(t, 0, 1))
+    const items = zform.kind === 'dag' ? zform.slots : zform.items
+    for (const it of items) {
+      const f = ease((zform.t - (it.delay || 0)) / (zform.pull + zform.charge))
+      it.x = it.x0 + (it.x1 - it.x0) * f; it.y = it.y0 + (it.y1 - it.y0) * f
+    }
+    if (zform.kind === 'dag') {
+      const za = ZAURA[tier()]
+      if (za && Math.random() < .35) { const sl = zform.slots[Math.floor(Math.random() * zform.slots.length)]
+        spawn({kind: 'mote', x: sl.x + (Math.random() - .5) * 16, y: sl.y + (Math.random() - .5) * 16, vx: 0, vy: -12, col: VIO, size: 2.2, max: .5}) }
+      if (zform.t >= zform.pull + zform.charge + .03) { launchZ(); zform = null }
+    } else {
+      if (Math.random() < .5) { const pi = zform.items[zform.penIdx]
+        spawn({kind: 'mote', x: pi.x + (Math.random() - .5) * 30, y: pi.y + (Math.random() - .5) * 20,
+          vx: 0, vy: -14, col: '255,150,40', size: 2.2, max: .5}) }
+      if (zform.t >= zform.pull + zform.charge + .03) { launchPen(zform); zform = null }
+    }
+  }
 
-  // ---------- X: Blade of Discipline (dagger swarm wave) ----------
+  // ---------- X · Blade of Discipline ----------
+  // Continuous stream (pack §1.2): weapons launch one after another at
+  // XINT intervals; axOff = XSPD*lag spreads them along the braid.
+  // Hitbox = the weapon envelope: tubes around the nominal strand
+  // paths, covering radius computed per cast from the cone sections.
+  function xOrbitPos(w, d, tt) {
+    const u = clamp(tt / (w.orbit + (d.lag || 0)), 0, 1)
+    const a = d.phase + tt * (4 + 11 * u * u)
+    const rad = (126 - 90 * u) * (1 - .09 * (u > .78 ? Math.pow((u - .78) / .22, 2) : 0))
+    return {x: p.x + Math.cos(a) * rad, y: w.y + 2 + Math.sin(a) * rad * .3, a, sz: 32 + 16 * u}
+  }
+  function xDagGeom(w, d, tOff) {
+    const to = tOff || 0, tt = w.t - to, wx = w.x - w.dir * XSPD * to
+    const ax = wx - w.dir * (d.axOff || 0)
+    const distA = Math.abs(ax - p.x), NS = xStrands(w.tier)
+    const th = (distA / w.range) * TAU * XWAVES + (d.strand || 0) * TAU / NS + (d.jPh || 0)
+    const R = coneHH(distA, w.range) * .7
+    const off = Math.sin(th) * R, dep = Math.cos(th)
+    let bx = ax, by = w.y + off, alpha = .95
+    const vy = ((coneHH(distA + 1, w.range) - coneHH(distA, w.range)) * .7 * Math.sin(th) + R * Math.cos(th) * (TAU * XWAVES / w.range)) * XSPD
+    const spin = PROJ[d.type]?.spin
+    let rot = spin ? (tt * 15 + d.idx * 1.7) : Math.atan2(vy, w.dir * XSPD)
+    let sz = 50 * (dep >= 0 ? 1.05 : .9)
+    const lt = tt - (w.orbit + (d.lag || 0))
+    if (lt < .12) {
+      const op = xOrbitPos(w, d, Math.max(0, Math.min(tt, w.orbit + (d.lag || 0))))
+      const k3 = lt <= 0 ? 0 : 1 - Math.pow(1 - lt / .12, 3)
+      bx = op.x + (bx - op.x) * k3; by = op.y + (by - op.y) * k3; sz = op.sz + (sz - op.sz) * k3
+      if (!spin) { let rd = rot - (op.a + Math.PI / 2); while (rd > Math.PI) rd -= TAU; while (rd < -Math.PI) rd += TAU; rot = (op.a + Math.PI / 2) + rd * k3 }
+    }
+    if (w.fin && !to) { const u = Math.min(1, w.finT / .18); bx += (w.finX - bx) * u; by += (w.y - by) * u; alpha *= (1 - u) }
+    return {x: bx, y: by, rot, tan: Math.atan2(vy, w.dir * XSPD), sz, alpha: alpha * (dep >= 0 ? 1 : .78), dep}
+  }
+  function xEnvDist(w, s, v) {
+    if (!w.envPaths) return 1e9
+    let best = 1e9
+    for (const ep of w.envPaths) { const pts = ep.pts
+      for (let i = 0; i < pts.length - 1; i++) {
+        const ax = pts[i][0], ay = pts[i][1], bx2 = pts[i + 1][0], by2 = pts[i + 1][1]
+        if (bx2 < s - w.envR - 8 || ax > s + w.envR + 8) continue
+        const dx = bx2 - ax, dy = by2 - ay, L2 = dx * dx + dy * dy || 1
+        let t = ((s - ax) * dx + (v - ay) * dy) / L2; t = clamp(t, 0, 1)
+        const dd = Math.hypot(s - (ax + dx * t), v - (ay + dy * t)); if (dd < best) best = dd
+      } }
+    return best
+  }
   function castX() {
     const h = spell(s, 0)
-    if (!gate(0, h) || now() < busyUntil) return false
+    if (!gate(0, h)) return false
+    if (now() < busyUntil) return false
     startCast(0, h)
-    const ctx = newCtx()
-    recordFx({lines: h.lines, life: 1.6, lock: h.recovery, events: [h.delay]})
-    // Beat 1: daggers orbit her; beat 2 (at delay): the swarm launches.
-    for (let i = 0; i < 5 + tier(); i++) { const a = i / (5 + tier()) * TAU
-      spawn({kind: 'orbit', x: p.x, y: p.y - 55, a, r: 44, col: VIO, size: 13, max: h.delay + .05, host: true}) }
-    later(h.delay, () => {
-      waves.push({x: p.x + p.dir * 30, x0: p.x + p.dir * 30, y: p.y, dir: p.dir, speed: 1550, range: h.range, travelled: 0,
-        lines: h.lines, total: h.power, cap: h.targets, hitSet: new Set(), ctx, slot: 0, tier: tier()})
-      g.emit('attack')
-    })
+    const ctx = newCtx(), ti = tier()
+    recordFx({slot: 0, cast: castSeq++, events: [.4]})
+    const perV = Math.max(3, Math.round((h.lines + 2) / 3) + (fxT().echo ? 1 : 0))
+    const N = perV * 3, NS = xStrands(ti)
+    const lags = []; let prev = 0
+    for (let i = 0; i < N; i++) { const lg = i === 0 ? 0 : Math.max(prev + .02, i * XINT + (Math.random() * 2 - 1) * XJIT); lags.push(lg); prev = lg }
+    const w = {x: p.x + p.dir * 26, y: p.y - 58, dir: p.dir, t: 0, orbit: .26, range: h.range, lines: h.lines,
+      targets: h.targets, paid: new Set(), launched: false, fin: false, finT: 0, finX: 0, daggers: [], ctx,
+      slot: 0, total: h.power, tier: ti, envPaths: null, envR: 0, envMin: 26, dissolving: false, dead: false}
+    for (let idx = 0; idx < N; idx++) {
+      w.daggers.push({idx, lag: lags[idx], axOff: Math.round(XSPD * lags[idx] + (idx === 0 ? 0 : (Math.random() * 2 - 1) * 10)),
+        echo: idx >= N - 3 ? 1 : 0, phase: idx * 2.399, strand: idx % NS, jPh: (Math.random() * 2 - 1) * .22, hit: false,
+        type: (ti >= 6 && idx % 11 === 5) ? 'chakram' : (ti >= 4 && idx % 9 === 7) ? 'shuriken' : (ti >= 4 && idx % 4 === 3) ? 'kunai' : (idx % 3 === 2 ? 'knife' : 'dagger')})
+    }
+    // Envelope: nominal strand paths + covering radius per cross-section.
+    const eps = []
+    for (let k = 0; k < NS; k++) {
+      let s0 = 26
+      for (const d of w.daggers) if ((d.strand || 0) === k) s0 = Math.min(s0, 26 - (d.axOff || 0))
+      const pts = []
+      for (let ss = s0; ss <= h.range + 40; ss += 6) { const dA = Math.abs(ss); pts.push([ss, Math.sin((dA / h.range) * TAU * XWAVES + k * TAU / NS) * coneHH(dA, h.range) * .7]) }
+      eps.push({s0, pts})
+    }
+    let eR = 0
+    for (let ss = 0; ss <= h.range; ss += 4) {
+      const A = coneHH(ss, h.range) * .7, HH = coneHH(ss, h.range), th = (ss / h.range) * TAU * XWAVES, vals = []
+      for (let k = 0; k < NS; k++) vals.push(Math.sin(th + k * TAU / NS) * A)
+      vals.sort((a, b) => a - b)
+      let gg = Math.max(vals[0] + HH, HH - vals[NS - 1])
+      for (let i = 0; i < NS - 1; i++) gg = Math.max(gg, (vals[i + 1] - vals[i]) / 2)
+      eR = Math.max(eR, gg)
+    }
+    w.envR = eR + 4; w.envPaths = eps; w.envMin = Math.min(...eps.map(e => e.s0))
+    waves.push(w)
     return true
   }
+  function updateWave(w, dt) {
+    const ti = tier(), hs = hsz()
+    w.t += dt
+    if (!w.launched) {
+      if (Math.random() < .3) { const d = w.daggers[Math.floor(Math.random() * w.daggers.length)], gm = xDagGeom(w, d)
+        spawn({kind: 'mote', x: gm.x + (Math.random() - .5) * 14, y: gm.y + (Math.random() - .5) * 14, vx: 0, vy: -10, col: CY, size: 2, max: .5}) }
+      if (w.t >= w.orbit) { w.launched = true; flashes.push({x: w.x, y: w.y, r: 40, life: 0, max: .13, col: '120,200,255'}) }
+    } else {
+      w.x += w.dir * XSPD * dt
+      if (Math.random() < .5) { const d = w.daggers[Math.floor(Math.random() * w.daggers.length)], gm = xDagGeom(w, d)
+        spawn({kind: 'sparkle', x: gm.x + (Math.random() - .5) * 20, y: gm.y + (Math.random() - .5) * 20, vx: -w.dir * 30, vy: (Math.random() - .5) * 20, col: CY, size: 2.4, max: .4}) }
+      if (Math.random() < fxT().p) { const d = w.daggers[Math.floor(Math.random() * w.daggers.length)], gm = xDagGeom(w, d)
+        spawn({kind: 'streak', x: gm.x, y: gm.y, vx: -w.dir * 320, vy: 0, col: CY, size: 2, max: .3}) }
+      if (Math.random() < .35) { const d = w.daggers[Math.floor(Math.random() * w.daggers.length)], gm = xDagGeom(w, d)
+        spawn({kind: 'mote', x: gm.x, y: gm.y, vx: -w.dir * 20, vy: -8, col: CY, size: 2, max: .6}) }
+      // Payment: envelope membership decides; a launched dagger must
+      // be near the mob's x for the stream to have reached it.
+      for (const m of g.enemies) {
+        if (!alive(m) || w.paid.has(m) || w.paid.size >= w.targets) continue
+        const dx = (m.x - p.x) * w.dir
+        if (dx < w.envMin || dx > w.range) continue
+        if (xEnvDist(w, dx, cy(m) - w.y) > w.envR) continue
+        let hitD = null
+        for (const d of w.daggers) { if (w.t - w.orbit < (d.lag || 0)) continue
+          if (Math.abs(m.x - (w.x - w.dir * (d.axOff || 0))) <= 36) { hitD = d; break } }
+        if (!hitD) continue
+        w.paid.add(m); pay(m, w.total, w.lines, w.ctx, 0)
+        const gmH = xDagGeom(w, hitD), tangent = gmH.tan
+        let cross = false
+        for (const d2 of w.daggers) { if (d2 === hitD || (d2.strand || 0) === (hitD.strand || 0) || w.t - w.orbit < (d2.lag || 0)) continue
+          const g2 = xDagGeom(w, d2); if (Math.hypot(g2.x - m.x, g2.y - cy(m)) <= 44) { cross = true; break } }
+        slashAt(m.x, cy(m), w.dir, tangent, 96 * hs)
+        if (cross) slashAt(m.x, cy(m), w.dir, -tangent, 88 * hs)
+        hitPulse(m.x, cy(m), 54 * hs, ti >= 5 ? '255,200,60' : '120,200,255')
+        dirSparks(m.x, cy(m), tangent, 7, CY, 200)
+        if (cross) dirSparks(m.x, cy(m), -tangent, 5, CY, 190)
+        frags(m.x, cy(m), 2, 'glass')
+        if (ti >= 3) scorch.push({x: m.x, y: m.y, life: 0, max: 2.6})
+      }
+      const traveled = Math.abs(w.x - p.x)
+      if (!w.fin && traveled > w.range + 30) {
+        w.fin = true; w.finT = 0; w.finX = p.x + w.dir * (w.range + 46)
+        xfin.push({x: w.finX, y: w.y, t: 0, dir: w.dir, tier: ti})
+        if (ti >= 6) scars.push({x: w.finX, y: p.y, w: 90, life: 0, max: 3, dir: w.dir, vortex: ti >= 7})
+      }
+      if (w.fin) w.finT += dt
+      if (!w.dissolving && traveled > w.range + 170) { w.dissolving = true
+        for (const d of w.daggers) { const gm = xDagGeom(w, d); for (let i = 0; i < 3; i++)
+          spawn({kind: 'mote', x: gm.x, y: gm.y, vx: (Math.random() - .5) * 40, vy: -20 - Math.random() * 20, col: CY, size: 2.2, max: .7}) } }
+      if (traveled > w.range + 200) w.dead = true
+    }
+  }
 
-  // ---------- V: Railgun (ST beam) ----------
+  // ---------- V · Railgun ----------
+  function vEligible(range) {
+    return g.enemies.filter(m => { if (!alive(m)) return false
+      const dx = (m.x - p.x) * p.dir
+      return dx >= -REAR && dx <= range && Math.abs(m.y - p.y) <= 115 })
+  }
   function castV() {
     const h = spell(s, 1)
-    if (!gate(1, h) || now() < busyUntil) return false
+    if (!gate(1, h)) return false
+    if (now() < busyUntil) return false
     startCast(1, h)
-    const ctx = newCtx()
-    recordFx({lines: h.lines, life: 1.4, lock: h.recovery, events: [h.delay]})
-    // Charge beat: rails converge, rings collapse onto her hands.
-    for (let i = 0; i < 3; i++) later(i * .07, () => ringFx(p.x + p.dir * 34, p.y - 58, 46 - i * 12, VIO2, .18))
-    later(h.delay, () => {
-      const group = targetsAhead(h.range, 99).sort((a, b) => Number(!!b.boss) - Number(!!a.boss) || Math.abs(a.x - p.x) - Math.abs(b.x - p.x))
-      const m = group[0]
-      const endX = m ? m.x : p.x + p.dir * h.range
-      beams.push({kind: 'rail', x0: p.x + p.dir * 30, y0: p.y - 58, x1: endX, y1: m ? m.y - m.w * .46 : p.y - 58, life: 0, max: .34, tier: tier()})
-      sparks(endX, m ? m.y - m.w * .46 : p.y - 58, 14, VIO2, 220)
-      if (m) for (let n = 0; n < h.lines; n++) later(n * h.tick, () => { if (m.hp > 0 || ctx.cast.landed.has(m)) pay(m, h.power / h.lines, 1, ctx, 1) })
-      g.emit('attack')
-    })
+    const ctx = newCtx(), ti = tier()
+    recordFx({slot: 1, cast: castSeq++, events: [h.delay]})
+    const cb = {kind: 'charge', x0: p.x + p.dir * 34, y0: p.y - 64, t: 0, delay: h.delay, range: h.range,
+      lines: h.lines, fired: false, ctx, total: h.power, tgt: null, tx1: 0, ty1: 0, rearT: false, dead: false}
+    const cand = vEligible(h.range).sort((a, b) => (b.boss - a.boss) || Math.abs(a.x - p.x) - Math.abs(b.x - p.x))
+    cb.tgt = cand[0] || null
+    if (cb.tgt) {
+      const dx = (cb.tgt.x - p.x) * p.dir
+      if (dx < 0) { cb.rearT = true; cb.tx1 = cb.tgt.x + p.dir * 24; cb.ty1 = cy(cb.tgt) }
+      else { cb.tx1 = cb.tgt.x; cb.ty1 = cy(cb.tgt) }
+    } else { cb.tx1 = p.x + p.dir * h.range; cb.ty1 = p.y - 64 }
+    cb.x1 = cb.tx1; cb.y1 = cb.ty1
+    beams.push(cb)
+    // Fleet (Tier V+): staggered random visual fire, pays ZERO lines.
+    if (ti >= 5) {
+      const nMin = ti === 5 ? 2 : ti === 6 ? 4 : 6
+      const nFire = Math.max(1, Math.ceil(nMin / 2) + Math.floor(Math.random() * (nMin - Math.ceil(nMin / 2) + 1)))
+      const order = []; for (let i = 0; i < nMin; i++) order.push(i)
+      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]] }
+      const sizeCls = ['L', 'M', 'S']
+      const models = order.map((_, i) => CRAFTS[i % 3])
+      const sizes = order.map((_, i) => sizeCls[i % 3])
+      const kinds = ['laser', 'rail', 'lance', 'plasma', 'shell']
+      const bag = []; for (let i = 0; i < nMin; i++) bag.push(kinds[i % kinds.length])
+      for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]] }
+      const slots = []
+      let prev = -1
+      for (let i = 0; i < nFire; i++) {
+        let t = .226 + Math.random() * .014
+        if (prev >= 0 && t < prev + .015) t = prev + .015 + Math.random() * .008
+        slots.push(t); prev = t
+      }
+      for (let i = 0; i < nMin; i++) {
+        const model = models[i], szc = sizes[i]
+        const base = 46 * (szc === 'L' ? 1.3 : szc === 'S' ? .7 : 1)
+        let dx = (i - (nMin - 1) / 2) * 64 + (Math.random() - .5) * 22
+        let dy = -196 - (i % 3) * 54 - Math.random() * 26
+        dx = clamp(dx, 36 - p.x, g.zone.length - 36 - p.x)
+        dy = clamp(dy, -360, -140)
+        const fireIdx = order.indexOf(i)
+        const willFire = fireIdx >= 0 && fireIdx < nFire
+        minis.push({t0: now(), i, fireT: now() + h.delay + (willFire ? slots[fireIdx] : 9), out: 0, dead: false,
+          shotT: 0, kind: bag[i], style: Math.random(), flyMax: 0, fired: false, cx: cb.x1, cy: cb.y1,
+          dx, dy, ph: Math.random() * TAU, back: i % 2 === 0, model, sz: base, willFire})
+        portals.push({x: p.x + dx, y: p.y - 56 + dy, r: base * .72, life: 0, max: .3})
+      }
+    }
     return true
   }
+  function miniMuzzle(mn) {
+    const im = CRAFTIMG[mn.model](), W = mn.sz, H = W * (imgReady(im) ? im.naturalHeight / im.naturalWidth : .35)
+    const mz = CRAFTMUZ[mn.model]
+    return {x: mn.dx + (mz.x - .5) * W * (mn.model === 'fighter' ? 1 : 1), y: mn.dy + (mz.y - .5) * H, W, H}
+  }
+  function fireMini(mn) {
+    const mz = miniMuzzle(mn), ox = p.x + mz.x, oy = p.y - 56 + mz.y
+    mn.fired = true; mn.recoil = 1
+    const tx = mn.cx, ty = mn.cy
+    const dist = Math.hypot(tx - ox, ty - oy)
+    if ((mn.kind === 'plasma' || mn.kind === 'shell') && dist / (mn.kind === 'plasma' ? 3800 : 2400) < .10) mn.kind = 'rail'
+    if (mn.kind === 'plasma' || mn.kind === 'shell') {
+      const spd = mn.kind === 'plasma' ? 3800 : 2400
+      bolts.push({x0: ox, y0: oy, x1: tx, y1: ty, x: ox, y: oy, t: 0, fly: Math.max(.08, dist / spd), kind: mn.kind, arc: (Math.random() - .5) * 60, dead: false, trail: []})
+      if (mn.kind === 'shell') blasts.push({x: ox, y: oy, life: 0, max: .3})
+    } else {
+      beams.push({kind: mn.kind, style: mn.style, x0: ox, y0: oy, x1: tx, y1: ty, t: 0, max: mn.kind === 'rail' ? .3 : .24, dead: false})
+      lstart.push({x: ox, y: oy, life: 0, th: mn.kind === 'laser' ? 7 : mn.kind === 'rail' ? 9 : 6, ang: Math.atan2(ty - oy, tx - ox)})
+      lhit.push({x: tx, y: ty, life: 0})
+      flashes.push({x: ox, y: oy, r: 16, life: 0, max: .1, col: '200,230,255'})
+      sparks(tx, ty, 5, CY, 130); frags(tx, ty, 2, 'glass')
+      dirSparks(tx, ty, Math.atan2(ty - oy, tx - ox), 4, CY, 170)
+      ringFx(tx, ty, 7, '140,210,255', .25)
+    }
+  }
+  function updateBeams(dt) {
+    for (const b of beams) {
+      b.t += dt
+      if (b.kind === 'charge') {
+        if (Math.random() < .6) spawn({kind: 'mote', x: b.x0 + (Math.random() - .5) * 26, y: b.y0 + (Math.random() - .5) * 26,
+          vx: (b.x0 - (b.x0 + (Math.random() - .5) * 26)) * 2, vy: -6, col: CY, size: 2.2, max: .4})
+        if (!b.fired && b.t >= b.delay) {
+          b.fired = true
+          beams.push({kind: 'rail', x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, t: 0, max: .38, dead: false, main: true})
+          if (fxT().echo || tier() >= 3) beams.push({kind: 'rail', x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, t: -.13, max: .38, dead: false, ghost: true})
+          const hs = hsz()
+          if (b.tgt && b.tgt.hp > 0 && !b.tgt.reserved) {
+            pay(b.tgt, b.total, b.lines, b.ctx, 1)
+            const mx = b.tgt.x, my = cy(b.tgt)
+            hitPulse(mx, my, 155 * hs, '140,210,255')
+            sparks(mx, my, 18, CY, 210); frags(mx, my, 6, 'crystalglass')
+            flashes.push({x: mx, y: my, r: 66, life: 0, max: .18, col: '180,225,255'})
+            ringFx(mx, my, 13, '140,210,255', .35)
+            mhits.push({x: mx, y: my, size: 215 * hs, life: 0, max: .34, seed: Math.random() * 7})
+            ringFx(mx, my, 24, '176,96,255', .4)
+            for (let i = 0; i < 10; i++) spawn({kind: 'spark', x: mx + (Math.random() - .5) * 30, y: my + (Math.random() - .5) * 16,
+              vx: (Math.random() - .5) * 160, vy: (Math.random() - .5) * 160, col: '190,235,255', size: 2, max: .3})
+            if (b.rearT) flashes.push({x: mx, y: my, r: 30, life: 0, max: .14, col: '255,255,255'})
+          }
+          if (tier() >= 7) { fissures.push({x: b.x1, y: p.y, w: 130, life: 0, max: 2.2, dir: p.dir}); if (fxT().decal) decals.push({x: b.x1, y: p.y, life: 0, max: 3.4}) }
+        }
+        if (b.t > b.delay + .05) b.dead = true
+      } else if (b.t > b.max) b.dead = true
+    }
+    beams = beams.filter(b => !b.dead)
+  }
+  function updateMinis(dt) {
+    const t = now()
+    for (const mn of minis) {
+      const age = t - mn.t0
+      if (!mn.fired && t >= mn.fireT) fireMini(mn)
+      if (!mn.out && mn.fired && t >= mn.fireT + .42) { mn.out = t; portals.push({x: p.x + mn.dx, y: p.y - 56 + mn.dy, r: mn.sz * .72, life: 0, max: .3}) }
+      if (mn.out && t > mn.out + .14) mn.dead = true
+      if (age > 3) mn.dead = true
+    }
+    minis = minis.filter(mn => !mn.dead)
+    void dt
+  }
+  function updateBolts(dt) {
+    for (const bo of bolts) {
+      bo.t += dt
+      const u = Math.min(1, bo.t / bo.fly)
+      bo.x = bo.x0 + (bo.x1 - bo.x0) * u
+      bo.y = bo.y0 + (bo.y1 - bo.y0) * u + Math.sin(u * Math.PI) * bo.arc
+      bo.trail.push({x: bo.x, y: bo.y, life: 0}); if (bo.trail.length > 18) bo.trail.shift()
+      if (u >= 1) {
+        bo.dead = true
+        flashes.push({x: bo.x1, y: bo.y1, r: bo.kind === 'shell' ? 40 : 26, life: 0, max: .14, col: '255,220,170'})
+        sparks(bo.x1, bo.y1, bo.kind === 'shell' ? 12 : 8, '255,190,90', 200)
+        if (bo.kind === 'shell') { spawnSBoom(bo.x1, bo.y1, 170 * hsz()); frags(bo.x1, bo.y1, 4, 'rockmetal') }
+        else { ringFx(bo.x1, bo.y1, 10, '255,190,90', .3); beams.push({kind: 'ember', x0: bo.x1, y0: bo.y1, x1: bo.x1, y1: bo.y1, t: -.09, max: .2, dead: false}) }
+        dust(bo.x1, p.y, 3)
+      }
+    }
+    bolts = bolts.filter(b => !b.dead)
+  }
 
-  // ---------- B: Gravity Flux (scripted lift -> hold -> slam) ----------
+  // ---------- B · Gravity Flux ----------
   function castB() {
     const h = spell(s, 2)
-    if (!gate(2, h) || now() < busyUntil || g.skillCD[2] > 0 || grav) return false
-    startCast(2, h); g.skillCD[2] = h.cooldown
-    const mod = skillModule(9, 2), r = rank(s, 2)
-    const cx = p.x + p.dir * h.range * .5, radius = h.range * .62
-    const field = g.enemies.filter(m => m.hp > 0 && !m.reserved && Math.abs(m.x - cx) <= radius && Math.abs(m.y - p.y) < 130)
-      .sort((a, b) => Math.abs(a.x - cx) - Math.abs(b.x - cx))
-    const lifted = field.filter(m => !m.boss).slice(0, h.targets)
-    const bosses = field.filter(m => m.boss)
-    for (const e of lifted) { e.reserved = true }
-    grav = {list: lifted.map(m => ({m, sy: m.y})), bosses, cx, groundY: p.y, radius,
-      lift: mod.liftHeight[r] || 140, hold: mod.holdSeconds, t: 0, delay: h.delay, ctx: newCtx(),
-      lines: h.lines, total: h.power, slammed: false}
-    recordFx({lines: h.lines, life: 2, lock: h.recovery, events: [h.delay + .3 + mod.holdSeconds + .12]})
-    ringFx(cx, p.y, radius * .4, VIO, .4)
+    if (!gate(2, h)) return false
+    if (now() < busyUntil || grav || (s.skillCD?.[2] || 0) > 0) return false
+    startCast(2, h); s.skillCD[2] = h.cooldown
+    const ctx = newCtx(), ti = tier(), bm = skillModule(9, 2), r = rank(s, 2)
+    recordFx({slot: 2, cast: castSeq++, events: [1]})
+    const cx = p.x + p.dir * 90, radius = bm.fieldRadius[r]
+    const field = g.enemies.filter(m => alive(m) && Math.abs(m.x - cx) <= radius && Math.abs(m.y - p.y) <= 130)
+      .sort((a, b) => Math.abs(a.x - cx) - Math.abs(b.x - cx)).slice(0, h.targets)
+    const list = field.map(m => ({m, sy: m.y, ox: m.x, gx: cx + (m.x - cx) * .22, lifted: false}))
+    for (const e of list) if (!e.m.boss) { e.m.reserved = true; e.lifted = true }
+    grav = {list, cx, groundY: p.y, radius, t: 0, lift: bm.liftHeight[r], hold: bm.holdSeconds, lines: h.lines,
+      total: h.power, ctx, slammed: false, delay: h.delay, flexT: null, boss: list.some(e => e.m.boss), dir: p.dir, tier: ti}
     return true
   }
   function updateGrav(dt) {
     if (!grav) return
-    grav.t += dt
-    const rise = .3, slamT = .12, t = grav.t - grav.delay
-    if (t < 0) return
-    if (t < rise) { const u = easeOut(t / rise); for (const e of grav.list) e.m.y = e.sy - grav.lift * u; return }
-    if (t < rise + grav.hold) { for (const e of grav.list) { e.m.y = e.sy - grav.lift; if (Math.random() < .3) sparks(e.m.x, e.m.y - 6, 1, VIO, 40, 20) } return }
-    if (t < rise + grav.hold + slamT) { const u = easeIn((t - rise - grav.hold) / slamT); for (const e of grav.list) e.m.y = e.sy - grav.lift * (1 - u); return }
-    if (!grav.slammed) {
-      grav.slammed = true
-      for (const e of grav.list) { e.m.y = e.sy; e.m.reserved = false
-        pay(e.m, grav.total, grav.lines, grav.ctx, 2); dust(e.m.x, e.sy, 5, 50); debris(e.m.x, e.sy, e.sy, 3, .7) }
-      for (const m of grav.bosses) { m.reaction = {start: now(), dir: Math.sign(m.x - p.x) || 1, force: .26}
-        pay(m, grav.total, grav.lines, grav.ctx, 2); dust(m.x, m.y, 8, 80) }
-      ringFx(grav.cx, grav.groundY, grav.radius * .8, VIO, .4); ringFx(grav.cx, grav.groundY, grav.radius * .45, VIO2, .3)
-      dust(grav.cx, grav.groundY, 12, grav.radius)
+    const gv = grav; gv.t += dt
+    const H = domeHeightAt(gv), hs = hsz()
+    // Convergence + lift (non-bosses only; bosses never move).
+    for (const e of gv.list) {
+      if (e.m.boss) continue
+      if (gv.t > .2 && !gv.slammed) {
+        const dx = e.gx - e.m.x
+        e.m.x += clamp(dx * Math.min(1, dt * 4.2), -400 * dt, 400 * dt)
+      }
+      let liftOff = gv.lift * H.B
+      if (gv.t >= .65 && gv.t < .9) liftOff += Math.sin((gv.t - .65) / .25 * Math.PI * 2) * 3
+      if (!gv.slammed) e.m.y = e.sy - liftOff
     }
-    if (t > rise + grav.hold + slamT + .25) grav = null
+    if (Math.random() < .4) { const a = Math.random() * TAU, rr = Math.random() * gv.radius * .8
+      spawn({kind: 'mote', x: gv.cx + Math.cos(a) * rr, y: gv.groundY - 30 - Math.random() * 90, vx: 0, vy: -14, col: CY, size: 2.2, max: .6}) }
+    if (gv.tier >= 6 && Math.random() < .3) { const a = Math.random() * TAU
+      spawn({kind: 'orbit', cx: gv.cx, cy: gv.groundY - 60, a, r: gv.radius * .8, spd: 2.2, x: 0, y: 0, col: CY, size: 3, max: .8, ground: gv.groundY, frag: Math.floor(Math.random() * 5)}) }
+    if (!gv.slammed && gv.t >= 1) {
+      gv.slammed = true
+      hexshocks.push({x: gv.cx, y: gv.groundY, w: gv.radius * 2.3, life: 0, max: .5, seed: Math.random() * 7})
+      for (const e of gv.list) {
+        e.m.y = e.sy
+        if (!e.m.boss) e.m.reserved = false
+        if (e.m.hp > 0) {
+          pay(e.m, gv.total, gv.lines, gv.ctx, 2)
+          hitPulse(e.m.x, cy(e.m), 74 * hs, '120,200,255')
+          frags(e.m.x, e.m.y - 10, 3, 'crystalglass')
+        }
+        dust(e.m.x, e.m.y, 4)
+      }
+      if (gv.tier >= 5) spawnShards(gv.cx, gv.groundY - 60)
+      flashes.push({x: gv.cx, y: gv.groundY - 30, r: gv.radius * .5, life: 0, max: .2, col: '150,220,255'})
+      ringFx(gv.cx, gv.groundY - 4, gv.radius * .3, '140,210,255', .45, true)
+    }
+    if (gv.t >= 1.45) { for (const e of gv.list) if (!e.m.boss) e.m.reserved = false; grav = null }
   }
-
-  // ---------- A: Phase Amplification (damage buff) ----------
-  function castA() {
-    const h = spell(s, 3)
-    if (!gate(3, h) || g.skillCD[3] > 0) return false
-    startCast(3, h); g.skillCD[3] = 30
-    s.boosts[0] = h.duration
-    for (let i = 0; i < 3; i++) later(i * .09, () => ringFx(p.x, p.y - 50, 30 + i * 16, i ? VIO : VIO2, .3))
-    shards(p.x, p.y - 60, 10); g.emit('save')
-    recordFx({lines: 0, life: .6, lock: h.recovery, events: []})
-    return true
-  }
-
-  // ---------- S: Psychic Satellite (utility buff) ----------
-  function castS() {
-    const h = spell(s, 4)
-    if (!gate(4, h) || g.skillCD[4] > 0) return false
-    startCast(4, h); g.skillCD[4] = 30
-    const row = stageRow(9, 4, rank(s, 4))
-    s.boosts[1] = row?.duration ?? 16; satTimer = 0
-    portals.push({x: p.x, y: p.y - 120, life: 0, max: .45, r: 34, col: VIO})
-    sparks(p.x, p.y - 110, 10, VIO2); g.emit('save')
-    recordFx({lines: 0, life: .6, lock: h.recovery, events: []})
-    return true
-  }
-  function updateSatellite(dt) {
-    if (s.boosts[1] <= 0) return
-    satTimer -= dt
-    if (satTimer > 0) return
-    satTimer = skillModule(9, 4).zapInterval
-    const h = spell(s, 4)
-    const near = g.enemies.filter(m => m.hp > 0 && !m.reserved && Math.hypot(m.x - p.x, m.y - p.y) <= h.range)
-      .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0]
-    if (!near) return
-    const sp = satellitePos(p, now()), sx = sp.x, sy = sp.y
-    beams.push({kind: 'zap', x0: sx, y0: sy, x1: near.x, y1: near.y - near.w * .46, life: 0, max: .16, tier: 1})
-    pay(near, h.power, h.lines, newCtx(), 4)
-  }
-
-  // ---------- D: Satellite Crash (centred ulti) ----------
+  // ---------- D · Satellite Crash ----------
   function castD() {
     const h = spell(s, 5)
-    if (!gate(5, h) || now() < busyUntil || g.skillCD[5] > 0) return false
-    startCast(5, h); g.skillCD[5] = h.cooldown
-    const row = stageRow(9, 5, rank(s, 5))
-    crash = {cx: p.x, groundY: p.y, width: row?.width ?? h.range * 2, t: 0, fall: 1.5,
-      lines: h.lines, total: h.power, cap: h.targets, ctx: newCtx(), impacted: false, tier: tier()}
-    recordFx({lines: h.lines, life: 4.4, lock: h.recovery, events: [1.5]})
-    ringFx(p.x, p.y, 60, VIO, .5)
+    if (!gate(5, h)) return false
+    if (now() < busyUntil || crash || (s.skillCD?.[5] || 0) > 0) return false
+    startCast(5, h); s.skillCD[5] = h.cooldown
+    const ctx = newCtx(), ti = tier(), dm = skillModule(9, 5), row = stageRow(9, 5, rank(s, 5))
+    recordFx({slot: 5, cast: castSeq++, events: [dm.fall || 2.1]})
+    crash = {cx: p.x, groundY: p.y, width: row.width, t: 0, fall: dm.fall || 2.1, lines: h.lines, total: h.power,
+      cap: h.targets, ctx, impacted: false, wreck: 0, tier: ti, broke: false,
+      echo: ti >= 7 ? {x: clamp(p.x + (Math.random() < .5 ? -1 : 1) * (120 + Math.random() * 120), 60, g.zone.length - 60), t0: 1.65, fall: .8, impacted: false, wreck: 0} : null}
     return true
   }
   function updateCrash(dt) {
     if (!crash) return
-    crash.t += dt
-    if (!crash.impacted && crash.t >= crash.fall) {
-      crash.impacted = true
-      const hit = g.enemies.filter(m => m.hp > 0 && !m.reserved && Math.abs(m.x - crash.cx) <= crash.width / 2 && Math.abs(m.y - crash.groundY) < 150)
-        .sort((a, b) => Math.abs(a.x - crash.cx) - Math.abs(b.x - crash.cx)).slice(0, crash.cap)
-      for (const m of hit) pay(m, crash.total, crash.lines, crash.ctx, 5)
-      crashFx.push({x: crash.cx, y: crash.groundY, w: crash.width, life: 0, max: .55})
-      ringFx(crash.cx, crash.groundY, crash.width * .5, VIO, .5); ringFx(crash.cx, crash.groundY, crash.width * .3, VIO2, .4)
-      dust(crash.cx, crash.groundY, 22, crash.width * .7); debris(crash.cx, crash.groundY, crash.groundY, 16 + crash.tier * 2, 1.2)
-      decals.push({x: crash.cx, y: crash.groundY, w: 190 + crash.tier * 14, life: 0, max: 3.2}); if (decals.length > 10) decals.shift()
-      g.shake = Math.max(g.shake, 5)
+    const cr = crash; cr.t += dt
+    const hs = hsz(), u = clamp(cr.t / cr.fall, 0, 1)
+    // Gravity gather: in-disc mobs drift toward the centre; bosses at
+    // a third of the rate. Pays NOTHING — payment waits for impact.
+    if (!cr.impacted) {
+      for (const m of g.enemies) {
+        if (!alive(m) || Math.abs(m.x - cr.cx) > cr.width / 2 || Math.abs(m.y - cr.groundY) > 135) continue
+        const dx = cr.cx - m.x, rate = m.boss ? 45 : 135
+        m.x += clamp(dx * Math.min(1, dt * 2.2), -rate * dt, rate * dt)
+      }
+      if (cr.tier >= 5 && Math.random() < .5) { const fx = cr.cx + (Math.random() - .5) * cr.width * 1.4
+        spawn({kind: 'frag', frag: Math.floor(Math.random() * 5), x: fx, y: cr.groundY - 420 - Math.random() * 160, vx: (Math.random() - .5) * 30,
+          vy: 190 + Math.random() * 90, rot: Math.random() * TAU, vr: (Math.random() - .5) * 8, size: 6 + Math.random() * 7,
+          max: 1.6, ground: cr.groundY, grav: 0, flip: Math.random() < .5, settled: 0}) }
+      if (Math.random() < .4) spawn({kind: 'mote', x: cr.cx + (Math.random() - .5) * cr.width, y: cr.groundY - 20 - Math.random() * 120,
+        vx: 0, vy: -16, col: '255,170,80', size: 2.4, max: .7})
+      // Descent dressing: streaks, hull debris, smoke.
+      const sx = cr.cx, sy = cr.groundY - 700 + 700 * Math.pow(u, 1.6)
+      if (u > 0 && Math.random() < .7) spawn({kind: 'streak', x: sx + (Math.random() - .5) * 240, y: sy - 60 - Math.random() * 160,
+        vx: 0, vy: 340, col: '255,180,90', size: 2.4, max: .4})
+      if (u > .1 && Math.random() < .55) spawn({kind: 'frag', frag: [0, 1, 4][Math.floor(Math.random() * 3)], x: sx + (Math.random() - .5) * 200,
+        y: sy + (Math.random() - .5) * 80, vx: (Math.random() - .5) * 90, vy: 120 + Math.random() * 80, rot: Math.random() * TAU,
+        vr: (Math.random() - .5) * 9, size: 7 + Math.random() * 8, max: 1.1, ground: cr.groundY, grav: 300, flip: Math.random() < .5, settled: 0, burn: 1})
+      if (u > .3 && Math.random() < .5) spawn({kind: 'smoke', x: sx + (Math.random() - .5) * 150, y: sy - 30, vx: (Math.random() - .5) * 26,
+        vy: -26 - Math.random() * 22, col: '120,110,105', size: 20 + Math.random() * 22, max: 1 + Math.random() * .7})
     }
-    if (crash.t > 3.4) crash = null
+    if (!cr.impacted && u >= 1) {
+      cr.impacted = true; cr.wreck = 0
+      spawnBoom(cr.cx, cr.groundY - 46, cr.width * .95, 'main')
+      spawnSatPieces(cr.cx, cr.groundY - 70, 9, 1, cr.groundY)
+      const list = g.enemies.filter(m => alive(m) && Math.abs(m.x - cr.cx) <= cr.width / 2 && Math.abs(m.y - cr.groundY) <= 135)
+        .sort((a, b) => Math.abs(a.x - cr.cx) - Math.abs(b.x - cr.cx)).slice(0, cr.cap)
+      list.forEach((m, mi) => {
+        pay(m, cr.total, cr.lines, cr.ctx, 5)
+        hitPulse(m.x, cy(m), 90 * hs, '255,170,80')
+        if (mi < 6) spawnBoom(m.x, cy(m), 175 * hs, 'mob')
+      })
+      crashFx = {x: cr.cx, y: cr.groundY, w: cr.width * 1.02, life: 0, max: .5}
+      ringFx(cr.cx, cr.groundY - 6, cr.width * .24, '255,190,90', .5, true)
+      ringFx(cr.cx, cr.groundY - 6, cr.width * .1, '255,240,200', .35, true)
+      if (cr.tier >= 7) fissures.push({x: cr.cx, y: cr.groundY, w: cr.width * .8, life: 0, max: 2.6, dir: 1})
+      debris(cr.cx, cr.groundY - 20, cr.groundY, 12, true)
+      dust(cr.cx, cr.groundY, 12, cr.width * .7)
+      frags(cr.cx, cr.groundY - 30, 8, 'rockmetal', true)
+      if (fxT().decal) decals.push({x: cr.cx, y: cr.groundY, life: 0, max: 3.4})
+    }
+    if (cr.impacted) cr.wreck += dt
+    if (cr.echo && !cr.echo.impacted && cr.t >= cr.echo.t0 + cr.echo.fall) {
+      // Tier VII echo chunk: VISUAL ONLY — pays zero lines, spawns no
+      // damage numbers, by explicit ruling.
+      cr.echo.impacted = true; cr.echo.wreck = 0
+      spawnBoom(cr.echo.x, cr.groundY - 30, 300, 'echo')
+      spawnSatPieces(cr.echo.x, cr.groundY - 40, 5, .45, cr.groundY)
+      ringFx(cr.echo.x, cr.groundY - 6, 70, '255,190,90', .45, true)
+      frags(cr.echo.x, cr.groundY - 20, 5, 'rockmetal')
+      dust(cr.echo.x, cr.groundY, 8, 160)
+      flashes.push({x: cr.echo.x, y: cr.groundY - 40, r: 90, life: 0, max: .16, col: '255,220,170'})
+    }
+    if (cr.echo?.impacted) cr.echo.wreck += dt
+    if (cr.t > cr.fall + 2.6) crash = null
   }
-
-  // ---------- C: Wormhole ----------
+  // ---------- C · Wormhole ----------
   function castC(input = {}) {
     const m = mobility(s)
     if (!m.ready) { g.cue('Mobility unlocks at Lv. 10'); return false }
-    if (g.status !== 'play' || p.action || s.motionCD > 0 || p.motion) return false
+    if (g.status !== 'play' || p.action || (s.motionCD || 0) > 0 || p.motion) return false
     if (s.mp < m.cost) { g.cue('Need ' + m.cost + ' MP'); return false }
+    const ti = tier(), cm = skillModule(9, 7)
+    const chainCfg = ti >= (cm.chain?.minTier || 7) ? cm.chain : null
+    let chainN = 1
+    if (chainCfg) {
+      if (cChain && now() <= cChain.exp) chainN = Math.min(chainCfg.steps, cChain.n + 1)
+      cChain = {n: chainN, exp: now() + (chainCfg.window || .6)}
+    }
+    s.mp -= m.cost
     const d = input.left ? -1 : input.right ? 1 : p.dir
-    const from = {x: p.x, y: p.y}
-    portals.push({x: from.x, y: from.y - 55, life: 0, max: .4, r: 46, col: VIO})
-    p.x = clamp(p.x + d * m.distance, 36, g.zone.length - 52); s.x = p.x
-    p.dir = d; portals.push({x: p.x, y: p.y - 55, life: 0, max: .4, r: 46, col: VIO2})
-    for (let i = 0; i <= 6; i++) { const u = i / 6
-      spawn({kind: 'spark', x: from.x + (p.x - from.x) * u, y: from.y - 55 + Math.sin(u * 9) * 8, vx: 0, vy: 0, col: VIO, size: 3, max: .3}) }
-    s.mp -= m.cost; s.motionCD = m.cooldown; g.started = true
-    g.showCast?.(7); g.emit('blink'); g.emit('save')
+    const fx0 = p.x, fy0 = p.y
+    const nx = clamp(p.x + d * m.distance, 36, g.zone.length - 52)
+    p.x = nx; s.x = p.x; p.dir = d; g.started = true
+    portals.push({x: fx0, y: fy0 - 62, r: 46 + 7 * (chainN - 1), life: 0, max: .34, chain: chainN})
+    portals.push({x: nx, y: p.y - 62, r: 46 + 7 * (chainN - 1), life: 0, max: .34, chain: chainN})
+    afters.push({x: fx0, y: fy0, face: p.dir, life: 0, max: .25, toX: nx})
+    for (let i = 0; i < 10 + 5 * (chainN - 1); i++) { const u = Math.random()
+      spawn({kind: 'streak', x: fx0 + (nx - fx0) * u, y: fy0 - 58 + (Math.random() - .5) * 44, vx: p.dir * 120, vy: 0, col: CY, size: 2.2, max: .3}) }
+    hitPulse(nx, p.y - 58, 54 + 9 * (chainN - 1), '140,210,255')
+    frags(nx, p.y - 40, 3, 'crystal')
+    if (chainN >= 2) ringFx(nx, p.y - 58, 12 + 4 * chainN, '140,210,255', .3)
+    if (chainCfg && chainN < chainCfg.steps) s.motionCD = 0
+    else { s.motionCD = m.cooldown; cChain = null }
+    g.emit('skill', 7); g.emit('save')
+    void input
     return true
   }
-
-  function cast(slot, input) {
-    if (slot === 6) return castZ()
-    if (slot === 7) return castC(input)
-    if (now() < busyUntil && slot !== 3 && slot !== 4) { return false }
-    return [castX, castV, castB, castA, castS, castD][slot]?.() ?? false
+  // ---------- A · Phase Amplification / S · Shakebubu ----------
+  function castA() {
+    const h = spell(s, 3)
+    if (!gate(3, h)) return false
+    if ((s.skillCD?.[3] || 0) > 0) return false
+    startCast(3, h); s.skillCD[3] = h.cooldown
+    s.boosts[0] = h.duration; s.phaseT = now()
+    recordFx({slot: 3, cast: castSeq++, events: [0]})
+    portals.push({x: p.x, y: p.y - 58, r: 34, life: 0, max: .3})
+    return true
   }
-
+  function castS() {
+    const h = spell(s, 4)
+    if (!gate(4, h)) return false
+    if ((s.skillCD?.[4] || 0) > 0) return false
+    startCast(4, h); s.skillCD[4] = h.cooldown
+    s.boosts[1] = h.duration ?? stageRow(9, 4, rank(s, 4))?.duration ?? 16; satTimer = 0; satT = 0; zapShooter = 0
+    recordFx({slot: 4, cast: castSeq++, events: [0]})
+    portals.push({x: p.x, y: p.y - 158, r: 40, life: 0, max: .34})
+    return true
+  }
+  function updateSatellite(dt) {
+    const active = (s.boosts?.[1] || 0) > 0
+    if (active) satT += dt
+    if (prevSat && !active) portals.push({x: p.x, y: p.y - 158, r: 26, life: 0, max: .3})
+    prevSat = active
+    if (!active) return
+    const h = spell(s, 4)
+    satTimer -= dt
+    if (satTimer > 0) return
+    satTimer = 1.1
+    const roster = famRoster(tier()), n = roster.length
+    const shooter = zapShooter % n, sp = famPos(p, satT, shooter, n)
+    const inR = m => Math.hypot(m.x - p.x, cy(m) - (p.y - 52)) <= h.range && Math.abs(m.y - p.y) <= 170
+    const cands = g.enemies.filter(m => alive(m) && inR(m))
+    if (!cands.length) return
+    // Psychic Mark preference: a marked mob in range is zapped first;
+    // otherwise the nearest, exactly as shipped.
+    cands.sort((a, b) => (((b._markT || 0) > 0) - ((a._markT || 0) > 0)) ||
+      (Math.hypot(a.x - p.x, cy(a) - p.y) - Math.hypot(b.x - p.x, cy(b) - p.y)))
+    const m = cands[0], marked = (m._markT || 0) > 0
+    beams.push({kind: 'zap', x0: sp.x, y0: sp.y, x1: m.x, y1: cy(m), t: 0, max: .18, seed: Math.random() * 7, dead: false})
+    pay(m, h.power, h.lines, newCtx(), 4)
+    hitPulse(m.x, cy(m), 60 * hsz(), '176,96,255')
+    frags(m.x, cy(m), 2, 'glass')
+    if (marked) { ringFx(m.x, cy(m), 16, '176,96,255', .35); flashes.push({x: m.x, y: cy(m), r: 34, life: 0, max: .16, col: '176,96,255'})
+      zglint(m.x, cy(m) - 8, true); zglint(m.x, cy(m) + 6, false) }
+    zapShooter++; satKick = now()
+  }
+  // ---------- levitation (B + D, ruled IN) ----------
+  function levOffset() {
+    let lev = 0
+    if (grav) lev = Math.max(lev, 175 * domeHeightAt(grav).B)
+    if (crash) { const cr = crash, c = Math.min(1, cr.t / .5) * (cr.impacted ? Math.max(0, 1 - cr.wreck / 2.2) : 1); lev = Math.max(lev, 185 * c) }
+    return lev
+  }
+  // ---------- main update ----------
   function update(dt) {
     for (const rec of fxRecords) rec.t += dt
-    fxRecords = fxRecords.filter(r => r.t < r.life + 1)
-    // projectiles (Z daggers)
-    for (const pr of projectiles) {
-      pr.travelled += Math.abs(pr.vx) * dt; pr.x += pr.vx * dt
-      if (Math.random() < .8) spawn({kind: 'spark', x: pr.x - pr.dir * 14, y: pr.y, vx: -pr.dir * 30, vy: 0, col: VIO, size: 2.4, max: .22})
-      for (const m of g.enemies) {
-        if (m.hp <= 0 || m.reserved || pr.hitSet.has(m) || pr.hitSet.size >= pr.targets) continue
-        if (Math.abs(m.x - pr.x) < 34 && Math.abs((m.y - m.w * .46) - pr.y) < 62) {
-          pr.hitSet.add(m); if (!pr.ghost) pay(m, pr.total, pr.lines, pr.ctx, pr.slot)
+    fxRecords = fxRecords.filter(r => r.t < 6)
+    for (const m of g.enemies) if (m._markT > 0) m._markT = Math.max(0, m._markT - dt)
+    if (cChain && now() > cChain.exp) { cChain = null; if ((s.motionCD || 0) <= 0) s.motionCD = mobility(s).cooldown || .8 }
+    if (wantChain && now() >= busyUntil) { wantChain = false; castZ() }
+    updateZform(dt)
+    for (const pr of projs) updateProj(pr, dt)
+    projs = projs.filter(pr => !pr.dead)
+    for (const pn of pens) updatePen(pn, dt)
+    pens = pens.filter(pn => !pn.dead || (pn.escs && pn.escs.some(e => !e.dead)))
+    if (zform?.kind === 'pen' && zform.t >= zform.pull + zform.charge) { /* launched in updateZform */ }
+    for (const w of waves) updateWave(w, dt)
+    waves = waves.filter(w => !w.dead)
+    updateBeams(dt); updateMinis(dt); updateBolts(dt)
+    updateGrav(dt); updateCrash(dt); updateSatellite(dt)
+    for (const pt of particles) {
+      pt.life += dt
+      if (pt.kind === 'orbit') { pt.a += pt.spd * dt; pt.x = pt.cx + Math.cos(pt.a) * pt.r; pt.y = pt.cy + Math.sin(pt.a) * pt.r * .3; continue }
+      pt.x += (pt.vx || 0) * dt; pt.y += (pt.vy || 0) * dt
+      if (pt.grav) { if (pt.settled > 0) { pt.settled += dt; pt.vx = 0; pt.vy = 0 } else { pt.vy += pt.grav * dt
+        if (pt.ground !== undefined && pt.y >= pt.ground - 2 && pt.vy > 0) { pt.y = pt.ground - 2; pt.settled = .0001; pt.rot += pt.vr * dt } } }
+      if (pt.vr) pt.rot += pt.vr * dt
+    }
+    particles = particles.filter(pt => pt.life < pt.max)
+    for (const a of [flashes, rings, slashes, portals, decals, scorch, fissures, scars, hexshocks, smears, afters, blasts, lstart, lhit, mhits, sbooms]) for (const o of a) o.life += dt
+    flashes = flashes.filter(o => o.life < o.max); rings = rings.filter(o => o.life < o.max)
+    slashes = slashes.filter(o => o.life < o.max); portals = portals.filter(o => o.life < o.max)
+    decals = decals.filter(o => o.life < o.max); scorch = scorch.filter(o => o.life < o.max)
+    fissures = fissures.filter(o => o.life < o.max); scars = scars.filter(o => o.life < o.max)
+    hexshocks = hexshocks.filter(o => o.life < o.max); smears = smears.filter(o => o.life < o.max)
+    afters = afters.filter(o => o.life < o.max); blasts = blasts.filter(o => o.life < o.max)
+    lstart = lstart.filter(o => o.life < .2); lhit = lhit.filter(o => o.life < .3)
+    mhits = mhits.filter(o => o.life < o.max); sbooms = sbooms.filter(o => o.life < o.max)
+    xfin = xfin.filter(o => o.t < 1.2); for (const xf of xfin) xf.t += dt
+    for (const b of booms) b.life += dt
+    booms = booms.filter(o => o.life < o.max)
+    for (const sh of shards) { sh.life += dt; sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.vy += 420 * dt; sh.rot += sh.vr * dt }
+    shards = shards.filter(sh => sh.life < sh.max)
+    if (crashFx) { crashFx.life += dt; if (crashFx.life >= crashFx.max) crashFx = null }
+  }
+  function resetFx() {
+    if (grav) for (const e of grav.list) { e.m.y = e.sy; e.m.x = e.ox; if (!e.m.boss) e.m.reserved = false }
+    for (const m of g.enemies) if (m._markT) m._markT = 0
+    busyUntil = 0; chainStage = 0; chainUntil = 0; wantChain = false
+    zform = null; projs = []; pens = []; waves = []; beams = []; minis = []; bolts = []
+    particles = []; flashes = []; rings = []; slashes = []; portals = []; decals = []; scorch = []; fissures = []
+    scars = []; shards = []; hexshocks = []; smears = []; afters = []; blasts = []; lstart = []; lhit = []
+    mhits = []; booms = []; sbooms = []; xfin = []; crashFx = null
+    grav = null; crash = null; satTimer = 0; satT = 0; zapShooter = 0; prevSat = false; cChain = null; fxRecords = []
+  }
+  const cast = (slot, input) => slot === 6 ? castZ() : slot === 0 ? castX() : slot === 1 ? castV() :
+    slot === 2 ? castB() : slot === 3 ? castA() : slot === 4 ? castS() : slot === 5 ? castD() :
+    slot === 7 ? castC(input) : false
+
+  // ---------- paint helpers ----------
+  function bloom(c, x, y, r, col, a) {
+    const gr = c.createRadialGradient(x, y, 0, x, y, r)
+    gr.addColorStop(0, 'rgba(' + col + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)')
+    c.fillStyle = gr; c.fillRect(x - r, y - r, r * 2, r * 2)
+  }
+  function washE(c, x, y, rx, ry, col, a) {
+    c.save(); c.translate(x, y); c.scale(1, ry / rx); bloom(c, 0, 0, rx, col, a); c.restore()
+  }
+  function drawTrailTex(c, pts, w0, aMul, depSign, lifeMax) {
+    const im = FX.trail; if (!imgReady(im) || pts.length < 2) return
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2
+      const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy)
+      if (len < 1) continue
+      const u = i / pts.length, life = 1 - (b.life || 0) / (lifeMax || .3)
+      const wdt = w0 * u * Math.max(0, life)
+      if (wdt < .5) continue
+      c.save(); c.translate(mx, my); c.rotate(Math.atan2(dy, dx)); if (depSign < 0) c.scale(1, -1)
+      c.globalAlpha = .5 * aMul * u * Math.max(0, life)
+      c.drawImage(im, -len / 2 - 2, -wdt / 2, len + 4, wdt)
+      c.restore()
+    }
+    c.globalAlpha = 1
+  }
+  function drawImgC(c, im, x, y, w, a, rot, flip) {
+    if (!imgReady(im)) return
+    c.save(); c.translate(x, y); if (rot) c.rotate(rot); if (flip) c.scale(-1, 1)
+    c.globalAlpha = a === undefined ? 1 : a
+    c.drawImage(im, -w / 2, -w * im.naturalHeight / im.naturalWidth / 2, w, w * im.naturalHeight / im.naturalWidth)
+    c.restore(); c.globalAlpha = 1
+  }
+  function weaponDraw(c, type, x, y, rot, len, a, ghost) {
+    const im = ghost ? ghostImg(type, ghost) : FX[type]
+    if (!im || (im.naturalWidth === undefined ? !im.width : !im.naturalWidth)) return
+    const wdt = len, hgt = len * (im.naturalHeight ? im.naturalHeight / im.naturalWidth : im.height / im.width)
+    c.save(); c.translate(x, y); c.rotate(rot); c.globalAlpha = a === undefined ? 1 : a
+    c.drawImage(im, -wdt * .1, -hgt / 2, wdt, hgt)
+    c.restore(); c.globalAlpha = 1
+  }
+  function satDraw(c, x, y, wdt, rot, a) {
+    const im = FX.sat; if (!imgReady(im)) return
+    c.save(); c.translate(x, y); c.rotate(rot || 0); c.globalAlpha = a === undefined ? 1 : a
+    c.drawImage(im, -wdt / 2, -wdt * im.naturalHeight / im.naturalWidth / 2, wdt, wdt * im.naturalHeight / im.naturalWidth)
+    c.restore(); c.globalAlpha = 1
+  }
+  function paintBoom(c, b) {
+    const st = boomStage(b), im2 = FX.fireball2, imS = FX.smokecloud
+    c.save(); c.translate(b.x, b.y); c.rotate(b.rot * .2)
+    if (st.smokeA > 0 && imgReady(imS)) { c.globalAlpha = st.smokeA; const w = b.size * st.smokeW
+      c.drawImage(imS, -w / 2, -w * imS.naturalHeight / imS.naturalWidth / 2 - b.size * .1, w, w * imS.naturalHeight / imS.naturalWidth) }
+    if (st.fireA > 0 && imgReady(im2)) { c.globalAlpha = st.fireA; const w = b.size * st.fireW
+      c.drawImage(im2, -w / 2, -w * im2.naturalHeight / im2.naturalWidth / 2, w, w * im2.naturalHeight / im2.naturalWidth) }
+    c.restore(); c.globalAlpha = 1
+    if (st.coreA > 0) bloom(c, b.x, b.y, b.size * st.coreW * .5, '255,246,220', st.coreA)
+    if (st.igA > 0) bloom(c, b.x, b.y, b.size * .09, '255,255,255', st.igA)
+  }
+  function paintSBoom(c, b) {
+    const st = sboomStage(b), im2 = FX.fireball2, imS = FX.smokecloud
+    c.save(); c.translate(b.x, b.y); c.rotate(b.rot * .15)
+    if (st.smokeA > 0 && imgReady(imS)) { c.globalAlpha = st.smokeA; const w = b.size * st.smokeW
+      c.drawImage(imS, -w / 2, -w * imS.naturalHeight / imS.naturalWidth / 2 - b.size * .08, w, w * imS.naturalHeight / imS.naturalWidth) }
+    if (st.fireA > 0 && imgReady(im2)) { c.globalAlpha = st.fireA; const w = b.size * st.fireW
+      c.drawImage(im2, -w / 2, -w * im2.naturalHeight / im2.naturalWidth / 2, w, w * im2.naturalHeight / im2.naturalWidth) }
+    c.restore(); c.globalAlpha = 1
+    if (st.coreA > 0) bloom(c, b.x, b.y, b.size * st.coreW * .5, '255,246,220', st.coreA)
+    if (st.igA > 0) bloom(c, b.x, b.y, b.size * .07, '255,255,255', st.igA)
+  }
+  function paintXFinale(c, xf) {
+    const sc = xfinScale(xf.t), ti = xf.tier
+    const fin1 = ti <= 4
+    if (fin1) {
+      drawImgC(c, FX.xsparkpop, xf.x, xf.y, 120 * sc.s1, sc.a1)
+      c.save(); c.translate(xf.x, xf.y); c.scale(xf.dir, 1)
+      drawImgC(c, FX.xsparkcone, 30 * sc.s2, 0, 150 * sc.s2, sc.a2)
+      c.restore()
+    } else {
+      drawImgC(c, FX.xburst2, xf.x, xf.y, 210 * sc.s1, sc.a1, xf.t * .5)
+      drawImgC(c, FX.xaura, xf.x, xf.y, 250 * sc.s2, sc.a2)
+    }
+  }
+  function paintWaveMember(c, w, d, front) {
+    const hs = HSZ[w.tier]
+    const gm = xDagGeom(w, d)
+    const back = gm.dep < 0
+    if (front === back) return
+    if (w.launched) {
+      const trailPts = []
+      for (let back = .014; back <= .13; back += .014) { const g2 = xDagGeom(w, d, back); trailPts.push({x: g2.x, y: g2.y, life: (back / .13) * .3}) }
+      drawTrailTex(c, trailPts.reverse(), (d.type === 'chakram' ? 13 : 8) * hs, .8, 1, .3)
+    }
+    weaponDraw(c, d.type, gm.x, gm.y, gm.rot, gm.sz * (XLEN(d.type) / 56), gm.alpha)
+  }
+  function paintProjMember(c, pr, front) {
+    const ti = tier(), hs = hsz()
+    const dps = pr.dpos || []
+    for (const d of dps) {
+      const back = (d.dep || 0) < 0
+      if (front === back) continue
+      if (pr.flare || pr.kind === 'esc') {
+        const trs = pr.trails ? (pr.trails[0] || []) : (pr.trail || [])
+        drawTrailTex(c, trs, 7 * hs, .65, 1, .3)
+        if (pr.trails && pr.trails[1]) drawTrailTex(c, pr.trails[1], 5 * hs, .4, 1, .3)
+        const gh = ghostImg(d.type, 'rgba(150,80,255,.85)')
+        if (gh) { c.save(); c.translate(d.x - Math.cos(d.rot) * 10, d.y - Math.sin(d.rot) * 10); c.rotate(d.rot); c.globalAlpha = .4
+          c.drawImage(gh, -ZLEN(d.type) * hs * .1, -ZLEN(d.type) * hs * aspK(d.type) / 2, ZLEN(d.type) * hs, ZLEN(d.type) * hs * aspK(d.type)); c.restore(); c.globalAlpha = 1 }
+        weaponDraw(c, d.type, d.x, d.y, d.rot, ZLEN(d.type) * hs, 1)
+      } else {
+        drawTrailTex(c, pr.trail || [], 7 * hs, .65, 1, .3)
+        const gh = ghostImg(d.type, 'rgba(150,80,255,.85)')
+        if (gh) { c.save(); c.translate(d.x - Math.cos(d.rot) * 9, d.y - Math.sin(d.rot) * 9); c.rotate(d.rot); c.globalAlpha = .38
+          c.drawImage(gh, -ZLEN(d.type) * hs * .1, -ZLEN(d.type) * hs * aspK(d.type) / 2, ZLEN(d.type) * hs, ZLEN(d.type) * hs * aspK(d.type)); c.restore(); c.globalAlpha = 1 }
+        weaponDraw(c, d.type, d.x, d.y, d.rot, ZLEN(d.type) * hs, 1)
+      }
+    }
+    void ti
+  }
+  function paintPen(c, pn, front) {
+    const ti = tier(), hs = hsz()
+    if (pn.escs) for (const e of pn.escs) { if (e.dead) continue
+      drawTrailTex(c, e.trail || [], 7 * hs, .65, 1, .3)
+      weaponDraw(c, e.type, e.x, e.y, e.dpos?.[0]?.rot ?? e.r, ZLEN(e.type) * hs, 1) }
+    drawTrailTex(c, pn.trail, 15 * hs, .8, 1, .5)
+    const gh = ghostImg('pen', 'rgba(255,150,40,.8)')
+    const bx = pn.x - Math.cos(pn.heading) * 12, by = pn.y - Math.sin(pn.heading) * 12
+    if (gh) { c.save(); c.translate(bx, by); c.rotate(pn.heading); c.globalAlpha = .4
+      c.drawImage(gh, -pn.len * .1, -pn.len * aspK('pen') / 2, pn.len, pn.len * aspK('pen')); c.restore(); c.globalAlpha = 1 }
+    weaponDraw(c, 'pen', pn.x, pn.y, pn.heading, pn.len, 1)
+    void front; void ti
+  }
+  function paintMini(c, mn, front) {
+    if (!!mn.back !== !!front) { /* back flag: true = behind */ }
+    if ((mn.back ? !front : front) === false) return
+    const t = now(), age = t - mn.t0
+    const sc = mn.out ? Math.max(0, 1 - (t - mn.out) / .14) : clamp(age / .18, 0, 1)
+    if (sc <= 0) return
+    const im = CRAFTIMG[mn.model]()
+    const bob = Math.sin(t * 3 + mn.ph) * 3, tilt = Math.sin(t * 2.2 + mn.ph) * .05
+    const X = p.x + mn.dx, Y = p.y - 56 + mn.dy + bob
+    c.save(); c.translate(X, Y); c.rotate(tilt)
+    c.globalAlpha = sc * .96
+    if (imgReady(im)) c.drawImage(im, -mn.sz / 2, -mn.sz * im.naturalHeight / im.naturalWidth / 2, mn.sz, mn.sz * im.naturalHeight / im.naturalWidth)
+    c.restore(); c.globalAlpha = 1
+    if (!mn.out) washE(c, X, p.y + 2, mn.sz * .5, 7, '60,40,20', .28 * sc)
+  }
+  function paintBeam(c, b) {
+    if (b.kind === 'charge') {
+      const k = clamp(b.t / b.delay, 0, 1)
+      bloom(c, b.x0, b.y0, 26 + 30 * k, '140,210,255', .3 + .4 * k)
+      c.strokeStyle = 'rgba(140,210,255,.5)'; c.lineWidth = 1.5; c.setLineDash([5, 6])
+      c.beginPath(); c.moveTo(b.x0, b.y0); c.lineTo(b.x1, b.y1); c.stroke(); c.setLineDash([])
+      c.save(); c.translate(b.x1, b.y1); c.scale(1, .38)
+      c.strokeStyle = 'rgba(140,210,255,.55)'; c.lineWidth = 2
+      c.beginPath(); c.arc(0, 0, 15 + 5 * Math.sin(now() * 22), 0, TAU); c.stroke(); c.restore()
+      return
+    }
+    if (b.kind === 'ember') { if (b.t >= 0) bloom(c, b.x0, b.y0, 20 * (1 - b.t / b.max), '255,190,90', .5 * (1 - b.t / b.max)); return }
+    if (b.t < 0) return
+    const u = b.t / b.max, env = Math.sin(Math.min(1, u) * Math.PI)
+    const dx = b.x1 - b.x0, dy = b.y1 - b.y0, len = Math.hypot(dx, dy) || 1, ang = Math.atan2(dy, dx)
+    const main = !!b.main
+    const th = main ? 13 : b.kind === 'laser' ? 7 : b.kind === 'rail' ? 9 : b.kind === 'zap' ? 5 : 6
+    c.save(); c.translate(b.x0, b.y0); c.rotate(ang)
+    if (b.kind === 'zap') {
+      c.strokeStyle = 'rgba(216,180,255,' + (.9 * env) + ')'; c.lineWidth = 2.4; c.beginPath()
+      const seg = 7
+      for (let i = 0; i <= seg; i++) { const xx = len * i / seg, yy = i === 0 || i === seg ? 0 : Math.sin(i * 12.9898 + (b.seed || 0) * 78.233) * 9 * (1 - Math.abs(i / seg - .5))
+        i ? c.lineTo(xx, yy) : c.moveTo(xx, yy) }
+      c.stroke()
+      c.strokeStyle = 'rgba(255,255,255,' + (.8 * env) + ')'; c.lineWidth = 1; c.stroke()
+    } else {
+      const tex = b.kind === 'lance' ? FX.beamhot : FX.beamtex
+      if (main && imgReady(FX.beam)) {
+        c.globalAlpha = (b.ghost ? .3 : .95) * env
+        c.drawImage(FX.beam, 0, -th * 2.1, len, th * 4.2)
+      } else if (imgReady(tex)) {
+        c.globalAlpha = (b.ghost ? .3 : .9) * env
+        const rep = Math.max(1, Math.round(len / 130))
+        for (let i = 0; i < rep; i++) c.drawImage(tex, i * len / rep, -th, len / rep + 1, th * 2)
+      }
+      c.globalAlpha = .35 * env; c.fillStyle = b.kind === 'lance' ? '#ffd9a0' : '#cfeaff'
+      c.fillRect(0, -th * .28, len, th * .56)
+      c.globalAlpha = 1
+    }
+    c.restore()
+    if (main || b.kind !== 'zap') bloom(c, b.x0, b.y0, th * 2.4, '170,220,255', .35 * env)
+  }
+  function paintFamily(c, front) {
+    if ((s.boosts?.[1] || 0) <= 0) return
+    const roster = famRoster(tier()), n = roster.length
+    for (let i = 0; i < n; i++) {
+      const fp = famPos(p, satT, i, n), e = roster[i]
+      const behind = fp.dep < 0
+      if (front === behind) continue
+      c.save(); c.translate(fp.x, p.y); c.scale(1, .32); c.beginPath(); c.arc(0, 0, 13, 0, TAU)
+      c.fillStyle = 'rgba(40,26,14,.3)'; c.fill(); c.restore()
+      const kick = now() - satKick < .18 && (zapShooter - 1 + n) % n === i ? -3 : 0
+      if (e.kind === 'body') drawImgC(c, FX[e.img], fp.x, fp.y + e.h / 2 + kick, e.h * (FX[e.img]?.naturalWidth && FX[e.img]?.naturalHeight ? FX[e.img].naturalWidth / FX[e.img].naturalHeight : .62), 1)
+      else if (e.kind === 'pen') drawImgC(c, FX.pen, fp.x, fp.y + 8 + kick, 44, 1, -.5)
+      else drawImgC(c, FX.banana, fp.x, fp.y + 10 + kick, 30, 1, .2)
+    }
+  }
+
+  function paintGroundFx(c) {
+    for (const d of decals) { const u = d.life / d.max; washE(c, d.x, d.y + 2, 120, 16, '30,20,16', .34 * (1 - u)) }
+    for (const sc of scorch) { const u = sc.life / sc.max; washE(c, sc.x, sc.y + 2, 26, 6, '40,30,20', .3 * (1 - u)) }
+    for (const f of fissures) { const u = f.life / f.max
+      c.strokeStyle = 'rgba(30,22,18,' + (.6 * (1 - u)) + ')'; c.lineWidth = 2; c.beginPath()
+      let x = f.x - f.w / 2; c.moveTo(x, f.y + 1)
+      for (let i = 1; i <= 6; i++) { x = f.x - f.w / 2 + f.w * i / 6; c.lineTo(x, f.y + 1 + ((i * 37) % 5) - 2) }
+      c.stroke()
+      c.strokeStyle = 'rgba(255,170,80,' + (.35 * (1 - u)) + ')'; c.lineWidth = 1; c.stroke() }
+    for (const sc of scars) { const u = sc.life / sc.max
+      c.save(); c.translate(sc.x, sc.y + 2); c.scale(sc.dir, 1)
+      c.strokeStyle = 'rgba(120,200,255,' + (.5 * (1 - u)) + ')'; c.lineWidth = 2
+      c.beginPath(); c.moveTo(-sc.w / 2, 0); c.quadraticCurveTo(0, -7, sc.w / 2, 0); c.stroke()
+      if (sc.vortex) { c.strokeStyle = 'rgba(176,96,255,' + (.4 * (1 - u)) + ')'
+        c.beginPath(); c.arc(0, -3, 16 + 6 * Math.sin(now() * 4), .4, Math.PI * 1.7); c.stroke() }
+      c.restore() }
+  }
+  function paintParticles(c, front) {
+    for (const pt of particles) {
+      const u = pt.life / pt.max, a = 1 - u
+      if (pt.kind === 'orbit') {
+        if (front) continue
+        const im = FX['frag' + (pt.frag || 0)]
+        if (imgReady(im)) { c.save(); c.translate(pt.x, pt.y); c.globalAlpha = .8 * a; c.drawImage(im, -pt.size, -pt.size * .5, pt.size * 2, pt.size); c.restore(); c.globalAlpha = 1 }
+        continue
+      }
+      if (pt.kind === 'mote' || pt.kind === 'sparkle') {
+        c.globalAlpha = a * .8; c.fillStyle = 'rgb(' + pt.col + ')'
+        c.beginPath(); c.arc(pt.x, pt.y, pt.size * (pt.kind === 'sparkle' ? (0.5 + .5 * Math.sin(now() * 30 + pt.x)) : 1), 0, TAU); c.fill(); c.globalAlpha = 1
+        continue
+      }
+      if (pt.kind === 'spark') {
+        c.globalAlpha = a; c.strokeStyle = 'rgb(' + pt.col + ')'; c.lineWidth = pt.size * .5
+        c.beginPath(); c.moveTo(pt.x, pt.y); c.lineTo(pt.x - pt.vx * .03, pt.y - pt.vy * .03); c.stroke(); c.globalAlpha = 1
+        continue
+      }
+      if (pt.kind === 'glint') {
+        const r = pt.size * (0.4 + 0.6 * Math.sin(Math.PI * u))
+        c.globalAlpha = a; c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 1.4
+        c.beginPath(); c.moveTo(pt.x - r, pt.y); c.lineTo(pt.x + r, pt.y); c.moveTo(pt.x, pt.y - r); c.lineTo(pt.x, pt.y + r); c.stroke(); c.globalAlpha = 1
+        continue
+      }
+      if (pt.kind === 'streak') {
+        c.globalAlpha = a * .7; c.strokeStyle = 'rgb(' + pt.col + ')'; c.lineWidth = pt.size
+        c.beginPath(); c.moveTo(pt.x, pt.y); c.lineTo(pt.x - pt.vx * .06, pt.y - pt.vy * .06); c.stroke(); c.globalAlpha = 1
+        continue
+      }
+      if (pt.kind === 'dust' || pt.kind === 'smoke') {
+        const im = puffFor(pt.col); if (!im) continue
+        const w = pt.size * (1 + u * 1.6)
+        c.globalAlpha = (pt.kind === 'smoke' ? .4 : .5) * a
+        c.drawImage(im, pt.x - w / 2, pt.y - w / 2, w, w); c.globalAlpha = 1
+        continue
+      }
+      if (pt.kind === 'frag' || pt.kind === 'satpiece') {
+        const fade = pt.settled > 0 ? Math.max(0, 1 - pt.settled / .5) : 1
+        c.save(); c.translate(pt.x, pt.y); c.rotate(pt.rot); if (pt.flip) c.scale(-1, 1)
+        c.globalAlpha = Math.min(1, a * 2) * fade
+        if (pt.kind === 'frag') { const im = FX['frag' + pt.frag]; if (imgReady(im)) c.drawImage(im, -pt.size / 2, -pt.size * im.naturalHeight / im.naturalWidth / 2, pt.size, pt.size * im.naturalHeight / im.naturalWidth) }
+        else { const im = FX.sat; if (imgReady(im)) c.drawImage(im, pt.sx, pt.sy, pt.sw, pt.sh, -pt.size / 2, -pt.size * (pt.sh / pt.sw) / 2, pt.size, pt.size * (pt.sh / pt.sw)) }
+        c.restore(); c.globalAlpha = 1
+        if (pt.burn) bloom(c, pt.x, pt.y, pt.size * 1.1, '255,150,60', .35 * a)
+        continue
+      }
+    }
+  }
+  function paint(c, behind) {
+    const ti = tier(), hs = hsz(), front = !behind
+    if (behind) {
+      paintGroundFx(c)
+      // A aura (behind layer): disc + sprite + orbital ring.
+      if ((s.boosts?.[0] || 0) > 0) {
+        const fade = clamp((s.boosts[0]) / 1.2, 0, 1)
+        const flick = s.boosts[0] < 2 ? .55 + .45 * Math.sin(now() * 26) : 1
+        washE(c, p.x, p.y + 2, 64, 12, '150,90,255', .3 * fade * flick)
+        if (imgReady(FX.discBase)) { c.save(); c.translate(p.x, p.y - 2); c.scale(1, .3); c.globalAlpha = .35 * fade * flick
+          c.drawImage(FX.discBase, -52, -52, 104, 104); c.restore(); c.globalAlpha = 1 }
+        if (imgReady(FX.aura)) { c.globalAlpha = .8 * fade * flick
+          c.drawImage(FX.aura, p.x - 70, p.y - 142, 140, 140); c.globalAlpha = 1 }
+        if (ti >= 5) { c.save(); c.translate(p.x, p.y - 56); c.rotate(now() * 1.4)
+          c.strokeStyle = 'rgba(200,150,255,.6)'; c.lineWidth = 2; c.setLineDash([10, 8])
+          c.beginPath(); c.ellipse(0, 0, 52, 20, 0, 0, TAU); c.stroke(); c.setLineDash([]); c.restore() }
+      }
+      // B: hexshock + tech disc + dome (back half).
+      if (grav) {
+        const gv = grav, H = domeHeightAt(gv), geo = domeGeom(gv)
+        for (const hx of hexshocks) { /* drawn below with dome */ void hx }
+        if (imgReady(FX.discBase)) { c.save(); c.translate(gv.cx, gv.groundY - 2); c.scale(1, .3); c.globalAlpha = .55 * H.a
+          const dw = gv.radius * 2.24; c.drawImage(FX.discBase, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
+        const ringIm = gv.tier >= 5 ? FX.discRing2 : FX.discRing1
+        if (imgReady(ringIm)) { c.save(); c.translate(gv.cx, gv.groundY - 2); c.scale(1, .3); c.rotate(gv.t * (gv.tier >= 5 ? -.5 : .35)); c.globalAlpha = .6 * H.a
+          const dw = gv.radius * 2.24; c.drawImage(ringIm, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
+        if (gv.tier >= 4 && imgReady(FX.discRing2)) { c.save(); c.translate(gv.cx, gv.groundY - 2); c.scale(1, .3); c.rotate(-gv.t * .22); c.globalAlpha = .4 * H.a
+          const dw = gv.radius * 2.05; c.drawImage(FX.discRing2, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
+        // Cone texture core (always, under the dome shell).
+        if (imgReady(FX.cone)) { c.save(); c.translate(geo.cx, geo.baseY); c.globalAlpha = .5 * H.a
+          const cw = geo.R * 2, chh = cw * FX.cone.naturalHeight / FX.cone.naturalWidth
+          c.drawImage(FX.cone, -cw / 2, -chh, cw, chh); c.restore(); c.globalAlpha = 1 }
+        // 2.5D dome shell at ~50% opacity.
+        if (imgReady(FX.dome25d)) { c.save(); c.translate(geo.cx, geo.baseY); c.globalAlpha = .5 * H.a
+          const dw = geo.R * 2, dh = dw * FX.dome25d.naturalHeight / FX.dome25d.naturalWidth * H.k
+          c.drawImage(FX.dome25d, -dw / 2, -dh, dw, dh); c.restore(); c.globalAlpha = 1 }
+        if (gv.tier >= 3 && imgReady(FX.scansweep)) { c.save(); c.translate(gv.cx, gv.groundY - 4); c.scale(1, .3); c.rotate(gv.t * 1.8); c.globalAlpha = .5 * H.a
+          const dw = gv.radius * 2.1; c.drawImage(FX.scansweep, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
+        if (gv.tier >= 3 && imgReady(FX.tractor)) { c.save(); c.translate(gv.cx, gv.groundY - geo.h * .55); c.globalAlpha = .3 * H.a
+          const tw = gv.radius * 1.5, th = tw * FX.tractor.naturalHeight / FX.tractor.naturalWidth
+          c.drawImage(FX.tractor, -tw / 2, -th / 2, tw, th); c.restore(); c.globalAlpha = 1 }
+      }
+      for (const hx of hexshocks) { const u = hx.life / hx.max
+        if (imgReady(FX.hexshock)) { c.save(); c.translate(hx.x, hx.y - 2); c.scale(1, .42); c.globalAlpha = .85 * (1 - u)
+          const w = hx.w * (.6 + .4 * easeOut(u)); c.drawImage(FX.hexshock, -w / 2, -w * FX.hexshock.naturalHeight / FX.hexshock.naturalWidth / 2, w, w * FX.hexshock.naturalHeight / FX.hexshock.naturalWidth)
+          c.restore(); c.globalAlpha = 1 } }
+      // Wave back members, Z back members, minis behind, family behind.
+      for (const w of waves) for (const d of w.daggers) paintWaveMember(c, w, d, false)
+      for (const pr of projs) paintProjMember(c, pr, false)
+      for (const mn of minis) paintMini(c, mn, false)
+      paintFamily(c, false)
+      paintParticles(c, false)
+      // Portals (behind pass, as shipped).
+      for (const po of portals) { const u = po.life / po.max, sc = Math.sin(Math.min(1, u) * Math.PI)
+        if (imgReady(FX.worm)) { c.save(); c.translate(po.x, po.y); if (ti >= 5) c.scale(1, .72); c.rotate(now() * 2.4)
+          c.globalAlpha = .9 * sc; const rr = po.r * 2 * (0.9 + 0.15 * sc)
+          c.drawImage(FX.worm, -rr / 2, -rr * 1.4 / 2, rr, rr * 1.4); c.restore(); c.globalAlpha = 1 } }
+      return
+    }
+    // ---- front pass ----
+    for (const w of waves) for (const d of w.daggers) paintWaveMember(c, w, d, true)
+    for (const xf of xfin) paintXFinale(c, xf)
+    for (const pr of projs) paintProjMember(c, pr, true)
+    for (const pn of pens) paintPen(c, pn, true)
+    // Z formation (pre-launch).
+    if (zform) {
+      const za = ZAURA[ti]
+      if (zform.kind === 'dag') {
+        for (const sl of zform.slots) {
+          if (za) { c.save(); c.globalAlpha = za.a; c.strokeStyle = 'rgb(150,220,255)'; c.lineWidth = 1.6
+            c.beginPath(); c.arc(sl.x, sl.y, 26 * za.r, now() * 2 + sl.x, now() * 2 + sl.x + 4.4); c.stroke(); c.restore(); c.globalAlpha = 1 }
+          weaponDraw(c, sl.type, sl.x, sl.y, p.dir > 0 ? -.5 : Math.PI + .5, ZLEN(sl.type) * hs, 1)
+        }
+        bloom(c, p.x, p.y - 58, 34, '176,96,255', .18)
+      } else {
+        for (const it of zform.items) {
+          if (it.isPen) weaponDraw(c, 'pen', it.x, it.y, p.dir > 0 ? 0 : Math.PI, zform.len, 1)
+          else weaponDraw(c, it.type, it.x, it.y, p.dir > 0 ? 0 : Math.PI, ZLEN(it.type) * hs, .9)
         }
       }
     }
-    projectiles = projectiles.filter(pr => pr.travelled < pr.range)
-    for (const b of bursts) b.life += dt
-    bursts = bursts.filter(b => b.life < b.max)
-    for (const sl of slashes) sl.life += dt
-    slashes = slashes.filter(sl => sl.life < sl.max)
-    // X swarm waves
-    for (const w of waves) {
-      w.travelled += w.speed * dt; w.x += w.dir * w.speed * dt
-      for (let i = 0; i < 3; i++) spawn({kind: 'shard', x: w.x - w.dir * Math.random() * 60, y: w.y - 30 - Math.random() * 70,
-        vx: -w.dir * 60, vy: 0, rot: Math.random() * TAU, vr: 4, col: i ? VIO : VIO2, size: 9 + w.tier, max: .3})
-      for (const m of g.enemies) {
-        if (m.hp <= 0 || m.reserved || w.hitSet.has(m) || w.hitSet.size >= w.cap) continue
-        // Forward reach is measured off the wave head (95px grab); the
-        // rear rule is measured off the LAUNCH point (w.x0): a mob stays
-        // eligible while it is no more than REAR behind where the swarm
-        // erupted — the head-relative form would shrink the standard
-        // 135px rear margin by the spawn offset + first-frame travel.
-        if ((m.x - w.x) * w.dir <= 95 && (m.x - w.x0) * w.dir >= -REAR && Math.abs(m.y - w.y) < 115) { w.hitSet.add(m); pay(m, w.total, w.lines, w.ctx, 0) }
+    for (const b of beams) paintBeam(c, b)
+    for (const bo of bolts) {
+      drawTrailTex(c, bo.trail, bo.kind === 'shell' ? 13 : 10, .9, 1, .3)
+      const im = bo.kind === 'shell' ? FX.smoketex : FX.missile
+      if (imgReady(im)) { c.save(); c.translate(bo.x, bo.y); c.rotate(Math.atan2(bo.y1 - bo.y0, bo.x1 - bo.x0)); c.globalAlpha = .95
+        c.drawImage(im, -14, -5, 28, 10); c.restore(); c.globalAlpha = 1 }
+      bloom(c, bo.x, bo.y, 12, '255,200,120', .5)
+    }
+    for (const bl of blasts) drawImgC(c, FX.blast, bl.x, bl.y, 44 * (1 + bl.life * 2), 1 - bl.life / bl.max)
+    for (const ls of lstart) { const th = ls.th || 7
+      c.save(); c.translate(ls.x, ls.y); c.rotate(ls.ang || 0); c.globalAlpha = 1 - ls.life / .2
+      if (imgReady(FX.laserstart)) c.drawImage(FX.laserstart, -th * 1.8, -th * 1.8, th * 3.6, th * 3.6)
+      c.restore(); c.globalAlpha = 1 }
+    for (const lh of lhit) drawImgC(c, FX.laserhit, lh.x, lh.y, 52 * (1 + lh.life), 1 - lh.life / .3)
+    for (const mh of mhits) drawImgC(c, FX.mainhit, mh.x, mh.y, mh.size * (0.7 + 0.5 * (mh.life / mh.max)), (1 - mh.life / mh.max) * .95, mh.seed)
+    // B dome front lip + UI ring.
+    if (grav) { const gv = grav, H = domeHeightAt(gv)
+      if (gv.tier >= 5 && imgReady(FX.uiring)) { c.save(); c.translate(gv.cx, gv.groundY - 6); c.scale(1, .3); c.rotate(gv.t * .8); c.globalAlpha = .55 * H.a
+        const dw = gv.radius * 2.3; c.drawImage(FX.uiring, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
+      c.save(); c.translate(gv.cx, gv.groundY); c.scale(1, .3)
+      c.strokeStyle = 'rgba(140,220,255,' + (.5 * H.a) + ')'; c.lineWidth = 3
+      c.beginPath(); c.arc(0, 0, gv.radius * (0.96 + 0.03 * Math.sin(now() * 6)), 0, TAU); c.stroke(); c.restore()
+    }
+    // D satellite + echo + booms.
+    if (crash) { const cr = crash, u = clamp(cr.t / cr.fall, 0, 1)
+      if (!cr.impacted) { const sx = cr.cx, sy = cr.groundY - 700 + 700 * Math.pow(u, 1.6), rot = -0.9 + 2.3 * u
+        if (imgReady(FX.fireball)) { c.save(); c.translate(sx, sy - 240); c.rotate(rot * .4); c.globalAlpha = .85
+          const fw = 190; c.drawImage(FX.fireball, -fw / 2, -fw * FX.fireball.naturalHeight / FX.fireball.naturalWidth / 2, fw, fw * FX.fireball.naturalHeight / FX.fireball.naturalWidth)
+          c.restore(); c.globalAlpha = 1 }
+        satDraw(c, sx, sy, 470, rot, 1)
+        bloom(c, sx, sy, 130, '255,170,80', .25 + .2 * u)
+      } else {
+        const fade = Math.max(0, 1 - cr.wreck / 2.4)
+        if (fade > 0) satDraw(c, cr.cx, cr.groundY - 26, 205, .5, fade)
       }
+      if (cr.echo) { const e = cr.echo
+        if (!e.impacted && cr.t >= e.t0) { const eu = clamp((cr.t - e.t0) / e.fall, 0, 1)
+          const ey = cr.groundY - 380 + 380 * eu * eu
+          satDraw(c, e.x, ey, 200, -.6 + 1.7 * eu, 1) }
+        else if (e.impacted) { const fade = Math.max(0, 1 - e.wreck / 1.6)
+          if (fade > 0) satDraw(c, e.x, cr.groundY - 16, 120, .9, fade) } }
     }
-    waves = waves.filter(w => w.travelled < w.range)
-    for (const b of beams) b.life += dt
-    beams = beams.filter(b => b.life < b.max)
-    for (const pt of portals) pt.life += dt
-    portals = portals.filter(pt => pt.life < pt.max)
-    for (const fx of crashFx) fx.life += dt
-    crashFx = crashFx.filter(fx => fx.life < fx.max)
-    for (const pt of particles) { pt.life += dt
-      if (pt.kind === 'debris') { pt.vy += 620 * dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.rot += pt.vr * dt
-        if (pt.y > pt.ground - 3) { pt.y = pt.ground - 3; pt.vy *= -.32; pt.vx *= .6; pt.vr *= .5 } }
-      else if (pt.kind === 'dust' || pt.kind === 'spark' || pt.kind === 'shard') { pt.x += (pt.vx || 0) * dt; pt.y += (pt.vy || 0) * dt; if (pt.rot != null) pt.rot += (pt.vr || 0) * dt }
-    }
-    particles = particles.filter(pt => pt.life < pt.max)
-    for (const d of decals) d.life += dt
-    decals = decals.filter(d => d.life < d.max)
-    updateGrav(dt); updateCrash(dt); updateSatellite(dt)
-    if (wantChain && now() >= busyUntil) { wantChain = false; if (chainStage !== 0) castZ() }
+    if (crashFx && imgReady(FX.crash)) { const u = crashFx.life / crashFx.max
+      c.globalAlpha = .9 * (1 - u); const w = crashFx.w * (.7 + .5 * u)
+      c.drawImage(FX.crash, crashFx.x - w / 2, crashFx.y - w * FX.crash.naturalHeight / FX.crash.naturalWidth * .8, w, w * FX.crash.naturalHeight / FX.crash.naturalWidth)
+      c.globalAlpha = 1 }
+    for (const b of booms) paintBoom(c, b)
+    for (const b of sbooms) paintSBoom(c, b)
+    for (const mn of minis) paintMini(c, mn, true)
+    paintFamily(c, true)
+    // Mark sigils over marked mobs.
+    for (const m of g.enemies) { if ((m._markT || 0) <= 0) continue
+      const pulse = .75 + .25 * Math.sin(now() * 7)
+      c.save(); c.translate(m.x, cy(m)); c.rotate(now() * 1.8)
+      c.strokeStyle = 'rgba(216,160,255,.9)'; c.lineWidth = 2
+      c.beginPath(); c.arc(0, 0, 15 * pulse, 0, TAU); c.stroke()
+      c.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; c.moveTo(Math.cos(a) * 11 * pulse, Math.sin(a) * 11 * pulse); c.lineTo(Math.cos(a) * 19 * pulse, Math.sin(a) * 19 * pulse) } c.stroke()
+      c.restore()
+      bloom(c, m.x, cy(m), 22, '176,96,255', .18) }
+    // Levitation dressing.
+    const lev = levOffset()
+    if (lev > 2) { washE(c, p.x, p.y + 3, 34 + lev * .12, 7, '50,36,20', .3)
+      bloom(c, p.x, p.y - lev - 40, 44, grav ? '140,210,255' : '255,180,90', .16) }
+    // A pulse wave (Tier VII, once per cast from phaseT).
+    if (ti >= 7 && (s.boosts?.[0] || 0) > 0 && s.phaseT !== undefined && now() - s.phaseT < .5) {
+      const u = (now() - s.phaseT) / .5
+      c.save(); c.translate(p.x, p.y - 2); c.scale(1, .3); c.strokeStyle = 'rgba(200,150,255,' + (.5 * (1 - u)) + ')'; c.lineWidth = 3
+      c.beginPath(); c.arc(0, 0, 20 + 90 * u, 0, TAU); c.stroke(); c.restore() }
+    // C afterimages.
+    for (const af of afters) { const u = af.life / af.max
+      if (bodyImg && bodyImg.complete && bodyImg.naturalWidth) { c.save(); c.translate(af.x, af.y); if (af.face < 0) c.scale(-1, 1)
+        c.globalAlpha = .45 * (1 - u); const bw = 74, bh = bw * bodyImg.naturalHeight / bodyImg.naturalWidth
+        c.drawImage(bodyImg, -bw / 2, -bh, bw, bh); c.restore(); c.globalAlpha = 1 } }
+    // Smears (cast swing ghosts).
+    for (const sm of smears) { const u = sm.life / sm.max
+      const gh = ghostImg(sm.type, sm.step === 4 || sm.type === 'pen' ? 'rgba(255,150,40,.8)' : sm.step === 0 ? 'rgba(120,200,255,.8)' : 'rgba(150,80,255,.85)')
+      if (gh) { c.save(); c.translate(sm.x, sm.y); c.rotate(sm.dir > 0 ? -.6 : Math.PI + .6); c.globalAlpha = .5 * (1 - u)
+        const L = (PROJ[sm.type]?.len ?? 1) * 64; c.drawImage(gh, -L * .1, -L * aspK(sm.type) / 2, L, L * aspK(sm.type)); c.restore(); c.globalAlpha = 1 } }
+    // Slashes.
+    for (const sl of slashes) { const u = sl.life / sl.max
+      if (imgReady(FX.slash)) { c.save(); c.translate(sl.x, sl.y); c.rotate(sl.rot); if (sl.flip < 0) c.scale(-1, 1)
+        c.globalAlpha = .9 * (1 - u); const w = sl.size * (0.7 + 0.5 * u)
+        c.drawImage(FX.slash, -w / 2, -w * FX.slash.naturalHeight / FX.slash.naturalWidth / 2, w, w * FX.slash.naturalHeight / FX.slash.naturalWidth)
+        c.restore(); c.globalAlpha = 1 } }
+    // Holo shards.
+    for (const sh of shards) { const im = FX.holoshards; if (!imgReady(im)) continue
+      const u = sh.life / sh.max
+      c.save(); c.translate(sh.x, sh.y); c.rotate(sh.rot); c.globalAlpha = .9 * (1 - u)
+      c.drawImage(im, sh.sx, sh.sy, sh.sw, sh.sh, -sh.w / 2, -sh.w * (sh.sh / sh.sw) / 2, sh.w, sh.w * (sh.sh / sh.sw))
+      c.restore(); c.globalAlpha = 1 }
+    // Flashes + rings.
+    for (const f of flashes) { const u = f.life / f.max; bloom(c, f.x, f.y, f.r * (0.6 + 0.7 * u), f.col, .5 * (1 - u)) }
+    for (const r of rings) { const u = r.life / r.max
+      c.save(); c.translate(r.x, r.y); if (r.flat) c.scale(1, .3)
+      c.strokeStyle = 'rgba(' + r.col + ',' + (.75 * (1 - u)) + ')'; c.lineWidth = r.w
+      c.beginPath(); c.arc(0, 0, r.r * (0.4 + 1.5 * u), 0, TAU); c.stroke(); c.restore() }
+    paintParticles(c, true)
   }
-
-  // ---------- painting ----------
-  function dagger(c, x, y, a, len, col) {
-    c.save(); c.translate(x, y); c.rotate(a)
-    c.fillStyle = col; c.shadowColor = col; c.shadowBlur = 8
-    c.beginPath(); c.moveTo(len, 0); c.lineTo(0, -len * .18); c.lineTo(-len * .55, 0); c.lineTo(0, len * .18); c.closePath(); c.fill()
-    c.restore()
-  }
-  // Sprite version of the Z dagger: fx-dagger.webp points RIGHT at rest,
-  // so travel direction is a plain rotate (0 / PI) exactly like the
-  // procedural path. Drawn ~90-120px long across tiers (pr.size 32..44).
-  function daggerSprite(c, pr) {
-    const w = pr.size * 2.7, h = w * daggerImg.naturalHeight / daggerImg.naturalWidth
-    c.save(); c.translate(pr.x, pr.y); c.rotate(pr.dir > 0 ? 0 : Math.PI)
-    if (pr.ghost) c.globalAlpha = .55
-    c.shadowColor = 'rgba(' + VIO + ',1)'; c.shadowBlur = 10
-    c.drawImage(daggerImg, -w / 2, -h / 2, w, h)
-    c.restore()
-  }
-  // Small unshadowed dagger sprite (X orbit beat + swarm): same art and
-  // point-right-at-rest convention as daggerSprite, sized by length.
-  function daggerSpriteAt(c, x, y, ang, len, alpha = 1) {
-    const h = len * daggerImg.naturalHeight / daggerImg.naturalWidth
-    c.save(); c.translate(x, y); c.rotate(ang); c.globalAlpha = alpha
-    c.drawImage(daggerImg, -len / 2, -h / 2, len, h); c.restore()
-  }
-  // Sprite version of the V rail beam: fx-railgun-beam.webp carries its
-  // muzzle flare at the LEFT (~13.5% across, ~51.5% down) and fires
-  // right, so the frame is anchored flare-on-muzzle and scaled until
-  // the tip reaches the beam's true end point (x1,y1) — drawn length
-  // always equals the spell's actual reach / target distance. Height
-  // follows the art's aspect, capped so long whiff shots stay beam-like.
-  // Sprite version of the D satellite: fx-satellite.webp's body sits at
-  // ~(36%, 55%) of the frame with its dish leading toward the lower-left
-  // and psychic flames trailing to the upper-right — i.e. the art falls
-  // toward its lower-left. Rotating by SAT_ROT about the body centre
-  // turns that fall line vertical: nose down, flames up, so the sprite
-  // tracks the same straight-down fall path the procedural rect used.
-  // (x, y) is the body centre; SAT_EXT is how far the rotated dish/panel
-  // tips reach below that centre at draw width 300, scaled by w/300 —
-  // the fall path is offset up by it so the wreck rests ON the ground.
-  const SAT_ROT = -.75, SAT_AX = .36, SAT_AY = .55
-  function satSprite(c, x, y, rot, alpha, w) {
-    const h = w * satImg.naturalHeight / satImg.naturalWidth
-    c.save(); c.globalAlpha = alpha; c.translate(x, y); c.rotate(rot)
-    c.drawImage(satImg, -SAT_AX * w, -SAT_AY * h, w, h); c.restore()
-  }
-  const satExt = w => w * .28
-  function railSprite(c, b, u) {
-    const dx = b.x1 - b.x0, dy = b.y1 - b.y0, len = Math.max(1, Math.hypot(dx, dy)), ang = Math.atan2(dy, dx)
-    const W = len / .855, H = Math.min(W * beamImg.naturalHeight / beamImg.naturalWidth, 250)
-    c.save(); c.globalAlpha = Math.max(0, u); c.translate(b.x0, b.y0); c.rotate(ang)
-    c.shadowColor = 'rgba(' + VIO + ',1)'; c.shadowBlur = 14
-    c.drawImage(beamImg, -.135 * W, -.515 * H, W, H)
-    c.restore()
-  }
-  function paint(c, behind) {
-    if (behind) {
-      // A (Phase Amplification): sprite aura for the whole buff —
-      // fx-phase-aura.webp's magic circle sits ~86% down the art, so
-      // the frame is placed for the circle to land on her feet (p.y),
-      // flames rising past her head. Procedural fallback: no aura
-      // (the cast rings/shards still play in the front pass).
-      if (s.boosts[0] > 0 && imgReady(auraImg)) { const H = 265, W = H * auraImg.naturalWidth / auraImg.naturalHeight
-        c.save(); c.globalAlpha = .76 + .12 * Math.sin(now() * 7.3)
-        c.drawImage(auraImg, p.x - W / 2, p.y + 2 - .86 * H, W, H); c.restore() }
-      // Gravity field disc + lift columns, under the actors.
-      if (grav && grav.t >= 0) { const u = Math.min(1, Math.max(0, grav.t / .3))
-        c.save(); c.globalAlpha = .3 * u; c.fillStyle = 'rgba(' + DEEP + ',.55)'
-        c.beginPath(); c.ellipse(grav.cx, grav.groundY + 4, grav.radius, 16, 0, 0, TAU); c.fill()
-        c.globalAlpha = .55 * u; c.strokeStyle = 'rgba(' + VIO + ',1)'; c.lineWidth = 2
-        c.beginPath(); c.ellipse(grav.cx, grav.groundY + 4, grav.radius * (1 - .12 * Math.sin(now() * 7)), 16, 0, 0, TAU); c.stroke()
-        for (const e of grav.list) { c.globalAlpha = .16; c.fillStyle = 'rgba(' + VIO + ',1)'
-          c.fillRect(e.m.x - 20, e.m.y - 4, 40, -Math.max(0, e.sy - e.m.y)) }
-        c.restore()
-        // B: the gravity well itself — fx-gravity-well.webp vortex
-        // centred on the field, hovering mid-lift, slowly rotating
-        // behind the lifted mobs; dies down once the slam lands.
-        if (imgReady(wellImg)) { const d = grav.radius * 1.35, cy = grav.groundY - grav.lift * .55
-          c.save(); c.globalAlpha = (.5 + .08 * Math.sin(now() * 5)) * u * (grav.slammed ? .35 : 1)
-          c.translate(grav.cx, cy); c.rotate(now() * .8)
-          c.drawImage(wellImg, -d / 2, -d / 2, d, d * wellImg.naturalHeight / wellImg.naturalWidth); c.restore() } }
-      for (const d of decals) { const a = 1 - d.life / d.max
-        c.save(); c.globalAlpha = .5 * a; c.fillStyle = '#3a3340'
-        c.beginPath(); c.ellipse(d.x, d.y + 5, d.w / 2, 10, 0, 0, TAU); c.fill()
-        c.strokeStyle = 'rgba(20,16,28,.8)'; c.lineWidth = 2
-        for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(d.x + i * 22, d.y + 5); c.lineTo(d.x + i * 34, d.y + (i % 2 ? 11 : 1)); c.stroke() }
-        c.restore() }
-      return
-    }
-    // D impact burst: fx-crash-burst.webp's bright core sits ~79% down
-    // the art, so the frame is placed for the core to land on the
-    // ground line; it pops wide across the hitbox and fades fast.
-    // Painted before the wreck so the satellite sits in its own crater.
-    if (imgReady(crashImg)) for (const fx of crashFx) { const u = fx.life / fx.max
-      const W = fx.w * (.8 + .25 * easeOut(u)), H = W * crashImg.naturalHeight / crashImg.naturalWidth
-      c.save(); c.globalAlpha = .95 * (1 - u)
-      c.drawImage(crashImg, fx.x - W / 2, fx.y - .79 * H, W, H); c.restore() }
-    // Satellite Crash: targeting reticle + falling satellite + wreck.
-    if (crash) { const gy = crash.groundY
-      c.save()
-      if (!crash.impacted) { const u = crash.t / crash.fall
-        c.globalAlpha = .5 + .3 * Math.sin(now() * 10); c.strokeStyle = 'rgba(' + VIO + ',1)'; c.lineWidth = 2
-        c.strokeRect(crash.cx - crash.width / 2, gy - 190, crash.width, 190)
-        c.globalAlpha = .8; c.beginPath(); c.ellipse(crash.cx, gy + 4, 90 + 30 * u, 13, 0, 0, TAU); c.stroke()
-        const sy = gy - 980 + 980 * easeIn(u), sx = crash.cx
-        // Sprite satellite rides the same fall path/timing, offset up
-        // by its rotated lower extent so it lands ON the cast platform
-        // inside the hitbox; procedural rect is the fallback.
-        if (imgReady(satImg)) satSprite(c, sx, sy - satExt(300), SAT_ROT, 1, 300)
-        else { c.translate(sx, sy); c.rotate(.5)
-          c.fillStyle = '#9aa3ad'; c.fillRect(-52, -16, 104, 32)
-          c.fillStyle = '#5b6672'; c.fillRect(-70, -26, 26, 52); c.fillRect(44, -26, 26, 52)
-          c.fillStyle = 'rgba(' + VIO2 + ',1)'; c.fillRect(-52, -4, 104, 7)
-          c.rotate(-.5); c.translate(-sx, -sy) }
-        if (u > .55) for (let i = 0; i < 3; i++) spawn({kind: 'spark', x: sx + (Math.random() - .5) * 70, y: sy + 26, vx: 0, vy: 90, col: '255,170,80', size: 3, max: .3})
-      } else { const t = crash.t - crash.fall, sink = Math.min(1, t / 2.4)
-        // Wreck: the same sprite, nose-down in the crater, tipping as
-        // it settles and fading on the procedural version's envelope.
-        if (imgReady(satImg)) satSprite(c, crash.cx, gy - satExt(300) + sink * 10, SAT_ROT + sink * .5, 1 - sink * .55, 300)
-        else { c.globalAlpha = 1 - sink * .55; c.translate(crash.cx, gy - 8 - sink * 6); c.rotate(.22 + sink * .3)
-          c.fillStyle = '#79828c'; c.fillRect(-52, -16, 104, 32)
-          c.fillStyle = '#4c545e'; c.fillRect(-70, -26, 26, 52); c.fillRect(44, -26, 26, 52)
-          c.fillStyle = 'rgba(' + VIO2 + ',' + (1 - sink) + ')'; c.fillRect(-52, -4, 104, 7) } }
-      c.restore() }
-    // Wormhole portals: fx-wormhole.webp's vertical spiral fills its
-    // frame, so the sprite scales with the same sin() envelope the
-    // procedural rings used (r is the portal's peak half-height) and
-    // drifts a quarter-turn over its life; rings are the fallback.
-    // x1.4 sprite bump (xxRome, 2026-12-28): at r=46 the C portals peaked
-    // ~103px tall — shorter than Ah Nine's body, so she occluded the exit
-    // portal. The sprite now peaks ~145px; the shared path means S's
-    // smaller cast-in portal (r=34) scales by the same 1.4 for
-    // consistency. Draw-only: envelope, life and blink are unchanged.
-    for (const pt of portals) { const u = pt.life / pt.max, r = pt.r * Math.sin(Math.min(1, u) * Math.PI)
-      if (imgReady(wormImg)) { const H = r * 2 * 1.12 * 1.4, W = H * wormImg.naturalWidth / wormImg.naturalHeight
-        c.save(); c.globalAlpha = .92 * (1 - u); c.translate(pt.x, pt.y); c.rotate((u - .5) * .7)
-        c.drawImage(wormImg, -W / 2, -H / 2, W, H); c.restore(); continue }
-      c.save(); c.globalAlpha = .85 * (1 - u); c.strokeStyle = 'rgba(' + pt.col + ',1)'; c.lineWidth = 3
-      c.beginPath(); c.ellipse(pt.x, pt.y, r * .42, r, 0, 0, TAU); c.stroke()
-      c.lineWidth = 1.4; c.beginPath(); c.ellipse(pt.x, pt.y, r * .2, r * .62, 0, 0, TAU); c.stroke(); c.restore() }
-    // X orbit beat: sprite daggers when the art is in, procedural else.
-    for (const pt of particles) if (pt.kind === 'orbit') { const a = pt.a + now() * 11, ox = p.x + Math.cos(a) * pt.r, oy = p.y - 55 + Math.sin(a) * 13
-      if (imgReady(daggerImg)) daggerSpriteAt(c, ox, oy, a + Math.PI / 2, 30, .9)
-      else dagger(c, ox, oy, a + Math.PI / 2, 13, '#d9c6ff') }
-    // Projectiles + waves.
-    for (const pr of projectiles) { if (imgReady(daggerImg)) daggerSprite(c, pr)
-      else dagger(c, pr.x, pr.y, pr.dir > 0 ? 0 : Math.PI, pr.size, pr.ghost ? '#8f7bd8' : '#e7dbff') }
-    // Sprite hit bursts (pop on the target, quick scale-in + fade);
-    // b.size is set per skill (Z 88 default, B slam 175).
-    if (imgReady(burstImg)) for (const b of bursts) { const u = b.life / b.max, size = (b.size || 88) * (.55 + .6 * easeOut(u))
-      c.save(); c.globalAlpha = .95 * (1 - u); c.translate(b.x, b.y); c.rotate(b.rot)
-      c.drawImage(burstImg, -size / 2, -size / 2, size, size); c.restore() }
-    // X hit slashes (sprite arc pops on each swarm target at the hit point).
-    if (imgReady(slashImg)) for (const sl of slashes) { const u = sl.life / sl.max, size = 118 * (.7 + .45 * easeOut(u))
-      c.save(); c.globalAlpha = .95 * (1 - u); c.translate(sl.x, sl.y); c.rotate(sl.rot); c.scale(sl.flip, 1)
-      c.drawImage(slashImg, -size / 2, -size / 2, size * slashImg.naturalWidth / slashImg.naturalHeight, size); c.restore() }
-    for (const w of waves) for (let i = 0; i < w.lines + 3; i++) { const bx = w.x - w.dir * (i % 4) * 26, by = w.y - 24 - ((i * 37) % 84), wa = w.dir > 0 ? Math.sin(now() * 13 + i) * .35 : Math.PI - Math.sin(now() * 13 + i) * .35
-      if (imgReady(daggerImg)) daggerSpriteAt(c, bx, by, wa, (15 + w.tier * 1.4) * 2, i % 3 ? .95 : .8)
-      else dagger(c, bx, by, wa, 15 + w.tier * 1.4, i % 3 ? '#d9c6ff' : '#9be9ff') }
-    // Beams: V's rail beam is the sprite when loaded (S zaps and the
-    // fallback stay procedural, exactly as before).
-    for (const b of beams) { const u = 1 - b.life / b.max
-      if (b.kind === 'rail' && imgReady(beamImg)) { railSprite(c, b, u); continue }
-      const jag = b.kind === 'rail' ? 7 : 3
-      c.save(); c.globalAlpha = Math.max(0, u)
-      for (const [wdt, col, blur] of b.kind === 'rail' ? [[13, 'rgba(' + DEEP + ',.5)', 18], [6, 'rgba(' + VIO + ',.85)', 12], [2.4, '#ffffff', 8]] : [[4, 'rgba(' + VIO + ',.8)', 10], [1.6, '#fff', 6]]) {
-        c.strokeStyle = col; c.lineWidth = wdt; c.shadowColor = col; c.shadowBlur = blur
-        c.beginPath(); c.moveTo(b.x0, b.y0)
-        for (let i = 1; i < 5; i++) { const u2 = i / 5; c.lineTo(b.x0 + (b.x1 - b.x0) * u2, b.y0 + (b.y1 - b.y0) * u2 + (Math.random() - .5) * jag) }
-        c.lineTo(b.x1, b.y1); c.stroke() }
-      c.restore() }
-    // Psychic Satellite buff visual: the satellite itself, only while
-    // S is up — fx-satellite-orb.webp (glowing orb + orbital ring)
-    // centred on the same satellitePos() the zaps fire from, with the
-    // procedural mini-satellite as fallback. The orb pulses gently
-    // and brightens on the frame a zap leaves it.
-    if (s.boosts[1] > 0) { const sp = satellitePos(p, now()), sx = sp.x, sy = sp.y
-      if (imgReady(orbImg)) { const zap = beams.some(b => b.kind === 'zap' && b.life < .05)
-        const W = 74 * (1 + .05 * Math.sin(now() * 3.1)) * (zap ? 1.12 : 1), H = W * orbImg.naturalHeight / orbImg.naturalWidth
-        c.save(); c.translate(sx, sy); c.rotate(Math.sin(now() * 3) * .12)
-        if (zap) { c.shadowColor = 'rgba(' + VIO + ',1)'; c.shadowBlur = 16 }
-        c.drawImage(orbImg, -W / 2, -H / 2, W, H); c.restore() }
-      else { c.save(); c.translate(sx, sy); c.rotate(Math.sin(now() * 3) * .3)
-        c.fillStyle = '#aeb6bf'; c.fillRect(-11, -6, 22, 12)
-        c.fillStyle = '#5b6672'; c.fillRect(-24, -8, 10, 16); c.fillRect(14, -8, 10, 16)
-        c.fillStyle = 'rgba(' + VIO2 + ',1)'; c.beginPath(); c.arc(0, 0, 3, 0, TAU); c.fill(); c.restore() }
-      if (s.boosts[0] > 0) { c.save(); c.globalAlpha = .5; c.strokeStyle = 'rgba(' + VIO + ',1)'; c.lineWidth = 1.6
-        c.beginPath(); c.ellipse(p.x, p.y - 52, 40, 52, 0, now() * 2, now() * 2 + 4.4); c.stroke(); c.restore() } }
-    // Particles.
-    for (const pt of particles) { const u = 1 - pt.life / pt.max
-      c.save()
-      if (pt.kind === 'spark') { c.globalAlpha = u; c.fillStyle = 'rgba(' + pt.col + ',1)'; c.beginPath(); c.arc(pt.x, pt.y, pt.size * u + .4, 0, TAU); c.fill() }
-      else if (pt.kind === 'shard' || pt.kind === 'debris') { c.globalAlpha = Math.min(1, u * 1.6); c.translate(pt.x, pt.y); c.rotate(pt.rot || 0)
-        c.fillStyle = pt.kind === 'shard' ? 'rgba(' + pt.col + ',1)' : pt.col
-        c.beginPath(); c.moveTo(pt.size, 0); c.lineTo(-pt.size * .7, pt.size * .55); c.lineTo(-pt.size * .7, -pt.size * .55); c.closePath(); c.fill() }
-      else if (pt.kind === 'dust') { c.globalAlpha = .34 * u; c.fillStyle = 'rgba(' + pt.col + ',1)'
-        c.beginPath(); c.arc(pt.x, pt.y, pt.size * (1.6 - u * .6), 0, TAU); c.fill() }
-      else if (pt.kind === 'ring') { c.globalAlpha = .7 * u; c.strokeStyle = 'rgba(' + pt.col + ',1)'; c.lineWidth = pt.size
-        c.beginPath(); c.ellipse(pt.x, pt.y + 3, pt.r * (1.6 - u * .6), pt.r * .22 * (1.6 - u * .6), 0, 0, TAU); c.stroke() }
-      c.restore() }
-  }
-
   function background(c) {
-    if (!crash) return
-    // Ulti backdrop, centred on the cast point; the cast ground line
-    // divides it 30/70 (70% above, 30% below) per the ulti rule.
-    const W = crash.width + 360, H = CRASH_PANEL.height, gy = crash.groundY, top = panelTop(gy)
-    const a = crash.t < .25 ? crash.t / .25 : crash.t > 3 ? Math.max(0, 1 - (crash.t - 3) / .4) : 1
-    c.save(); c.globalAlpha = .88 * a
-    const grad = c.createLinearGradient(0, top, 0, top + H)
-    grad.addColorStop(0, '#171233'); grad.addColorStop(.7, '#241a4d'); grad.addColorStop(1, '#120e26')
-    c.fillStyle = grad; c.fillRect(crash.cx - W / 2, top, W, H)
-    c.globalAlpha = .5 * a; c.strokeStyle = 'rgba(' + VIO + ',1)'; c.lineWidth = 1
-    for (let i = 0; i < 14; i++) { const sx = crash.cx - W / 2 + (i * 173) % W, sy = top + (i * 97) % (H * .62)
-      c.beginPath(); c.arc(sx, sy, 1.6, 0, TAU); c.fillStyle = '#e9e2ff'; c.fill() }
-    c.globalAlpha = .8 * a; c.strokeStyle = 'rgba(' + VIO2 + ',1)'; c.lineWidth = 2
-    c.strokeRect(crash.cx - W / 2, top, W, H)
-    c.restore()
+    if (!crash) return false
+    const cr = crash, cx = cr.cx, gy = cr.groundY, top = panelTop(gy)
+    const grd = c.createLinearGradient(0, top, 0, top + CRASH_PANEL.height)
+    grd.addColorStop(0, '#171233'); grd.addColorStop(.7, '#241a4d'); grd.addColorStop(1, '#120e26')
+    c.fillStyle = grd; c.fillRect(cx - 760, top, 1520, CRASH_PANEL.height)
+    if (imgReady(FX.space)) {
+      const fade = clamp(cr.t / .5, 0, 1) * (cr.impacted ? Math.max(0, 1 - cr.wreck / 2.2) : 1)
+      const iw = 1500, ih = iw * FX.space.naturalHeight / FX.space.naturalWidth
+      c.save(); c.globalAlpha = .95 * fade
+      c.drawImage(FX.space, cx - iw / 2, gy - 700 - ih * .28, iw, ih)
+      c.restore(); c.globalAlpha = 1
+      // Orbital ring disc under the impact point.
+      c.save(); c.translate(cx, gy - 4); c.scale(1, .3); c.globalAlpha = .5 * fade
+      c.strokeStyle = 'rgba(150,200,255,.8)'; c.lineWidth = 3
+      c.beginPath(); c.arc(0, 0, cr.width * .62, 0, TAU); c.stroke()
+      c.strokeStyle = 'rgba(255,190,90,.6)'
+      c.beginPath(); c.arc(0, 0, cr.width * .45, 0, TAU); c.stroke(); c.restore(); c.globalAlpha = 1
+    }
+    return true
   }
-
-  function reset() {
-    if (grav) for (const e of grav.list) { e.m.y = e.sy; e.m.reserved = false }
-    grav = null; crash = null; projectiles = []; waves = []; beams = []; particles = []; portals = []; bursts = []; slashes = []; crashFx = []
-    chainStage = 0; wantChain = false; busyUntil = 0
-  }
-
   return {
-    cast, update, paint, background, reset,
-    release() { wantChain = false },
-    before() { return undefined },
-    after() {},
-    pose(c) { if (grav || crash) { c.translate(0, -5); return true } return false },
-    comboNext(slot) { if (slot === 6) return chainStage + 1; return 1 },
-    comboSteps(slot) { return skillModule(9, slot)?.steps?.length || 0 },
+    cast, update, paint, background, reset: resetFx,
+    release() { resetFx() },
+    before() { return false },
+    after() { return false },
+    pose(c2) {
+      const lev = levOffset()
+      if (lev > 2) { c2.translate(0, -lev); return true }
+      if (grav || crash) { c2.translate(0, -5); return true }
+      return false
+    },
+    comboNext(slot) { return slot === 6 ? chainStage + 1 : 0 },
+    comboSteps(slot) { return slot === 6 ? zSteps().length : 0 },
     get body() { return bodyImg && bodyImg.complete && bodyImg.naturalWidth ? bodyImg : undefined },
     get effects() { return fxRecords },
-    get projectiles() { return projectiles },
-    get bursts() { return bursts },
+    get projectiles() { return projs },
+    get pens() { return pens },
+    get waves() { return waves },
+    get booms() { return booms },
+    get bursts() { return flashes },
     get slashes() { return slashes },
     get grav() { return grav },
     get crash() { return crash },
     get particles() { return particles },
+    get minis() { return minis },
+    get cChain() { return cChain }
   }
 }

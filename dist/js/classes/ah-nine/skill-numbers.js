@@ -15,6 +15,15 @@
 // CD, C .8s CD. Animations read delay/tick/range from these rows.
 // Stage rows follow the shared ladder: stage 0 is the locked preview row
 // (damaging slots), then one row per rank from stagesBySlot.
+//
+// v55.01 (xxRome, via the Ah Nine Skills chat pack): Z gains a 4th combo
+// step at Tier IV (Lv50+) with the x1.25 finisher factor on the LAST
+// UNLOCKED step (see the '6' module), a trapezoid aim model with the
+// ZTARGETS/ZWEAPONS ladders below, and the 540-840 range row; X range row
+// becomes 670-850 (envelope hitbox, controller-side); B gains the
+// fieldRadius row (convergence field, centre +90); S is renamed
+// Shakebubu; D carries its 2.1s fall; C carries the Tier VII blink-chain
+// config. Damage bases/rates and all cast timings are UNCHANGED.
 export const CLASS_ID = 9
 export const CLASS_NAME = 'Ah Nine'
 
@@ -26,13 +35,13 @@ export const SKILLS = {
   // X — MT1: Blade of Discipline. Orbiting daggers swarm forward in a cone.
   '0': {key: 'X', slot: 0, name: 'Blade of Discipline', type: 'MT1', unlock: 10, base: 50, rate: 1, mp: 7,
     stages: [
-      dmg(0, 1,   {lines: 6, targets: 5, range: 560, baseInterval: .6, recovery: .6, delay: .2, tick: .07, cooldown: 0, mp: 7}),
-      dmg(1, 10,  {lines: 6, targets: 5, range: 560, baseInterval: .6, recovery: .6, delay: .2, tick: .07, cooldown: 0, mp: 7}),
-      dmg(2, 20,  {lines: 6, targets: 6, range: 590, baseInterval: .6, recovery: .6, delay: .2, tick: .07, cooldown: 0, mp: 7}),
-      dmg(3, 50,  {lines: 7, targets: 6, range: 620, baseInterval: .6, recovery: .6, delay: .2, tick: .06, cooldown: 0, mp: 7}),
-      dmg(4, 80,  {lines: 7, targets: 7, range: 650, baseInterval: .6, recovery: .6, delay: .2, tick: .06, cooldown: 0, mp: 7}),
-      dmg(5, 100, {lines: 8, targets: 7, range: 680, baseInterval: .6, recovery: .6, delay: .2, tick: .05, cooldown: 0, mp: 7}),
-      dmg(6, 150, {lines: 8, targets: 8, range: 710, baseInterval: .6, recovery: .6, delay: .2, tick: .05, cooldown: 0, mp: 7}),
+      dmg(0, 1,   {lines: 6, targets: 5, range: 670, baseInterval: .6, recovery: .6, delay: .2, tick: .07, cooldown: 0, mp: 7}),
+      dmg(1, 10,  {lines: 6, targets: 5, range: 670, baseInterval: .6, recovery: .6, delay: .2, tick: .07, cooldown: 0, mp: 7}),
+      dmg(2, 20,  {lines: 6, targets: 6, range: 710, baseInterval: .6, recovery: .6, delay: .2, tick: .07, cooldown: 0, mp: 7}),
+      dmg(3, 50,  {lines: 7, targets: 6, range: 745, baseInterval: .6, recovery: .6, delay: .2, tick: .06, cooldown: 0, mp: 7}),
+      dmg(4, 80,  {lines: 7, targets: 7, range: 780, baseInterval: .6, recovery: .6, delay: .2, tick: .06, cooldown: 0, mp: 7}),
+      dmg(5, 100, {lines: 8, targets: 7, range: 815, baseInterval: .6, recovery: .6, delay: .2, tick: .05, cooldown: 0, mp: 7}),
+      dmg(6, 150, {lines: 8, targets: 8, range: 850, baseInterval: .6, recovery: .6, delay: .2, tick: .05, cooldown: 0, mp: 7}),
     ]},
   // V — ST: Railgun. Piercing rail beam, boss-priority single-target focus.
   '1': {key: 'V', slot: 1, name: 'Railgun', type: 'ST', unlock: 20, base: 100, rate: 2, mp: 9,
@@ -50,6 +59,11 @@ export const SKILLS = {
   // on the slam — none while floating. Bosses are never lifted.
   '2': {key: 'B', slot: 2, name: 'Gravity Flux', type: 'MT2', unlock: 20, base: 110, rate: 2.2, mp: 14,
     liftHeight: [0, 120, 140, 165, 190, 215], holdSeconds: .45,
+    // v55.01: the field is a radius row of its own (was range x .62 around
+    // a +170 centre). Indexed by rank like liftHeight: rank 1..5 ->
+    // 373/408/443/477/512. Field centre sits +90 ahead of her and caught
+    // mobs CONVERGE to the centre as they rise (controller-side).
+    fieldRadius: [0, 373, 408, 443, 477, 512],
     stages: [
       dmg(0, 1,   {lines: 4, targets: 6,  range: 430, baseInterval: 1, recovery: 1, delay: .35, tick: 0, cooldown: 4, mp: 14}),
       dmg(1, 20,  {lines: 4, targets: 6,  range: 430, baseInterval: 1, recovery: 1, delay: .35, tick: 0, cooldown: 4, mp: 14}),
@@ -71,10 +85,12 @@ export const SKILLS = {
       row(4, 100, {lines: 1, targets: 0, range: 148, baseInterval: .4, recovery: .4, delay: .1, tick: 0, cooldown: 30, mp: 15, value: 31, duration: 16}),
       row(5, 150, {lines: 1, targets: 0, range: 148, baseInterval: .4, recovery: .4, delay: .1, tick: 0, cooldown: 30, mp: 15, value: 31, duration: 16}),
     ]},
-  // S — Buff 2 (utility): Psychic Satellite. An orbiting satellite follows
-  // Ah Nine for `duration`; every `zapInterval` it strikes the nearest mob in
-  // `range` for this module's per-line % (Base/Rate formula, 1 line).
-  '4': {key: 'S', slot: 4, name: 'Psychic Satellite', type: 'Buff', unlock: 30, base: 45, rate: .9, mp: 18,
+  // S — Buff 2 (utility): Shakebubu (renamed from Psychic Satellite in
+  // v55.01). An orbiting FAMILY follows Ah Nine for `duration`; every
+  // `zapInterval` the orbiters take turns striking a mob in `range` for
+  // this module's per-line % (Base/Rate formula, 1 line). Zaps prefer a
+  // Psychic-Marked mob (Z hits mark for 4s — controller-side state).
+  '4': {key: 'S', slot: 4, name: 'Shakebubu', type: 'Buff', unlock: 30, base: 45, rate: .9, mp: 18,
     zapInterval: 1.1,
     stages: [
       dmg(0, 1,   {lines: 1, targets: 1, range: 520, baseInterval: .4, recovery: .4, delay: .1, tick: 0, cooldown: 30, mp: 18, duration: 16}),
@@ -89,32 +105,60 @@ export const SKILLS = {
   // backdrop); the satellite falls and lands INSIDE the hitbox on the
   // cast platform. `width` is the full hitbox width.
   '5': {key: 'D', slot: 5, name: 'Satellite Crash', type: 'AOE', unlock: 60, base: 300, rate: 6, mp: 32,
+    // v55.01: the huge satellite's descent takes 2.1s (was a 1.5s fall in
+    // the shipped controller); impact still pays on the impact tick only.
+    fall: 2.1,
     stages: [
       dmg(0, 1,   {lines: 11, targets: 12, range: 480, width: 960,  baseInterval: 1.5, recovery: 1.5, delay: .5, tick: .11, cooldown: 40, mp: 32}),
       dmg(1, 60,  {lines: 11, targets: 12, range: 480, width: 960,  baseInterval: 1.5, recovery: 1.5, delay: .5, tick: .11, cooldown: 40, mp: 32}),
       dmg(2, 100, {lines: 12, targets: 15, range: 540, width: 1080, baseInterval: 1.5, recovery: 1.5, delay: .5, tick: .10, cooldown: 40, mp: 32}),
       dmg(3, 150, {lines: 12, targets: 18, range: 600, width: 1200, baseInterval: 1.5, recovery: 1.5, delay: .5, tick: .09, cooldown: 40, mp: 32}),
     ]},
-  // Z — Basic: Psychic Daggers. 3-step telekinetic dagger combo; the
-  // final press pays x1.25 (combo standard). Steps are child modules.
+  // Z — Basic: Psychic Daggers. Telekinetic weapon combo on a trapezoid
+  // aim model (controller-side). v55.01: FOUR steps — step 4 (3 lines)
+  // unlocks at Tier IV (Lv50); the x1.25 FINISHER factor belongs to the
+  // LAST UNLOCKED step, so step 3 pays x1.25 below Tier IV and x1.0 from
+  // Tier IV on (chain totals 450% over 3 presses, then 775% over 4).
+  // `steps` carries base lines only; the controller resolves the
+  // finisher factor from `finisherFactor` + the level, never from a
+  // fixed step. Target/weapon ladders are indexed [step][tier 1..7]
+  // (index 0 unused). The stage `targets` column now mirrors the step-1
+  // ladder (the per-step caps live in ztargets).
   '6': {key: 'Z', slot: 6, name: 'Psychic Daggers', type: 'Basic', unlock: 1, base: 100, rate: 2, mp: 0,
+    finisherFactor: 1.25, step4Level: 50,
     steps: [
-      {step: 1, lines: 1, factor: 1},
-      {step: 2, lines: 1, factor: 1},
-      {step: 3, lines: 2, factor: 1.25},
+      {step: 1, lines: 1},
+      {step: 2, lines: 1},
+      {step: 3, lines: 2},
+      {step: 4, lines: 3},
     ],
+    ztargets: [null,
+      [0, 2, 2, 3, 3, 4, 4, 4],
+      [0, 3, 4, 4, 5, 5, 6, 6],
+      [0, 4, 5, 5, 6, 7, 7, 8],
+      [0, 0, 0, 0, 7, 8, 9, 10]],
+    zweapons: [null,
+      [0, 3, 3, 3, 4, 4, 4, 4],
+      [0, 4, 4, 5, 5, 6, 6, 6],
+      [0, 5, 6, 6, 7, 7, 8, 8],
+      [0, 0, 0, 0, 7, 8, 9, 11]],
     stages: [
-      dmg(1, 1,   {lines: 1, targets: 1, range: 430, baseInterval: .45, recovery: .45, delay: 0, tick: 0, cooldown: 0, mp: 0}),
-      dmg(2, 10,  {lines: 1, targets: 1, range: 445, baseInterval: .45, recovery: .45, delay: 0, tick: 0, cooldown: 0, mp: 0}),
-      dmg(3, 20,  {lines: 1, targets: 2, range: 460, baseInterval: .45, recovery: .45, delay: 0, tick: 0, cooldown: 0, mp: 0}),
-      dmg(4, 50,  {lines: 1, targets: 2, range: 485, baseInterval: .45, recovery: .45, delay: 0, tick: 0, cooldown: 0, mp: 0}),
-      dmg(5, 80,  {lines: 1, targets: 3, range: 505, baseInterval: .45, recovery: .45, delay: 0, tick: 0, cooldown: 0, mp: 0}),
-      dmg(6, 100, {lines: 1, targets: 3, range: 520, baseInterval: .45, recovery: .45, delay: 0, tick: 0, cooldown: 0, mp: 0}),
-      dmg(7, 150, {lines: 1, targets: 3, range: 535, baseInterval: .45, recovery: .45, delay: 0, tick: 0, cooldown: 0, mp: 0}),
+      dmg(1, 1,   {lines: 1, targets: 2, range: 540, baseInterval: .45, recovery: .45, delay: 0, tick: 0, cooldown: 0, mp: 0}),
+      dmg(2, 10,  {lines: 1, targets: 2, range: 575, baseInterval: .45, recovery: .45, delay: 0, tick: 0, cooldown: 0, mp: 0}),
+      dmg(3, 20,  {lines: 1, targets: 3, range: 600, baseInterval: .45, recovery: .45, delay: 0, tick: 0, cooldown: 0, mp: 0}),
+      dmg(4, 50,  {lines: 1, targets: 3, range: 650, baseInterval: .45, recovery: .45, delay: 0, tick: 0, cooldown: 0, mp: 0}),
+      dmg(5, 80,  {lines: 1, targets: 4, range: 700, baseInterval: .45, recovery: .45, delay: 0, tick: 0, cooldown: 0, mp: 0}),
+      dmg(6, 100, {lines: 1, targets: 4, range: 750, baseInterval: .45, recovery: .45, delay: 0, tick: 0, cooldown: 0, mp: 0}),
+      dmg(7, 150, {lines: 1, targets: 4, range: 840, baseInterval: .45, recovery: .45, delay: 0, tick: 0, cooldown: 0, mp: 0}),
     ]},
   // C — Mobility: Wormhole. Forward teleport/blink, portal tear at both
   // ends. Distance follows the shared tier ladder.
   '7': {key: 'C', slot: 7, name: 'Wormhole', type: 'Mobility', unlock: 10, mp: 8,
+    // v55.01: at Tier VII the blink becomes a chain — up to 5 presses,
+    // each within a .6s window of the previous; the .8s cooldown starts
+    // only when the chain ends (5th blink or window expiry). Tiers I-VI
+    // keep the single blink + immediate .8s cooldown.
+    chain: {steps: 5, window: .6, minTier: 7},
     stages: [
       {stage: 1, level: 1,   distance: 340, cooldown: .8, cost: 8, damage: 0, targets: 0, baseInterval: 0, ready: false},
       {stage: 2, level: 10,  distance: 360, cooldown: .8, cost: 8, damage: 0, targets: 0, baseInterval: 0, ready: true},

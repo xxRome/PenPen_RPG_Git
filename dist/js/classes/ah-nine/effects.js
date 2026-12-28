@@ -1,14 +1,175 @@
 // Ah Nine pack — shared effect constants/helpers for her skills.
-// Palette + easing live here so skills.js stays about behaviour.
+// Palette + easing + the v55.01 visual ladders and geometry helpers live
+// here so skills.js stays about behaviour. All values are lifted from
+// the approved preview code (implementation pack v55.01, ground truth).
 export const VIO = '177,140,255'    // psychic violet (rgb triplet string)
 export const VIO2 = '103,232,255'   // rail cyan
+export const CY = VIO2
 export const DEEP = '88,60,180'     // gravity deep violet
+export const GOLD = '255,215,94'    // X aura gold (#ffd75e family)
 export const easeOut = t => 1 - (1 - t) * (1 - t)
 export const easeIn = t => t * t
+export const smooth = t => t * t * (3 - 2 * t)
 export const TAU = Math.PI * 2
 // Satellite Crash backdrop geometry (ulti centring rule): the panel is
 // centred on the cast x; the cast ground line sits 30% from its bottom.
 export const CRASH_PANEL = {height: 620, bottomFrac: .3}
 export const panelTop = groundY => groundY - CRASH_PANEL.height * (1 - CRASH_PANEL.bottomFrac)
-// Orbit position of the Psychic Satellite around the player at time t.
-export const satellitePos = (p, t) => ({x: p.x + Math.cos(t * 2.4) * 58, y: p.y - 104 + Math.sin(t * 2.4) * 14})
+
+// ---- Rear reach (pack §3.1): her narrow chibi body — drawn half-width
+// 33.15 + 20 = 53.1px from centre, replacing the game-wide 135 for HER
+// forward skills (Z trapezoid rear line, X envelope rear, V beam rear).
+export const REAR = 53.1
+export const rearReach = () => REAR
+
+// ---- FXT visual-escalation table (pack §1.0.2, preview code values):
+// keyed by tier 1..7 — particle factor p, trail length, burst scale,
+// layers, spark multiplier, and the echo/decal/motes/shimmer gates.
+export const FXT = [null,
+  {p: .45, trail: 5, burst: .85, layers: 1, sparks: .40, echo: 0, decal: 0, motes: 0, shimmer: 0},
+  {p: .60, trail: 6, burst: .92, layers: 1, sparks: .70, echo: 0, decal: 0, motes: 0, shimmer: 0},
+  {p: 1.20, trail: 7, burst: 1.00, layers: 2, sparks: 1.50, echo: 0, decal: 1, motes: 0, shimmer: 0},
+  {p: 1.50, trail: 8, burst: 1.05, layers: 2, sparks: 1.65, echo: 0, decal: 1, motes: 0, shimmer: 0},
+  {p: 1.70, trail: 9, burst: 1.12, layers: 2, sparks: 1.85, echo: 1, decal: 1, motes: 0, shimmer: 0},
+  {p: 1.95, trail: 10, burst: 1.18, layers: 3, sparks: 2.10, echo: 1, decal: 1, motes: 1, shimmer: 1},
+  {p: 2.20, trail: 11, burst: 1.25, layers: 3, sparks: 2.40, echo: 1, decal: 1, motes: 1, shimmer: 1}]
+// ---- HSZ hit-effect size ladder (pack §1.0.3), tiers 1..7.
+export const HSZ = [0, .62, .72, .84, 1, 1.15, 1.32, 1.5]
+
+// ---- Z geometry: trapezoid aim model (pack §1.1). Origin = launch
+// point 30px ahead of centre, 62 up. Near half-height 84; far half =
+// range*tan(halfAngle) + 100; ZHALF in degrees by tier.
+export const ZHALF = [0, 6, 6, 7, 7, 8, 8, 9]
+export function zTrap(p, range, tier) {
+  const half = ZHALF[tier] * Math.PI / 180
+  return {ox: p.x + p.dir * 30, oy: p.y - 62, range, half, farHalf: range * Math.tan(half) + 100}
+}
+// cy = the mob's hit centre height (game hitPoint convention).
+export function inTrap(m, cy, tr, p) {
+  const dx = (m.x - tr.ox) * p.dir, dy = cy - tr.oy
+  if (dx < 0) return dx >= -(REAR + 30) && Math.abs(m.y - p.y) <= 115
+  if (dx > tr.range) return false
+  return Math.abs(dy) <= 84 + (tr.farHalf - 84) * (dx / tr.range)
+}
+// Homing turn-rate ladder (rad/s), tiers 1..7; pen rides 1.2x rate/4.
+export const ZTURN = [0, 3, 3.25, 3.5, 3.75, 4, 4.25, 4.5]
+export const zPenTurn = tier => 1.2 * ZTURN[tier] / 4
+// Weapon auras (Tier V+): Z cyan family, X a step fainter in gold.
+export const ZAURA = {5: {a: .14, r: .75, tr: 1}, 6: {a: .21, r: .82, tr: .85}, 7: {a: .27, r: .92, tr: .68}}
+export const XAURA = {5: {a: .12, r: .72, tr: 1}, 6: {a: .18, r: .80, tr: .85}, 7: {a: .24, r: .90, tr: .68}}
+// Sparkle ladders: I-II zero; Z carries spread/drift/life, X count only.
+export const ZSPARK = {3: {mul: .5, spread: 6, drift: 0, life: 1}, 4: {mul: 1.2, spread: 12, drift: 0, life: 1},
+  5: {mul: 1.7, spread: 18, drift: 0, life: 1.1}, 6: {mul: 2.3, spread: 26, drift: 100, life: 1.5},
+  7: {mul: 3, spread: 36, drift: 140, life: 1.8}}
+export const XSPARK = {3: {mul: .5}, 4: {mul: 1.7}, 5: {mul: 2.4}, 6: {mul: 3.2}, 7: {mul: 4.2}}
+// Real-weapon lineup (visual composition only): PROJ len factors + spin
+// flags; XSZ is the X draw-size factor per weapon type.
+export const PROJ = {dagger: {len: 1, spin: 0}, knife: {len: 1.02, spin: 0}, kunai: {len: .98, spin: 0},
+  shuriken: {len: .8, spin: 1}, scalpel: {len: .7, spin: 0}, chakram: {len: 1.05, spin: 1},
+  spike: {len: .85, spin: 0}, sai: {len: 1.04, spin: 0}}
+export const XSZ = {dagger: 1, knife: 1.05, kunai: 1, shuriken: .8, scalpel: .75, chakram: 1.05, spike: .9, sai: 1.08}
+export function escortTypes(tier) {
+  return tier >= 7 ? ['dagger', 'spike', 'kunai', 'sai'] : tier >= 6 ? ['dagger', 'knife', 'spike', 'shuriken']
+    : ['dagger', 'knife', 'kunai', 'shuriken']
+}
+export function clusterTypes(step, item, cnt, tier) {
+  if (tier <= 2) return Array.from({length: cnt}, (_, i) => i % 2 ? 'knife' : 'dagger')
+  if (tier === 3) { const pat = ['dagger', 'knife', 'kunai']; return Array.from({length: cnt}, (_, i) => pat[i % 3]) }
+  let pat
+  if (step === 2) pat = tier >= 7 ? ['dagger', 'knife', 'kunai', 'sai'] : ['dagger', 'knife', 'kunai', 'shuriken']
+  else if (step === 3) pat = item === 0 ? (tier >= 6 ? ['dagger', 'spike', 'shuriken'] : (tier >= 5 ? ['dagger', 'shuriken', 'scalpel'] : ['dagger', 'shuriken', 'knife']))
+    : (tier >= 7 ? ['kunai', 'scalpel', 'sai'] : (tier >= 6 ? ['kunai', 'scalpel', 'spike'] : (tier >= 5 ? ['kunai', 'scalpel', 'shuriken'] : ['kunai', 'dagger', 'shuriken'])))
+  else pat = tier >= 7 ? ['dagger', 'spike', 'spike'] : (tier >= 6 ? ['dagger', 'spike', 'knife'] : (tier >= 5 ? ['dagger', 'scalpel', 'knife'] : ['dagger', 'knife', 'shuriken']))
+  return Array.from({length: cnt}, (_, i) => pat[i % pat.length])
+}
+// Dispersed pull-in sectors for Z formations (seeded shuffle per cast).
+export const ZSECT = [[0.08, -1, 300, 470], [-0.8, -0.62, 280, 430], [1, -0.12, 340, 520], [0.88, 0.55, 240, 380],
+  [-0.85, 0.5, 240, 380], [-1, -0.05, 300, 460], [0.72, -0.72, 280, 430], [0.45, 0.82, 220, 340]]
+export function zOrigins(seedN, hx, hy, face, cnt) {
+  let rs = (seedN >>> 0) || 1
+  const rnd = () => { rs = (rs * 1103515245 + 12345) & 0x7fffffff; return rs / 0x7fffffff }
+  const idx = ZSECT.map((_, i) => i)
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t2 = idx[i]; idx[i] = idx[j]; idx[j] = t2 }
+  return Array.from({length: cnt}, (_, j) => { const s = ZSECT[idx[j % idx.length]], d = s[2] + rnd() * (s[3] - s[2])
+    return {x: hx + s[0] * d * face, y: hy + s[1] * d, delay: j * 0.010 + rnd() * 0.008, sect: idx[j % idx.length]} })
+}
+export const ZSLOT2 = [[0, 0], [-16, -24], [16, -24], [-28, 2], [28, 2], [-16, 26], [16, 26], [0, -48]]
+export function zSlotFor(step, i, n, tr, p) {
+  if (step === 1) { const off = (i - (n - 1) / 2) * 24; return {x: tr.ox + p.dir * 46 - p.dir * Math.abs(off) * .35, y: tr.oy - 4 + off} }
+  const o = ZSLOT2[i % ZSLOT2.length]; return {x: p.x - p.dir * 70 + o[0], y: p.y - 109 + o[1]}
+}
+export function zColumn(n, p) {
+  // Preview: span +-280 around body centre (cy = feet-59), clamped so the
+  // column fits above the floor line (bottom = feet-10 when grounded).
+  const cy = p.y - 59, top = Math.max(40, cy - 280), bot = Math.min(cy + 280, p.y - 10)
+  const cnt = n || 5, penIdx = Math.floor((cnt - 1) / 2)
+  return {x: p.x - p.dir * 70, penIdx, slots: Array.from({length: cnt}, (_, k) => ({x: p.x - p.dir * 70, y: top + (bot - top) * k / (cnt - 1)}))}
+}
+
+// ---- X cone + braid (pack §1.2): coneHH derives everything from the
+// Tier VII anchor (near half 80 / far half 200 over range 850).
+export function coneHH(d, range) { const near = 80 * (range / 850), far = 200 * (range / 850); return near + (far - near) * Math.max(0, Math.min(1, d / range)) }
+export const XSPD = 1120, XINT = .048, XJIT = .014, XWAVES = 0.875
+export const xStrands = tier => tier <= 2 ? 2 : tier <= 5 ? 3 : 4
+
+// ---- B dome staging (pack §1.4): build fraction B over the cast —
+// well/disc 0-.20, build .20-.65, hold .65-.90, crash .90-1.00 (slam at
+// t=1.0 in preview staging; the game controller's slam tick is driven by
+// its own delay+rise+hold clock — see skills.js).
+export function domeHeightAt(g) {
+  const H1 = g.lift - 30, H0 = H1 * .15; let B
+  if (g.t < .2) B = 0; else if (g.t < .65) { const u = (g.t - .2) / .45; B = u * u * (3 - 2 * u) }
+  else if (g.t < .9) B = 1; else if (g.t < 1) { const u = (g.t - .9) / .1; B = 1 - u * u } else B = 0
+  return {B, H: g.t < .9 ? H0 + (H1 - H0) * B : H1 * B, H1, H0}
+}
+export const domeGeom = g => { const st = domeHeightAt(g); return {R: g.radius, baseY: g.groundY, apexY: g.groundY - st.H, H: st.H, B: st.B} }
+
+// ---- Staged booms (pack §1.7.4 / §1.3.8): ignition -> bloom -> smoke
+// -> decay, shared by D crashes (spawnBoom) and V shells (spawnSBoom).
+export const boomTS = b => b.kind === 'main' ? 1 : b.kind === 'echo' ? .68 : .5
+export function boomStage(b) {
+  const ts = boomTS(b), t = b.life / ts; let fireS, fireA
+  if (t < .05) { fireS = .16; fireA = .95 }
+  else if (t < .5) { const e = 1 - Math.pow(1 - (t - .05) / .45, 3); fireS = .16 + .84 * e; fireA = .97 }
+  else { const d = Math.min(1, (t - .5) / .55); fireS = 1 - .45 * d; fireA = .97 * (1 - d) }
+  const bright = t < .05 ? .5 : Math.sin(Math.PI * Math.min(1, Math.max(0, (t - .05) / .5)))
+  let smokeS = 0, smokeA = 0, smokeY = 0
+  if (t > .35) { const s = Math.min(1, (t - .35) / .6); smokeS = .45 + .67 * (1 - Math.pow(1 - s, 2)); smokeY = -30 * Math.min(1, (t - .35) / 1.2)
+    const u = b.life / b.max; smokeA = .88 * Math.min(1, (t - .35) / .25) * Math.max(0, 1 - Math.max(0, (u - .55) / .45)) }
+  return {fireS, fireA, bright, smokeS, smokeA, smokeY, stage: t < .05 ? 0 : t < .5 ? 1 : t < 1.05 ? 2 : 3}
+}
+export function sboomStage(b) {
+  const t = b.life; let fireS, fireA
+  if (t < .045) { fireS = .16; fireA = .95 }
+  else if (t < .36) { const e = 1 - Math.pow(1 - (t - .045) / .315, 3); fireS = .16 + .84 * e; fireA = .97 }
+  else { const d = Math.min(1, (t - .36) / .5); fireS = 1 - .5 * d; fireA = .97 * (1 - d) }
+  const bright = t < .045 ? .5 : Math.sin(Math.PI * Math.min(1, Math.max(0, (t - .045) / .42)))
+  let smokeS = 0, smokeA = 0, smokeY = 0
+  if (t > .28) { const s = Math.min(1, (t - .28) / .45); smokeS = .4 + .68 * (1 - Math.pow(1 - s, 2)); smokeY = -22 * Math.min(1, (t - .28) / .9)
+    const u = b.life / b.max; smokeA = .85 * Math.min(1, (t - .28) / .2) * Math.max(0, 1 - Math.max(0, (u - .5) / .5)) }
+  return {fireS, fireA, bright, smokeS, smokeA, smokeY, stage: t < .045 ? 0 : t < .36 ? 1 : t < .6 ? 2 : 3}
+}
+// X finale staging scale (pack §1.2.9).
+export function xfinScale(xf) {
+  const u = xf.life / xf.max
+  if (xf.kind === 'aura') return u < .075 ? .22 + .3 * (u / .075) : u < .45 ? .52 + .48 * (1 - Math.pow(1 - (u - .075) / .375, 3)) : 1 - .18 * ((u - .45) / .55)
+  return u < .3 ? .35 + .65 * (1 - Math.pow(1 - u / .3, 2)) : 1
+}
+
+// ---- Shakebubu family (pack §1.6): roster by tier band; sprites are
+// the repo bodies p2/p3/p0/p1 + the carrot pen + Ah Pen's sacred banana,
+// loaded as plain images by skills.js.
+export const FAMSTAGE = t => t <= 1 ? 1 : t <= 3 ? 2 : t <= 5 ? 3 : 4
+export const FAMROSTER = [null,
+  [{k: 'famKu', h: 46, name: 'Kujipen'}],
+  [{k: 'famKu', h: 46, name: 'Kujipen'}, {k: 'famSc', h: 54, name: 'Scoopen'}],
+  [{k: 'famKu', h: 46, name: 'Kujipen'}, {k: 'famSc', h: 54, name: 'Scoopen'}, {k: 'famAh', h: 50, name: 'Ah Pen'}, {k: 'famPa', h: 50, name: 'Pen Ah'}],
+  [{k: 'famKu', h: 46, name: 'Kujipen'}, {k: 'famSc', h: 54, name: 'Scoopen'}, {k: 'famAh', h: 50, name: 'Ah Pen'}, {k: 'famPa', h: 50, name: 'Pen Ah'},
+   {k: 'pen', w: 120, name: 'Carrot Pen', spin: 1}, {k: 'banana', h: 30, name: 'Banana'}]]
+export const famRoster = tier => FAMROSTER[FAMSTAGE(tier)]
+export function famPos(p, satT, i, n) {
+  const a = satT * 1.9 + i * TAU / Math.max(1, n)
+  return {x: p.x + Math.cos(a) * 98, y: p.y - 158 + Math.sin(a) * 36 + Math.sin(satT * 2.6 + i * 1.7) * 3, behind: Math.sin(a) < 0, a}
+}
+// Psychic Mark duration (pack §1.0.6): Z hits mark for 4s, refresh only.
+export const MARKDUR = 4

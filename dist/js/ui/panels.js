@@ -17,6 +17,12 @@ import {SKILLS as AHPEN_NUMBERS} from '../skill-numbers/ahpen.js'
 // constants here.
 const AHPEN_V_STREAM=AHPEN_NUMBERS['1'].STREAM
 import {SKILLS as PINKYPEN_NUMBERS} from '../skill-numbers/pinkypen.js'
+import {SKILLS as AHNINE_NUMBERS} from '../classes/ah-nine/skill-numbers.js'
+// v55.01: Ah Nine's Z is a combo the spell surface doesn't model (no
+// comboSteps for id 9) — its panel branch below reads the steps, the
+// finisher factor and the per-step target caps live from her numbers
+// module, the same source the controller reads.
+const AHNINE_Z=AHNINE_NUMBERS['6']
 // v52.11: Pinkypen X's crush-tick count/fraction live in the numbers file
 // (X module), shared with pinkypen-config — read live, no second copy.
 const PINKY_X=PINKYPEN_NUMBERS['0']
@@ -177,6 +183,20 @@ function skillDetails(h,s){
     // line. The x2.0/x4.0 are controller literals mirrored here for
     // display — flagged in the v52.11 report.
     return metricsDL([['Damage per line',percent(h.percent*2)],['Total per cast',percent(h.percent*6)],['Number of lines',3],['Mob Count',h.targets],['Range',Math.round(h.range)+' px'],['Cast time',compact(h.baseInterval,2)+'s'],['Base Delay (ms)',Math.round(h.delay*1000)]])+'<small class="skillFinale">Finale (HDB block): '+percent(h.percent*4)+' in one hit</small>'+growthLine(h,s,percent(h.percent*6),nx=>percent(nx.percent*6))+cooldownInfo(h.cooldown)
+  }
+  if(s?.id===9&&h.slot===6){
+    // v55.01: per-step lines + finisher-aware per-line % + ZTARGETS cap,
+    // mirroring ah-nine/skills.js castZ exactly: the x1.25 finisher
+    // factor belongs to the LAST UNLOCKED step (step 3 below Lv. 50,
+    // step 4 from Lv. 50).
+    const ti=tierOf(s.level),maxS=s.level>=(AHNINE_Z.step4Level||50)?4:3
+    let total=0,mult=0
+    const blocks=AHNINE_Z.steps.slice(0,maxS).map((st,i)=>{
+      const fin=i===maxS-1,per=h.percent*(fin?(AHNINE_Z.finisherFactor||1.25):1)
+      total+=per*st.lines;mult+=st.lines*(fin?(AHNINE_Z.finisherFactor||1.25):1)
+      return '<div class="comboStep"><b>Combo '+(i+1)+'</b>'+metricsDL([['Damage per line',percent(per)],['Number of lines',st.lines],['Mob Count',AHNINE_Z.ztargets[st.step][ti]],['Range',Math.round(h.range)+' px']])+'</div>'
+    }).join('')
+    return '<div class="comboMetrics">'+blocks+'</div><small class="chainTotal">Full-chain total: '+percent(total)+'</small><small>The ×1.25 finisher rides the last unlocked step (step '+maxS+').</small>'+growthLine(h,s,percent(total),nx=>percent(nx.percent*mult))
   }
   let total=percent(h.power)
   // Pinkypen B: the chess gate pays B_LINES strikes of the per-line %
