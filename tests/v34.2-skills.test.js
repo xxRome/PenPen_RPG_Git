@@ -5,6 +5,7 @@ import {nativeSpell,spell,values,unlock,recoveryInterval,ST_BALANCE,hierarchyFac
 import {mobility} from '../dist/js/progression/classes.js'
 import {skillsPanel} from '../dist/js/ui/panels.js'
 import {defaults} from '../dist/js/ui/controls.js'
+import {compact} from '../dist/js/core/numbers.js'
 import {readFileSync} from 'node:fs'
 const close=(a,b,tol=1e-7)=>assert.ok(Math.abs(a-b)<=tol*Math.max(1,Math.abs(b)),`${a} != ${b}`)
 const fresh=(id=0,level=150)=>{const g=new Adventure(null,()=>{},()=>.99);g.ensureLevel(level);g.select(id);return g}
@@ -44,7 +45,10 @@ test('per-line coefficients reflect SP and actual unequal-hit weights; mobility 
 test('Kujipen combo displays each actual per-step multiplier, lines, target cap and unbuffed delay',()=>{
  for(const level of [1,10,20,30,60,100,150]){
   const g=fresh(2,level),h=spell(g.s,6),html=skillsPanel(g,defaults)
-  for(const c of h.comboSteps){assert.ok(html.includes('Combo '+c.step+'</b>'));assert.ok(html.includes(c.percent.toFixed(1)+'%</dd>'));assert.ok(html.includes('<dd>'+Math.round(c.baseDelay*1000)+'</dd>'));assert.equal(c.targets,h.combo.targets)}
+  // v52.11: the step lock (baseDelay) is displayed as the Cast time row in
+  // seconds; the Base Delay (ms) row now shows the step's true wind-up
+  // (c.delay) — the old pin asserted the lock under the Base Delay label.
+  for(const c of h.comboSteps){assert.ok(html.includes('Combo '+c.step+'</b>'));assert.ok(html.includes(c.percent.toFixed(1)+'%</dd>'));assert.ok(html.includes('<dd>'+compact(c.baseDelay,2)+'s</dd>'));assert.ok(html.includes('<dd>'+Math.round(c.delay*1000)+'</dd>'));assert.equal(c.targets,h.combo.targets)}
   assert.deepEqual(h.comboSteps.map(c=>Math.round(c.baseDelay*1000)),[515,525,535,663].slice(0,h.combo.steps)) // v52.03: step durations are the standard .45/.45/.45/.5625; baseDelay = duration + the kit's breathing gap (65/75/85/100ms)
  }
 })

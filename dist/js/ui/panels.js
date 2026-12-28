@@ -1,5 +1,5 @@
 import {ATTACK_STAT,BASE_DAMAGE,AP_PER_LEVEL,SP_PER_LEVEL} from '../progression/damage-numbers.js'
-import {skillTitle} from '../progression/tiers.js'
+import {skillTitle,tierOf} from '../progression/tiers.js'
 import {artPath} from '../core/asset-paths.js'
 import {compact} from '../core/numbers.js'
 import {allocatedAP} from '../progression/progression.js'
@@ -16,6 +16,10 @@ import {SKILLS as AHPEN_NUMBERS} from '../skill-numbers/ahpen.js'
 // STREAM), shared with the controller — no second copy of the formula's
 // constants here.
 const AHPEN_V_STREAM=AHPEN_NUMBERS['1'].STREAM
+import {SKILLS as PINKYPEN_NUMBERS} from '../skill-numbers/pinkypen.js'
+// v52.11: Pinkypen X's crush-tick count/fraction live in the numbers file
+// (X module), shared with pinkypen-config — read live, no second copy.
+const PINKY_X=PINKYPEN_NUMBERS['0']
 
 const pct=f=>(f*100).toFixed(1)+'%'
 function adjust(action,index,n,label,disabled){
@@ -72,16 +76,75 @@ function lineDamage(h){
   const min=Math.min(...amounts),max=Math.max(...amounts)
   return Math.abs(max-min)<1e-8?percent(min):percent(min)+'–'+percent(max)
 }
-function skillMetrics(damage,lines,targets,delay,projectile=false,total=null){
-  const entries=[[projectile?'Base damage reference':'Damage per line',damage]]
-  // v41.00 display standard: per-line % · lines · total per hit.
-  if(total!=null&&lines>1)entries.push(['Total per hit',total])
-  entries.push([projectile?'Projectiles':'Number of lines',lines],[projectile?'Penetration / area':'Mob Count',targets===null?'All in reach':targets],['Base Delay (ms)',Math.round(delay*1000)])
+function metricsDL(entries){
   return '<dl class="skillMetrics">'+entries.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'
 }
 function cooldownInfo(seconds){return seconds?'<small class="skillCooldown">Cooldown: <b>'+compact(seconds,2)+'s</b></small>':''}
+// v52.11 (xxRome, via Skills Edit chat): the window reads every field live
+// from the resolved spell surface — damage per line x lines = TOTAL per
+// cast, the TRUE wind-up as Base Delay (the cast clock gets its own Cast
+// time row; the old block showed the cast clock AS "Base Delay"), the true
+// hitbox/targeting range, and a growth line pairing the current Skill Lv
+// figure with the next level's (the SP rate is a fractional 0.5% of base
+// since v52.07). Scoped delivery corrections are marked where the surface
+// step data is not what the controller actually pays.
+function growthLine(h,s,figNow,figOf){
+  if(!(h.points<h.cap))return ''
+  const nx=spell({...s,sharedBuild:{...s.sharedBuild,learned:{...s.sharedBuild.learned,[h.slot]:h.points+1}}},h.slot)
+  return '<small class="skillGrowth">Growth: Lv. '+h.skillLv+' '+figNow+' → Lv. '+(h.skillLv+1)+' '+figOf(nx)+'</small>'
+}
+function stepPercent(h,s,a){
+  // Pinkypen X stage 1 is the grab: pinkypen-skills.js pays h.percent x.55
+  // on grab contact, while the surface step carries x.55 of the total
+  // budget instead — corrected here for display only.
+  return s?.id===8&&h.slot===0&&a.step===1?h.percent*.55:a.percent
+}
+function chainTotalText(h,s){
+  let lo=0,hi=0,ranged=false
+  for(const a of h.comboSteps){
+    const lines=a.projectileCount??a.lines
+    if(a.minPercent!==undefined&&Math.abs(a.maxPercent-a.minPercent)>1e-8){ranged=true;lo+=a.minPercent*lines;hi+=a.maxPercent*lines}
+    else{const p=stepPercent(h,s,a);lo+=p*lines;hi+=p*lines}
+  }
+  // Pinkypen X: the held target also takes X_TICK_CAP crush ticks at the
+  // landing step's per-line % x X_TICK_FRAC (numbers file, X module).
+  if(s?.id===8&&h.slot===0){const t=h.comboSteps[1].percent*PINKY_X.X_TICK_FRAC*PINKY_X.X_TICK_CAP;lo+=t;hi+=t}
+  return ranged?percent(lo)+'–'+percent(hi):percent(lo)
+}
+function comboStepHtml(h,s,a,instant){
+  const proj=a.projectileCount!==undefined,lines=proj?a.projectileCount:a.lines
+  const ranged=a.minPercent!==undefined&&Math.abs(a.maxPercent-a.minPercent)>1e-8
+  const perc=stepPercent(h,s,a)
+  // Pinkypen's X/V steps carry step-base placeholders (targets 99, the raw
+  // spell range); the headline spell carries the real target cap and
+  // geometry (grab range / cycle radius), so the steps read those instead.
+  const scoped=s?.id===8&&(h.slot===0||h.slot===1)
+  const targets=scoped?h.targets:(a.penetration??a.targets),range=scoped?h.range:a.range
+  const entries=[[proj?'Base damage reference':'Damage per line',ranged?percent(a.minPercent)+'–'+percent(a.maxPercent):percent(perc)],
+    ['Total per stage',ranged?percent(a.minPercent*lines)+'–'+percent(a.maxPercent*lines):percent(perc*lines)],
+    [proj?'Projectiles':'Number of lines',lines],
+    [proj?'Penetration / area':'Mob Count',targets===null?'All in reach':targets]]
+  if(Number.isFinite(range))entries.push(['Range',Math.round(range)+' px'])
+  if(!instant&&a.baseDelay)entries.push(['Cast time',compact(a.baseDelay,2)+'s'])
+  entries.push(['Base Delay (ms)',Math.round((a.delay??0)*1000)])
+  return '<div class="comboStep"><b>Combo '+a.step+'</b>'+metricsDL(entries)+(a.blastRadius?'<small>Blast radius: '+Math.round(a.blastRadius)+' px</small>':'')+'</div>'
+}
 function skillDetails(h,s){
-  if(h.combo)return '<div class="comboMetrics">'+h.comboSteps.map(a=>{const lines=a.projectileCount??a.lines,range=a.minPercent!==undefined&&Math.abs(a.maxPercent-a.minPercent)>1e-8,total=range?percent(a.minPercent*lines)+'–'+percent(a.maxPercent*lines):a.percent!=null?percent(a.percent*lines):null;return '<div class="comboStep"><b>Combo '+a.step+'</b>'+skillMetrics(range?percent(a.minPercent)+'–'+percent(a.maxPercent):percent(a.percent),lines,a.penetration??a.targets,a.baseDelay,a.projectileCount!==undefined,total)+(a.blastRadius?'<small>Blast radius: '+Math.round(a.blastRadius)+' px</small>':'')+(Number.isFinite(a.range)?'<small>Range: '+Math.round(a.range)+' px</small>':'')+(Number.isFinite(a.recovery)?'<small> · Recovery: '+compact(a.recovery,2)+'s</small>':'')+'</div>'}).join('')+'</div>'
+  if(h.combo){
+    // Steps with no step clock of their own (Pinkypen's phases) share the
+    // cast's clock, shown once above the steps instead of 0.00s per step.
+    const instant=h.comboSteps.every(a=>!a.baseDelay)
+    let out='<div class="comboMetrics">'
+    if(instant)out+='<small class="castLine">Cast time: '+compact(h.baseInterval,2)+'s · Base Delay: '+Math.round(h.delay*1000)+'ms</small>'
+    out+=h.comboSteps.map(a=>comboStepHtml(h,s,a,instant)).join('')+'</div>'
+    if(s?.id===8&&h.slot===0){
+      const tickPct=h.comboSteps[1].percent*PINKY_X.X_TICK_FRAC
+      out+='<small class="crushTicks">Psychic Crush: '+PINKY_X.X_TICK_CAP+' ticks × '+percent(tickPct)+' = '+percent(tickPct*PINKY_X.X_TICK_CAP)+'</small>'
+    }
+    out+='<small class="chainTotal">Full-chain total: '+chainTotalText(h,s)+'</small>'
+    out+=growthLine(h,s,chainTotalText(h,s),nx=>chainTotalText(nx,s))
+    return out+(h.slot===6?'':cooldownInfo(h.cooldown))
+  }
   const buff=!!h.move?.stat
   // v50.46 (xxRome, via Skills Edit chat): Ah Pen's V is a hold-stream of
   // single projectiles — 1 projectile = 1 hit — so its window shows the
@@ -89,19 +152,68 @@ function skillDetails(h,s){
   // per-hit total. The interval mirrors the controller's startChannel
   // formula (STREAM factors from the numbers file, recovery ratio, A's
   // x1.25 speed). Scoped to Ah Pen V only; every other skill keeps the
-  // standard block.
+  // standard block. v52.11: the Range row is the controller's TRUE cone
+  // ladder (620..780 by tier, startChannel) — the surface range belongs
+  // to the generic spell profile, not the stream — and Base Delay is the
+  // real wind-up (the old block showed the cast clock there).
   if(s?.id===0&&h.slot===1){
     const ns=nativeSpell(s,1),interval=AHPEN_V_STREAM.base*AHPEN_V_STREAM.spanFactor/AHPEN_V_STREAM.rateDivisor*AHPEN_V_STREAM.tweakFactor*(ns.recovery/ns.baseInterval)/(s.boosts[0]>0?AHPEN_V_STREAM.helpDivisor:1)
-    const entries=[['Damage per shot',percent(h.percent)],['Shots per second',compact(1/interval,2)],['Number of lines',1],['Mob Count',h.targets],['Base Delay (ms)',Math.round(h.baseInterval*1000)]]
-    return '<dl class="skillMetrics">'+entries.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'+cooldownInfo(h.cooldown)
+    const cone=[620,660,700,740,780][tierOf(s.level)-3]
+    return metricsDL([['Damage per shot',percent(h.percent)],['Shots per second',compact(1/interval,2)],['Number of lines',1],['Mob Count',h.targets],['Range',cone+' px'],['Cast time',compact(h.baseInterval,2)+'s'],['Base Delay (ms)',Math.round(h.delay*1000)]])+growthLine(h,s,percent(h.percent),nx=>percent(nx.percent))+cooldownInfo(h.cooldown)
   }
-  return skillMetrics(lineDamage(h),buff?0:h.lines,h.targets,h.baseInterval,false,h.power!=null?percent(h.power):null)+(h.slot===6?'':cooldownInfo(h.cooldown))
+  if(buff){
+    // A buff's own cast deals no direct damage: the old block printed the
+    // native spell % as "Damage per line" beside 0 lines. v52.11 shows
+    // the buff's real figure — its duration (the effect/value live in the
+    // description) — and no Range row: the surface range is a targeting
+    // placeholder for a self-cast, not a hitbox.
+    return metricsDL([['Damage per line','—'],['Number of lines',0],['Mob Count',h.targets],['Duration',compact(h.duration,1)+'s'],['Cast time',compact(h.baseInterval,2)+'s'],['Base Delay (ms)',Math.round(h.delay*1000)]])+growthLine(h,s,compact(h.duration,1)+'s',nx=>compact(nx.duration,1)+'s')+cooldownInfo(h.cooldown)
+  }
+  if(s?.id===8&&h.slot===5){
+    // Pinkypen D delivery (pinkypen-skills.js ultiImpact/shatterFinale):
+    // each street prop pays 3 lines at x2.0 of the per-line % on first
+    // contact, once per mob; the finale HDB block pays one x4.0 hit. The
+    // surface power/lines are the raw solver budget, not a delivered
+    // line. The x2.0/x4.0 are controller literals mirrored here for
+    // display — flagged in the v52.11 report.
+    return metricsDL([['Damage per line',percent(h.percent*2)],['Total per cast',percent(h.percent*6)],['Number of lines',3],['Mob Count',h.targets],['Range',Math.round(h.range)+' px'],['Cast time',compact(h.baseInterval,2)+'s'],['Base Delay (ms)',Math.round(h.delay*1000)]])+'<small class="skillFinale">Finale (HDB block): '+percent(h.percent*4)+' in one hit</small>'+growthLine(h,s,percent(h.percent*6),nx=>percent(nx.percent*6))+cooldownInfo(h.cooldown)
+  }
+  let total=percent(h.power)
+  // Pinkypen B: the chess gate pays B_LINES strikes of the per-line %
+  // (v52.05) — h.power keeps the raw 12-line budget, so the delivered
+  // total is per-line x lines, not the budget.
+  if(s?.id===8&&h.slot===2)total=percent(h.percent*h.lines)
+  const entries=[['Damage per line',lineDamage(h)],['Total per cast',total],['Number of lines',h.lines],['Mob Count',h.targets===null?'All in reach':h.targets]]
+  if(Number.isFinite(h.range)&&h.range>0)entries.push(['Range',Math.round(h.range)+' px'])
+  entries.push(['Cast time',compact(h.baseInterval,2)+'s'],['Base Delay (ms)',Math.round(h.delay*1000)])
+  let out=metricsDL(entries)
+  // Penman D: mobs at the cast centre also take the finale bed — its
+  // lines land at x.5 of the rain total (penman-skills.js controller
+  // literal, mirrored for display). Kept out of Total per cast: it is
+  // position-dependent extra, not part of the rain every mob takes.
+  if(s?.id===4&&h.slot===5)out+='<small class="skillFinale">Finale bed (at the cast centre): +'+percent(h.power*.5)+' on top of the rain</small>'
+  out+=growthLine(h,s,total,nx=>s?.id===8&&h.slot===2?percent(nx.percent*nx.lines):percent(nx.power))
+  return out+(h.slot===6?'':cooldownInfo(h.cooldown))
+}
+function mobilityDetails(s,m){
+  let out=''
+  if(m.comboSteps){
+    const base=spell({...s,level:Math.max(10,s.level)},6).power
+    let total=0
+    out='<div class="comboMetrics">'+m.comboSteps.map((factor,i)=>{const v=base*factor;total+=v;return '<div class="comboStep"><b>Combo '+(i+1)+'</b>'+metricsDL([['Damage per line',percent(v)],['Number of lines',1],['Mob Count',m.targets===null?'All in reach':m.targets],['Base Delay (ms)',0]])+'</div>'}).join('')+'</div>'
+    out+='<small class="chainTotal">Full-chain total: '+percent(total)+'</small>'
+  }else{
+    out=metricsDL([['Damage per line',m.damage?percent(m.damage):'—'],['Number of lines',m.damage?1:0],['Mob Count',m.targets===null?'All in reach':m.targets],['Base Delay (ms)',Math.round(m.baseInterval*1000)]])
+  }
+  // v52.11: the travel distance was never shown — it is the mobility's
+  // defining number (Voidstep's chain total above is its damage figure).
+  return out+'<small>Distance: '+Math.round(m.distance)+' px</small>'
 }
 export function skillsPanel(g,map){
   const {s}=g,points=sp(s),m=mobility(s)
   m.name=skillTitle(m.name,s.level,m.ready)
   const row=i=>{
-    if(i===7)return '<div class="motionNote"><button class="tile previewSkill" aria-label="Preview '+m.name+'" data-do="preview:7:'+Math.max(10,s.level)+'">'+skillArt(s.id,7)+'</button><div class="skillContent"><div class="skilltitle"><kbd>'+display(map.mobility)+'</kbd> <b class="kind">Movement</b> '+m.name+'</div><small class="skillDescription">'+m.note+'</small>'+(!m.ready?'<small>Unlocks at Lv. 10</small>':'')+'<details><summary>Movement details</summary>'+(m.comboSteps?'<div class="comboMetrics">'+m.comboSteps.map((factor,i)=>'<div class="comboStep"><b>Combo '+(i+1)+'</b>'+skillMetrics(percent(spell({...s,level:Math.max(10,s.level)},6).power*factor),1,m.targets,0)+'</div>').join('')+'</div>':skillMetrics(m.damage?percent(m.damage):'—',m.damage?1:0,m.targets,m.baseInterval))+cooldownInfo(m.cooldown)+'<small>'+m.cost+' MP</small></details></div></div>'
+    if(i===7)return '<div class="motionNote"><button class="tile previewSkill" aria-label="Preview '+m.name+'" data-do="preview:7:'+Math.max(10,s.level)+'">'+skillArt(s.id,7)+'</button><div class="skillContent"><div class="skilltitle"><kbd>'+display(map.mobility)+'</kbd> <b class="kind">Movement</b> '+m.name+'</div><small class="skillDescription">'+m.note+'</small>'+(!m.ready?'<small>Unlocks at Lv. 10</small>':'')+'<details><summary>Movement details</summary>'+mobilityDetails(s,m)+cooldownInfo(m.cooldown)+'<small>'+m.cost+' MP</small></details></div></div>'
     const active=i!==6,locked=s.level<unlock(i)
     const hs=locked?{...s,level:unlock(i),boosts:[0,0]}:s
     const h=spell(hs,i)
@@ -124,7 +236,7 @@ export function skillsPanel(g,map){
     (s.id===4?'<p class="notice">Dream Mage · Separate Z, X and V combos reset 1.2s after recovery. Rested absorbs mitigated damage; Drowsiness stacks expire after 5s, with 3s resistance after sleep.</p>':'')+
     (s.id===5?'<p class="notice">Flow '+g.kit.flow+'/10. At 6 stacks gain 5 points of attack speed. At 9 gain 10 points and 10% damage. The third Flowers Wow and Flowers ByeBye spend up to three Seals for 6% each.</p>':s.id===6?'<p class="notice">Momentum '+g.kit.momentum+'/5. At five stacks empower Judgment’s third stage by 20% or Undertow and Sovereignty by 15%.</p>':s.id===7?'<p class="notice">Final Z, X and B apply Sugarcoat for 6s. V and D consume it for 10% extra damage. Hehe Cut Leg raises these to 9s and 18%. Sugar Good grants 15% more damage.</p>':'')+
     '</details>'+pathPanel(s,s.id)+
-    '<details><summary>Reading skill details</summary><p class="previewHint">Tap a skill icon to preview its upgrades. Damage per line = Base Damage × Skill %, including SP but before critical hits, buffs and target modifiers. Total per hit is the per-line % × the number of lines. A range indicates unequal hits. Base Delay is the time between casts before attack-speed bonuses (movement duration for mobility). Cooldown includes equipment reduction where applicable. ByeBye Void uses fixed stage delays; Voidstep uses a fixed 0.3s cooldown (the Kujipen identity exception to the 0.8s mobility standard).</p></details>'+
+    '<details><summary>Reading skill details</summary><p class="previewHint">Tap a skill icon to preview its upgrades. Damage per line = Base Damage × Skill %, including SP but before critical hits, buffs and target modifiers. Total per cast is the per-line % × the number of lines — the full amount one cast delivers; chain skills also show the total of each stage and the full-chain total. A range indicates unequal hits. Cast time is the full cast clock before attack-speed bonuses; Base Delay is the wind-up before the skill lands (movement duration for mobility). Range is the true reach of the skill. Growth pairs the current Skill Lv figure with the next one. Cooldown includes equipment reduction where applicable. ByeBye Void uses fixed stage delays; Voidstep uses a fixed 0.3s cooldown (the Kujipen identity exception to the 0.8s mobility standard).</p></details>'+
     '<div class="menu"><button data-do="resetSP">Refund all shared SP</button><button data-do="classes">Family</button><button data-do="resume">Resume</button></div>'
 }
 export function pathPanel(s,id){
