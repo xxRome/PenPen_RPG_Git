@@ -29,11 +29,12 @@ LEGACY_STAGE_IDS = frozenset(_MAP_IDS["legacy"])
 # stay loadable so the client can migrate a save standing on one; the
 # client relocates it to Bayfront on load and never writes it back.
 RETIRED_STAGE_IDS = frozenset(_MAP_IDS.get("retired", []))
-# Fork (ah-nine port): hero ids are roster indices into `heroes` in
-# dist/js/core/data.js. The roster grew to 10 when Ah Nine (id 9) was added;
-# this bound must always equal heroes.length — tests/test_v28_2_server.py
-# asserts exactly that against the JS roster so a future class cannot
-# silently break saving again (id 9 saves were rejected before this fix).
+# v54: hero ids are roster indices into `heroes` in dist/js/core/data.js.
+# Python cannot import the JS registry, so HERO_COUNT stays a constant —
+# but it must always equal heroes.length, and tests/test_v28_2_server.py
+# asserts exactly that against the JS roster (the roster-drift guard), so
+# a future class cannot silently break saving (id 9 saves were rejected
+# before this bound was raised for Ah Nine).
 HERO_COUNT = 10
 
 def valid_save(value):

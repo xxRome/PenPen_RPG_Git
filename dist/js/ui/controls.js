@@ -3,15 +3,18 @@ import {compact} from '../core/numbers.js'
 import {skillArt} from './icons.js'
 import {items,recoveryLabel} from '../progression/supplies.js'
 import {spell,unlock} from '../progression/progression.js'
+import {heroes} from '../core/data.js'
 
 export const defaults={
   left:'ArrowLeft',right:'ArrowRight',jump:'Space',up:'ArrowUp',down:'ArrowDown',attack:'KeyZ',
   mobility:'KeyC',...Object.fromEntries([...'XVBASDFGR'].map((k,i)=>['skill'+i,'Key'+k])),shortcut:'KeyT',
   potion0:'Shift',potion1:'Control',potion2:'KeyQ',potion3:'KeyE',interact:'KeyW',gear:'KeyU',
   bag:'KeyI',stats:'KeyJ',skills:'KeyK',classes:'KeyP',guide:'KeyL',map:'KeyM',
-  // fork (ah-nine port): ten heroes — swap9 (Ah Nine) defaults to Digit0, the
-  // tenth slot; 'Digit'+(i+1) would produce the invalid code 'Digit10'.
-  ...Object.fromEntries(Array.from({length:10},(_,i)=>['swap'+i,i<9?'Digit'+(i+1):'Digit0']))
+  // v54: quick-swap defaults are DERIVED from the roster — slots 1-9 are
+  // Digit1..Digit9, the tenth slot is Digit0 ('Digit'+(i+1) would produce
+  // the invalid code 'Digit10'), and slots past ten default to Minus /
+  // Equal, then stay unbound-but-rebindable via the Controls panel.
+  ...Object.fromEntries(Array.from({length:heroes.length},(_,i)=>['swap'+i,i<9?'Digit'+(i+1):i===9?'Digit0':i===10?'Minus':i===11?'Equal':null]).filter(([,code])=>code))
 }
 const labels={left:'Move left',right:'Move right',jump:'Jump',up:'Jump (alternate)',down:'Drop modifier',
   interact:'Interact',mobility:'Class mobility',shortcut:'Extra skill shortcut',gear:'Equipment',attack:'Basic attack',bag:'Inventory',stats:'Ability Points (AP)',skills:'Skills',classes:'Change PenPen',guide:'Controls',map:'Route map'}

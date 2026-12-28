@@ -1,10 +1,12 @@
 // Short synthetic envelopes. The app owns the sound switch and AudioContext.
 // Voice limits apply to sound only, never to damage events.
+import {PACK_CLASSES} from '../classes/packs.js'
 const voices=[
   ['sine',1240,660],['sawtooth',211,49],['triangle',1480,312],
   ['sine',330,659],['sine',784,1175],['triangle',525,990],
   ['triangle',193,49],['sine',1661,659],['sine',130,493],
-  ['sine',1568,1047] // fork: Ah Nine (id 9) — psychic shimmer
+  // v54: pack-class voices are DERIVED from their manifests (castVoice).
+  ...PACK_CLASSES.map(c=>c.castVoice)
 ]
 export function playCast(ctx,id,slot){
   // Fall back to the first voice for any id without an entry: a missing

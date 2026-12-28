@@ -12,9 +12,10 @@ import {SKILLS as PENDY} from './pendy.js'
 import {SKILLS as PENGU} from './pengu.js'
 import {SKILLS as PENGY} from './pengy.js'
 import {SKILLS as PINKYPEN} from './pinkypen.js'
-// Ah Nine (id 9): her numbers file lives inside her class pack (one registry line).
-import {SKILLS as AHNINE} from '../classes/ah-nine/skill-numbers.js'
+// v54: pack classes' numbers live inside their class packs; their
+// SKILLS objects are DERIVED here from the pack manifests (packs.js).
+import {PACK_CLASSES} from '../classes/packs.js'
 export {CLASS_DAMAGE_MULTIPLIER,classMultiplier} from './class-multipliers.js'
-export const SKILL_NUMBERS=[AHPEN,PENAH,KUJIPEN,SCOOPEN,PENMAN,PENDY,PENGU,PENGY,PINKYPEN,AHNINE]
+export const SKILL_NUMBERS=[AHPEN,PENAH,KUJIPEN,SCOOPEN,PENMAN,PENDY,PENGU,PENGY,PINKYPEN,...PACK_CLASSES.map(c=>c.numbers)]
 export const skillModule=(id,slot)=>SKILL_NUMBERS[id]?.[slot]
 export const stageRow=(id,slot,stage)=>{const m=skillModule(id,slot);if(!m?.stages)return undefined;return m.stages.find(r=>r.stage===stage)??m.stages[Math.max(0,Math.min(m.stages.length-1,stage-1))]}

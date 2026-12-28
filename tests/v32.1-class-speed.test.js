@@ -17,7 +17,7 @@ test('the v52.03 standard clock governs seven casts at base, gear haste and cap'
  // remain distinct data (they feed other systems), they no longer set
  // cast clocks. Kujipen's custom slots stay covered by v34.3.
  const g=fresh();assert.deepEqual(heroes.slice(0,9).map(h=>h.rate),[.62,1,.48,.76,.96,.86,1.12,.70,.82]) // fork: Ah Nine (id 9) appended by her pack; legacy rates pinned unchanged
- assert.equal(new Set(heroes.map(h=>h.rate)).size,10) // fork: 9 legacy + Ah Nine, all distinct
+ assert.equal(new Set(heroes.map(h=>h.rate)).size,heroes.length) // v54: every roster class, all distinct — count derived from the roster
  const STD=[.6,.8,1,.4,.4,1.5,.45]
  const DCAST=[3.25,4.6,3.8,3,5,3,3.4,3,3] // v52.04: slot 5 (D) is the ulti band — per-class animation length in [3,5], not the v52.03 flat 1.5
  for(let id=0;id<9;id++){

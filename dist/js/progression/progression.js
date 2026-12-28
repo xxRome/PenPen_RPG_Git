@@ -23,6 +23,7 @@ export const attributes=['Max HP','Max MP','Defense','Attack','Evasion']
 import {kitStats,restoreGear,attackDetail,weaponPotentialBonus} from './gear.js'
 import {ATTACK_STAT,BASE_DAMAGE,CRIT,AP_PER_LEVEL,SP_PER_LEVEL} from './damage-numbers.js'
 import {magic,tier} from './classes.js'
+import {packClass} from '../classes/packs.js'
 export {magic}
 export const typeOf=id=>magic[id]?'Magic':'Physical'
 export const sum=values=>values.reduce((a,b)=>a+b,0)
@@ -214,12 +215,13 @@ const rangedClocks=[AHPEN_RANGED_CLOCKS,PENAH_RANGED_CLOCKS]
 // as fallbacks for any module without stage rows. Slot 7 keeps the
 // legacy path (mobility owns its own clocks).
 export const baseCastInterval=(id,slot)=>(slot<7?skillModule(id,slot)?.stages?.[0]?.baseInterval:undefined)??rangedClocks[id]?.[slot]??legacyCastInterval(id,slot)
-// Fork (ah-nine port): the table carries one entry per hero id — Ah Nine (id 9)
-// is neutral (0, like ids 3/5/7/8; tune this single number to flavour her
-// boss damage). The `?? 0` guard is systemic: a future pack class missing
+// v54: pack-class boss factors are DERIVED from their manifests
+// (bossFactor, default 0 = neutral — tune it in the pack to flavour a
+// class's boss damage). The `?? 0` guard is systemic: a class missing
 // an entry must degrade to neutral, never to NaN (NaN silently zeroed
 // every boss line Ah Nine dealt, since strike() multiplies by bossFactor).
-const bossFactor=(id,level)=>1+(([-.05,.45,-.20,0,.60,0,.25,0,0,0][id]??0)*Math.max(0,Math.min(1,(level-20)/30)))
+const LEGACY_BOSS_FACTORS=[-.05,.45,-.20,0,.60,0,.25,0,0]
+const bossFactor=(id,level)=>1+(((packClass(id)?.bossFactor??LEGACY_BOSS_FACTORS[id]??0))*Math.max(0,Math.min(1,(level-20)/30)))
 function originalBudget(id,slot,level){
   const [percent,maxLines,maxTargets,interval]=originalSkillTable[id][slots[slot]]
   const t=interpolate(level,unlock(slot)),basic=slot===6,single=slot===1,area=slot===5

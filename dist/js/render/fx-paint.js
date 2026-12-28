@@ -5,11 +5,13 @@ const tiles=Object.fromEntries(cells.map((key,i)=>[key,i]))
 export const {sin,cos,PI,abs,min,max}=Math,TAU=2*PI
 export const unit=x=>max(0,min(x,1))
 export const ease=x=>1-(1-unit(x))**3
+import {PACK_CLASSES} from '../classes/packs.js'
 export const colors=[
   ['#ffcb31','#35eeff'],['#a2fc36','#ff8925'],['#9140f7','#ff245e'],
   ['#ff57dc','#47f5ff'],['#ffcf56','#b8baff'],['#ff3691','#ffa624'],
   ['#009aff','#60faff'],['#ff348c','#ffbcdc'],['#ae39ff','#ff5afe'],
-  ['#b18cff','#67e8ff']
+  // v54: pack-class colour pairs are DERIVED from their manifests (fxColors).
+  ...PACK_CLASSES.map(c=>c.fxColors)
 ]
 export function prop(v,key,x,y,w,a=0,sx=1,sy=1,alpha=1){
   const {c,art}=v,i=tiles[key]

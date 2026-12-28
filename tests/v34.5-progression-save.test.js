@@ -81,8 +81,8 @@ test('portable save round-trips game and preferences and accepts raw version 5',
  assert.deepEqual(imported.candidate.s.gear,g.s.gear);assert.deepEqual(imported.candidate.s.sharedBuild,g.s.sharedBuild);assert.equal(imported.keys.attack,'KeyN');assert.equal(imported.quick[2][2],'f0');assert.equal(imported.sound,false)
  const raw=parsePortableSave(JSON.stringify(g.s),snapshot.preferences);assert.equal(raw.keys.attack,'KeyN');assert.equal(raw.candidate.s.tuna,12345)
 })
-test('malformed and unsupported files cannot create a replacement game',()=>{ // fork: the unsupported-id case uses id 10 — id 9 is Ah Nine, a valid hero now
+test('malformed and unsupported files cannot create a replacement game',()=>{ // v54: the unsupported-id case uses the first id past the roster (heroes.length), derived — never a hardcoded count
  const g=new Adventure(null),snap=portableSave(g.s,prefs,quick,true),prior=copy(g.s)
- for(const raw of ['{','null','[]','{}','{"__proto__":{}}',JSON.stringify({...snap,format:2}),JSON.stringify({...snap,game:{...snap.game,id:10}}),JSON.stringify({...snap,game:{...snap.game,level:0}}),JSON.stringify({...snap,preferences:{}})])assert.throws(()=>parsePortableSave(raw,snap.preferences))
+ for(const raw of ['{','null','[]','{}','{"__proto__":{}}',JSON.stringify({...snap,format:2}),JSON.stringify({...snap,game:{...snap.game,id:heroes.length}}),JSON.stringify({...snap,game:{...snap.game,level:0}}),JSON.stringify({...snap,preferences:{}})])assert.throws(()=>parsePortableSave(raw,snap.preferences))
  assert.deepEqual(g.s,prior)
 })

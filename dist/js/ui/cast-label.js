@@ -1,7 +1,9 @@
 const types=['MT1','ST','MT2','Buff 1','Buff 2','Ultimate','Basic Attack','Mobility']
-const blue='#96dcff',pink='#ffadcf',grey='#e2e5e9',violet='#b18cff'
-// One entry per hero id (fork: violet = Ah Nine, id 9, matching her accent).
-const colors=[blue,pink,blue,blue,grey,pink,blue,pink,pink,violet]
+import {PACK_CLASSES} from '../classes/packs.js'
+const blue='#96dcff',pink='#ffadcf',grey='#e2e5e9'
+// One entry per hero id; v54: pack-class entries are DERIVED from
+// their manifests (castColor, falling back to the pack accent).
+const colors=[blue,pink,blue,blue,grey,pink,blue,pink,pink,...PACK_CLASSES.map(c=>c.castColor??c.accent)]
 
 export function updateCastLabel(el,g){
   const cast=g.castLabel

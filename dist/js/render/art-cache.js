@@ -1,7 +1,7 @@
 import {penmanArt} from '../combat/penman-adapter.js'
 import {acousticArt} from '../combat/scoopen-adapter.js'
 import {artPath} from '../core/asset-paths.js'
-import {stages} from '../core/data.js'
+import {stages,heroes} from '../core/data.js'
 import {coast,neighbor} from '../world/network.js'
 import {catalogue} from '../progression/supplies.js'
 import {moveArt} from './battle-art.js'
@@ -31,7 +31,8 @@ export function sharedAssets(){
     ...[['burst', 'star-burst'], ['fire', 'nebula-fireball'], ['star', 'collapse-star'], ['ring', 'shockwave-ring'], ['sing', 'singularity'], ['ember', 'ember-mote']].map(([k, f])=>[`mt2-${k}`, `assets/skills/kujipen/mt2-${f}.webp`]),
     ...['stone', 'rock', 'boulder', 'asteroid', 'comet'].flatMap(k=>[0, 1].map(v=>[`xdeb-${k}-${v}`, `assets/skills/kujipen/xdeb-${k}-${v}.webp`])),
     ['tuna',artPath.equipment('tuna')],
-    ...['top','bottom','hat',...Array.from({length:10},(_,i)=>'w'+i)].map(k=>['gear-'+k,artPath.equipment(k)]),
+    // v54: weapon icons run w0..w<roster-1> — derived from the roster.
+    ...['top','bottom','hat',...Array.from({length:heroes.length},(_,i)=>'w'+i)].map(k=>['gear-'+k,artPath.equipment(k)]),
     ...['hedge','tropics','chest','bench','bicycle','shelter'].map(n=>[n,artPath.scenery(n)]),
     // Storefront artwork (2026-12-21): image fronts replace the code-drawn
     // shops in portals.js, which falls back to drawing when a key is absent.
@@ -58,9 +59,8 @@ export function sharedAssets(){
     // v50.36: 'cement' joins the tiles — Hougang Village's per-map
     // platform override texture (zone.platformTile in streets.js).
     ...['plaza','digital','park','heritage','railway','market','harbour','street','mall','campus','water','riverside','river','garden','bazaar','walkway','kampong','cement'].map(t=>['platform-top-'+t,artPath.platform('top-'+t)]),
-    // Fork (ah-nine port): preload rosters run to id 9 (Ah Nine's p9 body / w9
-    // weapon above) — these lists were hardcoded at 9 heroes.
-    ...Array.from({length:10},(_,i)=>['p'+i,artPath.body(i)]),
+    // v54: body preloads run p0..p<roster-1> — derived from the roster.
+    ...Array.from({length:heroes.length},(_,i)=>['p'+i,artPath.body(i)]),
     // Rehearsal uses the Punggol Coast encounter, irrespective of current map.
     ...enemyAssets(stages[coast]),
     ...[...new Set(catalogue.map(item=>item.pic))].map(k=>['item-'+k,artPath.consumable(k)]),

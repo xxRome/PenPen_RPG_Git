@@ -7,9 +7,10 @@ globalThis.Image=class{constructor(){this.naturalWidth=100;this.naturalHeight=10
 const {SKILL_NUMBERS,skillModule,stageRow,CLASS_DAMAGE_MULTIPLIER,classMultiplier}=await import('../dist/js/skill-numbers/index.js')
 const prog=await import('../dist/js/progression/progression.js')
 const {Adventure}=await import('../dist/js/core/game.js')
+const {CLASS_REGISTRY}=await import('../dist/js/classes/registry.js')
 
 test('numbers folder: one file per class, standard module fields',()=>{
-  assert.equal(SKILL_NUMBERS.length,10) // fork: 9 legacy files + Ah Nine's pack file (registry line in skill-numbers/index.js)
+  assert.equal(SKILL_NUMBERS.length,CLASS_REGISTRY.length) // v54: one numbers entry per registered class — derived from CLASS_REGISTRY
   for(let id=0;id<9;id++)for(const slot of [6,0,1,2,3,4,5,7]){
     const m=skillModule(id,slot); assert.ok(m,`id${id} slot${slot} module`)
     assert.equal(m.slot,slot); assert.ok(m.key&&m.name&&m.type); assert.ok(Number.isInteger(m.unlock))

@@ -18,10 +18,10 @@
 // A NEW class (Ah Nine, id 9, is the worked example) ships as a
 // self-contained pack under dist/js/classes/<name>/ and is added by:
 //   1. its pack folder (manifest, skill-numbers, skills, effects, assets)
-//   2. ONE line in CLASS_REGISTRY below
-//   3. the legacy-table rows the engine still reads directly
-//      (heroes, techniques, classes.js paths, skill-numbers index,
-//       class-multipliers) — see README.md in this folder.
+//   2. ONE line in CLASS_REGISTRY below (+ one manifest line in packs.js)
+// Everything else — heroes, techniques, class paths, skill numbers,
+// multipliers, colours, voices, boss factors — is DERIVED from the
+// pack manifest at module init (v54). See README.md in this folder.
 import {heroes} from '../core/data.js'
 import {classes as classPaths, magic} from '../progression/classes.js'
 import {techniques} from '../progression/techniques.js'
