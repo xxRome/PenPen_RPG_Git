@@ -211,11 +211,16 @@ export function pendyController(g) {
   // cone grows across tiers exactly as the old tip did. The hit test
   // (inTempest) and the paint envelope read this same function, so the
   // ribbons ARE the hitbox (the v50.43 shared-profile pattern).
+  // v52.12 (xxRome, via Skills Edit chat): the far/tip width widens
+  // 450 -> 520px FULL width at the top rank (half-height 225 -> 260);
+  // the near width stays 150 (half-height 75). Lower ranks rescale on
+  // the same coneScale ladder, so every rank's far width grows by the
+  // same 520/450 proportion the top rank gained.
   function tempestConeScale() {
     return (170 + 112 * tempestTipScale()) / (170 + 112 * 1.3);
   }
   function tempestHalfHeight(distance, range) {
-    return tempestConeScale() * (75 + (225 - 75) * U(distance / Math.max(1, range)));
+    return tempestConeScale() * (75 + (260 - 75) * U(distance / Math.max(1, range)));
   }
   // Rear rule (in-game standard, same as Pengu's REAR): forward-facing
   // attacks stay eligible until 135px behind the player's centre —
@@ -444,23 +449,38 @@ export function pendyController(g) {
     // pulses): the first pulse that reaches a mob pays the cast's full
     // lines in one hit event (seal applied once); later pulses pass it
     // by. The tempest visual/channel itself is unchanged.
+    // v52.12 (xxRome, via Skills Edit chat): the payment is now TWO
+    // ticks per pulse instead of one event — the line-event schedule's
+    // first half is tick 1's window, the second half tick 2's, and each
+    // tick pays its own slice of the SAME lines at first contact within
+    // its window: tick 1 lines [0, split), tick 2 lines [split, lines)
+    // with split = ceil(lines / 2) — 5 + 5 at the top rank's 10 lines,
+    // 1 + 1 at rank 1's 2. Per-line % and the per-cast total are
+    // unchanged; each tick tests the cone live at its own moment, so a
+    // mob present for the whole pulse takes both ticks, while one that
+    // leaves after tick 1 (or only enters the cone for tick 2) takes
+    // just the tick it was present for. Seal still applies once per
+    // pulse, on the mob's first tick.
     if (k === 'X') {
-      const paid = f.hitDone ??= new Set();
+      const split = Math.ceil(f.lines / 2),
+        tick = i < split ? 0 : 1,
+        paid = f.tickPaid ??= new Map();
       for (const {
         m
       } of f.targets) {
         const live = isAlive(m) && !m.reserved && g.enemies.includes(m);
         if (!live && (m.hp > 0 || !f.cast.landed.has(m))) continue;
-        if (paid.has(m)) continue;
+        if ((paid.get(m) || 0) > tick) continue;
         if (live && !inTempest(m, player.x, py(), f.dir, f.range)) continue;
-        paid.add(m);
+        const firstTick = !paid.has(m);
+        paid.set(m, tick + 1);
         if (!f.sealBonus.has(m)) f.sealBonus.set(m, 1);
-        for (let j = 0; j < f.lines; j++) g.strike(m, f.budget * f.weights[j] / f.weightSum * f.sealBonus.get(m), 0, f.scale, false, f.stats, f.cast);
+        for (let j = tick * split; j < Math.min(f.lines, (tick + 1) * split); j++) g.strike(m, f.budget * f.weights[j] / f.weightSum * f.sealBonus.get(m), 0, f.scale, false, f.stats, f.cast);
         if (!live) continue;
         f.didHit = true;
         f.lastHit = g.time;
         if (state.tempest) state.tempest.lastHit = g.time;
-        if (isAlive(m)) seal(m);
+        if (firstTick && isAlive(m)) seal(m);
       }
       if (f.didHit && !f.done) {
         gainFlow();

@@ -192,6 +192,17 @@ function skillDetails(h,s){
   // literal, mirrored for display). Kept out of Total per cast: it is
   // position-dependent extra, not part of the rain every mob takes.
   if(s?.id===4&&h.slot===5)out+='<small class="skillFinale">Finale bed (at the cast centre): +'+percent(h.power*.5)+' on top of the rain</small>'
+  // v52.12 (xxRome, via Skills Edit chat): Pendy X delivers its cast in
+  // TWO ticks — the first ceil(lines/2) lines, then the rest — each
+  // tick paying at first contact within its half of the pulse
+  // (pendy-skills.js). The per-tick totals are summed from the same
+  // per-line amounts as the rows above, so the pair always adds back
+  // to Total per cast.
+  if(s?.id===5&&h.slot===0){
+    const amounts=h.weights.map(w=>h.power*w/h.weightSum),split=Math.ceil(h.lines/2)
+    const t1=amounts.slice(0,split).reduce((a,b)=>a+b,0),t2=amounts.slice(split).reduce((a,b)=>a+b,0)
+    out+='<small class="skillTicks">Delivered in 2 ticks: '+split+' lines '+percent(t1)+' + '+(h.lines-split)+' lines '+percent(t2)+'</small>'
+  }
   out+=growthLine(h,s,total,nx=>s?.id===8&&h.slot===2?percent(nx.percent*nx.lines):percent(nx.power))
   return out+(h.slot===6?'':cooldownInfo(h.cooldown))
 }
