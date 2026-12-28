@@ -88,9 +88,13 @@ test('v42.38: no fixed point sits on a tier — every node and exit on the 16 ma
   // by v43.00, after this rollout — moves up to Tier 1 (y=-185) so
   // its station art clears the centre shop row (the v43.08 flag).
   // Every other node and exit on the 16 maps stays at ground level.
+  // Held-bundle exception (xxRome, 2026-12-28): Chinatown (47) and
+  // MacPherson (54) gain their missing interchange transfer
+  // totems on Tier 1 near the map centre
+  // (portal-interchanges-held.test.js pins them).
   for(const id of BATCH){const z=stages[id]
     assert.ok(z.nodes.every(n=>n.y===0),`${z.name}: elevated node`)
-    assert.ok(z.exits.every(e=>e.y===0||(id===59&&e.transfer)),`${z.name}: elevated exit`)
+    assert.ok(z.exits.every(e=>e.y===0||((id===59||id===47||id===54)&&e.transfer)),`${z.name}: elevated exit`)
   }
   // Downtown's exits are byte-identical (Bayfront arrival side at
   // the left, the Telok Ayer chain exit at the right; the Bukit

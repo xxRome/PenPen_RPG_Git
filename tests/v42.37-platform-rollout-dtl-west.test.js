@@ -83,9 +83,13 @@ test('v42.37: no fixed point sits on a tier — every node and exit on the 15 ma
   // added by v43.00, after this rollout — moves up to Tier 1
   // (y=-185) so its station art clears the centre shop row (the
   // v43.08 flag). Everything else stays at ground level.
+  // Held-bundle exception (xxRome, 2026-12-28): Little India (65)
+  // and Botanic Gardens (68) gain their missing interchange
+  // transfer totems on Tier 1 near the map centre
+  // (portal-interchanges-held.test.js pins them).
   for(const id of BATCH){const z=stages[id]
     assert.ok(z.nodes.every(n=>n.y===0),`${z.name}: elevated node`)
-    assert.ok(z.exits.every(e=>e.y===0||(id===63&&e.transfer)),`${z.name}: elevated exit`)
+    assert.ok(z.exits.every(e=>e.y===0||((id===63||id===65||id===68)&&e.transfer)),`${z.name}: elevated exit`)
   }
   // Bugis keeps its four street shops, and its town chest sits on
   // the new tier 1 at the spacing-derived height.

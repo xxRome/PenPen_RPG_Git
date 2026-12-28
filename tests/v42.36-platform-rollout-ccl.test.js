@@ -84,9 +84,14 @@ test('v42.36: no fixed point sits on a tier — every node and exit on the 24 ma
   // EWL transfer totems — added by v43.00, after this rollout — move
   // up to Tier 1 (y=-195) so their station art clears the centre
   // shop row (the v43.08 flag). Everything else stays at ground.
+  // Held-bundle exception (xxRome, 2026-12-28): Serangoon (38),
+  // MacPherson (20) and Botanic Gardens (23) gain their missing
+  // interchange transfer totems on Tier 1 near the map centre
+  // (portal-interchanges-held.test.js pins them). Same exemption
+  // shape as v44.06: transfer-flagged exits only.
   for(const id of BATCH){const z=stages[id],m=layout(id)
     assert.ok(z.nodes.every(n=>n.y===0),`${z.name}: elevated node`)
-    assert.ok(z.exits.every(e=>e.y===0||((id===19||id===25)&&e.transfer)),`${z.name}: elevated exit`)
+    assert.ok(z.exits.every(e=>e.y===0||((id===19||id===25||id===38||id===20||id===23)&&e.transfer)),`${z.name}: elevated exit`)
     if(z.town){
       assert.equal(z.nodes.length,4,z.name)
       assert.deepEqual(m.chests.map(c=>[c.x,c.y]),[[Math.round(z.length*.34),-195]],z.name)

@@ -548,6 +548,17 @@ function stubSign(c,a,g,e){
   sprite(c,a.lock,0,-63,48)
   c.restore()
 }
+// Standalone info sign (held bundle, xxRome 2026-12-28): a pure
+// wayfinding board with no portal under it — the stub sign's
+// two-post furniture carrying the standard portal signboard
+// (stdSign, exactly the portal signs' board). Zone data:
+// zone.infoSigns = [{x, top, chips, name}].
+function infoSign(c,s){
+  c.save();c.translate(s.x,0)
+  for(const d of [-1,1])tile(c,d*82-5,-170,10,174,'#425562')
+  stdSign(c,-176,s.top,s.chips||null,s.name)
+  c.restore()
+}
 export function portals(view,g){
   const {c,art:a,x,w}=view
   if(g.zone.plane25d){
@@ -597,6 +608,10 @@ export function portals(view,g){
     // v42.32: elevated exits no longer get a separate tier sign here —
     // entrance() folds the ↑ L# tier into its merged board's line 2.
     entrance(c,a,g,e)
+  }
+  for(const s of g.zone.infoSigns||[]){
+    if(s.x<x-235||s.x>x+w+235)continue
+    infoSign(c,s)
   }
   // v43.11: a Type C interior draws its own props/PenPens and has no
   // street nodes — the generic node loop below must not dress the T3

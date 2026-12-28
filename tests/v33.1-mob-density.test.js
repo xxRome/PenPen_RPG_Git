@@ -8,6 +8,13 @@ import {Adventure} from '../dist/js/core/game.js'
 import {blankStop} from '../dist/js/world/journey.js'
 import {pacing} from '../dist/js/progression/balance.js'
 import {mobMaxFor} from '../dist/js/world/mob-spawns.js'
+// Held bundle authorized 2026-12-28 (xxRome, unpushed): missing
+// interchange pairs + Marina South Pier taxi + its two infoSigns
+// wayfinding boards — zone hashes
+// regenerated in docs/MOB_DENSITY_BASELINE_v33.json for exactly the
+// 11 touched stages (4, 5, 11, 20, 23, 38, 47, 54, 65, 68, 129;
+// each gains one portal exit — Tier 1 interchange totems, resp. the
+// one-way taxi stand); terrain and spawn hashes verified unchanged.
 const baseline=JSON.parse(readFileSync(new URL('../docs/MOB_DENSITY_BASELINE_v33.json',import.meta.url)))
 const hash=o=>createHash('sha256').update(JSON.stringify(o)).digest('hex')
 // Mob-spawns pass (xxRome, 2026-12-23): the sparse-slot maps are the ones

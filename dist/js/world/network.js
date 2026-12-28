@@ -1032,6 +1032,55 @@ stages[ewlMain[13]].exits.push({x:2000,y:0,step:3,transfer:true,dest:nslMain[24]
   // fully on the extended Tier 1 segment [2240,3760].
   z.exits.push({x:3440,y:-185,step:3,transfer:true,dest:nslMain[0],name:'Jurong East NSL'})
 }
+// Missing interchange pairs (xxRome, 2026-12-28 — held unpushed for a
+// later bundle): five same-name station pairs existed on two lines
+// with NO transfer portal between them — Serangoon NE<->CC,
+// MacPherson CC<->DT, Chinatown NE<->DT, Little India NE<->DT and
+// Botanic Gardens CC<->DT. Each pair is now wired both ways with the
+// standard transfer rule (transfer:true, step 2; lock() requires the
+// destination to have been reached on its own line first, so no
+// progression bypass). Per xxRome's placement call, every totem
+// stands on the FIRST elevated platform (Tier 1: y=-195 on the
+// 195-spacing NEL/CCL maps, y=-185 on the 185-spacing DTL maps) near
+// the horizontal centre of the map — centred on the middle Tier 1
+// segment where one exists — with the full 420-wide art contained
+// in its segment (verified against layout() in
+// tests/portal-interchanges-held.test.js). Arrivals land on Tier 1
+// at the reverse totem (the NSL / v44.06 pattern).
+stages[4].exits.push({x:2300,y:-195,step:2,dest:38,transfer:true,name:'Serangoon CCL'})
+stages[38].exits.push({x:2370,y:-195,step:2,dest:4,transfer:true,name:'Serangoon'})
+stages[20].exits.push({x:2100,y:-195,step:2,dest:54,transfer:true,name:'MacPherson DTL'})
+stages[54].exits.push({x:2240,y:-185,step:2,dest:20,transfer:true,name:'MacPherson'})
+stages[11].exits.push({x:2100,y:-195,step:2,dest:47,transfer:true,name:'Chinatown DTL'})
+stages[47].exits.push({x:2320,y:-185,step:2,dest:11,transfer:true,name:'Chinatown'})
+stages[5].exits.push({x:2100,y:-195,step:2,dest:65,transfer:true,name:'Little India DTL'})
+stages[65].exits.push({x:2260,y:-185,step:2,dest:5,transfer:true,name:'Little India'})
+stages[23].exits.push({x:2260,y:-195,step:2,dest:68,transfer:true,name:'Botanic Gardens DTL'})
+stages[68].exits.push({x:2440,y:-185,step:2,dest:23,transfer:true,name:'Botanic Gardens'})
+// Marina South Pier taxi (xxRome, 2026-12-28 — held unpushed with
+// the interchange pairs above): the NSL terminus is a dead end whose
+// only exit walks back to Marina Bay NSL, so it gains a one-way
+// taxi stand to Changi Airport EWL — the Bukit Panjang pattern
+// (v42.31): street level at the right end (x=3730, step 4, the
+// approved taxi-stand asset), no return taxi (Changi Airport EWL is
+// unchanged). No lock() change is needed: the destination sits on
+// the EWL Changi branch, whose gate in lock() is level-only (plus
+// the campaign-wide NEL-finished rule, long met by any player who
+// has reached the end of the NSL), so the taxi can never bypass a
+// gate. Arrivals land at Changi Airport EWL's left spawn (no
+// reverse exit — the Bukit Panjang arrival pattern).
+stages[129].exits.push({x:3730,y:0,step:4,dest:78,code:'CG2',name:'Changi Airport EWL',taxi:true})
+// Marina South Pier wayfinding signs (xxRome, 2026-12-28 — held
+// unpushed with the taxi above): two standalone info signs styled
+// exactly like the portal signs (stdSign board on two posts, drawn
+// by portals.js infoSign()), at the horizontal 1/3 and 2/3 marks of
+// the 4000-wide map. The first points riders at the taxi stand on
+// the right; the second carries the onward message — fly from
+// Changi Airport T3 to start the international journey.
+stages[129].infoSigns=[
+  {x:1333,top:'Taxi on the right →',chips:[['CG2','EW']],name:'Changi Airport EWL'},
+  {x:2667,top:'Fly from Changi Airport T3',chips:null,name:'Explore International Maps'}
+]
 // Derive the live combat economy without changing geometry or stable station records.
 for(const id of [...route,...campaign,...abroad.map(z=>z.id)]){
   const z=stages[id],next=stages[z.right]?.level??(z.campaign?z.milestone:z.level)
