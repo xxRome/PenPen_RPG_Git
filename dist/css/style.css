@@ -1571,6 +1571,9 @@ body{position:fixed;inset:0}
 .expedition button.tile.grind{background:linear-gradient(160deg,#2ea37c,#14634a)}
 .expedition button.tile.locked{filter:grayscale(.75);opacity:.62;background:linear-gradient(160deg,#8a9aa8,#5d7182)}
 .expedition .dfoot{text-align:center;opacity:.66;font-size:13.5px;background:none;border:none;box-shadow:none;backdrop-filter:none}
+/* v52.17: progress bar under the results panel's Return to hub while its 3s delayed return counts down */
+.expedition .retBar{height:7px;background:rgba(23,48,79,.15);border-radius:99px;margin-top:10px;overflow:hidden}
+.expedition .retBar i{display:block;height:100%;width:0%;background:#2ea37c;border-radius:99px}
 .expedition button.enterBtn{width:100%;padding:14px;border-radius:16px;font-size:19px;font-weight:800;background:linear-gradient(165deg,#207595,#0f4266);border:1px solid #ffffffd9;box-shadow:inset 0 1px 3px #ffffff8c,0 8px 18px #0a1e3759;text-transform:none}
 .expedition small{display:block;font-size:13.5px}
 .expedition summary{cursor:pointer;padding:4px}

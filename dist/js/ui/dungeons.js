@@ -77,6 +77,32 @@ export function passportPanel(s){
           }).join('')+'</details>').join(''))
     }).join('')+'<p>◆ Normal / Hard / Chaos · Visit a hub to stamp it. Clear every dungeon on Normal to earn a country stamp. Each signature charm adds '+SIGNATURE_ATTACK+' Attack. Gold ✦ marks full Chaos clears.</p>')
 }
+// v52.17 (xxRome, Dungeon SignBoard chat): the rewards panel's
+// Return to hub waits 3s — countdown shown on the button — before
+// the run actually leaves. ONLY the results panel uses this: the
+// failed-run panel and the portal exits (Room 1 abandon, boss-room
+// return) keep the instant 'leaveRun' action, and the delay does
+// NOT live inside game.leaveRun(). createReturnCountdown is the
+// testable core app.js drives: start() is a no-op while a countdown
+// is active (double-tap safe) and cancel() kills a pending return
+// outright, so closing the panel mid-countdown never teleports.
+export function createReturnCountdown(fire,{delay=3000,onTick}={}){
+  let timer=null,iv=null,active=false
+  const stop=()=>{if(timer)clearTimeout(timer);if(iv)clearInterval(iv);timer=iv=null;active=false}
+  return {
+    get active(){return active},
+    start(){
+      if(active)return false
+      active=true
+      const t0=Date.now()
+      onTick?.(Math.ceil(delay/1000))
+      iv=setInterval(()=>{const left=delay-(Date.now()-t0);if(left>0)onTick?.(Math.ceil(left/1000))},200)
+      timer=setTimeout(()=>{stop();fire()},delay)
+      return true
+    },
+    cancel(){stop()}
+  }
+}
 export function resultsPanel(g){
   const r=g.run.result
   if(r.grind){
@@ -85,12 +111,12 @@ export function resultsPanel(g){
     return glass(card('Grind clear · '+Math.floor(g.run.time)+'s',
       r.kills+' kills · +'+number(r.xpEarned)+' EXP earned · +'+number(r.tunaEarned)+' Tuna earned (paid on kill)',
       r.gear.map(o=>'<p>Lv. '+o.level+' '+qualities[o.quality]+' '+itemName(o)+'</p>').join('')+
-      '<p>Clear package · '+number(r.tuna)+' Tuna · '+r.pien+' Pien</p>')+button('leaveRun','Return to hub'))
+      '<p>Clear package · '+number(r.tuna)+' Tuna · '+r.pien+' Pien</p>')+button('leaveRunDelayed','Return to hub'))
   }
   return glass(card('Rank '+r.rank+' · '+Math.floor(g.run.time)+'s',number(g.run.damage)+' damage taken · '+number(r.tuna)+' Tuna · '+r.pien+' Pien',
     r.gear.map(o=>'<p>Lv. '+o.level+' '+qualities[o.quality]+' '+itemName(o)+'</p>').join('')+
     (r.xpKills?'<p>Kill EXP +'+number(r.xpKills)+'</p>':'')+
     (r.featuredBonus?'<p>★ Daily chest included</p>':'')+
     (r.bag?'<p>Country stamp · '+r.bag+'</p>':'')+
-    (r.first?'<p>First clear · +'+number(r.bonus)+' EXP · '+signature(byId(g.run.id))+' · '+cap(g.runDifficulty)+' · +'+SIGNATURE_ATTACK+' Attack</p>':''))+button('leaveRun','Return to hub'))
+    (r.first?'<p>First clear · +'+number(r.bonus)+' EXP · '+signature(byId(g.run.id))+' · '+cap(g.runDifficulty)+' · +'+SIGNATURE_ATTACK+' Attack</p>':''))+button('leaveRunDelayed','Return to hub'))
 }

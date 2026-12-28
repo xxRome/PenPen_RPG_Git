@@ -1,4 +1,4 @@
-import {passportPanel,travelPanel,resultsPanel,dungeonPanel} from '../ui/dungeons.js'
+import {passportPanel,travelPanel,resultsPanel,dungeonPanel,createReturnCountdown} from '../ui/dungeons.js'
 import {openBackup,backupTransaction} from '../save/browser-backup.js'
 import {skillTitle} from '../progression/tiers.js'
 import {activeSector} from '../world/circle.js'
@@ -38,7 +38,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v52.16' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v52.17' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -481,11 +481,32 @@ function refresh(){
 }
 function closeMenu(){
   if(saveActions.blocked)return
+  cancelReturnCountdown()
   preview=null;waiting=null;menu=null;buyItem=null;modal.close();clearInputs()
   prevTime=performance.now();ui()
 }
+// v52.17 (xxRome, Dungeon SignBoard chat): the dungeon RESULTS
+// panel's Return to hub counts down 3s on the button before the run
+// leaves — only that panel uses 'leaveRunDelayed'. The failed-run
+// panel and the portal exits keep the instant 'leaveRun' above.
+// Closing or replacing the sheet cancels a pending return (see
+// closeMenu/show), so there is never a surprise teleport.
+let returnCountdown=null
+function cancelReturnCountdown(){returnCountdown?.cancel();returnCountdown=null}
+function startReturnCountdown(btn){
+  if(!btn||returnCountdown?.active)return
+  btn.disabled=true
+  const bar=document.createElement('div');bar.className='retBar';bar.innerHTML='<i></i>'
+  btn.after(bar)
+  const fill=bar.firstElementChild,t0=performance.now()
+  returnCountdown=createReturnCountdown(()=>{returnCountdown=null;if(g.leaveRun())closeMenu()},{
+    onTick:n=>{btn.textContent='Returning to hub in '+n+'…';fill.style.width=Math.min(100,(performance.now()-t0)/30)+'%'}
+  })
+  returnCountdown.start()
+}
 function action(id,label,primary=false){return '<button data-do="'+id+'" class="'+(primary?'primary':'')+'">'+label+'</button>'}
 function show(title,body,locked=false){
+  cancelReturnCountdown() // v52.17: a re-rendered sheet kills any pending delayed return
   const y=sheet.dataset.mode===menu?modal.scrollTop:0
   const expanded=sheet.dataset.mode===menu&&['skills','stats'].includes(menu)
     ?Array.from(sheet.querySelectorAll?.('details')??[],el=>el.open):[]
@@ -784,6 +805,7 @@ sheet.onclick=e=>{
   if(act==='exportSave'){try{downloadPortableSave(portableSave(g.s,map,quick,sound));cue('JSON save exported')}catch{openMenu('pause',{autosave:false,notice:'Export failed. Try again.'})}return}
   if(act==='importSave'){const input=$('saveFileInput');input.value='';input.click();return}
   if(act==='leaveRun'){if(g.leaveRun())closeMenu();return}
+  if(act==='leaveRunDelayed'){startReturnCountdown(e.target.closest('button'));return}
   if(act.startsWith('dsel:')){g.dungeonSel={dungeon:+act.slice(5),mode:g.dungeonSel?.mode??'normal'};openMenu('dungeons');return}
   if(act.startsWith('msel:')){g.dungeonSel={dungeon:g.dungeonSel?.dungeon,mode:act.slice(5)};openMenu('dungeons');return}
   if(act==='resume'||act==='cancel'){closeMenu()}

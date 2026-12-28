@@ -98,7 +98,9 @@ function stdSign(c,yBot,top,chips,name){
   const nameY=yBot-(top?35:47)
   if(hasChips)for(const [code,lk] of chips){
     const wch=code.length>2?64:54
-    tile(c,x,nameY-22,wch,30,lines[lk]||'#666',6)
+    // v52.17: a chip key starting with '#' is a literal fill (the
+    // dungeon mode chips), not an MRT line key.
+    tile(c,x,nameY-22,wch,30,(lk&&lk[0]==='#'?lk:lines[lk])||'#666',6)
     text(c,code,nameY+1,15,'white',x+wch/2,wch-6)
     x+=wch+8
   }
@@ -559,6 +561,35 @@ function infoSign(c,s){
   stdSign(c,-176,s.top,s.chips||null,s.name)
   c.restore()
 }
+// v52.17 (xxRome, Dungeon SignBoard chat — approved mock
+// dungeon-signboard-mockup.html): a dungeon room's portal sign pulls
+// the NEXT map by dest id and describes it. The old plane25d board
+// looked the destination up by name string (stages.find(z => z.name
+// === e.name)), which missed every dungeon exit — e.name is
+// 'Section 2' — and fell back to 'Lv. ? · Airport'. Everything here
+// is pulled from stages[e.dest]; nothing is typed per dungeon. The
+// mode chip comes from the run (g.runDifficulty) in the dungeon
+// menu tiles' colours. Same stdSign board, same geometry — only the
+// strings change, and only for exits out of dungeon rooms.
+export const MODE_CHIP={normal:['NORMAL','#2f8cb8'],hard:['HARD','#e09a2b'],chaos:['CHAOS','#a03d63'],grind:['GRIND','#2ea37c']}
+export function dungeonBoard(zone,e,mode,reason){
+  const next=stages[e.dest]
+  if(!next)return null
+  const mc=MODE_CHIP[mode]||MODE_CHIP.normal
+  const chips=[[mc[0],mc[1]]]
+  // Hub exits (Room 1 left = abandon, boss room right = return):
+  // the hub zone's own name + level, the action as the bottom line.
+  if(!next.dungeon)return {top:reason||('Lv. '+next.level+' · '+next.name),chips,name:e.step===2?'Abandon run':'Return to hub'}
+  const cut=next.name.lastIndexOf(' · ')
+  const dName=cut>0?next.name.slice(0,cut):next.name
+  const rTitle=cut>0?next.name.slice(cut+3):''
+  const short=dName.split(' — ')[0]
+  if(next.boss)return {top:reason||next.boss,chips,name:short+' · Boss'}
+  const top=reason||('Lv. '+next.level+' · Room '+next.room+' / 4 · '+rTitle)
+  // Grind rooms 1-3: the objective is the point of the mode.
+  if(mode==='grind')return {top,chips,name:'50 kills to open portal'}
+  return {top,chips,name:short}
+}
 export function portals(view,g){
   const {c,art:a,x,w}=view
   if(g.zone.plane25d){
@@ -568,9 +599,15 @@ export function portals(view,g){
       const reason=lock(g.s,e.step)
       if(reason)sprite(c,a.lock,0,-61,61)
       else portalGlow(c,a,g)
-  const dz2=stages.find(z2=>z2&&z2.name===e.name)
-  stdSign(c,-153,reason||('Lv. '+(dz2?dz2.level:'?')+' · Airport'),null,(g.zone.country?({1000:'Malaysia',2000:'Japan',3000:'South Korea'}[g.zone.country]||g.zone.country)+', ':'')+e.name)
-  if(!reason)portalArrow(c,a,g,0,-124)
+      // v52.17: dungeon rooms describe the NEXT map (dungeonBoard);
+      // hubs/airports keep the board they have always had.
+      const board=g.zone.dungeon?dungeonBoard(g.zone,e,g.runDifficulty,reason):null
+      if(board)stdSign(c,-153,board.top,board.chips,board.name)
+      else{
+        const dz2=stages.find(z2=>z2&&z2.name===e.name)
+        stdSign(c,-153,reason||('Lv. '+(dz2?dz2.level:'?')+' · Airport'),null,(g.zone.country?({1000:'Malaysia',2000:'Japan',3000:'South Korea'}[g.zone.country]||g.zone.country)+', ':'')+e.name)
+      }
+      if(!reason)portalArrow(c,a,g,0,-124)
       c.restore()
     }
     g.zone.nodes.forEach((n,i)=>{
