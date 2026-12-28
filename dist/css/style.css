@@ -5,7 +5,7 @@
   --sh:0 2px 0 2px #233250,0 0 0 2px #233250,0 5px 8px #1720444a;
   --fill:linear-gradient(#395c86,#263c66 65%,#203256);
   --pad:clamp(16px,2vw,36px);--bottom:clamp(24px,4.3vh,55px);
-  font-family:Fredoka,sans-serif;background:#19314d;color:white;font-synthesis:none
+  font-family:Fredoka,sans-serif;background:#19314d;color:var(--u-text);font-synthesis:none
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 [hidden]{display:none!important}
@@ -52,9 +52,9 @@ button>*{pointer-events:none}
 #autoMT1{width:70px;height:66px;flex-direction:column;gap:0;border-radius:17px;padding:0;
   text-shadow:none}
 #autoMT1 .autoMain,#autoMT1 .autoState{position:relative;z-index:1;display:block;line-height:1.08;--ol:#000}
-#autoMT1 .autoMain{font-size:15.5px;font-weight:900;letter-spacing:.02em;color:#fff;
+#autoMT1 .autoMain{font-size:15.5px;font-weight:900;letter-spacing:.02em;color:var(--u-text);
   text-shadow:-2px 0 0 var(--ol),2px 0 0 var(--ol),0 -2px 0 var(--ol),0 2px 0 var(--ol),-1.4px -1.4px 0 var(--ol),1.4px -1.4px 0 var(--ol),-1.4px 1.4px 0 var(--ol),1.4px 1.4px 0 var(--ol),0 3px 3px rgba(0,0,0,.35)}
-#autoMT1 .autoState{font-size:11px;font-weight:900;margin-top:3px;color:#fff;
+#autoMT1 .autoState{font-size:11px;font-weight:900;margin-top:3px;color:var(--u-text);
   text-shadow:-1.2px 0 0 var(--ol),1.2px 0 0 var(--ol),0 -1.2px 0 var(--ol),0 1.2px 0 var(--ol),-.85px -.85px 0 var(--ol),.85px -.85px 0 var(--ol),-.85px .85px 0 var(--ol),.85px .85px 0 var(--ol)}
 #autoMT1.on{background:var(--u-yellow);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}/* v52.09: ON takes the unified YELLOW group recipe (was the v52.06 --glass-gold family recipe) */
 #autoMT1.on .autoMain,#autoMT1.on .autoState{color:#4a3200;--ol:#fff3c4}
@@ -86,9 +86,9 @@ button>*{pointer-events:none}
 #track i.on{background:#ffdf54;box-shadow:0 0 0 2px #22365c,0 0 9px #fff6b5}
 #money{display:flex;gap:9px;padding:4px 17px 4px 6px;border-radius:22px;font-size:1.29rem;min-width:88px;justify-content:space-between}
 #money span{width:30px}
-#toast,#castLabel{position:absolute;top:20%;left:50%;translate:-50% -12px;color:white;font-size:1.29rem;text-shadow:0 2px 2px #162341;padding:9px 20px;background:#192e53eb;border:1px solid #ffe0a3;border-radius:18px;opacity:0;transition:.22s ease;max-width:90%;width:max-content;text-align:center}
+#toast,#castLabel{position:absolute;top:20%;left:50%;translate:-50% -12px;color:var(--u-text);font-size:1.29rem;text-shadow:0 2px 2px #162341;padding:9px 20px;background:#192e53eb;border:1px solid #ffe0a3;border-radius:18px;opacity:0;transition:.22s ease;max-width:90%;width:max-content;text-align:center}
 #toast.show{opacity:1;translate:-50% 0}
-kbd{background:linear-gradient(#354e74,#1d3154);border:1.5px solid #f6dfae;padding:1px 6px;line-height:1.2;border-radius:7px;font:800 .92rem Fredoka;color:white;box-shadow:0 2px 0 #152040;text-shadow:0 1px 1px #101c38}
+kbd{background:linear-gradient(#354e74,#1d3154);border:1.5px solid #f6dfae;padding:1px 6px;line-height:1.2;border-radius:7px;font:800 .92rem Fredoka;color:var(--u-text);box-shadow:0 2px 0 #152040;text-shadow:0 1px 1px #101c38}
 dialog{padding:0;width:min(94vw,590px);max-width:96vw;max-height:91dvh;overflow:auto;overscroll-behavior:contain;border-radius:27px;border:3px solid var(--gold);color:var(--ink);background:linear-gradient(#fffdf5,#ffefd1);box-shadow:0 0 0 3px #273c61,0 18px 60px #10183a99;scrollbar-width:thin}
 dialog::backdrop{background:#0a163c80;backdrop-filter:blur(4px)}
 #sheet{padding:0 22px 22px}
@@ -98,7 +98,7 @@ h2,h3,p{margin:0}
 h2{font-size:1.59rem}h3{font-size:1.18rem}
 #sheet p{line-height:1.45;margin:8px 0 14px}
 .menu{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.menu button,.buy{background:var(--fill);border:2px solid #193154;color:white;padding:9px 11px;min-height:45px;border-radius:14px;box-shadow:inset 0 2px 0 #ffffff4d,0 3px 0 #172b49;font-weight:800;flex:auto}
+.menu button,.buy{background:var(--fill);border:2px solid #193154;color:var(--u-text);padding:9px 11px;min-height:45px;border-radius:14px;box-shadow:inset 0 2px 0 #ffffff4d,0 3px 0 #172b49;font-weight:800;flex:auto}
 .menu .primary,.buy{color:#502916;background:linear-gradient(#ffeb86,#ffb639);border-color:#c98a36;box-shadow:inset 0 2px 0 #fffeb7,0 3px 0 #955727}
 .menu .primary{width:100%;font-size:1.23rem}
 .row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #d7bc90}
@@ -117,7 +117,7 @@ h2{font-size:1.59rem}h3{font-size:1.18rem}
 .entry{flex-direction:column;border-radius:14px;background:#fffaf1;border:2px solid #e5cda8;min-width:0;padding:6px 0;box-shadow:0 2px 0 #b38959}
 .entry img{height:50px;max-width:85%;object-fit:contain;margin:3px 0 6px}
 .entry.selected{border-color:#ed9a24;background:#fff0a8}
-#detail{padding:10px 12px;border-radius:14px;background:#273d62;color:white;display:flex;gap:12px;align-items:center;font-size:1.09rem}
+#detail{padding:10px 12px;border-radius:14px;background:#273d62;color:var(--u-text);display:flex;gap:12px;align-items:center;font-size:1.09rem}
 #detail b{display:block;color:var(--gold);margin-bottom:3px}
 .guide{display:grid;grid-template-columns:auto 1fr;gap:9px 15px;margin:14px 0;align-items:center}
 .guide dd,.guide dt{margin:0}
@@ -200,7 +200,7 @@ h2{font-size:1.59rem}h3{font-size:1.18rem}
 .energy i{background:linear-gradient(#9deaff,#369eff 55%,#3674ec)}
 .xp i{background:linear-gradient(#c8ff88,#63d986 47%,#32bda0)}
 #sheet:has(.skillbook) header,#sheet:has(.bindings) header{position:sticky;top:0;z-index:2}
-.summary,.notice{padding:11px 14px;background:var(--fill);border-radius:13px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.summary,.notice{padding:11px 14px;background:var(--fill);border-radius:13px;color:var(--u-text);display:flex;align-items:center;justify-content:space-between;gap:8px}
 .summary small{display:block;color:#c5e3fd}
 .summary b{color:#ffe190}
 .statline,.skillline,.locked{display:grid;gap:10px;align-items:center;grid-template-columns:1fr auto auto;padding:10px 0;border-bottom:1px solid #ddc9a9}
@@ -208,7 +208,7 @@ h2{font-size:1.59rem}h3{font-size:1.18rem}
 .statline small,.skillline small{display:block;color:#5c5871}
 .steps{display:flex;gap:5px;align-items:center}
 .steps span{min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
-.step,.cast{background:var(--fill);color:#fff;border-radius:10px;height:35px;min-width:35px;box-shadow:0 2px #142944;font-weight:900}
+.step,.cast{background:var(--fill);color:var(--u-text);border-radius:10px;height:35px;min-width:35px;box-shadow:0 2px #142944;font-weight:900}
 .step:last-child,.cast{background:linear-gradient(#ffdf76,#ffb83c);color:#4b341d;box-shadow:0 2px #94591d}
 .cast{padding:0 9px}
 details{margin-top:16px;font-size:1.01rem}
@@ -272,11 +272,11 @@ summary{cursor:pointer;color:#165884}
 #shortcuts button+button:before{content:'';position:absolute;height:75%;width:1px;left:0;background:#83acd673}
 #shortcuts span{width:34px;height:34px;translate:-6px 0}
 #shortcuts #pause span{width:28px}
-#interact kbd,#dock kbd{position:absolute;min-width:19px;padding:1px 4px;font:900 13.5px/1.18 Fredoka,sans-serif;white-space:nowrap;border:1px solid #aac3e1;border-radius:6px;color:#fff;background:#142749;box-shadow:0 1px 2px #132340b3}
+#interact kbd,#dock kbd{position:absolute;min-width:19px;padding:1px 4px;font:900 13.5px/1.18 Fredoka,sans-serif;white-space:nowrap;border:1px solid #aac3e1;border-radius:6px;color:var(--u-text);background:#142749;box-shadow:0 1px 2px #132340b3}
 #shortcuts b:not(:empty){position:absolute;top:-12px;left:1px;font-size:13.5px;background:#e84560;padding:0 5px;border:1.5px solid #ffe48e;border-radius:18px}
 #toast,#castLabel{top:max(155px,19dvh);z-index:1}
-#trainingHud{position:absolute;top:calc(max(155px,19dvh) + 56px);left:50%;translate:-50% 0;color:white;font-size:1.18rem;text-shadow:0 2px 2px #162341;padding:7px 18px;background:#14532deb;border:1px solid #a7f3c9;border-radius:18px;max-width:90%;width:max-content;text-align:center;z-index:1}
-#credit{position:absolute;bottom:2px;left:var(--left);font:12.5px Arial;color:white;text-shadow:0 1px 3px #111,0 1px 3px #111}
+#trainingHud{position:absolute;top:calc(max(155px,19dvh) + 56px);left:50%;translate:-50% 0;color:var(--u-text);font-size:1.18rem;text-shadow:0 2px 2px #162341;padding:7px 18px;background:#14532deb;border:1px solid #a7f3c9;border-radius:18px;max-width:90%;width:max-content;text-align:center;z-index:1}
+#credit{position:absolute;bottom:2px;left:var(--left);font:12.5px Arial;color:var(--u-text);text-shadow:0 1px 3px #111,0 1px 3px #111}
 #dock{mask-clip:no-clip;container-type:inline-size;position:absolute;bottom:var(--bottom);left:var(--left);right:var(--right);display:grid;align-items:end;grid-template-columns:1fr auto 1fr;column-gap:var(--gap)}
 #movement,#actions,#hotbar{display:grid;gap:var(--gap)}
 #movement{grid-template-columns:repeat(3,var(--arrow));grid-template-rows:repeat(2,var(--arrow))}
@@ -321,10 +321,10 @@ summary{cursor:pointer;color:#165884}
 #dock .art .ability{border-radius:inherit;position:absolute;inset:0}
 #dock .sealed .art img{filter:saturate(.8) brightness(.7)}
 #dock .empty img{filter:grayscale(1);opacity:.6}
-#dock .levelLock{position:absolute;inset:auto 0 17%;display:flex;gap:2px;align-items:center;justify-content:center;font:900 clamp(11px,1.4dvh,15.5px)/1.32 Fredoka;color:white;background:#101d38db;text-shadow:0 1px 2px #08152a}
+#dock .levelLock{position:absolute;inset:auto 0 17%;display:flex;gap:2px;align-items:center;justify-content:center;font:900 clamp(11px,1.4dvh,15.5px)/1.32 Fredoka;color:var(--u-text);background:#101d38db;text-shadow:0 1px 2px #08152a}
 #dock .levelLock svg{width:1.1em;height:1.1em}
 /* v36.11: one standard badge for every hotbar readout (combo step, cooldown, buff timer, mobility state) — a small pill in the icon's top-left corner, never a full-icon overlay. */
-#dock em:not(:empty){position:absolute;inset:2px auto auto 3px;display:block;background:#182746cc;border-radius:4px;padding:1px 3px;font:900 13.5px/1.2 Fredoka,sans-serif;color:#fff;text-shadow:0 1px 3px #151023;z-index:2;pointer-events:none}
+#dock em:not(:empty){position:absolute;inset:2px auto auto 3px;display:block;background:#182746cc;border-radius:4px;padding:1px 3px;font:900 13.5px/1.2 Fredoka,sans-serif;color:var(--u-text);text-shadow:0 1px 3px #151023;z-index:2;pointer-events:none}
 #dock em.cd:not(:empty){inset:0;display:flex;align-items:center;justify-content:center;background:none;border-radius:0;padding:0;font:900 19px/1 Fredoka,sans-serif;color:#ffd83d;text-shadow:-2px 0 0 #000,2px 0 0 #000,0 -2px 0 #000,0 2px 0 #000,-1.4px -1.4px 0 #000,1.4px -1.4px 0 #000,-1.4px 1.4px 0 #000,1.4px 1.4px 0 #000,0 2px 4px #000c}
 .bindPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
 .bindPair label:last-child{grid-column:1/-1}
@@ -412,7 +412,7 @@ summary{cursor:pointer;color:#165884}
 
 .locked small{display:block;margin-top:3px;font-size:.95rem}
 
-.lineCode{display:inline-block;padding:1px 6px;font-size:.87rem;line-height:1.45;color:white;border-radius:6px;margin-right:3px}
+.lineCode{display:inline-block;padding:1px 6px;font-size:.87rem;line-height:1.45;color:var(--u-text);border-radius:6px;margin-right:3px}
 .shopTag{background:#e3f3db;color:#29654a;padding:5px;border-radius:10px;text-align:center;font-size:.93rem}
 #sheet .route:before{top:4%;bottom:4%}
 .railNote{padding-left:47px;color:#733a90;font-size:.95rem;font-weight:800}
@@ -424,7 +424,7 @@ summary{cursor:pointer;color:#165884}
 .shopTabs,.bindItems{display:flex;gap:5px}
 .shopTabs{margin:12px 0 10px}
 .shopTabs button,.bindItems button{color:#264469;background:#ede6ce;border:1px solid #cfc1a0;padding:7px 5px;border-radius:10px;min-height:39px;flex:1}
-.shopTabs button[aria-pressed=true],.bindItems button[aria-pressed=true]{background:var(--fill);color:white;border-color:#142446}
+.shopTabs button[aria-pressed=true],.bindItems button[aria-pressed=true]{background:var(--fill);color:var(--u-text);border-color:#142446}
 .bindItems{margin-top:4px}
 .bindItems button{flex:none;min-width:47px;padding:3px 8px;font-size:.96rem;min-height:32px}
 .supplyRow img{width:56px;height:58px}
@@ -436,7 +436,7 @@ summary{cursor:pointer;color:#165884}
 .lineTabs button{flex:1;background:#eee7dd;border:1px solid #c8bb9d;border-radius:12px;gap:7px;min-height:40px;padding:5px;font-size:1.04rem;color:#423754}
 .lineTabs button i{width:12px;height:12px;border-radius:50%;background:#8829ad}
 .lineTabs button+button i{background:#ef9510}
-.lineTabs button[aria-pressed=true]{color:white;background:var(--fill);border-color:#182748}
+.lineTabs button[aria-pressed=true]{color:var(--u-text);background:var(--fill);border-color:#182748}
 .lineTabs button[aria-pressed=true] i{border:2px solid white}
 .railList.circleRail:before{background:#e69517}
 .circleRail .stationRow .pin{border-color:#bc6500}
@@ -460,7 +460,7 @@ dialog:has(.nelGrid){width:min(94vw,1040px)}
 .stationInfo,.lineList{min-width:0}
 .nelGrid .postcard{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 2px 0 #be9460}
 .postcard img{width:100%;display:block;height:clamp(105px,18vh,175px);object-fit:cover}
-.postcard strong{position:absolute;left:0;right:0;bottom:0;padding:28px 12px 10px;background:linear-gradient(transparent,#152342e6 65%);font-size:1.29rem;color:white}
+.postcard strong{position:absolute;left:0;right:0;bottom:0;padding:28px 12px 10px;background:linear-gradient(transparent,#152342e6 65%);font-size:1.29rem;color:var(--u-text)}
 .stationInfo .mission{color:#723083;font-size:1.12rem;font-weight:900}
 .stationInfo .hubLinks{grid-template-columns:repeat(auto-fit,minmax(min(156px,100%),1fr))}
 .stationInfo .hubLinks span{flex-direction:column;text-align:center}
@@ -642,7 +642,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
 .gearUI button,.gearUI select{min-height:40px;padding:7px 11px;font:inherit;border-radius:11px;gap:8px;border:1px solid #c7b896;background:#fffcf4;color:var(--ink);font-weight:800}
 .gearUI button[aria-pressed=true]{background:#ffebad;border-color:#ba842c;box-shadow:inset 0 0 0 1px #e2ac47}
 .gearUI button:hover:not(:disabled){filter:brightness(.97)}
-.loadout button{justify-content:flex-start;text-align:left;background:var(--fill);color:white;min-height:76px}
+.loadout button{justify-content:flex-start;text-align:left;background:var(--fill);color:var(--u-text);min-height:76px}
 .loadout button small{font-size:.93em;font-weight:700;opacity:.88}
 .loadout button>b{font-size:1.79rem;width:40px;text-align:center}
 .gearList{min-width:0}
@@ -658,7 +658,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
 .gearOptions select{font-size:1.02rem;padding:5px}
 .workgrid{display:grid;gap:14px;grid-template-columns:36% minmax(0,1fr);align-items:start}
 .workbench{grid-column:2;grid-row:1;min-width:0;padding:16px;border:1px solid #d8bc97;border-radius:16px;background:#fffdf7}
-.workbench>button,.gearButtons button,.stockGear button{background:var(--fill);color:white;border-color:#294669}
+.workbench>button,.gearButtons button,.stockGear button{background:var(--fill);color:var(--u-text);border-color:#294669}
 .workbench>button[aria-pressed=true],.gearButtons button[aria-pressed=true]{background:linear-gradient(#ffec96,#ffc04e);color:#43251b}
 .locker{display:grid;gap:6px;max-height:48dvh;overflow:auto;overscroll-behavior:contain}
 .locker button{justify-content:flex-start;text-align:left}
@@ -712,7 +712,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
   .stockGear div{flex:1;min-width:98px}
   .stockGear button{padding-inline:6px}
 }
-.potentialTier{background:#19589c;color:#fff;padding:0 6px;border-radius:5px}
+.potentialTier{background:#19589c;color:var(--u-text);padding:0 6px;border-radius:5px}
 .potentialTier.pt1{background:#723c9d}
 .potentialTier.pt2{background:#8b5204}
 .potentialTier.pt3{background:#007451}
@@ -721,7 +721,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
 /* Anchor the prompt to the active entrance, even while the camera settles. */
 #entryHint{
   z-index:3;position:absolute;left:var(--gate-x);translate:-50% -100%;white-space:nowrap;pointer-events:none;
-  color:white;background:#12365a;border:2px solid #8bfff3;border-radius:20px;
+  color:var(--u-text);background:#12365a;border:2px solid #8bfff3;border-radius:20px;
   padding:4px 13px 4px 6px;font:900 clamp(14.5px,1.8dvh,20px)/1.2 Fredoka;
   box-shadow:0 2px 6px #07163285,0 0 12px #42ead58c
 }
@@ -739,7 +739,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
    translucent glass tones. */
 #shopHint{
   z-index:3;position:absolute;translate:-50% -100%;white-space:nowrap;pointer-events:none;
-  color:white;font:900 clamp(14.5px,1.8dvh,19px)/1.2 Fredoka;
+  color:var(--u-text);font:900 clamp(14.5px,1.8dvh,19px)/1.2 Fredoka;
   padding:5px 14px 5px 6px;border-radius:20px;
   border:1.5px solid rgba(255,255,255,.7);
   background:linear-gradient(150deg,rgba(255,255,255,.30),rgba(255,255,255,.05) 46%,rgba(16,26,48,.20)),rgba(22,32,54,.30);
@@ -849,7 +849,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
 #way.west{transform:scaleX(-1)}
 @keyframes guideGlow{to{filter:drop-shadow(0 0 7px #ffa900) brightness(1.17)}}
 @media(prefers-reduced-motion:reduce){#way{animation:none}}
-.kind{color:#fff;background:#265878;padding:1px 6px;border-radius:6px;font-size:.87em;white-space:nowrap}
+.kind{color:var(--u-text);background:#265878;padding:1px 6px;border-radius:6px;font-size:.87em;white-space:nowrap}
 .step.maximum{padding:0 7px;background:#15736b}
 .skillline .steps{width:133px}
 .bindPair label:last-child{grid-column:auto}
@@ -886,7 +886,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
   .rankSelect button{height:29px}
   #demo{max-height:37dvh}
 }
-.rehearsal .skillSelect button kbd{color:#fff;background:#203556;line-height:1.15}
+.rehearsal .skillSelect button kbd{color:var(--u-text);background:#203556;line-height:1.15}
 @media(max-height:480px){
   #sheet:has(.rehearsal){padding-block:7px}
   #demo{max-height:clamp(84px,calc(100dvh - 237px),41dvh)}
@@ -931,7 +931,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
 }
 
 /* A map transition freezes gameplay until its artwork is available. */
-#mapLoading{position:absolute;inset:0;z-index:1000;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;text-align:center;padding:24px;background:#172c48e8;color:white;touch-action:none}
+#mapLoading{position:absolute;inset:0;z-index:1000;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;text-align:center;padding:24px;background:#172c48e8;color:var(--u-text);touch-action:none}
 #mapLoading[hidden],#retryMap[hidden]{display:none}
 #mapLoading strong{font-size:clamp(20px,4vw,33.5px)}
 #retryMap{padding:12px 20px;border-radius:12px;background:#f9db8b;color:#23355a;font:inherit}
@@ -963,7 +963,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
 .downtownRail .stationRow .pin{border-color:#1257a7}
 #track.downtownTrack i.on{background:#1257a7}
 
-#hotbar .basic .comboCount:not(:empty),#actions #attack .comboCount:not(:empty){position:absolute;inset:2px auto auto 3px;display:block;background:#182746cc;border-radius:4px;padding:1px 3px;font:900 13.5px/1.2 Fredoka,sans-serif;color:#fff;text-shadow:0 1px 3px #151023;z-index:2;pointer-events:none}
+#hotbar .basic .comboCount:not(:empty),#actions #attack .comboCount:not(:empty){position:absolute;inset:2px auto auto 3px;display:block;background:#182746cc;border-radius:4px;padding:1px 3px;font:900 13.5px/1.2 Fredoka,sans-serif;color:var(--u-text);text-shadow:0 1px 3px #151023;z-index:2;pointer-events:none}
 
 /* v34.2: consistent skill information, including independently labelled combos. */
 .skillContent{min-width:0;flex:1}
@@ -1189,7 +1189,7 @@ dialog:has(.manageGear){width:min(96vw,1080px);height:min(94dvh,780px);max-heigh
 .manageGear .bagWallet span{gap:4px;white-space:nowrap}
 .manageGear .gearTabs{gap:5px}
 .manageGear .gearTabs button{min-height:42px;padding:5px 6px}
-.manageGear .gearNavTabs button[aria-pressed=true]{color:white;background:var(--fill);border-color:#294669;box-shadow:none}
+.manageGear .gearNavTabs button[aria-pressed=true]{color:var(--u-text);background:var(--fill);border-color:#294669;box-shadow:none}
 .manageGear .manageLayout{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:10px;flex:1;min-height:0;align-items:stretch}
 .manageGear .gearBrowse,.manageGear .inventoryDetails{min-height:0;min-width:0;max-height:none;height:auto;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y;scrollbar-gutter:stable;padding:10px;border:1px solid #d8c7ab;border-radius:12px;background:#fffcf6;margin:0;grid-column:auto;grid-row:auto}
 .manageGear .gearBrowse{background:#f8f1e3}
@@ -1304,7 +1304,7 @@ dialog:has(.manageGear){width:min(96vw,1080px);height:min(94dvh,780px);max-heigh
 @media(max-width:365px){.manageGear .itemGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.manageGear .loadout{grid-template-columns:1fr}.manageGear .workbench .gearTabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .manageGear .bagFilterActions button:last-child{color:#6e3d27;border-color:#cbb599}
 .manageGear .bagItemMeta{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:2px}
-.manageGear .saleConfirm button:first-child,.manageGear [data-do="gear:quickConfirm"]{background:#9c3d49;color:white;border-color:#80323b}
+.manageGear .saleConfirm button:first-child,.manageGear [data-do="gear:quickConfirm"]{background:#9c3d49;color:var(--u-text);border-color:#80323b}
 @media(max-height:510px) and (orientation:landscape){
   .manageGear .bagFilterActions button{min-height:32px;font-size:.86rem}
   .manageGear .bagMeta{margin:3px 0 5px}
@@ -1448,7 +1448,7 @@ dialog:has(.manageGear){width:min(96vw,1080px);height:min(94dvh,780px);max-heigh
 #sheet .statline .steps span{font-size:.92rem;color:#24517a;font-weight:900}
 #sheet .statline small{font-size:.84rem}
 #sheet .steps .step{height:37px;min-width:35px;padding:0 3px;font-size:.99rem}
-#sheet .steps .step.maximum{background:#116b64;color:white;box-shadow:0 2px #064e49;min-width:42px}
+#sheet .steps .step.maximum{background:#116b64;color:var(--u-text);box-shadow:0 2px #064e49;min-width:42px}
 #sheet .steps button:disabled{opacity:.43}
 #sheet .skillContent{min-width:0;overflow-wrap:anywhere}
 #sheet .skillbook .skilltitle{font-size:1.05rem;line-height:1.45}
@@ -1538,7 +1538,7 @@ body{position:fixed;inset:0}
 .expedition article,.expedition>p{background:linear-gradient(140deg,#fffffff5,#dcf4ffde);border:1px solid #fff;border-radius:18px;box-shadow:inset 0 1px 2px white,0 4px 14px #1732581c;padding:12px 15px;backdrop-filter:blur(14px)}
 .expedition p{margin:4px 0 8px;font-size:15.5px}
 .expedition section{display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
-.expedition button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border-radius:12px;color:white;background:linear-gradient(#207595,#124c75);text-transform:capitalize;border:1px solid #ffffffae;box-shadow:inset 0 1px 3px #ffffff60;min-height:44px;height:auto;padding:8px;white-space:normal}
+.expedition button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border-radius:12px;color:var(--u-text);background:linear-gradient(#207595,#124c75);text-transform:capitalize;border:1px solid #ffffffae;box-shadow:inset 0 1px 3px #ffffff60;min-height:44px;height:auto;padding:8px;white-space:normal}
 .expedition button:disabled{background:#e1e8ee;color:#465966;opacity:1}
 /* v49.17 — dungeon menu redesign (approved mockup): header + Pien
    chip, selectable rows, four colour mode tiles, one Enter button. */
@@ -1552,7 +1552,7 @@ body{position:fixed;inset:0}
 .expedition .dlist{display:grid;gap:9px}
 .expedition button.drow{flex-direction:row;align-items:center;gap:13px;text-align:left;padding:11px 14px;border-radius:16px;background:linear-gradient(150deg,#ffffff8c,#ffffff47);border:1px solid #ffffffbf;color:#17334d;text-transform:none;box-shadow:inset 0 1px 1px #ffffff9e;min-height:0}
 .expedition button.drow.sel{background:linear-gradient(150deg,#ffffffeb,#dbf0fde6);outline:2px solid #2075958c;box-shadow:inset 0 1px 2px #fff,0 5px 14px #0f325038}
-.expedition .dlv{flex:none;width:52px;text-align:center;padding:7px 0;border-radius:12px;color:#fff;background:linear-gradient(165deg,#2b7ea6,#144d74);font-weight:800;font-size:17px;line-height:1.15;box-shadow:inset 0 1px 3px #ffffff80}
+.expedition .dlv{flex:none;width:52px;text-align:center;padding:7px 0;border-radius:12px;color:var(--u-text);background:linear-gradient(165deg,#2b7ea6,#144d74);font-weight:800;font-size:17px;line-height:1.15;box-shadow:inset 0 1px 3px #ffffff80}
 .expedition .dlv small{font-size:10.5px;letter-spacing:1.2px;opacity:.85}
 .expedition .dmain{display:flex;flex-direction:column;gap:1px}
 .expedition .dmain strong{font-size:18px}
@@ -1640,12 +1640,12 @@ dialog{background:linear-gradient(155deg,rgba(255,255,255,.58),rgba(255,255,255,
 .menu .primary,.buy{background:var(--glass-gold);border-color:rgba(255,255,255,.8);color:#4a3200;box-shadow:var(--glass-sh-sm);backdrop-filter:var(--glass-fx-sm);-webkit-backdrop-filter:var(--glass-fx-sm)}
 .step{background:var(--glass-bg);color:var(--glass-ink);box-shadow:var(--glass-sh-sm);backdrop-filter:var(--glass-fx-sm);-webkit-backdrop-filter:var(--glass-fx-sm)}
 .cast{background:var(--glass-gold);color:#4a3200;box-shadow:var(--glass-sh-sm)}
-.step.maximum{background:linear-gradient(155deg,rgba(140,240,215,.6),rgba(21,115,107,.6));color:#fff}
+.step.maximum{background:linear-gradient(155deg,rgba(140,240,215,.6),rgba(21,115,107,.6));color:var(--u-text)}
 .shopTabs button,.bindItems button,.lineTabs button,.gearUI button,.gearUI select,.pauseNav,.rankSelect button{
   background:var(--glass-bg);border-color:var(--glass-bd);color:var(--glass-ink);box-shadow:var(--glass-sh-sm);backdrop-filter:var(--glass-fx-sm);-webkit-backdrop-filter:var(--glass-fx-sm)}
-.shopTabs button[aria-pressed=true],.lineTabs button[aria-pressed=true],.rankSelect button[aria-pressed=true]{background:var(--glass-primary);color:#fff;border-color:rgba(255,255,255,.8)}
+.shopTabs button[aria-pressed=true],.lineTabs button[aria-pressed=true],.rankSelect button[aria-pressed=true]{background:var(--glass-primary);color:var(--u-text);border-color:rgba(255,255,255,.8)}
 .gearUI button[aria-pressed=true]{background:var(--glass-gold);color:#4a3200;border-color:rgba(255,255,255,.8);box-shadow:var(--glass-sh-sm)}
-.loadout button,.workbench>button,.gearButtons button,.stockGear button{background:var(--glass-primary);color:#fff;border-color:rgba(255,255,255,.8);box-shadow:var(--glass-sh-sm);backdrop-filter:var(--glass-fx-sm);-webkit-backdrop-filter:var(--glass-fx-sm)}
+.loadout button,.workbench>button,.gearButtons button,.stockGear button{background:var(--glass-primary);color:var(--u-text);border-color:rgba(255,255,255,.8);box-shadow:var(--glass-sh-sm);backdrop-filter:var(--glass-fx-sm);-webkit-backdrop-filter:var(--glass-fx-sm)}
 .workbench>button[aria-pressed=true],.gearButtons button[aria-pressed=true],.loadout button[aria-pressed=true]{background:var(--glass-gold);color:#4a3200}
 .pauseSave [data-do=saveQuit]{background:var(--glass-gold);color:#4a3200;border-color:rgba(255,255,255,.8);box-shadow:var(--glass-sh-sm)}
 .bindings button{background:var(--glass-bg);border-color:var(--glass-bd);box-shadow:var(--glass-sh-sm)}
@@ -1709,7 +1709,7 @@ dialog:has(.routeMap){background:var(--glass-bg),url("data:image/svg+xml,%3Csvg 
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -12px 18px -8px rgba(90,150,205,.4);
   backdrop-filter:none;-webkit-backdrop-filter:none}
 .summary,.notice,#detail{background:linear-gradient(155deg,rgba(255,255,255,.26),rgba(28,50,84,.38) 60%,rgba(14,28,52,.5));
-  border:1px solid rgba(255,255,255,.6);color:#fff;
+  border:1px solid rgba(255,255,255,.6);color:var(--u-text);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -8px 14px -6px rgba(90,150,205,.4);
   backdrop-filter:none;-webkit-backdrop-filter:none}
 .pauseSummary{background:linear-gradient(150deg,rgba(255,255,255,.5),rgba(255,255,255,.16) 60%,rgba(190,220,245,.22));
@@ -1797,7 +1797,7 @@ dialog:has(.routeMap){background:linear-gradient(160deg,rgba(255,255,255,.68),rg
   box-shadow:inset 0 1px 0 rgba(255,255,255,.85);backdrop-filter:none;-webkit-backdrop-filter:none}
 .summary,.notice,#detail,.pauseSummary,.stationDetail{
   background:linear-gradient(155deg,rgba(96,116,146,.55),rgba(26,44,72,.80) 60%,rgba(13,24,44,.86));
-  border:1px solid rgba(255,255,255,.55);color:#fff;
+  border:1px solid rgba(255,255,255,.55);color:var(--u-text);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.7);backdrop-filter:none;-webkit-backdrop-filter:none}
 /* — 3) Inner rows/cards/cells NEAR-OPAQUE frosted (sample .row/.srow),
       still no backdrop-filter of their own — */
@@ -1881,7 +1881,7 @@ dialog:has(.routeMap){background:var(--v3-shell),url("data:image/svg+xml,%3Csvg 
   box-shadow:inset 0 1px 0 rgba(255,255,255,.8);color:var(--v3-text);text-shadow:var(--v3-tx);
   backdrop-filter:none;-webkit-backdrop-filter:none}
 .summary,.notice,#detail,.pauseSummary,.stationDetail{
-  background:var(--v3-bar);border:1px solid rgba(255,255,255,.5);color:#fff;
+  background:var(--v3-bar);border:1px solid rgba(255,255,255,.5);color:var(--u-text);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6);text-shadow:var(--v3-txs);
   backdrop-filter:none;-webkit-backdrop-filter:none}
 .summary b{color:#ffd75e;text-shadow:-1px 0 0 rgba(74,44,0,.8),1px 0 0 rgba(74,44,0,.8),0 -1px 0 rgba(74,44,0,.8),0 1px 0 rgba(74,44,0,.8),0 3px 7px rgba(4,10,22,.9),0 0 14px rgba(4,10,22,.5)}
@@ -1900,7 +1900,7 @@ dialog:has(.routeMap){background:var(--v3-shell),url("data:image/svg+xml,%3Csvg 
 .gearUI select,.bagFilters select,.quickFilters select,.manageGear select{
   background:var(--v3-row);border-color:rgba(255,255,255,.65);color:var(--v3-text);text-shadow:var(--v3-txs)}
 .shopTabs button[aria-pressed=true],.lineTabs button[aria-pressed=true],.rankSelect button[aria-pressed=true]{
-  background:var(--glass-primary);color:#fff;border-color:rgba(255,255,255,.8);text-shadow:var(--v3-txs)}
+  background:var(--glass-primary);color:var(--u-text);border-color:rgba(255,255,255,.8);text-shadow:var(--v3-txs)}
 /* — 5) Steppers: Plus Blue / Minus Pink / Max gold (sample .step) — */
 .step{background:linear-gradient(155deg,rgba(160,215,255,.55),rgba(90,165,230,.5));color:var(--v3-text);
   border-color:rgba(255,255,255,.65);box-shadow:var(--v3-rowsh);text-shadow:var(--v3-txstep);
@@ -1928,7 +1928,7 @@ dialog:has(.routeMap){background:var(--v3-shell),url("data:image/svg+xml,%3Csvg 
 .bindPair label{color:var(--v3-text);font-weight:700}
 .wallet{color:#dbe9f8}
 .expedition .pienChip{color:#a8ccff}
-.expedition button.enterBtn,.expedition .dlv{color:#fff;text-shadow:var(--v3-txs)}
+.expedition button.enterBtn,.expedition .dlv{color:var(--u-text);text-shadow:var(--v3-txs)}
 .lineCode{text-shadow:var(--v3-txs)}
 /* — 8) Solid light form fields keep dark text on white: the mirror
       rule applies (light outline, invisible on white, no smear) — */
@@ -2024,7 +2024,7 @@ dialog:has(.routeMap){background:var(--v4-shell);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 0 rgba(255,255,255,.18);color:var(--v4-text);text-shadow:var(--v4-tx);
   backdrop-filter:none;-webkit-backdrop-filter:none}
 .summary,.notice,#detail,.pauseSummary,.stationDetail{
-  background:var(--v4-bar);border:1px solid rgba(255,255,255,.4);color:#fff;
+  background:var(--v4-bar);border:1px solid rgba(255,255,255,.4);color:var(--u-text);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5);text-shadow:var(--v4-txs);
   backdrop-filter:none;-webkit-backdrop-filter:none}
 .summary b{color:var(--v4-count);text-shadow:0 2px 4px rgba(5,10,20,.6)}
@@ -2044,7 +2044,7 @@ dialog:has(.routeMap){background:var(--v4-shell);
 .gearUI select,.bagFilters select,.quickFilters select,.manageGear select{
   background:var(--v4-row);border-color:rgba(255,255,255,.5);color:var(--v4-text);text-shadow:var(--v4-txs)}
 .shopTabs button[aria-pressed=true],.lineTabs button[aria-pressed=true],.rankSelect button[aria-pressed=true]{
-  background:var(--v4-plus);color:#fff;border-color:rgba(255,255,255,.8);text-shadow:var(--v4-txs)}
+  background:var(--v4-plus);color:var(--u-text);border-color:rgba(255,255,255,.8);text-shadow:var(--v4-txs)}
 /* — 5) Steppers: opaque Plus Blue / Minus Pink / Max gold (sample
       .step). Max takes WHITE text with the dialled dark outline —
       the approved render shows white on gold; v50.04's dark text
@@ -2085,7 +2085,7 @@ dialog:has(.routeMap){background:var(--v4-shell);
 .bindPair label{color:var(--v4-text);font-weight:700}
 .wallet{color:#dbe9f8}
 .expedition .pienChip{color:#a8ccff}
-.expedition button.enterBtn,.expedition .dlv{color:#fff;text-shadow:var(--v4-txs)}
+.expedition button.enterBtn,.expedition .dlv{color:var(--u-text);text-shadow:var(--v4-txs)}
 .lineCode{text-shadow:var(--v4-txs)}
 .routeTab{color:var(--v4-text);text-shadow:var(--v4-txs)}
 .srMain{color:var(--v4-text)}
@@ -2188,7 +2188,7 @@ dialog button:disabled,#sheet button:disabled,.menu button:disabled,.step:disabl
       blur restored (sample .gdlg). The dialog::backdrop scrim
       (v50.01) stays — it dims the world OUTSIDE the window. — */
 dialog{background:var(--v5-shell);
-  border:1px solid rgba(255,255,255,.55);color:#fff;
+  border:1px solid rgba(255,255,255,.55);color:var(--u-text);
   box-shadow:var(--v5-shellsh);
   backdrop-filter:blur(8px) saturate(125%);-webkit-backdrop-filter:blur(8px) saturate(125%);
   text-shadow:var(--v5-wts)}
@@ -2197,45 +2197,45 @@ dialog:has(.routeMap){background:var(--v5-shell);
 /* — 2) Heading bar + summary bars: the near-black bands (sample
       .gdlg header / .summary) — */
 #sheet header{background:var(--v5-header);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 1px 0 rgba(255,255,255,.14);color:#fff;text-shadow:var(--v5-wt);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 1px 0 rgba(255,255,255,.14);color:var(--u-text);text-shadow:var(--v5-wt);
   backdrop-filter:none;-webkit-backdrop-filter:none}
 .summary,.notice,#detail,.pauseSummary,.stationDetail{
-  background:var(--v5-bar);border:1px solid rgba(255,255,255,.35);color:#fff;
+  background:var(--v5-bar);border:1px solid rgba(255,255,255,.35);color:var(--u-text);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45);text-shadow:var(--v5-wts);
   backdrop-filter:none;-webkit-backdrop-filter:none}
-.summary b{color:#fff;text-shadow:var(--v5-wt)}
+.summary b{color:var(--u-text);text-shadow:var(--v5-wt)}
 /* — 3) Inner rows/cards/cells: mid-grey glass (sample .row), incl.
       the gear panes + Potential area and the locked skill rows — */
 .entry,.workbench,.ledger,.choice section,.motionNote,.pathPanel div,.secondary span,.quickSell,.skillMetrics,.shopTag,.hubLinks span,.futureLines span,.gearUI .bagSlot,.routeTabs,.stationRow2,.airportCard,.itemGridScroll,.routeMap,#sheet .statline,#sheet .skillbook>div,.pauseNav,.pauseSecondary button,.pausePortable button,.pauseSave button,.bindings button,.expedition .dhead,.expedition .pienChip,.expedition button.drow,.manageGear .gearBrowse,.manageGear .inventoryDetails,.manageGear .gearCompare,.manageGear .gearInfo,.manageGear .saleConfirm,#sheet .skillbook .locked{
-  background:var(--v5-row);border-color:rgba(255,255,255,.42);color:#fff;
+  background:var(--v5-row);border-color:rgba(255,255,255,.42);color:var(--u-text);
   box-shadow:var(--v5-rowsh);backdrop-filter:none;-webkit-backdrop-filter:none}
 /* — 4) Generic glass buttons + tabs + selects take the grey row
       glass; pressed tabs keep the coloured FILL (plus blue), text
       white — */
 .menu button,.shopTabs button,.lineTabs button,.gearUI button,.rankSelect button,.loadout button,.workbench>button,.gearButtons button,.stockGear button,.bindItems button{
-  background:var(--v5-row);border-color:rgba(255,255,255,.42);color:#fff;
+  background:var(--v5-row);border-color:rgba(255,255,255,.42);color:var(--u-text);
   box-shadow:var(--v5-rowsh);text-shadow:var(--v5-wts);
   backdrop-filter:none;-webkit-backdrop-filter:none}
 .gearUI select,.bagFilters select,.quickFilters select,.manageGear select{
-  background:var(--v5-row);border-color:rgba(255,255,255,.42);color:#fff;text-shadow:var(--v5-wts)}
+  background:var(--v5-row);border-color:rgba(255,255,255,.42);color:var(--u-text);text-shadow:var(--v5-wts)}
 .shopTabs button[aria-pressed=true],.lineTabs button[aria-pressed=true],.rankSelect button[aria-pressed=true]{
-  background:var(--v5-plus);color:#fff;border-color:rgba(255,255,255,.8);text-shadow:var(--v5-wts)}
+  background:var(--v5-plus);color:var(--u-text);border-color:rgba(255,255,255,.8);text-shadow:var(--v5-wts)}
 /* — 5) Steppers: accent fills kept (sample .step) — plus blue /
       minus pink / Max gold, WHITE text, the solid-#000 4-way
       outline from the sample — */
-.step{background:var(--v5-plus);color:#fff;
+.step{background:var(--v5-plus);color:var(--u-text);
   border-color:rgba(255,255,255,.65);box-shadow:var(--v5-rowsh);text-shadow:var(--v5-wt4);
   backdrop-filter:none;-webkit-backdrop-filter:none}
 .step.refund{background:var(--v5-minus)}
-.step.maximum,#sheet .steps .step.maximum{background:var(--v5-goldbtn);color:#fff;
+.step.maximum,#sheet .steps .step.maximum{background:var(--v5-goldbtn);color:var(--u-text);
   box-shadow:var(--v5-rowsh);text-shadow:var(--v5-wt4)}
 /* — 6) Gold surfaces (confirm / buy / pressed-gold / selected):
       gold gradient kept, WHITE text with the full black outline — */
 .menu .primary,.buy,.cast,.gearUI button[aria-pressed=true],.workbench>button[aria-pressed=true],.gearButtons button[aria-pressed=true],.loadout button[aria-pressed=true],.pauseSave [data-do=saveQuit],#retryMap,.stationRow2 .fastBtn,.bindings button.waiting,.expedition .drank{
-  background:var(--v5-goldbtn);color:#fff;border-color:rgba(255,255,255,.8);
+  background:var(--v5-goldbtn);color:var(--u-text);border-color:rgba(255,255,255,.8);
   box-shadow:var(--v5-rowsh);text-shadow:var(--v5-wt)}
 .entry.selected,.stationRow2.st-here,.gearUI .bagSlot[aria-pressed=true],.routeTab.on{
-  background:var(--v5-goldbtn);color:#fff;border-color:rgba(255,255,255,.85);
+  background:var(--v5-goldbtn);color:var(--u-text);border-color:rgba(255,255,255,.85);
   box-shadow:var(--v5-rowsh);text-shadow:var(--v5-wt)}
 /* — 7) THE BLANKET: literally every text in menus + HUD is white
       with the crisp black outline and NO blurred shadow. The
@@ -2244,23 +2244,23 @@ dialog:has(.routeMap){background:var(--v5-shell);
       field contents are excluded here and re-asserted in §8. — */
 #modal *:not(input):not(textarea):not(option),
 #hud *:not(input):not(textarea):not(option){
-  color:#fff!important;text-shadow:var(--v5-wts)!important}
-#modal ::placeholder{color:#fff!important;opacity:.75}
+  color:var(--u-text)!important;text-shadow:var(--v5-wts)!important}
+#modal ::placeholder{color:var(--u-text)!important;opacity:.75}
 /* Main text takes the full .wt stack (headings, gold/stepper text
    set in §2/§5/§6; sheet headings + HUD identity/objective/toast
    here) — */
-#sheet h2,#sheet h3,.pauseHeading{color:#fff;text-shadow:var(--v5-wt)!important}
-#identity,#objective,#location,#toast,.meter b{color:#fff;text-shadow:var(--v5-wt)!important}
+#sheet h2,#sheet h3,.pauseHeading{color:var(--u-text);text-shadow:var(--v5-wt)!important}
+#identity,#objective,#location,#toast,.meter b{color:var(--u-text);text-shadow:var(--v5-wt)!important}
 /* Links: white + underline (sample .link) — */
-#sheet a,#sheet details>summary{color:#fff;text-decoration:underline;text-underline-offset:3px}
+#sheet a,#sheet details>summary{color:var(--u-text);text-decoration:underline;text-underline-offset:3px}
 /* Rarity / gain / loss: text white — the rarity hue lives on the
    bag-cell border (.bagSlot.rarityN), the sign carries gain/loss — */
-.quality,.q0,.q1,.q2,.q3,.q4,.q5,.gain,.loss{color:#fff}
+.quality,.q0,.q1,.q2,.q3,.q4,.q5,.gain,.loss{color:var(--u-text)}
 /* Scoped spots the earlier fix rounds chased (v50.04 §11–13,
    v50.08 §8/§10 lists) — all simply white now: */
-.srMeta,.statline small,.skillline small,.statline strong,.skillMetrics dd,.skillMetrics dt,.comboStep>b,.secondary b,#sheet .fine,.statFormat,.row small,.entry small,.previewFoot small,.previewFoot strong,.previewHint,.srMain,.routeTab,.lineCode,.wallet,.pauseNav small,.pauseSummary span,.pauseVersion,.pauseNew,.bindPair label,.expedition .pienChip,.manageGear .bagItemMeta,.manageGear .labelledOptions label,.manageGear .bagSearch label,.manageGear .bagMeta small,.manageGear .bagFilterActions button:last-child,.manageGear .loadoutHero small,.manageGear .loadout .slotType,.manageGear .loadout button>b,.manageGear .focusGear small,.airportCard .acMain small,.locker small,#sheet .skillbook .skillContent>small,.routeMap .loopLabel,.lineHead,.skillSelect kbd{color:#fff}
-#sheet .steps span{color:#fff}
-.expedition button.enterBtn,.expedition .dlv{color:#fff}
+.srMeta,.statline small,.skillline small,.statline strong,.skillMetrics dd,.skillMetrics dt,.comboStep>b,.secondary b,#sheet .fine,.statFormat,.row small,.entry small,.previewFoot small,.previewFoot strong,.previewHint,.srMain,.routeTab,.lineCode,.wallet,.pauseNav small,.pauseSummary span,.pauseVersion,.pauseNew,.bindPair label,.expedition .pienChip,.manageGear .bagItemMeta,.manageGear .labelledOptions label,.manageGear .bagSearch label,.manageGear .bagMeta small,.manageGear .bagFilterActions button:last-child,.manageGear .loadoutHero small,.manageGear .loadout .slotType,.manageGear .loadout button>b,.manageGear .focusGear small,.airportCard .acMain small,.locker small,#sheet .skillbook .skillContent>small,.routeMap .loopLabel,.lineHead,.skillSelect kbd{color:var(--u-text)}
+#sheet .steps span{color:var(--u-text)}
+.expedition button.enterBtn,.expedition .dlv{color:var(--u-text)}
 /* — 7b) Live-check fix round: the gear detail's progress chips
       (.gearProgress span) carried solid near-white backgrounds —
       white text drowned on them; they take the grey row glass like
@@ -2268,7 +2268,7 @@ dialog:has(.routeMap){background:var(--v5-shell);
       the printed type label ON the skill icon itself (pastel badge
       + dark ink + dark ring, one unit with the icon art) — skill
       icons are untouchable per xxRome, badge fill included. — */
-.manageGear .gearProgress span{background:var(--v5-row);border:1px solid rgba(255,255,255,.42);box-shadow:var(--v5-rowsh);color:#fff}
+.manageGear .gearProgress span{background:var(--v5-row);border:1px solid rgba(255,255,255,.42);box-shadow:var(--v5-rowsh);color:var(--u-text)}
 .skillType{color:#101a32!important;text-shadow:none!important}
 /* — 7c) Live-check fix round 2: keycaps. The v49.21 glass recipe
       made plain kbd a SOLID LIGHT pill (white gradient, dark ink)
@@ -2290,14 +2290,14 @@ dialog:has(.routeMap){background:var(--v5-shell);
       disabled stepper, no glow — */
 dialog button:disabled,#sheet button:disabled,.menu button:disabled,.step:disabled{
   background:linear-gradient(160deg,#9aa4ae,#7e8894)!important;
-  color:#fff!important;border-color:rgba(255,255,255,.35)!important;
+  color:var(--u-text)!important;border-color:rgba(255,255,255,.35)!important;
   box-shadow:inset 0 1px 2px rgba(90,100,112,.25)!important;
   text-shadow:var(--v5-wt4)!important;filter:grayscale(.85);cursor:not-allowed;transform:none!important}
 #sheet .steps button:disabled{opacity:1}
 /* — 10) HUD text specifics: the root colour + the spots the v3
       block touched. HUD glass surfaces themselves are NOT in this
       block — they keep the v49.21/v49.26 clear recipe. — */
-#hud{color:#fff;text-shadow:var(--v5-wts)}
+#hud{color:var(--u-text);text-shadow:var(--v5-wts)}
 #lv{text-shadow:var(--v5-wt)!important}
 
 /* v50.21 — READABILITY v6: BIGGER FONTS + UNIVERSAL DARK GLASS
@@ -2340,8 +2340,8 @@ dialog button:disabled,#sheet button:disabled,.menu button:disabled,.step:disabl
   --v6-hud:linear-gradient(155deg,rgba(255,255,255,.15),rgba(255,255,255,.03) 38%,rgba(52,56,66,.52) 72%,rgba(16,18,24,.74)),linear-gradient(180deg,rgba(255,255,255,.09),rgba(22,24,30,.34) 55%,rgba(8,9,13,.60));
   --v6-cell:linear-gradient(155deg,rgba(130,138,152,.44),rgba(52,56,66,.50) 55%,rgba(16,18,24,.60))}
 /* — NPC dialog family: cards + the pale rank chip — */
-.expedition article,.expedition>p{background:var(--v5-row);border:1px solid rgba(255,255,255,.42);box-shadow:var(--v5-rowsh);color:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
-.expedition .drank.none{background:var(--v5-row);color:#fff;box-shadow:var(--v5-rowsh)}
+.expedition article,.expedition>p{background:var(--v5-row);border:1px solid rgba(255,255,255,.42);box-shadow:var(--v5-rowsh);color:var(--u-text);backdrop-filter:none;-webkit-backdrop-filter:none}
+.expedition .drank.none{background:var(--v5-row);color:var(--u-text);box-shadow:var(--v5-rowsh)}
 /* — HUD chrome: panels, toasts, hotbar frame + cells — */
 .panel,.round,#shortcuts,#money,#locationName,#objective,#toast,#castLabel{
   background:var(--v6-hud);border-color:var(--glass-bd);box-shadow:var(--glass-sh);
@@ -2374,11 +2374,11 @@ dialog button:disabled,#sheet button:disabled,.menu button:disabled,.step:disabl
      fill under white text. The seals become dark glass; mint
      survives only as the earned seal's border accent, gold
      likewise as the gold seal's border. — */
-.expedition .seal{background:var(--v5-row);color:#fff;border-color:rgba(255,255,255,.55);box-shadow:var(--v5-rowsh)}
-.expedition .seal.earned{background:var(--v5-row);color:#fff;border-color:#57e6c0}
-.expedition .seal.gold{background:var(--v5-row);color:#fff;border-color:#f0c75e}
-.expedition button.drow.sel{background:linear-gradient(150deg,rgba(96,103,116,.96),rgba(58,63,74,.97) 60%,rgba(44,48,58,.98));outline:2px solid rgba(255,255,255,.85);box-shadow:var(--v5-rowsh),0 0 0 1px rgba(255,255,255,.35),0 0 16px rgba(255,255,255,.28);color:#fff}
-.expedition button.enterBtn{background:linear-gradient(165deg,rgba(23,58,78,.95),rgba(10,32,48,.97));border-color:rgba(255,255,255,.85);box-shadow:var(--v5-rowsh),0 0 0 1px rgba(255,255,255,.3),0 0 16px rgba(120,200,240,.35);color:#fff}
+.expedition .seal{background:var(--v5-row);color:var(--u-text);border-color:rgba(255,255,255,.55);box-shadow:var(--v5-rowsh)}
+.expedition .seal.earned{background:var(--v5-row);color:var(--u-text);border-color:#57e6c0}
+.expedition .seal.gold{background:var(--v5-row);color:var(--u-text);border-color:#f0c75e}
+.expedition button.drow.sel{background:linear-gradient(150deg,rgba(96,103,116,.96),rgba(58,63,74,.97) 60%,rgba(44,48,58,.98));outline:2px solid rgba(255,255,255,.85);box-shadow:var(--v5-rowsh),0 0 0 1px rgba(255,255,255,.35),0 0 16px rgba(255,255,255,.28);color:var(--u-text)}
+.expedition button.enterBtn{background:linear-gradient(165deg,rgba(23,58,78,.95),rgba(10,32,48,.97));border-color:rgba(255,255,255,.85);box-shadow:var(--v5-rowsh),0 0 0 1px rgba(255,255,255,.3),0 0 16px rgba(120,200,240,.35);color:var(--u-text)}
 .routeTab:hover{background:rgba(255,255,255,.16)}
 
 /* v50.23 — READABILITY v7: MENUS BACK TO LIQUID GLASS, 65% TINT +
@@ -2519,7 +2519,16 @@ dialog:has(.routeMap){backdrop-filter:var(--v7-blur);-webkit-backdrop-filter:var
   --u-sh:inset 0 1px 0 rgba(255,255,255,.45),0 4px 14px rgba(4,8,16,.35);
   --u-fx:blur(16px) saturate(130%);
   --u-pink:rgba(206,84,110,.60);
-  --u-grey:#8a94a0}
+  --u-grey:#8a94a0;
+  /* v52.13 TEXT TRIAL (xxRome, "Fix Auto MT1 button style" chat):
+     the single DOM text fill for the whole blanket family — every
+     color:#fff / color:white text declaration in this sheet routes
+     through this variable, so the trial (or a revert to #FFFFFF, or
+     a later tweak) is a ONE-LINE change here. The black outline
+     (--v5-wt/--v5-wts/--v5-wt4) is untouched; canvas-drawn text,
+     meter fills and the typed-input dark-ink carve-out do not read
+     this variable. */
+  --u-text:#F0F0F0}
 /* — BASE: one flat 60% recipe for every shell, row, card, cell,
      HUD panel/button, hotbar/dock surface, toast and world popup — */
 dialog,dialog:has(.routeMap),
@@ -2595,7 +2604,7 @@ dialog,dialog:has(.routeMap),
 /* — DISABLED: one flat grey, white text + greyscale kept — */
 dialog button:disabled,#sheet button:disabled,.menu button:disabled,.step:disabled{
   background:var(--u-grey)!important;
-  color:#fff!important;border-color:rgba(255,255,255,.35)!important;
+  color:var(--u-text)!important;border-color:rgba(255,255,255,.35)!important;
   box-shadow:inset 0 1px 2px rgba(90,100,112,.25)!important;
   text-shadow:var(--v5-wt4)!important;filter:grayscale(.85);cursor:not-allowed;transform:none!important}
 /* — HOTBAR BADGES = HUD elements (Amendment 2): cooldown numerals,
@@ -2618,18 +2627,18 @@ dialog button:disabled,#sheet button:disabled,.menu button:disabled,.step:disabl
      hotbar dark chip brought onto the unified recipe; the light
      pills and the v50.10 §7c dark-ink carve-out are gone — */
 kbd{background:var(--u-bg);border-color:var(--u-bd);box-shadow:var(--u-sh);
-  backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx);color:#fff;text-shadow:var(--v5-wts)}
+  backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx);color:var(--u-text);text-shadow:var(--v5-wts)}
 #interact kbd,#dock kbd{background:var(--u-bg);border-color:var(--u-bd);box-shadow:var(--u-sh)}
 #modal kbd,#entryHint kbd,#shopHint kbd{
   background:var(--u-bg);border-color:var(--u-bd);box-shadow:var(--u-sh);
   backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx);
-  color:#fff!important;text-shadow:var(--v5-wts)!important}
-.skillSelect kbd,.rehearsal .skillSelect button kbd{background:var(--u-bg);color:#fff;text-shadow:var(--v5-wts)}
+  color:var(--u-text)!important;text-shadow:var(--v5-wts)!important}
+.skillSelect kbd,.rehearsal .skillSelect button kbd{background:var(--u-bg);color:var(--u-text);text-shadow:var(--v5-wts)}
 /* — SKILL TYPE BADGES (Amendment 3): ONE standard badge for all
      types — the unified HUD base recipe, white text + crisp black
      outline; the pastel per-type fills and the v50.10 §7b carve-out
      are gone (the label text itself names the type) — */
-.skillType{background:var(--u-bg);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx);color:#fff!important;text-shadow:var(--v5-wts)!important}
+.skillType{background:var(--u-bg);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx);color:var(--u-text)!important;text-shadow:var(--v5-wts)!important}
 .skillType[data-type="ST"],.skillType[data-type="Buff"],.skillType[data-type="AOE"],.skillType[data-type="Move"],.skillType[data-type="ATK"]{background:var(--u-bg)}
 /* — Small-HUD breakpoint: the v34.7 flat contact shadow for the
      tiny top chrome is kept as that breakpoint's shadow (the
