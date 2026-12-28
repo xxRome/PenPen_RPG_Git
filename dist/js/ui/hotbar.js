@@ -19,6 +19,7 @@ const nextStep=(last,max)=>last?last%max+1:1
 export function basicComboText(g){
   const s=g.s
   if(s.id===1)return g.kit.counter
+  if(s.id===9)return g.kit?g.kit.comboNext(6)+'/'+g.kit.comboSteps(6):''
   const max=comboMax(s,6)
   if(max<2)return ''
   if(s.id===8)return g.kit?g.kit.comboNext(6)+'/'+max:''
@@ -34,6 +35,7 @@ export function basicComboText(g){
 export function slotComboText(g,slot){
   const s=g.s
   if(s.level<unlock(slot))return ''
+  if(s.id===9){const m=g.kit?g.kit.comboSteps(slot):0;return m>=2?g.kit.comboNext(slot)+'/'+m:''}
   const max=comboMax(s,slot)
   if(max<2)return ''
   if(s.id===1&&slot===0)return g.kit.xCounter

@@ -202,7 +202,7 @@ export function tutorialObjective(g){
   if(!t)return ''
   if(t.done)return 'Tutorial complete! Take the exit portal on the far right — Punggol Coast awaits.'
   switch(t.step){
-    case 0:return 'Switch to a different PenPen (keys 1–9 or the Family page).'
+    case 0:return 'Switch to a different PenPen (keys 1–9 and 0 or the Family page).'
     case 1:return 'Jump (Space / ↑, again mid-air to double-jump) onto the viewing deck and talk to Pen Ah (W).'
     case 2:return 'Defeat the training mobs with Z. ('+t.kills+'/3)'
   }

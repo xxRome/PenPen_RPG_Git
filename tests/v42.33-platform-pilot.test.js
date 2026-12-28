@@ -20,7 +20,7 @@ import {Adventure} from '../dist/js/core/game.js'
 
 const PILOTS=[8,15,61,32,2]
 const TIERS={8:3,15:3,61:4,32:1,2:4}
-const PER_TIER={8:[6,6,6,5],15:[16,17,17,12],61:[25,20,20,19,16],2:[9,10,8,6,2]}
+const PER_TIER={8:[8,8,8,6],15:[20,23,23,15],61:[33,27,26,23,21],2:[12,13,11,8,2]}
 const CHESTS={8:4,15:2,61:2,32:1,2:2}
 
 function bfs(z,m,apex=431){
@@ -82,7 +82,7 @@ test('v42.33: Sengkang carries the pinned right-heavy family',()=>{
   assert.ok(byTier(-370)[0].w>byTier(-555)[0].w&&byTier(-555)[0].w>byTier(-740)[0].w,'tiers lengthen downward')
   // Spawns ride heaviest on the long tier 1 and taper up the right side.
   const perTier=[...new Set(m.platforms.map(p=>p.y))].sort((a,b)=>b-a).map(y=>m.spawns.filter(s=>s.y===y).length)
-  assert.deepEqual(perTier,[10,8,6,2])
+  assert.deepEqual(perTier,[13,11,8,2])
 })
 
 test('v42.33: Bayfront stays a mob-free hub — one tier, Promenade portal re-anchored to -185, Downtown at street',()=>{

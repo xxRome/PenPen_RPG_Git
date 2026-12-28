@@ -38,7 +38,7 @@ import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 
-const GAME_VERSION='v52.17' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v53' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -54,7 +54,7 @@ const hudRefresh=new HudRefresh()
 let artCache,mapLoading=false,mapRequest=0,pendingMenu=null
 let map={...defaults},waiting=null,bindings={}
 const controlKey=storageKey+'.keys',quickKey=storageKey+'.quick'
-let diskSave=null,saveRequest=0
+let diskSave=null,saveRequest=0,saveRetryAfter=0 // fork: autosave backoff after a failed disk write (see persistSave)
 let browserDB=null,protectedStorage=false,recovered=false
 async function requestPersistence(){
   if(diskSave||protectedStorage)return
@@ -155,13 +155,17 @@ async function persistSave(confirm=false,imported=null){
     dirty=false
     try{
       await diskSave.write(snapshot,confirm,!!imported)
-      if(request===saveRequest)canSave=true
+      if(request===saveRequest){canSave=true;saveRetryAfter=0}
       return true
     }catch(err){
       if(request===saveRequest){
         console.error('Local save failed:',err)
         if(canSave)cue('Disk save failed · Check local server console')
         canSave=false;dirty=true
+        // Back the autosave interval off for 15s: a save the server keeps
+        // rejecting must retry on a sane cadence, not ~once a second
+        // forever. Manual saves bypass the interval and still try at once.
+        saveRetryAfter=performance.now()+15000
       }
       return false
     }
@@ -1057,7 +1061,7 @@ function bind(){
   })
   window.addEventListener('resize',()=>{if(saveActions.quit)return;view.resize();if(!mapLoading){view.frame(g,0);updateGateHint()}})
   let lastX=g.s.x
-  setInterval(()=>{if(!saveActions.blocked&&(dirty||g.s.x!==lastX)){lastX=g.s.x;save()}},900)
+  setInterval(()=>{if(!saveActions.blocked&&performance.now()>=saveRetryAfter&&(dirty||g.s.x!==lastX)){lastX=g.s.x;save()}},900)
 }
 function tick(now){
   if(saveActions.quit)return

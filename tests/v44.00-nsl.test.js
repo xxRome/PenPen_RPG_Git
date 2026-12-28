@@ -49,9 +49,9 @@ test('v44.00: display names carry the NSL suffix exactly once',()=>{
   assert.equal(displayName(stages[108]),'Kranji NSL')
 })
 
-test('v44.00: populations — Type A 90, Type B 100, spawns exact, no coins, chests kept',()=>{
+test('v44.00: populations — Type A 117, Type B 130, spawns exact, no coins, chests kept',()=>{
   for(const r of nslAreas){
-    const want=r.mapSize==='B'?100:90
+    const want=r.mapSize==='B'?130:117
     assert.equal(mobMaxFor(r.id),want,r.name)
     const L=layout(r.id)
     assert.equal(L.spawns.length,want,r.name)

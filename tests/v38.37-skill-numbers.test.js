@@ -9,7 +9,7 @@ const prog=await import('../dist/js/progression/progression.js')
 const {Adventure}=await import('../dist/js/core/game.js')
 
 test('numbers folder: one file per class, standard module fields',()=>{
-  assert.equal(SKILL_NUMBERS.length,9)
+  assert.equal(SKILL_NUMBERS.length,10) // fork: 9 legacy files + Ah Nine's pack file (registry line in skill-numbers/index.js)
   for(let id=0;id<9;id++)for(const slot of [6,0,1,2,3,4,5,7]){
     const m=skillModule(id,slot); assert.ok(m,`id${id} slot${slot} module`)
     assert.equal(m.slot,slot); assert.ok(m.key&&m.name&&m.type); assert.ok(Number.isInteger(m.unlock))

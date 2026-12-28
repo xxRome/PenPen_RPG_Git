@@ -130,5 +130,43 @@ console.log(JSON.stringify({format:1,game:g.s,preferences:{keys:{},quick:{},soun
         self.assertEqual((save_path.parent / "penpen-save.previous.json").read_bytes(), fixture)
 
 
+class HeroBoundTest(unittest.TestCase):
+    """Fork (ah-nine port) regression: valid_save once rejected every Ah Nine
+    (hero id 9) save with 'Invalid game level or location' because the
+    hero-id bound stayed at the original nine. The bound must accept the
+    whole roster and nothing beyond it, and must match the JS roster."""
+
+    def save(self, hero_id):
+        from local_server import LEGACY_STAGE_IDS
+        return {"format": 1,
+                "game": {"version": 5, "stage": sorted(LEGACY_STAGE_IDS)[0],
+                         "id": hero_id, "level": 1, "round": 1,
+                         "hp": 10, "xp": 0, "x": 0, "seed": 1, "total": 0,
+                         "cleared": [], "found": [], "opened": []},
+                "preferences": {"keys": {}, "quick": {}, "sound": True}}
+
+    def test_valid_save_accepts_whole_roster_including_ah_nine(self):
+        from local_server import HERO_COUNT, valid_save
+        for hero_id in range(HERO_COUNT):
+            self.assertEqual(valid_save(self.save(hero_id))["game"]["id"], hero_id)
+        self.assertEqual(valid_save(self.save(9))["game"]["id"], 9)  # Ah Nine
+
+    def test_valid_save_rejects_ids_beyond_the_roster(self):
+        from local_server import HERO_COUNT, valid_save
+        for hero_id in (HERO_COUNT, HERO_COUNT + 5, -1):
+            with self.assertRaises(ValueError) as caught:
+                valid_save(self.save(hero_id))
+            self.assertEqual(str(caught.exception), "Invalid game level or location")
+
+    def test_hero_bound_matches_js_roster_size(self):
+        from local_server import HERO_COUNT
+        count = subprocess.check_output(["node", "--input-type=module", "-e", """
+import {heroes} from './dist/js/core/data.js';
+console.log(heroes.length)
+"""], cwd=ROOT)
+        self.assertEqual(int(count.strip()), HERO_COUNT,
+                         "local_server HERO_COUNT drifted from the JS roster (heroes.length)")
+
+
 if __name__ == "__main__":
     unittest.main()

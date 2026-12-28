@@ -29,7 +29,7 @@ test('equipping any slot mirrors to all profiles; replacing clears the old item 
   s.id = 2 // equip from a non-first hero, like a player would
   operate(s, 'equip', beltA.id, [], () => .99, null)
   assert.ok(s.profiles.every(p => p.kit[6] === beltA.id), 'belt A in every kit')
-  assert.equal(references(s, beltA).length, 9)
+  assert.equal(references(s, beltA).length, 10) // fork: mirrors to all ten profiles (9 legacy + Ah Nine)
   const out = operate(s, 'equip', beltB.id, [], () => .99, null)
   assert.match(out.message, /for all PenPens/)
   assert.ok(s.profiles.every(p => p.kit[6] === beltB.id), 'belt B in every kit')

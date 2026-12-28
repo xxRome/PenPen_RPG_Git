@@ -214,7 +214,12 @@ const rangedClocks=[AHPEN_RANGED_CLOCKS,PENAH_RANGED_CLOCKS]
 // as fallbacks for any module without stage rows. Slot 7 keeps the
 // legacy path (mobility owns its own clocks).
 export const baseCastInterval=(id,slot)=>(slot<7?skillModule(id,slot)?.stages?.[0]?.baseInterval:undefined)??rangedClocks[id]?.[slot]??legacyCastInterval(id,slot)
-const bossFactor=(id,level)=>1+([-.05,.45,-.20,0,.60,0,.25,0,0][id])*Math.max(0,Math.min(1,(level-20)/30))
+// Fork (ah-nine port): the table carries one entry per hero id — Ah Nine (id 9)
+// is neutral (0, like ids 3/5/7/8; tune this single number to flavour her
+// boss damage). The `?? 0` guard is systemic: a future pack class missing
+// an entry must degrade to neutral, never to NaN (NaN silently zeroed
+// every boss line Ah Nine dealt, since strike() multiplies by bossFactor).
+const bossFactor=(id,level)=>1+(([-.05,.45,-.20,0,.60,0,.25,0,0,0][id]??0)*Math.max(0,Math.min(1,(level-20)/30)))
 function originalBudget(id,slot,level){
   const [percent,maxLines,maxTargets,interval]=originalSkillTable[id][slots[slot]]
   const t=interpolate(level,unlock(slot)),basic=slot===6,single=slot===1,area=slot===5
@@ -244,7 +249,7 @@ function balancedBudgets(slot,level){
   const key=slot+':'+stage+':'+bossLevel
   if(budgetCache.has(key))return budgetCache.get(key)
   const fixed=slot===2||slot===5,training=stage>=60?10:stage>=10?4:0
-  const rows=heroes.map((_,id)=>{
+  const rows=heroes.slice(0,9).map((_,id)=>{
     const row=originalBudget(id,slot,stage)
     // Preserve the historical Pendy calibration weight in the shared budget.
     const weight=slot===1?bossFactor(id,bossLevel)*(techniques[id][slot].boss||1)*(id===5||techniques[id][slot].bind?1.5:1):slot===6?1:Math.sqrt(row.targets)
@@ -253,7 +258,7 @@ function balancedBudgets(slot,level){
     return {...row,weight,oldPeriod,newPeriod}
   })
   const average=rows.reduce((v,r)=>v+r.budget*r.weight/r.oldPeriod,0)/rows.length
-  const weights=slot===1?role.map((w,id)=>id===4?.96:w):slot===6?role:areaRole
+  const weights=(slot===1?role.map((w,id)=>id===4?.96:w):slot===6?role:areaRole).slice(0,rows.length)
   const meanRole=weights.reduce((a,b)=>a+b,0)/weights.length
   const result=rows.map((r,id)=>({...r,budget:average*(weights[id]/meanRole)*r.newPeriod/r.weight}))
   if(slot===1)for(const r of result)r.budget*=ST_BALANCE.boost
@@ -262,8 +267,8 @@ function balancedBudgets(slot,level){
   // weighted classes so their average — and overall pacing — is unchanged.
   // The ranged pair (ids 0/1) is exempt: their shared split already orders
   // per-hit weight by clock (Pen Ah's heavier, slower shots vs Ah Pen's).
-  const meanRate=heroes.reduce((a,h)=>a+h.rate,0)/heroes.length
-  const rateW=heroes.map(h=>Math.pow(h.rate/meanRate,.35)),meanW=rateW.slice(2).reduce((a,b)=>a+b,0)/7
+  const meanRate=heroes.slice(0,9).reduce((a,h)=>a+h.rate,0)/9
+  const rateW=heroes.slice(0,9).map(h=>Math.pow(h.rate/meanRate,.35)),meanW=rateW.slice(2).reduce((a,b)=>a+b,0)/7
   for(let id=2;id<result.length;id++)result[id].budget*=rateW[id]/meanW
   // Preserve MT budgets whenever possible. Check both ends of a skill stage
   // because the boss modifier ramps between Lv20 and 50, while MT is constant
@@ -620,7 +625,7 @@ export const chaosSpeedFactor=s=>{const base=baseCastInterval(2,1);return Math.m
 export const kitSpeedFactor=(s,slot)=>{const base=baseCastInterval(s.id,slot);return Math.max(.45,Math.min(1,recoveryInterval(base,attackSpeed(s,values(s)))/base))}
 // The Lv150 reference table reflects final (hierarchy-factored) powers, so
 // it agrees with the spells players actually cast.
-const tableSave=id=>({id,level:150,boosts:[0,0],power:0,vitality:0,sharedBuild:{stats:[0,0,0,0,0],learned:{}},profiles:Array.from({length:9},()=>({kit:[]})),gear:[]})
+const tableSave=id=>({id,level:150,boosts:[0,0],power:0,vitality:0,sharedBuild:{stats:[0,0,0,0,0],learned:{}},profiles:heroes.map(()=>({kit:[]})),gear:[]})
 export const skillTable=heroes.map((_,id)=>attackSlots.map(slot=>{
   const sv=tableSave(id);sv.sharedBuild={stats:[0,0,0,0,0],learned:{[slot]:150}}
   const sp=nativeSpell(sv,slot)

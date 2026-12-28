@@ -151,7 +151,7 @@ test('elite cooldown and ordinary respawn',()=>{
   assert.ok(elite);assert.equal(elite.hp,360) // v41.04 (audit Item 2): elite = round(mobHP(1) x 2.4) = round(150 x 2.4) = 360, was 142 under v41.00
   kill(g,elite);kill(g,normal)
   assert.equal(g.s.respawns[elite.id],30)
-  assert.equal(g.s.respawns[normal.id],4)
+  assert.equal(g.s.respawns[normal.id],3) // fork x1.3 pass: regular respawn 4s -> 3s
   wait(g,4.1)
   assert.ok(g.enemies.some(m=>m.id===normal.id&&m.hp>0))
   assert.ok(!g.enemies.some(m=>m.id===elite.id&&m.hp>0))

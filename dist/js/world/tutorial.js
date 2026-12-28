@@ -55,7 +55,7 @@ export const INSTRUCTOR_X=step=>step===0?400:Math.max(120,STATIONS[Math.min(step
 // SAY[step] is the instructor's line for that step; SAY[3] is the
 // completion line (step 3 = all three steps done, portal open).
 export const SAY=[
-  'Welcome to PenPen Quest! Every PenPen shares your level, gear and progress — only the kit changes. Try switching: press 1–9 or tap your portrait (top-left) to open the Family page.',
+  'Welcome to PenPen Quest! Every PenPen shares your level, gear and progress — only the kit changes. Try switching: press 1–9 or 0, or tap your portrait (top-left) to open the Family page.',
   'Arrows move, Space / ↑ jumps — jump again mid-air to double-jump. Jump onto the viewing deck and say hi to Pen Ah with W: talking to her completes this station. Getting down is up to you: ↓ + Space drops through the deck (mobile: hold the on-screen ↓ arrow and tap Jump) — or just walk off the edge. The Skip Tutorial portal sits on the high platform above spawn, if you ever want it.',
   'Face a mob and hold Z. Watch its HP bar — and yours. Training mobs bite back a little!',
   "That's the whole tutorial! Kaya Toast ×50 and Teh O ×50 are in your bag — set them as your Food and Drink in the Inventory (Shift to eat, Ctrl to drink). The exit portal on the far right takes you to Punggol Coast. Good luck out there!"
@@ -65,7 +65,7 @@ export const SAY=[
 // carries the fainting + rest-point rules, per the original spec.
 // v50.12: boards for the removed stations are gone with them.
 export const SIGNS=[
-  {title:'Signboard · Switching Classes',body:'<p>All nine PenPens share <b>one</b> level, one set of gear and one progress. Switching only changes the skill kit. Switch any time — at the Family page (tap your portrait) or with keys <b>1–9</b>.</p>'},
+  {title:'Signboard · Switching Classes',body:'<p>All nine PenPens share <b>one</b> level, one set of gear and one progress. Switching only changes the skill kit. Switch any time — at the Family page (tap your portrait) or with keys <b>1–9 and 0</b>.</p>'},
   {title:'Signboard · Movement',body:'<p><b>← →</b> move · <b>Space / ↑</b> jump (again mid-air to double-jump) · stand on a platform and press <b>↓ + Jump</b> to drop through it. On mobile: hold the on-screen <b>↓</b> arrow and tap <b>Jump</b>. The camera follows you — the world is wider than the screen.</p>'},
   {title:'Signboard · Fainting & Resting',body:'<p><b>Fainting:</b> if your HP hits 0 you faint — you wake up back toward the map\'s start with HP and MP fully restored. Nothing is lost, but the fight is over.</p><p><b>Rest points:</b> Family Home and rest nodes in towns restore your HP/MP. Rest before a boss, not after a faint.</p>'}
 ]

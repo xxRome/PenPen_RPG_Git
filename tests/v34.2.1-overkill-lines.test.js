@@ -9,7 +9,7 @@ import {damagePosition,orderCombatEffects} from '../dist/js/render/renderer.js'
 const dt=1/120
 const labels=g=>g.effects.filter(f=>f.kind==='damage')
 const rewards=g=>g.effects.filter(f=>f.kind==='reward')
-const step=(g,n=1)=>{for(let i=0;i<n;i++)g.step(dt,{})}
+const step=(g,n=1)=>{for(let i=0;i<n;i++){g.step(dt,{});if(g.s?.respawns)for(const k of Object.keys(g.s.respawns))delete g.s.respawns[k]}} // v53: respawns stubbed in this harness — regular respawn dropped to 3s, inside several capture windows below (e.g. Solar Piercer's 3.6s hold-stream window); a respawned mob would re-enter the stream and add lines that are not the cast's. Kills stay dead here exactly as they did when the wait was 4s; game respawn behaviour is untouched and covered elsewhere.
 const capture=(g,seconds)=>{
   const seen=new Set(labels(g)),paid=new Set(rewards(g))
   for(let i=0;i<Math.ceil(seconds/dt);i++){

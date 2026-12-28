@@ -1,6 +1,7 @@
 const types=['MT1','ST','MT2','Buff 1','Buff 2','Ultimate','Basic Attack','Mobility']
-const blue='#96dcff',pink='#ffadcf',grey='#e2e5e9'
-const colors=[blue,pink,blue,blue,grey,pink,blue,pink,pink]
+const blue='#96dcff',pink='#ffadcf',grey='#e2e5e9',violet='#b18cff'
+// One entry per hero id (fork: violet = Ah Nine, id 9, matching her accent).
+const colors=[blue,pink,blue,blue,grey,pink,blue,pink,pink,violet]
 
 export function updateCastLabel(el,g){
   const cast=g.castLabel

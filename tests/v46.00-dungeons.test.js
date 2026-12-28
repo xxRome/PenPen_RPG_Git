@@ -34,7 +34,11 @@ import {parsePortableSave} from '../dist/js/save/portable-save.js'
 import {bossCast} from '../dist/js/combat/dungeon-boss.js'
 
 test('v45.06 movement and combat trace for all 128 original maps, baseline 1ef9830',()=>{
-  assert.equal(trace(),'4bd377385582e9fe26c1d90d20d10894c0b2b4a6e5925d439ebfbe1d837f1963')
+  // Fork x1.3 pass (xxRome, 2026-12-28): trace re-pinned — the trace hashes
+  // g.enemies.length per step and the final enemy list, so the game-wide
+  // mob-count x1.3 in mob-spawns.js moves it by design; player movement
+  // inputs and map data are unchanged.
+  assert.equal(trace(),'5e8b94a6bf319940f26672bc499cc20e752b7e883b32050458154fd72435d76e')
 })
 function hub(stage=1001){
   const g=new Adventure(null,()=>{},dice(3))

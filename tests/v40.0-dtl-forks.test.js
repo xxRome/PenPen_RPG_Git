@@ -48,7 +48,7 @@ test('fork levels, sizes, populations and blank backgrounds match the layouts do
     assert.equal(z.level,westLevels[i],z.name);assert.equal(z.mapSize,westSizes[i],z.name)
     assert.equal(z.blankBackground,false,z.name);assert.equal(z.length,4000) // v42.03: DTL West loop completed — Stevens (67) through Bukit Panjang (76) received their panoramas/thumbnails, so NO west fork map is blank; exactly the 17 East fork maps stay blank // v42.02: DTL batch 1 — Bugis (63), Rochor (64), Little India DTL (65), Newton (66) received their panoramas/thumbnails — no longer blank // v42.00: Promenade DTL (62) received its panorama/thumbnail — no longer blank; all other fork maps stay blank
     assert.equal(z.platformLevels,westSizes[i]==='B'?4:3,z.name) // v42.19: Type B levels 6 -> 5 // v42.37: rollout Batch 3 — West maps pin their rollout tier counts (B 4 / A 3) on their records
-    assert.equal(mobMaxFor(id),westSizes[i]==='B'?100:90,z.name)
+    assert.equal(mobMaxFor(id),westSizes[i]==='B'?130:117,z.name)
     assert.equal(layout(id).spawns.length,mobMaxFor(id),z.name)
     assert.equal(z.mobs.length,2,z.name);assert.ok(z.boss,z.name)
     assert.equal(z.mobHealth,mobHP(z.level));assert.equal(z.bossHealth,bossHP(z.level))
@@ -146,7 +146,7 @@ test('Bugis keeps town-style combat: 4 shops AND mobs/boss/quota',()=>{
   const z=stages[63]
   assert.ok(z.town&&z.boss);assert.equal(z.nodes.filter(n=>n.shop).length,4)
   const spawns=layout(63).spawns
-  assert.equal(spawns.length,90);assert.ok(spawns.every(p=>p.y<0)) // ledges only, street stays clear
+  assert.equal(spawns.length,117);assert.ok(spawns.every(p=>p.y<0)) // ledges only, street stays clear
 })
 
 test('west portal gates on Bayfront + Lv120; east portal on west clear + Lv160',()=>{

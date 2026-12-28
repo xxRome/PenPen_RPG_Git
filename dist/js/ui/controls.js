@@ -9,7 +9,9 @@ export const defaults={
   mobility:'KeyC',...Object.fromEntries([...'XVBASDFGR'].map((k,i)=>['skill'+i,'Key'+k])),shortcut:'KeyT',
   potion0:'Shift',potion1:'Control',potion2:'KeyQ',potion3:'KeyE',interact:'KeyW',gear:'KeyU',
   bag:'KeyI',stats:'KeyJ',skills:'KeyK',classes:'KeyP',guide:'KeyL',map:'KeyM',
-  ...Object.fromEntries(Array.from({length:9},(_,i)=>['swap'+i,'Digit'+(i+1)]))
+  // fork (ah-nine port): ten heroes — swap9 (Ah Nine) defaults to Digit0, the
+  // tenth slot; 'Digit'+(i+1) would produce the invalid code 'Digit10'.
+  ...Object.fromEntries(Array.from({length:10},(_,i)=>['swap'+i,i<9?'Digit'+(i+1):'Digit0']))
 }
 const labels={left:'Move left',right:'Move right',jump:'Jump',up:'Jump (alternate)',down:'Drop modifier',
   interact:'Interact',mobility:'Class mobility',shortcut:'Extra skill shortcut',gear:'Equipment',attack:'Basic attack',bag:'Inventory',stats:'Ability Points (AP)',skills:'Skills',classes:'Change PenPen',guide:'Controls',map:'Route map'}

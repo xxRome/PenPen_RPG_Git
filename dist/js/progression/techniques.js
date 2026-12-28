@@ -60,9 +60,19 @@ export const techniques=[
     attack('Big Chess',8,'A perspective chessboard strikes, collapses and drops a finale piece.',{}),
     buff("Big Brain",'crit',69.4,0),buff('IQ Up','speed',26,0),
     attack('Throw ByeBye',8,'Rain the street set from the sky, finished by a falling HDB block.',{})
+  ],[
+    // Ah Nine (id 9) — fork-local pack dist/js/classes/ah-nine/. Slot 4 is an
+    // attack-shaped entry on purpose: Psychic Satellite is kit-driven
+    // (its numbers module carries the zap %), not a stat buff.
+    attack('Blade of Discipline',1,'Orbiting daggers swarm forward in a psychic cone.'),
+    attack('Railgun',4,'Charge a piercing rail beam into one foe, prioritising bosses.'),
+    attack('Gravity Flux',6,'Lift enemies in a gravity field, hold them, then slam them back down where they stood.'),
+    buff('Phase Amplification','power',25,3),
+    attack('Psychic Satellite',8,'An orbiting satellite follows Ah Nine, zapping the nearest foe.'),
+    attack('Satellite Crash',8,'Call a satellite down on the centre of the field.')
   ]
 ]
-export const basics=['BananaPew','Pew PewPew','Swing Swing','Do Re Mi','Pillows','Ribbons','Slap RollRoll','Cake Pew','Throw Throw']
+export const basics=['BananaPew','Pew PewPew','Swing Swing','Do Re Mi','Pillows','Ribbons','Slap RollRoll','Cake Pew','Throw Throw','Psychic Daggers']
 export const buffLabels={speed:'attack speed',guard:'damage reduction',crit:'critical chance',power:'damage',regen:'max HP per second',mana:'max MP per second',reflect:'damage reflected',echo:'extra shadow damage',sugarcraft:'damage',icing:'marked finisher bonus'}
 // Unlock is the first usable row. All later upgrades follow the global ladder.
 export const stagesBySlot=[10,20,20,20,30,60,1].map(start=>[start,...TIER_BOUNDS.filter(level=>level>start)])

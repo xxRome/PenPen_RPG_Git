@@ -21,7 +21,12 @@ const hash=o=>createHash('sha256').update(JSON.stringify(o)).digest('hex')
 // whose tuned count in mob-spawns.js sits below their elite-slot namespace
 // (Sengkang 63->35 in this pass; Punggol Coast now builds directly at 23
 // and is hash-pinned like every other map below).
-const expected=new Map([[2,35],[3,33],[8,23]])
+// Fork x1.3 pass (xxRome, 2026-12-28): tuned counts scaled x1.3 (rounded)
+// in mob-spawns.js — Sengkang 35 -> 46, Punggol 33 -> 43 (both still
+// sparse-slot); Buangkok 23 -> 30 now builds directly at its elite-slot
+// namespace (30), so it leaves this map and is hash-pinned like every
+// other map below (the Punggol Coast pattern from the 2026-12-23 pass).
+const expected=new Map([[2,46],[3,43]])
 const fresh=()=>new Adventure(null,()=>{},dice(71))
 function at(id,extra={}){
   const s=fresh().s;Object.assign(s,blankStop(),{stage:id,level:stages[id].level,finished:true},extra)

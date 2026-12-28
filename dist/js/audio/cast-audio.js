@@ -3,10 +3,14 @@
 const voices=[
   ['sine',1240,660],['sawtooth',211,49],['triangle',1480,312],
   ['sine',330,659],['sine',784,1175],['triangle',525,990],
-  ['triangle',193,49],['sine',1661,659],['sine',130,493]
+  ['triangle',193,49],['sine',1661,659],['sine',130,493],
+  ['sine',1568,1047] // fork: Ah Nine (id 9) — psychic shimmer
 ]
 export function playCast(ctx,id,slot){
-  const [shape,start,end]=voices[id]
+  // Fall back to the first voice for any id without an entry: a missing
+  // voice must never throw inside the game loop (an unknown id froze the
+  // game on Ah Nine's first cast before this guard).
+  const [shape,start,end]=voices[id]??voices[0]
   const basic=slot===6,buff=slot===3||slot===4
   const length=basic?.108:buff?.42:slot===5?.54:.23
   function voice(type,hz,to,delay,len,vol){

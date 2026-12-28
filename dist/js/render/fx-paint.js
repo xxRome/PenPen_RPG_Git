@@ -8,7 +8,8 @@ export const ease=x=>1-(1-unit(x))**3
 export const colors=[
   ['#ffcb31','#35eeff'],['#a2fc36','#ff8925'],['#9140f7','#ff245e'],
   ['#ff57dc','#47f5ff'],['#ffcf56','#b8baff'],['#ff3691','#ffa624'],
-  ['#009aff','#60faff'],['#ff348c','#ffbcdc'],['#ae39ff','#ff5afe']
+  ['#009aff','#60faff'],['#ff348c','#ffbcdc'],['#ae39ff','#ff5afe'],
+  ['#b18cff','#67e8ff']
 ]
 export function prop(v,key,x,y,w,a=0,sx=1,sy=1,alpha=1){
   const {c,art}=v,i=tiles[key]

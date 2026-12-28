@@ -59,7 +59,7 @@ test('respawn starts fresh, without aggro or stale velocity, and template is unt
   const g=fresh(),m=g.enemies.find(e=>e.base===0&&!e.elite),template=g.wave.find(e=>e.id===m.id)
   assert.equal(template.roamState,undefined);g.player.immune=1e6;g.addBoss=()=>{}
   m.roamVelocity=80;g.strike(m,1e10,0,1);assert.equal(m.aggro,true)
-  for(let i=0;i<240;i++)g.step(1/60,{})
+  for(let i=0;i<185;i++)g.step(1/60,{}) // fork x1.3 pass: respawn is 3s (was 4s/240 steps) — land just after it, inside the spawn pause
   const r=g.enemies.find(e=>e.id===m.id&&e.hp>0)
   assert.ok(r&&r!==m);assert.equal(r.aggro,false);assert.equal(r.roamState,'spawn');assert.equal(r.roamVelocity,0);assert.equal(r.x,template.x)
   assert.equal(template.roamState,undefined);assert.equal(template.aggro,false)

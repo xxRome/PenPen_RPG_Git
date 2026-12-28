@@ -29,6 +29,7 @@ import {DAMAGE_FLOOR,AP_PER_LEVEL,SP_PER_LEVEL} from '../progression/damage-numb
 import {moveSkill,dash} from '../combat/motion.js'
 import {launchShot,updateShots} from '../combat/projectiles.js'
 import {title,tiers} from '../progression/classes.js'
+import {getClass} from '../classes/registry.js'
 import {operate} from '../progression/gear.js'
 import {reward,killTuna} from '../progression/loot.js'
 import {migrate,items,consume} from '../progression/supplies.js'
@@ -276,7 +277,12 @@ export class Adventure {
     this.emit('heal');this.emit('coin');this.emit('save');return true
   }
   makeKit(){
-    this.kit=this.s.id===1?penahController(this):this.s.id===0?ahpenController(this):this.s.id===5?pendyController(this):this.s.id===6?penguController(this):this.s.id===8?pinkypenController(this):null
+    // Modular class packs (dist/js/classes/registry.js): a pack that
+    // carries its own controller factory is constructed generically.
+    // Legacy classes have controller:null in the registry and keep the
+    // exact wiring below.
+    const pack=getClass(this.s.id)
+    this.kit=pack?.controller?pack.controller(this):this.s.id===1?penahController(this):this.s.id===0?ahpenController(this):this.s.id===5?pendyController(this):this.s.id===6?penguController(this):this.s.id===8?pinkypenController(this):null
   }
   // Capture the committed step before the controller advances its next-input counter.
   showCast(slot,step=1,total=1){

@@ -5,6 +5,7 @@ import {nameOf as dreamName,tierOf as dreamTier,DREAM_WARP_DIST} from '../combat
 import {tierOf, tierRoman} from './tiers.js'
 import {C_DIST, C_CD} from '../combat/pinkypen-config.js'
 import {VOIDSTEP_TIERS,voidTier} from '../combat/kujipen-special-config.js'
+import {skillModule as numbersModule} from '../skill-numbers/index.js'
 // Ordered by the stable hero IDs used by saves, artwork and controls.
 export const tiers=[1,10,30,60,100,150]
 const paths=[
@@ -16,7 +17,8 @@ const paths=[
   ['Mage','Ribbon Wand','Petal Glide','Ribbonmancer|Ribbon Witch|Ribbon Sorceress|Ribbon Archmage|Ribbon Tempest|Pendy Ribbon Dancer'],
   ['Warrior','Ice Gauntlets','Pengu Slide','Pengu Fighter|Pengu Wrestler|Pengu Brawler|Pengu Glacier|Pengu Berg|Pengu Glacier Brawler'],
   ['Warrior','Pastry Utensils','Chantilly Glide','Pengy Pastry Apprentice|Pengy Pâtissière|Pengy Cake Artisan|Pengy Dessert Royal|Pengy Confectionery Master|Pengy Confectionery Sovereign'],
-  ['Psychic','ESP Core','Castling Drift','Pinky Psychic|Pinky Telekinetic|Pinky Mind Adept|Pinky Gravity Master|Pinky ESP Grandmaster|Pinky Singularity Master']
+  ['Psychic','ESP Core','Castling Drift','Pinky Psychic|Pinky Telekinetic|Pinky Mind Adept|Pinky Gravity Master|Pinky ESP Grandmaster|Pinky Singularity Master'],
+  ['Psychic','Gravity Core','Wormhole','Ah Nine Psychic|Ah Nine Telekinetic|Ah Nine Gravity Adept|Ah Nine Eventide|Ah Nine Singularity|Ah Nine Starfall Sovereign']
 ]
 export const classes=paths.map(([role,weapon,mobility,names])=>({role,weapon,mobility,names:names.split('|')}))
 export const magic=classes.map(c=>['Mage','Special','Psychic'].includes(c.role))
@@ -28,7 +30,8 @@ export const motionNotes=[
   'Blink horizontally twice within two seconds.','Blast a subwoofer downward to launch up and forward.',
   'Warp to a ledge with Up or Down, or blink horizontally.','Rise, glide, then descend. Recast within 0.45s of each step.',
   'Hold to surf up to 5s. Steer left or right. Hits each enemy once.','Accelerate and brake along a long frosting trail; no damage.',
-  'Levitate-dash in the facing direction on a trail of chess squares. Works on the ground and in mid-air.'
+  'Levitate-dash in the facing direction on a trail of chess squares. Works on the ground and in mid-air.',
+  'Tear a wormhole and blink forward through it.'
 ]
 export function mobility(s){
   const t=tier(s.level),role=classes[s.id].role
@@ -39,6 +42,7 @@ export function mobility(s){
   if(s.id===7)return {name:pengyTitle(7,s.level),note:"Glide over whipped cream on the ground or in midair. Deals no damage.",cost:8,distance:slideDistance(s.level),cooldown:.8,ready:s.level>=10,role,baseInterval:slideDuration(s.level),damage:0,targets:0}
   if(s.id===4)return {name:dreamName(s.level,7),note:motionNotes[4],cost:8,distance:DREAM_WARP_DIST[Math.max(0,dreamTier(s.level,7))],cooldown:.8,ready:s.level>=10,role,baseInterval:0,damage:0,targets:0}
   if(s.id===8){const tr=tierOf(s.level);return {name:'Castling Drift '+tierRoman(tr),note:motionNotes[8],cost:8,distance:C_DIST[tr-1],cooldown:C_CD[tr-1],ready:s.level>=10,role,baseInterval:.3,damage:0,targets:0}}
+  if(s.id===9){const tr=tierOf(s.level),row=numbersModule(9,7)?.stages?.[tr-1];return {name:'Wormhole '+tierRoman(tr),note:motionNotes[9],cost:8,distance:row?.distance??360,cooldown:.8,ready:s.level>=10,role,baseInterval:0,damage:0,targets:0}}
   return {name:classes[s.id].mobility,note:motionNotes[s.id],cost:8,
     distance:role==='Special'?222+[0,0,22,40,62,88,110][tierOf(s.level)-1]:({Mage:245,Warrior:252,Ranged:176,Thief:360,Psychic:360})[role]+14*Math.max(0,tierOf(s.level)-2),
     ...(role==='Special'?{rise:825+[0,0,24,44,70,96,122][tierOf(s.level)-1]}:{}),

@@ -12,7 +12,7 @@ const armor=s=>s.profiles.map(p=>p.kit.slice(1))
 const add=(s,slot=0,level=120,quality=2)=>createGear(s,template(slot,0,level,quality))
 test('new game starts with exactly one shared weapon, equip and unequip apply to every PenPen (v38.10: armor too — universal loadouts)',()=>{
  const g=new Adventure(null),s=g.s;assert.equal(s.gear.length,4);assert.equal(s.gear.filter(o=>o.slot===0).length,1);assert.equal(new Set(ids(s)).size,1);assert.equal(s.sharedWeaponVersion,1)
- g.ensureLevel(150);const w=add(s),a=add(s,1),base=armor(s);assert.ok(g.gearAction('equip',w.id));assert.ok(ids(s).every(id=>id===w.id));assert.deepEqual(armor(s),base);assert.equal(references(s,w).length,9);assert.ok(quickSellProtected(s,w));assert.equal(g.gearAction('sell',w.id),null)
+ g.ensureLevel(150);const w=add(s),a=add(s,1),base=armor(s);assert.ok(g.gearAction('equip',w.id));assert.ok(ids(s).every(id=>id===w.id));assert.deepEqual(armor(s),base);assert.equal(references(s,w).length,10) // fork: shared across all ten profiles (9 legacy + Ah Nine);assert.ok(quickSellProtected(s,w));assert.equal(g.gearAction('sell',w.id),null)
  g.select(4);assert.ok(g.gearAction('equip',a.id));assert.equal(s.profiles[4].kit[1],a.id);assert.ok(s.profiles.every(p=>p.kit[1]===a.id));const armorAfter=armor(s)
  for(let i=0;i<9;i++){g.select(i);assert.equal(ids(s)[i],w.id);assert.equal(kitStats(s).flat.attack,itemStats(w).flat.attack)}
  assert.ok(g.gearAction('equip',w.id));assert.ok(ids(s).every(id=>id===null));assert.deepEqual(armor(s),armorAfter);assert.equal(kitStats(s).flat.attack,undefined)

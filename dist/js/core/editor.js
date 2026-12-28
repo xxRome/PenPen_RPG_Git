@@ -437,7 +437,7 @@ export function refreshEditorPanel(){
     const base=MAP_MOB_MAX[map]??0,cur=mobMaxFor(map)
     const species=(zone.species||[]).map(s=>s.name||String(s)).join(' · ')
     const pts=zone.plane25d?'2.5D spawns (expedition)':(layout?(layout(map).spawns.length+' spawn points'):'')
-    html='<div>'+(species||'no mobs')+'</div><div style="margin-top:3px">Count (max alive): <b>'+cur+'</b> '+(cur!==base?'(file: '+base+') ':'')+'<button data-ed="cm" style="'+BTN+'">−</button> <button data-ed="cp" style="'+BTN+'">+</button></div><div style="opacity:.8">'+pts+'</div>'+(respawnWait?'<div style="opacity:.8">Respawn now: '+respawnWait(false)+'s mob · '+respawnWait(true)+'s elite (file base 4s/30s × timer)</div>':'')
+    html='<div>'+(species||'no mobs')+'</div><div style="margin-top:3px">Count (max alive): <b>'+cur+'</b> '+(cur!==base?'(file: '+base+') ':'')+'<button data-ed="cm" style="'+BTN+'">−</button> <button data-ed="cp" style="'+BTN+'">+</button></div><div style="opacity:.8">'+pts+'</div>'+(respawnWait?'<div style="opacity:.8">Respawn now: '+respawnWait(false)+'s mob · '+respawnWait(true)+'s elite (file base 3s/30s × timer)</div>':'')
   }
   edEls.mobBox.innerHTML=html
   const cm=edEls.mobBox.querySelector('[data-ed="cm"]'),cp=edEls.mobBox.querySelector('[data-ed="cp"]')

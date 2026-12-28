@@ -59,14 +59,14 @@ test('v49.11: spawn ops merge — add appends, delete removes the matching point
   assert.deepEqual(removed.map(s=>s.x),[300])
   assert.equal(mergeSpawnOps(base,[]),base)
   // live layout is unchanged with no registry set
-  assert.equal(layout(1).spawns.length,43)
+  assert.equal(layout(1).spawns.length,56)
 })
 
 test('v49.11: mob hooks are no-ops by default and honour the registry',()=>{
   assert.equal(mobMaxFor(1),MAP_MOB_MAX[1])
-  assert.equal(respawnWait(false),4);assert.equal(respawnWait(true),30)
+  assert.equal(respawnWait(false),3);assert.equal(respawnWait(true),30)
   globalThis.__editorMobMax={1:50};globalThis.__editorTimerMult=2
-  try{assert.equal(mobMaxFor(1),50);assert.equal(respawnWait(false),8)}
+  try{assert.equal(mobMaxFor(1),50);assert.equal(respawnWait(false),6)}
   finally{delete globalThis.__editorMobMax;delete globalThis.__editorTimerMult}
 })
 
@@ -80,7 +80,7 @@ test('v49.11: source patching — anchored moves in airports.js / t3.js / mob-sp
   r=patchSourceFile('dist/js/world/t3.js',t3,[{t:'move',map:102,kind:'npc',id:'dfs',occ:0,x:3800,y:-62,fromX:3735,fromY:-62},{t:'move',map:102,kind:'portal',id:'Changi Airport EWL',occ:0,x:400,y:0,fromX:315,fromY:0}])
   assert.equal(r.applied.length,2);assert.ok(r.text.includes("{shop:'dfs',x:3800"));assert.ok(r.text.includes('x:400,y:0,step:-1'))
   const ms=readFileSync(new URL('../dist/js/world/mob-spawns.js',import.meta.url),'utf8')
-  r=patchSourceFile('dist/js/world/mob-spawns.js',ms,[{t:'mobmax',map:1,from:43,to:50},{t:'timermult',from:1,to:1.5}])
+  r=patchSourceFile('dist/js/world/mob-spawns.js',ms,[{t:'mobmax',map:1,from:56,to:50},{t:'timermult',from:1,to:1.5}])
   assert.equal(r.applied.length,2);assert.ok(/^\s*1:50,/m.test(r.text));assert.ok(r.text.includes('SPAWN_TIMER_MULTIPLIER=1.5'))
   // an unanchorable op is skipped, never silently dropped
   r=patchSourceFile('dist/js/world/airports.js',airports,[{t:'move',map:PEN_ID,kind:'npc',id:'pen-nasikandar',occ:0,x:1,y:0,fromX:9999,fromY:0}])

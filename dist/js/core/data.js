@@ -21,7 +21,11 @@ export const heroes = [
   {name:'Pengy', role:'Confectionery Sovereign', color:'#ff81bc', icon:'katana', width:151, speed:350, power:50, rate:0.7, reach:200,
    basic:'Whisk, macaron, sponge and royal cake combo; the last step applies Sugarcoat.'},
   {name:'Pinkypen', role:'Psychic', color:'#d8a2ff', icon:'core', width:70, speed:380, power:35, rate:0.82, reach:480,
-   basic:'Lift and fling debris. Every third throw launches a psychic sphere that confuses.'}
+   basic:'Lift and fling debris. Every third throw launches a psychic sphere that confuses.'},
+  // Ah Nine (id 9) — fork-local class pack: dist/js/classes/ah-nine/. Her body is
+  // an original chibi-human sprite (see the pack), not a PenPen model.
+  {name:'Ah Nine', role:'Gravity Caster', color:'#b18cff', icon:'core', width:56, speed:340, power:45, rate:0.78, reach:480,
+   basic:'Fling telekinetic daggers in a three-step combo. The final step throws a paired dagger and hits harder.'}
 ]
 export {streetMobs}
 export const locals=mobNames

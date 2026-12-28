@@ -29,6 +29,12 @@ LEGACY_STAGE_IDS = frozenset(_MAP_IDS["legacy"])
 # stay loadable so the client can migrate a save standing on one; the
 # client relocates it to Bayfront on load and never writes it back.
 RETIRED_STAGE_IDS = frozenset(_MAP_IDS.get("retired", []))
+# Fork (ah-nine port): hero ids are roster indices into `heroes` in
+# dist/js/core/data.js. The roster grew to 10 when Ah Nine (id 9) was added;
+# this bound must always equal heroes.length — tests/test_v28_2_server.py
+# asserts exactly that against the JS roster so a future class cannot
+# silently break saving again (id 9 saves were rejected before this fix).
+HERO_COUNT = 10
 
 def valid_save(value):
     if not isinstance(value, dict) or value.get("format") != 1:
@@ -40,7 +46,7 @@ def valid_save(value):
         if type(game.get(key)) is not int:
             raise ValueError("Invalid game field: " + key)
     allowed = ACTIVE_STAGE_IDS | RETIRED_STAGE_IDS if game.get("campaignVersion") else LEGACY_STAGE_IDS
-    if not (game["stage"] in allowed and 0 <= game["id"] < 9
+    if not (game["stage"] in allowed and 0 <= game["id"] < HERO_COUNT
             and game["level"] >= 1 and game["round"] >= 1):
         raise ValueError("Invalid game level or location")
     for key in ("hp", "xp", "x", "seed", "total"):

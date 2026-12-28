@@ -54,9 +54,10 @@ test('early kill quotas unchanged; mob XP is now the direct level formula',()=>{
  // XP values were the old mapRewards derivation (9/8/7/10) before the
  // 2026-12-23 XP system; zone mobXP is now mobXP(zone level) = 2L^2 + 10.
  // grindPlan (the mapRewards record) is deleted; quota assertions stand.
- // Mob-spawns pass (xxRome, 2026-12-23): Sengkang's tuned count is 35 in
+ // Fork x1.3 pass (xxRome, 2026-12-28): counts below are the x1.3 tuned values (Sengkang 46).
+ // Mob-spawns pass (xxRome, 2026-12-23): Sengkang's tuned count was 35 in
  // dist/js/world/mob-spawns.js (was 44 under the old density thinning).
- for(const [id,quota,count,xp] of [[9,11,23,12],[3,14,33,28],[2,17,35,60],[8,21,23,108]]){
+ for(const [id,quota,count,xp] of [[9,11,30,12],[3,14,43,28],[2,17,46,60],[8,21,30,108]]){
   const z=stages[id];assert.equal(z.target,quota);assert.equal(z.target,Math.ceil(pacing(z.level).quota/2));assert.equal(layout(id).spawns.length,count);assert.equal(z.mobXP,xp)
   const g=new Adventure(null);Object.assign(g.s,{stage:id,killCount:quota+5});const h=new Adventure(copy(g.s));assert.equal(h.s.killCount,quota);assert.ok(h.goal)
  }
@@ -80,8 +81,8 @@ test('portable save round-trips game and preferences and accepts raw version 5',
  assert.deepEqual(imported.candidate.s.gear,g.s.gear);assert.deepEqual(imported.candidate.s.sharedBuild,g.s.sharedBuild);assert.equal(imported.keys.attack,'KeyN');assert.equal(imported.quick[2][2],'f0');assert.equal(imported.sound,false)
  const raw=parsePortableSave(JSON.stringify(g.s),snapshot.preferences);assert.equal(raw.keys.attack,'KeyN');assert.equal(raw.candidate.s.tuna,12345)
 })
-test('malformed and unsupported files cannot create a replacement game',()=>{
+test('malformed and unsupported files cannot create a replacement game',()=>{ // fork: the unsupported-id case uses id 10 — id 9 is Ah Nine, a valid hero now
  const g=new Adventure(null),snap=portableSave(g.s,prefs,quick,true),prior=copy(g.s)
- for(const raw of ['{','null','[]','{}','{"__proto__":{}}',JSON.stringify({...snap,format:2}),JSON.stringify({...snap,game:{...snap.game,id:9}}),JSON.stringify({...snap,game:{...snap.game,level:0}}),JSON.stringify({...snap,preferences:{}})])assert.throws(()=>parsePortableSave(raw,snap.preferences))
+ for(const raw of ['{','null','[]','{}','{"__proto__":{}}',JSON.stringify({...snap,format:2}),JSON.stringify({...snap,game:{...snap.game,id:10}}),JSON.stringify({...snap,game:{...snap.game,level:0}}),JSON.stringify({...snap,preferences:{}})])assert.throws(()=>parsePortableSave(raw,snap.preferences))
  assert.deepEqual(g.s,prior)
 })

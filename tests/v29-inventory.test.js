@@ -21,7 +21,7 @@ test('universal weapon can be shared by all nine, preserving class behavior and 
   }
   assert.equal(values(g.s).multiplier,values(g.s).baseDamage/100) // v41.00: multiplier is Base Damage / 100 (Base = (4 x Attack) x Weapon / 100 + flat; flat 10 in v41.03, 50 since v50.09); Attack no longer equals Base Damage (spec §3/§4)
   assert.equal(eligible({...g.s,level:19},o),false)
-  const reload=new Adventure(clone(g.s));assert.equal(reload.s.profiles.filter(p=>p.kit[0]===o.id).length,9)
+  const reload=new Adventure(clone(g.s));assert.equal(reload.s.profiles.filter(p=>p.kit[0]===o.id).length,10) // fork: shared across all ten profiles (9 legacy + Ah Nine)
   assert.equal(values(reload.s).attack,attack)
 })
 test('typed v28.4 weapon scrolls and accepted/pending potential migrate to percentage scrolls and retain line choices idempotently',()=>{

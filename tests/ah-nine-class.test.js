@@ -1,0 +1,290 @@
+// Ah Nine (id 9) — fork-local class pack tests.
+// Covers: the class registry (10 classes, 9 legacy adapters untouched),
+// Ah Nine's numbers (standard timings, 2%-of-base growth), every skill's
+// delivered line counts, Gravity Flux's scripted lift/slam (bosses never
+// lifted), Satellite Crash centring, Wormhole, both buffs, and a
+// resolved-spell snapshot proving the legacy nine classes are unchanged.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+globalThis.Image = class { constructor() { this.naturalWidth = 100; this.naturalHeight = 100; this.complete = true } }
+const {CLASS_REGISTRY, getClass, LEGACY_CLASSES} = await import('../dist/js/classes/registry.js')
+const {SKILL_NUMBERS, skillModule} = await import('../dist/js/skill-numbers/index.js')
+const prog = await import('../dist/js/progression/progression.js')
+const {spell, buffValue} = prog
+const {mobility} = await import('../dist/js/progression/classes.js')
+const {Adventure} = await import('../dist/js/core/game.js')
+
+function arena(lv = 150, dir = 1) {
+  const g = new Adventure(null, () => {}, () => .99)
+  g.ensureLevel(lv); g.select(9)
+  g.s.sharedBuild.learned = {0: lv, 1: lv, 2: lv, 3: lv, 4: lv, 5: lv, 6: lv}
+  g.s.mp = 5000
+  Object.assign(g.player, {x: 1400, y: 0, grounded: true, dir, immune: 20})
+  g.patrol = g.loot = () => {}
+  const base = g.enemies[0]
+  const mob = (dx, boss = false) => ({...base, x: 1400 + dx, y: 0, base: 0, w: 52, hp: 1e12, max: 1e12, boss,
+    left: 0, right: 3960, territory: null, reserved: false})
+  const strikes = new Map()
+  const orig = g.strike.bind(g)
+  g.strike = (m, ...rest) => { strikes.set(m, (strikes.get(m) || 0) + 1); return orig(m, ...rest) }
+  return {g, mob, strikes}
+}
+const step = (g, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) g.step(1 / 60, {}) }
+
+test('registry: 10 classes, legacy nine are adapters wrapping existing modules', () => {
+  assert.equal(CLASS_REGISTRY.length, 10)
+  assert.deepEqual(CLASS_REGISTRY.map(c => c.id), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+  assert.equal(LEGACY_CLASSES.length, 9)
+  for (const c of LEGACY_CLASSES) { assert.equal(c.legacy, true); assert.equal(c.controller, null); assert.equal(c.numbers, SKILL_NUMBERS[c.id]) }
+  const ahNine = getClass(9)
+  assert.equal(ahNine.name, 'Ah Nine'); assert.equal(ahNine.legacy, false)
+  assert.equal(typeof ahNine.controller, 'function')
+  assert.deepEqual(ahNine.unlocks, {Z: 1, X: 10, C: 10, V: 20, B: 20, A: 20, S: 30, D: 60})
+  assert.ok(ahNine.bodyAsset.includes('ah-nine-body.webp'))
+})
+
+test('numbers: Ah Nine modules for all 8 slots, standard timings, 2%-of-base growth', () => {
+  assert.equal(SKILL_NUMBERS.length, 10)
+  for (const slot of [0, 1, 2, 3, 4, 5, 6, 7]) assert.ok(skillModule(9, slot), 'slot ' + slot)
+  const std = {0: .6, 1: .8, 2: 1, 3: .4, 4: .4, 5: 1.5, 6: .45}
+  for (const [slot, interval] of Object.entries(std))
+    assert.equal(skillModule(9, slot).stages[0].baseInterval, interval, 'slot ' + slot + ' cast')
+  assert.equal(skillModule(9, 0).stages[0].delay, .2)
+  assert.equal(skillModule(9, 1).stages[0].delay, .25)
+  assert.equal(skillModule(9, 2).stages[0].delay, .35)
+  assert.equal(skillModule(9, 2).stages[0].cooldown, 4)
+  assert.equal(skillModule(9, 5).stages[0].cooldown, 40)
+  assert.equal(skillModule(9, 5).stages[0].delay, .5)
+  assert.equal(skillModule(9, 7).stages[1].cooldown, .8)
+  for (const slot of [0, 1, 2, 5, 6]) { const m = skillModule(9, slot); assert.equal(m.rate, m.base * .02, 'slot ' + slot + ' growth') }
+  // Framework totals at Skill Lv 1 (save at each slot's unlock level,
+  // stage-1 row): Z 100, X 300, V 500, B 440, D 3300 (~15s of basics).
+  const at = (slot, lv) => spell({id: 9, level: lv, boosts: [0, 0], power: 0, vitality: 0,
+    sharedBuild: {stats: [0,0,0,0,0], learned: {}}, profiles: Array.from({length: 10}, () => ({kit: []})), gear: []}, slot)
+  assert.equal(at(6, 1).power, 100); assert.equal(at(0, 10).power, 300); assert.equal(at(1, 20).power, 500)
+  assert.equal(at(2, 20).power, 440); assert.equal(at(5, 60).power, 3300)
+})
+
+test('legacy snapshot: resolved spells for the nine original classes are unchanged', () => {
+  const fixtureRaw = readFileSync(new URL('./fixtures/legacy-spell-snapshot.json', import.meta.url), 'utf8')
+  const out = {}
+  for (let id = 0; id < 9; id++) for (const lv of [1, 10, 20, 30, 60, 100, 150]) for (let slot = 0; slot < 7; slot++) {
+    const s = {id, level: lv, boosts: [0, 0], power: 0, vitality: 0, sharedBuild: {stats: [0,0,0,0,0], learned: {[slot]: lv}}, profiles: Array.from({length: 9}, () => ({kit: []})), gear: []}
+    try { const sp = spell(s, slot); out[`${id}/${lv}/${slot}`] = [sp.name, sp.percent, sp.lines, sp.targets, sp.range, sp.power, sp.cooldown, sp.delay, sp.baseInterval] }
+    catch (e) { out[`${id}/${lv}/${slot}`] = 'ERR:' + e.message }
+  }
+  // Byte-identical resolved surface (JSON string compare, so undefined
+  // buff percents and key order count too — not just a deep-equal).
+  assert.equal(JSON.stringify(out), fixtureRaw.trim())
+  assert.equal(createHash('sha256').update(JSON.stringify(out)).digest('hex'),
+    '0b478df4311b05e0390901a3c8ae454b4d3040e23003d6bafedc0b41ad941003')
+})
+
+test('Z: three-step dagger combo pays 1 / 1 / 2 lines, final step x1.25 total', () => {
+  const {g, mob, strikes} = arena()
+  const m = mob(150); g.enemies = [m]
+  g.attack(); step(g, .5); assert.equal(strikes.get(m), 1)
+  g.attack(); step(g, .5); assert.equal(strikes.get(m), 2)
+  const hpBefore = m.hp; g.attack(); step(g, .5)
+  assert.equal(strikes.get(m), 4) // step 3 pays its 2 lines
+  assert.ok(m.hp < hpBefore)
+  assert.equal(g.kit.comboNext(6), 1) // chain wrapped
+})
+
+test('X: swarm wave pays every line to a lone mob, both facings', () => {
+  for (const dir of [1, -1]) {
+    const {g, mob, strikes} = arena(150, dir)
+    const m = mob(dir * 260); g.enemies = [m]
+    g.special(0); step(g, 1.2)
+    assert.equal(strikes.get(m), spell(g.s, 0).lines, 'dir ' + dir)
+  }
+})
+
+test('V: railgun pays all lines to the single target', () => {
+  const {g, mob, strikes} = arena()
+  const m = mob(300), other = mob(500); g.enemies = [m, other]
+  g.special(1); step(g, 1.4)
+  assert.equal(strikes.get(m), spell(g.s, 1).lines)
+  assert.equal(strikes.get(other) || 0, 0)
+})
+
+test('rear rule: X and V keep the standard 135px rear eligibility', () => {
+  // ~100px behind her centre: inside REAR — both forward skills pay
+  // the mob its full lines, exactly as if it stood in front.
+  for (const slot of [0, 1]) {
+    const {g, mob, strikes} = arena(150, 1)
+    const m = mob(-100); g.enemies = [m]
+    g.special(slot); step(g, 1.6)
+    assert.equal(strikes.get(m), spell(g.s, slot).lines, 'slot ' + slot + ' at -100')
+  }
+  // ~160px behind: outside the 135px rear margin — neither reaches it.
+  for (const slot of [0, 1]) {
+    const {g, mob, strikes} = arena(150, 1)
+    const m = mob(-160); g.enemies = [m]
+    g.special(slot); step(g, 1.6)
+    assert.equal(strikes.get(m) || 0, 0, 'slot ' + slot + ' at -160')
+  }
+})
+
+test('B: Gravity Flux lifts non-bosses, slams ground-exact, bosses never lift but take full lines', () => {
+  const {g, mob, strikes} = arena()
+  const m = mob(250), boss = mob(320, true); g.enemies = [m, boss]
+  const lines = spell(g.s, 2).lines
+  g.special(2)
+  let bossLifted = false, mobLifted = false
+  for (let i = 0; i < 110; i++) { g.step(1 / 60, {}); if (boss.y !== 0) bossLifted = true; if (m.y < -60) mobLifted = true }
+  assert.ok(mobLifted, 'mob rose into the field')
+  assert.equal(bossLifted, false, 'boss stayed grounded')
+  assert.equal(m.y, 0, 'mob landed ground-exact where it was picked up')
+  assert.equal(m.reserved, false)
+  assert.equal(strikes.get(m), lines, 'all lines on the slam, none while floating')
+  assert.equal(strikes.get(boss), lines, 'boss takes full lines')
+  assert.ok(g.skillCD[2] > 0, '4s cooldown running')
+})
+
+test('A/S: Phase Amplification buffs damage; Psychic Satellite orbits and zaps', () => {
+  const {g, mob, strikes} = arena()
+  const m = mob(200); g.enemies = [m]
+  g.special(3); assert.ok(g.s.boosts[0] > 0); assert.ok(buffValue(g.s, 'power') > 0)
+  g.special(4); assert.ok(g.s.boosts[1] > 0)
+  step(g, 2.6); assert.ok((strikes.get(m) || 0) >= 1, 'satellite zapped the nearby mob')
+})
+
+test('D: Satellite Crash is centred on the player and pays all lines inside the hitbox only', () => {
+  const {g, mob, strikes} = arena()
+  const inside = mob(200), outside = mob(900); g.enemies = [inside, outside]
+  const px = g.player.x
+  g.special(5)
+  assert.equal(g.kit.crash.cx, px, 'hitbox centred exactly on the caster')
+  step(g, 2)
+  assert.equal(strikes.get(inside), spell(g.s, 5).lines)
+  assert.equal(strikes.get(outside) || 0, 0)
+})
+
+test('C: Wormhole blinks forward the numbers-file distance on a 0.8s cooldown', () => {
+  const {g} = arena()
+  const m = mobility(g.s); assert.equal(m.name.startsWith('Wormhole'), true); assert.equal(m.cooldown, .8)
+  const x0 = g.player.x
+  g.mobility({right: true})
+  assert.equal(g.player.x, x0 + m.distance)
+  assert.ok(g.s.motionCD > 0)
+})
+
+// Regression (xxRome's first Ah Nine playtest, 2026-12-28): casting any Ah Nine
+// skill froze the game. playCast() destructured voices[9], which did not
+// exist; the throw inside g.step() killed tick()'s rAF re-registration.
+// The arena harness never loaded cast-audio, so only the real game hit it.
+test('cast audio: playCast has a voice for every hero and never throws', async () => {
+  const {playCast} = await import('../dist/js/audio/cast-audio.js')
+  const {heroes} = await import('../dist/js/core/data.js')
+  const param = () => ({setValueAtTime() {}, exponentialRampToValueAtTime() {}})
+  const ctx = {currentTime: 0,
+    createOscillator: () => ({type: '', frequency: param(), connect() {}, start() {}, stop() {}}),
+    createGain: () => ({gain: param(), connect() {}}), destination: {}}
+  for (let id = 0; id < heroes.length; id++)
+    for (let slot = 0; slot < 8; slot++)
+      assert.doesNotThrow(() => playCast(ctx, id, slot), 'hero ' + id + ' slot ' + slot)
+  assert.doesNotThrow(() => playCast(ctx, heroes.length + 5, 0), 'unknown id falls back, never throws')
+})
+
+test('save backoff: a failed disk save cannot retrigger the autosave every 900ms', () => {
+  const app = readFileSync(new URL('../dist/js/core/app.js', import.meta.url), 'utf8')
+  assert.match(app, /saveRetryAfter=performance\.now\(\)\+15000/)
+  assert.match(app, /performance\.now\(\)>=saveRetryAfter/)
+})
+
+// Regression (xxRome's second Ah Nine playtest, 2026-12-28): Ah Nine dealt 0
+// damage to bosses. progression.js bossFactor() indexed a 9-entry table
+// by hero id; id 9 -> undefined -> bossFactor NaN -> strike() multiplied
+// boss lines by NaN -> dmg 0. Normal mobs never touch bossFactor, so only
+// bosses were immune. This is the third hardcoded-9 trap (after
+// cast-audio voices and the save validator), so the guard is class-wide:
+// EVERY registry class must produce finite stats, and Ah Nine must actually
+// move a boss's HP with every damaging skill.
+test('stats: values() is finite for every registry class at levels 1/20/35/50/150', () => {
+  for (const c of CLASS_REGISTRY) for (const lv of [1, 20, 35, 50, 150]) {
+    const s = {id: c.id, level: lv, boosts: [0, 0], power: 0, vitality: 0,
+      sharedBuild: {stats: [0, 0, 0, 0, 0], learned: {}}, profiles: Array.from({length: 10}, () => ({kit: []})), gear: []}
+    const v = prog.values(s)
+    for (const [k, val] of Object.entries(v))
+      assert.ok(Number.isFinite(val), c.name + ' lv' + lv + ' stat ' + k + ' = ' + val)
+  }
+  // Ah Nine's bossFactor table entry is neutral (0): factor exactly 1 at
+  // every level, ramping for nobody. Tune that one number to flavour her.
+  for (const lv of [1, 20, 35, 50, 150]) {
+    const s = {id: 9, level: lv, boosts: [0, 0], power: 0, vitality: 0,
+      sharedBuild: {stats: [0, 0, 0, 0, 0], learned: {}}, profiles: Array.from({length: 10}, () => ({kit: []})), gear: []}
+    assert.equal(prog.values(s).bossFactor, 1, 'Ah Nine bossFactor lv' + lv)
+  }
+})
+
+test('boss: Ah Nine damages a boss-flagged mob with Z, X, V, B and D (HP and bossHP tracker move)', () => {
+  const cases = [
+    ['Z', 150, g => g.attack(), .5],
+    ['X', 260, g => g.special(0), 1.2],
+    ['V', 300, g => g.special(1), 1.4],
+    ['B', 320, g => g.special(2), 2],
+    ['D', 200, g => g.special(5), 2],
+  ]
+  for (const [name, dx, cast, secs] of cases) {
+    const {g, mob, strikes} = arena()
+    const boss = mob(dx, true); g.enemies = [boss]
+    g.s.bossHP = boss.hp
+    const before = boss.hp
+    cast(g); step(g, secs)
+    assert.ok((strikes.get(boss) || 0) >= 1, name + ': boss was struck')
+    assert.ok(boss.hp < before, name + ': boss HP dropped (' + before + ' -> ' + boss.hp + ')')
+    assert.equal(g.s.bossHP, boss.hp, name + ': save bossHP tracker follows the boss')
+  }
+})
+
+// ---- Quick-swap hotkey for Ah Nine (tenth slot on Digit0) ----
+const controls = await import('../dist/js/ui/controls.js')
+const {heroes} = await import('../dist/js/core/data.js')
+
+test('quick-swap defaults: heroes 0-8 keep Digit1-9, Ah Nine (swap9) is Digit0', () => {
+  for (let i = 0; i < 9; i++) assert.equal(controls.defaults['swap' + i], 'Digit' + (i + 1), 'swap' + i)
+  assert.equal(controls.defaults.swap9, 'Digit0')
+  assert.equal(controls.display(controls.defaults.swap9), '0')
+})
+
+test('quick-swap panel: Controls shows a Ah Nine row under Quick switch with her key', () => {
+  const {g} = arena()
+  const html = controls.bindingsPanel(g.s, {...controls.defaults}, null, heroes, controls.defaultQuick)
+  assert.ok(html.includes('Quick switch'), 'section header present')
+  assert.ok(html.includes('data-do="bind-swap9"'), 'swap9 bind row present')
+  const row = html.slice(html.indexOf('data-do="bind-swap9"'))
+  assert.ok(row.includes('Ah Nine'), 'row is labelled with her name')
+  assert.ok(row.includes('<kbd>0</kbd>'), 'row shows the 0 key')
+})
+
+test('quick-swap rebind: Ah Nine binding persists through readKeys and conflicts swap like any other', () => {
+  const map = {...controls.defaults}
+  assert.equal(controls.changeKey(map, 'swap9', 'KeyN'), true)
+  assert.equal(map.swap9, 'KeyN')
+  const loaded = controls.readKeys(JSON.stringify(map))
+  assert.equal(loaded.swap9, 'KeyN', 'rebound key survives a save/load round-trip')
+  const inverted = Object.fromEntries(Object.entries(loaded).map(([id, key]) => [key, id]))
+  assert.equal(inverted['KeyN'], 'swap9')
+  assert.equal(inverted['Digit0'], undefined, 'the old key no longer swaps to Ah Nine')
+  // Conflict handling is the shared changeKey swap: taking Digit1 moves it.
+  const map2 = {...controls.defaults}
+  assert.equal(controls.changeKey(map2, 'swap9', 'Digit1'), true)
+  assert.equal(map2.swap9, 'Digit1'); assert.equal(map2.swap0, 'Digit0')
+})
+
+test('quick-swap dispatch: pressing Digit0 in a real Adventure swaps to Ah Nine', () => {
+  const {g} = arena()
+  g.select(0); assert.equal(g.s.id, 0)
+  // app.js dispatch, replicated exactly: syncKeys inverts the map, the
+  // keydown handler resolves the code to an action, swap actions select.
+  const bindings = Object.fromEntries(Object.entries({...controls.defaults}).map(([id, key]) => [key, id]))
+  const action = bindings['Digit0']
+  assert.equal(action, 'swap9')
+  assert.ok(action.startsWith('swap'))
+  g.select(+action.at(-1))
+  assert.equal(g.s.id, 9, 'now playing Ah Nine')
+  assert.equal(g.hero.name, 'Ah Nine')
+})

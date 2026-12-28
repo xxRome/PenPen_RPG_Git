@@ -21,7 +21,7 @@ import {Adventure} from '../dist/js/core/game.js'
 const BATCH=[0,1,3,4,5,6,7,9,10,11,12,13]
 const SPACING={0:195,1:185,3:185,4:195,5:195,6:195,7:185,9:185,10:185,11:195,12:195,13:195}
 const TIERS={0:1,1:3,3:4,4:1,5:3,6:1,7:4,9:4,10:3,11:3,12:3,13:1}
-const PER_TIER={1:[11,13,11,8],3:[8,9,8,7,1],5:[5,6,6],7:[7,7,7,5,3],9:[6,7,5,4,1],10:[8,10,7,5],11:[5,6,6],12:[9,11,10]}
+const PER_TIER={1:[14,18,14,10],3:[11,13,10,8,1],5:[6,8,8],7:[10,10,8,6,4],9:[8,8,7,6,1],10:[10,13,9,7],11:[6,8,8],12:[11,14,14]}
 const CHESTS={0:1,1:2,3:2,4:1,5:1,6:1,7:2,9:4,10:2,11:1,12:1,13:1}
 const COMBAT=[1,3,5,7,9,10,11,12]
 
@@ -48,7 +48,7 @@ test('v42.35: Batch 1 maps build at rollout spacing/tier counts, exact spawns, z
     assert.equal(m.chests.length,CHESTS[id],z.name)
     const elites=m.spawns.flatMap((s,i)=>s.elite?[s.slot??i]:[])
     if(z.eliteSlots)assert.deepEqual(elites,z.eliteSlots,z.name)
-    else if(id===9)assert.deepEqual(elites,[22],`${z.name}: single elite kept at slot 22`)
+    else if(id===9)assert.deepEqual(elites,[29],`${z.name}: single elite kept at slot 29`)
     else if(m.spawns.length)assert.equal(elites.length,0,`${z.name}: no elites (as before)`)
     if(PER_TIER[id]){
       const perTier=z.town?tiers.map(y=>m.spawns.filter(s=>s.y===y).length)
