@@ -999,13 +999,23 @@ export function ahpenController(g) {
       // shot's FULL path (a.from -> a.to), not the per-frame segment's
       // clamped u: a mob beside the muzzle and the aim target can both
       // touch the opening frame's segment and the clamped u ties at 0,
-      // paying the wrong mob. Mobs projecting outside [0, 1] (behind
-      // the muzzle, past the endpoint) never absorb.
+      // paying the wrong mob.
+      // v52.08 (xxRome bug report, via Skills Edit chat): the window is
+      // the mob's own body radius past either end of the frozen path —
+      // the same reach segmentHit's clamped test above vouches for.
+      // The old hard [0, 1] gate left a mob that drifted a few px past
+      // the endpoint during the shot's flight (walking away, falling)
+      // UNPAID even though the banana visibly reached its centre
+      // (probe: a mob retreating at 60px/s was paid 0 of 21 shots).
+      // Ordering is still by k; segmentHit still decides contact, so
+      // nothing beyond body reach of the path ends can absorb.
       const z = center(m),
         pdx = a.to.x - a.from.x,
         pdy = a.to.y - a.from.y,
-        k = ((z.x - a.from.x) * pdx + (z.y - a.from.y) * pdy) / (pdx * pdx + pdy * pdy || 1);
-      if (k < 0 || k > 1 || k >= bu) continue;
+        pathLen = Math.hypot(pdx, pdy),
+        k = ((z.x - a.from.x) * pdx + (z.y - a.from.y) * pdy) / (pathLen * pathLen || 1),
+        kw = (m.w * .51) / (pathLen || 1);
+      if (k < -kw || k > 1 + kw || k >= bu) continue;
       bu = k;
       best = m;
     }
@@ -1028,9 +1038,20 @@ export function ahpenController(g) {
       z = m ? center(m) : {
         x: o.x + dir * c.range,
         y: o.y
+      },
+      // v52.08: the cone test inside vContact is evaluated at the
+      // FIRE-TIME origin (the same snapshot eligible() aimed with),
+      // not the live player — a jump/fall/knockback during the shot's
+      // <=0.36s flight used to lift the live cone off the frozen
+      // segment and silently un-hit shots already on their way
+      // (probe: player jump mid-flight, banana through the mob's
+      // centre, no damage).
+      origin = {
+        x: p.x,
+        y: p.y
       };
     launch(c, o, z, clamp(Math.hypot(z.x - o.x, z.y - o.y) / 2400, .07, .36), 1.35, {
-      sweep: (a, x0, y0, x1, y1) => vContact(c, x0, y0, x1, y1, i % c.lines, a, p, dir)
+      sweep: (a, x0, y0, x1, y1) => vContact(c, x0, y0, x1, y1, i % c.lines, a, origin, dir)
     });
     ch.next += c.interval;
     if (ch.next < t - c.interval) ch.next = t; // lag resync: never burst-fire to catch up
