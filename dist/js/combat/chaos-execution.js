@@ -89,20 +89,30 @@ export function chaosExecution(g){
  // rim, two slowly counter-rotating shard arcs and rising motes. The
  // envelope ramps in as the strike lands (~.25s), holds, then fades to
  // nothing exactly at the .80s window edge.
+ // v52.16: the lens fill is drawn in unit space (translate + scale to
+ // the ellipse radii) so the radial gradient follows the ellipse rim,
+ // and every gradient stop is translucent. The v52.04 stops held the
+ // opaque void colour flat out to 72% of a gradient radius (h*.62)
+ // LARGER than the ellipse's horizontal radius (w = h*.30), so the
+ // fill never left the solid zone across the lens's width and the
+ // whole rift rendered as a solid near-black oval at full alpha.
+ const withAlpha=(hex,a)=>{const m=/^#([0-9a-f]{6})$/i.exec(hex||'');return m?`rgba(${parseInt(m[1].slice(0,2),16)},${parseInt(m[1].slice(2,4),16)},${parseInt(m[1].slice(4,6),16)},${a})`:hex};
  function paintRift(c,f,age){
    const env=age<.25?age/.25:age>.55?Math.max(0,1-(age-.55)/.25):1;
    if(env<=0)return;
    const h=92+f.tier*7,w=h*.30;
-   c.save();c.globalAlpha=env;
-   const gr=c.createRadialGradient(f.x,f.y,2,f.x,f.y,h*.62);
-   gr.addColorStop(0,f.void);gr.addColorStop(.72,f.void);gr.addColorStop(.92,f.edge);gr.addColorStop(1,'rgba(0,0,0,0)');
-   c.fillStyle=gr;c.beginPath();c.ellipse(f.x,f.y,w,h/2,0,0,Math.PI*2);c.fill();
-   c.strokeStyle=f.hot;c.globalAlpha=env*.75;c.lineWidth=1.6;
+   c.save();c.translate(f.x,f.y);c.scale(w,h/2);c.globalAlpha=env*.55;
+   const gr=c.createRadialGradient(0,0,0,0,0,1);
+   gr.addColorStop(0,withAlpha(f.void,.6));gr.addColorStop(.55,withAlpha(f.void,.32));gr.addColorStop(.85,withAlpha(f.edge,.35));gr.addColorStop(1,'rgba(0,0,0,0)');
+   c.fillStyle=gr;c.beginPath();c.arc(0,0,1,0,Math.PI*2);c.fill();
+   c.restore();
+   c.save();
+   c.strokeStyle=f.hot;c.globalAlpha=env*.4;c.lineWidth=1.6;
    c.beginPath();c.ellipse(f.x,f.y,w*.62,h*.36,0,0,Math.PI*2);c.stroke();
-   c.strokeStyle=f.accent;c.globalAlpha=env;c.lineWidth=2.4;
+   c.strokeStyle=f.accent;c.globalAlpha=env*.55;c.lineWidth=2.4;
    for(const s of[-1,1]){const a0=age*1.7*s+f.stage*1.3;c.beginPath();c.ellipse(f.x,f.y,w*1.04,h*.54,0,a0,a0+1.15);c.stroke();}
    c.fillStyle=f.hot;
-   for(let i=0;i<5;i++){const seed=i*2.399+f.stage,ph=(age*.55+(Math.sin(seed*7.3)*.5+.5)*.8)%1,mx=f.x+Math.sin(seed*13.7)*w*.8,my=f.y+h*.34-ph*h*.68;c.globalAlpha=env*.8*(1-ph);c.beginPath();c.arc(mx,my,1.8,0,Math.PI*2);c.fill();}
+   for(let i=0;i<5;i++){const seed=i*2.399+f.stage,ph=(age*.55+(Math.sin(seed*7.3)*.5+.5)*.8)%1,mx=f.x+Math.sin(seed*13.7)*w*.8,my=f.y+h*.34-ph*h*.68;c.globalAlpha=env*.55*(1-ph);c.beginPath();c.arc(mx,my,1.8,0,Math.PI*2);c.fill();}
    c.restore();
  }
  // Share the textured material renderer with Entropy Rift and Everything ByeBye.
