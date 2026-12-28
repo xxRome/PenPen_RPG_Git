@@ -56,7 +56,7 @@ button>*{pointer-events:none}
   text-shadow:-2px 0 0 var(--ol),2px 0 0 var(--ol),0 -2px 0 var(--ol),0 2px 0 var(--ol),-1.4px -1.4px 0 var(--ol),1.4px -1.4px 0 var(--ol),-1.4px 1.4px 0 var(--ol),1.4px 1.4px 0 var(--ol),0 3px 3px rgba(0,0,0,.35)}
 #autoMT1 .autoState{font-size:11px;font-weight:900;margin-top:3px;color:#fff;
   text-shadow:-1.2px 0 0 var(--ol),1.2px 0 0 var(--ol),0 -1.2px 0 var(--ol),0 1.2px 0 var(--ol),-.85px -.85px 0 var(--ol),.85px -.85px 0 var(--ol),-.85px .85px 0 var(--ol),.85px .85px 0 var(--ol)}
-#autoMT1.on{background:var(--glass-gold);border-color:rgba(255,255,255,.8);box-shadow:var(--glass-sh-sm);backdrop-filter:var(--glass-fx-sm);-webkit-backdrop-filter:var(--glass-fx-sm)}
+#autoMT1.on{background:var(--u-yellow);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}/* v52.09: ON takes the unified YELLOW group recipe (was the v52.06 --glass-gold family recipe) */
 #autoMT1.on .autoMain,#autoMT1.on .autoState{color:#4a3200;--ol:#fff3c4}
 #autoMT1.starved .autoState{color:#ffb02e}
 #autoMT1:disabled{filter:grayscale(.65) brightness(.8)}
@@ -2471,3 +2471,169 @@ dialog:has(.routeMap){backdrop-filter:var(--v7-blur);-webkit-backdrop-filter:var
    fills, layout, content and behaviour. Surface-only. */
 #modal{font-family:Arial,Helvetica,sans-serif}
 #modal kbd,#modal .skillType,#modal .mastery,#modal .skillSelect kbd{font-family:Arial,Helvetica,sans-serif}
+
+/* v52.09 — UNIFIED LIQUID GLASS (xxRome, "Fix Auto MT1 button style"
+   chat: "aaaah.... can it all be unified into one? all liquid glass,
+   no gradient tints, 60% tint/darkness, and for those buttons or
+   bars in the game windows or menu, a slightly dark blue hue for
+   some buttons, slightly yellow hue for some buttons, and some
+   buttons at 80% tint" + "and for popups in the world, use the
+   exact same one as the hud" + Amendments 1–3). ONE design system
+   for the whole game UI, replacing the v7 tiered menu values, the
+   v6 HUD gradients and the --glass-* gradients wherever they
+   surfaced in scope: every in-scope surface reads the SAME shared
+   variables — one flat background, one border colour, one shadow,
+   one backdrop-filter (blur(16px) saturate(130%), the middle of the
+   menus' 20px and the HUD's 8–12px). NO linear-gradient background
+   and NO sheen layer survives on any in-scope surface.
+   Groups: BASE flat 60% neutral dark grey (shell, rows, cards,
+   cells, HUD panels/buttons, hotbar/dock, toasts, world popups);
+   BLUE flat 70% slight dark-blue (pressed/selected tabs, +
+   steppers, loadout/workbench blues, dungeon + expedition Enter,
+   LV badge, level chip); YELLOW flat 70% slight yellow (primary /
+   confirm / buy, Max steppers, pressed-gold states, fast travel,
+   Auto MT1 ON, rank + Pien chips, here/unlocked tags); DARK flat
+   80% neutral (sheet header, summary/detail bars — today's darkest
+   tier); every OTHER existing hue (minus pink, returning teal,
+   Jump/Attack/Quick/Interact, food/drink/signature washes,
+   training green, dungeon mode tiles) keeps its hue flattened to
+   one solid 60% glass. Disabled = one flat grey.
+   Amendment 2: HP/MP/EXP meter FILLS untouched (meters out);
+   splash + map-loading take the HUD recipe; route-map / Pien /
+   dungeon chips take the standard groups (neutral = base,
+   informational/visited = blue, positive/earned/here/gold = yellow);
+   hotbar cooldown/combo/timer badges take the HUD base recipe.
+   Amendment 3: .skillType badges and ALL kbd keycaps standardise
+   onto the unified recipe (white text + crisp black outline; the
+   v50.10 §7b/§7c carve-outs are removed). dialog::backdrop is NOT
+   ruled on — left exactly as is. Text rules (Arial trial in menus,
+   Fredoka HUD, all-white + crisp outline, field carve-outs), sizes,
+   layout, positions, behaviour, MRT line fills and skill icons
+   unchanged. CSS-only. */
+:root{
+  --u-bg:rgba(24,27,34,.60);
+  --u-blue:rgba(24,48,90,.70);
+  --u-yellow:rgba(110,84,18,.70);
+  --u-dark:rgba(14,16,21,.80);
+  --u-bd:rgba(255,255,255,.55);
+  --u-sh:inset 0 1px 0 rgba(255,255,255,.45),0 4px 14px rgba(4,8,16,.35);
+  --u-fx:blur(16px) saturate(130%);
+  --u-pink:rgba(206,84,110,.60);
+  --u-grey:#8a94a0}
+/* — BASE: one flat 60% recipe for every shell, row, card, cell,
+     HUD panel/button, hotbar/dock surface, toast and world popup — */
+dialog,dialog:has(.routeMap),
+#sheet .statline,#sheet .skillbook>div,#sheet .skillbook .locked,
+.entry,.workbench,.ledger,.choice section,.motionNote,.pathPanel div,.secondary span,.quickSell,.skillMetrics,.shopTag,.hubLinks span,.futureLines span,.gearUI .bagSlot,.routeTabs,.stationRow2,.airportCard,.itemGridScroll,.routeMap,.pauseNav,.pauseSecondary button,.pausePortable button,.pauseSave button,.bindings button,
+#sheet .receipt,.choice section+section,.manageGear .detailBack button,.manageGear .bagQuick>button,
+.expedition article,.expedition>p,.expedition .dhead,.expedition button.drow,.expedition .drank.none,.expedition .seal,
+.manageGear .gearBrowse,.manageGear .inventoryDetails,.manageGear .gearCompare,.manageGear .gearInfo,.manageGear .saleConfirm,.manageGear .gearProgress span,
+.menu button,.shopTabs button,.lineTabs button,.gearUI button,.rankSelect button,.bindItems button,
+.gearUI select,.bagFilters select,.quickFilters select,.manageGear select,
+.routeTab,.acStatus,.loopLabel,
+.panel,.round,#shortcuts,#money,#locationName,#objective,#toast,#castLabel,#hotbar,#hotbar button,#barStack #hotbar,.move,#actions button,
+#shopHint,#entryHint,#mapLoading,
+#dock em:not(:empty),#hotbar .basic .comboCount:not(:empty),#actions #attack .comboCount:not(:empty){
+  background:var(--u-bg);border-color:var(--u-bd);box-shadow:var(--u-sh);
+  backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+/* — DARK TIER: flat 80% neutral — sheet header + summary/detail
+     bars (today's .78/.80 darkest band) — */
+#sheet header,.summary,.notice,#detail,.pauseSummary,.stationDetail{
+  background:var(--u-dark);border-color:var(--u-bd);box-shadow:var(--u-sh);
+  backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+/* — BLUE: flat 70% slight dark-blue — pressed/selected tabs, +
+     steppers, loadout/workbench blues, dungeon + expedition Enter,
+     LV badge, level chip, visited/ticket informational chips — */
+.shopTabs button[aria-pressed=true],.lineTabs button[aria-pressed=true],.rankSelect button[aria-pressed=true],
+.loadout button,.manageGear .loadout button,.workbench>button,.gearButtons button,.stockGear button,
+.manageGear .gearNavTabs button[aria-pressed=true],
+.expedition button,.expedition button.enterBtn,.expedition button.drow.sel,.expedition .dlv,.expedition .dbot,
+#lv,.step,.step:last-child,#sheet .steps .step:not(.maximum),
+.acStatus.st-Visited,.acStatus.st-Ticketrequired{
+  background:var(--u-blue);border-color:var(--u-bd);box-shadow:var(--u-sh);
+  backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+/* the dungeon row's selection rim/glow survives on the blue fill */
+.expedition button.drow.sel{box-shadow:var(--u-sh),0 0 0 1px rgba(255,255,255,.35),0 0 16px rgba(120,200,240,.35)}
+/* — OTHER HUES flattened to one solid 60% glass: minus pink,
+     returning teal, Interact teal, Jump/Attack/Quick hues, food /
+     drink / signature washes, training green, dungeon mode tiles — */
+.step.refund,#sheet .steps .step.refund{
+  background:var(--u-pink);border-color:var(--u-bd);box-shadow:var(--u-sh);
+  backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+#goHome.returning,#interact{
+  background:rgba(12,110,104,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);
+  backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+#actions #jump{background:rgba(36,130,200,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+#actions #attack{background:rgba(216,72,58,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+#actions .quick,#hotbar .signature{background:rgba(108,70,178,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+#actions .quick.sealed{background:var(--u-bg)}
+#movement .food,#hotbar .food{background:rgba(228,110,84,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+#movement .drink,#hotbar .drink{background:rgba(74,138,208,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+#trainingHud{background:rgba(22,104,62,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+.expedition button.tile.normal{background:rgba(30,108,148,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+.expedition button.tile.hard{background:rgba(192,124,26,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+.expedition button.tile.chaos{background:rgba(138,50,84,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+.expedition button.tile.grind{background:rgba(32,132,102,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+.expedition button.tile.locked{background:rgba(110,124,138,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+#dock .buffed em:not(:empty){background:rgba(20,96,74,.60)}
+/* — YELLOW: flat 70% slight yellow — primary/confirm/buy, Max
+     steppers, pressed-gold + selected states, fast travel, Auto
+     MT1 ON, rank/Pien chips, here/unlocked tags, earned seals — */
+.menu .primary,.buy,.cast,
+.gearUI button[aria-pressed=true],.workbench>button[aria-pressed=true],.gearButtons button[aria-pressed=true],.loadout button[aria-pressed=true],
+.pauseSave [data-do=saveQuit],#retryMap,.stationRow2 .fastBtn,.bindings button.waiting,
+.entry.selected,.stationRow2.st-here,.gearUI .bagSlot[aria-pressed=true],.routeTab.on,
+.step.maximum,#sheet .steps .step.maximum,
+.expedition .drank,.expedition .pienChip,.hereTag,.acStatus.st-Unlocked,.acStatus.st-Youarehere,
+.stationRow.here,#sheet .reached,
+.manageGear .itemActions button:first-child,.manageGear .loadout button[aria-pressed=true],.manageGear .bagSlot[aria-pressed=true]{
+  background:var(--u-yellow);border-color:var(--u-bd);box-shadow:var(--u-sh);
+  backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+/* earned/gold Passport seals take the yellow fill but keep their
+   mint/gold border accents (identity, like the MRT fills) */
+.expedition .seal.earned,.expedition .seal.gold{background:var(--u-yellow)}
+/* — DISABLED: one flat grey, white text + greyscale kept — */
+dialog button:disabled,#sheet button:disabled,.menu button:disabled,.step:disabled{
+  background:var(--u-grey)!important;
+  color:#fff!important;border-color:rgba(255,255,255,.35)!important;
+  box-shadow:inset 0 1px 2px rgba(90,100,112,.25)!important;
+  text-shadow:var(--v5-wt4)!important;filter:grayscale(.85);cursor:not-allowed;transform:none!important}
+/* — HOTBAR BADGES = HUD elements (Amendment 2): cooldown numerals,
+     combo counts and timer pills take the base recipe — */
+#dock em.cd:not(:empty),#dock button em.cd:not(:empty){
+  background:var(--u-bg);border:1px solid var(--u-bd);box-shadow:var(--u-sh);
+  backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+#dock em:not(:empty),#hotbar .basic .comboCount:not(:empty),#actions #attack .comboCount:not(:empty){border:1px solid var(--u-bd)}
+#dock button em:not(.cd):not(:empty){border:1px solid var(--u-bd)}
+/* shortcuts notification badge: flat badge red (hue kept) */
+#shortcuts b:not(:empty){background:#e5484d}
+/* — WORLD POPUP TAILS take the same flat tint colour — */
+#shopHint:after{background:var(--u-bg);border-right-color:var(--u-bd);border-bottom-color:var(--u-bd)}
+#entryHint:after{background:var(--u-bg);border-right-color:var(--u-bd);border-bottom-color:var(--u-bd)}
+/* — SPLASH: the blue gradient overlay over the Hougang art becomes
+     the flat 60% tint layer (an inset shade over the art; the art,
+     title, PenPen image and loading text are unchanged) — */
+#splash{background:url(../assets/maps/splash/hougang.webp) center center/cover;box-shadow:inset 0 0 0 9999px var(--u-bg)}
+/* — KEYCAPS (Amendment 3): ONE keycap style game-wide — the dock /
+     hotbar dark chip brought onto the unified recipe; the light
+     pills and the v50.10 §7c dark-ink carve-out are gone — */
+kbd{background:var(--u-bg);border-color:var(--u-bd);box-shadow:var(--u-sh);
+  backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx);color:#fff;text-shadow:var(--v5-wts)}
+#interact kbd,#dock kbd{background:var(--u-bg);border-color:var(--u-bd);box-shadow:var(--u-sh)}
+#modal kbd,#entryHint kbd,#shopHint kbd{
+  background:var(--u-bg);border-color:var(--u-bd);box-shadow:var(--u-sh);
+  backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx);
+  color:#fff!important;text-shadow:var(--v5-wts)!important}
+.skillSelect kbd,.rehearsal .skillSelect button kbd{background:var(--u-bg);color:#fff;text-shadow:var(--v5-wts)}
+/* — SKILL TYPE BADGES (Amendment 3): ONE standard badge for all
+     types — the unified HUD base recipe, white text + crisp black
+     outline; the pastel per-type fills and the v50.10 §7b carve-out
+     are gone (the label text itself names the type) — */
+.skillType{background:var(--u-bg);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx);color:#fff!important;text-shadow:var(--v5-wts)!important}
+.skillType[data-type="ST"],.skillType[data-type="Buff"],.skillType[data-type="AOE"],.skillType[data-type="Move"],.skillType[data-type="ATK"]{background:var(--u-bg)}
+/* — Small-HUD breakpoint: the v34.7 flat contact shadow for the
+     tiny top chrome is kept as that breakpoint's shadow (the
+     v52.06-mirrored contract), backgrounds/borders/blur unified — */
+@media (orientation:landscape) and (max-width:1090px), (orientation:landscape) and (max-height:650px), (orientation:portrait) and (max-width:740px){
+  #identity,#goHome,#autoMT1,#shortcuts,#barStack #hotbar{box-shadow:0 0 0 1px #233250,0 2px 3px #17204466}
+}

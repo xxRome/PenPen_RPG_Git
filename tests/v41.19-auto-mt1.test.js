@@ -44,12 +44,15 @@ test('Auto MT1 CSS: plain .panel family recipe, size + radius mirror #goHome at 
   assert.ok(css.includes('#autoMT1{width:58px;height:48px;border-radius:11px}'),'radius mirror 11px')
   assert.ok(css.includes('#autoMT1{width:50px;height:52px;border-radius:12px}'),'radius mirror 12px')
   assert.ok(css.includes('#autoMT1{width:45px;height:39px;border-radius:9px;box-shadow:0 0 0 1px #233250,0 2px 3px #17204466}'),'radius + shadow mirror at the smallest breakpoint')
-  // v52.06: ON takes the family's own gold accent recipe (--glass-gold,
-  // as on .menu .primary) with that recipe's ink — no bespoke glass.
-  assert.ok(rule('#autoMT1.on').includes('background:var(--glass-gold)'),'ON uses the family --glass-gold fill')
-  assert.ok(rule('#autoMT1.on').includes('border-color:rgba(255,255,255,.8)'),'ON border matches the gold recipe')
-  assert.ok(rule('#autoMT1.on').includes('box-shadow:var(--glass-sh-sm)'),'ON shadow matches the gold recipe')
-  assert.ok(rule('#autoMT1.on').includes('backdrop-filter:var(--glass-fx-sm)'),'ON backdrop matches the gold recipe')
+  // v52.06: ON took the family's own gold accent recipe (--glass-gold).
+  // v52.09 (unified liquid glass): ON takes the unified YELLOW group
+  // recipe (--u-yellow flat 70% + the shared border/shadow/blur) —
+  // the same group as .menu .primary and every other gold-accent
+  // state, so the button still cannot drift from the family.
+  assert.ok(rule('#autoMT1.on').includes('background:var(--u-yellow)'),'ON uses the unified yellow-group fill')
+  assert.ok(rule('#autoMT1.on').includes('border-color:var(--u-bd)'),'ON border matches the unified recipe')
+  assert.ok(rule('#autoMT1.on').includes('box-shadow:var(--u-sh)'),'ON shadow matches the unified recipe')
+  assert.ok(rule('#autoMT1.on').includes('backdrop-filter:var(--u-fx)'),'ON backdrop matches the unified recipe')
   assert.ok(css.includes('#autoMT1.on .autoMain,#autoMT1.on .autoState{color:#4a3200'),'ON text takes the gold recipe ink #4a3200')
   assert.ok(!css.slice(css.indexOf('#autoMT1'),css.indexOf('#identity')).includes('url('),'no image/filter assets in the Auto MT1 rules (v49.21: dialog glass noise lives elsewhere)')
 })
