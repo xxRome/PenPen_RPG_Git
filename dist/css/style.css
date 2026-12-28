@@ -2488,9 +2488,9 @@ dialog:has(.routeMap){backdrop-filter:var(--v7-blur);-webkit-backdrop-filter:var
    and NO sheen layer survives on any in-scope surface.
    Groups: BASE flat 60% neutral dark grey (shell, rows, cards,
    cells, HUD panels/buttons, hotbar/dock, toasts, world popups);
-   BLUE flat 70% slight dark-blue (pressed/selected tabs, +
+   BLUE flat 80% slight dark-blue (pressed/selected tabs, +
    steppers, loadout/workbench blues, dungeon + expedition Enter,
-   LV badge, level chip); YELLOW flat 70% slight yellow (primary /
+   LV badge, level chip); YELLOW flat 80% slight yellow (primary /
    confirm / buy, Max steppers, pressed-gold states, fast travel,
    Auto MT1 ON, rank + Pien chips, here/unlocked tags); DARK flat
    80% neutral (sheet header, summary/detail bars — today's darkest
@@ -2512,8 +2512,13 @@ dialog:has(.routeMap){backdrop-filter:var(--v7-blur);-webkit-backdrop-filter:var
    unchanged. CSS-only. */
 :root{
   --u-bg:rgba(24,27,34,.60);
-  --u-blue:rgba(24,48,90,.70);
-  --u-yellow:rgba(110,84,18,.70);
+  /* v52.14 (xxRome, preview-matrix pick): BLUE/YELLOW groups go
+     LIGHTER and to 80% opacity — rgba(45,80,130,.80) /
+     rgba(150,116,28,.80). Two-value change; everything in those
+     groups reads these variables. Base 60% / dark 80% / text
+     #F0F0F0 unchanged. */
+  --u-blue:rgba(45,80,130,.80);
+  --u-yellow:rgba(150,116,28,.80);
   --u-dark:rgba(14,16,21,.80);
   --u-bd:rgba(255,255,255,.55);
   --u-sh:inset 0 1px 0 rgba(255,255,255,.45),0 4px 14px rgba(4,8,16,.35);
@@ -2550,7 +2555,7 @@ dialog,dialog:has(.routeMap),
 #sheet header,.summary,.notice,#detail,.pauseSummary,.stationDetail{
   background:var(--u-dark);border-color:var(--u-bd);box-shadow:var(--u-sh);
   backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
-/* — BLUE: flat 70% slight dark-blue — pressed/selected tabs, +
+/* — BLUE: flat 80% slight dark-blue (v52.14 values) — pressed/selected tabs, +
      steppers, loadout/workbench blues, dungeon + expedition Enter,
      LV badge, level chip, visited/ticket informational chips — */
 .shopTabs button[aria-pressed=true],.lineTabs button[aria-pressed=true],.rankSelect button[aria-pressed=true],
@@ -2585,7 +2590,7 @@ dialog,dialog:has(.routeMap),
 .expedition button.tile.grind{background:rgba(32,132,102,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
 .expedition button.tile.locked{background:rgba(110,124,138,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
 #dock .buffed em:not(:empty){background:rgba(20,96,74,.60)}
-/* — YELLOW: flat 70% slight yellow — primary/confirm/buy, Max
+/* — YELLOW: flat 80% slight yellow (v52.14 values) — primary/confirm/buy, Max
      steppers, pressed-gold + selected states, fast travel, Auto
      MT1 ON, rank/Pien chips, here/unlocked tags, earned seals — */
 .menu .primary,.buy,.cast,
@@ -2612,6 +2617,16 @@ dialog button:disabled,#sheet button:disabled,.menu button:disabled,.step:disabl
 #dock em.cd:not(:empty),#dock button em.cd:not(:empty){
   background:var(--u-bg);border:1px solid var(--u-bd);box-shadow:var(--u-sh);
   backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+/* v52.14 FOLD-IN (xxRome: "for the skill cooldowns, can you make
+   the opacity of the background just 50%? it fully blocks the
+   skill cooldown at the hotbar now" — then, after seeing the 50%
+   screenshot, he retargeted it to 30%): the cooldown chip's
+   BACKGROUND sits at 30% alpha so the skill icon art shows
+   through while cooling down. ONLY this element's background —
+   border, backdrop blur, position/size and the numeral itself
+   (#F0F0F0 + black outline) unchanged; the base group stays .60
+   everywhere else. */
+#dock em.cd:not(:empty),#dock button em.cd:not(:empty){background:rgba(24,27,34,.30)}
 #dock em:not(:empty),#hotbar .basic .comboCount:not(:empty),#actions #attack .comboCount:not(:empty){border:1px solid var(--u-bd)}
 #dock button em:not(.cd):not(:empty){border:1px solid var(--u-bd)}
 /* shortcuts notification badge: flat badge red (hue kept) */

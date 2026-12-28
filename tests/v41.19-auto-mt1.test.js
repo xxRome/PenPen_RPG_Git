@@ -46,9 +46,11 @@ test('Auto MT1 CSS: plain .panel family recipe, size + radius mirror #goHome at 
   assert.ok(css.includes('#autoMT1{width:45px;height:39px;border-radius:9px;box-shadow:0 0 0 1px #233250,0 2px 3px #17204466}'),'radius + shadow mirror at the smallest breakpoint')
   // v52.06: ON took the family's own gold accent recipe (--glass-gold).
   // v52.09 (unified liquid glass): ON takes the unified YELLOW group
-  // recipe (--u-yellow flat 70% + the shared border/shadow/blur) —
-  // the same group as .menu .primary and every other gold-accent
-  // state, so the button still cannot drift from the family.
+  // recipe (--u-yellow + the shared border/shadow/blur) — the same
+  // group as .menu .primary and every other gold-accent state, so
+  // the button still cannot drift from the family.
+  // v52.14: --u-yellow's VALUE moved (lighter, 80% opacity); the ON
+  // rule still reads the variable, so this pin is unchanged in form.
   assert.ok(rule('#autoMT1.on').includes('background:var(--u-yellow)'),'ON uses the unified yellow-group fill')
   assert.ok(rule('#autoMT1.on').includes('border-color:var(--u-bd)'),'ON border matches the unified recipe')
   assert.ok(rule('#autoMT1.on').includes('box-shadow:var(--u-sh)'),'ON shadow matches the unified recipe')
