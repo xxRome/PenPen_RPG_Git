@@ -102,7 +102,8 @@ test('D: staged boom paints the fireball (no legacy crash-burst overlay anywhere
   g.kit.paint(ctx, true); g.kit.paint(ctx, false)
   assertNoNaN(ctx, 'D paint')
   const srcs = drawnSrcs(ctx)
-  assert.ok(srcs.some(s => s.includes('fx-fireball2.webp')), 'staged boom fireball drawn at impact')
+  assert.ok(srcs.some(s => s.includes('fx-fireball3a.webp')), 'staged boom fireball drawn at impact (v55.03: Pass 18 fireball3 set)')
+  assert.ok(!srcs.some(s => s.includes('fx-fireball2.webp')), 'fx-fireball2 retired from boom duty (v55.03)')
   assert.ok(!srcs.some(s => s.includes('fx-crash-burst')), 'legacy crash-burst overlay is never drawn')
   step(g, .5) // smoke stage of the main boom
   const ctx2 = recCtx()

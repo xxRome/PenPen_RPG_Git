@@ -125,6 +125,17 @@ export function coneHH(d, range) { const near = 80 * (range / 850), far = 200 * 
 export const XSPD = 1120, XINT = .048, XJIT = .014, XWAVES = 0.875
 export const xStrands = tier => tier <= 2 ? 2 : tier <= 5 ? 3 : 4
 
+// ---- B dome presence (Pass 17, xxRome live v55.02 playtest: "the dome
+// isn't very visible"): the fx-dome25d art is faint BY DESIGN (silhouette
+// alpha median .22, dark) and the old draw compounded it — shell x.5,
+// second shell x.5 then x.30 (= .15 of the envelope) — leaving the shell
+// surface at ~.11 effective opacity, invisible on bright backgrounds.
+// DOMEA is the retune: shell .72, second shell an ABSOLUTE .45 share of
+// the envelope, front lip .72, plus an interior cyan volume wash (.13,
+// clipped to the silhouette, under the art) and an additive rim pass
+// (.16). Staging/geometry/delivery unchanged.
+export const DOMEA = {shell: .72, second: .45, lip: .72, wash: .13, add: .16}
+
 // ---- B dome staging (pack §1.4): build fraction B over the cast —
 // well/disc 0-.20, build .20-.65, hold .65-.90, crash .90-1.00 (slam at
 // t=1.0 in preview staging; the game controller's slam tick is driven by
@@ -147,9 +158,37 @@ export function boomStage(b) {
   else { const d = Math.min(1, (t - .5) / .55); fireS = 1 - .45 * d; fireA = .97 * (1 - d) }
   const bright = t < .05 ? .5 : Math.sin(Math.PI * Math.min(1, Math.max(0, (t - .05) / .5)))
   let smokeS = 0, smokeA = 0, smokeY = 0
-  if (t > .35) { const s = Math.min(1, (t - .35) / .6); smokeS = .45 + .67 * (1 - Math.pow(1 - s, 2)); smokeY = -30 * Math.min(1, (t - .35) / 1.2)
-    const u = b.life / b.max; smokeA = .88 * Math.min(1, (t - .35) / .25) * Math.max(0, 1 - Math.max(0, (u - .55) / .45)) }
+  // Pass 17: smoke starts earlier (t .35 -> .30) and rises further
+  // (-30 -> -44) so it reads as a rising mass over the fire, not a lid.
+  if (t > .30) { const s = Math.min(1, (t - .30) / .6); smokeS = .45 + .67 * (1 - Math.pow(1 - s, 2)); smokeY = -44 * Math.min(1, (t - .30) / 1.2)
+    const u = b.life / b.max; smokeA = .88 * Math.min(1, (t - .30) / .25) * Math.max(0, 1 - Math.max(0, (u - .55) / .45)) }
   return {fireS, fireA, bright, smokeS, smokeA, smokeY, stage: t < .05 ? 0 : t < .5 ? 1 : t < 1.05 ? 2 : 3}
+}
+// ---- Pass 18 fire layers: the boom fire is a FOUR-PIECE ART SET, not
+// one still — fx-fireball3core (white-hot core) blooms first and dies
+// early, fx-fireball3a (body A) crossfades into fx-fireball3b (a
+// genuinely different billowed body, counter-rotated) across the bloom
+// so the fire CHURNS, and fx-fireball3shell (wispy outer ring) rides
+// additively at 1.06-1.15x for the ragged outer edge. FB3Y is the
+// vertical squash for the square set on ALL fire layers.
+export const FB3Y = .74
+export function boomLayers(b) {
+  const t = b.life / boomTS(b)
+  const xf = t < .12 ? 0 : t >= .48 ? 1 : (() => { const u = (t - .12) / .36; return u * u * (3 - 2 * u) })()
+  let coreAbs, coreA
+  if (t < .05) { const e = t / .05; coreAbs = .16 + .36 * e; coreA = .98 }
+  else if (t < .16) { coreAbs = .52 + .03 * (t - .05) / .11; coreA = .98 }
+  else { coreAbs = .55 - .17 * Math.min(1, (t - .16) / .34); coreA = .98 * Math.max(0, 1 - (t - .14) / .26) }
+  return {xf, aA: 1 - .7 * xf, bA: xf, shellS: 1.06 + .09 * xf, coreAbs, coreA}
+}
+export function sboomLayers(b) {
+  const t = b.life
+  const xf = t < .10 ? 0 : t >= .32 ? 1 : (() => { const u = (t - .10) / .22; return u * u * (3 - 2 * u) })()
+  let coreAbs, coreA
+  if (t < .045) { const e = t / .045; coreAbs = .16 + .36 * e; coreA = .98 }
+  else if (t < .13) { coreAbs = .52 + .03 * (t - .045) / .085; coreA = .98 }
+  else { coreAbs = .55 - .17 * Math.min(1, (t - .13) / .23); coreA = .98 * Math.max(0, 1 - (t - .11) / .20) }
+  return {xf, aA: 1 - .7 * xf, bA: xf, shellS: 1.06 + .09 * xf, coreAbs, coreA}
 }
 export function sboomStage(b) {
   const t = b.life; let fireS, fireA

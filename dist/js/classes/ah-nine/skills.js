@@ -31,7 +31,7 @@ import {VIO, VIO2, CY, DEEP, GOLD, easeOut, easeIn, smooth, TAU, panelTop, CRASH
   REAR, FXT, HSZ, ZHALF, zTrap, inTrap, ZTURN, zPenTurn, ZAURA, XAURA, ZSPARK, XSPARK,
   PROJ, XSZ, escortTypes, clusterTypes, zOrigins, zSlotFor, zColumn,
   coneHH, XSPD, XINT, XJIT, XWAVES, xStrands,
-  domeHeightAt, domeGeom, boomStage, sboomStage, xfinScale,
+  domeHeightAt, domeGeom, DOMEA, boomStage, sboomStage, boomLayers, sboomLayers, FB3Y, xfinScale,
   FAMSTAGE, famRoster, famPos, MARKDUR} from './effects.js'
 
 let bodyImg = null
@@ -83,7 +83,10 @@ if (typeof Image !== 'undefined') {
   load('discRing1', new URL('../../../assets/skills/ah-nine/fx-disc-ring1.webp', import.meta.url))
   load('discRing2', new URL('../../../assets/skills/ah-nine/fx-disc-ring2.webp', import.meta.url))
   load('cone', new URL('../../../assets/skills/ah-nine/fx-cone.webp', import.meta.url))
-  load('fireball2', new URL('../../../assets/skills/ah-nine/fx-fireball2.webp', import.meta.url))
+  load('fireball3a', new URL('../../../assets/skills/ah-nine/fx-fireball3a.webp', import.meta.url))
+  load('fireball3b', new URL('../../../assets/skills/ah-nine/fx-fireball3b.webp', import.meta.url))
+  load('fireball3core', new URL('../../../assets/skills/ah-nine/fx-fireball3core.webp', import.meta.url))
+  load('fireball3shell', new URL('../../../assets/skills/ah-nine/fx-fireball3shell.webp', import.meta.url))
   load('smokecloud', new URL('../../../assets/skills/ah-nine/fx-smokecloud.webp', import.meta.url))
   load('fireball', new URL('../../../assets/skills/ah-nine/fx-fireball.webp', import.meta.url))
   load('space', new URL('../../../assets/skills/ah-nine/fx-d-backdrop-orbital.webp', import.meta.url))
@@ -228,22 +231,28 @@ export function ahNineController(g) {
       vx: 0, vy: 0, size: (big ? 8 : 5.5) + Math.random() * 3, col: '255,255,255', max: .16 + Math.random() * .06})
   }
   // Staged boom spawners (D crashes + V shells share the language).
-  function spawnBoom(x, y, size, kind) {
-    booms.push({x, y, life: 0, max: 1.9 * (kind === 'main' ? 1 : kind === 'echo' ? .68 : .5), size, kind, rot: Math.random() * TAU, seed: Math.random() * 7})
-    flashes.push({x, y, r: size * .2, life: 0, max: .16, col: '255,236,200'})
-    const n = kind === 'main' ? 26 : kind === 'echo' ? 10 : 8
-    for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = (kind === 'main' ? 130 : 85) + Math.random() * (kind === 'main' ? 320 : 210)
-      spawn({kind: 'frag', frag: [0, 1, 4, 1][i % 4], x: x + (Math.random() - .5) * size * .2, y: y - 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .75 - 70,
-        rot: Math.random() * TAU, vr: (Math.random() - .5) * 10, size: (kind === 'main' ? 10 : 7) + Math.random() * 9, flip: Math.random() < .5,
-        max: 1.2 + Math.random() * .9, ground: y, grav: 560, settled: 0, burn: 1}) }
+  // Pass 17: booms carry their ground line (gy) for the ground light
+  // spill; the spawn flash is the white-hot ignition core (r .30 of
+  // size, .20s); burning frags are more + faster (34 main, v 180-560,
+  // every 7th oversized) so debris visibly ESCAPES the fireball.
+  function spawnBoom(x, y, size, kind, gy) {
+    booms.push({x, y, life: 0, max: 1.9 * (kind === 'main' ? 1 : kind === 'echo' ? .68 : .5), size, kind, rot: Math.random() * TAU, seed: Math.random() * 7, gy: gy !== undefined ? gy : y})
+    flashes.push({x, y, r: size * .30, life: 0, max: .20, col: '255,236,200'})
+    const n = kind === 'main' ? 34 : kind === 'echo' ? 10 : 8
+    for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = (kind === 'main' ? 180 : 85) + Math.random() * (kind === 'main' ? 380 : 210)
+      spawn({kind: 'frag', frag: [0, 1, 4, 1][i % 4], x: x + (Math.random() - .5) * size * .26, y: y - 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .75 - 70,
+        rot: Math.random() * TAU, vr: (Math.random() - .5) * 10, size: (kind === 'main' ? 10 : 7) + Math.random() * 9 + (kind === 'main' && i % 7 === 0 ? 9 : 0), flip: Math.random() < .5,
+        max: 1.2 + Math.random() * .9, ground: gy !== undefined ? gy : y, grav: 560, settled: 0, burn: 1}) }
   }
   function spawnSBoom(x, y, size) { sbooms.push({x, y, life: 0, max: 1.05, size, rot: Math.random() * TAU, seed: Math.random() * 7, stg: 0}) }
   function spawnSatPieces(x, y, n, scale, ground) {
     const im = FX.sat; if (!imgReady(im)) return
     const cells = [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]]
-    for (let i = 0; i < n; i++) { const c9 = cells[i % cells.length], a = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = 90 + Math.random() * 220
+    // Pass 17: hull chunks blast OUT (v 240-570, up-bias -110) — at the
+    // old speeds they never cleared the fireball's opaque core.
+    for (let i = 0; i < n; i++) { const c9 = cells[i % cells.length], a = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = 240 + Math.random() * 330
       spawn({kind: 'satpiece', sx: c9[0] * im.naturalWidth / 3, sy: c9[1] * im.naturalHeight / 3, sw: im.naturalWidth / 3, sh: im.naturalHeight / 3,
-        x: x + (Math.random() - .5) * 60, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 70, rot: Math.random() * TAU, vr: (Math.random() - .5) * 9,
+        x: x + (Math.random() - .5) * 60, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 110, rot: Math.random() * TAU, vr: (Math.random() - .5) * 9,
         size: (110 + Math.random() * 55) * scale, flip: Math.random() < .5, max: 1.25 + Math.random() * .6, ground, grav: 560, settled: 0}) }
   }
   function spawnShards(x, y) {
@@ -1071,14 +1080,16 @@ export function ahNineController(g) {
     }
     if (!cr.impacted && u >= 1) {
       cr.impacted = true; cr.wreck = 0
-      spawnBoom(cr.cx, cr.groundY - 46, cr.width * .95, 'main')
+      // Pass 17: centre lifted to gy - 13% of size — the ball erupts
+      // from the impact point instead of hanging half-buried through it.
+      spawnBoom(cr.cx, cr.groundY - Math.round(cr.width * .95 * .13), cr.width * .95, 'main', cr.groundY)
       spawnSatPieces(cr.cx, cr.groundY - 70, 9, 1, cr.groundY)
       const list = g.enemies.filter(m => alive(m) && Math.abs(m.x - cr.cx) <= cr.width / 2 && Math.abs(m.y - cr.groundY) <= 135)
         .sort((a, b) => Math.abs(a.x - cr.cx) - Math.abs(b.x - cr.cx)).slice(0, cr.cap)
       list.forEach((m, mi) => {
         pay(m, cr.total, cr.lines, cr.ctx, 5)
         hitPulse(m.x, cy(m), 90 * hs, '255,170,80')
-        if (mi < 6) spawnBoom(m.x, cy(m), 175 * hs, 'mob')
+        if (mi < 6) spawnBoom(m.x, cy(m), 175 * hs, 'mob', m.y)
       })
       ringFx(cr.cx, cr.groundY - 6, cr.width * .24, '255,190,90', .5, true)
       ringFx(cr.cx, cr.groundY - 6, cr.width * .1, '255,240,200', .35, true)
@@ -1086,14 +1097,16 @@ export function ahNineController(g) {
       debris(cr.cx, cr.groundY - 20, cr.groundY, 12, true)
       dust(cr.cx, cr.groundY, 12, cr.width * .7)
       frags(cr.cx, cr.groundY - 30, 8, 'rockmetal', true)
-      if (fxT().decal) decals.push({x: cr.cx, y: cr.groundY, life: 0, max: 3.4})
+      // Pass 17: D's scorch is the crater the explosion leaves behind —
+      // .80 of the hitbox width, 2.8s, drawn big (17px at .62).
+      if (fxT().decal) decals.push({x: cr.cx, y: cr.groundY, w: cr.width * .8, life: 0, max: 2.8, big: 1})
     }
     if (cr.impacted) cr.wreck += dt
     if (cr.echo && !cr.echo.impacted && cr.t >= cr.echo.t0 + cr.echo.fall) {
       // Tier VII echo chunk: VISUAL ONLY — pays zero lines, spawns no
       // damage numbers, by explicit ruling.
       cr.echo.impacted = true; cr.echo.wreck = 0
-      spawnBoom(cr.echo.x, cr.groundY - 30, 300, 'echo')
+      spawnBoom(cr.echo.x, cr.groundY - 39, 300, 'echo', cr.groundY) // Pass 17: centre lift matches the main boom's 13%-of-size rule
       spawnSatPieces(cr.echo.x, cr.groundY - 40, 5, .45, cr.groundY)
       ringFx(cr.echo.x, cr.groundY - 6, 70, '255,190,90', .45, true)
       frags(cr.echo.x, cr.groundY - 20, 5, 'rockmetal')
@@ -1230,6 +1243,21 @@ export function ahNineController(g) {
     xfin = xfin.filter(o => o.life < o.max)
     for (const b of booms) b.life += dt
     booms = booms.filter(o => o.life < o.max)
+    // Pass 15: embers keep spewing through the D boom's bloom + decay.
+    for (const b of booms) { if (b.life > .04 && b.life < .95 * (b.kind === 'main' ? 1 : b.kind === 'echo' ? .68 : .5) && Math.random() < dt * 30) {
+      const a2 = Math.random() * TAU, v = 40 + Math.random() * 130
+      spawn({kind: 'spark', x: b.x + (Math.random() - .5) * b.size * .3, y: b.y + (Math.random() - .5) * b.size * .2,
+        vx: Math.cos(a2) * v, vy: Math.sin(a2) * v - 30, col: Math.random() < .5 ? '255,150,60' : '255,190,90', size: 2 + Math.random() * 2, max: .35}) } }
+    // Pass 16: shell-boom layer joins — as the staged explosion grows,
+    // new systems switch on at stage boundaries (bloom-entry spark
+    // spray, peak ring + fragments + embers, decay smoke puffs).
+    for (const sb of sbooms) { const stg = sboomStage(sb).stage
+      if (stg > sb.stg) { sb.stg = stg
+        if (stg === 1) sparks(sb.x, sb.y, 6, '255,190,90', 205)
+        if (stg === 2) { rings.push({x: sb.x, y: sb.y, r: sb.size * .13, max: .38, life: 0, col: '255,190,90', w: 2, flat: 0}); frags(sb.x, sb.y, 4, 'mix')
+          for (let i = 0; i < 5; i++) spawn({kind: 'spark', x: sb.x, y: sb.y, vx: (Math.random() - .5) * 90, vy: -36 - Math.random() * 70, col: '255,170,80', size: 1.8, max: .55}) }
+        if (stg === 3) { for (let i = 0; i < 5; i++) spawn({kind: 'dust', x: sb.x + (Math.random() - .5) * sb.size * .42, y: sb.y + (Math.random() - .5) * sb.size * .2,
+          vx: (Math.random() - .5) * 32, vy: -16 - Math.random() * 24, col: '128,118,140', size: 11 + Math.random() * 9, max: .6 + Math.random() * .3}) } } }
     for (const sh of shards) { sh.life += dt; sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.vy += 420 * dt; sh.rot += sh.vr * dt }
     shards = shards.filter(sh => sh.life < sh.max)
   }
@@ -1305,39 +1333,82 @@ export function ahNineController(g) {
     c.drawImage(im, -wdt / 2, -wdt * im.naturalHeight / im.naturalWidth / 2, wdt, wdt * im.naturalHeight / im.naturalWidth)
     c.restore(); c.globalAlpha = 1
   }
-  // Staged booms, preview recipe (Pass 15/16): fireball2 eases out per
-  // boomStage (fireS/fireA), an additive brightness pass rides mid-bloom,
-  // then smokecloud grows over the shrinking fire. (v55.01 read fields
+  // Staged booms, preview recipe (Pass 15/16 staging, Pass 17 anti-rigid
+  // retune, Pass 18 four-piece fire art): body A crossfades into body B
+  // (the churn), the shell fringes additively, the white-hot core blooms
+  // first and dies early — all layers FB3Y-squashed — then smokecloud
+  // billows over the shrinking fire in TWO layers. (v55.01 read fields
   // boomStage never returns — fireW/smokeW/coreA — so nothing painted.)
+  function drawBoomLayer(c, b, im, sMul, rot, alpha, gco, wX, wY) {
+    if (!imgReady(im) || alpha <= .01) return
+    const w = sMul, h = w * im.naturalHeight / im.naturalWidth * FB3Y
+    c.save(); if (gco) c.globalCompositeOperation = gco; c.globalAlpha = Math.min(1, alpha)
+    c.translate(b.x, b.y); c.rotate(rot); c.scale(wX || 1, wY || 1)
+    c.drawImage(im, -w / 2, -h / 2, w, h); c.restore(); c.globalAlpha = 1
+  }
   function paintBoom(c, b) {
-    const st = boomStage(b), imF = FX.fireball2, imS = FX.smokecloud
-    if (st.fireA > .01 && imgReady(imF)) {
-      const sz = b.size * st.fireS * (1 + .03 * Math.sin(b.life * 29 + b.seed)), hh = sz * imF.naturalHeight / imF.naturalWidth
-      c.save(); c.globalAlpha = .97 * st.fireA; c.translate(b.x, b.y); c.rotate(b.rot + b.life * .45)
-      c.drawImage(imF, -sz / 2, -hh / 2, sz, hh); c.restore()
-      if (st.bright > .05) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .34 * st.bright * st.fireA
-        c.translate(b.x, b.y); c.rotate(b.rot + b.life * .45); c.drawImage(imF, -sz / 2, -hh / 2, sz, hh); c.restore() }
+    const st = boomStage(b), L = boomLayers(b), imS = FX.smokecloud
+    const ts = b.kind === 'main' ? 1 : b.kind === 'echo' ? .68 : .5
+    if (st.fireA > .01 && imgReady(FX.fireball3a)) {
+      const sz = b.size * st.fireS * (1 + .03 * Math.sin(b.life * 29 + b.seed))
+      // Pass 17: slow rotation (.45 -> .14 rad/s) + turbulent bulge
+      // wobble; body B pulses out of phase with A.
+      const wx = 1 + .045 * Math.sin(b.life * 6.1 + b.seed * 3), wy = 1 + .06 * Math.sin(b.life * 4.7 + b.seed * 5)
+      const wxB = 1 + .045 * Math.sin(b.life * 5.3 + b.seed * 3 + 2.7), wyB = 1 + .06 * Math.sin(b.life * 4.1 + b.seed * 5 + 1.9)
+      // Layer stack (bottom -> top): body A -> body B -> shell -> core.
+      drawBoomLayer(c, b, FX.fireball3a, sz, b.rot + b.life * .14, .97 * st.fireA * L.aA, null, wx, wy)
+      drawBoomLayer(c, b, FX.fireball3b, sz * 1.04, b.rot + .5 - b.life * .11, .97 * st.fireA * L.bA, null, wxB, wyB)
+      drawBoomLayer(c, b, FX.fireball3shell, sz * L.shellS, b.rot - b.life * .09, .55 * st.bright * st.fireA, 'lighter', wx, wy)
+      if (L.coreA > .01 && imgReady(FX.fireball3core)) {
+        const cw = b.size * L.coreAbs, ch = cw * FX.fireball3core.naturalHeight / FX.fireball3core.naturalWidth * FB3Y
+        c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = L.coreA * Math.min(1, st.fireA + .15)
+        c.translate(b.x, b.y); c.rotate(b.rot - b.life * .2)
+        c.drawImage(FX.fireball3core, -cw / 2, -ch / 2, cw, ch); c.restore(); c.globalAlpha = 1 }
+      // Pass 17: white-hot ignition core over the first .12 stage-s.
+      if (b.life / ts < .12) bloom(c, b.x, b.y, b.size * .42, '255,244,214', .5 * (1 - (b.life / ts) / .12))
+      // Pass 17: ground light spill at the base while the fire burns.
+      if (st.fireA > .05) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .20 * st.fireA * (0.4 + 0.6 * st.bright)
+        c.translate(b.x, (b.gy != null ? b.gy : b.y) + 3); c.scale(1, .16)
+        const gg = c.createRadialGradient(0, 0, 2, 0, 0, b.size * .52)
+        gg.addColorStop(0, 'rgba(255,176,84,.85)'); gg.addColorStop(1, 'rgba(255,176,84,0)')
+        c.fillStyle = gg; c.beginPath(); c.arc(0, 0, b.size * .52, 0, TAU); c.fill(); c.restore(); c.globalAlpha = 1 }
     }
     if (st.smokeA > .01 && imgReady(imS)) {
       const sw = b.size * 1.06 * st.smokeS, sh = sw * imS.naturalHeight / imS.naturalWidth
       c.save(); c.globalAlpha = st.smokeA; c.translate(b.x, b.y - b.size * .16 + st.smokeY); c.rotate(Math.sin(b.seed + b.life * .3) * .05)
       c.drawImage(imS, -sw / 2, -sh / 2, sw, sh); c.restore()
+      // Pass 17: second smoke layer (.68x, offset, counter-drifting,
+      // .55 alpha) — a mass with parallax, not one scaling sticker.
+      const sw2 = sw * .68, sh2 = sw2 * imS.naturalHeight / imS.naturalWidth
+      c.save(); c.globalAlpha = st.smokeA * .55; c.translate(b.x - b.size * .09, b.y - b.size * .22 + st.smokeY * 1.25); c.rotate(-Math.sin(b.seed + b.life * .22) * .07)
+      c.drawImage(imS, -sw2 / 2, -sh2 / 2, sw2, sh2); c.restore()
     }
     c.globalAlpha = 1
   }
   function paintSBoom(c, b) {
-    const st = sboomStage(b), imF = FX.fireball2, imS = FX.smokecloud
-    if (st.fireA > .01 && imgReady(imF)) {
-      const sz = b.size * st.fireS * (1 + .03 * Math.sin(b.life * 31 + b.seed)), hh = sz * imF.naturalHeight / imF.naturalWidth
-      c.save(); c.globalAlpha = .97 * st.fireA; c.translate(b.x, b.y); c.rotate(b.rot + b.life * .5)
-      c.drawImage(imF, -sz / 2, -hh / 2, sz, hh); c.restore()
-      if (st.bright > .05) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .34 * st.bright * st.fireA
-        c.translate(b.x, b.y); c.rotate(b.rot + b.life * .5); c.drawImage(imF, -sz / 2, -hh / 2, sz, hh); c.restore() }
+    const st = sboomStage(b), L = sboomLayers(b), imS = FX.smokecloud
+    if (st.fireA > .01 && imgReady(FX.fireball3a)) {
+      const sz = b.size * st.fireS * (1 + .03 * Math.sin(b.life * 31 + b.seed))
+      // Pass 17: rotation .5 -> .16 rad/s + bulge wobble, as D.
+      const wx = 1 + .045 * Math.sin(b.life * 6.3 + b.seed * 3), wy = 1 + .06 * Math.sin(b.life * 4.9 + b.seed * 5)
+      const wxB = 1 + .045 * Math.sin(b.life * 5.5 + b.seed * 3 + 2.7), wyB = 1 + .06 * Math.sin(b.life * 4.3 + b.seed * 5 + 1.9)
+      // Pass 18: shells ride the same 4-piece set as D.
+      drawBoomLayer(c, b, FX.fireball3a, sz, b.rot + b.life * .16, .97 * st.fireA * L.aA, null, wx, wy)
+      drawBoomLayer(c, b, FX.fireball3b, sz * 1.04, b.rot + .5 - b.life * .13, .97 * st.fireA * L.bA, null, wxB, wyB)
+      drawBoomLayer(c, b, FX.fireball3shell, sz * L.shellS, b.rot - b.life * .1, .55 * st.bright * st.fireA, 'lighter', wx, wy)
+      if (L.coreA > .01 && imgReady(FX.fireball3core)) {
+        const cw = b.size * L.coreAbs, ch = cw * FX.fireball3core.naturalHeight / FX.fireball3core.naturalWidth * FB3Y
+        c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = L.coreA * Math.min(1, st.fireA + .15)
+        c.translate(b.x, b.y); c.rotate(b.rot - b.life * .22)
+        c.drawImage(FX.fireball3core, -cw / 2, -ch / 2, cw, ch); c.restore(); c.globalAlpha = 1 }
     }
     if (st.smokeA > .01 && imgReady(imS)) {
       const sw = b.size * 1.05 * st.smokeS, sh = sw * imS.naturalHeight / imS.naturalWidth
       c.save(); c.globalAlpha = st.smokeA; c.translate(b.x, b.y - b.size * .15 + st.smokeY); c.rotate(Math.sin(b.seed + b.life * .3) * .05)
       c.drawImage(imS, -sw / 2, -sh / 2, sw, sh); c.restore()
+      const sw2 = sw * .68, sh2 = sw2 * imS.naturalHeight / imS.naturalWidth
+      c.save(); c.globalAlpha = st.smokeA * .55; c.translate(b.x - b.size * .09, b.y - b.size * .2 + st.smokeY * 1.25); c.rotate(-Math.sin(b.seed + b.life * .22) * .07)
+      c.drawImage(imS, -sw2 / 2, -sh2 / 2, sw2, sh2); c.restore()
     }
     c.globalAlpha = 1
   }
@@ -1549,7 +1620,11 @@ export function ahNineController(g) {
   }
 
   function paintGroundFx(c) {
-    for (const d of decals) { const u = d.life / d.max; washE(c, d.x, d.y + 2, 120, 16, '30,20,16', .34 * (1 - u)) }
+    for (const d of decals) { const u = d.life / d.max
+      // Pass 17: big decals (D's crater) draw at their own width, 17px
+      // tall at .62 — the preview's '#241d2e' ellipse.
+      if (d.big) washE(c, d.x, d.y + 5, (d.w || 240) / 2, 17, '36,29,46', .62 * (1 - u))
+      else washE(c, d.x, d.y + 2, 120, 16, '30,20,16', .34 * (1 - u)) }
     for (const sc of scorch) { const u = sc.life / sc.max; washE(c, sc.x, sc.y + 2, 26, 6, '40,30,20', .3 * (1 - u)) }
     for (const f of fissures) { const u = f.life / f.max
       c.strokeStyle = 'rgba(30,22,18,' + (.6 * (1 - u)) + ')'; c.lineWidth = 2; c.beginPath()
@@ -1609,7 +1684,13 @@ export function ahNineController(g) {
         if (pt.kind === 'frag') { const im = FX['frag' + pt.frag]; if (imgReady(im)) c.drawImage(im, -pt.size / 2, -pt.size * im.naturalHeight / im.naturalWidth / 2, pt.size, pt.size * im.naturalHeight / im.naturalWidth) }
         else { const im = FX.sat; if (imgReady(im)) c.drawImage(im, pt.sx, pt.sy, pt.sw, pt.sh, -pt.size / 2, -pt.size * (pt.sh / pt.sw) / 2, pt.size, pt.size * (pt.sh / pt.sw)) }
         c.restore(); c.globalAlpha = 1
-        if (pt.burn) bloom(c, pt.x, pt.y, pt.size * 1.1, '255,150,60', .35 * a)
+        if (pt.burn) { // Pass 18: the burning-debris glow rides the new
+          // white-hot core art (was fx-fireball2); the orange bloom stays
+          // underneath as the light spill.
+          bloom(c, pt.x, pt.y, pt.size * 1.1, '255,150,60', .35 * a)
+          if (imgReady(FX.fireball3core)) { const bs = pt.size * 2.7 * (0.85 + 0.3 * Math.sin(now() * 43 + pt.x * 1.7))
+            c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .55 * Math.min(1, a * 2); c.translate(pt.x, pt.y)
+            c.drawImage(FX.fireball3core, -bs / 2, -bs / 2, bs, bs); c.restore(); c.globalAlpha = 1 } }
         continue
       }
     }
@@ -1671,11 +1752,22 @@ export function ahNineController(g) {
           c.globalAlpha = .5 * ba; const cw = geo.R * 1.24
           c.drawImage(FX.cone, gv.cx - cw / 2, topY - 4, cw, (geo.baseY - topY) * 1.05); c.restore(); c.globalAlpha = 1
         }
-        // 2.5D dome shell at ~50% opacity — mobs stay visible through it.
-        if (imgReady(FX.dome25d)) { c.save(); c.translate(gv.cx, geo.baseY); c.globalAlpha = .5 * ba
-          const dw = geo.R * 2
+        // 2.5D dome shell — Pass 17 DOMEA presence recipe (the art's
+        // own silhouette alpha is faint, so the old x.5 compounding
+        // left the surface at ~.11 effective): interior volume wash
+        // UNDER the art, shell at .72 of the envelope, second shell an
+        // absolute .45 share, additive rim pass .16. Mobs stay visible
+        // through it; staging/geometry/delivery unchanged.
+        if (imgReady(FX.dome25d)) { const dw = geo.R * 2, ry = Hd * .795
+          c.save(); c.beginPath(); c.ellipse(gv.cx, geo.baseY, geo.R, ry, 0, Math.PI, Math.PI * 2); c.closePath(); c.clip()
+          const wg = c.createRadialGradient(gv.cx, geo.baseY - ry * .45, 8, gv.cx, geo.baseY - ry * .45, geo.R * 1.02)
+          wg.addColorStop(0, 'rgba(120,205,255,' + (DOMEA.wash * 1.3).toFixed(3) + ')'); wg.addColorStop(.7, 'rgba(110,190,255,' + DOMEA.wash.toFixed(3) + ')'); wg.addColorStop(1, 'rgba(110,190,255,0)')
+          c.fillStyle = wg; c.fillRect(gv.cx - geo.R, geo.baseY - ry, geo.R * 2, ry); c.restore()
+          c.save(); c.translate(gv.cx, geo.baseY); c.globalAlpha = DOMEA.shell * ba
           c.drawImage(FX.dome25d, -dw / 2, -.815 * Hd, dw, Hd)
-          if (gv.tier >= 6) { c.globalAlpha = .5 * ba * .6; c.drawImage(FX.dome25d, -dw * .55, -.815 * Hd * 1.14, dw * 1.1, Hd * 1.14) }
+          if (gv.tier >= 6) { c.globalAlpha = DOMEA.second * ba; c.drawImage(FX.dome25d, -dw * .55, -.815 * Hd * 1.14, dw * 1.1, Hd * 1.14) }
+          c.globalCompositeOperation = 'lighter'; c.globalAlpha = DOMEA.add * ba
+          c.drawImage(FX.dome25d, -dw / 2, -.815 * Hd, dw, Hd)
           c.restore(); c.globalAlpha = 1 }
         if (gv.tier >= 3 && imgReady(FX.scansweep)) { c.save(); c.translate(gv.cx, gv.groundY - 4); c.scale(1, .3); c.rotate(gv.t * 1.8); c.globalAlpha = .5 * ba
           const dw = gv.radius * 2.1; c.drawImage(FX.scansweep, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
@@ -1774,7 +1866,7 @@ export function ahNineController(g) {
       const form = clamp(gv.t / .25, 0, 1), outP = gv.slammed ? clamp((gv.t - 1) / .45, 0, 1) : 0
       const ba = form * (1 - outP), Hd = Math.max(1, geo.H * (1 - outP * .55)) / .795
       if (imgReady(FX.dome25d)) { c.save(); c.beginPath(); c.rect(gv.cx - geo.R, geo.baseY - 2, geo.R * 2, .185 * Hd + 8); c.clip()
-        c.globalAlpha = .5 * ba; c.drawImage(FX.dome25d, gv.cx - geo.R, geo.baseY - .815 * Hd, geo.R * 2, Hd); c.restore(); c.globalAlpha = 1 }
+        c.globalAlpha = DOMEA.lip * ba; c.drawImage(FX.dome25d, gv.cx - geo.R, geo.baseY - .815 * Hd, geo.R * 2, Hd); c.restore(); c.globalAlpha = 1 }
       if (gv.tier >= 5 && imgReady(FX.uiring)) { c.save(); c.translate(gv.cx, gv.groundY - 6); c.scale(1, .3); c.rotate(gv.t * .8); c.globalAlpha = .55 * ba
         const dw = gv.radius * 2.3; c.drawImage(FX.uiring, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
       c.save(); c.translate(gv.cx, gv.groundY); c.scale(1, .3)
