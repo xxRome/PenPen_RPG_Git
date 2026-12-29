@@ -146,7 +146,7 @@ const CRAFTMUZ = {warship: {x: .992, y: .115}, gunship: {x: .992, y: .725}, figh
 
 export function ahNineController(g) {
   const s = g.s, p = g.player
-  let busyUntil = 0, chainStage = 0, chainUntil = 0, wantChain = false
+  let busyUntil = 0, chainStage = 0, chainUntil = 0, wantChain = false, zLastCall = -Infinity
   let zform = null, projs = [], pens = [], waves = [], beams = [], minis = [], bolts = []
   let particles = [], flashes = [], rings = [], slashes = [], portals = [], decals = [], scorch = [], fissures = []
   let scars = [], shards = [], hexshocks = [], smears = [], afters = [], blasts = [], lstart = [], lhit = []
@@ -297,7 +297,17 @@ export function ahNineController(g) {
   function castZ() {
     const h = spell(s, 6)
     if (!gate(6, h)) return false
-    if (now() < busyUntil || now() < chainUntil - COMBO_RESET_SECONDS) { wantChain = true; return false }
+    // v55.04 (D2): the chain buffer arms ONLY on a fresh press edge. The
+    // game polls castZ every frame the key is held, so presses are
+    // tracked by call gaps — a call after >80ms of silence starts a new
+    // press. v55.03 latched wantChain from the later frames of the SAME
+    // press that had just cast, so one 40ms tap fired two steps (2x MP,
+    // chain advanced unpressed). A press that begins while busy arms
+    // the buffer once (preview pressSkill parity); holding re-casts
+    // through the held polling path itself, never through the buffer.
+    const freshPress = now() - zLastCall > .08
+    zLastCall = now()
+    if (now() < busyUntil || now() < chainUntil - COMBO_RESET_SECONDS) { if (freshPress) wantChain = true; return false }
     if (now() >= chainUntil) chainStage = 0
     const steps = zSteps(), step = steps[chainStage], ti = tier(), zm = skillModule(9, 6)
     g.showCast(6, chainStage + 1, steps.length)
@@ -306,6 +316,16 @@ export function ahNineController(g) {
     startCast(6, h); wantChain = false
     const ctx = newCtx()
     recordFx({slot: 6, cast: castSeq++, events: [0]})
+    // v55.04 (D6/D3): the formation clock scales with the SAME factor as
+    // recovery (zScale = AS-scaled recovery / .45 base), so a chained
+    // cast can never arrive before the pending formation launches —
+    // v55.03 kept pull/charge fixed while recovery shrank, and past
+    // AS ~36% (step 4) / ~73% (steps 1-3) each new cast overwrote the
+    // pending formation: MP charged, chain advanced, ZERO weapons.
+    // Safety net: force-launch any still-pending formation before the
+    // new one replaces it, so every paid cast launches, at any AS.
+    const zScale = h.recovery / .45
+    if (zform) { if (zform.kind === 'dag') launchZ(); else launchPen(zform); zform = null }
     const perLine = h.percent * step.factor, range = h.range
     const tr = zTrap(p, range, ti)
     const locked = g.enemies.filter(m => alive(m) && inTrap(m, cy(m), tr, p))
@@ -329,7 +349,7 @@ export function ahNineController(g) {
         return {x0: o.x, y0: o.y, x1: sp.x, y1: sp.y, x: o.x, y: o.y, delay: o.delay || 0,
           isPen: k === col.penIdx, type: k === col.penIdx ? 'pen' : escPat[(k < col.penIdx ? k : k - 1) % escPat.length]}
       })
-      zform = {kind: 'pen', step: 4, t: 0, pull: .17, charge: .13, len, items, penIdx: col.penIdx,
+      zform = {kind: 'pen', step: 4, t: 0, pull: .17 * zScale, charge: .13 * zScale, len, items, penIdx: col.penIdx,
         lines: step.lines, perLine, range, paid: new Set(), ctx, penQueue: queues[0] || [], escQueues: queues.slice(1),
         visT: locked[0] || null, dead: false}
       return true
@@ -349,7 +369,7 @@ export function ahNineController(g) {
         queue: queues[i] || [], visT: (queues[i] && queues[i][0]) || locked[0] || null,
         type: types[i] || 'dagger', fan: nW > 1 ? (i - (nW - 1) / 2) / ((nW - 1) / 2) : 0})
     }
-    zform = {kind: 'dag', step: step.step, t: 0, pull: .13, charge: .10, slots, count: nW,
+    zform = {kind: 'dag', step: step.step, t: 0, pull: .13 * zScale, charge: .10 * zScale, slots, count: nW,
       lines: step.lines, perLine, range, paid: new Set(), ctx, visT: locked[0] || null, dead: false,
       flare: step.step >= 2, types: slots.map(sl => sl.type)}
     return true
@@ -472,6 +492,17 @@ export function ahNineController(g) {
     // v55.01 recorded the unbumped logical point, detaching the streak
     // from the sprite by up to the full bump amplitude (~190px step 3).
     const dp = blendForm(pr, {x: bx, y: by, dep: 0, type: tp, rot: rr})
+    // v55.04 (D1): rotation follows the DRAWN path — for non-spin types
+    // the tangent is recomputed from the drawn-position delta each
+    // frame (the preview's prevDpos port). v55.03 painted pr.heading
+    // (the straight-line chord) while the bump displaced the drawn
+    // position, so step 2-3 weapons flew flat at up to 61° off their
+    // actual arc. Spin types keep spinA.
+    if (!PROJ[tp]?.spin) {
+      if (pr.prevDpos) { const ddx = dp.x - pr.prevDpos.x, ddy = dp.y - pr.prevDpos.y
+        if (ddx * ddx + ddy * ddy > .25) dp.rot = Math.atan2(ddy, ddx) }
+      pr.prevDpos = {x: dp.x, y: dp.y}
+    }
     pr.dpos = [dp]
     pr.trail.push({x: dp.x, y: dp.y, r: dp.rot, life: 0}); if (pr.trail.length > fxT().trail + 3) pr.trail.shift()
     pr.trails = [[...pr.trail.map(t2 => ({...t2}))]]
@@ -671,9 +702,14 @@ export function ahNineController(g) {
   function blendForm(pr, d) {
     if (pr.formDpos && pr.launchT < .18) {
       const fm = pr.formDpos, k = 1 - Math.pow(1 - Math.min(1, pr.launchT / .18), 3)
+      // v55.04 (D1): the ROTATION blend completes in .06s (position
+      // keeps .18s) — v55.03 eased rotation over the full .18s, so
+      // short step-1 flights spent most of their life near the flat
+      // formation pose. The preview's blend is formation-side only.
+      const kr = 1 - Math.pow(1 - Math.min(1, pr.launchT / .06), 3)
       d.x = fm.x + (d.x - fm.x) * k; d.y = fm.y + (d.y - fm.y) * k
       let rd = d.rot - fm.r; while (rd > Math.PI) rd -= TAU; while (rd < -Math.PI) rd += TAU
-      d.rot = fm.r + rd * k
+      d.rot = fm.r + rd * kr
     } else if (pr.formDpos) pr.formDpos = null
     return d
   }
@@ -1210,8 +1246,10 @@ export function ahNineController(g) {
     fxRecords = fxRecords.filter(r => r.t < 6)
     for (const m of g.enemies) if (m._markT > 0) m._markT = Math.max(0, m._markT - dt)
     if (cChain && now() > cChain.exp) { cChain = null; if ((s.motionCD || 0) <= 0) s.motionCD = mobility(s).cooldown || .8 }
-    if (wantChain && now() >= busyUntil) { wantChain = false; castZ() }
+    // v55.04 (D6): updateZform runs BEFORE the buffered auto-cast, so a
+    // formation due this frame launches before any new cast can replace it.
     updateZform(dt)
+    if (wantChain && now() >= busyUntil) { wantChain = false; castZ() }
     for (const pr of projs) updateProj(pr, dt)
     projs = projs.filter(pr => !pr.dead)
     for (const pn of pens) updatePen(pn, dt)
@@ -1264,7 +1302,7 @@ export function ahNineController(g) {
   function resetFx() {
     if (grav) for (const e of grav.list) { e.m.y = e.sy; e.m.x = e.ox; if (!e.m.boss) { e.m.reserved = false; e.m.grabbed = false } }
     for (const m of g.enemies) if (m._markT) m._markT = 0
-    busyUntil = 0; chainStage = 0; chainUntil = 0; wantChain = false
+    busyUntil = 0; chainStage = 0; chainUntil = 0; wantChain = false; zLastCall = -Infinity
     zform = null; projs = []; pens = []; waves = []; beams = []; minis = []; bolts = []
     particles = []; flashes = []; rings = []; slashes = []; portals = []; decals = []; scorch = []; fissures = []
     scars = []; shards = []; hexshocks = []; smears = []; afters = []; blasts = []; lstart = []; lhit = []
@@ -1598,7 +1636,10 @@ export function ahNineController(g) {
   function paintFamily(c, front) {
     if ((s.boosts?.[1] || 0) <= 0) return
     const roster = famRoster(tier()), n = roster.length
-    const kickI = ((zapShooter - 1) % n + n) % n, kickOn = now() - satKick < .18
+    const kickI = ((zapShooter - 1) % n + n) % n
+    // v55.04 (D5): the zap kick is the preview's decaying spring
+    // exp(-7a)*cos(18a), not a flat 1.10 pop held for .18s.
+    const kickA = now() - satKick, kickK = Math.exp(-7 * kickA) * Math.cos(18 * kickA)
     for (let i = 0; i < n; i++) {
       const fp = famPos(p, satT, i, n), e = roster[i]
       if (front === fp.behind) continue
@@ -1608,11 +1649,15 @@ export function ahNineController(g) {
       }
       const im = FX[e.k]
       if (!imgReady(im)) continue
-      const ks = (fp.behind ? .92 : 1) * (1 + .10 * (kickOn && kickI === i ? 1 : 0))
+      const ks = (fp.behind ? .92 : 1) * (1 + .10 * (kickI === i ? kickK : 0))
       const w = (e.w ? e.w : e.h * im.naturalWidth / im.naturalHeight) * ks
       const h = (e.w ? e.w * im.naturalHeight / im.naturalWidth : e.h) * ks
       c.save(); c.translate(fp.x, fp.y)
-      c.rotate(e.spin ? Math.sin(now() * 2.2 + fp.x) * .3 - .4 : Math.sin(now() * 2.4 + fp.x) * .05)
+      // v55.04 (D5): the tilt wobble is phased by member INDEX + time,
+      // never fp.x — v55.03 phased by the member's own world x, so the
+      // orbit's ±98px sweep raced the phase ~176 rad/s and rotation
+      // re-randomised every frame (pen |dRot| ~15.5°/frame measured).
+      c.rotate(e.spin ? Math.sin(now() * 2.2 + i * 1.7) * .3 - .4 : Math.sin(now() * 2.4 + i * 1.7) * .05)
       c.globalAlpha = fp.behind ? .85 : 1
       c.drawImage(im, -w / 2, -h / 2, w, h)
       c.restore(); c.globalAlpha = 1
@@ -1736,13 +1781,19 @@ export function ahNineController(g) {
           c.beginPath(); c.arc(0, 0, 26 * (1 - k * .4), 0, TAU); c.fillStyle = '#140f22'; c.fill(); c.restore(); c.globalAlpha = 1
           bloom(c, e.m.x, e.m.y - 6, 30, VIO, .16 * ba)
         }
-        if (imgReady(FX.discBase)) { c.save(); c.translate(gv.cx, gv.groundY - 2); c.scale(1, .3); c.globalAlpha = .55 * ba
-          const dw = gv.radius * 2.24; c.drawImage(FX.discBase, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
+        // v55.04 (D4): ONE ground footprint for the whole B figure —
+        // the preview's disc space: discBase at exactly 2.00R wide,
+        // discRing1 at 1.68R, discRing2 at 2.04R, every ground ellipse
+        // at squash .14. v55.03 drew the disc/rings at 2.24R under
+        // squash .30, so the disc read as a deep bowl sticking ~0.27R
+        // out beyond the dome wall on each side (dome/disc = 0.893).
+        if (imgReady(FX.discBase)) { c.save(); c.translate(gv.cx, gv.groundY - 2); c.scale(1, .14); c.globalAlpha = .55 * ba
+          const dw = gv.radius * 2; c.drawImage(FX.discBase, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
         const ringIm = gv.tier >= 5 ? FX.discRing2 : FX.discRing1
-        if (imgReady(ringIm)) { c.save(); c.translate(gv.cx, gv.groundY - 2); c.scale(1, .3); c.rotate(gv.t * (gv.tier >= 5 ? -.5 : .35)); c.globalAlpha = .6 * ba
-          const dw = gv.radius * 2.24; c.drawImage(ringIm, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
-        if (gv.tier >= 4 && imgReady(FX.discRing2)) { c.save(); c.translate(gv.cx, gv.groundY - 2); c.scale(1, .3); c.rotate(-gv.t * .22); c.globalAlpha = .4 * ba
-          const dw = gv.radius * 2.05; c.drawImage(FX.discRing2, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
+        if (imgReady(ringIm)) { c.save(); c.translate(gv.cx, gv.groundY - 2); c.scale(1, .14); c.rotate(gv.t * (gv.tier >= 5 ? -.5 : .35)); c.globalAlpha = .6 * ba
+          const dw = gv.radius * (gv.tier >= 5 ? 2.04 : 1.68); c.drawImage(ringIm, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
+        if (gv.tier >= 4 && imgReady(FX.discRing2)) { c.save(); c.translate(gv.cx, gv.groundY - 2); c.scale(1, .14); c.rotate(-gv.t * .22); c.globalAlpha = .4 * ba
+          const dw = gv.radius * 2.04; c.drawImage(FX.discRing2, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
         // Tractor cone core: the cone texture clipped to the trapezoid
         // from the dome top down to the disc (preview staging).
         if (gv.t > .2 && !gv.slammed && imgReady(FX.cone)) {
@@ -1769,11 +1820,19 @@ export function ahNineController(g) {
           c.globalCompositeOperation = 'lighter'; c.globalAlpha = DOMEA.add * ba
           c.drawImage(FX.dome25d, -dw / 2, -.815 * Hd, dw, Hd)
           c.restore(); c.globalAlpha = 1 }
-        if (gv.tier >= 3 && imgReady(FX.scansweep)) { c.save(); c.translate(gv.cx, gv.groundY - 4); c.scale(1, .3); c.rotate(gv.t * 1.8); c.globalAlpha = .5 * ba
-          const dw = gv.radius * 2.1; c.drawImage(FX.scansweep, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
-        if (gv.tier >= 3 && imgReady(FX.tractor)) { c.save(); c.translate(gv.cx, gv.groundY - geo.H * .55); c.globalAlpha = .3 * ba
-          const tw = gv.radius * 1.5, th = tw * FX.tractor.naturalHeight / FX.tractor.naturalWidth
-          c.drawImage(FX.tractor, -tw / 2, -th / 2, tw, th); c.restore(); c.globalAlpha = 1 }
+        if (gv.tier >= 3 && imgReady(FX.scansweep)) { c.save(); c.translate(gv.cx, gv.groundY - 4); c.scale(1, .14); c.rotate(gv.t * 1.8); c.globalAlpha = .5 * ba
+          const dw = gv.radius * 2; c.drawImage(FX.scansweep, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
+        // v55.04 (D4): tractor = the preview's per-column texture
+        // slices (7 columns at tier 3, 10 at tier 4+, seeded across the
+        // 1.5R span, additive, flickering) — v55.03 drew ONE wide 1.5R
+        // plate at dome mid-height, which read as a blurry band.
+        if (gv.tier >= 3 && gv.t > .25 && !gv.slammed && imgReady(FX.tractor)) { const imT = FX.tractor, cols = gv.tier >= 4 ? 10 : 7
+          c.save(); c.globalCompositeOperation = 'lighter'
+          for (let i2 = 0; i2 < cols; i2++) { const fxx = Math.sin(i2 * 12.9898) * 43758.5453, sx = gv.cx + (fxx - Math.floor(fxx) - .5) * 1.5 * geo.R
+            const topY = geo.baseY - Hd * .795 + 14 + Math.sin(i2 * 7.3) * 10, cf = TRACC[i2 % TRACC.length]
+            c.globalAlpha = .34 * (.6 + .4 * Math.sin(now() * 17 + i2 * 2.4)) * ba
+            c.drawImage(imT, (cf - .055) * imT.naturalWidth, 0, imT.naturalWidth * .11, imT.naturalHeight, sx - 27, topY, 54, Math.max(8, (gv.groundY - 2) - topY)) }
+          c.restore(); c.globalAlpha = 1 }
       }
       for (const hx of hexshocks) { const u = hx.life / hx.max
         if (imgReady(FX.hexshock)) { c.save(); c.translate(hx.x, hx.y - 2); c.scale(1, .42); c.globalAlpha = .85 * (1 - u)
@@ -1867,11 +1926,12 @@ export function ahNineController(g) {
       const ba = form * (1 - outP), Hd = Math.max(1, geo.H * (1 - outP * .55)) / .795
       if (imgReady(FX.dome25d)) { c.save(); c.beginPath(); c.rect(gv.cx - geo.R, geo.baseY - 2, geo.R * 2, .185 * Hd + 8); c.clip()
         c.globalAlpha = DOMEA.lip * ba; c.drawImage(FX.dome25d, gv.cx - geo.R, geo.baseY - .815 * Hd, geo.R * 2, Hd); c.restore(); c.globalAlpha = 1 }
-      if (gv.tier >= 5 && imgReady(FX.uiring)) { c.save(); c.translate(gv.cx, gv.groundY - 6); c.scale(1, .3); c.rotate(gv.t * .8); c.globalAlpha = .55 * ba
-        const dw = gv.radius * 2.3; c.drawImage(FX.uiring, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
-      c.save(); c.translate(gv.cx, gv.groundY); c.scale(1, .3)
-      c.strokeStyle = 'rgba(140,220,255,' + (.5 * ba) + ')'; c.lineWidth = 3
-      c.beginPath(); c.arc(0, 0, gv.radius * (0.96 + 0.03 * Math.sin(now() * 6)), 0, TAU); c.stroke(); c.restore()
+      // v55.04 (D4): the UI ring keeps its own preview squash (.45) at
+      // 2.28R; the code-stroked 0.96R pulsing circle that used to draw
+      // here is DELETED — it exists only live, matches neither the
+      // dome nor the disc, and doubled the ring read.
+      if (gv.tier >= 5 && imgReady(FX.uiring)) { c.save(); c.translate(gv.cx, gv.groundY - 6); c.scale(1, .45); c.rotate(gv.t * .8); c.globalAlpha = .55 * ba
+        const dw = gv.radius * 2.28; c.drawImage(FX.uiring, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
     }
     // D satellite + echo + booms.
     if (crash) { const cr = crash, u = clamp(cr.t / cr.fall, 0, 1)
