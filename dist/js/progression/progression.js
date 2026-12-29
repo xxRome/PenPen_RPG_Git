@@ -85,6 +85,12 @@ export function restore(s){
   s.inactiveSkillCD=heroes.map((_,id)=>id===s.id||newKit||!Array.isArray(bank?.[id])
     ?null:heroes.map((_,i)=>i>0&&i<6?timer(bank[id][i]):0))
   s.boosts=[3,4].map((slot,i)=>newKit||!rank(s,slot)?0:timer(s.boosts?.[i]))
+  // v55.02: Ah Nine's v55.01 A-cast wrote a session-clock timestamp onto
+  // the save (s.phaseT). On the next boot the fresh session clock made
+  // the Tier VII pulse-wave radius hugely negative and crashed the first
+  // frame before any save could rewrite it. The value is meaningless
+  // across sessions — strip it so poisoned saves boot clean.
+  delete s.phaseT
   // v43.11: Changi Airport T3 drink/lounge buff timers (seconds).
   const buffTimer=v=>Number.isFinite(v)?clamp(v,0,3600):0
   s.airportBuffs={matcha:buffTimer(s.airportBuffs?.matcha),latte:buffTimer(s.airportBuffs?.latte),well:buffTimer(s.airportBuffs?.well)}

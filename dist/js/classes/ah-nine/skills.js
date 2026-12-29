@@ -62,7 +62,6 @@ if (typeof Image !== 'undefined') {
   load('beam', new URL('../../../assets/skills/ah-nine/fx-railgun-beam.webp', import.meta.url))
   load('aura', new URL('../../../assets/skills/ah-nine/fx-phase-aura.webp', import.meta.url))
   load('sat', new URL('../../../assets/skills/ah-nine/fx-satellite.webp', import.meta.url))
-  load('crash', new URL('../../../assets/skills/ah-nine/fx-crash-burst.webp', import.meta.url))
   load('worm', new URL('../../../assets/skills/ah-nine/fx-wormhole.webp', import.meta.url))
   load('craftwar', new URL('../../../assets/skills/ah-nine/fx-craft-warship.webp', import.meta.url))
   load('craftgun', new URL('../../../assets/skills/ah-nine/fx-craft-gunship.webp', import.meta.url))
@@ -132,7 +131,11 @@ function puffFor(col) {
 const FRAGSETS = {crystalglass: [3, 2, 3, 2], rockmetal: [0, 1, 4, 0], mix: [0, 1, 2, 3, 4], crystal: [3], glass: [2]}
 const SHARDRECTS = [[0, 0, .506, .496], [.570, 0, .430, .484], [.515, .504, .397, .496], [0, .540, .420, .435], [0, .383, .213, .254], [.666, .358, .334, .254], [.350, 0, .287, .375], [.281, .297, .424, .375]]
 const TRACC = [.083, .249, .418, .584, .751, .918]
-const ZLEN = t => 64 * (PROJ[t]?.len ?? 1)
+// v55.02 (Z audit Z-1): Z WEAPON SPRITE lengths are the preview's
+// tier-independent flight sizes (104 base / 118 step 3 / 92 step-4
+// escorts) x PROJ.len. v55.01 scaled them by 64 x PROJ.len x hsz() —
+// the HIT-EFFECT size ladder — shrinking a Tier II dagger to 46px (44%).
+const WLEN = (t, step) => (step === 3 ? 118 : step === 4 ? 92 : 104) * (PROJ[t]?.len ?? 1)
 const XLEN = t => 56 * (XSZ[t] ?? 1)
 const CRAFTS = ['warship', 'gunship', 'fighter']
 const CRAFTIMG = {warship: () => FX.craftwar, gunship: () => FX.craftgun, fighter: () => FX.craftfig}
@@ -144,9 +147,17 @@ export function ahNineController(g) {
   let zform = null, projs = [], pens = [], waves = [], beams = [], minis = [], bolts = []
   let particles = [], flashes = [], rings = [], slashes = [], portals = [], decals = [], scorch = [], fissures = []
   let scars = [], shards = [], hexshocks = [], smears = [], afters = [], blasts = [], lstart = [], lhit = []
-  let mhits = [], booms = [], sbooms = [], xfin = [], crashFx = null
+  let mhits = [], booms = [], sbooms = [], xfin = []
   let grav = null, crash = null, satTimer = 0, satT = 0, zapShooter = 0, satKick = -9, prevSat = false
   let cChain = null, fxRecords = [], castSeq = 0
+  // v55.02: phaseT is controller-local, NEVER on the save object. It is a
+  // session-clock (g.time) timestamp for a transient .5s visual; v55.01
+  // persisted it via s.phaseT, so a reloaded save compared a stale session
+  // time against the new session's clock and produced a negative arc
+  // radius that crashed boot permanently (radius 20 + 90*u, u unbounded
+  // below). restore() also strips any legacy s.phaseT from old saves.
+  let phaseT = -Infinity
+  delete s.phaseT
   const now = () => g.time
   const tier = () => [10, 20, 50, 80, 100, 150].filter(b => s.level >= b).length + 1
   const fxT = () => FXT[tier()] || FXT[7]
@@ -299,7 +310,13 @@ export function ahNineController(g) {
       const col = zColumn(nW, p), escPat = escortTypes(ti)
       const queues = zAssign(locked, nW)
       const items = col.slots.map((sp, k) => {
-        const o = zOrigins(castSeq * 7919 + 4 * 104729 + 7 + k * 331, sp.x, sp.y, p.dir, 1)[0]
+        // v55.02 (Z audit Z-5): the pen ALWAYS enters from high-behind
+        // its slot (slot + (-face*200, -200), scaling .45 -> 1) — its
+        // signature entrance. v55.01 gave it a random dispersed sector
+        // like an escort. Escorts keep the dispersed zOrigins sectors.
+        const o = k === col.penIdx
+          ? {x: sp.x - p.dir * 200, y: sp.y - 200, delay: 0}
+          : zOrigins(castSeq * 7919 + 4 * 104729 + 7 + k * 331, sp.x, sp.y, p.dir, 1)[0]
         return {x0: o.x, y0: o.y, x1: sp.x, y1: sp.y, x: o.x, y: o.y, delay: o.delay || 0,
           isPen: k === col.penIdx, type: k === col.penIdx ? 'pen' : escPat[(k < col.penIdx ? k : k - 1) % escPat.length]}
       })
@@ -320,7 +337,8 @@ export function ahNineController(g) {
       const sp = zSlotFor(step.step, i, nW, tr, p)
       const o = zOrigins(castSeq * 7919 + step.step * 104729 + i * 331, sp.x, sp.y, p.dir, 1)[0]
       slots.push({x0: o.x, y0: o.y, x1: sp.x, y1: sp.y, x: o.x, y: o.y, delay: o.delay || 0,
-        queue: queues[i] || [], type: types[i] || 'dagger', fan: nW > 1 ? (i - (nW - 1) / 2) / ((nW - 1) / 2) : 0})
+        queue: queues[i] || [], visT: (queues[i] && queues[i][0]) || locked[0] || null,
+        type: types[i] || 'dagger', fan: nW > 1 ? (i - (nW - 1) / 2) / ((nW - 1) / 2) : 0})
     }
     zform = {kind: 'dag', step: step.step, t: 0, pull: .13, charge: .10, slots, count: nW,
       lines: step.lines, perLine, range, paid: new Set(), ctx, visT: locked[0] || null, dead: false,
@@ -342,14 +360,15 @@ export function ahNineController(g) {
   function launchZ() {
     const zf = zform, ti = tier()
     for (const it of zf.slots) {
-      const t0 = (it.queue && it.queue[0]) || zf.visT || null
+      const t0 = (it.queue && it.queue[0]) || it.visT || zf.visT || null
       const head = t0 ? Math.atan2(cy(t0) - it.y1, t0.x - it.x1) : (p.dir > 0 ? 0 : Math.PI)
-      const pr = {kind: 'z', step: zf.step, flare: zf.flare, x: it.x1 - p.dir * 15, y: it.y1, dir: p.dir, heading: head,
+      const pr = {kind: 'z', step: zf.step, flare: zf.flare, x: it.throwX ?? (it.x1 - p.dir * 15), y: it.y1, dir: p.dir, heading: head,
         bent: 0, turn: ZTURN[ti], cap: 35 * Math.PI / 180, spd: 1500, range: zf.range, traveled: 0, legBase: 0,
         trail: [], mtrails: [[]], spinA: 0, count: 1, types: [it.type], dpos: [{x: it.x1, y: it.y1, dep: 0, type: it.type, rot: head}],
         paid: zf.paid, noPay: !(it.queue && it.queue.length), lines: zf.lines, perLine: zf.perLine, ctx: zf.ctx,
-        queue: it.queue || [], qi: 0, target: it.queue && it.queue.length ? it.queue[0] : null, visT: zf.visT,
-        fan: it.fan || 0, dead: false, launchT: 0, formDpos: null}
+        queue: it.queue || [], qi: 0, target: it.queue && it.queue.length ? it.queue[0] : null, visT: it.visT ?? zf.visT,
+        fan: it.fan || 0, dead: false, launchT: 0,
+        formDpos: {x: it.dx ?? it.x1, y: it.dy ?? it.y1, r: it.dr ?? head}}
       if (zf.flare) flareLeg(pr)
       projs.push(pr)
     }
@@ -390,9 +409,12 @@ export function ahNineController(g) {
     }
     const spdE = pr.spd * (.22 + .78 * smooth01(pr.launchT / .085))
     pr.x += Math.cos(pr.heading) * spdE * dt; pr.y += Math.sin(pr.heading) * spdE * dt; pr.traveled += spdE * dt
-    pr.trail.push({x: pr.x, y: pr.y, life: 0}); if (pr.trail.length > fxT().trail + 3) pr.trail.shift()
     pr.spinA += dt * 13
-    pr.dpos = [{x: pr.x, y: pr.y, dep: 0, type: pr.types[0], rot: PROJ[pr.types[0]]?.spin ? pr.spinA : pr.heading}]
+    // Trail records the DRAWN (formation-blended) position, as the
+    // preview's mtrails do — never the raw logical point.
+    const dp = blendForm(pr, {x: pr.x, y: pr.y, dep: 0, type: pr.types[0], rot: PROJ[pr.types[0]]?.spin ? pr.spinA : pr.heading})
+    pr.dpos = [dp]
+    pr.trail.push({x: dp.x, y: dp.y, r: dp.rot, life: 0}); if (pr.trail.length > fxT().trail + 3) pr.trail.shift()
     if (Math.random() < .65) { const g2 = pr.trail[Math.max(0, pr.trail.length - 3)]; if (g2) zglint(g2.x, g2.y, false) }
     const lockOK = !!pr.target
     for (const m of g.enemies) {
@@ -428,7 +450,6 @@ export function ahNineController(g) {
     pr.x = pr.fx0 + (pr.tx - pr.fx0) * pr.u; pr.y = pr.fy0 + (pr.ty - pr.fy0) * pr.u
     if (pr.x !== ox || pr.y !== oy) pr.heading = Math.atan2(pr.y - oy, pr.x - ox)
     pr.traveled = (pr.traveled || 0) + Math.hypot(pr.x - ox, pr.y - oy)
-    pr.trail.push({x: pr.x, y: pr.y, life: 0}); if (pr.trail.length > fxT().trail + 3) pr.trail.shift()
     pr.spinA += dt * 13
     const dT = pr.legMob ? Math.hypot(pr.legMob.x - pr.x, cy(pr.legMob) - pr.y) : Math.max(1, pr.dist0 * (1 - pr.u))
     const f = pr.legMob ? clamp(dT / 280, .18, 1) : (1 - pr.u * .45)
@@ -437,14 +458,24 @@ export function ahNineController(g) {
     let bx = pr.x, by = pr.y + (pr.fan || 0) * pr.amp * bump
     if (by > p.y - 2) by = p.y - 2 + (by - (p.y - 2)) * .28
     const rr = PROJ[tp]?.spin ? pr.spinA : pr.heading
-    pr.dpos = [{x: bx, y: by, dep: 0, type: tp, rot: rr}]
+    // v55.02 (Z audit Z-7): the trail is recorded from the DRAWN
+    // (bumped, formation-blended) position like the preview's mtrails —
+    // v55.01 recorded the unbumped logical point, detaching the streak
+    // from the sprite by up to the full bump amplitude (~190px step 3).
+    const dp = blendForm(pr, {x: bx, y: by, dep: 0, type: tp, rot: rr})
+    pr.dpos = [dp]
+    pr.trail.push({x: dp.x, y: dp.y, r: dp.rot, life: 0}); if (pr.trail.length > fxT().trail + 3) pr.trail.shift()
     pr.trails = [[...pr.trail.map(t2 => ({...t2}))]]
     if (Math.random() < .8) zglint(pr.x + Math.cos(pr.heading) * 34, pr.y + Math.sin(pr.heading) * 34, false)
     void f
     const m = pr.legMob
-    if (m && !pr.paid.has(m) && inTrap(m, cy(m), zTrap(p, pr.range, ti), p) &&
+    if (m && inTrap(m, cy(m), zTrap(p, pr.range, ti), p) &&
         Math.abs(m.x - pr.x) <= 32 && Math.abs(cy(m) - pr.y) <= 54) {
-      pr.paid.add(m); pay(m, pr.perLine * pr.lines, pr.lines, pr.ctx, 6); zHitRead(pr, m, false)
+      // v55.02 (Z audit Z-9): a pile-on flare landing on an already-paid
+      // mob still shows the small directional nick, like step 1 does —
+      // v55.01 skipped the hit read entirely for paid mobs.
+      if (!pr.paid.has(m)) { pr.paid.add(m); pay(m, pr.perLine * pr.lines, pr.lines, pr.ctx, 6); zHitRead(pr, m, false) }
+      else zHitRead(pr, m, true)
       if (pr.qi < pr.queue.length - 1) { pr.qi++; flareLeg(pr) } else pr.dead = true
     } else if (pr.u >= 1) {
       if (pr.qi < pr.queue.length - 1) { pr.qi++; flareLeg(pr) } else pr.dead = true
@@ -512,7 +543,9 @@ export function ahNineController(g) {
       }
       const spd = 1250 * (.25 + .75 * smooth01(pn.launchT / .09))
       pn.x += Math.cos(pn.heading) * spd * dt; pn.y += Math.sin(pn.heading) * spd * dt; pn.traveled += spd * dt
-      pn.trail.push({x: pn.x - Math.cos(pn.heading) * pn.len * .42, y: pn.y - Math.sin(pn.heading) * pn.len * .42, life: 0})
+      // Preview records the pen's trail from its centre (the streak and
+      // the lag ghosts ride the body, not a tail-offset point).
+      pn.trail.push({x: pn.x, y: pn.y, r: pn.heading, life: 0})
       if (pn.trail.length > 52) pn.trail.shift()
       const sp = ZSPARK[ti]
       if (sp && Math.random() < dt * 45 * .5) { const sa = Math.random() * TAU, sr = Math.random() * sp.spread
@@ -552,15 +585,18 @@ export function ahNineController(g) {
     if (e.y > p.y - 2) e.y = p.y - 2 + (e.y - (p.y - 2)) * .28
     if (e.x !== ox || e.y !== oy) e.r = Math.atan2(e.y - oy, e.x - ox)
     e.spinA += dt * 13
-    e.trail.push({x: e.x, y: e.y, life: 0}); if (e.trail.length > 26) e.trail.shift()
+    e.trail.push({x: e.x, y: e.y, r: PROJ[e.type]?.spin ? e.spinA : e.r, life: 0}); if (e.trail.length > 26) e.trail.shift()
     e.dpos = [{x: e.x, y: e.y, dep: 0, type: e.type, rot: PROJ[e.type]?.spin ? e.spinA : e.r}]
     if (Math.random() < .6) zglint(e.x - Math.cos(e.r) * 30, e.y - Math.sin(e.r) * 30, false)
     const m = e.legMob
-    if (m && !e.paid.has(m) && inTrap(m, cy(m), zTrap(p, e.range, ti), p) &&
+    if (m && inTrap(m, cy(m), zTrap(p, e.range, ti), p) &&
         Math.abs(m.x - e.x) <= 30 && Math.abs(cy(m) - e.y) <= 50) {
-      e.paid.add(m); pay(m, e.perLine * e.lines, e.lines, e.ctx, 6)
-      hitPulse(m.x, cy(m), 88 * hs, '255,140,40'); slashAt(m.x, cy(m), 1, e.r, 100 * hs)
-      dirSparks(m.x, cy(m), e.r, 7, '255,140,40', 205); frags(m.x, cy(m), 3, 'crystalglass')
+      // Same pile-on nick rule as the flare projectiles (Z audit Z-9).
+      if (!e.paid.has(m)) {
+        e.paid.add(m); pay(m, e.perLine * e.lines, e.lines, e.ctx, 6)
+        hitPulse(m.x, cy(m), 88 * hs, '255,140,40'); slashAt(m.x, cy(m), 1, e.r, 100 * hs)
+        dirSparks(m.x, cy(m), e.r, 7, '255,140,40', 205); frags(m.x, cy(m), 3, 'crystalglass')
+      } else { slashAt(m.x, cy(m), 1, e.r, 52 * hs); dirSparks(m.x, cy(m), e.r, 3, '255,140,40', 150) }
       if (e.qi < e.queue.length - 1) { e.qi++; escLeg(e) } else e.dead = true
     } else if (e.u >= 1) {
       if (e.qi < e.queue.length - 1) { e.qi++; escLeg(e) } else e.dead = true
@@ -568,24 +604,69 @@ export function ahNineController(g) {
   }
   function updateZform(dt) {
     if (!zform) return
-    zform.t += dt; zform.visT = zform.t
-    const ease = t => .5 - .5 * Math.cos(Math.PI * clamp(t, 0, 1))
-    const items = zform.kind === 'dag' ? zform.slots : zform.items
-    for (const it of items) {
-      const f = ease((zform.t - (it.delay || 0)) / (zform.pull + zform.charge))
-      it.x = it.x0 + (it.x1 - it.x0) * f; it.y = it.y0 + (it.y1 - it.y0) * f
+    // v55.02 (Z audit Z-6): zform.visT is the locked-mob reference set at
+    // cast time — it must NEVER be overwritten here. v55.01 assigned
+    // zform.visT = zform.t every frame, so launchZ's fallback target
+    // became a float (~0.29): whiff casts got NaN headings and their
+    // weapons froze on screen permanently.
+    zform.t += dt
+    const zf = zform, tt = now()
+    const items = zf.kind === 'dag' ? zf.slots : zf.items
+    // Preview choreography (Pass 10): PULL-IN (smoothstep, travel-aligned
+    // rotation, two lag ghosts) then a distinct CHARGE hover (pull-back
+    // 7 -> 15px, hover bob, glow) — v55.01 ran one combined cosine ease
+    // at a fixed -0.5 rad tilt and launched ~0.25s early-feeling.
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i], spin = PROJ[it.type]?.spin
+      if (zf.t < zf.pull) {
+        const lt = zf.t - (it.delay || 0), u = clamp(lt / Math.max(.01, zf.pull - (it.delay || 0)), 0, 1), e = smooth01(u)
+        it.dx = it.x0 + (it.x1 - it.x0) * e; it.dy = it.y0 + (it.y1 - it.y0) * e
+        it.dr = spin ? tt * 7 + i * .9 : Math.atan2(it.y1 - it.y0, it.x1 - it.x0)
+        it.dsize = it.isPen ? zf.len * (.45 + .55 * e) : 96 * (PROJ[it.type]?.len ?? 1) * 1.05
+        it.ghosts = []
+        if (!it.isPen) for (const [lag, ga] of [[.12, .15], [.24, .07]]) {
+          const uu = Math.max(0, u - lag), ee = smooth01(uu)
+          it.ghosts.push({x: it.x0 + (it.x1 - it.x0) * ee, y: it.y0 + (it.y1 - it.y0) * ee, r: it.dr, a: ga})
+        }
+        it.throwX = it.x1 - p.dir * 15
+      } else {
+        const u = clamp((zf.t - zf.pull) / zf.charge, 0, 1); zf.chargeU = u
+        const pb = 7 + 8 * smooth01(u)
+        it.dx = it.x1 - p.dir * pb
+        it.dy = it.y1 + (it.isPen ? 0 : Math.sin(tt * 22 + i * 1.7) * 1.6 * u)
+        it.dr = spin ? tt * 3.5 + i * .8 : (p.dir > 0 ? 0 : Math.PI) + (it.isPen ? 0 : Math.sign(it.fan || 0) * .16)
+        const zc = 1 - .07 * (u > .55 ? Math.pow((u - .55) / .45, 2) : 0)
+        it.dsize = it.isPen ? zf.len : WLEN(it.type, zf.step) * (zf.kind === 'dag' ? zc : 1)
+        it.ghosts = null
+        it.throwX = it.x1 - p.dir * pb
+      }
+      it.x = it.dx; it.y = it.dy
     }
-    if (zform.kind === 'dag') {
+    if (zf.kind === 'dag') {
       const za = ZAURA[tier()]
-      if (za && Math.random() < .35) { const sl = zform.slots[Math.floor(Math.random() * zform.slots.length)]
-        spawn({kind: 'mote', x: sl.x + (Math.random() - .5) * 16, y: sl.y + (Math.random() - .5) * 16, vx: 0, vy: -12, col: VIO, size: 2.2, max: .5}) }
-      if (zform.t >= zform.pull + zform.charge + .03) { launchZ(); zform = null }
+      if (za && Math.random() < .35) { const sl = zf.slots[Math.floor(Math.random() * zf.slots.length)]
+        spawn({kind: 'mote', x: (sl.dx ?? sl.x1) + (Math.random() - .5) * 16, y: (sl.dy ?? sl.y1) + (Math.random() - .5) * 16, vx: 0, vy: -12, col: VIO, size: 2.2, max: .5}) }
+      if (zf.t >= zf.pull && Math.random() < dt * 45 * .5) { const sl = zf.slots[Math.floor(Math.random() * zf.slots.length)]
+        spawn({kind: 'mote', x: sl.x1 + (Math.random() - .5) * 90, y: sl.y1 + (Math.random() - .5) * 70, vx: 0, vy: 0, col: VIO, size: 2.1, max: .22}) }
+      if (zf.t >= zf.pull + zf.charge + .03) { launchZ(); zform = null }
     } else {
-      if (Math.random() < .5) { const pi = zform.items[zform.penIdx]
-        spawn({kind: 'mote', x: pi.x + (Math.random() - .5) * 30, y: pi.y + (Math.random() - .5) * 20,
+      if (Math.random() < .5) { const pi = zf.items[zf.penIdx]
+        spawn({kind: 'mote', x: (pi.dx ?? pi.x1) + (Math.random() - .5) * 30, y: (pi.dy ?? pi.y1) + (Math.random() - .5) * 20,
           vx: 0, vy: -14, col: '255,150,40', size: 2.2, max: .5}) }
-      if (zform.t >= zform.pull + zform.charge + .03) { launchPen(zform); zform = null }
+      if (zf.t >= zf.pull + zf.charge + .03) { launchPen(zf); zform = null }
     }
+  }
+  // Preview launch blend: a fresh projectile keeps its formation pose
+  // (formDpos) and eases into its flight pose over 0.18s — v55.01 set
+  // formDpos: null, so rotation snapped up to ~0.65 rad in one frame.
+  function blendForm(pr, d) {
+    if (pr.formDpos && pr.launchT < .18) {
+      const fm = pr.formDpos, k = 1 - Math.pow(1 - Math.min(1, pr.launchT / .18), 3)
+      d.x = fm.x + (d.x - fm.x) * k; d.y = fm.y + (d.y - fm.y) * k
+      let rd = d.rot - fm.r; while (rd > Math.PI) rd -= TAU; while (rd < -Math.PI) rd += TAU
+      d.rot = fm.r + rd * k
+    } else if (pr.formDpos) pr.formDpos = null
+    return d
   }
 
   // ---------- X · Blade of Discipline ----------
@@ -654,6 +735,11 @@ export function ahNineController(g) {
         type: (ti >= 6 && idx % 11 === 5) ? 'chakram' : (ti >= 4 && idx % 9 === 7) ? 'shuriken' : (ti >= 4 && idx % 4 === 3) ? 'kunai' : (idx % 3 === 2 ? 'knife' : 'dagger')})
     }
     // Envelope: nominal strand paths + covering radius per cross-section.
+    // v55.02: at Tier III+ the strands no longer cross at nodes, so the
+    // tube radius tracks the visible braid (Pass 13: ~55-75) instead of
+    // the wide cone-covering radius — the v55.01 envelope paid mobs a
+    // full platform tier above the braid. Tiers I-II keep the wide
+    // radius (their strands genuinely cross, envelope ≈ fattened cone).
     const eps = []
     for (let k = 0; k < NS; k++) {
       let s0 = 26
@@ -671,7 +757,7 @@ export function ahNineController(g) {
       for (let i = 0; i < NS - 1; i++) gg = Math.max(gg, (vals[i + 1] - vals[i]) / 2)
       eR = Math.max(eR, gg)
     }
-    w.envR = eR + 4; w.envPaths = eps; w.envMin = Math.min(...eps.map(e => e.s0))
+    w.envR = ti <= 2 ? eR + 4 : Math.min(eR + 4, 64); w.envPaths = eps; w.envMin = Math.min(...eps.map(e => e.s0))
     waves.push(w)
     return true
   }
@@ -696,7 +782,12 @@ export function ahNineController(g) {
         if (!alive(m) || w.paid.has(m) || w.paid.size >= w.targets) continue
         const dx = (m.x - p.x) * w.dir
         if (dx < w.envMin || dx > w.range) continue
-        if (xEnvDist(w, dx, cy(m) - w.y) > w.envR) continue
+        // v55.02: payment must stay inside the visible braid's vertical
+        // reach — braid amplitude (0.7 x cone half-height) + one weapon
+        // length of contact — not the full envelope radius above it.
+        const vOff = cy(m) - w.y
+        if (Math.abs(vOff) > coneHH(dx, w.range) * .7 + 34) continue
+        if (xEnvDist(w, dx, vOff) > w.envR) continue
         let hitD = null
         for (const d of w.daggers) { if (w.t - w.orbit < (d.lag || 0)) continue
           if (Math.abs(m.x - (w.x - w.dir * (d.axOff || 0))) <= 36) { hitD = d; break } }
@@ -717,7 +808,8 @@ export function ahNineController(g) {
       const traveled = Math.abs(w.x - p.x)
       if (!w.fin && traveled > w.range + 30) {
         w.fin = true; w.finT = 0; w.finX = p.x + w.dir * (w.range + 46)
-        xfin.push({x: w.finX, y: w.y, t: 0, dir: w.dir, tier: ti})
+        xfin.push({x: w.finX, y: w.y, life: 0, max: 1.1, kind: ti >= 5 ? 'aura' : 'spark', dir: w.dir, tier: ti})
+        sparks(w.finX, w.y, ti >= 5 ? 12 : 8, ti >= 5 ? GOLD : CY, 280)
         if (ti >= 6) scars.push({x: w.finX, y: p.y, w: 90, life: 0, max: 3, dir: w.dir, vortex: ti >= 7})
       }
       if (w.fin) w.finT += dt
@@ -783,7 +875,9 @@ export function ahNineController(g) {
         minis.push({t0: now(), i, fireT: now() + h.delay + (willFire ? slots[fireIdx] : 9), out: 0, dead: false,
           shotT: 0, kind: bag[i], style: Math.random(), flyMax: 0, fired: false, cx: cb.x1, cy: cb.y1,
           dx, dy, ph: Math.random() * TAU, back: i % 2 === 0, model, sz: base, willFire})
-        portals.push({x: p.x + dx, y: p.y - 56 + dy, r: base * .72, life: 0, max: .3})
+        // No warp-in portal: craft scale in through their warp growth
+        // (preview). v55.01 ringed every craft with the legacy galaxy
+        // spiral — see the warp-out ring pop in updateMinis.
       }
     }
     return true
@@ -849,7 +943,7 @@ export function ahNineController(g) {
     for (const mn of minis) {
       const age = t - mn.t0
       if (!mn.fired && t >= mn.fireT) fireMini(mn)
-      if (!mn.out && mn.fired && t >= mn.fireT + .42) { mn.out = t; portals.push({x: p.x + mn.dx, y: p.y - 56 + mn.dy, r: mn.sz * .72, life: 0, max: .3}) }
+      if (!mn.out && mn.fired && t >= mn.fireT + .42) { mn.out = t; portals.push({kind: 'ring', x: p.x + mn.dx, y: p.y - 56 + mn.dy, r: 15, life: 0, max: .4}) }
       if (mn.out && t > mn.out + .14) mn.dead = true
       if (age > 3) mn.dead = true
     }
@@ -887,7 +981,10 @@ export function ahNineController(g) {
     const field = g.enemies.filter(m => alive(m) && Math.abs(m.x - cx) <= radius && Math.abs(m.y - p.y) <= 130)
       .sort((a, b) => Math.abs(a.x - cx) - Math.abs(b.x - cx)).slice(0, h.targets)
     const list = field.map(m => ({m, sy: m.y, ox: m.x, gx: cx + (m.x - cx) * .22, lifted: false}))
-    for (const e of list) if (!e.m.boss) { e.m.reserved = true; e.lifted = true }
+    // Held for the whole lift, the Pinkypen way (grabbed + stun): the
+    // shared patrol/movement system must not re-anchor or roam a mob
+    // while the dome owns its position. Bosses are never flagged.
+    for (const e of list) if (!e.m.boss) { e.m.reserved = true; e.m.grabbed = true; e.m.stun = Math.max(e.m.stun || 0, 1.1); e.lifted = true }
     grav = {list, cx, groundY: p.y, radius, t: 0, lift: bm.liftHeight[r], hold: bm.holdSeconds, lines: h.lines,
       total: h.power, ctx, slammed: false, delay: h.delay, flexT: null, boss: list.some(e => e.m.boss), dir: p.dir, tier: ti}
     return true
@@ -899,6 +996,7 @@ export function ahNineController(g) {
     // Convergence + lift (non-bosses only; bosses never move).
     for (const e of gv.list) {
       if (e.m.boss) continue
+      if (!gv.slammed) { e.m.grabbed = true; e.m.stun = Math.max(e.m.stun || 0, .25) }
       if (gv.t > .2 && !gv.slammed) {
         const dx = e.gx - e.m.x
         e.m.x += clamp(dx * Math.min(1, dt * 4.2), -400 * dt, 400 * dt)
@@ -916,7 +1014,7 @@ export function ahNineController(g) {
       hexshocks.push({x: gv.cx, y: gv.groundY, w: gv.radius * 2.3, life: 0, max: .5, seed: Math.random() * 7})
       for (const e of gv.list) {
         e.m.y = e.sy
-        if (!e.m.boss) e.m.reserved = false
+        if (!e.m.boss) { e.m.reserved = false; e.m.grabbed = false }
         if (e.m.hp > 0) {
           pay(e.m, gv.total, gv.lines, gv.ctx, 2)
           hitPulse(e.m.x, cy(e.m), 74 * hs, '120,200,255')
@@ -928,7 +1026,7 @@ export function ahNineController(g) {
       flashes.push({x: gv.cx, y: gv.groundY - 30, r: gv.radius * .5, life: 0, max: .2, col: '150,220,255'})
       ringFx(gv.cx, gv.groundY - 4, gv.radius * .3, '140,210,255', .45, true)
     }
-    if (gv.t >= 1.45) { for (const e of gv.list) if (!e.m.boss) e.m.reserved = false; grav = null }
+    if (gv.t >= 1.45) { for (const e of gv.list) if (!e.m.boss) { e.m.reserved = false; e.m.grabbed = false } grav = null }
   }
   // ---------- D · Satellite Crash ----------
   function castD() {
@@ -982,7 +1080,6 @@ export function ahNineController(g) {
         hitPulse(m.x, cy(m), 90 * hs, '255,170,80')
         if (mi < 6) spawnBoom(m.x, cy(m), 175 * hs, 'mob')
       })
-      crashFx = {x: cr.cx, y: cr.groundY, w: cr.width * 1.02, life: 0, max: .5}
       ringFx(cr.cx, cr.groundY - 6, cr.width * .24, '255,190,90', .5, true)
       ringFx(cr.cx, cr.groundY - 6, cr.width * .1, '255,240,200', .35, true)
       if (cr.tier >= 7) fissures.push({x: cr.cx, y: cr.groundY, w: cr.width * .8, life: 0, max: 2.6, dir: 1})
@@ -1044,7 +1141,7 @@ export function ahNineController(g) {
     if (!gate(3, h)) return false
     if ((s.skillCD?.[3] || 0) > 0) return false
     startCast(3, h); s.skillCD[3] = h.cooldown
-    s.boosts[0] = h.duration; s.phaseT = now()
+    s.boosts[0] = h.duration; phaseT = now()
     recordFx({slot: 3, cast: castSeq++, events: [0]})
     portals.push({x: p.x, y: p.y - 58, r: 34, life: 0, max: .3})
     return true
@@ -1129,22 +1226,22 @@ export function ahNineController(g) {
     afters = afters.filter(o => o.life < o.max); blasts = blasts.filter(o => o.life < o.max)
     lstart = lstart.filter(o => o.life < .2); lhit = lhit.filter(o => o.life < .3)
     mhits = mhits.filter(o => o.life < o.max); sbooms = sbooms.filter(o => o.life < o.max)
-    xfin = xfin.filter(o => o.t < 1.2); for (const xf of xfin) xf.t += dt
+    for (const xf of xfin) xf.life += dt
+    xfin = xfin.filter(o => o.life < o.max)
     for (const b of booms) b.life += dt
     booms = booms.filter(o => o.life < o.max)
     for (const sh of shards) { sh.life += dt; sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.vy += 420 * dt; sh.rot += sh.vr * dt }
     shards = shards.filter(sh => sh.life < sh.max)
-    if (crashFx) { crashFx.life += dt; if (crashFx.life >= crashFx.max) crashFx = null }
   }
   function resetFx() {
-    if (grav) for (const e of grav.list) { e.m.y = e.sy; e.m.x = e.ox; if (!e.m.boss) e.m.reserved = false }
+    if (grav) for (const e of grav.list) { e.m.y = e.sy; e.m.x = e.ox; if (!e.m.boss) { e.m.reserved = false; e.m.grabbed = false } }
     for (const m of g.enemies) if (m._markT) m._markT = 0
     busyUntil = 0; chainStage = 0; chainUntil = 0; wantChain = false
     zform = null; projs = []; pens = []; waves = []; beams = []; minis = []; bolts = []
     particles = []; flashes = []; rings = []; slashes = []; portals = []; decals = []; scorch = []; fissures = []
     scars = []; shards = []; hexshocks = []; smears = []; afters = []; blasts = []; lstart = []; lhit = []
-    mhits = []; booms = []; sbooms = []; xfin = []; crashFx = null
-    grav = null; crash = null; satTimer = 0; satT = 0; zapShooter = 0; prevSat = false; cChain = null; fxRecords = []
+    mhits = []; booms = []; sbooms = []; xfin = []
+    grav = null; crash = null; satTimer = 0; satT = 0; zapShooter = 0; prevSat = false; cChain = null; fxRecords = []; phaseT = -Infinity
   }
   const cast = (slot, input) => slot === 6 ? castZ() : slot === 0 ? castX() : slot === 1 ? castV() :
     slot === 2 ? castB() : slot === 3 ? castA() : slot === 4 ? castS() : slot === 5 ? castD() :
@@ -1159,21 +1256,29 @@ export function ahNineController(g) {
   function washE(c, x, y, rx, ry, col, a) {
     c.save(); c.translate(x, y); c.scale(1, ry / rx); bloom(c, 0, 0, rx, col, a); c.restore()
   }
+  // Textured weapon streak, preview recipe (drawTrailTex): per segment
+  // the freshness f runs 0 at the oldest sample to 1 at the head; width
+  // = w0 * f^.75, alpha = f^1.6 * .5 * aMul, and the streak texture is
+  // drawn at 3.2x the nominal width in height so it reads as a bright
+  // textured ribbon. (v55.01 drew it squashed to 1x height with a
+  // linear fade — the faint hairlines of the audit.)
   function drawTrailTex(c, pts, w0, aMul, depSign, lifeMax) {
     const im = FX.trail; if (!imgReady(im) || pts.length < 2) return
-    for (let i = 1; i < pts.length; i++) {
+    const n = pts.length
+    for (let i = 1; i < n; i++) {
       const a = pts[i - 1], b = pts[i], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2
       const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy)
       if (len < 1) continue
-      const u = i / pts.length, life = 1 - (b.life || 0) / (lifeMax || .3)
-      const wdt = w0 * u * Math.max(0, life)
-      if (wdt < .5) continue
+      const f = i / (n - 1)
+      if (f <= .04) continue
+      const wdt = w0 * Math.pow(f, .75) + .5
       c.save(); c.translate(mx, my); c.rotate(Math.atan2(dy, dx)); if (depSign < 0) c.scale(1, -1)
-      c.globalAlpha = .5 * aMul * u * Math.max(0, life)
-      c.drawImage(im, -len / 2 - 2, -wdt / 2, len + 4, wdt)
+      c.globalAlpha = Math.pow(f, 1.6) * .5 * aMul
+      c.drawImage(im, -len * .4, -wdt * 1.6, len * 2, wdt * 3.2)
       c.restore()
     }
     c.globalAlpha = 1
+    void lifeMax
   }
   function drawImgC(c, im, x, y, w, a, rot, flip) {
     if (!imgReady(im)) return
@@ -1187,7 +1292,11 @@ export function ahNineController(g) {
     if (!im || (im.naturalWidth === undefined ? !im.width : !im.naturalWidth)) return
     const wdt = len, hgt = len * (im.naturalHeight ? im.naturalHeight / im.naturalWidth : im.height / im.width)
     c.save(); c.translate(x, y); c.rotate(rot); c.globalAlpha = a === undefined ? 1 : a
-    c.drawImage(im, -wdt * .1, -hgt / 2, wdt, hgt)
+    // v55.02 (Z audit Z-3): CENTRE-anchored like the preview's drawWep —
+    // the old -0.1 back-anchor shifted every weapon's visual centre
+    // 0.4*len along its rotation, floating the whole Z formation
+    // ~+31px toward facing / ~-18px up from her body at Tier VII.
+    c.drawImage(im, -wdt / 2, -hgt / 2, wdt, hgt)
     c.restore(); c.globalAlpha = 1
   }
   function satDraw(c, x, y, wdt, rot, a) {
@@ -1196,40 +1305,67 @@ export function ahNineController(g) {
     c.drawImage(im, -wdt / 2, -wdt * im.naturalHeight / im.naturalWidth / 2, wdt, wdt * im.naturalHeight / im.naturalWidth)
     c.restore(); c.globalAlpha = 1
   }
+  // Staged booms, preview recipe (Pass 15/16): fireball2 eases out per
+  // boomStage (fireS/fireA), an additive brightness pass rides mid-bloom,
+  // then smokecloud grows over the shrinking fire. (v55.01 read fields
+  // boomStage never returns — fireW/smokeW/coreA — so nothing painted.)
   function paintBoom(c, b) {
-    const st = boomStage(b), im2 = FX.fireball2, imS = FX.smokecloud
-    c.save(); c.translate(b.x, b.y); c.rotate(b.rot * .2)
-    if (st.smokeA > 0 && imgReady(imS)) { c.globalAlpha = st.smokeA; const w = b.size * st.smokeW
-      c.drawImage(imS, -w / 2, -w * imS.naturalHeight / imS.naturalWidth / 2 - b.size * .1, w, w * imS.naturalHeight / imS.naturalWidth) }
-    if (st.fireA > 0 && imgReady(im2)) { c.globalAlpha = st.fireA; const w = b.size * st.fireW
-      c.drawImage(im2, -w / 2, -w * im2.naturalHeight / im2.naturalWidth / 2, w, w * im2.naturalHeight / im2.naturalWidth) }
-    c.restore(); c.globalAlpha = 1
-    if (st.coreA > 0) bloom(c, b.x, b.y, b.size * st.coreW * .5, '255,246,220', st.coreA)
-    if (st.igA > 0) bloom(c, b.x, b.y, b.size * .09, '255,255,255', st.igA)
+    const st = boomStage(b), imF = FX.fireball2, imS = FX.smokecloud
+    if (st.fireA > .01 && imgReady(imF)) {
+      const sz = b.size * st.fireS * (1 + .03 * Math.sin(b.life * 29 + b.seed)), hh = sz * imF.naturalHeight / imF.naturalWidth
+      c.save(); c.globalAlpha = .97 * st.fireA; c.translate(b.x, b.y); c.rotate(b.rot + b.life * .45)
+      c.drawImage(imF, -sz / 2, -hh / 2, sz, hh); c.restore()
+      if (st.bright > .05) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .34 * st.bright * st.fireA
+        c.translate(b.x, b.y); c.rotate(b.rot + b.life * .45); c.drawImage(imF, -sz / 2, -hh / 2, sz, hh); c.restore() }
+    }
+    if (st.smokeA > .01 && imgReady(imS)) {
+      const sw = b.size * 1.06 * st.smokeS, sh = sw * imS.naturalHeight / imS.naturalWidth
+      c.save(); c.globalAlpha = st.smokeA; c.translate(b.x, b.y - b.size * .16 + st.smokeY); c.rotate(Math.sin(b.seed + b.life * .3) * .05)
+      c.drawImage(imS, -sw / 2, -sh / 2, sw, sh); c.restore()
+    }
+    c.globalAlpha = 1
   }
   function paintSBoom(c, b) {
-    const st = sboomStage(b), im2 = FX.fireball2, imS = FX.smokecloud
-    c.save(); c.translate(b.x, b.y); c.rotate(b.rot * .15)
-    if (st.smokeA > 0 && imgReady(imS)) { c.globalAlpha = st.smokeA; const w = b.size * st.smokeW
-      c.drawImage(imS, -w / 2, -w * imS.naturalHeight / imS.naturalWidth / 2 - b.size * .08, w, w * imS.naturalHeight / imS.naturalWidth) }
-    if (st.fireA > 0 && imgReady(im2)) { c.globalAlpha = st.fireA; const w = b.size * st.fireW
-      c.drawImage(im2, -w / 2, -w * im2.naturalHeight / im2.naturalWidth / 2, w, w * im2.naturalHeight / im2.naturalWidth) }
-    c.restore(); c.globalAlpha = 1
-    if (st.coreA > 0) bloom(c, b.x, b.y, b.size * st.coreW * .5, '255,246,220', st.coreA)
-    if (st.igA > 0) bloom(c, b.x, b.y, b.size * .07, '255,255,255', st.igA)
-  }
-  function paintXFinale(c, xf) {
-    const sc = xfinScale(xf.t), ti = xf.tier
-    const fin1 = ti <= 4
-    if (fin1) {
-      drawImgC(c, FX.xsparkpop, xf.x, xf.y, 120 * sc.s1, sc.a1)
-      c.save(); c.translate(xf.x, xf.y); c.scale(xf.dir, 1)
-      drawImgC(c, FX.xsparkcone, 30 * sc.s2, 0, 150 * sc.s2, sc.a2)
-      c.restore()
-    } else {
-      drawImgC(c, FX.xburst2, xf.x, xf.y, 210 * sc.s1, sc.a1, xf.t * .5)
-      drawImgC(c, FX.xaura, xf.x, xf.y, 250 * sc.s2, sc.a2)
+    const st = sboomStage(b), imF = FX.fireball2, imS = FX.smokecloud
+    if (st.fireA > .01 && imgReady(imF)) {
+      const sz = b.size * st.fireS * (1 + .03 * Math.sin(b.life * 31 + b.seed)), hh = sz * imF.naturalHeight / imF.naturalWidth
+      c.save(); c.globalAlpha = .97 * st.fireA; c.translate(b.x, b.y); c.rotate(b.rot + b.life * .5)
+      c.drawImage(imF, -sz / 2, -hh / 2, sz, hh); c.restore()
+      if (st.bright > .05) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .34 * st.bright * st.fireA
+        c.translate(b.x, b.y); c.rotate(b.rot + b.life * .5); c.drawImage(imF, -sz / 2, -hh / 2, sz, hh); c.restore() }
     }
+    if (st.smokeA > .01 && imgReady(imS)) {
+      const sw = b.size * 1.05 * st.smokeS, sh = sw * imS.naturalHeight / imS.naturalWidth
+      c.save(); c.globalAlpha = st.smokeA; c.translate(b.x, b.y - b.size * .15 + st.smokeY); c.rotate(Math.sin(b.seed + b.life * .3) * .05)
+      c.drawImage(imS, -sw / 2, -sh / 2, sw, sh); c.restore()
+    }
+    c.globalAlpha = 1
+  }
+  // X convergence finale, preview recipe (Pass 15): xf carries
+  // {life, max, kind} — 'aura' (Tier V+) is the staged fx-xburst2 radial
+  // burst with the fx-xauraburst glow behind it; 'spark' (I–IV) is the
+  // fx-xsparkburst pop + four fx-xsparkcone sprays on the X diagonals.
+  // (v55.01 stored {t} and read scale fields off a number — never drew.)
+  function paintXFinale(c, xf) {
+    const u = xf.life / xf.max, sc = xfinScale(xf)
+    if (xf.kind === 'aura') {
+      const sz = 340 * sc
+      if (imgReady(FX.xaura)) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .30 * (1 - u)
+        c.translate(xf.x, xf.y); const aw = sz * 1.24
+        c.drawImage(FX.xaura, -aw / 2, -aw * FX.xaura.naturalHeight / FX.xaura.naturalWidth / 2, aw, aw * FX.xaura.naturalHeight / FX.xaura.naturalWidth); c.restore() }
+      if (imgReady(FX.xburst2)) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .96 * (1 - Math.pow(u, 1.7))
+        c.translate(xf.x, xf.y); c.rotate(.4 * u); const hh = sz * FX.xburst2.naturalHeight / FX.xburst2.naturalWidth
+        c.drawImage(FX.xburst2, -sz / 2, -hh / 2, sz, hh); c.restore() }
+    } else {
+      if (u < .3 && imgReady(FX.xsparkpop)) { const pu = u / .3, sz = 150 * sc, hh = sz * FX.xsparkpop.naturalHeight / FX.xsparkpop.naturalWidth
+        c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .95 * (1 - pu * .55); c.translate(xf.x, xf.y)
+        c.drawImage(FX.xsparkpop, -.389 * sz, -.430 * hh, sz, hh); c.restore() }
+      if (u > .08 && imgReady(FX.xsparkcone)) { const cu = Math.min(1, (u - .08) / .5), L = 300 * (1 - Math.pow(1 - cu, 2.4)), Wd = L * FX.xsparkcone.naturalHeight / FX.xsparkcone.naturalWidth
+        for (let d4 = 0; d4 < 4; d4++) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .85 * Math.pow(1 - u, .8)
+          c.translate(xf.x, xf.y); c.rotate(Math.PI / 4 + d4 * Math.PI / 2)
+          c.drawImage(FX.xsparkcone, -.038 * L, -.877 * Wd, L, Wd); c.restore() } }
+    }
+    c.globalAlpha = 1
   }
   function paintWaveMember(c, w, d, front) {
     const hs = HSZ[w.tier]
@@ -1239,52 +1375,68 @@ export function ahNineController(g) {
     if (w.launched) {
       const trailPts = []
       for (let back = .014; back <= .13; back += .014) { const g2 = xDagGeom(w, d, back); trailPts.push({x: g2.x, y: g2.y, life: (back / .13) * .3}) }
-      drawTrailTex(c, trailPts.reverse(), (d.type === 'chakram' ? 13 : 8) * hs, .8, 1, .3)
+      drawTrailTex(c, trailPts.reverse(), 15 * (XSZ[d.type] || 1), .9, 1, .3)
     }
+    void hs
     weaponDraw(c, d.type, gm.x, gm.y, gm.rot, gm.sz * (XLEN(d.type) / 56), gm.alpha)
   }
   function paintProjMember(c, pr, front) {
-    const ti = tier(), hs = hsz()
     const dps = pr.dpos || []
     for (const d of dps) {
       const back = (d.dep || 0) < 0
       if (front === back) continue
-      if (pr.flare || pr.kind === 'esc') {
-        const trs = pr.trails ? (pr.trails[0] || []) : (pr.trail || [])
-        drawTrailTex(c, trs, 7 * hs, .65, 1, .3)
-        if (pr.trails && pr.trails[1]) drawTrailTex(c, pr.trails[1], 5 * hs, .4, 1, .3)
-        const gh = ghostImg(d.type, 'rgba(150,80,255,.85)')
-        if (gh) { c.save(); c.translate(d.x - Math.cos(d.rot) * 10, d.y - Math.sin(d.rot) * 10); c.rotate(d.rot); c.globalAlpha = .4
-          c.drawImage(gh, -ZLEN(d.type) * hs * .1, -ZLEN(d.type) * hs * aspK(d.type) / 2, ZLEN(d.type) * hs, ZLEN(d.type) * hs * aspK(d.type)); c.restore(); c.globalAlpha = 1 }
-        weaponDraw(c, d.type, d.x, d.y, d.rot, ZLEN(d.type) * hs, 1)
-      } else {
-        drawTrailTex(c, pr.trail || [], 7 * hs, .65, 1, .3)
-        const gh = ghostImg(d.type, 'rgba(150,80,255,.85)')
-        if (gh) { c.save(); c.translate(d.x - Math.cos(d.rot) * 9, d.y - Math.sin(d.rot) * 9); c.rotate(d.rot); c.globalAlpha = .38
-          c.drawImage(gh, -ZLEN(d.type) * hs * .1, -ZLEN(d.type) * hs * aspK(d.type) / 2, ZLEN(d.type) * hs, ZLEN(d.type) * hs * aspK(d.type)); c.restore(); c.globalAlpha = 1 }
-        weaponDraw(c, d.type, d.x, d.y, d.rot, ZLEN(d.type) * hs, 1)
+      // v55.02 (Z audit Z-1 + Z-8): preview flight recipe — weapon sprite
+      // at WLEN (104/118 x PROJ.len, tier-independent), textured streak
+      // at height*.66 / alphaMul .58, and TWO history-lagged ghosts at
+      // alphas .10/.05 with the preview's light violet wash (the weapon's
+      // own colours show through). v55.01 drew ONE ghost at alpha .38-.40
+      // on a fixed -9/-10px offset, saturated violet for every weapon.
+      const WL = WLEN(d.type, pr.step), asp = aspK(d.type)
+      const trs = pr.flare ? (pr.trails ? (pr.trails[0] || []) : (pr.trail || [])) : (pr.trail || [])
+      drawTrailTex(c, trs, Math.max(9, WL * asp * .66), .58, 1, .3)
+      const hist = pr.trail || []
+      for (const [lag, ga] of [[2, .10], [4, .05]]) {
+        const hp = hist[hist.length - 1 - lag]; if (!hp) continue
+        const gh = ghostImg(d.type, 'rgba(150,110,255,0.34)')
+        if (gh) { c.save(); c.translate(hp.x, hp.y); c.rotate(hp.r ?? d.rot); c.globalAlpha = ga
+          c.drawImage(gh, -WL / 2, -WL * asp / 2, WL, WL * asp); c.restore(); c.globalAlpha = 1 }
       }
+      weaponDraw(c, d.type, d.x, d.y, d.rot, WL, 1)
     }
-    void ti
   }
   function paintPen(c, pn, front) {
-    const ti = tier(), hs = hsz()
+    // v55.02 (Z audit Z-1 + Z-8): preview pen/escort recipe — escorts at
+    // 92 x PROJ.len with streak width w*.30 / alphaMul .58 and two
+    // history ghosts (lags 3/6, alphas .10/.05); the pen's streak is
+    // len*.13 / .58 with two ghosts (lags 4/8, alphas .10/.05) at
+    // len*.9. v55.01 used the hit-effect ladder for escorts and a single
+    // alpha-.40 orange ghost for the pen.
     if (pn.escs) for (const e of pn.escs) { if (e.dead) continue
-      drawTrailTex(c, e.trail || [], 7 * hs, .65, 1, .3)
-      weaponDraw(c, e.type, e.x, e.y, e.dpos?.[0]?.rot ?? e.r, ZLEN(e.type) * hs, 1) }
-    drawTrailTex(c, pn.trail, 15 * hs, .8, 1, .5)
-    const gh = ghostImg('pen', 'rgba(255,150,40,.8)')
-    const bx = pn.x - Math.cos(pn.heading) * 12, by = pn.y - Math.sin(pn.heading) * 12
-    if (gh) { c.save(); c.translate(bx, by); c.rotate(pn.heading); c.globalAlpha = .4
-      c.drawImage(gh, -pn.len * .1, -pn.len * aspK('pen') / 2, pn.len, pn.len * aspK('pen')); c.restore(); c.globalAlpha = 1 }
+      const WL = WLEN(e.type, 4), asp = aspK(e.type)
+      drawTrailTex(c, e.trail || [], Math.max(9, WL * .30), .58, 1, .3)
+      for (const [lag, ga] of [[3, .10], [6, .05]]) {
+        const hp = (e.trail || [])[e.trail.length - 1 - lag]; if (!hp) continue
+        const gh = ghostImg(e.type, 'rgba(150,110,255,0.34)')
+        if (gh) { c.save(); c.translate(hp.x, hp.y); c.rotate(hp.r ?? e.r); c.globalAlpha = ga
+          c.drawImage(gh, -WL / 2, -WL * asp / 2, WL, WL * asp); c.restore(); c.globalAlpha = 1 }
+      }
+      weaponDraw(c, e.type, e.x, e.y, e.dpos?.[0]?.rot ?? e.r, WL, 1) }
+    drawTrailTex(c, pn.trail, Math.max(9, pn.len * .13), .58, 1, .3)
+    for (const [lag, ga] of [[4, .10], [8, .05]]) {
+      const hp = (pn.trail || [])[pn.trail.length - 1 - lag]; if (!hp) continue
+      const gh = ghostImg('pen', 'rgba(150,110,255,0.34)')
+      if (gh) { c.save(); c.translate(hp.x, hp.y); c.rotate(pn.heading); c.globalAlpha = ga
+        c.drawImage(gh, -pn.len * .9 / 2, -pn.len * .9 * aspK('pen') / 2, pn.len * .9, pn.len * .9 * aspK('pen')); c.restore(); c.globalAlpha = 1 }
+    }
     weaponDraw(c, 'pen', pn.x, pn.y, pn.heading, pn.len, 1)
-    void front; void ti
+    void front
   }
   function paintMini(c, mn, front) {
     if (!!mn.back !== !!front) { /* back flag: true = behind */ }
     if ((mn.back ? !front : front) === false) return
     const t = now(), age = t - mn.t0
-    const sc = mn.out ? Math.max(0, 1 - (t - mn.out) / .14) : clamp(age / .18, 0, 1)
+    let sc = mn.out ? Math.max(0, 1 - (t - mn.out) / .14) : clamp(age / .18, 0, 1)
+    if (!mn.out) sc = sc * sc * (3 - 2 * sc) // warp-in growth eased (preview smoothstep)
     if (sc <= 0) return
     const im = CRAFTIMG[mn.model]()
     const bob = Math.sin(t * 3 + mn.ph) * 3, tilt = Math.sin(t * 2.2 + mn.ph) * .05
@@ -1311,7 +1463,14 @@ export function ahNineController(g) {
     const u = b.t / b.max, env = Math.sin(Math.min(1, u) * Math.PI)
     const dx = b.x1 - b.x0, dy = b.y1 - b.y0, len = Math.hypot(dx, dy) || 1, ang = Math.atan2(dy, dx)
     const main = !!b.main
-    const th = main ? 13 : b.kind === 'laser' ? 7 : b.kind === 'rail' ? 9 : b.kind === 'zap' ? 5 : 6
+    // Craft-beam thickness follows the preview's Hh formula (texture
+    // aspect x length, capped, per-kind factor); her main beam's draw
+    // height is derived in its branch below. (v55.01 squashed the
+    // feathered main-beam texture to a fixed 55px — a hair-thin streak.)
+    const tex0 = b.kind === 'lance' ? FX.beamhot : FX.beamtex
+    const Hh = imgReady(tex0) ? Math.min(len / .855 * (tex0.naturalHeight / tex0.naturalWidth), 250) *
+      (b.kind === 'laser' ? .25 : b.kind === 'rail' ? .35 : b.kind === 'lance' ? .45 : .3) : 12
+    const th = main ? 13 : b.kind === 'zap' ? 5 : Math.max(3, Hh / 2)
     c.save(); c.translate(b.x0, b.y0); c.rotate(ang)
     if (b.kind === 'zap') {
       c.strokeStyle = 'rgba(216,180,255,' + (.9 * env) + ')'; c.lineWidth = 2.4; c.beginPath()
@@ -1320,36 +1479,72 @@ export function ahNineController(g) {
         i ? c.lineTo(xx, yy) : c.moveTo(xx, yy) }
       c.stroke()
       c.strokeStyle = 'rgba(255,255,255,' + (.8 * env) + ')'; c.lineWidth = 1; c.stroke()
-    } else {
-      const tex = b.kind === 'lance' ? FX.beamhot : FX.beamtex
-      if (main && imgReady(FX.beam)) {
-        c.globalAlpha = (b.ghost ? .3 : .95) * env
-        c.drawImage(FX.beam, 0, -th * 2.1, len, th * 4.2)
-      } else if (imgReady(tex)) {
-        c.globalAlpha = (b.ghost ? .3 : .9) * env
-        const rep = Math.max(1, Math.round(len / 130))
-        for (let i = 0; i < rep; i++) c.drawImage(tex, i * len / rep, -th, len / rep + 1, th * 2)
+    } else if (main && imgReady(FX.beam)) {
+      // Her main beam, preview Pass 9/10 recipe: the beam sprite is
+      // stretched along the shot (Ww = len/.855, anchored -.135*Ww) and
+      // its height follows the length via the art's aspect, capped at
+      // 250 — plus a 1.6x additive afterglow layer at Tier III+ and the
+      // white core stroke. The ghost layer rides at .32 height.
+      const Ww = len / .855, pulse = 1 + .08 * Math.sin(now() * 75.4)
+      const Hm = Math.min(Ww * (FX.beam.naturalHeight / FX.beam.naturalWidth), 250) * pulse
+      if (b.ghost) {
+        c.globalAlpha = .4 * env
+        c.drawImage(FX.beam, -.135 * Ww, -.515 * Hm * .32, Ww, Hm * .32)
+      } else {
+        if (tier() >= 3) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .28 * env
+          c.drawImage(FX.beam, -.135 * Ww, -.515 * Hm * 1.6, Ww, Hm * 1.6); c.restore() }
+        c.globalAlpha = .97 * env
+        c.drawImage(FX.beam, -.135 * Ww, -.515 * Hm, Ww, Hm)
+        c.globalAlpha = .85 * env; c.fillStyle = '#ffffff'
+        const cw2 = tier() >= 4 ? 3.4 : 2
+        c.fillRect(0, -cw2 / 2, len, cw2)
       }
-      c.globalAlpha = .35 * env; c.fillStyle = b.kind === 'lance' ? '#ffd9a0' : '#cfeaff'
-      c.fillRect(0, -th * .28, len, th * .56)
+      c.globalAlpha = 1
+    } else {
+      const tex = tex0
+      if (imgReady(tex)) {
+        // Craft beams EXTEND muzzle -> end over .05s (preview flow
+        // chain): the drawn length grows, then holds.
+        const growF = Math.min(1, Math.max(0, b.t / .05)), gl = len * growF
+        c.globalAlpha = (b.ghost ? .3 : .9) * env
+        const rep = Math.max(1, Math.round(gl / 130))
+        for (let i = 0; i < rep; i++) c.drawImage(tex, i * gl / rep, -th, gl / rep + 1, th * 2)
+        c.globalAlpha = .35 * env; c.fillStyle = b.kind === 'lance' ? '#ffd9a0' : '#cfeaff'
+        c.fillRect(0, -th * .28, gl, th * .56)
+      }
       c.globalAlpha = 1
     }
     c.restore()
+    if (main) washE(c, b.x0 + dx / 2, p.y + 4, len / 2, 10, CY, .1 * env * (b.ghost ? .5 : 1))
     if (main || b.kind !== 'zap') bloom(c, b.x0, b.y0, th * 2.4, '170,220,255', .35 * env)
   }
+  // Shakebubu family (pack §1.6, preview drawFamMember): roster entries
+  // are {k, h|w, name, spin?} — the sprite is FX[e.k] (the repo bodies
+  // famKu/famSc/famAh/famPa + FX.pen + FX.banana), centred on famPos,
+  // behind-half members dimmer/smaller in the back pass. (v55.01 branched
+  // on e.kind/e.img/fp.dep, none of which exist — every member fell
+  // through to the banana draw and the behind/front split never split.)
   function paintFamily(c, front) {
     if ((s.boosts?.[1] || 0) <= 0) return
     const roster = famRoster(tier()), n = roster.length
+    const kickI = ((zapShooter - 1) % n + n) % n, kickOn = now() - satKick < .18
     for (let i = 0; i < n; i++) {
       const fp = famPos(p, satT, i, n), e = roster[i]
-      const behind = fp.dep < 0
-      if (front === behind) continue
-      c.save(); c.translate(fp.x, p.y); c.scale(1, .32); c.beginPath(); c.arc(0, 0, 13, 0, TAU)
-      c.fillStyle = 'rgba(40,26,14,.3)'; c.fill(); c.restore()
-      const kick = now() - satKick < .18 && (zapShooter - 1 + n) % n === i ? -3 : 0
-      if (e.kind === 'body') drawImgC(c, FX[e.img], fp.x, fp.y + e.h / 2 + kick, e.h * (FX[e.img]?.naturalWidth && FX[e.img]?.naturalHeight ? FX[e.img].naturalWidth / FX[e.img].naturalHeight : .62), 1)
-      else if (e.kind === 'pen') drawImgC(c, FX.pen, fp.x, fp.y + 8 + kick, 44, 1, -.5)
-      else drawImgC(c, FX.banana, fp.x, fp.y + 10 + kick, 30, 1, .2)
+      if (front === fp.behind) continue
+      if (front) { // soft ground shadow under near-half members (preview)
+        c.save(); c.translate(fp.x, p.y + 4); c.scale(1, .32); c.beginPath(); c.arc(0, 0, 13, 0, TAU)
+        c.fillStyle = 'rgba(40,26,14,.22)'; c.fill(); c.restore()
+      }
+      const im = FX[e.k]
+      if (!imgReady(im)) continue
+      const ks = (fp.behind ? .92 : 1) * (1 + .10 * (kickOn && kickI === i ? 1 : 0))
+      const w = (e.w ? e.w : e.h * im.naturalWidth / im.naturalHeight) * ks
+      const h = (e.w ? e.w * im.naturalHeight / im.naturalWidth : e.h) * ks
+      c.save(); c.translate(fp.x, fp.y)
+      c.rotate(e.spin ? Math.sin(now() * 2.2 + fp.x) * .3 - .4 : Math.sin(now() * 2.4 + fp.x) * .05)
+      c.globalAlpha = fp.behind ? .85 : 1
+      c.drawImage(im, -w / 2, -h / 2, w, h)
+      c.restore(); c.globalAlpha = 1
     }
   }
 
@@ -1432,32 +1627,59 @@ export function ahNineController(g) {
           c.drawImage(FX.discBase, -52, -52, 104, 104); c.restore(); c.globalAlpha = 1 }
         if (imgReady(FX.aura)) { c.globalAlpha = .8 * fade * flick
           c.drawImage(FX.aura, p.x - 70, p.y - 142, 140, 140); c.globalAlpha = 1 }
-        if (ti >= 5) { c.save(); c.translate(p.x, p.y - 56); c.rotate(now() * 1.4)
-          c.strokeStyle = 'rgba(200,150,255,.6)'; c.lineWidth = 2; c.setLineDash([10, 8])
-          c.beginPath(); c.ellipse(0, 0, 52, 20, 0, 0, TAU); c.stroke(); c.setLineDash([]); c.restore() }
+        if (ti >= 5 && imgReady(FX.uiring)) { // Tier V+ orbital ring is the fx-uiring SPRITE (asset-first, pack §4.1) — not a code-drawn dashed ellipse.
+          c.save(); c.translate(p.x, p.y - 56); c.scale(1, .38); c.rotate(now() * .8); c.globalAlpha = .5 * fade * flick
+          const rw = 118; c.drawImage(FX.uiring, -rw / 2, -rw * FX.uiring.naturalHeight / FX.uiring.naturalWidth / 2, rw, rw * FX.uiring.naturalHeight / FX.uiring.naturalWidth)
+          c.restore(); c.globalAlpha = 1 }
       }
-      // B: hexshock + tech disc + dome (back half).
+      // B: hexshock + tech disc + dome (back half). Preview geometry
+      // (Pass 13): the dome art's base rim sits at .815 of its height and
+      // its apex at .02, so with Hd = H/.795 drawn from baseY-.815*Hd the
+      // apex lands exactly on baseY-H and the rim on the disc ellipse.
+      // Alpha envelope = form (t/.25 fade-in) x (1 - post-slam outP).
+      // (v55.01 read H.a / H.k / geo.cx / geo.h — none exist on the
+      // domeHeightAt()/domeGeom() returns — so every alpha went NaN and
+      // the shell, cone and tractor columns never painted at all.)
       if (grav) {
         const gv = grav, H = domeHeightAt(gv), geo = domeGeom(gv)
-        for (const hx of hexshocks) { /* drawn below with dome */ void hx }
-        if (imgReady(FX.discBase)) { c.save(); c.translate(gv.cx, gv.groundY - 2); c.scale(1, .3); c.globalAlpha = .55 * H.a
+        const form = clamp(gv.t / .25, 0, 1), outP = gv.slammed ? clamp((gv.t - 1) / .45, 0, 1) : 0
+        const ba = form * (1 - outP), Hd = Math.max(1, geo.H * (1 - outP * .55)) / .795
+        // Lifted mobs: ground shadow at the pickup point, shrinking and
+        // fading with height, + a violet under-glow (pack §1.4.7).
+        for (const e of gv.list) {
+          if (e.m.boss || gv.slammed) continue
+          const liftOff = Math.max(0, e.sy - e.m.y)
+          if (liftOff < 4) continue
+          const k = clamp(liftOff / (gv.lift + 60), 0, 1)
+          c.save(); c.translate(e.m.x, e.sy + 2); c.scale(1, .3); c.globalAlpha = .3 * (1 - k * .55) * ba
+          c.beginPath(); c.arc(0, 0, 26 * (1 - k * .4), 0, TAU); c.fillStyle = '#140f22'; c.fill(); c.restore(); c.globalAlpha = 1
+          bloom(c, e.m.x, e.m.y - 6, 30, VIO, .16 * ba)
+        }
+        if (imgReady(FX.discBase)) { c.save(); c.translate(gv.cx, gv.groundY - 2); c.scale(1, .3); c.globalAlpha = .55 * ba
           const dw = gv.radius * 2.24; c.drawImage(FX.discBase, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
         const ringIm = gv.tier >= 5 ? FX.discRing2 : FX.discRing1
-        if (imgReady(ringIm)) { c.save(); c.translate(gv.cx, gv.groundY - 2); c.scale(1, .3); c.rotate(gv.t * (gv.tier >= 5 ? -.5 : .35)); c.globalAlpha = .6 * H.a
+        if (imgReady(ringIm)) { c.save(); c.translate(gv.cx, gv.groundY - 2); c.scale(1, .3); c.rotate(gv.t * (gv.tier >= 5 ? -.5 : .35)); c.globalAlpha = .6 * ba
           const dw = gv.radius * 2.24; c.drawImage(ringIm, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
-        if (gv.tier >= 4 && imgReady(FX.discRing2)) { c.save(); c.translate(gv.cx, gv.groundY - 2); c.scale(1, .3); c.rotate(-gv.t * .22); c.globalAlpha = .4 * H.a
+        if (gv.tier >= 4 && imgReady(FX.discRing2)) { c.save(); c.translate(gv.cx, gv.groundY - 2); c.scale(1, .3); c.rotate(-gv.t * .22); c.globalAlpha = .4 * ba
           const dw = gv.radius * 2.05; c.drawImage(FX.discRing2, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
-        // Cone texture core (always, under the dome shell).
-        if (imgReady(FX.cone)) { c.save(); c.translate(geo.cx, geo.baseY); c.globalAlpha = .5 * H.a
-          const cw = geo.R * 2, chh = cw * FX.cone.naturalHeight / FX.cone.naturalWidth
-          c.drawImage(FX.cone, -cw / 2, -chh, cw, chh); c.restore(); c.globalAlpha = 1 }
-        // 2.5D dome shell at ~50% opacity.
-        if (imgReady(FX.dome25d)) { c.save(); c.translate(geo.cx, geo.baseY); c.globalAlpha = .5 * H.a
-          const dw = geo.R * 2, dh = dw * FX.dome25d.naturalHeight / FX.dome25d.naturalWidth * H.k
-          c.drawImage(FX.dome25d, -dw / 2, -dh, dw, dh); c.restore(); c.globalAlpha = 1 }
-        if (gv.tier >= 3 && imgReady(FX.scansweep)) { c.save(); c.translate(gv.cx, gv.groundY - 4); c.scale(1, .3); c.rotate(gv.t * 1.8); c.globalAlpha = .5 * H.a
+        // Tractor cone core: the cone texture clipped to the trapezoid
+        // from the dome top down to the disc (preview staging).
+        if (gv.t > .2 && !gv.slammed && imgReady(FX.cone)) {
+          const topY = geo.baseY - geo.H * .92
+          c.save(); c.beginPath(); c.moveTo(gv.cx - geo.R * .5, topY); c.lineTo(gv.cx + geo.R * .5, topY)
+          c.lineTo(gv.cx + geo.R * .92, geo.baseY + 2); c.lineTo(gv.cx - geo.R * .92, geo.baseY + 2); c.closePath(); c.clip()
+          c.globalAlpha = .5 * ba; const cw = geo.R * 1.24
+          c.drawImage(FX.cone, gv.cx - cw / 2, topY - 4, cw, (geo.baseY - topY) * 1.05); c.restore(); c.globalAlpha = 1
+        }
+        // 2.5D dome shell at ~50% opacity — mobs stay visible through it.
+        if (imgReady(FX.dome25d)) { c.save(); c.translate(gv.cx, geo.baseY); c.globalAlpha = .5 * ba
+          const dw = geo.R * 2
+          c.drawImage(FX.dome25d, -dw / 2, -.815 * Hd, dw, Hd)
+          if (gv.tier >= 6) { c.globalAlpha = .5 * ba * .6; c.drawImage(FX.dome25d, -dw * .55, -.815 * Hd * 1.14, dw * 1.1, Hd * 1.14) }
+          c.restore(); c.globalAlpha = 1 }
+        if (gv.tier >= 3 && imgReady(FX.scansweep)) { c.save(); c.translate(gv.cx, gv.groundY - 4); c.scale(1, .3); c.rotate(gv.t * 1.8); c.globalAlpha = .5 * ba
           const dw = gv.radius * 2.1; c.drawImage(FX.scansweep, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
-        if (gv.tier >= 3 && imgReady(FX.tractor)) { c.save(); c.translate(gv.cx, gv.groundY - geo.h * .55); c.globalAlpha = .3 * H.a
+        if (gv.tier >= 3 && imgReady(FX.tractor)) { c.save(); c.translate(gv.cx, gv.groundY - geo.H * .55); c.globalAlpha = .3 * ba
           const tw = gv.radius * 1.5, th = tw * FX.tractor.naturalHeight / FX.tractor.naturalWidth
           c.drawImage(FX.tractor, -tw / 2, -th / 2, tw, th); c.restore(); c.globalAlpha = 1 }
       }
@@ -1471,8 +1693,19 @@ export function ahNineController(g) {
       for (const mn of minis) paintMini(c, mn, false)
       paintFamily(c, false)
       paintParticles(c, false)
-      // Portals (behind pass, as shipped).
+      // Portals (behind pass, as shipped). 'ring' portals (the V fleet's
+      // warp-out pops) are the preview's small stroked-arc rings — never
+      // the galaxy-spiral sprite.
       for (const po of portals) { const u = po.life / po.max, sc = Math.sin(Math.min(1, u) * Math.PI)
+        if (po.kind === 'ring') {
+          const r = po.r * sc
+          bloom(c, po.x, po.y, r * 1.6, CY, .14 * sc)
+          c.save(); c.translate(po.x, po.y); c.scale(1, .72); c.globalAlpha = .55 * sc
+          c.strokeStyle = 'rgba(' + CY + ',1)'; c.lineWidth = 1.4
+          for (let k = 0; k < 2; k++) { c.beginPath(); c.arc(0, 0, Math.max(.5, r * (.45 + .25 * k)), now() * 3 + k * 2.4, now() * 3 + k * 2.4 + 3.6); c.stroke() }
+          c.restore(); c.globalAlpha = 1
+          continue
+        }
         if (imgReady(FX.worm)) { c.save(); c.translate(po.x, po.y); if (ti >= 5) c.scale(1, .72); c.rotate(now() * 2.4)
           c.globalAlpha = .9 * sc; const rr = po.r * 2 * (0.9 + 0.15 * sc)
           c.drawImage(FX.worm, -rr / 2, -rr * 1.4 / 2, rr, rr * 1.4); c.restore(); c.globalAlpha = 1 } }
@@ -1483,26 +1716,45 @@ export function ahNineController(g) {
     for (const xf of xfin) paintXFinale(c, xf)
     for (const pr of projs) paintProjMember(c, pr, true)
     for (const pn of pens) paintPen(c, pn, true)
-    // Z formation (pre-launch).
+    // Z formation (pre-launch) — v55.02 (Z audit Z-2): positions,
+    // rotations and sizes come from updateZform's preview choreography
+    // (travel-aligned pull-in with lag ghosts; charge = pull-back + bob
+    // + brightening glow). v55.01 painted one fixed -0.5 rad tilt at the
+    // hit-effect-ladder size for the whole formation.
     if (zform) {
       const za = ZAURA[ti]
       if (zform.kind === 'dag') {
+        const charging = zform.t >= zform.pull, cu = zform.chargeU || 0
         for (const sl of zform.slots) {
-          if (za) { c.save(); c.globalAlpha = za.a; c.strokeStyle = 'rgb(150,220,255)'; c.lineWidth = 1.6
-            c.beginPath(); c.arc(sl.x, sl.y, 26 * za.r, now() * 2 + sl.x, now() * 2 + sl.x + 4.4); c.stroke(); c.restore(); c.globalAlpha = 1 }
-          weaponDraw(c, sl.type, sl.x, sl.y, p.dir > 0 ? -.5 : Math.PI + .5, ZLEN(sl.type) * hs, 1)
+          if (sl.ghosts) for (const g2 of sl.ghosts) {
+            const gh = ghostImg(sl.type, 'rgba(150,110,255,0.34)')
+            if (gh) { const WL = sl.dsize || 96; c.save(); c.translate(g2.x, g2.y); c.rotate(g2.r); c.globalAlpha = g2.a
+              c.drawImage(gh, -WL / 2, -WL * aspK(sl.type) / 2, WL, WL * aspK(sl.type)); c.restore(); c.globalAlpha = 1 }
+          }
+          if (charging) {
+            const zc = 1 - .07 * (cu > .55 ? Math.pow((cu - .55) / .45, 2) : 0)
+            if (ti >= 3) bloom(c, sl.x1, sl.y1, (54 + 30 * cu) * zc, '103,232,255', .10 + .16 * cu)
+            if (za) bloom(c, sl.x1, sl.y1, 52, '103,232,255', za.a * .45)
+            if (ti >= 5) washE(c, sl.x1, p.y + 3, 86, 11, VIO, .09 * cu)
+          }
+          weaponDraw(c, sl.type, sl.dx ?? sl.x1, sl.dy ?? sl.y1, sl.dr ?? (p.dir > 0 ? 0 : Math.PI), sl.dsize || WLEN(sl.type, zform.step), charging ? .95 : .92)
         }
         bloom(c, p.x, p.y - 58, 34, '176,96,255', .18)
       } else {
         for (const it of zform.items) {
-          if (it.isPen) weaponDraw(c, 'pen', it.x, it.y, p.dir > 0 ? 0 : Math.PI, zform.len, 1)
-          else weaponDraw(c, it.type, it.x, it.y, p.dir > 0 ? 0 : Math.PI, ZLEN(it.type) * hs, .9)
+          if (it.ghosts) for (const g2 of it.ghosts) {
+            const gh = ghostImg(it.type, 'rgba(150,110,255,0.34)')
+            if (gh) { const WL = it.dsize || 92; c.save(); c.translate(g2.x, g2.y); c.rotate(g2.r); c.globalAlpha = g2.a
+              c.drawImage(gh, -WL / 2, -WL * aspK(it.type) / 2, WL, WL * aspK(it.type)); c.restore(); c.globalAlpha = 1 }
+          }
+          if (it.isPen) weaponDraw(c, 'pen', it.dx ?? it.x1, it.dy ?? it.y1, it.dr ?? (p.dir > 0 ? 0 : Math.PI), it.dsize || zform.len, .95)
+          else weaponDraw(c, it.type, it.dx ?? it.x1, it.dy ?? it.y1, it.dr ?? (p.dir > 0 ? 0 : Math.PI), it.dsize || WLEN(it.type, 4), .9)
         }
       }
     }
     for (const b of beams) paintBeam(c, b)
     for (const bo of bolts) {
-      drawTrailTex(c, bo.trail, bo.kind === 'shell' ? 13 : 10, .9, 1, .3)
+      drawTrailTex(c, bo.trail, bo.kind === 'shell' ? 16 : 13, .9, 1, .3)
       const im = bo.kind === 'shell' ? FX.smoketex : FX.missile
       if (imgReady(im)) { c.save(); c.translate(bo.x, bo.y); c.rotate(Math.atan2(bo.y1 - bo.y0, bo.x1 - bo.x0)); c.globalAlpha = .95
         c.drawImage(im, -14, -5, 28, 10); c.restore(); c.globalAlpha = 1 }
@@ -1515,19 +1767,32 @@ export function ahNineController(g) {
       c.restore(); c.globalAlpha = 1 }
     for (const lh of lhit) drawImgC(c, FX.laserhit, lh.x, lh.y, 52 * (1 + lh.life), 1 - lh.life / .3)
     for (const mh of mhits) drawImgC(c, FX.mainhit, mh.x, mh.y, mh.size * (0.7 + 0.5 * (mh.life / mh.max)), (1 - mh.life / mh.max) * .95, mh.seed)
-    // B dome front lip + UI ring.
-    if (grav) { const gv = grav, H = domeHeightAt(gv)
-      if (gv.tier >= 5 && imgReady(FX.uiring)) { c.save(); c.translate(gv.cx, gv.groundY - 6); c.scale(1, .3); c.rotate(gv.t * .8); c.globalAlpha = .55 * H.a
+    // B dome front lip + UI ring: the shell's front edge (the part of
+    // the dome art below the rim centreline) draws OVER the mobs,
+    // clipped to the rim band — preview Pass 13 front-lip recipe.
+    if (grav) { const gv = grav, geo = domeGeom(gv)
+      const form = clamp(gv.t / .25, 0, 1), outP = gv.slammed ? clamp((gv.t - 1) / .45, 0, 1) : 0
+      const ba = form * (1 - outP), Hd = Math.max(1, geo.H * (1 - outP * .55)) / .795
+      if (imgReady(FX.dome25d)) { c.save(); c.beginPath(); c.rect(gv.cx - geo.R, geo.baseY - 2, geo.R * 2, .185 * Hd + 8); c.clip()
+        c.globalAlpha = .5 * ba; c.drawImage(FX.dome25d, gv.cx - geo.R, geo.baseY - .815 * Hd, geo.R * 2, Hd); c.restore(); c.globalAlpha = 1 }
+      if (gv.tier >= 5 && imgReady(FX.uiring)) { c.save(); c.translate(gv.cx, gv.groundY - 6); c.scale(1, .3); c.rotate(gv.t * .8); c.globalAlpha = .55 * ba
         const dw = gv.radius * 2.3; c.drawImage(FX.uiring, -dw / 2, -dw / 2, dw, dw); c.restore(); c.globalAlpha = 1 }
       c.save(); c.translate(gv.cx, gv.groundY); c.scale(1, .3)
-      c.strokeStyle = 'rgba(140,220,255,' + (.5 * H.a) + ')'; c.lineWidth = 3
+      c.strokeStyle = 'rgba(140,220,255,' + (.5 * ba) + ')'; c.lineWidth = 3
       c.beginPath(); c.arc(0, 0, gv.radius * (0.96 + 0.03 * Math.sin(now() * 6)), 0, TAU); c.stroke(); c.restore()
     }
     // D satellite + echo + booms.
     if (crash) { const cr = crash, u = clamp(cr.t / cr.fall, 0, 1)
       if (!cr.impacted) { const sx = cr.cx, sy = cr.groundY - 700 + 700 * Math.pow(u, 1.6), rot = -0.9 + 2.3 * u
-        if (imgReady(FX.fireball)) { c.save(); c.translate(sx, sy - 240); c.rotate(rot * .4); c.globalAlpha = .85
-          const fw = 190; c.drawImage(FX.fireball, -fw / 2, -fw * FX.fireball.naturalHeight / FX.fireball.naturalWidth / 2, fw, fw * FX.fireball.naturalHeight / FX.fireball.naturalWidth)
+        // Engine flame rides the satellite's trailing edge (preview
+        // Pass 14): anchored satH*.30 above the hull centre, rotating
+        // with the tumble (rot*.55), flickering, additive. (v55.01
+        // parked it at a fixed sy-240 offset, detached from the hull.)
+        if (imgReady(FX.fireball)) { const satH = 470 * aspK('sat')
+          const fw = 470 * .66 * (0.9 + 0.16 * Math.sin(now() * 37) + 0.1 * Math.sin(now() * 61))
+          c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .45 + .4 * u
+          c.translate(sx, sy - satH * .30); c.rotate(rot * .55)
+          c.drawImage(FX.fireball, -fw / 2, -fw * FX.fireball.naturalHeight / FX.fireball.naturalWidth / 2, fw, fw * FX.fireball.naturalHeight / FX.fireball.naturalWidth)
           c.restore(); c.globalAlpha = 1 }
         satDraw(c, sx, sy, 470, rot, 1)
         bloom(c, sx, sy, 130, '255,170,80', .25 + .2 * u)
@@ -1542,30 +1807,35 @@ export function ahNineController(g) {
         else if (e.impacted) { const fade = Math.max(0, 1 - e.wreck / 1.6)
           if (fade > 0) satDraw(c, e.x, cr.groundY - 16, 120, .9, fade) } }
     }
-    if (crashFx && imgReady(FX.crash)) { const u = crashFx.life / crashFx.max
-      c.globalAlpha = .9 * (1 - u); const w = crashFx.w * (.7 + .5 * u)
-      c.drawImage(FX.crash, crashFx.x - w / 2, crashFx.y - w * FX.crash.naturalHeight / FX.crash.naturalWidth * .8, w, w * FX.crash.naturalHeight / FX.crash.naturalWidth)
-      c.globalAlpha = 1 }
+    // No legacy crash-burst overlay: the staged spawnBoom sequence is
+    // the impact read (pack §1.7.4). v55.01 drew fx-crash-burst (not in
+    // the 45-asset inventory) ~1,224px wide over the impact, masking it.
     for (const b of booms) paintBoom(c, b)
     for (const b of sbooms) paintSBoom(c, b)
     for (const mn of minis) paintMini(c, mn, true)
     paintFamily(c, true)
-    // Mark sigils over marked mobs.
+    // Psychic Mark sigil (preview Pass 13): the fx-disc-ring1 SPRITE,
+    // flattened and rotating, floats above the marked mob's head with
+    // the small diamond marker; steady while fresh, blinking out over
+    // the last .6s. (v55.01 stroked a thin code circle at mob centre.)
     for (const m of g.enemies) { if ((m._markT || 0) <= 0) continue
-      const pulse = .75 + .25 * Math.sin(now() * 7)
-      c.save(); c.translate(m.x, cy(m)); c.rotate(now() * 1.8)
-      c.strokeStyle = 'rgba(216,160,255,.9)'; c.lineWidth = 2
-      c.beginPath(); c.arc(0, 0, 15 * pulse, 0, TAU); c.stroke()
-      c.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; c.moveTo(Math.cos(a) * 11 * pulse, Math.sin(a) * 11 * pulse); c.lineTo(Math.cos(a) * 19 * pulse, Math.sin(a) * 19 * pulse) } c.stroke()
-      c.restore()
-      bloom(c, m.x, cy(m), 22, '176,96,255', .18) }
+      const hh = m.artHeight ?? m.w * 1.35
+      const gx = m.x, gy = m.y - hh - 16 + Math.sin(now() * 2.2 + (m.id || 0) * 1.3) * 2
+      const mkA = m._markT < .6 ? (.35 + .65 * (m._markT / .6)) * (.7 + .3 * Math.sin(now() * 14)) : .92
+      c.save(); c.globalAlpha = Math.max(0, Math.min(1, mkA))
+      if (imgReady(FX.discRing1)) { c.save(); c.translate(gx, gy); c.scale(1, .42); c.rotate(now() * 1.6 + (m.id || 0))
+        c.drawImage(FX.discRing1, -16, -16, 32, 32); c.restore() }
+      c.strokeStyle = 'rgba(196,160,255,1)'; c.lineWidth = 1.4
+      c.beginPath(); c.moveTo(gx, gy - 6.5); c.lineTo(gx + 4.6, gy); c.lineTo(gx, gy + 6.5); c.lineTo(gx - 4.6, gy); c.closePath(); c.stroke()
+      c.fillStyle = 'rgba(235,250,255,1)'; c.beginPath(); c.arc(gx, gy, 1.7, 0, TAU); c.fill()
+      c.restore(); c.globalAlpha = 1 }
     // Levitation dressing.
     const lev = levOffset()
     if (lev > 2) { washE(c, p.x, p.y + 3, 34 + lev * .12, 7, '50,36,20', .3)
       bloom(c, p.x, p.y - lev - 40, 44, grav ? '140,210,255' : '255,180,90', .16) }
     // A pulse wave (Tier VII, once per cast from phaseT).
-    if (ti >= 7 && (s.boosts?.[0] || 0) > 0 && s.phaseT !== undefined && now() - s.phaseT < .5) {
-      const u = (now() - s.phaseT) / .5
+    if (ti >= 7 && (s.boosts?.[0] || 0) > 0 && now() - phaseT >= 0 && now() - phaseT < .5) {
+      const u = clamp((now() - phaseT) / .5, 0, 1)
       c.save(); c.translate(p.x, p.y - 2); c.scale(1, .3); c.strokeStyle = 'rgba(200,150,255,' + (.5 * (1 - u)) + ')'; c.lineWidth = 3
       c.beginPath(); c.arc(0, 0, 20 + 90 * u, 0, TAU); c.stroke(); c.restore() }
     // C afterimages.
@@ -1601,11 +1871,14 @@ export function ahNineController(g) {
   function background(c) {
     if (!crash) return false
     const cr = crash, cx = cr.cx, gy = cr.groundY, top = panelTop(gy)
+    // One fade drives EVERY backdrop layer (gradient + orbital art +
+    // ring disc) so the panel leaves evenly — v55.01 faded only the
+    // art, leaving the ground band space-dark ~1s after the sky cleared.
+    const fade = clamp(cr.t / .5, 0, 1) * (cr.impacted ? Math.max(0, 1 - cr.wreck / 2.2) : 1)
     const grd = c.createLinearGradient(0, top, 0, top + CRASH_PANEL.height)
     grd.addColorStop(0, '#171233'); grd.addColorStop(.7, '#241a4d'); grd.addColorStop(1, '#120e26')
-    c.fillStyle = grd; c.fillRect(cx - 760, top, 1520, CRASH_PANEL.height)
+    c.save(); c.globalAlpha = fade; c.fillStyle = grd; c.fillRect(cx - 760, top, 1520, CRASH_PANEL.height); c.restore()
     if (imgReady(FX.space)) {
-      const fade = clamp(cr.t / .5, 0, 1) * (cr.impacted ? Math.max(0, 1 - cr.wreck / 2.2) : 1)
       const iw = 1500, ih = iw * FX.space.naturalHeight / FX.space.naturalWidth
       c.save(); c.globalAlpha = .95 * fade
       c.drawImage(FX.space, cx - iw / 2, gy - 700 - ih * .28, iw, ih)

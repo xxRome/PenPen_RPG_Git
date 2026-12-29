@@ -95,13 +95,26 @@ export function zOrigins(seedN, hx, hy, face, cnt) {
 }
 export const ZSLOT2 = [[0, 0], [-16, -24], [16, -24], [-28, 2], [28, 2], [-16, 26], [16, 26], [0, -48]]
 export function zSlotFor(step, i, n, tr, p) {
-  if (step === 1) { const off = (i - (n - 1) / 2) * 24; return {x: tr.ox + p.dir * 46 - p.dir * Math.abs(off) * .35, y: tr.oy - 4 + off} }
-  const o = ZSLOT2[i % ZSLOT2.length]; return {x: p.x - p.dir * 70 + o[0], y: p.y - 109 + o[1]}
+  // v55.02 (Z audit Z-3): anchors are relative to her BODY CENTRE. The
+  // preview's centre is feet-59 (118-tall body); her in-game body is
+  // ~100 tall (centre = feet-50), so the ported feet-based constants
+  // floated the whole formation ~9px too high relative to her body.
+  // Fan centroid: preview (70,-7) rel centre; gather anchor (-70,-50).
+  if (step === 1) { const off = (i - (n - 1) / 2) * 24; return {x: tr.ox + p.dir * 46 - p.dir * Math.abs(off) * .35, y: tr.oy + 5 + off} }
+  const o = ZSLOT2[i % ZSLOT2.length]; return {x: p.x - p.dir * 70 + o[0], y: p.y - 100 + o[1]}
 }
 export function zColumn(n, p) {
-  // Preview: span +-280 around body centre (cy = feet-59), clamped so the
+  // Preview: span +-280 around body centre (cy = feet-50 in game — her
+  // body is ~100 tall here vs 118 in the preview), clamped so the
   // column fits above the floor line (bottom = feet-10 when grounded).
-  const cy = p.y - 59, top = Math.max(40, cy - 280), bot = Math.min(cy + 280, p.y - 10)
+  // v55.02 (Z staging defect): the preview's top clamp Math.max(64, ...)
+  // is a CANVAS-coords margin (64px below the canvas top). Ported as
+  // Math.max(40, cy-280) into world coords (feet y=0, up negative) it
+  // clamped the top to +40 — 40px BELOW the ground line — collapsing
+  // the +-280 column into a 50px stack at her feet. World space has no
+  // canvas top to clear (zones are 1400+ tall), so the top is cy-280
+  // unclamped; only the floor compression (bottom) carries over.
+  const cy = p.y - 50, top = cy - 280, bot = Math.min(cy + 280, p.y - 10)
   const cnt = n || 5, penIdx = Math.floor((cnt - 1) / 2)
   return {x: p.x - p.dir * 70, penIdx, slots: Array.from({length: cnt}, (_, k) => ({x: p.x - p.dir * 70, y: top + (bot - top) * k / (cnt - 1)}))}
 }
