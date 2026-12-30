@@ -24,7 +24,7 @@ import {contact,visualTier,stepEffects} from '../combat/skill-effects.js'
 import {compact} from './numbers.js'
 import {xpCost,mobXP,mobHP,bossHP,bossDelay,roundHP,roundDamage} from '../progression/balance.js'
 import {ELITE_HP_MULTIPLE} from '../progression/mob-hp.js'
-import {BALL_STANDARD_ZONE_IDS,BALL_CYCLE_SECONDS,BALL_WINDUP_SECONDS,BALL_VELOCITY,ballDamage,BOSS_KITS,BOSS_WARNING_SECONDS,warningFor,TWIN_SHOT_GAP_SECONDS,patternSchedule,platformDamage,verticalDamage,STRIKE_LIVE_SECONDS,platformFootprint,playerPlatformFootprint,verticalZoneColumns,strikeHitsPlayer} from '../progression/boss-attacks.js'
+import {BALL_STANDARD_ZONE_IDS,BALL_CYCLE_SECONDS,BALL_WINDUP_SECONDS,BALL_VELOCITY,ballDamage,BOSS_KITS,BOSS_WARNING_SECONDS,warningFor,TWIN_SHOT_GAP_SECONDS,patternSchedule,platformDamage,verticalDamage,STRIKE_LIVE_SECONDS,platformStrikeFootprint,verticalZoneColumns,strikeHitsPlayer,ENRAGE_GAP_SCALE,ENRAGE_HP_FRACTION} from '../progression/boss-attacks.js'
 import {BOSS_XP_MULTIPLE,ELITE_XP_MULTIPLE} from '../progression/xp.js'
 import {DAMAGE_FLOOR,AP_PER_LEVEL,SP_PER_LEVEL} from '../progression/damage-numbers.js'
 import {moveSkill,dash} from '../combat/motion.js'
@@ -936,12 +936,19 @@ export class Adventure {
   // before its execution, inside the preceding gap; zone footprints
   // are snapshotted at warning start and never re-aimed.
   stepPatternBoss(m,dt){
-    const kit=BOSS_KITS.get(this.s.stage),{execs,cycle}=patternSchedule(kit)
+    const kit=BOSS_KITS.get(this.s.stage)
+    // v55.15: soft enrage (EWL Lv216+ kits) — while the boss is
+    // below half HP the burst gaps run at ENRAGE_GAP_SCALE. The
+    // scale is latched per cycle (m.enr refreshes at the wrap), so
+    // the pattern order, the rest and every warning duration stay
+    // exactly as locked; a mid-cycle HP crossing takes effect from
+    // the next burst.
+    const {execs,cycle}=patternSchedule(kit,m.enr?ENRAGE_GAP_SCALE:1)
     const warn=warningFor(kit) // v55.13: per-line warning (NEL 1.0 s, CCL 0.9 s; floor 0.8 s)
     const prev=m.patT??(cycle-4)
     let t=prev+dt
     for(const e of execs)if(e.at>0&&prev<e.at&&t>=e.at)this.execPatternAttack(m,kit,e.type)
-    if(t>=cycle){this.execPatternAttack(m,kit,'ball');t-=cycle}
+    if(t>=cycle){this.execPatternAttack(m,kit,'ball');t-=cycle;m.enr=!!kit.enrage&&m.hp<ENRAGE_HP_FRACTION*m.max}
     m.patT=t
     // v55.13: Twin Shot's second ball rides the same active-only
     // clock, TWIN_SHOT_GAP_SECONDS after the slot's first ball, aimed
@@ -965,7 +972,7 @@ export class Adventure {
         // v55.13: player-row kits (CCL Lv86+) snapshot the segment
         // the PLAYER stands on; the rest snapshot the boss's row.
         if(warned.type==='ball'){m.warn={type:'ball',t:0,dur:warn};this.emit('boss','ballwarn')}
-        else if(warned.type==='platform'){m.warn={type:'platform',t:0,dur:warn,...(kit.platformRow==='player'?playerPlatformFootprint(this.map,this.zone,this.player):platformFootprint(this.map,this.zone,m))};this.emit('boss','platwarn')}
+        else if(warned.type==='platform'){m.warn={type:'platform',t:0,dur:warn,...platformStrikeFootprint(this.map,this.zone,kit,m,this.player)};this.emit('boss','platwarn')}
         else{m.warn={type:'vertical',t:0,dur:warn,zones:verticalZoneColumns(this.zone,kit,this.player.x)};this.emit('boss','vertwarn')}
       }
       m.warn.t=t-w0
@@ -999,7 +1006,7 @@ export class Adventure {
       // fallback re-derives it only if a single frame somehow stepped
       // over the whole warning window).
       const fp=m.warn?.type===type?m.warn:type==='platform'
-        ?{type,...(kit.platformRow==='player'?playerPlatformFootprint(this.map,this.zone,p):platformFootprint(this.map,this.zone,m))}
+        ?{type,...platformStrikeFootprint(this.map,this.zone,kit,m,p)}
         :{type,zones:verticalZoneColumns(this.zone,kit,p.x)}
       m.strike={...fp,type,dmg:type==='platform'?platformDamage(this.zone.level):verticalDamage(this.zone.level),
         until:this.time+STRIKE_LIVE_SECONDS,hit:false}

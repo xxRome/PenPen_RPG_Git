@@ -73,7 +73,7 @@ function bossFight(stageId,seconds,place){
 const near=(a,b,tol)=>Math.abs(a-b)<=tol
 
 test('v55.14: module — full registry, DTL kits, floor warning, burst schedules, formula table',()=>{
-  assert.equal(BOSS_KITS.size,60,'4 NEL + 25 CCL + 31 DTL kits')
+  assert.equal(BOSS_KITS.size,84,'4 NEL + 25 CCL + 31 DTL + 24 EWL kits (v55.15 grew the registry)')
   assert.equal(DTL_WARNING_SECONDS,.8)
   assert.equal(PATTERN_REST_DTL_SECONDS,8)
   assert.ok(!BOSS_KITS.has(59),'Tampines (safe hub) has no kit')
@@ -227,9 +227,13 @@ test('v55.14: Vertical 3 zones debut — Bukit Panjang safe-gap probe (stand bet
   assert.equal(hurts.filter(h=>h.dmg===480).length,0,'a player in the safe gap takes no hit (480 at Lv150 would have landed)')
 })
 
-test('v55.14: non-scope EWL boss — Changi Airport EWL keeps legacy behaviour, no sounds',()=>{
-  const {boss,shots,events,warns,strikes}=bossFight(78,7)
-  assert.equal(boss.max,120000000)
+test('v55.14: non-scope NSL boss — Jurong East NSL keeps legacy behaviour, no sounds (v55.15: proof moved from Changi Airport EWL)',()=>{
+  // v55.15 note: Changi Airport EWL (stage 78) joined the standard
+  // in Pack 4, so the non-scope proof moves to Jurong East NSL
+  // (stage 103, also z=4, so every legacy figure below is
+  // unchanged), a boss still on legacy behaviour until Pack 5.
+  const {boss,shots,events,warns,strikes}=bossFight(103,7)
+  assert.equal(boss.max,339590375)
   assert.ok(!boss.patT&&!boss.warn&&!boss.strike&&boss.twinT==null,'no standard-attack state')
   assert.equal(warns.length,0);assert.equal(strikes.length,0)
   assert.equal(events.filter(e=>e.kind==='boss').length,0,'no boss sound events')

@@ -97,7 +97,7 @@ test('v55.11: wind-up aim is taken at the fire moment, not at wind-up start',()=
   assert.ok(angleDiff(s.angle,s.expectedAngle)<0.02,'ball angle matches the fire-moment aim')
 })
 
-test('v55.11: non-scope boss still fires the legacy fan, measured (v55.14: proof moved to Changi Airport EWL)',()=>{
+test('v55.11: non-scope boss still fires the legacy fan, measured (v55.15: proof moved to Jurong East NSL)',()=>{
   // v55.12 note: this proof originally used Boon Keng, but Boon Keng
   // joined the standard in v55.12 (Ball + Platform pattern), so the
   // non-scope proof moved to HarbourFront CCL (stage 33, z=4).
@@ -108,7 +108,10 @@ test('v55.11: non-scope boss still fires the legacy fan, measured (v55.14: proof
   // v55.14 note: Downtown DTL joined the standard in Pack 3, so the
   // proof moves once more — to Changi Airport EWL (stage 78, also
   // z=4, figures unchanged), legacy until the EWL pack.
-  const {boss,shots}=bossFight(78,7)
+  // v55.15 note: Changi Airport EWL joined the standard in Pack 4,
+  // so the proof moves to Jurong East NSL (stage 103, also z=4,
+  // figures unchanged), legacy until the NSL pack.
+  const {boss,shots}=bossFight(103,7)
   assert.ok(!boss.ballWindup,'no wind-up state on a non-scope boss')
   assert.ok(shots.length>=15,'fan volleys observed: '+shots.length)
   const volleys=new Map()

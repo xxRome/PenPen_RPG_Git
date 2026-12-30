@@ -36,7 +36,9 @@ function zoneWarnings(c,g,terrainTop){
 }
 function paintFootprint(c,fp,prog,terrainTop,strike,flash){
   const rects=fp.type==='platform'
-    ?[{x0:fp.x0,x1:fp.x1,y0:fp.top-PLATFORM_BAND_ABOVE,y1:fp.top+PLATFORM_BAND_BELOW}]
+    ?[{x0:fp.x0,x1:fp.x1,y0:fp.top-PLATFORM_BAND_ABOVE,y1:fp.top+PLATFORM_BAND_BELOW},
+      // v55.15: Double-row Platform paints its locked second row too.
+      ...(fp.extra?[{x0:fp.extra.x0,x1:fp.extra.x1,y0:fp.extra.top-PLATFORM_BAND_ABOVE,y1:fp.extra.top+PLATFORM_BAND_BELOW}]:[])]
     :fp.zones.map(z=>({x0:z.cx-z.w/2,x1:z.cx+z.w/2,y0:-terrainTop,y1:0}))
   c.save()
   for(const r of rects){

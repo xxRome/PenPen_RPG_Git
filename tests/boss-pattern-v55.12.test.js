@@ -262,8 +262,10 @@ test('v55.12: non-scope boss — no pattern, no warnings, no boss sounds',()=>{
   // DTL (45), which keeps legacy behaviour until the DTL pack.
   // v55.14: Downtown DTL joined the standard in Pack 3, so the probe
   // moves on to Changi Airport EWL (78), legacy until the EWL pack.
-  const {boss,events,warns,strikes}=bossFight(78,7)
-  assert.equal(boss.max,120000000)
+  // v55.15: Changi Airport EWL joined the standard in Pack 4, so the
+  // probe moves on to Jurong East NSL (103), legacy until Pack 5.
+  const {boss,events,warns,strikes}=bossFight(103,7)
+  assert.equal(boss.max,339590375)
   assert.ok(!boss.patT&&!boss.warn&&!boss.strike,'no standard-attack state')
   assert.equal(warns.length,0);assert.equal(strikes.length,0)
   assert.equal(events.filter(e=>e.kind==='boss').length,0,'no boss sound events')

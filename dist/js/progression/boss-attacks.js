@@ -53,6 +53,20 @@ export const CCL_WARNING_SECONDS=.9
 // Vertical -> Ball on tightened gaps, second Ball included).
 export const DTL_WARNING_SECONDS=.8
 export const PATTERN_REST_DTL_SECONDS=8
+// v55.15 — Pack 4 of the rollout: EWL (24 bosses, Lv200–244). The
+// warning stays at the 0.8 s floor and the rest at 8 s; every boss
+// runs the 4-attack burst with Twin Shot and the player-row
+// Platform. Two levers debut on this line: soft enrage (Lv216,
+// Aljunied EWL) and the Double-row Platform (Lv224, City Hall EWL).
+export const EWL_WARNING_SECONDS=.8
+export const PATTERN_REST_EWL_SECONDS=8
+// Soft enrage (roadmap, EWL Lv216+): below half HP the burst gaps
+// run at this scale. The pattern order, the rest and every warning
+// duration are unchanged — the scale is latched at each cycle wrap
+// (game.js stepPatternBoss), so a warning can never be compressed
+// below its locked duration by a mid-cycle HP crossing.
+export const ENRAGE_GAP_SCALE=.8
+export const ENRAGE_HP_FRACTION=.5
 export const BURST4_GAP_AFTER_BALL=3
 export const BURST4_GAP_AFTER_PLATFORM=2.5
 export const BURST4_GAP_AFTER_VERTICAL=3
@@ -142,6 +156,39 @@ export const BOSS_KITS=new Map([
   [58,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Bedok Reservoir, Lv186
   [60,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Upper Changi, Lv190
   [61,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Expo, Lv192 — DTL finale
+  // v55.15 — EWL (warning 0.8 s line-wide, the global floor; rest
+  // 8 s). All 24 bosses run the 4-attack burst (Ball -> 3.0 s ->
+  // Platform -> 2.5 s -> Vertical -> 3.0 s -> Ball, cycle 16.5 s)
+  // with Twin Shot and the player-row Platform as standard. Vertical
+  // is 3 zones until Lv216 and grows to 4 zones from Lv218 (Kallang
+  // EWL). Soft enrage (enrage) joins from Lv216 (Aljunied EWL);
+  // the Double-row Platform (doubleRow) from Lv224 (City Hall EWL).
+  // Damage is the formula at each zone's own level — nothing
+  // per-boss stored.
+  [78,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Changi Airport EWL, Lv200
+  [79,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Pasir Ris EWL, Lv200
+  [80,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Tampines EWL, Lv202
+  [81,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Simei, Lv204
+  [82,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Tanah Merah, Lv206
+  [83,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Bedok, Lv208
+  [84,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Kembangan, Lv210
+  [85,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Eunos, Lv212
+  [86,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Paya Lebar EWL, Lv214
+  [87,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true}], // Aljunied, Lv216 — soft enrage debuts
+  [88,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true}], // Kallang, Lv218 — Vertical 4 zones debut
+  [89,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true}], // Lavender, Lv220
+  [90,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true}], // Bugis EWL, Lv222
+  [91,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true}], // City Hall EWL, Lv224 — Double-row Platform debuts
+  [92,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true}], // Raffles Place EWL, Lv226
+  [93,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true}], // Tanjong Pagar, Lv228
+  [94,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true}], // Tiong Bahru, Lv230
+  [95,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true}], // Redhill, Lv232
+  [96,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true}], // Queenstown, Lv234
+  [97,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true}], // Commonwealth, Lv236
+  [98,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true}], // Buona Vista EWL, Lv238
+  [99,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true}], // Dover, Lv240
+  [100,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true}], // Clementi, Lv242
+  [101,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true}], // Jurong East EWL, Lv244 — EWL finale
 ])
 // Execution offsets within one cycle, measured from the Ball
 // execution, plus the full cycle length (last execution + rest).
@@ -150,14 +197,17 @@ export const BOSS_KITS=new Map([
 // 4-attack bursts carry a second 'ball' entry in `attacks` and ride
 // this same schedule; kits without overrides keep the exact
 // v55.12/v55.13 schedules.
-export function patternSchedule(kit){
+// v55.15: gapScale (soft enrage) multiplies the burst gaps only —
+// never the rest, never a warning. The default 1 returns the exact
+// pre-v55.15 schedules for every existing kit.
+export function patternSchedule(kit,gapScale=1){
   const execs=[{type:'ball',at:0}]
   let at=0,prev='ball'
   const gapAfter=t=>t==='platform'?(kit.gapAfterPlatform??PATTERN_GAP_AFTER_PLATFORM)
     :t==='vertical'?(kit.gapAfterVertical??PATTERN_GAP_AFTER_VERTICAL)
     :(kit.gapAfterBall??PATTERN_GAP_AFTER_BALL)
   for(const type of kit.attacks.slice(1)){
-    at+=gapAfter(prev)
+    at+=gapAfter(prev)*gapScale
     execs.push({type,at});prev=type
   }
   return {execs,cycle:at+(kit.rest??PATTERN_REST_SECONDS)}
@@ -208,6 +258,45 @@ export function playerPlatformFootprint(map,zone,p){
   }
   return {x0:0,x1:zone.length,top:0}
 }
+// v55.15: the Double-row Platform variant (roadmap, EWL Lv224+):
+// the primary row PLUS the adjacent segment above or below it.
+// When both neighbouring rows exist, the row whose segment lies
+// nearer the player at warning start is struck (distance from the
+// player's feet to the segment's top edge; ties go to the row
+// above). The strike never covers every row of the arena: an arena
+// with no third row yields no extra row, so at least one safe row
+// always remains. Returns the extra row's footprint, or null.
+export function doubleRowExtra(map,zone,primary,p){
+  const plats=map.platforms||[]
+  const tops=[...new Set([0,...plats.map(a=>a.y)])].sort((a,b)=>a-b)
+  if(tops.length<=2)return null // striking both rows would leave no safe row
+  const i=tops.indexOf(primary.top)
+  if(i<0)return null
+  const rowsAt=top=>top===0?[{x:0,w:zone.length}]:plats.filter(a=>a.y===top)
+  const dist=(seg,top)=>{
+    const dx=p.x<seg.x?seg.x-p.x:p.x>seg.x+seg.w?p.x-(seg.x+seg.w):0
+    return Math.hypot(dx,Math.abs(top-p.y))
+  }
+  const best=top=>rowsAt(top).map(seg=>({seg,d:dist(seg,top)}))
+    .sort((a,b)=>a.d-b.d||b.seg.w-a.seg.w||a.seg.x-b.seg.x)[0]
+  const cands=[]
+  if(i>0)cands.push({top:tops[i-1],above:true,...best(tops[i-1])})
+  if(i<tops.length-1)cands.push({top:tops[i+1],above:false,...best(tops[i+1])})
+  if(!cands.length)return null
+  cands.sort((a,b)=>a.d-b.d||(b.above?1:0)-(a.above?1:0))
+  const pick=cands[0]
+  return {x0:pick.seg.x,x1:pick.seg.x+pick.seg.w,top:pick.top}
+}
+// The Platform footprint for a warning/strike: the kit's row rule
+// (the boss's row, or the player's row for player-row kits), plus
+// the adjacent extra row for Double-row kits. Kits without
+// doubleRow get exactly the pre-v55.15 footprint object.
+export function platformStrikeFootprint(map,zone,kit,m,p){
+  const primary=kit.platformRow==='player'?playerPlatformFootprint(map,zone,p):platformFootprint(map,zone,m)
+  if(!kit.doubleRow)return primary
+  const extra=doubleRowExtra(map,zone,primary,p)
+  return extra?{...primary,extra}:primary
+}
 // Vertical columns for one strike: the first zone is centred on the
 // player's position at warning start; additional zones spread
 // alternately at the minimum legal spacing. v55.13: clamping at a
@@ -244,7 +333,9 @@ export function verticalZoneColumns(zone,kit,playerX){
 // uses (x +-38, y -75..+5 around the feet point). The footprint IS
 // the hitbox: a strike hits exactly the shown footprint.
 export function strikeHitsPlayer(p,st){
-  if(st.type==='platform')
-    return p.x+38>st.x0&&p.x-38<st.x1&&(p.y-75)<st.top+PLATFORM_BAND_BELOW&&(p.y+5)>st.top-PLATFORM_BAND_ABOVE
+  if(st.type==='platform'){
+    const inBand=r=>p.x+38>r.x0&&p.x-38<r.x1&&(p.y-75)<r.top+PLATFORM_BAND_BELOW&&(p.y+5)>r.top-PLATFORM_BAND_ABOVE
+    return inBand(st)||(st.extra?inBand(st.extra):false)
+  }
   return st.zones.some(z=>p.x+38>z.cx-z.w/2&&p.x-38<z.cx+z.w/2)
 }
