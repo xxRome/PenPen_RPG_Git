@@ -951,10 +951,13 @@ export class Adventure {
       if(m.twinT<=0){m.twinT=null;this.firePatternBall(m)}
     }
     // Warning windows: [at-warning, at); the Ball's wraps the cycle.
-    let warned=null,w0=0
+    // v55.14: wEnd tracks the warned execution's own moment — a
+    // 4-attack burst's second Ball warns toward its mid-cycle slot,
+    // not toward the cycle wrap.
+    let warned=null,w0=0,wEnd=0
     for(const e of execs){
       const a=e.at===0?cycle-warn:e.at-warn,b=e.at===0?cycle:e.at
-      if(t>=a&&t<b){warned=e;w0=a;break}
+      if(t>=a&&t<b){warned=e;w0=a;wEnd=b;break}
     }
     if(warned){
       if(m.warn?.type!==warned.type){
@@ -969,7 +972,7 @@ export class Adventure {
       m.warn.hidden=false
       // ballWindup is the warning seconds left, rescaled onto the
       // BALL_WINDUP_SECONDS range the renderer's charge glow reads.
-      m.ballWindup=warned.type==='ball'?(cycle-t)/warn*BALL_WINDUP_SECONDS:0
+      m.ballWindup=warned.type==='ball'?(wEnd-t)/warn*BALL_WINDUP_SECONDS:0
     }else m.ballWindup=0
   }
   // v55.13: one standard Ball from a pattern boss — the same shot as

@@ -88,9 +88,13 @@ function bossFight(stageId,seconds,place){
 const near=(a,b,tol)=>Math.abs(a-b)<=tol
 
 test('v55.13: module — full registry, CCL kits, warning ladder, formula table',()=>{
-  assert.equal(BOSS_KITS.size,29,'4 NEL + 25 CCL kits')
+  // v55.14: the registry grows to 60 — Pack 3 adds the 31 DTL kits;
+  // the CCL membership asserted here is unchanged.
+  assert.equal(BOSS_KITS.size,60,'4 NEL + 25 CCL + 31 DTL kits')
   assert.deepEqual([...BOSS_KITS.keys()].sort((a,b)=>a-b),
-    [1,7,10,12,...CCL.map(r=>r[0])].sort((a,b)=>a-b))
+    [1,7,10,12,...CCL.map(r=>r[0]),
+     62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,
+     45,46,47,48,49,50,51,52,53,54,55,56,57,58,60,61].sort((a,b)=>a-b))
   assert.equal(CCL_WARNING_SECONDS,.9)
   assert.equal(TWIN_SHOT_GAP_SECONDS,.6)
   for(const [id,level,attacks,opts] of CCL){
@@ -270,9 +274,13 @@ test('v55.13: Vertical 2 zones — Promenade safe-gap probe (stand between the c
   assert.equal(hurts.filter(h=>h.dmg===300).length,0,'a player in the safe gap takes no hit (300 at Lv90 would have landed)')
 })
 
-test('v55.13: non-scope DTL boss — Downtown DTL keeps legacy behaviour, no sounds',()=>{
-  const {boss,shots,events,warns,strikes}=bossFight(45,7)
-  assert.equal(boss.max,34500000)
+test('v55.13: non-scope EWL boss — Changi Airport EWL keeps legacy behaviour, no sounds (v55.14: proof moved from Downtown DTL)',()=>{
+  // v55.14 note: Downtown DTL (stage 45) joined the standard in
+  // Pack 3, so the non-scope proof moves to Changi Airport EWL
+  // (stage 78, also z=4, so every legacy figure below is unchanged),
+  // a boss still on legacy behaviour until the EWL pack.
+  const {boss,shots,events,warns,strikes}=bossFight(78,7)
+  assert.equal(boss.max,120000000)
   assert.ok(!boss.patT&&!boss.warn&&!boss.strike&&boss.twinT==null,'no standard-attack state')
   assert.equal(warns.length,0);assert.equal(strikes.length,0)
   assert.equal(events.filter(e=>e.kind==='boss').length,0,'no boss sound events')

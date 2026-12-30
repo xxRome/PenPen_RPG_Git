@@ -260,8 +260,10 @@ test('v55.12: non-scope boss — no pattern, no warnings, no boss sounds',()=>{
   // v55.13: HarbourFront CCL (33) joined the standard in Pack 2, so
   // the non-scope probe moves to the next unshipped line — Downtown
   // DTL (45), which keeps legacy behaviour until the DTL pack.
-  const {boss,events,warns,strikes}=bossFight(45,7)
-  assert.equal(boss.max,34500000)
+  // v55.14: Downtown DTL joined the standard in Pack 3, so the probe
+  // moves on to Changi Airport EWL (78), legacy until the EWL pack.
+  const {boss,events,warns,strikes}=bossFight(78,7)
+  assert.equal(boss.max,120000000)
   assert.ok(!boss.patT&&!boss.warn&&!boss.strike,'no standard-attack state')
   assert.equal(warns.length,0);assert.equal(strikes.length,0)
   assert.equal(events.filter(e=>e.kind==='boss').length,0,'no boss sound events')

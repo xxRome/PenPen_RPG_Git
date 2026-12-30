@@ -51,20 +51,25 @@ function noise(ctx,{at,dur,vol,type='lowpass',from,to,q,brown=false,tremolo=null
   src.start(at);src.stop(at+dur+.05)
 }
 
-// Ball warning — HG3-L2 handgun loading, all inside the 1.0 s
-// wind-up: magazine slapped in at ~0.03-0.13 s (low thump + metallic
+// Ball warning — HG3-L2 handgun loading, all inside the wind-up:
+// magazine slapped in at ~0.03-0.13 s (low thump + metallic
 // clicks), slide scrape 0.26-0.39 s, slide-slam at ~0.40 s, then
-// loaded silence with one final faint click at ~0.86 s.
-export function playBallWarning(ctx,at=ctx.currentTime){
-  tone(ctx,{from:225,to:150,at:at+.03,dur:.1,vol:.11}) // mag thump
-  noise(ctx,{at:at+.03,dur:.1,vol:.09,from:800}) // lowpassed slap body
-  noise(ctx,{at:at+.05,dur:.03,vol:.05,type:'bandpass',from:2650,q:6}) // metallic clicks
-  noise(ctx,{at:at+.09,dur:.03,vol:.045,type:'bandpass',from:2900,q:6})
-  noise(ctx,{at:at+.26,dur:.13,vol:.06,type:'bandpass',from:1550,to:2150,q:2}) // slide scrape
-  noise(ctx,{at:at+.40,dur:.025,vol:.06,type:'bandpass',from:2750,q:6}) // slide-slam clicks
-  noise(ctx,{at:at+.415,dur:.025,vol:.05,type:'bandpass',from:2350,q:6})
-  tone(ctx,{from:180,to:120,at:at+.40,dur:.08,vol:.09}) // slam thump
-  noise(ctx,{at:at+.86,dur:.02,vol:.025,type:'bandpass',from:2500,q:6}) // final faint click
+// loaded silence with one final faint click at ~0.86 s. v55.14: the
+// whole timeline scales by the boss's warning duration (identical
+// at the 1.0 s default), so on DTL's 0.8 s floor warning the final
+// click lands at 0.86 x 0.8 = 0.688 s — still inside the warning,
+// ahead of the shot — instead of 0.06 s after it.
+export function playBallWarning(ctx,at=ctx.currentTime,dur=1){
+  const t=off=>at+off*dur
+  tone(ctx,{from:225,to:150,at:t(.03),dur:.1*dur,vol:.11}) // mag thump
+  noise(ctx,{at:t(.03),dur:.1*dur,vol:.09,from:800}) // lowpassed slap body
+  noise(ctx,{at:t(.05),dur:.03*dur,vol:.05,type:'bandpass',from:2650,q:6}) // metallic clicks
+  noise(ctx,{at:t(.09),dur:.03*dur,vol:.045,type:'bandpass',from:2900,q:6})
+  noise(ctx,{at:t(.26),dur:.13*dur,vol:.06,type:'bandpass',from:1550,to:2150,q:2}) // slide scrape
+  noise(ctx,{at:t(.40),dur:.025*dur,vol:.06,type:'bandpass',from:2750,q:6}) // slide-slam clicks
+  noise(ctx,{at:t(.415),dur:.025*dur,vol:.05,type:'bandpass',from:2350,q:6})
+  tone(ctx,{from:180,to:120,at:t(.40),dur:.08*dur,vol:.09}) // slam thump
+  noise(ctx,{at:t(.86),dur:.02*dur,vol:.025,type:'bandpass',from:2500,q:6}) // final faint click
 }
 // Ball execution — W3 Compact Howitzer: muzzle crack, concussive
 // boom, blast wash, compact rumble tail (air clear before the next
@@ -130,10 +135,11 @@ export const BOSS_SOUND_RECIPES={
 // v55.13: the two SPANNING warning recipes (Platform rumble, Vertical
 // charge) take the boss's actual warning duration — 1.0 s on NEL,
 // 0.9 s on CCL — so the rumble spans the warning and the charge
-// peaks at the strike on every line. The Ball loading recipe keeps
-// its locked fixed timeline (its last click lands at +0.86 s, inside
-// even the shortest standard warning). `dur` defaults to 1.
+// peaks at the strike on every line. v55.14: the Ball loading recipe
+// scales by the same duration (its last click lands at 0.86 x dur,
+// inside even DTL's 0.8 s floor warning). `dur` defaults to 1.
 export function playBossSound(ctx,name,dur){
+  if(name==='ballwarn')return playBallWarning(ctx,ctx.currentTime,dur??1)
   if(name==='platwarn')return playPlatformWarning(ctx,ctx.currentTime,dur??1)
   if(name==='vertwarn')return playVerticalWarning(ctx,ctx.currentTime,dur??1)
   BOSS_SOUND_RECIPES[name]?.(ctx)

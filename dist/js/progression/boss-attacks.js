@@ -46,6 +46,16 @@ export const BOSS_WARNING_SECONDS=1 // NEL warning; the global floor is 0.8 s �
 // without one keep the NEL 1.0 s. warningFor applies the 0.8 s global
 // floor so no kit can ever dip below it.
 export const CCL_WARNING_SECONDS=.9
+// v55.14 — Pack 3 of the rollout: DTL (31 bosses, Lv120–192). The
+// warning reaches the 0.8 s global floor for the whole line and the
+// rest grows to 8 s. Kits grow from 3-attack bursts (Lv120–140,
+// standard gaps) to 4-attack bursts (Lv142+: Ball -> Platform ->
+// Vertical -> Ball on tightened gaps, second Ball included).
+export const DTL_WARNING_SECONDS=.8
+export const PATTERN_REST_DTL_SECONDS=8
+export const BURST4_GAP_AFTER_BALL=3
+export const BURST4_GAP_AFTER_PLATFORM=2.5
+export const BURST4_GAP_AFTER_VERTICAL=3
 export const warningFor=kit=>Math.max(.8,kit?.warning??BOSS_WARNING_SECONDS)
 // Twin Shot (roadmap debut: Serangoon CCL, Lv76): the Ball slot fires
 // TWO single balls this far apart, each aimed at its own fire moment,
@@ -53,6 +63,7 @@ export const warningFor=kit=>Math.max(.8,kit?.warning??BOSS_WARNING_SECONDS)
 export const TWIN_SHOT_GAP_SECONDS=.6
 export const PATTERN_GAP_AFTER_BALL=3.5
 export const PATTERN_GAP_AFTER_PLATFORM=3
+export const PATTERN_GAP_AFTER_VERTICAL=3
 export const PATTERN_REST_SECONDS=7
 // Per-boss kits by stage id. verticalZones/verticalWidth follow the
 // roadmap (NEL: 1 zone x 140 px for the whole line).
@@ -92,21 +103,70 @@ export const BOSS_KITS=new Map([
   [14,{attacks:['ball','platform','vertical'],verticalZones:2,verticalWidth:140,warning:CCL_WARNING_SECONDS,twin:true,platformRow:'player'}], // Bras Basah, Lv94
   [42,{attacks:['ball','platform','vertical'],verticalZones:2,verticalWidth:140,warning:CCL_WARNING_SECONDS,twin:true,platformRow:'player'}], // Dhoby Ghaut CCL, Lv96
   [31,{attacks:['ball','platform','vertical'],verticalZones:2,verticalWidth:140,warning:CCL_WARNING_SECONDS,twin:true,platformRow:'player'}], // Marina Bay, Lv102 — CCL finale
+  // v55.14 — DTL (warning 0.8 s line-wide, the global floor; rest 8 s).
+  // All 31 bosses carry all three attacks with Twin Shot and the
+  // player-row Platform as standard. Lv120–140: 3-attack bursts on
+  // the standard gaps (cycle 3.5 + 3.0 + 8 = 14.5 s), Vertical 2
+  // zones. Lv142+: 4-attack bursts — Ball -> 3.0 s -> Platform ->
+  // 2.5 s -> Vertical -> 3.0 s -> Ball, rest 8 s (cycle 16.5 s).
+  // Vertical grows to 3 zones from Lv150 (Bukit Panjang). Damage is
+  // the formula at each zone's own level — nothing per-boss stored.
+  [62,{attacks:['ball','platform','vertical'],verticalZones:2,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS}], // Promenade DTL, Lv120
+  [63,{attacks:['ball','platform','vertical'],verticalZones:2,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS}], // Bugis, Lv122
+  [64,{attacks:['ball','platform','vertical'],verticalZones:2,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS}], // Rochor, Lv124
+  [65,{attacks:['ball','platform','vertical'],verticalZones:2,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS}], // Little India DTL, Lv126
+  [66,{attacks:['ball','platform','vertical'],verticalZones:2,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS}], // Newton, Lv128
+  [67,{attacks:['ball','platform','vertical'],verticalZones:2,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS}], // Stevens, Lv130
+  [68,{attacks:['ball','platform','vertical'],verticalZones:2,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS}], // Botanic Gardens DTL, Lv132
+  [69,{attacks:['ball','platform','vertical'],verticalZones:2,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS}], // Tan Kah Kee, Lv134
+  [70,{attacks:['ball','platform','vertical'],verticalZones:2,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS}], // Sixth Avenue, Lv136
+  [71,{attacks:['ball','platform','vertical'],verticalZones:2,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS}], // King Albert Park, Lv138
+  [72,{attacks:['ball','platform','vertical'],verticalZones:2,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS}], // Beauty World, Lv140
+  [73,{attacks:['ball','platform','vertical','ball'],verticalZones:2,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Hume, Lv142 — 4-attack burst debuts
+  [74,{attacks:['ball','platform','vertical','ball'],verticalZones:2,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Hillview, Lv144
+  [75,{attacks:['ball','platform','vertical','ball'],verticalZones:2,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Cashew, Lv146
+  [76,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Bukit Panjang, Lv150 — Vertical 3 zones debut
+  [45,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Downtown, Lv160
+  [46,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Telok Ayer, Lv162
+  [47,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Chinatown DTL, Lv164
+  [48,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Fort Canning, Lv166
+  [49,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Bencoolen, Lv168
+  [50,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Jalan Besar, Lv170
+  [51,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Bendemeer, Lv172
+  [52,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Geylang Bahru, Lv174
+  [53,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Mattar, Lv176
+  [54,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // MacPherson DTL, Lv178
+  [55,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Ubi, Lv180
+  [56,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Kaki Bukit, Lv182
+  [57,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Bedok North, Lv184
+  [58,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Bedok Reservoir, Lv186
+  [60,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Upper Changi, Lv190
+  [61,{attacks:['ball','platform','vertical','ball'],verticalZones:3,verticalWidth:140,warning:DTL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_DTL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL}], // Expo, Lv192 — DTL finale
 ])
 // Execution offsets within one cycle, measured from the Ball
 // execution, plus the full cycle length (last execution + rest).
+// v55.14: a kit may override the gap after each attack type
+// (gapAfterBall/Platform/Vertical) and the rest (rest) — the DTL
+// 4-attack bursts carry a second 'ball' entry in `attacks` and ride
+// this same schedule; kits without overrides keep the exact
+// v55.12/v55.13 schedules.
 export function patternSchedule(kit){
   const execs=[{type:'ball',at:0}]
   let at=0,prev='ball'
+  const gapAfter=t=>t==='platform'?(kit.gapAfterPlatform??PATTERN_GAP_AFTER_PLATFORM)
+    :t==='vertical'?(kit.gapAfterVertical??PATTERN_GAP_AFTER_VERTICAL)
+    :(kit.gapAfterBall??PATTERN_GAP_AFTER_BALL)
   for(const type of kit.attacks.slice(1)){
-    at+=prev==='platform'?PATTERN_GAP_AFTER_PLATFORM:PATTERN_GAP_AFTER_BALL
+    at+=gapAfter(prev)
     execs.push({type,at});prev=type
   }
-  return {execs,cycle:at+PATTERN_REST_SECONDS}
+  return {execs,cycle:at+(kit.rest??PATTERN_REST_SECONDS)}
 }
 // Damage: Platform = x1.0 of Ball, Vertical = x1.5 of Ball (rounded),
 // per the approved roadmap. Central 44/44, Boon Keng 58/58, Clarke
-// Quay 84/126, Outram Park 124/124/186.
+// Quay 84/126, Outram Park 104/104/156. (v55.14: this comment long
+// read 124/186 for Outram — the Lv52 arithmetic slip the standard
+// doc records; the formula is what shipped in v55.12.)
 export const PLATFORM_DAMAGE_MULTIPLE=1
 export const VERTICAL_DAMAGE_MULTIPLE=1.5
 export const platformDamage=zoneLevel=>Math.round(ballDamage(zoneLevel)*PLATFORM_DAMAGE_MULTIPLE)
