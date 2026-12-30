@@ -129,11 +129,17 @@ test('X: the convergence finale actually paints (fx-xburst2 at Tier VII)', () =>
 
 test('X envelope: a platform-tier mob the braid never reaches is not paid; the ground mob in the braid is', () => {
   const {g, mob} = arena(150)
-  const plat = mob(300); plat.y = -185; plat.base = -185 // one platform tier up
+  // v55.05 fixture move: this test originally used ONE platform tier
+  // up (y=-185, 151px above the stream axis at dx 300). xxRome's cone
+  // widening (far half 200 -> 300) puts coneHH(300) at ~158, so that
+  // mob is now INSIDE the cone and legitimately paid — pinned as the
+  // new truth in ah-nine-v55.05.test.js. The braid-unreached case here
+  // moves to TWO tiers up (336px above the axis, outside the cone).
+  const plat = mob(300); plat.y = -370; plat.base = -370 // two platform tiers up
   const ground = mob(300)
   g.enemies = [plat]
   g.special(0); step(g, 2.5)
-  assert.equal(plat.hp, plat.max, 'platform mob (151px above the stream axis) takes no X damage')
+  assert.equal(plat.hp, plat.max, 'platform mob (336px above the stream axis) takes no X damage')
   g.enemies = [ground]
   g.special(0); step(g, 2.5)
   assert.ok(ground.hp < ground.max, 'ground mob at the same dx is paid by the stream')

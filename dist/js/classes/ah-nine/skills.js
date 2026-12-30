@@ -802,7 +802,14 @@ export function ahNineController(g) {
       for (let i = 0; i < NS - 1; i++) gg = Math.max(gg, (vals[i + 1] - vals[i]) / 2)
       eR = Math.max(eR, gg)
     }
-    w.envR = ti <= 2 ? eR + 4 : Math.min(eR + 4, 64); w.envPaths = eps; w.envMin = Math.min(...eps.map(e => e.s0))
+    // v55.05: the Tier III+ tube cap rises 64 -> 90 with the widened
+    // cone (far half 200 -> 300). The braid's strand centrelines now
+    // peak ~190px off-axis near the tip; a 90px weapon-contact tube
+    // lets them reach the ~270px near-tip band the new cone covers,
+    // while staying braid-hugging — NOT the ~149 cone-covering radius
+    // eR would give (that was the v55.01 over-payment the v55.02 cap
+    // removed). The cone boundary itself is the coarse gate (below).
+    w.envR = ti <= 2 ? eR + 4 : Math.min(eR + 4, 90); w.envPaths = eps; w.envMin = Math.min(...eps.map(e => e.s0))
     waves.push(w)
     return true
   }
@@ -828,10 +835,16 @@ export function ahNineController(g) {
         const dx = (m.x - p.x) * w.dir
         if (dx < w.envMin || dx > w.range) continue
         // v55.02: payment must stay inside the visible braid's vertical
-        // reach — braid amplitude (0.7 x cone half-height) + one weapon
-        // length of contact — not the full envelope radius above it.
+        // reach, not the full envelope radius above it.
+        // v55.05: with the cone widened (+200 at the tip), the coarse
+        // gate is re-aligned TO the cone — the cone boundary itself.
+        // The fine gate is unchanged: the envelope distance below keeps
+        // payment within weapon reach of a visible strand path, so a
+        // mob inside the cone but far from every strand still isn't
+        // paid. (The old 0.7x + 34 cap would have clipped the new
+        // cone's near-tip band the widening was for.)
         const vOff = cy(m) - w.y
-        if (Math.abs(vOff) > coneHH(dx, w.range) * .7 + 34) continue
+        if (Math.abs(vOff) > coneHH(dx, w.range)) continue
         if (xEnvDist(w, dx, vOff) > w.envR) continue
         let hitD = null
         for (const d of w.daggers) { if (w.t - w.orbit < (d.lag || 0)) continue

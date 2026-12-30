@@ -39,7 +39,13 @@ export const HSZ = [0, .62, .72, .84, 1, 1.15, 1.32, 1.5]
 // ---- Z geometry: trapezoid aim model (pack §1.1). Origin = launch
 // point 30px ahead of centre, 62 up. Near half-height 84; far half =
 // range*tan(halfAngle) + 100; ZHALF in degrees by tier.
-export const ZHALF = [0, 6, 6, 7, 7, 8, 8, 9]
+// v55.05 (xxRome): vertical reach widened — far-half TARGETS by tier
+// I-VII are [175, 185, 205, 225, 255, 290, 350] (±350 at Tier VII,
+// smaller increases at lower tiers; pre-v55.05 far halves were
+// [157, 160, 174, 180, 198, 205, 233]). The angles below land the
+// computed farHalf within ~0.5px of each target at that tier's stage
+// range (540/575/600/650/700/750/840) — pinned by the v55.05 test.
+export const ZHALF = [0, 7.9, 8.4, 9.9, 10.9, 12.5, 14.2, 16.6]
 export function zTrap(p, range, tier) {
   const half = ZHALF[tier] * Math.PI / 180
   return {ox: p.x + p.dir * 30, oy: p.y - 62, range, half, farHalf: range * Math.tan(half) + 100}
@@ -120,8 +126,11 @@ export function zColumn(n, p) {
 }
 
 // ---- X cone + braid (pack §1.2): coneHH derives everything from the
-// Tier VII anchor (near half 80 / far half 200 over range 850).
-export function coneHH(d, range) { const near = 80 * (range / 850), far = 200 * (range / 850); return near + (far - near) * Math.max(0, Math.min(1, d / range)) }
+// Tier VII anchor (near half 80 / far half 300 over range 850).
+// v55.05 (xxRome): +200px at the tip — far half 200 -> 300, so the tip
+// is 600px full width at range 850 (was 400), scaling with range at
+// lower stages exactly as before. Near half unchanged.
+export function coneHH(d, range) { const near = 80 * (range / 850), far = 300 * (range / 850); return near + (far - near) * Math.max(0, Math.min(1, d / range)) }
 export const XSPD = 1120, XINT = .048, XJIT = .014, XWAVES = 0.875
 export const xStrands = tier => tier <= 2 ? 2 : tier <= 5 ? 3 : 4
 
