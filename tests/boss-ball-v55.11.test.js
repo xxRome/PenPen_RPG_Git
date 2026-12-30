@@ -15,7 +15,7 @@ import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
 import {stages} from '../dist/js/world/network.js'
 import {dice} from '../dist/js/core/data.js'
-import {BALL_STANDARD_ZONE_IDS,BALL_CYCLE_SECONDS,BALL_WINDUP_SECONDS,BALL_VELOCITY,ballDamage} from '../dist/js/progression/boss-attacks.js'
+import {BALL_STANDARD_ZONE_IDS,BOSS_KITS,BALL_CYCLE_SECONDS,BALL_WINDUP_SECONDS,BALL_VELOCITY,ballDamage} from '../dist/js/progression/boss-attacks.js'
 
 const DT=1/60
 // Build an Adventure parked in `stageId` with that zone's boss live.
@@ -97,33 +97,35 @@ test('v55.11: wind-up aim is taken at the fire moment, not at wind-up start',()=
   assert.ok(angleDiff(s.angle,s.expectedAngle)<0.02,'ball angle matches the fire-moment aim')
 })
 
-test('v55.11: non-scope boss still fires the legacy fan, measured (v55.15: proof moved to Jurong East NSL)',()=>{
+test('v55.11: rollout completion — the last legacy-fan boss is on the standard (v55.16: replaces the Jurong East NSL fan proof)',()=>{
   // v55.12 note: this proof originally used Boon Keng, but Boon Keng
   // joined the standard in v55.12 (Ball + Platform pattern), so the
   // non-scope proof moved to HarbourFront CCL (stage 33, z=4).
   // v55.13 note: HarbourFront CCL joined the standard in Pack 2, so
-  // the proof moves again — to Downtown DTL (stage 45, also z=4, so
-  // every legacy figure below is unchanged), a boss still on legacy
-  // behaviour until the DTL pack.
+  // the proof moved again — to Downtown DTL (stage 45).
   // v55.14 note: Downtown DTL joined the standard in Pack 3, so the
-  // proof moves once more — to Changi Airport EWL (stage 78, also
-  // z=4, figures unchanged), legacy until the EWL pack.
+  // proof moved once more — to Changi Airport EWL (stage 78).
   // v55.15 note: Changi Airport EWL joined the standard in Pack 4,
-  // so the proof moves to Jurong East NSL (stage 103, also z=4,
-  // figures unchanged), legacy until the NSL pack.
-  const {boss,shots}=bossFight(103,7)
-  assert.ok(!boss.ballWindup,'no wind-up state on a non-scope boss')
-  assert.ok(shots.length>=15,'fan volleys observed: '+shots.length)
-  const volleys=new Map()
-  for(const s of shots){const k=s.t.toFixed(3);volleys.set(k,[...(volleys.get(k)||[]),s])}
-  const times=[...volleys.keys()].map(Number).sort((a,b)=>a-b)
-  assert.ok(times.length>=4,'at least 4 volleys in 7 s')
-  for(const t of times){
-    const v=volleys.get(t.toFixed(3))
-    assert.equal(v.length,9,'legacy fan is 9 orbs at z=4')
-    for(const s of v){assert.ok(Math.abs(s.speed-385)<=0.5,'legacy speed 385');assert.equal(s.amount,34,'legacy flat damage 34')}
+  // so the proof moved to Jurong East NSL (stage 103).
+  // v55.16 note: Pack 5 put Jurong East NSL on the standard — it was
+  // the LAST campaign boss on the legacy fan. The fan proof is
+  // replaced by a measured on-standard check plus the completion
+  // assertion over the whole registry.
+  const {boss,shots}=bossFight(103,20)
+  assert.ok(boss.ballWindup>=0,'the standard runs (wind-up state exists)')
+  assert.ok(shots.length>=4,'ball slots observed: '+shots.length)
+  for(const s of shots){
+    assert.ok(Math.abs(s.speed-347)<=0.5,'standard speed 347 (the legacy 385 fan is gone)')
+    assert.equal(s.amount,560,'standard formula damage (20 + 2 x 270), not the legacy flat 34')
   }
-  for(let i=1;i<times.length;i++)assert.ok(Math.abs(times[i]-times[i-1]-1.05)<=0.05,`legacy volley gap ${times[i]-times[i-1]}`)
+  let campaign=0
+  for(const [key,z] of Object.entries(stages)){
+    if(!z.boss)continue
+    const id=Number(key),covered=BOSS_KITS.has(id)||BALL_STANDARD_ZONE_IDS.has(id)
+    if(id<1000){campaign++;assert.ok(covered,`${z.name} (stage ${id}) is on the standard`)}
+    else assert.ok(!covered,`${z.name} (stage ${id}) stays on bossCast`)
+  }
+  assert.equal(campaign,115,'all 115 campaign bosses covered — no legacy fan remains')
 })
 
 test('v55.11: ranged style-3 mob shooting is behaviour-identical, measured',()=>{

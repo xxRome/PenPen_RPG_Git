@@ -77,14 +77,14 @@ const near=(a,b,tol)=>Math.abs(a-b)<=tol
 const leadersOf=shots=>{const l=[];for(let i=0;i<shots.length;i+=2)l.push(shots[i].t);return l}
 
 test('v55.15: module — full registry, EWL kits, floor warning, burst + enrage schedules, formula table',()=>{
-  assert.equal(BOSS_KITS.size,84,'4 NEL + 25 CCL + 31 DTL + 24 EWL kits')
+  assert.equal(BOSS_KITS.size,111,'4 NEL + 25 CCL + 31 DTL + 24 EWL + 27 NSL kits (v55.16 completed the registry)')
   assert.equal(EWL_WARNING_SECONDS,.8)
   assert.equal(PATTERN_REST_EWL_SECONDS,8)
   assert.equal(ENRAGE_GAP_SCALE,.8)
   assert.equal(ENRAGE_HP_FRACTION,.5)
   assert.ok(!BOSS_KITS.has(77),'Expo EWL (boss-free) has no kit')
   assert.ok(!stages[77].boss,'Expo EWL has no boss')
-  assert.ok(!BOSS_KITS.has(103),'Jurong East NSL keeps legacy behaviour until Pack 5')
+  assert.ok(BOSS_KITS.has(103),'Jurong East NSL joined the standard in Pack 5 (v55.16)')
   for(const [id,level,zones,enrage,doubleRow] of EWL){
     const kit=BOSS_KITS.get(id),zone=stages[id]
     assert.equal(zone.level,level,zone.name+' zone level matches the roadmap')
@@ -354,14 +354,20 @@ test('v55.15: Double-row Platform debut — City Hall EWL strike hits the second
   assert.equal(runB.hurts.filter(h=>h.dmg===468).length,0,'the safe row takes no Platform hit')
 })
 
-test('v55.15: non-scope NSL boss — Jurong East NSL keeps legacy behaviour, no sounds',()=>{
-  const {boss,shots,events,warns,strikes}=bossFight(103,7)
+test('v55.15: Jurong East NSL is ON the standard (v55.16: the legacy proof is retired — Pack 5 completed the rollout)',()=>{
+  // v55.16 note: this test pinned Jurong East NSL on the legacy fan
+  // as Pack 4's non-scope proof. Pack 5 put it on the standard, so
+  // the proof is replaced by a measured on-standard check; the full
+  // per-boss harness lives in boss-nsl-v55.16.test.js and the
+  // rollout-completion assertion lives there too.
+  const {boss,shots,events,strikes}=bossFight(103,20)
   assert.equal(boss.max,339590375)
-  assert.ok(!boss.patT&&!boss.warn&&!boss.strike&&boss.twinT==null,'no standard-attack state')
-  assert.equal(warns.length,0);assert.equal(strikes.length,0)
-  assert.equal(events.filter(e=>e.kind==='boss').length,0,'no boss sound events')
-  assert.ok(shots.length>=9,'the legacy fan still fires')
-  for(const s of shots){assert.equal(s.amount,34,'legacy flat damage (z=4)');assert.ok(near(s.speed,385,.5),'legacy speed 385')}
+  assert.ok(boss.patT!=null,'pattern state runs')
+  assert.ok(shots.length>=4,'twin-shot ball slots observed')
+  for(const s of shots){assert.equal(s.amount,560,'standard ball damage (20 + 2 x 270)');assert.ok(near(s.speed,347,.5),'standard speed 347')}
+  assert.ok(strikes.some(s=>s.type==='platform'&&s.dmg===560),'platform strike at formula damage')
+  assert.ok(strikes.some(s=>s.type==='vertical'&&s.dmg===840),'vertical strike at formula damage')
+  assert.ok(events.filter(e=>e.kind==='boss').length>0,'boss sound events fire')
 })
 
 test('v55.15: ranged style-3 mob shooting is behaviour-identical, measured',()=>{

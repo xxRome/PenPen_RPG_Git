@@ -90,13 +90,15 @@ const near=(a,b,tol)=>Math.abs(a-b)<=tol
 test('v55.13: module — full registry, CCL kits, warning ladder, formula table',()=>{
   // v55.14: the registry grows to 60 — Pack 3 adds the 31 DTL kits;
   // the CCL membership asserted here is unchanged.
-  assert.equal(BOSS_KITS.size,84,'4 NEL + 25 CCL + 31 DTL + 24 EWL kits (v55.15 grew the registry)')
+  assert.equal(BOSS_KITS.size,111,'4 NEL + 25 CCL + 31 DTL + 24 EWL + 27 NSL kits (v55.16 completed the registry)')
   assert.deepEqual([...BOSS_KITS.keys()].sort((a,b)=>a-b),
     [1,7,10,12,...CCL.map(r=>r[0]),
      62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,
      45,46,47,48,49,50,51,52,53,54,55,56,57,58,60,61,
      // v55.15: Pack 4 adds the 24 EWL kits (stages 78–101).
-     78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101].sort((a,b)=>a-b))
+     78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,
+     // v55.16: Pack 5 adds the 27 NSL kits (stages 103–129) — the registry is complete.
+     103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129].sort((a,b)=>a-b))
   assert.equal(CCL_WARNING_SECONDS,.9)
   assert.equal(TWIN_SHOT_GAP_SECONDS,.6)
   for(const [id,level,attacks,opts] of CCL){
@@ -276,21 +278,23 @@ test('v55.13: Vertical 2 zones — Promenade safe-gap probe (stand between the c
   assert.equal(hurts.filter(h=>h.dmg===300).length,0,'a player in the safe gap takes no hit (300 at Lv90 would have landed)')
 })
 
-test('v55.13: non-scope NSL boss — Jurong East NSL keeps legacy behaviour, no sounds (v55.15: proof moved from Changi Airport EWL)',()=>{
+test('v55.13: Jurong East NSL is ON the standard (v55.16: the legacy proof is retired — Pack 5 completed the rollout)',()=>{
   // v55.14 note: Downtown DTL (stage 45) joined the standard in
-  // Pack 3, so the non-scope proof moves to Changi Airport EWL
-  // (stage 78, also z=4, so every legacy figure below is unchanged),
-  // a boss still on legacy behaviour until the EWL pack.
-  // v55.15 note: Changi Airport EWL joined the standard in Pack 4,
-  // so the proof moves to Jurong East NSL (stage 103, also z=4, so
-  // every legacy figure below is unchanged), legacy until Pack 5.
-  const {boss,shots,events,warns,strikes}=bossFight(103,7)
+  // Pack 3, so the non-scope proof moved to Changi Airport EWL
+  // (stage 78). v55.15 note: Changi Airport EWL joined the standard
+  // in Pack 4, so the proof moved to Jurong East NSL (stage 103).
+  // v55.16 note: Pack 5 put Jurong East NSL on the standard — there
+  // is no unshipped line left to move the proof to. It is replaced
+  // by this measured on-standard check; the rollout-completion
+  // assertion lives in boss-nsl-v55.16.test.js.
+  const {boss,shots,events,strikes}=bossFight(103,20)
   assert.equal(boss.max,339590375)
-  assert.ok(!boss.patT&&!boss.warn&&!boss.strike&&boss.twinT==null,'no standard-attack state')
-  assert.equal(warns.length,0);assert.equal(strikes.length,0)
-  assert.equal(events.filter(e=>e.kind==='boss').length,0,'no boss sound events')
-  assert.ok(shots.length>=9,'the legacy fan still fires')
-  for(const s of shots){assert.equal(s.amount,34,'legacy flat damage (z=4)');assert.ok(near(s.speed,385,.5),'legacy speed 385')}
+  assert.ok(boss.patT!=null,'pattern state runs')
+  assert.ok(shots.length>=4,'twin-shot ball slots observed')
+  for(const s of shots){assert.equal(s.amount,560,'standard ball damage (20 + 2 x 270)');assert.ok(near(s.speed,347,.5),'standard speed 347')}
+  assert.ok(strikes.some(s=>s.type==='platform'&&s.dmg===560),'platform strike at formula damage')
+  assert.ok(strikes.some(s=>s.type==='vertical'&&s.dmg===840),'vertical strike at formula damage')
+  assert.ok(events.filter(e=>e.kind==='boss').length>0,'boss sound events fire')
 })
 
 test('v55.13: realistic save (hero 9 / Lv151 / boosts) at a CCL boss + fresh save boot',()=>{

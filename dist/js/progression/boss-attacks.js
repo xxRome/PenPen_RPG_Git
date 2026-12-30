@@ -60,6 +60,15 @@ export const PATTERN_REST_DTL_SECONDS=8
 // Aljunied EWL) and the Double-row Platform (Lv224, City Hall EWL).
 export const EWL_WARNING_SECONDS=.8
 export const PATTERN_REST_EWL_SECONDS=8
+// v55.16 — Pack 5 of the rollout (FINAL): NSL (27 bosses,
+// Lv270–322). The warning stays at the 0.8 s floor; the rest grows
+// to 9 s. Every boss runs the maxed kit: 4-attack burst, Twin Shot,
+// player-row + Double-row Platform, soft enrage, Vertical 4 zones
+// at 160 px wide. Two levers debut on this line: alternating
+// patterns (Lv280, Kranji NSL) and the Ball-during-Vertical overlap
+// (final five only, Lv314+).
+export const NSL_WARNING_SECONDS=.8
+export const PATTERN_REST_NSL_SECONDS=9
 // Soft enrage (roadmap, EWL Lv216+): below half HP the burst gaps
 // run at this scale. The pattern order, the rest and every warning
 // duration are unchanged — the scale is latched at each cycle wrap
@@ -189,6 +198,42 @@ export const BOSS_KITS=new Map([
   [99,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true}], // Dover, Lv240
   [100,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true}], // Clementi, Lv242
   [101,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:140,warning:EWL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_EWL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true}], // Jurong East EWL, Lv244 — EWL finale
+  // v55.16 — NSL (warning 0.8 s line-wide, the global floor; rest
+  // 9 s). All 27 bosses run the maxed kit: the 4-attack burst with
+  // Twin Shot, the player-row Double-row Platform, soft enrage and
+  // Vertical 4 zones at 160 px. Alternating patterns (alternate)
+  // join from Lv280 (Kranji NSL) and are standard from Lv288; the
+  // Ball-during-Vertical overlap (overlap) belongs to the final
+  // five only. Damage is the formula at each zone's own level —
+  // nothing per-boss stored. With these 27 the rollout is complete:
+  // every campaign boss is on the standard.
+  [103,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true}], // Jurong East NSL, Lv270
+  [104,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true}], // Bukit Batok NSL, Lv272
+  [105,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true}], // Bukit Gombak NSL, Lv274
+  [106,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true}], // Choa Chu Kang NSL, Lv276
+  [107,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true}], // Yew Tee NSL, Lv278
+  [108,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true}], // Kranji NSL, Lv280 — alternating patterns debut
+  [109,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true}], // Marsiling NSL, Lv282
+  [110,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true}], // Woodlands NSL, Lv284
+  [111,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true}], // Admiralty NSL, Lv286
+  [112,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true}], // Sembawang NSL, Lv288 — alternating standard from here
+  [113,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true}], // Canberra NSL, Lv290
+  [114,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true}], // Yishun NSL, Lv292
+  [115,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true}], // Khatib NSL, Lv294
+  [116,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true}], // Yio Chu Kang NSL, Lv296
+  [117,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true}], // Ang Mo Kio NSL, Lv298
+  [118,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true}], // Bishan NSL, Lv300
+  [119,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true}], // Braddell NSL, Lv302
+  [120,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true}], // Toa Payoh NSL, Lv304
+  [121,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true}], // Novena NSL, Lv306
+  [122,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true}], // Newton NSL, Lv308
+  [123,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true}], // Orchard NSL, Lv310
+  [124,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true}], // Somerset NSL, Lv312
+  [125,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true,overlap:true}], // Dhoby Ghaut NSL, Lv314 — Ball-during-Vertical overlap debuts
+  [126,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true,overlap:true}], // City Hall NSL, Lv316
+  [127,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true,overlap:true}], // Raffles Place NSL, Lv318
+  [128,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true,overlap:true}], // Marina Bay NSL, Lv320
+  [129,{attacks:['ball','platform','vertical','ball'],verticalZones:4,verticalWidth:160,warning:NSL_WARNING_SECONDS,twin:true,platformRow:'player',rest:PATTERN_REST_NSL_SECONDS,gapAfterBall:BURST4_GAP_AFTER_BALL,gapAfterPlatform:BURST4_GAP_AFTER_PLATFORM,gapAfterVertical:BURST4_GAP_AFTER_VERTICAL,enrage:true,doubleRow:true,alternate:true,overlap:true}], // Marina South Pier NSL, Lv322 — NSL finale; final boss of the lines
 ])
 // Execution offsets within one cycle, measured from the Ball
 // execution, plus the full cycle length (last execution + rest).
@@ -200,13 +245,22 @@ export const BOSS_KITS=new Map([
 // v55.15: gapScale (soft enrage) multiplies the burst gaps only —
 // never the rest, never a warning. The default 1 returns the exact
 // pre-v55.15 schedules for every existing kit.
-export function patternSchedule(kit,gapScale=1){
+// v55.16: variant 'B' is the alternating Pattern B (roadmap, NSL
+// Lv280+): the two zone attacks swap slots — Ball -> Vertical ->
+// Platform -> Ball. The gaps stay keyed to the preceding attack, so
+// Pattern B's offsets are 0 / 3.0 / 6.0 / 8.5 against Pattern A's
+// 0 / 3.0 / 5.5 / 8.5 and both patterns share the same cycle length.
+// Kits without `alternate` ignore the variant entirely.
+export function patternSchedule(kit,gapScale=1,variant='A'){
+  const list=variant==='B'&&kit.alternate
+    ?kit.attacks.map(t=>t==='platform'?'vertical':t==='vertical'?'platform':t)
+    :kit.attacks
   const execs=[{type:'ball',at:0}]
   let at=0,prev='ball'
   const gapAfter=t=>t==='platform'?(kit.gapAfterPlatform??PATTERN_GAP_AFTER_PLATFORM)
     :t==='vertical'?(kit.gapAfterVertical??PATTERN_GAP_AFTER_VERTICAL)
     :(kit.gapAfterBall??PATTERN_GAP_AFTER_BALL)
-  for(const type of kit.attacks.slice(1)){
+  for(const type of list.slice(1)){
     at+=gapAfter(prev)*gapScale
     execs.push({type,at});prev=type
   }

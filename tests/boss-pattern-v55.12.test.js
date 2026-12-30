@@ -19,7 +19,7 @@ import {stages} from '../dist/js/world/network.js'
 import {dice} from '../dist/js/core/data.js'
 import {BOSS_HP_MULTIPLE,bossHP,mobHP} from '../dist/js/progression/mob-hp.js'
 import {DUNGEON_HP} from '../dist/js/progression/dungeon-numbers.js'
-import {BOSS_KITS,BOSS_WARNING_SECONDS,patternSchedule,ballDamage,platformDamage,verticalDamage,
+import {BOSS_KITS,BALL_STANDARD_ZONE_IDS,BOSS_WARNING_SECONDS,patternSchedule,ballDamage,platformDamage,verticalDamage,
   platformFootprint,verticalZoneColumns,strikeHitsPlayer} from '../dist/js/progression/boss-attacks.js'
 import {playBallWarning,playBallShot,playPlatformWarning,playPlatformStrike,playVerticalWarning,playVerticalStrike,playBossSound} from '../dist/js/audio/boss-sounds.js'
 
@@ -256,19 +256,28 @@ test('v55.12: Ball sounds retrofitted onto a v55.11 boss (Punggol Coast)',()=>{
   assert.equal(events.filter(e=>e.kind==='boss'&&e.v.startsWith('plat')).length,0,'no pattern sounds on a Ball-only boss')
 })
 
-test('v55.12: non-scope boss — no pattern, no warnings, no boss sounds',()=>{
+test('v55.12: rollout completion — no campaign boss is left non-scope (v55.16: replaces the Jurong East NSL legacy probe)',()=>{
   // v55.13: HarbourFront CCL (33) joined the standard in Pack 2, so
-  // the non-scope probe moves to the next unshipped line — Downtown
-  // DTL (45), which keeps legacy behaviour until the DTL pack.
-  // v55.14: Downtown DTL joined the standard in Pack 3, so the probe
-  // moves on to Changi Airport EWL (78), legacy until the EWL pack.
-  // v55.15: Changi Airport EWL joined the standard in Pack 4, so the
-  // probe moves on to Jurong East NSL (103), legacy until Pack 5.
-  const {boss,events,warns,strikes}=bossFight(103,7)
+  // the non-scope probe moved to Downtown DTL (45). v55.14: it moved
+  // to Changi Airport EWL (78). v55.15: it moved to Jurong East NSL
+  // (103). v55.16: Pack 5 put Jurong East NSL on the standard too —
+  // the rollout is complete and there is no non-scope campaign boss
+  // left to probe. The probe is replaced by the completion
+  // assertion: every campaign boss is in the standard registry, and
+  // the dungeon boss rooms stay out of it (bossCast).
+  const {boss,events,strikes}=bossFight(103,20)
   assert.equal(boss.max,339590375)
-  assert.ok(!boss.patT&&!boss.warn&&!boss.strike,'no standard-attack state')
-  assert.equal(warns.length,0);assert.equal(strikes.length,0)
-  assert.equal(events.filter(e=>e.kind==='boss').length,0,'no boss sound events')
+  assert.ok(boss.patT!=null,'Jurong East NSL runs the pattern')
+  assert.ok(strikes.length>=2,'pattern strikes land')
+  assert.ok(events.filter(e=>e.kind==='boss').length>0,'boss sound events fire')
+  let campaign=0
+  for(const [key,z] of Object.entries(stages)){
+    if(!z.boss)continue
+    const id=Number(key),covered=BOSS_KITS.has(id)||BALL_STANDARD_ZONE_IDS.has(id)
+    if(id<1000){campaign++;assert.ok(covered,`${z.name} (stage ${id}) is on the standard`)}
+    else assert.ok(!covered,`${z.name} (stage ${id}) stays on bossCast`)
+  }
+  assert.equal(campaign,115,'all 115 campaign bosses covered')
 })
 
 test('v55.12: realistic save (hero 9 / Lv151 / boosts active) boots and runs a pattern boss',()=>{

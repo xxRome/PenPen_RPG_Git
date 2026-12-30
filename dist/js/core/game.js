@@ -943,12 +943,19 @@ export class Adventure {
     // the pattern order, the rest and every warning duration stay
     // exactly as locked; a mid-cycle HP crossing takes effect from
     // the next burst.
-    const {execs,cycle}=patternSchedule(kit,m.enr?ENRAGE_GAP_SCALE:1)
+    // v55.16: alternating kits (NSL Lv280+) swap Pattern A / Pattern
+    // B each cycle; m.alt flips at the same wrap that latches the
+    // enrage scale, so a cycle never mixes patterns. The clock starts
+    // at cycle-4 (the first Ball lands 4.0 s after activation), so
+    // the opening partial cycle carries no zone attacks at all — it
+    // counts as the B half of the alternation (m.alt defaults to it),
+    // which makes the first full burst a player sees Pattern A.
+    const {execs,cycle}=patternSchedule(kit,m.enr?ENRAGE_GAP_SCALE:1,kit.alternate&&(m.alt??true)?'B':'A')
     const warn=warningFor(kit) // v55.13: per-line warning (NEL 1.0 s, CCL 0.9 s; floor 0.8 s)
     const prev=m.patT??(cycle-4)
     let t=prev+dt
     for(const e of execs)if(e.at>0&&prev<e.at&&t>=e.at)this.execPatternAttack(m,kit,e.type)
-    if(t>=cycle){this.execPatternAttack(m,kit,'ball');t-=cycle;m.enr=!!kit.enrage&&m.hp<ENRAGE_HP_FRACTION*m.max}
+    if(t>=cycle){this.execPatternAttack(m,kit,'ball');t-=cycle;m.enr=!!kit.enrage&&m.hp<ENRAGE_HP_FRACTION*m.max;if(kit.alternate)m.alt=!(m.alt??true)}
     m.patT=t
     // v55.13: Twin Shot's second ball rides the same active-only
     // clock, TWIN_SHOT_GAP_SECONDS after the slot's first ball, aimed
@@ -973,13 +980,22 @@ export class Adventure {
         // the PLAYER stands on; the rest snapshot the boss's row.
         if(warned.type==='ball'){m.warn={type:'ball',t:0,dur:warn};this.emit('boss','ballwarn')}
         else if(warned.type==='platform'){m.warn={type:'platform',t:0,dur:warn,...platformStrikeFootprint(this.map,this.zone,kit,m,this.player)};this.emit('boss','platwarn')}
-        else{m.warn={type:'vertical',t:0,dur:warn,zones:verticalZoneColumns(this.zone,kit,this.player.x)};this.emit('boss','vertwarn')}
+        else{m.warn={type:'vertical',t:0,dur:warn,zones:verticalZoneColumns(this.zone,kit,this.player.x)};this.emit('boss','vertwarn')
+          // v55.16: overlap kits (the NSL final five) run a Ball
+          // warning CONCURRENTLY with the Vertical warning — the
+          // ball keeps its own full warning (loading sound + charge
+          // glow) and fires at the strike moment, in
+          // execPatternAttack. The flag rides the locked warning, so
+          // a warning that never started (a frame stepped over the
+          // whole window) fires no ball.
+          if(kit.overlap){m.warn.ball=true;this.emit('boss','ballwarn')}}
       }
       m.warn.t=t-w0
       m.warn.hidden=false
       // ballWindup is the warning seconds left, rescaled onto the
       // BALL_WINDUP_SECONDS range the renderer's charge glow reads.
-      m.ballWindup=warned.type==='ball'?(wEnd-t)/warn*BALL_WINDUP_SECONDS:0
+      // v55.16: an overlap Vertical warning charges the glow too.
+      m.ballWindup=warned.type==='ball'||m.warn.ball?(wEnd-t)/warn*BALL_WINDUP_SECONDS:0
     }else m.ballWindup=0
   }
   // v55.13: one standard Ball from a pattern boss — the same shot as
@@ -1011,6 +1027,12 @@ export class Adventure {
       m.strike={...fp,type,dmg:type==='platform'?platformDamage(this.zone.level):verticalDamage(this.zone.level),
         until:this.time+STRIKE_LIVE_SECONDS,hit:false}
       this.emit('boss',type==='platform'?'platfire':'vertfire')
+      // v55.16: the overlap Ball fires at the Vertical strike moment
+      // — one single ball at full Ball damage (Twin Shot belongs to
+      // the pattern's Ball slots, not to the overlap). fp is the
+      // locked warning, so fp.ball is set exactly when the Ball's own
+      // warning ran concurrently.
+      if(type==='vertical'&&kit.overlap&&fp.ball)this.firePatternBall(m)
     }
     if(m.warn?.type===type)m.warn=null
   }
