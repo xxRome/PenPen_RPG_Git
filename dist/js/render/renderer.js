@@ -10,6 +10,7 @@ import {paintStreet,streetPanorama} from './streets.js'
 import {statusArt,zzz,sprite} from './battle-art.js'
 import {paintEchoes} from '../combat/kujipen-echo.js'
 import {perfRender,perfSnapshot} from '../core/perf.js'
+import {BALL_WINDUP_SECONDS} from '../progression/boss-attacks.js'
 export {loadArt} from './art-cache.js'
 
 const TAU=Math.PI*2
@@ -466,7 +467,22 @@ export class Renderer{
       c.globalAlpha=Math.min(1,(m.hit/.14)**2)
       c.drawImage(highlight(img),-w/2,-h/2,w,h)
     }
+    if(m.ballWindup>0&&typeof document!=='undefined'){
+      // v55.11: Ball-standard wind-up — the boss flashes brighter as
+      // the charge builds (ballWindup counts the warning seconds
+      // left, BALL_WINDUP_SECONDS -> 0, so charge runs 0 -> 1).
+      const charge=1-m.ballWindup/BALL_WINDUP_SECONDS
+      c.globalAlpha=Math.min(.7,charge*charge*.85)
+      c.drawImage(highlight(img),-w/2,-h/2,w,h)
+      c.globalAlpha=1
+    }
     c.restore()
+    if(m.ballWindup>0){
+      // The charge glow around the boss, growing with the same charge.
+      const charge=1-m.ballWindup/BALL_WINDUP_SECONDS
+      aura(c,x,y-h*.5,34+40*charge,'#ff5275')
+      shine(c,x,y-h*.5,7+11*charge,'#fff0f5')
+    }
     if(m.boss){
       aura(c,x,y-h-16,45,'#ffcb40')
       emblem(c,this.art.star,x,y-h-12,40)

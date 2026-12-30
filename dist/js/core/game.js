@@ -24,6 +24,7 @@ import {contact,visualTier,stepEffects} from '../combat/skill-effects.js'
 import {compact} from './numbers.js'
 import {xpCost,mobXP,mobHP,bossHP,bossDelay,roundHP,roundDamage} from '../progression/balance.js'
 import {ELITE_HP_MULTIPLE} from '../progression/mob-hp.js'
+import {BALL_STANDARD_ZONE_IDS,BALL_CYCLE_SECONDS,BALL_WINDUP_SECONDS,BALL_VELOCITY,ballDamage} from '../progression/boss-attacks.js'
 import {BOSS_XP_MULTIPLE,ELITE_XP_MULTIPLE} from '../progression/xp.js'
 import {DAMAGE_FLOOR,AP_PER_LEVEL,SP_PER_LEVEL} from '../progression/damage-numbers.js'
 import {moveSkill,dash} from '../combat/motion.js'
@@ -870,17 +871,36 @@ export class Adventure {
       const t=this.time+m.phase
       const bounce=Math.max(0,Math.sin(t*(m.boss?3:4.6)))
       m.y=m.base-(m.style===2?29+12*Math.sin(t*3):bounce*(m.boss?74:m.style===1?53:19))
+      if(m.ballWindup&&!(active&&m.boss&&BALL_STANDARD_ZONE_IDS.has(this.s.stage)))m.ballWindup=0
       if(this.run&&m.boss)bossCast(this,m,dt)
       else if(active&&(m.boss||m.style===3)){
-        m.cool-=dt
-        if(m.cool<=0){
-          m.cool=m.boss?1.85-z*.2:3
-          const angle=Math.atan2(p.y-35-(m.y-m.w*.5),dx)
-          const spread=m.boss?z:0
-          for(let i=-spread;i<=spread;i++){
-            const a=angle+.32*i,vel=245+z*35
-            this.shoot({x:m.x,y:m.y-m.w*.5,vx:Math.cos(a)*vel,vy:Math.sin(a)*vel,life:2.95,
-              size:37,icon:'orb',color:'#ff5275',hostile:true,source:m,amount:14+5*z})
+        if(m.boss&&BALL_STANDARD_ZONE_IDS.has(this.s.stage)){
+          // v55.11 Ball standard (progression/boss-attacks.js): ONE
+          // ball on a 5 s cycle. m.ballT counts down only while the
+          // boss is active (the same gating the legacy cooldown used);
+          // the last BALL_WINDUP_SECONDS are the visible charge —
+          // m.ballWindup holds the seconds of warning left and the
+          // renderer paints the glow from it. The aim is taken at
+          // the fire moment, exactly like the fan it replaces.
+          m.ballT=(m.ballT??BALL_CYCLE_SECONDS)-dt
+          m.ballWindup=m.ballT<=BALL_WINDUP_SECONDS?Math.max(0,m.ballT):0
+          if(m.ballT<=0){
+            m.ballT+=BALL_CYCLE_SECONDS
+            const angle=Math.atan2(p.y-35-(m.y-m.w*.5),dx)
+            this.shoot({x:m.x,y:m.y-m.w*.5,vx:Math.cos(angle)*BALL_VELOCITY,vy:Math.sin(angle)*BALL_VELOCITY,life:2.95,
+              size:37,icon:'orb',color:'#ff5275',hostile:true,source:m,amount:ballDamage(this.zone.level)})
+          }
+        }else{
+          m.cool-=dt
+          if(m.cool<=0){
+            m.cool=m.boss?1.85-z*.2:3
+            const angle=Math.atan2(p.y-35-(m.y-m.w*.5),dx)
+            const spread=m.boss?z:0
+            for(let i=-spread;i<=spread;i++){
+              const a=angle+.32*i,vel=245+z*35
+              this.shoot({x:m.x,y:m.y-m.w*.5,vx:Math.cos(a)*vel,vy:Math.sin(a)*vel,life:2.95,
+                size:37,icon:'orb',color:'#ff5275',hostile:true,source:m,amount:14+5*z})
+            }
           }
         }
       }
