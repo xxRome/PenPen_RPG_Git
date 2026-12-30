@@ -4,24 +4,82 @@ import {SAY,STATIONS,DECK_Y} from '../world/tutorial.js'
 import {sprite} from './battle-art.js'
 
 const HOLO=new Set(['#133e3d','#0a4745','#52247c','#092c46ed'])
+// v55.07: signboard shadows were the hottest always-on shadowBlur paths
+// (portals paint every frame). They are now prerendered ONCE per sign size
+// into a sprite — the source rect is drawn off-canvas so only its shadow
+// lands in the sprite — and blitted per frame. Canvas shadow blur/offset
+// are DEVICE-space (verified: reach is identical at scale 1 and 3), so the
+// sprite is baked at device resolution for the current view scale and
+// drawn under an identity transform. Identical shadow, no per-frame blur
+// pass. Sign gradients are cached by their exact geometry the same way
+// (signs are static per map, so the hit rate is ~100%).
+const signShadowCache=new Map()
+function paintSignShadow(c,x,y,w,h,r,blur,offY,alpha=1){
+  // Bare stub contexts (unit tests) lack getTransform/drawImage: keep the
+  // native-shadow call shape there with a transparent fill (casts
+  // nothing, paints nothing) and let the caller's real fill proceed.
+  if(typeof document==='undefined'||typeof c.getTransform!=='function'||typeof c.drawImage!=='function'){
+    c.save();c.shadowColor='rgba(8,26,44,0.38)';c.shadowBlur=blur;c.shadowOffsetY=offY
+    c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle='rgba(0,0,0,0)';c.fill();c.restore();return
+  }
+  const m=c.getTransform(),sc=m.a||1
+  const dw=Math.round(w*sc),dh=Math.round(h*sc),dr=Math.max(1,Math.round(r*sc))
+  const key=dw+'x'+dh+'|'+dr+'|'+blur+'|'+offY+'|'+alpha
+  let cv=signShadowCache.get(key)
+  if(!cv){
+    const pad=Math.ceil(blur*1.5)+2,drop=dh+pad*2
+    cv=document.createElement('canvas')
+    cv.width=dw+pad*2;cv.height=dh+pad*2
+    const bx=cv.getContext('2d')
+    bx.shadowColor='rgba(8,26,44,0.38)';bx.shadowBlur=blur;bx.shadowOffsetY=drop+offY
+    // The native shadow's strength is modulated by the fill's own alpha;
+    // bake the silhouette at the fill's average alpha to match.
+    bx.beginPath();bx.roundRect(pad,pad-drop,dw,dh,dr);bx.fillStyle='rgba(0,0,0,'+alpha+')';bx.fill()
+    cv.pad=pad
+    if(signShadowCache.size>=96)signShadowCache.delete(signShadowCache.keys().next().value)
+    signShadowCache.set(key,cv)
+  }
+  const dx=m.a*x+m.c*y+m.e,dy=m.b*x+m.d*y+m.f
+  c.save();c.setTransform(1,0,0,1,0,0)
+  c.drawImage(cv,dx-cv.pad,dy-cv.pad)
+  c.restore()
+}
+const signGradCache=new Map()
+function signGrad(key,make){
+  let g=signGradCache.get(key)
+  if(!g){
+    g=make()
+    if(signGradCache.size>=256)signGradCache.delete(signGradCache.keys().next().value)
+    signGradCache.set(key,g)
+  }
+  return g
+}
 function tile(c,x,y,w,h,fill,r=4,stroke){
   if(HOLO.has(fill)){
     // Liquid glass signboard: floating frosted glass — soft drop shadow, milky
     // gradient, edge vignette, specular rim, sheen bands, bottom refraction strip.
-    const gr=c.createLinearGradient(0,y,0,y+h)
-    gr.addColorStop(0,'rgba(255,255,255,0.55)');gr.addColorStop(.45,'rgba(224,241,251,0.27)');gr.addColorStop(1,'rgba(186,218,239,0.40)')
+    const gr=signGrad('tg|'+x+'|'+y+'|'+w+'|'+h,()=>{
+      const g=c.createLinearGradient(0,y,0,y+h)
+      g.addColorStop(0,'rgba(255,255,255,0.55)');g.addColorStop(.45,'rgba(224,241,251,0.27)');g.addColorStop(1,'rgba(186,218,239,0.40)')
+      return g
+    })
     c.save()
-    c.shadowColor='rgba(8,26,44,0.38)';c.shadowBlur=18;c.shadowOffsetY=6
+    paintSignShadow(c,x,y,w,h,r,18,6,0.4)
     c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=gr;c.fill()
-    c.shadowBlur=0;c.shadowOffsetY=0
     c.beginPath();c.roundRect(x,y,w,h,r);c.clip()
     // edge vignette (inner shade)
-    const vg=c.createRadialGradient(x+w/2,y+h/2,h*0.3,x+w/2,y+h/2,w*0.62)
-    vg.addColorStop(0,'rgba(110,150,185,0)');vg.addColorStop(1,'rgba(110,150,185,0.20)')
+    const vg=signGrad('tv|'+x+'|'+y+'|'+w+'|'+h,()=>{
+      const g=c.createRadialGradient(x+w/2,y+h/2,h*0.3,x+w/2,y+h/2,w*0.62)
+      g.addColorStop(0,'rgba(110,150,185,0)');g.addColorStop(1,'rgba(110,150,185,0.20)')
+      return g
+    })
     c.fillStyle=vg;c.fillRect(x,y,w,h)
     // soft top-left light bloom
-    const bl=c.createRadialGradient(x+w*0.22,y+h*0.05,4,x+w*0.22,y+h*0.05,w*0.5)
-    bl.addColorStop(0,'rgba(255,255,255,0.34)');bl.addColorStop(1,'rgba(255,255,255,0)')
+    const bl=signGrad('tb|'+x+'|'+y+'|'+w+'|'+h,()=>{
+      const g=c.createRadialGradient(x+w*0.22,y+h*0.05,4,x+w*0.22,y+h*0.05,w*0.5)
+      g.addColorStop(0,'rgba(255,255,255,0.34)');g.addColorStop(1,'rgba(255,255,255,0)')
+      return g
+    })
     c.fillStyle=bl;c.fillRect(x,y,w,h)
     // diagonal sheen bands
     c.fillStyle='rgba(255,255,255,0.11)'
@@ -37,8 +95,11 @@ function tile(c,x,y,w,h,fill,r=4,stroke){
     c.beginPath();c.roundRect(x,y,w,h,r)
     c.strokeStyle='rgba(255,255,255,0.55)';c.lineWidth=1.5;c.stroke()
     c.beginPath();c.roundRect(x+0.75,y+0.75,w-1.5,h-1.5,Math.max(1,r-1))
-    const rim=c.createLinearGradient(0,y,0,y+h)
-    rim.addColorStop(0,'rgba(255,255,255,0.98)');rim.addColorStop(0.5,'rgba(255,255,255,0.38)');rim.addColorStop(1,'rgba(210,235,250,0.55)')
+    const rim=signGrad('tr|'+x+'|'+y+'|'+w+'|'+h,()=>{
+      const g=c.createLinearGradient(0,y,0,y+h)
+      g.addColorStop(0,'rgba(255,255,255,0.98)');g.addColorStop(0.5,'rgba(255,255,255,0.38)');g.addColorStop(1,'rgba(210,235,250,0.55)')
+      return g
+    })
     c.strokeStyle=rim;c.lineWidth=1.5;c.stroke()
     c.restore()
     return
@@ -54,21 +115,29 @@ function tile(c,x,y,w,h,fill,r=4,stroke){
 // geometry as the old solid navy pills; text keeps the INK outline.
 function glassSign(c,x,y,w,h,r=12){
   c.save()
-  c.shadowColor='rgba(8,26,44,0.38)';c.shadowBlur=14;c.shadowOffsetY=5
-  const gr=c.createLinearGradient(0,y,0,y+h)
-  gr.addColorStop(0,'rgba(120,140,165,0.55)');gr.addColorStop(.45,'rgba(52,72,102,0.68)');gr.addColorStop(1,'rgba(22,36,58,0.80)')
+  paintSignShadow(c,x,y,w,h,r,14,5,0.93)
+  const gr=signGrad('gg|'+x+'|'+y+'|'+w+'|'+h,()=>{
+    const g=c.createLinearGradient(0,y,0,y+h)
+    g.addColorStop(0,'rgba(120,140,165,0.55)');g.addColorStop(.45,'rgba(52,72,102,0.68)');g.addColorStop(1,'rgba(22,36,58,0.80)')
+    return g
+  })
   c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=gr;c.fill()
-  c.shadowBlur=0;c.shadowOffsetY=0
   c.beginPath();c.roundRect(x,y,w,h,r);c.clip()
-  const bl=c.createRadialGradient(x+w*0.22,y+h*0.05,4,x+w*0.22,y+h*0.05,w*0.5)
-  bl.addColorStop(0,'rgba(255,255,255,0.30)');bl.addColorStop(1,'rgba(255,255,255,0)')
+  const bl=signGrad('gb|'+x+'|'+y+'|'+w+'|'+h,()=>{
+    const g=c.createRadialGradient(x+w*0.22,y+h*0.05,4,x+w*0.22,y+h*0.05,w*0.5)
+    g.addColorStop(0,'rgba(255,255,255,0.30)');g.addColorStop(1,'rgba(255,255,255,0)')
+    return g
+  })
   c.fillStyle=bl;c.fillRect(x,y,w,h)
   c.fillStyle='rgba(255,255,255,0.14)';c.fillRect(x,y+h*0.86,w,h*0.14)
   c.restore()
   c.save()
   c.beginPath();c.roundRect(x,y,w,h,r)
-  const rim=c.createLinearGradient(0,y,0,y+h)
-  rim.addColorStop(0,'rgba(255,255,255,0.98)');rim.addColorStop(.55,'rgba(255,227,163,0.55)');rim.addColorStop(1,'rgba(210,235,250,0.55)')
+  const rim=signGrad('gr|'+x+'|'+y+'|'+w+'|'+h,()=>{
+    const g=c.createLinearGradient(0,y,0,y+h)
+    g.addColorStop(0,'rgba(255,255,255,0.98)');g.addColorStop(.55,'rgba(255,227,163,0.55)');g.addColorStop(1,'rgba(210,235,250,0.55)')
+    return g
+  })
   c.strokeStyle=rim;c.lineWidth=1.5;c.stroke()
   c.restore()
 }

@@ -1,6 +1,7 @@
 // Playback is local to a map. Never consult the current hero's profile after
 // a cast: delayed strikes and projectiles may outlast a swap or an SP reset.
 import {tier} from '../progression/classes.js'
+import {perfSnapshot} from '../core/perf.js'
 
 export const visualTier=level=>[10,20,30,60,100,150].filter(l=>level>=l).length
 // Delivery is visual. Changing it cannot move a combat event.
@@ -81,8 +82,11 @@ export function attackExtent(fx){
 }
 
 // One contact per actual damage event, including the fastest channel lines.
+// v55.07: the cap is 384 at full quality, 192 in Performance mode. The
+// push/shift shape is kept deliberately — several callers pop() or read
+// flashes.at(-1) for the flash contact() just appended.
 export function contact(g,fx,m,line=0){
-  if(g.flashes.length>=384)g.flashes.shift()
+  if(g.flashes.length>=perfSnapshot().flashes)g.flashes.shift()
   const [x,y]=hitPoint(m)
   const dir=Math.sign(x-fx.x)||fx.dir
   const start=g.time

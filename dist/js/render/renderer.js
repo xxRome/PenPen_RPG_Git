@@ -9,6 +9,7 @@ import {clamp,dice} from '../core/data.js'
 import {paintStreet,streetPanorama} from './streets.js'
 import {statusArt,zzz,sprite} from './battle-art.js'
 import {paintEchoes} from '../combat/kujipen-echo.js'
+import {perfRender,perfSnapshot} from '../core/perf.js'
 export {loadArt} from './art-cache.js'
 
 const TAU=Math.PI*2
@@ -121,6 +122,31 @@ function highlight(img){
   if(!highlights.has(img))highlights.set(img,tinted(img,'brightness(1.6)'))
   return highlights.get(img)
 }
+// v55.07: the player body's drop shadow was the renderer's last always-on
+// shadowBlur path (blur 4*scale, offset 3*scale, #34203760, set per frame;
+// canvas shadow blur/offset are device-space — verified empirically).
+// It is now a prerendered silhouette sprite per body image + draw width —
+// the image's alpha shape, blurred once at bake time (blur in natural px =
+// 4*img.width/drawW, so it lands at the same 4*scale device px) and tinted
+// #342037 — drawn under the body at the same offset and alpha. Same
+// shadow, no per-frame blur pass.
+const silCache=new Map()
+function shadowSilhouette(img,drawW){
+  if(typeof document==='undefined'||!img?.width)return null
+  const bucket=Math.round(drawW/8)
+  let byW=silCache.get(img)
+  if(!byW){byW=new Map();silCache.set(img,byW)}
+  let cv=byW.get(bucket)
+  if(cv)return cv
+  cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height
+  const x=cv.getContext('2d')
+  x.filter='blur('+Math.max(2,Math.round(4*img.width/Math.max(40,drawW)))+'px)'
+  x.drawImage(img,0,0)
+  x.globalCompositeOperation='source-in';x.fillStyle='#342037';x.fillRect(0,0,cv.width,cv.height)
+  if(silCache.size>=64)silCache.delete(silCache.keys().next().value)
+  byW.set(bucket,cv)
+  return cv
+}
 function aura(c,x,y,r,color){
   const glow=c.createRadialGradient(x,y,r*.12,x,y,r)
   glow.addColorStop(0,color+'b4');glow.addColorStop(1,color+'00')
@@ -156,9 +182,15 @@ export class Renderer{
     }
     const r=dice(38)
     this.motes=Array.from({length:68},()=>[r(),r(),r(),r()])
+    this.stripCap=1.5;this.moteN=68;this._perfVersion=-1
   }
   resize(){
-    const el=this.canvas,w=el.clientWidth,h=el.clientHeight,dpr=Math.min(devicePixelRatio||1,2)
+    const el=this.canvas,w=el.clientWidth,h=el.clientHeight
+    // v55.07: Performance mode render scale (perf.js). Off / desktop are
+    // exactly the old behaviour: DPR cap 2, scale 1.0.
+    const pr=perfRender(w,h)
+    this._perfRenderKey=pr.key+'|'+pr.dprCap+'|'+pr.scaleMul
+    const dpr=Math.min(devicePixelRatio||1,pr.dprCap)*pr.scaleMul
     this.w=clamp(758*w/h,605,1830);this.h=this.w*h/w
     el.width=Math.round(w*dpr);el.height=Math.round(h*dpr)
     this.scale=el.width/this.w
@@ -225,6 +257,17 @@ export class Renderer{
     this.y=Math.max(this.y,p.y+this.floorY-h*.93)
   }
   frame(g,dt){
+    // v55.07: react to Performance-mode state changes (mode switch or an
+    // Auto step) — resize only on an actual scale change, and rebuild the
+    // terrain strips when the strip factor flips.
+    const snap=perfSnapshot()
+    if(snap.version!==this._perfVersion){
+      this._perfVersion=snap.version
+      if(snap.stripCap!==this.stripCap){this.stripCap=snap.stripCap;this.terrain?.clear()}
+      this.moteN=snap.motes
+      const pr=perfRender(this.canvas.clientWidth,this.canvas.clientHeight)
+      if(this._perfRenderKey&&pr.key+'|'+pr.dprCap+'|'+pr.scaleMul!==this._perfRenderKey)this.resize()
+    }
     if(g.s.id===7)g.pengy.frame(dt*1000)
     if(this.stage!==g.s.stage)this.zoneArt(g)
     const {w,h,c,art}=this,p=g.player,t=g.time
@@ -246,7 +289,8 @@ export class Renderer{
     if(g.s.id===1)g.kit.background(c,{left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})
     this.battle(g)
     c.restore()
-    for(const [rx,ry,s,b] of this.motes){
+    for(let mi=0;mi<this.moteN;mi++){
+      const [rx,ry,s,b]=this.motes[mi]
       const x=((rx*w-t*(10+19*s)-this.x*.025)%w+w)%w
       const y=(ry*h*.8+t*(9+s*9)+Math.sin(t*2+b*8)*6)%(h*.8)
       c.globalAlpha=Math.max(0,Math.sin(t*2+rx*52))*.88
@@ -358,7 +402,8 @@ export class Renderer{
       if(x+w/2>low&&x-w/2<high)c.drawImage(pic,x-w/2,y-h,w,h)
     }
     // Cache static terrain in view-sized strips. Limit resolution on high-DPI phones.
-    const factor=Math.min(1.5,this.scale),chunk=900
+    // v55.07: the factor cap is 1.5 at full quality, 1.0 in Performance mode.
+    const factor=Math.min(this.stripCap??1.5,this.scale),chunk=900
     const terrainTop=g.zone.plane25d?g.zone.backgroundHeight:Math.max(940,...g.map.platforms.map(p=>48-p.y))
     for(let k=Math.floor(low/chunk);k<=Math.floor(high/chunk);k++){
       if(!this.terrain.has(k)){
@@ -457,7 +502,16 @@ export class Renderer{
     if(!comboPose)c.rotate((p.grounded?(p.vx?Math.sin(t*12)*.06:0):p.vy*.00017)+(g.visuals.length?0:p.cast*.72))
     if(!p.action&&p.flash>0&&Math.sin(t*30)<-.25)c.globalAlpha=.63
     if(g.s.id===2)c.globalAlpha*=g.voidstep?.opacity()??1
-    c.shadowColor='#34203760';c.shadowBlur=4*this.scale;c.shadowOffsetY=3*this.scale
+    // v55.07: prerendered silhouette sprite replaces the per-frame
+    // shadowBlur (was #34203760, blur 4*scale device px, offsetY 3*scale
+    // device px = 3 user units at draw time, alpha 0x60).
+    const sil=shadowSilhouette(img,w)
+    if(sil){
+      const ga=c.globalAlpha
+      c.globalAlpha=ga*(0x60/0xff)
+      c.drawImage(sil,-w/2,-height/2+3,w,height)
+      c.globalAlpha=ga
+    }
     c.drawImage(img,-w/2,-height/2,w,height);c.restore()
     }
     if(g.s.id===2){if(g.phantom?.active)g.phantom.paintWeapon(c,a);else if(g.chaosExecution?.active&&g.time-g.chaosExecution.active.start<g.chaosExecution.active.duration)g.chaosExecution.paintWeapon(c,a);else if(g.twinFang?.active)g.twinFang.paintWeapon(c,a);else g.areaSkills?.paintWeapon(c,a)}

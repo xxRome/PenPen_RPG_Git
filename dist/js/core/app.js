@@ -37,8 +37,9 @@ import {mobMaxFor,MAP_MOB_MAX,respawnWait} from '../world/mob-spawns.js'
 import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
+import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
 
-const GAME_VERSION='v55.06' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v55.07' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -509,6 +510,49 @@ function startReturnCountdown(btn){
   returnCountdown.start()
 }
 function action(id,label,primary=false){return '<button data-do="'+id+'" class="'+(primary?'primary':'')+'">'+label+'</button>'}
+// v55.07: pause-menu Fullscreen + Performance rows (Settings & progress,
+// after Controls / Sound / Dev Mode, before the Save rows — approved
+// mockup pattern: same row recipe as the stack, state pill on the right).
+const FS_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="#F0F0F0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'
+const PERF_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="#F0F0F0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4.5-5.5"/></svg>'
+const PERF_LABEL={auto:'Auto',on:'On',off:'Off'}
+const PERF_HINTS={
+  auto:'Auto — adaptive: if fps stays low, render scale steps down (1.0 → 0.85 → 0.7) first, then particle caps apply.',
+  on:'On — performance settings applied immediately: render scale stepped down (tablets capped at DPR 1.5), particle caps on (Ah Nine 1200 → 600, flashes 384 → 192).',
+  off:'Off — full quality: native resolution and full particle counts, no adaptive stepping.'}
+function fsSupported(){return typeof document!=='undefined'&&'fullscreenEnabled' in document?document.fullscreenEnabled:false}
+function fullscreenRow(){
+  const supported=fsSupported(),on=!!document.fullscreenElement
+  const state=!supported?'Use Add to Home Screen':(on?'On':'Off')
+  return '<button data-do="fullscreen" class="wideRow'+(supported?'':' unavail')+'">'+FS_ICON+'Fullscreen<span class="fsstate">'+state+'</span></button>'+
+    (supported?'':'<p class="fine fsHint">Fullscreen is unavailable in this browser (e.g. iPhone Safari) — use “Add to Home Screen” to play fullscreen.</p>')
+}
+function performanceRow(){
+  // typeof guard: stripped-source test harnesses remove the perf import.
+  const m=typeof perfMode==='function'?perfMode():'auto'
+  return '<button data-do="performance" class="wideRow">'+PERF_ICON+'Performance<span class="fsstate">'+PERF_LABEL[m]+'</span></button>'+
+    '<p class="fine perfHint">'+PERF_HINTS[m]+'</p>'
+}
+function toggleFullscreen(){
+  if(!fsSupported())return
+  if(document.fullscreenElement){document.exitFullscreen?.();return}
+  const el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen
+  if(!req)return
+  try{
+    const p=req.call(el)
+    // Android Chrome: lock landscape inside the fullscreen promise chain.
+    if(p&&typeof p.then==='function')p.then(()=>{
+      try{const l=screen.orientation?.lock('landscape');if(l&&typeof l.catch==='function')l.catch(()=>{})}catch{}
+    }).catch(()=>{})
+  }catch{}
+}
+function cyclePerformance(){
+  if(typeof setPerfMode!=='function'||typeof perfMode!=='function')return
+  const order=['auto','on','off']
+  setPerfMode(order[(order.indexOf(perfMode())+1)%order.length])
+  if(artCache&&typeof perfSnapshot==='function'){artCache.limit=perfSnapshot().mapLimit;artCache.trim?.()}
+  openMenu('pause')
+}
 function show(title,body,locked=false){
   cancelReturnCountdown() // v52.17: a re-rendered sheet kills any pending delayed return
   const y=sheet.dataset.mode===menu?modal.scrollTop:0
@@ -529,7 +573,9 @@ function show(title,body,locked=false){
   if(expanded.length)sheet.querySelectorAll('details').forEach((el,i)=>el.open=!!expanded[i])
   const filters=sheet.querySelector?.('.bagTools')
   if(filters)filters.open=filtersOpen??(innerWidth>900&&innerHeight>540)
-  if(!modal.open)modal.showModal()
+  // v55.07: stamp the open time — modal.onclick ignores a backdrop click
+  // that belongs to the same tap which opened the dialog (INTERACT_BUG.md).
+  if(!modal.open){modal.showModal();modalOpenStamp=performance.now()}
   modal.scrollTop=y
   for(const selector of scrolls){
     const el=sheet.querySelector?.(selector)
@@ -582,7 +628,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
       nav('classes','Family','people','Switch PenPen')+nav('skills','Skills','bolt','Spend Skill Points (SP)')+nav('stats','Ability Points','chart','Allocate AP')+nav('bag','Inventory','bag','Items & supplies')+nav('gear','Equipment','jacket','Equip & enhance')+nav('map','Route map','map','Explore & travel')+
       (globalThis.__tutorialUI?.guideUnlocked?.(s)?nav('guidebook','Guide Book','note','Re-read the tutorial lessons'):'')+
       (g.zone.home?nav('home','Home services','heart','Rest & train'):'')+'</div>'+ 
-      '<h3 class="pauseHeading">Settings &amp; progress</h3><div class="menu pauseSecondary">'+action('guide','Controls')+action('sound','Sound: '+(sound?'On':'Off'))+action('devmode','Dev Mode: '+((globalThis.__devMode?.on)?'On':'Off'))+'</div>'+
+      '<h3 class="pauseHeading">Settings &amp; progress</h3><div class="menu pauseSecondary">'+action('guide','Controls')+action('sound','Sound: '+(sound?'On':'Off'))+action('devmode','Dev Mode: '+((globalThis.__devMode?.on)?'On':'Off'))+fullscreenRow()+performanceRow()+'</div>'+
       '<div class="menu pauseSave">'+action('saveGame','Save Game')+action('saveQuit','Save &amp; Quit')+'</div><div class="menu pausePortable">'+action('exportSave','Export JSON')+action('importSave','Import JSON')+'<input id="saveFileInput" type="file" accept=".json,application/json" hidden></div>'+
       (notice?'<p role="status" class="fine">'+notice+'</p>':'')+
       '<p class="fine">'+(diskSave?(canSave?'Auto-save: savefile/penpen-save.json':'Disk save unavailable. Check the local server.'):canSave?(protectedStorage?'Auto-save · Persistent storage granted':'Auto-save · Browser-managed storage'):'Browser storage unavailable.')+'. Clearing site data or ending a private session can erase saves. Export JSON for a separate backup.</p>'+
@@ -823,7 +869,10 @@ sheet.onclick=e=>{
     if(sound){audioOn();play('ui')}
     if(!diskSave){try{localStorage.setItem(storageKey+'.sound',sound?'on':'off')}catch{}}
     openMenu('pause')
-  }else if(act==='devmode'){toggleDevMode();openMenu('pause')}else if(act.startsWith('choose')){chosen=Number(act.slice(6));openMenu('classes')}
+  }else if(act==='devmode'){toggleDevMode();openMenu('pause')}
+  else if(act==='fullscreen'){toggleFullscreen()}
+  else if(act==='performance'){cyclePerformance()}
+  else if(act.startsWith('choose')){chosen=Number(act.slice(6));openMenu('classes')}
   else if(act==='equip'){g.select(chosen);closeMenu()}
   else if(act.startsWith('bind-')){waiting=act.slice(5);openMenu('guide')}
   else if(act==='defaults'){map={...defaults};quick=readQuick(null,heroes);saveKeys()}
@@ -877,17 +926,27 @@ sheet.onclick=e=>{
   else if(act==='fresh'&&menu==='reset'&&resetStep===3){uiZone=null;g=new Adventure(null,onEvent);globalThis.__tutorial?.begin?.(g);closeMenu();save();cue(displayName(g.zone))}
   else openMenu(act)
 }
+// v55.07: stamped by show() at every dialog open. A tap on Interact fires
+// on pointerdown and opens the dialog mid-gesture; the same tap's click is
+// then hit-tested against the modal backdrop and would dismiss the dialog
+// it just opened. Backdrop clicks within 500ms of opening are that gesture,
+// not a deliberate dismiss (INTERACT_BUG.md) — later taps still close.
+let modalOpenStamp=0
 modal.oncancel=e=>{
   e.preventDefault()
   if(!saveActions.blocked&&g.status==='play')closeMenu()
 
 }
 modal.onclick=e=>{
-  if(!saveActions.blocked&&e.target===modal&&g.status==='play'){
+  if(!saveActions.blocked&&e.target===modal&&g.status==='play'&&performance.now()-modalOpenStamp>500){
     const box=modal.getBoundingClientRect()
     if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)closeMenu()
   }
 }
+// v55.07: keep the pause menu's Fullscreen row in sync with the real state.
+const syncFullscreenRow=()=>{if(modal.open&&menu==='pause')openMenu('pause',{autosave:false})}
+document.addEventListener?.('fullscreenchange',syncFullscreenRow)
+document.addEventListener?.('webkitfullscreenchange',syncFullscreenRow)
 function saveKeys(){
   waiting=null;syncKeys()
   try{
@@ -1076,7 +1135,7 @@ function tick(now){
     const sdt=dt,frames=Math.ceil(sdt*120)
     g.realDt=dt/Math.max(1,frames) // Ah Pen pack §1 round 24: per-substep REAL dt — player locomotion integrates on this; the world steps on sdt
     for(let i=0;i<frames&&!mapLoading;i++)g.step(sdt/frames,held)
-    if(!mapLoading){view.frame(g,dt);ui(false,now)}
+    if(!mapLoading){if(typeof perfFrame==='function')perfFrame(dt*1000);view.frame(g,dt);ui(false,now)}
   }
   requestAnimationFrame(tick)
 }

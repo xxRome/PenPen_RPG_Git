@@ -6,6 +6,7 @@ import {coast,neighbor} from '../world/network.js'
 import {catalogue} from '../progression/supplies.js'
 import {moveArt} from './battle-art.js'
 import {names,icon} from '../ui/icons.js'
+import {perfSnapshot} from '../core/perf.js'
 
 export const MAP_CACHE_LIMIT=3
 export const DECODE_LIMIT=6
@@ -191,12 +192,20 @@ export class ArtCache{
         try{await this.ensure(next,1)}catch{/* Foreground travel will retry. */}
       }
     }
-    this.preloadTask=run()
+    // v55.07: in Performance mode the neighbour preload waits for an idle
+    // slot so boot/first-input never competes with panorama decodes.
+    if(perfSnapshot().idlePreload&&typeof requestIdleCallback!=='undefined'){
+      this.preloadTask=new Promise(res=>{
+        requestIdleCallback(()=>{run().then(res,res)},{timeout:2500})
+      })
+    }else this.preloadTask=run()
     return this.preloadTask
   }
 }
 export async function loadArt(id=coast){
-  const cache=new ArtCache()
+  // v55.07: Performance mode runs a 2-map cache (each panorama decodes to
+  // ~24-27MB); full quality keeps the long-standing limit of 3.
+  const cache=new ArtCache({limit:perfSnapshot().mapLimit})
   await Promise.all([cache.loadShared(),cache.activate(id)])
   return cache
 }

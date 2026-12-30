@@ -25,6 +25,7 @@ import {skillModule, stageRow} from '../../skill-numbers/index.js'
 import {mobility} from '../../progression/classes.js'
 import {contact} from '../../combat/skill-effects.js'
 import {clamp} from '../../core/data.js'
+import {perfSnapshot} from '../../core/perf.js'
 import {COMBO_RESET_SECONDS} from '../../progression/tiers.js'
 
 import {VIO, VIO2, CY, DEEP, GOLD, easeOut, easeIn, smooth, TAU, panelTop, CRASH_PANEL,
@@ -173,7 +174,18 @@ export function ahNineController(g) {
     lines, tier: tier(), x: p.x, y: p.y - 40, dir: p.dir, combo: 0, start: now()})
 
   // ---- particle pool (cap 1200, preview parity; oldest recycled) ----
-  function spawn(pt) { if (particles.length >= 1200) particles.shift(); particles.push({life: 0, max: .5, vx: 0, vy: 0, size: 3, col: VIO, rot: 0, vr: 0, grav: 0, ...pt}) }
+  // v55.07: in Performance mode the cap is 600 (perf.js). Recycling at the
+  // cap overwrites the oldest slot via a ring cursor instead of the O(n)
+  // Array.shift() the pool used before; the per-frame life filter still
+  // compacts the array, and the cursor simply keeps rotating through the
+  // oldest positions.
+  let pCursor = 0
+  function spawn(pt) {
+    const cap = perfSnapshot().particles
+    const o = {life: 0, max: .5, vx: 0, vy: 0, size: 3, col: VIO, rot: 0, vr: 0, grav: 0, ...pt}
+    if (particles.length < cap) particles.push(o)
+    else { particles[pCursor % cap] = o; pCursor++ }
+  }
   function sparks(x, y, n, col, spd = 160, up = -40) {
     n = Math.max(1, Math.round(n * fxT().sparks))
     for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = 30 + Math.random() * spd

@@ -2664,3 +2664,78 @@ kbd{background:var(--u-bg);border-color:var(--u-bd);box-shadow:var(--u-sh);
 @media (orientation:landscape) and (max-width:1090px), (orientation:landscape) and (max-height:650px), (orientation:portrait) and (max-width:740px){
   #identity,#goHome,#autoMT1,#shortcuts,#barStack #hotbar{box-shadow:0 0 0 1px #233250,0 2px 3px #17204466}
 }
+
+/* ================= v55.07 — Mobile HUD fixes + pause rows =================
+   Position/size ONLY (xxRome: HUD design and fonts are frozen — no colour,
+   glass, blur, font or radius changes anywhere in this section). Geometry
+   ports the approved mockup (hud-mobile-audit/mockup, VERIFY.md) onto the
+   live variable cascade: the pads and the Shift/Ctrl supplies all read
+   var(--arrow), so the growth is one variable per size class. */
+
+/* Pause menu: Fullscreen + Performance rows (Settings & progress stack).
+   Same row recipe as their neighbours (inherited from .menu button); only
+   the row layout, the state pill and the unavailable dim are new. */
+#sheet[data-mode=pause] .pauseSecondary .wideRow{flex:1 1 100%;min-height:44px;display:flex;align-items:center;gap:9px;text-align:left}
+#sheet[data-mode=pause] .pauseSecondary .wideRow svg{width:20px;height:20px;flex:none}
+#sheet[data-mode=pause] .pauseSecondary .wideRow .fsstate{margin-left:auto;font-size:12px;background:rgba(24,27,34,.60);border:1px solid rgba(255,255,255,.55);padding:2px 9px;border-radius:999px;white-space:nowrap}
+#sheet[data-mode=pause] .pauseSecondary .wideRow.unavail{opacity:.55}
+#sheet[data-mode=pause] .pauseSecondary .wideRow.unavail .fsstate{background:rgba(150,116,28,.80)}
+#sheet[data-mode=pause] .pauseSecondary .fsHint,#sheet[data-mode=pause] .pauseSecondary .perfHint{flex:1 1 100%;margin:0}
+
+/* Portrait phones (stack layout): pads + supplies 50.7->59px @390,
+   41.6->48px @320 (mockup sizes). Supplies are var(--arrow) too, and the
+   #movement top margin already tracks var(--arrow), so the row above the
+   pad keeps its clearance; the mobility button joins the pad size. */
+@media (orientation:portrait) and (max-width:740px), (max-width:479px){
+  #dock{--arrow:clamp(46px,15.1vw,64px)}
+  #movement #mobility{width:var(--arrow);height:var(--arrow)}
+}
+/* Portrait phones 366-740px: shortcuts grid +6px right (mockup) so it
+   clears #statusGroup (was a 4.8px overlap @390). */
+@media (orientation:portrait) and (min-width:366px) and (max-width:740px){
+  #shortcuts{margin-right:-6px}
+}
+/* 320px portrait only (mockup's one bigger nudge): the shortcuts grid —
+   same size, same 3x2 grid — drops below the money chip, and the
+   objective pill shifts left to stay clear of it. */
+@media (orientation:portrait) and (max-width:365px){
+  #shortcuts{top:122px}
+  #objective{margin-left:-14px}
+}
+/* Landscape phones: pads 48->56px @844x390, 40->46px @568x320 (mockup
+   sizes; height-bound on short screens, so 780x270 keeps ~40px), and the
+   objective pill moves out of the top row into the location row (top
+   48px), clear of #statusGroup. The <=640px landscape keeps its existing
+   location-row objective position. */
+@media (orientation:landscape) and (max-width:1090px), (orientation:landscape) and (max-height:650px){
+  #dock{--arrow:clamp(40px,min(14.4dvh,8.1vw),56px)}
+}
+@media (orientation:landscape) and (min-width:641px) and (max-width:1090px), (orientation:landscape) and (min-width:641px) and (max-height:650px){
+  #objective{top:48px}
+}
+/* Tablet portrait: objective below the top cluster (mockup top 100px). */
+@media (orientation:portrait) and (min-width:741px) and (max-width:1100px){
+  #objective{top:100px}
+}
+/* Tablets (both orientations): pads x~1.14-1.15 (mockup: arrows
+   61.5->70px @820, 76.9->88px @1180; mobility x1.138). Scoped by coarse
+   pointer or the tablet width band so desktop windows keep the exact
+   pre-v55.07 sizes. */
+@media (pointer:coarse) and (min-width:741px), (min-width:741px) and (max-width:1240px) and (min-height:700px){
+  :root{--arrow:calc(1.4225 * var(--unit))}
+  #movement #mobility{width:calc(var(--unit) * 1.138);height:calc(var(--unit) * 1.138)}
+}
+/* Tablet portrait actions: 73x63.5 -> 84x73 (the 1.29-unit action is
+   scaled x1.15; --action-w already derives as 1.15 x --action). The
+   hotbar slot is pinned to the mockup's 48px: the --room formula would
+   otherwise shrink the slots to pay for the bigger pads, which the
+   mockup does not do. */
+@media (pointer:coarse) and (min-width:741px) and (orientation:portrait), (min-width:741px) and (max-width:1100px) and (min-height:700px) and (orientation:portrait){
+  :root{--action:calc(1.4835 * var(--unit))}
+  #barStack #hotbar{--slot:48px}
+}
+/* Tablet landscape actions: 70.7x61.5 -> 81x71 (unit action x1.154;
+   --action-w derives as 1.15 x --action as before). */
+@media (pointer:coarse) and (min-width:741px) and (orientation:landscape), (min-width:1100px) and (max-width:1240px) and (min-height:700px) and (orientation:landscape){
+  :root{--action:calc(1.154 * var(--unit))}
+}
