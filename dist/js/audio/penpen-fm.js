@@ -100,6 +100,15 @@ const CELLS_HEAVY_FIRST=['SSH-','gSS-','S-SS','SSHL','HS-L','gSSH']
 const CELLS_FIRST_L=['----','g---','gS--','S---','-g--','H---','----']
 const CELLS_END=['SSHL','S-SS','S-HL','--SL','gSSL','-SHL','SS-L']
 export const CFG={bpm:70,cut:1100,melDensity:0.16,drums:0.55,bass:0.20,pad:0.17,oneBarWeight:0.7,secondStrike:0.55}
+// Music bus levels (v55.18 shipped values): base 0.9, boss 0.64
+// (-3 dB), pause 0.57 (-4 dB) — the context offsets are relative
+// and stay exactly as shipped. v55.20 post-ship tweak (xxRome,
+// Soundtrack chat): the background music ~25% SOFTER by default —
+// the whole music bus is trimmed x0.75. MUSIC ONLY: the trim lives
+// here, on this module's bus; event SFX, boss sounds and the low-HP
+// chime never pass through it and keep their levels.
+export const BUS_LEVELS={base:0.9,boss:0.64,pause:0.57}
+export const MUSIC_BUS_TRIM=0.75
 
 export const chordLabel=k=>CHORDS[k].label||k
 export const mtof=m=>440*Math.pow(2,(m-69)/12)
@@ -211,6 +220,7 @@ export function createPenPenFm(opts={}){
   let curPat=[],curDrums=null
   const USE={motif:true,vl:true,sample:true} // shipping defaults, as auditioned
   let ctxMode='grind',line='NEL',region='SG',pending=null
+  let busLevel=BUS_LEVELS.base*MUSIC_BUS_TRIM // v55.20: JS-tracked bus target (setTargetAtTime never shows in param.value)
   let drumsOn=true,sparsePad=false,lineActive=true,scale=REGION_SCALES.SG
   let muted=false,sampledHits=0,modelledHits=0
   const pluckCache={}
@@ -264,7 +274,8 @@ export function createPenPenFm(opts={}){
     cfg.cut=(lineActive&&line==='DTL')?850:((ctxMode==='home')?1300:1100)
     if(actx&&muffle){
       muffle.frequency.setTargetAtTime(ctxMode==='boss'?900:18000,actx.currentTime,0.4)
-      bus.gain.setTargetAtTime(ctxMode==='boss'?0.64:(ctxMode==='pause'?0.57:0.9),actx.currentTime,0.4)
+      busLevel=(ctxMode==='boss'?BUS_LEVELS.boss:(ctxMode==='pause'?BUS_LEVELS.pause:BUS_LEVELS.base))*MUSIC_BUS_TRIM
+      bus.gain.setTargetAtTime(busLevel,actx.currentTime,0.4)
     }
     appliedLog.push({bar,context:ctxMode,line,region})
     if(appliedLog.length>64)appliedLog.shift()
@@ -756,7 +767,7 @@ export function createPenPenFm(opts={}){
     comp.threshold.value=-18;comp.knee.value=20;comp.ratio.value=3.5;comp.attack.value=0.012;comp.release.value=0.30
     muffle=actx.createBiquadFilter();muffle.type='lowpass';muffle.frequency.value=18000
     muteGain=actx.createGain();muteGain.gain.value=muted?0:1
-    bus=actx.createGain();bus.gain.value=0.9
+    bus=actx.createGain();bus.gain.value=BUS_LEVELS.base*MUSIC_BUS_TRIM
     bus.connect(muffle);muffle.connect(comp);comp.connect(muteGain);muteGain.connect(actx.destination)
     // Tom bus: +4 dB low-shelf warmth + the smoothed room-resonance
     // convolver (0.45 s generated IR, wet 0.14 through an 850 Hz
@@ -784,7 +795,7 @@ export function createPenPenFm(opts={}){
     return {
       playing,bar:barCount,step,phraseNo,phraseKind,
       blockBar:barCount===0?0:((barCount-1)%8)+1,
-      context:ctxMode,line,region,lineActive,drumsOn,muted,
+      context:ctxMode,line,region,lineActive,drumsOn,muted,busLevel,
       pending:pending?{...pending}:null,
       chord:cur,sampleState,sampledHits,modelledHits,
       appliedLog:appliedLog.map(e=>({...e})),

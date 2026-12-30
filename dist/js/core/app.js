@@ -11,6 +11,7 @@ import {playCast} from '../audio/cast-audio.js'
 import {createLowHpAlert,playLowHpChime} from '../audio/hp-alert.js'
 import {playBossSound} from '../audio/boss-sounds.js'
 import {createPenPenFm,resolveFmContext} from '../audio/penpen-fm.js'
+import {createEventSfx,playHarpNote,playFlourish} from '../audio/event-sfx.js'
 import {compact} from './numbers.js'
 import {gearPanel,gearStore,gearInput,gearState,inventoryPanel} from '../ui/gear-panel.js'
 import {title,mobility} from '../progression/classes.js'
@@ -42,7 +43,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
 
-const GAME_VERSION='v55.19' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v55.20' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -202,7 +203,7 @@ async function persistSave(confirm=false,imported=null){
 const sfx={
   lowNote:[523],midNote:[659],highNote:[784,1047],beat:[392,784],
   coin:[988,1318],swap:[660,880],heal:[523,659,784],
-  clear:[784,1047],jump:[392,588],hit:[216],hurt:[190,127],
+  jump:[392,588],hit:[216],hurt:[190,127],
   slap:[131,78],rain:[740,1108,1479],blink:[1244,1568],slam:[196,98,65],level:[523,659,784,1047,1319],won:[523,784,1047,1175,1319,1568],down:[392,330,262],ui:[740]
 }
 function audioOn(){
@@ -270,6 +271,22 @@ function updateHpAlert(now){
   // hotbar.js (data-lowhp) — same state, same hook, no second rule.
   if(low!==hpAlertShown){hpAlertShown=low;$('hpMeter').classList.toggle('lowhp',low);$('lowHpVignette').classList.toggle('on',low);$('hud').classList.toggle('lowhp',low)}
 }
+// v55.20: event SFX (audio/event-sfx.js) — the Cmaj13 harp ladder
+// on every kill / EXP+Tuna gain, and the Clean Electric guitar
+// flourish on level-up. The ladder state lives in the module's
+// factory closure (session state only, never the save) and advances
+// on EVERY kill event, muted or not — the sound switch gates only
+// the audible note, mirroring the hp-alert scheduler. A note the
+// throttle queued into the future is scheduled on the context clock
+// by the same offset it was queued at. The state handle is
+// read-only observation for live checks, the __penpenFm precedent.
+let eventSfx=null
+function onKillEvent(){
+  if(!eventSfx){eventSfx=createEventSfx();globalThis.__eventSfx=eventSfx}
+  const t=ctx?ctx.currentTime:performance.now()/1000
+  const n=eventSfx.kill(t)
+  if(n&&ctx&&sound&&ctx.state==='running')playHarpNote(ctx,n.midi,ctx.currentTime+Math.max(0,n.at-t),n.peak)
+}
 function cue(msg,ms=1750){
   set('toast',msg);$('toast').classList.add('show')
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),ms)
@@ -293,6 +310,13 @@ function onEvent(kind,v){
     // pattern engine locks m.warn before it emits), so the spanning
     // recipes fit the line's warning — 1.0 s NEL, 0.9 s CCL.
     if(ctx&&sound&&ctx.state==='running')playBossSound(ctx,v,v.endsWith('warn')?g.enemies.find(m=>m.boss&&m.warn)?.warn?.dur:undefined)
+    return
+  }
+  if(kind==='kill'){onKillEvent();return}
+  if(kind==='levelup'){
+    // v55.20: a real level-up (game.js xp()) — the guitar flourish.
+    // The running-state gate follows the boss-sound emit.
+    if(ctx&&sound&&ctx.state==='running')playFlourish(ctx)
     return
   }
   if(kind==='skill'||kind==='attack'){

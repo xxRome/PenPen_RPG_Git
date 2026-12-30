@@ -151,6 +151,9 @@ test('engine: starts once, leveller chain as specified, bars advance, never rest
   const comp = ctx.comps[0]
   assert.equal(comp.threshold.value, -18); assert.equal(comp.knee.value, 20)
   assert.equal(comp.ratio.value, 3.5); assert.equal(comp.attack.value, 0.012); assert.equal(comp.release.value, 0.30)
+  // v55.20: the music bus opens at the trimmed base level (0.9 x 0.75)
+  assert.ok(ctx.gains.some(g => Math.abs(g.gain.value - 0.9 * 0.75) < 1e-9))
+  assert.ok(Math.abs(eng.state().busLevel - 0.9 * 0.75) < 1e-9)
   assert.equal(ctx.convs.length, 1) // tom room-resonance convolver
   drive(eng, ctx, 5)
   const st = eng.state()
@@ -177,12 +180,15 @@ test('phrase boundaries: grind->shop->home->boss->pause apply only at bars 1 mod
   assert.equal(eng.state().context, 'home')
   eng.update({ context: 'boss', line: 'NEL', region: 'SG' }, false); drive(eng, ctx, 25)
   assert.equal(eng.state().context, 'boss')
-  // boss treatment reached the actual nodes: muffle 900 Hz, bus -3 dB (0.64)
+  // boss treatment reached the actual nodes: muffle 900 Hz, bus -3 dB
+  // (v55.20: every bus level carries the x0.75 MUSIC_BUS_TRIM — the
+  // shipped 0.64/0.57 targets are now 0.48/0.4275; the relative
+  // -3 dB / -4 dB context offsets are unchanged)
   assert.ok(ctx.filters.some(f => f.frequency.calls.some(c => c[0] === 'target' && c[1] === 900)))
-  assert.ok(ctx.gains.some(g => g.gain.calls.some(c => c[0] === 'target' && Math.abs(c[1] - 0.64) < 1e-9)))
+  assert.ok(ctx.gains.some(g => g.gain.calls.some(c => c[0] === 'target' && Math.abs(c[1] - 0.64 * 0.75) < 1e-9)))
   eng.update({ context: 'pause', line: 'NEL', region: 'SG' }, false); drive(eng, ctx, 33)
   assert.equal(eng.state().context, 'pause')
-  assert.ok(ctx.gains.some(g => g.gain.calls.some(c => c[0] === 'target' && Math.abs(c[1] - 0.57) < 1e-9))) // pause -4 dB
+  assert.ok(ctx.gains.some(g => g.gain.calls.some(c => c[0] === 'target' && Math.abs(c[1] - 0.57 * 0.75) < 1e-9))) // pause -4 dB, trimmed
   eng.update({ context: 'grind', line: 'NEL', region: 'SG' }, false); drive(eng, ctx, 41)
   assert.equal(eng.state().context, 'grind')
   assert.equal(eng.state().drumsOn, true)

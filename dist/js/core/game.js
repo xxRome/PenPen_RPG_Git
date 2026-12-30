@@ -517,7 +517,7 @@ export class Adventure {
       s.xp-=this.threshold;s.level++;this.stats=values(s);s.hp=this.maxHP;s.mp=this.maxMP
       this.ring(this.player.x,this.player.y-40,137,'#fff481')
       this.cue('Level '+compact(s.level)+'  ·  +'+AP_PER_LEVEL+' AP  +'+SP_PER_LEVEL+' SP'+(tiers.includes(s.level)?' · '+title(s):s.level%10===0?'  ·  Skills updated':''))
-      this.emit('level')
+      this.emit('levelup') // v55.20: distinct from the 'level' fanfare (boss clear / chest / travel) — the app plays the guitar flourish for this one only
     }
   }
   // A cast owns a separate stack and hit history for each enemy object.
@@ -623,6 +623,7 @@ export class Adventure {
         {text:'+'+compact(exp)+' EXP',color:'#63d986'},
         {text:'+'+compact(tuna)+' Tuna',color:'#58ddeb'}
       ]})
+      this.emit('kill') // v55.20: Grind kills pay EXP+Tuna on the kill, so they take the ladder note too (the legacy kill sound never fired here)
       if(m.boss){
         this.s.bossCleared=true
         this.enemies=[];this.shots=[]
@@ -680,7 +681,7 @@ export class Adventure {
       this.recordClear()
       this.cue(this.zone.boss+' cleared · '+nextObjective(this));this.emit('level')
     }
-    this.emit('clear');this.emit('save')
+    this.emit('kill');this.emit('save') // v55.20: was emit('clear') — the harp ladder (audio/event-sfx.js) is now the kill / EXP+Tuna gain sound
   }
   hurt(x,dmg,source){
     const p=this.player,s=this.s
