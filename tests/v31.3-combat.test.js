@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {Adventure} from '../dist/js/core/game.js'
-import {stages,route,campaign,activeMapIds,last,lock,canRide,firstClear,stop,neighbor,bayfront,ewlHub,ewlChangi,fullCampaignEndLevel} from '../dist/js/world/network.js'
+import {stages,route,campaign,activeMapIds,last,lock,canRide,firstClear,stop,neighbor,bayfront,ewlHub,ewlChangi,fullCampaignEndLevel,EARLY_BOSS_ZONE_IDS} from '../dist/js/world/network.js'
 import {layout,dice} from '../dist/js/core/data.js'
 import {blankStop} from '../dist/js/world/journey.js'
-import {xpCost,xpGap,mobXP,legacyXpCost,mobHP,bossHP,roundHP,roundDamage,pacing} from '../dist/js/progression/balance.js'
+import {xpCost,xpGap,mobXP,legacyXpCost,mobHP,bossHP,roundHP,roundDamage,pacing,EARLY_BOSS_HP_MULTIPLIER} from '../dist/js/progression/balance.js'
 import {nativeSpell,spell,skillTable,spBonus,recoveryInterval,values,ap,sp} from '../dist/js/progression/progression.js'
 const fresh=()=>new Adventure(null,()=>{},dice(71))
 const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url)))
@@ -122,7 +122,11 @@ test('quadratic XP curve, direct level-based mob XP and round scaling',()=>{
  // kills-per-level checkpoint table in xp.js, so Lv1 = 20 x 12 = 240 and
  // Lv2 = 21 x 18 = 378 (were 260 / 740 under the formula); the formula
  // resumes unchanged at Lv41, so the Lv50+ pins below stand.
- assert.equal(xpCost(1),240);assert.equal(xpCost(2),378)
+ // v55.06 (deliberate, xxRome 2026-12-30): levels 1-20 cost 40% less
+ // XP (EARLY_XP_COST_MULTIPLIER in xp.js), so Lv1 = round(240 x 0.6)
+ // = 144 and Lv2 = round(378 x 0.6) = 227; Lv21+ are the v41.09
+ // values exactly (full 1-25 table pinned in v55.06-tuning.test.js).
+ assert.equal(xpCost(1),144);assert.equal(xpCost(2),227)
  assert.equal(xpCost(50),400100);assert.equal(xpCost(100),2600100);assert.equal(xpCost(150),8100100)
  assert.equal(xpGap(150,152),16354162)
  assert.equal(mobXP(1),12);assert.equal(mobXP(50),5010);assert.equal(mobXP(150),45010)
@@ -133,9 +137,12 @@ test('quadratic XP curve, direct level-based mob XP and round scaling',()=>{
   // v43.00: EWL zones carry the x2 line multiplier (EWL_HP_MULTIPLIER).
   // v44.00: NSL zones carry the x2.5 line multiplier (NSL_HP_MULTIPLIER,
   // rounded — x2.5 on an odd base HP lands on a .5).
+  // v55.06: opening-stretch zones (EARLY_BOSS_ZONE_IDS — Punggol Coast
+  // through Serangoon) carry x0.4 BOSS HP only; their mob HP keeps the
+  // line multiplier (all are untagged NEL zones, so mult stays 1).
   const mult=z.line==='EW'?2:z.line==='NS'?2.5:1
   assert.equal(z.mobHealth,Math.round(mobHP(z.level)*mult))
-  if(z.boss)assert.equal(z.bossHealth,Math.round(bossHP(z.level)*mult))
+  if(z.boss)assert.equal(z.bossHealth,Math.round(bossHP(z.level)*mult*(EARLY_BOSS_ZONE_IDS.has(id)?EARLY_BOSS_HP_MULTIPLIER:1)))
   assert.equal(z.mobXP,mobXP(z.level));assert.equal(z.clearXP,0);assert.equal(z.grindPlan,undefined)
  }
  assert.equal(roundHP(2),1.8);assert.equal(roundDamage(2),1.3)

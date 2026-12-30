@@ -1,7 +1,7 @@
 import {internationalZones} from './international.js'
 import {tutorialZone,TUT_ID,tutorialComplete} from './tutorial.js'
 import {DUNGEON_HP} from '../progression/dungeon-numbers.js'
-import {mobHP,bossHP,mobXP,pacing,EWL_HP_MULTIPLIER,NSL_HP_MULTIPLIER} from '../progression/balance.js'
+import {mobHP,bossHP,mobXP,pacing,EWL_HP_MULTIPLIER,NSL_HP_MULTIPLIER,EARLY_BOSS_HP_MULTIPLIER} from '../progression/balance.js'
 import {stations} from './nel.js'
 import {circleAreas} from './circle.js'
 import {dtlWestAreas,dtlEastAreas,dtlEndLevel} from './downtown-line.js'
@@ -1081,6 +1081,14 @@ stages[129].infoSigns=[
   {x:1333,top:'Taxi on the right →',chips:[['CG2','EW']],name:'Changi Airport EWL'},
   {x:2667,top:'Fly from Changi Airport T3',chips:null,name:'Explore International Maps'}
 ]
+// v55.06 early-game tuning (xxRome, 2026-12-30): the opening NEL
+// stretch in campaign order — Punggol Coast (9) -> Punggol (3) ->
+// Sengkang (2) -> Buangkok (8) -> Hougang Village (0) -> Hougang
+// Central (1) -> Serangoon (4). Bosses in these zones carry 60% less
+// HP (EARLY_BOSS_HP_MULTIPLIER, mob-hp.js); Hougang Village and
+// Serangoon are mob-free towns with no boss, so the factor is a no-op
+// there. Boon Keng (10) onward is NOT in the set and stays untouched.
+export const EARLY_BOSS_ZONE_IDS=new Set([9,3,2,8,0,1,4])
 // Derive the live combat economy without changing geometry or stable station records.
 for(const id of [...route,...campaign,...abroad.map(z=>z.id)]){
   const z=stages[id],next=stages[z.right]?.level??(z.campaign?z.milestone:z.level)
@@ -1101,6 +1109,10 @@ for(const id of [...route,...campaign,...abroad.map(z=>z.id)]){
   // x2.5 on an odd base HP lands on a .5, and the NSL levels sheet
   // tabulates the rounded values (e.g. Lv270: 2716723 x 2.5 = 6791808).
   if(z.line==='NS'){z.mobHealth=Math.round(z.mobHealth*NSL_HP_MULTIPLIER);z.bossHealth=Math.round(z.bossHealth*NSL_HP_MULTIPLIER)}
+  // v55.06: opening-stretch bosses at x0.4 HP (see EARLY_BOSS_ZONE_IDS
+  // above) — applied once here, on the derived bossHealth only; the
+  // zones' mobHealth and every other zone are untouched.
+  if(EARLY_BOSS_ZONE_IDS.has(id))z.bossHealth=Math.round(z.bossHealth*EARLY_BOSS_HP_MULTIPLIER)
   if(z.plane25d){
     z.mobHealth*=DUNGEON_HP;z.bossHealth*=DUNGEON_HP
     z.mobXP=combat?mobXP(z.level):0

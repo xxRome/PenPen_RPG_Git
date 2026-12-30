@@ -28,10 +28,18 @@ export const mobXP=level=>{const l=Math.max(1,level);return MOB_XP.quad*l*l+MOB_
 export const XP_KILLS_CHECKPOINTS=[[1,20],[2,21],[3,22],[4,23],[5,24],[6,26],[7,27],[8,28],[9,29],[10,30],[11,33],[12,36],[13,39],[14,42],[15,45],[16,48],[17,51],[18,54],[19,57],[20,60],[21,61],[22,62],[23,63],[24,64],[25,65],[26,66],[27,67],[28,68],[29,69],[30,70],[31,71],[32,72],[33,73],[34,74],[35,75],[36,76],[37,77],[38,78],[39,79],[40,80]]
 export const XP_COST={coeffBase:160,rampStart:50,rampPerLevel:2,flat:100}
 export const xpCoeff=level=>level<=XP_COST.rampStart?XP_COST.coeffBase:XP_COST.coeffBase+XP_COST.rampPerLevel*(level-XP_COST.rampStart)
+// v55.06 early-game tuning (xxRome, 2026-12-30): advancing FROM any of
+// levels 1-20 costs 40% less XP (x0.6, rounded to whole XP, min 1).
+// Levels 21+ return the pre-v55.06 values exactly — the cut lives only
+// in this wrapper, so the checkpoint table and the Lv41+ formula (and
+// every retained migration curve in balance.js) are untouched. Mob XP
+// payouts do not change; only the requirement does.
+export const EARLY_XP_LEVEL_CAP=20
+export const EARLY_XP_COST_MULTIPLIER=0.6
 export const xpCost=level=>{
   const l=Math.max(1,level)
-  if(l<=XP_KILLS_CHECKPOINTS.length)return XP_KILLS_CHECKPOINTS[l-1][1]*mobXP(l)
-  return xpCoeff(l)*l*l+XP_COST.flat
+  const base=l<=XP_KILLS_CHECKPOINTS.length?XP_KILLS_CHECKPOINTS[l-1][1]*mobXP(l):xpCoeff(l)*l*l+XP_COST.flat
+  return l<=EARLY_XP_LEVEL_CAP?Math.max(1,Math.round(base*EARLY_XP_COST_MULTIPLIER)):base
 }
 export const BOSS_XP_MULTIPLE=10
 export const ELITE_XP_MULTIPLE=2.5

@@ -15,6 +15,13 @@ import {mobMaxFor} from '../dist/js/world/mob-spawns.js'
 // 11 touched stages (4, 5, 11, 20, 23, 38, 47, 54, 65, 68, 129;
 // each gains one portal exit — Tier 1 interchange totems, resp. the
 // one-way taxi stand); terrain and spawn hashes verified unchanged.
+// v55.06 authorized 2026-12-30 (xxRome): early-game boss tuning —
+// zone hashes regenerated for exactly the 5 opening-stretch boss
+// maps (9 Punggol Coast, 3 Punggol, 2 Sengkang, 8 Buangkok,
+// 1 Hougang Central): each zone's bossHealth takes the x0.4
+// EARLY_BOSS_HP_MULTIPLIER in network.js's derivation; mobHealth,
+// terrain and spawn hashes verified unchanged, every other map's
+// three hashes verified unchanged.
 const baseline=JSON.parse(readFileSync(new URL('../docs/MOB_DENSITY_BASELINE_v33.json',import.meta.url)))
 const hash=o=>createHash('sha256').update(JSON.stringify(o)).digest('hex')
 // Mob-spawns pass (xxRome, 2026-12-23): the sparse-slot maps are the ones

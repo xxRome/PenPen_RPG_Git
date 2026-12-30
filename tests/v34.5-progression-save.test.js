@@ -19,10 +19,15 @@ test('XP cost: v41.09 kills-per-level table at Lv1-40, coeff formula from Lv41; 
  // construction (20-30 at Lv1-10, 33-60 at Lv11-20, 61-80 at Lv21-40);
  // the coeff formula (160 to Lv50, +2/level past it) resumes unchanged
  // at Lv41. Before v41.09 the formula ran at every level.
- for(let l=1;l<=40;l++)assert.equal(xpCost(l),XP_KILLS_CHECKPOINTS[l-1][1]*mobXP(l))
+ // v55.06 (deliberate, xxRome 2026-12-30): levels 1-20 cost 40% less
+ // XP — xpCost wraps the table value in round(x x 0.6) at Lv1-20
+ // (EARLY_XP_COST_MULTIPLIER in xp.js); Lv21-40 keep the raw table
+ // values and Lv41+ the formula, exactly as before.
+ for(let l=1;l<=20;l++)assert.equal(xpCost(l),Math.max(1,Math.round(XP_KILLS_CHECKPOINTS[l-1][1]*mobXP(l)*0.6)))
+ for(let l=21;l<=40;l++)assert.equal(xpCost(l),XP_KILLS_CHECKPOINTS[l-1][1]*mobXP(l))
  for(let l=41;l<=200;l++)assert.equal(xpCost(l),(l<=50?160:160+2*(l-50))*l*l+100)
- // xxRome's design checkpoints for the table:
- for(const [l,c] of [[1,240],[5,1440],[10,6300],[15,20700],[20,48600],[25,81900],[30,126700],[35,184500],[40,256800]])assert.equal(xpCost(l),c)
+ // xxRome's design checkpoints for the table (Lv1-20 carry the v55.06 cut):
+ for(const [l,c] of [[1,144],[5,864],[10,3780],[15,12420],[20,29160],[25,81900],[30,126700],[35,184500],[40,256800]])assert.equal(xpCost(l),c)
  for(const level of [1,5,10,11,150]){
   // A current live save: balanceVersion 4, earlyXPVersion 1, xp already in
   // prior-curve units at 75% progress. Migration rescales the fraction

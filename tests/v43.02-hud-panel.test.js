@@ -57,7 +57,10 @@ test('v43.02: combat maps read the live zone mob/boss HP',()=>{
     assert.ok(z.mobHealth>0&&z.bossHealth>0,z.name)
     assert.equal(zoneHpLine(z),'Mob HP '+compact(z.mobHealth)+' · Boss HP '+compact(z.bossHealth),z.name)
   }
-  assert.equal(zoneHpLine(stages[2]),'Mob HP 210 · Boss HP 12600')
+  // v55.06 (deliberate, xxRome 2026-12-30): Sengkang is in the
+  // opening-stretch set (EARLY_BOSS_ZONE_IDS in network.js), so its
+  // boss HP is 12,600 x 0.4 = 5,040; mob HP is unchanged.
+  assert.equal(zoneHpLine(stages[2]),'Mob HP 210 · Boss HP 5040')
 })
 
 test('v43.02: EWL maps show the x2 (EWL_HP_MULTIPLIER) numbers',()=>{

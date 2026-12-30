@@ -64,11 +64,14 @@ test.skip('all original map IDs and safe/hostile layouts',()=>{
 test('new game, distinct quota, tutorial and level gates',()=>{
   const g=make()
   assert.equal(g.s.stage,coast);assert.equal(g.s.level,1)
-  assert.equal(g.threshold,240);assert.equal(g.enemies[0].hp,150) // v41.04 (audit Item 2): Lv1 mob HP re-anchored to measured Z-only TTK = 150 from the checkpoint table, was 59 under the v41.00 derivation
+  assert.equal(g.threshold,144);assert.equal(g.enemies[0].hp,150) // v41.04 (audit Item 2): Lv1 mob HP re-anchored to measured Z-only TTK = 150 from the checkpoint table, was 59 under the v41.00 derivation
   // XP system (xxRome, 2026-12-23): Lv1 threshold was 160 x 1^2 + 100 = 260
   // (100 under the halved 1.05 curve before that). v41.09 (deliberate):
   // Lv1-40 thresholds come from the kills-per-level table in xp.js, so
   // Lv1 = 20 kills x mobXP(1) 12 = 240.
+  // v55.06 (deliberate, xxRome 2026-12-30): levels 1-20 cost 40% less
+  // XP (EARLY_XP_COST_MULTIPLIER in xp.js), so the Lv1 threshold is
+  // round(240 x 0.6) = 144. Lv21+ thresholds are unchanged.
   g.goHome();assert.equal(g.homeTimer,0)
   assert.equal(canRide(g.s,home),false)
   assert.match(lock(g.s,1),/Defeat/)
@@ -80,7 +83,9 @@ test('new game, distinct quota, tutorial and level gates',()=>{
   assert.equal(g.s.cleared.length,g.zone.target)
   g.lesson('jump')
   const b=g.enemies.find(m=>m.boss&&m.hp>0)
-  assert.equal(b.max,9000);kill(g,b) // v41.04 (audit Item 2): Lv1 boss HP = 150 x 60 = 9,000, was 3,540 under v41.00
+  assert.equal(b.max,3600);kill(g,b) // v41.04 (audit Item 2): Lv1 boss HP = 150 x 60 = 9,000, was 3,540 under v41.00
+  // v55.06: Punggol Coast boss carries the opening-stretch x0.4 (see
+  // the boss-timer test below), so the live max is 9,000 x 0.4 = 3,600.
   assert.equal(g.s.pien>=1,true)
   assert.equal(g.s.bossCleared,true)
   assert.equal(g.s.bossRespawn,120) // boss cooldown: flat 120s all zones (xxRome, 2026-12-23; was 300 here, 480 campaign/circle)
@@ -136,7 +141,11 @@ test('boss timer persists, ticks off-map, respawns, and pays Pien repeatedly',()
   assert.equal(go(r,-1),true)
   assert.equal(r.s.bossCleared,true)
   const b=r.enemies.find(m=>m.boss&&m.hp>0)
-  assert.ok(b);assert.equal(b.max,9000) // v41.04 (audit Item 2): Lv1 boss HP = mobHP(1) x 60 = 150 x 60 = 9,000, was 3,540 under v41.00
+  assert.ok(b);assert.equal(b.max,3600) // v41.04 (audit Item 2): Lv1 boss HP = mobHP(1) x 60 = 150 x 60 = 9,000, was 3,540 under v41.00
+  // v55.06 (deliberate, xxRome 2026-12-30): Punggol Coast is in the
+  // opening-stretch set (EARLY_BOSS_ZONE_IDS in network.js), so its
+  // boss carries x0.4 HP: 9,000 x 0.4 = 3,600. The x60 derivation
+  // itself is unchanged (pinned in v55.06-tuning.test.js).
   kill(r,b);assert.equal(r.s.pien,p+1)
   assert.equal(r.s.bossRespawn,120)
   const reloaded=new Adventure(copy(r.s))

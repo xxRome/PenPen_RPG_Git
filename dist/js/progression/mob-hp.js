@@ -55,6 +55,12 @@ export function mobHpCoeff(level){
 export const mobHP=level=>{const l=Math.max(1,level);return Math.max(10,Math.round(mobHpCoeff(l)*l*l*ttkTarget(l)/3))}
 export const BOSS_HP_MULTIPLE=60
 export const bossHP=level=>mobHP(level)*BOSS_HP_MULTIPLE
+// v55.06 early-game tuning (xxRome, 2026-12-30): bosses on the opening
+// NEL stretch — Punggol Coast through Serangoon — carry 60% less HP
+// (x0.4). Applied once, by stage id, in network.js's economy
+// derivation (EARLY_BOSS_ZONE_IDS there); the global x60 multiple,
+// regular mob HP, elite HP and every other zone's boss are untouched.
+export const EARLY_BOSS_HP_MULTIPLIER=0.4
 export const ELITE_HP_MULTIPLE=2.4
 // v43.00: EWL mobs carry double HP (xxRome's locked EWL rule). Applied
 // once, by line tag, in network.js's economy derivation — elite x2.4
