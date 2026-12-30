@@ -20,7 +20,7 @@ import {positionHint} from '../render/portals.js'
 import {nearestStorefront,storefrontPhrase,positionShopHint} from '../ui/storefront-hint.js'
 import {zoneHpLine} from '../ui/zone-hp.js'
 import {buildBar,Hotbar} from '../ui/hotbar.js'
-import {updateCastLabel} from '../ui/cast-label.js'
+import {updateCastLabel,positionCastLabel} from '../ui/cast-label.js'
 import {HudRefresh} from '../ui/hud-refresh.js'
 import {statsPanel,skillsPanel,inventory,pathPanel} from '../ui/panels.js'
 import {defaults,readKeys,display,normalise,changeKey,bindingsPanel,readQuick,writeQuick,shortcutSlot,aliases} from '../ui/controls.js'
@@ -39,7 +39,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
 
-const GAME_VERSION='v55.07' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v55.08' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -329,9 +329,11 @@ function ui(force=true,now=performance.now()){
   syncAutoMT1() // v41.19: full frame rate like the gate hint below — re-registers the virtual MT1 hold the moment play resumes
   syncShopHint() // v42.30: full frame rate like the gate hint — the popup tracks the camera while the player stands at a storefront
   updateGateHint()
+  positionCastLabel($('castLabel'),view) // v55.08: full frame rate — the cast label tracks the player like the hints above
   const s=g.s
   if(!hudRefresh.due(now,s,force))return
   updateCastLabel($('castLabel'),g)
+  positionCastLabel($('castLabel'),view) // v55.08: position on the same frame the label is (un)hidden, not one frame later
   // v38.02/38.03: the training-dummy session line (countdown + "Dummy
   // up" timer/damage) lives on its OWN HUD element, separate from the
   // shared notification toast; only the

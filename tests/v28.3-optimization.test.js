@@ -30,7 +30,9 @@ test('HUD refreshes immediately on explicit actions and identity/level/map/line 
 })
 test('app keeps gate hints and rendering outside the HUD deadline, direct calls force refresh',()=>{
   const source=readFileSync(new URL('../dist/js/core/app.js',import.meta.url),'utf8')
-  assert.match(source,/function ui\(force=true,now=performance\.now\(\)\)\{[\s\S]*?updateGateHint\(\)\s*const s=g\.s\s*if\(!hudRefresh\.due\(now,s,force\)\)return/)
+  // v55.08: positionCastLabel joins the gate hint in the pre-deadline
+  // block — the cast label tracks the player at full frame rate too.
+  assert.match(source,/function ui\(force=true,now=performance\.now\(\)\)\{[\s\S]*?updateGateHint\(\)\s*positionCastLabel\(\$\('castLabel'\),view\)[\s\S]*?const s=g\.s\s*if\(!hudRefresh\.due\(now,s,force\)\)return/)
   assert.match(source,/view\.frame\(g,dt\);ui\(false,now\)/)
   assert.match(source,/view\.frame\(g,0\);updateGateHint\(\)/)
 })

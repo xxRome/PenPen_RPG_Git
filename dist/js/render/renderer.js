@@ -21,6 +21,16 @@ export const REWARD_FONT_SIZE=PLAYER_NAME_FONT_SIZE*.9
 // Tight uniform pitch: digit edges may overlap slightly, especially at impact.
 export const DAMAGE_STACK_SPACING=23
 export function combatTextScale(cssScale){return Math.max(1,1/Math.max(.01,cssScale))}
+// v55.08: screen-space anchor of the player name label, for the DOM cast
+// label (#castLabel sits above the name). cam carries the same values
+// frame() feeds its transform (setTransform(scale), then
+// translate(-x+shakeX, floor+shakeY)), so a world point (wx,wy) lands at
+// CSS px ((wx-x+shakeX)*cssScale, (wy+floor+shakeY)*cssScale) relative to
+// the canvas. Returns the name's centre x and the TOP edge of its em box
+// (baseline ny minus the font size), both in CSS px.
+export function nameLabelAnchor(px,ny,cam){
+  return {x:(px-cam.x+cam.shakeX)*cam.cssScale,top:(ny-PLAYER_NAME_FONT_SIZE+cam.floor+cam.shakeY)*cam.cssScale}
+}
 export function damagePosition(f,time,cssScale){
   const a=f.anchor,age=Math.max(0,time-a.at)
   return {x:a.x,y:a.y-(f.index*DAMAGE_STACK_SPACING*combatTextScale(cssScale)+age*DAMAGE_RISE_SPEED/Math.max(.01,cssScale))}
@@ -276,6 +286,8 @@ export class Renderer{
     c.setTransform(this.scale,0,0,this.scale,0,0)
     const comboShake=g.twinFang?.shake||0
     const shakeX=Math.sin(t*73)*g.shake+Math.sin(t*157)*comboShake,shakeY=Math.cos(t*58)*g.shake*.65+Math.sin(t*191)*comboShake*.45
+    // v55.08: plush() reads these to expose the name-label anchor.
+    this._floor=floor;this._shakeX=shakeX;this._shakeY=shakeY
     streetPanorama(this,g,floor,shakeX,shakeY)
     if(g.s.id===7)g.pengy.setViewport({left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})
     c.save()
@@ -518,6 +530,9 @@ export class Renderer{
     if(p.action?.type==='nap')zzz(c,p.x+24,y-82,t)
     if(this.preview)return
     const ny=y-height-35
+    // v55.08: expose this name label's screen position so the DOM cast
+    // label can sit above it (ui/cast-label.js positionCastLabel).
+    this.nameAnchor=nameLabelAnchor(p.x,ny,{x:this.x,shakeX:this._shakeX||0,floor:this._floor||0,shakeY:this._shakeY||0,cssScale:this.cssScale})
     label(c,p.x,ny,h.name,PLAYER_NAME_FONT_SIZE,'#fff','#202d50')
     c.fillStyle='#ffde4e';c.lineWidth=2.5;c.strokeStyle='#624020'
     c.beginPath();c.moveTo(p.x-8,ny+8);c.lineTo(p.x,ny+17);c.lineTo(p.x+8,ny+8);c.closePath();c.stroke();c.fill()

@@ -86,7 +86,7 @@ button>*{pointer-events:none}
 #track i.on{background:#ffdf54;box-shadow:0 0 0 2px #22365c,0 0 9px #fff6b5}
 #money{display:flex;gap:9px;padding:4px 17px 4px 6px;border-radius:22px;font-size:1.29rem;min-width:88px;justify-content:space-between}
 #money span{width:30px}
-#toast,#castLabel{position:absolute;top:20%;left:50%;translate:-50% -12px;color:var(--u-text);font-size:1.29rem;text-shadow:0 2px 2px #162341;padding:9px 20px;background:#192e53eb;border:1px solid #ffe0a3;border-radius:18px;opacity:0;transition:.22s ease;max-width:90%;width:max-content;text-align:center}
+#toast{position:absolute;top:20%;left:50%;translate:-50% -12px;color:var(--u-text);font-size:1.29rem;text-shadow:0 2px 2px #162341;padding:9px 20px;background:#192e53eb;border:1px solid #ffe0a3;border-radius:18px;opacity:0;transition:.22s ease;max-width:90%;width:max-content;text-align:center}
 #toast.show{opacity:1;translate:-50% 0}
 kbd{background:linear-gradient(#354e74,#1d3154);border:1.5px solid #f6dfae;padding:1px 6px;line-height:1.2;border-radius:7px;font:800 .92rem Fredoka;color:var(--u-text);box-shadow:0 2px 0 #152040;text-shadow:0 1px 1px #101c38}
 dialog{padding:0;width:min(94vw,590px);max-width:96vw;max-height:91dvh;overflow:auto;overscroll-behavior:contain;border-radius:27px;border:3px solid var(--gold);color:var(--ink);background:linear-gradient(#fffdf5,#ffefd1);box-shadow:0 0 0 3px #273c61,0 18px 60px #10183a99;scrollbar-width:thin}
@@ -274,7 +274,7 @@ summary{cursor:pointer;color:#165884}
 #shortcuts #pause span{width:28px}
 #interact kbd,#dock kbd{position:absolute;min-width:19px;padding:1px 4px;font:900 13.5px/1.18 Fredoka,sans-serif;white-space:nowrap;border:1px solid #aac3e1;border-radius:6px;color:var(--u-text);background:#142749;box-shadow:0 1px 2px #132340b3}
 #shortcuts b:not(:empty){position:absolute;top:-12px;left:1px;font-size:13.5px;background:#e84560;padding:0 5px;border:1.5px solid #ffe48e;border-radius:18px}
-#toast,#castLabel{top:max(155px,19dvh);z-index:1}
+#toast{top:max(155px,19dvh);z-index:1}
 #trainingHud{position:absolute;top:calc(max(155px,19dvh) + 56px);left:50%;translate:-50% 0;color:var(--u-text);font-size:1.18rem;text-shadow:0 2px 2px #162341;padding:7px 18px;background:#14532deb;border:1px solid #a7f3c9;border-radius:18px;max-width:90%;width:max-content;text-align:center;z-index:1}
 #credit{position:absolute;bottom:2px;left:var(--left);font:12.5px Arial;color:var(--u-text);text-shadow:0 1px 3px #111,0 1px 3px #111}
 #dock{mask-clip:no-clip;container-type:inline-size;position:absolute;bottom:var(--bottom);left:var(--left);right:var(--right);display:grid;align-items:end;grid-template-columns:1fr auto 1fr;column-gap:var(--gap)}
@@ -351,7 +351,7 @@ summary{cursor:pointer;color:#165884}
   #track i{width:9px;height:9px}
   #objective{top:calc(var(--pad) + 55px);font-size:14.5px;gap:4px;padding:2px 8px}
   #objective [data-icon]{width:21px;height:21px}
-  #toast,#castLabel{top:max(112px,22dvh);font-size:17px;padding:6px 14px}
+  #toast{top:max(112px,22dvh);font-size:17px;padding:6px 14px}
   #hotbar{padding:6px 7px 8px;border-radius:16px}
   #dock kbd,.supply b,#actions .badge{font-size:12.5px;min-width:16px;padding:0 3px}
 }
@@ -371,7 +371,7 @@ summary{cursor:pointer;color:#165884}
   #objective{font-size:12.5px;top:49px}
   #objective [data-icon]{height:17px;width:17px}
   #credit{font-size:10px;bottom:0}
-  #toast,#castLabel{top:80px;font-size:14.5px}
+  #toast{top:80px;font-size:14.5px}
   #hotbar{border-radius:13px;padding:5px 6px 7px}
   #dock button{border-width:1px}
   #dock kbd,.supply b,#actions .badge{font-size:11px;min-width:13px;border-radius:4px;padding:0 2px}
@@ -402,7 +402,7 @@ summary{cursor:pointer;color:#165884}
   #hotbar{--room:calc(100cqw - 7 * var(--gap) - 22px);grid-row:1;grid-column:1/-1;justify-self:center}
   #dock kbd,#actions .badge,.supply b{font-size:11px;min-width:14px}
   #dock .levelLock{font-size:10px}
-  #toast,#castLabel{top:26%}
+  #toast{top:26%}
   .bindPair{grid-template-columns:1fr}
 }
 @media(max-width:365px){
@@ -1019,7 +1019,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
   #way,#progress{flex:none}
   #money{top:calc(max(var(--pad),env(safe-area-inset-top)) + 56px);max-width:21vw;min-width:0;font-size:13.5px;padding:2px 6px;gap:3px}
   #money b{min-width:0;overflow:hidden;text-overflow:ellipsis}
-  #toast,#castLabel{top:100px}
+  #toast{top:100px}
   #dock{bottom:var(--bar-bottom);grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;row-gap:0}
   #movement{grid-area:1/1;justify-self:start}
   #actions{grid-area:1/3;justify-self:end;gap:5px}
@@ -1153,7 +1153,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
 }
 @media (orientation:landscape) and (max-width:1090px), (orientation:landscape) and (max-height:650px){
   #location,#money,#objective{top:calc(var(--hud-top) + 44px)}
-  #toast,#castLabel{top:84px}
+  #toast{top:84px}
   #dock{bottom:max(5px,env(safe-area-inset-bottom))}
 }
 @media (orientation:portrait) and (max-width:740px){
@@ -1370,14 +1370,19 @@ dialog:has(.manageGear){width:min(96vw,1080px);height:min(94dvh,780px);max-heigh
   #statusMeters .meter{font-size:clamp(9px,2.4vw,12.5px);padding:0 2px}
 }
 
-/* Use the toast's responsive typography and position without its panel. */
+/* v55.08: the cast label no longer shares the toast's top-centre spot —
+   JS positions it above the player's name label every frame
+   (ui/cast-label.js positionCastLabel) at a single 14px size on every
+   screen (xxRome's pick for this element only). The glass pill still
+   comes from the unified HUD chrome rules, as before. */
 #castLabel{
+  position:absolute;left:0;top:0;z-index:1;width:max-content;max-width:90%;
+  padding:9px 20px;border-radius:18px;color:var(--u-text);text-align:center;
   pointer-events:none;white-space:nowrap;background:none;border:0;box-shadow:none;
-  opacity:1;translate:-50% 0;transition:none;font-weight:900;
+  opacity:1;transition:none;font-size:14px;font-weight:900;line-height:1.2;
   text-shadow:none;-webkit-text-stroke:.115em #000;paint-order:stroke fill;
 }
 #castLabel[hidden]{display:none}
-#toast.show + #castLabel{translate:-50% calc(100% + 5px)}
 
 /* v41.10. Anchor the two supplies to the same dock as the movement pad. */
 @media (orientation:landscape) and (max-width:1090px), (orientation:landscape) and (max-height:650px), (orientation:portrait) and (max-width:740px){
