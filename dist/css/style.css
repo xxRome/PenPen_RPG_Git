@@ -2744,3 +2744,72 @@ kbd{background:var(--u-bg);border-color:var(--u-bd);box-shadow:var(--u-sh);
 @media (pointer:coarse) and (min-width:741px) and (orientation:landscape), (min-width:1100px) and (max-width:1240px) and (min-height:700px) and (orientation:landscape){
   :root{--action:calc(1.154 * var(--unit))}
 }
+
+/* ================= v55.09 — Landscape Interact position + action buttons +20% =================
+   Position/size ONLY (xxRome: HUD design and fonts are frozen — no colour,
+   glass, blur, font or radius changes anywhere in this section). Landscape
+   only: portrait and desktop keep the exact v55.08 geometry.
+   1) #interact moves into the right-hand column: right:var(--right), the
+      same right edge #money/#shortcuts use (the action cluster sits 2px
+      further out on the dock's own inset), vertically centred in the
+      free gap between #money's bottom edge and the top of the action
+      cluster. Its size is FROZEN at the v55.07/v55.08 values through
+      --iact-h/--iact-w, decoupled from the action sizing variables, so
+      the +20% below does not grow it again (this settles the v55.07
+      tablet-Interact flag in the frozen direction for landscape).
+   2) The 4 action buttons (ST / Jump / MT1 / ATK) grow +20% over their
+      v55.07 sizes, landscape only. Movement pad, hotbar, Shift/Ctrl and
+      everything else are unchanged. */
+
+/* Phone landscape — mirrors the v55.07 landscape scope. The buttons are
+   sized by the dock arrow (v55.07: clamp(40px, min(14.4dvh, 8.1vw),
+   56px)); --actbtn restates it x1.2 for #actions only, so the movement
+   pad keeps the unscaled arrow. The Interact top centres it in the gap:
+   money bottom = --hud-top + 67px, action-cluster top = 100dvh minus
+   the dock's bottom offset (max(5px, safe-area) + 22px) minus the grown
+   cluster height (2 * --actbtn + 4px grid gap). */
+@media (orientation:landscape) and (max-width:1090px), (orientation:landscape) and (max-height:650px){
+  :root{
+    --iact-h:clamp(40px,11.4dvh,52px);
+    --iact-w:calc(1.06 * var(--iact-h));
+    --actbtn:calc(clamp(40px,min(14.4dvh,8.1vw),56px) * 1.2);
+  }
+  #actions{grid-template-columns:repeat(2,var(--actbtn));grid-template-rows:repeat(2,var(--actbtn))}
+  #interact{
+    width:var(--iact-w);height:var(--iact-h);right:var(--right);translate:0 -50%;
+    top:calc((var(--hud-top) + 67px + 100dvh - max(5px,env(safe-area-inset-bottom)) - 26px - 2 * var(--actbtn)) / 2);
+  }
+  #interact b{font-size:clamp(12.5px,calc(.21 * var(--iact-w)),18px)}
+  #interact kbd{font-size:clamp(10px,calc(.18 * var(--iact-h)),13.5px)}
+}
+/* Very narrow landscape keeps its own v55.08 Interact size (36px action,
+   38px wide) — the frozen vars follow it, still decoupled. */
+@media (orientation:landscape) and (max-width:520px){
+  :root{--iact-h:36px;--iact-w:38px}
+}
+/* Tablet landscape — the v55.07 tablet-landscape action scope, narrowed
+   to where the phone-landscape scope above does NOT reach (the v55.07
+   coarse alternative, min-width:741px with no floor on the other axis,
+   also matches coarse PHONES from 741px wide — in v55.08 that overlap
+   is exactly what dragged the tablet --action into phone Interact; the
+   phone scope owns those screens here). The unit action grows a
+   further x1.2 (x1.154 -> x1.3848); --action-w still derives as
+   1.15 x --action. Interact size frozen at the v55.07 tablet values
+   (the x1.154-unit action). Its top centres it in the gap: money
+   bottom = --pad + 125px; the cluster top sits --pad/2 - 79px above
+   screen centre once the grown cluster (2 rows of the x1.3848 action
+   + gap) is stacked over the unchanged movement row and hotbar bar in
+   the dock. */
+@media (pointer:coarse) and (min-width:1091px) and (min-height:651px) and (orientation:landscape), (min-width:1100px) and (max-width:1240px) and (min-height:700px) and (orientation:landscape){
+  :root{
+    --action:calc(1.3848 * var(--unit));
+    --iact-h:calc(1.154 * var(--unit));
+    --iact-w:calc(1.15 * var(--iact-h));
+  }
+  #interact{
+    width:var(--iact-w);height:var(--iact-h);right:var(--right);translate:0 -50%;
+    top:calc(50dvh + var(--pad) / 2 - 79px);
+  }
+  #interact b{font-size:clamp(12.5px,calc(.21 * var(--iact-w)),18px)}
+  #interact kbd{font-size:clamp(10px,calc(.18 * var(--iact-h)),13.5px)}
+}
