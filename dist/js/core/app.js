@@ -10,6 +10,7 @@ import {MAX_SAVE_BYTES,portableSave,parsePortableSave,downloadPortableSave} from
 import {playCast} from '../audio/cast-audio.js'
 import {createLowHpAlert,playLowHpChime} from '../audio/hp-alert.js'
 import {playBossSound} from '../audio/boss-sounds.js'
+import {createPenPenFm,resolveFmContext} from '../audio/penpen-fm.js'
 import {compact} from './numbers.js'
 import {gearPanel,gearStore,gearInput,gearState,inventoryPanel} from '../ui/gear-panel.js'
 import {title,mobility} from '../progression/classes.js'
@@ -41,7 +42,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
 
-const GAME_VERSION='v55.17' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v55.18' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -208,6 +209,33 @@ function audioOn(){
   if(!sound||!window.AudioContext)return
   if(!ctx)ctx=new AudioContext()
   if(ctx.state==='suspended')ctx.resume().catch(()=>{})
+  startFm()
+}
+// v55.18: PenPen FM (audio/penpen-fm.js) — the continuous lofi
+// soundtrack. Starts on the first audio gesture (audioOn above is
+// the game's gesture hook: keydown + pointerdown) and never stops
+// or restarts; the engine owns only session state (never the save).
+// tick() feeds it resolved context facts every frame, muted through
+// the same `sound` switch as every other game sound. The state
+// handle is read-only observation for live checks, the __devMode
+// precedent.
+let fm=null
+function startFm(){
+  if(fm||!ctx)return
+  fm=createPenPenFm()
+  const f=fmFacts()
+  fm.start(ctx,f?resolveFmContext(f):undefined)
+  globalThis.__penpenFm=fm
+}
+function fmFacts(){
+  if(!g)return null
+  const z=g.zone
+  return {
+    menu:modal.open?menu:null,
+    home:z?.home===true,hub:!!z?.hub,safeHub:!!z?.safeHub,
+    bossAlive:g.enemies.some(m=>m.boss&&m.hp>0),
+    stage:g.s.stage,line:z?.line??null,
+  }
 }
 function play(type){
   if(!ctx||!sound||!sfx[type])return
@@ -1169,6 +1197,11 @@ function tick(now){
     for(let i=0;i<frames&&!mapLoading;i++)g.step(sdt/frames,held)
     if(!mapLoading){if(typeof perfFrame==='function')perfFrame(dt*1000);view.frame(g,dt);ui(false,now);updateHpAlert(now)}
   }
+  // v55.18: PenPen FM context feed — outside the modal gate above
+  // on purpose: opening a menu (pause included) is itself a music
+  // context, so the facts must flow while modals are open too. The
+  // engine applies changes only at 8-bar phrase boundaries.
+  if(fm){const f=fmFacts();if(f)fm.update(resolveFmContext(f),!sound)}
   requestAnimationFrame(tick)
 }
 async function boot(){
