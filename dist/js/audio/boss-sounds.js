@@ -127,6 +127,14 @@ export const BOSS_SOUND_RECIPES={
   platwarn:playPlatformWarning,platfire:playPlatformStrike,
   vertwarn:playVerticalWarning,vertfire:playVerticalStrike,
 }
-export function playBossSound(ctx,name){
+// v55.13: the two SPANNING warning recipes (Platform rumble, Vertical
+// charge) take the boss's actual warning duration — 1.0 s on NEL,
+// 0.9 s on CCL — so the rumble spans the warning and the charge
+// peaks at the strike on every line. The Ball loading recipe keeps
+// its locked fixed timeline (its last click lands at +0.86 s, inside
+// even the shortest standard warning). `dur` defaults to 1.
+export function playBossSound(ctx,name,dur){
+  if(name==='platwarn')return playPlatformWarning(ctx,ctx.currentTime,dur??1)
+  if(name==='vertwarn')return playVerticalWarning(ctx,ctx.currentTime,dur??1)
   BOSS_SOUND_RECIPES[name]?.(ctx)
 }

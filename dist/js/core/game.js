@@ -24,7 +24,7 @@ import {contact,visualTier,stepEffects} from '../combat/skill-effects.js'
 import {compact} from './numbers.js'
 import {xpCost,mobXP,mobHP,bossHP,bossDelay,roundHP,roundDamage} from '../progression/balance.js'
 import {ELITE_HP_MULTIPLE} from '../progression/mob-hp.js'
-import {BALL_STANDARD_ZONE_IDS,BALL_CYCLE_SECONDS,BALL_WINDUP_SECONDS,BALL_VELOCITY,ballDamage,BOSS_KITS,BOSS_WARNING_SECONDS,patternSchedule,platformDamage,verticalDamage,STRIKE_LIVE_SECONDS,platformFootprint,verticalZoneColumns,strikeHitsPlayer} from '../progression/boss-attacks.js'
+import {BALL_STANDARD_ZONE_IDS,BALL_CYCLE_SECONDS,BALL_WINDUP_SECONDS,BALL_VELOCITY,ballDamage,BOSS_KITS,BOSS_WARNING_SECONDS,warningFor,TWIN_SHOT_GAP_SECONDS,patternSchedule,platformDamage,verticalDamage,STRIKE_LIVE_SECONDS,platformFootprint,playerPlatformFootprint,verticalZoneColumns,strikeHitsPlayer} from '../progression/boss-attacks.js'
 import {BOSS_XP_MULTIPLE,ELITE_XP_MULTIPLE} from '../progression/xp.js'
 import {DAMAGE_FLOOR,AP_PER_LEVEL,SP_PER_LEVEL} from '../progression/damage-numbers.js'
 import {moveSkill,dash} from '../combat/motion.js'
@@ -932,50 +932,71 @@ export class Adventure {
   // last Ball execution on a clock that ticks only while the boss is
   // active (the same gating as the v55.11 Ball clock); it starts at
   // cycle-4 so the first Ball lands 4.0 s after first activation, its
-  // warning at 3.0 s. Each attack's warning starts BOSS_WARNING_SECONDS
+  // warning at 3.0 s. Each attack's warning starts warningFor(kit)
   // before its execution, inside the preceding gap; zone footprints
   // are snapshotted at warning start and never re-aimed.
   stepPatternBoss(m,dt){
     const kit=BOSS_KITS.get(this.s.stage),{execs,cycle}=patternSchedule(kit)
+    const warn=warningFor(kit) // v55.13: per-line warning (NEL 1.0 s, CCL 0.9 s; floor 0.8 s)
     const prev=m.patT??(cycle-4)
     let t=prev+dt
     for(const e of execs)if(e.at>0&&prev<e.at&&t>=e.at)this.execPatternAttack(m,kit,e.type)
     if(t>=cycle){this.execPatternAttack(m,kit,'ball');t-=cycle}
     m.patT=t
+    // v55.13: Twin Shot's second ball rides the same active-only
+    // clock, TWIN_SHOT_GAP_SECONDS after the slot's first ball, aimed
+    // at its own fire moment (progression/boss-attacks.js).
+    if(m.twinT!=null){
+      m.twinT-=dt
+      if(m.twinT<=0){m.twinT=null;this.firePatternBall(m)}
+    }
     // Warning windows: [at-warning, at); the Ball's wraps the cycle.
     let warned=null,w0=0
     for(const e of execs){
-      const a=e.at===0?cycle-BOSS_WARNING_SECONDS:e.at-BOSS_WARNING_SECONDS,b=e.at===0?cycle:e.at
+      const a=e.at===0?cycle-warn:e.at-warn,b=e.at===0?cycle:e.at
       if(t>=a&&t<b){warned=e;w0=a;break}
     }
     if(warned){
       if(m.warn?.type!==warned.type){
         // Warning start: lock the footprint, cue the warning sound.
-        if(warned.type==='ball'){m.warn={type:'ball',t:0,dur:BOSS_WARNING_SECONDS};this.emit('boss','ballwarn')}
-        else if(warned.type==='platform'){m.warn={type:'platform',t:0,dur:BOSS_WARNING_SECONDS,...platformFootprint(this.map,this.zone,m)};this.emit('boss','platwarn')}
-        else{m.warn={type:'vertical',t:0,dur:BOSS_WARNING_SECONDS,zones:verticalZoneColumns(this.zone,kit,this.player.x)};this.emit('boss','vertwarn')}
+        // v55.13: player-row kits (CCL Lv86+) snapshot the segment
+        // the PLAYER stands on; the rest snapshot the boss's row.
+        if(warned.type==='ball'){m.warn={type:'ball',t:0,dur:warn};this.emit('boss','ballwarn')}
+        else if(warned.type==='platform'){m.warn={type:'platform',t:0,dur:warn,...(kit.platformRow==='player'?playerPlatformFootprint(this.map,this.zone,this.player):platformFootprint(this.map,this.zone,m))};this.emit('boss','platwarn')}
+        else{m.warn={type:'vertical',t:0,dur:warn,zones:verticalZoneColumns(this.zone,kit,this.player.x)};this.emit('boss','vertwarn')}
       }
       m.warn.t=t-w0
       m.warn.hidden=false
-      m.ballWindup=warned.type==='ball'?cycle-t:0
+      // ballWindup is the warning seconds left, rescaled onto the
+      // BALL_WINDUP_SECONDS range the renderer's charge glow reads.
+      m.ballWindup=warned.type==='ball'?(cycle-t)/warn*BALL_WINDUP_SECONDS:0
     }else m.ballWindup=0
+  }
+  // v55.13: one standard Ball from a pattern boss — the same shot as
+  // v55.11 (347 px/s, aim at the fire moment, damage 20 + 2 x zone
+  // level, W3 shot sound). Twin Shot calls it twice per Ball slot.
+  firePatternBall(m){
+    const p=this.player
+    const angle=Math.atan2(p.y-35-(m.y-m.w*.5),p.x-m.x)
+    this.shoot({x:m.x,y:m.y-m.w*.5,vx:Math.cos(angle)*BALL_VELOCITY,vy:Math.sin(angle)*BALL_VELOCITY,life:2.95,
+      size:37,icon:'orb',color:'#ff5275',hostile:true,source:m,amount:ballDamage(this.zone.level)})
+    this.emit('boss','ballfire')
   }
   execPatternAttack(m,kit,type){
     const p=this.player
     if(type==='ball'){
-      // Same standard Ball as v55.11: one ball, 347 px/s, aim taken at
-      // the fire moment, damage 20 + 2 x zone level.
-      const angle=Math.atan2(p.y-35-(m.y-m.w*.5),p.x-m.x)
-      this.shoot({x:m.x,y:m.y-m.w*.5,vx:Math.cos(angle)*BALL_VELOCITY,vy:Math.sin(angle)*BALL_VELOCITY,life:2.95,
-        size:37,icon:'orb',color:'#ff5275',hostile:true,source:m,amount:ballDamage(this.zone.level)})
-      this.emit('boss','ballfire')
+      // Same standard Ball as v55.11 (see firePatternBall). Twin Shot
+      // kits arm the second ball of the slot here; it fires
+      // TWIN_SHOT_GAP_SECONDS later on the pattern clock.
+      this.firePatternBall(m)
+      if(kit.twin)m.twinT=TWIN_SHOT_GAP_SECONDS
       m.ballWindup=0
     }else{
       // The strike takes the footprint locked at warning start (the
       // fallback re-derives it only if a single frame somehow stepped
       // over the whole warning window).
       const fp=m.warn?.type===type?m.warn:type==='platform'
-        ?{type,...platformFootprint(this.map,this.zone,m)}
+        ?{type,...(kit.platformRow==='player'?playerPlatformFootprint(this.map,this.zone,p):platformFootprint(this.map,this.zone,m))}
         :{type,zones:verticalZoneColumns(this.zone,kit,p.x)}
       m.strike={...fp,type,dmg:type==='platform'?platformDamage(this.zone.level):verticalDamage(this.zone.level),
         until:this.time+STRIKE_LIVE_SECONDS,hit:false}

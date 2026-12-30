@@ -41,6 +41,16 @@ export const ballDamage=zoneLevel=>20+2*zoneLevel
 // keeps its 3.5 s slot in both. Attacks tick only while the boss is
 // active/aggro, exactly like the v55.11 Ball clock.
 export const BOSS_WARNING_SECONDS=1 // NEL warning; the global floor is 0.8 s — never below it
+// v55.13 — Pack 2 of the rollout: CCL (25 bosses, Lv50–102). The
+// warning shortens to 0.9 s for the whole line (kit.warning); kits
+// without one keep the NEL 1.0 s. warningFor applies the 0.8 s global
+// floor so no kit can ever dip below it.
+export const CCL_WARNING_SECONDS=.9
+export const warningFor=kit=>Math.max(.8,kit?.warning??BOSS_WARNING_SECONDS)
+// Twin Shot (roadmap debut: Serangoon CCL, Lv76): the Ball slot fires
+// TWO single balls this far apart, each aimed at its own fire moment,
+// each at full Ball damage. Standard for every boss from Lv76 on.
+export const TWIN_SHOT_GAP_SECONDS=.6
 export const PATTERN_GAP_AFTER_BALL=3.5
 export const PATTERN_GAP_AFTER_PLATFORM=3
 export const PATTERN_REST_SECONDS=7
@@ -51,6 +61,37 @@ export const BOSS_KITS=new Map([
   [10,{attacks:['ball','platform']}],                             // Boon Keng, Lv19
   [7,{attacks:['ball','vertical'],verticalZones:1,verticalWidth:140}], // Clarke Quay, Lv32
   [12,{attacks:['ball','platform','vertical'],verticalZones:1,verticalWidth:140}], // Outram Park, Lv42
+  // v55.13 — CCL (warning 0.9 s line-wide). Ramp per the approved
+  // roadmap: Ball+Platform (boss's row) Lv50–66, Ball+Vertical
+  // Lv68–84 with Twin Shot from Lv76, all three from Lv86 with the
+  // Platform sweeping the PLAYER's row (platformRow:'player') and
+  // Vertical growing to 2 zones from Lv90. Damage is the formula at
+  // each zone's own level — nothing per-boss is stored.
+  [33,{attacks:['ball','platform'],warning:CCL_WARNING_SECONDS}], // HarbourFront CCL, Lv50
+  [34,{attacks:['ball','platform'],warning:CCL_WARNING_SECONDS}], // Keppel, Lv52
+  [35,{attacks:['ball','platform'],warning:CCL_WARNING_SECONDS}], // Telok Blangah, Lv54
+  [29,{attacks:['ball','platform'],warning:CCL_WARNING_SECONDS}], // Labrador Park, Lv56
+  [36,{attacks:['ball','platform'],warning:CCL_WARNING_SECONDS}], // Pasir Panjang, Lv58
+  [28,{attacks:['ball','platform'],warning:CCL_WARNING_SECONDS}], // Haw Par Villa, Lv60
+  [27,{attacks:['ball','platform'],warning:CCL_WARNING_SECONDS}], // Kent Ridge, Lv62
+  [26,{attacks:['ball','platform'],warning:CCL_WARNING_SECONDS}], // one-north, Lv64
+  [25,{attacks:['ball','platform'],warning:CCL_WARNING_SECONDS}], // Buona Vista, Lv66
+  [24,{attacks:['ball','vertical'],verticalZones:1,verticalWidth:140,warning:CCL_WARNING_SECONDS}], // Holland Village, Lv68
+  [23,{attacks:['ball','vertical'],verticalZones:1,verticalWidth:140,warning:CCL_WARNING_SECONDS}], // Botanic Gardens, Lv70
+  [21,{attacks:['ball','vertical'],verticalZones:1,verticalWidth:140,warning:CCL_WARNING_SECONDS}], // Bishan, Lv72
+  [37,{attacks:['ball','vertical'],verticalZones:1,verticalWidth:140,warning:CCL_WARNING_SECONDS}], // Lorong Chuan, Lv74
+  [38,{attacks:['ball','vertical'],verticalZones:1,verticalWidth:140,warning:CCL_WARNING_SECONDS,twin:true}], // Serangoon CCL, Lv76 — Twin Shot debuts
+  [39,{attacks:['ball','vertical'],verticalZones:1,verticalWidth:140,warning:CCL_WARNING_SECONDS,twin:true}], // Tai Seng, Lv78
+  [20,{attacks:['ball','vertical'],verticalZones:1,verticalWidth:140,warning:CCL_WARNING_SECONDS,twin:true}], // MacPherson, Lv80
+  [19,{attacks:['ball','vertical'],verticalZones:1,verticalWidth:140,warning:CCL_WARNING_SECONDS,twin:true}], // Paya Lebar, Lv82
+  [40,{attacks:['ball','vertical'],verticalZones:1,verticalWidth:140,warning:CCL_WARNING_SECONDS,twin:true}], // Mountbatten, Lv84
+  [17,{attacks:['ball','platform','vertical'],verticalZones:1,verticalWidth:140,warning:CCL_WARNING_SECONDS,twin:true,platformRow:'player'}], // Stadium, Lv86 — all 3 debut; player-row Platform
+  [41,{attacks:['ball','platform','vertical'],verticalZones:1,verticalWidth:140,warning:CCL_WARNING_SECONDS,twin:true,platformRow:'player'}], // Nicoll Highway, Lv88
+  [16,{attacks:['ball','platform','vertical'],verticalZones:2,verticalWidth:140,warning:CCL_WARNING_SECONDS,twin:true,platformRow:'player'}], // Promenade, Lv90 — Vertical 2 zones debut
+  [15,{attacks:['ball','platform','vertical'],verticalZones:2,verticalWidth:140,warning:CCL_WARNING_SECONDS,twin:true,platformRow:'player'}], // Esplanade, Lv92
+  [14,{attacks:['ball','platform','vertical'],verticalZones:2,verticalWidth:140,warning:CCL_WARNING_SECONDS,twin:true,platformRow:'player'}], // Bras Basah, Lv94
+  [42,{attacks:['ball','platform','vertical'],verticalZones:2,verticalWidth:140,warning:CCL_WARNING_SECONDS,twin:true,platformRow:'player'}], // Dhoby Ghaut CCL, Lv96
+  [31,{attacks:['ball','platform','vertical'],verticalZones:2,verticalWidth:140,warning:CCL_WARNING_SECONDS,twin:true,platformRow:'player'}], // Marina Bay, Lv102 — CCL finale
 ])
 // Execution offsets within one cycle, measured from the Ball
 // execution, plus the full cycle length (last execution + rest).
@@ -93,17 +134,49 @@ export function platformFootprint(map,zone,m){
   }
   return {x0:0,x1:zone.length,top:0}
 }
+// v55.13: the player-row Platform variant (roadmap, CCL Lv86+): the
+// footprint is the platform segment the PLAYER is standing on at
+// warning start, snapshotted and never re-aimed. Standing uses the
+// game's own row convention (player physics lands feet exactly on a
+// segment's y, x within the segment ±5). A player who is on the
+// ground — or airborne over it, standing on no segment — takes the
+// ground row: the floor is their row.
+export function playerPlatformFootprint(map,zone,p){
+  if(p.y<0){
+    const seg=(map.platforms||[]).find(a=>a.y===p.y&&p.x>=a.x-5&&p.x<=a.x+a.w+5)
+    if(seg)return {x0:seg.x,x1:seg.x+seg.w,top:seg.y}
+  }
+  return {x0:0,x1:zone.length,top:0}
+}
 // Vertical columns for one strike: the first zone is centred on the
-// player's position at warning start; additional zones (later packs)
-// spread alternately at the minimum legal spacing, clamped inside
-// the arena so a safe gap always remains.
+// player's position at warning start; additional zones spread
+// alternately at the minimum legal spacing. v55.13: clamping at a
+// wall can no longer crush two zones together — each extra zone
+// tries its preferred side, then the other side, then wider offsets,
+// and only a zone too narrow for the legal spacing at all falls back
+// to the widest gap available, so the 92 px edge gap holds wherever
+// the arena physically allows it and a safe gap always remains.
 export function verticalZoneColumns(zone,kit,playerX){
   const w=kit.verticalWidth??VERTICAL_ZONE_WIDTH,n=kit.verticalZones??1
   const clampCx=cx=>Math.max(w/2,Math.min(zone.length-w/2,cx))
   const columns=[{cx:clampCx(playerX),w}]
+  const gapOk=cx=>columns.every(c=>Math.abs(c.cx-cx)-w>=VERTICAL_MIN_GAP)
   for(let i=1;i<n;i++){
     const step=(w+VERTICAL_MIN_GAP)*Math.ceil(i/2)*(i%2?1:-1)
-    columns.push({cx:clampCx(playerX+step),w})
+    let placed=null
+    for(const off of [step,-step,2*step,-2*step,3*step,-3*step]){
+      const cx=clampCx(playerX+off)
+      if(gapOk(cx)){placed=cx;break}
+    }
+    if(placed===null){
+      let bestGap=-1
+      for(let cx=w/2;cx<=zone.length-w/2;cx+=8){
+        const g=Math.min(...columns.map(c=>Math.abs(c.cx-cx)-w))
+        if(g>bestGap){bestGap=g;placed=cx}
+      }
+      placed??=columns[0].cx
+    }
+    columns.push({cx:placed,w})
   }
   return columns
 }

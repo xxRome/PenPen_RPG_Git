@@ -41,7 +41,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
 
-const GAME_VERSION='v55.12' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v55.13' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -258,7 +258,10 @@ function onEvent(kind,v){
     // running-state gate follows the hp-alert emit: a still-suspended
     // context skips the cue rather than stacking one-shot sounds up
     // behind the browser autoplay gate.
-    if(ctx&&sound&&ctx.state==='running')playBossSound(ctx,v)
+    // v55.13: warning cues also carry the warning's own duration (the
+    // pattern engine locks m.warn before it emits), so the spanning
+    // recipes fit the line's warning — 1.0 s NEL, 0.9 s CCL.
+    if(ctx&&sound&&ctx.state==='running')playBossSound(ctx,v,v.endsWith('warn')?g.enemies.find(m=>m.boss&&m.warn)?.warn?.dur:undefined)
     return
   }
   if(kind==='skill'||kind==='attack'){

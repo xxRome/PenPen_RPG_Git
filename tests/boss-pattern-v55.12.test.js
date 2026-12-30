@@ -58,7 +58,10 @@ function bossFight(stageId,seconds,place){
 const near=(a,b,tol)=>Math.abs(a-b)<=tol
 
 test('v55.12: module — kits, schedules, damage, warning floor',()=>{
-  assert.deepEqual([...BOSS_KITS.keys()].sort((a,b)=>a-b),[1,7,10,12])
+  // v55.13: the registry grows line by line (CCL added 25 kits); the
+  // NEL four below stay exactly as Pack 1 shipped them. The full
+  // 29-kit registry is pinned in boss-ccl-v55.13.test.js.
+  assert.ok([1,7,10,12].every(id=>BOSS_KITS.has(id)),'the four NEL kits are registered')
   assert.deepEqual(BOSS_KITS.get(1).attacks,['ball','platform'])
   assert.deepEqual(BOSS_KITS.get(10).attacks,['ball','platform'])
   assert.deepEqual(BOSS_KITS.get(7).attacks,['ball','vertical'])
@@ -253,9 +256,12 @@ test('v55.12: Ball sounds retrofitted onto a v55.11 boss (Punggol Coast)',()=>{
   assert.equal(events.filter(e=>e.kind==='boss'&&e.v.startsWith('plat')).length,0,'no pattern sounds on a Ball-only boss')
 })
 
-test('v55.12: non-scope CCL boss — no pattern, no warnings, no boss sounds',()=>{
-  const {boss,events,warns,strikes}=bossFight(33,7)
-  assert.equal(boss.max,650000)
+test('v55.12: non-scope boss — no pattern, no warnings, no boss sounds',()=>{
+  // v55.13: HarbourFront CCL (33) joined the standard in Pack 2, so
+  // the non-scope probe moves to the next unshipped line — Downtown
+  // DTL (45), which keeps legacy behaviour until the DTL pack.
+  const {boss,events,warns,strikes}=bossFight(45,7)
+  assert.equal(boss.max,34500000)
   assert.ok(!boss.patT&&!boss.warn&&!boss.strike,'no standard-attack state')
   assert.equal(warns.length,0);assert.equal(strikes.length,0)
   assert.equal(events.filter(e=>e.kind==='boss').length,0,'no boss sound events')
