@@ -63,9 +63,11 @@ test('v55.11: the standard lives in one tweakable module with the approved value
   assert.equal(ballDamage(5),30);assert.equal(ballDamage(7),34)
 })
 
-test('v55.11: boss HP of the four is untouched (v55.06 x0.4 values stand)',()=>{
-  assert.equal(stages[9].bossHealth,3600);assert.equal(stages[3].bossHealth,4320)
-  assert.equal(stages[2].bossHealth,5040);assert.equal(stages[8].bossHealth,5760)
+test('v55.11: boss HP of the four (v55.12 regenerated: global x50, v55.06 x0.4 stacks)',()=>{
+  // Was 3600/4320/5040/5760 at x60; v55.12 lowered BOSS_HP_MULTIPLE to
+  // x50 (xxRome, 2026-12-31), so the four now sit at x50 x 0.4.
+  assert.equal(stages[9].bossHealth,3000);assert.equal(stages[3].bossHealth,3600)
+  assert.equal(stages[2].bossHealth,4200);assert.equal(stages[8].bossHealth,4800)
 })
 
 for(const [id,damage] of [[9,22],[3,26],[2,30],[8,34]]){
@@ -95,8 +97,12 @@ test('v55.11: wind-up aim is taken at the fire moment, not at wind-up start',()=
   assert.ok(angleDiff(s.angle,s.expectedAngle)<0.02,'ball angle matches the fire-moment aim')
 })
 
-test('v55.11: non-scope boss (Boon Keng) still fires the legacy fan, measured',()=>{
-  const {boss,shots}=bossFight(10,7)
+test('v55.11: non-scope boss still fires the legacy fan, measured (v55.12: proof moved to HarbourFront CCL)',()=>{
+  // v55.12 note: this proof originally used Boon Keng, but Boon Keng
+  // joined the standard in v55.12 (Ball + Platform pattern), so the
+  // non-scope proof moved to HarbourFront CCL (stage 33, z=4), a boss
+  // still on legacy behaviour until the CCL pack.
+  const {boss,shots}=bossFight(33,7)
   assert.ok(!boss.ballWindup,'no wind-up state on a non-scope boss')
   assert.ok(shots.length>=15,'fan volleys observed: '+shots.length)
   const volleys=new Map()
@@ -105,10 +111,10 @@ test('v55.11: non-scope boss (Boon Keng) still fires the legacy fan, measured',(
   assert.ok(times.length>=4,'at least 4 volleys in 7 s')
   for(const t of times){
     const v=volleys.get(t.toFixed(3))
-    assert.equal(v.length,5,'legacy fan is 5 orbs at z=2')
-    for(const s of v){assert.ok(Math.abs(s.speed-315)<=0.5,'legacy speed 315');assert.equal(s.amount,24,'legacy flat damage 24')}
+    assert.equal(v.length,9,'legacy fan is 9 orbs at z=4')
+    for(const s of v){assert.ok(Math.abs(s.speed-385)<=0.5,'legacy speed 385');assert.equal(s.amount,34,'legacy flat damage 34')}
   }
-  for(let i=1;i<times.length;i++)assert.ok(Math.abs(times[i]-times[i-1]-1.45)<=0.05,`legacy volley gap ${times[i]-times[i-1]}`)
+  for(let i=1;i<times.length;i++)assert.ok(Math.abs(times[i]-times[i-1]-1.05)<=0.05,`legacy volley gap ${times[i]-times[i-1]}`)
 })
 
 test('v55.11: ranged style-3 mob shooting is behaviour-identical, measured',()=>{

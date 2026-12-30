@@ -10,10 +10,51 @@ import {paintStreet,streetPanorama} from './streets.js'
 import {statusArt,zzz,sprite} from './battle-art.js'
 import {paintEchoes} from '../combat/kujipen-echo.js'
 import {perfRender,perfSnapshot} from '../core/perf.js'
-import {BALL_WINDUP_SECONDS} from '../progression/boss-attacks.js'
+import {BALL_WINDUP_SECONDS,PLATFORM_BAND_ABOVE,PLATFORM_BAND_BELOW} from '../progression/boss-attacks.js'
 export {loadArt} from './art-cache.js'
 
 const TAU=Math.PI*2
+// v55.12: where+when zone indicators for the standard Platform /
+// Vertical attacks (spec: boss-mechanics/BOSS_ATTACKS_STANDARD.md).
+// The footprint locked at warning start IS the hitbox, painted in the
+// dungeon warning family (translucent red fill, gold outline) plus
+// the timing read the dungeon version lacks: a brighter inner fill
+// grows up the footprint in proportion to warning time elapsed
+// (empty at start, full at the strike), the outer fill deepens as
+// the strike nears, and the outline flashes in the final ~0.2 s.
+// A live strike (0.3 s) paints its footprint at full strength.
+function zoneWarnings(c,g,terrainTop){
+  for(const m of g.enemies||[]){
+    if(!m.boss)continue
+    const w=m.warn
+    if(w&&!w.hidden&&w.type!=='ball'){
+      const prog=Math.max(0,Math.min(1,w.t/w.dur))
+      paintFootprint(c,w,prog,terrainTop,false,w.dur-w.t<=.2) // outline flashes once in the final ~0.2 s
+    }
+    if(m.strike)paintFootprint(c,m.strike,1,terrainTop,true,false)
+  }
+}
+function paintFootprint(c,fp,prog,terrainTop,strike,flash){
+  const rects=fp.type==='platform'
+    ?[{x0:fp.x0,x1:fp.x1,y0:fp.top-PLATFORM_BAND_ABOVE,y1:fp.top+PLATFORM_BAND_BELOW}]
+    :fp.zones.map(z=>({x0:z.cx-z.w/2,x1:z.cx+z.w/2,y0:-terrainTop,y1:0}))
+  c.save()
+  for(const r of rects){
+    const h=r.y1-r.y0
+    c.fillStyle=strike?'rgba(255,50,60,.5)':`rgba(255,80,90,${.22+.25*prog})`
+    c.fillRect(r.x0,r.y0,r.x1-r.x0,h)
+    if(prog>0){ // the timing fill: grows from the footprint's base
+      c.fillStyle=strike?'rgba(255,120,110,.55)':'rgba(255,150,130,.45)'
+      c.fillRect(r.x0,r.y1-h*prog,r.x1-r.x0,h*prog)
+    }
+    if(strike&&fp.type==='vertical')for(const z of fp.zones){ // beam core while the column is live
+      c.fillStyle='rgba(255,240,220,.5)';c.fillRect(z.cx-z.w*.18,-terrainTop,z.w*.36,terrainTop)
+    }
+    c.lineWidth=strike||flash?5:3;c.strokeStyle=strike||flash?'#fff2c8':'#ffd587'
+    c.strokeRect(r.x0,r.y0,r.x1-r.x0,h)
+  }
+  c.restore()
+}
 // Combat text follows the nameplate's world-space size, with a CSS-pixel
 // minimum so smaller viewports never make it unreadable.
 export const PLAYER_NAME_FONT_SIZE=20
@@ -433,6 +474,7 @@ export class Renderer{
     for(const k of this.terrain.keys())if(k*chunk<low-2*chunk||k*chunk>high+chunk)this.terrain.delete(k)
     portals(this,g)
     if(g.run)warning(c,g)
+    else zoneWarnings(c,g,terrainTop)
     g.map.chests.forEach(({x,y},i)=>{
       // The full glow, sparkle and shadow fit inside this conservative
       // margin, including the maximum camera shake. Skip off-screen effects.

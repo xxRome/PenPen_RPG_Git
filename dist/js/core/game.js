@@ -24,7 +24,7 @@ import {contact,visualTier,stepEffects} from '../combat/skill-effects.js'
 import {compact} from './numbers.js'
 import {xpCost,mobXP,mobHP,bossHP,bossDelay,roundHP,roundDamage} from '../progression/balance.js'
 import {ELITE_HP_MULTIPLE} from '../progression/mob-hp.js'
-import {BALL_STANDARD_ZONE_IDS,BALL_CYCLE_SECONDS,BALL_WINDUP_SECONDS,BALL_VELOCITY,ballDamage} from '../progression/boss-attacks.js'
+import {BALL_STANDARD_ZONE_IDS,BALL_CYCLE_SECONDS,BALL_WINDUP_SECONDS,BALL_VELOCITY,ballDamage,BOSS_KITS,BOSS_WARNING_SECONDS,patternSchedule,platformDamage,verticalDamage,STRIKE_LIVE_SECONDS,platformFootprint,verticalZoneColumns,strikeHitsPlayer} from '../progression/boss-attacks.js'
 import {BOSS_XP_MULTIPLE,ELITE_XP_MULTIPLE} from '../progression/xp.js'
 import {DAMAGE_FLOOR,AP_PER_LEVEL,SP_PER_LEVEL} from '../progression/damage-numbers.js'
 import {moveSkill,dash} from '../combat/motion.js'
@@ -853,6 +853,16 @@ export class Adventure {
       if(m.stun<=0)m.effect=null
       m.confused=Math.max(0,(m.confused||0)-dt)
       if(m.dummy)continue
+      // v55.12: a landed zone strike stays live for STRIKE_LIVE_SECONDS
+      // (progression/boss-attacks.js). It is already committed, so it
+      // resolves even if the boss is stunned or the player has left
+      // activation range — one hit per strike, on the footprint locked
+      // at warning start.
+      if(m.boss&&m.strike){
+        const st=m.strike
+        if(this.time>st.until)m.strike=null
+        else if(!st.hit&&strikeHitsPlayer(p,st)){st.hit=true;this.hurt(st.type==='vertical'?st.zones[0].cx:(st.x0+st.x1)/2,st.dmg,m)}
+      }
       if(m.stun>0||m.bindUntil>this.time||m.reserved||m.hidden||m.washHeld){m.roamVelocity=0;continue} // v37.11: washer captives are script-driven (hidden in the drum / held through pull + eject flight)
       // Ordinary mobs only pursue after taking player damage. Bosses keep
       // their original proximity activation as well as hit-triggered aggro.
@@ -872,9 +882,12 @@ export class Adventure {
       const bounce=Math.max(0,Math.sin(t*(m.boss?3:4.6)))
       m.y=m.base-(m.style===2?29+12*Math.sin(t*3):bounce*(m.boss?74:m.style===1?53:19))
       if(m.ballWindup&&!(active&&m.boss&&BALL_STANDARD_ZONE_IDS.has(this.s.stage)))m.ballWindup=0
+      if(m.boss&&m.warn)m.warn.hidden=!active // v55.12: a frozen warning (boss inactive) is not painted; its footprint stays locked
       if(this.run&&m.boss)bossCast(this,m,dt)
       else if(active&&(m.boss||m.style===3)){
-        if(m.boss&&BALL_STANDARD_ZONE_IDS.has(this.s.stage)){
+        if(m.boss&&BOSS_KITS.has(this.s.stage)){
+          this.stepPatternBoss(m,dt)
+        }else if(m.boss&&BALL_STANDARD_ZONE_IDS.has(this.s.stage)){
           // v55.11 Ball standard (progression/boss-attacks.js): ONE
           // ball on a 5 s cycle. m.ballT counts down only while the
           // boss is active (the same gating the legacy cooldown used);
@@ -882,13 +895,19 @@ export class Adventure {
           // m.ballWindup holds the seconds of warning left and the
           // renderer paints the glow from it. The aim is taken at
           // the fire moment, exactly like the fan it replaces.
+          const wasWinding=m.ballWindup>0
           m.ballT=(m.ballT??BALL_CYCLE_SECONDS)-dt
           m.ballWindup=m.ballT<=BALL_WINDUP_SECONDS?Math.max(0,m.ballT):0
+          // v55.12: the locked Ball sounds ride this same clock —
+          // HG3-L2 handgun loading at wind-up start, W3 Compact
+          // Howitzer at the fire moment (audio/boss-sounds.js).
+          if(!wasWinding&&m.ballWindup>0)this.emit('boss','ballwarn')
           if(m.ballT<=0){
             m.ballT+=BALL_CYCLE_SECONDS
             const angle=Math.atan2(p.y-35-(m.y-m.w*.5),dx)
             this.shoot({x:m.x,y:m.y-m.w*.5,vx:Math.cos(angle)*BALL_VELOCITY,vy:Math.sin(angle)*BALL_VELOCITY,life:2.95,
               size:37,icon:'orb',color:'#ff5275',hostile:true,source:m,amount:ballDamage(this.zone.level)})
+            this.emit('boss','ballfire')
           }
         }else{
           m.cool-=dt
@@ -907,6 +926,62 @@ export class Adventure {
       if((!this.zone.plane25d||inDepth(p,m))&&!m.confused&&(this.started||m.aggro)&&Math.abs(dx)<m.w*.42+26&&Math.abs((p.y-32)-(m.y-m.w*.43))<32+m.w*.36)
         this.hurt(m.x,(m.boss?20:10)+4*z,m)
     }
+  }
+  // v55.12: burst-then-rest pattern for BOSS_KITS bosses (the standard
+  // lives in progression/boss-attacks.js). m.patT is seconds since the
+  // last Ball execution on a clock that ticks only while the boss is
+  // active (the same gating as the v55.11 Ball clock); it starts at
+  // cycle-4 so the first Ball lands 4.0 s after first activation, its
+  // warning at 3.0 s. Each attack's warning starts BOSS_WARNING_SECONDS
+  // before its execution, inside the preceding gap; zone footprints
+  // are snapshotted at warning start and never re-aimed.
+  stepPatternBoss(m,dt){
+    const kit=BOSS_KITS.get(this.s.stage),{execs,cycle}=patternSchedule(kit)
+    const prev=m.patT??(cycle-4)
+    let t=prev+dt
+    for(const e of execs)if(e.at>0&&prev<e.at&&t>=e.at)this.execPatternAttack(m,kit,e.type)
+    if(t>=cycle){this.execPatternAttack(m,kit,'ball');t-=cycle}
+    m.patT=t
+    // Warning windows: [at-warning, at); the Ball's wraps the cycle.
+    let warned=null,w0=0
+    for(const e of execs){
+      const a=e.at===0?cycle-BOSS_WARNING_SECONDS:e.at-BOSS_WARNING_SECONDS,b=e.at===0?cycle:e.at
+      if(t>=a&&t<b){warned=e;w0=a;break}
+    }
+    if(warned){
+      if(m.warn?.type!==warned.type){
+        // Warning start: lock the footprint, cue the warning sound.
+        if(warned.type==='ball'){m.warn={type:'ball',t:0,dur:BOSS_WARNING_SECONDS};this.emit('boss','ballwarn')}
+        else if(warned.type==='platform'){m.warn={type:'platform',t:0,dur:BOSS_WARNING_SECONDS,...platformFootprint(this.map,this.zone,m)};this.emit('boss','platwarn')}
+        else{m.warn={type:'vertical',t:0,dur:BOSS_WARNING_SECONDS,zones:verticalZoneColumns(this.zone,kit,this.player.x)};this.emit('boss','vertwarn')}
+      }
+      m.warn.t=t-w0
+      m.warn.hidden=false
+      m.ballWindup=warned.type==='ball'?cycle-t:0
+    }else m.ballWindup=0
+  }
+  execPatternAttack(m,kit,type){
+    const p=this.player
+    if(type==='ball'){
+      // Same standard Ball as v55.11: one ball, 347 px/s, aim taken at
+      // the fire moment, damage 20 + 2 x zone level.
+      const angle=Math.atan2(p.y-35-(m.y-m.w*.5),p.x-m.x)
+      this.shoot({x:m.x,y:m.y-m.w*.5,vx:Math.cos(angle)*BALL_VELOCITY,vy:Math.sin(angle)*BALL_VELOCITY,life:2.95,
+        size:37,icon:'orb',color:'#ff5275',hostile:true,source:m,amount:ballDamage(this.zone.level)})
+      this.emit('boss','ballfire')
+      m.ballWindup=0
+    }else{
+      // The strike takes the footprint locked at warning start (the
+      // fallback re-derives it only if a single frame somehow stepped
+      // over the whole warning window).
+      const fp=m.warn?.type===type?m.warn:type==='platform'
+        ?{type,...platformFootprint(this.map,this.zone,m)}
+        :{type,zones:verticalZoneColumns(this.zone,kit,p.x)}
+      m.strike={...fp,type,dmg:type==='platform'?platformDamage(this.zone.level):verticalDamage(this.zone.level),
+        until:this.time+STRIKE_LIVE_SECONDS,hit:false}
+      this.emit('boss',type==='platform'?'platfire':'vertfire')
+    }
+    if(m.warn?.type===type)m.warn=null
   }
   projectiles(dt){updateShots(this,dt)}
   loot(){

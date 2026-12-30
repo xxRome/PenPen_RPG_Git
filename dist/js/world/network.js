@@ -1101,11 +1101,11 @@ for(const id of [...route,...campaign,...abroad.map(z=>z.id)]){
   z.bossHealth=z.boss?bossHP(z.level):0
   // v43.00: EWL mobs carry double HP — EWL_HP_MULTIPLIER (mob-hp.js)
   // applied once here, by line tag, on top of the base formula values
-  // (elite x2.4 and boss x60 stack in their own derivations).
+  // (elite x2.4 and boss x50 stack in their own derivations).
   if(z.line==='EW'){z.mobHealth*=EWL_HP_MULTIPLIER;z.bossHealth*=EWL_HP_MULTIPLIER}
   // v44.00: NSL mobs carry x2.5 HP — NSL_HP_MULTIPLIER (mob-hp.js)
   // applied once here, by line tag, on top of the base formula values
-  // (elite x2.4 and boss x60 stack in their own derivations). Rounded:
+  // (elite x2.4 and boss x50 stack in their own derivations). Rounded:
   // x2.5 on an odd base HP lands on a .5, and the NSL levels sheet
   // tabulates the rounded values (e.g. Lv270: 2716723 x 2.5 = 6791808).
   if(z.line==='NS'){z.mobHealth=Math.round(z.mobHealth*NSL_HP_MULTIPLIER);z.bossHealth=Math.round(z.bossHealth*NSL_HP_MULTIPLIER)}

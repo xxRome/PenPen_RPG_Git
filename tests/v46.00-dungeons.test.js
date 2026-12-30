@@ -101,7 +101,7 @@ test('back and mid clear; front needs double; walk, drop and edge fall',()=>{
 })
 test('KOMTAR HP, mode, elite, cross-lane damage, no loot on loss, reload ends instance',()=>{
   assert.equal(mobHP(324)*3,13501584)
-  assert.equal(stages[1013].bossHealth,810095040)
+  assert.equal(stages[1013].bossHealth,675079200) // v55.12: bossHP at x50 (was 810095040 at x60)
   const g=hub()
   assert.ok(g.enterDungeon(1010,'normal'))
   const m=g.enemies[0],s=g.s
@@ -159,7 +159,7 @@ test('all 45 runs × 3 difficulties, clear packages, no repeat first bonus, pass
         assert.equal(!!elite,key==='chaos'&&room!==4||room===2||key==='hard'&&room===3)
         const hp=mobHP(d.level)*3*[1,1.5,2.5,1][i]
         if(elite)assert.equal(elite.hp,Math.round(Math.round(hp)*2.4))
-        if(room===4)assert.equal(g.enemies.find(m=>m.boss).max,Math.round(hp*60))
+        if(room===4)assert.equal(g.enemies.find(m=>m.boss).max,Math.round(hp*50)) // v55.12: BOSS_HP_MULTIPLE x60 -> x50
         for(const m of [...g.enemies]){
           g.player.z=m.z;g.strike(m,1e12)
         }

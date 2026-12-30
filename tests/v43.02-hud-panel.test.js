@@ -60,14 +60,15 @@ test('v43.02: combat maps read the live zone mob/boss HP',()=>{
   // v55.06 (deliberate, xxRome 2026-12-30): Sengkang is in the
   // opening-stretch set (EARLY_BOSS_ZONE_IDS in network.js), so its
   // boss HP is 12,600 x 0.4 = 5,040; mob HP is unchanged.
-  assert.equal(zoneHpLine(stages[2]),'Mob HP 210 · Boss HP 5040')
+  // v55.12: the global multiple is x50 now, so it is 10,500 x 0.4 = 4,200.
+  assert.equal(zoneHpLine(stages[2]),'Mob HP 210 · Boss HP 4200')
 })
 
 test('v43.02: EWL maps show the x2 (EWL_HP_MULTIPLIER) numbers',()=>{
   const z=stages[79] // Pasir Ris EWL, Lv200
   assert.equal(z.mobHealth,2400000)
-  assert.equal(z.bossHealth,144000000)
-  assert.equal(zoneHpLine(z),'Mob HP 2.4M · Boss HP 144M')
+  assert.equal(z.bossHealth,120000000) // v55.12: x50 derivation (was 144000000 at x60)
+  assert.equal(zoneHpLine(z),'Mob HP 2.4M · Boss HP 120M')
 })
 
 test('v43.02: combat map with no boss shows "Boss HP —"',()=>{

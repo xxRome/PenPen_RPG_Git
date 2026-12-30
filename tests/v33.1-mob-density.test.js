@@ -22,6 +22,13 @@ import {mobMaxFor} from '../dist/js/world/mob-spawns.js'
 // EARLY_BOSS_HP_MULTIPLIER in network.js's derivation; mobHealth,
 // terrain and spawn hashes verified unchanged, every other map's
 // three hashes verified unchanged.
+// v55.12 authorized 2026-12-31 (xxRome): boss HP multiple x60 -> x50
+// global (mob-hp.js BOSS_HP_MULTIPLE) — zone hashes regenerated for
+// exactly the 115 boss-bearing campaign maps: each zone's bossHealth
+// takes the x50 derivation (the v55.06 x0.4 still stacks on the
+// early stretch); mobHealth, terrain and spawn hashes verified
+// unchanged for every map by the regen script
+// (v55.12-nel-bosses/regen-baseline.mjs).
 const baseline=JSON.parse(readFileSync(new URL('../docs/MOB_DENSITY_BASELINE_v33.json',import.meta.url)))
 const hash=o=>createHash('sha256').update(JSON.stringify(o)).digest('hex')
 // Mob-spawns pass (xxRome, 2026-12-23): the sparse-slot maps are the ones

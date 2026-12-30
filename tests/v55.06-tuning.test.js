@@ -21,13 +21,17 @@ test('v55.06: xpCost cut by 40% for levels 1-20 only, Lv21+ identical to v55.05'
 })
 test('v55.06: Punggol Coast -> Serangoon bosses at x0.4 HP, everything else untouched',()=>{
   assert.equal(EARLY_BOSS_HP_MULTIPLIER,0.4)
-  // The stretch, in campaign order: stage id -> [name, old boss HP].
+  // The stretch, in campaign order: stage id -> [name, pre-v55.12 boss
+  // HP]. v55.12 regenerated this pin: BOSS_HP_MULTIPLE went x60 -> x50
+  // globally (xxRome, 2026-12-31), so the x60-era values below are the
+  // OLD HP x 50/60; the x0.4 early factor itself is unchanged and
+  // still stacks on the (new) global derivation.
   const stretch=[[9,'Punggol Coast',9000],[3,'Punggol',10800],[2,'Sengkang',12600],[8,'Buangkok',14400],[1,'Hougang Central',27780]]
   for(const [id,name,oldHP] of stretch){
     const z=stages[id]
     assert.equal(z.name,name)
     assert.ok(EARLY_BOSS_ZONE_IDS.has(id),name)
-    assert.equal(z.bossHealth,Math.round(oldHP*EARLY_BOSS_HP_MULTIPLIER),name)
+    assert.equal(z.bossHealth,Math.round(oldHP*50/60*EARLY_BOSS_HP_MULTIPLIER),name)
     assert.equal(z.bossHealth,Math.round(bossHP(z.level)*EARLY_BOSS_HP_MULTIPLIER),name)
     // Regular mob HP in the same zone does not move.
     assert.equal(z.mobHealth,mobHP(z.level),name+' mob HP')
@@ -40,7 +44,8 @@ test('v55.06: Punggol Coast -> Serangoon bosses at x0.4 HP, everything else unto
     assert.ok(!EARLY_BOSS_ZONE_IDS.has(id),z.name)
     assert.equal(z.bossHealth,bossHP(z.level),z.name)
   }
-  assert.equal(stages[10].bossHealth,42600) // Boon Keng, the next boss after Serangoon
-  // The global derivation itself is untouched.
-  assert.equal(bossHP(1),9000);assert.equal(bossHP(12),27780)
+  assert.equal(stages[10].bossHealth,35500) // Boon Keng, the next boss after Serangoon (v55.12: x50 value; was 42600 at x60)
+  // The global derivation: x50 since v55.12 (was x60 when this test
+  // was written — bossHP(1) 9000 -> 7500, bossHP(12) 27780 -> 23150).
+  assert.equal(bossHP(1),7500);assert.equal(bossHP(12),23150)
 })

@@ -12,10 +12,12 @@ test('v41.01 spec §2: weapon base matches every spec table cell (round-half-eve
     row.forEach((exp,q)=>assert.equal(weaponBaseAttack(+lv,q),exp,`Lv${lv} quality ${q}`))
 })
 
-test('v41.01 spec §8: mob HP checkpoints exact, boss = mob x60, HP monotonic Lv1-220',()=>{
+test('v41.01 spec §8: mob HP checkpoints exact, boss = mob x50, HP monotonic Lv1-220',()=>{
+  // v55.12 regenerated pin: BOSS_HP_MULTIPLE x60 -> x50 (xxRome,
+  // 2026-12-31); the checkpoint table and monotonicity are unchanged.
   for(const [l,hp] of MOB_HP_CHECKPOINTS){
     assert.equal(mobHP(l),hp,`checkpoint Lv${l}`)
-    assert.equal(bossHP(l),hp*60,`boss Lv${l}`)
+    assert.equal(bossHP(l),hp*50,`boss Lv${l}`)
   }
   let prev=0
   for(let l=1;l<=220;l++){

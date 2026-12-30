@@ -87,14 +87,15 @@ test('west fork: per-map paired skins for species, elites and bosses; HP pinned 
   // and a <bg>-west-boss guardian, designed as chibi + related-object
   // pairs. Elites are species variants, so they take the species skins.
   // The skin swap must not drift HP: west zone mobHealth/bossHealth stay
-  // exactly the balance.js formula values (mobHP(level) / mobHP(level) x 60).
+  // exactly the balance.js formula values (mobHP(level) / mobHP(level) x 50;
+  // the multiple was x60 until v55.12 lowered BOSS_HP_MULTIPLE to x50).
   for(const id of dtlWest){
     const z=stages[id]
     assert.deepEqual(z.mobs,[z.bg+'-west-1',z.bg+'-west-2'],z.name)
     assert.equal(z.guardian,z.bg+'-west-boss',z.name)
     assert.equal(z.mobHealth,mobHP(z.level),z.name)
     assert.equal(z.bossHealth,bossHP(z.level),z.name)
-    assert.equal(z.bossHealth,mobHP(z.level)*60,z.name)
+    assert.equal(z.bossHealth,mobHP(z.level)*50,z.name)
     // Live enemies (incl. any elite) and the spawned boss wear the pair skins.
     const s=saveAt(id,z.level,{bossHP:z.bossHealth});const g=new Adventure(structuredClone(s),()=>{},dice(71))
     assert.ok(g.enemies.length>0,z.name)

@@ -83,7 +83,7 @@ test('new game, distinct quota, tutorial and level gates',()=>{
   assert.equal(g.s.cleared.length,g.zone.target)
   g.lesson('jump')
   const b=g.enemies.find(m=>m.boss&&m.hp>0)
-  assert.equal(b.max,3600);kill(g,b) // v41.04 (audit Item 2): Lv1 boss HP = 150 x 60 = 9,000, was 3,540 under v41.00
+  assert.equal(b.max,3000);kill(g,b) // v41.04 (audit Item 2): Lv1 boss HP = 150 x 60 = 9,000, was 3,540 under v41.00; v55.12: x50 multiple + v55.06 x0.4 early cut -> 150 x 50 x 0.4 = 3,000
   // v55.06: Punggol Coast boss carries the opening-stretch x0.4 (see
   // the boss-timer test below), so the live max is 9,000 x 0.4 = 3,600.
   assert.equal(g.s.pien>=1,true)
@@ -141,7 +141,7 @@ test('boss timer persists, ticks off-map, respawns, and pays Pien repeatedly',()
   assert.equal(go(r,-1),true)
   assert.equal(r.s.bossCleared,true)
   const b=r.enemies.find(m=>m.boss&&m.hp>0)
-  assert.ok(b);assert.equal(b.max,3600) // v41.04 (audit Item 2): Lv1 boss HP = mobHP(1) x 60 = 150 x 60 = 9,000, was 3,540 under v41.00
+  assert.ok(b);assert.equal(b.max,3000) // v41.04 (audit Item 2): Lv1 boss HP = mobHP(1) x 60 = 150 x 60 = 9,000, was 3,540 under v41.00; v55.12: x50 multiple + v55.06 x0.4 early cut -> 3,000
   // v55.06 (deliberate, xxRome 2026-12-30): Punggol Coast is in the
   // opening-stretch set (EARLY_BOSS_ZONE_IDS in network.js), so its
   // boss carries x0.4 HP: 9,000 x 0.4 = 3,600. The x60 derivation

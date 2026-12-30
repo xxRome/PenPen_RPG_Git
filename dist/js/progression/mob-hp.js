@@ -27,8 +27,10 @@
 // curve — the old decile-only grid overshot up to 2.5x mid-decile and
 // the Lv2-9 weapon bracket (Lv1 weapon until the Lv10 bracket) made
 // early HP up to 2.01x the curve.
-// Boss HP = mob HP x 60, a FIXED multiple at every level; elite HP is
-// x2.4 on the same rounded base. Mob HP is tied to the MOB's level
+// Boss HP = mob HP x 50, a FIXED multiple at every level (v55.12:
+// lowered from x60 by xxRome, 2026-12-31 — every boss in the game,
+// dungeon bosses included, derives from this one constant); elite HP
+// is x2.4 on the same rounded base. Mob HP is tied to the MOB's level
 // only, never to the player's stats.
 export const TTK_CURVE={base:3,perLevel:1/30}
 export const ttkTarget=level=>TTK_CURVE.base+(Math.max(1,level)-1)*TTK_CURVE.perLevel
@@ -53,23 +55,23 @@ export function mobHpCoeff(level){
   return checkpointCoeff(MOB_HP_CHECKPOINTS.at(-1))
 }
 export const mobHP=level=>{const l=Math.max(1,level);return Math.max(10,Math.round(mobHpCoeff(l)*l*l*ttkTarget(l)/3))}
-export const BOSS_HP_MULTIPLE=60
+export const BOSS_HP_MULTIPLE=50
 export const bossHP=level=>mobHP(level)*BOSS_HP_MULTIPLE
 // v55.06 early-game tuning (xxRome, 2026-12-30): bosses on the opening
 // NEL stretch — Punggol Coast through Serangoon — carry 60% less HP
 // (x0.4). Applied once, by stage id, in network.js's economy
-// derivation (EARLY_BOSS_ZONE_IDS there); the global x60 multiple,
+// derivation (EARLY_BOSS_ZONE_IDS there); the global x50 multiple,
 // regular mob HP, elite HP and every other zone's boss are untouched.
 export const EARLY_BOSS_HP_MULTIPLIER=0.4
 export const ELITE_HP_MULTIPLE=2.4
 // v43.00: EWL mobs carry double HP (xxRome's locked EWL rule). Applied
 // once, by line tag, in network.js's economy derivation — elite x2.4
-// and boss x60 stack on top of the doubled values in their own
+// and boss x50 stack on top of the doubled values in their own
 // derivations, exactly as the EWL levels sheet tabulates them.
 export const EWL_HP_MULTIPLIER=2
 // v44.00: NSL mobs carry x2.5 HP (xxRome's locked NSL rule, revised
 // down from x4). Same pattern as EWL: applied once, by line tag, in
-// network.js's economy derivation — elite x2.4 and boss x60 stack on
+// network.js's economy derivation — elite x2.4 and boss x50 stack on
 // top of the x2.5 values in their own derivations.
 export const NSL_HP_MULTIPLIER=2.5
 // Boss respawn cooldown: flat 120s for every zone (xxRome, 2026-12-23),

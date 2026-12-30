@@ -77,9 +77,9 @@ test('v44.00: NSL HP is the base formula x2.5 (one named constant), quota caps a
   assert.equal(rec(103).hp,2716723);assert.equal(rec(103).bossHP,163003380)
   // Levels-sheet checkpoints (nsl-levels.csv): base x2.5.
   assert.equal(stages[103].mobHealth,6791808) // 2716723 x 2.5, rounded by the formula path
-  assert.equal(stages[103].bossHealth,407508450)
+  assert.equal(stages[103].bossHealth,339590375) // v55.12: x50 derivation (was 407508450 at x60)
   assert.equal(stages[108].mobHealth,7507683)
-  assert.equal(stages[108].bossHealth,450460950)
+  assert.equal(stages[108].bossHealth,375384125) // v55.12: x50 derivation (was 450460950 at x60)
 })
 
 test('v44.00: chain wiring — one linear chain, entry only via the Jurong East transfer',()=>{
@@ -160,7 +160,10 @@ test('v44.01: Batch 2 records — Marsiling to Khatib (109-115)',()=>{
     const z=stages[r.id]
     assert.equal(z.target,700) // the cap bites on every Batch 2 map
     assert.equal(z.mobHealth,Math.round(r.hp*2.5))
-    assert.equal(z.bossHealth,Math.round(r.bossHP*2.5))
+    // v55.12: the record's bossHP is the raw Levels-sheet number (an
+    // x60-era figure); the live derivation is bossHP(level) at x50,
+    // so the identity runs through the formula, not the record field.
+    assert.equal(z.bossHealth,Math.round(bossHP(r.level)*2.5))
     assert.equal(neighbor(r.id,-1),r.id===109?108:r.id-1)
     assert.equal(neighbor(r.id,1),r.id+1) // v44.02: Khatib's right exit now leads to Yio Chu Kang (116)
   }
@@ -169,7 +172,7 @@ test('v44.01: Batch 2 records — Marsiling to Khatib (109-115)',()=>{
   assert.equal(stages[110].boss,'Causeway Colossus')
   // Lv282 checkpoint (Marsiling): base x 2.5 rounded.
   assert.equal(stages[109].mobHealth,7656593) // round(3062637 x 2.5) = round(7656592.5)
-  assert.equal(stages[109].bossHealth,459395550)
+  assert.equal(stages[109].bossHealth,382829625) // v55.12: x50 derivation (was 459395550 at x60)
 })
 
 test('v44.02: Batch 3 records + the Bishan interchange pair',()=>{

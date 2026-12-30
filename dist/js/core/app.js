@@ -9,6 +9,7 @@ import {SaveActions} from '../save/save-actions.js'
 import {MAX_SAVE_BYTES,portableSave,parsePortableSave,downloadPortableSave} from '../save/portable-save.js'
 import {playCast} from '../audio/cast-audio.js'
 import {createLowHpAlert,playLowHpChime} from '../audio/hp-alert.js'
+import {playBossSound} from '../audio/boss-sounds.js'
 import {compact} from './numbers.js'
 import {gearPanel,gearStore,gearInput,gearState,inventoryPanel} from '../ui/gear-panel.js'
 import {title,mobility} from '../progression/classes.js'
@@ -40,7 +41,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
 
-const GAME_VERSION='v55.11' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v55.12' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -251,6 +252,14 @@ function onEvent(kind,v){
   if(kind==='talk'){talkNode=v;openMenu('talk')} // v50.36: home-map resident dialogue
   if(kind==='down'){
     if(mapLoading)pendingMenu='down';else openMenu('down')
+  }
+  if(kind==='boss'){
+    // v55.12: standard boss attack sounds (audio/boss-sounds.js). The
+    // running-state gate follows the hp-alert emit: a still-suspended
+    // context skips the cue rather than stacking one-shot sounds up
+    // behind the browser autoplay gate.
+    if(ctx&&sound&&ctx.state==='running')playBossSound(ctx,v)
+    return
   }
   if(kind==='skill'||kind==='attack'){
     if(ctx&&sound)playCast(ctx,g.s.id,kind==='attack'?6:v)
