@@ -69,6 +69,20 @@ export const PATTERN_REST_EWL_SECONDS=8
 // (final five only, Lv314+).
 export const NSL_WARNING_SECONDS=.8
 export const PATTERN_REST_NSL_SECONDS=9
+// v55.17 — gate revisit (xxRome's follow-up ruling after the
+// rollout): the pattern clock's activation is defined in game.js
+// patrol() as patternActive. Finding: the 130 px vertical row band
+// it used to inherit is the legacy mob activation rule (engine
+// since v30.10) — it keeps bosses from patterning against players
+// who never engaged, and removing it lets a boss run full cycles
+// against an untouched player idling on another row (v55.17 gate
+// experiment). The clock now also runs for a boss holding damage
+// aggro (m.aggro) while the player is inside the 640 px horizontal
+// activation range on ANY row, so an engaged player standing on an
+// elevated row gets that row snapshotted by a player-row Platform
+// warning. Nothing in this module changed: schedules, warnings
+// (1.0 / 0.9 / 0.8 floor) and damage are byte-identical, and a
+// never-engaged player sees exactly the pre-v55.17 behaviour.
 // Soft enrage (roadmap, EWL Lv216+): below half HP the burst gaps
 // run at this scale. The pattern order, the rest and every warning
 // duration are unchanged — the scale is latched at each cycle wrap

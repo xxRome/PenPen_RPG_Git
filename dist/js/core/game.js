@@ -878,13 +878,39 @@ export class Adventure {
       walkMob(m,p.x,m.slowUntil>this.time?dt*.5:dt,chasing) // v37.12: Baygon slow (the preview's slow only damped knockback decay, which repo mobs don't have — movement slow is the repo equivalent)
       const dx=p.x-m.x
       const active=chasing&&Math.abs(dx)<(m.boss?640:320)&&Math.abs(m.base-p.y)<130
+      // v55.17: pattern-clock activation for standard-kit bosses
+      // (BOSS_KITS). The 130 px row band in `nearby`/`active` is the
+      // legacy mob activation rule (in the engine since v30.10, long
+      // before the boss standard): a mob only acts while the player
+      // is on its row. It is what stops bosses patterning against
+      // players who never engaged — the v55.17 gate experiment
+      // (workspace/penpen-quest/v55.17-gate-revisit) removed the band
+      // in a scratch copy and a Stadium boss ran full cycles (balls,
+      // warnings, strikes, real hits) against a player who stood
+      // untouched on the -185 row for 30 s and never dealt damage.
+      // The pattern clock inherited the band verbatim in
+      // v55.11/v55.12, which froze it whenever an ENGAGED player
+      // fought from an elevated row — so a player-row Platform
+      // warning could never snapshot that row (the v55.13
+      // observation). patternActive keeps the band for proximity,
+      // but a boss the player has actually damaged (m.aggro — the
+      // game's own engagement flag, set by strike() on any damage
+      // line > 0 and cleared only on respawn) keeps its pattern
+      // clock while the player stays inside the boss's 640 px
+      // horizontal activation range, on any row. A player who never
+      // engaged gets exactly the pre-v55.17 behaviour: no proximity
+      // trigger crosses rows, and the clock cannot start or run.
+      // Scope: ONLY stepPatternBoss and the paint state of its
+      // warnings read patternActive; the v55.11 Ball clock, the
+      // legacy fan and every other mob keep `active` as before.
+      const patternActive=m.boss&&BOSS_KITS.has(this.s.stage)&&chasing&&Math.abs(dx)<640&&(Math.abs(m.base-p.y)<130||m.aggro)
       const t=this.time+m.phase
       const bounce=Math.max(0,Math.sin(t*(m.boss?3:4.6)))
       m.y=m.base-(m.style===2?29+12*Math.sin(t*3):bounce*(m.boss?74:m.style===1?53:19))
       if(m.ballWindup&&!(active&&m.boss&&BALL_STANDARD_ZONE_IDS.has(this.s.stage)))m.ballWindup=0
-      if(m.boss&&m.warn)m.warn.hidden=!active // v55.12: a frozen warning (boss inactive) is not painted; its footprint stays locked
+      if(m.boss&&m.warn)m.warn.hidden=!(active||patternActive) // v55.12: a frozen warning (boss inactive) is not painted; its footprint stays locked // v55.17: a pattern boss's warning follows patternActive, so an engaged player's warning stays painted on any row
       if(this.run&&m.boss)bossCast(this,m,dt)
-      else if(active&&(m.boss||m.style===3)){
+      else if((active||patternActive)&&(m.boss||m.style===3)){
         if(m.boss&&BOSS_KITS.has(this.s.stage)){
           this.stepPatternBoss(m,dt)
         }else if(m.boss&&BALL_STANDARD_ZONE_IDS.has(this.s.stage)){
