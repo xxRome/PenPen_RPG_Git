@@ -8,6 +8,7 @@ import {openDiskSave} from '../save/disk-save.js'
 import {SaveActions} from '../save/save-actions.js'
 import {MAX_SAVE_BYTES,portableSave,parsePortableSave,downloadPortableSave} from '../save/portable-save.js'
 import {playCast} from '../audio/cast-audio.js'
+import {createLowHpAlert,playLowHpChime} from '../audio/hp-alert.js'
 import {compact} from './numbers.js'
 import {gearPanel,gearStore,gearInput,gearState,inventoryPanel} from '../ui/gear-panel.js'
 import {title,mobility} from '../progression/classes.js'
@@ -39,7 +40,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
 
-const GAME_VERSION='v55.09' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v55.10' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -219,6 +220,23 @@ function play(type){
     amp.gain.exponentialRampToValueAtTime(.0001,at+(short?.095:.31))
     o.connect(amp);amp.connect(ctx.destination);o.start(at);o.stop(at+.34)
   })
+}
+// v55.10: low-HP alert (HP <= 30%) — Am9 chime scheduler + visual
+// state, driven ONLY from the live gameplay path in tick(), so it
+// inherits the game's normal pause / tab-hidden behaviour with no
+// separate rule: no chimes while a menu modal is open or the tab is
+// hidden, exactly like every other game sound. The emit follows
+// play()'s own gating (a context must exist and sound must be on);
+// a still-suspended context skips that beat rather than stacking
+// chords up behind the browser autoplay gate. While muted the
+// cadence keeps time silently, and unmuting rejoins on the next
+// scheduled chime. Death (hp 0) leaves the low state, so the death
+// flow takes over and the visuals clear on the same frame.
+let hpAlert=null,hpAlertShown=false // created lazily on first use: the import-stripped test harness evals this file without module bindings
+function updateHpAlert(now){
+  if(!hpAlert)hpAlert=createLowHpAlert()
+  const low=hpAlert.update(g.s.hp,g.maxHP,now/1000,()=>{if(ctx&&sound&&ctx.state==='running')playLowHpChime(ctx)})
+  if(low!==hpAlertShown){hpAlertShown=low;$('hpMeter').classList.toggle('lowhp',low);$('lowHpVignette').classList.toggle('on',low)}
 }
 function cue(msg,ms=1750){
   set('toast',msg);$('toast').classList.add('show')
@@ -1137,7 +1155,7 @@ function tick(now){
     const sdt=dt,frames=Math.ceil(sdt*120)
     g.realDt=dt/Math.max(1,frames) // Ah Pen pack §1 round 24: per-substep REAL dt — player locomotion integrates on this; the world steps on sdt
     for(let i=0;i<frames&&!mapLoading;i++)g.step(sdt/frames,held)
-    if(!mapLoading){if(typeof perfFrame==='function')perfFrame(dt*1000);view.frame(g,dt);ui(false,now)}
+    if(!mapLoading){if(typeof perfFrame==='function')perfFrame(dt*1000);view.frame(g,dt);ui(false,now);updateHpAlert(now)}
   }
   requestAnimationFrame(tick)
 }

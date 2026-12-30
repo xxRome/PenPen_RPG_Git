@@ -2813,3 +2813,13 @@ kbd{background:var(--u-bg);border-color:var(--u-bd);box-shadow:var(--u-sh);
   #interact b{font-size:clamp(12.5px,calc(.21 * var(--iact-w)),18px)}
   #interact kbd{font-size:clamp(10px,calc(.18 * var(--iact-h)),13.5px)}
 }
+
+/* v55.10: low-HP alert visuals (HP <= 30%, toggled from app.js) —
+   the HP tube pulses red and a subtle red edge vignette shows.
+   Restrained by spec: edges only, nothing centre-screen, no
+   full-screen flashing. Pulse period matches the 1.6s chime. */
+#lowHpVignette{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 110px 26px rgba(214,24,44,.42)}
+#lowHpVignette.on{animation:lowHpVignettePulse 1.6s ease-in-out infinite}
+@keyframes lowHpVignettePulse{0%,100%{opacity:.45}50%{opacity:.85}}
+#hpMeter.lowhp i{animation:lowHpPulse 1.6s ease-in-out infinite}
+@keyframes lowHpPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.65) saturate(1.4)}}

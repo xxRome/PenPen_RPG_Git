@@ -75,7 +75,7 @@
       </div>
       <div id="barStack">
         <div id="statusMeters" role="group" aria-label="Health, mana and experience">
-          <span class="meter life"><i id="hpBar"></i><span>HP</span><b id="hp"></b></span>
+          <span class="meter life" id="hpMeter"><i id="hpBar"></i><span>HP</span><b id="hp"></b></span>
           <span class="meter energy"><i id="mpBar"></i><span>MP</span><b id="mp"></b></span>
           <span class="meter xp"><i id="xpBar"></i><span>EXP</span><b id="xp"></b></span>
         </div>
@@ -88,6 +88,7 @@
         <button id="attack" data-action="attack" aria-label="Attack"><span class="art"></span><em class="comboCount" aria-hidden="true"></em><kbd></kbd></button>
       </div>
     </div>
+    <div id="lowHpVignette" aria-hidden="true"></div>
   </div>
   <section id="mapLoading" hidden role="status" aria-live="polite"><strong id="mapLoadingText"></strong><button id="retryMap" hidden>Retry loading map</button></section>
   <section id="splash"><img src="assets/characters/bodies/p0.webp" alt=""><strong>PenPen Quest</strong><span id="loading">Reading adventure…</span></section>
