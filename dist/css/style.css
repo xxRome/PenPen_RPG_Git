@@ -2823,3 +2823,12 @@ kbd{background:var(--u-bg);border-color:var(--u-bd);box-shadow:var(--u-sh);
 @keyframes lowHpVignettePulse{0%,100%{opacity:.45}50%{opacity:.85}}
 #hpMeter.lowhp i{animation:lowHpPulse 1.6s ease-in-out infinite}
 @keyframes lowHpPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.65) saturate(1.4)}}
+/* v55.19: low-HP heal reminder (xxRome, HUD layouts chat) — while the
+   alert state is on (#hud.lowhp, toggled from the same app.js hook as
+   the tube pulse and vignette above), the supply buttons marked
+   data-lowhp in hotbar.js — the ones currently labelled Shift / E —
+   glow warm yellow on the same 1.6s cadence. Glow only: size,
+   position, icon, count and stock state are untouched, and the glow
+   shows regardless of the slot's stock count. */
+#hud.lowhp .supply[data-lowhp],#hud.lowhp #movement .supply[data-lowhp]{border-color:rgba(255,205,50,.95);animation:lowHpGlowPulse 1.6s ease-in-out infinite}
+@keyframes lowHpGlowPulse{0%,100%{box-shadow:0 0 7px 2px rgba(255,205,50,.5)}50%{box-shadow:0 0 14px 4px rgba(255,205,50,.85)}}

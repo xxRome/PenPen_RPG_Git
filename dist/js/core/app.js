@@ -42,7 +42,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
 
-const GAME_VERSION='v55.18' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v55.19' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -265,7 +265,10 @@ let hpAlert=null,hpAlertShown=false // created lazily on first use: the import-s
 function updateHpAlert(now){
   if(!hpAlert)hpAlert=createLowHpAlert()
   const low=hpAlert.update(g.s.hp,g.maxHP,now/1000,()=>{if(ctx&&sound&&ctx.state==='running')playLowHpChime(ctx)})
-  if(low!==hpAlertShown){hpAlertShown=low;$('hpMeter').classList.toggle('lowhp',low);$('lowHpVignette').classList.toggle('on',low)}
+  // v55.19: the same state change also toggles #hud.lowhp, which
+  // lights the yellow glow on the Shift / E supply buttons marked in
+  // hotbar.js (data-lowhp) — same state, same hook, no second rule.
+  if(low!==hpAlertShown){hpAlertShown=low;$('hpMeter').classList.toggle('lowhp',low);$('lowHpVignette').classList.toggle('on',low);$('hud').classList.toggle('lowhp',low)}
 }
 function cue(msg,ms=1750){
   set('toast',msg);$('toast').classList.add('show')

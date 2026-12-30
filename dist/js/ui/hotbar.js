@@ -10,6 +10,18 @@ import {icon,skillArt} from './icons.js'
 // Row-major order by action, independent of the player's keyboard layout.
 export const slots=['potion2','potion3','attack','skill0','mobility','skill1','skill2',
   'skill3','skill4','skill5',...aliases]
+// v55.19: low-HP heal-reminder glow (xxRome, HUD layouts chat — spec
+// hud-mobile-audit/LOWHP_GLOW.md). While the v55.10 alert state is on,
+// the .supply buttons currently labelled Shift and E glow yellow.
+// Targets follow the CURRENT key label, never a fixed slot index:
+// sync() re-marks from the resolved <kbd> text after every render /
+// rebind, so swapping keys moves the glow to whichever supply buttons
+// end up labelled Shift / E. The alert state itself is toggled on
+// #hud from the same app.js hook as the HP-tube pulse and vignette;
+// the mark is a dataset flag (not a class) so update()'s className
+// rewrites for restacked supplies can never strip it.
+export const LOWHP_GLOW_LABELS=['Shift','E']
+export const isLowHpGlowTarget=(isSupply,label)=>!!isSupply&&LOWHP_GLOW_LABELS.includes(label)
 // Standard combo readout for every class: current step / max steps for
 // the skill at its current level. Current is the step that fires on the
 // next press (1 at rest, wrapping after the final step); max always comes
@@ -127,6 +139,17 @@ export class Hotbar{
         (h.rank?'':'<span class="levelLock">'+icon('lock')+'Lv.'+unlock(slot)+'</span>')+
         (quick!=null&&!extra?'<b class="badge">'+(+quick+1)+'</b>':'')+
         '<kbd>'+key+'</kbd><em></em><em class="cd"></em>'
+    }
+    this.markLowHpGlow()
+  }
+  // v55.19: (re)mark the low-HP glow targets from the labels sync()
+  // just resolved — the two [data-item] supplies in #movement, the
+  // two in #hotbar, and any extra-shortcut supply buttons.
+  markLowHpGlow(){
+    for(const b of [...this.items,...this.skills]){
+      const kbd=b.querySelector('kbd')
+      if(isLowHpGlowTarget(b.classList.contains('supply'),kbd?kbd.textContent:''))b.dataset.lowhp='1'
+      else delete b.dataset.lowhp
     }
   }
   update(g,map,pair){
