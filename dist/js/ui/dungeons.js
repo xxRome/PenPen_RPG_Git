@@ -19,7 +19,7 @@ const TILE_LINES={
   normal:d=>['Par '+(RULES.normal.par/60)+' min · '+(RULES.normal.chests+2)+' drops','Entry 0 · Pays '+RULES.normal.pien+' Pien','1 chest · '+number(tunaReward(d.level,RULES.normal))+' Tuna'],
   hard:d=>['Par '+(RULES.hard.par/60)+' min · '+(RULES.hard.chests+2)+' drops','Entry '+RULES.hard.entry+' · Pays '+RULES.hard.pien+' Pien','2 chests · '+number(tunaReward(d.level,RULES.hard))+' Tuna'],
   chaos:d=>['Par '+(RULES.chaos.par/60)+' min · '+(RULES.chaos.chests+2)+' drops','Entry '+RULES.chaos.entry+' · Pays '+RULES.chaos.pien+' Pien','3 chests · '+number(tunaReward(d.level,RULES.chaos))+' Tuna'],
-  grind:()=>['50 kills / room · Mobs respawn','Entry 0 · EXP + Tuna on kill','Clear pays the Normal package']
+  grind:()=>['50 kills / room · Mobs respawn','Entry 0 · EXP + Tuna on kill','Bonus boxes by total kills']
 }
 export function dungeonPanel(g){
   const s=g.s
@@ -110,6 +110,9 @@ export function resultsPanel(g){
     // the Normal clear package.
     return glass(card('Grind clear · '+Math.floor(g.run.time)+'s',
       r.kills+' kills · +'+number(r.xpEarned)+' EXP earned · +'+number(r.tunaEarned)+' Tuna earned (paid on kill)',
+      // v56.20: bonus boxes from the total-kills ladder, with the
+      // next threshold so the target is visible on the results.
+      '<p>Boxes '+r.boxes+' · '+(r.nextBox?'next at '+number(r.nextBox)+' kills':'max boxes')+'</p>'+
       r.gear.map(o=>'<p>Lv. '+o.level+' '+qualities[o.quality]+' '+itemName(o)+'</p>').join('')+
       '<p>Clear package · '+number(r.tuna)+' Tuna · '+r.pien+' Pien</p>')+button('leaveRunDelayed','Return to hub'))
   }

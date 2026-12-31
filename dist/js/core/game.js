@@ -1,5 +1,5 @@
 import {migrateAirports} from '../save/airport-migration.js'
-import {PLANE,RULES,ENCOUNTER,GRIND_QUOTA,GRIND_RESPAWN} from '../progression/dungeon-numbers.js'
+import {PLANE,RULES,ENCOUNTER,GRIND_QUOTA,GRIND_RESPAWN,grindBoxes,grindNextBox} from '../progression/dungeon-numbers.js'
 import {byId,entryLock,settle} from '../progression/dungeons.js'
 import {planeLayout} from '../world/international.js'
 import {ground,inDepth,sameLane,movePlane,dropPlane} from '../world/plane.js'
@@ -186,8 +186,19 @@ export class Adventure {
     return this.status==='play'&&this.services?this.node?.shop:null
   }
   get objective(){
-    if(this.run&&this.runDifficulty==='grind'&&!this.s.bossCleared)
-      return this.zone.room===4?'Grind · Boss room · kill the boss':'Grind · Kills '+(this.run.roomKills||0)+' / '+GRIND_QUOTA+' · Room '+this.zone.room+'/4'
+    if(this.run&&this.runDifficulty==='grind'){
+      // v56.20 (xxRome): the Grind objective carries BOTH counts —
+      // the room quota and the run total. runTotal is run.kills, the
+      // same total the bonus-box ladder reads at settle (one source,
+      // so the line and the payout can never disagree).
+      const total=this.run.kills||0,fmt=n=>n.toLocaleString('en-US')
+      if(this.zone.room===4)return 'Grind · Boss room · '+fmt(total)+' kills · '+grindBoxes(total)+' boxes'
+      if((this.run.roomKills||0)>=GRIND_QUOTA){
+        const next=grindNextBox(total)
+        return 'Grind · '+fmt(total)+' kills · '+(next?'Next box '+fmt(next):grindBoxes(total)+' boxes')+' · Room '+this.zone.room+'/4'
+      }
+      return 'Grind · '+(this.run.roomKills||0)+'/'+GRIND_QUOTA+' room · '+fmt(total)+' total · Room '+this.zone.room+'/4'
+    }
     if(this.run)return this.s.bossCleared?'Exit right · middle lane':this.runDifficulty+' · '+this.zone.room+'/4 · '+this.enemies.filter(m=>m.hp>0).length+' left · '+Math.floor(this.run.time)+'s'
     if(this.zone.tutorial)return tutorialObjective(this)
     if(this.zone.plane25d)return '↑ ↓ move in depth · meet the Dungeon Bot'
@@ -663,13 +674,18 @@ export class Adventure {
       }else if(this.zone.room===4){
         // Boss-room adds respawn until the boss dies.
         this.run.respawns.push({mob:m,at:this.run.time+GRIND_RESPAWN})
-      }else if(!this.s.bossCleared){
+      }else{
+        // v56.20 (xxRome): endless Grind — the 50-kill quota only
+        // opens the portal. Kills keep counting past it, every kill
+        // keeps queueing its 2s respawn, and EXP/Tuna (paid above)
+        // keep paying indefinitely. The cue fires exactly once, at
+        // the crossing.
         this.run.roomKills++
-        if(this.run.roomKills>=GRIND_QUOTA){
+        this.run.respawns.push({mob:m,at:this.run.time+GRIND_RESPAWN})
+        if(this.run.roomKills===GRIND_QUOTA){
           this.s.bossCleared=true
-          this.run.respawns.length=0 // respawns stop; leftovers are abandoned
           this.cue('Quota met · portal open')
-        }else this.run.respawns.push({mob:m,at:this.run.time+GRIND_RESPAWN})
+        }
       }
       this.emit('save')
       return

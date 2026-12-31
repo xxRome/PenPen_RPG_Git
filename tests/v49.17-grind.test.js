@@ -76,18 +76,25 @@ test('v49.17: Grind pays EXP + Tuna on kill, respawns in-run, quota opens the po
   // g.enemies — the respawn must put the mob BACK in the array, not
   // just restore HP on a detached object (the original v49.17 bug).
   assert.ok(g.enemies.includes(m),'respawned mob is back in g.enemies')
-  // quota: at 50 the portal opens and respawns stop
+  // quota: at 50 the portal opens — and since v56.20 (xxRome) the
+  // respawns NO LONGER stop: the quota is a gate, not a cap.
   g.run.roomKills=49
   const m2=g.enemies.find(e=>!e.elite&&!e.boss&&e!==m)
   kill(g,m2)
   assert.equal(g.run.roomKills,50)
   assert.ok(s.bossCleared)
-  assert.equal(g.run.respawns.length,0)
+  assert.equal(g.run.respawns.length,1) // v56.20: the quota kill itself queues a respawn
   step(g,600)
-  assert.equal(m2.hp,0,'no respawn after quota met')
+  assert.equal(m2.hp,m2.max,'v56.20: mobs keep respawning after the quota is met')
+  assert.ok(g.enemies.includes(m2))
+  // kills keep counting and paying past 50
+  const xp1=s.xp,tuna1=s.tuna
+  kill(g,m2)
+  assert.equal(g.run.roomKills,51)
+  assert.ok(s.xp>xp1&&s.tuna>tuna1,'EXP + Tuna keep paying past the quota')
 })
 
-test('v49.17: Grind boss room — adds respawn until the boss dies; clear pays the Normal package only',()=>{
+test('v49.17: Grind boss room — adds respawn until the boss dies; clear pays the Normal package pien/tuna (chests by the v56.20 ladder)',()=>{
   const g=hub(),s=g.s
   assert.ok(g.enterDungeon(1010,'grind'))
   for(let room=1;room<=3;room++){
@@ -109,10 +116,17 @@ test('v49.17: Grind boss room — adds respawn until the boss dies; clear pays t
   const r=g.run.result
   assert.ok(r&&r.grind===true)
   assert.equal(r.rank,null);assert.equal(r.bonus,0);assert.equal(r.featuredBonus,false)
-  assert.equal(r.gear.length,1) // Normal package: 1 chest
+  // v56.20: chests come from the bonus-box ladder on total run kills.
+  // This clear totals 5 kills (3 room kills + 1 add + the boss), far
+  // under the 200 first rung, so it earns 0 boxes — the ladder as
+  // written has no clear-guarantee (the pre-v56.20 flat 1 chest is
+  // gone). Pien/Tuna parts of the package are unchanged.
+  assert.equal(r.kills,5)
+  assert.equal(r.boxes,0);assert.equal(r.nextBox,200)
+  assert.equal(r.gear.length,0)
   assert.equal(r.pien,6);assert.equal(r.tuna,324*60)
   assert.equal(s.pien,pienBefore+6)
-  assert.equal(s.gear.length,gearBefore+1)
+  assert.equal(s.gear.length,gearBefore)
   assert.equal(s.grindClears[1010],1)
   assert.equal(s.dungeonClears[1010].bestRank,rankBefore) // progression record untouched
   assert.ok(r.kills>0&&r.xpEarned>0)

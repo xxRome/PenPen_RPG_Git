@@ -1,4 +1,4 @@
-import {PLANE as P,RULES,ENCOUNTER as E} from '../progression/dungeon-numbers.js'
+import {PLANE as P,RULES,ENCOUNTER as E,GRIND_SPAWN_BOOST} from '../progression/dungeon-numbers.js'
 import {ground,ledge} from './plane.js'
 import {my} from './dungeons-my.js'
 import {kr} from './dungeons-kr.js'
@@ -115,8 +115,13 @@ export function planeLayout(zone,difficulty='normal',random=Math.random){
   }
   let total=0,objects=0
   for(const [index,[centre,lane,base,species]] of packs.entries()){
-    // Grind raises the pack cap: n = min(base + 6, ceil(base x 1.6)).
-    const n=Math.min(base+(difficulty==='grind'?6:E.packGrowth),Math.ceil(base*rule.density))
+    // v49.17 Grind pack size: n = min(base + 6, ceil(base x 1.6)).
+    // v56.20 (xxRome): Grind scales that whole min() result by
+    // GRIND_SPAWN_BOOST (x1.3, rounded) — both terms move together,
+    // so the cap cannot cancel the density term or vice versa.
+    // Other difficulties keep the plain formula untouched.
+    const grown=Math.min(base+(difficulty==='grind'?6:E.packGrowth),Math.ceil(base*rule.density))
+    const n=difficulty==='grind'?Math.round(grown*GRIND_SPAWN_BOOST):grown
     const platform=platforms[index]
     for(let i=0;i<n;i++){
       const object=Math.round(++total*rule.object)>objects

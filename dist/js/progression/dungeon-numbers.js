@@ -10,15 +10,31 @@ export const RULES={
   chaos:{hp:2.5,damage:2.5,elite:[1,2,3],density:1.4,object:.6,chests:3,entry:20,pien:30,tuna:2,par:720,weights:[10,20,28,24,13,5]},
   // v49.17 Grind (xxRome, Dungeon Mechanics bundle): a MODE outside the
   // progression chain — unlocks per dungeon after a Chaos clear, pays
-  // EXP + Tuna on kill, 50-kill room quota, in-run respawns, and pays
-  // the Normal package on clear (pien 6 / tuna x1 / 1 chest, Normal
-  // weights). No rank, stamps, charms or first-clear chunk.
+  // EXP + Tuna on kill, 50-kill room quota, in-run respawns, and on
+  // clear pays the Normal package's pien/tuna with the chest count
+  // from the v56.20 bonus-box ladder (GRIND_BOX_LADDER). No rank,
+  // stamps, charms or first-clear chunk.
   grind:{hp:3,damage:3,elite:[1,2,3],density:1.6,object:.6,chests:1,entry:0,pien:6,tuna:1,weights:[40,30,18,8,3,1]}
 }
 export const GRIND_QUOTA=50
 // v49.20 (xxRome): Grind mobs respawn a flat 2s after death (regular,
 // elite and boss-room adds alike). Campaign respawnWait is separate.
 export const GRIND_RESPAWN=2
+// v56.20 (xxRome): Grind pack sizes scale x1.3 over the v49.17 counts.
+// planeLayout applies this to the whole min() result (the +6 cap term
+// and the density term together) — raising either term alone would
+// leave the other capping the boost away. Rounded to whole mobs.
+export const GRIND_SPAWN_BOOST=1.3
+// v56.20 (xxRome): Grind bonus boxes — at settle, TOTAL run kills
+// (run.kills, all four rooms) earn gear chests on this ladder instead
+// of the flat 1 chest. The gaps escalate: each box costs 25 more
+// kills than the previous (+100, +125, +150 ... +300), carried down
+// from xxRome's anchors 1,700 -> 9 boxes and 2,000 -> 10 (cap).
+// NOTE: a bare-minimum clear can land under 200 total kills and earn
+// 0 boxes — that is the ladder as written, no clear-guarantee.
+export const GRIND_BOX_LADDER=[200,300,425,575,750,950,1175,1425,1700,2000]
+export const grindBoxes=kills=>GRIND_BOX_LADDER.reduce((n,t)=>n+(kills>=t?1:0),0)
+export const grindNextBox=kills=>GRIND_BOX_LADDER.find(t=>kills<t)??null
 export const RANK={maxDamage:.25,aDamage:.75,aTime:1.5,cTime:2,chaosTop:2}
 export const FIRST_XP=.1
 export const SIGNATURE_ATTACK=15

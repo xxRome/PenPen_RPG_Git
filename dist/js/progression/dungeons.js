@@ -1,5 +1,5 @@
 import {dungeons,hubs,countries} from '../world/international.js'
-import {RULES,RANK,FIRST_XP,SIGNATURE_ATTACK,tunaReward,countryBags,FEATURED} from './dungeon-numbers.js'
+import {RULES,RANK,FIRST_XP,SIGNATURE_ATTACK,tunaReward,countryBags,FEATURED,grindBoxes,grindNextBox} from './dungeon-numbers.js'
 import {createGear,template,BAG_SLOT,qualities} from './gear.js'
 import {xpCost} from './xp.js'
 
@@ -97,9 +97,9 @@ function upgrade(key){
   weights[weights.length-1]*=RANK.chaosTop
   return weights
 }
-export function packageFor(s,d,key,rank,random=Math.random,featuredBonus=false){
+export function packageFor(s,d,key,rank,random=Math.random,featuredBonus=false,chests=null){
   const rule=RULES[key]
-  const gear=Array.from({length:rule.chests+(featuredBonus?FEATURED.chests:0)},(_,i)=>{
+  const gear=Array.from({length:(chests??rule.chests)+(featuredBonus?FEATURED.chests:0)},(_,i)=>{
     const odds=rank==='S'&&i===0?upgrade(key):rule.weights
     const rarity=quality(odds,random)+Number(key==='chaos'&&i===2)
     return createGear(s,template(Math.floor(random()*BAG_SLOT),null,d.level,Math.min(qualities.length-1,rarity)))
@@ -117,13 +117,20 @@ export function settle(g,now=Date.now()){
   g.emit('level')
   const d=byId(run.id),key=g.runDifficulty
   if(key==='grind'){
-    // v49.17 Grind clear: the Normal package only — no rank, no
-    // featured bonus, no first-clear chunk, no stamp/charm, and the
-    // progression record and bestRank are never touched. EXP/Tuna
-    // were already paid per kill; run.xp stays 0.
-    const loot=packageFor(s,d,'normal','B',g.random,false)
+    // v49.17 Grind clear: no rank, no featured bonus, no first-clear
+    // chunk, no stamp/charm, and the progression record and bestRank
+    // are never touched. EXP/Tuna were already paid per kill;
+    // run.xp stays 0.
+    // v56.20 (xxRome): the Grind chest count comes from the bonus-box
+    // ladder on TOTAL run kills (GRIND_BOX_LADDER in dungeon-numbers),
+    // replacing the flat 1 chest — each box rolls exactly like the old
+    // Grind chest (Normal weights, same package path). The pien/tuna
+    // parts of the package are unchanged. As written, a clear under
+    // 200 total kills earns 0 boxes — no clear-guarantee.
+    const boxes=grindBoxes(run.kills)
+    const loot=packageFor(s,d,'normal','B',g.random,false,boxes)
     run.result={...loot,grind:true,first:false,rank:null,bonus:0,featuredBonus:false,
-      kills:run.kills,xpEarned:run.xpEarned||0,tunaEarned:run.tunaEarned||0}
+      kills:run.kills,boxes,nextBox:grindNextBox(run.kills),xpEarned:run.xpEarned||0,tunaEarned:run.tunaEarned||0}
     s.grindClears??={}
     s.grindClears[d.id]=(s.grindClears[d.id]||0)+1
     s.tuna+=loot.tuna;s.pien+=loot.pien
