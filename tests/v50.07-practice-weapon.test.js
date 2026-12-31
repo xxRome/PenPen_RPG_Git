@@ -11,7 +11,7 @@ import {Adventure} from '../dist/js/core/game.js'
 import {STATIONS,DECK_Y} from '../dist/js/world/tutorial.js'
 import {beginTutorial,tutorialObjective,tutorialTarget} from '../dist/js/progression/tutorial.js'
 import {tutInteractOpen} from '../dist/js/ui/tutorial-ui.js'
-import {findGear} from '../dist/js/progression/gear.js'
+import {findGear,baseStats,qualities} from '../dist/js/progression/gear.js'
 import {ground} from '../dist/js/world/plane.js'
 
 const ticks=(g,n=3,input={})=>{for(let i=0;i<n;i++)g.step(1/60,input)}
@@ -36,6 +36,18 @@ test('Station 2 handover: weapon is in the equipped slot immediately',()=>{
   // no Inventory visit, no equip action.
   assert.ok(g.s.profiles.every(pr=>pr.kit[0]===t().weaponId))
   assert.equal(findGear(g.s,t().weaponId).slot,0)
+})
+
+test('v56.05: the Practice Weapon is Mythic (quality 5, base Attack 19); cap and boot stay Common',()=>{
+  const g=toCombat(newGame());const t=()=>g.s.tutorial
+  const w=findGear(g.s,t().weaponId)
+  assert.equal(w.quality,5)
+  assert.equal(qualities[w.quality],'Mythic')
+  // Derived, not just the field: Lv1 weapon base Attack =
+  // (10+1) x 1.7 budget = 19 — the Mythic starter it stands in for.
+  assert.equal(baseStats(w).attack,19)
+  const [cap,boot]=t().gearIds.filter(id=>id!==t().weaponId).map(id=>findGear(g.s,id))
+  assert.equal(cap.quality,0);assert.equal(boot.quality,0)
 })
 
 test('v50.12: after the handover the only step left is combat — no gear/shop/booth objectives',()=>{

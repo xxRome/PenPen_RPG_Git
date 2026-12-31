@@ -208,7 +208,9 @@ export function tutorialLeave(g){
 export function grantPracticeGear(g){
   const s=g.s,t=s.tutorial
   if(!t||t.gearIds.length)return
-  const weapon=createGear(s,{slot:0,level:1,quality:1})
+  // v56.05 (xxRome): the Practice Weapon is MYTHIC (quality 5), same
+  // as the starter weapon it stands in for — base Attack 19, not 12.
+  const weapon=createGear(s,{slot:0,level:1,quality:5})
   const cap=createGear(s,{slot:3,level:1,quality:0})
   const boot=createGear(s,{slot:5,level:1,quality:0})
   t.gearIds=[weapon.id,cap.id,boot.id];t.weaponId=weapon.id;t.bootId=boot.id

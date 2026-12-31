@@ -1,3 +1,7 @@
+# PenPen RPG v56.05 - Practice Weapon Is Mythic Too
+
+The Practice Weapon Pen Ah hands over in the tutorial is now Mythic (quality 5), same as the starter weapon it stands in for — its base Attack is 19 instead of 12. The Practice Cap and Boot stay Common, and the weapon is still simulation gear stripped on tutorial exit, on both the finish and skip paths.
+
 # PenPen RPG v56.04 - Poolside: International Lounge Music for PenPen FM
 
 International maps now have their own PenPen FM sound: a 96 BPM lounge orchestration with stereo electric piano, layered bass, brighter plucked leads and lighter drums, while Singapore keeps its 70 BPM mono arrangement - same engine, same chords, same music bus and level, and every change still lands under the 2-full-bars rule. A routing fix also gives international dungeon rooms their proper grind and boss music instead of the hub's relaxed home track.
