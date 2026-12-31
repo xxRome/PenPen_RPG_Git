@@ -1758,7 +1758,7 @@ dialog:has(.routeMap){background:var(--glass-bg),url("data:image/svg+xml,%3Csvg 
 .summary b{text-shadow:-1px 0 0 rgba(90,55,0,.5),1px 0 0 rgba(90,55,0,.5),0 -1px 0 rgba(90,55,0,.5),0 1px 0 rgba(90,55,0,.5),0 2px 4px rgba(90,55,0,.5),0 0 9px rgba(255,190,60,.55)}
 /* v50.00: guided tutorial highlight — the current objective's
    target control pulses like the SP/AP badges (preview-approved). */
-.tut-hl{animation:tutPulse 1.1s ease-in-out infinite!important;position:relative;z-index:30}
+.tut-hl{animation:tutPulse 1.1s ease-in-out infinite!important;z-index:30}
 @keyframes tutPulse{0%,100%{box-shadow:0 0 0 2px rgba(255,213,74,.95),0 0 14px 3px rgba(255,190,40,.55)}50%{box-shadow:0 0 0 3px rgba(255,213,74,1),0 0 30px 10px rgba(255,190,40,.9)}}
 /* — 7) BUTTON CONTRAST: disabled = flat grey, everything off — */
 #sheet button:disabled,.menu button:disabled,.step:disabled{
@@ -2832,3 +2832,49 @@ kbd{background:var(--u-bg);border-color:var(--u-bd);box-shadow:var(--u-sh);
    shows regardless of the slot's stock count. */
 #hud.lowhp .supply[data-lowhp],#hud.lowhp #movement .supply[data-lowhp]{border-color:rgba(255,205,50,.95);animation:lowHpGlowPulse 1.6s ease-in-out infinite}
 @keyframes lowHpGlowPulse{0%,100%{box-shadow:0 0 7px 2px rgba(255,205,50,.5)}50%{box-shadow:0 0 14px 4px rgba(255,205,50,.85)}}
+
+#identity.tut-hl, #dock button.tut-hl { position:relative; overflow:visible; }
+#interact.tut-hl { overflow:visible; }
+#promPointer {
+  position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%);
+  color:#ffdf53; text-shadow:0 2px 3px #271b06; font:bold 23px/1 system-ui;
+  pointer-events:none; z-index:32;
+}
+#identity #promPointer { top:calc(100% + 6px); bottom:auto; }
+/* Promenade. The outline preserves the original control's position and hit area. */
+body .tut-hl {
+  outline: 3px solid #ffdf53 !important;
+  outline-offset: 2px;
+  filter: drop-shadow(0 0 4px #714900);
+}
+@media (prefers-reduced-motion: reduce) {
+  body .tut-hl { animation: none !important; }
+}
+.promCard { max-width:36rem; margin:auto; padding:4px 0 8px; }
+.promCard>p { margin:6px 0 12px; line-height:1.4; font-weight:700; }
+.promExample { display:grid; gap:9px; padding:12px; border-radius:16px; background:#102e49c9; pointer-events:none; }
+.promExample>small { color:#a7ddee; font:800 11px system-ui; letter-spacing:.13em; }
+.promExample [data-prom-target] { outline:2px solid #ffdf53; outline-offset:1px; }
+.promExample details { display:none; }
+#sheet .promExample .skillbook { display:grid; gap:8px; margin:0; }
+#sheet .promExample .skillline { grid-template-columns:auto minmax(0,1fr); align-items:center; }
+#sheet .promExample .statline { grid-template-columns:minmax(0,1fr) auto; }
+#sheet .promExample .steps { grid-column:1/-1; width:auto; justify-content:center; flex-wrap:wrap; gap:6px; }
+#sheet .promExample .gearUI { display:grid; gap:8px; min-width:0; }
+#sheet .promExample .gearButtons, #sheet .promExample .gearTabs { display:flex; flex-wrap:wrap; gap:7px; }
+#sheet .promExample .gearUI button { min-height:32px; padding:5px 7px; font-size:clamp(12px,2vw,15px); }
+#sheet .promExample .focusGear { flex-wrap:wrap; }
+@media(max-height:450px){
+  #sheet .promExample { padding:7px; gap:5px; }
+  #sheet .promExample .skillline, #sheet .promExample .statline { padding:5px; gap:4px; }
+  #sheet .promExample .skillline { grid-template-columns:auto minmax(0,1fr) auto; }
+  #sheet .promExample .skillline .steps { grid-column:3; }
+}
+.promBar { display:flex; justify-content:space-evenly; gap:16px; }
+.promBar>div { display:grid; justify-items:center; gap:10px; }
+#sheet .promBar button {
+  position:relative; width:64px; height:64px; border-radius:14px;
+  background:var(--v6-cell); border:1px solid #ffffff80; padding:3px;
+}
+.promBar .art { display:block; width:100%; height:100%; }
+.promBar kbd { position:absolute; bottom:-4px; right:-5px; padding:1px 5px; background:#163454; color:white; border-radius:6px; }

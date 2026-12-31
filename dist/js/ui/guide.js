@@ -82,7 +82,7 @@ function stationState(g,id){
   return 'locked'
 }
 const STATE_TEXT={here:'You are here',cleared:'Cleared',visited:'Visited — boss not cleared yet',locked:'Undiscovered'}
-function stationRow(g,id,sel){
+export function stationRow(g,id,sel){
   const z=stages[id],state=stationState(g,id),others=interchangeLines(z)
   const stateLabel={here:'You are here',cleared:'Cleared',visited:'Visited',locked:'Undiscovered'}[state]
   return '<div class="stationRow2 st-'+state+(others.length?' xchg':'')+(sel===id?' sel':'')+'" style="--line:'+lines[lineOf(z)]+(others.length?';--ring:'+lines[others[0]]:'')+'">'+

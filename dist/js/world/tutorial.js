@@ -15,7 +15,6 @@
 // (the SUPERSEDING BOX at its top). State machine:
 // progression/tutorial.js. Dialogs: ui/tutorial-ui.js.
 import {ground} from './plane.js'
-import {swapKeysText} from '../classes/packs.js'
 // NOTE: the exits' dest is wired to Punggol Coast (NE18) by
 // network.js AFTER its `coast` id is computed — this module must not
 // import network.js (circular) and `coast` is defined below the
@@ -47,28 +46,25 @@ const mid=ground(.5)
 // three stations survive; past the combat gate the whole promenade
 // is open and the exit portal waits at the far right.
 export const STATIONS=[
-  {t:'Switching Classes',x:300,gate:460},
-  {t:'Movement',x:710,gate:960},
-  {t:'Basic Combat',x:1220,gate:1520}
+  {t:'Switching Classes',x:250,gate:650},
+  {t:'Movement',x:1020,gate:1310},
+  {t:'Basic Combat',x:1760,gate:2000}
 ]
-export const INSTRUCTOR_X=step=>step===0?400:Math.max(120,STATIONS[Math.min(step,STATIONS.length-1)].x-300)
+export const INSTRUCTOR_X=step=>step===0?370:Math.max(120,STATIONS[Math.min(step,STATIONS.length-1)].x-300)
 
 // SAY[step] is the instructor's line for that step; SAY[3] is the
 // completion line (step 3 = all three steps done, portal open).
 export const SAY=[
-  'Welcome to PenPen Quest! Every PenPen shares your level, gear and progress — only the kit changes. Try switching: press '+swapKeysText('or')+', or tap your portrait (top-left) to open the Family page.',
-  'Arrows move, Space / ↑ jumps — jump again mid-air to double-jump. Jump onto the viewing deck and say hi to Pen Ah with W: talking to her completes this station. Getting down is up to you: ↓ + Space drops through the deck (mobile: hold the on-screen ↓ arrow and tap Jump) — or just walk off the edge. The Skip Tutorial portal sits on the high platform above spawn, if you ever want it.',
-  'Face a mob and hold Z. Watch its HP bar — and yours. Training mobs bite back a little!',
-  "That's the whole tutorial! Kaya Toast ×50 and Teh O ×50 are in your bag — set them as your Food and Drink in the Inventory (Shift to eat, Ctrl to drink). The exit portal on the far right takes you to Punggol Coast. Good luck out there!"
+  'Tap your portrait. Pick another PenPen.',
+  'Jump onto the deck. Tap Interact.',
+  'Face the training mobs. Hold Attack.',
+  'Walk right for tips and the exit.'
 ]
 
-// Signboard lessons (W to read at each station's board). The third
-// carries the fainting + rest-point rules, per the original spec.
-// v50.12: boards for the removed stations are gone with them.
 export const SIGNS=[
-  {title:'Signboard · Switching Classes',body:'<p>All nine PenPens share <b>one</b> level, one set of gear and one progress. Switching only changes the skill kit. Switch any time — at the Family page (tap your portrait) or with keys <b>'+swapKeysText()+'</b>.</p>'},
-  {title:'Signboard · Movement',body:'<p><b>← →</b> move · <b>Space / ↑</b> jump (again mid-air to double-jump) · stand on a platform and press <b>↓ + Jump</b> to drop through it. On mobile: hold the on-screen <b>↓</b> arrow and tap <b>Jump</b>. The camera follows you — the world is wider than the screen.</p>'},
-  {title:'Signboard · Fainting & Resting',body:'<p><b>Fainting:</b> if your HP hits 0 you faint — you wake up back toward the map\'s start with HP and MP fully restored. Nothing is lost, but the fight is over.</p><p><b>Rest points:</b> Family Home and rest nodes in towns restore your HP/MP. Rest before a boss, not after a faint.</p>'}
+  {title:'Signboard · Switching Classes',body:'<p>Tap your portrait → choose another PenPen → <b>Play as</b>. Your progress carries over.</p>'},
+  {title:'Signboard · Movement',body:'<p>Tap Jump twice to double-jump. Hold ↓ and tap Jump to drop through a platform.</p>'},
+  {title:'Signboard · Fainting & Resting',body:'<p>Fainting ends the fight. Recover HP and MP at home or a rest point.</p>'}
 ]
 
 export function tutorialZone(){
@@ -78,11 +74,11 @@ export function tutorialZone(){
   // instructor, Pen Ah and the three surviving signboards remain.
   const nodes=[
     {x:INSTRUCTOR_X(0),service:'tut-instructor',name:'Instructor PenPen',art:'tut-instructor',label:'Instructor'},
-    {x:710,service:'tut-penah',name:'Pen Ah',art:'tut-penah',label:'Pen Ah',deck:true}
+    {x:STATIONS[1].x,service:'tut-penah',name:'Pen Ah',art:'tut-penah',label:'Pen Ah',deck:true}
   ]
   // One signboard per surviving station, hand-placed clear of
   // every prop and portal (portal-audit clean).
-  for(const [i,x] of [[0,105],[1,545],[2,1030]])
+  for(const [i,x] of [[0,105],[1,560],[2,1240]])
     nodes.push({x,service:'tut-sign',name:'Signboard',label:'Signboard',sign:i})
   return {
     id:TUT_ID,name:'Singapore Icons Promenade',level:1,theme:'plaza',plane25d:true,tutorial:true,

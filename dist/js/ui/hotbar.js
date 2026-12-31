@@ -69,6 +69,13 @@ export function buildBar(){
     return '<button class="supply" data-item="'+i+'"><img alt=""><b></b><kbd></kbd></button>'
   }).join('')
 }
+// Shared by the hotbar and the read-only combat lesson.
+export function skillFace(id,slot,key,ready,quick=null){
+  return '<span class="art">'+skillArt(id,slot)+'</span>'+
+        (ready?'':'<span class="levelLock">'+icon('lock')+'Lv.'+unlock(slot)+'</span>')+
+        (quick!=null?'<b class="badge">'+(+quick+1)+'</b>':'')+
+        '<kbd>'+key+'</kbd><em></em><em class="cd"></em>'
+}
 export class Hotbar{
   constructor(hud,game){
     this.attackArt=hud.querySelector('#actions #attack .art')
@@ -135,10 +142,7 @@ export class Hotbar{
       b.setAttribute('aria-label',label+' · '+hint)
       b.classList.toggle('sealed',!h.rank)
       b.classList.toggle('signature',slot===0)
-      b.innerHTML='<span class="art">'+skillArt(g.s.id,slot)+'</span>'+
-        (h.rank?'':'<span class="levelLock">'+icon('lock')+'Lv.'+unlock(slot)+'</span>')+
-        (quick!=null&&!extra?'<b class="badge">'+(+quick+1)+'</b>':'')+
-        '<kbd>'+key+'</kbd><em></em><em class="cd"></em>'
+      b.innerHTML=skillFace(g.s.id,slot,key,h.rank,extra?null:quick)
     }
     this.markLowHpGlow()
   }

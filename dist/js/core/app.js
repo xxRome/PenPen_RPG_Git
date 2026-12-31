@@ -43,7 +43,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
 
-const GAME_VERSION='v55.20' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v56' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -479,7 +479,7 @@ function ui(force=true,now=performance.now()){
   // player stands at, the objective line falls back to the plain
   // objective instead of repeating a "<key> · <name>" prompt — one
   // clean prompt (the popup), never two.
-  set('questText',g.plan!=null?'Ride · '+displayName(stages[g.plan]):g.node&&prompt&&g.node!==shopHintNode?display(map.interact)+' · '+prompt:g.objective)
+  set('questText',g.zone.tutorial?g.objective:g.plan!=null?'Ride · '+displayName(stages[g.plan]):g.node&&prompt&&g.node!==shopHintNode?display(map.interact)+' · '+prompt:g.objective)
   $('interact').classList.toggle('near',!!prompt)
   set('progress',g.progress)
   globalThis.__tutorialUI?.applyTutHighlights(g,menu) // v50.00: guided tutorial highlights
@@ -657,6 +657,7 @@ function show(title,body,locked=false){
   const focusField=active?.dataset.gear?'gear':'do'
   sheet.dataset.mode=menu
   sheet.innerHTML='<header><h2 id="modalTitle">'+title+'</h2>'+(locked?'':'<button class="round" data-do="resume" aria-label="Close">'+icon('close')+'</button>')+'</header>'+body
+  globalThis.__tutorialUI?.applyTutHighlights?.(g,menu)
   if(expanded.length)sheet.querySelectorAll('details').forEach((el,i)=>el.open=!!expanded[i])
   const filters=sheet.querySelector?.('.bagTools')
   if(filters)filters.open=filtersOpen??(innerWidth>900&&innerHeight>540)
@@ -691,7 +692,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
   const closing='<div class="menu">'+action('resume','Resume',true)+'</div>'
   const saveButtons='<div class="menu">'+action('saveGame','Save Game')+action('saveQuit','Save &amp; Quit')+'</div>'+
     (notice?'<p role="status" class="fine">'+notice+'</p>':'')
-  if((kind.startsWith('tut-')||kind==='guidebook')&&globalThis.__tutorialUI){const T=globalThis.__tutorialUI;T.tutInteractOpen(g,kind);const p=T.tutPanel(g,kind);show(p.title,p.body+closing)}
+  if((kind.startsWith('tut-')||kind==='guidebook')&&globalThis.__tutorialUI){const T=globalThis.__tutorialUI;T.tutInteractOpen(g,kind);const p=T.tutPanel(g,kind,map);show(p.title,p.body+closing)}
   else if(kind==='talk'&&talkNode)show(talkNode.name,'<p>'+talkNode.line+'</p>'+closing) // v50.36: resident dialogue — name + their line, nothing else
   else if(kind==='dungeons')show('Solo dungeons',dungeonPanel(g)+closing)
   else if(kind==='travel')show('Travel PenPen',travelPanel(g)+closing)
@@ -1221,7 +1222,7 @@ function tick(now){
     g.realTime=(g.realTime||0)+dt
     const sdt=dt,frames=Math.ceil(sdt*120)
     g.realDt=dt/Math.max(1,frames) // Ah Pen pack §1 round 24: per-substep REAL dt — player locomotion integrates on this; the world steps on sdt
-    for(let i=0;i<frames&&!mapLoading;i++)g.step(sdt/frames,held)
+    for(let i=0;i<frames&&!mapLoading&&!modal.open;i++)g.step(sdt/frames,held)
     if(!mapLoading){if(typeof perfFrame==='function')perfFrame(dt*1000);view.frame(g,dt);ui(false,now);updateHpAlert(now)}
   }
   // v55.18: PenPen FM context feed — outside the modal gate above

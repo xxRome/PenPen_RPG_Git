@@ -27,7 +27,7 @@ function playthrough(){
   // Step 1: class switch
   g.select(2);ticks(g);assert.equal(t().step,1)
   // Step 2: Pen Ah on the deck — talking to her completes the step
-  Object.assign(g.player,{x:710,y:DECK_Y,upper:true,grounded:true,z:.5})
+  Object.assign(g.player,{x:STATIONS[1].x,y:DECK_Y,upper:true,grounded:true,z:.5})
   const node=g.node;assert.equal(node?.service,'tut-penah')
   tutInteractOpen(g,'tut-penah')
   assert.equal(t().penah,true);assert.equal(t().gearIds.length,3)
@@ -93,7 +93,7 @@ test('completion grant fires exactly once; revisits grant nothing, spawn nothing
   ticks(g,10)
   assert.equal(g.s.stock.f0,50);assert.equal(g.s.stock.d0,50)
   assert.equal(g.enemies.filter(m=>m.hp>0).length,0)
-  assert.match(tutorialObjective(g),/Tutorial complete/)
+  assert.match(tutorialObjective(g),/Punggol Coast/)
 })
 test('skip portal: confirm path lands on Punggol Coast at Lv1, marked skipped, grants nothing',()=>{
   const kinds=[]

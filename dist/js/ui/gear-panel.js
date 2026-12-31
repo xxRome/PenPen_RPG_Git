@@ -38,22 +38,29 @@ function compare(s,o){
   }
   return '<section class="gearCompare"><h3>Compared with equipped item</h3><small>'+itemName(current)+' #'+compact(current.id)+'</small><div class="compareChanges">'+(diff.join('')||'Same stats')+'</div></section>'
 }
-export function itemDetails(s,o,v,equipped=false){
+export function itemActions(s,o,confirm,equipped=false){
   const refs=references(s,o),used=refs.includes(s.id)
+  return confirm?'<section class="saleConfirm"><p>Sell this item permanently for '+compact(sellPrice(o))+' Tuna?</p><div class="gearButtons">'+button('sell','Confirm sale')+button('cancel','Keep item')+'</div></section>':
+    '<div class="gearButtons itemActions">'+button('equip',used?'Unequip for all':eligible(s,o)?'Equip for all':'Requires Lv. '+compact(o.level),!eligible(s,o),true)+
+    (equipped?button('slot:'+o.slot,'Find replacement'):button('confirm','Sell · '+compact(sellPrice(o))+' Tuna',!!refs.length||!!o.pending))+'</div>'
+}
+export function itemDetails(s,o,v,equipped=false){
+  const refs=references(s,o)
   const potentialValue=(k,n)=>n?'+'+compact(n)+unit(k):'0'
   const stats=statBreakdown(o).map(({key,total,base,scrolled,starred,potential})=>{
     const flat=compact(total),pot=potentialValue(key,potential)
     const sum=total?(flat+(potential?' '+pot:'')):pot
     return '<strong>'+labels[key]+'</strong><span><b>'+sum+'</b> ('+[base,scrolled,starred].map(n=>compact(n)).join(' : ')+' : '+pot+')</span>'
   }).join('')
-  const actions=v.confirm?'<section class="saleConfirm"><p>Sell this item permanently for '+compact(sellPrice(o))+' Tuna?</p><div class="gearButtons">'+button('sell','Confirm sale')+button('cancel','Keep item')+'</div></section>':
-    '<div class="gearButtons itemActions">'+button('equip',used?'Unequip for all':eligible(s,o)?'Equip for all':'Requires Lv. '+compact(o.level),!eligible(s,o),true)+
-    (equipped?button('slot:'+o.slot,'Find replacement'):button('confirm','Sell · '+compact(sellPrice(o))+' Tuna',!!refs.length||!!o.pending))+'</div>'
+  const actions=itemActions(s,o,v.confirm,equipped)
   return actions+compare(s,o)+'<h3 class="detailHeading">Item stats</h3><div class="statFormat">Total (Base : Scrolled : Starred : Potential)</div><div class="ledger itemLedger">'+stats+'</div>'+
     '<section class="gearInfo"><h3>Potential · '+tierLabel(o.potential)+'</h3>'+lineList(o,o.lines)+'</section>'+
     '<p class="fine">'+(refs.length?'Equipped by '+(refs.length===heroes.length?'all PenPens':refs.map(i=>heroes[i].name).join(', ')):'In shared inventory')+' · '+o.failed+' recoverable points'+(quickSellProtected(s,o)?' · Protected from quick sell':'')+'</p>'+
     '<details class="gearHelp"><summary>How item stats work</summary><p class="fine">Weapon base Attack = (10 + item level) × rarity. Scrolls and stars add a percentage of that weapon base. Attack % Potential applies to total weapon Attack only (weapon base + scrolls + stars); Potential percentages for other stats apply to that stat’s combined character and equipment total. Percentage points and regen are separate bonuses. Regen rates quoted per 5 seconds are prorated to the 3-second recovery tick.</p></details>'
 
+}
+export function scrollButton(s,o,q){
+  return button('scroll',img('scroll',28)+'Apply · '+compact(q.cost)+' Tuna',q.cost>s.tuna||available(o)<q.points,true)
 }
 function scrolls(s,o,v){
   const keys=scrollKeys(o)
@@ -64,9 +71,12 @@ function scrolls(s,o,v){
     '<p class="fine">Scroll bonuses · '+(Object.entries(o.scrollBps||{}).map(([k,n])=>labels[k]+' +'+n/100+'%').join(' · ')||'None')+(o.spent+o.failed>maxPoints(o)?' · Legacy points retained':'')+'</p>'+
     '<div class="gearOptions labelledOptions"><label>Stat'+select('key',Object.fromEntries(keys.map(k=>[k,labels[k]])),v.key)+'</label><label>Strength'+select('strength',strengths,v.strength)+'</label><label>Success rate'+select('grade',grades,v.grade)+'</label></div>'+
     '<p>+'+q.percent+'% base '+labels[v.key]+' · +'+compact(q.amount)+' displayed stat · '+q.points+' point'+(q.points===1?'':'s')+' · '+q.chance*100+'% success</p>'+
-    button('scroll',img('scroll',28)+'Apply · '+compact(q.cost)+' Tuna',q.cost>s.tuna||available(o)<q.points,true)+
+    scrollButton(s,o,q)+
     '<p class="fine">Each attempt uses Tuna and exactly one Scroll Point, regardless of strength. Failed points can be recovered. All existing bonuses stay.</p>'+
     button('recover',img('recovery',28)+'Recover 1 point · '+compact(cost)+' Tuna',!o.failed||s.tuna<cost)
+}
+export function starButton(s,o,q){
+  return button('star',img('star',28)+'Try +1 star · '+compact(q.cost)+' Tuna',!!available(o)||s.tuna<q.cost,true)
 }
 function stars(s,o){
   const q=starQuote(o),max=maxStars(o)
@@ -77,7 +87,7 @@ function stars(s,o){
     '<p>Current bonus · +'+starPercent(o.stars)+'% original base stats · '+summary(current)+'</p>'+
     (o.stars>=max?'<p>Maximum reached'+(o.stars>max?' · Legacy stars retained':'')+'</p>':'<p>Gain on success · +'+q.percent+'% base stats · '+summary(gain)+'</p><p>Next total · '+summary(next)+'</p>'+
     '<p>'+Math.round(q.chance*100)+'% success · Lose only the Tuna on failure.</p>'+
-    button('star',img('star',28)+'Try +1 star · '+compact(q.cost)+' Tuna',!!available(o)||s.tuna<q.cost,true)+
+    starButton(s,o,q)+
     (available(o)?'<p class="fine">Use all remaining Scroll Points to enable stars.</p>':''))+
     '<p class="fine">Max stars = 3 + floor(item level / 12.5). Bonuses rise from 1% to 10% per star, added to original rarity-adjusted base stats. From star 31 onward, success is always 2%. No destruction, downgrade or guaranteed success. Scroll and star gains on every stat are separate components that round up, with a minimum of +1 each, so a bonus never rounds to zero.</p>'
 }
@@ -91,10 +101,13 @@ function potential(s,o){
     button('reroll','Reroll lines · '+potentialCost(o,'reroll')+' Pien',s.pien<potentialCost(o,'reroll'))+'<p class="fine">Compare both sets before deciding. Rerolls keep your tier and attempt count. “pp” means percentage points.</p>'
 }
 const pages={item:itemDetails,scrolls,stars,potential}
+export function gearHeader(o,tab){
+  return '<div class="focusGear">'+img(artKey(o),58)+'<div>'+rarity(o)+' · Lv. '+compact(o.level)+' · #'+compact(o.id)+'<h3>'+itemName(o)+'</h3><small>'+category(o)+' · All PenPens</small></div>'+
+    '<div class="gearProgress"><span>★ '+o.stars+'/'+maxStars(o)+'</span><span>Scroll '+available(o)+'/'+maxPoints(o)+'</span><span>'+tierLabel(o.potential)+'</span></div></div><div class="gearTabs">'+Object.entries({item:'Details',scrolls:'Scrolls',stars:'Stars',potential:'Potential'}).map(([k,t])=>button('tab:'+k,t,false,tab===k)).join('')+'</div>'
+}
 export function workshop(s,o,v,equipped=false){
   if(!o)return '<div class="bagEmpty">Select an item to inspect its stats and enhancements.</div>'
-  return '<div class="focusGear">'+img(artKey(o),58)+'<div>'+rarity(o)+' · Lv. '+compact(o.level)+' · #'+compact(o.id)+'<h3>'+itemName(o)+'</h3><small>'+category(o)+' · All PenPens</small></div>'+
-    '<div class="gearProgress"><span>★ '+o.stars+'/'+maxStars(o)+'</span><span>Scroll '+available(o)+'/'+maxPoints(o)+'</span><span>'+tierLabel(o.potential)+'</span></div></div><div class="gearTabs">'+Object.entries({item:'Details',scrolls:'Scrolls',stars:'Stars',potential:'Potential'}).map(([k,t])=>button('tab:'+k,t,false,v.tab===k)).join('')+'</div>'+
+  return gearHeader(o,v.tab)+
     (o.pending&&v.tab!=='potential'?button('tab:potential','Choose pending roll'):'')+pages[v.tab](s,o,v,equipped)
 }
 const wallet=s=>'<div class="wallet bagWallet"><span>'+img('tuna',25)+compact(s.tuna)+' Tuna</span><span>'+img('pien',25)+compact(s.pien)+' Pien</span></div>'

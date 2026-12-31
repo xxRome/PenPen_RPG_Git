@@ -8,7 +8,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
-import {DECK_Y} from '../dist/js/world/tutorial.js'
+import {STATIONS,DECK_Y} from '../dist/js/world/tutorial.js'
 import {beginTutorial,tutorialObjective,tutorialTarget} from '../dist/js/progression/tutorial.js'
 import {tutInteractOpen} from '../dist/js/ui/tutorial-ui.js'
 import {findGear} from '../dist/js/progression/gear.js'
@@ -19,7 +19,7 @@ const newGame=()=>{const g=new Adventure(null,()=>{});beginTutorial(g);return g}
 function toCombat(g){
   const t=()=>g.s.tutorial
   g.select(2);ticks(g);assert.equal(t().step,1)
-  Object.assign(g.player,{x:710,y:DECK_Y,upper:true,grounded:true,z:.5})
+  Object.assign(g.player,{x:STATIONS[1].x,y:DECK_Y,upper:true,grounded:true,z:.5})
   tutInteractOpen(g,'tut-penah')
   ticks(g);assert.equal(t().step,2)
   return g
@@ -28,7 +28,7 @@ function toCombat(g){
 test('Station 2 handover: weapon is in the equipped slot immediately',()=>{
   const g=newGame();const t=()=>g.s.tutorial
   g.select(2);ticks(g);assert.equal(t().step,1)
-  Object.assign(g.player,{x:710,y:DECK_Y,upper:true,grounded:true,z:.5})
+  Object.assign(g.player,{x:STATIONS[1].x,y:DECK_Y,upper:true,grounded:true,z:.5})
   tutInteractOpen(g,'tut-penah')
   assert.equal(t().penah,true)
   assert.ok(t().weaponId>0)
@@ -40,8 +40,8 @@ test('Station 2 handover: weapon is in the equipped slot immediately',()=>{
 
 test('v50.12: after the handover the only step left is combat — no gear/shop/booth objectives',()=>{
   const g=toCombat(newGame());const t=()=>g.s.tutorial
-  assert.match(tutorialObjective(g),/Defeat the training mobs/)
-  assert.equal(tutorialTarget(g),null)
+  assert.match(tutorialObjective(g),/Move right to the training mobs/)
+  assert.equal(tutorialTarget(g).hud,'[data-action="right"]')
   // The weapon stays equipped for the whole fight...
   for(const m of [...g.enemies])g.strike(m,1e6)
   assert.ok(g.s.profiles.every(pr=>pr.kit[0]===t().weaponId))

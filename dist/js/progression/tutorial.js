@@ -12,18 +12,19 @@
 // exit. The map stays revisit-able via the Route Map with no
 // re-grants and no objectives. Zone + copy: world/tutorial.js.
 // Dialogs: ui/tutorial-ui.js.
-import {STATIONS,INSTRUCTOR_X,TUT_ID} from '../world/tutorial.js'
-import {swapKeysText} from '../classes/packs.js'
+import {STATIONS,INSTRUCTOR_X,TUT_ID,DECK_Y} from '../world/tutorial.js'
+import {lessons} from '../world/prom-guide.js'
 import {ground} from '../world/plane.js'
 import {createGear} from './gear.js'
 import {items} from './supplies.js'
 import {initRoaming} from '../combat/mob-movement.js'
 
+const mobSlots = [-140,0,140].map(dx=>STATIONS[2].x+dx)
 const bool=v=>v===true
 const num=(v,max)=>Number.isSafeInteger(v)&&v>0?Math.min(v,max):0
 
 export function freshTutorial(){
-  return {step:0,done:false,skipped:false,guide:false,startId:0,
+  return {nextTip:0,step:0,done:false,skipped:false,guide:false,startId:0,
     penah:false,kills:0,stocked:false,skipOk:false,
     gearIds:[],weaponId:0,bootId:0}
 }
@@ -51,7 +52,8 @@ export function restoreTutorial(s){
     if(t.boughtToast>=50&&t.boughtTeh>=50)t.stocked=true
   }
   for(const k of Object.keys(f)){
-    if(k==='step')t.step=Number.isSafeInteger(t.step)?Math.max(0,Math.min(3,t.step)):0
+    if(k==='nextTip')t.nextTip=t.done && !Number.isInteger(t.nextTip) ? lessons.length : num(t.nextTip,lessons.length)
+    else if(k==='step')t.step=Number.isSafeInteger(t.step)?Math.max(0,Math.min(3,t.step)):0
     else if(k==='gearIds')t.gearIds=Array.isArray(t.gearIds)?t.gearIds.filter(Number.isSafeInteger):[]
     else if(k==='weaponId'||k==='bootId'||k==='startId')t[k]=Number.isSafeInteger(t[k])?t[k]:0
     else if(k==='kills')t[k]=num(t[k],3)
@@ -85,7 +87,7 @@ export function syncTutorialZone(g){
   // A save with no tutorial state arriving here is a pre-v50
   // veteran: the tutorial counts as complete for them (no grants,
   // no stations) — initialise the state lazily, only on arrival.
-  if(!g.s.tutorial)g.s.tutorial={...freshTutorial(),step:3,done:true,guide:true}
+  if(!g.s.tutorial)g.s.tutorial={...freshTutorial(),step:3,done:true,guide:true,nextTip:lessons.length}
   const t=g.s.tutorial
   const ins=g.zone.nodes.find(n=>n.service==='tut-instructor')
   if(ins)ins.x=INSTRUCTOR_X(Math.min(t.step,2))
@@ -110,7 +112,7 @@ function completeTutorial(g){
     t.stocked=true
     s.stock.f0=(s.stock.f0||0)+50
     s.stock.d0=(s.stock.d0||0)+50
-    g.cue('Tutorial complete · Kaya Toast ×50 + Teh O ×50 added to your bag — the exit portal is open')
+    g.cue('Kaya Toast ×50 · Teh O ×50 · Exit open')
   }
   t.done=true
   g.emit('save')
@@ -118,7 +120,7 @@ function completeTutorial(g){
 function advance(g){
   const t=g.s.tutorial
   t.step++
-  if(t.step===2){spawnTutMob(g,1080);spawnTutMob(g,1220);spawnTutMob(g,1360)}
+  if(t.step===2)for(const x of mobSlots)spawnTutMob(g,x)
   if(t.step===3)completeTutorial(g)
   syncTutorialZone(g)
   g.emit('save')
@@ -126,29 +128,35 @@ function advance(g){
 export function tutorialTick(g){
   const s=g.s,t=s.tutorial
   if(!t||!g.zone?.tutorial)return
-  if(!t.done){
-    const p=g.player
-    // Migrated old-flow saves land on step 3 with combat already
-    // cleared — fire their one-time completion on the first tick.
-    if(t.step>=3){completeTutorial(g);return}
-    if(t.step===0&&s.id!==t.startId)advance(g)
-    // v50.03: Station 2 completes on talking to Pen Ah alone — the
-    // drop-through is information only, never a requirement.
-    else if(t.step===1&&t.penah)advance(g)
-    else if(t.step===2){
-      if(t.kills>=3)advance(g)
-      else{
-        // Top up the training mobs: a save reloaded mid-combat (or
-        // a migrated old-flow save) keeps its kill count but has no
-        // live mobs — respawn the missing ones at their slots.
-        const live=g.enemies.filter(m=>m.tut&&m.hp>0).length
-        const xs=[1080,1220,1360]
-        for(let i=t.kills+live;i<3;i++)spawnTutMob(g,xs[i])
-      }
+  if(t.done){
+    const lesson=lessons[t.nextTip]
+    if(!t.skipped && lesson && g.player.x>=lesson.x){
+      t.nextTip++
+      g.emit('save')
+      g.emit('facility','tut-tip')
     }
-    const gate=STATIONS[t.step]?.gate??-1
-    if(gate>0&&p.x>gate-30){p.x=gate-30;s.x=gate-30}
+    return
   }
+  const p=g.player
+  // Migrated old-flow saves land on step 3 with combat already
+  // cleared — fire their one-time completion on the first tick.
+  if(t.step>=3){completeTutorial(g);return}
+  if(t.step===0&&s.id!==t.startId)advance(g)
+  // v50.03: Station 2 completes on talking to Pen Ah alone — the
+  // drop-through is information only, never a requirement.
+  else if(t.step===1&&t.penah)advance(g)
+  else if(t.step===2){
+    if(t.kills>=3)advance(g)
+    else{
+      // Top up the training mobs: a save reloaded mid-combat (or
+      // a migrated old-flow save) keeps its kill count but has no
+      // live mobs — respawn the missing ones at their slots.
+      const live=g.enemies.filter(m=>m.tut&&m.hp>0).length
+      for(let i=t.kills+live;i<3;i++)spawnTutMob(g,mobSlots[i])
+    }
+  }
+  const gate=STATIONS[t.step]?.gate??-1
+  if(gate>0&&p.x>gate-30){p.x=gate-30;s.x=gate-30}
 }
 export function tutorialKill(g,m){
   const t=g.s.tutorial;if(!t)return
@@ -177,6 +185,7 @@ export function tutorialPortal(g,gate){
 // ui/tutorial-ui.js still covers veterans/completers as before.)
 export function tutorialLeave(g){
   const s=g.s,t=s.tutorial;if(!t)return
+  t.nextTip=lessons.length
   if(t.gearIds.length){
     const ids=new Set(t.gearIds)
     for(const pr of s.profiles)pr.kit=pr.kit.map(id=>ids.has(id)?null:id)
@@ -198,26 +207,37 @@ export function grantPracticeGear(g){
   for(const pr of s.profiles){pr.kit[0]=weapon.id;pr.kit[3]=cap.id}
   g.emit('save')
 }
-export function tutorialObjective(g){
-  const s=g.s,t=s.tutorial
-  if(!t)return ''
-  if(t.done)return 'Tutorial complete! Take the exit portal on the far right — Punggol Coast awaits.'
-  switch(t.step){
-    case 0:return 'Switch to a different PenPen (keys '+swapKeysText()+' or the Family page).'
-    case 1:return 'Jump (Space / ↑, again mid-air to double-jump) onto the viewing deck and talk to Pen Ah (W).'
-    case 2:return 'Defeat the training mobs with Z. ('+t.kills+'/3)'
+// Derive copy and highlight from the same live action.
+function prompt(g){
+  const t=g.s.tutorial,p=g.player
+  if(t.step===0)return ['#identity','Tap your portrait. Switch PenPens.']
+  if(t.step===1){
+    if(g.node?.service==='tut-penah')return ['#interact','Tap Interact to talk to Pen Ah.']
+    const dx=STATIONS[1].x-p.x
+    if(Math.abs(dx)>145 || (p.upper && Math.abs(dx)>95))
+      return dx>0 ? ['[data-action="right"]','Move right to Pen Ah.'] : ['[data-action="left"]','Move left to Pen Ah.']
+    if(p.upper)return [null,'Stop beside Pen Ah.']
+    if(!p.grounded)return [null,'Land beside Pen Ah.']
+    if(p.y-DECK_Y>225)return ['#jump','Double-jump onto Pen Ah’s deck.']
+    return ['#jump','Jump onto Pen Ah’s deck.']
   }
-  return ''
+  if(t.step===2){
+    if(p.x<STATIONS[2].x-420 && !g.enemies.some(m=>m.tut && m.hp>0 && Math.abs(m.x-p.x)<250))
+      return ['[data-action="right"]','Move right to the training mobs.']
+    return ['#attack','Hold Attack · '+t.kills+'/3']
+  }
+  return [null,'Walk right to the exit.']
 }
-// Guided highlight (spec): exactly one primary target at a time.
-// hud = a HUD selector, sheet = a selector inside the open dialog,
-// node = a node service whose W prompt pulses.
+export function tutorialObjective(g){
+  const t=g.s.tutorial
+  if(!t)return ''
+  if(t.done)return g.portal?.tut==='exit'?'Tap Interact to leave.':'Walk right to Punggol Coast.'
+  return prompt(g)[1]
+}
 export function tutorialTarget(g){
   const t=g.s.tutorial
-  if(!t||t.done)return null
-  switch(t.step){
-    case 0:return {hud:'#identity'}
-    case 1:return {node:'tut-penah'}
-  }
-  return null
+  if(!t)return null
+  if(t.done)return g.portal?.tut==='exit'?{hud:'#interact'}:null
+  const hud=prompt(g)[0]
+  return hud?{hud}:null
 }

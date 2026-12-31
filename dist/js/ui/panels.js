@@ -42,17 +42,22 @@ function attackLine(s){
   return '<p>Attack '+compact(b.total)+' = '+ATTACK_STAT.base+' base + Level +'+ATTACK_STAT.perLevel+' × '+compact(s.level-1)+' ('+compact(b.level)+') + Attack AP +'+ATTACK_STAT.perAP+' × '+compact(allocatedAP(s)[3])+' ('+compact(b.ap)+') + Attack charms +'+ATTACK_STAT.perCharm+' × '+compact(s.power)+' ('+compact(b.charms)+')'+(b.signature?' + signature charms '+compact(b.signature):'')+' + flat gear Attack '+compact(b.flat)+'.</p>'+
     '<p>Base Damage '+compact(b.baseDamage,1)+' = ('+BASE_DAMAGE.attackFactor+' × Attack '+compact(b.total)+') × Weapon '+compact(b.weapon,1)+' / 100 + '+compact(b.baseDamageFlat)+', where Weapon = '+compact(b.weaponFlat)+' × (1 + '+compact(b.weaponPct)+'% Attack Potential) = '+compact(b.weapon,1)+'.</p>'
 }
-export function statsPanel(g){
+export function statRows(g,indices=attributes.keys()){
   const {s,stats:v}=g,points=ap(s)
   const values=[v.hp,v.mp,v.defense,v.attack,v.evasion]
   const notes=['Health','Energy · +'+compact(REGEN_INTERVAL*baseManaRate(v.mp),1)+'/3s',pct(v.reduction)+' less damage',
     'Increases Base Damage',pct(v.dodge+(g.kit?.evade||0))+' dodge chance']
-  const body=attributes.map((a,i)=>{
+  return Array.from(indices,i=>{
+    const a=attributes[i]
     const n=allocatedAP(s)[i]
     const btn=d=>adjust('stat',i,d,(d>0?'Raise ':'Lower ')+a+' by up to '+Math.abs(d)+' AP',d>0?!points:!n)
     return '<div class="statline"><div><b>'+a+'</b><small>'+notes[i]+'</small></div><strong>'+compact(values[i])+'</strong>'+
       '<div class="steps">'+btn(-5)+btn(-1)+'<span>'+compact(n)+' AP</span>'+btn(1)+btn(5)+spendAll('stat',i,a,points)+'</div></div>'
   }).join('')
+}
+export function statsPanel(g){
+  const {s,stats:v}=g,points=ap(s)
+  const body=statRows(g)
   return '<div class="summary"><span>'+g.hero.name+' · Lv. '+compact(s.level)+'<small>'+'Base Damage '+compact(g.baseDamage)+'</small></span><b>'+compact(points)+' AP left</b></div>'+
     '<p class="fine">All nine PenPens share one allocation. Earn '+AP_PER_LEVEL+' AP per level. Use −5 or −1 to refund up to that many AP. Max spends all remaining AP.</p>'+
     body+'<details><summary>How Ability Points work</summary><p>The blue value is your total stat. The AP count shows your investment. HP and MP keep their percentages when you adjust them. Attack AP increases Base Damage for every PenPen.</p></details>'+
@@ -240,8 +245,8 @@ function mobilityDetails(s,m){
   // defining number (Voidstep's chain total above is its damage figure).
   return out+'<small>Distance: '+Math.round(m.distance)+' px</small>'
 }
-export function skillsPanel(g,map){
-  const {s}=g,points=sp(s),m=mobility(s)
+export function skillRows(g,map,slots){
+  const {s}=g,m=mobility(s)
   m.name=skillTitle(m.name,s.level,m.ready)
   const row=i=>{
     if(i===7)return '<div class="motionNote"><button class="tile previewSkill" aria-label="Preview '+m.name+'" data-do="preview:7:'+Math.max(10,s.level)+'">'+skillArt(s.id,7)+'</button><div class="skillContent"><div class="skilltitle"><kbd>'+display(map.mobility)+'</kbd> <b class="kind">Movement</b> '+m.name+'</div><small class="skillDescription">'+m.note+'</small>'+(!m.ready?'<small>Unlocks at Lv. 10</small>':'')+'<details><summary>Movement details</summary>'+mobilityDetails(s,m)+cooldownInfo(m.cooldown)+'<small>'+m.cost+' MP</small></details></div></div>'
@@ -260,9 +265,13 @@ export function skillsPanel(g,map){
     return '<div class="skillline">'+tile+'<div class="skillContent">'+body+'<small>Skill Lv. '+(h.skillLv??(h.points+1))+' / '+(h.cap+1)+(h.points===h.cap?' · MAX':'')+'</small></div>'+
       '<div class="steps">'+btn(-5)+btn(-1)+btn(1)+btn(5)+spendAll('skill',i,h.name,available)+'</div></div>'
   }
+  return slots.map(row).join('')
+}
+export function skillsPanel(g,map){
+  const {s}=g,points=sp(s)
   return '<div class="summary"><span>'+g.hero.name+' · '+title(s)+'<small>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</small></span><b>'+compact(points)+' SP left</b></div>'+
     '<p class="fine">All nine PenPens share SP by skill slot. Earn '+SP_PER_LEVEL+' Skill Points per level. Tap an icon to preview.</p>'+
-    '<div class="skillbook">'+[6,0,2,1,3,4,5,7].map(row).join('')+'</div>'+
+    '<div class="skillbook">'+skillRows(g,map,[6,0,2,1,3,4,5,7])+'</div>'+
     '<details><summary>Skill levels, class bonuses and damage</summary><p class="fine"> Skills evolve automatically; Skill Lv is 1 on unlock and rises +1 per SP spent in it — damage scales with Skill Lv (Base % + (Skill Lv − 1) x Rate %), and SP also lengthens buffs. Each trainable skill accepts up to your character level in SP, on top of its free starting level. Max spends the available SP up to that limit. Use +1 or +5 to invest and −1 or −5 to refund. Each button adjusts up to the amount shown.</p>'+
     (s.id===4?'<p class="notice">Dream Mage · Separate Z, X and V combos reset 1.2s after recovery. Rested absorbs mitigated damage; Drowsiness stacks expire after 5s, with 3s resistance after sleep.</p>':'')+
     (s.id===5?'<p class="notice">Flow '+g.kit.flow+'/10. At 6 stacks gain 5 points of attack speed. At 9 gain 10 points and 10% damage. The third Flowers Wow and Flowers ByeBye spend up to three Seals for 6% each.</p>':s.id===6?'<p class="notice">Momentum '+g.kit.momentum+'/5. At five stacks empower Judgment’s third stage by 20% or Undertow and Sovereignty by 15%.</p>':s.id===7?'<p class="notice">Final Z, X and B apply Sugarcoat for 6s. V and D consume it for 10% extra damage. Hehe Cut Leg raises these to 9s and 18%. Sugar Good grants 15% more damage.</p>':'')+

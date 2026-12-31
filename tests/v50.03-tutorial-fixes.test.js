@@ -12,7 +12,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
-import {SKIP_Y,DECK_Y} from '../dist/js/world/tutorial.js'
+import {STATIONS,SKIP_Y,DECK_Y} from '../dist/js/world/tutorial.js'
 import {platformsByMap} from '../dist/js/world/international-platforms.js'
 import {beginTutorial} from '../dist/js/progression/tutorial.js'
 import {tutInteractOpen} from '../dist/js/ui/tutorial-ui.js'
@@ -54,7 +54,7 @@ test('skip portal is not usable from the ground under the platform',()=>{
 test('station 2 completes on talking to Pen Ah alone (still on the deck)',()=>{
   const g=newGame()
   g.select(2);ticks(g);assert.equal(g.s.tutorial.step,1)
-  Object.assign(g.player,{x:710,y:DECK_Y,upper:true,grounded:true,z:.5})
+  Object.assign(g.player,{x:STATIONS[1].x,y:DECK_Y,upper:true,grounded:true,z:.5})
   tutInteractOpen(g,'tut-penah')
   assert.equal(g.s.tutorial.penah,true)
   ticks(g) // never drops through, never walks off, never leaves the deck
@@ -65,7 +65,7 @@ test('station 2 completes on talking to Pen Ah alone (still on the deck)',()=>{
 test('v50.12: the 3 training mobs are plain — no MP drain (its drink step is gone)',()=>{
   const g=newGame()
   g.select(2);ticks(g)
-  Object.assign(g.player,{x:710,y:DECK_Y,upper:true,grounded:true,z:.5})
+  Object.assign(g.player,{x:STATIONS[1].x,y:DECK_Y,upper:true,grounded:true,z:.5})
   tutInteractOpen(g,'tut-penah')
   ticks(g);assert.equal(g.s.tutorial.step,2)
   assert.equal(g.enemies.filter(m=>m.tut).length,3)

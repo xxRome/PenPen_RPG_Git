@@ -14,12 +14,12 @@
 // (the -670 tier is gone), 4 platforms per hub.
 export const platformsByMap={
   // v50.00: the Tutorial Promenade (133) — ONE low viewing deck for
-  // the Movement lesson (not a hub tier): x 600-940, top 110px above
+  // the Movement lesson (not a hub tier): x 850-1190, top 110px above
   // the painted floor line (row 1274) = world y -286.
   // v50.03: + the Skip Tutorial platform above spawn (x 90-430, top
   // 1.5x the single-jump apex above mid-lane ground = y -439;
   // double-jump reachable only). SKIP_Y in world/tutorial.js.
-  133:[[600,340,-286],[90,340,-439]],
+  133:[[850,340,-286],[90,340,-439]],
   1001:[[200,1600,-300],[2200,1600,-300],[200,1600,-485],[2200,1600,-485]],
   1010:[[770,480],[1835,440],[2550,510]],
   1011:[[685,480],[2010,440],[2655,510]],
