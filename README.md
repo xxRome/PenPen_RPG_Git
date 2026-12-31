@@ -1,3 +1,7 @@
+# PenPen RPG v56.11 — Mob Kill Sound −30%
+
+The harp note that plays when a mob dies (the kill / EXP+Tuna ladder from v55.20) is now 30% quieter: a single KILL_VOLUME x0.70 factor sits on top of its calibrated v56.03 trim, scaling every ladder note - regular steps, the A5 peak and the halo - together, so the ladder's internal balance is unchanged, just softer. Measured offline, both a regular C4 note and the A5 peak land at exactly 0.7000x their previous loudness. The level-up flourish, the coin sound, boss sounds and every other effect keep their calibrated levels.
+
 # PenPen RPG v56.10 — Nearest PenPen Wins the Talk Prompt
 
 When several talk or service nodes are in interact range at once, the game now picks the NEAREST one instead of the first in list order. Since the v56.07 range widening, the Hougang Village deck family overlapped: standing between Ah Pen and Pen Ah always talked to Ah Pen, even with Kujipen right beside you. Now the closest PenPen wins (standing at Kujipen talks to Kujipen, stepping toward Pen Ah talks to her), ties keep the earlier-listed node, and the same nearest rule applies in the tutorial, where the Signboard now wins east of the midpoint it shares with the Instructor. Portals, the interact range itself, and every node position are unchanged.

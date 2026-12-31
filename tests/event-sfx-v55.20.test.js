@@ -11,7 +11,7 @@ import {readFileSync} from 'node:fs'
 const SFX = await import('../dist/js/audio/event-sfx.js')
 const {HARP_LADDER, HARP_THROTTLE, HARP_QUEUE_CAP, HARP_GAIN, HARP_PEAK_GAIN,
   HARP_HALO_GAIN, HARP_PEAK_HALO_GAIN, HARP_LP, HARP_DAMP, HARP_SMOOTH,
-  FLOURISH_NOTES, FLOURISH_STAGGER, GUITAR, HARP_TRIM, FLOURISH_TRIM,
+  FLOURISH_NOTES, FLOURISH_STAGGER, GUITAR, HARP_TRIM, FLOURISH_TRIM, KILL_VOLUME,
   playHarpNote, playFlourish, createEventSfx, mtof} = SFX
 const BUSES = await import('../dist/js/audio/buses.js')
 const FM = await import('../dist/js/audio/penpen-fm.js')
@@ -145,7 +145,14 @@ test('harp note: KS buffer through the 2400 Hz low-pass at the locked gains, hal
   // leveller is the master's, in buses.js) — and the measured
   // normalisation trim is applied at the source
   assert.equal(ctx.comps.length, 0)
-  assert.ok(ctx.gains.some(g => g.gain.value === HARP_TRIM), 'harp trim gain present')
+  // v56.11: the effective harp trim is the measured HARP_TRIM scaled
+  // exactly once by xxRome's KILL_VOLUME (-30% on mob kills); the
+  // measured trim itself is unchanged
+  assert.equal(HARP_TRIM, 7.817)
+  assert.equal(KILL_VOLUME, .70)
+  assert.ok(ctx.gains.some(g => g.gain.value === HARP_TRIM * KILL_VOLUME), 'harp trim x KILL_VOLUME gain present')
+  assert.ok(!ctx.gains.some(g => g.gain.value === HARP_TRIM * KILL_VOLUME * KILL_VOLUME), 'KILL_VOLUME not applied twice')
+  assert.ok(!ctx.gains.some(g => g.gain.value === HARP_TRIM), 'unscaled harp trim no longer present')
 })
 
 test('harp peak: the A5 step steps the note AND the halo up (0.10 / 0.02, 1.5 s halo)', () => {
@@ -172,6 +179,11 @@ test('flourish: five Clean Electric notes at ~55 ms stagger, sub-octave layer on
   assert.ok(ctx.filters.some(f => f.type === 'lowshelf' && f.frequency.value === 320 && f.gain.value === 5))
   assert.ok(ctx.gains.some(g => g.gain.value === .20))
   assert.ok(ctx.gains.some(g => g.gain.calls.some(c => c[0] === 'exp' && c[1] === GUITAR.subGain)))
+  // v56.11: the flourish is a different sound — its trim is NOT
+  // scaled by KILL_VOLUME
+  assert.equal(FLOURISH_TRIM, 1.719)
+  assert.ok(ctx.gains.some(g => g.gain.value === FLOURISH_TRIM), 'flourish trim unscaled')
+  assert.ok(!ctx.gains.some(g => g.gain.value === FLOURISH_TRIM * KILL_VOLUME), 'flourish trim not scaled by KILL_VOLUME')
 })
 
 test('v56.03 bus architecture: FM trim superseded, relative FM bus, recipe gains unchanged', () => {

@@ -65,6 +65,15 @@ export const GUITAR={smooth:14,damp:.9985,dur:2.4,lp:1150,shelfFreq:320,shelfGai
 export const HARP_TRIM=7.817
 export const FLOURISH_TRIM=1.719
 
+// v56.11: xxRome — mob kill sound −30%. KILL_VOLUME is a deliberate
+// offset applied ON TOP of the measured v56.03 harp trim, at the
+// harp trim stage only, so the whole ladder (regular notes, the A5
+// peak step and the halo) scales together proportionally. HARP_TRIM
+// itself stays at its measured 7.817 — it documents the v56.03
+// normalisation measurement. The level-up flourish is a different
+// sound and is NOT scaled by this.
+export const KILL_VOLUME=.70
+
 export const mtof=m=>440*Math.pow(2,(m-69)/12)
 
 // The output a note plays into: the app's SFX bus when the caller
@@ -104,7 +113,7 @@ const HARP_PROF={smooth:HARP_SMOOTH,damp:HARP_DAMP,dur:HARP_DUR}
 // sine at 2x the note frequency blooming slowly underneath; on the
 // A5 peak step both the note and the halo step up.
 export function playHarpNote(ctx,midi,at=ctx.currentTime,peak=false,rng=Math.random,out){
-  const dst=trimInto(ctx,HARP_TRIM,sfxOut(ctx,out)),freq=mtof(midi)
+  const dst=trimInto(ctx,HARP_TRIM*KILL_VOLUME,sfxOut(ctx,out)),freq=mtof(midi)
   const src=ctx.createBufferSource();src.buffer=ksBuffer(ctx,freq,HARP_PROF,rng)
   const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=HARP_LP
   const g=ctx.createGain(),vol=peak?HARP_PEAK_GAIN:HARP_GAIN

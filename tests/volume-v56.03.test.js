@@ -83,6 +83,20 @@ test('normalisation: app.js sfx table — ALL entries', () => {
   }
 })
 
+// v56.11: xxRome directed the mob kill sound (the harp ladder)
+// -30% on top of its v56.03 normalisation. The harp's expected
+// level is therefore 0.70 x the common target — asserted here BY
+// DESIGN for the harp only (ratio 0.70 of target, ±15%: roughly
+// 0.595–0.805 of target; peak scales by the same 0.70). Every
+// other effect, the flourish included, keeps the original
+// ±15%-of-target assertion unchanged.
+function assertKillReduced(name, m) {
+  const want = TARGET * 0.70
+  assert.ok(Math.abs(m.rms - want) <= want * TOL,
+    `${name}: kill-reduced loudest-100ms RMS ${m.rms.toFixed(4)} not within ±15% of ${want} (0.70 x target)`)
+  assert.ok(m.peak <= PEAK_MAX * 0.70 * 1.01, `${name}: peak ${m.peak.toFixed(4)} > 0.70 x 0.85`)
+}
+
 test('normalisation: event-sfx harp ladder (C4 trim) + level-up flourish', async () => {
   // fresh module instance per seed: a fresh page load re-rolls the
   // KS excitation buffer, so the median is over real variation
@@ -95,7 +109,9 @@ test('normalisation: event-sfx harp ladder (C4 trim) + level-up flourish', async
       else m.playFlourish(r, 0.05, rngFor(seed))
       stats.push(measure(r.render(secs), r.sampleRate))
     }
-    assertNormalised(name, { rms: median(stats.map(s => s.rms100)), peak: median(stats.map(s => s.peak)) })
+    const m = { rms: median(stats.map(s => s.rms100)), peak: median(stats.map(s => s.peak)) }
+    if (kind === 'harp') assertKillReduced(name, m)
+    else assertNormalised(name, m)
   }
 })
 
