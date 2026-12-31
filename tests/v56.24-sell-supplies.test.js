@@ -29,12 +29,12 @@ test('supply sell prices: 35% of catalogue, floored (food, drink, elixir, airpor
   assert.equal(supplySellPrice(items.f0),Math.floor(items.f0.price*.35)) // Kaya Toast
   assert.equal(supplySellPrice(items.d0),Math.floor(items.d0.price*.35)) // Teh O
   assert.equal(supplySellPrice(items.x0),350) // Duty-Free Grand Elixir: floor(1000 × .35)
-  assert.equal(supplySellPrice(items.a0),147) // Bibimbap (ICN K-Food): floor(420 × .35)
+  assert.equal(supplySellPrice(items.a0),210) // Bibimbap (ICN K-Food): floor(600 × .35) — v56.27 kitchen catalogue price
 })
 
 test('buy 10 of a drink, sell 3 back, then sell the rest: stock and Tuna track exactly',()=>{
-  const g=atShop('mp'),s=g.s,id='d2',unit=supplySellPrice(items[id]) // Teh, price 7 -> 2
-  assert.equal(unit,2)
+  const g=atShop('mp'),s=g.s,id='d2',unit=supplySellPrice(items[id]) // Teh, price 30 -> 10 (v56.27: SG rate 1% = 2 Tuna)
+  assert.equal(unit,10)
   const t0=s.tuna
   assert.equal(g.buy(id,10),true)
   assert.equal(s.stock[id],10);assert.equal(s.tuna,t0-10*items[id].price)
@@ -87,7 +87,10 @@ test('airport local-menu items sell at the same 35% of catalogue',()=>{
   const t0=s.tuna
   assert.equal(g.buy('a0',2),true) // Bibimbap, only at its own shop
   assert.equal(g.sell('a0',1),true)
-  assert.equal(s.stock.a0,1);assert.equal(s.tuna,t0-2*420+147)
+  // v56.27: bought at the airport's 1.5x markup (900), sold back at
+  // 35% of the 600 catalogue (kitchen) price — the markup is not
+  // refunded, the same rule as the DFS discount above.
+  assert.equal(s.stock.a0,1);assert.equal(s.tuna,t0-2*900+210)
 })
 
 test('Sell All quote: unassigned stacks only, exact units and Tuna',()=>{

@@ -31,10 +31,16 @@ export const STOREFRONT_LANE_DZ=PLANE.lane+30/PLANE.depth
 // v43.11: the T3 PenPen phrases (pack §3) join the same tables.
 const SHOP_PHRASES={hp:'to Eat',mp:'to Drink',weapon:'to Buy Gear',clothing:'to Buy Clothes',dfs:'to Shop Duty-Free',bags:'to Buy Bags',
 // v45.00: the international airports' themed PenPen shops.
-'icn-kfood':'to Eat','icn-bingsu':'to Have Dessert','icn-craft':'to Buy Souvenirs','icn-souvenir':'to Buy Souvenirs',
-'hnd-sushi':'to Eat','hnd-ramen':'to Eat','hnd-tea':'to Drink Tea','hnd-sweets':'to Have Dessert','hnd-souvenir':'to Buy Souvenirs',
-'pen-nasikandar':'to Eat','pen-cendol':'to Have Dessert','pen-heritage':'to Buy Souvenirs','pen-souvenir':'to Buy Souvenirs'}
-const SERVICE_PHRASES={dungeons:'to Enter Dungeons',passport:'to View Passport',travel:'to Travel',gear:'to Enhance Gear',training:'to Train',board:'to View Quests','t3-kopi':'to Buy Drinks','t3-lounge':'to Rest in the Lounge','t3-tickets':'to Book Flights',
+// v56.27: the Craft PenPens share the one 'craft' gear vendor; the
+// Cendol and Bingsu Cafe PenPens are Drinks shops now; the hub
+// Local Kitchens carry their own 'kitchen-<cc>' vendors; the
+// removed shops (Duty Free at PEN/ICN, HND Ramen, the old themed
+// craft/souvenir supply shops) lose their phrases with their keys.
+'icn-kfood':'to Eat','icn-bingsu':'to Drink','craft':'to Buy Gear',
+'hnd-sushi':'to Eat','hnd-tea':'to Drink Tea',
+'pen-nasikandar':'to Eat','pen-cendol':'to Drink',
+'kitchen-my':'to Eat & Drink','kitchen-kr':'to Eat & Drink','kitchen-jp':'to Eat & Drink'}
+const SERVICE_PHRASES={dungeons:'to Enter Dungeons',passport:'to View Passport',travel:'to Travel',gear:'to Enhance Gear',training:'to Train',board:'to View Quests','t3-kopi':'to Buy Drinks','t3-lounge':'to Rest in the Lounge','t3-tickets':'to Book Flights','airport-souvenir':'to Buy Souvenir',
 // v50.00: the Tutorial Promenade's station services. (v50.12: only
 // the surviving stations' services remain.)
 'tut-instructor':'to Talk','tut-penah':'to Talk','tut-sign':'to Read'}

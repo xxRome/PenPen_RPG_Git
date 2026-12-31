@@ -76,7 +76,7 @@ test('Kaya Toast heals exactly 150 HP or missing HP, other food unchanged',()=>{
  const g=new Adventure(null);g.ensureLevel(50);g.s.hp=g.maxHP-500;const n=g.s.stock.f0
  assert.ok(g.use('f0'));assert.equal(g.s.hp,g.maxHP-350);assert.equal(g.s.stock.f0,n-1)
  g.s.hp=g.maxHP-25;assert.ok(g.use('f0'));assert.equal(g.s.hp,g.maxHP);assert.equal(g.use('f0'),false);assert.equal(g.s.stock.f0,n-2)
- assert.equal(recoveryLabel(items.f0),'150 HP');assert.equal(recoveryLabel(items.f1),'28% HP')
+ assert.equal(recoveryLabel(items.f0),'150 HP');assert.equal(recoveryLabel(items.f1),'10% HP') // v56.27: Big Pau joins the SG 10%->55% ladder
 })
 test('portable save round-trips game and preferences and accepts raw version 5',()=>{
  const g=new Adventure(null);g.ensureLevel(24);g.select(2);g.s.tuna=12345;g.s.stock.f0=17;g.s.xp=55

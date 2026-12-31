@@ -42,6 +42,23 @@ export const FIRST_XP=.1
 // +15 "signature charm"): Normal +5 / Hard +15 / Chaos +20. Per dungeon
 // max +40, per country +600, all 135 first clears +1,800. Grind: none.
 export const SIGNATURE_ATTACK={normal:5,hard:15,chaos:20}
+// v56.27 (xxRome, airport shop cleanup): each international airport
+// sells ONE airport souvenir, a permanent collectible whose Attack
+// joins the SAME Souvenir total as the dungeon Souvenirs above (it
+// is listed separately from the /135 dungeon count — see
+// airportSouvenirAttack in dungeons.js). Prices are xxRome's own
+// (Penang 500k / Incheon 3M / Haneda 6M Tuna). The Attack value
+// (+20, the Chaos-tier value) and the one-time purchase limit are
+// the source chat's PROPOSALS, not xxRome rulings. Names follow the
+// dungeon pattern (proposal). `airport` is both the airport stage
+// id and the country id (1000 MY / 3000 KR / 2000 JP).
+export const AIRPORT_SOUVENIR_ATTACK=20
+export const AIRPORT_SOUVENIRS=[
+  {key:'pen',airport:1000,name:'Penang Airport Souvenir',price:500000,pic:'sv-pen'},
+  {key:'icn',airport:3000,name:'Incheon Airport Souvenir',price:3000000,pic:'sv-icn'},
+  {key:'hnd',airport:2000,name:'Haneda Airport Souvenir',price:6000000,pic:'sv-hnd'}
+]
+export const airportSouvenir=airportId=>AIRPORT_SOUVENIRS.find(v=>v.airport===airportId)
 export const FEATURED={chests:1}
 export const tunaReward=(level,rules)=>Math.round(level*60*rules.tuna)
 export const BOSS={cast:1.15,delay:2.4,fast:.8,enrage:180,interval:10,step:.02,maxBonus:1,

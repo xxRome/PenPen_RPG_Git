@@ -243,12 +243,19 @@ export function shop(s){
 }
 // v43.11: the Travel PenPen stock — exactly the four pack bags.
 export const bagShop=()=>BAGS.map(b=>template(BAG_SLOT,null,b.level,0))
-export const sellsGear=(vendor,t)=>!!t&&(vendor==='bags'?t.slot===BAG_SLOT:vendor==='weapon'?t.slot===0:vendor==='clothing'&&(t.slot>0&&t.slot!==BAG_SLOT))
+// v56.27 (xxRome, airport shop cleanup): the three airport Craft
+// PenPens (PEN Heritage / ICN Traditional Craft / HND Sweets) stock
+// Level 300 gear — the shop cap (SHOP_CAP), standard templates at
+// standard prices (source chat proposal), the same at all three.
+// Bags stay Travel-only, and Lv300+ gear stays dungeon-only: the
+// craft stock is pinned at exactly 300, never the player's bracket.
+export const craftShop=()=>slots.map((_,slot)=>template(slot,null,SHOP_CAP,0)).filter(t=>t.slot!==BAG_SLOT)
+export const sellsGear=(vendor,t)=>!!t&&(vendor==='bags'?t.slot===BAG_SLOT:vendor==='craft'?t.slot!==BAG_SLOT:vendor==='weapon'?t.slot===0:vendor==='clothing'&&(t.slot>0&&t.slot!==BAG_SLOT))
 // One paid action per transaction. Return null for a rejected action.
 export function operate(s,action,id,args=[],rng=Math.random,vendor=null){
   const kit=s.profiles[s.id].kit
   if(action==='buy'){
-    const t=(vendor==='bags'?bagShop():shop(s))[id]
+    const t=(vendor==='bags'?bagShop():vendor==='craft'?craftShop():shop(s))[id]
     if(!Number.isInteger(id)||!sellsGear(vendor,t)||s.tuna<price(t))return null
     s.tuna-=price(t)
     const item=createGear(s,t)

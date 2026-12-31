@@ -1,4 +1,5 @@
 import {passportPanel,travelPanel,resultsPanel,dungeonPanel,createReturnCountdown} from '../ui/dungeons.js'
+import {AIRPORT_SOUVENIR_ATTACK,airportSouvenir} from '../progression/dungeon-numbers.js'
 import {openBackup,backupTransaction} from '../save/browser-backup.js'
 import {skillTitle} from '../progression/tiers.js'
 import {activeSector} from '../world/circle.js'
@@ -44,7 +45,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
 
-const GAME_VERSION='v56.26' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v56.27' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -801,6 +802,15 @@ function openMenu(kind,{autosave=true,notice=''}={}){
     const active=s.airportBuffs.well>0
     show('Lounge PenPen · Airport Lounge','<p>Rest in the lounge: full HP and MP restored, plus the Well Rested buff — +'+T3_LOUNGE.attack+'% attack and +'+T3_LOUNGE.regen+' HP/s for '+(T3_LOUNGE.seconds/60)+' minutes.'+(active?' <b>Well Rested active: '+Math.ceil(s.airportBuffs.well)+'s left.</b>':'')+'</p>'+
       '<div class="menu"><button data-do="t3rest" class="primary" '+(s.tuna<T3_LOUNGE.fee?'disabled':'')+'>Rest · '+compact(T3_LOUNGE.fee)+' Tuna</button>'+action('resume','Leave')+'</div>')
+  }else if(kind==='airport-souvenir'){
+    // v56.27 (xxRome, airport shop cleanup): the Souvenir PenPen's
+    // one item — this airport's souvenir, a one-time purchase whose
+    // Attack joins the Souvenir total (Passport / Ability window).
+    const def=airportSouvenir(s.stage),owned=def&&s.airportSouvenirs?.[def.key]
+    show('Souvenir PenPen',def?'<div class="summary"><b>'+compact(s.tuna)+' Tuna</b></div>'+
+      '<div class="row supplyRow"><img src="'+artPath.consumable(def.pic)+'" alt=""><div><h3>'+def.name+'</h3><small>+'+AIRPORT_SOUVENIR_ATTACK+' Attack · Souvenir bonus · one-time purchase</small></div>'+
+      (owned?'<span class="hereTag">Collected</span>':'<button class="buy" data-do="buysouvenir" '+(s.tuna<def.price?'disabled':'')+' aria-label="Buy '+def.name+'"><img class="tunaIcon" src="'+artPath.equipment('tuna')+'" alt="Tuna">'+compact(def.price)+'</button>')+'</div>'+
+      '<p class="fine">A permanent souvenir of this airport. Its Attack counts with your dungeon Souvenirs; it is not part of the 135.</p>'+closing:'<p>No souvenir here.</p>'+closing)
   }else if(kind==='bag'||kind==='market'){
     const market=kind==='market'
     const stock=market&&gearStore(g,workshop.message)
@@ -1062,6 +1072,7 @@ sheet.onclick=e=>{
   else if(act==='resetAP'){allocatedAP(g.s).forEach((n,i)=>g.allocate(i,-n));openMenu('stats')}
   else if(act==='resetSP'){profile(g.s).learned={};openMenu('skills')}
   else if(act==='t3rest'){if(g.t3Rest()){ui();openMenu('t3-lounge')}return}
+  else if(act==='buysouvenir'){if(g.buyAirportSouvenir()){ui();openMenu('airport-souvenir')}return}
   else if(act.includes(':')){
     const [kind,i,n]=act.split(':')
     if(kind==='tut'){const T=globalThis.__tutorialUI;if(T){const r=T.tutAction(g,i,n);if(r==='close')closeMenu();else if(r==='skipgo'){closeMenu();g.interact()}else if(r)openMenu(r)}return}

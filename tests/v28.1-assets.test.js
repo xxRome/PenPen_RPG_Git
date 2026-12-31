@@ -8,6 +8,7 @@ import {Adventure} from '../dist/js/core/game.js'
 import {stages,locals,streetMobs,heroes} from '../dist/js/core/data.js'
 import {bosses,activeMapIds} from '../dist/js/world/network.js'
 import {catalogue} from '../dist/js/progression/supplies.js'
+import {AIRPORT_SOUVENIRS} from '../dist/js/progression/dungeon-numbers.js'
 import {moveArt} from '../dist/js/render/battle-art.js'
 import {loadArt,mapAssets,sharedAssets} from '../dist/js/render/art-cache.js'
 import {coast} from '../dist/js/world/network.js'
@@ -43,6 +44,7 @@ const expectedImages=()=>new Set([
   ...stages.flatMap(z=>z.blankBackground?[]:[artPath.thumbnail(z.bg),artPath.panorama(z.bg)]),
   ...[...Object.keys(locals),...Object.keys(streetMobs),...Object.keys(bosses)].map(artPath.enemy),
   ...catalogue.map(o=>artPath.consumable(o.pic)),
+  ...AIRPORT_SOUVENIRS.map(v=>artPath.consumable(v.pic)), // v56.27: the 3 airport souvenir icons (dungeon-numbers.js)
   ...moveArt.map(artPath.move),
   ...['hedge','tropics','chest','bench','bicycle','shelter'].map(artPath.scenery),
   artPath.atlas('cast'),
@@ -91,7 +93,7 @@ test('all runtime WebP assets accounted for by static and dynamic references',()
   // body sprite and fx sprites.
   const rosterAssets=new Set(heroes.flatMap((_,i)=>[artPath.body(i),artPath.portrait(i),...Array.from({length:8},(_,j)=>artPath.ability(i,j)),artPath.equipment('w'+i)]))
   const packAssets=new Set(PACK_CLASSES.flatMap(c=>[packBody(c),...packFx(c)]))
-  assert.equal(expected.size,1735+rosterAssets.size+packAssets.size) // v56.02: +1 universal weapon icon (history: fork: +21 Ah Nine
+  assert.equal(expected.size,1748+rosterAssets.size+packAssets.size) // v56.27: +13 net (21 new consumable/souvenir icons, −5 orphaned pool icons d11/d15/f11/f14/f15, −3 removed airport NPC sprites) (history: v56.02: +1 universal weapon icon; fork: +21 Ah Nine
   assert.ok(![...files].some(p=>p.endsWith('.ttf')))
   check('assets/fonts/Nunito_700Bold.woff2');check('assets/fonts/OFL.txt')
   check('assets/fonts/Fredoka_Variable.woff2');check('assets/fonts/OFL-Fredoka.txt') // v50.11 authorized 2026-12-27: Fredoka variable font (DOM UI font) + its OFL license added alongside Nunito (Nunito file kept: canvas-rendered text still uses it)

@@ -6,9 +6,9 @@ import {jp} from './dungeons-jp.js'
 import {platformsByMap} from './international-platforms.js'
 
 export const countries=[
-  {id:1000,name:'Malaysia',shop:'pen-nasikandar',guide:'pen-heritage',clerk:'pen-souvenir'},
-  {id:3000,name:'South Korea',shop:'icn-kfood',guide:'icn-craft',clerk:'icn-souvenir'},
-  {id:2000,name:'Japan',shop:'hnd-sushi',guide:'hnd-tea',clerk:'hnd-souvenir'}
+  {id:1000,name:'Malaysia',shop:'pen-nasikandar',kitchen:'kitchen-my',guide:'pen-heritage',clerk:'pen-souvenir'},
+  {id:3000,name:'South Korea',shop:'icn-kfood',kitchen:'kitchen-kr',guide:'icn-craft',clerk:'icn-souvenir'},
+  {id:2000,name:'Japan',shop:'hnd-sushi',kitchen:'kitchen-jp',guide:'hnd-tea',clerk:'hnd-souvenir'}
 ]
 export const hubs=[...my,...kr,...jp].map((h,i,list)=>({...h,
   country:h.hub-h.hub%1000,level:parseInt(h.range,10),previousHub:list[i-1]?.hub
@@ -37,7 +37,11 @@ export function internationalZones(stages){
     const name=hubZoneName({hub:id,city})
     const chain=chains[country],ci=chain.findIndex(h=>h.hub===id)
     const prev=ci>0?chain[ci-1]:null,next=ci<chain.length-1?chain[ci+1]:null
-    const {shop}=countries.find(c=>c.id===country)
+    // v56.27 (xxRome): the Local Kitchen is its own vendor
+    // ('kitchen-<cc>') selling the country's 6-item kitchen menu at
+    // base prices — it no longer borrows the airport Food shop key
+    // (which now carries the 1.5x airport markup in game.js).
+    const {kitchen:shop}=countries.find(c=>c.id===country)
     const cc={1000:'my',3000:'kr',2000:'jp'}[country]
     // v52.00 (xxRome, expansion pack item C): the service order on
     // EVERY international hub is Passport Office, Rest Point,

@@ -38,7 +38,10 @@ test('v48.00: PEN shops, gate and signs grid-measured from the new art',()=>{
   // v49.08: NK / Souvenir / gate re-measured on the depth-redo art
   // v56.18: the fly:true return exit is gone — the gate is now a
   // boarding node (service t3-tickets) at the same spot.
-  assert.deepEqual(z.nodes.filter(n=>n.shop).map(n=>[n.shop,n.x]),[['pen-nasikandar',3640],['dfs',4225],['pen-cendol',4825],['pen-heritage',5425],['pen-souvenir',5980]])
+  // v56.27: four-shop lineup — Duty Free removed, Heritage is the
+  // Craft PenPen ('craft'), Souvenir is a service node now.
+  assert.deepEqual(z.nodes.filter(n=>n.shop).map(n=>[n.shop,n.x]),[['pen-nasikandar',3640],['pen-cendol',4825],['craft',5425]])
+  assert.equal(z.nodes.find(n=>n.service==='airport-souvenir').x,5980)
   assert.ok(z.nodes.every(n=>n.y===-62))
   assert.deepEqual(z.airportProps.signs,[{x:650,art:'sign-pen-city'},{x:8400,art:'sign-pen-return'}])
   assert.ok(!z.exits.some(e=>e.fly))

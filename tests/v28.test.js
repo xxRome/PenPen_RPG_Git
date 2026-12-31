@@ -13,7 +13,10 @@ test('v28 fresh adventures have exactly 50 Kaya Toast and 50 Teh O',()=>{
     assert.equal(items[id].name,name)
   const g=new Adventure(null)
   assert.deepEqual(Object.fromEntries(Object.entries(g.s.stock).filter(([,n])=>n>0)),expected)
-  assert.equal(g.s.stock.d15,0)
+  assert.equal(g.s.stock.d2,0)
+  // v56.27: d15 (Teh C Kosong Peng) was one of the 8 removed SG
+  // drinks — it no longer exists in the catalogue or the bag at all.
+  assert.equal(g.s.stock.d15,undefined);assert.equal(items.d15,undefined)
   assert.deepEqual(g.s.slots,starter)
   assert.deepEqual([defaults.potion0,defaults.potion1,defaults.potion2,defaults.potion3],['Shift','Control','KeyQ','KeyE'])
   assert.match(readFileSync(new URL('../dist/js/core/app.js',import.meta.url),'utf8'),/act==='fresh'[^\n]+new Adventure\(null,onEvent\)/)

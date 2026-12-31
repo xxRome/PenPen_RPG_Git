@@ -1,5 +1,5 @@
 import {countries,hubs,dungeons} from '../world/international.js'
-import {difficulties,modes,entryLock,signature,featured,byId,daySG,stampComplete,souvenirCounts,stampBonuses,hubMastered,HUB_STAMP_ATTACK} from '../progression/dungeons.js'
+import {difficulties,modes,entryLock,signature,featured,byId,daySG,stampComplete,souvenirCounts,stampBonuses,hubMastered,HUB_STAMP_ATTACK,airportSouvenirAttack} from '../progression/dungeons.js'
 import {countryBags,RULES,tunaReward,SIGNATURE_ATTACK,grindBoxes,grindNextBox} from '../progression/dungeon-numbers.js'
 import {itemName,qualities,artKey} from '../progression/gear.js'
 import {artPath} from '../core/asset-paths.js'
@@ -87,7 +87,10 @@ export function passportPanel(s){
   const visited=hubs.filter(h=>h.dungeons.some(d=>s.dungeonClears?.[d.id]?.normal)).length
   const claimed=!!s.featuredClaimed?.[daySG()]
   const head='<p>🛂 Passport · Hubs visited '+visited+'/15 · Country stamps '+bonus.countries+'/3</p>'+
-    '<p>🎁 Souvenirs '+counts.total+'/135 · +'+counts.attack+' Attack (Normal +'+SIGNATURE_ATTACK.normal+' · Hard +'+SIGNATURE_ATTACK.hard+' · Chaos +'+SIGNATURE_ATTACK.chaos+')</p>'+
+    // v56.27: the header Attack is the ONE Souvenir total (dungeon
+    // first clears + airport souvenirs); the count stays /135
+    // dungeon Souvenirs — the airport three are not part of it.
+    '<p>🎁 Souvenirs '+counts.total+'/135 · +'+(counts.attack+airportSouvenirAttack(s))+' Attack (Normal +'+SIGNATURE_ATTACK.normal+' · Hard +'+SIGNATURE_ATTACK.hard+' · Chaos +'+SIGNATURE_ATTACK.chaos+')</p>'+
     '<p>🧭 Stamp bonuses · '+(bonus.hubs||bonus.countries?stampParts(bonus).join(' · '):'none yet — master a hub (clear its 3 dungeons on Normal) to earn stamp stats')+'</p>'+
     '<p>★ Today\'s Featured: '+f.name+' · '+f.city+' · Lv. '+f.level+' — +1 bonus chest · '+(claimed?'Claimed':'Not claimed')+'</p>'
   const stamp=(name,on,gold)=>'<span class="seal '+(gold?'gold':on?'earned':'')+'">'+name+(gold?' ✦':'')+'</span>'
@@ -116,6 +119,7 @@ export function passportPanel(s){
     '<p>First-clear a dungeon on a difficulty to earn its Souvenir: Normal +'+SIGNATURE_ATTACK.normal+' · Hard +'+SIGNATURE_ATTACK.hard+' · Chaos +'+SIGNATURE_ATTACK.chaos+' Attack — one Souvenir per dungeon per difficulty.</p>'+
     '<p>Visiting a hub stamps it, a plain mark with no reward. Clear all 3 of a hub\'s dungeons on Normal to master it: the hub stamp adds +'+HUB_STAMP_ATTACK+' Attack plus one specialty stat (Crit, Crit Dmg, Attack Speed, CDR, HP Regen or MP Regen, rotating by hub).</p>'+
     '<p>Clear every dungeon in a country on Normal for the country stamp: a bigger stat bundle, plus that country\'s Bag.</p>'+
+    '<p>Each international airport also sells one Airport Souvenir (+20 Attack, one-time purchase): it joins the same Souvenir Attack total but is not part of the 135.</p>'+
     '<p>Gold ✦ marks full Chaos clears — visual only.</p></details>'
   return glass(head+body+how)
 }

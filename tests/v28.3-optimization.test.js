@@ -72,6 +72,11 @@ test('v29.1 non-CCL assets stay byte-identical; retired and rebuilt CCL panorama
     const key=f.path.split('/').at(-1).replace(/(?:-panorama)?\.webp$/,'').replace(/[1-5]$/,'')
     // v43.10: the CCL mob redo (xxRome) retires these 19 legacy enemy skins by exact path (key-based retirement would collide with live panoramas and stadium3/5)
     const retiredPaths=new Set(['drone','hawpar1','hawpar3','hawpar5','holland1','holland3','holland5','kent1','kent3','kent5','labrador1','labrador3','labrador5','marketrat','onenorth1','onenorth3','onenorth5','stadium1','trolley'].map(n=>'dist/assets/enemies/'+n+'.webp'))
+    // v56.27 authorized 2027-01-01 (xxRome, airport shop cleanup): the
+    // five consumable pool icons orphaned by the SG catalogue cleanup
+    // (d11/d15/f11/f14/f15 — their drinks/items were removed) are
+    // deleted; like the retired skins above they must stay absent.
+    for(const n of ['d11','d15','f11','f14','f15'])retiredPaths.add('dist/assets/icons/consumables/'+n+'.webp')
     const inactive=retiredPaths.has(f.path)||(/^dist\/assets\/(maps|enemies)\//.test(f.path)&&retired.includes(key)&&f.path!=='dist/assets/enemies/stadium1.webp')
     const changed=(f.path.startsWith('dist/assets/maps/panoramas/')&&['labrador','hawpar','kent','onenorth','buona','holland','botanic','bishan','macpherson','paya','hougang'].includes(key))||(/^dist\/assets\/maps\//.test(f.path)&&['coast','little','labrador','onenorth','punggol','sengkang','buangkok','central','serangoon','boonkeng','dhoby','quay','chinatown','outram','harbour','hawpar','kent','buona','holland','botanic','bishan','lorong','serangoon-cc','taiseng','macpherson','paya','hougang'].includes(key)) // 2026-12-21: 'hougang' added — splash refreshed from the v11 panorama at xxRome's direction
     // Sector 4 reactivates these four map artwork keys; retired enemy keys remain absent.

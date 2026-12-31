@@ -1,5 +1,5 @@
 import {migrateAirports} from '../save/airport-migration.js'
-import {PLANE,RULES,ENCOUNTER,GRIND_QUOTA,GRIND_RESPAWN,grindBoxes,grindNextBox} from '../progression/dungeon-numbers.js'
+import {PLANE,RULES,ENCOUNTER,GRIND_QUOTA,GRIND_RESPAWN,grindBoxes,grindNextBox,AIRPORT_SOUVENIR_ATTACK,airportSouvenir} from '../progression/dungeon-numbers.js'
 import {byId,entryLock,settle} from '../progression/dungeons.js'
 import {planeLayout} from '../world/international.js'
 import {ground,inDepth,sameLane,movePlane,dropPlane} from '../world/plane.js'
@@ -288,6 +288,22 @@ export class Adventure {
     this.cue(r.code+' route unlocked · Fly from any airport boarding gate any time')
     this.emit('coin');this.emit('save');return true
   }
+  // v56.27 (xxRome, airport shop cleanup): each international
+  // airport's Souvenir PenPen sells ONE airport souvenir for its
+  // country — a one-time purchase (source chat proposal) whose
+  // Attack lands in the Souvenir total (see AIRPORT_SOUVENIRS in
+  // dungeon-numbers.js and airportSouvenirAttack in dungeons.js).
+  // Ownership is permanent save state (s.airportSouvenirs), the
+  // same pattern as the route tickets above.
+  buyAirportSouvenir(){
+    const def=airportSouvenir(this.zone.id)
+    if(!def||this.node?.service!=='airport-souvenir'||this.s.airportSouvenirs?.[def.key]||this.s.tuna<def.price)return false
+    this.s.tuna-=def.price
+    this.s.airportSouvenirs[def.key]=true
+    this.recalculate()
+    this.cue(def.name+' collected · +'+AIRPORT_SOUVENIR_ATTACK+' Souvenir Attack')
+    this.emit('coin');this.emit('save');return true
+  }
   // v56.18 (xxRome): hub-and-spoke is ABOLISHED — from ANY airport
   // (T3 or an international airport) you can fly to ANY airport.
   // International flights need the route ticket; Singapore is
@@ -528,12 +544,29 @@ export class Adventure {
   // duty-free prices (DFS_DISCOUNT off, pack §3), and is the ONLY
   // vendor for dfsOnly items (the Duty-Free Grand Elixir); dfsOnly
   // items never sell anywhere else.
-  price(item){const base=items[item]?.price;return base==null?base:this.vendor==='dfs'?Math.max(1,Math.round(base*(1-DFS_DISCOUNT))):base}
+  price(item){
+    const base=items[item]?.price
+    if(base==null)return base
+    // The DFS discount covers only the standard catalogue the DFS
+    // actually sells — shop-tagged (intl) items are not DFS stock
+    // and keep their catalogue price here.
+    if(this.vendor==='dfs')return items[item]?.shop?base:Math.max(1,Math.round(base*(1-DFS_DISCOUNT)))
+    // v56.27 (xxRome): the international items' catalogue price is
+    // the Local Kitchen price (300/600/900); the airport Food/Drinks
+    // NPC (the item's `shop` vendor) sells the SAME item at the
+    // locked 1.5x markup (450/900/1,350) — a vendor markup like the
+    // DFS discount in reverse. The kitchen vendor itself pays base.
+    if(items[item]?.kitchen&&this.vendor===items[item].shop)return Math.round(base*1.5)
+    return base
+  }
   buy(item,qty=1){
     const dfsOk=this.vendor==='dfs'&&!items[item]?.townOnly&&!items[item]?.shop
     // v45.00: airport local-menu items carry their shop's vendor key
     // (`shop`) and sell ONLY at that shop.
-    const shopOk=!!items[item]?.shop&&this.vendor===items[item].shop
+    // v56.27: the intl items additionally sell at their country's
+    // hub Local Kitchen, whose vendor key is 'kitchen-<cc>'.
+    const shopOk=!!items[item]?.shop&&this.vendor===items[item].shop||
+      !!items[item]?.kitchen&&this.vendor==='kitchen-'+items[item].kitchen
     if(!Object.hasOwn(items,item)||!(dfsOk||shopOk||this.vendor===items[item].resource)||(items[item].dfsOnly&&this.vendor!=='dfs')||this.s.level<items[item].level)return false
     if(!Number.isSafeInteger(qty)||qty<1)return false
     const total=this.price(item)*qty

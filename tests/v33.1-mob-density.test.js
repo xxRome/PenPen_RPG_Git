@@ -8,6 +8,16 @@ import {Adventure} from '../dist/js/core/game.js'
 import {blankStop} from '../dist/js/world/journey.js'
 import {pacing} from '../dist/js/progression/balance.js'
 import {mobMaxFor} from '../dist/js/world/mob-spawns.js'
+// v56.27 authorized 2027-01-01 (xxRome): airport shop cleanup —
+// zone hashes regenerated for exactly the three international
+// airports (baseline keys 130/131/132): the shop lineup goes
+// 5 -> 4 (Duty Free PenPens at PEN/ICN and the HND Ramen PenPen
+// removed, the three craft PenPens take the shared 'craft' vendor
+// key, the Souvenir PenPens become 'airport-souvenir' service
+// nodes); terrain and spawn hashes verified unchanged, every other
+// map's three hashes verified unchanged, by
+// mobhp-work/regen-baseline-v56.27.mjs. (The hubs' Local Kitchen
+// vendor-key change is not in this baseline.)
 // v56.18 authorized 2026-12-31 (xxRome): airports rework — zone
 // hashes regenerated for exactly the three international airports
 // (1000 Penang / 2000 Haneda / 3000 Incheon, baseline keys

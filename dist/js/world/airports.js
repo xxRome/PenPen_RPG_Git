@@ -92,12 +92,16 @@ const AIRPORTS=[
    signs:[{x:650,art:'sign-pen-city'},{x:8400,art:'sign-pen-return'}],
    // v49.09: both doors nudged 30px right on xxRome's word.
    partitions:[{x:3305,art:'divider-glassdoor'},{x:6545,art:'divider-glassdoor'}],
+   // v56.27 (xxRome, airport shop cleanup): the lineup is FOUR
+   // shops — Food / Drinks / Souvenir / Craft. The Duty Free
+   // PenPen is REMOVED (DFS stays at T3 only); Heritage is the
+   // Craft PenPen (vendor 'craft', Level 300 gear); the Souvenir
+   // PenPen is a service node selling the one airport souvenir.
    shops:[
      {shop:'pen-nasikandar',x:3640,art:'pen-pen-nasikandar',name:'Nasi Kandar PenPen'},
-     {shop:'dfs',x:4225,art:'pen-pen-dutyfree',name:'Duty Free PenPen'},
      {shop:'pen-cendol',x:4825,art:'pen-pen-cendol',name:'Cendol PenPen'},
-     {shop:'pen-heritage',x:5425,art:'pen-pen-heritage',name:'Heritage PenPen'},
-     {shop:'pen-souvenir',x:5980,art:'pen-pen-souvenir',name:'Souvenir PenPen'}
+     {shop:'craft',x:5425,art:'pen-pen-heritage',name:'Heritage PenPen'},
+     {service:'airport-souvenir',x:5980,art:'pen-pen-souvenir',name:'Souvenir PenPen'}
    ]},
   {id:HND_ID,code:'HND',name:'Haneda Airport',bg:'haneda-airport',tier:62,floorTop:.845,
    city:'Tokyo',gateName:'Gate 108',gateX:9050,
@@ -111,12 +115,14 @@ const AIRPORTS=[
    // seam pillars (3200 / 6400).
    signs:[{x:1250,art:'sign-hnd-city'},{x:8400,art:'sign-hnd-return'}],
    partitions:[{x:3200,art:'divider-glassdoor'},{x:6400,art:'divider-glassdoor'}],
+   // v56.27: FOUR shops — the Ramen PenPen is REMOVED (its
+   // Tonkotsu Ramen survives on the Sushi/Food menu); Sweets is
+   // the Craft PenPen (vendor 'craft'); Souvenir is a service.
    shops:[
      {shop:'hnd-sushi',x:3700,art:'pen-hnd-sushi',name:'Sushi PenPen'},
-     {shop:'hnd-ramen',x:4270,art:'pen-hnd-ramen',name:'Ramen PenPen'},
      {shop:'hnd-tea',x:4830,art:'pen-hnd-tea',name:'Tea House PenPen'},
-     {shop:'hnd-sweets',x:5365,art:'pen-hnd-sweets',name:'Sweets PenPen'},
-     {shop:'hnd-souvenir',x:5915,art:'pen-hnd-souvenir',name:'Souvenir PenPen'}
+     {shop:'craft',x:5365,art:'pen-hnd-sweets',name:'Sweets PenPen'},
+     {service:'airport-souvenir',x:5915,art:'pen-hnd-souvenir',name:'Souvenir PenPen'}
    ]},
   {id:ICN_ID,code:'ICN',name:'Incheon International Airport',bg:'incheon-airport',tier:62,floorTop:.845,
    city:'Seoul',gateName:'Gate 12',gateX:8900,
@@ -129,12 +135,14 @@ const AIRPORTS=[
    // Glassdoors added on the seam pillars (3200 / 6400).
    signs:[{x:950,art:'sign-icn-city'},{x:8400,art:'sign-icn-return'}],
    partitions:[{x:3200,art:'divider-glassdoor'},{x:6400,art:'divider-glassdoor'}],
+   // v56.27: FOUR shops — the Duty Free PenPen is REMOVED (DFS
+   // stays at T3 only); Traditional Craft is the Craft PenPen
+   // (vendor 'craft'); Souvenir is a service node.
    shops:[
-     {shop:'dfs',x:3645,art:'pen-icn-dutyfree',name:'Duty Free PenPen'},
      {shop:'icn-kfood',x:4175,art:'pen-icn-kfood',name:'K-Food PenPen'},
-     {shop:'icn-craft',x:4780,art:'pen-icn-craft',name:'Traditional Craft PenPen'},
+     {shop:'craft',x:4780,art:'pen-icn-craft',name:'Traditional Craft PenPen'},
      {shop:'icn-bingsu',x:5405,art:'pen-icn-bingsu',name:'Bingsu Cafe PenPen'},
-     {shop:'icn-souvenir',x:5955,art:'pen-icn-souvenir',name:'Souvenir PenPen'}
+     {service:'airport-souvenir',x:5955,art:'pen-icn-souvenir',name:'Souvenir PenPen'}
    ]}
 ]
 
@@ -172,7 +180,7 @@ export function airportZone(cfg){
       ...cfg.shops.map(n=>[n.art,'assets/airport/'+n.art+'.webp']),
       ...(cfg.partitions?[['divider-glassdoor','assets/airport/divider-glassdoor.webp']]:[])
     ],
-    nodes:[...cfg.shops.map(n=>({shop:n.shop,x:n.x,y:-cfg.tier,art:n.art,name:n.name,label:n.name,hintTop:150})),
+    nodes:[...cfg.shops.map(n=>({...(n.shop?{shop:n.shop}:{service:n.service}),x:n.x,y:-cfg.tier,art:n.art,name:n.name,label:n.name,hintTop:150})),
       // v56.18: the boarding gate node — on the tier at the painted
       // gate, exactly where the old return-flight portal stood. It
       // opens the full flight menu (fly anywhere; unowned routes

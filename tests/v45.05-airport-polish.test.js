@@ -47,10 +47,13 @@ test('v45.05 A: grid-measured NPC moves on the regenerated panels; PEN city sign
   // v49.08: all three grids re-measured on the depth-redo panoramas.
   // v56.18: the node lists gain a boarding gate node (shop
   // undefined) — these pins cover the five shop rows, in order.
-  assert.deepEqual(pen.nodes.filter(n=>n.shop).map(n=>[n.shop,n.x]),[['pen-nasikandar',3640],['dfs',4225],['pen-cendol',4825],['pen-heritage',5425],['pen-souvenir',5980]])
-  assert.deepEqual(icn.nodes.filter(n=>n.shop).map(n=>[n.shop,n.x]),[['dfs',3645],['icn-kfood',4175],['icn-craft',4780],['icn-bingsu',5405],['icn-souvenir',5955]])
+  // v56.27: four-shop lineup at all three airports — Duty Free
+  // (PEN/ICN) and HND Ramen removed, the craft PenPens carry the
+  // shared 'craft' vendor, Souvenir is a service node.
+  assert.deepEqual(pen.nodes.filter(n=>n.shop).map(n=>[n.shop,n.x]),[['pen-nasikandar',3640],['pen-cendol',4825],['craft',5425]])
+  assert.deepEqual(icn.nodes.filter(n=>n.shop).map(n=>[n.shop,n.x]),[['icn-kfood',4175],['craft',4780],['icn-bingsu',5405]])
   assert.deepEqual(pen.airportProps.signs,[{x:650,art:'sign-pen-city'},{x:8400,art:'sign-pen-return'}]) // v48.00: just right of the entrance doors
-  assert.deepEqual(stages[HND_ID].nodes.filter(n=>n.shop).map(n=>[n.shop,n.x]),[['hnd-sushi',3700],['hnd-ramen',4270],['hnd-tea',4830],['hnd-sweets',5365],['hnd-souvenir',5915]])
+  assert.deepEqual(stages[HND_ID].nodes.filter(n=>n.shop).map(n=>[n.shop,n.x]),[['hnd-sushi',3700],['hnd-tea',4830],['craft',5365]])
   assert.deepEqual(icn.airportProps.signs,[{x:950,art:'sign-icn-city'},{x:8400,art:'sign-icn-return'}])
 })
 

@@ -41,13 +41,18 @@ test('migrate currently selected legacy build once; preserve gear and consumable
   delete s.sharedBuildVersion;delete s.sharedBuild
   s.id=8
   s.profiles.forEach((p,i)=>{p.stats=[i,0,0,3,5,2];p.learned={0:i+1}})
-  s.stock={f0:4,d15:2,f1:1,d1:0};s.slots=['f0','d15','f1','d1']
+  s.stock={f0:4,d15:2,d2:3,f1:1,d1:0};s.slots=['f0','d15','f1','d1']
   const kits=s.profiles.map(p=>p.kit)
   const m=new Adventure(s)
   assert.deepEqual(profile(m.s),{stats:[8,0,0,8,2],learned:{0:9}})
   assert.deepEqual(m.s.profiles.map(p=>p.kit),kits)
-  assert.equal(m.s.stock.d0,0);assert.equal(m.s.stock.d15,2);assert.equal(m.s.stock.f0,4)
-  assert.deepEqual(m.s.slots,['f0','d15','f1','d1'])
+  assert.equal(m.s.stock.d0,0);assert.equal(m.s.stock.d2,3);assert.equal(m.s.stock.f0,4)
+  // v56.27 (xxRome): d15 (Teh C Kosong Peng) is one of the 8 removed
+  // SG drinks — its stock simply VANISHES on load and its supply
+  // slot drops (restoreSlots refills the gap with the first unused
+  // starter, d0); everything else is preserved exactly.
+  assert.equal(m.s.stock.d15,undefined)
+  assert.deepEqual(m.s.slots,['f0','d0','f1','d1'])
   const again=new Adventure(JSON.parse(JSON.stringify(m.s)))
   assert.deepEqual(profile(again.s),profile(m.s))
   assert.equal(ap(again.s),145-18);assert.equal(sp(again.s),87-9)
@@ -58,7 +63,8 @@ test('new supplies, unchanged key semantics, swapped HUD positions',()=>{
   assert.deepEqual(stockDefault,{f0:50,d0:50,f1:10,d1:10})
   assert.equal(g.s.stock.f0,50);assert.equal(g.s.stock.d0,50)
   assert.equal(g.s.stock.f1,10);assert.equal(g.s.stock.d1,10)
-  assert.equal(g.s.stock.d15,0);assert.equal(Object.values(g.s.stock).reduce((a,b)=>a+b,0),120)
+  assert.equal(g.s.stock.d2,0);assert.equal(g.s.stock.d15,undefined) // v56.27: d15 removed from the catalogue
+  assert.equal(Object.values(g.s.stock).reduce((a,b)=>a+b,0),120)
   assert.deepEqual(g.s.slots,starter)
   assert.deepEqual([defaults.potion0,defaults.potion1,defaults.potion2,defaults.potion3],['Shift','Control','KeyQ','KeyE'])
   assert.deepEqual(readKeys(JSON.stringify(defaults)),defaults)

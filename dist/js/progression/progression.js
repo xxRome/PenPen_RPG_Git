@@ -1,4 +1,4 @@
-import {restoreDungeon,signatureAttack,stampBonuses} from './dungeons.js'
+import {restoreDungeon,souvenirAttackTotal,stampBonuses} from './dungeons.js'
 import {arsenal} from './penah.js'
 import {revisedSkill} from '../combat/revised-config.js'
 import {pinkypenSkill} from '../combat/pinkypen-config.js'
@@ -97,6 +97,10 @@ export function restore(s){
   // v45.00: Koo Jii route tickets owned — strict booleans only, so a
   // tampered or legacy save can never invent a route.
   s.routes={pen:!!s.routes?.pen,hnd:!!s.routes?.hnd,icn:!!s.routes?.icn}
+  // v56.27: airport souvenirs owned — strict booleans only, the
+  // routes pattern, so a tampered or legacy save can never invent
+  // one (and a legacy save simply owns none).
+  s.airportSouvenirs={pen:!!s.airportSouvenirs?.pen,icn:!!s.airportSouvenirs?.icn,hnd:!!s.airportSouvenirs?.hnd}
   restoreDungeon(s)
   s.motionCD=timer(s.motionCD);s.attackCD=timer(s.attackCD)
   const v=values(s)
@@ -134,7 +138,10 @@ export function values(s){
   // and the specialty stats join crit / critDamage / speed / cdr /
   // hpRegen / mpRegen before their caps, exactly like Potential lines.
   const stamp=stampBonuses(s)
-  const totalAttack=Math.max(1,ATTACK_STAT.base+ATTACK_STAT.perLevel*n+ATTACK_STAT.perAP*atk+ATTACK_STAT.perCharm*s.power+signatureAttack(s)+stamp.attack+flatGearAttack+((flat.attackFlat||0)+(lines.attackFlat||0))+allStats)
+  // v56.27: the Souvenir term is souvenirAttackTotal — dungeon
+  // first clears PLUS the buyable airport souvenirs (dungeons.js),
+  // one total every surface reconciles against.
+  const totalAttack=Math.max(1,ATTACK_STAT.base+ATTACK_STAT.perLevel*n+ATTACK_STAT.perAP*atk+ATTACK_STAT.perCharm*s.power+souvenirAttackTotal(s)+stamp.attack+flatGearAttack+((flat.attackFlat||0)+(lines.attackFlat||0))+allStats)
   const baseDamage=BASE_DAMAGE.attackFactor*totalAttack*weaponTotal/BASE_DAMAGE.divisor+BASE_DAMAGE.flat // v41.03: + flat (damage-numbers.js) at every level
   const defense=stat('defense',2*n+5*def)+allStats,evasion=stat('evasion',n+4*eva)+allStats
   const hpTotal=stat('hp',100+14*n+.22*n*n+20*s.vitality+hp*(18+.35*n))+(lines.hpFlat||0)
@@ -165,7 +172,7 @@ export function values(s){
 // the displayed stats.
 export function attackBreakdown(s){
   const atkD=attackDetail(s),weaponBonus=weaponPotentialBonus(atkD.weapon,atkD.pct)
-  const v=values(s),signature=signatureAttack(s),stamps=stampBonuses(s).attack
+  const v=values(s),signature=souvenirAttackTotal(s),stamps=stampBonuses(s).attack
   return {base:ATTACK_STAT.base,level:ATTACK_STAT.perLevel*(s.level-1),ap:ATTACK_STAT.perAP*allocatedAP(s)[3],
     charms:ATTACK_STAT.perCharm*s.power,...(signature?{signature}:{}),...(stamps?{stamps}:{}),flat:atkD.flat-atkD.weapon,total:v.attack,
     weaponFlat:atkD.weapon,weaponPct:atkD.pct,weaponBonus,weapon:v.weapon,baseDamageFlat:BASE_DAMAGE.flat,baseDamage:v.baseDamage}

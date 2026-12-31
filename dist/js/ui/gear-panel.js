@@ -6,7 +6,7 @@ import {items,recoveryLabel,supplySellPrice,sellAllQuote} from '../progression/s
 import {display} from './controls.js'
 import {title} from '../progression/classes.js'
 import {slots,labels,qualities,artKey,itemName,baseStats,itemStats,statBreakdown,quickSellQuote,quickSellProtected,starBonus,price,sellPrice,shop,sellsGear,findGear,references,eligible,
-  strengths,grades,scrollKeys,scrollQuote,recoveryCost,available,maxPoints,maxStars,starQuote,starPercent,maxPotential,potentialCost,potentialTiers,potentials,unit,advances,pool,potentialValueOf,bagShop} from '../progression/gear.js'
+  strengths,grades,scrollKeys,scrollQuote,recoveryCost,available,maxPoints,maxStars,starQuote,starPercent,maxPotential,potentialCost,potentialTiers,potentials,unit,advances,pool,potentialValueOf,bagShop,craftShop} from '../progression/gear.js'
 
 export const gearState=()=>({tab:'item',bagTab:'equipment',selected:null,supply:null,filter:'all',sort:'recent',key:'',strength:0,grade:1,message:'',confirm:false,quickOpen:false,quickPreview:null,quickType:'all',quickRarity:'all',quickMin:'1',quickMax:'all',view:'list',rarityFilter:'all',ownership:'all',query:'',moreFilters:false,scrollPositions:new Map()})
 const img=(key,size=40)=>'<img src="'+artPath.equipment(key)+'" width="'+size+'" height="'+size+'" alt="">'
@@ -190,11 +190,14 @@ export function inventoryPanel(g,map,v){
 }
 export function gearStore(g,receipt=''){
   const {s,vendor}=g
-  if(!['weapon','clothing','bags'].includes(vendor))return ''
+  if(!['weapon','clothing','bags','craft'].includes(vendor))return ''
   // v43.11: Travel PenPen's Bags shop — the four pack bags only, from
   // bagShop(); the buy index matches operate()'s 'bags' stock.
-  const description=vendor==='bags'?'Airport-exclusive Bags · mobility & farming · equip once for all PenPens':vendor==='weapon'?'Shared weapons · equip once for all PenPens':'Shared clothing & accessories · equip once for all PenPens'
-  const stock=vendor==='bags'?bagShop():shop(s)
+  // v56.27: the airport Craft PenPens stock craftShop() — Level 300
+  // gear at standard prices; the buy index matches operate()'s
+  // 'craft' stock.
+  const description=vendor==='bags'?'Airport-exclusive Bags · mobility & farming · equip once for all PenPens':vendor==='craft'?'Level 300 equipment · the airport craft standard · equip once for all PenPens':vendor==='weapon'?'Shared weapons · equip once for all PenPens':'Shared clothing & accessories · equip once for all PenPens'
+  const stock=vendor==='bags'?bagShop():vendor==='craft'?craftShop():shop(s)
   const rows=stock.map((t,i)=>!sellsGear(vendor,t)?'':'<div class="stockGear">'+img(artKey(t))+
     '<div>Lv. '+compact(t.level)+' · '+itemName(t)+'<small>'+summary(baseStats(t))+'</small></div>'+
     button('buy:'+i,compact(price(t))+' Tuna',s.tuna<price(t))+'</div>').join('')

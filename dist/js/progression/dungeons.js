@@ -1,5 +1,5 @@
 import {dungeons,hubs,countries} from '../world/international.js'
-import {RULES,RANK,FIRST_XP,SIGNATURE_ATTACK,tunaReward,countryBags,FEATURED,grindBoxes,grindNextBox} from './dungeon-numbers.js'
+import {RULES,RANK,FIRST_XP,SIGNATURE_ATTACK,AIRPORT_SOUVENIRS,AIRPORT_SOUVENIR_ATTACK,tunaReward,countryBags,FEATURED,grindBoxes,grindNextBox} from './dungeon-numbers.js'
 import {createGear,template,BAG_SLOT,qualities} from './gear.js'
 import {xpCost} from './xp.js'
 
@@ -42,6 +42,18 @@ export function signatureAttack(s){
   }
   return total
 }
+// v56.27 (xxRome, airport shop cleanup): the three buyable AIRPORT
+// souvenirs (one per international airport, permanent one-time
+// purchases recorded in s.airportSouvenirs) add their Attack into
+// the same Souvenir total as the dungeon Souvenirs — but they are
+// NOT part of the /135 dungeon count: souvenirCounts() below stays
+// dungeon-only, and the airport line is listed separately wherever
+// the parts are shown (the Ability window's Souvenir Stats).
+export const airportSouvenirCount=s=>AIRPORT_SOUVENIRS.filter(v=>s?.airportSouvenirs?.[v.key]===true).length
+export const airportSouvenirAttack=s=>airportSouvenirCount(s)*AIRPORT_SOUVENIR_ATTACK
+// The one Souvenir Attack total every surface agrees on: dungeon
+// first clears + airport souvenirs.
+export const souvenirAttackTotal=s=>signatureAttack(s)+airportSouvenirAttack(s)
 // v56.25: Souvenir collection counts by difficulty (45 dungeons each),
 // for the Passport header, the Ability window dropdown and the results
 // progress line. total is out of 135.

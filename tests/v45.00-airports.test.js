@@ -39,13 +39,18 @@ const AIRPORTS=[
   {id:PEN_ID,code:'PEN',name:'Penang International Airport',bg:'penang-airport',tier:62,floorTop:.845,city:'George Town',gateX:8840,
    // v48.00: PEN full redo — T3 floor model (tier 62 / floorTop .845) and grid positions from the new three-area panorama
    // v49.08: depth-redo panorama — NK 3640, Souvenir 5980, Gate A4 8840 re-measured from the new art
-   shops:[['pen-nasikandar',3640],['dfs',4225],['pen-cendol',4825],['pen-heritage',5425],['pen-souvenir',5980]]},
+   // v56.27: four-shop lineup — Duty Free and the Souvenir supply
+   // shop are gone (Souvenir is a service node now); Heritage is
+   // the Craft PenPen (vendor 'craft').
+   shops:[['pen-nasikandar',3640],['pen-cendol',4825],['craft',5425]]},
   {id:HND_ID,code:'HND',name:'Haneda Airport',bg:'haneda-airport',tier:62,floorTop:.845,city:'Tokyo',gateX:9050,
    // v49.08: depth-redo panorama — T3 floor model adopted (tier 62 / floorTop .845), whole grid re-measured
-   shops:[['hnd-sushi',3700],['hnd-ramen',4270],['hnd-tea',4830],['hnd-sweets',5365],['hnd-souvenir',5915]]},
+   // v56.27: Ramen PenPen removed; Sweets is the Craft PenPen.
+   shops:[['hnd-sushi',3700],['hnd-tea',4830],['craft',5365]]},
   {id:ICN_ID,code:'ICN',name:'Incheon International Airport',bg:'incheon-airport',tier:62,floorTop:.845,city:'Seoul',gateX:8900,
    // v49.08: depth-redo panorama — T3 floor model adopted (tier 62 / floorTop .845), whole grid re-measured
-   shops:[['dfs',3645],['icn-kfood',4175],['icn-craft',4780],['icn-bingsu',5405],['icn-souvenir',5955]]}
+   // v56.27: Duty Free removed; Traditional Craft is 'craft'.
+   shops:[['icn-kfood',4175],['craft',4780],['icn-bingsu',5405]]}
 ]
 
 test('v45.00: three Type D airports at country block roots, safe hubs off the campaign',()=>{
@@ -204,7 +209,7 @@ test('v45.00: city portals — present at the doors, open to the matching hub',(
   }
 })
 
-test('v45.00: five themed shops per airport at the pack positions, hints name them',()=>{
+test('v45.00: shops per airport at the pack positions, hints name them (v56.27: four-shop lineup)',()=>{
   for(const a of AIRPORTS){
     const z=stages[a.id]
     // v56.18: the nodes list gains the boarding gate node — the
@@ -227,7 +232,10 @@ test('v45.00: five themed shops per airport at the pack positions, hints name th
 
 test('v45.00: local menus — items sell only at their own shop; DFS is the standard catalogue at 25%',()=>{
   const local=catalogue.filter(i=>i.shop)
-  assert.equal(local.length,39) // 13 themed shops x 3 items (the 2 duty-free PenPens use 'dfs')
+  // v56.27: the local catalogue is the 18-item kitchen standard —
+  // 3 foods + 3 drinks per country, each tagged with its airport
+  // Food/Drinks vendor (and its hub kitchen).
+  assert.equal(local.length,18)
   assert.ok(local.every(i=>i.level===200))
   // K-Food at ICN: buy there, refused at HND's sushi bar and at DFS.
   const bibimbap=items[local.find(i=>i.shop==='icn-kfood').id]
@@ -240,8 +248,10 @@ test('v45.00: local menus — items sell only at their own shop; DFS is the stan
   at(hnd,3700,-62)
   assert.equal(hnd.vendor,'hnd-sushi')
   assert.equal(hnd.buy(bibimbap.id,1),false)
-  const dfs=new Adventure(saveAt(ICN_ID,250,{tuna:100000}),()=>{},dice(47))
-  at(dfs,3645,-62) // v49.08: ICN Duty Free at the depth-redo grid position
+  // v56.27: the intl Duty Free PenPens are removed — DFS lives at
+  // T3 only now, so the DFS checks run there.
+  const dfs=new Adventure(saveAt(T3_ID,250,{tuna:100000}),()=>{},dice(47))
+  at(dfs,3640,-62) // T3 DFS PenPen
   assert.equal(dfs.vendor,'dfs')
   assert.equal(dfs.buy(bibimbap.id,1),false) // local menus stay local
   assert.equal(dfs.price('f0'),Math.max(1,Math.round(items.f0.price*.75))) // 25% duty-free

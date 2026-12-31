@@ -8,8 +8,8 @@ import {labels,secondary} from '../progression/gear.js'
 import {REGEN_INTERVAL,baseManaRate} from '../progression/regeneration.js'
 import {catalogue,items,recoveryLabel,supplySellPrice,sellAllQuote} from '../progression/supplies.js'
 import {ap,sp,spell,nativeSpell,unlock,attributes,skillSpendable,attackBreakdown} from '../progression/progression.js'
-import {souvenirCounts,stampBonuses} from '../progression/dungeons.js'
-import {SIGNATURE_ATTACK} from '../progression/dungeon-numbers.js'
+import {souvenirCounts,stampBonuses,airportSouvenirCount,airportSouvenirAttack} from '../progression/dungeons.js'
+import {SIGNATURE_ATTACK,AIRPORT_SOUVENIR_ATTACK} from '../progression/dungeon-numbers.js'
 import './accordion.js'
 import {skillArt} from './icons.js'
 import {display} from './controls.js'
@@ -67,9 +67,13 @@ export function statRows(g,indices=attributes.keys()){
 const fmtStat=v=>Number.isInteger(v)?String(v):v.toFixed(2).replace(/0$/,'')
 function souvenirStatsDetails(s){
   const c=souvenirCounts(s)
+  // v56.27: the airport souvenirs are listed as their own line —
+  // their Attack joins the same Souvenir total (and the Attack
+  // breakdown above), but the dungeon count stays /135.
   return '<details data-acc="ability"><summary>Souvenir Stats</summary>'+
     '<p>Normal ×'+c.normal+' · Hard ×'+c.hard+' · Chaos ×'+c.chaos+' (of 45 each)</p>'+
-    '<p>Attack +'+c.attack+' (Normal +'+SIGNATURE_ATTACK.normal+' ea · Hard +'+SIGNATURE_ATTACK.hard+' ea · Chaos +'+SIGNATURE_ATTACK.chaos+' ea)</p></details>'
+    '<p>Attack +'+c.attack+' (Normal +'+SIGNATURE_ATTACK.normal+' ea · Hard +'+SIGNATURE_ATTACK.hard+' ea · Chaos +'+SIGNATURE_ATTACK.chaos+' ea)</p>'+
+    '<p>Airport Souvenirs '+airportSouvenirCount(s)+'/3 · +'+airportSouvenirAttack(s)+' Attack (+'+AIRPORT_SOUVENIR_ATTACK+' ea · Penang / Incheon / Haneda airports)</p></details>'
 }
 function passportStatsDetails(s){
   const b=stampBonuses(s)
@@ -320,13 +324,18 @@ export function inventory(g,map,market=false){
   // OWN local menus — catalogue items tagged with the shop's vendor
   // key (`shop` in supplies.js); tagged items list only at their
   // own shop, and the DFS list stays the standard catalogue.
-  const shopping=vendor==='hp'||vendor==='mp'||vendor==='dfs'||catalogue.some(a=>a.shop===vendor)
+  // v56.27: the intl items also list at their country's hub Local
+  // Kitchen (vendor 'kitchen-<cc>', the item's `kitchen` field) at
+  // the catalogue price; at their airport `shop` vendor the same
+  // items list at the 1.5x markup (game.js price()).
+  const atShop=a=>a.shop===vendor||(!!a.kitchen&&vendor==='kitchen-'+a.kitchen)
+  const shopping=vendor==='hp'||vendor==='mp'||vendor==='dfs'||catalogue.some(atShop)
   const s=g.s
   const key=i=>display(map['potion'+i])
   const buy=(id,name,locked=false)=>'<button class="buy" data-do="buy:'+id+'" '+(locked||s.tuna<g.price(id)?'disabled':'')+' aria-label="Buy '+name+'">'+'<img class="tunaIcon" src="'+artPath.equipment('tuna')+'" alt="Tuna">'+g.price(id)+'</button>'
   const header='<div class="summary"><b>'+compact(s.hp)+' / '+compact(g.maxHP)+' HP</b><b>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</b></div>'+
     (shopping?'':'<div class="shopTabs"><button data-do="gear">Equipment · '+display(map.gear)+'</button></div>')
-  const list=shopping?catalogue.filter(a=>vendor==='dfs'?!a.shop:(a.shop?a.shop===vendor:a.resource===vendor)):[...new Set([...s.slots,...Object.keys(s.stock).filter(id=>s.stock[id])])].map(id=>items[id])
+  const list=shopping?catalogue.filter(a=>vendor==='dfs'?!a.shop:(a.shop||a.kitchen?atShop(a):a.resource===vendor)):[...new Set([...s.slots,...Object.keys(s.stock).filter(id=>s.stock[id])])].map(id=>items[id])
   const rows=list.map(({id,name,pic,level,resource})=>{
     const isFood=resource==='hp',count=s.stock[id],full=s[resource]>=(isFood?g.maxHP:g.maxMP)
     const locked=shopping&&s.level<level
@@ -336,7 +345,7 @@ export function inventory(g,map,market=false){
       (count||s.slots.includes(id)?'<span class="bindItems">'+buttons+'</span>':'')+
       '</div>'+(count?'<button data-do="use:'+id+'" class="cast" '+(full?'disabled':'')+' aria-label="Use '+name+'">Use</button>':'')+(count?'<button data-do="sell:'+id+'" class="cast" aria-label="Sell '+name+'">Sell · '+compact(supplySellPrice(items[id]))+' Tuna</button>':'')+(shopping?buy(id,name,locked):'')+'</div>'
   }).join('')
-  const tip=shopping?(vendor==='dfs'?'Duty-free prices — 25% off the standard catalogue at airport DFS shops.':vendor==='hp'?'Food restores HP.':vendor==='mp'?'Drinks restore MP.':'Local airport specialities — each PenPen sells only its own menu.')+' Tap a price, choose a quantity, then confirm to buy. Sell buttons sell back at 35% of the catalogue price.':'Use supplies or tap a key under an item to assign it. Sell buttons sell back at 35% of the catalogue price. Restock at interchange stalls.'
+  const tip=shopping?(vendor==='dfs'?'Duty-free prices — 25% off the standard catalogue at airport DFS shops.':vendor==='hp'?'Food restores HP.':vendor==='mp'?'Drinks restore MP.':vendor.startsWith('kitchen-')?'Local kitchen — this country\'s 6 staples at kitchen prices. The airport sells the same items at 1.5×.':'Local airport specialities — each PenPen sells only its own menu.')+' Tap a price, choose a quantity, then confirm to buy. Sell buttons sell back at 35% of the catalogue price.':'Use supplies or tap a key under an item to assign it. Sell buttons sell back at 35% of the catalogue price. Restock at interchange stalls.'
   const sq=sellAllQuote(s)
   return header+'<p class="fine">'+tip+'</p>'+rows+
     '<div class="menu"><button data-do="sellAll" '+(sq.units?'':'disabled')+'>Sell all unassigned · '+compact(sq.total)+' Tuna</button><button data-do="resume" class="primary">Resume</button></div>'
