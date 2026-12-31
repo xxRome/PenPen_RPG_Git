@@ -5,7 +5,7 @@ import {compact} from '../core/numbers.js'
 // working, but the literals exist only in that file.
 import {QUALITY_BUDGETS as budgets,POTENTIAL_TIERS as potentialTiers,POTENTIAL_VALUES as potentials,
   POTENTIAL_ADVANCES as advances,STAR_TIERS as starTiers,SCROLL_STRENGTHS,SCROLL_POINTS,STAR_CAP,
-  POTENTIAL_TIER_GATES,ENHANCE_MIN_GAIN,weaponBaseAttack,BAGS,bagByLevel,BAG_POTENTIAL_VALUES} from './gear-numbers.js'
+  POTENTIAL_TIER_GATES,ENHANCE_MIN_GAIN,STAR_FLAT_PER_STAR,weaponBaseAttack,BAGS,bagByLevel,BAG_POTENTIAL_VALUES} from './gear-numbers.js'
 export {budgets,potentialTiers,potentials,advances,starTiers,BAGS,BAG_POTENTIAL_VALUES}
 
 // v43.11: 'Bag' is the eighth slot — the airport-exclusive mobility +
@@ -103,7 +103,10 @@ export const enhanceBonus=(base,bps)=>bps>0?Math.max(ENHANCE_MIN_GAIN,Math.ceil(
 // Back-compat name (the rule was Attack-only in v38.33-v40; same function).
 export const enhanceAttackBonus=enhanceBonus
 export const scrollBonus=o=>Object.fromEntries(Object.entries(baseStats(o)).map(([k,v])=>[k,enhanceBonus(v,scrollBasis(o,k))]))
-export const starBonus=(o,n=o.stars)=>Object.fromEntries(Object.entries(baseStats(o)).map(([k,v])=>[k,enhanceBonus(v,starPercent(n)*100)]))
+// v56.06 (xxRome): stars grant the % gain PLUS a flat +STAR_FLAT_PER_STAR
+// per star per stat (0 stars = 0: both terms are 0). Scrolls above keep
+// enhanceBonus alone — the flat term is stars-only.
+export const starBonus=(o,n=o.stars)=>Object.fromEntries(Object.entries(baseStats(o)).map(([k,v])=>[k,enhanceBonus(v,starPercent(n)*100)+n*STAR_FLAT_PER_STAR]))
 function add(to,key,value){to[key]=(to[key]||0)+value}
 // v43.11: the Potential value of one line on one item — bags read
 // their own value table (gear-numbers.js BAG_POTENTIAL_VALUES) before

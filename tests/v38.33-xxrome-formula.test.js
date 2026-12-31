@@ -33,7 +33,7 @@ test('scroll/star gains on every stat: % amounts round UP, minimum +1 (3% of 30 
   top.scrollBps = {hp: 200}
   assert.equal(scrollBonus(top).hp, 1)
   top.scrollBps = {}; top.stars = 1
-  assert.equal(starBonus(top).hp, 1)
+  assert.equal(starBonus(top).hp, 2) // v56.06: ceil(1% of 8) = 1 (% gain) + 1 flat per star
 })
 
 test('a Lv1 weapon: base Attack is now (10 + ItemLv) x Quality = 11 (v41.00 spec §2; was 75 under the v39 scale)', () => {
@@ -44,11 +44,11 @@ test('a Lv1 weapon: base Attack is now (10 + ItemLv) x Quality = 11 (v41.00 spec
   o.scrollBps = {attack: 200}
   assert.equal(scrollBonus(o).attack, 1) // 2% of 11 = 0.22 -> ceil, minimum +1
   o.scrollBps = {}; o.stars = 1 // first star = +1% of base
-  assert.equal(starBonus(o).attack, 1) // 1% of 11 = 0.11 -> ceil, minimum +1
-  // Spec §2 spot check: a maxed Lv1 Common weapon = 11 + ceil(30% = 3.3 -> 4)
-  // scroll + ceil(3% = 0.33 -> 1) star = 16.
+  assert.equal(starBonus(o).attack, 2) // 1% of 11 = 0.11 -> ceil, minimum +1; v56.06: + 1 flat per star on top
+  // Spec §2 spot check, as amended by v56.06: a maxed Lv1 Common weapon =
+  // 11 + ceil(30% = 3.3 -> 4) scroll + (ceil(3% = 0.33 -> 1) + 3 flat) star = 19.
   o.scrollBps = {attack: 3000}; o.stars = 3
-  assert.equal(baseStats(o).attack + scrollBonus(o).attack + starBonus(o).attack, 16)
+  assert.equal(baseStats(o).attack + scrollBonus(o).attack + starBonus(o).attack, 19)
 })
 
 // --- Worked example: Attack % Potential multiplies TOTAL WEAPON ATTACK only ---
@@ -168,7 +168,7 @@ test('spec §8 all-AP reference build: Attack and Base Damage at Lv1/50/100/150/
   }
 })
 
-test('Lv150 maxed Mythic weapon (scrolls +60%, 15 stars +42%, 27% Attack potential): subtotal 551 (spec §2)', () => {
+test('Lv150 maxed Mythic weapon (scrolls +60%, 15 stars +42%, 27% Attack potential): subtotal 566 (spec §2, as amended by v56.06)', () => {
   const g = new Adventure(null, () => {}, () => .99)
   g.ensureLevel(150); g.select(0)
   g.s.sharedBuild.stats = [0, 0, 0, 149, 0]
@@ -178,9 +178,9 @@ test('Lv150 maxed Mythic weapon (scrolls +60%, 15 stars +42%, 27% Attack potenti
   o.potential = 3; o.lines = ['attack', 'attack', 'attack'] // 3 x 9% = 27%
   g.s.profiles.forEach(p => p.kit[0] = o.id)
   const d = attackDetail(g.s)
-  assert.equal(d.weapon, 551) // 272 + ceil(60% of 272 = 163.2 -> 164) + ceil(42% of 272 = 114.24 -> 115)
+  assert.equal(d.weapon, 566) // 272 + ceil(60% of 272 = 163.2 -> 164) + (ceil(42% of 272 = 114.24 -> 115) + 15 flat per star, v56.06)
   const weaponTotal = d.weapon * (1 + d.pct / 100)
-  assert.ok(Math.abs(weaponTotal - 699.77) < 0.01, 'weapon total 551 x 1.27 = 699.77, got ' + weaponTotal)
+  assert.ok(Math.abs(weaponTotal - 718.82) < 0.01, 'weapon total 566 x 1.27 = 718.82, got ' + weaponTotal)
   assert.equal(values(g.s).attack, 308) // 10 + 149 + 149 AP; the weapon is NOT in the stat
   assert.ok(Math.abs(values(g.s).baseDamage - (4 * 308 * weaponTotal / 100 + 50)) < 1e-6) // v41.03 flat term; +50 since v50.09
 })

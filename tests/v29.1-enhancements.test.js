@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
 import {potentials,pool,slots,template,createGear,scrollQuote,operate,available,maxPoints,maxStars,referenceIncome,starPercent,starQuote,baseStats,starBonus,itemStats,findGear,quickSellProtected,enhanceAttackBonus} from '../dist/js/progression/gear.js'
 import {workshop,gearState} from '../dist/js/ui/gear-panel.js'
+import {STAR_FLAT_PER_STAR} from '../dist/js/progression/gear-numbers.js'
 const clone=x=>JSON.parse(JSON.stringify(x))
 const fresh=()=>{const g=new Adventure(null);g.ensureLevel(200);g.s.tuna=1e9;g.s.pien=100;return g}
 const add=(g,slot=0,level=50,quality=0)=>createGear(g.s,template(slot,0,level,quality))
@@ -37,7 +38,7 @@ test('weapon and armor use cumulative rising percentage star bonuses and dynamic
   for(const level of [1,10,20,50,100,150,200,400,1000])for(let q=0;q<6;q++)for(let slot=0;slot<7;slot++){
     const o=add(g,slot,level,q),max=maxStars(o)
     assert.equal(max,3+Math.floor(level/12.5))
-    for(let n=0;n<=max;n++)for(const [k,b] of Object.entries(baseStats(o)))assert.equal(starBonus(o,n)[k],enhanceAttackBonus(b,starPercent(n)*100)) // v41.00 (spec §7): the ceil/min-+1 enhancement floor now applies to EVERY stat, not just Attack (generalised from the v38.33 Attack-only rule)
+    for(let n=0;n<=max;n++)for(const [k,b] of Object.entries(baseStats(o)))assert.equal(starBonus(o,n)[k],enhanceAttackBonus(b,starPercent(n)*100)+n*STAR_FLAT_PER_STAR) // v41.00 (spec §7): the ceil/min-+1 enhancement floor now applies to EVERY stat, not just Attack (generalised from the v38.33 Attack-only rule); v56.06 (xxRome): stars ALSO add the flat +STAR_FLAT_PER_STAR per star on top of the % gain
   }
   const o=add(g);o.stars=2
   assert.match(workshop(g.s,o,{...gearState(),tab:'stars'}),/Gain on success · \+1% base stats/)

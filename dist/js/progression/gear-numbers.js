@@ -43,6 +43,12 @@ export const POTENTIAL_TIER_GATES=[[100,3],[60,2],[30,1]]
 // above 0 — no enhancement can grant +0. (Generalises the v38.33
 // Attack-only rule.)
 export const ENHANCE_MIN_GAIN=1
+// Star flat term (v56.06, xxRome): every star ALSO grants this much per
+// base stat, ON TOP of the % gain (starBonus = enhanceBonus + stars x
+// STAR_FLAT_PER_STAR). Low-base stats could otherwise gain +0 for many
+// consecutive stars; with the flat term every star step raises every
+// stat by at least +1. Scrolls do NOT get this term.
+export const STAR_FLAT_PER_STAR=1
 // ── Bags (v43.11, Changi Airport T3 pack §5) ─────────────────────────
 // The airport-exclusive equip type: a mobility + farming slot, NOT a
 // damage slot. Base stats are the pack's table verbatim (flat Attack /

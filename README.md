@@ -1,3 +1,7 @@
+# PenPen RPG v56.06 - Star Enhancement: +1 Per Star On Top of the % Gain
+
+Every star now grants each base stat its usual cumulative % gain PLUS a flat +1 per star (0 stars = 0), so a star always visibly raises every stat - low-level gear used to gain +0 for many consecutive stars while the % gain rounded to the same total. Base 1 Evasion at 10 stars goes from 1 to 11; base 148 Attack at 10 stars from 33 to 43; base 19 at 25 stars from 19 to 44. Scrolls are unchanged (no flat term), star costs/chances/caps and potentials are untouched, and existing saves need no migration: stars are a stored count and the bonuses are derived at read time, so starred gear simply shows its higher totals.
+
 # PenPen RPG v56.05 - Practice Weapon Is Mythic Too
 
 The Practice Weapon Pen Ah hands over in the tutorial is now Mythic (quality 5), same as the starter weapon it stands in for — its base Attack is 19 instead of 12. The Practice Cap and Boot stay Common, and the weapon is still simulation gear stripped on tutorial exit, on both the finish and skip paths.
