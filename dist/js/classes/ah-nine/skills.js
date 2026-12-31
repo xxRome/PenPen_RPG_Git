@@ -33,6 +33,7 @@ import {VIO, VIO2, CY, DEEP, GOLD, easeOut, easeIn, smooth, TAU, panelTop, CRASH
   PROJ, XSZ, escortTypes, clusterTypes, zOrigins, zSlotFor, zColumn,
   coneHH, XSPD, XINT, XJIT, XWAVES, xStrands,
   domeHeightAt, domeGeom, DOMEA, boomStage, sboomStage, boomLayers, sboomLayers, FB3Y, xfinScale,
+  XFIN_HW, XFIN_HH, XTIP_BOOST,
   FAMSTAGE, famRoster, famPos, MARKDUR} from './effects.js'
 
 let bodyImg = null
@@ -788,7 +789,12 @@ export function ahNineController(g) {
     for (let i = 0; i < N; i++) { const lg = i === 0 ? 0 : Math.max(prev + .02, i * XINT + (Math.random() * 2 - 1) * XJIT); lags.push(lg); prev = lg }
     const w = {x: p.x + p.dir * 26, y: p.y - 58, dir: p.dir, t: 0, orbit: .26, range: h.range, lines: h.lines,
       targets: h.targets, paid: new Set(), launched: false, fin: false, finT: 0, finX: 0, daggers: [], ctx,
-      slot: 0, total: h.power, tier: ti, envPaths: null, envR: 0, envMin: 26, dissolving: false, dead: false}
+      slot: 0, total: h.power, tier: ti, envPaths: null, envR: 0, envMin: 26, dissolving: false, dead: false,
+      // v56.17: finale blast payment zone geometry (effects.js XFIN_*):
+      // finHW/finHH = the blast's measured drawn half-extents for this
+      // tier's finale kind; finDx0 = the blast's rear edge in dx.
+      finHW: XFIN_HW[ti >= 5 ? 'aura' : 'spark'], finHH: XFIN_HH[ti >= 5 ? 'aura' : 'spark'],
+      finDx0: h.range + 46 - XFIN_HW[ti >= 5 ? 'aura' : 'spark']}
     for (let idx = 0; idx < N; idx++) {
       w.daggers.push({idx, lag: lags[idx], axOff: Math.round(XSPD * lags[idx] + (idx === 0 ? 0 : (Math.random() * 2 - 1) * 10)),
         echo: idx >= N - 3 ? 1 : 0, phase: idx * 2.399, strand: idx % NS, jPh: (Math.random() * 2 - 1) * .22, hit: false,
@@ -848,6 +854,32 @@ export function ahNineController(g) {
       for (const m of g.enemies) {
         if (!alive(m) || w.paid.has(m) || w.paid.size >= w.targets) continue
         const dx = (m.x - p.x) * w.dir
+        // v56.17: finale blast payment. Once the finale has fired, the
+        // blast itself is the hitter inside its measured drawn zone
+        // (dx from the blast's rear edge to its front edge, centred on
+        // finX = range+46): no envelope/dagger test — the daggers have
+        // converged into the blast by then. Vertical allowance beyond
+        // the cone tip is the blast's own drawn half-height (finHH);
+        // at Tier VII xxRome's +70 tip boost tapers in across the
+        // blast's rear half, reaches coneHH+70 at the tip and holds it
+        // through the blast. Below VII there is no boost anywhere and
+        // the blast path is a pure forward extension (dx > range), so
+        // in-cone payment below VII is exactly the pre-v56.17 braid.
+        if (w.fin && dx <= w.range + 46 + w.finHW && (ti >= 7 ? dx >= w.finDx0 : dx > w.range)) {
+          const vOffB = cy(m) - w.y
+          const allowB = dx <= w.range
+            ? coneHH(dx, w.range) + XTIP_BOOST * Math.max(0, Math.min(1, (dx - w.finDx0) / (w.range - w.finDx0)))
+            : (ti >= 7 ? coneHH(w.range, w.range) + XTIP_BOOST : w.finHH)
+          if (Math.abs(vOffB) <= allowB) {
+            w.paid.add(m); pay(m, w.total, w.lines, w.ctx, 0)
+            slashAt(m.x, cy(m), w.dir, 0, 96 * hs)
+            hitPulse(m.x, cy(m), 54 * hs, ti >= 5 ? '255,200,60' : '120,200,255')
+            dirSparks(m.x, cy(m), 0, 7, CY, 200)
+            frags(m.x, cy(m), 2, 'glass')
+            if (ti >= 3) scorch.push({x: m.x, y: m.y, life: 0, max: 2.6})
+            continue
+          }
+        }
         if (dx < w.envMin || dx > w.range) continue
         // v55.02: payment must stay inside the visible braid's vertical
         // reach, not the full envelope radius above it.

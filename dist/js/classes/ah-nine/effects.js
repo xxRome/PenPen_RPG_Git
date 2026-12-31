@@ -216,6 +216,28 @@ export function xfinScale(xf) {
   if (xf.kind === 'aura') return u < .075 ? .22 + .3 * (u / .075) : u < .45 ? .52 + .48 * (1 - Math.pow(1 - (u - .075) / .375, 3)) : 1 - .18 * ((u - .45) / .55)
   return u < .3 ? .35 + .65 * (1 - Math.pow(1 - u / .3, 2)) : 1
 }
+// ---- X finale blast payment zone (v56.17, xxRome: "her X's horizontal
+// range should be increased to match the explosion at the tip. The
+// vertical range can also be increased by 70px up and 70px down at the
+// tip at max tier"). Measured drawn extent of the finale at peak scale,
+// from the sprites' alpha-content boxes folded through paintXFinale's
+// draw transforms, centred on finX (= player.x + dir*(range+46)):
+// 'aura' (Tier V+) = the fx-xburst2 core, drawn 340 wide x ~347 high at
+// scale 1.0 — alpha content half-extents 161 x 165. The fx-xauraburst
+// glow behind it (half 211 at alpha .30) is a halo, not the blast body.
+// 'spark' (Tier I-IV) = the fx-xsparkcone sprays (length 300 on the
+// diagonals): their alpha content reaches 139px along the stream and
+// vertical axes from the centre; the fx-xsparkburst pop (+86/-54 x,
+// +59/-45 y) sits inside that. HW = horizontal half-extent of the blast
+// from finX; HH = its vertical half-extent (payment beyond the cone tip
+// at tiers below VII).
+export const XFIN_HW = {aura: 161, spark: 139}
+export const XFIN_HH = {aura: 165, spark: 139}
+// Tier VII only: the tip's vertical half-height grows +70 (cone far
+// 300 -> 370 at range 850). It tapers in across the blast zone's rear
+// half, reaching full +70 at the cone tip and holding it through the
+// blast — the cone itself is NOT widened anywhere else.
+export const XTIP_BOOST = 70
 
 // ---- Shakebubu family (pack §1.6): roster by tier band; sprites are
 // the repo bodies p2/p3/p0/p1 + the carrot pen + Ah Pen's sacred banana,
