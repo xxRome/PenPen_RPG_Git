@@ -15,7 +15,7 @@
 import {STATIONS,INSTRUCTOR_X,TUT_ID,DECK_Y} from '../world/tutorial.js'
 import {lessons} from '../world/prom-guide.js'
 import {ground} from '../world/plane.js'
-import {createGear} from './gear.js'
+import {createGear,starterWeapon} from './gear.js'
 import {items} from './supplies.js'
 import {initRoaming} from '../combat/mob-movement.js'
 
@@ -74,7 +74,11 @@ export function beginTutorial(g){
   s.stage=TUT_ID;s.x=250;s.y=0;s.line='NE'
   s.stock={}
   for(const id of Object.keys(items))s.stock[id]=0
-  s.slots=['f1','d1','f0','d0']
+  // v56.02 (xxRome, Loadout chat): the standard starter order — Kaya
+  // Toast on Shift and Teh O on Ctrl from the very start, so the
+  // completion grant lands on the primary keys (the v50.12 swap put
+  // them on Q / E). Big Pau / Kopi O keep the secondary Q / E slots.
+  s.slots=['f0','d0','f1','d1']
   g.load()
 }
 // app.js reaches this through globalThis (its import-stripped test
@@ -191,6 +195,12 @@ export function tutorialLeave(g){
     for(const pr of s.profiles)pr.kit=pr.kit.map(id=>ids.has(id)?null:id)
     s.gear=s.gear.filter(o=>!ids.has(o.id))
     t.gearIds=[]
+    // v56.02 (xxRome, Loadout chat): stripping the Practice Weapon
+    // left slot 0 EMPTY — the real starter weapon sat unequipped in
+    // the bag at Punggol Coast. Re-equip it (universal kit, all
+    // profiles) so the player arrives armed by default.
+    const starter=starterWeapon(s)
+    if(starter)for(const pr of s.profiles)pr.kit[0]=starter.id
   }
   if(!t.done){t.done=true;t.skipped=true}
   g.emit('save')

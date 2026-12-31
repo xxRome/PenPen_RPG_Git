@@ -954,18 +954,18 @@
     },
     {
       "path": "dist/assets/icons/equipment/bag.webp",
-      "bytes": 7236,
-      "sha256": "0a0aa29dd60b096cbd69eca379491fe8758b183e44a9ae151f115a78838e023a"
+      "bytes": 5888,
+      "sha256": "9789f1918ce4ab41a57407a78ee407d2a1e098ba1a15fcc47253b66070c84a8f"
     },
     {
       "path": "dist/assets/icons/equipment/bottom.webp",
-      "bytes": 5816,
-      "sha256": "87cc53b74c6332ef898cfb533eb1829b38655f776fee4ba306b04f75fd123b59"
+      "bytes": 4434,
+      "sha256": "3f6a5c6c4062abcb8c4ffcf1292c9ba885408280199defd00c64e18d9fafb76c"
     },
     {
       "path": "dist/assets/icons/equipment/hat.webp",
-      "bytes": 6132,
-      "sha256": "3b7ed3e314988909c1ddb1cbb446afcdd8b1d1069220d3f4b8f108a93a247968"
+      "bytes": 4030,
+      "sha256": "f4e32e48047c940f4cb0aefde9b3ff2d68c85edf5907b4a672599cc7b3b82403"
     },
     {
       "path": "dist/assets/icons/equipment/m3.webp",
@@ -999,8 +999,8 @@
     },
     {
       "path": "dist/assets/icons/equipment/top.webp",
-      "bytes": 7428,
-      "sha256": "6361edf2383ae463a0e9a0195a061532547021f1bf319c6a6284668acce3f684"
+      "bytes": 5480,
+      "sha256": "f9859669a67eb9f0656989f1fc357b4532a05a6533cbc6ca8dad4b58cc721aec"
     },
     {
       "path": "dist/assets/icons/equipment/tuna.webp",

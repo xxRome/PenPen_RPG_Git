@@ -138,12 +138,13 @@ test('Healing tip follows stocked HP shortcuts, including alternate bindings',()
   s.stock.d0=5
   assert.match(healingTip(s),/Stock up/)
   s.stock.f0=50
-  const mapped=healingTip(s,{...defaults,potion2:'KeyR'})
+  // v56.02: Kaya Toast sits on potion0 now (starter slot order), not potion2.
+  const mapped=healingTip(s,{...defaults,potion0:'KeyR'})
   assert.match(mapped,/Kaya Toast/)
   assert.match(mapped,/<kbd>R<\/kbd>/)
-  s.stock.f1=1
+  s.stock.f0=0;s.stock.f1=1
   assert.match(healingTip(s),/Big Pau/)
-  s.stock.f1=s.stock.f0=0
+  s.stock.f1=0
   s.stock.f2=3
   assert.match(healingTip(s),/Inventory → Potions/)
   assert.doesNotMatch(healingTip(s),/<kbd>|Teh O/)

@@ -22,7 +22,7 @@ test('old class weapons migrate to a universal type without losing item IDs, cur
  const g=fresh(),s=structuredClone(g.s);delete s.sharedWeaponVersion;const weapons=s.profiles.map((p,i)=>{const o=add(s,0,120,i%6);Object.assign(o,{owner:i,templateId:`0-${i}-120-${i%6}`,spent:3,failed:2,scrollTouched:true,scrollBps:{attack:600},stars:2,potential:1,lines:['attack','speed','attack'],pending:['speed','attack','speed'],pity:2});p.kit[0]=o.id;return o});s.id=5
  const prior=armor(s),oldIds=s.gear.map(o=>o.id),chosen=weapons[5].id;const expected=structuredClone(s.gear);const wallet=[s.tuna,s.pien,s.serial]
  const migrated=new Adventure(s).s;assert.ok(ids(migrated).every(id=>id===chosen));assert.deepEqual(armor(migrated),prior);assert.deepEqual(migrated.gear.map(o=>o.id),oldIds);assert.deepEqual([migrated.tuna,migrated.pien,migrated.serial],wallet)
- for(const old of expected){const o=findGear(migrated,old.id);assert.deepEqual(o,{...old,owner:null,templateId:`${old.slot}-all-${old.level}-${old.quality}`});assert.equal(artKey(o),old.slot===0?'w8':artKey(old))}
+ for(const old of expected){const o=findGear(migrated,old.id);assert.deepEqual(o,{...old,owner:null,templateId:`${old.slot}-all-${old.level}-${old.quality}`});assert.equal(artKey(o),old.slot===0?'weapon':artKey(old))} // v56.02: weapon icon key 'w8' -> 'weapon'
  assert.deepEqual(new Adventure(structuredClone(migrated)).s,migrated)
 })
 test('universal templates, shop purchases and loot are independent of selected character; enhancements count only once',()=>{

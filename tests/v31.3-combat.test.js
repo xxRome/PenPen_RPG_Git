@@ -104,6 +104,7 @@ test('55 unaffected v31.2 layouts and all artwork unchanged',()=>{
   assert.equal(createHash('sha256').update(JSON.stringify(data)).digest('hex'),old[id],z.name)
  }
  // v50.11 authorized 2026-12-27: Fredoka UI font — MANIFEST_v31.2.json gains entries for dist/assets/fonts/Fredoka_Variable.woff2 and dist/assets/fonts/OFL-Fredoka.txt (new files, hashes pinned here by the manifest check below); the Nunito entries are unchanged (file kept for canvas-rendered text)
+ // v56.02 authorized 2026-12-31 (xxRome, Loadout chat): equipment icons redesigned (one per type, weapon = banana + avocado) — the MANIFEST_v31.2.json sha256/bytes entries for bag/belt/bottom/gloves/hat/shoes/top updated to the new art; the new weapon.webp has no v31.2 entry
  const manifest=read('docs/MANIFEST_v31.2.json')
  const files=Array.isArray(manifest)?manifest:manifest.files
  // v40.00 deleted assets (scrapped v31 DTL + removed-map art): the v31

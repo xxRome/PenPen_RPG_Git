@@ -317,7 +317,7 @@ function outfitter(c,a,clothing,id){
     tile(c,x-34,-103,68,72,clothing?'#fff3d6':'#e0faff',3)
     tile(c,x-26,-100,52,4,'#fff',2)
     if(clothing||i===1){
-      const key=clothing?['top','bottom','hat'][i]:'w'+id
+      const key=clothing?['top','bottom','hat'][i]:'weapon' // v56.02: universal weapon icon (banana + avocado), no longer per-hero w<id>
       c.save();c.beginPath();c.roundRect(x-26,-93,52,52,10);c.clip()
       c.drawImage(a['gear-'+key],x-26,-93,52,52);c.restore()
     }else{

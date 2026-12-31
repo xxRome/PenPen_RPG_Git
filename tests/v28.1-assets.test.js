@@ -61,7 +61,7 @@ const expectedImages=()=>new Set([
   ...sharedAssets().filter(([k,url])=>url.startsWith('assets/skills/kujipen/')).map(([,url])=>url), // v37.7: Hehe Big Bang pack assets, registered in sharedAssets
   ...sharedAssets().filter(([k,url])=>url.startsWith('assets/shops/')).map(([,url])=>url), // 2026-12-21: storefront artwork pack, registered in sharedAssets
   ...sharedAssets().filter(([k,url])=>url.startsWith('assets/platforms/')).map(([,url])=>url), // 2026-12-22: platform top-surface textures, registered in sharedAssets
-  ...['top','bottom','hat','gloves','shoes','belt','tuna','pien','scroll','recovery','star',...heroes.map((_,i)=>'w'+i)].map(artPath.equipment),
+  ...['top','bottom','hat','gloves','shoes','belt','tuna','pien','scroll','recovery','star','weapon',...heroes.map((_,i)=>'w'+i)].map(artPath.equipment), // v56.02: 'weapon' = the universal banana + avocado icon
   // v43.11: the four Bag icons (artKey() resolves them per bag level)
   // and the per-map prop art zones declare in artAssets (T3's signs,
   // station, gate and PenPens), accounted through mapAssets like the
@@ -91,7 +91,7 @@ test('all runtime WebP assets accounted for by static and dynamic references',()
   // body sprite and fx sprites.
   const rosterAssets=new Set(heroes.flatMap((_,i)=>[artPath.body(i),artPath.portrait(i),...Array.from({length:8},(_,j)=>artPath.ability(i,j)),artPath.equipment('w'+i)]))
   const packAssets=new Set(PACK_CLASSES.flatMap(c=>[packBody(c),...packFx(c)]))
-  assert.equal(expected.size,1734+rosterAssets.size+packAssets.size) // (history: fork: +21 Ah Nine
+  assert.equal(expected.size,1735+rosterAssets.size+packAssets.size) // v56.02: +1 universal weapon icon (history: fork: +21 Ah Nine
   assert.ok(![...files].some(p=>p.endsWith('.ttf')))
   check('assets/fonts/Nunito_700Bold.woff2');check('assets/fonts/OFL.txt')
   check('assets/fonts/Fredoka_Variable.woff2');check('assets/fonts/OFL-Fredoka.txt') // v50.11 authorized 2026-12-27: Fredoka variable font (DOM UI font) + its OFL license added alongside Nunito (Nunito file kept: canvas-rendered text still uses it)

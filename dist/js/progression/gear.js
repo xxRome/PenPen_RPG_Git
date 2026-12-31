@@ -33,7 +33,10 @@ export function itemName(o){
   const i=levels.indexOf(o.level)
   return (sets[i]||'Eternal')+' '+(o.slot===0?'Weapon':['','Jacket','Shorts','Cap','Gloves','Shoes','Belt'][o.slot])
 }
-export const artKey=o=>o.slot===BAG_SLOT?(bagByLevel(o.level)?.icon??'bag'):o.slot?slots[o.slot].toLowerCase():'w8'
+// v56.02 (xxRome, Loadout chat): one icon per equipment TYPE — the
+// weapon slot's icon is the banana + avocado pair ('weapon'), replacing
+// the old w8 crystal that every weapon used to show.
+export const artKey=o=>o.slot===BAG_SLOT?(bagByLevel(o.level)?.icon??'bag'):o.slot?slots[o.slot].toLowerCase():'weapon'
 export const maxPoints=o=>Math.min(SCROLL_POINTS.cap,SCROLL_POINTS.base+Math.floor(o.level/SCROLL_POINTS.perLevels))
 export const maxStars=o=>STAR_CAP.base+Math.floor(o.level*STAR_CAP.per/STAR_CAP.levels)
 export const available=o=>Math.max(0,maxPoints(o)-o.spent-o.failed)
@@ -59,6 +62,10 @@ export function createGear(s,t){
   return item
 }
 export const eligible=(s,o)=>!!o&&s.level>=o.level
+// v56.02 (xxRome, Loadout chat): the starter weapon is the lowest-serial
+// Lv1 weapon in the bag — the starter set is created before anything
+// else a save can own, so it always carries the smallest weapon serial.
+export const starterWeapon=s=>(Array.isArray(s?.gear)?s.gear:[]).filter(o=>o.slot===0&&o.level===1).sort((a,b)=>a.id-b.id)[0]??null
 export const references=(s,o)=>s.profiles.flatMap((p,i)=>p.kit[o.slot]===o.id?[i]:[])
 export const findGear=(s,id)=>s.gear.find(o=>o.id===id)
 export function baseStats(o){
@@ -322,11 +329,14 @@ export function restoreGear(s,legacy){
   s.pienPity=count(s.pienPity)
   if(legacy||!Array.isArray(source)){
     const armor=[1,2,3].map(slot=>createGear(s,template(slot,null,1)).id)
-    const weapon=createGear(s,template(0,null,1)).id
+    // v56.02 (xxRome, Loadout chat): the starter weapon is special —
+    // a Lv1 MYTHIC (quality 5), not Common. Armour stays Common.
+    const weapon=createGear(s,template(0,null,1,5)).id
     s.profiles.forEach(p=>{p.kit=[weapon,...armor,...Array(slots.length-4).fill(null)]})
     s.sharedWeaponVersion=1
     s.accessorySlotsVersion=1
     s.universalLoadoutVersion=1
+    s.starterMythicVersion=1
     return
   }
   const registry=new Map()
@@ -399,4 +409,16 @@ export function restoreGear(s,legacy){
   s.sharedWeaponVersion=1
   s.accessorySlotsVersion=1
   s.universalLoadoutVersion=1
+  // v56.02 (xxRome, Loadout chat): existing saves get the Mythic
+  // starter too — ONE-TIME migration (marker-guarded): the starter
+  // weapon (lowest-serial Lv1 weapon) becomes quality 5 (Mythic).
+  // Only its quality changes: scrolls, stars, potential and every
+  // other field are preserved. If the starter was sold, the oldest
+  // remaining Lv1 weapon is upgraded instead (accepted edge, spec'd
+  // in the Loadout chat); no Lv1 weapon means no change.
+  if(s.starterMythicVersion!==1){
+    s.starterMythicVersion=1
+    const w=starterWeapon(s)
+    if(w&&w.quality!==5){w.quality=5;w.templateId=[w.slot,'all',w.level,5].join('-')}
+  }
 }

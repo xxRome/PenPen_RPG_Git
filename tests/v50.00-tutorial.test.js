@@ -67,7 +67,8 @@ test('fresh save spawns on the Promenade at step 1 with empty stock',()=>{
   assert.equal(g.s.stage,TUT_ID);assert.equal(g.s.x,250)
   assert.equal(g.s.tutorial.step,0);assert.equal(g.s.tutorial.done,false)
   assert.equal(g.s.stock.f0,0);assert.equal(g.s.stock.d0,0)
-  assert.deepEqual(g.s.slots,['f1','d1','f0','d0'])
+  // v56.02: starter order — Kaya Toast on Shift, Teh O on Ctrl from the start.
+  assert.deepEqual(g.s.slots,['f0','d0','f1','d1'])
 })
 test('station gates clamp the player until the objective completes',()=>{
   const g=newGame()

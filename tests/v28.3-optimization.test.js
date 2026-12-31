@@ -78,6 +78,7 @@ test('v29.1 non-CCL assets stay byte-identical; retired and rebuilt CCL panorama
     if(f.path.startsWith('dist/assets/maps/')&&['bras','esplanade','promenade','stadium','marina','bayfront'].includes(key)){assert.ok(readFileSync(new URL(f.path,base)).length>0);continue}
     if(inactive){assert.throws(()=>readFileSync(new URL(f.path,base)),{code:'ENOENT'});continue}
     if(changed||/^dist\/assets\/icons\/abilities\/[01567]-[0-7]\.webp$/.test(f.path))continue // v36.0–36.3 redesigned skill icons only
+    // v56.02 authorized 2026-12-31 (xxRome, Loadout chat): equipment icons redesigned (one per type) — the MANIFEST_v29.1.json sha256/bytes entries for bag/bottom/hat/top updated to the new art; gloves/shoes/belt have no v29.1 entries
     const buf=readFileSync(new URL(f.path,base))
     assert.equal(createHash('sha256').update(buf).digest('hex'),f.sha256,f.path)
   }

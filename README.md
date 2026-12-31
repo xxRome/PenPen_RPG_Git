@@ -1,3 +1,7 @@
+# PenPen RPG v56.02 - Starting Loadout: Mythic Starter Weapon, Supplies on Shift/Ctrl, New Equipment Icons
+
+New players now start with Kaya Toast on Shift and Teh O on Ctrl, arrive at Punggol Coast with their starter weapon equipped, and that starter weapon is a special Lv1 Mythic — existing saves get the same upgrade once, keeping all scrolls, stars and potentials. Every equipment type also has a new icon: the weapon is Ah Pen's banana with Pen Ah's avocado, and the rest follow the two plush palettes on muted backgrounds.
+
 # PenPen RPG v56.01 - Tutorial notes and healing tips
 
 The five Promenade guides now explain what each mechanic does before showing the action. The Guide Book repeats those notes. Fainting in the campaign or a dungeon shows how to restore HP with food, using the stocked item and its current key when available. Separate hints cover unassigned food, empty supplies and the starter toast reward.

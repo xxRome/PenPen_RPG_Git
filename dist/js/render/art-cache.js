@@ -32,8 +32,9 @@ export function sharedAssets(){
     ...[['burst', 'star-burst'], ['fire', 'nebula-fireball'], ['star', 'collapse-star'], ['ring', 'shockwave-ring'], ['sing', 'singularity'], ['ember', 'ember-mote']].map(([k, f])=>[`mt2-${k}`, `assets/skills/kujipen/mt2-${f}.webp`]),
     ...['stone', 'rock', 'boulder', 'asteroid', 'comet'].flatMap(k=>[0, 1].map(v=>[`xdeb-${k}-${v}`, `assets/skills/kujipen/xdeb-${k}-${v}.webp`])),
     ['tuna',artPath.equipment('tuna')],
-    // v54: weapon icons run w0..w<roster-1> — derived from the roster.
-    ...['top','bottom','hat',...Array.from({length:heroes.length},(_,i)=>'w'+i)].map(k=>['gear-'+k,artPath.equipment(k)]),
+    // v56.02: shopfront gear icons are per equipment TYPE (the Armoury
+    // shows the universal 'weapon' icon; Uniqlo shows top/bottom/hat).
+    ...['top','bottom','hat','weapon'].map(k=>['gear-'+k,artPath.equipment(k)]),
     ...['hedge','tropics','chest','bench','bicycle','shelter'].map(n=>[n,artPath.scenery(n)]),
     // Storefront artwork (2026-12-21): image fronts replace the code-drawn
     // shops in portals.js, which falls back to drawing when a key is absent.
