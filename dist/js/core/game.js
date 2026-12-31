@@ -144,7 +144,20 @@ export class Adventure {
     if(this.zone.plane25d)return p.grounded&&!p.upper&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=INTERACT_DX&&Math.abs(p.z-.5)<INTERACT_LANE_DZ
     return p.grounded&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=INTERACT_DX&&Math.abs(p.y-n.y)<=INTERACT_DY
   }
-  get node(){return this.zone.nodes.find(n=>n.dest==null&&this.at(n))}
+  get node(){
+    // v56.10: nearest in-range node wins (xxRome ruling) — after the
+    // v56.07 range widening, overlapping nodes (e.g. the home deck's
+    // residents) shadowed each other purely by list order; nearest
+    // matches the storefront popup's long-standing rule. An exact
+    // distance tie keeps the earlier list entry (strict < below).
+    let best,bestDx=Infinity
+    for(const n of this.zone.nodes){
+      if(n.dest!=null||!this.at(n))continue
+      const dx=Math.abs(this.player.x-n.x)
+      if(dx<bestDx){best=n;bestDx=dx}
+    }
+    return best
+  }
   get portal(){return this.zone.exits.find(n=>this.at(n))}
   get entryGate(){
     const gate=this.portal
