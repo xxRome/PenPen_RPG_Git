@@ -51,7 +51,11 @@ export function referenceIncome(level){
 }
 const tunaFor=(o,seconds)=>Math.max(1,Math.round(referenceIncome(o.level)*seconds/60))
 export const price=o=>o.slot===BAG_SLOT?(bagByLevel(o.level)?.price??1):Math.max(1,Math.round(referenceIncome(o.level)*(o.slot?12:21)/60*budgets[o.quality]))
-export const sellPrice=o=>Math.floor(price(o)*.35)
+// v56.24: ONE sell rate for the whole game — gear's sellPrice below
+// and supplySellPrice (progression/supplies.js) both read this
+// constant, so the 35% can never drift between the two sell paths.
+export const SELL_RATE=.35
+export const sellPrice=o=>Math.floor(price(o)*SELL_RATE)
 export function template(slot,owner,level,quality=0){
   // Keep the historical argument position for callers and old saves.
   return {slot,owner:null,level,quality,templateId:[slot,'all',level,quality].join('-')}

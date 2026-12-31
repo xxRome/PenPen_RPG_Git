@@ -2,7 +2,7 @@ import {artPath} from '../core/asset-paths.js'
 import {compact} from '../core/numbers.js'
 import {pityLimit,pienRate} from '../progression/loot.js'
 import {heroes} from '../core/data.js'
-import {items,recoveryLabel} from '../progression/supplies.js'
+import {items,recoveryLabel,supplySellPrice,sellAllQuote} from '../progression/supplies.js'
 import {display} from './controls.js'
 import {title} from '../progression/classes.js'
 import {slots,labels,qualities,artKey,itemName,baseStats,itemStats,statBreakdown,quickSellQuote,quickSellProtected,starBonus,price,sellPrice,shop,sellsGear,findGear,references,eligible,
@@ -134,7 +134,7 @@ const filters=v=>({type:fieldNumber(v.quickType),rarity:fieldNumber(v.quickRarit
 function quickPanel(s,v){
     const levels=Object.fromEntries([...new Set([1,...s.gear.map(o=>o.level)])].sort((a,b)=>a-b).map(l=>[l,'Lv. '+compact(l)]))
   const q=v.quickPreview
-  return '<section class="quickSell"><h3>Quick sell</h3><p class="fine">Only unenhanced, unequipped equipment is eligible. Any scroll attempt (including recovered failures), stars or revealed/pending Potential protects an item. No potions are sold.</p>'+
+  return '<section class="quickSell"><h3>Quick sell</h3><p class="fine">Only unenhanced, unequipped equipment is eligible. Any scroll attempt (including recovered failures), stars or revealed/pending Potential protects an item. Food and drinks are not sold here — sell them from the Potions tab.</p>'+
     '<div class="quickFilters"><label>Type'+select('quickType',{all:'All types',...slots},v.quickType)+'</label><label>Rarity'+select('quickRarity',{all:'All rarities',...qualities},v.quickRarity)+'</label><label>Min level'+select('quickMin',levels,v.quickMin)+'</label><label>Max level'+select('quickMax',{all:'No maximum',...levels},v.quickMax)+'</label></div>'+
     (q?'<p role="status">'+q.count+' item(s) · '+compact(q.total)+' Tuna · '+q.protected+' protected item(s) excluded.</p>'+
       '<div class="salePreview">'+q.ids.map(id=>{const o=findGear(s,id);return o?'<div>'+itemName(o)+' #'+compact(o.id)+' · Lv. '+compact(o.level)+' · '+qualities[o.quality]+'</div>':''}).join('')+'</div>'+
@@ -163,9 +163,10 @@ export function inventoryPanel(g,map,v){
     count=list.length
     cells=list.map(i=>'<button class="bagSlot supplyCard" data-do="gear:supply:'+i.id+'" aria-label="'+i.name+' × '+s.stock[i.id]+'" aria-pressed="'+(i.id===v.supply)+'" title="'+i.name+'"><img src="'+artPath.consumable(i.pic)+'" alt=""><span class="slotCount">'+compact(s.stock[i.id])+'</span>'+(s.slots.includes(i.id)?'<span class="slotMark">'+display(map['potion'+s.slots.indexOf(i.id)])+'</span>':'')+'<span class="bagItemName">'+i.name+'</span><small class="bagItemMeta">'+recoveryLabel(i)+'</small></button>').join('')
     if(o){
-      const isFood=o.resource==='hp',full=s[o.resource]>=(isFood?g.maxHP:g.maxMP),n=s.stock[o.id]
+      const isFood=o.resource==='hp',full=s[o.resource]>=(isFood?g.maxHP:g.maxMP),n=s.stock[o.id],sq=sellAllQuote(s)
       detail='<div class="summary"><b>'+compact(s.hp)+' / '+compact(g.maxHP)+' HP</b><b>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</b></div><div class="focusGear"><img width="58" height="58" src="'+artPath.consumable(o.pic)+'" alt=""><div><h3>'+o.name+'</h3><small>Quantity: '+compact(n)+' · '+(isFood?'HP food':'MP drink')+'</small></div></div>'+
-        '<p>Restores '+recoveryLabel(o)+' · Available at Lv. '+o.level+'</p><div class="gearButtons itemActions"><button data-do="use:'+o.id+'" '+(!n||full?'disabled':'')+'>'+(full?o.resource.toUpperCase()+' full':!n?'Out of stock':'Use '+o.name)+'</button></div><h3>Assign shortcut</h3><div class="gearButtons">'+(isFood?[0,2]:[1,3]).map(i=>'<button data-do="put:'+o.id+':'+i+'" aria-pressed="'+(s.slots[i]===o.id)+'" '+(!n&&!s.slots.includes(o.id)?'disabled':'')+'>'+display(map['potion'+i])+'</button>').join('')+'</div>'
+        '<p>Restores '+recoveryLabel(o)+' · Available at Lv. '+o.level+'</p><div class="gearButtons itemActions"><button data-do="use:'+o.id+'" '+(!n||full?'disabled':'')+'>'+(full?o.resource.toUpperCase()+' full':!n?'Out of stock':'Use '+o.name)+'</button></div>'+
+        '<div class="gearButtons"><button data-do="sell:'+o.id+'" '+(!n?'disabled':'')+'>Sell · '+compact(supplySellPrice(o))+' Tuna each</button><button data-do="sellAll" '+(sq.units?'':'disabled')+'>Sell all unassigned · '+compact(sq.total)+' Tuna</button></div><h3>Assign shortcut</h3><div class="gearButtons">'+(isFood?[0,2]:[1,3]).map(i=>'<button data-do="put:'+o.id+':'+i+'" aria-pressed="'+(s.slots[i]===o.id)+'" '+(!n&&!s.slots.includes(o.id)?'disabled':'')+'>'+display(map['potion'+i])+'</button>').join('')+'</div>'
     }else detail='<p>No supplies.</p>'
   }else{
     const list=filteredGear(s,v)

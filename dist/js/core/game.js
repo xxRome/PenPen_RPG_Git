@@ -33,7 +33,7 @@ import {title,tiers} from '../progression/classes.js'
 import {getClass} from '../classes/registry.js'
 import {operate} from '../progression/gear.js'
 import {reward,killTuna} from '../progression/loot.js'
-import {migrate,items,consume} from '../progression/supplies.js'
+import {migrate,items,consume,supplySellPrice,sellAllQuote} from '../progression/supplies.js'
 import {neighbor,home,last,orientation,lock,canRide,canFastTravel,stop,firstClear,homeDiscovered,displayName} from '../world/network.js'
 import {airportAttackPct,tickAirportBuffs,T3_DRINKS,T3_LOUNGE,DFS_DISCOUNT} from '../world/t3.js'
 import {T3_ID} from '../world/t3.js'
@@ -539,6 +539,27 @@ export class Adventure {
     if(!Number.isFinite(total)||this.s.tuna<total)return false
     this.s.tuna-=total;this.s.stock[item]+=qty
     this.emit('coin');this.emit('save');return true
+  }
+  // v56.24 (xxRome): supplies sell back from the supplies panel — a
+  // panel action, NOT shop-gated (buying above stays shop-gated).
+  // The price is supplySellPrice: 35% of the CATALOGUE price, even
+  // for stock bought at the DFS discount. Selling the last unit of a
+  // slot-assigned supply leaves the assignment in place with 0
+  // available, exactly like using the last one — no new state.
+  sell(item,qty=1){
+    if(!Object.hasOwn(items,item)||!Number.isSafeInteger(qty)||qty<1||qty>this.s.stock[item])return false
+    this.s.stock[item]-=qty;this.s.tuna+=supplySellPrice(items[item])*qty
+    this.emit('coin');this.emit('save');return true
+  }
+  // Sell All (v56.24): every UNASSIGNED stack at once, at the
+  // sellAllQuote quoted in the panel. Returns the quote that was
+  // paid, or null when nothing is sellable — never a 0-for-0 sale.
+  sellAllSupplies(){
+    const q=sellAllQuote(this.s)
+    if(!q.units)return null
+    for(const id of q.ids)this.s.stock[id]=0
+    this.s.tuna+=q.total
+    this.emit('coin');this.emit('save');return q
   }
   recalculate(){
     const next=values(this.s)

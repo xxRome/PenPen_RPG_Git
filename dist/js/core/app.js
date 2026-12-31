@@ -33,7 +33,7 @@ import {playPreview} from '../combat/rehearsal.js'
 import {direction} from '../world/journey.js'
 import {ap,sp,profile,allocatedAP,saveVersion,spell,unlock} from '../progression/progression.js'
 import {heroes,stages} from './data.js'
-import {items,recoveryLabel} from '../progression/supplies.js'
+import {items,recoveryLabel,supplySellPrice,sellAllQuote} from '../progression/supplies.js'
 import {Adventure} from './game.js'
 import {devMode,toggleDevMode,attachDevMode} from './devmode.js'
 import {initEditor,applyBootOverrides,configureEditor} from './editor.js'
@@ -44,7 +44,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
 
-const GAME_VERSION='v56.23' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v56.24' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -53,7 +53,7 @@ const keys=new Map(),pointers=new Map(),autoKeys=new Map(),held={},skillHolds=ne
 let preview=null,bookOffset=0
 let talkNode=null // v50.36: the home-map resident whose talk panel is open (set by the 'talk' event)
 let mapTab=null,mapStop=null,mapAirport=null // route map redesign (2026-12-26): active heading tab (null = derive from current stage on open) + selected station / airport card
-let workshop=gearState(),training=trainingSettings(),trainingResultShown=null,buyItem=null
+let workshop=gearState(),training=trainingSettings(),trainingResultShown=null,buyItem=null,sellItem=null,sellFrom=null
 let buttons,hotbar,quick=readQuick(null,heroes)
 let g,view,chosen,menu,toastTimer,canSave=true,dirty=false,prevTime,uiId,uiZone,uiLine,sound=true,ctx
 const hudRefresh=new HudRefresh()
@@ -613,7 +613,7 @@ function refresh(){
 function closeMenu(){
   if(saveActions.blocked)return
   cancelReturnCountdown()
-  preview=null;waiting=null;menu=null;buyItem=null;modal.close();clearInputs()
+  preview=null;waiting=null;menu=null;buyItem=null;sellItem=null;modal.close();clearInputs()
   prevTime=performance.now();ui()
 }
 // v52.17 (xxRome, Dungeon SignBoard chat): the dungeon RESULTS
@@ -833,6 +833,42 @@ function openBuyQty(id,initial=1){
   const input=$('buyQtyInput')
   if(input){input.focus();input.select()}
 }
+// v56.24 (xxRome): the mirror of the buy flow for selling supplies
+// back — tap Sell, type a quantity (capped at what you own), then
+// Confirm sale credits qty × 35% of the catalogue price. Selling is
+// a panel action, not shop-gated: it opens from the shop panel and
+// the bag's Potions tab alike, and sellFrom remembers which panel
+// to return to.
+function openSellQty(id,initial){
+  const item=items[id]
+  if(!item||!(g.s.stock[id]>0))return
+  if(menu==='market'||menu==='bag')sellFrom=menu
+  sellItem=id;preview=null;menu='sellQty';clearInputs()
+  const unit=supplySellPrice(item),count=g.s.stock[id]
+  const start=Number.isSafeInteger(initial)&&initial>0?Math.min(initial,count):1
+  const body='<div class="summary"><span>'+item.name+'<small>+'+recoveryLabel(item)+' · You have × '+compact(count)+'</small></span><b>'+compact(g.s.tuna)+' Tuna</b></div>'+
+    '<form data-sell-qty><label class="buyQtyLabel" for="sellQtyInput">How many?</label>'+
+    '<div class="buyQty"><input id="sellQtyInput" name="qty" type="number" inputmode="numeric" min="1" max="'+count+'" step="1" value="'+start+'" required>'+
+    '<span class="buyQtyTotal" id="sellQtyTotal">Total: '+compact(unit*start)+' Tuna</span></div>'+
+    '<p class="fine">'+compact(unit)+' Tuna each · 35% of the '+compact(item.price)+' Tuna catalogue price · You own '+compact(count)+'.</p>'+
+    '<div class="menu"><button type="submit" class="primary" id="sellQtyConfirm">Confirm sale</button><button type="button" data-do="sellCancel">Cancel</button></div></form>'
+  show('Sell · '+item.name,body)
+  const input=$('sellQtyInput')
+  if(input){input.focus();input.select()}
+}
+// v56.24: Sell All — quote first (the gear quick-sell shape), then
+// an explicit confirm; nothing is sold from the quote alone. The
+// quote is recomputed at confirm time, and supplies assigned to a
+// supply slot are kept whole.
+function openSellAll(){
+  const q=sellAllQuote(g.s)
+  if(!q.units)return
+  if(menu==='market'||menu==='bag')sellFrom=menu
+  preview=null;menu='sellAll';clearInputs()
+  show('Sell all supplies','<p>Sell <b>'+compact(q.units)+'</b> unassigned food and drinks for <b>'+compact(q.total)+' Tuna</b> (35% of catalogue price each)?</p>'+
+    '<p class="fine">Anything assigned to a supply slot is kept — sell those one by one with the Sell button if you really want them gone.</p>'+
+    '<div class="menu"><button data-do="sellAllConfirm" class="primary">Confirm sale</button><button data-do="sellCancel">Cancel</button></div>')
+}
 const resetChecks=[
   ['New game · 1 of 3','Starting over erases this adventure entirely — there is no harder-round restart anymore.','Review progress'],
   ['New game · 2 of 3','This erases the shared AP/SP build, your equipment, supplies, Tuna and Pien.','I understand'],
@@ -872,6 +908,14 @@ sheet.onchange=e=>{
   saveKeys()
 }
 sheet.onsubmit=e=>{
+  if(e.target.matches('[data-sell-qty]')){
+    e.preventDefault()
+    if(mapLoading||saveActions.blocked||menu!=='sellQty'||!sellItem)return
+    const qty=Math.floor(Number(new FormData(e.target).get('qty'))),item=items[sellItem],id=sellItem,back=sellFrom||'market'
+    if(g.sell(id,qty)){const msg='Sold '+compact(qty)+' × '+item.name+' for '+compact(supplySellPrice(item)*qty)+' Tuna';cue(msg);sellItem=null;ui();if(back==='bag'){workshop.message=msg;menu='bag'}openMenu(back)}
+    else{cue(!Number.isSafeInteger(qty)||qty<1?'Enter a quantity of at least 1':'You only have '+compact(g.s.stock[id])+' to sell');openSellQty(id,qty)}
+    return
+  }
   if(e.target.matches('[data-buy-qty]')){
     e.preventDefault()
     if(mapLoading||saveActions.blocked||menu!=='buyQty'||!buyItem)return
@@ -888,6 +932,13 @@ sheet.onsubmit=e=>{
   openMenu('bag',{autosave:false})
 }
 sheet.oninput=e=>{
+  if(e.target.id==='sellQtyInput'&&sellItem){
+    const qty=Math.floor(Number(e.target.value)),unit=supplySellPrice(items[sellItem]),total=$('sellQtyTotal'),confirm=$('sellQtyConfirm')
+    const valid=Number.isSafeInteger(qty)&&qty>=1&&qty<=g.s.stock[sellItem]
+    if(total)total.textContent=valid?'Total: '+compact(unit*qty)+' Tuna':'Total: —'
+    if(confirm)confirm.disabled=!valid
+    return
+  }
   if(e.target.id!=='buyQtyInput'||!buyItem)return
   const qty=Math.floor(Number(e.target.value)),price=g.price(buyItem),total=$('buyQtyTotal'),confirm=$('buyQtyConfirm')
   const valid=Number.isSafeInteger(qty)&&qty>=1
@@ -1051,8 +1102,21 @@ sheet.onclick=e=>{
     }
     if(kind==='put'){g.assign(+n,i);ui();openMenu(menu)}
     if(kind==='buy'){openBuyQty(i)}
+    if(kind==='sell'){openSellQty(i)}
   }
 
+  else if(act==='sellAll'){openSellAll()}
+  else if(act==='sellCancel'){
+    // v56.24: returning to the bag pre-sets menu so openMenu keeps
+    // the bag's tab/selection and any receipt (its kind!==menu path
+    // would otherwise reset the workshop state).
+    const back=sellFrom||'market';sellItem=null;if(back==='bag')menu='bag';openMenu(back)
+  }
+  else if(act==='sellAllConfirm'){
+    const q=g.sellAllSupplies(),back=sellFrom||'market';sellItem=null
+    if(q){const msg='Sold '+compact(q.units)+' supplies for '+compact(q.total)+' Tuna';cue(msg);if(back==='bag'){workshop.message=msg;menu='bag'}}
+    ui();openMenu(back)
+  }
   else if(act==='revive'){g[act]();closeMenu();save()}
   else if(act==='confirmReset'&&menu==='reset'&&resetStep<3)resetPage(resetStep+1)
   else if(act==='fresh'&&menu==='reset'&&resetStep===3){uiZone=null;g=new Adventure(null,onEvent);globalThis.__tutorial?.begin?.(g);closeMenu();save();cue(displayName(g.zone))}

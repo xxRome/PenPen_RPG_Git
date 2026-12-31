@@ -6,7 +6,7 @@ import {allocatedAP} from '../progression/progression.js'
 import {classes,title,tiers,milestones,mobility,tier} from '../progression/classes.js'
 import {labels,secondary} from '../progression/gear.js'
 import {REGEN_INTERVAL,baseManaRate} from '../progression/regeneration.js'
-import {catalogue,items,recoveryLabel} from '../progression/supplies.js'
+import {catalogue,items,recoveryLabel,supplySellPrice,sellAllQuote} from '../progression/supplies.js'
 import {ap,sp,spell,nativeSpell,unlock,attributes,skillSpendable,attackBreakdown} from '../progression/progression.js'
 import {skillArt} from './icons.js'
 import {display} from './controls.js'
@@ -308,9 +308,10 @@ export function inventory(g,map,market=false){
     return '<div class="row supplyRow"><img src="'+artPath.consumable(pic)+'" alt=""><div><h3>'+name+' × '+compact(count)+'</h3>'+
       '<small>+'+recoveryLabel(items[id])+(locked?' · Buy at Lv. '+level:'')+'</small>'+
       (count||s.slots.includes(id)?'<span class="bindItems">'+buttons+'</span>':'')+
-      '</div>'+(count?'<button data-do="use:'+id+'" class="cast" '+(full?'disabled':'')+' aria-label="Use '+name+'">Use</button>':'')+(shopping?buy(id,name,locked):'')+'</div>'
+      '</div>'+(count?'<button data-do="use:'+id+'" class="cast" '+(full?'disabled':'')+' aria-label="Use '+name+'">Use</button>':'')+(count?'<button data-do="sell:'+id+'" class="cast" aria-label="Sell '+name+'">Sell · '+compact(supplySellPrice(items[id]))+' Tuna</button>':'')+(shopping?buy(id,name,locked):'')+'</div>'
   }).join('')
-  const tip=shopping?(vendor==='dfs'?'Duty-free prices — 25% off the standard catalogue at airport DFS shops.':vendor==='hp'?'Food restores HP.':vendor==='mp'?'Drinks restore MP.':'Local airport specialities — each PenPen sells only its own menu.')+' Tap a price, choose a quantity, then confirm to buy.':'Use supplies or tap a key under an item to assign it. Restock at interchange stalls.'
+  const tip=shopping?(vendor==='dfs'?'Duty-free prices — 25% off the standard catalogue at airport DFS shops.':vendor==='hp'?'Food restores HP.':vendor==='mp'?'Drinks restore MP.':'Local airport specialities — each PenPen sells only its own menu.')+' Tap a price, choose a quantity, then confirm to buy. Sell buttons sell back at 35% of the catalogue price.':'Use supplies or tap a key under an item to assign it. Sell buttons sell back at 35% of the catalogue price. Restock at interchange stalls.'
+  const sq=sellAllQuote(s)
   return header+'<p class="fine">'+tip+'</p>'+rows+
-    '<div class="menu"><button data-do="resume" class="primary">Resume</button></div>'
+    '<div class="menu"><button data-do="sellAll" '+(sq.units?'':'disabled')+'>Sell all unassigned · '+compact(sq.total)+' Tuna</button><button data-do="resume" class="primary">Resume</button></div>'
 }

@@ -1,4 +1,5 @@
 import {compact} from '../core/numbers.js'
+import {SELL_RATE} from './gear.js'
 // Prices are in Tuna. Tiers determine unlocks and restoration, independently
 // of which action the player assigns to a stack.
 const dishes=['Kaya Toast','Big Pau','Curry Puff','Cai Png','Nasi Lemak','Prata',
@@ -50,6 +51,22 @@ export const catalogue=[
 ]
 export const items=Object.fromEntries(catalogue.map(item=>[item.id,item]))
 export const recoveryLabel=item=>item.flat!=null?`${item.flat} ${item.resource.toUpperCase()}`:`${item.pct}% ${item.resource.toUpperCase()}`
+// v56.24 (xxRome): supplies sell back at the game's one sell rate
+// (SELL_RATE in gear.js — the same 35% gear uses) off the CATALOGUE
+// price: an item bought at the DFS shop's 25% discount still sells
+// at 35% of catalogue, never 35% of the discounted price.
+export const supplySellPrice=item=>Math.floor(item.price*SELL_RATE)
+// Sell All quote (v56.24): every stocked stack whose id is NOT
+// assigned to one of the four supply slots (s.slots). Assignments
+// reference the id, so an assigned item's WHOLE stack is kept; the
+// per-item sell ignores assignments. (The spare shortcut pins in the
+// Controls panel are browser preferences outside the save — they
+// read stock live and simply show × 0, exactly like using the last
+// unit — so they are not part of this quote.)
+export function sellAllQuote(s){
+  const ids=catalogue.filter(item=>(s.stock?.[item.id]||0)>0&&!(s.slots||[]).includes(item.id)).map(item=>item.id)
+  return {ids,units:ids.reduce((n,id)=>n+s.stock[id],0),total:ids.reduce((n,id)=>n+supplySellPrice(items[id])*s.stock[id],0)}
+}
 export const starter=['f0','d0','f1','d1']
 export const stockDefault={f0:50,d0:50,f1:10,d1:10}
 export function restoreBag(s){
