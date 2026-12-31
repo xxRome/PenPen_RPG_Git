@@ -684,6 +684,7 @@ export class Adventure {
           settle(this)
         }else this.cue('Section clear · portal open')
       }
+      this.emit('kill') // v56.19: the run branch used to return without this emit, so Normal/Hard/Chaos dungeon kills were silent — the harp ladder (audio/event-sfx.js) is the kill sound on every path (campaign + Grind already emitted it). The sounds were never region-gated; this branch simply skipped the emit.
       return
     }
     this.s.total++;this.xp(exp)

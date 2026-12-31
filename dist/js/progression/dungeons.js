@@ -109,6 +109,12 @@ export function packageFor(s,d,key,rank,random=Math.random,featuredBonus=false){
 export function settle(g,now=Date.now()){
   const {run,s}=g
   if(!run||run.result)return
+  // v56.19: the campaign kill handler plays the 'level' fanfare on a
+  // boss kill; dungeon boss kills reach here instead and used to get
+  // only save + facility results — silent. settle() is called ONLY
+  // from dungeon boss kills (Grind + Normal/Hard/Chaos), so the
+  // fanfare belongs here, at the kill moment, before the results.
+  g.emit('level')
   const d=byId(run.id),key=g.runDifficulty
   if(key==='grind'){
     // v49.17 Grind clear: the Normal package only — no rank, no

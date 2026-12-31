@@ -211,15 +211,20 @@ test('v56.03 bus architecture: FM trim superseded, relative FM bus, recipe gains
 test('wiring: kill events reach the ladder, level-up reaches the flourish, legacy kill sound gone', () => {
   const game = src('../dist/js/core/game.js')
   const app = src('../dist/js/core/app.js')
-  // the campaign kill handler and the Grind pay-on-kill branch emit
-  // 'kill'; the old 'clear' kill sound is fully unwired
-  assert.equal(game.split("this.emit('kill')").length - 1, 2)
+  // the campaign kill handler, the Grind pay-on-kill branch and the
+  // dungeon-run branch all emit 'kill' (v56.19: the run branch was
+  // the silent one — it returned without emitting); the old 'clear'
+  // kill sound is fully unwired
+  assert.equal(game.split("this.emit('kill')").length - 1, 3)
   assert.ok(!game.includes("this.emit('clear')"))
   assert.ok(!app.includes('clear:['))
   // xp() alone emits 'levelup'; boss clear / chest / travel keep the
-  // legacy 'level' fanfare (three sites, unchanged)
+  // legacy 'level' fanfare (three sites in game.js, unchanged) and
+  // v56.19 adds the fourth site: settle() in dungeons.js plays the
+  // same fanfare for dungeon boss kills (Grind + Normal/Hard/Chaos)
   assert.equal(game.split("this.emit('levelup')").length - 1, 1)
   assert.equal(game.split("this.emit('level')").length - 1, 3)
+  assert.equal(src('../dist/js/progression/dungeons.js').split("g.emit('level')").length - 1, 1)
   // app routes both kinds to event-sfx, gated like the boss sounds;
   // the ladder advance itself is NOT gated (mute: state continues)
   assert.match(app, /import \{createEventSfx,playHarpNote,playFlourish\} from '\.\.\/audio\/event-sfx\.js'/)
