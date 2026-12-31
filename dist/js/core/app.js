@@ -8,7 +8,7 @@ import {trainingSettings,trainingPanel,boardPanel} from '../world/home.js'
 import {openDiskSave} from '../save/disk-save.js'
 import {SaveActions} from '../save/save-actions.js'
 import {MAX_SAVE_BYTES,portableSave,parsePortableSave,downloadPortableSave} from '../save/portable-save.js'
-import {playCast} from '../audio/cast-audio.js'
+import {playCast,SKILL_VOLUME} from '../audio/cast-audio.js'
 import {createLowHpAlert,playLowHpChime} from '../audio/hp-alert.js'
 import {playBossSound} from '../audio/boss-sounds.js'
 import {createPenPenFm,resolveFmContext} from '../audio/penpen-fm.js'
@@ -45,7 +45,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
 
-const GAME_VERSION='v56.29' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v56.30' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -262,10 +262,19 @@ function fmFacts(){
     stage:g.s.stage,line:z?.line??null,
   }
 }
+// v56.30: the play() types that are PLAYER SKILL sounds — the shared
+// hit every player damage line lands with, Pengu's basic slap, slam /
+// quake skill landings, the rain-phase skill, mobility blink casts
+// and Scoopen's per-line note cadence. These scale by SKILL_VOLUME
+// (audio/cast-audio.js, the same constant the cast sounds use) for
+// xxRome's skill cast/hit −40%. Every other type — jump, hurt, heal,
+// coin, swap, ui, the level/won/down jingles — is NOT a skill sound
+// and keeps its measured v56.03 trim untouched.
+const SKILL_SFX=new Set(['hit','slap','slam','rain','blink','lowNote','midNote','highNote','beat'])
 function play(type){
   if(!ctx||!sound||!sfx[type])return
   const short=['hit','ui'].includes(type)
-  const trim=ctx.createGain();trim.gain.value=SFX_TRIMS[type]??1;trim.connect(audioBus().sfx)
+  const trim=ctx.createGain();trim.gain.value=(SFX_TRIMS[type]??1)*(SKILL_SFX.has(type)?SKILL_VOLUME:1);trim.connect(audioBus().sfx)
   sfx[type].forEach((f,i)=>{
     const at=ctx.currentTime+i*(short?.035:.085),o=ctx.createOscillator(),amp=ctx.createGain()
     o.type=short||type==='hurt'?'triangle':'sine'

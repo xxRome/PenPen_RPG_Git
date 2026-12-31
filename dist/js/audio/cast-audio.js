@@ -31,6 +31,18 @@ export function castTrimFor(id,slot){
   const cat=slot===0?'s0':slot===6?'basic':(slot===3||slot===4)?'buff':slot===5?'ulti':'def'
   return (CAST_TRIMS[id]??CAST_TRIMS[0])[cat]
 }
+// v56.30: xxRome — skill cast/hit sound effect volumes −40%.
+// SKILL_VOLUME is a deliberate offset applied ON TOP of the measured
+// v56.03 cast trims, at the cast trim stage only, so every class
+// voice and slot category scales together proportionally. CAST_TRIMS
+// itself stays at its measured values — they document the v56.03
+// normalisation measurement. app.js play() applies this same
+// constant to the skill one-shot types (the shared hit, slap, slam,
+// rain, blink and Scoopen's note cadence); nothing else routes
+// through it — BGM, the kill harp, boss sounds, UI/coin and the
+// jingles keep their own levels. (Same pattern as KILL_VOLUME in
+// event-sfx.js, v56.11.)
+export const SKILL_VOLUME=.6
 export function playCast(ctx,id,slot,out){
   // Fall back to the first voice for any id without an entry: a missing
   // voice must never throw inside the game loop (an unknown id froze the
@@ -38,7 +50,7 @@ export function playCast(ctx,id,slot,out){
   const [shape,start,end]=voices[id]??voices[0]
   const basic=slot===6,buff=slot===3||slot===4
   const length=basic?.108:buff?.42:slot===5?.54:.23
-  const trim=ctx.createGain();trim.gain.value=castTrimFor(id,slot);trim.connect(out||ctx.destination)
+  const trim=ctx.createGain();trim.gain.value=castTrimFor(id,slot)*SKILL_VOLUME;trim.connect(out||ctx.destination)
   function voice(type,hz,to,delay,len,vol){
     const at=ctx.currentTime+delay,o=ctx.createOscillator(),amp=ctx.createGain()
     o.type=type;o.frequency.setValueAtTime(hz,at)

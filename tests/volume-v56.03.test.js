@@ -60,26 +60,45 @@ function assertNormalised(name, m) {
 
 // ---- Part 1: every SFX, normalised --------------------------------
 
+// v56.30: xxRome directed skill cast/hit sound volumes −40% on top
+// of their v56.03 normalisation (SKILL_VOLUME in cast-audio.js,
+// applied at the cast trim and to the skill one-shot types in
+// play()). Those sounds' expected level is therefore 0.60 x the
+// common target — asserted here BY DESIGN, the assertKillReduced
+// pattern. The skill play() types are the shared hit, slap, slam,
+// rain, blink and Scoopen's note cadence; every other app type, and
+// every non-cast module, keeps the original assertion unchanged.
+const SKILL_TYPES = new Set(['hit', 'slap', 'slam', 'rain', 'blink', 'lowNote', 'midNote', 'highNote', 'beat'])
+function assertSkillReduced(name, m) {
+  const want = TARGET * 0.60
+  assert.ok(Math.abs(m.rms - want) <= want * TOL,
+    `${name}: skill-reduced loudest-100ms RMS ${m.rms.toFixed(4)} not within ±15% of ${want} (0.60 x target)`)
+  assert.ok(m.peak <= PEAK_MAX * 0.60 * 1.01, `${name}: peak ${m.peak.toFixed(4)} > 0.60 x 0.85`)
+}
+
 test('normalisation: app.js sfx table — ALL entries', () => {
   // app.js is not an importable module: extract the sfx table +
   // SFX_TRIMS + play() verbatim from the shipped source and run
   // the real recipe against the renderer, with play()'s bus
-  // routed to a capture gain on the destination.
+  // routed to a capture gain on the destination. SKILL_VOLUME is
+  // play()'s one imported binding (from cast-audio.js in the real
+  // module); the eval supplies it the way the module system would.
   const appSrc = readFileSync(new URL('../dist/js/core/app.js', import.meta.url), 'utf8')
   const chunk = appSrc.slice(appSrc.indexOf('const sfx={'),
     appSrc.indexOf('\n}\n', appSrc.indexOf('function play(type)')) + 3)
   assert.ok(chunk.includes('const SFX_TRIMS={') && chunk.includes('function play(type)'))
   const probe = new OfflineRenderer()
-  const types = Object.keys(new Function('ctx', 'sound', 'audioBus', chunk + '; return sfx')(probe, true, () => ({ sfx: probe.destination })))
+  const types = Object.keys(new Function('ctx', 'sound', 'audioBus', 'SKILL_VOLUME', chunk + '; return sfx')(probe, true, () => ({ sfx: probe.destination }), CAST.SKILL_VOLUME))
   assert.ok(types.length >= 18, `sfx table entries found: ${types.length}`)
   for (const type of types) {
     const m = render3(r => {
       r.currentTime = 0.05
       const capture = r.createGain(); capture.connect(r.destination)
-      const play = new Function('ctx', 'sound', 'audioBus', chunk + '; return play')(r, true, () => ({ sfx: capture }))
+      const play = new Function('ctx', 'sound', 'audioBus', 'SKILL_VOLUME', chunk + '; return play')(r, true, () => ({ sfx: capture }), CAST.SKILL_VOLUME)
       play(type)
     }, 1.0)
-    assertNormalised('app:' + type, m)
+    if (SKILL_TYPES.has(type)) assertSkillReduced('app:' + type, m)
+    else assertNormalised('app:' + type, m)
   }
 })
 
@@ -132,12 +151,14 @@ test('normalisation: hp-alert Am9 chime', () => {
 })
 
 test('normalisation: cast-audio — every voice id x slot category', () => {
+  // v56.30: every cast is a skill sound, so the whole table asserts
+  // at the SKILL_VOLUME-reduced level (see assertSkillReduced).
   const ids = 9 + PACK_CLASSES.length
   const catSlots = { s0: 0, buff: 3, ulti: 5, basic: 6, def: 1 }
   assert.equal(Object.keys(CAST.CAST_TRIMS).length, ids)
   for (let id = 0; id < ids; id++) {
     for (const [cat, slot] of Object.entries(catSlots)) {
-      assertNormalised(`cast:${id}:${cat}`, render3(r => CAST.playCast(r, id, slot), 1.2))
+      assertSkillReduced(`cast:${id}:${cat}`, render3(r => CAST.playCast(r, id, slot), 1.2))
     }
   }
 })
