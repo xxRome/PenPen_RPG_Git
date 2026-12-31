@@ -61,7 +61,7 @@ test('v42.30: every storefront node in the shipped game resolves to a phrase',()
   // v45.00: the three international airports add 15 shops (5 themed
   // PenPens each) and Gate A1's boarding node joins T3's services.
   assert.equal(shops,110) // v52.00: +4 Local Kitchens (one per expansion hub) // v46.00 adds one kitchen per hub
-  assert.equal(services,76) // v52.00: +16 hub services (4 per expansion hub: passport / rest / Dungeon Bot / travel) // v50.00: +19 Tutorial Promenade station services (11 stations + 8 signboards) // four services per hub
+  assert.equal(services,79) // v56.18: +3 airport boarding gate nodes (t3-tickets at the PEN/HND/ICN gates) // v52.00: +16 hub services (4 per expansion hub: passport / rest / Dungeon Bot / travel) // v50.00: +19 Tutorial Promenade station services (11 stations + 8 signboards) // four services per hub
   // v50.12 authorized 2026-12-27: Tutorial v2 strips the Promenade to 5 service nodes (instructor + Pen Ah + 3 signboards); the removed stations' 14 nodes are gone, 74 -> 60
 })
 

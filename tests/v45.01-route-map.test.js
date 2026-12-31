@@ -119,17 +119,20 @@ test('v45.01: airports tab — T3 hub + three destinations, status from s.routes
   const html2=routePanel(g,'AP')
   assert.equal((html2.match(/>Ticket required</g)??[]).length,3)
   // Ticket-required detail names the price and the vendor.
+  // v56.18: cards carry the level range (no more "via Changi
+  // Airport T3" — flights are any-to-any) and PEN costs 200,000.
   const htmlT=routePanel(g,'AP',null,'PEN')
-  assert.ok(htmlT.includes('via Changi Airport T3'))
-  assert.ok(htmlT.includes('50,000 Tuna'))
+  assert.ok(htmlT.includes('George Town · Lv. 320–400'))
+  assert.ok(htmlT.includes('200,000 Tuna'))
   assert.ok(htmlT.includes('Koo Jii'))
   // Ticket owned: that destination is Unlocked, the others unchanged.
   g.s.routes.pen=true
   const html3=routePanel(g,'AP',null,'PEN')
   assert.equal((html3.match(/>Unlocked</g)??[]).length,1)
   assert.equal((html3.match(/>Ticket required</g)??[]).length,2)
-  // Destination detail routes via T3 and offers NO travel action.
-  assert.ok(html3.includes('via Changi Airport T3'))
+  // Destination detail (v56.18: any-to-any, no via-T3 routing)
+  // and offers NO travel action.
+  assert.ok(html3.includes('George Town · Lv. 320–400'))
   assert.ok(html3.includes('Route unlocked'))
   assert.ok(!html3.includes('data-do="fly:'))
   // Redesign change: T3 itself IS a fast-travel target once visited —

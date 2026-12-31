@@ -45,10 +45,12 @@ test('v45.05 A: seam-fixed panoramas installed byte-identical to the pack; HND u
 test('v45.05 A: grid-measured NPC moves on the regenerated panels; PEN city sign on the mural (PEN values superseded by v48.00)',()=>{
   const pen=stages[PEN_ID],icn=stages[ICN_ID]
   // v49.08: all three grids re-measured on the depth-redo panoramas.
-  assert.deepEqual(pen.nodes.map(n=>[n.shop,n.x]),[['pen-nasikandar',3640],['dfs',4225],['pen-cendol',4825],['pen-heritage',5425],['pen-souvenir',5980]])
-  assert.deepEqual(icn.nodes.map(n=>[n.shop,n.x]),[['dfs',3645],['icn-kfood',4175],['icn-craft',4780],['icn-bingsu',5405],['icn-souvenir',5955]])
+  // v56.18: the node lists gain a boarding gate node (shop
+  // undefined) — these pins cover the five shop rows, in order.
+  assert.deepEqual(pen.nodes.filter(n=>n.shop).map(n=>[n.shop,n.x]),[['pen-nasikandar',3640],['dfs',4225],['pen-cendol',4825],['pen-heritage',5425],['pen-souvenir',5980]])
+  assert.deepEqual(icn.nodes.filter(n=>n.shop).map(n=>[n.shop,n.x]),[['dfs',3645],['icn-kfood',4175],['icn-craft',4780],['icn-bingsu',5405],['icn-souvenir',5955]])
   assert.deepEqual(pen.airportProps.signs,[{x:650,art:'sign-pen-city'},{x:8400,art:'sign-pen-return'}]) // v48.00: just right of the entrance doors
-  assert.deepEqual(stages[HND_ID].nodes.map(n=>[n.shop,n.x]),[['hnd-sushi',3700],['hnd-ramen',4270],['hnd-tea',4830],['hnd-sweets',5365],['hnd-souvenir',5915]])
+  assert.deepEqual(stages[HND_ID].nodes.filter(n=>n.shop).map(n=>[n.shop,n.x]),[['hnd-sushi',3700],['hnd-ramen',4270],['hnd-tea',4830],['hnd-sweets',5365],['hnd-souvenir',5915]])
   assert.deepEqual(icn.airportProps.signs,[{x:950,art:'sign-icn-city'},{x:8400,art:'sign-icn-return'}])
 })
 
@@ -74,8 +76,12 @@ test('v45.05 B (values superseded by v45.06): T3 NPCs centred on their painted s
 test('v45.05 C: flight gates stand on the tier on all four airport maps; non-gates stay grounded',()=>{
   for(const id of [PEN_ID,HND_ID,ICN_ID]){
     const z=stages[id]
-    const ret=z.exits.find(e=>e.fly),city=z.exits.find(e=>e.city)
-    assert.equal(ret.y,-z.tierY,z.code)
+    // v56.18: the return-gate EXIT is gone — the boarding gate
+    // NODE stands on the tier where it stood (Part C's rule:
+    // flight gates on the tier, everything else grounded).
+    const gate=z.nodes.find(n=>n.service==='t3-tickets'),city=z.exits.find(e=>e.city)
+    assert.equal(z.exits.some(e=>e.fly),false,z.code)
+    assert.equal(gate.y,-z.tierY,z.code)
     assert.equal(city.y,0,z.code) // locked city doors are not boarding gates
   }
   const t3=stages[T3_ID]

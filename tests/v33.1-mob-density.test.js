@@ -8,6 +8,13 @@ import {Adventure} from '../dist/js/core/game.js'
 import {blankStop} from '../dist/js/world/journey.js'
 import {pacing} from '../dist/js/progression/balance.js'
 import {mobMaxFor} from '../dist/js/world/mob-spawns.js'
+// v56.18 authorized 2026-12-31 (xxRome): airports rework — zone
+// hashes regenerated for exactly the three international airports
+// (1000 Penang / 2000 Haneda / 3000 Incheon, baseline keys
+// 130/131/132): each loses its step-3 return-flight portal exit
+// and gains a boarding gate node on the tier (service t3-tickets);
+// terrain and spawn hashes verified unchanged, every other map's
+// three hashes verified unchanged, by mobhp-work/regen-baseline-v56.18.mjs.
 // Held bundle authorized 2026-12-28 (xxRome, unpushed): missing
 // interchange pairs + Marina South Pier taxi + its two infoSigns
 // wayfinding boards — zone hashes

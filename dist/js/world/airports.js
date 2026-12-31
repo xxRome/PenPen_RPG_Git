@@ -1,10 +1,12 @@
 // International airports (v45.00) — Type C — Interior (Long) maps
 // (master spec §1/§3), built from the v45.00 implementation pack
 // (xxRome via the Changi Airport T3 Map chat, 2026-12-25; renumbered
-// as Type C in v47). Each airport is a SAFE HUB (9600x800, one continuous ghost tier x 120 -> 9480),
-// reached only by flying from Changi Airport T3 (map 102) with a
-// route ticket bought from Koo Jii — hub-and-spoke via T3, no direct
-// flights between destination airports. Each airport's far-left
+// as Type C in v47). Each airport is a SAFE HUB (9600x800, one continuous ghost tier x 120 -> 9480).
+// v56.18 (xxRome): hub-and-spoke via T3 is ABOLISHED — every
+// airport (Changi T3 included) flies to every airport with a route
+// ticket bought at any boarding gate (Koo Jii / Gate A1 at T3, the
+// gate nodes below at the destination airports); flights to
+// Singapore are always free. Each airport's far-left
 // entrance doors are its CITY portal (Seoul / Tokyo / George Town),
 // open to the destination hub in v46.
 //
@@ -43,17 +45,30 @@ export const T3_RETURN_X=8900
 
 // Route tickets (pack §1): one-time purchases that permanently
 // unlock the route on the save (s.routes, sanitised in progression
-// restore()). The prices are the T3 chat's balance calls — xxRome
-// has not set them himself; flagged in the v45.00 changelog like
-// the v43.11 calls.
+// restore()). v56.18: the prices are now xxRome's own calls
+// (2026-12-31, superseding the T3 chat's 50k/120k/120k balance
+// placeholders) — PEN 200,000 · ICN 1,000,000 · HND 3,000,000 Tuna.
+// range is the country's recommended level span, derived from its
+// hubs' ranges in the dungeons-*.js data (MY 320–400, KR 400–480,
+// JP 480–560); the flight menu reads it from here, never from a
+// hardcoded UI string.
 export const ROUTES=[
-  {code:'PEN',key:'pen',id:PEN_ID,price:50000},
-  {code:'HND',key:'hnd',id:HND_ID,price:120000},
-  {code:'ICN',key:'icn',id:ICN_ID,price:120000}
+  {code:'PEN',key:'pen',id:PEN_ID,price:200000,city:'Penang',country:'Malaysia',range:[320,400]},
+  {code:'HND',key:'hnd',id:HND_ID,price:3000000,city:'Tokyo',country:'Japan',range:[480,560]},
+  {code:'ICN',key:'icn',id:ICN_ID,price:1000000,city:'Seoul',country:'South Korea',range:[400,480]}
 ]
 export const routeByCode=code=>ROUTES.find(r=>r.code===code)
 export const ROUTES_BY_ID=Object.fromEntries(ROUTES.map(r=>[r.id,r]))
 export const routeOwned=(s,code)=>!!s.routes?.[routeByCode(code)?.key]
+
+// v56.18: the flight menu's full destination list — Singapore
+// (home base, always free) first, then the three ticketed routes
+// in level-range order. app.js renders the menu straight from
+// this; SIN carries no ROUTES entry because there is no ticket.
+export const FLIGHT_DESTINATIONS=[
+  {code:'SIN',id:T3_ID,city:'Singapore',country:'Singapore',range:[1,320]},
+  ...[...ROUTES].sort((a,b)=>a.range[0]-b.range[0]).map(r=>({code:r.code,id:r.id,city:r.city,country:r.country,range:r.range}))
+]
 
 // Per-airport layout (pack §2 tables, verbatim): NPC x positions,
 // gate positions and the measured floor constants. Shop vendor keys
@@ -140,15 +155,16 @@ export function airportZone(cfg){
     level:200,population:0,mobs:[],species:[[],[]],styles:[],boss:null,bossName:'',target:0,
     safeHub:true,home:false,restArea:false,restName:cfg.name,
     campaign:false,left:null,right:null,outbound:-1,flavour:cfg.flavour,
-    // step 2: the city portal at the far-left entrance doors
-    // step 3: the return
-    // gate — free, always available, dest T3 (hub-and-spoke).
-    // v45.05 (xxRome): the return gate stands ON the tier (y=-tier),
-    // aligned with the painted boarding gate in the panorama; the
-    // city portal is not a boarding gate and stays at ground level.
+    // step 2: the city portal at the far-left entrance doors —
+    // unchanged by the v56.18 rework (first hub of the country
+    // only, per xxRome's clarification). The city portal is not a
+    // boarding gate and stays at ground level.
+    // v56.18 (xxRome): the step-3 return-flight portal exit is
+    // GONE. Flights now board at the gate NODE below (service
+    // 't3-tickets', the same shape as T3's Gate A1 boarding node),
+    // and every airport flies to every airport.
     exits:[
-      {x:250,y:0,step:2,city:true,dest:cfg.id+1,name:cfg.city},
-      {x:cfg.gateX,y:-cfg.tier,step:3,fly:true,dest:T3_ID,name:'Return to Singapore — Changi T3'}
+      {x:250,y:0,step:2,city:true,dest:cfg.id+1,name:cfg.city}
     ],
     airportProps:{signs:cfg.signs,gateName:cfg.gateName,...(cfg.partitions?{partitions:cfg.partitions}:{})},
     artAssets:[
@@ -156,7 +172,14 @@ export function airportZone(cfg){
       ...cfg.shops.map(n=>[n.art,'assets/airport/'+n.art+'.webp']),
       ...(cfg.partitions?[['divider-glassdoor','assets/airport/divider-glassdoor.webp']]:[])
     ],
-    nodes:cfg.shops.map(n=>({shop:n.shop,x:n.x,y:-cfg.tier,art:n.art,name:n.name,label:n.name,hintTop:150})),
+    nodes:[...cfg.shops.map(n=>({shop:n.shop,x:n.x,y:-cfg.tier,art:n.art,name:n.name,label:n.name,hintTop:150})),
+      // v56.18: the boarding gate node — on the tier at the painted
+      // gate, exactly where the old return-flight portal stood. It
+      // opens the full flight menu (fly anywhere; unowned routes
+      // buyable here too). art:null like T3's Gate A1 node — the
+      // gate itself is painted in the panorama, and Koo Jii himself
+      // stays at his T3 check-in row.
+      {service:'t3-tickets',x:cfg.gateX,y:-cfg.tier,art:null,name:'✈ '+cfg.gateName+' · Boarding',label:'✈ '+cfg.gateName+' · Boarding',hintTop:230}],
     npcs:[]
   }
 }

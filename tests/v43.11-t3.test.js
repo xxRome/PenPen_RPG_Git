@@ -59,7 +59,10 @@ test('v43.11: floor model — one continuous ghost tier, drop-through geometry',
   at(g,5240,-62)
   assert.equal(g.node?.shop,'bags') // Travel PenPen is on the tier
   at(g,5240,0)
-  assert.equal(g.node,undefined) // ground level is below the shops
+  // v56.18 (xxRome): the airport waiver — the vertical interact
+  // term is waived for nodes at airport stages, so the tier shops
+  // are met from the ground too (was: node undefined here).
+  assert.equal(g.node?.shop,'bags')
 })
 
 test('v43.11: facade portal lock — boss gate before Changi first-clear, open after',()=>{

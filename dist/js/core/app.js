@@ -17,8 +17,8 @@ import {compact} from './numbers.js'
 import {gearPanel,gearStore,gearInput,gearState,inventoryPanel} from '../ui/gear-panel.js'
 import {title,mobility} from '../progression/classes.js'
 import {home,route,circle,dtlWest,dtlEast,stop,homeDiscovered,displayName,hudTrack} from '../world/network.js'
-import {T3_DRINKS,T3_LOUNGE,T3_DESTINATIONS} from '../world/t3.js'
-import {ROUTES,routeOwned} from '../world/airports.js'
+import {T3_DRINKS,T3_LOUNGE} from '../world/t3.js'
+import {ROUTES,routeOwned,FLIGHT_DESTINATIONS} from '../world/airports.js'
 import {routePanel,routeTabForStage} from '../ui/guide.js'
 import '../ui/tutorial-ui.js' // v50.00: registers globalThis.__tutorialUI (app.js uses the bridge — the import-stripped test harness cannot see module bindings)
 import {positionHint} from '../render/portals.js'
@@ -44,7 +44,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
 
-const GAME_VERSION='v56.17' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v56.18' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -759,17 +759,22 @@ function openMenu(kind,{autosave=true,notice=''}={}){
       '<div class="menu">'+confirm+'</div>'+
       '<div id="detail">'+skillArt(chosen,0)+'<div><span class="basic">'+h.basic+'</span><b>'+first.name+' · Lv. 10</b>'+first.note+'</div></div>'+pathPanel(s,chosen))
   }else if(kind==='t3-tickets'){
-    // v45.00 (pack §1): Koo Jii's flight menu is LIVE — each route
-    // is a one-time ticket purchase that permanently unlocks the
-    // route (s.routes); owned routes get a Fly button. The same
-    // menu is Gate A1's boarding list. Ticket prices are the T3
-    // chat's balance calls, flagged in the v45.00 changelog.
-    const rows=T3_DESTINATIONS.map(d=>{
-      const r=ROUTES.find(v=>v.code===d.code),owned=routeOwned(s,d.code)
-      const btn=owned?'<button class="buy" data-do="fly:'+d.code+'" aria-label="Fly to '+d.city+'">Fly ✈</button>'
+    // v45.00 (pack §1): the flight menu — each route is a one-time
+    // ticket purchase that permanently unlocks the route
+    // (s.routes); owned routes get a Fly button.
+    // v56.18 (xxRome): the same menu opens at EVERY airport's
+    // boarding gate as well as Koo Jii's desk, lists all four
+    // airports with their recommended level ranges (the range
+    // field on ROUTES / FLIGHT_DESTINATIONS in airports.js), and
+    // any unowned route can be bought at any gate. Singapore is
+    // home base — no ticket, flights there are always free.
+    const rows=FLIGHT_DESTINATIONS.map(d=>{
+      const r=ROUTES.find(v=>v.code===d.code),owned=!r||routeOwned(s,d.code),here=s.stage===d.id
+      const btn=here?'<span class="hereTag">You are here</span>'
+        :owned?'<button class="buy" data-do="fly:'+d.code+'" aria-label="Fly to '+d.city+'">Fly ✈</button>'
         :'<button class="buy" data-do="buyroute:'+d.code+'" '+(s.tuna<r.price?'disabled':'')+' aria-label="Buy '+d.city+' route ticket"><img class="tunaIcon" src="'+artPath.equipment('tuna')+'" alt="Tuna">'+compact(r.price)+'</button>'
-      return '<div class="row supplyRow"><div><h3>'+d.city+' · '+d.code+'</h3><small>'+d.country+(owned?' · Route unlocked':' · One-time route ticket')+'</small></div>'+btn+'</div>'}).join('')
-    show('Flight Tickets — Koo Jii','<div class="summary"><b>'+compact(s.tuna)+' Tuna</b></div><p class="fine">Route tickets never expire — buy once, fly from here or Gate A1 any time. All flights route through Changi T3; returns to Singapore are free.</p>'+rows+closing)
+      return '<div class="row supplyRow"><div><h3>'+d.city+' · '+d.code+'</h3><small>'+d.country+' · Lv. '+d.range[0]+'–'+d.range[1]+(r?(owned?' · Route unlocked':' · One-time route ticket'):' · Home base')+'</small></div>'+btn+'</div>'}).join('')
+    show('Flight Tickets','<div class="summary"><b>'+compact(s.tuna)+' Tuna</b></div><p class="fine">Route tickets never expire — buy once at Koo Jii or any boarding gate, then fly between any two airports. Flights to Singapore are always free.</p>'+rows+closing)
   }else if(kind==='t3-kopi'){
     // v43.11 (pack §4): Kopi PenPen sells exactly two drinks.
     const rows=T3_DRINKS.map(d=>{const active=s.airportBuffs[d.key]>0
@@ -998,7 +1003,7 @@ sheet.onclick=e=>{
     if(kind==='travel'){if(g.travelHub(+i))closeMenu();return}
     if(kind==='t3drink'){if(g.t3Drink(i)){ui();openMenu('t3-kopi')}return}
     if(kind==='buyroute'){if(g.buyRoute(i)){ui();openMenu('t3-tickets')}return}
-    if(kind==='fly'){const r=ROUTES.find(v=>v.code===i);if(r&&g.flyTo(r.id)){ui();closeMenu()}return}
+    if(kind==='fly'){const d=FLIGHT_DESTINATIONS.find(v=>v.code===i);if(d&&g.flyTo(d.id)){ui();closeMenu()}return}
     if(kind==='contract'){g.startContract(+i,n);openMenu('board');return}
     if(kind==='preview'){previewSkill(...act.split(':').slice(1).map(Number));return}
     if(kind==='gear'){

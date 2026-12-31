@@ -142,7 +142,17 @@ export class Adventure {
     // thing directly — grounded at the node's own stand height.
     if(n.deck)return p.grounded&&(this.zone.plane25d?p.upper:Math.abs(p.y-n.y)<=INTERACT_DY)&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=INTERACT_DX
     if(this.zone.plane25d)return p.grounded&&!p.upper&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=INTERACT_DX&&Math.abs(p.z-.5)<INTERACT_LANE_DZ
-    return p.grounded&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=INTERACT_DX&&Math.abs(p.y-n.y)<=INTERACT_DY
+    // v56.18 (xxRome): at AIRPORT stages only (T3 + PEN/HND/ICN),
+    // the vertical term is waived for NODES — the shops and
+    // boarding gates stand on the tier while Koo Jii stands on the
+    // ground, and every airport NPC/node must prompt and work from
+    // the ground, the tier, or anywhere between. Horizontal ±120
+    // still applies. Exits are NOT waived (they always carry a
+    // step; nodes never do), and the v56.07 ranges on every other
+    // stage are untouched. The storefront popup mirrors this in
+    // storefront-hint.js (nearestStorefront).
+    const airportNode=n.step==null&&(this.zone.airport===true||this.zone.id===T3_ID)
+    return p.grounded&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=INTERACT_DX&&(airportNode||Math.abs(p.y-n.y)<=INTERACT_DY)
   }
   get node(){
     // v56.10: nearest in-range node wins (xxRome ruling) — after the
@@ -255,41 +265,38 @@ export class Adventure {
   }
   // v45.00 (pack §1): Koo Jii route tickets — a one-time purchase
   // that permanently unlocks the route on the save (s.routes).
-  // Only at Koo Jii's / Gate A1's ticket service in T3.
+  // v56.18 (xxRome): tickets sell at ANY 't3-tickets' node — Koo
+  // Jii and Gate A1 at T3, plus the boarding gate node at every
+  // international airport (the old T3-only stage check is gone).
   buyRoute(code){
     const r=routeByCode(code)
-    if(!r||this.s.stage!==T3_ID||this.node?.service!=='t3-tickets'||routeOwned(this.s,code)||this.s.tuna<r.price)return false
+    if(!r||this.node?.service!=='t3-tickets'||routeOwned(this.s,code)||this.s.tuna<r.price)return false
     this.s.tuna-=r.price
     this.s.routes[r.key]=true
-    this.cue(r.code+' route unlocked · Fly from Koo Jii or Gate A1 any time')
+    this.cue(r.code+' route unlocked · Fly from any airport boarding gate any time')
     this.emit('coin');this.emit('save');return true
   }
-  // v45.00 (pack §1): hub-and-spoke flying via T3. From T3, flying
-  // needs the route ticket; arrivals land beside the destination
-  // gate facing left. From an airport, the only flight is the free
-  // return to T3. (The return gate in each airport is a fly portal
-  // exit — interact() delegates it to this same flyTo, so the menu
-  // path and the portal ride always share one landing.)
-  // v45.03 (xxRome): the return landing moved from the entrance
-  // doors (x 405) to beside Gate A1 (T3_RETURN_X), facing left like
-  // every other flight arrival.
+  // v56.18 (xxRome): hub-and-spoke is ABOLISHED — from ANY airport
+  // (T3 or an international airport) you can fly to ANY airport.
+  // International flights need the route ticket; Singapore is
+  // always free. Arrivals land beside the destination gate facing
+  // left, on the tier (v45.03/v45.05: T3_RETURN_X for Singapore,
+  // AIRPORT_SPAWN_X for the destination airports).
   flyTo(id){
     if(this.status!=='play')return false
-    if(this.s.stage===T3_ID){
-      const r=ROUTES_BY_ID[id]
-      if(!r||!routeOwned(this.s,r.code))return false
-      // v45.05 (xxRome): arrivals land ON the destination tier,
-      // beside the gate (the gates moved up onto the platform).
-      if(!this.#arrive(id,null,AIRPORT_SPAWN_X,-(stages[id].tierY??0)))return false
-      this.player.dir=-1
-      return true
-    }
-    if(AIRPORT_IDS.includes(this.s.stage)&&id===T3_ID){
+    const from=this.s.stage
+    if(from!==T3_ID&&!AIRPORT_IDS.includes(from))return false
+    if(id===from)return false
+    if(id===T3_ID){
       if(!this.#arrive(id,null,T3_RETURN_X,-(stages[T3_ID].tierY??0)))return false
       this.player.dir=-1
       return true
     }
-    return false
+    const r=ROUTES_BY_ID[id]
+    if(!r||!routeOwned(this.s,r.code))return false
+    if(!this.#arrive(id,null,AIRPORT_SPAWN_X,-(stages[id].tierY??0)))return false
+    this.player.dir=-1
+    return true
   }
   // v43.11: Lounge PenPen paid rest (pack §4): full HP/MP plus the
   // Well Rested buff. Deliberately NOT restHome() — T3 is a safe hub
@@ -1187,12 +1194,21 @@ export class Adventure {
     if(!this.zone.plane25d&&this.plan!=null&&canRide(this.s,this.plan))return this.#arrive(this.plan,null)
     const reason=lock(this.s,gate.step)
     if(reason){this.cue(reason);return false}
-    // v45.03: fly gates (the airports' return gates) ride through
-    // flyTo so the portal ride lands exactly where the menu return
-    // lands — beside Gate A1 — instead of #arrive's generic left
-    // spawn (which put returns at the entrance doors, x 405).
     if(this.run&&gate.dest===this.zone.hub)return this.leaveRun()
-    if(this.zone.plane25d&&!this.run)return this.#arrive(gate.dest,null,460)
+    if(this.zone.plane25d&&!this.run){
+      // v56.18: hub-chain rides land beside the matching
+      // counter-portal in the destination — the paired-portal rule
+      // #arrive applies to step rides (you arrive at the portal
+      // that leads back) — instead of the generic x460 plane25d
+      // spawn. Falls back to 460 when the destination holds no
+      // counter-portal for this hub (H5 -> its airport: the
+      // airport's only portal leads to H1).
+      if(this.zone.country!=null&&this.zone.safeHub){
+        const counter=stages[gate.dest]?.exits.find(e=>e.dest===this.s.stage)
+        if(counter)return this.#arrive(gate.dest,null,counter.x,counter.y)
+      }
+      return this.#arrive(gate.dest,null,460)
+    }
     if(gate.fly)return this.flyTo(gate.dest)
     return this.#arrive(neighbor(this.s.stage,gate.step),gate.step)
   }

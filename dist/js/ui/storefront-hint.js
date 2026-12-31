@@ -1,4 +1,5 @@
 import {PLANE} from '../progression/dungeon-numbers.js'
+import {T3_ID} from '../world/t3.js'
 // v42.30 (xxRome, 2026-12-24): liquid-glass storefront proximity popups.
 // When the player stands near the MIDDLE of a storefront/service building,
 // a small frosted-glass popup floats above it reading "<interact key> to
@@ -64,9 +65,14 @@ export function storefrontTop(node){return node?.hintTop??(node?.dome?234:196)}
 export function nearestStorefront(zone,player){
   if(!zone||!player?.grounded)return null
   let best=null,bestDx=Infinity
+  // v56.18: airport stages (T3 + the three intl airports) waive the
+  // vertical term for nodes, mirroring at() in game.js — the popup
+  // stays up exactly when the interact key would work there (the
+  // header contract above). Every other stage keeps ±30.
+  const airportStage=zone.airport===true||zone.id===T3_ID
   for(const node of zone.nodes||[]){
     if(!storefrontPhrase(node))continue
-    if(zone.plane25d?player.upper||Math.abs(player.z-.5)>=STOREFRONT_LANE_DZ:Math.abs(player.y-node.y)>STOREFRONT_DY)continue
+    if(zone.plane25d?player.upper||Math.abs(player.z-.5)>=STOREFRONT_LANE_DZ:(!airportStage&&Math.abs(player.y-node.y)>STOREFRONT_DY))continue
     const dx=Math.abs(player.x-node.x)
     if(dx<=STOREFRONT_RANGE&&dx<bestDx){best=node;bestDx=dx}
   }

@@ -36,10 +36,13 @@ test('v48.00: PEN panorama is the ratio-locked three-area redo',()=>{
 test('v48.00: PEN shops, gate and signs grid-measured from the new art',()=>{
   const z=stages[PEN_ID]
   // v49.08: NK / Souvenir / gate re-measured on the depth-redo art
-  assert.deepEqual(z.nodes.map(n=>[n.shop,n.x]),[['pen-nasikandar',3640],['dfs',4225],['pen-cendol',4825],['pen-heritage',5425],['pen-souvenir',5980]])
+  // v56.18: the fly:true return exit is gone — the gate is now a
+  // boarding node (service t3-tickets) at the same spot.
+  assert.deepEqual(z.nodes.filter(n=>n.shop).map(n=>[n.shop,n.x]),[['pen-nasikandar',3640],['dfs',4225],['pen-cendol',4825],['pen-heritage',5425],['pen-souvenir',5980]])
   assert.ok(z.nodes.every(n=>n.y===-62))
   assert.deepEqual(z.airportProps.signs,[{x:650,art:'sign-pen-city'},{x:8400,art:'sign-pen-return'}])
-  const gate=z.exits.find(e=>e.fly)
+  assert.ok(!z.exits.some(e=>e.fly))
+  const gate=z.nodes.find(n=>n.service==='t3-tickets')
   assert.equal(gate.x,8840)
   assert.equal(gate.y,-62)
 })

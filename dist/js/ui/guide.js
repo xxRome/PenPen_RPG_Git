@@ -19,7 +19,8 @@ const shortName=z=>displayName(z).replace(/ (NEL|CCL|DTL|EWL|NSL)$/,'')
 // (canFastTravel in network.js), replacing the old planRide
 // "Set stop + find a portal + Interact" flow for this menu. Airport
 // destinations (PEN/HND/ICN) keep their ticket system and no direct
-// travel — flights still depart from T3. All line/station data comes
+// travel from this menu — flights depart from any airport's
+// boarding gate (v56.18). All line/station data comes
 // from network.js world data — nothing hardcoded that can drift.
 //
 // (History: the v45.01 rework fixed the dead East West Line entry —
@@ -150,25 +151,25 @@ function airportTab(g,airport){
     '<small class="acStatus st-'+hubStatus.replace(/ /g,'')+'">'+hubStatus+'</small>'+
     (canFastTravel(s,T3_ID)?action('fast:'+T3_ID,'Travel'):'')+'</div>'
   const cards=hub+
-    ROUTES.map(r=>card(r.code,stages[r.id].name,AIRPORT_INFO[r.id].city+' · via Changi Airport T3',destStatus(r))).join('')
+    ROUTES.map(r=>card(r.code,stages[r.id].name,AIRPORT_INFO[r.id].city+' · Lv. '+r.range[0]+'–'+r.range[1],destStatus(r))).join('')
   let detail=''
   if(sel==='T3'){
     detail='<div class="stationDetail"><div class="sdMain"><strong>Changi Airport T3</strong> <b class="lineCode" style="background:#008354">SIN</b>'+
-      '<small>International hub · '+hubStatus+'</small><small>All international flights depart from here. Buy route tickets from Koo Jii and board at Gate A1; returns to Singapore are free.</small>'+
+      '<small>International hub · '+hubStatus+'</small><small>Flights depart from every airport\'s boarding gate. Buy route tickets from Koo Jii or any boarding gate; flights to Singapore are always free.</small>'+
       (!t3Reached?'<small class="lockInfo">Not reached yet — reach Changi Airport T3 via Changi EWL to unlock fast travel.</small>':'')+'</div>'+
       (canFastTravel(s,T3_ID)?action('fast:'+T3_ID,'Travel'):t3Here?'<small class="hereTag">You are here</small>':'')+'</div>'
   }else{
     const r=ROUTES.find(v=>v.code===sel)
     if(r){
       const status=destStatus(r)
-      const note=status==='Unlocked'?'Route unlocked — fly from Koo Jii or Gate A1 at Changi Airport T3. No direct travel from the route map.':
-        status==='Ticket required'?'Buy the '+r.code+' route ticket from Koo Jii at Changi Airport T3 · '+r.price.toLocaleString('en-US')+' Tuna · one-time purchase, permanent unlock.':
-        'Reach Changi Airport T3 first (via Changi EWL) to buy route tickets from Koo Jii.'
+      const note=status==='Unlocked'?'Route unlocked — fly from any airport\'s boarding gate. No direct travel from the route map.':
+        status==='Ticket required'?'Buy the '+r.code+' route ticket at Koo Jii or any airport boarding gate · '+r.price.toLocaleString('en-US')+' Tuna · one-time purchase, permanent unlock.':
+        'Reach Changi Airport T3 first (via Changi EWL) to reach a boarding gate and buy route tickets.'
       detail='<div class="stationDetail"><div class="sdMain"><strong>'+stages[r.id].name+'</strong> '+chip(r.code)+
-        '<small>'+AIRPORT_INFO[r.id].city+' · via Changi Airport T3 · '+status+'</small><small>'+note+'</small></div></div>'
+        '<small>'+AIRPORT_INFO[r.id].city+' · Lv. '+r.range[0]+'–'+r.range[1]+' · '+status+'</small><small>'+note+'</small></div></div>'
     }
   }
-  return '<div class="lineHead">Airports · Flights via Changi Airport T3 only</div>'+
+  return '<div class="lineHead">Airports · Fly between any two airports</div>'+
     '<div class="airportGrid">'+cards+'</div>'+detail+
     '<div class="menu"><button data-do="passport">Passport · ★ '+featured().name+'</button></div>'
 }

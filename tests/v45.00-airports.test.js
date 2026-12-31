@@ -7,6 +7,14 @@
 // with per-map MEASURED floor constants, 5 themed PenPen shops per
 // airport, wayfinding totems, free return gates and LOCKED city
 // portals (Seoul / Tokyo / George Town — cities are a later phase).
+//
+// v56.18 SUPERSESSION NOTE (xxRome, 2026-12-31): hub-and-spoke is
+// abolished (every airport flies to every airport), the return-gate
+// portal exits are replaced by boarding gate nodes, tickets sell at
+// any boarding gate, prices are xxRome's own (PEN 200k / ICN 1M /
+// HND 3M), and airport nodes waive the vertical interact term. The
+// assertions below track the new reality where they conflict; the
+// dedicated pack pins live in tests/v56.18-airports-rework.test.js.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {stages,layout,dice} from '../dist/js/core/data.js'
@@ -87,16 +95,17 @@ test('v45.00: engine handles a 9600-wide map — camera clamp and player clamp',
 })
 
 test('v45.00: route tickets — prices are the pack calls, Koo Jii sells, routes persist',()=>{
-  assert.deepEqual(ROUTES.map(r=>[r.code,r.price]),[['PEN',50000],['HND',120000],['ICN',120000]])
+  // v56.18: prices are xxRome's own calls now (PEN 200k / ICN 1M / HND 3M).
+  assert.deepEqual(ROUTES.map(r=>[r.code,r.price]),[['PEN',200000],['HND',3000000],['ICN',1000000]])
   const g=new Adventure(saveAt(T3_ID,250,{tuna:200000}),()=>{},dice(11))
   at(g,2150,0) // Koo Jii // v45.02: station moved to the SIA check-in row
   assert.equal(g.node?.service,'t3-tickets')
   assert.ok(g.buyRoute('PEN'))
-  assert.equal(g.s.tuna,150000)
+  assert.equal(g.s.tuna,0)
   assert.equal(g.s.routes.pen,true)
   assert.equal(routeOwned(g.s,'PEN'),true)
   assert.equal(g.buyRoute('PEN'),false) // already owned — no double charge
-  assert.equal(g.s.tuna,150000)
+  assert.equal(g.s.tuna,0)
   // Insufficient funds refuse cleanly.
   const poor=new Adventure(saveAt(T3_ID,250,{tuna:1000}),()=>{},dice(13))
   at(poor,2150,0) // v45.02
@@ -107,7 +116,7 @@ test('v45.00: route tickets — prices are the pack calls, Koo Jii sells, routes
   at(away,1000,0)
   assert.equal(away.buyRoute('PEN'),false)
   // Gate A1's boarding node sells too (same service).
-  const gate=new Adventure(saveAt(T3_ID,250,{tuna:200000}),()=>{},dice(19))
+  const gate=new Adventure(saveAt(T3_ID,250,{tuna:4000000}),()=>{},dice(19))
   at(gate,9200,-62) // v45.06: Gate A1 boarding node re-centred on the three-area panorama's painted gate (9200) and ON the tier
   assert.equal(gate.node?.name,'✈ Gate A1 · Boarding')
   assert.ok(gate.buyRoute('HND'))
@@ -127,7 +136,7 @@ test('v45.00: route tickets — prices are the pack calls, Koo Jii sells, routes
 })
 
 test('v45.00: flying — owned routes only, gate-side arrival, hub-and-spoke via T3',()=>{
-  const g=new Adventure(saveAt(T3_ID,250,{tuna:500000}),()=>{},dice(23))
+  const g=new Adventure(saveAt(T3_ID,250,{tuna:2000000}),()=>{},dice(23))
   at(g,2150,0) // v45.02
   assert.equal(g.flyTo(PEN_ID),false) // no ticket yet
   assert.ok(g.buyRoute('PEN'))
@@ -136,9 +145,18 @@ test('v45.00: flying — owned routes only, gate-side arrival, hub-and-spoke via
   assert.equal(g.player.x,9000) // beside the gate
   assert.equal(g.player.y,-62) // v45.05: ON the tier beside the gate (Part C) — PEN tier 62 since the v48.00 redo
   assert.equal(g.player.dir,-1) // facing left
-  // Hub-and-spoke: no direct airport -> airport flights.
-  assert.equal(g.flyTo(ICN_ID),false)
+  // v56.18: airport -> airport flights exist now, still
+  // ticket-gated — and the ticket buys at PEN's own boarding gate.
+  assert.equal(g.flyTo(ICN_ID),false) // no ICN ticket yet
   assert.equal(g.s.stage,PEN_ID)
+  at(g,8840,-62) // PEN Gate A4 boarding node
+  assert.equal(g.node?.service,'t3-tickets')
+  assert.ok(g.buyRoute('ICN'))
+  assert.ok(g.flyTo(ICN_ID))
+  assert.equal(g.s.stage,ICN_ID)
+  assert.equal(g.player.x,9000)
+  assert.equal(g.player.y,-62)
+  assert.equal(g.player.dir,-1)
   // The return flight is free and lands beside Gate A1 in T3
   // (v45.03: moved from the x 405 entrance-doors arrival), facing left.
   assert.ok(g.flyTo(T3_ID))
@@ -150,18 +168,23 @@ test('v45.00: flying — owned routes only, gate-side arrival, hub-and-spoke via
   assert.equal(g.flyTo(HND_ID),false)
 })
 
-test('v45.00: return gate portal — free ride home through lock()/flyTo (v45.03)',()=>{
+test('v56.18: return gate portals replaced by boarding gate nodes — no fly exits remain',()=>{
   for(const a of AIRPORTS){
-    assert.equal(neighbor(a.id,3),T3_ID)
-    assert.equal(lock(saveAt(a.id,250),3),'')
+    const z=stages[a.id]
+    assert.equal(z.exits.some(e=>e.fly),false,a.code) // the step-3 fly exit is gone
+    assert.equal(neighbor(a.id,3),-1,a.code)
+    const node=z.nodes.find(n=>n.service==='t3-tickets')
+    assert.ok(node,a.code)
+    assert.equal(node.x,a.gateX,a.code) // on the tier at the painted gate,
+    assert.equal(node.y,-a.tier,a.code) // exactly where the return gate stood
+    assert.equal(node.name,'✈ '+z.airportProps.gateName+' · Boarding',a.code)
+    // The node is the flight service; Singapore is a free menu
+    // flight home, landing beside Gate A1 as returns always have.
     const g=new Adventure(saveAt(a.id,250,{x:a.gateX}),()=>{},dice(29))
-    at(g,a.gateX,-a.tier) // v45.05: the return gate stands on the tier now (Part C)
-    assert.equal(g.portal?.name,'Return to Singapore — Changi T3')
-    assert.ok(g.interact())
+    at(g,a.gateX,-a.tier)
+    assert.equal(g.node?.service,'t3-tickets')
+    assert.ok(g.flyTo(T3_ID))
     assert.equal(g.s.stage,T3_ID)
-    // v45.03: the portal ride delegates to flyTo — same Gate A1
-    // landing as the menu return (was the x 405 generic left spawn).
-    // v45.05: that landing is on the T3 tier beside the gate.
     assert.equal(g.player.x,8900)
     assert.equal(g.player.y,-62)
     assert.equal(g.player.dir,-1)
@@ -184,11 +207,18 @@ test('v45.00: city portals — present at the doors, open to the matching hub',(
 test('v45.00: five themed shops per airport at the pack positions, hints name them',()=>{
   for(const a of AIRPORTS){
     const z=stages[a.id]
-    assert.deepEqual(z.nodes.map(n=>[n.shop,n.x,n.y]),a.shops.map(([shop,x])=>[shop,x,-a.tier]),a.code)
-    for(const n of z.nodes)assert.ok(storefrontPhrase(n),a.code+' '+n.shop)
-    // Shops are met only on the tier, not on the ground.
+    // v56.18: the nodes list gains the boarding gate node — the
+    // shop rows are the first five, in pack order.
+    assert.deepEqual(z.nodes.filter(n=>n.shop).map(n=>[n.shop,n.x,n.y]),a.shops.map(([shop,x])=>[shop,x,-a.tier]),a.code)
+    for(const n of z.nodes)assert.ok(storefrontPhrase(n),a.code+' '+(n.shop||n.service))
+    // v56.18: the airport waiver — the vertical interact term is
+    // waived for airport nodes, so shops are met from the ground
+    // too; the horizontal ±120 still gates, and the tier still
+    // works as before.
     const g=new Adventure(saveAt(a.id,250),()=>{},dice(37))
     at(g,a.shops[0][1],0)
+    assert.equal(g.vendor,a.shops[0][0])
+    at(g,a.shops[0][1]+121,0)
     assert.equal(g.node,undefined)
     at(g,a.shops[0][1],-a.tier)
     assert.equal(g.vendor,a.shops[0][0])

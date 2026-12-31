@@ -22,10 +22,21 @@ const common=(id,name,level,theme)=>({
   nodes:[],npcs:[],target:0,mobs:[],boss:null,styles:[0,1,0,1],campaign:false
 })
 const mid=ground(E.middle)
+const hubZoneName=h=>h.hub===1001?'George Town · Penang':h.hub===1002?'Sungai Petani · Kedah':h.city
 export function internationalZones(stages){
   const zones=[]
+  // v56.18 (xxRome): hub chains — within each country the five
+  // hubs link in level order (their order in the hubs array) with
+  // the airport at both ends: Airport >< H1 >< H2 >< H3 >< H4 ><
+  // H5 >< Airport. Every hub therefore carries exactly TWO
+  // portals (left + right below). The Traveller PenPen 'travel'
+  // service is untouched and keeps working alongside the chain.
+  const chains={}
+  for(const h of hubs)(chains[h.country]??=[]).push(h)
   for(const {hub:id,country,city,level,dialogue} of hubs){
-    const name=id===1001?'George Town · Penang':id===1002?'Sungai Petani · Kedah':city
+    const name=hubZoneName({hub:id,city})
+    const chain=chains[country],ci=chain.findIndex(h=>h.hub===id)
+    const prev=ci>0?chain[ci-1]:null,next=ci<chain.length-1?chain[ci+1]:null
     const {shop}=countries.find(c=>c.id===country)
     const cc={1000:'my',3000:'kr',2000:'jp'}[country]
     // v52.00 (xxRome, expansion pack item C): the service order on
@@ -56,7 +67,20 @@ export function internationalZones(stages){
       // 1500 / .849, and no gameplay geometry (depth, tiers,
       // platforms) changes.
       ...(country===1000||country===3000||country===2000?{backgroundHeight:1100,floorTop:.795}:{}),
-      exits:[{x:175,y:mid,step:2,dest:country,name:stages[country].name}],nodes,
+      // v56.18: left portal -> previous hub in the chain (the
+      // airport for H1 — that record is byte-identical to the
+      // pre-chain single exit); right portal -> next hub (the
+      // airport for H5). The right portal stands at x3850, not the
+      // dungeon rooms' 3825: the Local Kitchen node at x3550 draws
+      // a 296-wide front ending at x3698, and the portal audit's
+      // generic portal boxes (282 art / 294 board) at 3825 would
+      // overlap it — 3850 clears both boxes and stays inside the
+      // 4000-wide map. Exit names are the destinations' zone
+      // names, which is how portals.js resolves the board's level.
+      exits:[
+        {x:175,y:mid,step:2,dest:prev?prev.hub:country,name:prev?hubZoneName(prev):stages[country].name},
+        {x:3850,y:mid,step:3,dest:next?next.hub:country,name:next?hubZoneName(next):stages[country].name}
+      ],nodes,
       artAssets:nodes.map(n=>['intl-'+n.art,n.asset])})
   }
   for(const d of dungeons){
