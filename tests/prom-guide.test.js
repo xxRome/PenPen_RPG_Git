@@ -8,7 +8,7 @@ import {defaults} from '../dist/js/ui/controls.js'
 import {heroes} from '../dist/js/core/data.js'
 import {lessons} from '../dist/js/world/prom-guide.js'
 import {freshTutorial,restoreTutorial,tutorialTick,tutorialTarget,tutorialLeave} from '../dist/js/progression/tutorial.js'
-import {tutPanel,tutAction,tutInteractOpen} from '../dist/js/ui/tutorial-ui.js'
+import {tutPanel,tutAction,tutInteractOpen,healingTip} from '../dist/js/ui/tutorial-ui.js'
 
 function fixture(){
   const events=[]
@@ -49,7 +49,10 @@ test('Five passive guides open once, survive restore and preserve rewards',()=>{
     g.player.x++
     tutorialTick(g)
     assert.equal(g.events[i],'tut-tip')
-    assert.equal(tutPanel(g,'tut-tip').body,guideCard(g,l))
+    const {body}=tutPanel(g,'tut-tip')
+    assert.equal(body,guideCard(g,l))
+    assert.ok(l.note && body.includes(l.note))
+    assert.ok(l.tip && body.includes(l.tip))
     assert.doesNotMatch(guideCard(g,l),/data-do|data-gear|data-action|data-skill/)
     g.s=JSON.parse(JSON.stringify(g.s))
     restoreTutorial(g.s)
@@ -124,4 +127,25 @@ test('Walk from spawn to Punggol Coast using the deck, combat and five automatic
   g.interact()
   assert.equal(g.zone.name,'Punggol Coast')
   assert.deepEqual([g.s.level,g.s.stock.f0,g.s.stock.d0],[1,50,50])
+})
+
+test('Healing tip follows stocked HP shortcuts, including alternate bindings',()=>{
+  const g=new Adventure()
+  beginTutorial(g)
+  const s=g.s
+  assert.match(healingTip(s),/Finish training/)
+  s.tutorial.done=true
+  s.stock.d0=5
+  assert.match(healingTip(s),/Stock up/)
+  s.stock.f0=50
+  const mapped=healingTip(s,{...defaults,potion2:'KeyR'})
+  assert.match(mapped,/Kaya Toast/)
+  assert.match(mapped,/<kbd>R<\/kbd>/)
+  s.stock.f1=1
+  assert.match(healingTip(s),/Big Pau/)
+  s.stock.f1=s.stock.f0=0
+  s.stock.f2=3
+  assert.match(healingTip(s),/Inventory → Potions/)
+  assert.doesNotMatch(healingTip(s),/<kbd>|Teh O/)
+  assert.equal(s.stock.f2,3)
 })

@@ -61,6 +61,6 @@ export function guideCard(g,lesson,map=defaults){
   }
   const example=rows.replace(/ data-do="([^"]*)"/g,(_,action)=>
     targets[lesson.id].test(action)?' data-prom-target=""':'')
-  return '<section class="promCard"><p>'+lesson.tip+'</p>'+
+  return '<section class="promCard"><p>'+lesson.note+'</p><p class="fine">'+lesson.tip+'</p>'+
     '<div class="promExample" inert><small>EXAMPLE</small>'+example+'</div></section>'
 }

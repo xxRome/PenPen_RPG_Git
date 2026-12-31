@@ -62,9 +62,9 @@ export const SAY=[
 ]
 
 export const SIGNS=[
-  {title:'Signboard · Switching Classes',body:'<p>Tap your portrait → choose another PenPen → <b>Play as</b>. Your progress carries over.</p>'},
-  {title:'Signboard · Movement',body:'<p>Tap Jump twice to double-jump. Hold ↓ and tap Jump to drop through a platform.</p>'},
-  {title:'Signboard · Fainting & Resting',body:'<p>Fainting ends the fight. Recover HP and MP at home or a rest point.</p>'}
+  {title:'Signboard · Switching Classes',body:'<p>Each PenPen has different skills. Your level and gear carry over.<br>Tap your portrait → pick a PenPen → <b>Play as</b>.</p>'},
+  {title:'Signboard · Movement',body:'<p>Jump again in mid-air to reach higher platforms.<br>Hold ↓ and tap Jump to drop through.</p>'},
+  {title:'Signboard · Fainting & Resting',body:'<p>Food restores HP. Drinks restore MP.<br>Use supplies in <b>Inventory → Potions</b> or rest at home to recover both.</p>'}
 ]
 
 export function tutorialZone(){

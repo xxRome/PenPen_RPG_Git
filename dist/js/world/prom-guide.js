@@ -1,8 +1,20 @@
+import {AP_PER_LEVEL,SP_PER_LEVEL} from '../progression/damage-numbers.js'
+
 // A first walk through the east half opens one optional lesson per marker.
 export const lessons = [
-  {x:2140, id:'combat', title:'Skills & combat', tip:'Hold Attack for basic hits. Tap a ready skill to cast.'},
-  {x:2500, id:'points', title:'SP & AP', tip:'Tap +1 in Skills to spend SP, or Ability Points to spend AP.'},
-  {x:2860, id:'travel', title:'Route map', tip:'Tap your location. Pick a visited station, then Travel.'},
-  {x:3220, id:'enhance', title:'Enhance equipment', tip:'Choose equipped gear. Use all Scroll Points to unlock Stars.'},
-  {x:3580, id:'sell', title:'Selling', tip:'In Inventory, select unused gear. Check the Tuna offer before confirming.'}
+  {x:2140, id:'combat', title:'Skills & combat',
+    note:'Skills use MP. A countdown shows when you can cast again.',
+    tip:'Hold Attack for basic hits. Tap a ready skill to cast.'},
+  {x:2500, id:'points', title:'SP & AP',
+    note:`Each level gives you ${SP_PER_LEVEL} SP to upgrade skills and ${AP_PER_LEVEL} AP to raise stats.`,
+    tip:'Tap +1 in Skills or Ability Points to spend one point.'},
+  {x:2860, id:'travel', title:'Route map',
+    note:'Visit a station by portal to unlock fast travel back to it.',
+    tip:'Tap your location, choose a visited station, then tap Travel.'},
+  {x:3220, id:'enhance', title:'Enhance equipment',
+    note:'Scrolls boost a chosen stat. Stars boost the item’s base stats.',
+    tip:'In Equipment, spend all Scroll Points to unlock Stars.'},
+  {x:3580, id:'sell', title:'Selling',
+    note:'Selling gives you Tuna and permanently removes the item.',
+    tip:'In Inventory, pick unequipped gear. Check the offer before you confirm.'}
 ]

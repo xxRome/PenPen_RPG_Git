@@ -7,12 +7,32 @@
 // signboards, the skip confirm and the Guide Book remain. The
 // stall/shop/booth/board panels of the removed stations are gone
 // with their nodes.
+import {items} from '../progression/supplies.js'
+import {display,defaults} from './controls.js'
 import {guideCard} from './tutorial-examples.js'
 import {lessons} from '../world/prom-guide.js'
 import {STATIONS,SAY,SIGNS,tutorialComplete} from '../world/tutorial.js'
 import {grantPracticeGear,tutorialTarget} from '../progression/tutorial.js'
 
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+
+// Only suggest a shortcut if it actually has an HP item left.
+export function healingTip(s,map=defaults){
+  const food=id=>items[id]?.resource==='hp' && s.stock?.[id]>0
+  const slot=s.slots?.findIndex(food)??-1
+  let tip
+  if(slot>=0){
+    const key=display(map['potion'+slot]??defaults['potion'+slot])
+    tip='Food restores HP. When HP is low, tap <b>'+esc(items[s.slots[slot]].name)+'</b> or press <kbd>'+esc(key)+'</kbd>.'
+  }else if(Object.keys(s.stock??{}).some(food)){
+    tip='When HP is low, open <b>Inventory → Potions</b>, select HP food and tap <b>Use</b>.'
+  }else if(s.tutorial && !s.tutorial.done){
+    tip='Finish training to get Kaya Toast. Tap it during a fight to restore HP.'
+  }else{
+    tip='Food restores HP. Stock up, then use it from <b>Inventory → Potions</b> when HP is low.'
+  }
+  return '<p class="notice">'+tip+'</p>'
+}
 
 // Side effects that belong to OPENING a station dialog (one-time
 // grants and read flags), run by openMenu before the panel renders.
@@ -112,4 +132,4 @@ export const guideUnlocked=s=>!!s.tutorial?.guide||tutorialComplete(s)
 // app.js reaches this module through globalThis (its import-
 // stripped test harness cannot see module bindings — same pattern
 // as __devMode).
-globalThis.__tutorialUI={tutPanel,tutAction,tutInteractOpen,tutOnMenu,applyTutHighlights,guideUnlocked}
+globalThis.__tutorialUI={healingTip,tutPanel,tutAction,tutInteractOpen,tutOnMenu,applyTutHighlights,guideUnlocked}

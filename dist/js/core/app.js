@@ -43,7 +43,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
 
-const GAME_VERSION='v56' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v56.01' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -698,7 +698,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
   else if(kind==='travel')show('Travel PenPen',travelPanel(g)+closing)
   else if(kind==='passport')show('Passport',passportPanel(s)+closing)
   else if(kind==='results')show('Dungeon clear',resultsPanel(g),true)
-  else if(kind==='failed')show('Run ended',(g.runDifficulty==='grind'?'<p>Grind run ended. EXP and Tuna earned on kills are kept — only the clear package is lost.</p>':'<p>No rewards. The entry fee is spent. No further currency was lost.</p>')+action('leaveRun','Return to hub',true),true)
+  else if(kind==='failed')show('Run ended',(g.runDifficulty==='grind'?'<p>Grind run ended. EXP and Tuna earned on kills are kept — only the clear package is lost.</p>':'<p>No rewards. The entry fee is spent. No further currency was lost.</p>')+globalThis.__tutorialUI.healingTip(s,map)+action('leaveRun','Return to hub',true),true)
   else if(kind==='home'){
     show('Hougang Village NEL · Family home','<p>Rest, prepare your equipment and choose an optional contract.</p><div class="menu">'+
       action('restHome','Recover HP / MP',true)+action('gear','Enhancement workshop')+action('training','Training grounds')+action('board','Adventure board')+
@@ -764,7 +764,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
   }else if(kind==='map'){
     show('Route map','<p class="routeHelp">Pick a tab, then tap <b>Travel</b> to fast-travel to any station you have visited. New stations unlock by travelling the line. Portals still work as before: stand at one and press <kbd>'+display(map.interact)+'</kbd>.</p>'+routePanel(g,mapTab??routeTabForStage(g.s),mapStop,mapAirport)+closing)
   }else if(kind==='down'){
-    show('Time for a breather','<p>'+g.hero.name+' needs a rest. Return a little further back with full HP. You keep your upgrades, Tuna and quest progress.</p><div class="menu">'+action('revive','Revive the family',true)+'</div>'+saveButtons,true)
+    show('Time for a breather','<p>'+g.hero.name+' fainted. Revive nearby with full HP and MP. You keep your progress and Tuna.</p>'+globalThis.__tutorialUI.healingTip(s,map)+'<div class="menu">'+action('revive','Revive the family',true)+'</div>'+saveButtons,true)
   }else if(kind==='reset'){
     resetPage(0)
 

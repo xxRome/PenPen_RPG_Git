@@ -1,3 +1,7 @@
+# PenPen RPG v56.01 - Tutorial notes and healing tips
+
+The five Promenade guides now explain what each mechanic does before showing the action. The Guide Book repeats those notes. Fainting in the campaign or a dungeon shows how to restore HP with food, using the stocked item and its current key when available. Separate hints cover unassigned food, empty supplies and the starter toast reward.
+
 # PenPen RPG v56 - Promenade tutorial and illustrated guides
 
 The Promenade now spreads switching PenPens, jumping to Pen Ah and combat across the first 2,000 pixels. A gold pointer follows the next HUD action. Continue right for five short guides on combat, SP and AP, travel, enhancement and selling. The examples reuse the game's hotbar and menu renderers with commands disabled. Reopen them from the Guide Book. Combat still awards 50 Kaya Toast and 50 Teh O once and opens the exit at Lv. 1.
