@@ -44,7 +44,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
 
-const GAME_VERSION='v56.11' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v56.12' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -393,7 +393,7 @@ function syncKeys(){
   }
   // v49.26: the shortcuts-bar keycaps were removed from index.html at
   // xxRome's direction, so the label write is null-safe (no-op now).
-  for(const id of ['stats','skills','guide','bag','gear']){const k=$(id).querySelector('kbd');if(k)k.textContent=display(map[id])}
+  for(const id of ['stats','skills','guide','bag']){const k=$(id).querySelector('kbd');if(k)k.textContent=display(map[id])}
   $('entryHint').querySelector('kbd').textContent=display(map.interact)
   $('shopHint').querySelector('kbd').textContent=display(map.interact)
   $('identity').title='Change PenPen — Open Family ('+display(map.classes)+')'
@@ -1131,7 +1131,7 @@ function bind(){
   }
   buttons=[...document.querySelectorAll('[data-action]')]
   syncKeys()
-  const panels={stats:'stats',skills:'skills',guide:'guide',bag:'bag',gear:'gear',pause:'pause',identity:'classes',money:'bag',location:'map',objective:'map'}
+  const panels={stats:'stats',skills:'skills',guide:'guide',bag:'bag',routeMap:'map',pause:'pause',identity:'classes',money:'bag',location:'map',objective:'map'}
   for(const [id,panel] of Object.entries(panels))$(id).onclick=()=>{play('ui');openMenu(panel)}
   $('goHome').onclick=()=>{g.goHome();ui()}
   $('autoMT1').onclick=()=>{ // v41.19: session-only toggle; the button is disabled while MT1 is locked

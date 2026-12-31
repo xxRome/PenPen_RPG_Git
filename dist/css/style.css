@@ -1031,7 +1031,7 @@ dialog:has(.gearUI){width:min(94vw,930px)}
 }
 /* Very narrow landscape: retain all six menu actions through Pause. */
 @media (orientation:landscape) and (max-width:520px){
-  #shortcuts #gear,#shortcuts #bag,#shortcuts #guide{display:none}
+  #shortcuts #routeMap,#shortcuts #bag,#shortcuts #guide{display:none}
   :root{--arrow:34px;--unit:30px;--action:36px;--action-w:38px;--gap:4px}
   #dock{column-gap:5px}
   #barStack #hotbar{padding:3px 4px 5px;--slot:min(var(--cell),calc((100cqw - 3 * var(--arrow) - 2 * var(--action-w) - 12 * var(--gap) - 24px) / 7))}

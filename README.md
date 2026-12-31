@@ -1,3 +1,7 @@
+# PenPen RPG v56.12 — Route Map Button in the Shortcuts Bar
+
+The Gear button in the top-right shortcuts bar is now a Route Map button: same slot, size and styling, with the map-pin icon and the short label "Map", opening the route map on your current line's tab. Equipment has not gone anywhere - it stays on the U key and in the pause menu - and M, the location banner and the objective still open the map as before. On very narrow landscape screens the Map button hides exactly where Gear used to, so the bar's layout is unchanged at every size.
+
 # PenPen RPG v56.11 — Mob Kill Sound −30%
 
 The harp note that plays when a mob dies (the kill / EXP+Tuna ladder from v55.20) is now 30% quieter: a single KILL_VOLUME x0.70 factor sits on top of its calibrated v56.03 trim, scaling every ladder note - regular steps, the A5 peak and the halo - together, so the ladder's internal balance is unchanged, just softer. Measured offline, both a regular C4 note and the A5 peak land at exactly 0.7000x their previous loudness. The level-up flourish, the coin sound, boss sounds and every other effect keep their calibrated levels.
