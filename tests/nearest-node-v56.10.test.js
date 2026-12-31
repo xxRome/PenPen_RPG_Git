@@ -31,18 +31,18 @@ function deckAt(x){
 }
 
 test('v56.10: Hougang deck — nearest resident wins in the overlap bands',()=>{
-  assert.equal(deckAt(1600).node?.name,'Ah Pen','x1600: Ah Pen 6 away, Kujipen 103')
-  assert.equal(deckAt(1700).node?.name,'Kujipen','x1700: Kujipen 3 away — the old problem strip (1689–1714) no longer forces Ah Pen')
-  assert.equal(deckAt(1800).node?.name,'Pen Ah','x1800: Pen Ah 9 away, Kujipen 97')
-  assert.equal(deckAt(500).node?.name,'Penman','x500: Penman 67 away, Pendy 72 — nearest still Penman')
-  assert.equal(deckAt(510).node?.name,'Pendy','x510: Pendy 62 away, Penman 77 — previously Penman by list order; this pin proves the flip')
+  assert.equal(deckAt(1600).node?.name,'Banana Loaf',"x1600: Banana Loaf 6 away, Ah Pen & Pen Ah's Son 103")
+  assert.equal(deckAt(1700).node?.name,"Ah Pen & Pen Ah's Son","x1700: Ah Pen & Pen Ah's Son 3 away — the old problem strip (1689–1714) no longer forces Banana Loaf")
+  assert.equal(deckAt(1800).node?.name,'Avocado Loaf',"x1800: Avocado Loaf 9 away, Ah Pen & Pen Ah's Son 97")
+  assert.equal(deckAt(500).node?.name,'Sleepy Penpen','x500: Sleepy Penpen 67 away, Ribbon Penpen 72 — nearest still Sleepy Penpen')
+  assert.equal(deckAt(510).node?.name,'Ribbon Penpen','x510: Ribbon Penpen 62 away, Sleepy Penpen 77 — previously Sleepy Penpen by list order; this pin proves the flip')
 })
 
 test('v56.10: Hougang deck — single-resident range and no-node range unchanged',()=>{
-  assert.equal(deckAt(433).node?.name,'Penman','x433: only Penman in range (Pendy dx 139 is out)')
-  assert.equal(deckAt(2500).node?.name,'Pengy','x2500: only Pengy in range (Pengu dx 132 is out)')
+  assert.equal(deckAt(433).node?.name,'Sleepy Penpen','x433: only Sleepy Penpen in range (Ribbon Penpen dx 139 is out)')
+  assert.equal(deckAt(2500).node?.name,'Big pink Penpen','x2500: only Big pink Penpen in range (Big blue Penpen dx 132 is out)')
   assert.equal(deckAt(1000).node,undefined,'x1000 on the deck: no node in range')
-  assert.equal(deckAt(2050).node,undefined,'x2050 on the deck: gap between Pen Ah and Pengu, nothing in range')
+  assert.equal(deckAt(2050).node,undefined,'x2050 on the deck: gap between Avocado Loaf and Big blue Penpen, nothing in range')
 })
 
 test('v56.10: exact distance tie keeps the earlier list entry',()=>{

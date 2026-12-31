@@ -14,7 +14,7 @@ import {SKILLS} from './skill-numbers.js'
 export const AH_NINE_MANIFEST = {
   id: 9,
   slug: 'ah-nine',
-  name: 'Ah Nine',
+  name: 'Staff Nurse Bing Bong',
   // Class path (progression/classes.js): role, weapon, mobility, titles.
   role: 'Psychic',
   weapon: 'Gravity Core',

@@ -58,7 +58,7 @@ export function tutPanel(g,kind,map){
     return {title:'Instructor PenPen',body:'<p>'+esc(SAY[Math.min(step,SAY.length-1)])+'</p>'}
   if(kind==='tut-penah'){
     const just=t?.penah&&t.gearIds.length&&step===1
-    return {title:'Pen Ah',body:'<p style="font-size:1.6rem;font-weight:900;text-align:center">Kuruji</p>'+
+    return {title:'Avocado Loaf',body:'<p style="font-size:1.6rem;font-weight:900;text-align:center">Kuruji</p>'+
       (just?'<p><b>Practice Weapon</b> and <b>Practice Cap</b> equipped. Walk right to train.</p>':'<p>Head right for training.</p>')}
   }
   if(kind==='tut-sign'){

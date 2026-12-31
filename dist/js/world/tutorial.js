@@ -74,7 +74,7 @@ export function tutorialZone(){
   // instructor, Pen Ah and the three surviving signboards remain.
   const nodes=[
     {x:INSTRUCTOR_X(0),service:'tut-instructor',name:'Instructor PenPen',art:'tut-instructor',label:'Instructor'},
-    {x:STATIONS[1].x,service:'tut-penah',name:'Pen Ah',art:'tut-penah',label:'Pen Ah',deck:true}
+    {x:STATIONS[1].x,service:'tut-penah',name:'Avocado Loaf',art:'tut-penah',label:'Avocado Loaf',deck:true}
   ]
   // One signboard per surviving station, hand-placed clear of
   // every prop and portal (portal-audit clean).

@@ -1,3 +1,7 @@
+# PenPen RPG v56.13 — Simpler Class Display Names
+
+Every PenPen has a simpler display name, in xxRome's exact wording: Banana Loaf, Avocado Loaf, Ah Pen & Pen Ah's Son, Headphone Penpen, Sleepy Penpen, Ribbon Penpen, Big blue Penpen, Big pink Penpen, Mini Penpen, Pink Suit, and Staff Nurse Bing Bong. The rename is display-only - the class roster, the HUD identity label, the player name label and the Hougang Village deck nameplates all use the new names, while skill names, class titles, dialogue and saves are untouched (saves store the hero's slot number, so existing saves carry over with nothing to migrate). Two cosmetic flags ride along in the changelog for xxRome's call: the HUD identity panel shortens "Ah Pen & Pen Ah's Son" with an ellipsis at desktop width, and the longer deck nameplates now overlap each other in the family clusters (names stay legible; positions unchanged).
+
 # PenPen RPG v56.12 — Route Map Button in the Shortcuts Bar
 
 The Gear button in the top-right shortcuts bar is now a Route Map button: same slot, size and styling, with the map-pin icon and the short label "Map", opening the route map on your current line's tab. Equipment has not gone anywhere - it stays on the U key and in the pause menu - and M, the location banner and the objective still open the map as before. On very narrow landscape screens the Map button hides exactly where Gear used to, so the bar's layout is unchanged at every size.
