@@ -20,8 +20,10 @@ test('Auto MT1 button: single text-only toggle immediately right of #goHome',()=
   const btn=group.slice(auto,group.indexOf('</button>',auto))
   assert.ok(!/<svg|<img/.test(btn),'text only — no icon')
   assert.ok(btn.includes('aria-pressed="false"'),'starts unpressed (OFF on load, never saved)')
-  assert.ok(btn.includes('>Auto<')&&btn.includes('>MT1<')&&btn.includes('○ OFF'),'Auto / MT1 rows + OFF status line')
-  assert.ok(btn.includes('auto-cast MT1 repeatedly'),'tooltip explains the toggle')
+  // v56.23: the static "MT1" row is gone — the label is just "Auto" and
+  // the state line names the selected target (pinned in the v56.23 file).
+  assert.ok(btn.includes('>Auto<')&&!btn.includes('>MT1<')&&btn.includes('○ OFF'),'Auto row + OFF status line (target named by the state line)')
+  assert.ok(btn.includes('Cycles Basic'),'tooltip explains the cycle')
 })
 
 test('Auto MT1 CSS: plain .panel family recipe, size + radius mirror #goHome at every breakpoint',()=>{

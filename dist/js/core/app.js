@@ -44,12 +44,12 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
 
-const GAME_VERSION='v56.22' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v56.23' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
 const set=(id,value)=>{const el=$(id);if(el.textContent!==String(value))el.textContent=value}
-const keys=new Map(),pointers=new Map(),autoKeys=new Map(),held={},skillHolds=new Map() // v37.3: key/pointer id -> held combo slot (0/1/2) for hold-to-cast; v41.19: autoKeys is the Auto MT1 toggle's virtual input source
+const keys=new Map(),pointers=new Map(),autoKeys=new Map(),held={},skillHolds=new Map() // v37.3: key/pointer id -> held combo slot (0/1/2) for hold-to-cast; v41.19/v56.23: autoKeys is the Auto toggle's virtual input source
 let preview=null,bookOffset=0
 let talkNode=null // v50.36: the home-map resident whose talk panel is open (set by the 'talk' event)
 let mapTab=null,mapStop=null,mapAirport=null // route map redesign (2026-12-26): active heading tab (null = derive from current stage on open) + selected station / airport card
@@ -435,7 +435,7 @@ function syncShopHint(){
 function ui(force=true,now=performance.now()){
   // Spatial hints follow the camera at full frame rate, independently of
   // the slower text, meter and cooldown update cadence.
-  syncAutoMT1() // v41.19: full frame rate like the gate hint below — re-registers the virtual MT1 hold the moment play resumes
+  syncAuto() // v41.19/v56.23: full frame rate like the gate hint below — re-registers the virtual hold the moment play resumes
   syncShopHint() // v42.30: full frame rate like the gate hint — the popup tracks the camera while the player stands at a storefront
   updateGateHint()
   positionCastLabel($('castLabel'),view) // v55.08: full frame rate — the cast label tracks the player like the hints above
@@ -508,41 +508,56 @@ function ui(force=true,now=performance.now()){
   set('progress',g.progress)
   globalThis.__tutorialUI?.applyTutHighlights(g,menu) // v50.00: guided tutorial highlights
 }
-// v41.19 Auto MT1: a HUD toggle that spam-casts MT1 (slot 0) by holding a
-// VIRTUAL X input. Registration goes through the exact pressSkill path a
-// real key uses, with autoKeys as the input source, so each class keeps
-// its own hold behaviour (acoustic channel / held combo slot), cooldown,
-// MP cost, recovery cycle and attack-speed scaling — there is no separate
+// v41.19 Auto MT1 -> v56.23 Auto: a HUD toggle that spam-casts one chosen
+// attack by holding a VIRTUAL input for it. The button cycles in hotbar
+// display order — OFF -> Basic (Z, slot 6) -> MT1 (X, slot 0) -> ST (V,
+// slot 1) -> OFF — skipping any stop the PenPen has not unlocked yet, and
+// exactly ONE virtual hold is live at a time. Registration mirrors the
+// physical key for the target exactly: MT1/ST go through the pressSkill
+// path a real key uses, with autoKeys as the input source (the v41.19
+// path), while Basic registers the same 'attack' value a real Z keydown
+// puts in the key map — pressSkill cannot cast slot 6 (combat's special()
+// only serves slots 0-5; a held Z works through held.attack). So each
+// class keeps its own hold behaviour (barrage / chaos / acoustic / held
+// combo slot / Ah Nine's held Z chain via held.attack), cooldown, MP
+// cost, recovery cycle and attack-speed scaling — there is no separate
 // cast loop. Session-only state: never written to the save, OFF on load.
-// clearInputs() drops the virtual entries (menus, map loads); syncAutoMT1
-// re-registers on return to play and after a PenPen switch (the hold
-// flavour is per-class), and the game never steps while a modal is open,
-// so nothing casts while paused or in a dialog.
-const AUTO_MT1_KEY='autoMT1'
-let autoMT1=false,autoMT1Hero=-1,autoMT1Live=false,autoMT1Sig=''
-function dropAutoMT1(){
-  autoKeys.delete(AUTO_MT1_KEY);skillHolds.delete(AUTO_MT1_KEY);autoMT1Live=false
+// clearInputs() drops the virtual entries (menus, map loads); syncAuto
+// re-registers on return to play, after a PenPen switch (the hold flavour
+// is per-class) and whenever the target changes, and the game never steps
+// while a modal is open, so nothing casts while paused or in a dialog.
+const AUTO_KEY='auto'
+const AUTO_CYCLE=[6,0,1] // hotbar display order: Basic -> MT1 -> ST (internal slot indices)
+const AUTO_NAMES={6:'Basic',0:'MT1',1:'ST'}
+let autoSlot=null,autoHero=-1,autoLive=false,autoLiveSlot=null,autoSig=''
+function dropAuto(){
+  autoKeys.delete(AUTO_KEY);skillHolds.delete(AUTO_KEY);autoLive=false;autoLiveSlot=null
 }
-function syncAutoMT1(){
+function syncAuto(){
   const btn=$('autoMT1');if(!btn||!g)return
-  const locked=g.s.level<unlock(0)
-  const starved=autoMT1&&!locked&&(()=>{const h=spell(g.s,0);return!!h.rank&&g.s.mp<h.mp})()
-  const sig=[autoMT1,locked,starved,g.s.id].join('|')
-  if(sig!==autoMT1Sig){
-    autoMT1Sig=sig
-    btn.disabled=locked
-    btn.classList.toggle('on',autoMT1)
+  const slot=autoSlot
+  const locked=slot!=null&&g.s.level<unlock(slot) // defensive: the cycle skips locked stops, so a selected target is never locked
+  const starved=slot!=null&&!locked&&(()=>{const h=spell(g.s,slot);return!!h.rank&&g.s.mp<h.mp})()
+  const anyOpen=AUTO_CYCLE.some(s=>g.s.level>=unlock(s))
+  const sig=[slot,locked,starved,!anyOpen,g.s.id].join('|')
+  if(sig!==autoSig){
+    autoSig=sig
+    btn.disabled=!anyOpen
+    btn.classList.toggle('on',slot!=null)
     btn.classList.toggle('starved',starved)
-    btn.setAttribute('aria-pressed',String(autoMT1))
-    btn.title=locked?'Auto MT1 — MT1 unlocks at Lv. '+unlock(0)+'.':'Auto MT1 — tap to auto-cast MT1 repeatedly. Tap again to stop.'
-    set('autoMT1State',autoMT1?'● ON':'○ OFF')
+    btn.setAttribute('aria-pressed',String(slot!=null))
+    btn.title=!anyOpen?'Auto — Basic unlocks at Lv. '+unlock(6)+'.'
+      :slot==null?'Auto — tap to auto-cast. Cycles Basic → MT1 → ST, skipping locked skills.'
+      :'Auto · '+AUTO_NAMES[slot]+' — auto-casting '+AUTO_NAMES[slot]+'. Tap to switch target.'
+    set('autoMT1State',slot==null?'○ OFF':'● '+AUTO_NAMES[slot].toUpperCase())
   }
-  if(!autoMT1||locked){if(autoMT1Live){dropAutoMT1();refresh()}return}
+  if(slot==null||locked){if(autoLive){dropAuto();refresh()}return}
   if(modal.open||mapLoading||g.status!=='play')return
-  if(autoMT1Live&&autoMT1Hero===g.s.id)return
-  dropAutoMT1()
-  autoMT1Hero=g.s.id;autoMT1Live=true // set before pressSkill: it re-enters via refresh/events
-  pressSkill(0,autoKeys,AUTO_MT1_KEY)
+  if(autoLive&&autoHero===g.s.id&&autoLiveSlot===slot)return
+  dropAuto()
+  autoHero=g.s.id;autoLive=true;autoLiveSlot=slot // set before registering: pressSkill/refresh re-enter via events
+  if(slot===6){autoKeys.set(AUTO_KEY,'attack');refresh()}
+  else pressSkill(slot,autoKeys,AUTO_KEY)
 }
 // A held input can drive a channel or repeat a discrete cast.
 function heldAction(id,slot){
@@ -570,7 +585,7 @@ function pressSkill(slot,source,key){
 function clearInputs(){
   g?.kit?.release?.()
   held.barrage=false;held.chaos=false;held.acousticMT1=false;held.acousticST=false;held.heldSlot=null;held.mobilityHeld=false
-  keys.clear();pointers.clear();skillHolds.clear();autoKeys.clear();autoMT1Live=false // v41.19: the virtual hold is dropped too; syncAutoMT1 re-registers it on return to play
+  keys.clear();pointers.clear();skillHolds.clear();autoKeys.clear();autoLive=false;autoLiveSlot=null // v41.19/v56.23: the virtual hold is dropped too; syncAuto re-registers it on return to play
   for(const b of buttons){held[b.dataset.action]=false;b.classList.remove('held')}
 }
 function refresh(){
@@ -1139,11 +1154,13 @@ function bind(){
   const panels={stats:'stats',skills:'skills',guide:'guide',bag:'bag',routeMap:'map',pause:'pause',identity:'classes',money:'bag',location:'map',objective:'map'}
   for(const [id,panel] of Object.entries(panels))$(id).onclick=()=>{play('ui');openMenu(panel)}
   $('goHome').onclick=()=>{g.goHome();ui()}
-  $('autoMT1').onclick=()=>{ // v41.19: session-only toggle; the button is disabled while MT1 is locked
-    if(g.s.level<unlock(0))return
-    autoMT1=!autoMT1;autoMT1Sig=''
-    if(!autoMT1){dropAutoMT1();refresh()}
-    syncAutoMT1();ui()
+  $('autoMT1').onclick=()=>{ // v41.19 -> v56.23: session-only cycle OFF -> Basic -> MT1 -> ST -> OFF, skipping locked stops
+    const order=[null,...AUTO_CYCLE]
+    let i=order.indexOf(autoSlot)
+    do{i=(i+1)%order.length}while(order[i]!=null&&g.s.level<unlock(order[i]))
+    autoSlot=order[i];autoSig=''
+    if(autoSlot==null){dropAuto();refresh()}
+    syncAuto();ui()
   }
   $('objective').onclick=()=>{
     openMenu(g.vendor?'market':g.zone.home?'home':'map')
