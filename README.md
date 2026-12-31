@@ -1,3 +1,7 @@
+# PenPen RPG v56.07 - Wider Portal & Interact Range: +/-120 Across, +/-30 Up/Down, Extra Depth Leeway at Hubs
+
+Portals, shops, services and talk nodes now trigger from further away: +/-120 px horizontally (was +/-95) and up to 30 px above or below the portal's own level (was effectively 0). Airport, international hub and dungeon portals get the matching leeway on the depth axis too - they can be used from noticeably further forward or back in the lane - while combat lane checks stay exactly as tight as before. Platform tiers are 156-185 px apart, so the extra vertical reach can never trigger a portal on the level above or below.
+
 # PenPen RPG v56.06 - Star Enhancement: +1 Per Star On Top of the % Gain
 
 Every star now grants each base stat its usual cumulative % gain PLUS a flat +1 per star (0 stars = 0), so a star always visibly raises every stat - low-level gear used to gain +0 for many consecutive stars while the % gain rounded to the same total. Base 1 Evasion at 10 stars goes from 1 to 11; base 148 Attack at 10 stars from 33 to 43; base 19 at 25 stars from 19 to 44. Scrolls are unchanged (no flat term), star costs/chances/caps and potentials are untouched, and existing saves need no migration: stars are a stored count and the bonuses are derived at read time, so starred gear simply shows its higher totals.

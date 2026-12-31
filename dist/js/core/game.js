@@ -52,6 +52,18 @@ function initial(){
     airportBuffs:{matcha:0,latte:0,well:0}, // v43.11: T3 drink/lounge buff timers
     routes:{pen:false,hnd:false,icn:false}} // v45.00: Koo Jii route tickets owned (permanent unlocks)
 }
+// v56.07: shared interact range for portals + nodes alike (xxRome
+// ruling, portal-interact-range/SPEC.md) — the one at() test below
+// serves get portal() and get node(), so both widen together and the
+// interact feel stays consistent. INTERACT_DX/INTERACT_DY widen the
+// old ±95 / <2 test to ±120 horizontal and ±30 vertical.
+// INTERACT_LANE_DZ is the plane25d depth equivalent (+30 px of depth
+// around the middle lane: .14 + 30/176 ≈ .310) and is used ONLY by
+// at() — PLANE.lane itself stays .14, so the combat/mob/boss lane
+// checks (inDepth/sameLane in world/plane.js, dungeon-boss lane
+// snapshots) do not widen.
+export const INTERACT_DX=120,INTERACT_DY=30
+export const INTERACT_LANE_DZ=PLANE.lane+30/PLANE.depth
 export class Adventure {
   constructor(save,emit=()=>{},random=Math.random){
     this.random=random
@@ -128,9 +140,9 @@ export class Adventure {
     // p.upper; in a plain SG zone the physics never sets upper, so a
     // deck node there (the home map's deck residents) tests the same
     // thing directly — grounded at the node's own stand height.
-    if(n.deck)return p.grounded&&(this.zone.plane25d?p.upper:Math.abs(p.y-n.y)<2)&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=95
-    if(this.zone.plane25d)return p.grounded&&!p.upper&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=95&&Math.abs(p.z-.5)<PLANE.lane
-    return p.grounded&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=95&&Math.abs(p.y-n.y)<2
+    if(n.deck)return p.grounded&&(this.zone.plane25d?p.upper:Math.abs(p.y-n.y)<=INTERACT_DY)&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=INTERACT_DX
+    if(this.zone.plane25d)return p.grounded&&!p.upper&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=INTERACT_DX&&Math.abs(p.z-.5)<INTERACT_LANE_DZ
+    return p.grounded&&!p.action&&!p.motion&&Math.abs(p.x-n.x)<=INTERACT_DX&&Math.abs(p.y-n.y)<=INTERACT_DY
   }
   get node(){return this.zone.nodes.find(n=>n.dest==null&&this.at(n))}
   get portal(){return this.zone.exits.find(n=>this.at(n))}
