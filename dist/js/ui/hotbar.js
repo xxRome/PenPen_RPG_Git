@@ -163,7 +163,10 @@ export class Hotbar{
     for(const counter of this.combo)if(counter.textContent!==comboText)counter.textContent=comboText
     // v37.2: combo/step text stays top-left; the cooldown number is a
     // separate centred element (see em.cd in style.css).
-    const motion=s.level<10?'Lv. 10':s.id===2?(g.voidstep.step>0&&g.voidstep.step<g.voidstep.maxSteps?g.voidstep.step+1:1)+'/'+g.voidstep.maxSteps:s.id===5?g.kit.stage('C')+'/3':''
+    // v56.16: id 9 (Ah Nine) joins the mobility step counter — her
+    // Tier VII Wormhole chain, read from the kit's slot-7 combo
+    // accessors (0 steps below Tier VII, so the counter stays blank).
+    const motion=s.level<10?'Lv. 10':s.id===2?(g.voidstep.step>0&&g.voidstep.step<g.voidstep.maxSteps?g.voidstep.step+1:1)+'/'+g.voidstep.maxSteps:s.id===5?g.kit.stage('C')+'/3':s.id===9?(g.kit&&g.kit.comboSteps(7)>=2?g.kit.comboNext(7)+'/'+g.kit.comboSteps(7):''):''
     const motionCD=s.level>=10&&s.motionCD>0?String(Math.ceil(s.motionCD)):''
     for(const b of this.mobility){
       const counter=b.querySelector('em:not(.cd)'),cdEl=b.querySelector('em.cd')

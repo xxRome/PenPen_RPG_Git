@@ -289,10 +289,13 @@ export function ahNineController(g) {
     if (s.mp < h.mp) { g.cue('Need ' + h.mp + ' MP'); return false }
     return true
   }
-  function startCast(slot, h) {
+  function startCast(slot, h, step, total) {
     s.mp -= h.mp; p.attack = Math.max(p.attack, h.recovery); s.attackCD = p.attack
     busyUntil = Math.max(busyUntil, now() + h.recovery)
-    g.showCast?.(slot); g.emit('skill', slot); g.emit('save')
+    // v56.16: counted casts (the Z chain) pass step/total through — the
+    // bare showCast(slot) here used to run AFTER castZ's counted call
+    // and clobber it back to (1,1), so Z's callout never showed a count.
+    g.showCast?.(slot, step, total); g.emit('skill', slot); g.emit('save')
   }
   const alive = m => m.hp > 0 && !m.reserved
 
@@ -322,10 +325,10 @@ export function ahNineController(g) {
     if (now() < busyUntil || now() < chainUntil - COMBO_RESET_SECONDS) { if (freshPress) wantChain = true; return false }
     if (now() >= chainUntil) chainStage = 0
     const steps = zSteps(), step = steps[chainStage], ti = tier(), zm = skillModule(9, 6)
-    g.showCast(6, chainStage + 1, steps.length)
+    const stepNo = chainStage + 1
     chainStage = (chainStage + 1) % steps.length
     chainUntil = now() + h.recovery + COMBO_RESET_SECONDS
-    startCast(6, h); wantChain = false
+    startCast(6, h, stepNo, steps.length); wantChain = false
     const ctx = newCtx()
     recordFx({slot: 6, cast: castSeq++, events: [0]})
     // v55.04 (D6/D3): the formation clock scales with the SAME factor as
@@ -1178,13 +1181,18 @@ export function ahNineController(g) {
     if (cr.t > cr.fall + 2.6) crash = null
   }
   // ---------- C · Wormhole ----------
+  // v56.16: the Tier VII blink-chain config, shared by castC and the
+  // kit's combo accessors (which feed the hotbar mobility counter).
+  function cChainCfg() {
+    const cm = skillModule(9, 7)
+    return tier() >= (cm.chain?.minTier || 7) ? cm.chain : null
+  }
   function castC(input = {}) {
     const m = mobility(s)
     if (!m.ready) { g.cue('Mobility unlocks at Lv. 10'); return false }
     if (g.status !== 'play' || p.action || (s.motionCD || 0) > 0 || p.motion) return false
     if (s.mp < m.cost) { g.cue('Need ' + m.cost + ' MP'); return false }
-    const ti = tier(), cm = skillModule(9, 7)
-    const chainCfg = ti >= (cm.chain?.minTier || 7) ? cm.chain : null
+    const chainCfg = cChainCfg()
     let chainN = 1
     if (chainCfg) {
       if (cChain && now() <= cChain.exp) chainN = Math.min(chainCfg.steps, cChain.n + 1)
@@ -1205,6 +1213,11 @@ export function ahNineController(g) {
     if (chainN >= 2) ringFx(nx, p.y - 58, 12 + 4 * chainN, '140,210,255', .3)
     if (chainCfg && chainN < chainCfg.steps) s.motionCD = 0
     else { s.motionCD = m.cooldown; cChain = null }
+    // v56.16: Wormhole never called showCast at all, so its callout
+    // stayed blank. Tier VII shows the blink-chain count; below Tier
+    // VII it is a plain callout with no count.
+    if (chainCfg) g.showCast?.(7, chainN, chainCfg.steps)
+    else g.showCast?.(7)
     g.emit('skill', 7); g.emit('save')
     void input
     return true
@@ -2109,8 +2122,18 @@ export function ahNineController(g) {
       if (grav || crash) { c2.translate(0, -5); return true }
       return false
     },
-    comboNext(slot) { return slot === 6 ? chainStage + 1 : 0 },
-    comboSteps(slot) { return slot === 6 ? zSteps().length : 0 },
+    comboNext(slot) {
+      if (slot === 6) return chainStage + 1
+      // v56.16: slot 7 = the Wormhole blink chain (Tier VII only) —
+      // the next blink number, mirroring comboNext(6)'s convention.
+      if (slot === 7) { const cfg = cChainCfg(); return cfg ? (cChain && now() <= cChain.exp ? Math.min(cChain.n + 1, cfg.steps) : 1) : 0 }
+      return 0
+    },
+    comboSteps(slot) {
+      if (slot === 6) return zSteps().length
+      if (slot === 7) return cChainCfg()?.steps || 0
+      return 0
+    },
     get body() { return bodyImg && bodyImg.complete && bodyImg.naturalWidth ? bodyImg : undefined },
     get effects() { return fxRecords },
     get projectiles() { return projs },
