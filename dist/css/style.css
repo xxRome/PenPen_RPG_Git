@@ -2718,6 +2718,20 @@ kbd{background:var(--u-bg);border-color:var(--u-bd);box-shadow:var(--u-sh);
 @media (orientation:landscape) and (min-width:641px) and (max-width:1090px), (orientation:landscape) and (min-width:641px) and (max-height:650px){
   #objective{top:48px}
 }
+/* v56.28: in the >=740px landscape band the 48px location row is a
+   collision: #location hugs the left at up to 35vw wide while the
+   objective starts at left+205px, so the pill tucks under #location
+   at 844x390 / 780x360 (measured overlap 96x25 / 74x25). Shifting
+   the pill right would clip its text (the longest lines need up to
+   ~289px; only ~249px remains at 780) and top:88px would hide it
+   under the toast (top:84px, bottom ~115-119px) on every zone
+   entry, so the pill takes the portrait row instead — below the
+   location pill and the toast band, same left/right, full width.
+   Position only; no styling changes. 641-739px landscape and
+   desktop sizes are outside this scope and keep their geometry. */
+@media (orientation:landscape) and (min-width:740px) and (max-width:1090px), (orientation:landscape) and (min-width:740px) and (max-height:650px){
+  #objective{top:calc(var(--hud-top) + 124px)}
+}
 /* Tablet portrait: objective below the top cluster (mockup top 100px). */
 @media (orientation:portrait) and (min-width:741px) and (max-width:1100px){
   #objective{top:100px}
