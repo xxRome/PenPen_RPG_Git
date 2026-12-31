@@ -97,7 +97,8 @@ export function updateShots(g,dt){
     if(b.y+dy>0&&dy>0)wall=Math.min(wall,-b.y/dy)
     if(b.hostile){
       if(sweep(b.x,b.y,dx,dy,p.x-38,p.y-75,p.x+38,p.y+5)<=wall){
-        g.hurt(b.x,b.amount,b.source);b.life=0
+        g.hurt(b.x,b.amount,b.source,b.kitPct) // v56.21: kit shots (dungeon boss Ball) carry kitPct — hurt() derives their % max HP damage; ordinary shots pass undefined and keep the flat path
+        b.life=0
       }
     }else{
       const hits=[]

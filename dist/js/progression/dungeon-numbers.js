@@ -42,6 +42,25 @@ export const FEATURED={chests:1}
 export const tunaReward=(level,rules)=>Math.round(level*60*rules.tuna)
 export const BOSS={cast:1.15,delay:2.4,fast:.8,enrage:180,interval:10,step:.02,maxBonus:1,
   damage:38,radius:180,phase:.5,activate:1100}
+// v56.21 (xxRome): the intl dungeon bosses run the standard kit —
+// Ball / Horizontal (lane sweep) / Vertical (column) on the campaign
+// burst-then-rest pattern (progression/boss-attacks.js) — and kit
+// hits deal a % of the player's MAX HP per landed hit, replacing the
+// old flat BOSS.damage through the threat pipeline. The % is FINAL:
+// no threat/mode multiplier, no level term, no enrage multiplier and
+// no Defense damage reduction (game.js hurt() kit path). Grind reads
+// the Chaos row. Warning time is the campaign base 1.0 s (the global
+// floor is 0.8 s). BOSS.cast/delay/fast/phase/damage above are the
+// retired pre-kit fields — kept only because the numbers file is the
+// historical record; dungeon-boss.js no longer reads them.
+export const BOSS_KIT_WARNING=1
+export const BOSS_KIT_DAMAGE={
+  normal:{ball:10,platform:20,vertical:25},
+  hard:{ball:15,platform:25,vertical:30},
+  chaos:{ball:20,platform:30,vertical:40},
+  grind:{ball:20,platform:30,vertical:40}
+}
+export const bossKitPct=(key,type)=>(BOSS_KIT_DAMAGE[key]??BOSS_KIT_DAMAGE.normal)[type]
 export const ENCOUNTER={tier:3,patrol:220,middle:.5,packGrowth:2,spacing:95,drift:.085,driftRate:.35,rareDrift:.42,rareRate:.72,
   chibiHeight:108,objectHeight:78,bossHeight:170}
 // Country stamp rewards. Separate from T3 stock.

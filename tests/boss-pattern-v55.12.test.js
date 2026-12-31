@@ -264,7 +264,12 @@ test('v55.12: rollout completion — no campaign boss is left non-scope (v55.16:
   // the rollout is complete and there is no non-scope campaign boss
   // left to probe. The probe is replaced by the completion
   // assertion: every campaign boss is in the standard registry, and
-  // the dungeon boss rooms stay out of it (bossCast).
+  // the dungeon boss rooms stay out of it.
+  // v56.21: the dungeon boss rooms now run the standard kit too —
+  // bossCast (combat/dungeon-boss.js) ports Ball / Horizontal /
+  // Vertical to plane25d with % max HP damage — so the dungeon side
+  // of the assertion below checks the new reality: not in the
+  // campaign registry, and a dungeon room (z.dungeon set).
   const {boss,events,strikes}=bossFight(103,20)
   assert.equal(boss.max,339590375)
   assert.ok(boss.patT!=null,'Jurong East NSL runs the pattern')
@@ -275,7 +280,7 @@ test('v55.12: rollout completion — no campaign boss is left non-scope (v55.16:
     if(!z.boss)continue
     const id=Number(key),covered=BOSS_KITS.has(id)||BALL_STANDARD_ZONE_IDS.has(id)
     if(id<1000){campaign++;assert.ok(covered,`${z.name} (stage ${id}) is on the standard`)}
-    else assert.ok(!covered,`${z.name} (stage ${id}) stays on bossCast`)
+    else assert.ok(!covered&&z.dungeon!=null,`${z.name} (stage ${id}) is not in the campaign registry — it runs the v56.21 dungeon kit (bossCast)`)
   }
   assert.equal(campaign,115,'all 115 campaign bosses covered')
 })

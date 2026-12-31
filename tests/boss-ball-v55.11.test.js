@@ -123,7 +123,7 @@ test('v55.11: rollout completion — the last legacy-fan boss is on the standard
     if(!z.boss)continue
     const id=Number(key),covered=BOSS_KITS.has(id)||BALL_STANDARD_ZONE_IDS.has(id)
     if(id<1000){campaign++;assert.ok(covered,`${z.name} (stage ${id}) is on the standard`)}
-    else assert.ok(!covered,`${z.name} (stage ${id}) stays on bossCast`)
+    else assert.ok(!covered&&z.dungeon!=null,`${z.name} (stage ${id}) is not in the campaign registry — it runs the v56.21 dungeon kit (bossCast)`)
   }
   assert.equal(campaign,115,'all 115 campaign bosses covered — no legacy fan remains')
 })

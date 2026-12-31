@@ -532,7 +532,7 @@ export class Renderer{
       emblem(c,this.art.star,x,y-h-12,40)
     }
     if(m.name)label(c,x,y-h-(m.elite?55:38),(m.rare?'★ Rare · ':'')+m.name,14)
-    if(m.enraged)label(c,x,y-h-94,'▲ Enrage +'+Math.round(m.enrageBonus*100)+'%',18,'#ff8b74')
+    if(m.enraged)label(c,x,y-h-94,m.enrageBonus>0?'▲ Enrage +'+Math.round(m.enrageBonus*100)+'%':'▲ Enraged',18,'#ff8b74') // v56.21: the dungeon enrage is cadence-only (enrageBonus stays 0) — the label no longer claims a damage bonus that does not exist
     if(m.elite)label(c,x,y-h-34,'Elite',16,'#f6caff')
     statusArt(c,this.art,m,t,h)
     if(!this.preview&&(m.hp<m.max||m.boss)){

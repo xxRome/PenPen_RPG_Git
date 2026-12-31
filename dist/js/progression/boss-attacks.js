@@ -9,6 +9,10 @@
 // Lv3), 2 (Sengkang, Lv5) and 8 (Buangkok, Lv7). Every other boss
 // keeps the legacy fan shot in game.js patrol, ranged style-3 mobs
 // are untouched, and dungeon bosses (bossCast) never read this file.
+// v56.21: the dungeon kit (combat/dungeon-boss.js) now reads this
+// module's shared standard constants (patternSchedule, BALL_VELOCITY,
+// STRIKE_LIVE_SECONDS, ENRAGE_GAP_SCALE) — the registry below stays
+// campaign-only; dungeon bosses are not added to it.
 export const BALL_STANDARD_ZONE_IDS=new Set([9,3,2,8])
 // One ball every 5 s. The cycle INCLUDES the wind-up: the boss walks
 // (contact threat only) for the first 4 s, charges for the last

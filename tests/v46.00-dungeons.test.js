@@ -32,6 +32,7 @@ import {shop,bagShop} from '../dist/js/progression/gear.js'
 import {difficulties,entryLock,clearRank,firstXP,packageFor,restoreDungeon,daySG,featured,settle} from '../dist/js/progression/dungeons.js'
 import {parsePortableSave} from '../dist/js/save/portable-save.js'
 import {bossCast} from '../dist/js/combat/dungeon-boss.js'
+import {BOSS_KIT_DAMAGE} from '../dist/js/progression/dungeon-numbers.js'
 
 test('v45.06 movement and combat trace for all 128 original maps, baseline 1ef9830',()=>{
   // Fork x1.3 pass (xxRome, 2026-12-28): trace re-pinned — the trace hashes
@@ -180,18 +181,43 @@ test('all 45 runs × 3 difficulties, clear packages, no repeat first bonus, pass
   assert.equal(Object.keys(save.s.passport.countries).length,3)
   assert.deepEqual(save.s.gear.filter(o=>o.slot===7).map(o=>o.level),[399,477,557]) // v52.00: country Bag levels follow the finale dungeons (Hallasan 477, Shiroi Koibito 557)
 })
-test('boss phase switch and Chaos soft enrage, lane dodge on telegraph',()=>{
-  for(const key of difficulties){
-    let hits=0
-    const g={player:{x:100,z:.5},runDifficulty:key,hurt:()=>hits++}
-    const m={x:200,hp:100,max:100,cool:0}
-    bossCast(g,m,.1);assert.equal(m.column,key==='chaos')
-    if(key==='chaos')g.player.x=500
-    else g.player.z=0
-    bossCast(g,m,2);assert.equal(hits,0)
-    m.hp=50;bossCast(g,m,181)
-    assert.equal(m.column,key==='hard');assert.equal(m.enraged,key==='chaos')
+test('v56.21: the dungeon kit runs all three attacks in every difficulty; lane dodge and column snapshot on the telegraph',()=>{
+  // Replaces the pre-kit pin ('boss phase switch and Chaos soft
+  // enrage'): bossCast now runs the standard kit — Ball / Horizontal /
+  // Vertical in EVERY difficulty (the old Normal lane-only and Hard
+  // sub-50% column gating is gone), with the plane25d snapshot
+  // semantics kept: change lane during the Horizontal warning to
+  // dodge, move sideways out of the snapshotted column to dodge.
+  for(const key of [...difficulties,'grind']){
+    const hits=[],shots=[],events=[]
+    const g={player:{x:100,z:.5,y:-88,upper:false},runDifficulty:key,time:0,
+      hurt:(x,d,src,pct)=>hits.push(pct),shoot:s=>shots.push(s),emit:(k,v)=>events.push(v)}
+    const m={x:200,y:-88,w:137,hp:100,max:100}
+    const step=n=>{for(let i=0;i<n;i++){g.time+=.05;bossCast(g,m,.05)}}
+    step(200) // 10 s: Ball fired (~4 s), Horizontal struck (~7.5 s)
+    assert.equal(shots.length,1,key+': one Ball per burst so far')
+    assert.equal(shots[0].kitPct,BOSS_KIT_DAMAGE[key].ball,key+': Ball carries its % table value')
+    assert.deepEqual(hits,[BOSS_KIT_DAMAGE[key].platform],key+': the lane sweep hit the player standing in the snapshotted lane')
+    assert.ok(events.includes('ballwarn')&&events.includes('platwarn'),key+': warning sounds cued')
+    // Dodge the Vertical: its warning is live now (started ~9.5 s);
+    // step out of the snapshotted column before the strike lands.
+    assert.equal(m.warning?.type,'vertical',key+': Vertical warning live')
+    g.player.x=m.warning.x+400
+    step(30)
+    assert.deepEqual(hits,[BOSS_KIT_DAMAGE[key].platform],key+': column missed after moving sideways')
+    assert.ok(events.includes('vertwarn')&&events.includes('vertfire'),key+': Vertical sounds cued')
   }
+  // Lane dodge: leave the snapshotted lane during the warning.
+  const hits=[]
+  const g={player:{x:100,z:.5,y:-88,upper:false},runDifficulty:'normal',time:0,
+    hurt:(x,d,src,pct)=>hits.push(pct),shoot:()=>{},emit:()=>{}}
+  const m={x:200,y:-88,w:137,hp:100,max:100}
+  const step=n=>{for(let i=0;i<n;i++){g.time+=.05;bossCast(g,m,.05)}}
+  step(140) // 7 s: Horizontal warning live (snapshot z=.5)
+  assert.equal(m.warning?.type,'platform')
+  g.player.z=0 // change lane before the strike
+  step(30)
+  assert.deepEqual(hits,[],'lane sweep whiffed after the lane change')
 })
 test('all nine classes can attack in lane and movement does not change body size',()=>{
   for(let id=0;id<9;id++){
@@ -340,17 +366,34 @@ test('v46 country stamps award a missing Bag once, respecting existing purchases
   assert.equal(bags().length,0)
 })
 
-test('Chaos ramps only from second 180, then stops at double damage',()=>{
-  const g={player:{x:350,z:.2},runDifficulty:'chaos',hurt(){}}
-  const m={x:320,hp:100,max:100,cool:9999}
-  bossCast(g,m,179)
-  assert.equal(m.enrageBonus,0)
-  bossCast(g,m,1)
-  assert.equal(m.enrageBonus,.02)
-  bossCast(g,m,10)
-  assert.equal(m.enrageBonus,.04)
-  bossCast(g,m,1000)
-  assert.equal(m.enrageBonus,1)
+test('v56.21: Chaos/Grind enrage from second 180 is cadence-only — gaps scale, damage never does',()=>{
+  // Replaces the pre-kit pin ('Chaos ramps only from second 180,
+  // then stops at double damage'): the damage enrage is abolished.
+  // From 180 s engaged the boss is enraged, the burst gaps latch to
+  // ENRAGE_GAP_SCALE at the next cycle wrap, m.enrageBonus stays 0
+  // (so hurt()'s old multiplier can never fire), and the % table is
+  // untouched — a Chaos Vertical is 40% in minute one and minute ten.
+  for(const key of ['chaos','grind']){
+    const g={player:{x:350,z:.2,y:-141,upper:false},runDifficulty:key,time:0,hurt(){},shoot(){},emit(){}}
+    const m={x:320,y:-88,w:137,hp:100,max:100}
+    const step=n=>{for(let i=0;i<n;i++){g.time+=.05;bossCast(g,m,.05)}}
+    step(3599) // 179.95 s engaged
+    assert.equal(m.enraged,false,key+': not yet enraged')
+    assert.equal(m.enrageBonus,0)
+    step(2) // past 180 s
+    assert.equal(m.enraged,true,key+': enraged from 180 s')
+    assert.equal(m.enrageBonus,0,key+': no damage bonus, ever')
+    step(400) // 20 s more: at least one cycle wrap latches the scale
+    assert.equal(m.gapScale,.8,key+': burst gaps scaled by the enrage')
+    assert.equal(m.enrageBonus,0)
+    assert.equal(BOSS_KIT_DAMAGE[key].vertical,40,key+': the % table never moves')
+  }
+  // Normal/Hard never enrage.
+  const g={player:{x:350,z:.2,y:-141,upper:false},runDifficulty:'normal',time:0,hurt(){},shoot(){},emit(){}}
+  const m={x:320,y:-88,w:137,hp:100,max:100}
+  for(let i=0;i<4000;i++){g.time+=.05;bossCast(g,m,.05)}
+  assert.equal(m.enraged,false)
+  assert.equal(m.gapScale,1)
 })
 
 test('v47 signature Attack counts each validated first clear once across retries and saves',()=>{

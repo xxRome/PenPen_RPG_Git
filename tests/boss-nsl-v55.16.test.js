@@ -144,7 +144,7 @@ test('v55.16: module — full registry, NSL kits, floor warning, A/B + enrage sc
   assert.deepEqual(patternSchedule(BOSS_KITS.get(91)),patternSchedule(BOSS_KITS.get(91),1,'B'),'a non-alternate kit ignores variant B')
 })
 
-test('v55.16: ROLLOUT COMPLETE — every campaign boss is on the standard, none left on the legacy fan',()=>{
+test('v55.16: ROLLOUT COMPLETE — every campaign boss is on the standard, none left on the legacy fan (v56.21: dungeon rooms now run the standard kit too, on their own module)',()=>{
   const covered=id=>BOSS_KITS.has(id)||BALL_STANDARD_ZONE_IDS.has(id)
   let campaign=0,dungeons=0
   for(const [key,z] of Object.entries(stages)){
@@ -155,11 +155,16 @@ test('v55.16: ROLLOUT COMPLETE — every campaign boss is on the standard, none 
       assert.ok(covered(id),`campaign boss ${z.name} (stage ${id}) is on the standard`)
     }else{
       dungeons++
-      assert.ok(!covered(id),`dungeon boss room ${z.name} (stage ${id}) stays on bossCast — not in the standard registry`)
+      // v56.21: the 45 dungeon boss rooms are NOT in the campaign
+      // registry — they run the standard kit (Ball / Horizontal /
+      // Vertical, % max HP damage) through combat/dungeon-boss.js
+      // (bossCast), adapted to plane25d. The registry stays
+      // campaign-only by design.
+      assert.ok(!covered(id)&&z.dungeon!=null&&z.room===4,`dungeon boss room ${z.name} (stage ${id}) runs the v56.21 dungeon kit — not in the standard registry`)
     }
   }
   assert.equal(campaign,115,'8 NEL + 25 CCL + 31 DTL + 24 EWL + 27 NSL campaign bosses')
-  assert.equal(dungeons,45,'45 dungeon boss rooms stay on their own system')
+  assert.equal(dungeons,45,'45 dungeon boss rooms on the v56.21 dungeon kit')
   assert.equal(BOSS_KITS.size+BALL_STANDARD_ZONE_IDS.size,campaign,'the registry covers exactly the campaign bosses — no orphan kits')
   for(const id of [...BOSS_KITS.keys(),...BALL_STANDARD_ZONE_IDS])assert.ok(stages[id]?.boss,`stage ${id} in the registry has a boss`)
 })

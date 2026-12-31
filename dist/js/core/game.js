@@ -732,7 +732,7 @@ export class Adventure {
     }
     this.emit('kill');this.emit('save') // v55.20: was emit('clear') — the harp ladder (audio/event-sfx.js) is now the kill / EXP+Tuna gain sound
   }
-  hurt(x,dmg,source){
+  hurt(x,dmg,source,kitPct){
     const p=this.player,s=this.s
     if(this.run&&(this.run.result||source&&!sameLane(p,source)))return
     if(p.immune>0||p.shield>0||p.action||s.hp<=0)return
@@ -743,8 +743,22 @@ export class Adventure {
       this.float(p.x,p.y-90,'Evade','#95ffe9');p.immune=.7;return
     }
     const guard=(1-Math.min(85,buffValue(s,'guard'))/100)*(buffValue(s,'reflect')?.65:1)
-    if(this.run&&source?.enrageBonus)dmg*=1+source.enrageBonus
-    dmg=Math.max(1,Math.round(dmg*this.threat*Math.max(.15,(1-this.stats.reduction)*guard)))
+    if(kitPct!=null){
+      // v56.21 (xxRome): a standard-kit hit (intl dungeon bosses) —
+      // the damage IS the table % of the player's MAX HP, rounded,
+      // and nothing else: no threat multiplier, no mode.damage, no
+      // level term, no roundDamage, no Defense reduction and no .15
+      // mitigation floor, and no enrage multiplier (a Chaos Vertical
+      // is 40% in minute one and minute ten). The `dmg` argument is
+      // unused on this path. Guard BUFFS still apply — the buff
+      // factor above is a buff, not the Defense stat reduction —
+      // and the dodge roll above still runs first (evasion is not
+      // damage reduction). HP clamping happens below as usual.
+      dmg=Math.max(1,Math.round(this.maxHP*kitPct/100*guard))
+    }else{
+      if(this.run&&source?.enrageBonus)dmg*=1+source.enrageBonus
+      dmg=Math.max(1,Math.round(dmg*this.threat*Math.max(.15,(1-this.stats.reduction)*guard)))
+    }
     if(s.id===4){const absorbed=this.dream.absorb(dmg);dmg=Math.max(0,dmg-absorbed);if(absorbed>0)this.float(p.x,p.y-110,'Rested −'+compact(absorbed,Number.isInteger(absorbed)?undefined:2),'#e8dcff');if(!dmg){p.immune=1.25;return}}
     dmg=Math.min(s.hp,dmg)
     if(this.run)this.run.damage+=dmg
