@@ -1,3 +1,7 @@
+# PenPen RPG v56.04 - Poolside: International Lounge Music for PenPen FM
+
+International maps now have their own PenPen FM sound: a 96 BPM lounge orchestration with stereo electric piano, layered bass, brighter plucked leads and lighter drums, while Singapore keeps its 70 BPM mono arrangement - same engine, same chords, same music bus and level, and every change still lands under the 2-full-bars rule. A routing fix also gives international dungeon rooms their proper grind and boss music instead of the hub's relaxed home track.
+
 # PenPen RPG v56.03 - Calibrated volume: one loudness for every effect, BGM 65 / SFX 60 buses, 2-full-bars music switching
 
 Every sound effect is now measured and trimmed to the same loudness, and all audio runs through the calibrated bus chain (MUSIC 0.65 / SFX 0.60 into master 0.9 and the single gentle leveller) - PenPen FM included, Singapore and international regions alike, with boss and pause music keeping their relative dips. Music changes also land sooner: a new context, line or region now applies after 2 full bars instead of waiting for the 8-bar phrase boundary.

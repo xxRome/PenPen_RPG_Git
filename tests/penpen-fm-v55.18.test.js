@@ -6,6 +6,10 @@
 // phrase boundary). Sampled toms (CC0 Virtuosity
 // Drums) with the modelled two-head fallback; motifs and
 // voice-leading ON; rain/crackle/glue/humanizing stay removed.
+// v56.04: the Poolside tests at the bottom cover the international
+// lounge orchestration (kit ported onto the post-v56.03 module;
+// the kit's next-bar intl switching was ruled MOOT — every change,
+// Poolside's included, lands under the same 2-full-bars rule).
 import test from 'node:test'
 import assert from 'node:assert/strict'
 const FM = await import('../dist/js/audio/penpen-fm.js')
@@ -315,5 +319,157 @@ test('long run: 64 bars, chord engine never repeats a chord back-to-back, fills 
   const st = eng.state()
   assert.ok(st.bar >= 64)
   assert.ok(st.sampledHits + st.modelledHits > 0) // heavy fills at bars 16/32/48 fired toms
+  eng.dispose()
+})
+
+// ---- v56.04 Poolside (kit tests ported onto the post-v56.03
+// module: bus levels are the v56.03 RELATIVE multipliers on the
+// shared MUSIC bus — boss x0.711 / pause x0.633 / else 1 — and all
+// switching lands under the 2-full-bars rule, not the kit's
+// next-bar intl rule, which xxRome ruled moot.)
+function poolsideFixture(region = 'MY') {
+  const ctx = fakeCtx()
+  const pans = []
+  ctx.createStereoPanner = () => {
+    const pan = param()
+    pans.push(pan)
+    return { pan, connect() {} }
+  }
+  const eng = createPenPenFm({
+    rng: seeded(626), setInterval: () => 1, clearInterval: () => {},
+    loadSample: () => Promise.resolve(null)
+  })
+  eng.start(ctx, { region, line: 'NEL', context: 'grind' })
+  return { ctx, eng, pans }
+}
+
+test('Poolside: stereo keys and all 15 international context combinations', () => {
+  const { ctx, eng, pans } = poolsideFixture()
+  assert.ok(pans.some(p => p.value < 0) && pans.some(p => p.value > 0)) // stereo Rhodes from bar 1
+  for (const region of ['MY', 'JP', 'KR']) {
+    for (const context of ['grind', 'home', 'boss', 'shop', 'pause']) {
+      eng.update({ region, context, line: 'NEL' }, false)
+      drive(eng, ctx, eng.state().bar + 3) // the 2-full-bars rule: safely past the landing bar
+      const state = eng.state()
+      assert.equal(state.bpm, 96, `${region}/${context} bpm`)
+      assert.equal(state.region, region)
+      assert.equal(state.context, context)
+      assert.equal(state.drumsOn, context === 'grind')
+      assert.equal(state.lineActive, false) // line flavours stay SG-only, all 15 combos
+      assert.equal(state.sparsePad, context === 'pause' || context === 'shop')
+      // filters[0] is the engine's muffle (created first in start())
+      assert.equal(ctx.filters[0].frequency.calls.at(-1)[1], context === 'boss' ? 900 : 18000)
+      // v56.03 relative bus multipliers (were the kit's absolute x0.75 levels)
+      const rel = context === 'boss' ? 0.711 : context === 'pause' ? 0.633 : 1
+      assert.equal(state.busLevel, rel, `${region}/${context} busLevel`)
+    }
+  }
+  eng.dispose()
+})
+
+test('Poolside: SG stays 70 BPM and mono (no stereo panners are ever created)', () => {
+  const { ctx, eng, pans } = poolsideFixture('SG')
+  drive(eng, ctx, 6)
+  assert.equal(eng.state().bpm, 70)
+  assert.equal(eng.state().region, 'SG')
+  assert.equal(pans.length, 0)
+  eng.dispose()
+})
+
+test('Poolside: bar durations across travel under the 2-full-bars rule, cancellation and mute', () => {
+  const { ctx, eng, pans } = poolsideFixture('SG')
+  const sg = { region: 'SG', context: 'grind', line: 'NEL' }
+  const my = { ...sg, region: 'MY' }
+  function nextBarTime() {
+    const target = eng.state().bar + 1
+    let guard = 0
+    while (eng.state().bar < target && guard++ < 4000) { ctx.currentTime += .01; eng.pump() }
+    assert.equal(eng.state().bar, target)
+    return ctx.currentTime
+  }
+  // cancellation: stage MY, then revert to SG before it lands
+  eng.update(my, false)
+  eng.update(sg, false)
+  assert.equal(eng.state().pending, null)
+  nextBarTime()
+  assert.equal(eng.state().region, 'SG')
+  assert.equal(pans.length, 0)
+  // request MY (and mute) during the current bar: the region lands
+  // exactly 2 full bars later — NOT on the next bar (the kit's
+  // ruled-moot deviation) — while the mute itself is immediate
+  const reqBar = eng.state().bar
+  eng.update(my, true)
+  assert.equal(eng.state().muted, true)
+  assert.equal(eng.state().pendingAtBar, reqBar)
+  const t1 = nextBarTime() // one full bar after the request: not landed yet
+  assert.equal(eng.state().region, 'SG')
+  const t2 = nextBarTime() // lands on this bar line (reqBar + 2)
+  assert.equal(eng.state().region, 'MY')
+  assert.equal(eng.state().bpm, 96)
+  const landed = eng.state().appliedLog.at(-1)
+  assert.deepEqual([landed.region, landed.requestedBar, landed.bar], ['MY', reqBar, reqBar + 2])
+  assert.ok(Math.abs((t2 - t1) - 240 / 70) < .05, `the bar before landing still ran at SG tempo (${(t2 - t1).toFixed(3)}s)`)
+  const t3 = nextBarTime() // the first full Poolside bar: 2.50 s at 96 BPM
+  assert.ok(Math.abs((t3 - t2) - 2.5) < .05, `intl bar duration ${(t3 - t2).toFixed(3)}s`)
+  assert.ok(pans.length > 0) // stereo Rhodes played during the Poolside bar
+  assert.equal(eng.state().muted, true)
+  // travel back: same rule, same count; unmute is immediate
+  const reqBar2 = eng.state().bar
+  eng.update(sg, false)
+  assert.equal(eng.state().muted, false)
+  nextBarTime()
+  assert.equal(eng.state().region, 'MY')
+  const t4 = nextBarTime()
+  assert.equal(eng.state().region, 'SG')
+  assert.equal(eng.state().bpm, 70)
+  const back = eng.state().appliedLog.at(-1)
+  assert.deepEqual([back.region, back.requestedBar, back.bar], ['SG', reqBar2, reqBar2 + 2])
+  const pansAtReturn = pans.length
+  const t5 = nextBarTime() // a full SG bar again: 3.43 s, and no new stereo pans
+  assert.ok(Math.abs((t5 - t4) - 240 / 70) < .05, `SG bar duration ${(t5 - t4).toFixed(3)}s`)
+  assert.equal(pans.length, pansAtReturn)
+  eng.dispose()
+})
+
+test('Poolside: intl fills use modelled toms even with samples loaded; SG keeps the sampled path', async () => {
+  const bufs = {}
+  for (const t of ['H', 'L']) for (const l of ['mid', 'hard']) bufs[SAMPLE_URL[t][l]] = { url: SAMPLE_URL[t][l] }
+  const mk = region => {
+    const ctx = fakeCtx()
+    const eng = createPenPenFm({ rng: seeded(71), setInterval: () => 1, clearInterval: () => {},
+      loadSample: url => Promise.resolve(bufs[url] || null) })
+    eng.start(ctx, { region, line: 'NEL', context: 'grind' })
+    return eng
+  }
+  const intl = mk('JP')
+  await flush(); await flush()
+  assert.equal(intl.state().sampleState, 'ready') // samples ARE loaded...
+  intl._tom(0, 'H', 0.9)
+  assert.equal(intl.state().modelledHits, 1) // ...yet the intl fill is modelled (xxRome-confirmed)
+  assert.equal(intl.state().sampledHits, 0)
+  intl.dispose()
+  const sgE = mk('SG')
+  await flush(); await flush()
+  assert.equal(sgE.state().sampleState, 'ready')
+  sgE._tom(0, 'H', 0.9)
+  assert.equal(sgE.state().sampledHits, 1) // SG keeps the sampled path
+  assert.equal(sgE.state().modelledHits, 0)
+  sgE.dispose()
+})
+
+test('Poolside: 64 bars develop new phrases and recover from timer suspension', () => {
+  const { ctx, eng } = poolsideFixture('KR')
+  const chords = [eng.state().chord]
+  for (let bar = 2; bar <= 64; bar++) {
+    drive(eng, ctx, bar)
+    chords.push(eng.state().chord)
+  }
+  const state = eng.state()
+  assert.equal(state.phraseNo, 8)
+  assert.ok(new Set(chords).size > 8)
+  assert.notDeepEqual(chords.slice(0, 8), chords.slice(8, 16))
+  ctx.currentTime += 300 // a sleeping tab: the reanchor must not burst-schedule the backlog
+  eng.pump()
+  assert.ok(eng.state().step - state.step <= 2)
   eng.dispose()
 })

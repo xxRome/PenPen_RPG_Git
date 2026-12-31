@@ -14,6 +14,25 @@
 // boundary; the drum phrasing itself is unchanged: 16-bar cycle,
 // light fill bar 8 -> mutate -> heavy fill bar 16 -> fresh phrase).
 //
+// v56.04 — Poolside (Soundtrack chat kit, ported by hand onto this
+// post-v56.03 module; xxRome's rulings in soundtrack/
+// POOLSIDE_VETTING.md): international regions (MY/JP/KR — anything
+// but SG) run the lounge orchestration on this same engine:
+// 96 BPM, stereo Rhodes with early-decaying tines, layered lounge
+// bass, syncopated loungePad figures, a brighter pluck (filter
+// x2.3, gain x0.8 — JP's koto included), modelled toms for fills
+// (SG keeps the sampled path), lighter drums (x0.37), an offbeat
+// shaker through its own filter path, hat-swing 0.085 instead of
+// 0.28, and motif/anticipation thinning while sparsePad. SG keeps
+// the v55.18 arrangement verbatim (70 BPM, mono). Poolside changes
+// BGM only: it routes through the same MUSIC bus (no private
+// volume), the single leveller stands, and ALL switching —
+// Poolside's included — obeys the 2-full-bars rule above (the
+// kit's next-bar intl switching was ruled MOOT and is not
+// shipped). The scheduler reanchor in pump() (a >500 ms lag snaps
+// to now instead of bursting a backlog of old notes) came with
+// the kit and applies in SG too.
+//
 // The app owns the AudioContext and the sound switch (same pattern
 // as cast-audio.js / hp-alert.js / boss-sounds.js): it hands the
 // engine the shared context once, then feeds it resolved context
@@ -30,7 +49,8 @@
 // two-head toms as automatic fallback, melody motifs ON, chord
 // voice-leading + anticipation ON. Rain, vinyl crackle, mix glue,
 // humanizing and cross-stick were REMOVED by xxRome during the
-// auditions — do not reintroduce them. Everything mono and dry.
+// auditions — do not reintroduce them. Everything mono and dry
+// in SG (v56.04: international Poolside goes stereo, see above).
 // The only audio files in the system are the four tom samples
 // (assets/audio/toms/*.ogg): Virtuosity Drums, CC0 1.0 public
 // domain (https://github.com/sfzinstruments/virtuosity_drums).
@@ -216,6 +236,10 @@ export function createPenPenFm(opts={}){
   const setInt=opts.setInterval||((f,ms)=>setInterval(f,ms))
   const clearInt=opts.clearInterval||(id=>clearInterval(id))
   const cfg={...CFG}
+  // v56.04 Poolside: international = any region but SG; the lounge
+  // tempo is 96 BPM against SG's 70 (cfg.bpm).
+  const poolside=()=>region!=='SG'
+  const tempo=()=>poolside()?96:cfg.bpm
   let actx=null,bus=null,muffle=null,muteGain=null,tomBus=null,timer=null
   let playing=false,nextStepTime=0,step=0,barCount=0,cur=null,seqHist=[],melHist={}
   let phrase=null,phraseNo=0,phraseKind=''
@@ -335,9 +359,44 @@ export function createPenPenFm(opts={}){
     }
     return buf
   }
+  // Poolside Rhodes (v56.04, intl only): four-part electric piano
+  // tones panned across the stereo field, one StereoPanner per
+  // note; the bell-like tines (upper ratios) decay earlier than
+  // the body. Browsers without createStereoPanner fall back to
+  // the original mono voice (the dispatch in strike() checks).
+  function loungeStrike(ch,t,dur,vol,voicing){
+    const notes=voicing||ch.notes
+    notes.forEach((n,i)=>{
+      const pan=actx.createStereoPanner()
+      pan.pan.value=(i/Math.max(1,notes.length-1)-0.5)*1.12
+      pan.connect(bus)
+      const start=t+i*0.006
+      for(const [ratio,level,tail] of [[1,.075,1.35],[2.002,.025,.64],[3.998,.012,.29],[7.01,.006,.12]]){
+        const osc=actx.createOscillator(),amp=actx.createGain()
+        osc.frequency.value=mtof(n)*ratio
+        const end=start+dur*tail
+        amp.gain.setValueAtTime(.00001,start)
+        amp.gain.exponentialRampToValueAtTime(level*vol,start+.009)
+        amp.gain.exponentialRampToValueAtTime(level*vol*.34,start+dur*tail*.52)
+        amp.gain.exponentialRampToValueAtTime(.00001,end)
+        osc.connect(amp);amp.connect(pan);osc.start(start);osc.stop(end+.01)
+      }
+    })
+  }
+  // Poolside bass (v56.04, intl only): layered fundamental + two
+  // harmonics instead of SG's single sine.
+  function loungeBass(m,t,dur,vol){
+    for(const [ratio,level] of [[1,.16],[2,.044],[3,.012]]){
+      const o=actx.createOscillator(),g=actx.createGain()
+      o.frequency.value=mtof(m)*ratio
+      env(g,t,.013,level*vol,dur)
+      o.connect(g);g.connect(bus);o.start(t);o.stop(t+dur)
+    }
+  }
   // Rhodes: sine + triangle pair per note through the context
   // low-pass; NO tremolo anywhere (xxRome's ruling).
   function strike(ch,t,dur,vol,voicing){
+    if(poolside()&&actx.createStereoPanner)return loungeStrike(ch,t,dur,vol,voicing)
     const notes=voicing||ch.notes
     for(const n of notes)for(const det of [0,4]){
       const o=actx.createOscillator();o.type=det===0?'sine':'triangle';o.frequency.value=mtof(n);o.detune.value=det-2
@@ -347,6 +406,7 @@ export function createPenPenFm(opts={}){
     }
   }
   function bassNote(m,t,dur,vol){
+    if(poolside())return loungeBass(m,t,dur,vol)
     const o=actx.createOscillator();o.type='sine';o.frequency.value=mtof(m)
     const g=actx.createGain();env(g,t,0.02,cfg.bass*vol,dur)
     o.connect(g);g.connect(bus);o.start(t);o.stop(t+dur)
@@ -370,6 +430,25 @@ export function createPenPenFm(opts={}){
     }
     return best
   }
+  // Poolside pad (v56.04, intl only): syncopated lounge figures —
+  // a long opening strike plus, while grinding, off-beat chord
+  // stabs and a busier, syncopated bass; quieter contexts keep the
+  // long strike and (unless sparsePad) one soft bass response.
+  function loungePad(ch,t,barDur,voicing){
+    const beat=barDur/4
+    const busy=ctxMode==='grind'
+    strike(ch,t,barDur*(busy ? .70 : 1),.92,voicing)
+    bassNote(ch.b,t,beat*1.76,1)
+    if(busy){
+      const off=pick([1.5,1.75,2.5])
+      strike(ch,t+off*beat,beat*1.08,.55,voicing.slice(1))
+      if(off<2&&rng()<.54)strike(ch,t+3*beat,beat*.72,.38,voicing)
+      bassNote(ch.b+pick([0,7,7,12]),t+beat*pick([1.75,2,2.5]),beat*1.28,.78)
+      if(rng()<.48)bassNote(ch.b+12,t+beat*3.5,beat*.5,.43)
+    }else if(!sparsePad){
+      bassNote(ch.b+7,t+beat*2.5,beat*1.4,.52)
+    }
+  }
   // Per bar the Rhodes randomly varies: 1-bar hold (~70%, 90% in
   // shop/home/pause) or a 2+2 hold with the second strike at 0.55.
   // The bass follows the same split.
@@ -377,6 +456,7 @@ export function createPenPenFm(opts={}){
     const ch=CHORDS[chord]
     const voicing=USE.vl?chooseVoicing(ch.notes):ch.notes.slice()
     prevV=voicing.slice().sort((a,b)=>a-b)
+    if(poolside())return loungePad(ch,t,barDur,voicing)
     if(rng()<cfg.oneBarWeight){
       strike(ch,t,barDur,1,voicing);bassNote(ch.b+12,t,barDur*0.92,1);bassNote(ch.b+19,t+barDur*0.55,barDur*0.35,0.45)
     }else{
@@ -404,9 +484,9 @@ export function createPenPenFm(opts={}){
     const freq=mtof(m)
     const profName=(region==='JP')?'koto':'jazz',prof=PLUCK_PROFILES[profName]
     const src=actx.createBufferSource();src.buffer=pluckBuffer(freq,profName)
-    const f=actx.createBiquadFilter();f.type='lowpass';f.frequency.value=prof.lp
+    const f=actx.createBiquadFilter();f.type='lowpass';f.frequency.value=prof.lp*(poolside()?2.3:1) // v56.04: brighter intl pluck (koto incl.)
     const shelf=actx.createBiquadFilter();shelf.type='lowshelf';shelf.frequency.value=JAZZ.shelfFreq;shelf.gain.value=JAZZ.shelfGain
-    const g=actx.createGain();g.gain.value=JAZZ.gain*prof.g*gs
+    const g=actx.createGain();g.gain.value=JAZZ.gain*prof.g*gs*(poolside()?0.8:1)
     src.connect(f);f.connect(shelf);shelf.connect(g);g.connect(bus);src.start(t)
     const sub=actx.createOscillator();sub.type='sine';sub.frequency.value=freq/2
     const sg=actx.createGain();env(sg,t,0.012,JAZZ.subGain*gs,JAZZ.subDur)
@@ -456,7 +536,7 @@ export function createPenPenFm(opts={}){
     const s=actx.createBufferSource();s.buffer=noiseBuffer(0.05,false)
     const f=actx.createBiquadFilter();f.type='bandpass';f.frequency.value=6200;f.Q.value=0.6
     const g=actx.createGain();env(g,t,0.004,0.034*v,0.045)
-    s.connect(f);s.connect(g);g.connect(bus);s.start(t);s.stop(t+0.06)
+    s.connect(f);(poolside()?f:s).connect(g);g.connect(bus);s.start(t);s.stop(t+0.06) // v56.04: intl shaker runs through its filter
   }
   // -- drums (audition recipes, verbatim numbers)
   function kick(t,v){
@@ -544,7 +624,10 @@ export function createPenPenFm(opts={}){
     sym.connect(syg);syg.connect(out);sym.start(t);sym.stop(t+0.4)
   }
   function tom(t,type,v){
-    if(USE.sample&&tomSampled(t,type,v)){sampledHits++;return}
+    // v56.04 (xxRome-confirmed): international fills ALWAYS use the
+    // modelled toms, even when the samples loaded; SG keeps the
+    // sampled path with the modelled fallback.
+    if(!poolside()&&USE.sample&&tomSampled(t,type,v)){sampledHits++;return}
     modelledHits++;tomModelled(t,type,v)
   }
 
@@ -669,7 +752,7 @@ export function createPenPenFm(opts={}){
     const tones=CHORDS[cur].notes.map(n=>n+12).sort((a,b)=>a-b)
     const out=[]
     for(const n of curMotif){
-      if(n.b!==bIdx)continue
+      if(n.b!==bIdx||(poolside()&&sparsePad&&n.s%4!==0))continue // v56.04: Poolside sparsePad thins the motif to downbeats
       if(pair===3&&n.b===1)continue
       if(pair===2&&n.s%4===2)continue
       let idx=n.i
@@ -687,12 +770,22 @@ export function createPenPenFm(opts={}){
   // parameters are the only thing that ever change.
   function pump(){
     if(!playing)return
-    const spb=60/cfg.bpm,stepDur=spb/4
+    // v56.04 (Poolside kit, approved for BOTH regions): a sleeping
+    // tab must not enqueue a backlog of old notes — if the
+    // scheduler fell more than 500 ms behind, reanchor to now.
+    if(nextStepTime<actx.currentTime-0.5)nextStepTime=actx.currentTime+0.04
     while(nextStepTime<actx.currentTime+0.15){
-      const sInBar=step%16,t=nextStepTime+((sInBar%4===2)?stepDur*0.28:0)
+      const sInBar=step%16
+      // A pending change is applied BEFORE this step's timing is
+      // read (the v56.03 2-full-bars rule, unchanged — Poolside's
+      // next-bar intl switching was ruled moot): a region change
+      // landing on this bar line re-times the new bar (96 BPM
+      // Poolside vs 70 BPM SG) from its first step.
+      if(sInBar===0&&pending&&barCount+1>=pendingAtBar+2)applyPending(barCount+1)
+      const spb=60/tempo(),stepDur=spb/4
+      const t=nextStepTime+((sInBar%4===2)?stepDur*(poolside()?0.085:0.28):0) // v56.04: Poolside hat-swing offset
       if(sInBar===0){
         const newBar=barCount+1,blockIdx=Math.floor((newBar-1)/8),blockBar=((newBar-1)%8)+1
-        if(pending&&newBar>=pendingAtBar+2)applyPending(newBar) // v56.03: 2-full-bars rule (was: 8-bar phrase boundary)
         if(barCount>0){
           cur=pendingChord||rollChord()
           seqHist.push(cur);if(seqHist.length>96)seqHist.shift()
@@ -703,7 +796,7 @@ export function createPenPenFm(opts={}){
         if(region==='MY'&&ctxMode==='grind'&&rng()<0.3){
           fluteNote(pick([CHORDS[cur].b+36,CHORDS[cur].b+31]),nextStepTime+spb*0.5)
         }
-        antiAt14=USE.vl&&rng()<0.3&&!!pendingChord
+        antiAt14=!(poolside()&&sparsePad)&&USE.vl&&rng()<0.3&&!!pendingChord // v56.04: Poolside sparsePad suppresses anticipations
         antiVoicing=antiAt14?(USE.vl?chooseVoicing(CHORDS[pendingChord].notes):CHORDS[pendingChord].notes.slice()):null
         if(blockBar===1){
           if(blockIdx%2===0){phrase=genPhrase();phraseKind=barCount===1?'opening':'fresh'}
@@ -751,7 +844,7 @@ export function createPenPenFm(opts={}){
         sparkleNote(tones24[(sInBar/2)%tones24.length],t,(sInBar%4===0)?1:0.7)
       }
       if(curDrums&&drumsOn){
-        const dv=cfg.drums,jit=rnd(0.92,1.08)
+        const dv=poolside()?0.37:cfg.drums,jit=rnd(0.92,1.08) // v56.04: lighter intl drums
         if(curDrums.kick[sInBar]!==undefined)kick(t,dv*curDrums.kick[sInBar]*jit)
         const sn=curDrums.snare[sInBar]
         if(sn){if(sn[1])ghostTap(t,dv*sn[0]*jit*1.8);else snareMain(t,dv*sn[0]*jit)}
@@ -759,6 +852,7 @@ export function createPenPenFm(opts={}){
         if(ht){let htT=t;if(lineActive&&line==='CCL'&&sInBar%2===1)htT+=stepDur*0.08;hat(htT,dv*ht[0]*jit,ht[1])}
         const tm=curDrums.tom&&curDrums.tom[sInBar]
         if(tm)tom(t,tm[0],dv*tm[1]*jit*2.4)
+        if(poolside()&&sInBar%2===0)shaker(t,sInBar%4===2?0.63:0.22) // v56.04: intl offbeat shaker
         if(lineActive&&line==='EWL')shaker(t,sInBar%4===0?0.9:0.5)
       }
       nextStepTime+=stepDur;step++
@@ -808,6 +902,7 @@ export function createPenPenFm(opts={}){
   }
   function state(){
     return {
+      bpm:tempo(),sparsePad, // v56.04: debug surface (Poolside kit)
       playing,bar:barCount,step,phraseNo,phraseKind,
       blockBar:barCount===0?0:((barCount-1)%8)+1,
       context:ctxMode,line,region,lineActive,drumsOn,muted,busLevel,

@@ -44,7 +44,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
 
-const GAME_VERSION='v56.03' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v56.04' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -256,7 +256,7 @@ function fmFacts(){
   const z=g.zone
   return {
     menu:modal.open?menu:null,
-    home:z?.home===true,hub:!!z?.hub,safeHub:!!z?.safeHub,
+    home:z?.home===true,hub:!!z?.hub&&!z?.dungeon,safeHub:!!z?.safeHub, // v56.04: intl dungeon rooms carry their parent hub id — without the dungeon exclusion they resolved to the hub's relaxed home music instead of grind/boss
     bossAlive:g.enemies.some(m=>m.boss&&m.hp>0),
     stage:g.s.stage,line:z?.line??null,
   }
