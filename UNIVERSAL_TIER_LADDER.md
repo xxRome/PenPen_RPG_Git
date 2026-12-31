@@ -1,6 +1,6 @@
 # PenPen RPG — Universal Skill & Model Tier Ladder
 
-Design and implementation standard for all nine classes. Player level alone determines the global evolution tier; skill points, skill rank, equipment, attack speed and cast count do not. A skill unlocking mid-ladder joins the current global tier.
+Design and implementation standard for all ten classes. Player level alone determines the global evolution tier; skill points, skill rank, equipment, attack speed and cast count do not. A skill unlocking mid-ladder joins the current global tier.
 
 Runtime authority: `dist/js/progression/tiers.js`. Read alongside `Game_Dev_Guidelines.md`, `SKILL_DESIGN_ORCHESTRATOR.md` and approved class specifications. Explicit user-approved mechanics take precedence over generic creative defaults. Report conflicts rather than silently redesigning existing skills.
 
@@ -65,7 +65,7 @@ Each new redesign should aim for meaningful evolution at each available rung. A 
 | VI | Exceptional, advanced or otherworldly, as appropriate |
 | VII | Peak class identity; celestial, technological, royal, oceanic or other thematic culmination |
 
-Class identity guides the arc: Ah Pen celestial banana weaponry; Pen Ah advanced military technology; Kujipen cosmic void; Scoopen concert-scale acoustics; Penman dream constructs; Pendy ribbons; Pengu tides; Pengy royal confectionery; Pinkypen telekinetic constructs. These are creative examples, not instructions to replace existing assets.
+Class identity guides the arc: Ah Pen celestial banana weaponry; Pen Ah advanced military technology; Kujipen cosmic void; Scoopen concert-scale acoustics; Penman dream constructs; Pendy ribbons; Pengu tides; Pengy royal confectionery; Pinkypen telekinetic constructs; Ah Nine psychic gravity constructs. These are creative examples, not instructions to replace existing assets.
 
 At the combo cap, further tiers may improve models, effects or approved mechanics. For new visual upgrades, compare the same step and phase at adjacent tiers and inspect motion at actual gameplay scale. A new asset ID alone is not evidence of improvement. Recolour or glow alone is generally insufficient for a claimed major model redesign, but can be a valid modest visual enhancement.
 
@@ -146,7 +146,7 @@ Active casts should retain their approved cast-time snapshots where required; a 
 
 ## 10. Mandatory regression and acceptance checks
 
-Test all nine classes and eight slots at these player levels:
+Test all ten classes and eight slots at these player levels:
 
 | Event | Levels |
 |---|---|
@@ -161,7 +161,7 @@ Test all nine classes and eight slots at these player levels:
 | Tier VII | 149, 150, 151 |
 | Above final tier | 199, 200 |
 
-27 levels × 9 classes = 243 class-level configurations; × 8 slots = 1,944 skill-slot checks. These are required coverage targets for a comprehensive progression audit, not claims of executed tests.
+27 levels × 10 classes = 270 class-level configurations; × 8 slots = 2,160 skill-slot checks. These are required coverage targets for a comprehensive progression audit, not claims of executed tests.
 
 For each configuration verify unlocks, global tier, configured model/effect selection, combo maximum, executable stages, names, icons, counter and skill-tab parity. Check that Lv30/Lv60 do not upgrade unrelated skills. Test repeated asset mappings and the Tier VII cap. Exercise actual casts, combo wrap/expiry, held input, insufficient MP, both facings, overlap/rear boundaries, elevation, class switching, save loading and tier transitions. Validate actual damage and timing against approved tables.
 

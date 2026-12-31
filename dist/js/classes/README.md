@@ -44,8 +44,8 @@ contract test (`tests/class-registry-contract.test.js`) pins this.
   lines, targets, range, delay/tick, cooldowns and tier scaling live
   here and nowhere else. Follow the standard timings (Z .45/0, X
   .60/.20, V .80/.25, B 1.00/.35 + 4s, A/S .40/.10 + 30s, D delay .5 +
-  40s with cast in the [1.5, 5]s band, C .8s) and the rebalance
-  framework (Rate = 2% of Base per SP).
+  40s with cast animation clamped to the [3, 5]s band, C .8s) and the rebalance
+  framework (Rate = 0.5% of per-line Base per SP).
 - `skills.js` — the controller factory `(g) => kit` implementing
   `cast(slot, input)`, `update(dt)`, `paint(c, behind)`,
   `background(c, view)`, `reset()`, `release()`, `comboNext(slot)`,

@@ -1,6 +1,6 @@
 # PenPen RPG — Master Map Generation Specification
 
-**Updated 26 December 2026.** The Singapore A/B art guidance below is historical. For the international rollout use Type C for long airport interiors and Type D for all city hubs and dungeon rooms. Do not resize existing Singapore maps.
+**Updated 31 December 2026 (v56.09).** The Singapore A/B art guidance below is historical. **Current shipped standard:** the Singapore campaign runs on floor-180 art (v51.00) — background templates 4000 × 1400 (Type A) / 4000 × 1700 (Type B) with the floor upper edge at 180 px and `bgGroundDrop` 110; international hubs are 4000 × 1100 (`floorTop` .795) and international dungeon rooms are 4000 × 1500 (`floorTop` .849). For the international rollout use Type C for long airport interiors and Type D for all city hubs and dungeon rooms. Do not resize existing Singapore maps.
 
 ## 1. Standard map templates
 
@@ -42,7 +42,7 @@ The destination airports use the following two-panel construction within Type C.
 
 ### Type D — International hubs and dungeon rooms
 
-Use one world-anchored 4000 × 1500 WebP per map. Scenery ends at row 1274, the depth plane extends to 1450 and the final 50 pixels form the darker foreground. Measure both transitions in eight 500-pixel slices. Align with one global, piecewise vertical remap. Regenerate bent horizons. Never reshape columns independently.
+Use one world-anchored WebP per map: 4000 × 1100 for hubs, 4000 × 1500 for dungeon rooms. For dungeon rooms, scenery ends at row 1274, the depth plane extends to 1450 and the final 50 pixels form the darker foreground. Measure both transitions in eight 500-pixel slices. Align with one global, piecewise vertical remap. Regenerate bent horizons. Never reshape columns independently.
 
 Use the map’s actual setting and distinct landmarks. Keep the floor free of people and vehicles. Place translucent three-face platforms on scene details at one height, 124 world units above the back edge. Keep services and portals clear. All actors retain one size across the 176-unit plane. See [the v47 audit](v47-international.md) for the measurements.
 
@@ -56,8 +56,9 @@ Use the map’s actual setting and distinct landmarks. Keep the floor free of pe
 
 ## 3. Composition and generation
 
-- Explicitly specify final canvas dimensions, aspect ratio, lower landscape band and upper sky band in every generation brief. Type A: 4000 × 2250, 30:70. Type B: 4000 × 3000, 35:65. Type C: 4800 × 800, wall band : floor band ≈ 74:26, no sky band (ceiling closes the frame). Type D: 9600 × 800 as two Type C panels composited with floor lines aligned (see section 1).
-- Measure the vertical band from the image bottom to the tallest principal landmark; framing foliage is excluded. These are height bands, not percentages of individual sky-colored pixels. Keep the curb near the bottom and verify the actual landmark-to-platform relationship after alignment.
+- Explicitly specify final canvas dimensions, aspect ratio, lower landscape band and upper sky band in every generation brief. Type A: 4000 × 2250, 30:70. Type B: 4000 × 3000, 35:65. Type C: 4800 × 800, wall band : floor band ≈ 74:26, no sky band (ceiling closes the frame); destination airports are two Type C panels composited into 9600 × 800 with floor lines aligned (see section 1). Type D: hub 4000 × 1100, dungeon room 4000 × 1500.
+- Measure the vertical band from the image bottom to the tallest principal landmark; framing foliage is excluded. Target the tallest main attraction at approximately 1.5 platform spacings above the highest platform (do not distort architecture to hit the number exactly).
+- World-anchored rendering (folded in from the former CCL background standard, retired in v56.09): the panorama is drawn with the same camera transform as terrain, platforms and actors — one pixel per world unit, no independent parallax, no runtime stretching, cropping or repeating of landmarks, and no vertical sliding with the player. Keep the street line at the lower edge; viewports taller than the artwork use an opaque sky-colour fallback rather than blank canvas. Use the resolved runtime map length, not a design length, and design distinct landmarks across the left, centre and right thirds of the full world extent. These are height bands, not percentages of individual sky-colored pixels. Keep the curb near the bottom and verify the actual landmark-to-platform relationship after alignment.
 - Keep natural architectural proportions; achieve the target through wider/distant framing rather than vertical squeezing. Provide continuous sky/cloud detail and sufficient scenery above the highest platform for jumping and mobility.
 - Use a side-scrolling street-level composition, continuous dry street or pedestrian path at the bottom, no foreground water below the walking line. Avoid aerial or extreme perspective.
 - No repeating landmarks, tiled scenery, visible seams, baked-in platforms, characters, monsters, NPCs, game UI, damage numbers, captions, promotional text, borders, collages or release posters.

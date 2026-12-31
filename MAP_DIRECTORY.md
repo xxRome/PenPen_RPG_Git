@@ -2,7 +2,7 @@
 
 **What this is:** the single registry of every map ID in PenPen Quest — shipped, retired, and reserved. If you allocate a map, you update this file in the same commit. Maintained at the repository root.
 **ID scheme:** Singapore **1–999** · Malaysia **1000–1999** · Japan **2000–2999** · Korea **3000–3999**. The thousand a map ID starts with names its country.
-**Source for shipped maps:** generated from the game's own world data (`dist/js/world/network.js`, `stages` array — the array index IS the map ID) at v47.00. 271 shipped maps.
+**Source for shipped maps:** generated from the game's own world data (`dist/js/world/network.js`, `stages` array — the array index IS the map ID) at v56.08. 324 shipped maps: Singapore 126 (IDs 0–133 as listed below), and 66 per international block (1 airport + 5 hubs + 60 dungeon rooms each for Malaysia, Japan and Korea). Verified against the code at v56.08 — every Singapore ID, name and level in the table below matches `stages`, and the international ID ranges match exactly.
 **Retired IDs — never reuse:** 18, 22, 30, 43, 44 (and, from v46, 130, 131, 132 after the airport renumbering below).
 
 ---
@@ -143,7 +143,7 @@
 | 128 | Marina Bay NSL | 320 | NS line |
 | 129 | Marina South Pier NSL | 322 | NS line |
 
-## International (1000–3999) — v47.00 (expanded in v52.00)
+## International (1000–3999) — v47.00 (expanded in v52.00; counts re-verified at v56.08)
 
 The airport maps and Changi T3 are Type C long interiors, 9600 × 800. Every international hub and dungeon room uses Type D, 4000 × 1500 with 176 pixels of walkable depth and a 50-pixel foreground. [Measured boundaries and room titles](docs/v47-international.md) are listed in progression order.
 
