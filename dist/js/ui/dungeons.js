@@ -1,7 +1,9 @@
 import {countries,hubs,dungeons} from '../world/international.js'
-import {difficulties,modes,entryLock,signature,featured,byId,daySG,stampComplete} from '../progression/dungeons.js'
-import {countryBags,RULES,tunaReward,SIGNATURE_ATTACK} from '../progression/dungeon-numbers.js'
-import {itemName,qualities} from '../progression/gear.js'
+import {difficulties,modes,entryLock,signature,featured,byId,daySG,stampComplete,souvenirCounts,stampBonuses,hubMastered,HUB_STAMP_ATTACK} from '../progression/dungeons.js'
+import {countryBags,RULES,tunaReward,SIGNATURE_ATTACK,grindBoxes,grindNextBox} from '../progression/dungeon-numbers.js'
+import {itemName,qualities,artKey} from '../progression/gear.js'
+import {artPath} from '../core/asset-paths.js'
+import './accordion.js'
 
 const button=(action,label,disabled=false)=>'<button data-do="'+action+'" '+(disabled?'disabled':'')+'>'+label+'</button>'
 const glass=body=>'<div class="expedition">'+body+'</div>'
@@ -53,7 +55,10 @@ export function dungeonPanel(g){
     '<div class="dlist">'+rows+'</div>'+
     '<div class="tiles">'+tiles+'</div>'+
     '<button data-do="enter:'+d.id+':'+mode+'" class="enterBtn" '+(enterLock?'disabled':'')+'>Enter '+d.name+' · '+cap(mode)+' →</button>'+
-    '<p class="dfoot">↑ ↓ change lanes · Double jump from the front lane · ↓ + Jump to drop · Leaving or reloading ends the run</p>')
+    '<p class="dfoot">↑ ↓ change lanes · Double jump from the front lane · ↓ + Jump to drop · Leaving or reloading ends the run</p>'+
+    // v56.25 (xxRome): ONE souvenir line at the very bottom of the
+    // dungeon menu — no per-tile souvenir lines anywhere.
+    '<p class="dfoot">First-clear Souvenirs — Normal +'+SIGNATURE_ATTACK.normal+' · Hard +'+SIGNATURE_ATTACK.hard+' · Chaos +'+SIGNATURE_ATTACK.chaos+' Attack · Grind: none</p>')
 }
 export function travelPanel(g){
   const c=g.zone.country,b=countryBags.find(b=>b.country===c)
@@ -62,20 +67,57 @@ export function travelPanel(g){
     button('travel:'+c,'Return to airport')+'</section>')+
     card(b.name,'Clear every local dungeon on Normal to receive the country stamp and Bag.',''))
 }
+// v56.25 (xxRome, Passport & Souvenirs rework, spec section A): the
+// Passport window rebuilt — 3-line header (visits / Souvenirs with the
+// weighted Attack / stamp-bonus totals), the Daily Featured as a
+// one-liner, one accordion block per country (Normal progress bar,
+// hub stamps + Bag line, accordion hub sub-sections with per-difficulty
+// Souvenir rows), and one collapsed explainer at the bottom. The
+// country blocks form the "pp-country" accordion group and each
+// country's hubs the "pp-hub-<country>" group — the shared handler in
+// ui/accordion.js collapses the siblings. This same panel serves BOTH
+// entry points (Passport Office NPC and Route Map -> Airports ->
+// Passport); there is no separate NPC version. HUD theme only: the
+// existing .expedition skin, .seal stamps and .retBar track.
+const fmtStat=v=>Number.isInteger(v)?String(v):v.toFixed(2).replace(/0$/,'')
+const STAMP_PARTS=[['attack','Attack'],['crit','Crit'],['critDamage','Crit Dmg'],['speed','Attack Speed'],['cdr','CDR'],['hpRegen','HP Regen'],['mpRegen','MP Regen']]
+const stampParts=b=>STAMP_PARTS.filter(([k])=>b[k]>0).map(([k,label])=>k==='attack'?'+'+b[k]+' Attack':label+' +'+fmtStat(b[k])+'%')
 export function passportPanel(s){
-  const f=featured()
+  const f=featured(),counts=souvenirCounts(s),bonus=stampBonuses(s)
+  const visited=hubs.filter(h=>h.dungeons.some(d=>s.dungeonClears?.[d.id]?.normal)).length
+  const claimed=!!s.featuredClaimed?.[daySG()]
+  const head='<p>🛂 Passport · Hubs visited '+visited+'/15 · Country stamps '+bonus.countries+'/3</p>'+
+    '<p>🎁 Souvenirs '+counts.total+'/135 · +'+counts.attack+' Attack (Normal +'+SIGNATURE_ATTACK.normal+' · Hard +'+SIGNATURE_ATTACK.hard+' · Chaos +'+SIGNATURE_ATTACK.chaos+')</p>'+
+    '<p>🧭 Stamp bonuses · '+(bonus.hubs||bonus.countries?stampParts(bonus).join(' · '):'none yet — master a hub (clear its 3 dungeons on Normal) to earn stamp stats')+'</p>'+
+    '<p>★ Today\'s Featured: '+f.name+' · '+f.city+' · Lv. '+f.level+' — +1 bonus chest · '+(claimed?'Claimed':'Not claimed')+'</p>'
   const stamp=(name,on,gold)=>'<span class="seal '+(gold?'gold':on?'earned':'')+'">'+name+(gold?' ✦':'')+'</span>'
-  return glass(card('Daily featured dungeon · '+star(s),f.city+' · '+f.name+' · Lv. '+f.level,'')+
-    countries.map(c=>{
-      const list=dungeons.filter(d=>d.country===c.id)
-      const progress=list.filter(d=>s.dungeonClears[d.id]?.normal).length
-      return card(stamp(c.name,s.passport.countries[c.id],stampComplete(s,'country',c.id,'chaos')),progress+' / '+list.length+' Normal clears · '+countryBags.find(b=>b.country===c.id).name,
-        hubs.filter(h=>h.country===c.id).map(h=>'<details><summary>'+stamp(h.city,s.passport.hubs[h.hub],stampComplete(s,'hub',h.hub,'chaos'))+'</summary>'+
+  const body=countries.map((c,ci)=>{
+    const list=dungeons.filter(d=>d.country===c.id)
+    const bag=countryBags.find(b=>b.country===c.id)
+    const normal=list.filter(d=>s.dungeonClears?.[d.id]?.normal).length
+    const cSouvenirs=list.reduce((n,d)=>n+difficulties.filter(k=>s.dungeonClears?.[d.id]?.[k]).length,0)
+    const cAttack=list.reduce((n,d)=>n+difficulties.reduce((m,k)=>m+(s.dungeonClears?.[d.id]?.[k]?SIGNATURE_ATTACK[k]:0),0),0)
+    const mastered=hubs.filter(h=>h.country===c.id&&hubMastered(s,h)).length
+    const countryOn=stampComplete(s,'country',c.id)
+    return '<details data-acc="pp-country"'+(ci===0?' open':'')+'><summary>'+stamp(c.name,countryOn,stampComplete(s,'country',c.id,'chaos'))+' · Souvenirs '+cSouvenirs+'/45 · +'+cAttack+' Attack</summary>'+
+      '<p>Normal clears '+normal+' / '+list.length+'</p>'+
+      '<div class="retBar"><i style="width:'+Math.round(normal/list.length*100)+'%"></i></div>'+
+      '<p>Hub stamps '+mastered+'/5 · Bag: '+bag.name+(countryOn?' earned ✓':' · at 15/15 Normal clears')+'</p>'+
+      hubs.filter(h=>h.country===c.id).map(h=>{
+        const hMaster=hubMastered(s,h),hVisited=!!s.passport?.hubs?.[h.hub]
+        return '<details data-acc="pp-hub-'+c.id+'"><summary>'+stamp(h.city,hMaster,stampComplete(s,'hub',h.hub,'chaos'))+(hMaster?' · mastered':hVisited?' · visited':'')+'</summary>'+
           list.filter(d=>d.hub===h.hub).map(d=>{
-            const r=s.dungeonClears[d.id]
-            return '<p>'+(d===f?'★ ':'')+d.name+' · '+modesPips(s,d)+(r?' · Rank '+r.bestRank+' · '+signature(d)+' ×'+difficulties.filter(key=>r[key]).length:'')+'</p>'
-          }).join('')+'</details>').join(''))
-    }).join('')+'<p>◆ Normal / Hard / Chaos · Visit a hub to stamp it. Clear every dungeon on Normal to earn a country stamp. Each signature charm adds '+SIGNATURE_ATTACK+' Attack. Gold ✦ marks full Chaos clears.</p>')
+            const r=s.dungeonClears?.[d.id]
+            return '<p>'+(d===f?'★ ':'')+d.name+' ·'+difficulties.map(k=>' '+cap(k)[0]+' +'+SIGNATURE_ATTACK[k]+' '+(r?.[k]?'◆':'◇')).join(' ·')+(r?' · Rank '+r.bestRank:'')+'</p>'
+          }).join('')+'</details>'
+      }).join('')+'</details>'
+  }).join('')
+  const how='<details><summary>How Souvenirs & Stamps work</summary>'+
+    '<p>First-clear a dungeon on a difficulty to earn its Souvenir: Normal +'+SIGNATURE_ATTACK.normal+' · Hard +'+SIGNATURE_ATTACK.hard+' · Chaos +'+SIGNATURE_ATTACK.chaos+' Attack — one Souvenir per dungeon per difficulty.</p>'+
+    '<p>Visiting a hub stamps it, a plain mark with no reward. Clear all 3 of a hub\'s dungeons on Normal to master it: the hub stamp adds +'+HUB_STAMP_ATTACK+' Attack plus one specialty stat (Crit, Crit Dmg, Attack Speed, CDR, HP Regen or MP Regen, rotating by hub).</p>'+
+    '<p>Clear every dungeon in a country on Normal for the country stamp: a bigger stat bundle, plus that country\'s Bag.</p>'+
+    '<p>Gold ✦ marks full Chaos clears — visual only.</p></details>'
+  return glass(head+body+how)
 }
 // v52.17 (xxRome, Dungeon SignBoard chat): the rewards panel's
 // Return to hub waits 3s — countdown shown on the button — before
@@ -103,23 +145,51 @@ export function createReturnCountdown(fire,{delay=3000,onTick}={}){
     cancel(){stop()}
   }
 }
+// v56.25 (xxRome, Passport & Souvenirs rework, spec section D): the
+// results panel restructured into labelled sections inside the SAME
+// .expedition skin — header (dungeon — difficulty / rank · time ·
+// damage), a rewards block (EXP split kill / first-clear bonus /
+// total, then Tuna, then Pien), loot rows with each item's own icon
+// and quality colour (the featured bonus chest marked ★ in the list),
+// a first-clear banner (Souvenir + any stamp completed by the clear),
+// and a collection progress line on every clear. The Return button
+// keeps the v52.17 3s countdown (leaveRunDelayed) untouched. The Grind
+// variant keeps its own shape under the same skeleton.
+const clock=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+const lootRows=(gear,featuredBonus)=>gear.map((o,i)=>'<p>'+(featuredBonus&&i===gear.length-1?'★ ':'')+
+  '<img src="'+artPath.equipment(artKey(o))+'" width="30" height="30" alt=""> Lv. '+o.level+' <b class="quality q'+o.quality+'">'+qualities[o.quality]+'</b> '+itemName(o)+'</p>').join('')
+const progressLine=s=>{
+  if(!s?.dungeonClears)return ''
+  const counts=souvenirCounts(s)
+  const parts=countries.map(c=>stampComplete(s,'country',c.id)?c.name.replace('South ','')+' ✓':
+    c.name.replace('South ','')+' '+hubs.filter(h=>h.country===c.id&&hubMastered(s,h)).length+'/5 hubs')
+  return '<p>Souvenirs '+counts.total+'/135 · Stamps: '+parts.join(' · ')+'</p>'
+}
 export function resultsPanel(g){
-  const r=g.run.result
+  const r=g.run.result,s=g.s
   if(r.grind){
     // v49.17 Grind results: no rank/par — totals earned on kill plus
-    // the Normal clear package.
+    // the clear package, under the v56.25 skeleton.
+    const boxes=r.boxes??grindBoxes(r.kills||0),nextBox=r.nextBox===undefined?grindNextBox(r.kills||0):r.nextBox
     return glass(card('Grind clear · '+Math.floor(g.run.time)+'s',
       r.kills+' kills · +'+number(r.xpEarned)+' EXP earned · +'+number(r.tunaEarned)+' Tuna earned (paid on kill)',
       // v56.20: bonus boxes from the total-kills ladder, with the
       // next threshold so the target is visible on the results.
-      '<p>Boxes '+r.boxes+' · '+(r.nextBox?'next at '+number(r.nextBox)+' kills':'max boxes')+'</p>'+
-      r.gear.map(o=>'<p>Lv. '+o.level+' '+qualities[o.quality]+' '+itemName(o)+'</p>').join('')+
-      '<p>Clear package · '+number(r.tuna)+' Tuna · '+r.pien+' Pien</p>')+button('leaveRunDelayed','Return to hub'))
+      '<p>'+number(r.kills)+' kills · Boxes '+boxes+' · '+(nextBox?'next at '+number(nextBox)+' kills':'max boxes')+'</p>'+
+      lootRows(r.gear,false)+
+      '<p>Clear package · '+number(r.tuna)+' Tuna · '+r.pien+' Pien</p>'+progressLine(s))+button('leaveRunDelayed','Return to hub'))
   }
-  return glass(card('Rank '+r.rank+' · '+Math.floor(g.run.time)+'s',number(g.run.damage)+' damage taken · '+number(r.tuna)+' Tuna · '+r.pien+' Pien',
-    r.gear.map(o=>'<p>Lv. '+o.level+' '+qualities[o.quality]+' '+itemName(o)+'</p>').join('')+
-    (r.xpKills?'<p>Kill EXP +'+number(r.xpKills)+'</p>':'')+
-    (r.featuredBonus?'<p>★ Daily chest included</p>':'')+
-    (r.bag?'<p>Country stamp · '+r.bag+'</p>':'')+
-    (r.first?'<p>First clear · +'+number(r.bonus)+' EXP · '+signature(byId(g.run.id))+' · '+cap(g.runDifficulty)+' · +'+SIGNATURE_ATTACK+' Attack</p>':''))+button('leaveRunDelayed','Return to hub'))
+  const d=byId(g.run.id)
+  const xpTotal=(r.xpKills||0)+(r.bonus||0)
+  return glass(card((d?d.name:'Dungeon')+' — '+cap(g.runDifficulty),'Rank '+r.rank+' · '+clock(g.run.time)+' · Damage taken '+number(g.run.damage),
+    '<p>Kill EXP +'+number(r.xpKills||0)+'</p>'+
+    (r.first?'<p>First-clear bonus +'+number(r.bonus)+' EXP</p>':'')+
+    '<p>EXP total +'+number(xpTotal)+'</p>'+
+    '<p>Tuna +'+number(r.tuna)+'</p>'+
+    '<p>Pien +'+r.pien+'</p>'+
+    (r.gear.length?'<p>Chests ×'+r.gear.length+'</p>'+lootRows(r.gear,r.featuredBonus):'')+
+    (r.first&&d?'<p>🎁 First clear! '+signature(d)+' · '+cap(g.runDifficulty)+' · +'+SIGNATURE_ATTACK[g.runDifficulty]+' Attack'+
+      (r.hubStamp?'<br>Hub stamp earned — '+r.hubStamp.city+' (+'+HUB_STAMP_ATTACK+' Attack, +'+fmtStat(r.hubStamp.specialty.value)+'% '+r.hubStamp.specialty.label+')':'')+
+      (r.bag?'<br>Country stamp earned — '+(countries.find(c=>c.id===d.country)?.name||'')+' · '+r.bag+' added to your bag':'')+'</p>':'')+
+    progressLine(s))+button('leaveRunDelayed','Return to hub'))
 }

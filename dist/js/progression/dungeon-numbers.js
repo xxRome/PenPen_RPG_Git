@@ -37,7 +37,11 @@ export const grindBoxes=kills=>GRIND_BOX_LADDER.reduce((n,t)=>n+(kills>=t?1:0),0
 export const grindNextBox=kills=>GRIND_BOX_LADDER.find(t=>kills<t)??null
 export const RANK={maxDamage:.25,aDamage:.75,aTime:1.5,cTime:2,chaosTop:2}
 export const FIRST_XP=.1
-export const SIGNATURE_ATTACK=15
+// v56.25 (xxRome, Passport & Souvenirs rework): the dungeon first-clear
+// reward is a Souvenir, and its Attack is per difficulty (was a flat
+// +15 "signature charm"): Normal +5 / Hard +15 / Chaos +20. Per dungeon
+// max +40, per country +600, all 135 first clears +1,800. Grind: none.
+export const SIGNATURE_ATTACK={normal:5,hard:15,chaos:20}
 export const FEATURED={chests:1}
 export const tunaReward=(level,rules)=>Math.round(level*60*rules.tuna)
 export const BOSS={cast:1.15,delay:2.4,fast:.8,enrage:180,interval:10,step:.02,maxBonus:1,

@@ -8,6 +8,9 @@ import {labels,secondary} from '../progression/gear.js'
 import {REGEN_INTERVAL,baseManaRate} from '../progression/regeneration.js'
 import {catalogue,items,recoveryLabel,supplySellPrice,sellAllQuote} from '../progression/supplies.js'
 import {ap,sp,spell,nativeSpell,unlock,attributes,skillSpendable,attackBreakdown} from '../progression/progression.js'
+import {souvenirCounts,stampBonuses} from '../progression/dungeons.js'
+import {SIGNATURE_ATTACK} from '../progression/dungeon-numbers.js'
+import './accordion.js'
 import {skillArt} from './icons.js'
 import {display} from './controls.js'
 import {inventoryPanel,gearState} from './gear-panel.js'
@@ -39,7 +42,7 @@ function adjust(action,index,n,label,disabled){
 // incl. its Attack % Potential bonus.
 function attackLine(s){
   const b=attackBreakdown(s)
-  return '<p>Attack '+compact(b.total)+' = '+ATTACK_STAT.base+' base + Level +'+ATTACK_STAT.perLevel+' × '+compact(s.level-1)+' ('+compact(b.level)+') + Attack AP +'+ATTACK_STAT.perAP+' × '+compact(allocatedAP(s)[3])+' ('+compact(b.ap)+') + Attack charms +'+ATTACK_STAT.perCharm+' × '+compact(s.power)+' ('+compact(b.charms)+')'+(b.signature?' + signature charms '+compact(b.signature):'')+' + flat gear Attack '+compact(b.flat)+'.</p>'+
+  return '<p>Attack '+compact(b.total)+' = '+ATTACK_STAT.base+' base + Level +'+ATTACK_STAT.perLevel+' × '+compact(s.level-1)+' ('+compact(b.level)+') + Attack AP +'+ATTACK_STAT.perAP+' × '+compact(allocatedAP(s)[3])+' ('+compact(b.ap)+') + Attack charms +'+ATTACK_STAT.perCharm+' × '+compact(s.power)+' ('+compact(b.charms)+')'+(b.signature?' + Souvenirs '+compact(b.signature):'')+(b.stamps?' + Passport stamps '+compact(b.stamps):'')+' + flat gear Attack '+compact(b.flat)+'.</p>'+
     '<p>Base Damage '+compact(b.baseDamage,1)+' = ('+BASE_DAMAGE.attackFactor+' × Attack '+compact(b.total)+') × Weapon '+compact(b.weapon,1)+' / 100 + '+compact(b.baseDamageFlat)+', where Weapon = '+compact(b.weaponFlat)+' × (1 + '+compact(b.weaponPct)+'% Attack Potential) = '+compact(b.weapon,1)+'.</p>'
 }
 export function statRows(g,indices=attributes.keys()){
@@ -55,12 +58,33 @@ export function statRows(g,indices=attributes.keys()){
       '<div class="steps">'+btn(-5)+btn(-1)+'<span>'+compact(n)+' AP</span>'+btn(1)+btn(5)+spendAll('stat',i,a,points)+'</div></div>'
   }).join('')
 }
+// v56.25 (xxRome, Passport rework spec section E): the Ability
+// window's two collection dropdowns, stacked vertically directly
+// after the combat stats. Together with "How Ability Points work"
+// and "How stats scale" they form ONE accordion group
+// (data-acc="ability", enforced by the shared handler in
+// ui/accordion.js): expanding any one collapses the others.
+const fmtStat=v=>Number.isInteger(v)?String(v):v.toFixed(2).replace(/0$/,'')
+function souvenirStatsDetails(s){
+  const c=souvenirCounts(s)
+  return '<details data-acc="ability"><summary>Souvenir Stats</summary>'+
+    '<p>Normal ×'+c.normal+' · Hard ×'+c.hard+' · Chaos ×'+c.chaos+' (of 45 each)</p>'+
+    '<p>Attack +'+c.attack+' (Normal +'+SIGNATURE_ATTACK.normal+' ea · Hard +'+SIGNATURE_ATTACK.hard+' ea · Chaos +'+SIGNATURE_ATTACK.chaos+' ea)</p></details>'
+}
+function passportStatsDetails(s){
+  const b=stampBonuses(s)
+  const lines=[['attack','Attack',''],['crit','Crit','%'],['critDamage','Crit Dmg','%'],['speed','Attack Speed','%'],['cdr','CDR','%'],['hpRegen','HP Regen','%'],['mpRegen','MP Regen','%']]
+    .filter(([k])=>b[k]>0).map(([k,label,u])=>'<p>'+label+' +'+(u?fmtStat(b[k]):b[k])+u+'</p>').join('')
+  return '<details data-acc="ability"><summary>Passport Stats</summary>'+
+    '<p>Hub stamps '+b.hubs+'/15 · Country stamps '+b.countries+'/3</p>'+
+    (lines||'<p>No stamp bonuses yet — master a hub (clear its 3 dungeons on Normal) to earn stamp stats.</p>')+'</details>'
+}
 export function statsPanel(g){
   const {s,stats:v}=g,points=ap(s)
   const body=statRows(g)
   return '<div class="summary"><span>'+g.hero.name+' · Lv. '+compact(s.level)+'<small>'+'Base Damage '+compact(g.baseDamage)+'</small></span><b>'+compact(points)+' AP left</b></div>'+
     '<p class="fine">All nine PenPens share one allocation. Earn '+AP_PER_LEVEL+' AP per level. Use −5 or −1 to refund up to that many AP. Max spends all remaining AP.</p>'+
-    body+'<details><summary>How Ability Points work</summary><p>The blue value is your total stat. The AP count shows your investment. HP and MP keep their percentages when you adjust them. Attack AP increases Base Damage for every PenPen.</p></details>'+
+    body+'<details data-acc="ability"><summary>How Ability Points work</summary><p>The blue value is your total stat. The AP count shows your investment. HP and MP keep their percentages when you adjust them. Attack AP increases Base Damage for every PenPen.</p></details>'+
     (s.id===7?'<p class="notice">Confectionery Sovereign · Retains 20% mitigation after defense. Sugarcoat enhances finishers.</p>':'')+
     (s.id===4?'<p class="notice">Dream Mage · 50% of excess healing becomes Rested (max 12% HP, 8s). Three Drowsiness stacks cause sleep; bosses sleep for half as long.</p>':'')+
     '<h3 class="minorTitle">Combat stats</h3><div class="secondary">'+secondary.map(k=>
@@ -69,7 +93,9 @@ export function statsPanel(g){
     (s.id===7?'<p class="fine">Cake Pew combo recovery: '+spell(s,6).comboSteps.map(a=>a.recovery.toFixed(2)+'s').join(' / ')+'.</p>':'')+
     (s.id===2?'<p class="fine">Swing Swing uses the displayed attack-speed reference with step-specific motion and fixed gaps: '+spell(s,6).comboSteps.map(a=>a.recovery.toFixed(2)+'s').join(' / ')+'.</p>':'')+
     '<p class="fine">Critical rate and damage show totals. HP and MP regenerate together every 3 seconds. These extra regeneration amounts exclude base MP recovery and active buffs. Equipment Potential rates are quoted per 5 seconds and prorated to each tick. Attack Speed is the time between basic attacks (including equipment, training and active speed buffs). Lower seconds = faster attacks. Class base: '+g.hero.rate.toFixed(2)+' seconds.</p>'+
-    '<details><summary>How stats scale</summary><p>Level growth and Ability Points apply first, then equipment, scrolls and stars. Matching Potential percentages add together before multiplication. Class training and secondary bonuses apply up to their caps.</p><p>Attack is a plain count (10 + 1 per level + 1 per Attack AP + 1 per attack charm + flat gear Attack; the weapon base is not part of it). Base Damage = (4 × Attack) × Weapon / 100 + 50, and skill damage per line = Base Damage × Skill %; a critical line multiplies that line by your Critical Damage. Attack % Potential multiplies total weapon Attack only (weapon base + scrolls + stars). Scroll and star gains on every stat round up, minimum +1.</p>'+
+    souvenirStatsDetails(s)+
+    passportStatsDetails(s)+
+    '<details data-acc="ability"><summary>How stats scale</summary><p>Level growth and Ability Points apply first, then equipment, scrolls and stars. Matching Potential percentages add together before multiplication. Class training and secondary bonuses apply up to their caps.</p><p>Attack is a plain count (10 + 1 per level + 1 per Attack AP + 1 per attack charm + flat gear Attack; the weapon base is not part of it). Base Damage = (4 × Attack) × Weapon / 100 + 50, and skill damage per line = Base Damage × Skill %; a critical line multiplies that line by your Critical Damage. Attack % Potential multiplies total weapon Attack only (weapon base + scrolls + stars). Scroll and star gains on every stat round up, minimum +1.</p>'+
     attackLine(s)+
     '<p>Boss damage multiplier: '+compact(v.bossFactor,2)+'×. Critical rate caps at 100%, total critical damage at 300%, attack speed bonuses at +300% (minimum cast interval 0.18 seconds) and cooldown reduction at 50%. Defense and evasion have diminishing returns.</p>'+
     '<p>Legacy charms retained · '+compact(s.power)+' attack charms (+'+compact(s.power)+' Attack) and +'+compact(20*s.vitality)+' HP from vitality charms.</p></details>'+

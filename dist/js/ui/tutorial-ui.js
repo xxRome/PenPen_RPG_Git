@@ -10,8 +10,9 @@
 import {items} from '../progression/supplies.js'
 import {display,defaults} from './controls.js'
 import {guideCard} from './tutorial-examples.js'
-import {lessons} from '../world/prom-guide.js'
-import {STATIONS,SAY,SIGNS,tutorialComplete} from '../world/tutorial.js'
+import {lessons,dungeonsLesson} from '../world/prom-guide.js'
+import './accordion.js'
+import {SAY,SIGNS,tutorialComplete} from '../world/tutorial.js'
 import {grantPracticeGear,tutorialTarget} from '../progression/tutorial.js'
 
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
@@ -69,10 +70,20 @@ export function tutPanel(g,kind,map){
   if(kind==='tut-skip')
     return {title:'Skip Tutorial?',body:'<p>Skip to Punggol Coast at Lv. 1? You’ll miss 50 Kaya Toast and 50 Teh O.</p><div class="menu"><button class="primary" data-do="tut:skipgo">Skip to Punggol Coast</button></div>'}
   if(kind==='guidebook'){
-    const tab=Math.max(0,Math.min(SIGNS.length+lessons.length-1,g.tutGuideTab??0))
-    const tabs='<div class="bindItems">'+[...STATIONS,...lessons.map(l=>({t:l.title}))].map((st,i)=>'<button data-do="tut:guide:'+i+'" aria-pressed="'+(i===tab)+'">'+(i+1)+'. '+st.t+'</button>').join('')+'</div>'
-    if(tab>=SIGNS.length)return {title:'Guide Book',body:tabs+guideCard(g,lessons[tab-SIGNS.length],map)}
-    return {title:'Guide Book',body:tabs+'<h3 class="minorTitle">'+SIGNS[tab].title.replace('Signboard · ','')+'</h3>'+SIGNS[tab].body+'<p class="fine">'+esc(SAY[tab])+'</p>'}
+    // v56.25 (xxRome): the Guide Book's pages are stacked accordion
+    // sections (portrait dropdown mode) instead of the tab-button row —
+    // each page is a full-width section header, expanding one collapses
+    // the others (the shared handler in ui/accordion.js, group "gb"),
+    // and tapping the open header collapses it. The book's pages are
+    // the 3 signboards plus the lessons — the five Promenade lessons
+    // and the Guide-Book-only dungeons lesson appended after Selling.
+    const book=[...lessons,dungeonsLesson]
+    const tab=Math.max(0,Math.min(SIGNS.length+book.length-1,g.tutGuideTab??0))
+    const sections=[
+      ...SIGNS.map((sg,i)=>({title:sg.title.replace('Signboard · ',''),body:'<h3 class="minorTitle">'+sg.title.replace('Signboard · ','')+'</h3>'+sg.body+'<p class="fine">'+esc(SAY[i])+'</p>'})),
+      ...book.map(l=>({title:l.title,body:guideCard(g,l,map)}))
+    ]
+    return {title:'Guide Book',body:sections.map((sec,i)=>'<details data-acc="gb"'+(i===tab?' open':'')+'><summary>'+(i+1)+'. '+sec.title+'</summary>'+sec.body+'</details>').join('')}
   }
   return {title:'Tutorial',body:'<p>Follow the objective at the top of the screen.</p>'}
 }

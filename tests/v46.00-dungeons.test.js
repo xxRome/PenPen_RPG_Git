@@ -404,16 +404,17 @@ test('v47 signature Attack counts each validated first clear once across retries
     settle(g,Date.parse('2026-12-24T00:00:00Z'))
   }
   clear('normal')
-  assert.equal(g.stats.attack,start+15)
+  // v56.25: per-difficulty Souvenir Attack (Normal +5 / Hard +15).
+  assert.equal(g.stats.attack,start+5)
   clear('normal')
-  assert.equal(g.stats.attack,start+15)
+  assert.equal(g.stats.attack,start+5)
   clear('hard')
-  assert.equal(g.stats.attack,start+30)
+  assert.equal(g.stats.attack,start+20)
   assert.equal(g.s.power,0)
   const copy=JSON.parse(JSON.stringify(g.s))
   copy.dungeonClears[1010].chaos='true'
   copy.dungeonClears[9999]={normal:true}
   const loaded=new Adventure(copy,()=>{},dice(4))
-  assert.equal(loaded.stats.attack,start+30)
-  assert.equal(attackBreakdown(loaded.s).signature,30)
+  assert.equal(loaded.stats.attack,start+20)
+  assert.equal(attackBreakdown(loaded.s).signature,20)
 })

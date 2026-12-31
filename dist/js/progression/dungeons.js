@@ -4,7 +4,7 @@ import {createGear,template,BAG_SLOT,qualities} from './gear.js'
 import {xpCost} from './xp.js'
 
 // The progression chain. Grind (v49.17) is a mode outside it: it has
-// a RULES row but is never part of difficulties, so signature charms,
+// a RULES row but is never part of difficulties, so Souvenirs,
 // stamp completion and the difficulty loops never see it.
 export const difficulties=['normal','hard','chaos']
 export const modes=[...difficulties,'grind']
@@ -30,15 +30,68 @@ export function clearRank(seconds,damage,key='normal'){
   return seconds>par*RANK.cTime?'C':'B'
 }
 export const firstXP=level=>xpCost(level)*FIRST_XP
-export const signature=d=>d.name+' Charm'
-// Each validated clear flag owns exactly one charm, including v46 clears.
-// Loading or retrying a run cannot duplicate a charm or change legacy power.
+export const signature=d=>d.name+' Souvenir'
+// Each validated clear flag owns exactly one Souvenir, including v46
+// clears. Loading or retrying a run cannot duplicate a Souvenir or
+// change legacy power. v56.25: the Attack is per difficulty
+// (SIGNATURE_ATTACK table), no longer a flat +15.
 export function signatureAttack(s){
   let total=0
   for(const record of Object.values(s.dungeonClears??{})){
-    for(const key of difficulties)if(record[key]===true)total+=SIGNATURE_ATTACK
+    for(const key of difficulties)if(record[key]===true)total+=SIGNATURE_ATTACK[key]
   }
   return total
+}
+// v56.25: Souvenir collection counts by difficulty (45 dungeons each),
+// for the Passport header, the Ability window dropdown and the results
+// progress line. total is out of 135.
+export function souvenirCounts(s){
+  const out={normal:0,hard:0,chaos:0,total:0,attack:0}
+  for(const record of Object.values(s.dungeonClears??{})){
+    for(const key of difficulties)if(record[key]===true){out[key]++;out.total++;out.attack+=SIGNATURE_ATTACK[key]}
+  }
+  return out
+}
+// v56.25 (xxRome, Passport rework spec section B): Passport stamps now
+// carry stats, derived from the same dungeonClears records as
+// signatureAttack() — no new save fields. The stat-bearing hub stamp
+// is earned on hub MASTERY (all 3 of the hub's dungeons cleared on
+// Normal); merely visiting a hub stays a plain mark with no reward.
+// Each hub stamp: +15 Attack plus ONE specialty stat rotating in
+// global hub order (MY -> KR -> JP): Crit -> Crit Dmg -> Attack Speed
+// -> CDR -> HP Regen -> MP Regen, repeat. Each country stamp (all 15
+// of the country's dungeons on Normal) adds the COUNTRY_STAMP bundle
+// on top of the existing country Bag. Full completion totals:
+// Atk +375, Crit +12%, Crit Dmg +24%, Atk Speed +15%, CDR +7%,
+// HP/MP Regen +1.25% each.
+export const HUB_STAMP_ATTACK=15
+export const STAMP_SPECIALTIES=[
+  {key:'crit',label:'Crit',value:2},
+  {key:'critDamage',label:'Crit Dmg',value:4},
+  {key:'speed',label:'Attack Speed',value:3},
+  {key:'cdr',label:'CDR',value:2},
+  {key:'hpRegen',label:'HP Regen',value:.25},
+  {key:'mpRegen',label:'MP Regen',value:.25}
+]
+export const COUNTRY_STAMP={attack:50,crit:2,critDamage:4,speed:2,cdr:1,hpRegen:.25,mpRegen:.25}
+export const hubMastered=(s,h)=>h.dungeons.every(d=>s.dungeonClears?.[d.id]?.normal===true)
+export const hubSpecialty=index=>STAMP_SPECIALTIES[index%STAMP_SPECIALTIES.length]
+export function stampBonuses(s){
+  const out={attack:0,crit:0,critDamage:0,speed:0,cdr:0,hpRegen:0,mpRegen:0,hubs:0,countries:0}
+  // values() can meet a save before restoreDungeon() has run (or a raw
+  // template with no dungeonClears at all) — no clears, no stamps.
+  if(!s?.dungeonClears)return out
+  hubs.forEach((h,i)=>{
+    if(!hubMastered(s,h))return
+    out.hubs++;out.attack+=HUB_STAMP_ATTACK
+    const sp=hubSpecialty(i);out[sp.key]+=sp.value
+  })
+  for(const c of countries){
+    if(!stampComplete(s,'country',c.id))continue
+    out.countries++
+    for(const k of Object.keys(COUNTRY_STAMP))out[k]+=COUNTRY_STAMP[k]
+  }
+  return out
 }
 export const daySG=(now=Date.now())=>new Date(Number(now)+8*3600000).toISOString().slice(0,10)
 export function featured(now=Date.now()){
@@ -118,7 +171,7 @@ export function settle(g,now=Date.now()){
   const d=byId(run.id),key=g.runDifficulty
   if(key==='grind'){
     // v49.17 Grind clear: no rank, no featured bonus, no first-clear
-    // chunk, no stamp/charm, and the progression record and bestRank
+    // chunk, no stamp/Souvenir, and the progression record and bestRank
     // are never touched. EXP/Tuna were already paid per kill;
     // run.xp stays 0.
     // v56.20 (xxRome): the Grind chest count comes from the bonus-box
@@ -140,6 +193,11 @@ export function settle(g,now=Date.now()){
     return
   }
   const rank=clearRank(run.time,run.damage/run.maxHP,key)
+  // v56.25: hub mastery (the stat-bearing Passport stamp) is completed
+  // by a Normal first clear of the hub's last uncleared dungeon —
+  // capture the before-state so the results banner can announce it.
+  const hubOf=hubs.find(h=>h.hub===d.hub)
+  const masteredBefore=hubOf?hubMastered(s,hubOf):false
   const r=s.dungeonClears[d.id]??={normal:false,hard:false,chaos:false,bestRank:'C'}
   const first=!r[key],day=daySG(now)
   const featuredBonus=featured(now).id===d.id&&!s.featuredClaimed[day]
@@ -155,6 +213,8 @@ export function settle(g,now=Date.now()){
     const earned=s.passport.countries[d.country]
     stamp(s)
     g.recalculate()
+    if(key==='normal'&&hubOf&&!masteredBefore&&hubMastered(s,hubOf))
+      run.result.hubStamp={city:hubOf.city,specialty:hubSpecialty(hubs.indexOf(hubOf))}
     if(!earned&&s.passport.countries[d.country]){
       const bag=countryBags.find(b=>b.country===d.country)
       run.result.bag=bag.name

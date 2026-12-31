@@ -43,6 +43,17 @@ function gearRows(selling){
   return '<div class="gearUI">'+header+actions+'</div>'
 }
 
+function dungeonRows(){
+  // v56.25: inert sample for the Guide-Book-only dungeons lesson — one
+  // sample dungeon row with its N/H/C souvenir pips plus the Dungeon
+  // Bot footer line, in the menu's own classes. Sample data only.
+  return '<div class="expedition"><div class="dlist"><button data-do="dsel:1010" class="drow sel">'+
+    '<span class="dlv"><small>LV</small>324</span>'+
+    '<span class="dmain"><strong>KOMTAR Tower</strong><small>N +5 ◆ · H +15 ◆ · C +20 ◇ · Rank S</small></span>'+
+    '<span class="drank">Best · S</span></button></div>'+
+    '<p class="dfoot">First-clear Souvenirs — Normal +5 · Hard +15 · Chaos +20 Attack · Grind: none</p></div>'
+}
+
 export function guideCard(g,lesson,map=defaults){
   let rows
   switch(lesson.id){
@@ -51,13 +62,15 @@ export function guideCard(g,lesson,map=defaults){
     case 'travel': rows=travelRows();break
     case 'enhance': rows=gearRows(false);break
     case 'sell': rows=gearRows(true);break
+    case 'dungeons': rows=dungeonRows();break
     default: throw new Error('Unknown tutorial lesson')
   }
   // Strip all delegated commands, including preview and sale, before mounting.
   // Keep the actual menu classes and skill art. The gold outline marks the target.
   const targets={
     combat:/^$/,points:/^(skill|stat):\d+:1$/,travel:/^fast:/,
-    enhance:/^gear:tab:(scrolls|stars)$/,sell:/^gear:(confirm|sell)$/
+    enhance:/^gear:tab:(scrolls|stars)$/,sell:/^gear:(confirm|sell)$/,
+    dungeons:/^dsel:/
   }
   const example=rows.replace(/ data-do="([^"]*)"/g,(_,action)=>
     targets[lesson.id].test(action)?' data-prom-target=""':'')

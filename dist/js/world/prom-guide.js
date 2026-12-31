@@ -18,3 +18,12 @@ export const lessons = [
     note:'Selling gives you Tuna and permanently removes the item.',
     tip:'In Inventory, pick unequipped gear. Check the offer before you confirm.'}
 ]
+
+// v56.25 (xxRome, Passport & Souvenirs rework): a Guide-Book-only
+// lesson, appended after Selling in the book. It is NOT a Promenade
+// walk-past tip — dungeons are Lv320+ content, so it has no x anchor
+// and stays out of `lessons` (the walk-past list above keeps its five
+// anchored lessons and nextTip tracking untouched).
+export const dungeonsLesson = {id:'dungeons', title:'Dungeons, Souvenirs & the Passport',
+  note:'International dungeons have 4 rooms. Kill EXP is held back and only paid when you clear the boss room — leaving or failing loses it.',
+  tip:'First-clear a dungeon on each difficulty to earn its Souvenir: Normal +5, Hard +15, Chaos +20 Attack. Stamps and their bonuses live in your Passport.'}

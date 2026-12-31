@@ -1,4 +1,4 @@
-import {restoreDungeon,signatureAttack} from './dungeons.js'
+import {restoreDungeon,signatureAttack,stampBonuses} from './dungeons.js'
 import {arsenal} from './penah.js'
 import {revisedSkill} from '../combat/revised-config.js'
 import {pinkypenSkill} from '../combat/pinkypen-config.js'
@@ -111,7 +111,8 @@ export function values(s){
   // Clean-numbers rescale (v41.00 spec §3/§4; constants in
   // damage-numbers.js): the Attack stat is a plain count a player can
   // verify — 10 + 1 per level after the first + 1 per Attack AP + 1 per
-  // legacy charm (s.power) + signature charm Attack + flat gear Attack. The weapon slot's BASE is
+  // legacy charm (s.power) + Souvenir Attack + Passport stamp Attack +
+  // flat gear Attack. The weapon slot's BASE is
   // excluded from the Attack stat: the weapon enters Base Damage through
   // the formula Base = (4 x Attack) x Weapon / 100 + 50 (the flat term
   // is BASE_DAMAGE.flat in damage-numbers.js, v41.03; 50 since v50.09), where Weapon is
@@ -127,7 +128,13 @@ export function values(s){
   // over Attack / Defense / Evasion). The rare bag Attack % line sums
   // into atkD.pct like every other Attack % line. All zero bag-less.
   const allStats=lines.allStats||0
-  const totalAttack=Math.max(1,ATTACK_STAT.base+ATTACK_STAT.perLevel*n+ATTACK_STAT.perAP*atk+ATTACK_STAT.perCharm*s.power+signatureAttack(s)+flatGearAttack+((flat.attackFlat||0)+(lines.attackFlat||0))+allStats)
+  // v56.25: Passport stamp bonuses (derived in dungeons.js from
+  // dungeonClears — no save fields) fold into the same grand totals
+  // as gear/potentials/training: stamp Attack joins the Attack count,
+  // and the specialty stats join crit / critDamage / speed / cdr /
+  // hpRegen / mpRegen before their caps, exactly like Potential lines.
+  const stamp=stampBonuses(s)
+  const totalAttack=Math.max(1,ATTACK_STAT.base+ATTACK_STAT.perLevel*n+ATTACK_STAT.perAP*atk+ATTACK_STAT.perCharm*s.power+signatureAttack(s)+stamp.attack+flatGearAttack+((flat.attackFlat||0)+(lines.attackFlat||0))+allStats)
   const baseDamage=BASE_DAMAGE.attackFactor*totalAttack*weaponTotal/BASE_DAMAGE.divisor+BASE_DAMAGE.flat // v41.03: + flat (damage-numbers.js) at every level
   const defense=stat('defense',2*n+5*def)+allStats,evasion=stat('evasion',n+4*eva)+allStats
   const hpTotal=stat('hp',100+14*n+.22*n*n+20*s.vitality+hp*(18+.35*n))+(lines.hpFlat||0)
@@ -135,13 +142,13 @@ export function values(s){
     hp:hpTotal,
     mp:stat('mp',80+6*n+.035*n*n+mp*(10+.10*n)),defense,evasion,attack:totalAttack,physical:totalAttack,magicAttack:totalAttack,
     weapon:weaponTotal,baseDamage,
-    crit:Math.min(CRIT.capPct,CRIT.basePct+(lines.crit||0)+(t>=2?5:0)),
-    critDamage:Math.min(CRIT.damageCapPct,CRIT.damageBasePct+(lines.critDamage||0)+(t>=3?8:0)),
-    speed:Math.min(300,(lines.speed||0)+(t>=1?4:0)+(t>=3?6:0)),
-    cdr:Math.min(50,lines.cdr||0),
+    crit:Math.min(CRIT.capPct,CRIT.basePct+(lines.crit||0)+stamp.crit+(t>=2?5:0)),
+    critDamage:Math.min(CRIT.damageCapPct,CRIT.damageBasePct+(lines.critDamage||0)+stamp.critDamage+(t>=3?8:0)),
+    speed:Math.min(300,(lines.speed||0)+stamp.speed+(t>=1?4:0)+(t>=3?6:0)),
+    cdr:Math.min(50,(lines.cdr||0)+stamp.cdr),
     // hpRegen stays a per-5s amount; the bag's flat HP/s Potential
     // line converts at x5 so passiveRegenRates (/5) yields it per second.
-    hpRegen:hpTotal*(lines.hpRegen||0)/100+((flat.hpRegenFlat||0)+(lines.hpRegenFlat||0))*5,mpRegen:stat('mp',80+6*n+.035*n*n+mp*(10+.10*n))*(lines.mpRegen||0)/100,
+    hpRegen:hpTotal*((lines.hpRegen||0)+stamp.hpRegen)/100+((flat.hpRegenFlat||0)+(lines.hpRegenFlat||0))*5,mpRegen:stat('mp',80+6*n+.035*n*n+mp*(10+.10*n))*((lines.mpRegen||0)+stamp.mpRegen)/100,
     // v43.11: mobility + farming stats from an equipped Bag (percent
     // points; 0 without one). moveSpeed/jump fold base + lines through
     // stat(); xpGain exists only as a Potential line.
@@ -158,9 +165,9 @@ export function values(s){
 // the displayed stats.
 export function attackBreakdown(s){
   const atkD=attackDetail(s),weaponBonus=weaponPotentialBonus(atkD.weapon,atkD.pct)
-  const v=values(s),signature=signatureAttack(s)
+  const v=values(s),signature=signatureAttack(s),stamps=stampBonuses(s).attack
   return {base:ATTACK_STAT.base,level:ATTACK_STAT.perLevel*(s.level-1),ap:ATTACK_STAT.perAP*allocatedAP(s)[3],
-    charms:ATTACK_STAT.perCharm*s.power,...(signature?{signature}:{}),flat:atkD.flat-atkD.weapon,total:v.attack,
+    charms:ATTACK_STAT.perCharm*s.power,...(signature?{signature}:{}),...(stamps?{stamps}:{}),flat:atkD.flat-atkD.weapon,total:v.attack,
     weaponFlat:atkD.weapon,weaponPct:atkD.pct,weaponBonus,weapon:v.weapon,baseDamageFlat:BASE_DAMAGE.flat,baseDamage:v.baseDamage}
 }
 // A reversible change of maxima must round-trip without refilling either bar.

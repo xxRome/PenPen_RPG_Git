@@ -30,7 +30,9 @@ test('v49.17: Grind is a RULES mode outside the progression difficulties',()=>{
     {hp:3,damage:3,density:1.6,object:.6,entry:0,pien:6,tuna:1,chests:1,weights:RULES.normal.weights})
   assert.equal(GRIND_QUOTA,50)
   // signature charms never count Grind
-  assert.equal(signatureAttack({dungeonClears:{1010:{normal:true,hard:true,chaos:true,grind:true}}}),45)
+  // v56.25: SIGNATURE_ATTACK is per-difficulty now (5/15/20), so a full
+  // dungeon record contributes 40, not 45.
+  assert.equal(signatureAttack({dungeonClears:{1010:{normal:true,hard:true,chaos:true,grind:true}}}),40)
 })
 
 test('v49.17: Grind unlocks per dungeon only after a Chaos clear',()=>{
