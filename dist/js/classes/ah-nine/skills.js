@@ -231,7 +231,7 @@ export function ahNineController(g) {
   function zglint(x, y, big) {
     const z = ZSPARK[tier()]; if (!z) return
     const a = Math.random() * TAU, rr = Math.random() * z.spread
-    spawn({kind: 'glint', x: x + Math.cos(a) * rr, y: y + Math.sin(a) * rr,
+    spawn({kind: 'star', x: x + Math.cos(a) * rr, y: y + Math.sin(a) * rr,
       vx: z.drift ? (Math.random() - .5) * 1.4 * z.drift : 0, vy: z.drift ? (Math.random() - .5) * 1.4 * z.drift : 0,
       size: (big ? 8 : 5.5) + Math.random() * 3, col: '255,255,255', max: (.16 + Math.random() * .06) * z.life, z: 1})
   }
@@ -1347,6 +1347,20 @@ export function ahNineController(g) {
   function washE(c, x, y, rx, ry, col, a) {
     c.save(); c.translate(x, y); c.scale(1, ry / rx); bloom(c, 0, 0, rx, col, a); c.restore()
   }
+  // Four-point sparkle (✦) path: N/E/S/W points joined by quadratic
+  // edges whose control points sit near the centre (k = .16), which
+  // bows every edge inward — the concave sparkle silhouette. (v56.14:
+  // traces the path only; the caller fills it.)
+  function starPath(c, x, y, rx, ry) {
+    const kx = .16 * rx, ky = .16 * ry
+    c.beginPath()
+    c.moveTo(x, y - ry)
+    c.quadraticCurveTo(x + kx, y - ky, x + rx, y)
+    c.quadraticCurveTo(x + kx, y + ky, x, y + ry)
+    c.quadraticCurveTo(x - kx, y + ky, x - rx, y)
+    c.quadraticCurveTo(x - kx, y - ky, x, y - ry)
+    c.closePath()
+  }
   // Textured weapon streak, preview recipe (drawTrailTex): per segment
   // the freshness f runs 0 at the oldest sample to 1 at the head; width
   // = w0 * f^.75, alpha = f^1.6 * .5 * aMul, and the streak texture is
@@ -1733,6 +1747,21 @@ export function ahNineController(g) {
         const r = pt.size * (0.4 + 0.6 * Math.sin(Math.PI * u))
         c.globalAlpha = a; c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 1.4
         c.beginPath(); c.moveTo(pt.x - r, pt.y); c.lineTo(pt.x + r, pt.y); c.moveTo(pt.x, pt.y - r); c.lineTo(pt.x, pt.y + r); c.stroke(); c.globalAlpha = 1
+        continue
+      }
+      if (pt.kind === 'star') {
+        // v56.14: Z's sparkles are real sparkles — a filled four-point
+        // ✦ (concave sides, slightly taller than wide) over a soft
+        // halo, with a hot core. Same twinkle envelope the 'glint'
+        // cross used (scale pulse over life, alpha = 1-u). X keeps
+        // 'glint' exactly as before; only zglint() spawns 'star'.
+        const r = pt.size * (0.4 + 0.6 * Math.sin(Math.PI * u))
+        bloom(c, pt.x, pt.y, r * 2.1, pt.col, .30 * a)
+        c.globalAlpha = .85 * a; c.fillStyle = 'rgb(' + pt.col + ')'
+        starPath(c, pt.x, pt.y, r * .82, r * 1.18); c.fill()
+        c.globalAlpha = a; c.fillStyle = '#ffffff'
+        starPath(c, pt.x, pt.y, r * .36, r * .52); c.fill()
+        c.globalAlpha = 1
         continue
       }
       if (pt.kind === 'streak') {
