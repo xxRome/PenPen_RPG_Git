@@ -229,12 +229,30 @@ export function ahNineController(g) {
     ringFx(x, y, Math.max(6, size * .14), col, .3)
   }
   function slashAt(x, y, flip, rot, size) { if (slashes.length >= 28) slashes.shift(); slashes.push({x, y, flip: flip || 1, rot: rot || 0, size: size || 118, life: 0, max: .22}) }
+  // v56.22: each Z star rolls its own slight tint on the cyan→yellow
+  // span (pale mixes, never a saturated recolour) — the tint rides the
+  // halo and the outer star in paintParticles; the hot core stays pure
+  // white there. Assigned here in zglint(), so Shakebubu's zap sparkle
+  // (the one S caller) is tinted too — disclosed in the v56.22 report.
+  const ZTINTS = ['186,246,255', '178,255,238', '196,255,206', '232,255,178', '255,246,178']
   function zglint(x, y, big) {
     const z = ZSPARK[tier()]; if (!z) return
     const a = Math.random() * TAU, rr = Math.random() * z.spread
     spawn({kind: 'star', x: x + Math.cos(a) * rr, y: y + Math.sin(a) * rr,
       vx: z.drift ? (Math.random() - .5) * 1.4 * z.drift : 0, vy: z.drift ? (Math.random() - .5) * 1.4 * z.drift : 0,
-      size: (big ? 8 : 5.5) + Math.random() * 3, col: '255,255,255', max: (.16 + Math.random() * .06) * z.life, z: 1})
+      size: (big ? 8 : 5.5) + Math.random() * 3, col: ZTINTS[Math.floor(Math.random() * ZTINTS.length)], max: (.16 + Math.random() * .06) * z.life, z: 1})
+  }
+  // v56.22: Z's trail sparkles honour the halved ZSPARK mul ladder.
+  // The three Z trail call sites roll through here: at tiers V–VII the
+  // spawn rate is mul / full-rate = exactly .5; tiers III–IV have no
+  // full-rate entry and spawn exactly as shipped. S's zap calls
+  // zglint() directly, so the count halving never reaches it.
+  const ZSPARK_FULL = {5: 1.7, 6: 2.3, 7: 3}
+  function zTrailGlint(x, y, big) {
+    const z = ZSPARK[tier()]; if (!z) return
+    const full = ZSPARK_FULL[tier()]
+    if (full && Math.random() >= z.mul / full) return
+    zglint(x, y, big)
   }
   function xglint(x, y, big, multi) {
     const z = XSPARK[tier()]; if (!z) return
@@ -460,7 +478,7 @@ export function ahNineController(g) {
     const dp = blendForm(pr, {x: pr.x, y: pr.y, dep: 0, type: pr.types[0], rot: PROJ[pr.types[0]]?.spin ? pr.spinA : pr.heading})
     pr.dpos = [dp]
     pr.trail.push({x: dp.x, y: dp.y, r: dp.rot, life: 0}); if (pr.trail.length > fxT().trail + 3) pr.trail.shift()
-    if (Math.random() < .65) { const g2 = pr.trail[Math.max(0, pr.trail.length - 3)]; if (g2) zglint(g2.x, g2.y, false) }
+    if (Math.random() < .65) { const g2 = pr.trail[Math.max(0, pr.trail.length - 3)]; if (g2) zTrailGlint(g2.x, g2.y, false) }
     const lockOK = !!pr.target
     for (const m of g.enemies) {
       if (pr.noPay) break
@@ -522,7 +540,7 @@ export function ahNineController(g) {
     pr.dpos = [dp]
     pr.trail.push({x: dp.x, y: dp.y, r: dp.rot, life: 0}); if (pr.trail.length > fxT().trail + 3) pr.trail.shift()
     pr.trails = [[...pr.trail.map(t2 => ({...t2}))]]
-    if (Math.random() < .8) zglint(pr.x + Math.cos(pr.heading) * 34, pr.y + Math.sin(pr.heading) * 34, false)
+    if (Math.random() < .8) zTrailGlint(pr.x + Math.cos(pr.heading) * 34, pr.y + Math.sin(pr.heading) * 34, false)
     void f
     const m = pr.legMob
     if (m && inTrap(m, cy(m), zTrap(p, pr.range, ti), p) &&
@@ -643,7 +661,7 @@ export function ahNineController(g) {
     e.spinA += dt * 13
     e.trail.push({x: e.x, y: e.y, r: PROJ[e.type]?.spin ? e.spinA : e.r, life: 0}); if (e.trail.length > 26) e.trail.shift()
     e.dpos = [{x: e.x, y: e.y, dep: 0, type: e.type, rot: PROJ[e.type]?.spin ? e.spinA : e.r}]
-    if (Math.random() < .6) zglint(e.x - Math.cos(e.r) * 30, e.y - Math.sin(e.r) * 30, false)
+    if (Math.random() < .6) zTrailGlint(e.x - Math.cos(e.r) * 30, e.y - Math.sin(e.r) * 30, false)
     const m = e.legMob
     if (m && inTrap(m, cy(m), zTrap(p, e.range, ti), p) &&
         Math.abs(m.x - e.x) <= 30 && Math.abs(cy(m) - e.y) <= 50) {

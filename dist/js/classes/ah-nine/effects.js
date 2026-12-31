@@ -64,9 +64,11 @@ export const zPenTurn = tier => 1.2 * ZTURN[tier] / 4
 export const ZAURA = {5: {a: .14, r: .75, tr: 1}, 6: {a: .21, r: .82, tr: .85}, 7: {a: .27, r: .92, tr: .68}}
 export const XAURA = {5: {a: .12, r: .72, tr: 1}, 6: {a: .18, r: .80, tr: .85}, 7: {a: .24, r: .90, tr: .68}}
 // Sparkle ladders: I-II zero; Z carries spread/drift/life, X count only.
+// v56.22 (xxRome): Z's mul — the sparkle-count dial — is halved at
+// tiers V–VII (1.7/2.3/3 → .85/1.15/1.5); spread/drift/life unchanged.
 export const ZSPARK = {3: {mul: .5, spread: 6, drift: 0, life: 1}, 4: {mul: 1.2, spread: 12, drift: 0, life: 1},
-  5: {mul: 1.7, spread: 18, drift: 0, life: 1.1}, 6: {mul: 2.3, spread: 26, drift: 100, life: 1.5},
-  7: {mul: 3, spread: 36, drift: 140, life: 1.8}}
+  5: {mul: .85, spread: 18, drift: 0, life: 1.1}, 6: {mul: 1.15, spread: 26, drift: 100, life: 1.5},
+  7: {mul: 1.5, spread: 36, drift: 140, life: 1.8}}
 export const XSPARK = {3: {mul: .5}, 4: {mul: 1.7}, 5: {mul: 2.4}, 6: {mul: 3.2}, 7: {mul: 4.2}}
 // Real-weapon lineup (visual composition only): PROJ len factors + spin
 // flags; XSZ is the X draw-size factor per weapon type.
