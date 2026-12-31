@@ -7,8 +7,12 @@
 // starts on the first user gesture and NEVER stops or restarts —
 // contexts (grind / shop / home / boss / pause), SG line flavours
 // and international regions change parameters only, and every change
-// lands at the next 8-bar phrase boundary (16-bar drum cycle: light
-// fill bar 8 -> mutate -> heavy fill bar 16 -> fresh phrase).
+// lands under the v56.03 2-FULL-BARS rule: the bar in progress when
+// the change is requested finishes, one more full bar plays, and
+// the change lands on the following bar line — one rule for SG and
+// international alike (this supersedes the v55.18 8-bar phrase
+// boundary; the drum phrasing itself is unchanged: 16-bar cycle,
+// light fill bar 8 -> mutate -> heavy fill bar 16 -> fresh phrase).
 //
 // The app owns the AudioContext and the sound switch (same pattern
 // as cast-audio.js / hp-alert.js / boss-sounds.js): it hands the
@@ -100,15 +104,15 @@ const CELLS_HEAVY_FIRST=['SSH-','gSS-','S-SS','SSHL','HS-L','gSSH']
 const CELLS_FIRST_L=['----','g---','gS--','S---','-g--','H---','----']
 const CELLS_END=['SSHL','S-SS','S-HL','--SL','gSSL','-SHL','SS-L']
 export const CFG={bpm:70,cut:1100,melDensity:0.16,drums:0.55,bass:0.20,pad:0.17,oneBarWeight:0.7,secondStrike:0.55}
-// Music bus levels (v55.18 shipped values): base 0.9, boss 0.64
-// (-3 dB), pause 0.57 (-4 dB) — the context offsets are relative
-// and stay exactly as shipped. v55.20 post-ship tweak (xxRome,
-// Soundtrack chat): the background music ~25% SOFTER by default —
-// the whole music bus is trimmed x0.75. MUSIC ONLY: the trim lives
-// here, on this module's bus; event SFX, boss sounds and the low-HP
-// chime never pass through it and keep their levels.
-export const BUS_LEVELS={base:0.9,boss:0.64,pause:0.57}
-export const MUSIC_BUS_TRIM=0.75
+// Music bus levels. v55.18 shipped absolute levels base 0.9 /
+// boss 0.64 (-3 dB) / pause 0.57 (-4 dB); v55.20 trimmed the whole
+// bus x0.75 (0.675 / 0.48 / 0.4275). v56.03 (xxRome's calibrated
+// bus chain, audio/buses.js): FM routes through the shared MUSIC
+// bus (0.65), the x0.75 trim is superseded and removed, and the
+// context levels are RELATIVE multipliers on that bus preserving
+// the shipped proportions: grind 1.0, boss x0.711 (0.48/0.675),
+// pause x0.633 (0.4275/0.675); shop/home keep the base proportion.
+export const BUS_REL={base:1,boss:0.711,pause:0.633}
 
 export const chordLabel=k=>CHORDS[k].label||k
 export const mtof=m=>440*Math.pow(2,(m-69)/12)
@@ -219,8 +223,8 @@ export function createPenPenFm(opts={}){
   let curMotif=null,motifLast=null,curIsFill=false
   let curPat=[],curDrums=null
   const USE={motif:true,vl:true,sample:true} // shipping defaults, as auditioned
-  let ctxMode='grind',line='NEL',region='SG',pending=null
-  let busLevel=BUS_LEVELS.base*MUSIC_BUS_TRIM // v55.20: JS-tracked bus target (setTargetAtTime never shows in param.value)
+  let ctxMode='grind',line='NEL',region='SG',pending=null,pendingAtBar=null
+  let busLevel=BUS_REL.base // JS-tracked relative bus target (setTargetAtTime never shows in param.value)
   let drumsOn=true,sparsePad=false,lineActive=true,scale=REGION_SCALES.SG
   let muted=false,sampledHits=0,modelledHits=0
   const pluckCache={}
@@ -259,13 +263,17 @@ export function createPenPenFm(opts={}){
     }
   }
 
-  // -- context application: ONLY at 8-bar phrase boundaries (the
-  // brief's contract). update() stages the request; the scheduler
-  // applies it when a new phrase block starts.
+  // -- context application: the v56.03 2-FULL-BARS rule. update()
+  // stages the request and stamps the bar in progress; the
+  // scheduler applies it at the bar line once that bar plus one
+  // more full bar have played out (bar >= pendingAtBar + 2) — for
+  // every kind of change (context, line flavour, region), SG and
+  // international alike.
   function applyPending(bar){
     if(!pending)return
     ctxMode=pending.context;line=pending.line;region=pending.region
-    pending=null
+    const requestedBar=pendingAtBar
+    pending=null;pendingAtBar=null
     scale=REGION_SCALES[region]
     lineActive=(region==='SG'&&ctxMode==='grind')
     drumsOn=(ctxMode==='grind')
@@ -274,16 +282,24 @@ export function createPenPenFm(opts={}){
     cfg.cut=(lineActive&&line==='DTL')?850:((ctxMode==='home')?1300:1100)
     if(actx&&muffle){
       muffle.frequency.setTargetAtTime(ctxMode==='boss'?900:18000,actx.currentTime,0.4)
-      busLevel=(ctxMode==='boss'?BUS_LEVELS.boss:(ctxMode==='pause'?BUS_LEVELS.pause:BUS_LEVELS.base))*MUSIC_BUS_TRIM
+      busLevel=ctxMode==='boss'?BUS_REL.boss:(ctxMode==='pause'?BUS_REL.pause:BUS_REL.base)
       bus.gain.setTargetAtTime(busLevel,actx.currentTime,0.4)
     }
-    appliedLog.push({bar,context:ctxMode,line,region})
+    appliedLog.push({bar,requestedBar,context:ctxMode,line,region})
     if(appliedLog.length>64)appliedLog.shift()
   }
   function update(resolved,isMuted){
     if(!resolved)return
-    if(resolved.context!==ctxMode||resolved.line!==line||resolved.region!==region)pending={...resolved}
-    else pending=null // a request reverted before the boundary cancels
+    if(resolved.context!==ctxMode||resolved.line!==line||resolved.region!==region){
+      // A NEWER request replacing a different staged one restarts
+      // its own 2-full-bars count from the bar now in progress;
+      // re-staging the SAME request (update runs every frame)
+      // keeps the original stamp.
+      if(!pending||pending.context!==resolved.context||pending.line!==resolved.line||pending.region!==resolved.region){
+        pending={...resolved};pendingAtBar=barCount
+      }
+    }
+    else{pending=null;pendingAtBar=null} // a request reverted before it lands cancels
     if(isMuted!==undefined&&isMuted!==muted){
       muted=isMuted
       if(actx&&muteGain)muteGain.gain.setTargetAtTime(muted?0:1,actx.currentTime,0.03)
@@ -676,7 +692,7 @@ export function createPenPenFm(opts={}){
       const sInBar=step%16,t=nextStepTime+((sInBar%4===2)?stepDur*0.28:0)
       if(sInBar===0){
         const newBar=barCount+1,blockIdx=Math.floor((newBar-1)/8),blockBar=((newBar-1)%8)+1
-        if(blockBar===1)applyPending(newBar)
+        if(pending&&newBar>=pendingAtBar+2)applyPending(newBar) // v56.03: 2-full-bars rule (was: 8-bar phrase boundary)
         if(barCount>0){
           cur=pendingChord||rollChord()
           seqHist.push(cur);if(seqHist.length>96)seqHist.shift()
@@ -751,24 +767,23 @@ export function createPenPenFm(opts={}){
   // -- lifecycle. start() is called once, on the app's first audio
   // gesture; there is deliberately no stop for the game to call.
   // `initial` is the context resolved at that first gesture: it is
-  // staged as pending and applied at bar 1 (itself a phrase
-  // boundary), so the stream opens in the right context; every
-  // later change goes through update() + phrase boundaries.
-  function start(sharedCtx,initial){
+  // staged as pending with a bar stamp of -1 so it applies at
+  // bar 1, and the stream opens in the right context; every later
+  // change goes through update() + the 2-full-bars rule. `out` is
+  // the app's shared MUSIC bus (audio/buses.js) — v56.03: FM no
+  // longer runs its own leveller; the chain is FM bus -> muffle ->
+  // mute gain -> MUSIC bus 0.65 -> master 0.9 -> the one leveller.
+  // Without an `out` (tests) the chain ends at the destination.
+  function start(sharedCtx,initial,out){
     if(playing||!sharedCtx)return false
     actx=sharedCtx
-    if(initial&&(initial.context!==ctxMode||initial.line!==line||initial.region!==region))pending={...initial}
-    // Master music bus through the leveller compressor (final mix
-    // pass: threshold -18 dB, knee 20, ratio 3.5:1, attack 12 ms,
-    // release 300 ms) so no instrument jumps out. The muffle is the
-    // boss context's low-pass; the mute gain is the game's master
-    // sound switch, applied to the music bus only.
-    const comp=actx.createDynamicsCompressor()
-    comp.threshold.value=-18;comp.knee.value=20;comp.ratio.value=3.5;comp.attack.value=0.012;comp.release.value=0.30
+    if(initial&&(initial.context!==ctxMode||initial.line!==line||initial.region!==region)){pending={...initial};pendingAtBar=-1}
+    // The muffle is the boss context's low-pass; the mute gain is
+    // the game's master sound switch, applied to the music only.
     muffle=actx.createBiquadFilter();muffle.type='lowpass';muffle.frequency.value=18000
     muteGain=actx.createGain();muteGain.gain.value=muted?0:1
-    bus=actx.createGain();bus.gain.value=BUS_LEVELS.base*MUSIC_BUS_TRIM
-    bus.connect(muffle);muffle.connect(comp);comp.connect(muteGain);muteGain.connect(actx.destination)
+    bus=actx.createGain();bus.gain.value=BUS_REL.base
+    bus.connect(muffle);muffle.connect(muteGain);muteGain.connect(out||actx.destination)
     // Tom bus: +4 dB low-shelf warmth + the smoothed room-resonance
     // convolver (0.45 s generated IR, wet 0.14 through an 850 Hz
     // low-pass) on the toms only.
@@ -796,7 +811,7 @@ export function createPenPenFm(opts={}){
       playing,bar:barCount,step,phraseNo,phraseKind,
       blockBar:barCount===0?0:((barCount-1)%8)+1,
       context:ctxMode,line,region,lineActive,drumsOn,muted,busLevel,
-      pending:pending?{...pending}:null,
+      pending:pending?{...pending}:null,pendingAtBar,
       chord:cur,sampleState,sampledHits,modelledHits,
       appliedLog:appliedLog.map(e=>({...e})),
     }

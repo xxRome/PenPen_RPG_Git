@@ -14,6 +14,11 @@ export const LOW_HP_DECAY=1.9 // s exponential decay per note
 export const LOW_HP_INTERVAL=1.6 // s between chimes while low
 export const LOW_HP_ROOT_VOL=.07 // root-note peak gain; each higher note a step softer
 export const LOW_HP_VOL_STEP=.007
+// v56.03: measured normalisation trim (trim = min(0.14 /
+// loudest-100ms RMS, 0.85 / peak) of the raw chime; tests/
+// volume-v56.03) applied at the source, and routing through the
+// app's shared SFX bus (audio/buses.js) when one is passed.
+export const CHIME_TRIM=1.937
 
 // Death (hp 0) is NOT the low state: the death flow takes over there,
 // so the alert stops. The boundary is cross-multiplied (hp*100 <=
@@ -26,14 +31,15 @@ export function isLowHp(hp,maxHp){
 // ~1.9s exponential decay (the decay slightly overlaps the 1.6s repeat
 // interval, as auditioned). Once scheduled, every note always plays
 // out its full envelope — healing never hard-cuts a sounding chord.
-export function playLowHpChime(ctx,at=ctx.currentTime){
+export function playLowHpChime(ctx,at=ctx.currentTime,out){
+  const trim=ctx.createGain();trim.gain.value=CHIME_TRIM;trim.connect(out||ctx.destination)
   LOW_HP_NOTES.forEach((hz,i)=>{
     const start=at+i*LOW_HP_STAGGER,o=ctx.createOscillator(),amp=ctx.createGain()
     o.type='sine';o.frequency.value=hz
     amp.gain.setValueAtTime(.0001,start)
     amp.gain.exponentialRampToValueAtTime(LOW_HP_ROOT_VOL-i*LOW_HP_VOL_STEP,start+LOW_HP_ATTACK)
     amp.gain.exponentialRampToValueAtTime(.0001,start+LOW_HP_DECAY)
-    o.connect(amp);amp.connect(ctx.destination);o.start(start);o.stop(start+LOW_HP_DECAY+.05)
+    o.connect(amp);amp.connect(trim);o.start(start);o.stop(start+LOW_HP_DECAY+.05)
   })
 }
 

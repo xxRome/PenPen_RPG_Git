@@ -1,3 +1,7 @@
+# PenPen RPG v56.03 - Calibrated volume: one loudness for every effect, BGM 65 / SFX 60 buses, 2-full-bars music switching
+
+Every sound effect is now measured and trimmed to the same loudness, and all audio runs through the calibrated bus chain (MUSIC 0.65 / SFX 0.60 into master 0.9 and the single gentle leveller) - PenPen FM included, Singapore and international regions alike, with boss and pause music keeping their relative dips. Music changes also land sooner: a new context, line or region now applies after 2 full bars instead of waiting for the 8-bar phrase boundary.
+
 # PenPen RPG v56.02 - Starting Loadout: Mythic Starter Weapon, Supplies on Shift/Ctrl, New Equipment Icons
 
 New players now start with Kaya Toast on Shift and Teh O on Ctrl, arrive at Punggol Coast with their starter weapon equipped, and that starter weapon is a special Lv1 Mythic — existing saves get the same upgrade once, keeping all scrolls, stars and potentials. Every equipment type also has a new icon: the weapon is Ah Pen's banana with Pen Ah's avocado, and the rest follow the two plush palettes on muted backgrounds.

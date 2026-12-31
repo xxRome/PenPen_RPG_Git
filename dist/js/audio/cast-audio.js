@@ -8,13 +8,37 @@ const voices=[
   // v54: pack-class voices are DERIVED from their manifests (castVoice).
   ...PACK_CLASSES.map(c=>c.castVoice)
 ]
-export function playCast(ctx,id,slot){
+// v56.03: measured normalisation trims per voice id x slot
+// category (trim = min(0.14 / loudest-100ms RMS, 0.85 / peak) of
+// the raw recipe; tests/volume-v56.03), applied at the source via
+// one trim gain per cast, and routing through the app's shared
+// SFX bus (audio/buses.js) when one is passed. Categories:
+// s0 = slot 0 (id 3's slot 0 is its own special), buff = slots
+// 3/4, ulti = slot 5, basic = slot 6, def = slots 1/2.
+export const CAST_TRIMS={
+  0:{s0:7.02,buff:6.7,ulti:4.781,basic:12.959,def:7.02},
+  1:{s0:9.885,buff:6.658,ulti:4.77,basic:27.271,def:9.885},
+  2:{s0:7.851,buff:6.736,ulti:4.764,basic:15.875,def:7.851},
+  3:{s0:3.053,buff:6.685,ulti:4.774,basic:12.984,def:7.041},
+  4:{s0:7.03,buff:6.747,ulti:4.775,basic:12.948,def:7.03},
+  5:{s0:7.863,buff:6.734,ulti:4.776,basic:15.874,def:7.863},
+  6:{s0:8.292,buff:6.894,ulti:4.773,basic:15.678,def:8.292},
+  7:{s0:7.024,buff:6.721,ulti:4.778,basic:12.959,def:7.024},
+  8:{s0:6.966,buff:6.759,ulti:4.765,basic:12.718,def:6.966},
+  9:{s0:7.024,buff:6.723,ulti:4.77,basic:12.959,def:7.024},
+}
+export function castTrimFor(id,slot){
+  const cat=slot===0?'s0':slot===6?'basic':(slot===3||slot===4)?'buff':slot===5?'ulti':'def'
+  return (CAST_TRIMS[id]??CAST_TRIMS[0])[cat]
+}
+export function playCast(ctx,id,slot,out){
   // Fall back to the first voice for any id without an entry: a missing
   // voice must never throw inside the game loop (an unknown id froze the
   // game on Ah Nine's first cast before this guard).
   const [shape,start,end]=voices[id]??voices[0]
   const basic=slot===6,buff=slot===3||slot===4
   const length=basic?.108:buff?.42:slot===5?.54:.23
+  const trim=ctx.createGain();trim.gain.value=castTrimFor(id,slot);trim.connect(out||ctx.destination)
   function voice(type,hz,to,delay,len,vol){
     const at=ctx.currentTime+delay,o=ctx.createOscillator(),amp=ctx.createGain()
     o.type=type;o.frequency.setValueAtTime(hz,at)
@@ -22,7 +46,7 @@ export function playCast(ctx,id,slot){
     amp.gain.setValueAtTime(.0001,at)
     amp.gain.exponentialRampToValueAtTime(vol,at+.009)
     amp.gain.exponentialRampToValueAtTime(.0001,at+len)
-    o.connect(amp);amp.connect(ctx.destination);o.start(at);o.stop(at+len+.01)
+    o.connect(amp);amp.connect(trim);o.start(at);o.stop(at+len+.01)
   }
   if(id===3&&slot===0){
     voice('sine',153,49,0,.16,.127)

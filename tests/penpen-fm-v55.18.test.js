@@ -2,7 +2,8 @@
 // PENPEN_FM_SPEC.md + IMPLEMENTATION_BRIEF.md). The continuous
 // generative lofi soundtrack: starts on the first gesture, never
 // stops/restarts, and contexts / SG line flavours / regions switch
-// ONLY at 8-bar phrase boundaries. Sampled toms (CC0 Virtuosity
+// under the 2-FULL-BARS rule (v56.03, superseding the v55.18 8-bar
+// phrase boundary). Sampled toms (CC0 Virtuosity
 // Drums) with the modelled two-head fallback; motifs and
 // voice-leading ON; rain/crackle/glue/humanizing stay removed.
 import test from 'node:test'
@@ -143,17 +144,20 @@ test('context resolution: priority pause > menu > home/hub > boss > grind; regio
   assert.equal(fmRegion(2000), 'JP'); assert.equal(fmRegion(3000), 'KR')
 })
 
-test('engine: starts once, leveller chain as specified, bars advance, never restarts', () => {
+test('engine: starts once, bars advance, never restarts; v56.03: no private leveller, relative bus', () => {
   const ctx = fakeCtx()
   const eng = createPenPenFm({ rng: seeded(3), setInterval: () => 1, clearInterval: () => {}, loadSample: () => new Promise(() => {}) })
   assert.equal(eng.start(ctx), true)
   assert.equal(eng.start(ctx), false) // a second start is a no-op — the stream never restarts
-  const comp = ctx.comps[0]
-  assert.equal(comp.threshold.value, -18); assert.equal(comp.knee.value, 20)
-  assert.equal(comp.ratio.value, 3.5); assert.equal(comp.attack.value, 0.012); assert.equal(comp.release.value, 0.30)
-  // v55.20: the music bus opens at the trimmed base level (0.9 x 0.75)
-  assert.ok(ctx.gains.some(g => Math.abs(g.gain.value - 0.9 * 0.75) < 1e-9))
-  assert.ok(Math.abs(eng.state().busLevel - 0.9 * 0.75) < 1e-9)
+  // v56.03: FM builds NO compressor of its own — the one leveller
+  // is the master's, in the app's shared bus chain (audio/buses.js)
+  assert.equal(ctx.comps.length, 0)
+  // the FM context bus opens at the relative grind multiplier 1.0
+  // (the shared MUSIC bus 0.65 downstream carries the level)
+  assert.ok(ctx.gains.some(g => g.gain.value === 1))
+  assert.equal(eng.state().busLevel, 1)
+  assert.deepEqual(FM.BUS_REL, { base: 1, boss: 0.711, pause: 0.633 }) // shipped proportions: 0.48/0.675, 0.4275/0.675
+  assert.equal(FM.MUSIC_BUS_TRIM, undefined) // the v55.20 x0.75 trim is superseded and removed
   assert.equal(ctx.convs.length, 1) // tom room-resonance convolver
   drive(eng, ctx, 5)
   const st = eng.state()
@@ -163,39 +167,67 @@ test('engine: starts once, leveller chain as specified, bars advance, never rest
   eng.dispose()
 })
 
-test('phrase boundaries: grind->shop->home->boss->pause apply only at bars 1 mod 8, stream continuous', () => {
+test('2-full-bars rule: every change lands exactly 2 full bars after its request bar', () => {
   const ctx = fakeCtx()
   const eng = createPenPenFm({ rng: seeded(11), setInterval: () => 1, clearInterval: () => {}, loadSample: () => new Promise(() => {}) })
   eng.start(ctx)
   drive(eng, ctx, 3)
+  // request a CONTEXT change mid-bar (bar 3 in progress)
   eng.update({ context: 'shop', line: 'NEL', region: 'SG' }, false)
-  drive(eng, ctx, 8)
-  assert.equal(eng.state().context, 'grind') // mid-phrase: not yet applied
+  assert.equal(eng.state().pendingAtBar, 3)
   assert.deepEqual(eng.state().pending, { context: 'shop', line: 'NEL', region: 'SG' })
-  drive(eng, ctx, 9)
+  drive(eng, ctx, 4) // bar 3 finishes + bar 4 plays: still not landed
+  assert.equal(eng.state().context, 'grind')
+  drive(eng, ctx, 5) // lands on the bar-5 line: exactly 2 full bars later
   assert.equal(eng.state().context, 'shop')
   assert.equal(eng.state().drumsOn, false)
-  // chain the rest inside one phrase each
-  eng.update({ context: 'home', line: 'NEL', region: 'SG' }, false); drive(eng, ctx, 17)
+  // a REGION change obeys the same rule (no exceptions by region)
+  eng.update({ context: 'grind', line: 'NEL', region: 'MY' }, false)
+  assert.equal(eng.state().pendingAtBar, 5)
+  drive(eng, ctx, 6)
+  assert.equal(eng.state().region, 'SG')
+  drive(eng, ctx, 7)
+  assert.equal(eng.state().region, 'MY')
+  assert.equal(eng.state().context, 'grind')
+  // chain the rest, each requested right after the previous landed
+  eng.update({ context: 'home', line: 'NEL', region: 'SG' }, false); drive(eng, ctx, 9)
   assert.equal(eng.state().context, 'home')
-  eng.update({ context: 'boss', line: 'NEL', region: 'SG' }, false); drive(eng, ctx, 25)
+  eng.update({ context: 'boss', line: 'NEL', region: 'SG' }, false); drive(eng, ctx, 11)
   assert.equal(eng.state().context, 'boss')
-  // boss treatment reached the actual nodes: muffle 900 Hz, bus -3 dB
-  // (v55.20: every bus level carries the x0.75 MUSIC_BUS_TRIM — the
-  // shipped 0.64/0.57 targets are now 0.48/0.4275; the relative
-  // -3 dB / -4 dB context offsets are unchanged)
+  // boss treatment reached the actual nodes: muffle 900 Hz, and the
+  // bus dips to the RELATIVE boss multiplier x0.711 on the shared
+  // MUSIC bus (v56.03; the shipped -3 dB proportion, preserved)
   assert.ok(ctx.filters.some(f => f.frequency.calls.some(c => c[0] === 'target' && c[1] === 900)))
-  assert.ok(ctx.gains.some(g => g.gain.calls.some(c => c[0] === 'target' && Math.abs(c[1] - 0.64 * 0.75) < 1e-9)))
-  eng.update({ context: 'pause', line: 'NEL', region: 'SG' }, false); drive(eng, ctx, 33)
+  assert.ok(ctx.gains.some(g => g.gain.calls.some(c => c[0] === 'target' && Math.abs(c[1] - 0.711) < 1e-9)))
+  eng.update({ context: 'pause', line: 'NEL', region: 'SG' }, false); drive(eng, ctx, 13)
   assert.equal(eng.state().context, 'pause')
-  assert.ok(ctx.gains.some(g => g.gain.calls.some(c => c[0] === 'target' && Math.abs(c[1] - 0.57 * 0.75) < 1e-9))) // pause -4 dB, trimmed
-  eng.update({ context: 'grind', line: 'NEL', region: 'SG' }, false); drive(eng, ctx, 41)
+  assert.ok(ctx.gains.some(g => g.gain.calls.some(c => c[0] === 'target' && Math.abs(c[1] - 0.633) < 1e-9))) // pause x0.633 relative
+  eng.update({ context: 'grind', line: 'NEL', region: 'SG' }, false); drive(eng, ctx, 15)
   assert.equal(eng.state().context, 'grind')
   assert.equal(eng.state().drumsOn, true)
-  const bars = eng.state().appliedLog.map(e => e.bar)
-  assert.ok(bars.length >= 5, JSON.stringify(bars))
-  for (const b of bars) assert.equal((b - 1) % 8, 0, `context applied at bar ${b}, not a phrase boundary`)
-  assert.deepEqual(eng.state().appliedLog.map(e => e.context), ['shop', 'home', 'boss', 'pause', 'grind'])
+  // the bar-count proof: every application landed at requestBar + 2,
+  // and NONE of them waited for the old 8-bar phrase boundary
+  const log = eng.state().appliedLog
+  assert.deepEqual(log.map(e => e.context), ['shop', 'grind', 'home', 'boss', 'pause', 'grind'])
+  assert.deepEqual(log.map(e => [e.requestedBar, e.bar]), [[3, 5], [5, 7], [7, 9], [9, 11], [11, 13], [13, 15]])
+  for (const e of log) assert.equal(e.bar - e.requestedBar, 2)
+  eng.dispose()
+})
+
+test('2-full-bars rule: a replacing request restarts its own count; a revert cancels', () => {
+  const ctx = fakeCtx()
+  const eng = createPenPenFm({ rng: seeded(17), setInterval: () => 1, clearInterval: () => {}, loadSample: () => new Promise(() => {}) })
+  eng.start(ctx)
+  drive(eng, ctx, 2)
+  eng.update({ context: 'boss', line: 'NEL', region: 'SG' }, false) // requested at bar 2, would land at 4
+  drive(eng, ctx, 3)
+  eng.update({ context: 'shop', line: 'NEL', region: 'SG' }, false) // REPLACED at bar 3 -> lands at 5, not 4
+  assert.equal(eng.state().pendingAtBar, 3)
+  drive(eng, ctx, 4)
+  assert.equal(eng.state().context, 'grind') // the replaced boss request never landed
+  drive(eng, ctx, 5)
+  assert.equal(eng.state().context, 'shop')
+  assert.deepEqual(eng.state().appliedLog.map(e => [e.context, e.requestedBar, e.bar]), [['shop', 3, 5]])
   eng.dispose()
 })
 

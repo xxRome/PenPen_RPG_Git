@@ -1,9 +1,12 @@
 // v55.20 — event SFX (xxRome, Soundtrack chat, 2026-12-31; brief
 // soundtrack/SFX_IMPLEMENTATION_BRIEF.md, design record
 // soundtrack/PENPEN_FM_SPEC.md "Event SFX"). Two sounds, both
-// WebAudio-synthesised on the game's shared AudioContext through a
-// gentle leveller with the same character as PenPen FM's (threshold
-// -18 dB, knee 20, ratio 3.5:1, attack 12 ms, release 300 ms):
+// WebAudio-synthesised on the game's shared AudioContext.
+// v56.03: both route through the app's shared SFX bus (0.60 ->
+// master 0.9 -> the ONE master leveller, audio/buses.js) — this
+// module's private leveller instance is removed — and each carries
+// its measured normalisation trim (HARP_TRIM / FLOURISH_TRIM,
+// applied at the source; recipes unchanged):
 //
 //   kill / merged EXP+Tuna gain — the Cmaj13 HARP LADDER (L3): one
 //   Karplus-Strong harp note per kill, stepping C4 G4 B4 D5 E5 F5
@@ -55,26 +58,21 @@ export const FLOURISH_NOTES=[57,64,69,72,76] // A3 E4 A4 C5 E5 — A-minor penta
 export const FLOURISH_STAGGER=.055 // s between flourish notes (~55 ms)
 export const GUITAR={smooth:14,damp:.9985,dur:2.4,lp:1150,shelfFreq:320,shelfGain:5,gain:.20,subGain:.05,subDur:.9}
 
-// ---- shared leveller (PenPen FM's character; SFX get their own
-// instance so the FM music bus trim/muffle never touches them) ----
-export const LEVELLER={threshold:-18,knee:20,ratio:3.5,attack:.012,release:.30}
+// ---- v56.03 normalisation trims (measured offline from the real
+// recipes: trim = min(0.14 / loudest-100ms RMS, 0.85 / peak); the
+// harp trim comes from the C4 note and applies to every ladder
+// note incl. the A5 peak variant — see tests/volume-v56.03) ----
+export const HARP_TRIM=7.817
+export const FLOURISH_TRIM=1.719
 
 export const mtof=m=>440*Math.pow(2,(m-69)/12)
 
-// One leveller chain per context, built lazily: note gains -> the
-// chain's input -> compressor -> destination.
-const chains=new WeakMap()
-function sfxOut(ctx){
-  let c=chains.get(ctx)
-  if(!c){
-    const comp=ctx.createDynamicsCompressor()
-    comp.threshold.value=LEVELLER.threshold;comp.knee.value=LEVELLER.knee
-    comp.ratio.value=LEVELLER.ratio;comp.attack.value=LEVELLER.attack;comp.release.value=LEVELLER.release
-    const input=ctx.createGain();input.gain.value=1
-    input.connect(comp);comp.connect(ctx.destination)
-    c={input,comp};chains.set(ctx,c)
-  }
-  return c.input
+// The output a note plays into: the app's SFX bus when the caller
+// passes one, else the context destination (tests / standalone).
+function sfxOut(ctx,out){return out||ctx.destination}
+// One trim gain per note into the shared out.
+function trimInto(ctx,trim,out){
+  const t=ctx.createGain();t.gain.value=trim;t.connect(out);return t
 }
 
 // Karplus-Strong plucked string, buffer-cached per voice+pitch (the
@@ -105,47 +103,47 @@ const HARP_PROF={smooth:HARP_SMOOTH,damp:HARP_DAMP,dur:HARP_DUR}
 // ramp over the last 150 ms so the stop never clicks. The halo is a
 // sine at 2x the note frequency blooming slowly underneath; on the
 // A5 peak step both the note and the halo step up.
-export function playHarpNote(ctx,midi,at=ctx.currentTime,peak=false,rng=Math.random){
-  const out=sfxOut(ctx),freq=mtof(midi)
+export function playHarpNote(ctx,midi,at=ctx.currentTime,peak=false,rng=Math.random,out){
+  const dst=trimInto(ctx,HARP_TRIM,sfxOut(ctx,out)),freq=mtof(midi)
   const src=ctx.createBufferSource();src.buffer=ksBuffer(ctx,freq,HARP_PROF,rng)
   const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=HARP_LP
   const g=ctx.createGain(),vol=peak?HARP_PEAK_GAIN:HARP_GAIN
   g.gain.setValueAtTime(vol,at)
   g.gain.setValueAtTime(vol,at+HARP_PLAY-.15)
   g.gain.exponentialRampToValueAtTime(.0001,at+HARP_PLAY)
-  src.connect(f);f.connect(g);g.connect(out)
+  src.connect(f);f.connect(g);g.connect(dst)
   src.start(at);src.stop(at+HARP_PLAY+.05)
   const halo=ctx.createOscillator();halo.type='sine';halo.frequency.value=freq*2
   const hg=ctx.createGain(),hv=peak?HARP_PEAK_HALO_GAIN:HARP_HALO_GAIN,hd=peak?HARP_PEAK_HALO_DECAY:HARP_HALO_DECAY
   hg.gain.setValueAtTime(.0001,at)
   hg.gain.exponentialRampToValueAtTime(hv,at+HARP_HALO_ATTACK)
   hg.gain.exponentialRampToValueAtTime(.0001,at+hd)
-  halo.connect(hg);hg.connect(out)
+  halo.connect(hg);hg.connect(dst)
   halo.start(at);halo.stop(at+hd+.05)
 }
 
 // One Clean Electric guitar note (the flourish voice): KS string
 // through a 1150 Hz low-pass and a +5 dB / 320 Hz low-shelf, plus
 // the sub-octave sine layer — the penpen-fm.js melNote recipe.
-function guitarNote(ctx,midi,t,rng){
-  const out=sfxOut(ctx),freq=mtof(midi)
+function guitarNote(ctx,midi,t,rng,out){
+  const dst=trimInto(ctx,FLOURISH_TRIM,sfxOut(ctx,out)),freq=mtof(midi)
   const src=ctx.createBufferSource();src.buffer=ksBuffer(ctx,freq,GUITAR,rng)
   const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=GUITAR.lp
   const shelf=ctx.createBiquadFilter();shelf.type='lowshelf';shelf.frequency.value=GUITAR.shelfFreq;shelf.gain.value=GUITAR.shelfGain
   const g=ctx.createGain();g.gain.value=GUITAR.gain
-  src.connect(f);f.connect(shelf);shelf.connect(g);g.connect(out);src.start(t)
+  src.connect(f);f.connect(shelf);shelf.connect(g);g.connect(dst);src.start(t)
   const sub=ctx.createOscillator();sub.type='sine';sub.frequency.value=freq/2
   const sg=ctx.createGain()
   sg.gain.setValueAtTime(.0001,t)
   sg.gain.exponentialRampToValueAtTime(GUITAR.subGain,t+.012)
   sg.gain.exponentialRampToValueAtTime(.0001,t+GUITAR.subDur)
-  sub.connect(sg);sg.connect(out);sub.start(t);sub.stop(t+GUITAR.subDur+.1)
+  sub.connect(sg);sg.connect(dst);sub.start(t);sub.stop(t+GUITAR.subDur+.1)
 }
 
 // The level-up flourish: five guitar notes ascending A E A C E,
 // staggered ~55 ms, ~1.4 s of total ring.
-export function playFlourish(ctx,at=ctx.currentTime,rng=Math.random){
-  FLOURISH_NOTES.forEach((m,i)=>guitarNote(ctx,m,at+i*FLOURISH_STAGGER,rng))
+export function playFlourish(ctx,at=ctx.currentTime,rng=Math.random,out){
+  FLOURISH_NOTES.forEach((m,i)=>guitarNote(ctx,m,at+i*FLOURISH_STAGGER,rng,out))
 }
 
 // The ladder + throttle state. One instance per page session (the

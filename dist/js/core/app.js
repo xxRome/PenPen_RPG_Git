@@ -12,6 +12,7 @@ import {createLowHpAlert,playLowHpChime} from '../audio/hp-alert.js'
 import {playBossSound} from '../audio/boss-sounds.js'
 import {createPenPenFm,resolveFmContext} from '../audio/penpen-fm.js'
 import {createEventSfx,playHarpNote,playFlourish} from '../audio/event-sfx.js'
+import {createAudioBuses} from '../audio/buses.js'
 import {compact} from './numbers.js'
 import {gearPanel,gearStore,gearInput,gearState,inventoryPanel} from '../ui/gear-panel.js'
 import {title,mobility} from '../progression/classes.js'
@@ -43,7 +44,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
 
-const GAME_VERSION='v56.02' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v56.03' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -200,11 +201,33 @@ async function persistSave(confirm=false,imported=null){
   }
 }
 
+// v56.03: the shared bus chain (audio/buses.js) — MUSIC 0.65 /
+// SFX 0.60 -> master 0.9 -> the ONE leveller -> destination,
+// built once on the shared context. Every SFX below and in the
+// audio modules routes through the SFX bus; PenPen FM routes
+// through the MUSIC bus (international region variants share the
+// FM module, so they inherit the MUSIC bus by construction). The
+// handle is read-only observation for live checks, the
+// __penpenFm precedent.
+let audioBuses=null
+function audioBus(){
+  if(!ctx)return null
+  if(!audioBuses){audioBuses=createAudioBuses(ctx);globalThis.__penpenBuses=audioBuses}
+  return audioBuses
+}
 const sfx={
   lowNote:[523],midNote:[659],highNote:[784,1047],beat:[392,784],
   coin:[988,1318],swap:[660,880],heal:[523,659,784],
   jump:[392,588],hit:[216],hurt:[190,127],
   slap:[131,78],rain:[740,1108,1479],blink:[1244,1568],slam:[196,98,65],level:[523,659,784,1047,1319],won:[523,784,1047,1175,1319,1568],down:[392,330,262],ui:[740]
+}
+// v56.03: measured normalisation trims for the sfx table above
+// (trim = min(0.14 / loudest-100ms RMS, 0.85 / peak) of the raw
+// recipe; tests/volume-v56.03), applied at the source in play().
+const SFX_TRIMS={
+  lowNote:5.428,midNote:5.428,highNote:4.454,beat:4.455,coin:4.455,swap:4.441,
+  heal:4.398,jump:4.445,hit:20.846,hurt:5.485,slap:4.403,rain:4.43,
+  blink:4.456,slam:4.393,level:4.397,won:4.406,down:4.392,ui:20.603,
 }
 function audioOn(){
   if(!sound||!window.AudioContext)return
@@ -225,7 +248,7 @@ function startFm(){
   if(fm||!ctx)return
   fm=createPenPenFm()
   const f=fmFacts()
-  fm.start(ctx,f?resolveFmContext(f):undefined)
+  fm.start(ctx,f?resolveFmContext(f):undefined,audioBus()?.music)
   globalThis.__penpenFm=fm
 }
 function fmFacts(){
@@ -241,6 +264,7 @@ function fmFacts(){
 function play(type){
   if(!ctx||!sound||!sfx[type])return
   const short=['hit','ui'].includes(type)
+  const trim=ctx.createGain();trim.gain.value=SFX_TRIMS[type]??1;trim.connect(audioBus().sfx)
   sfx[type].forEach((f,i)=>{
     const at=ctx.currentTime+i*(short?.035:.085),o=ctx.createOscillator(),amp=ctx.createGain()
     o.type=short||type==='hurt'?'triangle':'sine'
@@ -248,7 +272,7 @@ function play(type){
     if(type==='jump')o.frequency.exponentialRampToValueAtTime(f*1.6,at+.08)
     amp.gain.setValueAtTime(.0001,at);amp.gain.exponentialRampToValueAtTime(short?.042:.076,at+.01)
     amp.gain.exponentialRampToValueAtTime(.0001,at+(short?.095:.31))
-    o.connect(amp);amp.connect(ctx.destination);o.start(at);o.stop(at+.34)
+    o.connect(amp);amp.connect(trim);o.start(at);o.stop(at+.34)
   })
 }
 // v55.10: low-HP alert (HP <= 30%) — Am9 chime scheduler + visual
@@ -265,7 +289,7 @@ function play(type){
 let hpAlert=null,hpAlertShown=false // created lazily on first use: the import-stripped test harness evals this file without module bindings
 function updateHpAlert(now){
   if(!hpAlert)hpAlert=createLowHpAlert()
-  const low=hpAlert.update(g.s.hp,g.maxHP,now/1000,()=>{if(ctx&&sound&&ctx.state==='running')playLowHpChime(ctx)})
+  const low=hpAlert.update(g.s.hp,g.maxHP,now/1000,()=>{if(ctx&&sound&&ctx.state==='running')playLowHpChime(ctx,ctx.currentTime,audioBus().sfx)})
   // v55.19: the same state change also toggles #hud.lowhp, which
   // lights the yellow glow on the Shift / E supply buttons marked in
   // hotbar.js (data-lowhp) — same state, same hook, no second rule.
@@ -285,7 +309,7 @@ function onKillEvent(){
   if(!eventSfx){eventSfx=createEventSfx();globalThis.__eventSfx=eventSfx}
   const t=ctx?ctx.currentTime:performance.now()/1000
   const n=eventSfx.kill(t)
-  if(n&&ctx&&sound&&ctx.state==='running')playHarpNote(ctx,n.midi,ctx.currentTime+Math.max(0,n.at-t),n.peak)
+  if(n&&ctx&&sound&&ctx.state==='running')playHarpNote(ctx,n.midi,ctx.currentTime+Math.max(0,n.at-t),n.peak,Math.random,audioBus().sfx)
 }
 function cue(msg,ms=1750){
   set('toast',msg);$('toast').classList.add('show')
@@ -309,18 +333,18 @@ function onEvent(kind,v){
     // v55.13: warning cues also carry the warning's own duration (the
     // pattern engine locks m.warn before it emits), so the spanning
     // recipes fit the line's warning — 1.0 s NEL, 0.9 s CCL.
-    if(ctx&&sound&&ctx.state==='running')playBossSound(ctx,v,v.endsWith('warn')?g.enemies.find(m=>m.boss&&m.warn)?.warn?.dur:undefined)
+    if(ctx&&sound&&ctx.state==='running')playBossSound(ctx,v,v.endsWith('warn')?g.enemies.find(m=>m.boss&&m.warn)?.warn?.dur:undefined,audioBus().sfx)
     return
   }
   if(kind==='kill'){onKillEvent();return}
   if(kind==='levelup'){
     // v55.20: a real level-up (game.js xp()) — the guitar flourish.
     // The running-state gate follows the boss-sound emit.
-    if(ctx&&sound&&ctx.state==='running')playFlourish(ctx)
+    if(ctx&&sound&&ctx.state==='running')playFlourish(ctx,ctx.currentTime,Math.random,audioBus().sfx)
     return
   }
   if(kind==='skill'||kind==='attack'){
-    if(ctx&&sound)playCast(ctx,g.s.id,kind==='attack'?6:v)
+    if(ctx&&sound)playCast(ctx,g.s.id,kind==='attack'?6:v,audioBus().sfx)
   }else play(kind)
 }
 // The simulation has already moved to the destination. Keep its first frame

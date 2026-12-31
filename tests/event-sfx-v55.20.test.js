@@ -11,8 +11,9 @@ import {readFileSync} from 'node:fs'
 const SFX = await import('../dist/js/audio/event-sfx.js')
 const {HARP_LADDER, HARP_THROTTLE, HARP_QUEUE_CAP, HARP_GAIN, HARP_PEAK_GAIN,
   HARP_HALO_GAIN, HARP_PEAK_HALO_GAIN, HARP_LP, HARP_DAMP, HARP_SMOOTH,
-  FLOURISH_NOTES, FLOURISH_STAGGER, GUITAR, LEVELLER,
+  FLOURISH_NOTES, FLOURISH_STAGGER, GUITAR, HARP_TRIM, FLOURISH_TRIM,
   playHarpNote, playFlourish, createEventSfx, mtof} = SFX
+const BUSES = await import('../dist/js/audio/buses.js')
 const FM = await import('../dist/js/audio/penpen-fm.js')
 const HP = await import('../dist/js/audio/hp-alert.js')
 
@@ -44,7 +45,7 @@ function fakeCtx() {
 }
 const src = p => readFileSync(new URL(p, import.meta.url), 'utf8')
 
-test('locked recipes: ladder, throttle, harp voice, flourish, guitar, leveller', () => {
+test('locked recipes: ladder, throttle, harp voice, flourish, guitar; the leveller lives in buses.js now', () => {
   assert.deepEqual(HARP_LADDER, [60, 67, 71, 74, 76, 77, 81]) // C4 G4 B4 D5 E5 F5 A5
   assert.equal(HARP_THROTTLE, .2)
   assert.equal(HARP_QUEUE_CAP, HARP_LADDER.length)
@@ -54,7 +55,11 @@ test('locked recipes: ladder, throttle, harp voice, flourish, guitar, leveller',
   assert.deepEqual(FLOURISH_NOTES, [57, 64, 69, 72, 76]) // A3 E4 A4 C5 E5
   assert.equal(FLOURISH_STAGGER, .055)
   assert.deepEqual(GUITAR, { smooth: 14, damp: .9985, dur: 2.4, lp: 1150, shelfFreq: 320, shelfGain: 5, gain: .20, subGain: .05, subDur: .9 })
-  assert.deepEqual(LEVELLER, { threshold: -18, knee: 20, ratio: 3.5, attack: .012, release: .30 })
+  // v56.03: event-sfx no longer builds a private leveller — the
+  // ONE leveller is the master's, in the shared bus chain
+  assert.equal(SFX.LEVELLER, undefined)
+  assert.deepEqual(BUSES.LEVELLER, { threshold: -18, knee: 20, ratio: 3.5, attack: .012, release: .30 })
+  assert.deepEqual(BUSES.BUS_GAINS, { music: .65, sfx: .60, master: .9 })
   // the flourish voice IS PenPen FM's Clean Electric (same numbers)
   assert.equal(GUITAR.smooth, FM.PLUCK_PROFILES.jazz.smooth)
   assert.equal(GUITAR.damp, FM.PLUCK_PROFILES.jazz.damp)
@@ -136,10 +141,11 @@ test('harp note: KS buffer through the 2400 Hz low-pass at the locked gains, hal
   const haloGain = ctx.gains.find(g => g.gain.calls.some(c => c[0] === 'exp' && c[1] === HARP_HALO_GAIN))
   assert.ok(haloGain, 'halo peak 0.009 scheduled')
   assert.ok(haloGain.gain.calls.some(c => c[0] === 'exp' && c[1] === .0001 && Math.abs(c[2] - 11.0) < 1e-9))
-  // the SFX leveller exists with PenPen FM's character, built once
-  assert.equal(ctx.comps.length, 1)
-  assert.equal(ctx.comps[0].threshold.value, -18); assert.equal(ctx.comps[0].knee.value, 20)
-  assert.equal(ctx.comps[0].ratio.value, 3.5); assert.equal(ctx.comps[0].attack.value, .012); assert.equal(ctx.comps[0].release.value, .30)
+  // v56.03: NO private leveller is built here any more (the one
+  // leveller is the master's, in buses.js) — and the measured
+  // normalisation trim is applied at the source
+  assert.equal(ctx.comps.length, 0)
+  assert.ok(ctx.gains.some(g => g.gain.value === HARP_TRIM), 'harp trim gain present')
 })
 
 test('harp peak: the A5 step steps the note AND the halo up (0.10 / 0.02, 1.5 s halo)', () => {
@@ -150,7 +156,7 @@ test('harp peak: the A5 step steps the note AND the halo up (0.10 / 0.02, 1.5 s 
   assert.ok(haloGain, 'peak halo 0.02 scheduled')
   assert.ok(haloGain.gain.calls.some(c => c[0] === 'exp' && c[1] === .0001 && Math.abs(c[2] - 21.5) < 1e-9)) // 1.5 s decay
   assert.equal(ctx.oscs[0].frequency.value, mtof(81) * 2)
-  assert.equal(ctx.comps.length, 1) // same shared leveller chain
+  assert.equal(ctx.comps.length, 0) // v56.03: no private leveller
 })
 
 test('flourish: five Clean Electric notes at ~55 ms stagger, sub-octave layer on each', () => {
@@ -168,18 +174,26 @@ test('flourish: five Clean Electric notes at ~55 ms stagger, sub-octave layer on
   assert.ok(ctx.gains.some(g => g.gain.calls.some(c => c[0] === 'exp' && c[1] === GUITAR.subGain)))
 })
 
-test('FM tweak: music bus x0.75 on the FM bus only; SFX / boss / chime levels untouched', () => {
-  assert.equal(FM.MUSIC_BUS_TRIM, .75)
-  assert.deepEqual(FM.BUS_LEVELS, { base: .9, boss: .64, pause: .57 }) // v55.18 shipped levels, pre-trim
-  assert.equal(FM.JAZZ.gain, .20) // FM's own instrument levels unchanged — the trim is bus-only
-  assert.equal(HP.LOW_HP_ROOT_VOL, .07) // low-HP chime level unchanged
-  assert.equal(HARP_GAIN, .085) // the new SFX are NOT trimmed
+test('v56.03 bus architecture: FM trim superseded, relative FM bus, recipe gains unchanged', () => {
+  // the v55.20 MUSIC_BUS_TRIM is superseded and REMOVED; FM context
+  // levels are relative multipliers on the shared MUSIC bus
+  assert.equal(FM.MUSIC_BUS_TRIM, undefined)
+  assert.equal(FM.BUS_LEVELS, undefined)
+  assert.deepEqual(FM.BUS_REL, { base: 1, boss: .711, pause: .633 })
+  assert.equal(FM.JAZZ.gain, .20) // FM's own instrument levels unchanged
+  assert.equal(HP.LOW_HP_ROOT_VOL, .07) // low-HP chime recipe gain unchanged (its trim is separate)
+  assert.equal(HARP_GAIN, .085) // harp recipe gain unchanged — normalisation is the HARP_TRIM at the source
+  assert.ok(HARP_TRIM > 0 && FLOURISH_TRIM > 0)
   const fmSrc = src('../dist/js/audio/penpen-fm.js')
-  assert.match(fmSrc, /bus\.gain\.value=BUS_LEVELS\.base\*MUSIC_BUS_TRIM/)
-  assert.match(fmSrc, /busLevel=\(ctxMode==='boss'\?BUS_LEVELS\.boss/)
-  // boss sounds keep their own direct-to-destination wiring (no trim, no FM bus)
-  const bossSrc = src('../dist/js/audio/boss-sounds.js')
-  assert.ok(!bossSrc.includes('MUSIC_BUS_TRIM') && !bossSrc.includes('penpen-fm'))
+  assert.ok(!fmSrc.includes('MUSIC_BUS_TRIM'))
+  assert.ok(!fmSrc.includes('createDynamicsCompressor')) // FM's private leveller is gone too
+  assert.match(fmSrc, /busLevel=ctxMode==='boss'\?BUS_REL\.boss/)
+  // no audio module builds its own leveller any more: the master's
+  // in buses.js is the only one in the game
+  for (const m of ['event-sfx.js', 'boss-sounds.js', 'hp-alert.js', 'cast-audio.js']) {
+    assert.ok(!src('../dist/js/audio/' + m).includes('createDynamicsCompressor'), m)
+  }
+  assert.match(src('../dist/js/audio/buses.js'), /createDynamicsCompressor/)
 })
 
 test('wiring: kill events reach the ladder, level-up reaches the flourish, legacy kill sound gone', () => {

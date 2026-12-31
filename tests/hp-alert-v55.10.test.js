@@ -7,7 +7,7 @@
 // No hard-cut on heal; death (hp 0) stops the alert.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-const {isLowHp, playLowHpChime, createLowHpAlert, LOW_HP_NOTES, LOW_HP_INTERVAL} =
+const {isLowHp, playLowHpChime, createLowHpAlert, LOW_HP_NOTES, LOW_HP_INTERVAL, CHIME_TRIM} =
   await import('../dist/js/audio/hp-alert.js')
 
 // A recording fake AudioContext: every oscillator/gain call is kept
@@ -61,7 +61,11 @@ test('chime: five sine oscillators on the exact Am9 frequencies, staggered ~18ms
 test('chime envelope: ~40ms attack to a soft descending peak, ~1.9s exponential decay', () => {
   const ctx = fakeCtx(0)
   playLowHpChime(ctx)
-  ctx.gains.forEach((g, i) => {
+  // v56.03: gains[0] is the shared normalisation trim the notes
+  // route through (CHIME_TRIM, applied at the source); the five
+  // note envelopes follow it, unchanged
+  assert.equal(ctx.gains[0].gain.value, CHIME_TRIM)
+  ctx.gains.slice(1).forEach((g, i) => {
     const start = i * .018
     assert.deepEqual(g.calls.map(c => c[0]), ['set', 'exp', 'exp'])
     assert.ok(near(g.calls[0][1], .0001) && near(g.calls[0][2], start))
