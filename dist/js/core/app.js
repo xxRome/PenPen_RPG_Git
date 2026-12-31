@@ -44,7 +44,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
 
-const GAME_VERSION='v56.14' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v56.15' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -493,7 +493,7 @@ function ui(force=true,now=performance.now()){
   if($('hpBar').style.width!==health)$('hpBar').style.width=health
   const progress=s.xp/g.threshold*100+'%'
   if($('xpBar').style.width!==progress)$('xpBar').style.width=progress
-  set('job',title(s))
+  set('job',h.role) // v56.15: the identity panel's title line reads heroes[].role (the class title), not the level-tier title ladder
   set('tuna',compact(s.tuna))
   const prompt=g.prompt
   const way=direction(g)
@@ -753,7 +753,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
     show('Skills · Lv. '+compact(s.level),skillsPanel(g,map))
   }else if(kind==='classes'){
     const h=heroes[chosen],first=spell({...s,id:chosen},0)
-    const roster=heroes.map((q,i)=>'<button class="entry '+(i===chosen?'selected':'')+'" data-do="choose'+i+'" aria-pressed="'+(i===chosen)+'"><img src="'+portrait(i)+'" alt="">'+q.name+'<small>'+title(s,i)+'</small></button>').join('')
+    const roster=heroes.map((q,i)=>'<button class="entry '+(i===chosen?'selected':'')+'" data-do="choose'+i+'" aria-pressed="'+(i===chosen)+'"><img src="'+portrait(i)+'" alt="">'+q.name+'<small>'+q.role+'</small></button>').join('')
     const confirm=action('equip',chosen===s.id?'Continue as '+h.name:'Play as '+h.name,true)
     show('Choose a PenPen','<div class="roster">'+roster+'</div>'+
       '<div class="menu">'+confirm+'</div>'+

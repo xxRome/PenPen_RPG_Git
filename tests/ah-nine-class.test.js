@@ -39,7 +39,7 @@ test('registry: 10 classes, legacy nine are adapters wrapping existing modules',
   assert.equal(LEGACY_CLASSES.length, 9)
   for (const c of LEGACY_CLASSES) { assert.equal(c.legacy, true); assert.equal(c.controller, null); assert.equal(c.numbers, SKILL_NUMBERS[c.id]) }
   const ahNine = getClass(9)
-  assert.equal(ahNine.name, 'Staff Nurse Bing Bong'); assert.equal(ahNine.legacy, false)
+  assert.equal(ahNine.name, 'Ah Nine'); assert.equal(ahNine.legacy, false)
   assert.equal(typeof ahNine.controller, 'function')
   assert.deepEqual(ahNine.unlocks, {Z: 1, X: 10, C: 10, V: 20, B: 20, A: 20, S: 30, D: 60})
   assert.ok(ahNine.bodyAsset.includes('ah-nine-body.webp'))
@@ -313,7 +313,7 @@ test('quick-swap panel: Controls shows a Ah Nine row under Quick switch with her
   assert.ok(html.includes('Quick switch'), 'section header present')
   assert.ok(html.includes('data-do="bind-swap9"'), 'swap9 bind row present')
   const row = html.slice(html.indexOf('data-do="bind-swap9"'))
-  assert.ok(row.includes('Staff Nurse Bing Bong'), 'row is labelled with her name')
+  assert.ok(row.includes('Ah Nine'), 'row is labelled with her name')
   assert.ok(row.includes('<kbd>0</kbd>'), 'row shows the 0 key')
 })
 
@@ -343,5 +343,5 @@ test('quick-swap dispatch: pressing Digit0 in a real Adventure swaps to Ah Nine'
   assert.ok(action.startsWith('swap'))
   g.select(+action.at(-1))
   assert.equal(g.s.id, 9, 'now playing Ah Nine')
-  assert.equal(g.hero.name, 'Staff Nurse Bing Bong')
+  assert.equal(g.hero.name, 'Ah Nine')
 })

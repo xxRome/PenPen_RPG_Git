@@ -269,7 +269,7 @@ export function skillRows(g,map,slots){
 }
 export function skillsPanel(g,map){
   const {s}=g,points=sp(s)
-  return '<div class="summary"><span>'+g.hero.name+' · '+title(s)+'<small>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</small></span><b>'+compact(points)+' SP left</b></div>'+
+  return '<div class="summary"><span>'+g.hero.name+' · '+g.hero.role+'<small>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</small></span><b>'+compact(points)+' SP left</b></div>'+
     '<p class="fine">All nine PenPens share SP by skill slot. Earn '+SP_PER_LEVEL+' Skill Points per level. Tap an icon to preview.</p>'+
     '<div class="skillbook">'+skillRows(g,map,[6,0,2,1,3,4,5,7])+'</div>'+
     '<details><summary>Skill levels, class bonuses and damage</summary><p class="fine"> Skills evolve automatically; Skill Lv is 1 on unlock and rises +1 per SP spent in it — damage scales with Skill Lv (Base % + (Skill Lv − 1) x Rate %), and SP also lengthens buffs. Each trainable skill accepts up to your character level in SP, on top of its free starting level. Max spends the available SP up to that limit. Use +1 or +5 to invest and −1 or −5 to refund. Each button adjusts up to the amount shown.</p>'+

@@ -125,7 +125,7 @@ export function gearPanel(g,v){
     return button(item?'pick:'+id:'slot:'+slot,(item?img(artKey(item)):'<b>+</b>')+
       '<span><small class="slotType">'+(slot===0?'Weapon (all PenPens)':slots[slot])+'</small>'+info+'</span>',false,!!item&&item===o)
   }).join('')+'</div>'
-  const list='<div class="loadoutHero"><img src="'+artPath.portrait(s.id)+'" alt=""><div><h3>'+g.hero.name+' · Lv. '+compact(s.level)+'</h3><small>'+title(s)+'</small><small>'+kit.filter(id=>findGear(s,id)).length+' / '+slots.length+' slots equipped</small></div></div>'+
+  const list='<div class="loadoutHero"><img src="'+artPath.portrait(s.id)+'" alt=""><div><h3>'+g.hero.name+' · Lv. '+compact(s.level)+'</h3><small>'+g.hero.role+'</small><small>'+kit.filter(id=>findGear(s,id)).length+' / '+slots.length+' slots equipped</small></div></div>'+
     '<div class="bagMeta"><b>Currently equipped</b><small>Tap a slot to inspect</small></div>'+equipped+'<div class="gearButtons">'+button('browse','Browse all equipment')+'</div><details class="gearHelp"><summary>Pien drop information</summary><p class="fine">Pien drop · '+(100*pienRate(g.zone.level+7*(s.round-1))).toFixed(1)+'% · Pity '+s.pienPity+' / '+pityLimit+' · Boss drops are guaranteed.</p></details>'
   return manage(s,v,'gear','<div class="inventoryGridLayout manageLayout"><section class="gearBrowse gearList" data-grid="loadout:'+s.id+'">'+list+'</section><section class="workbench inventoryDetails" data-detail="equipped:'+v.selected+':'+v.tab+'">'+backToList('Equipped items')+workshop(s,o,v,true)+'</section></div>')
 }

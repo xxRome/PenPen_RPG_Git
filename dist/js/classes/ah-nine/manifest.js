@@ -14,7 +14,7 @@ import {SKILLS} from './skill-numbers.js'
 export const AH_NINE_MANIFEST = {
   id: 9,
   slug: 'ah-nine',
-  name: 'Staff Nurse Bing Bong',
+  name: 'Ah Nine',
   // Class path (progression/classes.js): role, weapon, mobility, titles.
   role: 'Psychic',
   weapon: 'Gravity Core',
@@ -22,7 +22,7 @@ export const AH_NINE_MANIFEST = {
   titles: 'Ah Nine Psychic|Ah Nine Telekinetic|Ah Nine Gravity Adept|Ah Nine Eventide|Ah Nine Singularity|Ah Nine Starfall Sovereign',
   motionNote: 'Tear a wormhole and blink forward through it.',
   // Roster row (core/data.js heroes): display role, icon, stats, basic.
-  heroRole: 'Gravity Caster',
+  heroRole: 'Staff Nurse Bing Bong',
   icon: 'core',
   accent: '#b18cff',
   speed: 340, power: 45, rate: 0.78, reach: 480,

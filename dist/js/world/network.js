@@ -391,15 +391,15 @@ function area(code,bg,length,theme,options={}){
     // unchanged (1531-1869). One number moved; xxRome's call to
     // revert if he preferred the tuck.
     zone.residents=[
-      {hero:4,name:'Sleepy Penpen',x:433,y:-195,deck:true,line:"Director of Sleep Operations reporting. The bench is at full capacity: me."},
-      {hero:5,name:'Ribbon Penpen',x:572,y:-195,deck:true,line:"I practised my ribbon dance here this morning. The park stone was my audience."},
-      {hero:0,name:'Banana Loaf',x:1594,y:-195,deck:true,line:"Welcome home! Banana's on my head, everything's in order."},
-      {hero:2,name:"Ah Pen & Pen Ah's Son",x:1703,y:-195,deck:true,line:"kuji?? …I live here too. I'm just small."},
-      {hero:1,name:'Avocado Loaf',x:1809,y:-195,deck:true,line:"Home sweet home. Avocado secured, family accounted for."},
-      {hero:6,name:'Big blue Penpen',x:2368,y:-195,deck:true,line:"The drinks stall knows my order. Glacier-cold, obviously."},
-      {hero:7,name:'Big pink Penpen',x:2531,y:-195,deck:true,line:"I saved you a slice of cake. It's by the drinks stall. Probably."},
-      {hero:3,name:'Headphone Penpen',x:3359,y:-195,deck:true,line:"We claimed the deck! Best view in the whole village."},
-      {hero:8,name:'Mini Penpen, Pink Suit',x:3450,y:-195,deck:true,line:"I can see the whole park from up here. Even the stone sign."}
+      {hero:4,name:'Penman',x:433,y:-195,deck:true,line:"Director of Sleep Operations reporting. The bench is at full capacity: me."},
+      {hero:5,name:'Pendy',x:572,y:-195,deck:true,line:"I practised my ribbon dance here this morning. The park stone was my audience."},
+      {hero:0,name:'Ah Pen',x:1594,y:-195,deck:true,line:"Welcome home! Banana's on my head, everything's in order."},
+      {hero:2,name:'Kujipen',x:1703,y:-195,deck:true,line:"kuji?? …I live here too. I'm just small."},
+      {hero:1,name:'Pen Ah',x:1809,y:-195,deck:true,line:"Home sweet home. Avocado secured, family accounted for."},
+      {hero:6,name:'Pengu',x:2368,y:-195,deck:true,line:"The drinks stall knows my order. Glacier-cold, obviously."},
+      {hero:7,name:'Pengy',x:2531,y:-195,deck:true,line:"I saved you a slice of cake. It's by the drinks stall. Probably."},
+      {hero:3,name:'Scoopen',x:3359,y:-195,deck:true,line:"We claimed the deck! Best view in the whole village."},
+      {hero:8,name:'Pinkypen',x:3450,y:-195,deck:true,line:"I can see the whole park from up here. Even the stone sign."}
     ]
     for(const r of zone.residents)zone.nodes.push({talk:true,hero:r.hero,name:r.name,line:r.line,x:r.x,y:r.y,...(r.deck?{deck:true}:{})})
   }

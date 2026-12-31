@@ -5,23 +5,23 @@ import {stages,mobNames,streetMobs} from '../world/network.js'
 export {stages}
 // Keep this order stable. Existing saves and keyboard shortcuts refer to these slots.
 export const heroes = [
-  {name:'Banana Loaf', role:'Golden Gale Archer', color:'#ffd34c', icon:'fruit', width:126, speed:355, power:32, rate:0.62, reach:515,
+  {name:'Ah Pen', role:'Banana Loaf', color:'#ffd34c', icon:'fruit', width:126, speed:355, power:32, rate:0.62, reach:515,
    basic:'Fire 1, 2, 5 and 1 bananas. Stages II and III lose 10% per successive target.'},
-  {name:'Avocado Loaf', role:'Gunner', color:'#9eec68', icon:'avo', width:120, speed:318, power:47, rate:1.0, reach:470,
+  {name:'Pen Ah', role:'Avocado Loaf', color:'#9eec68', icon:'avo', width:120, speed:318, power:47, rate:1.0, reach:470,
    basic:'Chain handgun, SMG, rifle and rocket attacks. Rifle unlocks at Lv20 and rocket at Lv40. Resets 600ms after recovery.'},
-  {name:"Ah Pen & Pen Ah's Son", role:'Bandit', color:'#c498ff', icon:'bolt', width:68, speed:415, power:27, rate:0.48, reach:192,
+  {name:'Kujipen', role:"Ah Pen & Pen Ah's Son", color:'#c498ff', icon:'bolt', width:68, speed:415, power:27, rate:0.48, reach:192,
    basic:'Chain banana stabs, downward and rising slashes, and an overhead cleave. Pause 0.55 seconds after recovery to reset.'},
-  {name:'Headphone Penpen', role:'Acoustic', color:'#fd9ac6', icon:'phones', width:89, speed:330, power:49, rate:0.76, reach:410,
+  {name:'Scoopen', role:'Headphone Penpen', color:'#fd9ac6', icon:'phones', width:89, speed:330, power:49, rate:0.76, reach:410,
    basic:'Ricochet a minim, launch paired quavers, and from Lv30 fire a speaker soundwave.'},
-  {name:'Sleepy Penpen', role:'Dream Mage', color:'#ade1ff', icon:'bed', width:132, speed:304, power:50, rate:0.96, reach:410,
+  {name:'Penman', role:'Sleepy Penpen', color:'#ade1ff', icon:'bed', width:132, speed:304, power:50, rate:0.96, reach:410,
    basic:'Piercing pillow, mattress, then falling furniture. Final combo heals 2% HP on hit.'},
-  {name:'Ribbon Penpen', role:'Ribbon Dancer', color:'#ff8db0', icon:'bow', width:122, speed:335, power:48, rate:0.86, reach:430,
+  {name:'Pendy', role:'Ribbon Penpen', color:'#ff8db0', icon:'bow', width:122, speed:335, power:48, rate:0.86, reach:430,
    basic:'Step, sweep and whip in a three-part ribbon dance. Hits grant Flow and Seals.'},
-  {name:'Big blue Penpen', role:'Glacier Brawler', color:'#79cdff', icon:'wave', width:151, speed:300, power:57, rate:1.12, reach:178,
+  {name:'Pengu', role:'Big blue Penpen', color:'#79cdff', icon:'wave', width:151, speed:300, power:57, rate:1.12, reach:178,
    basic:'Water slap, sweeping jet, somersault and a breaking wave. Hits build Momentum.'},
-  {name:'Big pink Penpen', role:'Confectionery Sovereign', color:'#ff81bc', icon:'katana', width:151, speed:350, power:50, rate:0.7, reach:200,
+  {name:'Pengy', role:'Big pink Penpen', color:'#ff81bc', icon:'katana', width:151, speed:350, power:50, rate:0.7, reach:200,
    basic:'Whisk, macaron, sponge and royal cake combo; the last step applies Sugarcoat.'},
-  {name:'Mini Penpen, Pink Suit', role:'Psychic', color:'#d8a2ff', icon:'core', width:70, speed:380, power:35, rate:0.82, reach:480,
+  {name:'Pinkypen', role:'Mini Penpen, Pink Suit', color:'#d8a2ff', icon:'core', width:70, speed:380, power:35, rate:0.82, reach:480,
    basic:'Lift and fling debris. Every third throw launches a psychic sphere that confuses.'},
 ]
 // v54: pack-class roster rows are DERIVED from their pack manifests

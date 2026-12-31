@@ -25,7 +25,7 @@ test('registry: append-only order — ids are sequential, legacy nine keep their
   assert.deepEqual(CLASS_REGISTRY.map(c => c.id), CLASS_REGISTRY.map((_, i) => i),
     'registry order IS the save id order — never reorder, only append')
   assert.deepEqual(LEGACY_CLASSES.map(c => c.name),
-    ['Banana Loaf', 'Avocado Loaf', "Ah Pen & Pen Ah's Son", 'Headphone Penpen', 'Sleepy Penpen', 'Ribbon Penpen', 'Big blue Penpen', 'Big pink Penpen', 'Mini Penpen, Pink Suit'])
+    ['Ah Pen', 'Pen Ah', 'Kujipen', 'Scoopen', 'Penman', 'Pendy', 'Pengu', 'Pengy', 'Pinkypen'])
   assert.equal(CLASS_REGISTRY.length, heroes.length)
   assert.equal(SKILL_NUMBERS.length, CLASS_REGISTRY.length)
   for (const c of PACK_CLASSES) assert.equal(CLASS_REGISTRY[c.id].name, c.name)
