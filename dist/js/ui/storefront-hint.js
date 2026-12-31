@@ -9,15 +9,24 @@ import {PLANE} from '../progression/dungeon-numbers.js'
 // because honest frosted glass needs backdrop-filter, which canvas
 // cannot do).
 //
-// The horizontal half-window matches Adventure.at() in game.js (95 world
-// units): the popup is up exactly when the interact key would work at
-// that storefront, and 95 units either side of the centre is the middle
-// stretch of the 296-wide shop front. Unlike at(), the popup test is
-// purely spatial (grounded + same level + in window) — it does not drop
-// out mid-action/motion the way at() does, so the popup never flickers
-// while the player stands at a store casting or attacking; the interact
-// key itself still goes through the unchanged at()/interact() path.
-export const STOREFRONT_RANGE=95
+// The popup window matches Adventure.at() in game.js: the popup is up
+// exactly when the interact key would work at that storefront. The
+// values below mirror game.js INTERACT_DX / INTERACT_DY /
+// INTERACT_LANE_DZ (mirrored, not imported — game.js is the heavy core
+// module and this UI leaf must not drag it in): ±120 world units
+// horizontally (the middle stretch of the 296-wide shop front), ±30
+// vertically, and the same widened depth-lane tolerance in plane25d
+// zones. v56.08: widened to match when at() gained the extra reach in
+// v56.07 — before that the popup still used the old ±95 / <2 / lane
+// tests, so a shop could be interactable while its popup stayed hidden.
+// Unlike at(), the popup test is purely spatial (grounded + same level
+// + in window) — it does not drop out mid-action/motion the way at()
+// does, so the popup never flickers while the player stands at a store
+// casting or attacking; the interact key itself still goes through the
+// unchanged at()/interact() path.
+export const STOREFRONT_RANGE=120
+export const STOREFRONT_DY=30
+export const STOREFRONT_LANE_DZ=PLANE.lane+30/PLANE.depth
 // v43.11: the T3 PenPen phrases (pack §3) join the same tables.
 const SHOP_PHRASES={hp:'to Eat',mp:'to Drink',weapon:'to Buy Gear',clothing:'to Buy Clothes',dfs:'to Shop Duty-Free',bags:'to Buy Bags',
 // v45.00: the international airports' themed PenPen shops.
@@ -57,7 +66,7 @@ export function nearestStorefront(zone,player){
   let best=null,bestDx=Infinity
   for(const node of zone.nodes||[]){
     if(!storefrontPhrase(node))continue
-    if(zone.plane25d?player.upper||Math.abs(player.z-.5)>=PLANE.lane:Math.abs(player.y-node.y)>=2)continue
+    if(zone.plane25d?player.upper||Math.abs(player.z-.5)>=STOREFRONT_LANE_DZ:Math.abs(player.y-node.y)>STOREFRONT_DY)continue
     const dx=Math.abs(player.x-node.x)
     if(dx<=STOREFRONT_RANGE&&dx<bestDx){best=node;bestDx=dx}
   }

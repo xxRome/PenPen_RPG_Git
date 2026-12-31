@@ -14,7 +14,7 @@ import assert from 'node:assert/strict'
 import {Adventure,INTERACT_DX,INTERACT_DY,INTERACT_LANE_DZ} from '../dist/js/core/game.js'
 import {PLANE} from '../dist/js/progression/dungeon-numbers.js'
 import {inDepth,sameLane} from '../dist/js/world/plane.js'
-import {dice} from '../dist/js/core/data.js'
+import {dice,stages} from '../dist/js/core/data.js'
 
 function rig(zone){
   const g=new Adventure(null,()=>{},dice(7))
@@ -127,6 +127,27 @@ test('v56.07: getters — intl hub portal reachable from deeper z (old .14 lane 
   g.player.z=.75;assert.equal(g.portal?.name,'Hub exit','dz .25: inside the new .310 lane tolerance')
   g.player.z=.85;assert.equal(g.portal,undefined,'dz .35: still out')
   g.player.z=.25;assert.equal(g.portal?.name,'Hub exit','dz .25 on the front side too')
+})
+
+test('v56.08: hub NPC — Dungeon Bot resolves via get node() in the widened depth band (NPCs share the +30, not stacked)',()=>{
+  // xxRome (2026-12-31): "for those international map npcs, increase
+  // the vertical plane range for interaction too, by 30 px up, 30px
+  // down". Hub NPCs are nodes, so they already ride the same at()
+  // plane25d branch as hub portals — this pin proves it on a real hub
+  // (George Town · Penang, stage 1001) for a real NPC (Dungeon Bot).
+  const hub=stages[1001]
+  assert.ok(hub?.plane25d,'stage 1001 is a plane25d hub')
+  const bot=hub.nodes.find(n=>n.service==='dungeons')
+  assert.ok(bot,'hub has a Dungeon Bot node')
+  const g=rig(hub)
+  g.player.x=bot.x;g.player.y=bot.y;g.player.upper=false
+  for(const [z,want] of [[.5,'Dungeon Bot'],[.80,'Dungeon Bot'],[.82,undefined],[.20,'Dungeon Bot'],[.18,undefined]]){
+    g.player.z=z
+    assert.equal(g.node?.name,want,`dz ${Math.abs(z-.5).toFixed(2)}`)
+  }
+  // NOT a second +30 stacked for NPCs: dz .45 would resolve if the
+  // lane had widened to ≈ .48 (effectively the whole depth).
+  g.player.z=.95;assert.equal(g.node,undefined,'dz .45 out — the +30 is shared with portals, not doubled')
 })
 
 test('v56.07: combat lane checks stay at .14 (inDepth / sameLane unchanged)',()=>{

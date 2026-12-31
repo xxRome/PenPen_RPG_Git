@@ -1,3 +1,7 @@
+# PenPen RPG v56.08 - Storefront Popups Now Reach as Far as the Interact Key
+
+The frosted-glass storefront popup now uses the same reach as the interact key itself: +/-120 px across, up to 30 px above or below the storefront's level, and the same widened depth lane at international hubs and dungeons - so a shop, service or hub NPC (Dungeon Bot included) can no longer be usable while its popup stays hidden. The popup still never flickers mid-cast: it stays a purely spatial test, only its numbers changed. International NPCs share the portals' +30 depth leeway exactly - no double-stacked range.
+
 # PenPen RPG v56.07 - Wider Portal & Interact Range: +/-120 Across, +/-30 Up/Down, Extra Depth Leeway at Hubs
 
 Portals, shops, services and talk nodes now trigger from further away: +/-120 px horizontally (was +/-95) and up to 30 px above or below the portal's own level (was effectively 0). Airport, international hub and dungeon portals get the matching leeway on the depth axis too - they can be used from noticeably further forward or back in the lane - while combat lane checks stay exactly as tight as before. Platform tiers are 156-185 px apart, so the extra vertical reach can never trigger a portal on the level above or below.

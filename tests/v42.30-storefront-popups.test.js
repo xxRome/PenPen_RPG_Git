@@ -4,14 +4,19 @@
 // glass, the v41.19 Auto MT1 recipe; canvas cannot blur honestly). The
 // pure logic lives in ui/storefront-hint.js: a phrase for every shop /
 // service type in the game, and a nearest-wins proximity selection over
-// the same ±95 centre window Adventure.at() uses, so the popup is up
+// the same centre window Adventure.at() uses, so the popup is up
 // exactly when the (unchanged) interact key works at that storefront.
+// v56.08: the popup window widened to match at()'s v56.07 reach —
+// ±120 horizontal, ±30 vertical, and the widened plane25d lane
+// tolerance (STOREFRONT_LANE_DZ ≈ .310) — so a shop can no longer be
+// interactable while its popup stays hidden.
 // app.js suppresses the objective line's "W · <name>" prompt for the
 // node the popup covers, so the player sees one clean prompt.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {stages} from '../dist/js/core/data.js'
-import {storefrontPhrase,nearestStorefront,storefrontTop,STOREFRONT_RANGE} from '../dist/js/ui/storefront-hint.js'
+import {storefrontPhrase,nearestStorefront,storefrontTop,STOREFRONT_RANGE,STOREFRONT_DY,STOREFRONT_LANE_DZ} from '../dist/js/ui/storefront-hint.js'
+import {PLANE} from '../dist/js/progression/dungeon-numbers.js'
 
 test('v42.30: every shop type maps to its popup phrase',()=>{
   assert.equal(storefrontPhrase({shop:'hp',name:'Hawker stall'}),'to Eat')
@@ -75,13 +80,56 @@ const zone={nodes:[
 const at=(x,y=0,grounded=true)=>({x,y,grounded})
 
 test('v42.30: proximity — centre window matches the interact window',()=>{
-  assert.equal(STOREFRONT_RANGE,95)
+  // v56.08: the range pin moved by design, 95 -> 120 (mirror INTERACT_DX).
+  assert.equal(STOREFRONT_RANGE,120)
   assert.equal(nearestStorefront(zone,at(1000))?.name,'Hawker stall')
-  assert.equal(nearestStorefront(zone,at(1000-95))?.name,'Hawker stall') // edge is in
-  assert.equal(nearestStorefront(zone,at(1000+95))?.name,'Hawker stall')
-  assert.equal(nearestStorefront(zone,at(1000-96)),null) // just outside is out
-  assert.equal(nearestStorefront(zone,at(1000+96)),null)
+  assert.equal(nearestStorefront(zone,at(1000-120))?.name,'Hawker stall') // edge is in
+  assert.equal(nearestStorefront(zone,at(1000+120))?.name,'Hawker stall')
+  assert.equal(nearestStorefront(zone,at(1000-121)),null) // just outside is out
+  assert.equal(nearestStorefront(zone,at(1000+121)),null)
   assert.equal(nearestStorefront(zone,at(1600)),null) // between storefronts: nothing
+})
+
+test('v56.08: proximity — vertical window widened to ±30 like at() (INTERACT_DY)',()=>{
+  assert.equal(STOREFRONT_DY,30)
+  assert.equal(nearestStorefront(zone,at(1000,30))?.name,'Hawker stall') // edge is in
+  assert.equal(nearestStorefront(zone,at(1000,-30))?.name,'Hawker stall')
+  assert.equal(nearestStorefront(zone,at(1000,31)),null) // just outside is out
+  assert.equal(nearestStorefront(zone,at(1000,-31)),null)
+  // the old <2 test would have hidden the popup at dy 10 even though
+  // at() already interacted there since v56.07:
+  assert.equal(nearestStorefront(zone,at(1000,10))?.name,'Hawker stall')
+})
+
+const hubZone={plane25d:true,nodes:[
+  {service:'dungeons',name:'Dungeon Bot',x:2040,y:-88},
+  {service:'passport',name:'Passport office',x:680,y:-88},
+]}
+const atZ=(z,x=2040,upper=false)=>({x,y:-88,z,upper,grounded:true})
+
+test('v56.08: proximity — plane25d lane widened like at() (INTERACT_LANE_DZ ≈ .310)',()=>{
+  assert.ok(Math.abs(STOREFRONT_LANE_DZ-(PLANE.lane+30/PLANE.depth))<1e-12)
+  assert.equal(nearestStorefront(hubZone,atZ(.5))?.name,'Dungeon Bot')
+  assert.equal(nearestStorefront(hubZone,atZ(.80))?.name,'Dungeon Bot') // dz .30 is in
+  assert.equal(nearestStorefront(hubZone,atZ(.20))?.name,'Dungeon Bot') // dz .30, front side
+  assert.equal(nearestStorefront(hubZone,atZ(.82)),null) // dz .32 is out
+  assert.equal(nearestStorefront(hubZone,atZ(.18)),null)
+  assert.equal(nearestStorefront(hubZone,atZ(0)),null) // depth edges still out
+  assert.equal(nearestStorefront(hubZone,atZ(1)),null)
+  assert.equal(nearestStorefront(hubZone,atZ(.5,2040,true)),null) // upper slab: no popup
+  // the old PLANE.lane (.14) test hid the popup at dz .25:
+  assert.equal(nearestStorefront(hubZone,atZ(.75))?.name,'Dungeon Bot')
+})
+
+test('v56.08: hub NPC popup — a real intl hub Dungeon Bot pops in the widened depth band',()=>{
+  const georgeTown=stages[1001] // George Town · Penang, plane25d hub
+  assert.ok(georgeTown?.plane25d)
+  const bot=georgeTown.nodes.find(n=>n.service==='dungeons')
+  assert.equal(nearestStorefront(georgeTown,atZ(.80,bot.x))?.name,'Dungeon Bot')
+  assert.equal(nearestStorefront(georgeTown,atZ(.82,bot.x)),null)
+  // NPCs share the portals' +30 — NOT a second stacked +30 (dz .45
+  // would be in if the lane were ≈ .48):
+  assert.equal(nearestStorefront(georgeTown,atZ(.95,bot.x)),null)
 })
 
 test('v42.30: proximity — same level and grounded only',()=>{
