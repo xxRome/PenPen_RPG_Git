@@ -309,7 +309,7 @@ export function pathPanel(s,id){
   const c=classes[id],t=tier(s.level)
   return '<details class="pathPanel"><summary>'+c.role+' · Class path</summary>'+
     '<p>Skill tiers advance at Lv. 10, 20, 50, 80, 100 and 150. Basic attack starts at Lv. 1. X and C unlock at Lv. 10, V, B and A at Lv. 20, S at Lv. 30 and D at Lv. 60.</p>'+
-    tiers.map((l,i)=>'<div class="'+(t===i?'reached':'')+'">'+(i<=t?'✓ ':'')+'Lv. '+l+' · '+c.names[i]+'<small>'+(id===1&&i===1?'First MT, mobility and +4% attack speed':milestones[i])+'</small></div>').join('')+'</details>'
+    tiers.map((l,i)=>'<div class="'+(t===i?'reached':'')+'">'+(i<=t?'✓ ':'')+'Lv. '+l+' · '+title({level:l},id)+'<small>'+(id===1&&i===1?'First MT, mobility and +4% attack speed':milestones[i])+'</small></div>').join('')+'</details>'
 }
 export function inventory(g,map,market=false){
   if(!market)return inventoryPanel(g,map,gearState())

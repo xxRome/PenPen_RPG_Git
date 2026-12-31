@@ -10,22 +10,22 @@ import {PACK_CLASSES,packClass} from '../classes/packs.js'
 // Ordered by the stable hero IDs used by saves, artwork and controls.
 export const tiers=[1,10,30,60,100,150]
 const paths=[
-  ['Ranged','Banana Bow','Gale Recoil','Bananarcher|Banana Archer|Banana Ranger|Banana Sharpshooter|Banana Bowmaster|Banana Grandmaster'],
-  ['Ranged','Avocado Launcher','Rocket Hop','Avocaneer|Avocado Gunner|Avocado Grenadier|Avocado Bombardier|Avocado Demolitionist|Avocado Siege Master'],
-  ['Thief','Banana Dagger','Voidstep','Kuji Rogue|Kuji Bandit|Kuji Shadow Bandit|Kuji Banana Blade|Kuji Phantom Blade|Kuji Blade Sovereign'],
-  ['Special','Headphones','Bass Boost','Student DJ|Scoopen Sound Cadet|Scoopen Beat Scholar|Scoopen Bass Professor|Scoopen Audio Maestro|Scoopen Supreme Chancellor'],
-  ['Mage','Bedding','Dream Warp','Napcaster|Pillow Cleric|Pillow Priest|Pillow Bishop|Pillow Saint|Grand Pillow Saint'],
-  ['Mage','Ribbon Wand','Petal Glide','Ribbonmancer|Ribbon Witch|Ribbon Sorceress|Ribbon Archmage|Ribbon Tempest|Pendy Ribbon Dancer'],
-  ['Warrior','Ice Gauntlets','Pengu Slide','Pengu Fighter|Pengu Wrestler|Pengu Brawler|Pengu Glacier|Pengu Berg|Pengu Glacier Brawler'],
-  ['Warrior','Pastry Utensils','Chantilly Glide','Pengy Pastry Apprentice|Pengy Pâtissière|Pengy Cake Artisan|Pengy Dessert Royal|Pengy Confectionery Master|Pengy Confectionery Sovereign'],
-  ['Psychic','ESP Core','Castling Drift','Pinky Psychic|Pinky Telekinetic|Pinky Mind Adept|Pinky Gravity Master|Pinky ESP Grandmaster|Pinky Singularity Master'],
+  ['Ranged','Banana Bow','Gale Recoil','Banana Loaf I|Banana Loaf II|Banana Loaf III|Banana Loaf IV|Banana Loaf V|Banana Loaf VI|Banana Loaf VII'],
+  ['Ranged','Avocado Launcher','Rocket Hop','Avocado Loaf I|Avocado Loaf II|Avocado Loaf III|Avocado Loaf IV|Avocado Loaf V|Avocado Loaf VI|Avocado Loaf VII'],
+  ['Thief','Banana Dagger','Voidstep',"Ah Pen & Pen Ah's Son I|Ah Pen & Pen Ah's Son II|Ah Pen & Pen Ah's Son III|Ah Pen & Pen Ah's Son IV|Ah Pen & Pen Ah's Son V|Ah Pen & Pen Ah's Son VI|Ah Pen & Pen Ah's Son VII"],
+  ['Special','Headphones','Bass Boost','Headphone Penpen I|Headphone Penpen II|Headphone Penpen III|Headphone Penpen IV|Headphone Penpen V|Headphone Penpen VI|Headphone Penpen VII'],
+  ['Mage','Bedding','Dream Warp','Sleepy Penpen I|Sleepy Penpen II|Sleepy Penpen III|Sleepy Penpen IV|Sleepy Penpen V|Sleepy Penpen VI|Sleepy Penpen VII'],
+  ['Mage','Ribbon Wand','Petal Glide','Ribbon Penpen I|Ribbon Penpen II|Ribbon Penpen III|Ribbon Penpen IV|Ribbon Penpen V|Ribbon Penpen VI|Ribbon Penpen VII'],
+  ['Warrior','Ice Gauntlets','Pengu Slide','Big blue Penpen I|Big blue Penpen II|Big blue Penpen III|Big blue Penpen IV|Big blue Penpen V|Big blue Penpen VI|Big blue Penpen VII'],
+  ['Warrior','Pastry Utensils','Chantilly Glide','Big pink Penpen I|Big pink Penpen II|Big pink Penpen III|Big pink Penpen IV|Big pink Penpen V|Big pink Penpen VI|Big pink Penpen VII'],
+  ['Psychic','ESP Core','Castling Drift','Mini Penpen, Pink Suit I|Mini Penpen, Pink Suit II|Mini Penpen, Pink Suit III|Mini Penpen, Pink Suit IV|Mini Penpen, Pink Suit V|Mini Penpen, Pink Suit VI|Mini Penpen, Pink Suit VII'],
   // v54: pack-class path rows are DERIVED from their manifests.
   ...PACK_CLASSES.map(c=>[c.role,c.weapon,c.mobilityName,c.titles])
 ]
 export const classes=paths.map(([role,weapon,mobility,names])=>({role,weapon,mobility,names:names.split('|')}))
 export const magic=classes.map(c=>['Mage','Special','Psychic'].includes(c.role))
 export const tier=level=>tiers.filter(l=>l<=level).length-1
-export const title=(s,id=s.id)=>classes[id].names[tier(s.level)]
+export const title=(s,id=s.id)=>classes[id].names[tierOf(s.level)-1] // v56.26: ladder = class title + skill-tier numeral (I..VII)
 export const milestones=['Basic attack','First MT, mobility, basic II and +4% attack speed','Second buff and +5 pp critical rate','Ultimate, +6% speed and +8 pp critical damage','Continued combat training','Advanced combat training']
 export const motionNotes=[
   'Leap in the chosen direction or backward and shoot opposite the leap.','Blast back and up, hitting nearby enemies.',

@@ -19,7 +19,7 @@ export const AH_NINE_MANIFEST = {
   role: 'Psychic',
   weapon: 'Gravity Core',
   mobilityName: 'Wormhole',
-  titles: 'Ah Nine Psychic|Ah Nine Telekinetic|Ah Nine Gravity Adept|Ah Nine Eventide|Ah Nine Singularity|Ah Nine Starfall Sovereign',
+  titles: 'Staff Nurse Bing Bong I|Staff Nurse Bing Bong II|Staff Nurse Bing Bong III|Staff Nurse Bing Bong IV|Staff Nurse Bing Bong V|Staff Nurse Bing Bong VI|Staff Nurse Bing Bong VII', // v56.26: ladder = class title + skill-tier numeral (I..VII)
   motionNote: 'Tear a wormhole and blink forward through it.',
   // Roster row (core/data.js heroes): display role, icon, stats, basic.
   heroRole: 'Staff Nurse Bing Bong',

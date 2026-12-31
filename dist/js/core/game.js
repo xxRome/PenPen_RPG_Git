@@ -29,7 +29,8 @@ import {BOSS_XP_MULTIPLE,ELITE_XP_MULTIPLE} from '../progression/xp.js'
 import {DAMAGE_FLOOR,AP_PER_LEVEL,SP_PER_LEVEL} from '../progression/damage-numbers.js'
 import {moveSkill,dash} from '../combat/motion.js'
 import {launchShot,updateShots} from '../combat/projectiles.js'
-import {title,tiers} from '../progression/classes.js'
+import {title} from '../progression/classes.js'
+import {TIER_BOUNDS} from '../progression/tiers.js'
 import {getClass} from '../classes/registry.js'
 import {operate} from '../progression/gear.js'
 import {reward,killTuna} from '../progression/loot.js'
@@ -580,7 +581,7 @@ export class Adventure {
     while(s.xp>=this.threshold){
       s.xp-=this.threshold;s.level++;this.stats=values(s);s.hp=this.maxHP;s.mp=this.maxMP
       this.ring(this.player.x,this.player.y-40,137,'#fff481')
-      this.cue('Level '+compact(s.level)+'  ·  +'+AP_PER_LEVEL+' AP  +'+SP_PER_LEVEL+' SP'+(tiers.includes(s.level)?' · '+title(s):s.level%10===0?'  ·  Skills updated':''))
+      this.cue('Level '+compact(s.level)+'  ·  +'+AP_PER_LEVEL+' AP  +'+SP_PER_LEVEL+' SP'+(TIER_BOUNDS.includes(s.level)?' · '+title(s):s.level%10===0?'  ·  Skills updated':''))
       this.emit('levelup') // v55.20: distinct from the 'level' fanfare (boss clear / chest / travel) — the app plays the guitar flourish for this one only
     }
   }
