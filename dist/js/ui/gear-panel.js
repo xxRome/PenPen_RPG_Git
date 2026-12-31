@@ -163,9 +163,11 @@ export function inventoryPanel(g,map,v){
     count=list.length
     cells=list.map(i=>'<button class="bagSlot supplyCard" data-do="gear:supply:'+i.id+'" aria-label="'+i.name+' × '+s.stock[i.id]+'" aria-pressed="'+(i.id===v.supply)+'" title="'+i.name+'"><img src="'+artPath.consumable(i.pic)+'" alt=""><span class="slotCount">'+compact(s.stock[i.id])+'</span>'+(s.slots.includes(i.id)?'<span class="slotMark">'+display(map['potion'+s.slots.indexOf(i.id)])+'</span>':'')+'<span class="bagItemName">'+i.name+'</span><small class="bagItemMeta">'+recoveryLabel(i)+'</small></button>').join('')
     if(o){
-      const isFood=o.resource==='hp',full=s[o.resource]>=(isFood?g.maxHP:g.maxMP),n=s.stock[o.id],sq=sellAllQuote(s)
-      detail='<div class="summary"><b>'+compact(s.hp)+' / '+compact(g.maxHP)+' HP</b><b>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</b></div><div class="focusGear"><img width="58" height="58" src="'+artPath.consumable(o.pic)+'" alt=""><div><h3>'+o.name+'</h3><small>Quantity: '+compact(n)+' · '+(isFood?'HP food':'MP drink')+'</small></div></div>'+
-        '<p>Restores '+recoveryLabel(o)+' · Available at Lv. '+o.level+'</p><div class="gearButtons itemActions"><button data-do="use:'+o.id+'" '+(!n||full?'disabled':'')+'>'+(full?o.resource.toUpperCase()+' full':!n?'Out of stock':'Use '+o.name)+'</button></div>'+
+      // v56.29: buff drinks are never "full" (drinking starts or
+      // refreshes the buff) and describe themselves by their note.
+      const isFood=o.resource==='hp',full=!o.buff&&s[o.resource]>=(isFood?g.maxHP:g.maxMP),n=s.stock[o.id],sq=sellAllQuote(s)
+      detail='<div class="summary"><b>'+compact(s.hp)+' / '+compact(g.maxHP)+' HP</b><b>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</b></div><div class="focusGear"><img width="58" height="58" src="'+artPath.consumable(o.pic)+'" alt=""><div><h3>'+o.name+'</h3><small>Quantity: '+compact(n)+' · '+(o.buff?'Buff drink':isFood?'HP food':'MP drink')+'</small></div></div>'+
+        '<p>'+(o.buff?o.note:'Restores '+recoveryLabel(o))+' · Available at Lv. '+o.level+'</p><div class="gearButtons itemActions"><button data-do="use:'+o.id+'" '+(!n||full?'disabled':'')+'>'+(full?o.resource.toUpperCase()+' full':!n?'Out of stock':'Use '+o.name)+'</button></div>'+
         '<div class="gearButtons"><button data-do="sell:'+o.id+'" '+(!n?'disabled':'')+'>Sell · '+compact(supplySellPrice(o))+' Tuna each</button><button data-do="sellAll" '+(sq.units?'':'disabled')+'>Sell all unassigned · '+compact(sq.total)+' Tuna</button></div><h3>Assign shortcut</h3><div class="gearButtons">'+(isFood?[0,2]:[1,3]).map(i=>'<button data-do="put:'+o.id+':'+i+'" aria-pressed="'+(s.slots[i]===o.id)+'" '+(!n&&!s.slots.includes(o.id)?'disabled':'')+'>'+display(map['potion'+i])+'</button>').join('')+'</div>'
     }else detail='<p>No supplies.</p>'
   }else{

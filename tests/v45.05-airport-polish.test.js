@@ -39,7 +39,10 @@ test('v45.05 A: seam-fixed panoramas installed byte-identical to the pack; HND u
   // v49.08: all three panoramas superseded by the depth-redo art.
   assert.equal(sha('assets/maps/panoramas/penang-airport-panorama.webp'),'895adfe9a9d0598185f3310e57cc8385e0cbffdf82f10c297e8f3195e569dedc')
   assert.equal(sha('assets/maps/panoramas/incheon-airport-panorama.webp'),'40a65c030feecdfff87ffb71f58f39732da8441115ac79f71ac7ef334d1c4b44')
-  assert.equal(sha('assets/maps/panoramas/haneda-airport-panorama.webp'),'58eccd8f320111e019dfdefe25ec58a3dcc703097e33dd7c43f81bc6f0d54f4f')
+  // v56.29 (xxRome, Duty Free amendment): the Haneda panorama is
+  // superseded by the approved duty-free v2 (Ramen bay -> DUTY
+  // FREE store, SWEETS bay -> HERITAGE store; rest byte-identical).
+  assert.equal(sha('assets/maps/panoramas/haneda-airport-panorama.webp'),'e48a14bc09c55315057738ec4b8ee37cfcc4a2e8bc4519c9ffb184844fc0a9e3')
 })
 
 test('v45.05 A: grid-measured NPC moves on the regenerated panels; PEN city sign on the mural (PEN values superseded by v48.00)',()=>{
@@ -50,10 +53,14 @@ test('v45.05 A: grid-measured NPC moves on the regenerated panels; PEN city sign
   // v56.27: four-shop lineup at all three airports — Duty Free
   // (PEN/ICN) and HND Ramen removed, the craft PenPens carry the
   // shared 'craft' vendor, Souvenir is a service node.
-  assert.deepEqual(pen.nodes.filter(n=>n.shop).map(n=>[n.shop,n.x]),[['pen-nasikandar',3640],['pen-cendol',4825],['craft',5425]])
-  assert.deepEqual(icn.nodes.filter(n=>n.shop).map(n=>[n.shop,n.x]),[['icn-kfood',4175],['craft',4780],['icn-bingsu',5405]])
+  // v56.29: five-store standing lineup — Duty Free returns as
+  // vendor 'dutyfree' (PEN 4225, ICN 3645, HND 4270 at the old
+  // Ramen bay); the craft rows keep their spots under the
+  // Heritage renames.
+  assert.deepEqual(pen.nodes.filter(n=>n.shop).map(n=>[n.shop,n.x]),[['pen-nasikandar',3640],['dutyfree',4225],['pen-cendol',4825],['craft',5425]])
+  assert.deepEqual(icn.nodes.filter(n=>n.shop).map(n=>[n.shop,n.x]),[['dutyfree',3645],['icn-kfood',4175],['craft',4780],['icn-bingsu',5405]])
   assert.deepEqual(pen.airportProps.signs,[{x:650,art:'sign-pen-city'},{x:8400,art:'sign-pen-return'}]) // v48.00: just right of the entrance doors
-  assert.deepEqual(stages[HND_ID].nodes.filter(n=>n.shop).map(n=>[n.shop,n.x]),[['hnd-sushi',3700],['hnd-tea',4830],['craft',5365]])
+  assert.deepEqual(stages[HND_ID].nodes.filter(n=>n.shop).map(n=>[n.shop,n.x]),[['hnd-sushi',3700],['dutyfree',4270],['hnd-tea',4830],['craft',5365]])
   assert.deepEqual(icn.airportProps.signs,[{x:950,art:'sign-icn-city'},{x:8400,art:'sign-icn-return'}])
 })
 

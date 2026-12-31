@@ -24,6 +24,7 @@ import {kitStats,restoreGear,attackDetail,weaponPotentialBonus} from './gear.js'
 import {ATTACK_STAT,BASE_DAMAGE,CRIT,AP_PER_LEVEL,SP_PER_LEVEL} from './damage-numbers.js'
 import {magic,tier} from './classes.js'
 import {packClass} from '../classes/packs.js'
+import {dutyFreeCritPct,dutyFreeCdrPct} from '../world/t3.js'
 export {magic}
 export const typeOf=id=>magic[id]?'Magic':'Physical'
 export const sum=values=>values.reduce((a,b)=>a+b,0)
@@ -92,8 +93,11 @@ export function restore(s){
   // across sessions — strip it so poisoned saves boot clean.
   delete s.phaseT
   // v43.11: Changi Airport T3 drink/lounge buff timers (seconds).
+  // v56.29: the three Duty Free alcohol buff timers join the same
+  // record (beer/soju/sake — duration-seconds, never timestamps).
   const buffTimer=v=>Number.isFinite(v)?clamp(v,0,3600):0
-  s.airportBuffs={matcha:buffTimer(s.airportBuffs?.matcha),latte:buffTimer(s.airportBuffs?.latte),well:buffTimer(s.airportBuffs?.well)}
+  s.airportBuffs={matcha:buffTimer(s.airportBuffs?.matcha),latte:buffTimer(s.airportBuffs?.latte),well:buffTimer(s.airportBuffs?.well),
+    beer:buffTimer(s.airportBuffs?.beer),soju:buffTimer(s.airportBuffs?.soju),sake:buffTimer(s.airportBuffs?.sake)}
   // v45.00: Koo Jii route tickets owned — strict booleans only, so a
   // tampered or legacy save can never invent a route.
   s.routes={pen:!!s.routes?.pen,hnd:!!s.routes?.hnd,icn:!!s.routes?.icn}
@@ -149,10 +153,14 @@ export function values(s){
     hp:hpTotal,
     mp:stat('mp',80+6*n+.035*n*n+mp*(10+.10*n)),defense,evasion,attack:totalAttack,physical:totalAttack,magicAttack:totalAttack,
     weapon:weaponTotal,baseDamage,
-    crit:Math.min(CRIT.capPct,CRIT.basePct+(lines.crit||0)+stamp.crit+(t>=2?5:0)),
+    // v56.29: the Duty Free Soju buff adds +15pp crit while its
+    // timer runs (world/t3.js), inside the same cap as every source.
+    crit:Math.min(CRIT.capPct,CRIT.basePct+(lines.crit||0)+stamp.crit+(t>=2?5:0)+dutyFreeCritPct(s)),
     critDamage:Math.min(CRIT.damageCapPct,CRIT.damageBasePct+(lines.critDamage||0)+stamp.critDamage+(t>=3?8:0)),
     speed:Math.min(300,(lines.speed||0)+stamp.speed+(t>=1?4:0)+(t>=3?6:0)),
-    cdr:Math.min(50,(lines.cdr||0)+stamp.cdr),
+    // v56.29: the Duty Free Sake buff adds +10pp CDR while its
+    // timer runs, inside the same 50 cap.
+    cdr:Math.min(50,(lines.cdr||0)+stamp.cdr+dutyFreeCdrPct(s)),
     // hpRegen stays a per-5s amount; the bag's flat HP/s Potential
     // line converts at x5 so passiveRegenRates (/5) yields it per second.
     hpRegen:hpTotal*((lines.hpRegen||0)+stamp.hpRegen)/100+((flat.hpRegenFlat||0)+(lines.hpRegenFlat||0))*5,mpRegen:stat('mp',80+6*n+.035*n*n+mp*(10+.10*n))*((lines.mpRegen||0)+stamp.mpRegen)/100,

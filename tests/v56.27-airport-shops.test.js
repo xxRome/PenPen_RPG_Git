@@ -79,10 +79,13 @@ test('v56.27: Local Kitchen standard — 6 items per country, 30/60/90, locked 3
   }
   assert.deepEqual(catalogue.filter(i=>i.kitchen==='my').map(i=>i.name),
     ['Roti Canai','Nasi Kandar','Assam Laksa','Bandung Ais','Penang White Coffee','Teh Tarik'])
+  // v56.29 (Duty Free amendment): Soju/Sake leave the menus (they
+  // are Duty Free buff items now); Mango Bingsu / Melon Soda are
+  // the new 60% drinks; Sikhye / Ceremonial Matcha move to 90%.
   assert.deepEqual(catalogue.filter(i=>i.kitchen==='kr').map(i=>i.name),
-    ['Tteokbokki','Bibimbap','Kimchi Jiggae','Banana Milk','Sikhye','Soju'])
+    ['Tteokbokki','Bibimbap','Kimchi Jiggae','Banana Milk','Mango Bingsu','Sikhye'])
   assert.deepEqual(catalogue.filter(i=>i.kitchen==='jp').map(i=>i.name),
-    ['Nigiri Plate','Sushi Set','Tonkotsu Ramen','Sencha','Ceremonial Matcha','Sake'])
+    ['Nigiri Plate','Sushi Set','Tonkotsu Ramen','Sencha','Melon Soda','Ceremonial Matcha'])
   // continuing dishes keep their legacy ids, so their stock carries over
   assert.equal(items.a0.name,'Bibimbap');assert.equal(items.a27.name,'Nasi Kandar')
   assert.equal(items.a15.name,'Tonkotsu Ramen');assert.equal(items.a35.name,'Penang White Coffee')
@@ -114,10 +117,13 @@ test('v56.27: hub Local Kitchen nodes carry the kitchen vendors',()=>{
 })
 
 test('v56.27: airport lineup — exactly 4 shops per intl airport, Duty Free and HND Ramen gone, T3 untouched',()=>{
-  const lineup={1000:['pen-nasikandar','pen-cendol'],2000:['hnd-sushi','hnd-tea'],3000:['icn-kfood','icn-bingsu']}
+  // v56.29 supersedes the lineup half of this test: the standing
+  // lineup is five stores (Duty Free returns as 'dutyfree'); the
+  // rest of the v56.27 assertions below still hold as written.
+  const lineup={1000:['pen-nasikandar','dutyfree','pen-cendol'],2000:['hnd-sushi','dutyfree','hnd-tea'],3000:['dutyfree','icn-kfood','icn-bingsu']}
   for(const id of [PEN_ID,HND_ID,ICN_ID]){
     const z=stages[id],shops=z.nodes.filter(n=>n.shop),services=z.nodes.filter(n=>n.service)
-    assert.equal(shops.length,3,id) // Food + Drinks + Craft ('craft')
+    assert.equal(shops.length,4,id) // Duty Free + Food + Drinks + Craft ('craft')
     assert.deepEqual(shops.filter(n=>n.shop!=='craft').map(n=>n.shop),lineup[id],id)
     assert.equal(shops.filter(n=>n.shop==='craft').length,1,id)
     assert.ok(!shops.some(n=>n.shop==='dfs'),id+' still has a Duty Free PenPen')

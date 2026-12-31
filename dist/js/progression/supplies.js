@@ -1,5 +1,6 @@
 import {compact} from '../core/numbers.js'
 import {SELL_RATE} from './gear.js'
+import {DUTY_FREE_BUFF_SECONDS} from '../world/t3.js'
 // Prices are in Tuna. Tiers determine unlocks and restoration, independently
 // of which action the player assigns to a stack.
 const dishes=['Kaya Toast','Big Pau','Curry Puff','Cai Png','Nasi Lemak','Prata',
@@ -68,18 +69,45 @@ export const catalogue=[
     ['a0','Bibimbap','bibimbap','hp',60,'icn-kfood','kr'],
     ['a1','Kimchi Jiggae','kimchi-jiggae','hp',90,'icn-kfood','kr'],
     ['a42','Banana Milk','banana-milk','mp',30,'icn-bingsu','kr'],
-    ['a43','Sikhye','sikhye','mp',60,'icn-bingsu','kr'],
-    ['a44','Soju','soju','mp',90,'icn-bingsu','kr'],
+    // v56.29 (xxRome, Duty Free amendment): Soju LEAVES the KR
+    // drinks menu (it is a Duty Free buff item now, below); Mango
+    // Bingsu is the new KR 60% drink and Sikhye moves 60 -> 90%.
+    ['a46','Mango Bingsu','mango-bingsu','mp',60,'icn-bingsu','kr'],
+    ['a43','Sikhye','sikhye','mp',90,'icn-bingsu','kr'],
     ['a14','Nigiri Plate','nigiri-plate','hp',30,'hnd-sushi','jp'],
     ['a12','Sushi Set','sushi-set','hp',60,'hnd-sushi','jp'],
     ['a15','Tonkotsu Ramen','tonkotsu-ramen','hp',90,'hnd-sushi','jp'],
     ['a19','Sencha','sencha','mp',30,'hnd-tea','jp'],
-    ['a18','Ceremonial Matcha','ceremonial-matcha','mp',60,'hnd-tea','jp'],
-    ['a45','Sake','sake','mp',90,'hnd-tea','jp']
-  ].map(([id,name,pic,resource,pct,shop,kitchen])=>({id,name,pic,resource,price:pct*10,level:200,pct,shop,kitchen}))
+    // v56.29: Sake LEAVES the JP drinks menu (Duty Free buff item
+    // below); Melon Soda is the new JP 60% drink and Ceremonial
+    // Matcha moves 60 -> 90%.
+    ['a47','Melon Soda','melon-soda','mp',60,'hnd-tea','jp'],
+    ['a18','Ceremonial Matcha','ceremonial-matcha','mp',90,'hnd-tea','jp']
+  ].map(([id,name,pic,resource,pct,shop,kitchen])=>({id,name,pic,resource,price:pct*10,level:200,pct,shop,kitchen})),
+  // v56.29 (xxRome, Duty Free amendment): the Duty Free PenPens at
+  // PEN / ICN / HND sell exactly these three alcohol items — a NEW
+  // alcohol-only shop (vendor 'dutyfree'), NOT the old DFS catalogue
+  // reseller, so they never enter the T3 DFS list. They are bag
+  // consumables: bought into stock, assignable to the MP supply
+  // slots (Ctrl / E, like MP pots) and rebindable in Controls;
+  // drinking one starts its 300s buff (timers in world/t3.js).
+  // Prices RULED by xxRome: Tiger Beer 10,000 · Soju 15,000 ·
+  // Sake 30,000 Tuna. Soju (a44) and Sake (a45) keep their v56.27
+  // ids and dedicated icons — only their effect changes (MP drink
+  // -> buff), so existing bag stock simply becomes the buff
+  // version with no migration. Item level Lv200 (source chat
+  // proposal, built as proposed). Sell-back is the standard
+  // v56.24 rule: 35% of catalogue via supplySellPrice (the spec
+  // is silent, so the one shared rate applies like every supply).
+  {id:'a48',name:'Tiger Beer',pic:'tiger-beer',resource:'mp',price:10000,level:200,shop:'dutyfree',buff:'beer',
+   buffLabel:'Regen +40% max HP / 3s · 5 min',note:'Duty Free buff drink: regenerates +40% of max HP every 3 seconds for 5 minutes.'},
+  {id:'a44',name:'Soju',pic:'soju',resource:'mp',price:15000,level:200,shop:'dutyfree',buff:'soju',
+   buffLabel:'Crit Rate +15pp · 5 min',note:'Duty Free buff drink: +15 percentage points Critical Rate for 5 minutes.'},
+  {id:'a45',name:'Sake',pic:'sake',resource:'mp',price:30000,level:200,shop:'dutyfree',buff:'sake',
+   buffLabel:'CDR +10pp · 5 min',note:'Duty Free buff drink: +10 percentage points Cooldown Reduction for 5 minutes.'}
 ]
 export const items=Object.fromEntries(catalogue.map(item=>[item.id,item]))
-export const recoveryLabel=item=>item.flat!=null?`${item.flat} ${item.resource.toUpperCase()}`:`${item.pct}% ${item.resource.toUpperCase()}`
+export const recoveryLabel=item=>item.buff?item.buffLabel:item.flat!=null?`${item.flat} ${item.resource.toUpperCase()}`:`${item.pct}% ${item.resource.toUpperCase()}`
 // v56.24 (xxRome): supplies sell back at the game's one sell rate
 // (SELL_RATE in gear.js — the same 35% gear uses) off the CATALOGUE
 // price: an item bought at the DFS shop's 25% discount still sells
@@ -113,6 +141,20 @@ export function restoreBag(s){
 export function consume(g,id){
   const s=g.s,item=items[id],p=g.player
   if(!item||!Object.hasOwn(items,id)||g.status!=='play')return false
+  // v56.29: Duty Free buff drinks — no HP/MP restore and no
+  // full-bar gate; drinking starts (or refreshes — never stacks)
+  // the item's 300s buff timer on s.airportBuffs, the Kopi/Lounge
+  // duration-seconds pattern.
+  if(item.buff){
+    if(!s.stock[id]){g.cue('Out of '+item.name+' · Open inventory');return false}
+    s.stock[id]--
+    if(!s.airportBuffs)s.airportBuffs={}
+    s.airportBuffs[item.buff]=DUTY_FREE_BUFF_SECONDS
+    g.effects.push({kind:'snack',icon:'item-'+item.pic,drink:true,dir:p.dir,max:1.05,life:1.05})
+    g.cue(item.name+' · '+item.buffLabel)
+    g.emit('heal');g.emit('save')
+    return true
+  }
   const {resource,name,pct,pic,flat}=item,max=resource==='hp'?g.maxHP:g.maxMP
   if(!s.stock[id]){g.cue('Out of '+name+' · Open inventory');return false}
   if(s[resource]>=max){g.cue(resource.toUpperCase()+' already full');return false}

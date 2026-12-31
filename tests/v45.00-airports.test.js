@@ -42,15 +42,21 @@ const AIRPORTS=[
    // v56.27: four-shop lineup — Duty Free and the Souvenir supply
    // shop are gone (Souvenir is a service node now); Heritage is
    // the Craft PenPen (vendor 'craft').
-   shops:[['pen-nasikandar',3640],['pen-cendol',4825],['craft',5425]]},
+   // v56.29: five-store standing lineup — Duty Free returns at
+   // 4225 as vendor 'dutyfree' (the alcohol-only shop).
+   shops:[['pen-nasikandar',3640],['dutyfree',4225],['pen-cendol',4825],['craft',5425]]},
   {id:HND_ID,code:'HND',name:'Haneda Airport',bg:'haneda-airport',tier:62,floorTop:.845,city:'Tokyo',gateX:9050,
    // v49.08: depth-redo panorama — T3 floor model adopted (tier 62 / floorTop .845), whole grid re-measured
    // v56.27: Ramen PenPen removed; Sweets is the Craft PenPen.
-   shops:[['hnd-sushi',3700],['hnd-tea',4830],['craft',5365]]},
+   // v56.29: Duty Free at the old Ramen bay (4270, vendor
+   // 'dutyfree'); Sweets becomes the Japanese Heritage PenPen.
+   shops:[['hnd-sushi',3700],['dutyfree',4270],['hnd-tea',4830],['craft',5365]]},
   {id:ICN_ID,code:'ICN',name:'Incheon International Airport',bg:'incheon-airport',tier:62,floorTop:.845,city:'Seoul',gateX:8900,
    // v49.08: depth-redo panorama — T3 floor model adopted (tier 62 / floorTop .845), whole grid re-measured
    // v56.27: Duty Free removed; Traditional Craft is 'craft'.
-   shops:[['icn-kfood',4175],['craft',4780],['icn-bingsu',5405]]}
+   // v56.29: Duty Free returns at 3645 (vendor 'dutyfree');
+   // Traditional Craft renamed Korean Heritage (still 'craft').
+   shops:[['dutyfree',3645],['icn-kfood',4175],['craft',4780],['icn-bingsu',5405]]}
 ]
 
 test('v45.00: three Type D airports at country block roots, safe hubs off the campaign',()=>{
@@ -235,7 +241,9 @@ test('v45.00: local menus — items sell only at their own shop; DFS is the stan
   // v56.27: the local catalogue is the 18-item kitchen standard —
   // 3 foods + 3 drinks per country, each tagged with its airport
   // Food/Drinks vendor (and its hub kitchen).
-  assert.equal(local.length,18)
+  // v56.29: +3 — the Duty Free alcohol items are shop-tagged too
+  // (vendor 'dutyfree', the same at all three airports).
+  assert.equal(local.length,21)
   assert.ok(local.every(i=>i.level===200))
   // K-Food at ICN: buy there, refused at HND's sushi bar and at DFS.
   const bibimbap=items[local.find(i=>i.shop==='icn-kfood').id]
@@ -250,6 +258,9 @@ test('v45.00: local menus — items sell only at their own shop; DFS is the stan
   assert.equal(hnd.buy(bibimbap.id,1),false)
   // v56.27: the intl Duty Free PenPens are removed — DFS lives at
   // T3 only now, so the DFS checks run there.
+  // v56.29: the intl Duty Free PenPens are back, but as the NEW
+  // alcohol-only 'dutyfree' vendor — the 'dfs' catalogue reseller
+  // still lives at T3 only, so these checks still run there.
   const dfs=new Adventure(saveAt(T3_ID,250,{tuna:100000}),()=>{},dice(47))
   at(dfs,3640,-62) // T3 DFS PenPen
   assert.equal(dfs.vendor,'dfs')

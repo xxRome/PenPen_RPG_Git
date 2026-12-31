@@ -37,6 +37,9 @@ const SHOP_PHRASES={hp:'to Eat',mp:'to Drink',weapon:'to Buy Gear',clothing:'to 
 // removed shops (Duty Free at PEN/ICN, HND Ramen, the old themed
 // craft/souvenir supply shops) lose their phrases with their keys.
 'icn-kfood':'to Eat','icn-bingsu':'to Drink','craft':'to Buy Gear',
+// v56.29: the intl Duty Free PenPens return as their own vendor
+// ('dutyfree', the alcohol-only shop — distinct from T3's 'dfs').
+'dutyfree':'to Shop Duty-Free',
 'hnd-sushi':'to Eat','hnd-tea':'to Drink Tea',
 'pen-nasikandar':'to Eat','pen-cendol':'to Drink',
 'kitchen-my':'to Eat & Drink','kitchen-kr':'to Eat & Drink','kitchen-jp':'to Eat & Drink'}

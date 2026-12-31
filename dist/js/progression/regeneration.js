@@ -1,7 +1,7 @@
 import {buffValue} from './progression.js'
 import {techniques} from './techniques.js'
 import {compact} from '../core/numbers.js'
-import {airportRegenPerSecond} from '../world/t3.js'
+import {airportRegenPerSecond,tigerBeerRegenPerSecond} from '../world/t3.js'
 
 export const REGEN_INTERVAL=3
 export const baseManaRate=maxMP=>2+.018*maxMP
@@ -17,7 +17,9 @@ export function stepRegeneration(g,dt){
   if(!Number.isFinite(dt)||dt<=0)return
   const s=g.s,r=g.regeneration,rates=passiveRegenRates(g.stats)
   // v43.11: T3 Iced Matcha / Well Rested grant flat HP per second.
-  rates.hp+=airportRegenPerSecond(s)
+  // v56.29: Tiger Beer's +40% of max HP per 3s joins as a per-second
+  // rate on the same 3s flush clock (separate from Matcha's flat).
+  rates.hp+=airportRegenPerSecond(s)+tigerBeerRegenPerSecond(s,g.maxHP)
   const buffs={regen:0,mana:0}
   for(let i=0;i<2;i++){
     const stat=techniques[s.id][i+3].stat

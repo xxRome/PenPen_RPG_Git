@@ -60,7 +60,7 @@ test('v42.30: every storefront node in the shipped game resolves to a phrase',()
   // Bags) and three services (Kopi, Lounge, Koo Jii's tickets).
   // v45.00: the three international airports add 15 shops (5 themed
   // PenPens each) and Gate A1's boarding node joins T3's services.
-  assert.equal(shops,104) // v56.27: −6 (intl airports 5 shops -> 4: Duty Free x2 and HND Ramen removed, Souvenir supply shops became services; Craft conversions keep the count) // v52.00: +4 Local Kitchens (one per expansion hub) // v46.00 adds one kitchen per hub
+  assert.equal(shops,107) // v56.29: +3 (the Duty Free PenPen returns at PEN / ICN / HND as vendor 'dutyfree') // v56.27: −6 (intl airports 5 shops -> 4: Duty Free x2 and HND Ramen removed, Souvenir supply shops became services; Craft conversions keep the count) // v52.00: +4 Local Kitchens (one per expansion hub) // v46.00 adds one kitchen per hub
   assert.equal(services,82) // v56.27: +3 airport Souvenir service nodes // v56.18: +3 airport boarding gate nodes (t3-tickets at the PEN/HND/ICN gates) // v52.00: +16 hub services (4 per expansion hub: passport / rest / Dungeon Bot / travel) // v50.00: +19 Tutorial Promenade station services (11 stations + 8 signboards) // four services per hub
   // v50.12 authorized 2026-12-27: Tutorial v2 strips the Promenade to 5 service nodes (instructor + Pen Ah + 3 signboards); the removed stations' 14 nodes are gone, 74 -> 60
 })

@@ -337,15 +337,18 @@ export function inventory(g,map,market=false){
     (shopping?'':'<div class="shopTabs"><button data-do="gear">Equipment · '+display(map.gear)+'</button></div>')
   const list=shopping?catalogue.filter(a=>vendor==='dfs'?!a.shop:(a.shop||a.kitchen?atShop(a):a.resource===vendor)):[...new Set([...s.slots,...Object.keys(s.stock).filter(id=>s.stock[id])])].map(id=>items[id])
   const rows=list.map(({id,name,pic,level,resource})=>{
-    const isFood=resource==='hp',count=s.stock[id],full=s[resource]>=(isFood?g.maxHP:g.maxMP)
+    const isFood=resource==='hp',count=s.stock[id]
+    // v56.29: buff drinks are never "full" — drinking starts or
+    // refreshes the buff, so the Use button stays live at full MP.
+    const full=!items[id].buff&&s[resource]>=(isFood?g.maxHP:g.maxMP)
     const locked=shopping&&s.level<level
     const buttons=(isFood?[0,2]:[1,3]).map(i=>'<button data-do="put:'+id+':'+i+'" aria-label="Assign '+name+' to '+key(i)+'" aria-pressed="'+(id===s.slots[i])+'">'+key(i)+'</button>').join('')
     return '<div class="row supplyRow"><img src="'+artPath.consumable(pic)+'" alt=""><div><h3>'+name+' × '+compact(count)+'</h3>'+
-      '<small>+'+recoveryLabel(items[id])+(locked?' · Buy at Lv. '+level:'')+'</small>'+
+      '<small>'+(items[id].buff?recoveryLabel(items[id]):'+'+recoveryLabel(items[id]))+(locked?' · Buy at Lv. '+level:'')+'</small>'+
       (count||s.slots.includes(id)?'<span class="bindItems">'+buttons+'</span>':'')+
       '</div>'+(count?'<button data-do="use:'+id+'" class="cast" '+(full?'disabled':'')+' aria-label="Use '+name+'">Use</button>':'')+(count?'<button data-do="sell:'+id+'" class="cast" aria-label="Sell '+name+'">Sell · '+compact(supplySellPrice(items[id]))+' Tuna</button>':'')+(shopping?buy(id,name,locked):'')+'</div>'
   }).join('')
-  const tip=shopping?(vendor==='dfs'?'Duty-free prices — 25% off the standard catalogue at airport DFS shops.':vendor==='hp'?'Food restores HP.':vendor==='mp'?'Drinks restore MP.':vendor.startsWith('kitchen-')?'Local kitchen — this country\'s 6 staples at kitchen prices. The airport sells the same items at 1.5×.':'Local airport specialities — each PenPen sells only its own menu.')+' Tap a price, choose a quantity, then confirm to buy. Sell buttons sell back at 35% of the catalogue price.':'Use supplies or tap a key under an item to assign it. Sell buttons sell back at 35% of the catalogue price. Restock at interchange stalls.'
+  const tip=shopping?(vendor==='dfs'?'Duty-free prices — 25% off the standard catalogue at airport DFS shops.':vendor==='dutyfree'?'Duty Free — Tiger Beer, Soju and Sake. Buff drinks: they go into your bag; drink one from a supply slot for its 5-minute buff.':vendor==='hp'?'Food restores HP.':vendor==='mp'?'Drinks restore MP.':vendor.startsWith('kitchen-')?'Local kitchen — this country\'s 6 staples at kitchen prices. The airport sells the same items at 1.5×.':'Local airport specialities — each PenPen sells only its own menu.')+' Tap a price, choose a quantity, then confirm to buy. Sell buttons sell back at 35% of the catalogue price.':'Use supplies or tap a key under an item to assign it. Sell buttons sell back at 35% of the catalogue price. Restock at interchange stalls.'
   const sq=sellAllQuote(s)
   return header+'<p class="fine">'+tip+'</p>'+rows+
     '<div class="menu"><button data-do="sellAll" '+(sq.units?'':'disabled')+'>Sell all unassigned · '+compact(sq.total)+' Tuna</button><button data-do="resume" class="primary">Resume</button></div>'

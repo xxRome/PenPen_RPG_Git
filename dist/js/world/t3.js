@@ -88,9 +88,26 @@ export const T3_DESTINATIONS=[
 // Well Rested stack additively; HP regen is a flat HP/s.
 export const airportAttackPct=s=>(s.airportBuffs?.latte>0?10:0)+(s.airportBuffs?.well>0?T3_LOUNGE.attack:0)
 export const airportRegenPerSecond=s=>(s.airportBuffs?.matcha>0?8:0)+(s.airportBuffs?.well>0?T3_LOUNGE.regen:0)
+// v56.29 (xxRome, Duty Free amendment): the three intl Duty Free
+// alcohol buffs — bag consumables (catalogue in supplies.js) whose
+// timers join airportBuffs as duration-seconds, the Kopi/Lounge
+// pattern (never session-clock timestamps). The three buffs are
+// independent and can run together; re-drinking refreshes the
+// duration instead of stacking (source chat proposal, built as
+// proposed). Sake's "+10% CDR" reads as +10 percentage points,
+// consistent with Soju's pp (flagged in the spec).
+export const DUTY_FREE_BUFF_SECONDS=300
+export const DUTY_FREE_CRIT_PP=15
+export const DUTY_FREE_CDR_PP=10
+export const dutyFreeCritPct=s=>s.airportBuffs?.soju>0?DUTY_FREE_CRIT_PP:0
+export const dutyFreeCdrPct=s=>s.airportBuffs?.sake>0?DUTY_FREE_CDR_PP:0
+// Tiger Beer: +40% of max HP every 3 seconds, expressed per second
+// for stepRegeneration's 3s flush clock; separate from Iced
+// Matcha's flat +8 HP/s (both can be up — proposal, as proposed).
+export const tigerBeerRegenPerSecond=(s,maxHP)=>s.airportBuffs?.beer>0?maxHP*.4/3:0
 export function tickAirportBuffs(s,dt){
   if(!s.airportBuffs)return
-  for(const k of['matcha','latte','well'])if(s.airportBuffs[k]>0)s.airportBuffs[k]=Math.max(0,s.airportBuffs[k]-dt)
+  for(const k of['matcha','latte','well','beer','soju','sake'])if(s.airportBuffs[k]>0)s.airportBuffs[k]=Math.max(0,s.airportBuffs[k]-dt)
 }
 
 // The T3 zone record. Built literally (not via network area()) because

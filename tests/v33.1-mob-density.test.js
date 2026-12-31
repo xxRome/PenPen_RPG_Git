@@ -8,6 +8,16 @@ import {Adventure} from '../dist/js/core/game.js'
 import {blankStop} from '../dist/js/world/journey.js'
 import {pacing} from '../dist/js/progression/balance.js'
 import {mobMaxFor} from '../dist/js/world/mob-spawns.js'
+// v56.29 authorized 2027-01-01 (xxRome): Duty Free amendment —
+// zone hashes regenerated for exactly the three international
+// airports (baseline keys 130/131/132): the Duty Free shop node
+// returns at each airport as vendor 'dutyfree' (PEN 4225 / ICN
+// 3645 / HND 4270 at the old Ramen bay) and the craft PenPens
+// are renamed (HND Sweets -> Japanese Heritage, ICN Traditional
+// Craft -> Korean Heritage; vendor/art spots unchanged at HND
+// except the new heritage sprite); terrain and spawn hashes
+// verified unchanged, every other map's three hashes verified
+// unchanged, by mobhp-work/regen-baseline-v56.29.mjs.
 // v56.27 authorized 2027-01-01 (xxRome): airport shop cleanup —
 // zone hashes regenerated for exactly the three international
 // airports (baseline keys 130/131/132): the shop lineup goes

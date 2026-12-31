@@ -77,7 +77,7 @@ export const FLIGHT_DESTINATIONS=[
 const AIRPORTS=[
   {id:PEN_ID,code:'PEN',name:'Penang International Airport',bg:'penang-airport',tier:62,floorTop:.845,
    city:'George Town',gateName:'Gate A4',gateX:8840,
-   flavour:'Departure Hall — Nasi Kandar Row · Peranakan Heritage Street · Gate A4',
+   flavour:'Departure Hall — Duty Free · Nasi Kandar Row · Peranakan Heritage Street · Gate A4',
    // v48.00 (xxRome): full panorama redo in the T3 three-area format
    // (General / Retail / Boarding, ratio-locked bands: ceiling edge
    // row 214, floor line row 676 — the T3 floor model, hence tier 62
@@ -97,15 +97,21 @@ const AIRPORTS=[
    // PenPen is REMOVED (DFS stays at T3 only); Heritage is the
    // Craft PenPen (vendor 'craft', Level 300 gear); the Souvenir
    // PenPen is a service node selling the one airport souvenir.
+   // v56.29 (xxRome, Duty Free amendment): the STANDING lineup is
+   // five stores — Duty Free · Food · Drinks · Heritage · Souvenir.
+   // The Duty Free PenPen returns at its pre-v56.27 spot (x 4225)
+   // with its retired art, now vendor 'dutyfree' (the new
+   // alcohol-only shop, NOT the old 'dfs' catalogue reseller).
    shops:[
      {shop:'pen-nasikandar',x:3640,art:'pen-pen-nasikandar',name:'Nasi Kandar PenPen'},
+     {shop:'dutyfree',x:4225,art:'pen-pen-dutyfree',name:'Duty Free PenPen'},
      {shop:'pen-cendol',x:4825,art:'pen-pen-cendol',name:'Cendol PenPen'},
      {shop:'craft',x:5425,art:'pen-pen-heritage',name:'Heritage PenPen'},
      {service:'airport-souvenir',x:5980,art:'pen-pen-souvenir',name:'Souvenir PenPen'}
    ]},
   {id:HND_ID,code:'HND',name:'Haneda Airport',bg:'haneda-airport',tier:62,floorTop:.845,
    city:'Tokyo',gateName:'Gate 108',gateX:9050,
-   flavour:'Departure Hall — Edo Ko-ji Street · Tea House & Sweets · Gate 108',
+   flavour:'Departure Hall — Edo Ko-ji Street · Duty Free · Tea House & Heritage · Gate 108',
    // v49.08: depth-redo panorama — adopts the T3 floor model (tier
    // 62 / floorTop .845) and the whole grid is re-measured from the
    // new art: the Edo Ko-ji shops sit compact in the retail zone
@@ -118,15 +124,23 @@ const AIRPORTS=[
    // v56.27: FOUR shops — the Ramen PenPen is REMOVED (its
    // Tonkotsu Ramen survives on the Sushi/Food menu); Sweets is
    // the Craft PenPen (vendor 'craft'); Souvenir is a service.
+   // v56.29 (xxRome, Duty Free amendment): five-store standing
+   // lineup — the Duty Free PenPen stands at the old Ramen bay
+   // (x 4270, now the painted DUTY FREE store in the v2 panorama)
+   // as vendor 'dutyfree', wearing the T3 DFS PenPen's art; the
+   // Sweets PenPen becomes the Japanese Heritage PenPen (new
+   // kimono + katanas art, vendor stays 'craft') at the SWEETS
+   // bay (x 5365, now the painted HERITAGE store).
    shops:[
      {shop:'hnd-sushi',x:3700,art:'pen-hnd-sushi',name:'Sushi PenPen'},
+     {shop:'dutyfree',x:4270,art:'pen-dfs',name:'Duty Free PenPen'},
      {shop:'hnd-tea',x:4830,art:'pen-hnd-tea',name:'Tea House PenPen'},
-     {shop:'craft',x:5365,art:'pen-hnd-sweets',name:'Sweets PenPen'},
+     {shop:'craft',x:5365,art:'pen-hnd-heritage',name:'Japanese Heritage PenPen'},
      {service:'airport-souvenir',x:5915,art:'pen-hnd-souvenir',name:'Souvenir PenPen'}
    ]},
   {id:ICN_ID,code:'ICN',name:'Incheon International Airport',bg:'incheon-airport',tier:62,floorTop:.845,
    city:'Seoul',gateName:'Gate 12',gateX:8900,
-   flavour:'Departure Hall — K-Food Row · Traditional Craft Street · Gate 12',
+   flavour:'Departure Hall — Duty Free · K-Food Row · Korean Heritage Street · Gate 12',
    // v49.08: depth-redo panorama — adopts the T3 floor model (tier
    // 62 / floorTop .845) and the whole grid is re-measured from the
    // new art (Duty Free 3645, K-Food 4175, Craft 4780, Bingsu 5405,
@@ -138,9 +152,16 @@ const AIRPORTS=[
    // v56.27: FOUR shops — the Duty Free PenPen is REMOVED (DFS
    // stays at T3 only); Traditional Craft is the Craft PenPen
    // (vendor 'craft'); Souvenir is a service node.
+   // v56.29 (xxRome, Duty Free amendment): five-store standing
+   // lineup — the Duty Free PenPen returns at its pre-v56.27 spot
+   // (x 3645) with its retired art as vendor 'dutyfree', and the
+   // Traditional Craft PenPen is renamed the Korean Heritage
+   // PenPen (vendor 'craft' unchanged; its celadon-and-brush art
+   // already reads Korean heritage craft, so the art stands).
    shops:[
+     {shop:'dutyfree',x:3645,art:'pen-icn-dutyfree',name:'Duty Free PenPen'},
      {shop:'icn-kfood',x:4175,art:'pen-icn-kfood',name:'K-Food PenPen'},
-     {shop:'craft',x:4780,art:'pen-icn-craft',name:'Traditional Craft PenPen'},
+     {shop:'craft',x:4780,art:'pen-icn-craft',name:'Korean Heritage PenPen'},
      {shop:'icn-bingsu',x:5405,art:'pen-icn-bingsu',name:'Bingsu Cafe PenPen'},
      {service:'airport-souvenir',x:5955,art:'pen-icn-souvenir',name:'Souvenir PenPen'}
    ]}
