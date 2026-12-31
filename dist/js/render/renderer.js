@@ -141,11 +141,18 @@ function shine(c,x,y,r,color){
   c.moveTo(x-r,y);c.quadraticCurveTo(x,y,x,y-1.32*r);c.quadraticCurveTo(x,y,x+r,y)
   c.quadraticCurveTo(x,y,x,y+1.32*r);c.quadraticCurveTo(x,y,x-r,y);c.fill()
 }
+// v56.31 (PERF.md Lever 6): shadow()'s stops never change, so its
+// gradient is built ONCE in unit space and positioned/scaled by the
+// transform — the same ellipse (x-radius r, y-radius .2r), no per-frame
+// gradient allocation for every mob / player / chest shadow.
+let shadowGrad=null
 function shadow(c,x,y,r){
-  c.save();c.translate(x,y);c.scale(1,.2)
-  const g=c.createRadialGradient(0,0,0,0,0,r)
-  g.addColorStop(0,'#442317a8');g.addColorStop(.65,'#4e301773');g.addColorStop(1,'#3f341100')
-  c.fillStyle=g;c.fillRect(-r,-r,2*r,2*r);c.restore()
+  if(!shadowGrad){
+    shadowGrad=c.createRadialGradient(0,0,0,0,0,1)
+    shadowGrad.addColorStop(0,'#442317a8');shadowGrad.addColorStop(.65,'#4e301773');shadowGrad.addColorStop(1,'#3f341100')
+  }
+  c.save();c.translate(x,y);c.scale(r,r*.2)
+  c.fillStyle=shadowGrad;c.fillRect(-1,-1,2,2);c.restore()
 }
 // Avoid re-rasterising the same outlined damage glyphs dozens of times
 // in a single frame. Unique long strings never enter this bounded cache.
@@ -201,10 +208,23 @@ function shadowSilhouette(img,drawW){
   byW.set(bucket,cv)
   return cv
 }
+// v56.31 (PERF.md Lever 6): aura()'s geometry is always the same
+// radial falloff (inner .12 -> outer 1) — only the colour varies. One
+// cached unit-space gradient per colour, positioned/scaled by the
+// transform; the painted disc is identical, but chests, coins, shots
+// and boss glows no longer allocate a gradient every frame.
+const auraGradCache=new Map()
 function aura(c,x,y,r,color){
-  const glow=c.createRadialGradient(x,y,r*.12,x,y,r)
-  glow.addColorStop(0,color+'b4');glow.addColorStop(1,color+'00')
-  c.fillStyle=glow;c.fillRect(x-r,y-r,r*2,r*2)
+  if(!(r>0))return
+  let glow=auraGradCache.get(color)
+  if(!glow){
+    glow=c.createRadialGradient(0,0,.12,0,0,1)
+    glow.addColorStop(0,color+'b4');glow.addColorStop(1,color+'00')
+    if(auraGradCache.size>=64)auraGradCache.delete(auraGradCache.keys().next().value)
+    auraGradCache.set(color,glow)
+  }
+  c.save();c.translate(x,y);c.scale(r,r)
+  c.fillStyle=glow;c.fillRect(-1,-1,2,2);c.restore()
 }
 function emblem(c,img,x,y,size,angle=0,scale=1){
   c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,1)

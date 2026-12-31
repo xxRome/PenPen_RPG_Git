@@ -5,6 +5,22 @@ import {obstructed} from './projectiles.js';
 import {PLAYER_H,center,safeDash,afterimage} from './kujipen-special-geometry.js';
 import {TK,setTail} from './trail-kit.js';
 import {pushEcho} from './kujipen-echo.js';
+// v56.31 (PERF.md Lever 6): the second-cut burst glow is a fixed
+// radial falloff whose stops depend only on the fracture style's
+// edge/mid colours — build it once per style in unit space and scale
+// it into place with the transform. Identical disc, no per-burst
+// gradient allocation.
+const cutGlowCache=new Map()
+function cutGlowGrad(c,s){
+  const key=s.edge+'|'+s.mid
+  let g=cutGlowCache.get(key)
+  if(!g){
+    g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#fffdefff');g.addColorStop(.10,'#fff1baee');g.addColorStop(.28,'#ffad6799');g.addColorStop(.48,s.edge+'77');g.addColorStop(.74,s.mid+'44');g.addColorStop(1,'#24143e00')
+    if(cutGlowCache.size>=32)cutGlowCache.delete(cutGlowCache.keys().next().value)
+    cutGlowCache.set(key,g)
+  }
+  return g
+}
 export function phantomPursuit(g){
  const effects=[];let active=null;
  const ease=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
@@ -207,7 +223,7 @@ export function phantomPursuit(g){
  c.save();c.translate(b.x,b.y);
  // Turbulent smoke behind the hot ejecta; dark material survives the flash.
  c.globalAlpha=f*.65;for(let j=0;j<3+tier;j++){const k=b.i*13+j,sz=radius*(.65+.5*noise(k,201)),x=(noise(k,202)-.5)*r*1.6*exp,y=(noise(k,203)-.5)*v*1.5;c.drawImage(smoke,x-sz/2,y-sz/2,sz,sz);}
- c.globalCompositeOperation='lighter';const glow=c.createRadialGradient(0,0,0,0,0,radius);glow.addColorStop(0,'#fffdefff');glow.addColorStop(.10,'#fff1baee');glow.addColorStop(.28,'#ffad6799');glow.addColorStop(.48,s.edge+'77');glow.addColorStop(.74,s.mid+'44');glow.addColorStop(1,'#24143e00');c.globalAlpha=f**2*.95;c.fillStyle=glow;c.fillRect(-radius,-radius,radius*2,radius*2);
+ c.globalCompositeOperation='lighter';const glow=cutGlowGrad(c,s);c.globalAlpha=f**2*.95;c.save();c.scale(radius,radius);c.fillStyle=glow;c.fillRect(-1,-1,2,2);c.restore();
  // Irregular vertical plasma jets with tapered gold-white cores and cyan/violet edges.
  for(let j=0;j<4+tier*2;j++){const k=b.i*19+j,sign=j%2?1:-1,dx=(noise(k,211)-.5)*r*1.45,dy=sign*v*(.55+.48*noise(k,212)),bend=(noise(k,213)-.5)*r*.7,thick=(5+tier*3)*(1-.5*q);const gr=c.createLinearGradient(0,0,dx,dy);gr.addColorStop(0,'#fffce8');gr.addColorStop(.19,'#ffcf93');gr.addColorStop(.52,j%3?s.edge:'#e4a0ef');gr.addColorStop(.86,s.mid+'99');gr.addColorStop(1,s.mid+'00');c.globalAlpha=f**1.5*.86;c.fillStyle=gr;c.beginPath();c.moveTo(-thick,0);c.quadraticCurveTo(bend-thick,dy*.62,dx,dy);c.quadraticCurveTo(bend+thick,dy*.42,thick,0);c.closePath();c.fill();}
  // Expanding curved pressure fronts, with a transparent interior and fine bright crest.

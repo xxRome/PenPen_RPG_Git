@@ -28,12 +28,26 @@ export function fill(c,col){c.fillStyle=col;c.fill()}
 export function disc(c,x,y,r,col,h=r,angle=0){
   c.beginPath();c.ellipse(x,y,max(.01,r),max(.01,h),angle,0,TAU);fill(c,col)
 }
+// v56.31 (PERF.md Lever 6): glow() is the shared radial-fade helper
+// behind the fx-* skill painters and runs many times per frame while
+// effects are live. Its falloff (0 / .42 / 1) never changes — only the
+// colour does — so the gradient is built once per colour in unit
+// space and positioned/scaled by the transform. Identical disc, no
+// per-call gradient allocation.
+const glowGradCache=new Map()
 export function glow(c,x,y,r,col,a=.65){
   if(r<.1||a<=0)return
-  const gr=c.createRadialGradient(x,y,0,x,y,r)
-  gr.addColorStop(0,col);gr.addColorStop(.42,col+'83');gr.addColorStop(1,col+'00')
+  let gr=glowGradCache.get(col)
+  if(!gr){
+    gr=c.createRadialGradient(0,0,0,0,0,1)
+    gr.addColorStop(0,col);gr.addColorStop(.42,col+'83');gr.addColorStop(1,col+'00')
+    if(glowGradCache.size>=128)glowGradCache.delete(glowGradCache.keys().next().value)
+    glowGradCache.set(col,gr)
+  }
   const prev=c.globalAlpha;c.globalAlpha*=unit(a)
-  c.fillStyle=gr;c.fillRect(x-r,y-r,r*2,r*2);c.globalAlpha=prev
+  c.save();c.translate(x,y);c.scale(r,r)
+  c.fillStyle=gr;c.fillRect(-1,-1,2,2);c.restore()
+  c.globalAlpha=prev
 }
 // Draw soft edge and a narrow incandescent core on the same vector path.
 // No canvas-wide blur or additive layer is needed on mobile.

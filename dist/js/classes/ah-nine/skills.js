@@ -1402,10 +1402,25 @@ export function ahNineController(g) {
     slot === 7 ? castC(input) : false
 
   // ---------- paint helpers ----------
+  // v56.31 (PERF.md Lever 6): bloom() runs many times per frame across
+  // the kit. Its falloff is fixed — only the colour is — so the
+  // gradient is built once per colour in unit space (alpha-1 stops)
+  // and the per-call alpha folds into globalAlpha for the fill, which
+  // composites identically (stop alpha x globalAlpha). The transform
+  // positions/scales the unit gradient; the painted disc is unchanged.
+  const bloomGradCache = new Map()
+  const spillGradCache = new WeakMap()
   function bloom(c, x, y, r, col, a) {
-    const gr = c.createRadialGradient(x, y, 0, x, y, r)
-    gr.addColorStop(0, 'rgba(' + col + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)')
-    c.fillStyle = gr; c.fillRect(x - r, y - r, r * 2, r * 2)
+    if (!(r > 0)) return
+    let gr = bloomGradCache.get(col)
+    if (!gr) {
+      gr = c.createRadialGradient(0, 0, 0, 0, 0, 1)
+      gr.addColorStop(0, 'rgba(' + col + ',1)'); gr.addColorStop(1, 'rgba(' + col + ',0)')
+      if (bloomGradCache.size >= 32) bloomGradCache.delete(bloomGradCache.keys().next().value)
+      bloomGradCache.set(col, gr)
+    }
+    c.save(); c.translate(x, y); c.scale(r, r); c.globalAlpha *= a
+    c.fillStyle = gr; c.fillRect(-1, -1, 2, 2); c.restore()
   }
   function washE(c, x, y, rx, ry, col, a) {
     c.save(); c.translate(x, y); c.scale(1, ry / rx); bloom(c, 0, 0, rx, col, a); c.restore()
@@ -1509,8 +1524,14 @@ export function ahNineController(g) {
       // Pass 17: ground light spill at the base while the fire burns.
       if (st.fireA > .05) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .20 * st.fireA * (0.4 + 0.6 * st.bright)
         c.translate(b.x, (b.gy != null ? b.gy : b.y) + 3); c.scale(1, .16)
-        const gg = c.createRadialGradient(0, 0, 2, 0, 0, b.size * .52)
-        gg.addColorStop(0, 'rgba(255,176,84,.85)'); gg.addColorStop(1, 'rgba(255,176,84,0)')
+        // v56.31: the spill gradient's stops are constant and b.size
+        // never changes over a boom's life — build it once per boom.
+        let gg = spillGradCache.get(b)
+        if (!gg) {
+          gg = c.createRadialGradient(0, 0, 2, 0, 0, b.size * .52)
+          gg.addColorStop(0, 'rgba(255,176,84,.85)'); gg.addColorStop(1, 'rgba(255,176,84,0)')
+          spillGradCache.set(b, gg)
+        }
         c.fillStyle = gg; c.beginPath(); c.arc(0, 0, b.size * .52, 0, TAU); c.fill(); c.restore(); c.globalAlpha = 1 }
     }
     if (st.smokeA > .01 && imgReady(imS)) {

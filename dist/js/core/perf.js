@@ -9,20 +9,29 @@
 //   Off  — exactly the pre-v55.07 behaviour (DPR cap 2, scale 1.0, full
 //          particle caps, terrain strip factor 1.5, map cache 3).
 //   On   — the full Performance set immediately: render scale stepped to
-//          the ladder floor (x0.7) and tablets additionally capped at
-//          DPR 1.5; particle caps (Ah Nine 1200->600, flashes 384->192,
+//          the ladder floor and tablets additionally capped at DPR 1.5;
+//          particle caps (Ah Nine 1200->600, flashes 384->192,
 //          motes 68->24); terrain strip factor 1.0; map cache 2 with
 //          idle-time neighbour preload.
 //   Auto — adaptive, generalising the Pengy EMA pattern
 //          (pengy-skills.js frame()): an EMA of frame time steps the
-//          render scale 1.0 -> 0.85 -> 0.7 (EMA > 21ms sustained 2s,
+//          render scale down the ladder (EMA > 21ms sustained 2s,
 //          hysteresis >= 5s between steps), steps back up with headroom
 //          (EMA < 13.5ms sustained 10s), and only once the scale steps
 //          are exhausted do the particle caps / strip factor / map
 //          cache levers engage.
+//
+// v56.31 (iPad pack): two ladder changes. (1) Auto on a tablet viewport
+// starts at DPR cap 1.5 from frame 1, like On — the iPad canvas drops
+// 3.87 -> 2.18 Mpx before any stepping; phones keep cap 2 in Auto.
+// (2) The ladder gains a final 0.55 step (1 / .85 / .7 / .55), engaged
+// under the same Auto rules after .7 and BEFORE the caps levers — so
+// On, defined as the ladder floor, now bottoms at 0.55 too. On a
+// tablet the worst case is 1.5 x .55 ~= 0.83 effective DPR. Desktop
+// and Off are untouched: Off is still exactly the pre-v55.07 behaviour.
 const KEY = 'penpen.starfall.v1.perf'
 const MODES = ['auto', 'on', 'off']
-const SCALES = [1, .85, .7]
+const SCALES = [1, .85, .7, .55]
 let mode = 'auto'
 try {
   const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(KEY) : null
@@ -76,8 +85,9 @@ export function perfCapsActive() {
 // Render-scale decision for a canvas of the given CSS size.
 export function perfRender(w, h) {
   if (!touchDevice() || mode === 'off') return { dprCap: 2, scaleMul: 1, key: 'base' }
-  if (mode === 'on') return { dprCap: isTabletViewport(w, h) ? 1.5 : 2, scaleMul: .7, key: 'on' }
-  return { dprCap: 2, scaleMul: SCALES[step], key: 'auto' + step }
+  if (mode === 'on') return { dprCap: isTabletViewport(w, h) ? 1.5 : 2, scaleMul: SCALES[SCALES.length - 1], key: 'on' }
+  // v56.31: Auto tablets start at the 1.5 cap from frame 1 (phones keep 2).
+  return { dprCap: isTabletViewport(w, h) ? 1.5 : 2, scaleMul: SCALES[step], key: 'auto' + step }
 }
 export function perfSnapshot() {
   const caps = perfCapsActive()

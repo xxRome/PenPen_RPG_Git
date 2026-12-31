@@ -37,20 +37,26 @@ test('app keeps gate hints and rendering outside the HUD deadline, direct calls 
   assert.match(source,/view\.frame\(g,0\);updateGateHint\(\)/)
 })
 test('off-screen chest effects are culled while visible and near-edge effects remain',()=>{
-  let gradients=0,draws=0
+  let gradients=0,fills=0,draws=0
   const c=new Proxy({
     createRadialGradient(){gradients++;return {addColorStop(){}}},
+    fillRect(){fills++},
     drawImage(){draws++}
   },{get(obj,k){return k in obj?obj[k]:(()=>{})}})
   const view=Object.create(Renderer.prototype)
   Object.assign(view,{c,art:{chest:{}},x:900,w:900,h:720,scale:1,terrain:new Map([[1,{height:1228}],[2,{height:1228}]])})
   const g={time:0,s:{opened:[],stamps:[],found:[]},map:{platforms:[],stamps:[],coins:[],chests:[]},zone:{exits:[],nodes:[]}}
   function sample(x,opened=false){
-    gradients=0;draws=0
+    gradients=0;fills=0;draws=0
     g.map.chests=x==null?[]:[{x,y:0}]
     g.s.opened=opened?[0]:[]
     view.environment(g)
-    return [gradients,draws]
+    // v56.31: the probe counts gradient creations PLUS fillRects.
+    // shadow()/aura() now cache their gradients (PERF.md Lever 6), so
+    // a visible chest no longer allocates a gradient every frame —
+    // but it still PAINTS (2 fillRects), which is what this culling
+    // pin actually guards.
+    return [gradients+fills,draws]
   }
   const empty=sample(null)
   assert.deepEqual(sample(100),empty)
