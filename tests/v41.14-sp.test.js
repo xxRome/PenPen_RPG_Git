@@ -30,6 +30,6 @@ test('All trainable slots expose five-point controls and respect SP limits',()=>
   g.train(1,60)
   g.train(2,55)
   g.train(2,5)
-  assert.equal(sp(g.s),0)
-  assert.equal(g.s.sharedBuild.learned[2],57)
+  assert.equal(sp(g.s),56) // v57.02: Lv60 pool is 236 at 4/level (was 177); the same 180 spent leaves 56
+  assert.equal(g.s.sharedBuild.learned[2],60) // v57.02: slot 2 now reaches 60 (was pool-starved at 57)
 })

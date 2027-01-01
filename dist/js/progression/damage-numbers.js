@@ -42,5 +42,10 @@ export const ULTI_ST_SECONDS=5
 export const ST_DPM_ANCHOR=2535.93
 // Shared build economy: Ability Points (AP) and skill points per level
 // after the first (one allocation shared by all nine PenPens).
+// v57.02 (xxRome): SP per level 3 -> 4. SP is DERIVED, never stored —
+// progression.js computes available SP as SP_PER_LEVEL*(level-1) minus
+// SP spent (sharedBuild.learned), and restore() clamps learned to the
+// same budget, so this one constant raises every existing save's pool
+// by (level-1) on its next load with no migration and nothing removed.
 export const AP_PER_LEVEL=5
-export const SP_PER_LEVEL=3
+export const SP_PER_LEVEL=4

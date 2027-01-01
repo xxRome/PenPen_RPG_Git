@@ -16,7 +16,7 @@ test('one family AP/SP pool, both attack types, seven trained slots',()=>{
   const before=values(g.s)
   g.allocate(3,25);g.allocate(0,15);g.allocate(4,7)
   g.train(0,12);g.train(6,9)
-  assert.equal(ap(g.s),295-47);assert.equal(sp(g.s),177-21)
+  assert.equal(ap(g.s),295-47);assert.equal(sp(g.s),236-21) // v57.02: SP per level 3 -> 4 (Lv60 pool 177 -> 236)
   const after=values(g.s)
   assert.ok(after.physical>before.physical);assert.ok(after.magicAttack>before.magicAttack)
   for(let i=0;i<9;i++){
@@ -24,16 +24,16 @@ test('one family AP/SP pool, both attack types, seven trained slots',()=>{
     assert.deepEqual(profile(g.s).stats,[15,0,0,25,7])
     assert.equal(spell(g.s,0).points,12)
     assert.equal(spell(g.s,6).points,9)
-    assert.equal(ap(g.s),248);assert.equal(sp(g.s),156)
+    assert.equal(ap(g.s),248);assert.equal(sp(g.s),215) // v57.02: 236-21
   }
   g.allocate(3,99999);assert.equal(ap(g.s),0)
   g.allocate(3,-99999);assert.equal(ap(g.s),295-22)
-  g.train(0,99999);assert.equal(sp(g.s),108);assert.equal(spell(g.s,0).points,60)
-  g.train(0,-99999);assert.equal(sp(g.s),168)
+  g.train(0,99999);assert.equal(sp(g.s),167);assert.equal(spell(g.s,0).points,60) // v57.02: 236-69
+  g.train(0,-99999);assert.equal(sp(g.s),227) // v57.02: 236-9
   profile(g.s).stats.forEach((n,i)=>g.allocate(i,-n))
   profile(g.s).learned={}
-  assert.equal(ap(g.s),295);assert.equal(sp(g.s),177)
-  g.select(0);assert.equal(ap(g.s),295);assert.equal(sp(g.s),177)
+  assert.equal(ap(g.s),295);assert.equal(sp(g.s),236) // v57.02: full Lv60 pool at 4/level
+  g.select(0);assert.equal(ap(g.s),295);assert.equal(sp(g.s),236)
 })
 test('migrate currently selected legacy build once; preserve gear and consumables',()=>{
   const g=fresh();g.ensureLevel(30)
@@ -55,7 +55,7 @@ test('migrate currently selected legacy build once; preserve gear and consumable
   assert.deepEqual(m.s.slots,['f0','d0','f1','d1'])
   const again=new Adventure(JSON.parse(JSON.stringify(m.s)))
   assert.deepEqual(profile(again.s),profile(m.s))
-  assert.equal(ap(again.s),145-18);assert.equal(sp(again.s),87-9)
+  assert.equal(ap(again.s),145-18);assert.equal(sp(again.s),116-9) // v57.02: Lv30 pool 87 -> 116 at 4/level
 })
 test('new supplies, unchanged key semantics, swapped HUD positions',()=>{
   const g=fresh()

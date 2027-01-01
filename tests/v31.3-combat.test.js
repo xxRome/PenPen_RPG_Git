@@ -175,7 +175,7 @@ test('all nine Lv150 class skill budgets, line caps, target caps, SP and recover
  assert.ok(values(g.s).attack>before)
  assert.equal(ap(g.s),5*149-100)
  g.train(0,60)
- assert.equal(sp(g.s),3*149-60);assert.equal(spell(g.s,0).bonus,.25)
+ assert.equal(sp(g.s),4*149-60);assert.equal(spell(g.s,0).bonus,.25) // v57.02: SP per level 3 -> 4 (Lv150 pool 447 -> 596)
 })
 test('v31.2 XP fraction, partial boss HP and old quota migrate once; gear and level retained',()=>{
  const g=at(33,50),s=structuredClone(g.s)

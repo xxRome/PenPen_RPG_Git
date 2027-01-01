@@ -19,12 +19,12 @@ test('all seven shared slots follow character level, unlocks and available SP',(
    assert.equal(learn(s,i,1),false)
    if(spend)assert.ok(learn(s,i,-999999))
   }
-  assert.equal(sp(s),3*(level-1))
+  assert.equal(sp(s),4*(level-1)) // v57.02: SP per level 3 -> 4
  }
 })
 test('level up expands cap immediately; shared allocation and max buttons follow the limit',()=>{
  const g=fresh(60),s=g.s
- g.train(0,999);assert.equal(spell(s,0).points,60);assert.equal(sp(s),117)
+ g.train(0,999);assert.equal(spell(s,0).points,60);assert.equal(sp(s),176) // v57.02: 236-60
  const html=skillsPanel(g,defaults)
  assert.match(html,/Skill Lv\. 61 \/ 61 · MAX/)
  assert.match(html,/data-do="skill:0:0"[^>]*disabled/)
@@ -33,9 +33,9 @@ test('level up expands cap immediately; shared allocation and max buttons follow
  g.ensureLevel(61);assert.equal(skillSpendable(s,0),1)
  g.train(0,999);assert.equal(spell(s,0).points,61)
  for(let id=0;id<9;id++){g.select(id);assert.equal(spell(s,0).cap,61);assert.equal(spell(s,0).points,61)}
- g.train(1,61);g.train(2,61);assert.equal(sp(s),0);assert.equal(spell(s,2).points,58)
- g.train(0,-1);assert.equal(sp(s),1)
- g.train(2,999);assert.equal(spell(s,2).points,59)
+ g.train(1,61);g.train(2,61);assert.equal(sp(s),57);assert.equal(spell(s,2).points,61) // v57.02: the 4/level pool (240 at Lv61) lets slot 2 reach its cap — it was pool-starved at 58 under 3/level
+ g.train(0,-1);assert.equal(sp(s),58) // v57.02: 57+1 refunded
+ g.train(2,999);assert.equal(spell(s,2).points,61) // v57.02: already at cap — the refunded point cannot push past it
 })
 test('older over-cap allocations refund only excess; valid saves round-trip without changing equipment or AP',()=>{
  const g=fresh(60),s=structuredClone(g.s)
@@ -43,12 +43,12 @@ test('older over-cap allocations refund only excess; valid saves round-trip with
  s.sharedBuild.learned={0:145,1:20,6:12}
  const migrated=new Adventure(s,()=>{},()=>.5)
  assert.deepEqual(profile(migrated.s).learned,{0:60,1:20,6:12})
- assert.equal(sp(migrated.s),85)
+ assert.equal(sp(migrated.s),144) // v57.02: Lv60 budget 177 -> 236; clamped learned spend 92, so 236-92
  assert.equal(migrated.s.skillCapVersion,1)
  assert.deepEqual(migrated.s.gear,g.s.gear)
  assert.deepEqual(profile(migrated.s).stats,profile(g.s).stats)
  const again=new Adventure(structuredClone(migrated.s))
- assert.deepEqual(profile(again.s),profile(migrated.s));assert.equal(sp(again.s),85)
+ assert.deepEqual(profile(again.s),profile(migrated.s));assert.equal(sp(again.s),144) // v57.02: as above
 })
 test('skill stages and timing are independent of SP; attack and buff SP benefits remain intact',()=>{
  const g=fresh(150)
