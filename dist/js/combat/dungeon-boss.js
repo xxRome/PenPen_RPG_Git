@@ -40,7 +40,7 @@
 // CONTACT damage stays on the normal threat pipeline in patrol().
 import {BOSS as B,PLANE,BOSS_KIT_WARNING as WARN,bossKitPct} from '../progression/dungeon-numbers.js'
 import {ground} from '../world/plane.js'
-import {patternSchedule,ENRAGE_GAP_SCALE,BALL_VELOCITY,BALL_WINDUP_SECONDS,STRIKE_LIVE_SECONDS} from '../progression/boss-attacks.js'
+import {patternSchedule,ENRAGE_GAP_SCALE,BALL_VELOCITY,BALL_WINDUP_SECONDS,BALL_LIFE_SECONDS,ballAim,STRIKE_LIVE_SECONDS} from '../progression/boss-attacks.js'
 
 const KIT={attacks:['ball','platform','vertical']}
 
@@ -69,9 +69,10 @@ export function bossCast(g,m,dt){
   }
   const exec=type=>{
     if(type==='ball'){
-      // The campaign Ball, aimed at the fire moment.
-      const angle=Math.atan2(p.y-35-(m.y-m.w*.5),p.x-m.x)
-      g.shoot({x:m.x,y:m.y-m.w*.5,vx:Math.cos(angle)*BALL_VELOCITY,vy:Math.sin(angle)*BALL_VELOCITY,life:2.95,
+      // The campaign Ball, aimed at the fire moment (v56.40: via the
+      // shared ballAim — the trajectory line reads the same formula).
+      const aim=ballAim(m,p)
+      g.shoot({x:aim.x,y:aim.y,vx:Math.cos(aim.angle)*BALL_VELOCITY,vy:Math.sin(aim.angle)*BALL_VELOCITY,life:BALL_LIFE_SECONDS,
         size:37,icon:'orb',color:'#ff5275',hostile:true,source:m,amount:0,kitPct:bossKitPct(key,'ball')})
       g.emit('boss','ballfire')
       m.ballWindup=0
@@ -119,5 +120,8 @@ export function bossCast(g,m,dt){
     // ballWindup is the warning seconds left, rescaled onto the
     // BALL_WINDUP_SECONDS range the renderer's charge glow reads.
     m.ballWindup=warned.type==='ball'?(wEnd-t)/WARN*BALL_WINDUP_SECONDS:0
-  }else m.ballWindup=0
+    // v56.40: the Ball warning paints its trajectory line for the
+    // whole window (expedition.js reads this paint state).
+    m.ballLine=warned.type==='ball'?{prog:el/WARN,flash:WARN-el<=.2}:null
+  }else{m.ballWindup=0;m.ballLine=null}
 }

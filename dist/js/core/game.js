@@ -25,7 +25,7 @@ import {contact,visualTier,stepEffects} from '../combat/skill-effects.js'
 import {compact} from './numbers.js'
 import {xpCost,mobXP,mobHP,bossHP,bossDelay,roundHP,roundDamage} from '../progression/balance.js'
 import {ELITE_HP_MULTIPLE} from '../progression/mob-hp.js'
-import {BALL_STANDARD_ZONE_IDS,BALL_CYCLE_SECONDS,BALL_WINDUP_SECONDS,BALL_VELOCITY,ballDamage,BOSS_KITS,BOSS_WARNING_SECONDS,warningFor,TWIN_SHOT_GAP_SECONDS,patternSchedule,platformDamage,verticalDamage,STRIKE_LIVE_SECONDS,platformStrikeFootprint,verticalZoneColumns,strikeHitsPlayer,ENRAGE_GAP_SCALE,ENRAGE_HP_FRACTION} from '../progression/boss-attacks.js'
+import {BALL_STANDARD_ZONE_IDS,BALL_CYCLE_SECONDS,BALL_WINDUP_SECONDS,BALL_VELOCITY,BALL_LIFE_SECONDS,ballAim,ballDamage,BOSS_KITS,BOSS_WARNING_SECONDS,warningFor,TWIN_SHOT_GAP_SECONDS,patternSchedule,platformDamage,verticalDamage,STRIKE_LIVE_SECONDS,platformStrikeFootprint,verticalZoneColumns,strikeHitsPlayer,ENRAGE_GAP_SCALE,ENRAGE_HP_FRACTION} from '../progression/boss-attacks.js'
 import {BOSS_XP_MULTIPLE,ELITE_XP_MULTIPLE} from '../progression/xp.js'
 import {DAMAGE_FLOOR,AP_PER_LEVEL,SP_PER_LEVEL} from '../progression/damage-numbers.js'
 import {moveSkill,dash} from '../combat/motion.js'
@@ -1031,6 +1031,7 @@ export class Adventure {
       m.y=m.base-(m.style===2?29+12*Math.sin(t*3):bounce*(m.boss?74:m.style===1?53:19))
       if(m.ballWindup&&!(active&&m.boss&&BALL_STANDARD_ZONE_IDS.has(this.s.stage)))m.ballWindup=0
       if(m.boss&&m.warn)m.warn.hidden=!(active||patternActive) // v55.12: a frozen warning (boss inactive) is not painted; its footprint stays locked // v55.17: a pattern boss's warning follows patternActive, so an engaged player's warning stays painted on any row
+      if(m.boss&&!(active||patternActive))m.ballLine=null // v56.40: a frozen boss paints no trajectory line; the active paths below re-set it each frame
       if(this.run&&m.boss)bossCast(this,m,dt)
       else if((active||patternActive)&&(m.boss||m.style===3)){
         if(m.boss&&BOSS_KITS.has(this.s.stage)){
@@ -1046,14 +1047,18 @@ export class Adventure {
           const wasWinding=m.ballWindup>0
           m.ballT=(m.ballT??BALL_CYCLE_SECONDS)-dt
           m.ballWindup=m.ballT<=BALL_WINDUP_SECONDS?Math.max(0,m.ballT):0
+          // v56.40: the trajectory line's paint state rides this same
+          // clock (prog 0 -> 1 across the wind-up, flash in the last
+          // 0.2 s — the zone indicators' timing language).
+          m.ballLine=m.ballWindup>0?{prog:1-m.ballWindup/BALL_WINDUP_SECONDS,flash:m.ballWindup<=.2}:null
           // v55.12: the locked Ball sounds ride this same clock —
           // HG3-L2 handgun loading at wind-up start, W3 Compact
           // Howitzer at the fire moment (audio/boss-sounds.js).
           if(!wasWinding&&m.ballWindup>0)this.emit('boss','ballwarn')
           if(m.ballT<=0){
             m.ballT+=BALL_CYCLE_SECONDS
-            const angle=Math.atan2(p.y-35-(m.y-m.w*.5),dx)
-            this.shoot({x:m.x,y:m.y-m.w*.5,vx:Math.cos(angle)*BALL_VELOCITY,vy:Math.sin(angle)*BALL_VELOCITY,life:2.95,
+            const aim=ballAim(m,p) // v56.40: the shared aim — the trajectory line reads this same formula
+            this.shoot({x:aim.x,y:aim.y,vx:Math.cos(aim.angle)*BALL_VELOCITY,vy:Math.sin(aim.angle)*BALL_VELOCITY,life:BALL_LIFE_SECONDS,
               size:37,icon:'orb',color:'#ff5275',hostile:true,source:m,amount:ballDamage(this.zone.level)})
             this.emit('boss','ballfire')
           }
@@ -1111,6 +1116,9 @@ export class Adventure {
     if(m.twinT!=null){
       m.twinT-=dt
       if(m.twinT<=0){m.twinT=null;this.firePatternBall(m)}
+      // v56.40: Twin Shot's second ball gets its OWN tracking line
+      // across its 0.6 s gap, aimed at its own fire moment.
+      else m.ballLine={prog:1-m.twinT/TWIN_SHOT_GAP_SECONDS,flash:m.twinT<=.2}
     }
     // Warning windows: [at-warning, at); the Ball's wraps the cycle.
     // v55.14: wEnd tracks the warned execution's own moment — a
@@ -1144,15 +1152,20 @@ export class Adventure {
       // BALL_WINDUP_SECONDS range the renderer's charge glow reads.
       // v55.16: an overlap Vertical warning charges the glow too.
       m.ballWindup=warned.type==='ball'||m.warn.ball?(wEnd-t)/warn*BALL_WINDUP_SECONDS:0
-    }else m.ballWindup=0
+      // v56.40: the Ball warning (and an overlap kit's concurrent
+      // Ball) paints its trajectory line for the whole window; any
+      // other warning clears it (a Twin gap line set above stands —
+      // no warning window overlaps the 0.6 s gap).
+      if(warned.type==='ball'||m.warn.ball)m.ballLine={prog:(t-w0)/warn,flash:warn-(t-w0)<=.2}
+      else if(m.twinT==null)m.ballLine=null
+    }else{m.ballWindup=0;if(m.twinT==null)m.ballLine=null}
   }
   // v55.13: one standard Ball from a pattern boss — the same shot as
   // v55.11 (347 px/s, aim at the fire moment, damage 20 + 2 x zone
   // level, W3 shot sound). Twin Shot calls it twice per Ball slot.
   firePatternBall(m){
-    const p=this.player
-    const angle=Math.atan2(p.y-35-(m.y-m.w*.5),p.x-m.x)
-    this.shoot({x:m.x,y:m.y-m.w*.5,vx:Math.cos(angle)*BALL_VELOCITY,vy:Math.sin(angle)*BALL_VELOCITY,life:2.95,
+    const aim=ballAim(m,this.player) // v56.40: the shared aim — the trajectory line reads this same formula
+    this.shoot({x:aim.x,y:aim.y,vx:Math.cos(aim.angle)*BALL_VELOCITY,vy:Math.sin(aim.angle)*BALL_VELOCITY,life:BALL_LIFE_SECONDS,
       size:37,icon:'orb',color:'#ff5275',hostile:true,source:m,amount:ballDamage(this.zone.level)})
     this.emit('boss','ballfire')
   }

@@ -401,6 +401,40 @@ export function verticalZoneColumns(zone,kit,playerX){
   }
   return columns
 }
+// ------------------------------------------------------------------
+// v56.40 — Ball trajectory line + full-height Vertical (xxRome,
+// 2027-01-01; amendment in BOSS_ATTACKS_STANDARD.md). The Ball's aim
+// lives here ONCE: every fire path (campaign pattern, the v55.11
+// Ball-only clock, the dungeon kit) and both warning painters read
+// ballAim, so the line the player sees is the shot the boss fires.
+// Aim is taken at the fire moment, as always — the line is a live
+// read of this same formula against the player's current position,
+// tracking until the ball leaves.
+export const BALL_LIFE_SECONDS=2.95 // the life on every standard Ball shot
+export const ballAim=(m,p)=>({x:m.x,y:m.y-m.w*.5,angle:Math.atan2(p.y-35-(m.y-m.w*.5),p.x-m.x)})
+// End of the trajectory line: from (x,y) along angle for the ball's
+// full travel distance, shortened to the arena box edge when the box
+// cuts it first. box is {x0,x1,y0,y1} in world feet space.
+export function trajectoryEnd(x,y,angle,maxLen,box){
+  const dx=Math.cos(angle),dy=Math.sin(angle)
+  let t=maxLen
+  if(dx>1e-9)t=Math.min(t,(box.x1-x)/dx);else if(dx<-1e-9)t=Math.min(t,(box.x0-x)/dx)
+  if(dy>1e-9)t=Math.min(t,(box.y1-y)/dy);else if(dy<-1e-9)t=Math.min(t,(box.y0-y)/dy)
+  t=Math.max(0,t)
+  return {x:x+dx*t,y:y+dy*t,len:t}
+}
+// The Vertical column's explicit span (v56.40): from the LOWEST
+// surface of the arena (the ground row — every platform sits above
+// it, so it is the max of the surface tops in feet space) to the
+// TOP: past the highest platform, up to the arena top the renderer
+// already paints terrain to. Warning footprint, timing fill and the
+// live beam core all read this one span, so the visual is the
+// hitbox at every height.
+export function verticalColumnSpan(map,arenaTop){
+  const surfaces=[0,...(map?.platforms||[]).map(a=>a.y)]
+  const lowest=Math.max(...surfaces),highest=Math.min(...surfaces)
+  return {y0:-Math.max(arenaTop,48-highest),y1:lowest}
+}
 // Strike hit test, using the same player box the projectile sweep
 // uses (x +-38, y -75..+5 around the feet point). The footprint IS
 // the hitbox: a strike hits exactly the shown footprint.

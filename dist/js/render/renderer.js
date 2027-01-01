@@ -11,7 +11,7 @@ import {statusArt,zzz,sprite} from './battle-art.js'
 import {paintEchoes} from '../combat/kujipen-echo.js'
 import {paintCapstoneBack,paintCapstoneFront} from '../combat/capstone.js'
 import {perfRender,perfSnapshot} from '../core/perf.js'
-import {BALL_WINDUP_SECONDS,PLATFORM_BAND_ABOVE,PLATFORM_BAND_BELOW} from '../progression/boss-attacks.js'
+import {BALL_WINDUP_SECONDS,BALL_VELOCITY,BALL_LIFE_SECONDS,ballAim,trajectoryEnd,verticalColumnSpan,PLATFORM_BAND_ABOVE,PLATFORM_BAND_BELOW} from '../progression/boss-attacks.js'
 export {loadArt} from './art-cache.js'
 
 const TAU=Math.PI*2
@@ -25,22 +25,53 @@ const TAU=Math.PI*2
 // the strike nears, and the outline flashes in the final ~0.2 s.
 // A live strike (0.3 s) paints its footprint at full strength.
 function zoneWarnings(c,g,terrainTop){
+  const span=verticalColumnSpan(g.map,terrainTop) // v56.40: lowest surface -> arena top, one span for every Vertical paint
   for(const m of g.enemies||[]){
     if(!m.boss)continue
     const w=m.warn
     if(w&&!w.hidden&&w.type!=='ball'){
       const prog=Math.max(0,Math.min(1,w.t/w.dur))
-      paintFootprint(c,w,prog,terrainTop,false,w.dur-w.t<=.2) // outline flashes once in the final ~0.2 s
+      paintFootprint(c,w,prog,span,false,w.dur-w.t<=.2) // outline flashes once in the final ~0.2 s
     }
-    if(m.strike)paintFootprint(c,m.strike,1,terrainTop,true,false)
+    if(m.strike)paintFootprint(c,m.strike,1,span,true,false)
+    // v56.40: the Ball's trajectory line — a live aim read, not a
+    // locked footprint (the Ball is the exception to the lock rule):
+    // recomputed from ballAim against the player's CURRENT position
+    // every frame, so it tracks until the fire moment. Twin Shot's
+    // second ball paints its own line across its gap (game.js sets
+    // m.ballLine for both windows).
+    if(m.ballLine)paintBallLine(c,g,m,terrainTop)
   }
 }
-function paintFootprint(c,fp,prog,terrainTop,strike,flash){
+// The line runs from the boss's muzzle along the current aim for
+// the ball's full travel distance (velocity x life) or to the arena
+// edge, whichever is shorter, in the zone indicators' family: a
+// translucent red stroke that deepens as the shot nears, a brighter
+// core that grows from the boss in proportion to the warning
+// elapsed, a gold terminus dot, and the flash colour in the final
+// ~0.2 s.
+function paintBallLine(c,g,m,terrainTop){
+  const {prog,flash}=m.ballLine
+  const aim=ballAim(m,g.player)
+  const end=trajectoryEnd(aim.x,aim.y,aim.angle,BALL_VELOCITY*BALL_LIFE_SECONDS,
+    {x0:0,x1:g.zone.length,y0:-terrainTop,y1:0})
+  const dx=Math.cos(aim.angle),dy=Math.sin(aim.angle)
+  c.save();c.lineCap='round'
+  c.strokeStyle=`rgba(255,80,90,${.30+.30*prog})`;c.lineWidth=10
+  c.beginPath();c.moveTo(aim.x,aim.y);c.lineTo(end.x,end.y);c.stroke()
+  const core=flash?end.len:end.len*prog
+  c.strokeStyle=flash?'#fff2c8':'rgba(255,150,130,.9)';c.lineWidth=4
+  c.beginPath();c.moveTo(aim.x,aim.y);c.lineTo(aim.x+dx*core,aim.y+dy*core);c.stroke()
+  c.fillStyle=flash?'#fff2c8':'#ffd587'
+  c.beginPath();c.arc(end.x,end.y,5,0,TAU);c.fill()
+  c.restore()
+}
+function paintFootprint(c,fp,prog,span,strike,flash){
   const rects=fp.type==='platform'
     ?[{x0:fp.x0,x1:fp.x1,y0:fp.top-PLATFORM_BAND_ABOVE,y1:fp.top+PLATFORM_BAND_BELOW},
       // v55.15: Double-row Platform paints its locked second row too.
       ...(fp.extra?[{x0:fp.extra.x0,x1:fp.extra.x1,y0:fp.extra.top-PLATFORM_BAND_ABOVE,y1:fp.extra.top+PLATFORM_BAND_BELOW}]:[])]
-    :fp.zones.map(z=>({x0:z.cx-z.w/2,x1:z.cx+z.w/2,y0:-terrainTop,y1:0}))
+    :fp.zones.map(z=>({x0:z.cx-z.w/2,x1:z.cx+z.w/2,y0:span.y0,y1:span.y1}))
   c.save()
   for(const r of rects){
     const h=r.y1-r.y0
@@ -50,8 +81,8 @@ function paintFootprint(c,fp,prog,terrainTop,strike,flash){
       c.fillStyle=strike?'rgba(255,120,110,.55)':'rgba(255,150,130,.45)'
       c.fillRect(r.x0,r.y1-h*prog,r.x1-r.x0,h*prog)
     }
-    if(strike&&fp.type==='vertical')for(const z of fp.zones){ // beam core while the column is live
-      c.fillStyle='rgba(255,240,220,.5)';c.fillRect(z.cx-z.w*.18,-terrainTop,z.w*.36,terrainTop)
+    if(strike&&fp.type==='vertical')for(const z of fp.zones){ // beam core while the column is live — the same span as the warning
+      c.fillStyle='rgba(255,240,220,.5)';c.fillRect(z.cx-z.w*.18,span.y0,z.w*.36,span.y1-span.y0)
     }
     c.lineWidth=strike||flash?5:3;c.strokeStyle=strike||flash?'#fff2c8':'#ffd587'
     c.strokeRect(r.x0,r.y0,r.x1-r.x0,h)
