@@ -1911,6 +1911,10 @@ export function penahController(g) {
   }
   function markHit(d) {
     if (!d?.mob || !current || !g.enemies.includes(d.mob) && !current.cast.landed.has(d.mob)) return;
+    // v56.41 (ulti standardisation): a D cast holds payment until its
+    // single payment moment (castD's sweep) — weapon arrivals before it
+    // are visual only. Only D casts ever carry holdPay.
+    if (current.holdPay) return;
     // v50.37 (xxRome Rules 1-3): for the damaging slots, the FIRST hit
     // registration on a mob pays the cast's full displayed lines in one
     // hit event; later registrations from the same cast are ignored.
@@ -3603,6 +3607,20 @@ export function penahController(g) {
        symmetric around her (ulti centring, xxRome 2026-12-26) */
     const pack = targetsAround(1150);
     S.lastTargetId = pack.length ? pack[0].id : null;
+    /* v56.41 (ulti standardisation, xxRome: all ultis hit all lines at
+       one go, all mobs at the same time): the five weapon systems are
+       VISUAL ONLY for damage. The whole target set — the pack capped at
+       the numbers target count, nearest first (pack is pre-sorted) — is
+       paid in ONE event at the first naval-shell impact moment
+       (1.0s salvo + 0.92s shell flight = 1.92s). markHit is held for
+       this cast until the sweep fires, and the sweep also pays pack
+       members no weapon ever touched (previously paid zero). */
+    current.holdPay = true;
+    const paySet = pack.slice(0, spell(g.s, 5).targets);
+    schedule(1.92, () => {
+      current.holdPay = false;
+      for (const d of paySet) markHit(d);
+    });
     const D_CD = spell(g.s, 5).cooldown;
     S.dCooldownUntil = S.time + D_CD;
     /* salute / radio call: ~0.8s cast lock, then free movement */

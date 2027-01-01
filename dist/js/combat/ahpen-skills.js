@@ -900,6 +900,7 @@ export function ahpenController(g) {
       lock = t + AHPEN_D_LOCK; // v37.37: xxRome's call (2026-12-21) — D uses the pack's 0.5s plant, not the repo clock's 1.45s floor; X/V/B stay blocked for the whole ulti via the cast() gate regardless. v52.02: the 0.5s value lives in the numbers file (D module CAST_LOCK)
       c.fieldX = c.origin.x; // ulti centring (xxRome 2026-12-26): D's centre is Ah Pen's cast x exactly — no facing offset, no edge clamp shifting it off him
       c.targets = [];
+      c.targetCap = skill(6).targets; // v56.41: the numbers-file target cap for the finale payment sweep (was unenforced — lobs paid with cap Infinity)
       // The finale line carries the pack's 260 vs rain-156 ratio (x5/3).
       c.weights = c.weights.map((w, idx) => idx === c.lines - 1 ? w * (260 / 156) : w);
       c.weightSum = c.weights.reduce((a, b) => a + b, 0);
@@ -3063,17 +3064,18 @@ export function ahpenController(g) {
       if (age < 3.25) u.lobAcc += dt * 7;
       while (u.lobAcc >= 1) {
         u.lobAcc--;
-        const pool = mobs.filter(m => Math.abs(m.x - u.fieldX) <= 1200 && inBand(m)); // centred on the cast field (= his cast x), not his live position
+        const pool = mobs.filter(m => Math.abs(m.x - u.fieldX) <= f.range && inBand(m)); // centred on the cast field (= his cast x), not his live position; v56.41: numbers range (was hard-coded 1200)
         if (!pool.length) break;
         const tg = pool[Math.floor(u.rand() * pool.length)],
           ac = f.actors[Math.floor(u.rand() * f.actors.length)];
         ac.toss = .3;
         const hand = actorHand(f, ac);
         u.lobLine++; // lob cadence kept for the toss rhythm; damage no longer rotates lines per lob
-        // v50.37 (xxRome Rules 1+3, converted from distributed rain):
-        // the first lob to reach a mob pays the cast's full displayed
-        // lines in one hit event; later lobs are visual only for it.
-        launch(f, hand, center(tg), .48, 1.35, {target: tg, onHit: () => fullHit(f, tg)});
+        // v56.41 (ulti standardisation): lobs are VISUAL ONLY — the whole
+        // target set is paid in one event at the finale landing below.
+        // (Was v50.37 first-lob-pays, which spread payment across
+        // 1.35-3.25s and left never-lobbed mobs unpaid.)
+        launch(f, hand, center(tg), .48, 1.35, {target: tg});
       }
     }
     for (const it of u.items) {
@@ -3100,10 +3102,15 @@ export function ahpenController(g) {
         // v50.40: the D finale's direct 0.15s hit-stop is removed with
         // hit-stop game-wide (xxRome) — the finale lands at full speed.
         const blast = [125, 150, 175, 200][T - 3];
-        // v50.37: the finale blast is first contact for any mob no lob
-        // touched — it pays the same full-lines hit; mobs already paid
-        // by a lob take no second hit from the blast.
-        for (const m of mobs) if (Math.abs(m.x - u.fieldX) <= blast && inBand(m)) fullHit(f, m); // lineDamage skips washer-hidden mobs via alive()
+        // v56.41 (ulti standardisation, xxRome: all ultis hit all lines
+        // at one go, all mobs at the same time): the finale landing pays
+        // the WHOLE target set in this one event — every live mob within
+        // the numbers range (f.range) and the ulti band, nearest first,
+        // up to the numbers target cap (f.targetCap). The blast radius
+        // above now only sizes the scorch decal/impact visual.
+        const sweep = mobs.filter(m => Math.abs(m.x - u.fieldX) <= f.range && inBand(m))
+          .sort((a, b) => Math.abs(a.x - u.fieldX) - Math.abs(b.x - u.fieldX));
+        for (const m of sweep) fullHit(f, m, null, f.targetCap); // lineDamage skips washer-hidden mobs via alive()
         if (scorches.length >= 24) scorches.shift();
         scorches.push({x: u.fieldX, y: gy, r: blast * .7, born: t, until: t + 6});
         impact(u.fieldX, gy - 10, f, 1.6);

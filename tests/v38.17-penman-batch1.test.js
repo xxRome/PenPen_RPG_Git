@@ -42,7 +42,7 @@ test('Rev 3 ladders: Z/X/V step counts, B waves, D lines, A/S durations by tier'
     assert.equal(spell(s, 1).comboSteps?.length ?? 0, v, `V steps Lv${lv}`)
   }
   for (const [lv, waves] of [[20, 2], [50, 3], [80, 4], [100, 5], [150, 6]]) assert.equal(spell(setup(lv).s, 2).lines, waves, `B waves Lv${lv}`)
-  for (const [lv, lines] of [[60, 4], [80, 6], [100, 8], [150, 10]]) assert.equal(spell(setup(lv).s, 5).lines, lines, `D lines Lv${lv}`)
+  for (const [lv, lines] of [[60, 6], [80, 8], [100, 10], [150, 12]]) assert.equal(spell(setup(lv).s, 5).lines, lines, `D lines Lv${lv}`) // v56.41: PENMAN_D_LINES is the universal ulti standard ladder (6/8/10/12; was 4/6/8/10)
   for (const [lv, dur] of [[20, 12], [50, 14], [80, 16], [100, 18], [150, 20]]) {
     assert.equal(spell(setup(lv).s, 3).duration, dur, `A duration Lv${lv}`)
     assert.equal(spell(setup(lv).s, 4).duration, dur, `S duration Lv${lv}`)

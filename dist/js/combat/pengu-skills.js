@@ -7,7 +7,7 @@ import { clamp } from '../core/data.js';
 import { hitY } from '../world/plane.js';
 import { displaceMob } from './mob-movement.js';
 import { comboSpec, splitPhases, slots, unlocks, count, getTier } from './revised-config.js';
-import { tierOf, tsOf, Z_DUR, zChainAt, Z_LINES, Z_EXTRA_W, Z_PUSH, zCap, REAR, X_DUR, X_CHAIN, xLines, XRANGE_T, XHEAD_W, XCREST_H, XSIGMA, XDAMP, XSPRAY, X_CAP, X_PUSH, X_WINDUP, V_SEQ, V_DUR, V_LINES, VZONE_T, V_STRIKES0, vStage2Scales, V_PUSH, B_DUR, B_LAND, B_RANGE, B_CAP, B_PUSH, B_STUN, B_STUN_EMP, B_SWEEP_V, B_TABLE, bFreezePhase, BFORM, A_TABLE, S_TABLE, A_CAST, S_CAST, SFORM, CRACK_SEAL, C_TIP, C_POP, C_DUR_MAX, C_CD, C_PUSH, C_STUN, C_MELT, C_BUDGET, C_ICE_H, C_ICE_LEAD, C_ICE_FORM, C_ICE_REAR, D_DUR, D_BREACH, D_SLAM, D_WAVE_SPAN, D_SETTLE, D_RANGE, D_CAP, D_PUSH, D_STUN, D_STUN_EMP, D_SLAM_R, D_TABLE, D_RAIN_FROM, D_RAIN_FALL } from './pengu-config.js';
+import { tierOf, tsOf, Z_DUR, zChainAt, Z_LINES, Z_EXTRA_W, Z_PUSH, zCap, REAR, X_DUR, X_CHAIN, xLines, XRANGE_T, XHEAD_W, XCREST_H, XSIGMA, XDAMP, XSPRAY, X_CAP, X_PUSH, X_WINDUP, V_SEQ, V_DUR, V_LINES, VZONE_T, V_STRIKES0, vStage2Scales, V_PUSH, B_DUR, B_LAND, B_RANGE, B_CAP, B_PUSH, B_STUN, B_STUN_EMP, B_SWEEP_V, B_TABLE, bFreezePhase, BFORM, A_TABLE, S_TABLE, A_CAST, S_CAST, SFORM, CRACK_SEAL, C_TIP, C_POP, C_DUR_MAX, C_CD, C_PUSH, C_STUN, C_MELT, C_BUDGET, C_ICE_H, C_ICE_LEAD, C_ICE_FORM, C_ICE_REAR, D_DUR, D_BREACH, D_SLAM, D_WAVE_SPAN, D_SETTLE, D_PUSH, D_STUN, D_STUN_EMP, D_SLAM_R, D_TABLE, D_RAIN_FROM, D_RAIN_FALL } from './pengu-config.js';
 import { createWater, poke as waterPoke, patchMaxY, SURF_DX, hash1 } from './pengu-physics.js';
 // Original iteration 6 atlases and water materials shared between encounters.
 const PI = Math.PI,
@@ -781,6 +781,7 @@ export function penguController(g) {
     // (the ±216 test) with the player line dividing it Bottom 30% / Top
     // 70%, so cenY = player.y − .20·432 = player.y − 86.4.
     Object.assign(f, {kind: 'd', tierN: tier, ts, k, dur: D_DUR * k, gy: player.y, slamX: player.x, cenY: player.y - 86.4, linesN: table.lines, lines: table.lines, table,
+      rangeD: spec.range, capD: spec.targets, // v56.41: range/target cap read per tier from the numbers file via the spell (was hard-coded D_RANGE 1066 / D_CAP 22)
       total: spec.power * (f.emp ? 1.15 : 1), targetsHit: new Set(), hitSet: new Set(), mobIds: new Map(), fired: new Set(),
       breached: false, slammed: false, chunks: [], shards: [], spikesFx: [], surges: null, lastFront: 0, lastShed: t});
     f.life = (D_DUR + .8) * k;
@@ -789,7 +790,7 @@ export function penguController(g) {
     f.geysers = [];
     for (const side of [-1, 1]) for (let idx = 0; idx < table.geys; idx++) {
       const frac = table.geys === 1 ? .15 : .15 + .77 * idx / (table.geys - 1);
-      f.geysers.push({x: f.slamX + side * frac * D_RANGE, frac, freeze: tier >= 7 || (tier >= 6 && frac >= .45), born: null, frozen: false, shattered: false, lastPulse: 0});
+      f.geysers.push({x: f.slamX + side * frac * f.rangeD, frac, freeze: tier >= 7 || (tier >= 6 && frac >= .45), born: null, frozen: false, shattered: false, lastPulse: 0});
     }
     water.windSet();
     return true;
@@ -802,7 +803,7 @@ export function penguController(g) {
     // that mob. Before, a mob's lines grew with how long it stood in
     // the wash (11/9/6/3 by position in the audit probe).
     if (f.targetsHit.has(m)) return;
-    if (f.targetsHit.size >= D_CAP) return; // 22 distinct targets per cast
+    if (f.targetsHit.size >= f.capD) return; // v56.41: the numbers-file target cap per cast (was flat 22)
     f.targetsHit.add(m);
     for (let q = 0; q < f.linesN; q++) {
       f.hitSet.add(q * 1000 + f.mobIds.get(m));
@@ -830,30 +831,26 @@ export function penguController(g) {
         f.slamFx = {at: t};
         for (let j = 0; j < 22; j++) water.spawnDrop(f.slamX + (rnd(j, f.seed + 51) - .5) * 200 * ts, f.gy - 6, f.gy, (rnd(j, 3) - .5) * 420, -160 - rnd(j, 5) * 300, 2.2 + rnd(j, 7) * 2.4);
         burst(f.slamX, f.gy - 20, f.dir, 1.4, f.seed + 13, 18, f);
-        f.surges = [water.newPatch(f.slamX - D_RANGE, f.slamX, f.gy, (D_DUR + .8) * k), water.newPatch(f.slamX, f.slamX + D_RANGE, f.gy, (D_DUR + .8) * k)];
+        f.surges = [water.newPatch(f.slamX - f.rangeD, f.slamX, f.gy, (D_DUR + .8) * k), water.newPatch(f.slamX, f.slamX + f.rangeD, f.gy, (D_DUR + .8) * k)];
         for (const p of f.surges) waterPoke(p, f.slamX, 34, 70);
-        // Overkill model: targets already hit keep receiving their remaining
-        // scheduled lines even after death/removal (impact() pays them as
-        // cosmetic overkill), so the scan pool includes f.targetsHit members
-        // that may no longer be in g.enemies.
-        const pool = new Set(g.enemies); for (const m of f.targetsHit) pool.add(m);
-        for (const m of pool) if ((eligible(m) || f.targetsHit.has(m)) && Math.abs(m.y - f.cenY) <= 216 && Math.abs(m.x - f.slamX) <= D_SLAM_R * ts) strikeD(m, f, 0);
+        // v56.41 (ulti standardisation, xxRome: all ultis hit all lines
+        // at one go, all mobs at the same time): the slam moment pays
+        // the WHOLE target set in this one event — every eligible mob
+        // in the ±216 band within the numbers range, nearest first,
+        // capped by strikeD at the numbers target cap. (Was: slam paid
+        // only the D_SLAM_R radius and wash pulses then paid by
+        // distance over ~1.1s; the pulses/front below are visual only
+        // now — no payment rides them.)
+        const sweep = g.enemies.filter(m => eligible(m) && Math.abs(m.y - f.cenY) <= 216 && Math.abs(m.x - f.slamX) <= f.rangeD)
+          .sort((a, b) => Math.abs(a.x - f.slamX) - Math.abs(b.x - f.slamX));
+        for (const m of sweep) strikeD(m, f, 0);
       }
       if (f.slammed) {
-        const span = sat((asec - D_SLAM) / D_WAVE_SPAN), F = D_RANGE * out(span);
+        const span = sat((asec - D_SLAM) / D_WAVE_SPAN), F = f.rangeD * out(span);
         if (f.surges) for (let pi = 0; pi < 2; pi++) f.surges[pi].drives = [{x: f.slamX + (pi === 0 ? -F : F), h: 15 + 13 * ts, sigma: 64}];
         if (F - f.lastFront >= 30) { // the front sheds verlet spray every 30px of travel
           f.lastFront = F;
           for (const sgn of [-1, 1]) for (let j = 0; j < 2; j++) water.spawnDrop(f.slamX + sgn * F + (rnd(j, f.seed) - .5) * 30, f.gy - 14, f.gy, sgn * (40 + rnd(j, 3) * 90), -60 - rnd(j, 5) * 120, 1.8 + rnd(j, 7) * 1.8);
-        }
-        for (let j = 1; j < f.linesN; j++) { // wash pulses: distance-timed, never on cast
-          if (f.fired.has(j)) continue;
-          const fireT = D_SLAM + D_WAVE_SPAN * j / f.linesN;
-          if (asec < fireT) continue;
-          f.fired.add(j);
-          const reach = D_RANGE * out(sat((fireT - D_SLAM) / D_WAVE_SPAN)) + 40;
-          const pool = new Set(g.enemies); for (const m of f.targetsHit) pool.add(m);
-          for (const m of pool) if ((eligible(m) || f.targetsHit.has(m)) && Math.abs(m.y - f.cenY) <= 216 && Math.abs(m.x - f.slamX) <= reach) strikeD(m, f, j);
         }
         for (const gz of f.geysers) { // geyser columns erupt as the front passes; droplet fountains + freeze beats
           if (gz.born == null && F >= Math.abs(gz.x - f.slamX)) { gz.born = t; gz.lastPulse = t; }
@@ -2530,7 +2527,7 @@ export function penguController(g) {
     const age = t - f.start, k = f.k, ts = f.ts, asec = age / k;
     const art = GLACIER[f.table.sheet];
     if (!art || !art.naturalWidth) return;
-    const segW = 340 * ts, x0 = f.slamX - D_RANGE, x1 = f.slamX + D_RANGE;
+    const segW = 340 * ts, x0 = f.slamX - f.rangeD, x1 = f.slamX + f.rangeD;
     const sinkU = asec > D_SETTLE ? sat((asec - D_SETTLE) / (D_DUR - D_SETTLE)) : 0;
     const domeEnv = asec >= .3 && asec <= 1 ? (asec < D_BREACH ? sat((asec - .3) / .55) : 1 - sat((asec - D_BREACH) / .15)) : 0;
     ctx.save();
@@ -2550,7 +2547,7 @@ export function penguController(g) {
     }
     ctx.restore();
     if (f.tierN >= 7 && f.slammed && asec < D_SLAM + D_WAVE_SPAN + .3 && GLACIER.auroraBand.naturalWidth) { // VII wash-front afterglow segments
-      const span = sat((asec - D_SLAM) / D_WAVE_SPAN), F = D_RANGE * out(span);
+      const span = sat((asec - D_SLAM) / D_WAVE_SPAN), F = f.rangeD * out(span);
       ctx.save(); ctx.globalAlpha = .3 * (1 - span * .5);
       for (const sgn of [-1, 1]) ctx.drawImage(GLACIER.auroraBand, f.slamX + sgn * F - 105 * ts, f.gy - 150, 210 * ts, 90);
       ctx.restore();
@@ -2635,7 +2632,7 @@ export function penguController(g) {
         if (t < f.start + spawnT || t > f.start + fireT + .45 * k) continue;
         const u = sat((age - spawnT) / (D_RAIN_FALL * k)), fall = u * u;
         for (let idx = 0; idx < 16; idx++) {
-          const sx = f.slamX + (hash1(j * 31 + idx * 7 + f.seed) * 2 - 1) * D_RANGE;
+          const sx = f.slamX + (hash1(j * 31 + idx * 7 + f.seed) * 2 - 1) * f.rangeD;
           const settle = age > fireT ? 1 - .4 * sat((age - fireT) / (.3 * k)) : 1;
           const hh = 120 * ts * settle, tipY = gy - (1 - fall) * 700;
           ctx.save(); ctx.globalAlpha = .9 * (age > fireT ? 1 - sat((age - fireT) / (.45 * k)) : 1);
@@ -3063,7 +3060,7 @@ export function penguController(g) {
       const f = fx.findLast(x => x.kind === 'd');
       if (f && f.tierN >= 7 && GLACIER.auroraSky.naturalWidth) {
         const age = g.time - f.start, u = clamp(age / ((D_DUR + .3) * f.k), 0, 1);
-        const w2 = 2 * D_RANGE * f.ts, h2 = w2 * (SPR.auroraSky[1] / SPR.auroraSky[0]);
+        const w2 = 2 * f.rangeD * f.ts, h2 = w2 * (SPR.auroraSky[1] / SPR.auroraSky[0]);
         c.save();
         c.globalAlpha = .88 * Math.sin(PI * u);
         // Ulti centring (xxRome, 2026-12-26): the plate's player line

@@ -25,8 +25,8 @@ function countStrikes(g) {
 }
 
 // ---------- D table / cast shape ----------
-test('D line counts by tier: 5 (IV) / 7 (V) / 9 (VI) / 12 (VII); cast lock is 3.4s x k, CD 40 from cast start', () => { // v52.03: D cooldown is the standard 40s (was 45); the kit's 3.4s x k timeline/lock is unchanged
-  for (const [lv, lines] of [[60, 5], [80, 7], [100, 9], [150, 12]]) {
+test('D line counts by tier: 6 (IV) / 8 (V) / 10 (VI) / 12 (VII); cast lock is 3.4s x k, CD 40 from cast start', () => { // v52.03: D cooldown is the standard 40s (was 45); the kit's 3.4s x k timeline/lock is unchanged // v56.41: D lines are the universal ulti standard ladder (6/8/10/12; was 5/7/9/12)
+  for (const [lv, lines] of [[60, 6], [80, 8], [100, 10], [150, 12]]) {
     const g = arena(lv, 1, [])
     assert.equal(g.kit.cast(5), true, `cast at Lv${lv}`)
     const f = g.kit.effects.at(-1)

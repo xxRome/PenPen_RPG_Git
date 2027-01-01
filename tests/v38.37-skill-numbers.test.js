@@ -82,15 +82,15 @@ test('v41.00 clean-numbers: module Base/Rate are the spec §5 whole-number table
   // base/rate overrides (same rule) carry the per-tier fits where a
   // dispatch layer weights the budget. The TABLE below is the new
   // module-level table.
-  const TABLE={0:{6:[100,0.5],0:[445,2.23],1:[179,0.9],2:[3561,17.81],5:[3337,16.68]},
-    1:{6:[100,0.5],0:[144,0.72],1:[195,0.98],2:[593,2.97],5:[369,1.85]},
-    2:{6:[425,2.13],0:[444,2.22],1:[584,2.92],2:[3562,17.81],5:[3337,16.68]},
-    3:{6:[108,0.54],0:[37,0.19],1:[97,0.49],2:[297,1.49],5:[278,1.39]},
-    4:{6:[100,0.5],0:[486,2.43],1:[1116,5.58],2:[593,2.97],5:[278,1.39]},
-    5:{6:[100,0.5],0:[45,0.23],1:[359,1.8],2:[297,1.49],5:[278,1.39]},
-    6:{6:[100,0.5],0:[133,0.67],1:[467,2.34],2:[593,2.97],5:[834,4.17]},
-    7:{6:[100,0.5],0:[234,1.17],1:[487,2.44],2:[2224,11.12],5:[1906,9.53]},
-    8:{6:[100,0.5],0:[168,0.84],1:[239,1.2],2:[593,2.97],5:[128,0.64]}}
+  const TABLE={0:{6:[100,0.5],0:[445,2.23],1:[179,0.9],2:[3561,17.81],5:[400,2]},
+    1:{6:[100,0.5],0:[144,0.72],1:[195,0.98],2:[593,2.97],5:[400,2]},
+    2:{6:[425,2.13],0:[444,2.22],1:[584,2.92],2:[3562,17.81],5:[400,2]},
+    3:{6:[108,0.54],0:[37,0.19],1:[97,0.49],2:[297,1.49],5:[400,2]},
+    4:{6:[100,0.5],0:[486,2.43],1:[1116,5.58],2:[593,2.97],5:[400,2]},
+    5:{6:[100,0.5],0:[45,0.23],1:[359,1.8],2:[297,1.49],5:[400,2]},
+    6:{6:[100,0.5],0:[133,0.67],1:[467,2.34],2:[593,2.97],5:[400,2]},
+    7:{6:[100,0.5],0:[234,1.17],1:[487,2.44],2:[2224,11.12],5:[400,2]},
+    8:{6:[100,0.5],0:[168,0.84],1:[239,1.2],2:[593,2.97],5:[400,2]}} // v56.41: every class's slot-5 (D) row is the universal ulti standard — Base 400 / Rate 2.00 (Skill Lv 100 anchor 598%/line); the per-class fitted D rows are superseded
   for(let id=0;id<9;id++)for(const slot of [6,0,1,2,5]){
     const m=skillModule(id,slot),[base,rate]=TABLE[id][slot]
     assert.equal(m.base,base,`id${id} slot${slot} base`); assert.equal(m.rate,rate,`id${id} slot${slot} rate`)
@@ -101,7 +101,7 @@ test('v41.00 clean-numbers: module Base/Rate are the spec §5 whole-number table
   // spell() consumes the table: spot pins of its derived percent at
   // Skill Lv 100 / 151 (spell percent is the stage-weighted value
   // spell() derives from the module, as in the retired calibration).
-  const ref={ '0,0':[74.4178,87.1111] /* v52.07: recomputed from the fitted table (Ah Pen X row s6 base 56 / rate 0.28 over 8 budget lines, 9 delivered cols) */,'0,6':[74.75,87.5] /* v52.07: Z step-1 percent = (100 + SP x 0.5) / 2 lines */,'6,5':[415.61,486.5] /* v52.07: Pengu D row-fitted (module 834 / 4.17, budget over 4 lines, 12 delivered) */,'8,1':[357.3002,418.2444],'2,1':[68.0242,79.7458],'7,6':[149.49,175.5] } // v52.07: all six anchors recomputed from the fitted numbers (spell percent at Skill Lv 100 / 151)
+  const ref={ '0,0':[74.4178,87.1111] /* v52.07: recomputed from the fitted table (Ah Pen X row s6 base 56 / rate 0.28 over 8 budget lines, 9 delivered cols) */,'0,6':[74.75,87.5] /* v52.07: Z step-1 percent = (100 + SP x 0.5) / 2 lines */,'6,5':[598,700] /* v56.41: Pengu D on the universal standard — percent is the flat per-line 400 + (Skill Lv - 1) x 2 (598 at Skill Lv 100, 700 at 151); was the row-fitted 415.61/486.5 */,'8,1':[357.3002,418.2444],'2,1':[68.0242,79.7458],'7,6':[149.49,175.5] } // v52.07: all six anchors recomputed from the fitted numbers (spell percent at Skill Lv 100 / 151)
   for(const [key,[pct100,pct151]] of Object.entries(ref)){
     const [id,slot]=key.split(',').map(Number)
     const g=new Adventure(null,()=>{},()=>.5); g.ensureLevel(150); g.select(id)

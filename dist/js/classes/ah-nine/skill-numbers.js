@@ -123,15 +123,19 @@ export const SKILLS = {
   // exactly horizontally centred, player at 30% from bottom of the
   // backdrop); the satellite falls and lands INSIDE the hitbox on the
   // cast platform. `width` is the full hitbox width.
-  '5': {key: 'D', slot: 5, name: 'Satellite Crash', type: 'AOE', unlock: 60, base: 300, rate: 6, mp: 32,
+  '5': {key: 'D', slot: 5, name: 'Satellite Crash', type: 'AOE', unlock: 60, base: 400, rate: 2, mp: 32,
     // v55.01: the huge satellite's descent takes 2.1s (was a 1.5s fall in
     // the shipped controller); impact still pays on the impact tick only.
+    // v56.41: D joins the universal ulti standard — Base 400 / Rate 2.00,
+    // lines/targets 6/8, 8/12, 10/16, 12/20 by stage; the Lv80 stage row
+    // is NEW (was 60 -> 100 -> 150), range/width interpolated (510/1020).
     fall: 2.1,
     stages: [
-      dmg(0, 1,   {lines: 11, targets: 12, range: 480, width: 960,  baseInterval: 1.5, recovery: 1.5, delay: .5, tick: .11, cooldown: 40, mp: 32}),
-      dmg(1, 60,  {lines: 11, targets: 12, range: 480, width: 960,  baseInterval: 1.5, recovery: 1.5, delay: .5, tick: .11, cooldown: 40, mp: 32}),
-      dmg(2, 100, {lines: 12, targets: 15, range: 540, width: 1080, baseInterval: 1.5, recovery: 1.5, delay: .5, tick: .10, cooldown: 40, mp: 32}),
-      dmg(3, 150, {lines: 12, targets: 18, range: 600, width: 1200, baseInterval: 1.5, recovery: 1.5, delay: .5, tick: .09, cooldown: 40, mp: 32}),
+      dmg(0, 1,   {lines: 6,  targets: 8,  range: 480, width: 960,  baseInterval: 1.5, recovery: 1.5, delay: .5, tick: .11, cooldown: 40, mp: 32}),
+      dmg(1, 60,  {lines: 6,  targets: 8,  range: 480, width: 960,  baseInterval: 1.5, recovery: 1.5, delay: .5, tick: .11, cooldown: 40, mp: 32}),
+      dmg(2, 80,  {lines: 8,  targets: 12, range: 510, width: 1020, baseInterval: 1.5, recovery: 1.5, delay: .5, tick: .11, cooldown: 40, mp: 32}),
+      dmg(3, 100, {lines: 10, targets: 16, range: 540, width: 1080, baseInterval: 1.5, recovery: 1.5, delay: .5, tick: .10, cooldown: 40, mp: 32}),
+      dmg(4, 150, {lines: 12, targets: 20, range: 600, width: 1200, baseInterval: 1.5, recovery: 1.5, delay: .5, tick: .09, cooldown: 40, mp: 32}),
     ]},
   // Z — Basic: Psychic Daggers. Telekinetic weapon combo on a trapezoid
   // aim model (controller-side). v55.01: FOUR steps — step 4 (3 lines)

@@ -61,8 +61,7 @@ export const SFORM=SM.SFORM;
 export const CRACK_SEAL = tier => tier >= 7 ? {delay: .7, dur: 1.2} : {delay: 2.6, dur: .35};
 // --- D Seafood ByeBye (Ulti, slot 5, index 6) ---
 export const D_DUR=DM.D_DUR;
-export const D_RANGE=DM.D_RANGE;
-export const D_TABLE=tier=>DM.D_TABLE_BY_TIER[tier];
+export const D_TABLE=tier=>DM.D_TABLE_BY_TIER[tier]; // v56.41: D_RANGE/D_CAP exports retired — range/targets are read per tier from the numbers stage rows at cast time
 export const D_RAIN_FROM=DM.D_RAIN_FROM;
 // --- C Pengu Slide (Mobility, slot 7, index 7) ---
 export const C_TIP=CM.C_TIP;
@@ -87,7 +86,6 @@ export const D_BREACH=DM.D_BREACH;
 export const D_SLAM=DM.D_SLAM;
 export const D_WAVE_SPAN=DM.D_WAVE_SPAN;
 export const D_SETTLE=DM.D_SETTLE;
-export const D_CAP=DM.D_CAP;
 export const D_PUSH=DM.D_PUSH;
 export const D_STUN=DM.D_STUN;
 export const D_STUN_EMP=DM.D_STUN_EMP;

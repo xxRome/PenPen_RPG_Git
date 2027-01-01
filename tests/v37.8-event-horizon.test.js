@@ -23,7 +23,7 @@ function tick(g, t, input = {}) { for (let i = 0; i < Math.ceil(t / dt - 1e-8); 
 function trace(g) { const seen = new Map(), strike = g.strike.bind(g); g.strike = (m, amount, ...args) => { if (!seen.has(m)) seen.set(m, []); seen.get(m).push({amount, time: g.time}); return strike(m, amount, ...args) }; return seen }
 
 test('a lone mob takes the weighted lines at every tier, summing to the spell power', () => {
-  const rows = [[60, 8, 2.00], [80, 9, 2.55], [100, 10, 3.65], [150, 12, 3.80]]
+  const rows = [[60, 6, 2.00], [80, 8, 2.55], [100, 10, 3.65], [150, 12, 3.80]] // v56.41: D lines are the universal ulti standard ladder (6/8/10/12; was 8/9/10/12)
   for (const [level, lines, life] of rows) {
     const g = arena(level, [[1700]]), seen = trace(g), s = spell(g.s, 5), t0 = g.time
     g.special(5)

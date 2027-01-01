@@ -49,7 +49,7 @@ export function arsenal(h, level, stage) {
   }
   if (slot === 1) return {...stats([2, 2, 2, 4, 5, 6, 7][t], 1, .8), range: 1050} // v52.03: flat standard ST clock (was the non-monotonic 1.2/1.2/1.2/1.18/1.05/.95/1.1 ladder)
   if (slot === 2) return {...stats([3, 3, 3, 7, 10, 16, 10][t], 'AoE', 1), range: 1050} // v52.03: flat standard MT2 clock (was 3.3->3.8 per-tier drift)
-  if (slot === 5) return {...stats([14, 14, 14, 14, 12, 10, 41][t], 'AoE', 4.6), range: 1150, cooldown: 40} // v52.04 (ulti band): D cast = the fleet show's top-tier length 4.6 (the kit lock stays tiered [3.9, 4.3, 4.6] = FLEET_DUR); v52.03's flat 1.5 superseded for D by the band
+  if (slot === 5) return {...stats([6, 6, 6, 6, 8, 10, 12][t], [8, 8, 8, 8, 12, 16, 20][t], 4.6), range: 1150, cooldown: 40} // v52.04 (ulti band): D cast = the fleet show's top-tier length 4.6 (the kit lock stays tiered [3.9, 4.3, 4.6] = FLEET_DUR); v52.03's flat 1.5 superseded for D by the band; v56.41: lines/targets = the universal ulti standard ladder (mirrors skill-numbers/penah.js "5")
   const duration = slot === 3 ? [20, 20, 20, 23, 25, 30, 40][t] : [25, 25, 25, 28, 30, 35, 45][t]
   const note = slot === 3 ? 'Ah Pen follows and throws bananas every ' + [2, 2, 2, 1.85, 1.7, 1.4, 1.1][t] + 's.' : 'Restore ' + h.value + '% of max HP and MP per supply crate and lob a grenade every ' + [8, 8, 8, 7, 7, 6, 5][t] + 's.'
   // MP costs travel with the skills in the 2026-12-22 A/S swap (Assist

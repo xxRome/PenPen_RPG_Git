@@ -399,16 +399,28 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   let idx=0;const rainTimes=[];
   groups.forEach((cnt,gi)=>{const stag=cnt>1?clamp((p1e-.15-swStart[gi])/(cnt-1),.1,.24):0;
    for(let j=0;j<cnt;j++,idx++){const impact=swStart[gi]+j*stag,x=clamp(p.x+((idx+.5)/lines*760-380)+(R(idx,f.seed)-.5)*44,70,g.zone.length-70),piece=idx%3===0?{img:'fx-chair',mat:'chair',material:'hard',scale:.6}:{img:'sofa-crafted',mat:'sofa',material:'soft',scale:1},hitW=84,drawW=hitW*piece.scale,at=impact-.5;const fall={x,w:hitW,drawW,img:piece.img,mat:piece.mat,material:piece.material,at,dur:.5,final:false,startY:-(320+R(idx,f.seed+3)*140)};f.falls.push(fall);rainTimes.push(impact);
-    // v50.37 (xxRome Rules 1+3, converted from per-piece rain shares):
-    // the first rain piece to reach a mob pays ALL the cast's lines in
-    // one hit event; later pieces are visual only for it. The finale
-    // bed below stays a separate hit (its own +50% beat, unchanged).
-    schedule(g.time+impact,()=>{f.beats.push({i:idx,time:g.time});for(const m of ultiFallTargets(f,x,hitW,25)){if(f.hitSet.has(m))continue;f.hitSet.add(m);for(let q=0;q<lines;q++)hit(m,q,amt/lines)}for(const m of ultiRainGapTargets(f,fall)){f.hitSet.add(m);for(let q=0;q<lines;q++)hit(m,q,amt/lines)}softPuff(x,f.impactY-6,piece.mat,1,f.seed+idx);const im=packArt[piece.img],ih=im?.naturalWidth?drawW*im.naturalHeight/im.naturalWidth:44;spawnDebris(im,x,f.impactY,drawW,ih,piece.material,f.seed+idx)});}});
+    // v56.41 (ulti standardisation): rain pieces are VISUAL ONLY for
+    // damage — the whole target set is paid in one event at the finale
+    // moment below. (Was v50.37 first-piece-pays per piece with a
+    // per-piece cap of 25; the cap is now per cast, from the numbers
+    // file, applied once at cast time in f.group.)
+    schedule(g.time+impact,()=>{f.beats.push({i:idx,time:g.time});softPuff(x,f.impactY-6,piece.mat,1,f.seed+idx);const im=packArt[piece.img],ih=im?.naturalWidth?drawW*im.naturalHeight/im.naturalWidth:44;spawnDebris(im,x,f.impactY,drawW,ih,piece.material,f.seed+idx)});}});
   f.times=rainTimes;
   const finImg='fx-fin-bed'+(f.realm+4),finDrawn=[210,238,268,302][f.realm];
   f.finale={x:p.x,drawW:finDrawn,img:finImg,at:finStart,dur:finDur};
   f.falls.push({x:p.x,w:210,drawW:finDrawn,img:finImg,mat:'grand',material:'grand',at:finStart,dur:finDur,final:true,startY:-470});
-  schedule(g.time+finImpact,()=>{f.beats.push({i:lines,time:g.time});for(const m of ultiFallTargets(f,p.x,210,25)){if(hit(m,lines,amt*.5)){f.hitSet.add(m);sleepFall(m,2.4)}}g.heal(Math.ceil(g.maxHP*.24));/* v50.40: D finale's direct 0.12s hit-stop removed (hit-stop gone game-wide, xxRome) */
+  schedule(g.time+finImpact,()=>{f.beats.push({i:lines,time:g.time});
+   // v56.41 (ulti standardisation, xxRome: all ultis hit all lines at
+   // one go, all mobs at the same time): the finale moment pays the
+   // WHOLE target set (f.group — selected at cast inside the circle,
+   // nearest first, capped per cast at the numbers-file h.targets) the
+   // full lines in this one event. The bed itself is VISUAL ONLY for
+   // damage (was a separate +50% hit: centre mobs double-dipped,
+   // bed-only mobs got half); its Sleep still rides the bed span,
+   // applied to mobs this cast paid, and the +24% heal is unchanged.
+   for(const m of f.group){if(f.hitSet.has(m))continue;f.hitSet.add(m);for(let q=0;q<lines;q++)hit(m,q,amt/lines)}
+   for(const m of ultiFallTargets(f,p.x,210,h.targets)){if(f.hitSet.has(m))sleepFall(m,2.4)}
+   g.heal(Math.ceil(g.maxHP*.24));/* v50.40: D finale's direct 0.12s hit-stop removed (hit-stop gone game-wide, xxRome) */
    softPuff(p.x,f.impactY-8,'grand',1.4,f.seed+99);const im=packArt[finImg],ih=im?.naturalWidth?finDrawn*im.naturalHeight/im.naturalWidth:66;spawnDebris(im,p.x,f.impactY,finDrawn,ih,'grand',f.seed+99);
    for(let d=0;d<22;d++){const side=d%2?1:-1;spawnPart(d%3?'dust':'feather',p.x+side*20,f.impactY+2,{vx:side*(180+R(d,f.seed+7)*340),vy:-(10+R(d,f.seed+8)*40),life:.7+R(d,f.seed+9)*.4,size:d%3?44:20,rot:R(d,f.seed+10)*TAU,vr:2,grav:d%3?60:26,drag:1.4,alpha:.85})}});
   return true;}

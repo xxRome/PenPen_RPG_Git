@@ -10,6 +10,10 @@ const {spell} = await import('../dist/js/progression/progression.js')
 // the finale as an extra amt*0.5 line with Sleep 2.4 s + §12c guard +
 // +24% heal on the same frame, hitbox invariant 210 at every tier,
 // 1.6 s cast lock, and exact-zero cleanup.
+// v56.41 — D joins the universal ulti standard: lines 6/8/10/12, and
+// the payment structure changes — rain pieces are visual only, the
+// finale moment pays the whole target set the full lines at once, and
+// the bed is visual only for damage (its Sleep + the +24% heal stay).
 const dt = 1 / 120
 function arena(level = 150, dir = 1, mobSpecs = [{dx: 60}]) {
   const g = new Adventure(null, () => {}, () => .99)
@@ -31,7 +35,7 @@ function recordStrikes(g) {
 }
 
 test('§9 D: per-tier totals — T, gather, finale impact at 0.74*T, lines, realm, drawn bed ladder, invariant hitbox', () => {
-  for (const [lv, T, lines, realm, drawn] of [[60, 4.2, 4, 0, 210], [80, 4.8, 6, 1, 238], [100, 5.4, 8, 2, 268], [150, 6.0, 10, 3, 302]]) {
+  for (const [lv, T, lines, realm, drawn] of [[60, 4.2, 6, 0, 210], [80, 4.8, 8, 1, 238], [100, 5.4, 10, 2, 268], [150, 6.0, 12, 3, 302]]) { // v56.41: rain piece counts = the standard line ladder (was 4/6/8/10)
     const g = arena(lv)
     g.special(5)
     const f = g.dream.effects.at(-1)
@@ -48,24 +52,23 @@ test('§9 D: per-tier totals — T, gather, finale impact at 0.74*T, lines, real
   }
 })
 
-test('§9 D: rain impacts form three distinct sub-wave clusters inside [0.8, 0.55T]', () => {
+test('§9 D: rain is visual only — no damage strikes during the rain; the whole cast lands at the finale frame', () => {
   const g = arena(150, 1, [{dx: -300}, {dx: -120}, {dx: 60}, {dx: 240}])
   const hits = recordStrikes(g)
   g.special(5)
   const f = g.dream.effects.at(-1), order = g.damageCastSequence
-  step(g, .55 * f.T + .1)
-  const rain = hits.filter(h => h.order === order)
-  assert.ok(rain.length > 0, 'rain landed')
-  const ts = rain.map(h => h.t).sort((a, b) => a - b)
-  assert.ok(ts[0] >= .79, `first rain impact at ${ts[0].toFixed(2)} (>= 0.8)`)
-  // three clusters: sort impact times and require two clear gaps
-  const gaps = []
-  for (let i = 1; i < ts.length; i++) gaps.push(ts[i] - ts[i - 1])
-  assert.ok(gaps.filter(x => x > .12).length >= 1 || ts.length <= 3, 'sub-wave separation visible in impact times')
-  for (const h of rain) assert.ok(Math.abs(h.amount - spell(g.s, 5).power / 10) < 1e-6 * spell(g.s, 5).power, 'rain lines pay amt/lines')
+  step(g, .55 * f.T + .1) // the whole rain window (impacts in [0.8, 0.55T])
+  // v56.41: rain pieces no longer pay per piece (was: first piece to
+  // reach a mob paid all lines, in three sub-wave clusters).
+  assert.equal(hits.filter(h => h.order === order).length, 0, 'no damage during the rain — pieces are visual only')
+  step(g, f.T)
+  const fin = hits.filter(h => h.order === order)
+  assert.equal(fin.length, 4 * 12, 'every target takes the full 12 lines at the finale')
+  assert.ok(fin.every(h => Math.abs(h.t - f.finImpact) < .05), 'all strikes share the finale timestamp')
+  for (const h of fin) assert.ok(Math.abs(h.amount - spell(g.s, 5).power / 12) < 1e-6 * spell(g.s, 5).power, 'finale lines pay amt/lines')
 })
 
-test('§9 D: finale frame — damage amt*0.5, Sleep 2.4 s (boss 1.2), +24% heal, all at 0.74*T', () => {
+test('§9 D: finale frame — full lines paid at once (bed visual only for damage), Sleep 2.4 s (boss 1.2), +24% heal, all at 0.74*T', () => {
   const g = arena(150, 1, [{dx: 60}, {dx: -80, boss: true}])
   const [m, boss] = g.enemies, hits = recordStrikes(g)
   g.s.hp = g.maxHP * .4
@@ -79,8 +82,14 @@ test('§9 D: finale frame — damage amt*0.5, Sleep 2.4 s (boss 1.2), +24% heal,
   assert.ok(Math.abs(m.stun - 2.4) < .25, `finale sleep ~2.4s (got ${m.stun})`)
   assert.ok(Math.abs(boss.stun - 1.2) < .25, `boss finale sleep ~1.2s (got ${boss.stun})`)
   assert.equal(g.s.hp, hpBefore + Math.ceil(g.maxHP * .24), '+24% heal on the impact frame')
-  const fin = hits.filter(h => h.order === order && Math.abs(h.amount - spell(g.s, 5).power * .5) < 1e-6 * spell(g.s, 5).power)
-  assert.ok(fin.length >= 1, 'finale line pays amt x 0.5')
+  // v56.41: no amt x 0.5 bed line any more — the finale pays the cast's
+  // full lines (amt/lines each) to the whole target set in one event;
+  // the bed's only payloads are the Sleep above and the heal.
+  const per = spell(g.s, 5).power / 12
+  const fin = hits.filter(h => h.order === order)
+  assert.equal(fin.filter(h => h.m === m).length, 12, 'target takes the full 12 lines at the finale')
+  assert.equal(fin.filter(h => h.m === boss).length, 12, 'boss takes the full 12 lines at the finale')
+  assert.ok(fin.every(h => Math.abs(h.amount - per) < 1e-6 * spell(g.s, 5).power), 'every finale line pays amt/lines (no x0.5 bed line)')
 })
 
 test('§9 D: §12c — the finale never refreshes a running sleep; an empty cast still heals', () => {

@@ -58,13 +58,18 @@ test('numbers: Ah Nine modules for all 8 slots, standard timings, 2%-of-base gro
   assert.equal(skillModule(9, 5).stages[0].cooldown, 40)
   assert.equal(skillModule(9, 5).stages[0].delay, .5)
   assert.equal(skillModule(9, 7).stages[1].cooldown, .8)
-  for (const slot of [0, 1, 2, 5, 6]) { const m = skillModule(9, slot); assert.equal(m.rate, m.base * .02, 'slot ' + slot + ' growth') }
+  for (const slot of [0, 1, 2, 6]) { const m = skillModule(9, slot); assert.equal(m.rate, m.base * .02, 'slot ' + slot + ' growth') }
+  // v56.41: slot 5 (D) leaves the pack's 2%-of-base growth for the
+  // universal ulti standard — Base 400, Rate 2.00 (0.5% of base), the
+  // same D numbers as every other class.
+  { const m = skillModule(9, 5); assert.equal(m.base, 400, 'slot 5 base (v56.41 standard)'); assert.equal(m.rate, m.base * .005, 'slot 5 growth (v56.41 standard)') }
   // Framework totals at Skill Lv 1 (save at each slot's unlock level,
-  // stage-1 row): Z 100, X 300, V 500, B 440, D 3300 (~15s of basics).
+  // stage-1 row): Z 100, X 300, V 500, B 440, D 2400 (v56.41: the
+  // universal ulti standard, 6 lines x 400% — was 3300, ~15s of basics).
   const at = (slot, lv) => spell({id: 9, level: lv, boosts: [0, 0], power: 0, vitality: 0,
     sharedBuild: {stats: [0,0,0,0,0], learned: {}}, profiles: Array.from({length: 10}, () => ({kit: []})), gear: []}, slot)
   assert.equal(at(6, 1).power, 100); assert.equal(at(0, 10).power, 300); assert.equal(at(1, 20).power, 500)
-  assert.equal(at(2, 20).power, 440); assert.equal(at(5, 60).power, 3300)
+  assert.equal(at(2, 20).power, 440); assert.equal(at(5, 60).power, 2400)
 })
 
 test('legacy snapshot: resolved spells for the nine original classes are unchanged', () => {
@@ -79,7 +84,7 @@ test('legacy snapshot: resolved spells for the nine original classes are unchang
   // buff percents and key order count too — not just a deep-equal).
   assert.equal(JSON.stringify(out), fixtureRaw.trim())
   assert.equal(createHash('sha256').update(JSON.stringify(out)).digest('hex'),
-    '0b478df4311b05e0390901a3c8ae454b4d3040e23003d6bafedc0b41ad941003')
+    'd047861f52125ff89615faa51bc922cf0bee9c6c7d1da062e61dca84072c0b97') // v56.41: fixture regenerated — verified diff scope: exactly the 63 slot-5 (D) entries changed (9 classes x 7 levels), nothing else
 })
 
 test('Z: four-step combo at Lv150 pays 1 / 1 / 2 / 3 lines, finisher x1.25 on step 4 only', () => {

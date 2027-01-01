@@ -61,30 +61,34 @@ test('D: rain counts per tier and item pools (bananas only at IV, >= 5 types at 
   }
 })
 
-test('D: rain lobs pay the rain line, the finale pays x5/3 with a 1.8s stun, hidden mobs are skipped', () => {
+test('D: rain lobs are visual only, the finale pays every target its full weighted lines in one event with the 1.8s stun, hidden mobs are skipped', () => {
   const g = arena(150, 1, [{dx: 120}, {dx: 120, hidden: true}, {dx: 900}])
   const [centre, hiddenMob, far] = g.enemies
   const hits = recordStrikes(g)
   g.s.sharedBuild.learned = {5: 150} // skill-numbers rework: rain/finale line amounts are Skill Lv x Rate %; measured at max Skill Lv (the calibration anchor) — at Skill Lv 1 the amounts fall below the close() resolution
   g.special(5)
-  step(g, 2.2) // rain window: lobs land on eligible targets (centre + far are within 1200)
+  step(g, 2.2) // rain window: lobs fly and land, but pay nothing
+  // v56.41 (ulti standardisation): the damage lobs are retired — the
+  // whole target set is paid at the finale landing, so the rain window
+  // produces zero strikes. (Was v50.37 first-lob-pays.)
+  assert.equal(hits.length, 0, 'rain lobs are visual only — no strikes before the finale')
+  assert.equal(hiddenMob.hp, 1e12)
+  step(g, 1.3) // finale lands at ~3.22s
   const budget = nativeSpell(g.s, 5).power,
     weightSum = 11 + 5 / 3,
     rainLine = budget / weightSum
-  // v50.37 (converted from distributed rain lobs): the first lob to
-  // reach a mob pays all 12 weighted lines in one hit event — 11 lines
-  // of rainLine plus the finale-weighted last line (rainLine x5/3).
-  assert.ok(hits.length > 0 && hits.every(h => close(h.amount, rainLine) || close(h.amount, rainLine * 5 / 3)), `rain pays full weighted lines at first contact: ${hits.map(h => Math.round(h.amount))} vs ${Math.round(rainLine)}`)
-  assert.equal(hiddenMob.hp, 1e12)
-  step(g, 1.3) // finale lands at ~3.22s
-  // v50.37: the finale blast is first contact only — centre already
-  // holds its full 12 lines (incl. the finale-weighted last line; its
-  // 1.8s stun applied at first lob contact), so the blast adds no
-  // further strikes on it. (Round 32's 5 stacked blast lines are
-  // retired; the blast still pays the full 12 to any mob no lob
-  // reached.)
-  assert.equal(hits.filter(h => h.m === centre).length, 12)
-  assert.equal(hiddenMob.hp, 1e12) // the blast skips washer-hidden mobs
+  // The finale sweep pays EVERY in-range target the full 12 weighted
+  // lines in one event — centre and far alike, whether or not a lob
+  // ever reached them (a never-lobbed mob outside the old blast radius
+  // previously got zero): 11 lines of rainLine plus the
+  // finale-weighted last line (rainLine x5/3), whose stun rides it.
+  for (const m of [centre, far]) {
+    const mine = hits.filter(h => h.m === m)
+    assert.equal(mine.length, 12, 'full 12 lines at the finale')
+    assert.ok(mine.every(h => close(h.amount, rainLine) || close(h.amount, rainLine * 5 / 3)), 'weighted line amounts')
+  }
+  assert.ok(centre.stun > 1, `finale line's 1.8s stun applied at payment (got ${centre.stun})`)
+  assert.equal(hiddenMob.hp, 1e12) // the sweep skips washer-hidden mobs
   assert.ok(!(g.hitStop > 0)) // v50.40: the finale's direct .15s hit-stop is removed with hit-stop game-wide (was a vacuous legacy assert)
 })
 

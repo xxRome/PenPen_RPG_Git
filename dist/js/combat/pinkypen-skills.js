@@ -666,30 +666,40 @@ export function pinkypenController(g){
     const objs=set.map((obj,i)=>mk(obj,i))
     objs.push(mk('hdb',set.length,true))
     const f5=spdF(5),streetImp=objs.filter(o=>!o.finale).map((o,i)=>(D_LAUNCH0+i*D_LAUNCH_STEP+D_FLY[o.obj])*f5)
-    recordFx({lines:3,life:(Math.max(...streetImp)+.30+.74)*f5+2.6,lock:h.recovery,events:[...streetImp,(Math.max(...streetImp)+.30+.74)*f5]})
+    recordFx({lines:h.lines,life:(Math.max(...streetImp)+.30+.74)*f5+2.6,lock:h.recovery,events:[...streetImp,(Math.max(...streetImp)+.30+.74)*f5]}) // v56.41: fx record carries the standard line count (was a hard-coded 3)
     // With the drop layout centred on the player, the impact-extension
     // anchor is the street prop closest to her (was the forward-most prop
     // of the old +330 layout).
     const streetObjs=objs.filter(o=>!o.finale),nearestObj=streetObjs.reduce((a,b)=>Math.abs(b.tx-cx)<Math.abs(a.tx-cx)?b:a,streetObjs[0])
-    dState={t:0,objs,origin:p.x,groundY:p.y,nearest:nearestObj,cx,dir,tr,f:spdF(5),finaleLaunched:false,lastImpact:-9,chunks:[],rubbleSettledAt:0,percent:h.percent,ctx:newCtx(),ultiPaid:new Set(),finalePaid:new Set()} // v50.37: per-mob payment registries
+    dState={t:0,objs,origin:p.x,groundY:p.y,nearest:nearestObj,cx,dir,tr,f:spdF(5),finaleLaunched:false,lastImpact:-9,chunks:[],rubbleSettledAt:0,percent:h.percent,lines:h.lines,targetCap:h.targets,range:h.range,ctx:newCtx()} // v56.41: lines/targets/range from the spell (universal ulti standard); the v50.37 per-mob payment registries are retired with the split payment below
     return true
   }
   function ultiImpact(pr){
     pr.phase='done'
     if(pr.finale){shatterFinale(pr);return}
-    const percent=dState.percent*2.0
-    const mobs=g.enemies.filter(m=>(Math.abs(m.x-pr.tx)<=70||(pr===dState.nearest&&(m.x-dState.origin)*dState.dir>=-g.hero.width/2&&(m.x-pr.tx)*dState.dir<=0))&&Math.abs(hitY(g,m)-pr.ground)<=100)
-    // v50.37 (xxRome Rules 1+3, converted from per-prop hits): the
-    // first prop to reach a mob pays the cast's 3 lines in one hit
-    // event; later props are visual only for that mob (a mob standing
-    // where several props landed previously ate 3 lines per prop).
-    for(const m of mobs){if(dState.ultiPaid.has(m))continue;dState.ultiPaid.add(m);for(let i=0;i<3;i++)hit(m,percent,dState.ctx)}
+    // v56.41 (ulti standardisation): street props are VISUAL ONLY for
+    // damage — the whole target set is paid in one event when the HDB
+    // finale lands (shatterFinale). (Was: first prop to reach a mob
+    // paid 3 lines at a hard-coded x2.0 of the native percent, on
+    // staggered landings.)
     spawnDust(pr.tx,pr.ground,16,90,1); spawnDebris(pr.tx,pr.ground-4,pr.ground,8,'dirt',1)
     decal(pr.tx,pr.ground,150)
     dState.lastImpact=dState.t
   }
   function shatterFinale(pr){
-    const {tx,ground,w,h}=pr,percent=dState.percent*4.0
+    const {tx,ground,w,h}=pr
+    /* v56.41 (ulti standardisation, xxRome: all ultis hit all lines at
+       one go, all mobs at the same time): the HDB landing pays the
+       WHOLE target set in this one event — every mob within the
+       numbers range of the cast centre and the kit's 100px ground band,
+       nearest first, up to the numbers target cap, the full table
+       lines at the spell's per-line percent. (Was: +1 line at a
+       hard-coded x4.0 when a random debris chunk settled, on top of
+       the street phase's x2.0 lines — 4 position-dependent hits
+       against a displayed 3 lines.) */
+    const targets=g.enemies.filter(m=>Math.abs(m.x-dState.cx)<=dState.range&&Math.abs(hitY(g,m)-groundAt(m.x,dState.groundY))<=100)
+      .sort((a,b)=>Math.abs(a.x-dState.cx)-Math.abs(b.x-dState.cx)).slice(0,dState.targetCap)
+    for(const m of targets)for(let q=0;q<dState.lines;q++)hit(m,dState.percent,dState.ctx)
     spawnDust(tx,ground,26,150,1.3); spawnDebris(tx,ground-6,ground,12,'concrete',1.2)
     decal(tx,ground,220)
     stamps.push({img:'king',x:tx,y:ground,t:0,max:.5,scale:1.8})
@@ -708,10 +718,10 @@ export function pinkypenController(g){
         rot:0,vr:(Math.random()-.5)*4.4,settled:false,bounced:false,line:false,
         pile:(1-fy1)*30+Math.random()*8,w:w*(fx1-fx0),h:h*(fy1-fy0)})
     }
-    // 5 finale hit lines ride 5 random chunks, applied as they settle
-    const shuffled=[...chunks].sort(()=>Math.random()-.5)
-    for(let i=0;i<5&&i<shuffled.length;i++)shuffled[i].line=true
-    dState.chunks=chunks; dState.percentFinale=percent; dState.stage='rubble'; dState.rubbleSettledAt=0
+    // v56.41: chunks are visual only — payment happened once, at the
+    // shatter moment above (was: 5 finale hit lines riding 5 random
+    // chunks, applied as they settled).
+    dState.chunks=chunks; dState.stage='rubble'; dState.rubbleSettledAt=0
   }
   function updateD(dt){
     if(!dState)return
@@ -764,13 +774,7 @@ export function pinkypenController(g){
         ch.y=floorY
         if(!ch.bounced&&ch.vy>130){ch.vy*=-.38;ch.vx*=.62;ch.bounced=true}
         else{
-          ch.settled=true; ch.vy=0; ch.vx=0; ch.vr=0
-          if(ch.line){
-            const mobs=g.enemies.filter(m=>Math.abs(m.x-ch.x)<=130&&Math.abs(hitY(g,m)-(floorY+ch.h/2))<=110)
-            // v50.37: the finale line lands once per mob (first
-            // settling line-chunk that reaches it), not once per chunk.
-            for(const m of mobs){if(ds.finalePaid.has(m))continue;ds.finalePaid.add(m);hit(m,ds.percentFinale,ds.ctx)}
-          }
+          ch.settled=true; ch.vy=0; ch.vx=0; ch.vr=0 // v56.41: settle is visual only (payment moved to shatterFinale)
         }
       }
     }

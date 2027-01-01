@@ -15,9 +15,10 @@ const castD=g=>{g.s.mp=g.maxMP;assert.equal(g.pengy.cast(5),true);return g.pengy
 test('pack §14 D rows exact and unlock is the shared Lv60',()=>{
  assert.equal(SKILLS[6].unlock,60);
  const rows=SKILLS[6].t;
- for(let k=0;k<5;k++)assert.deepEqual(rows[k].slice(1),[8,15,970,3,40,32],`tier ${k+1}`);
- assert.deepEqual(rows[5].slice(1),[12,19,1018,3,40,32]);
- assert.deepEqual(rows[6].slice(1),[12,24,1066,3,40,32]); // v52.04: D rows carry the ulti-band 3.0s cast at every tier (her authored busy ~3.0s; v52.03's flat 1.50 superseded for D)
+ for(let k=0;k<4;k++)assert.deepEqual(rows[k].slice(1),[6,8,970,3,40,32],`tier ${k+1}`); // v56.41: D lines/targets are the universal ulti standard ladder (tiers I-IV: 6 lines / 8 targets)
+ assert.deepEqual(rows[4].slice(1),[8,12,970,3,40,32]); // v56.41: tier V: 8 / 12
+ assert.deepEqual(rows[5].slice(1),[10,16,1018,3,40,32]); // v56.41: tier VI: 10 / 16
+ assert.deepEqual(rows[6].slice(1),[12,20,1066,3,40,32]); // v52.04: D rows carry the ulti-band 3.0s cast at every tier (her authored busy ~3.0s; v52.03's flat 1.50 superseded for D) // v56.41: tier VII: 12 / 20
 })
 
 test('D cast is refused at Lv59 and allowed at Lv60',()=>{
