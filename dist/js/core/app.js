@@ -43,9 +43,9 @@ import {mobMaxFor,MAP_MOB_MAX,respawnWait} from '../world/mob-spawns.js'
 import {icon,skillArt} from '../ui/icons.js'
 import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
-import {perfMode,setPerfMode,perfFrame,perfSnapshot} from './perf.js'
+import {perfMode,setPerfMode,perfFrame,perfSnapshot,perfOnActive} from './perf.js'
 
-const GAME_VERSION='v56.34' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v56.35' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -651,11 +651,11 @@ function action(id,label,primary=false){return '<button data-do="'+id+'" class="
 // mockup pattern: same row recipe as the stack, state pill on the right).
 const FS_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="#F0F0F0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'
 const PERF_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="#F0F0F0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4.5-5.5"/></svg>'
-const PERF_LABEL={auto:'Auto',on:'On',off:'Off'}
+const PERF_LABEL={auto:'Adaptive',on:'Max Performance',off:'Full Quality'}
 const PERF_HINTS={
-  auto:'Auto — adaptive: if fps stays low, render scale steps down (1.0 → 0.85 → 0.7) first, then particle caps apply.',
-  on:'On — performance settings applied immediately: render scale stepped down (tablets capped at DPR 1.5), particle caps on (Ah Nine 1200 → 600, flashes 384 → 192).',
-  off:'Off — full quality: native resolution and full particle counts, no adaptive stepping.'}
+  auto:'Starts near full quality and steps resolution down only if FPS stays low. Best for most devices.',
+  on:'Lowest resolution, fewer particles, no HUD blur, lighter physics. Best FPS — pick this if the game feels laggy.',
+  off:'Native resolution, all particles and blur, nothing steps down. Best looks, needs a stronger device.'}
 function fsSupported(){return typeof document!=='undefined'&&'fullscreenEnabled' in document?document.fullscreenEnabled:false}
 function fullscreenRow(){
   const supported=fsSupported(),on=!!document.fullscreenElement
@@ -666,7 +666,7 @@ function fullscreenRow(){
 function performanceRow(){
   // typeof guard: stripped-source test harnesses remove the perf import.
   const m=typeof perfMode==='function'?perfMode():'auto'
-  return '<button data-do="performance" class="wideRow">'+PERF_ICON+'Performance<span class="fsstate">'+PERF_LABEL[m]+'</span></button>'+
+  return '<button data-do="performance" class="wideRow">'+PERF_ICON+'Performance Mode<span class="fsstate">'+PERF_LABEL[m]+'</span></button>'+
     '<p class="fine perfHint">'+PERF_HINTS[m]+'</p>'
 }
 function toggleFullscreen(){
@@ -1350,7 +1350,12 @@ function tick(now){
     // realTime/realDt still advance: locomotion, Ah Pen combo grace,
     // Penman combo expiry and the run timer read the real clock.
     g.realTime=(g.realTime||0)+dt
-    const sdt=dt,frames=Math.ceil(sdt*120)
+    // v56.35 (PERF.md Lever 8, xxRome ruling): Performance Mode = Max
+    // Performance on a touch device steps the simulation ONCE per
+    // frame at the frame's real dt instead of 120 Hz substeps. Auto /
+    // Off / desktop keep the exact pre-pack substep count. (typeof
+    // guard: stripped-source test harnesses remove the perf import.)
+    const sdt=dt,frames=(typeof perfOnActive==='function'&&perfOnActive())?1:Math.ceil(sdt*120)
     g.realDt=dt/Math.max(1,frames) // Ah Pen pack §1 round 24: per-substep REAL dt — player locomotion integrates on this; the world steps on sdt
     for(let i=0;i<frames&&!mapLoading&&!modal.open;i++)g.step(sdt/frames,held)
     if(!mapLoading){if(typeof perfFrame==='function')perfFrame(dt*1000);view.frame(g,dt);ui(false,now);updateHpAlert(now)}

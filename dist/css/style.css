@@ -2894,3 +2894,29 @@ body .tut-hl {
 }
 .promBar .art { display:block; width:100%; height:100%; }
 .promBar kbd { position:absolute; bottom:-4px; right:-5px; padding:1px 5px; background:#163454; color:white; border-radius:6px; }
+
+/* ================= v56.35 — Performance Mode (Max Performance): HUD blur drop =================
+   xxRome ruling (iPad performance chat): while Performance Mode is
+   MAX PERFORMANCE on a touch device, the always-visible GAMEPLAY HUD
+   loses its backdrop-filter — the scale-independent Safari
+   compositing cost left after the v56.31 render-scale pack. perf.js
+   carries the state as a `perf-on` class on <html> (touch + mode
+   'on' only; Auto / Full Quality / desktop never set it, so every
+   computed backdrop-filter there is byte-identical to pre-pack).
+   Scope is structural: every gameplay HUD surface lives inside #hud
+   (identity card, shortcuts, objective, location plate, money,
+   hints, toast, cast label, training HUD, Interact, the meter
+   tubes, the hotbar AND its nested per-button blurs, the movement
+   pad, the action buttons, cooldown/combo badges, keycaps), and the
+   #mapLoading veil is the one HUD-family surface outside it. ALL
+   menu/dialog glass lives in dialog#modal / #sheet — outside #hud —
+   so the v7 menu blur (dialog blur(20px)) is out of this rule's
+   reach by construction and stands untouched, pause menu included.
+   Fills, tints, text, layout, fonts, sizes and positions are NOT
+   touched — only the blur behind the HUD goes (the v56.32
+   supply-button precedent, widened to the HUD under On only). The
+   !important is deliberate: the unified blanket assigns the blur
+   through high-specificity ID chains (e.g. #barStack #hotbar), and
+   this mode override must win over all of them uniformly. */
+html.perf-on #hud,html.perf-on #hud *,html.perf-on #mapLoading,html.perf-on #mapLoading *{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}

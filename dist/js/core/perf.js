@@ -29,6 +29,18 @@
 // On, defined as the ladder floor, now bottoms at 0.55 too. On a
 // tablet the worst case is 1.5 x .55 ~= 0.83 effective DPR. Desktop
 // and Off are untouched: Off is still exactly the pre-v55.07 behaviour.
+//
+// v56.35 (xxRome ruling, iPad performance chat): On mode additionally
+// drops the two scale-independent costs the ladder cannot reach —
+// (a) HUD backdrop blur: while On is active on a touch device, perf.js
+// carries a `perf-on` class on <html> and style.css keys a
+// backdrop-filter:none override off it for the gameplay HUD only
+// (menu/dialog glass keeps the v7 blur — it lives outside #hud);
+// (b) physics: the app tick steps the simulation once per frame at
+// the frame's real dt instead of Math.ceil(dt*120) substeps
+// (PERF.md Lever 8, approved with its dummy/movement/combo check).
+// Both are strictly On-only: Auto and Off keep blur and 120 Hz
+// exactly as before, and desktop stays inert in every mode.
 const KEY = 'penpen.starfall.v1.perf'
 const MODES = ['auto', 'on', 'off']
 const SCALES = [1, .85, .7, .55]
@@ -49,6 +61,20 @@ function touchDevice() {
 }
 export function isTabletViewport(w, h) { return touchDevice() && Math.min(w, h) >= 741 }
 export function perfMode() { return mode }
+// v56.35: the On-mode gate both new levers key off — touch device AND
+// mode exactly 'on' (Auto never qualifies, desktop never qualifies).
+export function perfOnActive() { return touchDevice() && mode === 'on' }
+// v56.35: carry the On state into the DOM so style.css can drop the
+// gameplay HUD's backdrop-filter under On (and only under On). The
+// class lives on <html>; the CSS override is scoped to #hud (+ the
+// #mapLoading veil), so dialog/menu glass is structurally out of
+// reach. Guarded: node harnesses have no document.
+function syncPerfDom() {
+  try {
+    if (typeof document === 'undefined' || !document.documentElement) return
+    document.documentElement.classList.toggle('perf-on', perfOnActive())
+  } catch {}
+}
 export function setPerfMode(next) {
   if (!MODES.includes(next) || next === mode) { if (MODES.includes(next)) mode = next; return }
   mode = next
@@ -56,6 +82,7 @@ export function setPerfMode(next) {
   step = 0; capsOn = false; ema = 0; slowMs = 0; fastMs = 0
   warmUntil = nowMs() + 3000; lastStepAt = 0
   version++
+  syncPerfDom()
 }
 // Feed one rendered frame's cost (ms) — Auto adaptation only. Called from
 // the app tick while gameplay is actually rendering.
@@ -91,6 +118,7 @@ export function perfRender(w, h) {
 }
 export function perfSnapshot() {
   const caps = perfCapsActive()
+  const on = perfOnActive()
   return {
     mode, step, capsOn, caps, version,
     stripCap: caps ? 1 : 1.5,
@@ -99,6 +127,11 @@ export function perfSnapshot() {
     motes: caps ? 24 : 68,
     mapLimit: caps ? 2 : 3,
     idlePreload: caps,
+    // v56.35 On-only levers (see header): HUD backdrop blur and the
+    // simulation step rate the app tick uses.
+    hudBlur: !on,
+    physicsHz: on ? 60 : 120,
   }
 }
-if (typeof globalThis !== 'undefined') globalThis.__perf = { perfMode, setPerfMode, perfSnapshot, perfRender }
+syncPerfDom() // apply a persisted 'on' from frame 1, before first paint settles
+if (typeof globalThis !== 'undefined') globalThis.__perf = { perfMode, setPerfMode, perfSnapshot, perfRender, perfOnActive }
