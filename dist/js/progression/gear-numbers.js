@@ -43,6 +43,22 @@ export const POTENTIAL_VALUES={
 // Potential tier advancement: [successRate, pity] per current tier, and
 // the highest tier an item level can reach (maxPotential).
 export const POTENTIAL_ADVANCES=[[.25,4],[.15,7],[.08,12]]
+// Normal Potential reroll cost in Pien, by tier (the ladder gear.js
+// potentialCost('reroll') reads).
+export const POTENTIAL_REROLL_COSTS=[1,2,3,5]
+// Targeted Potential reroll (v56.37, xxRome): the player guarantees
+// 1-3 chosen stats among the 3 rolled lines at the item's CURRENT
+// tier. Price = normal reroll cost x multiplier by guaranteed picks
+// x a CONTINUOUS level factor max(1, itemLevel / 100) (xxRome chose
+// the continuous formula over brackets to avoid price cliffs), rounded
+// UP to whole Pien. Base table at Lv<=100: Rare 30/60/100, Epic
+// 60/120/200, Unique 90/180/300, Legendary 150/300/500.
+export const TARGETED_REROLL_MULTIPLIERS=[30,60,100]
+export const targetedRerollCost=(tier,level,picks)=>{
+  const base=POTENTIAL_REROLL_COSTS[tier],mult=TARGETED_REROLL_MULTIPLIERS[picks-1]
+  if(!base||!mult||!Number.isFinite(level))return null
+  return Math.ceil(base*mult*Math.max(1,level/100))
+}
 export const POTENTIAL_TIER_GATES=[[100,3],[60,2],[30,1]]
 // Enhancement floor (v41.00 spec §7): scroll and star gains for EVERY
 // stat round UP (ceil) with this minimum whenever the percentage is

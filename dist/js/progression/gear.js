@@ -5,8 +5,10 @@ import {compact} from '../core/numbers.js'
 // working, but the literals exist only in that file.
 import {QUALITY_BUDGETS as budgets,POTENTIAL_TIERS as potentialTiers,POTENTIAL_VALUES as potentials,
   POTENTIAL_ADVANCES as advances,STAR_TIERS as starTiers,STAR_PITY as starPityTiers,SCROLL_STRENGTHS,SCROLL_POINTS,STAR_CAP,
-  POTENTIAL_TIER_GATES,ENHANCE_MIN_GAIN,STAR_FLAT_PER_STAR,weaponBaseAttack,BAGS,bagByLevel,BAG_POTENTIAL_VALUES} from './gear-numbers.js'
-export {budgets,potentialTiers,potentials,advances,starTiers,starPityTiers,BAGS,BAG_POTENTIAL_VALUES}
+  POTENTIAL_TIER_GATES,ENHANCE_MIN_GAIN,STAR_FLAT_PER_STAR,weaponBaseAttack,BAGS,bagByLevel,BAG_POTENTIAL_VALUES,
+  POTENTIAL_REROLL_COSTS,TARGETED_REROLL_MULTIPLIERS,targetedRerollCost} from './gear-numbers.js'
+export {budgets,potentialTiers,potentials,advances,starTiers,starPityTiers,BAGS,BAG_POTENTIAL_VALUES,
+  POTENTIAL_REROLL_COSTS,TARGETED_REROLL_MULTIPLIERS,targetedRerollCost}
 
 // v43.11: 'Bag' is the eighth slot — the airport-exclusive mobility +
 // farming equip type (T3 pack §5). It is appended, never inserted, so
@@ -199,7 +201,22 @@ export function starQuote(o){
   return {chance,percent,cost:tunaFor(o,seconds),pity:starPityThreshold(next)}
 }
 export const maxPotential=o=>POTENTIAL_TIER_GATES.find(([min])=>o.level>=min)?.[1]??0
-export const potentialCost=(o,action)=>action==='reveal'?1:action==='tier'?[2,3,5][o.potential]:[1,2,3,5][o.potential]
+export const potentialCost=(o,action)=>action==='reveal'?1:action==='tier'?[2,3,5][o.potential]:POTENTIAL_REROLL_COSTS[o.potential]
+// v56.37 (xxRome): targeted reroll quote — validate 1-3 picked stats
+// against the item's eligible pool at its CURRENT tier (the same pool
+// roll() draws from) and price them via gear-numbers.js. The picks are
+// panel state passed in as args; nothing is persisted. Fails closed
+// (null, no charge) on an unrevealed item, an open pending roll, an
+// out-of-pool pick, or a bag Attack % double pick (the max-1-per-roll
+// cap applies to the picks too).
+export function targetedRerollQuote(o,picks){
+  if(!o||o.potential<0||o.pending||!Array.isArray(picks)||picks.length<1||picks.length>3)return null
+  const eligible=new Set(pool(o))
+  if(!eligible.size||picks.some(k=>!eligible.has(k)))return null
+  if(o.slot===BAG_SLOT&&picks.filter(k=>k==='attack').length>1)return null
+  const cost=targetedRerollCost(o.potential,o.level,picks.length)
+  return cost?{picks:[...picks],cost}:null
+}
 export function pool(o,t=o.potential){
   if(!potentialTiers[t])return []
   // v43.11: the Bag pool (pack §5) — signature lines heavy, standard
@@ -222,9 +239,13 @@ export function pool(o,t=o.potential){
   const weight=weights[o.slot]
   return Object.keys(weight).flatMap(k=>Array(potentials[k][t]?weight[k]:0).fill(k))
 }
-function roll(o,rng){
+function roll(o,rng,guaranteed=[]){
   const options=pool(o)
-  const lines=Array.from({length:3},()=>options[Math.floor(rng()*options.length)])
+  // v56.37: a targeted reroll seeds the lines with the player's
+  // guaranteed picks (already validated by targetedRerollQuote); the
+  // remaining slots draw from the pool exactly as a normal roll.
+  const lines=[...guaranteed]
+  while(lines.length<3)lines.push(options[Math.floor(rng()*options.length)])
   // v43.11 (pack §5): the bag Attack % line is capped at ONE per roll —
   // extra copies are re-drawn from the non-Attack pool.
   if(o.slot===BAG_SLOT){
@@ -337,6 +358,17 @@ export function operate(s,action,id,args=[],rng=Math.random,vendor=null){
   }
   if(action==='reroll'&&o.potential>=0&&s.pien>=potentialCost(o,'reroll')){
     s.pien-=potentialCost(o,'reroll');o.pending=roll(o,rng)
+    return result('Choose one complete set')
+  }
+  // v56.37: targeted reroll — same pending keep/take flow as a normal
+  // reroll, tier and o.pity untouched. The quote re-validates the
+  // picks here (never trust panel state); any failure returns null
+  // BEFORE any Pien moves. An open pending roll already returned null
+  // above, so a targeted roll can never stack on one.
+  if(action==='targeted'&&o.potential>=0){
+    const q=targetedRerollQuote(o,args[0])
+    if(!q||s.pien<q.cost)return null
+    s.pien-=q.cost;o.pending=roll(o,rng,q.picks)
     return result('Choose one complete set')
   }
   return null

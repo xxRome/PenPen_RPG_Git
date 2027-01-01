@@ -6,9 +6,9 @@ import {items,recoveryLabel,supplySellPrice,sellAllQuote} from '../progression/s
 import {display} from './controls.js'
 import {title} from '../progression/classes.js'
 import {slots,labels,qualities,artKey,itemName,baseStats,itemStats,statBreakdown,quickSellQuote,quickSellProtected,starBonus,price,sellPrice,shop,sellsGear,findGear,references,eligible,
-  strengths,grades,scrollKeys,scrollQuote,recoveryCost,available,maxPoints,maxStars,starQuote,starPercent,maxPotential,potentialCost,potentialTiers,potentials,unit,advances,pool,potentialValueOf,bagShop,craftShop} from '../progression/gear.js'
+  strengths,grades,scrollKeys,scrollQuote,recoveryCost,available,maxPoints,maxStars,starQuote,starPercent,maxPotential,potentialCost,potentialTiers,potentials,unit,advances,pool,potentialValueOf,bagShop,craftShop,BAG_SLOT,targetedRerollQuote,targetedRerollCost} from '../progression/gear.js'
 
-export const gearState=()=>({tab:'item',bagTab:'equipment',selected:null,supply:null,filter:'all',sort:'recent',key:'',strength:0,grade:1,message:'',confirm:false,quickOpen:false,quickPreview:null,quickType:'all',quickRarity:'all',quickMin:'1',quickMax:'all',view:'list',rarityFilter:'all',ownership:'all',query:'',moreFilters:false,scrollPositions:new Map()})
+export const gearState=()=>({tab:'item',bagTab:'equipment',selected:null,supply:null,filter:'all',sort:'recent',key:'',strength:0,grade:1,message:'',confirm:false,quickOpen:false,quickPreview:null,quickType:'all',quickRarity:'all',quickMin:'1',quickMax:'all',view:'list',rarityFilter:'all',ownership:'all',query:'',moreFilters:false,scrollPositions:new Map(),picks:[]})
 const img=(key,size=40)=>'<img src="'+artPath.equipment(key)+'" width="'+size+'" height="'+size+'" alt="">'
 const button=(key,label,disabled=false,active)=>{
   const state=active==null?'':' aria-pressed="'+active+'"'
@@ -92,14 +92,35 @@ function stars(s,o){
     (available(o)?'<p class="fine">Use all remaining Scroll Points to enable stars.</p>':''))+
     '<p class="fine">Max stars = 3 + floor(item level / 12.5). Bonuses rise from 1% to 10% per star, added to original rarity-adjusted base stats. From star 31 onward, success is always 2%. No destruction or downgrade — a failed attempt keeps every star, and success is guaranteed within the pity count shown above. Scroll and star gains on every stat are separate components that round up, with a minimum of +1 each, so a bonus never rounds to zero.</p>'
 }
-function potential(s,o){
+// v56.37 (xxRome): the targeted reroll picker — panel state only
+// (v.picks, never saved). Each eligible stat button adds one
+// guaranteed pick (duplicates allowed; a Bag's Attack % is capped at
+// one pick, matching its max-1-per-roll rule). The button price is
+// the LIVE quote for this item from gear.js, and the per-pick prices
+// for 1/2/3 picks are shown alongside.
+function targeted(s,o,v){
+  const picks=v.picks||[]
+  const eligible=[...new Set(pool(o))]
+  const q=picks.length?targetedRerollQuote(o,picks):null
+  const prices=[1,2,3].map(n=>n+' pick'+(n===1?'':'s')+' · '+compact(targetedRerollCost(o.potential,o.level,n))+' Pien').join(' · ')
+  const chosen=picks.length?'<p>Picked · '+picks.map(k=>labels[k]+' +'+potentialValueOf(o,k)+unit(k)).join(' · ')+'</p>':'<p class="fine">No stats picked yet.</p>'
+  const statButtons=eligible.map(k=>button('pickStat:'+k,labels[k]+' +'+potentialValueOf(o,k)+unit(k),
+    picks.length>=3||(o.slot===BAG_SLOT&&k==='attack'&&picks.includes('attack')))).join('')
+  return '<section><h3>Targeted reroll</h3>'+chosen+
+    '<div class="gearButtons">'+statButtons+'</div>'+
+    '<div class="gearButtons">'+button('clearPicks','Clear picks',!picks.length)+
+    button('targeted',q?'Targeted reroll · '+compact(q.cost)+' Pien':'Targeted reroll · pick stats first',!q||s.pien<q.cost,true)+'</div>'+
+    '<p class="fine">Prices for this item · '+prices+'. Picked stats are guaranteed to appear once each at this tier’s values; the remaining lines roll normally. Your tier and tier-up attempt count do not change.</p></section>'
+}
+function potential(s,o,v){
   const step=o.potential<maxPotential(o)?advances[o.potential]:null
   if(o.potential<0)return '<h3>Unrevealed Potential</h3><p>Reveal three Rare lines independently of equipment rarity, scrolls or stars. Maximum tier: '+potentialTiers[maxPotential(o)]+'.</p>'+button('reveal',img('pien',28)+'Reveal · 1 Pien',!s.pien,true)
   const current='<section><h3>Current · '+tierLabel(o.potential)+'</h3>'+lineList(o,o.lines)+'</section>'
   if(o.pending)return '<p>Keep one complete set. Your roll has already been paid for.</p><div class="choice">'+current+'<section><h3>New roll</h3>'+lineList(o,o.pending)+'</section></div><div class="gearButtons">'+button('keep','Keep current')+button('accept','Take new',false,true)+'</div>'
   return current+(step?'<p>Next · '+tierLabel(o.potential+1)+' · '+(o.pity+1>=step[1]?100:Math.round(step[0]*100))+'%<br>Attempt '+(o.pity+1)+' of '+step[1]+' · Final attempt guaranteed</p>'+
     button('tier','Tier up · '+potentialCost(o,'tier')+' Pien',s.pien<potentialCost(o,'tier'),true)+'<p class="fine">Success replaces all lines. A failed attempt keeps the current tier and lines.</p>':'<p>Highest tier for this item reached'+(o.potential>maxPotential(o)?' · Legacy tier retained':'')+'</p>')+
-    button('reroll','Reroll lines · '+potentialCost(o,'reroll')+' Pien',s.pien<potentialCost(o,'reroll'))+'<p class="fine">Compare both sets before deciding. Rerolls keep your tier and attempt count. “pp” means percentage points.</p>'
+    button('reroll','Reroll lines · '+potentialCost(o,'reroll')+' Pien',s.pien<potentialCost(o,'reroll'))+'<p class="fine">Compare both sets before deciding. Rerolls keep your tier and attempt count. “pp” means percentage points.</p>'+
+    targeted(s,o,v)
 }
 const pages={item:itemDetails,scrolls,stars,potential}
 export function gearHeader(o,tab){
@@ -119,7 +140,7 @@ const manage=(s,v,mode,body)=>'<div class="gearUI manageGear" data-view="'+v.vie
 export function gearPanel(g,v){
   const s=g.s,kit=s.profiles[s.id].kit
   const o=(kit.includes(v.selected)?findGear(s,v.selected):null)||kit.map(id=>findGear(s,id)).find(Boolean)
-  if(v.selected!==o?.id){v.selected=o?.id??null;v.tab='item';v.confirm=false}
+  if(v.selected!==o?.id){v.selected=o?.id??null;v.tab='item';v.confirm=false;v.picks=[]}
   const equipped='<div class="loadout">'+kit.map((id,slot)=>{
     const item=findGear(s,id)
     const info=item?'<strong>'+itemName(item)+'</strong><small>'+rarity(item)+' · Lv. '+compact(item.level)+' · ★ '+item.stars+'</small>':'<strong>Empty</strong><small>Find equipment</small>'
@@ -174,7 +195,7 @@ export function inventoryPanel(g,map,v){
   }else{
     const list=filteredGear(s,v)
     const o=list.find(i=>i.id===v.selected)||list[0]
-    if(v.selected!==o?.id){v.selected=o?.id??null;v.tab='item';v.confirm=false}
+    if(v.selected!==o?.id){v.selected=o?.id??null;v.tab='item';v.confirm=false;v.picks=[]}
     count=list.length
     options='<div class="gearOptions bagFilters labelledOptions"><label>Type'+select('filter',{all:'All gear',usable:'Usable now',...slots},v.filter)+'</label><label>Sort'+select('sort',{recent:'Newest first',level:'Highest level',quality:'Highest rarity'},v.sort)+'</label></div>'+
       '<div class="bagFilterActions">'+button('moreFilters',v.moreFilters?'Fewer filters':(v.rarityFilter!=='all'||v.ownership!=='all'||v.query?'Filters (active)':'More filters'),false,v.moreFilters)+button('clearFilters','Reset filters')+button('quickOpen','Quick sell…')+'</div>'+
@@ -217,7 +238,7 @@ export function gearInput(g,v,action,value){
   else if(action==='bagTab'){
     v.bagTab=value==='potions'?'potions':'equipment';v.tab='item';v.quickOpen=false;v.view='list'
   }else if(['browse','slot','inventory'].includes(action)){
-    resetFilters(v);v.view='list';v.bagTab='equipment';v.filter=action==='slot'?value:'all';if(action!=='inventory')v.selected=null;v.tab='item';v.quickOpen=false
+    resetFilters(v);v.view='list';v.bagTab='equipment';v.filter=action==='slot'?value:'all';if(action!=='inventory')v.selected=null;v.tab='item';v.quickOpen=false;v.picks=[]
   }else if(action==='supply'){v.supply=value;v.view='detail'}
   else if(action==='quickOpen'){v.quickOpen=true;v.view='list'}
   else if(action==='quickCancel'){v.quickOpen=false}
@@ -227,8 +248,15 @@ export function gearInput(g,v,action,value){
     if(!previous)return
     const result=g.gearAction('quickSell',null,[filters(v),previous])
     v.message=result?.message||'Sale unavailable; preview again.';if(result)v.quickOpen=false
-  }else if(action==='pick'){v.selected=Number(value);v.tab='item';v.view='detail';v.quickOpen=false}
+  }else if(action==='pick'){v.selected=Number(value);v.tab='item';v.view='detail';v.quickOpen=false;v.picks=[]}
   else if(action==='tab'&&['item','scrolls','stars','potential'].includes(value))v.tab=value
+  else if(action==='pickStat'){const picks=v.picks||(v.picks=[]);if(picks.length<3)picks.push(value)}
+  else if(action==='clearPicks'){v.picks=[]}
+  else if(action==='targeted'){
+    const result=g.gearAction('targeted',v.selected,[v.picks||[]])
+    v.message=result?.message||'Action unavailable'
+    if(result)v.picks=[]
+  }
   else if(action==='confirm')v.confirm=true
   else if(action!=='cancel'){
     const result=g.gearAction(action,action==='buy'?Number(value):v.selected,[v.key,v.strength,v.grade])

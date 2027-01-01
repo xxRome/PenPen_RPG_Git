@@ -45,7 +45,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot,perfOnActive} from './perf.js'
 
-const GAME_VERSION='v56.36' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v56.37' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
