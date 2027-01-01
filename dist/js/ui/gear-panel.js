@@ -87,9 +87,10 @@ function stars(s,o){
     '<p>Current bonus · +'+starPercent(o.stars)+'% original base stats · '+summary(current)+'</p>'+
     (o.stars>=max?'<p>Maximum reached'+(o.stars>max?' · Legacy stars retained':'')+'</p>':'<p>Gain on success · +'+q.percent+'% base stats · '+summary(gain)+'</p><p>Next total · '+summary(next)+'</p>'+
     '<p>'+Math.round(q.chance*100)+'% success · Lose only the Tuna on failure.</p>'+
+    '<p>Pity · '+(o.starPity||0)+' of '+q.pity+' · Success guaranteed in '+(q.pity-(o.starPity||0))+' attempt'+(q.pity-(o.starPity||0)===1?'':'s')+' at most.</p>'+
     starButton(s,o,q)+
     (available(o)?'<p class="fine">Use all remaining Scroll Points to enable stars.</p>':''))+
-    '<p class="fine">Max stars = 3 + floor(item level / 12.5). Bonuses rise from 1% to 10% per star, added to original rarity-adjusted base stats. From star 31 onward, success is always 2%. No destruction, downgrade or guaranteed success. Scroll and star gains on every stat are separate components that round up, with a minimum of +1 each, so a bonus never rounds to zero.</p>'
+    '<p class="fine">Max stars = 3 + floor(item level / 12.5). Bonuses rise from 1% to 10% per star, added to original rarity-adjusted base stats. From star 31 onward, success is always 2%. No destruction or downgrade — a failed attempt keeps every star, and success is guaranteed within the pity count shown above. Scroll and star gains on every stat are separate components that round up, with a minimum of +1 each, so a bonus never rounds to zero.</p>'
 }
 function potential(s,o){
   const step=o.potential<maxPotential(o)?advances[o.potential]:null

@@ -27,6 +27,12 @@ export const SCROLL_POINTS={base:5,perLevels:30,cap:10}
 // cap: maxStars = base + floor(itemLv * per / levels).
 export const STAR_TIERS=[[3,1,1],[5,2,.8],[10,3,.6],[15,4,.4],[20,5,.2],[25,6,.1],[30,8,.05],[Infinity,10,.02]]
 export const STAR_CAP={base:3,per:2,levels:25}
+// Star hard pity (v56.36, xxRome): [upToStars, pityThreshold] derived
+// from the STAR_TIERS chances above — an attempt is guaranteed to
+// succeed once the consecutive-failure count reaches ceil(1 / chance)
+// for the star being attempted: 100% -> 1, 80% -> 2, 60% -> 2,
+// 40% -> 3, 20% -> 5, 10% -> 10, 5% -> 20, 2% -> 50.
+export const STAR_PITY=STAR_TIERS.map(([end,,chance])=>[end,Math.ceil(1/chance)])
 // Potentials: tier names and the flat value of one line per tier, by stat.
 export const POTENTIAL_TIERS=['Rare','Epic','Unique','Legendary']
 export const POTENTIAL_VALUES={

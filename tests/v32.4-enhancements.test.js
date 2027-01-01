@@ -15,12 +15,18 @@ test('star boundaries, exact cumulative rewards, cap beyond level 1000, and fixe
  for(const [n,b] of [[0,0],[3,3],[5,7],[10,22],[15,42],[20,67],[25,97],[30,137],[31,147],[35,187],[83,667]])assert.equal(starPercent(n),b)
  for(const [level,n] of [[1,3],[150,15],[200,19],[337,29],[338,30],[349,30],[350,31],[400,35],[1000,83],[10000,803]])assert.equal(maxStars({level}),n)
 })
-test('star failure at 31 consumes only Tuna, no pity, success at less than 2%, cap enforced and survives save',()=>{
+test('star failure at 31 consumes only Tuna, Potential pity untouched, v56.36 hard pity guarantees the 50th attempt at 2%, rolled success below 2% still lands, cap enforced and survives save',()=>{
  const {s}=fresh(400),o=add(s,0,400);o.spent=maxPoints(o);o.scrollTouched=true;o.scrollBps={attack:600*o.spent};o.stars=30
  const cost=starQuote(o).cost,prior=s.tuna
- for(let i=0;i<100;i++)assert.match(operate(s,'star',o.id,[],()=>.02).message,/Failed/)
- assert.equal(o.stars,30);assert.equal(s.tuna,prior-100*cost);assert.equal(o.pity,0)
- assert.match(operate(s,'star',o.id,[],()=>.01999).message,/Success/);assert.equal(o.stars,31)
+ // v56.36 pin move (by design): this test previously pinned "no pity" with
+ // 100 straight failures at 2%. The 2% threshold is now 50 — 49 rolled
+ // failures show rising star pity, and the 50th attempt succeeds WITHOUT
+ // rolling (rng .02 would fail the roll). o.pity (Potential) never moves.
+ for(let i=1;i<50;i++)assert.match(operate(s,'star',o.id,[],()=>.02).message,new RegExp('Failed · All stars retained · Pity '+i+' of 50'))
+ assert.equal(o.stars,30);assert.equal(o.starPity,49);assert.equal(s.tuna,prior-49*cost);assert.equal(o.pity,0)
+ assert.match(operate(s,'star',o.id,[],()=>.02).message,/Success · 31 stars · Pity guarantee/)
+ assert.equal(o.stars,31);assert.equal(o.starPity,0);assert.equal(s.tuna,prior-50*cost);assert.equal(o.pity,0)
+ assert.match(operate(s,'star',o.id,[],()=>.01999).message,/Success/);assert.equal(o.stars,32);assert.equal(o.starPity,0)
  assert.match(workshop(s,o,{...gearState(),tab:'stars'}),/2% success/)
  while(o.stars<maxStars(o))assert.ok(operate(s,'star',o.id,[],()=>0))
  const wallet=s.tuna;assert.equal(operate(s,'star',o.id,[],()=>0),null);assert.equal(s.tuna,wallet)

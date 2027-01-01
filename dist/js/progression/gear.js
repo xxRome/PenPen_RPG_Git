@@ -4,9 +4,9 @@ import {compact} from '../core/numbers.js'
 // system); the names below are re-exports so existing importers keep
 // working, but the literals exist only in that file.
 import {QUALITY_BUDGETS as budgets,POTENTIAL_TIERS as potentialTiers,POTENTIAL_VALUES as potentials,
-  POTENTIAL_ADVANCES as advances,STAR_TIERS as starTiers,SCROLL_STRENGTHS,SCROLL_POINTS,STAR_CAP,
+  POTENTIAL_ADVANCES as advances,STAR_TIERS as starTiers,STAR_PITY as starPityTiers,SCROLL_STRENGTHS,SCROLL_POINTS,STAR_CAP,
   POTENTIAL_TIER_GATES,ENHANCE_MIN_GAIN,STAR_FLAT_PER_STAR,weaponBaseAttack,BAGS,bagByLevel,BAG_POTENTIAL_VALUES} from './gear-numbers.js'
-export {budgets,potentialTiers,potentials,advances,starTiers,BAGS,BAG_POTENTIAL_VALUES}
+export {budgets,potentialTiers,potentials,advances,starTiers,starPityTiers,BAGS,BAG_POTENTIAL_VALUES}
 
 // v43.11: 'Bag' is the eighth slot — the airport-exclusive mobility +
 // farming equip type (T3 pack §5). It is appended, never inserted, so
@@ -61,7 +61,7 @@ export function template(slot,owner,level,quality=0){
   return {slot,owner:null,level,quality,templateId:[slot,'all',level,quality].join('-')}
 }
 export function createGear(s,t){
-  const item={...template(t.slot,t.owner,t.level,t.quality),id:++s.serial,spent:0,failed:0,scrollTouched:false,scrollBps:{},stars:0,potential:-1,lines:[],pity:0,pending:null}
+  const item={...template(t.slot,t.owner,t.level,t.quality),id:++s.serial,spent:0,failed:0,scrollTouched:false,scrollBps:{},stars:0,starPity:0,potential:-1,lines:[],pity:0,pending:null}
   s.gear.push(item)
   return item
 }
@@ -188,12 +188,15 @@ export function scrollQuote(o,key,strength,grade){
     cost:tunaFor(o,(16/2.2)*(strength+1)/3*[.35,1,2.2][grade]),chance:[.3,.6,1][grade]}
 }
 export const recoveryCost=o=>tunaFor(o,6)
+// v56.36: the hard-pity threshold for attempting star `next` (1-based),
+// read from the STAR_PITY table derived in gear-numbers.js.
+export const starPityThreshold=next=>starPityTiers.find(([end])=>next<=end)[1]
 export function starQuote(o){
   const next=o.stars+1, [,percent,chance]=starTiers.find(([end])=>next<=end)
   // Up to 15 stars, expected cost per success is 6/12/24 seconds of reference income.
   // Beyond 15, attempt prices rise as odds fall, creating an endgame currency sink.
   const seconds=next<=5?6*chance:next<=10?12*chance:next<=15?24*chance:next<=20?12:next<=25?16:next<=30?20:24+(next-31)*.5
-  return {chance,percent,cost:tunaFor(o,seconds)}
+  return {chance,percent,cost:tunaFor(o,seconds),pity:starPityThreshold(next)}
 }
 export const maxPotential=o=>POTENTIAL_TIER_GATES.find(([min])=>o.level>=min)?.[1]??0
 export const potentialCost=(o,action)=>action==='reveal'?1:action==='tier'?[2,3,5][o.potential]:[1,2,3,5][o.potential]
@@ -305,9 +308,14 @@ export function operate(s,action,id,args=[],rng=Math.random,vendor=null){
     const q=starQuote(o)
     if(s.tuna<q.cost)return null
     s.tuna-=q.cost
-    if(rng()>=q.chance)return result('Failed · All stars retained')
-    o.stars++
-    return result('Success · '+o.stars+' stars')
+    // v56.36 (xxRome): hard pity, tracked on o.starPity (separate from
+    // the Potential o.pity). Every paid attempt counts; the attempt
+    // that reaches the threshold succeeds WITHOUT rolling, and any
+    // success — rolled or pitied — resets the count to 0.
+    const pitied=++o.starPity>=q.pity
+    if(!pitied&&rng()>=q.chance)return result('Failed · All stars retained · Pity '+o.starPity+' of '+q.pity)
+    o.starPity=0;o.stars++
+    return result('Success · '+o.stars+' stars'+(pitied&&q.chance<1?' · Pity guarantee':''))
   }
   if(o.pending){
     if(!['keep','accept'].includes(action))return null
@@ -405,6 +413,10 @@ export function restoreGear(s,legacy){
     o.lines=o.potential>=0?[...lines]:[]
     o.pending=o.potential>=0&&valid(pending)?[...pending]:null
     o.pity=advances[o.potential]?count(raw.pity,advances[o.potential][1]-1):0
+    // v56.36: star pity restores capped at (next star's threshold - 1);
+    // old saves without the field default to 0, no migration. An item
+    // already at (or grandfathered above) its star cap holds no count.
+    o.starPity=o.stars<maxStars(o)?count(raw.starPity,starPityThreshold(o.stars+1)-1):0
     registry.set(o.id,o);s.gear.push(o);s.serial=Math.max(s.serial,o.id)
   }
   s.profiles.forEach((p,i)=>{
