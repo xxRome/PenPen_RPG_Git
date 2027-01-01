@@ -223,7 +223,8 @@ test('home facilities, training and board leave live resources intact',()=>{
 test('all 72 skill preview actions still construct after start change',()=>{
   for(let id=0;id<9;id++)for(let slot=0;slot<8;slot++){
     const g=rehearsal(id,slot,Math.max(60,unlock(slot)))
-    assert.ok(id===1?g.kit.state.casts.length:g.kit?g.kit.effects.length:id===7?g.pengy.effects.length:id===4?g.dream.effects.length:id===3&&[0,1,2,5,6].includes(slot)?g.acoustic.effects.length:id===2&&slot===6?g.twinFang.active:id===2&&slot===0?g.phantom.active:id===2&&slot===1?g.chaosExecution.active:id===2&&slot===7?g.voidstep.effects.length:id===2&&slot===2?g.areaSkills.starfall.effects.length:id===2&&slot===5?g.areaSkills.horizon.effects.length:g.visuals.length,`${id} ${slot}`)
+    // v57.00: Pen Ah's B auto-cast schedules its weapons — its synchronous construction signal is the deployed gunship + scheduled events (her press-cast slots record in casts).
+    assert.ok(id===1&&slot===2?(g.kit.state.aircraft.length||g.kit.state.events.length):id===1?g.kit.state.casts.length:g.kit?g.kit.effects.length:id===7?g.pengy.effects.length:id===4?g.dream.effects.length:id===3&&[0,1,2,5,6].includes(slot)?g.acoustic.effects.length:id===2&&slot===6?g.twinFang.active:id===2&&slot===0?g.phantom.active:id===2&&slot===1?g.chaosExecution.active:id===2&&slot===7?g.voidstep.effects.length:id===2&&slot===2?g.areaSkills.starfall.effects.length:id===2&&slot===5?g.areaSkills.horizon.effects.length:g.visuals.length,`${id} ${slot}`)
     g.step(.016)
   }
 })

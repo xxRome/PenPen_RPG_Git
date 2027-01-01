@@ -20,6 +20,9 @@ const {Adventure} = await import('../dist/js/core/game.js')
 function arena(lv = 150, dir = 1) {
   const g = new Adventure(null, () => {}, () => .99)
   g.ensureLevel(lv); g.select(9)
+  // v57.00: MT2 auto-casts while attacking — isolate it (held on
+  // cooldown) so this file's tests measure their own skill alone.
+  g.skillCD[2] = 9999
   g.s.sharedBuild.learned = {0: lv, 1: lv, 2: lv, 3: lv, 4: lv, 5: lv, 6: lv}
   g.s.mp = 5000
   Object.assign(g.player, {x: 1400, y: 0, grounded: true, dir, immune: 20})
@@ -68,7 +71,7 @@ const near = (arr, v) => arr.some(a => Math.abs(a - v) < .02)
 test('B dome: DOMEA alphas (.72 shell / .45 second / .16 additive / .72 lip) paint in the hold', () => {
   const {g, mob} = arena(150)
   g.enemies = [mob(150), mob(-100)]
-  g.special(2); step(g, .8) // dome hold, envelope ba = 1
+  g.skillCD[2] = 0; g.kit.autoB(); step(g, .8) // v57.00: B auto-casts — kit.autoB() is the trigger's entry (dome hold, envelope ba = 1)
   const ctx = recCtx()
   g.kit.paint(ctx, true); g.kit.paint(ctx, false)
   assertNoNaN(ctx, 'B paint')
@@ -79,18 +82,18 @@ test('B dome: DOMEA alphas (.72 shell / .45 second / .16 additive / .72 lip) pai
   assert.ok(ctx.calls.some(c => c[0] === 'grad'), 'interior volume wash gradient painted')
 })
 
-test('B delivery: exactly 5 lines per mob, all on the slam tick (Lv150)', () => {
+test('B delivery: exactly 9 lines per mob, all on the slam tick (Lv150)', () => { // v57.00: B lines are the universal MT2 standard (9 at Tier VII; was 5)
   const {g, mob} = arena(150)
   const m1 = mob(150), m2 = mob(-100)
   g.enemies = [m1, m2]
   const counts = strikeCounter(g)
-  g.special(2)
+  g.skillCD[2] = 0; g.kit.autoB() // v57.00: B auto-casts — kit.autoB() is the trigger's entry
   step(g, .9) // build + hold: nothing may pay before the slam
   assert.equal(counts.get(m1) || 0, 0, 'no B lines before the slam')
   assert.equal(counts.get(m2) || 0, 0, 'no B lines before the slam')
   step(g, .8) // slam tick lands
-  assert.equal(counts.get(m1), 5, 'mob 1 paid exactly 5 lines on the slam')
-  assert.equal(counts.get(m2), 5, 'mob 2 paid exactly 5 lines on the slam')
+  assert.equal(counts.get(m1), 9, 'mob 1 paid exactly 9 lines on the slam')
+  assert.equal(counts.get(m2), 9, 'mob 2 paid exactly 9 lines on the slam')
 })
 
 test('D delivery: exactly 12 lines on a lone mob at Lv150; Tier VII echo pays zero', () => {

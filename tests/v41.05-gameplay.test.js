@@ -4,6 +4,7 @@ import {Adventure} from '../dist/js/core/game.js'
 import {home,activeMapIds,stages} from '../dist/js/world/network.js'
 import {mobMaxFor} from '../dist/js/world/mob-spawns.js'
 import {spell} from '../dist/js/progression/progression.js'
+import {tryMT2} from '../dist/js/combat/combat.js' // v57.00: the MT2 auto-cast trigger, used to fire B in the two tests below
 
 function make(id,stage=home){
   const g=new Adventure(null,()=>{},()=>.9)
@@ -40,6 +41,13 @@ test('fixed cooldowns use equipment CDR in both panel and cast',()=>{
     const expected=Math.round(base*(100-g.stats.cdr))/100
     assert.ok(expected<base)
     assert.equal(spell(g.s,slot).cooldown,expected)
+    if(slot===2){ // v57.00: B no longer casts on press — fire it through the auto-cast trigger against the training dummy and read the cooldown it sets
+      g.startTrainingDummy();advance(g,305)
+      const t=g.trainingDummy;Object.assign(g.player,{x:t.x-95,y:0,dir:1})
+      g.mt2Pulse=g.time;assert.ok(tryMT2(g),'B auto-cast fired')
+      assert.equal(g.skillCD[2],expected,id+'/2')
+      continue
+    }
     g.special(slot)
     assert.equal(slot?g.skillCD[slot]:g.cooldowns[id],expected,id+'/'+slot)
   }
@@ -85,7 +93,7 @@ test('ground dummy takes Penman falls and ignores zero contacts',()=>{
     g.onTrainingHit(0,true,t.mob)
     assert.equal(t.lines,0)
     Object.assign(g.player,{x:t.x-95,y:0,dir:1})
-    g.special(slot)
+    if(slot===2){g.mt2Pulse=g.time;assert.ok(tryMT2(g),'B auto-cast fired')}else g.special(slot) // v57.00: Bed Drop auto-casts — the falls still land on the dummy
     advance(g,360)
     assert.ok(t.damage>0,'slot '+slot)
   }

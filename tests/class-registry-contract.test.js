@@ -46,7 +46,7 @@ test('pack manifests: every derivation field present (a new pack cannot half-reg
 
 test('numbers: every class has all 8 slots with the v52.03 standard timings', () => {
   // Flat standard per slot (baseInterval / delay / cooldown), stage-1 rows.
-  const std = {0: [.6, .2, 0], 1: [.8, .25, 0], 2: [1, .35, 4], 3: [.4, .1, 30], 4: [.4, .1, 30], 6: [.45, 0, 0]}
+  const std = {0: [.6, .2, 0], 1: [.8, .25, 0], 2: [1, .35, 8], 3: [.4, .1, 30], 4: [.4, .1, 30], 6: [.45, 0, 0]} // v57.00: slot 2's cooldown is the MT2 standard 8s (was 4)
   for (const c of CLASS_REGISTRY) {
     for (let slot = 0; slot < 8; slot++) assert.ok(skillModule(c.id, slot), c.name + ' slot ' + slot + ' module')
     for (const [slot, [interval, delay, cooldown]] of Object.entries(std)) {

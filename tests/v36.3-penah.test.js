@@ -10,7 +10,7 @@ import {defaults} from '../dist/js/ui/controls.js'
 const levels=[10,40,60,100,150],scale=120/114
 function arena(lv=150,dir=1){
  const g=new Adventure(null,()=>{},()=>.98)
- g.ensureLevel(lv);g.select(1);g.s.mp=g.maxMP
+ g.ensureLevel(lv);g.select(1);g.s.mp=g.maxMP;g.skillCD[2]=9999 // v57.00: MT2 auto-casts while attacking — held on cooldown so the Z/X/V/D tests measure their own skill alone
  Object.assign(g.player,{x:1400,y:0,grounded:true,dir,immune:1e6})
  g.map={...g.map,platforms:[],solids:[]}
  g.enemies=Array.from({length:10},(_,i)=>({...g.enemies[0],x:1400+dir*(360+55*i),y:0,w:78,hp:1e12,max:1e12,id:i,boss:false}))
@@ -95,8 +95,12 @@ test('Pew Banana tap, hold, boss priority, release and impact clustering',()=>{
 })
 test('Hehe BoomBoom and Fleet deploy prescribed loadouts, release movement and enforce Fleet cooldown',()=>{
  for(const slot of [2,5])for(const [i,lv] of levels.slice(slot===2?1:2).entries()){
- const g=arena(lv);g.special(slot);run(g,slot===2?.48:.78,{left:true})
- assert.equal(g.player.x,1400)
+ const g=arena(lv)
+ if(slot===2){g.skillCD[2]=0;assert.ok(g.kit.autoB(),'B auto-cast fired')}else g.special(slot) // v57.00: B no longer casts on press — driven through its auto-cast entry
+ run(g,slot===2?.48:.78,{left:true})
+ // v57.00: B imposes NO movement lock — she walks freely while it
+ // fires (was: held at x=1400 through the radio telegraph).
+ if(slot===2)assert.ok(g.player.x<1400,'she moved during the auto-cast');else assert.equal(g.player.x,1400)
  if(slot===5)assert.equal(g.kit.state.fleet.ships.length,[1,1,3][i])
  run(g,5.5,{left:true})
  assert.ok(g.player.x<100);assert.ok(g.trace.length)
@@ -135,7 +139,8 @@ test('Rocket Hop distance, apex, cooldown, steering and air jump refresh',()=>{
 test('Level 150 full sequence cleans up without residual entities',()=>{
  const g=arena(),s=g.kit.state
  for(const [slot,time] of [[3,.5],[4,.5],[6,.5],[0,.5],[0,2.4],[1,1.4],[2,4],[5,5],[7,2]]){
- assert.ok(g.kit.cast(slot),'slot '+slot);run(g,time)
+ if(slot===2){g.skillCD[2]=0;assert.ok(g.kit.autoB(),'slot 2 auto-cast')}else assert.ok(g.kit.cast(slot),'slot '+slot) // v57.00: slot 2 fires through autoB
+ run(g,time)
  }
  run(g,44)
  for(const key of ['events','casts','weapons','shots','projs','parts','shells','rings','flashes','telegraphs','aircraft','family','crates'])assert.equal(s[key].length,0,key)

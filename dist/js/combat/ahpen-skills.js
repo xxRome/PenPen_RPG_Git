@@ -503,14 +503,18 @@ export function ahpenController(g) {
     S.mp = Math.max(0, S.mp - cost);
     return true;
   }
-  function cast(i) {
-    if (!Number.isInteger(i) || i < 0 || i > 7 || level < unlocks[i] || t < cd[i] - 1e-7 || move || channel || t < lock - 1e-7) {
+  function cast(i, auto = false) {
+    // v57.00: the MT2 auto-cast (auto=true, i===3 only) skips the lock /
+    // move / channel gates and the D-active block — B fires alongside
+    // whatever Ah Pen is doing and never locks him (autoB restores the
+    // kit lock clock afterwards).
+    if (!Number.isInteger(i) || i < 0 || i > 7 || level < unlocks[i] || t < cd[i] - 1e-7 || (!auto && (move || channel || t < lock - 1e-7))) {
       return false;
     }
     // Pack §9 (preview castOK): while D is active, X/V/B and D itself are
     // not castable. Z, A, S and C stay available, exactly as the preview's
     // key handlers have them.
-    if ([1, 2, 3, 6].includes(i) && fx.some(f => f.i === 6)) return false;
+    if (!(auto && i === 3) && [1, 2, 3, 6].includes(i) && fx.some(f => f.i === 6)) return false;
     if (i === 2) {
       return startChannel();
     }
@@ -851,20 +855,19 @@ export function ahpenController(g) {
       c.cast.washer = true; // this cast's token may strike hidden captives
       c.dur = AHPEN_B_FX.life;
       c.life = AHPEN_B_FX.life;
-      const zoneW = [560, 590, 640, 690, 740, 790, 840][T],
-        cap = [2, 3, 4, 5, 6, 7, 9][T];
-      // Round 33 (Batch 7): the machine deploys 20% closer — centre
-      // offset (zoneW/2 + 20) x0.8 = 240/252/272/292/312/332/352 by
-      // tier; the whole zone shifts with it (widths/caps unchanged).
-      // Deliberate: at tier VII the rear edge sits 68px BEHIND the
-      // player, so a mob just behind him is captured.
-      const fieldX = clamp(c.origin.x + c.dir * (zoneW / 2 + 20) * .8, zoneW / 2 + 8, W - zoneW / 2 - 8);
-      // v37.32 FIX B2: no vertical capture band — spec/preview test the
-      // horizontal zone only; platform mobs arc into the drum via the
-      // pull's y-lerp exactly like ground mobs.
-      const inZone = mobs.filter(m => Math.abs(m.x - fieldX) <= zoneW / 2 || Math.abs(m.x-c.origin.x)<=g.hero.width/2);
+      // v57.00 (MT2 standardisation): the zone is the standard
+      // four-direction box CENTRED on Ah Pen — width 2x the standard
+      // range, cap = the standard targets, and a vertical band of the
+      // standard range through hitY (platforms above/below are captured
+      // too; they still arc into the drum via the pull's y-lerp). This
+      // supersedes the Round 33 forward-shifted deploy and the v37.32
+      // no-vertical-band rule for B.
+      const zoneW = 2 * skill(3).range,
+        cap = skill(3).targets;
+      const fieldX = clamp(c.origin.x, zoneW / 2 + 8, W - zoneW / 2 - 8);
+      const inZone = mobs.filter(m => (Math.abs(m.x - fieldX) <= zoneW / 2 || Math.abs(m.x - c.origin.x) <= g.hero.width / 2) && Math.abs(hitY(g, m) - c.origin.y) <= skill(3).range + m.w / 2);
       const boss = inZone.filter(m => m.boss).sort((a, b) => Math.abs(a.x - fieldX) - Math.abs(b.x - fieldX))[0] || null;
-      const captives = inZone.filter(m => !m.boss).sort((a, b) => Math.abs(a.x - fieldX) - Math.abs(b.x - fieldX)).slice(0, cap).map((m, j) => {
+      const captives = inZone.filter(m => !m.boss).sort((a, b) => Math.hypot(a.x - c.origin.x, hitY(g, a) - c.origin.y) - Math.hypot(b.x - c.origin.x, hitY(g, b) - c.origin.y)).slice(0, cap).map((m, j) => {
         m.washHeld = true; // patrol freeze from capture until landing
         return {m, j, fromX: m.x, fromY: m.y, travel: clamp(.2 + Math.abs(m.x - fieldX) / 1400, .2, .42), state: 'pull', vx: 0, vy: 0};
       });
@@ -4045,8 +4048,26 @@ export function ahpenController(g) {
     }
     ctx.restore();
   }
+  // v57.00: MT2 auto-cast entry (combat.tryMT2). Runs the washer cast
+  // with no attack lock: request()'s p.attack assignment is skipped and
+  // the kit lock clock is restored, so Ah Pen keeps fighting/moving.
+  function autoB() {
+    sync();
+    if (g.status !== 'play' || S.id !== 0 || (g.skillCD[2] || 0) > 0) return false;
+    held = new Set();
+    const savedLock = lock;
+    if (!cast(3, true)) { lock = savedLock; return false; }
+    lock = savedLock;
+    g.skillCD[2] = skill(3).cooldown;
+    g.started = true;
+    g.showCast?.(2);
+    g.emit('skill', 2);
+    g.emit('save');
+    return true;
+  }
   return {
     cast: request,
+    autoB,
     get effects() {
       return fx;
     },

@@ -604,7 +604,15 @@ export function penguController(g) {
     return true;
   }
   // ---- v38.29: Glacier B (Big Splash) — leap-slam + one-by-one eruption sweep ----
-  function castB(f, spec) {
+  // v57.00 (MT2 standardisation): B auto-casts — the leap is REMOVED. He
+  // stays exactly where he stands; the ice row is centred on him, the
+  // standard range extending each way (rowLen = 2x range), and the target
+  // set is the standard four-direction box, paid in ONE event when the
+  // first column's ice spikes come out. The water spikes/pillar that used
+  // to precede the ice are removed (bTick + paint): columns erupt as ice
+  // directly. The leap path below survives only for the retired press
+  // cast (combat.special blocks B presses; auto is the live path).
+  function castB(f, spec, auto = false) {
     const tier = tierOf(level), ts = tsOf(level), k = spec.baseInterval > 0 ? spec.recovery / spec.baseInterval : 1;
     const table = B_TABLE(tier), d = f.dir, px = player.x;
     const lo = d > 0 ? px - 10 : px - B_RANGE * ts, hi = d > 0 ? px + B_RANGE * ts : px + 10;
@@ -615,9 +623,23 @@ export function penguController(g) {
     landX = clamp(landX, 110, g.zone.length - 110);
     const rowLen = B_RANGE * ts, colW = rowLen / table.cols;
     Object.assign(f, {kind: 'b', tierN: tier, ts, k, dur: B_DUR * k, gy: player.y, leapFrom: px, landX, rowLen, colW, cols: table.cols, linesN: table.lines, lines: table.lines, phases: table.phases, total: spec.power * (f.emp ? 1.15 : 1), momDone: !!f.emp, targetsHit: new Set(), paidB: new Set(), lineHit: new Map(), virtX: new Map(), geysers: [], shards: [], webs: [], landedFx: false, ridgeShattered: 0, colDone: new Set()});
+    if (auto) {
+      const range = spec.range;
+      f.auto = true;
+      f.rowX = px - range;
+      f.rowLen = 2 * range;
+      f.colW = f.rowLen / table.cols;
+      f.landX = px; f.leapFrom = px;
+      f.landedFx = true; // no landing beat — he never leaves the ground
+      f.bGroup = g.enemies.filter(eligible).filter(m => Math.abs(m.x - px) <= range + m.w / 2 && Math.abs(hitY(g, m) - player.y) <= range + m.w / 2)
+        .sort((a, b) => Math.hypot(a.x - px, hitY(g, a) - player.y) - Math.hypot(b.x - px, hitY(g, b) - player.y)).slice(0, spec.targets);
+      f.paidAll = false;
+    }
     f.life = f.dur + 2.4;
-    s.attackCD = player.attack = f.dur;
-    action = f;
+    if (!auto) {
+      s.attackCD = player.attack = f.dur;
+      action = f;
+    }
     water.windSet();
     return true;
   }
@@ -637,12 +659,33 @@ export function penguController(g) {
         const spawnT = (B_LAND + (ci + .5) * f.colW / (B_SWEEP_V * 1000)) * k;
         if (age < spawnT) continue;
         f.colDone.add(ci);
-        const cx = f.landX + d * (ci + .5) * f.colW, line = bLineOfCol(f, ci), phase = bPhaseOf(f, line);
-        const freeze = f.emp || phase >= bFreezePhase(f.tierN);
+        const cx = f.auto ? f.rowX + (ci + .5) * f.colW : f.landX + d * (ci + .5) * f.colW, line = bLineOfCol(f, ci), phase = bPhaseOf(f, line);
+        const freeze = f.auto || f.emp || phase >= bFreezePhase(f.tierN); // v57.00: on the auto path every column freezes — the ice spikes come out directly, no water phase
         const isRidge = f.tierN >= 7 && phase === f.phases - 1 && freeze;
         // hit: this column's band at its eruption moment; column 0 also tests the landing interval + bleed
         const band = [f.landX + d * ci * f.colW, f.landX + d * (ci + 1) * f.colW];
         const landLo = f.landX - 120 - (d > 0 ? 10 : 0), landHi = f.landX + 120 + (d < 0 ? 10 : 0);
+        if (f.auto && !f.paidAll) {
+          // v57.00 anchor: when the FIRST ice spikes come out, the whole
+          // target set is paid its full lines in this one event; every
+          // later column is visual only. Push/stun fire once, here,
+          // directed away from Pengu's centre.
+          f.paidAll = true;
+          for (const m of f.bGroup) {
+            if (!g.enemies.includes(m) || (m.hp <= 0 && !f.cast.landed.has(m))) continue;
+            if (f.paidB.has(m)) continue;
+            f.paidB.add(m); f.targetsHit.add(m);
+            for (let q = 0; q < f.linesN; q++) g.strike(m, f.total / f.linesN, 0, f.scale, false, f.stats, f.cast);
+            if (m.hp > 0) {
+              const away = Math.sign(m.x - f.x) || d;
+              f.contactAt = t;
+              burst(m.x, m.y - m.w * .45, away, .9 + f.tierN * .07, f.id * 141 + m.id, 15, f);
+              push(m, B_PUSH, away);
+              stun(m, f.emp ? B_STUN_EMP : B_STUN);
+            }
+          }
+          if (!f.momDone) { f.momDone = true; momentum = Math.min(5, momentum + 2); lastMom = t; }
+        }
         const seen = f.lineHit.get(line) ?? new Set(); f.lineHit.set(line, seen);
         const inBand = m => Math.abs(hitY(g, m) - f.gy) <= 60 && (ivHit(m, band[0], band[1]) || (ci === 0 && m.x - m.w / 2 <= landHi && m.x + m.w / 2 >= landLo));
         const targets = g.enemies.filter(eligible).filter(inBand);
@@ -657,7 +700,7 @@ export function penguController(g) {
         // one hit event; later columns are visual only for it (the
         // overkill trace below likewise stops — the mob already holds
         // its full lines). Push/stun/momentum fire once, at payment.
-        for (const m of [...f.targetsHit]) {
+        for (const m of (f.auto ? [] : [...f.targetsHit])) {
           if (seen.has(m) || f.paidB.has(m) || (g.enemies.includes(m) && eligible(m))) continue;
           const vx = f.virtX.get(m);
           if (!inBand(vx === undefined ? m : {...m, x: vx})) continue;
@@ -665,7 +708,7 @@ export function penguController(g) {
           g.strike(m, f.total / f.linesN, 0, f.scale, false, f.stats, f.cast);
           f.virtX.set(m, (vx ?? m.x) + d * B_PUSH);
         }
-        for (const m of targets) {
+        for (const m of (f.auto ? [] : targets)) {
           if (seen.has(m)) continue;
           if (f.paidB.has(m)) { seen.add(m); continue; }
           if (!f.targetsHit.has(m) && f.targetsHit.size >= B_CAP) continue;
@@ -682,10 +725,10 @@ export function penguController(g) {
           stun(m, f.emp ? B_STUN_EMP : B_STUN);
           if (!f.momDone) { f.momDone = true; momentum = Math.min(5, momentum + 2); lastMom = t; } // +2 Momentum, no Spirit tick from B (pack rule)
         }
-        // breakthrough: spring patch + verlet droplets + shard ejecta (+ fracture web at VI+)
-        const bp = water.newPatch(cx - 72 * ts, cx + 72 * ts, f.gy, 1.0);
-        waterPoke(bp, cx, 11, 30);
-        for (let j = 0; j < 5; j++) water.spawnDrop(cx + (rnd(j, f.seed + ci) - .5) * 40, f.gy - 14, f.gy, (rnd(j, 3) - .5) * 150, -(85 + rnd(j, 5) * 135), 1.5 + rnd(j, 7) * 1.6);
+        // breakthrough: shard ejecta (+ fracture web at VI+).
+        // v57.00 (xxRome exception): the water spring patch + verlet
+        // droplets that used to precede each ice column are REMOVED —
+        // no water spikes/pillar before the ice spikes.
         for (let j = 0; j < 2; j++) f.shards.push({x: cx, y: f.gy - 10, vx: (rnd(j, ci + 3) - .5) * 160, vy: -110 - rnd(j, ci + 5) * 90, at: t, art: j ? 'shardM' : 'shardS', rot: rnd(j, ci + 7) * 3});
         if (f.tierN >= 6) f.webs.push({cx, at: t});
         f.geysers.push({ci, cx, born: t, freeze, ridge: isRidge, line, phase, shattered: false});
@@ -876,13 +919,15 @@ export function penguController(g) {
       }
     }
   }
-  function cast(slot, input = {}) {
+  function cast(slot, input = {}, auto = false) {
     level = s.level;
     t = g.time;
     const i = slots.indexOf(slot),
       cd = slot === 0 ? g.cooldowns : g.skillCD,
       key = slot || 6;
-    if (i < 0 || g.status !== 'play' || s.id !== 6 || s.hp <= 0 || level < unlocks[i] || player.attack > 1e-6 || player.motion || player.action || action) return false;
+    // v57.00: the MT2 auto-cast (auto=true, slot 2 only) skips the attack/
+    // motion/action gates — B fires alongside whatever he is doing.
+    if (i < 0 || g.status !== 'play' || s.id !== 6 || s.hp <= 0 || level < unlocks[i] || (!auto && (player.attack > 1e-6 || player.motion || player.action || action))) return false;
     const q = native(i),
       cost = i === 7 ? q.cost : q.mp;
     if (s.mp < cost || (i === 7 ? !player.grounded || s.motionCD > 0 : slot < 6 && cd[key] > 0)) return false;
@@ -950,7 +995,7 @@ export function penguController(g) {
       seed: ++seed
     };
     fx.push(f);
-    s.attackCD = player.attack = i === 7 ? 0 : duration;
+    if (!auto) s.attackCD = player.attack = i === 7 ? 0 : duration; // v57.00: the auto-cast sets NO attack lock
     if (slot < 6) cd[key] = q.cooldown;
     if (i === 0) g.emit('attack');else if (i === 7) g.emit('blink');else g.emit('skill', slot);
     g.emit('save');
@@ -994,7 +1039,7 @@ export function penguController(g) {
     if (i === 0) return castZ(f, spec);
     if (i === 1) return castX(f, spec);
     if (i === 2) return castV(f, spec);
-    if (i === 3) return castB(f, spec);
+    if (i === 3) return castB(f, spec, auto);
     if (i === 6) return castD(f, spec);
     if (i === 0) {
       f.dest = clamp(f.x + f.dir * BASIC_MOTION[stage].end, 36, WORLD - 52);
@@ -2655,7 +2700,7 @@ export function penguController(g) {
             ctx.drawImage(sheetArt, f.leapFrom - segW / 2, f.gy - 8, segW, 46);
           } else {
             ctx.globalAlpha = sat((age - .35 * k) / (.12 * k)) * fadeOut;
-            const x0 = Math.min(f.leapFrom, f.landX), x1 = Math.max(f.leapFrom, f.landX) + f.rowLen;
+            const x0 = f.auto ? f.rowX : Math.min(f.leapFrom, f.landX), x1 = f.auto ? f.rowX + f.rowLen : Math.max(f.leapFrom, f.landX) + f.rowLen; // v57.00: the auto row is centred on him
             for (let x = x0, i = 0; x < x1; x += segW * .95, i++) {
               ctx.save(); ctx.translate(x + segW / 2, f.gy - 8); if ((d < 0) !== (i % 2 === 0)) ctx.scale(-1, 1);
               ctx.drawImage(sheetArt, -segW / 2, 0, segW, 46 * (0.94 + hash1(i + f.seed) * .12)); ctx.restore();
@@ -2674,14 +2719,15 @@ export function penguController(g) {
           const pk = age / k, len = clamp((pk - B_LAND) * B_SWEEP_V * 1000, 0, f.rowLen);
           const st = sat((pk - 1.9) / .5), sink = 2 * st + 3 * sat((pk - 2.1) / .5), alpha = .85 - .63 * sat((pk - 2.1) / .3);
           const drawn = len * (1 - .06 * st) * (1 - .08 * sat((pk - 2.1) / .5));
+          const crackX = f.auto ? f.rowX : f.landX, crackD = f.auto ? 1 : d; // v57.00: the auto crack races left->right across the centred row
           ctx.save();
           ctx.globalAlpha = Math.max(.22, alpha);
           ctx.beginPath();
-          if (d > 0) ctx.rect(f.landX, f.gy - 60, drawn, 70); else ctx.rect(f.landX - drawn, f.gy - 60, drawn, 70);
+          if (crackD > 0) ctx.rect(crackX, f.gy - 60, drawn, 70); else ctx.rect(crackX - drawn, f.gy - 60, drawn, 70);
           ctx.clip();
           for (let i = 0; i * 470 < f.rowLen + 470; i++) {
             const vv = hash1(i + 29 + f.seed), segH = 470 * (SPR.crackLine[1] / SPR.crackLine[0]) * (.9 + .2 * vv);
-            ctx.save(); ctx.translate(f.landX + d * i * 470 + d * 235, f.gy - segH + 8 + sink + vv * 3 - 1.5); if ((d < 0) !== (i % 2 === 0)) ctx.scale(-1, 1);
+            ctx.save(); ctx.translate(crackX + crackD * i * 470 + crackD * 235, f.gy - segH + 8 + sink + vv * 3 - 1.5); if ((d < 0) !== (i % 2 === 0)) ctx.scale(-1, 1);
             ctx.drawImage(GLACIER.crackLine, -245, 0, 490, segH); ctx.restore();
           }
           ctx.restore();
@@ -2763,7 +2809,7 @@ export function penguController(g) {
           const spawnT = (B_LAND + (ci + .5) * f.colW / (B_SWEEP_V * 1000)) * k, cueAge = age - (spawnT - .135 * k);
           if (cueAge < 0 || cueAge > .135 * k) continue;
           const art = GLACIER[form.form]; if (!art.naturalWidth) continue;
-          const cx = f.landX + d * (ci + .5) * f.colW, q = out(cueAge / (.135 * k)), tremble = Math.sin(cueAge * 850) * 1.1 * q;
+          const cx = f.auto ? f.rowX + (ci + .5) * f.colW : f.landX + d * (ci + .5) * f.colW, q = out(cueAge / (.135 * k)), tremble = Math.sin(cueAge * 850) * 1.1 * q;
           ctx.save(); ctx.beginPath(); ctx.rect(cx - form.fw / 2 - 4, f.gy - form.fh * .16 * q - 2, form.fw + 8, form.fh * .16 * q + 4); ctx.clip();
           ctx.drawImage(art, 0, 0, art.naturalWidth, art.naturalHeight * .3, cx - form.fw / 2 + tremble, f.gy - form.fh, form.fw, form.fh);
           ctx.restore();
@@ -2788,7 +2834,7 @@ export function penguController(g) {
             }
             continue;
           }
-          if (life < .62 && body.naturalWidth) { // clip-rise emergence, then slump/drain
+          if (!f.auto && life < .62 && body.naturalWidth) { // clip-rise emergence, then slump/drain — v57.00: skipped on the auto path (the water jet before the ice is removed)
             const rise = life < .125 ? 1 + 2.70158 * ((life / .125) ** 1.3 - 1) ** 3 + 1.70158 * ((life / .125) ** 1.3 - 1) ** 2 : 1;
             let sinkK = 0;
             if (gz.freeze && life >= .43) sinkK = sat((life - .43) / .09);
@@ -2800,8 +2846,8 @@ export function penguController(g) {
           }
           if (gz.freeze && !gz.shattered) { // freeze crawl reveals the form base->tip inside the column, then it stands
             const art = GLACIER[form.form];
-            if (art.naturalWidth && life >= .23) {
-              const frz = sat((life - .23) / .2);
+            if (art.naturalWidth && (f.auto ? life >= 0 : life >= .23)) {
+              const frz = f.auto ? sat(life / .2) : sat((life - .23) / .2); // v57.00: on the auto path the ice form reveals from the eruption moment — no water phase precedes it
               ctx.save(); ctx.beginPath(); ctx.rect(gz.cx - form.fw / 2, f.gy - form.fh * frz, form.fw, form.fh * frz); ctx.clip();
               ctx.drawImage(art, gz.cx - form.fw / 2, f.gy - form.fh, form.fw, form.fh); ctx.restore();
               if (frz < 1 && GLACIER.glintTex.naturalWidth) { ctx.save(); ctx.globalAlpha = .9 * (1 - frz); ctx.drawImage(GLACIER.glintTex, gz.cx - form.fw / 2, f.gy - form.fh * frz - 3, form.fw, 6); ctx.restore(); }
@@ -2815,7 +2861,7 @@ export function penguController(g) {
         if (f.ridgeShattered && t - f.ridgeShattered < 1.7) { // embedded shard field + aurora afterglow along the row
           const u = (t - f.ridgeShattered) / 1.7, from = Math.floor(Math.ceil((f.phases - 1) * f.linesN / f.phases) * f.cols / f.linesN);
           ctx.save(); ctx.globalAlpha = .9 * Math.min(1, (t - f.ridgeShattered) / .12) * (1 - u * .5);
-          for (let ci = from; ci < f.cols; ci++) { const art = GLACIER[ci % 2 ? 'shardL' : 'shardM']; if (art.naturalWidth) ctx.drawImage(art, f.landX + d * (ci + .5) * f.colW - 24, f.gy - 26 - hash1(ci * 3) * 14, 48, 44); }
+          for (let ci = from; ci < f.cols; ci++) { const art = GLACIER[ci % 2 ? 'shardL' : 'shardM']; if (art.naturalWidth) ctx.drawImage(art, (f.auto ? f.rowX + (ci + .5) * f.colW : f.landX + d * (ci + .5) * f.colW) - 24, f.gy - 26 - hash1(ci * 3) * 14, 48, 44); }
           ctx.restore();
           if (t - f.ridgeShattered < 1.3 && GLACIER.auroraBand.naturalWidth) { ctx.save(); ctx.globalAlpha = .3 * (1 - (t - f.ridgeShattered) / 1.3); ctx.drawImage(GLACIER.auroraBand, Math.min(f.landX, f.landX + d * f.rowLen), f.gy - 150, f.rowLen, 90); ctx.restore(); }
         }
@@ -2979,6 +3025,7 @@ export function penguController(g) {
   }
   return {
     cast,
+    autoB: () => cast(2, {}, true),
     before,
     after,
     pose,

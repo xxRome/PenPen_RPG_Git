@@ -2,6 +2,7 @@ import {Adventure} from '../core/game.js'
 import {Renderer} from '../render/renderer.js'
 import {mobility} from '../progression/classes.js'
 import {spell,unlock} from '../progression/progression.js'
+import {tryMT2} from './combat.js'
 
 // Isolated practice encounter. No shared profile, storage or event handlers.
 export function rehearsal(id,slot,level,dir=1){
@@ -30,7 +31,8 @@ export function rehearsal(id,slot,level,dir=1){
   else if(slot===7){
     if(id===8)g.jump()
     g.mobility()
-  }else g.special(slot)
+  }else if(slot===2){g.mt2Pulse=g.time;tryMT2(g)} // v57.00: MT2 no longer casts on press — prime an attack pulse and let the auto-cast trigger fire it (the dummies are in range by construction)
+  else g.special(slot)
   return g
 }
 function stage(c){
@@ -58,7 +60,9 @@ export function playPreview(canvas,art,id,slot,level,dir=1){
   canvas.width=920;canvas.height=400
   let sample
   const reset=()=>{
-    const g=rehearsal(id,slot,level,dir),fx=g.kit?{x:1400,range:slot===7?mobility(g.s).distance:spell(g.s,slot).range,duration:id===1?g.kit.state.busyUntil:g.kit.effects[0].life,stat:slot===3||slot===4}:id===7?{x:1400,range:slot===7?mobility(g.s).distance:spell(g.s,slot).range,duration:g.pengy.effects[0].life,stat:slot===3||slot===4}:id===4?{x:1400,range:slot===7?mobility(g.s).distance:spell(g.s,slot).range,duration:g.dream.effects[0].life,stat:slot===3||slot===4}:id===3&&[0,1,2,5,6].includes(slot)?{x:1400,range:spell(g.s,slot).range,duration:g.acoustic.effects[0].life}:id===2&&[0,1,2,5,6,7].includes(slot)?{x:1400,range:slot===7?330:slot===6?spell(g.s,6).combo.range:spell(g.s,slot).range,duration:slot===1?2:slot===5?1.65:slot===2?1.3:1}:g.visuals[0]
+    // v57.00: for Pen Ah's B the duration is a fixed 2.6s below — her
+    // auto-cast sets no busy window, and the loadout plays out over ~2.6s.
+    const g=rehearsal(id,slot,level,dir),fx=g.kit?{x:1400,range:slot===7?mobility(g.s).distance:spell(g.s,slot).range,duration:id===1?(slot===2?2.6:g.kit.state.busyUntil):g.kit.effects[0].life,stat:slot===3||slot===4}:id===7?{x:1400,range:slot===7?mobility(g.s).distance:spell(g.s,slot).range,duration:g.pengy.effects[0].life,stat:slot===3||slot===4}:id===4?{x:1400,range:slot===7?mobility(g.s).distance:spell(g.s,slot).range,duration:g.dream.effects[0].life,stat:slot===3||slot===4}:id===3&&[0,1,2,5,6].includes(slot)?{x:1400,range:spell(g.s,slot).range,duration:g.acoustic.effects[0].life}:id===2&&[0,1,2,5,6,7].includes(slot)?{x:1400,range:slot===7?330:slot===6?spell(g.s,6).combo.range:spell(g.s,slot).range,duration:slot===1?2:slot===5?1.65:slot===2?1.3:1}:g.visuals[0]
     const area=slot===2||slot===5
     const facing=dir
     const width=area?Math.max(910,fx.range*2.12):Math.max(slot===7?805:680,(fx.range||440)*1.41)

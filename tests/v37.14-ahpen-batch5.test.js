@@ -26,8 +26,14 @@ test('boundary levels: locked skills reject, unlocked cast, tiers exact', () => 
     for (const [slot, unlock] of Object.entries(unlocks)) {
       const g = arena(level, 1, [{dx: 200}, {dx: 300}])
       const before = g.kit.effects.length
-      g.special(+slot)
-      const cast = g.kit.effects.length > before || g.s.boosts.some(b => b > 0)
+      let cast
+      if (+slot === 2) { // v57.00: B no longer casts on press — it auto-casts while attacking once unlocked; probe the washer effect after an attack
+        g.attack(); step(g, .1)
+        cast = g.kit.effects.some(e => e.i === 3)
+      } else {
+        g.special(+slot)
+        cast = g.kit.effects.length > before || g.s.boosts.some(b => b > 0)
+      }
       assert.equal(cast, level >= unlock, `Lv${level} slot ${slot}`)
     }
     // Z is always available; its cast tier must match the shared ladder.

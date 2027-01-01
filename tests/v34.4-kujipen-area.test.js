@@ -33,7 +33,11 @@ test('MT2 centred-rectangle coverage, ultimate bilateral coverage, no target and
  {const g=arena(150,1,4),[a,b,c,d]=g.enemies;a.x=1650;a.y=-156;b.x=1350;c.x=1600;c.y=-800;d.x=2400;g.special(5);const f=g.areaSkills.horizon.effects[0];assert.ok(f.group.includes(a));assert.ok(f.group.includes(b));assert.ok(!f.group.includes(c)&&!f.group.includes(d));const empty=arena(150,1,0);empty.special(5);assert.equal(empty.areaSkills.horizon.effects[0].group.length,0);tick(empty,1.1);assert.equal(empty.events.length,0);const low=arena(59);low.special(5);assert.equal(low.areaSkills.horizon.effects.length,0);const mp=arena();mp.s.mp=spell(mp.s,5).mp-1;mp.special(5);assert.equal(mp.areaSkills.horizon.effects.length,0)}
  // Slot 2 (v37.7 Hehe Big Bang): the rectangle is CENTRED on him — the mob
  // behind (b) is eligible now, unlike the old forward-only Entropy Rift.
- {const g=arena(150,1,4),[a,b,c,d]=g.enemies;a.x=1650;a.y=-156;b.x=1350;c.x=1600;c.y=-800;d.x=2400;g.special(2);const grp=g.areaSkills.starfall.effects[0].group.map(e=>e.m);assert.ok(grp.includes(a));assert.ok(grp.includes(b));assert.ok(!grp.includes(c)&&!grp.includes(d));const empty=arena(150,1,0);empty.special(2);assert.equal(empty.areaSkills.starfall.effects[0].group.length,0);tick(empty,1.1);assert.equal(empty.events.length,0);const low=arena(19);low.special(2);assert.equal(low.areaSkills.starfall.effects.length,0);const mp=arena();mp.s.mp=spell(mp.s,2).mp-1;mp.special(2);assert.equal(mp.areaSkills.starfall.effects.length,0)}
+ // v57.00: B auto-casts — areaSkills.autoB() is the trigger's entry (the
+ // press cast is gone). c's probe moved -800 -> -950: the rect now
+ // reaches the standard 730 plus the kit's burst fringe (127) and the
+ // mob radius, so -800 is legitimately inside the burst reach now.
+ {const g=arena(150,1,4),[a,b,c,d]=g.enemies;a.x=1650;a.y=-156;b.x=1350;c.x=1600;c.y=-950;d.x=2400;g.areaSkills.autoB();const grp=g.areaSkills.starfall.effects[0].group.map(e=>e.m);assert.ok(grp.includes(a));assert.ok(grp.includes(b));assert.ok(!grp.includes(c)&&!grp.includes(d));const empty=arena(150,1,0);empty.areaSkills.autoB();assert.equal(empty.areaSkills.starfall.effects[0].group.length,0);tick(empty,1.1);assert.equal(empty.events.length,0);const low=arena(19);low.areaSkills.autoB();assert.equal(low.areaSkills.starfall.effects.length,0);const mp=arena();mp.s.mp=spell(mp.s,2).mp-1;mp.areaSkills.autoB();assert.equal(mp.areaSkills.starfall.effects.length,0)}
 })
 test('Area effects and delayed hits cancel on hero switch and map reload',()=>{
  // Everything ByeBye (v37.8) keeps no scheduled events either; its module state
@@ -43,11 +47,13 @@ test('Area effects and delayed hits cancel on hero switch and map reload',()=>{
  // rebuilt empty. On SWAP the game's action rule defers the hero change
  // until the cast finishes (player.swap), then the reset clears it — and no
  // strikes land after the swap completes.
- {const g=arena(),seen=trace(g);g.special(2);g.load();assert.equal(g.areaSkills.starfall.effects.length,0);tick(g,1);assert.equal(seen.size,0)}
- {const g=arena(),seen=trace(g);g.special(2);g.select(0);assert.equal(g.s.id,2,'swap deferred while the action runs');tick(g,2.5);assert.equal(g.s.id,0);assert.equal(g.areaSkills.starfall.effects.length,0);const landed=[...seen.values()].reduce((n,h)=>n+h.length,0);tick(g,1);assert.equal([...seen.values()].reduce((n,h)=>n+h.length,0),landed,'no strikes after the swap')}
+ {const g=arena(),seen=trace(g);g.areaSkills.autoB();g.load();assert.equal(g.areaSkills.starfall.effects.length,0);tick(g,1);assert.equal(seen.size,0)}
+ // v57.00: B sets NO player action any more, so the swap is NOT
+ // deferred — it lands immediately and the reset clears the starfall.
+ {const g=arena(),seen=trace(g);g.areaSkills.autoB();g.select(0);assert.equal(g.s.id,0,'swap is immediate now that B holds no action');assert.equal(g.areaSkills.starfall.effects.length,0);const landed=[...seen.values()].reduce((n,h)=>n+h.length,0);tick(g,1);assert.equal([...seen.values()].reduce((n,h)=>n+h.length,0),landed,'no strikes after the swap')}
 })
 test('Area skills UI reports correct per-line range, cooldown and evolution names',()=>{
  const g=arena(),html=skillsPanel(g,defaults);for(const name of ['Hehe Big Bang VII','Everything ByeBye VII'])assert.ok(html.includes(name));for(const slot of [2,5]){const s=spell(g.s,slot);assert.equal(s.hitTimes.length,s.lines);assert.ok(html.includes(s.cooldown.toFixed(2)+'s'))}
  // v37.7: Starfall pays equal lines (power/lines each); Everything ByeBye keeps its weighted tail.
- assert.equal(spell(g.s,2).weights.at(-1),spell(g.s,2).weights[0]);assert.ok(spell(g.s,5).weights.at(-1)>spell(g.s,5).weights[0]);assert.equal(spell(g.s,2).cooldown,4) // v52.03: standard MT2 cooldown (was 1.5)
+ assert.equal(spell(g.s,2).weights.at(-1),spell(g.s,2).weights[0]);assert.ok(spell(g.s,5).weights.at(-1)>spell(g.s,5).weights[0]);assert.equal(spell(g.s,2).cooldown,8) // v57.00: universal MT2 cooldown 8s (was 4)
 })

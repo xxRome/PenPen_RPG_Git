@@ -20,7 +20,7 @@ const trace=g=>{let out=[];const native=g.strike.bind(g);g.strike=(m,amount,...a
 const cast=(g,slot)=>{g.s.mp=g.maxMP;const ok=g.pengy.cast(slot);assert.equal(ok,true,`Lv${g.s.level} slot${slot}`);return g.pengy.effects.at(-1)}
 const fill=g=>{for(let i=0;i<4;i++){cast(g,6);finish(g)}};
 test('all 200 reference levels retain native budgets with approved power factors',()=>{
- const {g}=arena();const factors=[1.9,2.4,1.6,1,1,1,1.65],timing=[1,1,1,1,1,1,1]; // v52.03: recovery cadences are 1 — recovery IS the standard cast clock (baseRecovery x 1); the old cadence factors (1.9/3.6/2.8/1.6/1.6/3.5/1.65) are retired. Power factors unchanged. // v56.41: slot 5's power factor is 1 (was 1.75 — it normalised her pre-standard low D base; retired with the universal ulti standard)
+ const {g}=arena();const factors=[1.9,2.4,1,1,1,1,1.65],timing=[1,1,1,1,1,1,1]; // v57.00: slot 2's power factor is 1 (was 1.6 — it compensated her pre-standard B base; the universal MT2 base retires it) // v52.03: recovery cadences are 1 — recovery IS the standard cast clock (baseRecovery x 1); the old cadence factors (1.9/3.6/2.8/1.6/1.6/3.5/1.65) are retired. Power factors unchanged. // v56.41: slot 5's power factor is 1 (was 1.75 — it normalised her pre-standard low D base; retired with the universal ulti standard)
  for(let level=1;level<=200;level++){
   const s={...g.s,level,boosts:[0,0]};for(const [slotString,refBase] of Object.entries(ref[level].skills)){
    const slot=+slotString;if(slot===7)continue;const h=spell(s,slot);const base={power:nativeSpell(s,slot).power};
@@ -65,7 +65,7 @@ test('exact original Pengy body and ultimate image SHA-256 hashes',()=>{
  const hash=p=>createHash('sha256').update(readFileSync(new URL(p,import.meta.url))).digest('hex');assert.equal(hash('../dist/assets/characters/bodies/p7.webp'),'d41f4e9970787b3ab638dec4c89bfbf3fc66eb07f4f95845dd00f79f12f62cf1');assert.equal(hash('../dist/assets/skills/pengy/materials/penthouse-ultimate.webp'),'8020ff0d3790f7405e68f170dc64932d50ed3e3e02d7f84f80204520b578858c');
 })
 test('Roman suffix, table rows, locks, cooldowns and target range',()=>{
- const rows=[[1,1,212,2,3,335,4,1,410,3,5,380,6,8,970],[1,1,212,2,3,335,4,1,410,3,5,380,6,8,970],[1,1,224,2,4,383,4,1,410,3,5,380,6,8,970],[2,2,272,4,6,575,6,1,602,5,8,572,6,8,970],[2,2,272,4,6,575,6,1,602,5,8,572,8,12,970],[2,2,284,6,8,623,9,1,650,7,11,620,10,16,1018],[3,3,296,8,10,671,12,1,698,10,14,668,12,20,1066]] // v56.41: the last triple of each row is D [lines, targets, range] — now the universal ulti standard ladder (6/8, 6/8, 6/8, 6/8, 8/12, 10/16, 12/20); range column unchanged
+ const rows=[[1,1,212,2,3,335,4,1,410,5,5,450,6,8,970],[1,1,212,2,3,335,4,1,410,5,5,450,6,8,970],[1,1,224,2,4,383,4,1,410,5,5,450,6,8,970],[2,2,272,4,6,575,6,1,602,6,7,520,6,8,970],[2,2,272,4,6,575,6,1,602,7,9,590,8,12,970],[2,2,284,6,8,623,9,1,650,8,11,660,10,16,1018],[3,3,296,8,10,671,12,1,698,9,13,730,12,20,1066]] // v56.41: the last triple of each row is D [lines, targets, range] — the universal ulti standard ladder. v57.00: the fourth triple is B — now the MT2 standard ladder (5/5/450, 5/5/450, 5/5/450, 6/7/520, 7/9/590, 8/11/660, 9/13/730)
  const REC={0:Array(7).fill(.6/1.9),1:Array(7).fill(.8/3.6),2:Array(7).fill(1/2.8),3:Array(7).fill(.25),4:Array(7).fill(.25),5:Array(7).fill(3/3.5),6:Array(7).fill(.45/.66),7:[.56,.56,.59,.62,.62,.65,.68]} // v52.03: kit effect durations are now exactly the flat standard cast clocks (Z .45 / X .60 / V .80 / B 1.00 / A,S .40 / D 1.50) at every tier, so REC (= dur / the slot's life factor) is the standard clock divided by that factor; slot 7's slide-duration ladder is unchanged (only C's cooldown was standardized) // v52.04: D's clock is the ulti-band 3.0 (her authored busy)
  for(const l of [1,9,10,19,20,29,30,39,40,50,59,60,80,99,100,149,150]){
   const t=tierOf(l)-1
@@ -76,7 +76,7 @@ test('Roman suffix, table rows, locks, cooldowns and target range',()=>{
    if(h.lines){const n=[6,0,1,2,5].indexOf(slot)*3;assert.deepEqual([h.lines,h.targets,h.range],rows[t].slice(n,n+3));g.enemies=[add(h.range+27)]}
    const f=cast(g,slot);assert.equal(f.targets.length,0)
    close(f.dur,REC[slot][t]*[1.9,3.6,2.8,1.6,1.6,3.5,.66,1][slot])
-   if(slot<6){close(g.skillCD[slot],[0,0,4,30,30,40][slot]);assert.equal(h.mp,[7,9,14,15,18,32][slot])} // v52.03: B/A/S cooldowns are the standard 4s / 30s / 30s (were 5 / 24 / 28)
+   if(slot<6){close(g.skillCD[slot],[0,0,8,30,30,40][slot]);assert.equal(h.mp,[7,9,14,15,18,32][slot])} // v57.00: B's cooldown is the MT2 standard 8s (was 4s); A/S stay 30s
    if(slot===3||slot===4)close(g.s.boosts[slot-3],l<50?12:l<80?14:16)
   }
  }

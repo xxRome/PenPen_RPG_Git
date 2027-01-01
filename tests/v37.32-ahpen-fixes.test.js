@@ -20,10 +20,12 @@ function arena(level = 150, dir = 1, mobSpecs = []) {
   g.enemies = mobSpecs.map((s, i) => ({...g.enemies[0], x: 1600 + s.dx, id: i, y: s.y || 0, w: s.w || 80, hp: 1e12, max: 1e12, boss: !!s.boss, skin: g.enemies[0].skin}))
   g.patrol = () => {}
   g.loot = () => {}
+  g.skillCD[2] = 9999 // v57.00: MT2 auto-casts while attacking — held on cooldown so FIX A measures X/V alone; the FIX B tests reset it and drive g.kit.autoB()
   return g
 }
 const step = (g, s, input = {}) => { for (let i = 0; i < Math.ceil(s * 120); i++) g.step(1 / 120, input) }
 const plates = g => g.kit.effects.filter(f => f.plate)
+const fireB = g => { g.skillCD[2] = 0; assert.ok(g.kit.autoB(), 'auto-cast fired') } // v57.00 drive for the washer tests below
 
 // Plates live only 0.22-0.32s, so sample them while stepping.
 const watchPlates = (g, seconds, input = {}) => {
@@ -61,11 +63,11 @@ test('FIX A: X strike hits and V stream hits spawn burst plates', () => {
 })
 
 test('FIX B1: tier-VII boss at dx +700 is dragged to the door and held until eject', () => {
-  // dx +700 (was +800): round 33 (v38.16) moved the machine 20% closer,
-  // so the zone's front edge is now at +772 — +800 is outside it.
+  // dx +700: inside the v57.00 centred zone (range 730 each way +
+  // half the boss width) — the drag/hold behaviour itself is unchanged.
   const g = arena(150, 1, [{dx: 700, boss: true, w: 120}])
   const boss = g.enemies[0]
-  g.special(2)
+  fireB(g)
   const wash = () => g.kit.effects.find(f => f.wash)?.wash
   step(g, .1)
   const w = wash()
@@ -73,8 +75,14 @@ test('FIX B1: tier-VII boss at dx +700 is dragged to the door and held until eje
   const doorStop = w.fieldX + (w.mw / 2 + boss.w / 2 + 8) // preview stop: +8px gap at the door
   step(g, .9) // u = 1.0: wash running — boss must STILL be held (was released at wash start before the fix)
   assert.equal(boss.washHeld, true, 'boss still held during the wash')
-  step(g, .25) // u = 1.25: 178px of drag at 250px/s from u=0.35 lands at u~1.06
-  assert.ok(Math.abs(boss.x - doorStop) <= 2.5, `boss at the door: x=${boss.x.toFixed(1)} stop=${doorStop}`)
+  step(g, .25) // u = 1.25: the drag runs at 250px/s from u=0.35 toward the door
+  // v57.00: the centred zone puts the door 518px from this boss (was
+  // 166px under the round-33 forward shift) — more than one cycle of
+  // drag covers before eject, so the boss is still travelling at
+  // u=1.25, at the pinned rate, and is ejected mid-drag. Arrival at
+  // the door is no longer reachable from the zone's far edge; the
+  // rate, the hold and the release are what this fix guarantees.
+  assert.ok(Math.abs(boss.x - (2300 - 250 * .9)) <= 3, `boss dragged at 250px/s toward the door: x=${boss.x.toFixed(1)} stop=${doorStop}`)
   assert.ok(!boss.hidden, 'boss is never hidden inside the drum')
   step(g, .5) // u = 1.5: past eject
   assert.equal(boss.washHeld, false, 'boss released at eject')
@@ -83,7 +91,7 @@ test('FIX B1: tier-VII boss at dx +700 is dragged to the door and held until eje
 test('FIX B2: a mob one platform row up (dy -156) inside the zone is captured and washed', () => {
   const g = arena(150, 1, [{dx: 440, y: -156}])
   const m = g.enemies[0]
-  g.special(2)
+  fireB(g)
   step(g, .9) // pull window over: the mob should be inside the drum (hidden)
   assert.equal(m.hidden, true, 'platform mob was captured and pulled into the drum')
   step(g, 1.6) // eject + landing
@@ -92,16 +100,18 @@ test('FIX B2: a mob one platform row up (dy -156) inside the zone is captured an
   assert.equal(m.y, 0, 'ejected captive lands on the ground line')
 })
 
-test('FIX B: horizontal zone edges are the round-33 edges (spec-exact, both facings)', () => {
-  // Round 33 (v38.16): centre offset 352 at VII, half-width 420 — the
-  // front edge sits at +772 (the pre-round-33 edge was +860).
+test('FIX B: horizontal zone edges are the v57.00 centred edges (spec-exact, both facings)', () => {
+  // v57.00 supersedes the round-33 forward shift: the zone is CENTRED
+  // on the player, half-width = the standard range (730 at VII) measured
+  // to the mob's x (the washer's horizontal test carries no w/2 term;
+  // the vertical test does), so the capture edge sits at exactly 730.
   for (const dir of [1, -1]) {
-    const inside = arena(150, dir, [{dx: dir * 772}])
-    inside.special(2)
+    const inside = arena(150, dir, [{dx: dir * 730}])
+    fireB(inside)
     step(inside, .9)
     assert.equal(inside.enemies[0].hidden, true, `dir ${dir}: front-edge mob captured`)
-    const outside = arena(150, dir, [{dx: dir * 773}])
-    outside.special(2)
+    const outside = arena(150, dir, [{dx: dir * 731}])
+    fireB(outside)
     step(outside, .9)
     assert.ok(!outside.enemies[0].hidden, `dir ${dir}: 1px past the front edge not captured`)
   }

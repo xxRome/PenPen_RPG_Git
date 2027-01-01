@@ -12,6 +12,9 @@ const dt = 1 / 120
 function arena(level = 150, dir = 1, mobSpecs = [{dx: 200}]) {
   const g = new Adventure(null, () => {}, () => .99)
   g.ensureLevel(level); g.select(4)
+  // v57.00: MT2 auto-casts while attacking — held on cooldown so this
+  // file's Z/X tests measure their own skill alone.
+  g.skillCD[2] = 9999
   Object.assign(g.player, {x: 1400, y: 0, dir, immune: 1e6, attack: 0, grounded: true, vy: 0})
   g.map = {...g.map, platforms: [], solids: [], coins: [], stamps: [], chests: []}
   const src = g.enemies[0]

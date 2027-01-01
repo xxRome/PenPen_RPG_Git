@@ -213,6 +213,9 @@ export function kujipenAreaSkills(g){
  function paintBackground(c,art){starfall.paintBackground(c,art);}
  function paintWeapon(c,art){if(starfall.active)return starfall.paintWeapon(c,art);if(horizon.active)return horizon.paintWeapon(c,art);const f=effects.at(-1);if(!f||!art?.cast)return;const a=g.time-f.start,p=g.player;if(a<0||a>=f.t.lock||p.action||p.motion||g.twinFang.active)return;
    const q=unit(a/f.t.lock),cutIndex=f.slot===2?Math.max(0,f.cuts.findLastIndex(cut=>a>=cut.at)):0,cut=f.cuts[cutIndex],phase=f.slot===2?unit((a-cut.at+.02)/(cut.sweep+.04)):q,ang=f.slot===2?(-1.42+2.75*smooth(phase))*(cutIndex%2?-1:1)+.18*Math.sin(cutIndex*2.4):-1.5+.65*Math.sin(q*Math.PI),reach=18+21*Math.sin(Math.PI*phase);c.save();c.translate(p.x+p.dir*(18+reach*Math.cos(ang)),p.y-32+reach*Math.sin(ang));c.scale(p.dir,1);c.rotate(ang-Math.atan2(-131,175));const scale=39/Math.hypot(175,131);c.scale(scale,scale);c.drawImage(art.cast,224,0,224,224,-12,-157,224,224);c.restore();}
- return {cast,update,reset,paint,paintBackground,paintWeapon,paintST,name,profile,cd,effects,starfall,horizon};
+ // v57.00: MT2 auto-cast entry (combat.tryMT2) — starfall.cast is itself
+ // lock-free and displacement-free now, so the auto path is the cast path.
+ function autoB(){if(!profile(2))return false;return starfall.cast(spell(g.s,2));}
+ return {cast,autoB,update,reset,paint,paintBackground,paintWeapon,paintST,name,profile,cd,effects,starfall,horizon};
 }
 

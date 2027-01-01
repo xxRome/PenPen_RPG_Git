@@ -14,6 +14,7 @@ function arena(level = 150, dir = 1, mobSpecs = []) {
   g.enemies = mobSpecs.map((s, i) => ({...g.enemies[0], x: 1600 + s.dx, id: i, y: 0, w: s.w || 80, hp: 1e12, max: 1e12, boss: !!s.boss, skin: g.enemies[0].skin}))
   g.patrol = () => {}
   g.loot = () => {}
+  g.skillCD[2] = 9999 // v57.00: MT2 auto-casts while attacking — held on cooldown so this file's tests measure their own skill alone
   return g
 }
 const step = (g, s, input = {}) => { for (let i = 0; i < Math.ceil(s * 120); i++) g.step(1 / 120, input) }
@@ -117,9 +118,9 @@ test('S: CD 30 / duration 30; // v52.03: buff cooldown is the standard 30s (was 
   const hits2 = recordStrikes(g2)
   g2.special(4)
   step(g2, .7) // buff cast lock expires (S stays active for 30s)
-  g2.special(2) // B ticks must NOT inherit gold (pack §8 scopes gold to Z/V/X)
+  g2.skillCD[2] = 0; assert.ok(g2.kit.autoB(), 'auto-cast fired') // v57.00 drive — B ticks must NOT inherit gold (pack §8 scopes gold to Z/V/X)
   step(g2, 1.35)
   const budget = nativeSpell(g2.s, 2).power
   assert.ok(hits2.length >= 6)
-  assert.ok(hits2.every(h => close(h.amount, budget / 3)), `B lines pay the full native line (budget/3) at the first wash tick (v50.37; was budget/3 ticks split into 2 lines of budget/6), got ${hits2.map(h => Math.round(h.amount))} vs ${Math.round(budget / 3)}`)
+  assert.ok(hits2.every(h => close(h.amount, budget / 9)), `B lines pay the full native line (budget/9) at the first wash tick (v50.37 one-event payment; v57.00: 9 standard Tier VII lines, was budget/3), got ${hits2.map(h => Math.round(h.amount))} vs ${Math.round(budget / 9)}`)
 })

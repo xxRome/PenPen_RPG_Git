@@ -12,6 +12,7 @@ function arena(level=150,dir=1){
  g.map={...g.map,platforms:[],solids:[]}
  g.enemies=Array.from({length:8},(_,i)=>({...g.enemies[0],x:1450+dir*(105+i*49),id:i,y:0,w:80,hp:1e12,max:1e12}))
  g.patrol=()=>{};g.loot=()=>{}
+ g.skillCD[2]=9999 // v57.00: MT2 auto-casts while attacking — held on cooldown so the Z/V tests measure their own skill; the Laundry test resets it and drives g.kit.autoB()
  return g
 }
 function advance(g,time,input={}){for(let i=0;i<Math.ceil(time*120);i++)g.step(1/120,input)}
@@ -59,7 +60,7 @@ test('Gale Recoil lands on a crossed ledge, fires opposite travel and respects m
 test('Laundry Cyclone capture, hidden wash ticks, eject landing stun and Bananana ByeBye cleanup',()=>{
  // v37.11: slot 2 is the pack's washer now — the v36.2 portal-rain
  // assertions are superseded; the D cleanup half is unchanged.
- const g=arena();const hpFull=g.enemies[0].hp;g.special(2);const f=g.kit.effects[0];assert.ok(f.wash)
+ const g=arena();const hpFull=g.enemies[0].hp;g.skillCD[2]=0;assert.ok(g.kit.autoB(),'auto-cast fired');const f=g.kit.effects[0];assert.ok(f.wash)
  assert.ok(f.wash.captives.length>0);assert.ok(f.wash.captives.every(cp=>cp.m.washHeld))
  advance(g,.95);assert.ok(f.wash.captives.every(cp=>cp.m.hidden)) // all inside the drum after the pull
  const hpAtDrum=g.enemies[0].hp

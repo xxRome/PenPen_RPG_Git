@@ -19,6 +19,9 @@ const {Adventure} = await import('../dist/js/core/game.js')
 function arena(lv = 150, dir = 1) {
   const g = new Adventure(null, () => {}, () => .99)
   g.ensureLevel(lv); g.select(9)
+  // v57.00: MT2 auto-casts while attacking — isolate it (held on
+  // cooldown) so this file's tests measure their own skill alone.
+  g.skillCD[2] = 9999
   g.s.sharedBuild.learned = {0: lv, 1: lv, 2: lv, 3: lv, 4: lv, 5: lv, 6: lv}
   g.s.mp = 5000
   Object.assign(g.player, {x: 1400, y: 0, grounded: true, dir, immune: 20})

@@ -10,7 +10,7 @@ const advance=(g,t)=>tick(g,Math.ceil(t*120))
 function setup(level=150,dir=1,y=0,count=8){
  const g=new Adventure(null,()=>{},()=>.99);g.ensureLevel(level);g.select(2)
  const src=g.enemies[0];g.map={...g.map,platforms:y?[{x:100,y,w:g.zone.length-200}]:[],solids:[],coins:[],stamps:[],chests:[]}
- Object.assign(g.player,{x:1400,y,dir,immune:100,attack:0,cast:0,grounded:true,vy:0});g.s.mp=g.maxMP;g.effects=[];g.enemies=Array.from({length:count},(_,i)=>({...src,id:100+i,x:1400+dir*(40+i*8),y,base:y,w:74,hp:1e15,max:1e15,speed:0,stun:0,bound:0,confused:0,aggro:false}));g.patrol=()=>{};g.loot=()=>{};return g
+ Object.assign(g.player,{x:1400,y,dir,immune:100,attack:0,cast:0,grounded:true,vy:0});g.s.mp=g.maxMP;g.effects=[];g.skillCD[2]=9999; /* v57.00: MT2 auto-casts while attacking — held on cooldown so the Z chain tests measure their own skill (B's starfall would reserve the mobs mid-chain) */g.enemies=Array.from({length:count},(_,i)=>({...src,id:100+i,x:1400+dir*(40+i*8),y,base:y,w:74,hp:1e15,max:1e15,speed:0,stun:0,bound:0,confused:0,aggro:false}));g.patrol=()=>{};g.loot=()=>{};return g
 }
 function hit(g){const a=g.twinFang.active;assert.ok(a);const before=g.enemies.map(m=>m.hp);advance(g,a.duration*a.impact+.002);return {a,before,damage:g.effects.filter(f=>f.kind==='damage'&&f.anchor.order===a.damageCast.order)}}
 function ready(g){while(g.player.attack>1e-8)tick(g,1)}

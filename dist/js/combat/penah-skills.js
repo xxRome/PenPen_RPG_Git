@@ -1588,6 +1588,8 @@ export function penahController(g) {
       msg: '',
       vHold: null,
       bRadioUntil: 0,
+      bAutoPack: null, // v57.00: MT2 auto-cast target set (dummies) while castB runs
+      bAutoSrc: null, // v57.00: MT2 auto-cast snapshot pinned for weapon creation/payment
       fleet: null,
       dRadioUntil: 0,
       dCooldownUntil: 0,
@@ -1888,12 +1890,12 @@ export function penahController(g) {
       grow: 26 + 14 * fs
     }); /* lingering smoke */
   }
-  function registerBlastRadius(x, y, radius, power, target, fx) {
+  function registerBlastRadius(x, y, radius, power, target, fx, src) {
     let n = 0;
     for (const d of contacts()) {
       const c = dummyPoint(d);
       if (Math.hypot(c.x - x, c.y - y) <= radius) {
-        markHit(d, 1.4, true);
+        markHit(d, 1.4, true, src);
         d.flinchDir = x < d.x ? 1 : -1;
         n++;
       }
@@ -1909,12 +1911,14 @@ export function penahController(g) {
     explosionFX(x, y, power, radius, fx);
     return n;
   }
-  function markHit(d) {
-    if (!d?.mob || !current || !g.enemies.includes(d.mob) && !current.cast.landed.has(d.mob)) return;
+  function markHit(d, power, big, src) {
+    const cur = src || current;
+    if (!d?.mob || !cur || !g.enemies.includes(d.mob) && !cur.cast.landed.has(d.mob)) return;
     // v56.41 (ulti standardisation): a D cast holds payment until its
     // single payment moment (castD's sweep) — weapon arrivals before it
-    // are visual only. Only D casts ever carry holdPay.
-    if (current.holdPay) return;
+    // are visual only. D casts carry holdPay; v57.00: B auto-casts carry
+    // it too (their set is paid at the first-bomb moment, in autoB).
+    if (cur.holdPay) return;
     // v50.37 (xxRome Rules 1-3): for the damaging slots, the FIRST hit
     // registration on a mob pays the cast's full displayed lines in one
     // hit event; later registrations from the same cast are ignored.
@@ -1923,32 +1927,32 @@ export function penahController(g) {
     // first-contact delivery — totals per mob are unchanged wherever
     // the old delivery already reached the mob with every line, and
     // mobs the old delivery short-changed now receive the full count.
-    if (current.lines > 1) {
-      const paid = current.paid ??= new Set();
+    if (cur.lines > 1) {
+      const paid = cur.paid ??= new Set();
       if (paid.has(d.mob)) return;
       paid.add(d.mob);
-      for (let q = 0; q < current.lines; q++) {
+      for (let q = 0; q < cur.lines; q++) {
         S.hits++;
-        g.strike(d.mob, current.amount, 0, current.mult, false, current.stats, current.cast);
+        g.strike(d.mob, cur.amount, 0, cur.mult, false, cur.stats, cur.cast);
       }
       return;
     }
     S.hits++;
-    g.strike(d.mob, current.amount, 0, current.mult, false, current.stats, current.cast);
+    g.strike(d.mob, cur.amount, 0, cur.mult, false, cur.stats, cur.cast);
   }
-  function registerHit(dummy, x, y, power, big, fx) {
-    if (dummy && (S.dummies.includes(dummy) || current?.cast.landed.has(dummy.mob))) markHit(dummy, power, big);
+  function registerHit(dummy, x, y, power, big, fx, src) {
+    if (dummy && (S.dummies.includes(dummy) || (src || current)?.cast.landed.has(dummy.mob))) markHit(dummy, power, big, src);
     const point = dummy ? dummyPoint(dummy) : {
       x,
       y
     };
     impactFX(point.x, point.y, power, null, fx);
   }
-  function registerBlast(dummy, x, y, power) {
+  function registerBlast(dummy, x, y, power, src) {
     let any = false;
     for (const d of contacts()) {
       if (d === dummy || Math.hypot(d.x - x, d.y - 44 - y) < 95) {
-        markHit(d, 1.4, true);
+        markHit(d, 1.4, true, src);
         d.flinchDir = x < d.x ? 1 : -1;
         any = true;
       }
@@ -2035,7 +2039,7 @@ export function penahController(g) {
         const c = dummyPoint(d),
           frac = clamp(Math.hypot(c.x - x0, c.y - y0) / total, 0.05, 1);
         schedule(p.dur * frac, () => {
-          if (contacts().includes(d)) registerHit(d, c.x, c.y + (o.yOff || 0) * 0.4, o.power || 0.7, o.big, fx);
+          if (contacts().includes(d)) registerHit(d, c.x, c.y + (o.yOff || 0) * 0.4, o.power || 0.7, o.big, fx, p.source);
         });
       }
       schedule(p.dur, () => {
@@ -2044,7 +2048,7 @@ export function penahController(g) {
     } else schedule(p.dur, () => {
       if (!p.dead) {
         p.dead = true;
-        registerHit(target, x1, y1, o.power || 0.7, o.big, fx);
+        registerHit(target, x1, y1, o.power || 0.7, o.big, fx, p.source);
       }
     });
     return p;
@@ -2585,6 +2589,7 @@ export function penahController(g) {
          visual: its aim dummy is not a real target, so its endpoint
          impact registers no hit. */
       const interval = X_STAGE2_SPAN / st.b;
+      const src = current; // v57.00: heli ticks pay the X snapshot even if an MT2 auto-cast commits meanwhile
       for (let i = 0; i < st.b; i++) {
         schedule(X_STAGE2_FIRST_FIRE + i * interval, () => {
           const hp = aircraftPos(heli, S.time),
@@ -2599,7 +2604,7 @@ export function penahController(g) {
           const fx2 = heliFx(tier);
           for (const d of tickTargets) {
             const c = dummyPoint(d);
-            registerHit(d, c.x, c.y, load.power, false, fx2);
+            registerHit(d, c.x, c.y, load.power, false, fx2, src);
           }
           const aim = primary ? {
             x: primary.x,
@@ -2918,6 +2923,7 @@ export function penahController(g) {
         });
       });
       noteImpact(0);
+      const src = current; // v57.00: the beam pays the V snapshot even if an MT2 auto-cast commits meanwhile
       schedule(base, () => {
         const p = S.player,
           m = muzzlePoint('sniper', face, p.x, p.y, S.time);
@@ -2945,7 +2951,7 @@ export function penahController(g) {
           impact: 2.2,
           particles: 22,
           spark: 2.0
-        });
+        }, src);
       });
     }
     /* family bananas: thrown earlier (0.44s arc), land in the cluster */
@@ -2977,7 +2983,7 @@ export function penahController(g) {
               impact: 0.45,
               particles: 4,
               spark: 0.45
-            });
+            }, p.source);
           }
         });
       });
@@ -2987,6 +2993,7 @@ export function penahController(g) {
     /* Scoopen speaker blast(s): 0.30s pressure travel, land in cluster */
     if (tier >= 3) {
       const blast = (off, big) => {
+        const src = current; // v57.00: snapshot-pinned payment (see markHit)
         noteImpact(off);
         schedule(Math.max(0.02, base + off - 0.30), () => {
           const fp = sess.famPos.scoopen,
@@ -3030,7 +3037,7 @@ export function penahController(g) {
             impact: big ? 1.5 : 1.1,
             particles: big ? 18 : 12,
             spark: big ? 1.4 : 1.0
-          }));
+          }, src));
         });
       };
       if (tier === 3) blast(0.04, false);else {
@@ -3065,13 +3072,20 @@ export function penahController(g) {
        (dropBomb/fireRocket/fireBullet) keep their own clocks — only the
        B call-site arguments are scaled. */
     const BR = 3.8;
+    /* v57.00: on the auto path, weapon CREATION callbacks run with the
+       B snapshot restored, so addProj stamps the right source even if
+       another cast committed in between (see markHit's src). */
+    const sched = S.bAutoSrc ? (at, fn) => schedule(at, () => { const prev = current; current = S.bAutoSrc; fn(); current = prev; }) : schedule;
     const px0 = S.player.x;
-    /* target zone captured at cast: mobs in front pack */
-    const pack = targetsInFront(1050);
+    /* target zone captured at cast: mobs in front pack.
+       v57.00: the auto-cast passes its standard four-direction target
+       set instead (S.bAutoPack) — the airstrike then services mobs in
+       every direction, above and below included. */
+    const pack = S.bAutoPack || targetsInFront(1050);
     S.lastTargetId = pack.length ? pack[0].id : null;
     setMsg(skillDisplayName('B') + ' · ' + planeName() + ' · ' + st.label + ' · airstrike inbound');
     /* radio call: handset prop at flipper, ~0.5s lock, then free move */
-    S.bRadioUntil = S.time + 0.5; /* the radio movement gate stays at its designed ~0.5s (a gameplay lock inside the 1.00s cast, not flyby playback — v52.04 scales the pass only) */
+    S.bRadioUntil = S.bAutoPack ? S.time : S.time + 0.5; /* the radio movement gate stays at its designed ~0.5s for press casts (a gameplay lock inside the 1.00s cast, not flyby playback — v52.04 scales the pass only); v57.00: the auto-cast sets NO gate — nothing locks */
     S.telegraphs.push({
       kind: 'radio',
       t0: S.time,
@@ -3089,7 +3103,7 @@ export function penahController(g) {
       y: GROUND
     }));
     flarePts.forEach((fp, i) => {
-      schedule((0.10 + i * 0.07) / BR, () => {
+      sched((0.10 + i * 0.07) / BR, () => {
         S.telegraphs.push({
           kind: 'flare',
           t0: S.time,
@@ -3141,7 +3155,7 @@ export function penahController(g) {
     const bombFx = idx === 3 ? B_FX.carpet : B_FX.bomb;
     for (let i = 0; i < st.bombs; i++) {
       const at = (idx === 3 ? 0.95 + i * 0.17 : 1.05 + i * 0.30) / BR;
-      schedule(at, () => {
+      sched(at, () => {
         const bp = anchor(sp.bombx, sp.bomby),
           gp = packPt(i);
         dropBomb(bp.x, bp.y, face * (idx === 3 ? 430 : 300) * BR, 18, null, {
@@ -3160,7 +3174,7 @@ export function penahController(g) {
     }
     /* unguided rockets to front-pack ground points */
     for (let i = 0; i < st.rockets; i++) {
-      schedule((1.02 + i * 0.20) / BR, () => {
+      sched((1.02 + i * 0.20) / BR, () => {
         const wp = anchor(sp.bombx, sp.bomby),
           gp = packPt(i + 1);
         fireRocket(wp.x, wp.y, null, {
@@ -3187,7 +3201,7 @@ export function penahController(g) {
       const gfx = idx === 2 ? B_FX.gau : B_FX.mg;
       const interval = (idx === 2 ? 0.075 : 0.11) / BR;
       for (let i = 0; i < st.gun; i++) {
-        schedule(0.82 + i * interval, () => {
+        sched(0.82 + i * interval, () => {
           const gp2 = anchor(sp.gunx, sp.guny);
           const line = pack.filter(d => contacts().includes(d));
           const primary = line.length ? line[i % line.length] : null;
@@ -3230,7 +3244,7 @@ export function penahController(g) {
     }
     /* B-2 guided missiles: homing, explode on intended target */
     for (let i = 0; i < st.guided; i++) {
-      schedule((1.30 + i * 0.42) / BR, () => {
+      sched((1.30 + i * 0.42) / BR, () => {
         const bp = anchor(sp.bombx, sp.bomby);
         const tgt = pack.length ? pack[Math.min(i * 2, pack.length - 1)] : null;
         const tp2 = tgt ? dummyPoint(tgt) : {
@@ -3561,7 +3575,7 @@ export function penahController(g) {
             impact: big ? 0.95 : 0.45,
             particles: big ? 12 : 5,
             spark: big ? 0.95 : 0.45
-          });else {
+          }, pr.source);else {
             impactFX(tp.x, tp.y, 0.4);
             smoke(tp.x, tp.y - 4, 3, {
               size: 7,
@@ -3615,11 +3629,15 @@ export function penahController(g) {
        (1.0s salvo + 0.92s shell flight = 1.92s). markHit is held for
        this cast until the sweep fires, and the sweep also pays pack
        members no weapon ever touched (previously paid zero). */
-    current.holdPay = true;
+    const cur = current;
+    cur.holdPay = true;
     const paySet = pack.slice(0, spell(g.s, 5).targets);
     schedule(1.92, () => {
-      current.holdPay = false;
+      // v57.00: pay with THIS cast's snapshot, restored for the sweep —
+      // an MT2 auto-cast may have committed since the D cast.
+      const prev = current; current = cur; cur.holdPay = false;
       for (const d of paySet) markHit(d);
+      current = prev;
     });
     const D_CD = spell(g.s, 5).cooldown;
     S.dCooldownUntil = S.time + D_CD;
@@ -4229,8 +4247,8 @@ export function penahController(g) {
             /* explode ON intended target centre */
             const ex = !pr.unguided || d < 170 ? tgt.x : pr.x,
               ey = !pr.unguided || d < 170 ? tgt.y : Math.min(pr.y, GROUND - 10);
-            registerBlastRadius(ex, ey, pr.blastRadius, pr.power, pr.target, pr.fx);
-          } else if (d < 130) registerBlast(pr.target, pr.x, Math.min(pr.y, GROUND - 10), pr.power);else explosionFX(pr.x, Math.min(pr.y, GROUND - 10), pr.power);
+            registerBlastRadius(ex, ey, pr.blastRadius, pr.power, pr.target, pr.fx, pr.source);
+          } else if (d < 130) registerBlast(pr.target, pr.x, Math.min(pr.y, GROUND - 10), pr.power, pr.source);else explosionFX(pr.x, Math.min(pr.y, GROUND - 10), pr.power);
         }
       } else if (pr.kind === 'javelin') {
         pr.age += dt;
@@ -4266,7 +4284,7 @@ export function penahController(g) {
         if (pr.age >= pr.dur) {
           pr.dead = true;
           pr.phase = 'impact';
-          registerBlastRadius(pr.x1, pr.y1, pr.blastRadius, pr.power, pr.target, pr.fx);
+          registerBlastRadius(pr.x1, pr.y1, pr.blastRadius, pr.power, pr.target, pr.fx, pr.source);
         }
       } else {
         /* bomb / shell / bananaBomb: ballistic */
@@ -4311,9 +4329,9 @@ export function penahController(g) {
         if (near || pr.vy >= 0 && pr.y >= pr.y1 + 6 || pr.age > (pr.life || 3.2)) {
           pr.dead = true;
           if (pr.blastRadius) {
-            const bn = registerBlastRadius(pr.x, Math.min(pr.y, GROUND - 12), pr.blastRadius, pr.power, pr.target, pr.fx);
+            const bn = registerBlastRadius(pr.x, Math.min(pr.y, GROUND - 12), pr.blastRadius, pr.power, pr.target, pr.fx, pr.source);
             if (pr.sub === 'grenade' && S.supply) S.supply.grenadeHits += bn;
-          } else registerBlast(pr.target, pr.x, Math.min(pr.y, GROUND - 12), pr.power);
+          } else registerBlast(pr.target, pr.x, Math.min(pr.y, GROUND - 12), pr.power, pr.source);
         }
       }
       /* ribbon trail sampling */
@@ -6461,8 +6479,57 @@ export function penahController(g) {
   function keys(input) {
     for (const [k, v] of [['ArrowLeft', input.left], ['ArrowRight', input.right], ['V', input.barrage], ['Z', input.attack]]) v ? S.held.add(k) : S.held.delete(k);
   }
+  // v57.00: MT2 auto-cast entry (combat.tryMT2). Commits the B snapshot
+  // and runs the airstrike at the standard four-direction target set —
+  // with NO busy lock, NO radio movement gate and NO attack lock: she
+  // keeps fighting while the pass flies. Payment is held (holdPay) until
+  // the first-bomb impact moment, when the WHOLE set is paid its full
+  // lines in one event with an explosion at each target; every weapon
+  // arrival before or after is visual only.
+  function autoB() {
+    if (g.status !== 'play' || g.s.id !== 1 || (g.skillCD[2] || 0) > 0) return false;
+    sync();
+    const h = spell(g.s, 2);
+    if (!h.rank || g.s.mp < h.mp) return false;
+    const p = g.player;
+    const mobs = g.enemies.filter(m => m.hp > 0 && !m.reserved && Math.abs(m.x - p.x) <= h.range + m.w / 2 && Math.abs(hitY(g, m) - p.y) <= h.range + m.w / 2)
+      .sort((a, b) => Math.hypot(a.x - p.x, hitY(g, a) - p.y) - Math.hypot(b.x - p.x, hitY(g, b) - p.y)).slice(0, h.targets);
+    if (!mobs.length) return false;
+    const targets = mobs.map(m => S.dummies.find(d => d.mob === m)).filter(Boolean);
+    if (!targets.length) return false;
+    S.level = g.s.level;
+    if (!commit(2, 0)) return false;
+    const cur = current;
+    cur.holdPay = true;
+    S.bAutoPack = targets;
+    S.bAutoSrc = cur;
+    castB();
+    S.bAutoPack = null;
+    const idx = planeIdx(),
+      payAt = ((idx === 3 ? 0.95 : 1.05) + (idx === 3 ? 0.72 : 0.80)) / 3.8; // first bomb: drop time + solved flight time, at castB's B_RATE
+    schedule(payAt, () => {
+      const prev = current;
+      current = cur;
+      cur.holdPay = false;
+      for (const d of targets) {
+        const before = cur.paid?.size || 0;
+        markHit(d);
+        if ((cur.paid?.size || 0) > before) {
+          const pt = dummyPoint(d);
+          explosionFX(pt.x, pt.y, 1.5);
+        }
+      }
+      cur.holdPay = true; // late weapon arrivals stay visual only
+      current = prev;
+    });
+    schedule(0.8, () => {
+      if (S.bAutoSrc === cur) S.bAutoSrc = null;
+    });
+    return true;
+  }
   function request(slot, input) {
     if (g.status !== 'play' || g.s.id !== 1 || g.player.action || g.player.motion) return false;
+    if (slot === 2) return false; // v57.00: B is auto-cast only (combat.special already blocks the press; defence in depth)
     if (input) keys(input);
     sync();
     const key = slots[slot];
@@ -6581,6 +6648,7 @@ export function penahController(g) {
       }
     },
     cast: request,
+    autoB,
     get state() {
       return S;
     },

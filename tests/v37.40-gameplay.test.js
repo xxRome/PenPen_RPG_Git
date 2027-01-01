@@ -49,8 +49,8 @@ test('all skills at boundaries, cast gates and next-step counters',()=>{
   const badge=()=>i===6?basicComboText(g):slotComboText(g,i)
   const ready=lv>=unlocks[i]
   if(i!==7)assert.equal(badge(),ready&&max>1?'1/'+max:'',key)
-  if(i===6)g.attack();else if(i===7)g.mobility({right:dir===1,left:dir===-1});else g.special(i)
-  assert.equal(g.s.mp<5000||g.player.attack>0||g.player.motion!=null,ready,key)
+  if(i===6)g.attack();else if(i===7)g.mobility({right:dir===1,left:dir===-1});else if(i===2){g.attack();g.step(1/60,{})}else g.special(i) // v57.00: B auto-casts off the attack pulse — one step lets the trigger fire it
+  assert.equal(i===2?g.skillCD[2]>0:(g.s.mp<5000||g.player.attack>0||g.player.motion!=null),ready,key) // v57.00: B's cast signal is its running 8s cooldown
   if(!ready)continue
   for(let k=0;k<300;k++){
    g.step(1/60,{})
@@ -79,7 +79,7 @@ test('attacks cover the centre and rear half of each body in either direction',(
   if(id===6&&slot===2&&frac===.5)continue
   const g=arena(id,150,dir),m=g.enemies[0]
   m.x=g.player.x-dir*g.hero.width*frac
-  if(slot===6)g.attack();else g.special(slot)
+  if(slot===6||slot===2)g.attack();else g.special(slot) // v57.00: slot 2 fires via the attack pulse during the steps below — its four-direction box covers the body in either direction
   for(let k=0;k<300;k++)g.step(1/60,{})
   assert.ok(m.hp<1e12,[id,slot,dir,frac].join('/'))
  }

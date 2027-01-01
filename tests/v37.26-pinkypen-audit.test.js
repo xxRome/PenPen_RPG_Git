@@ -100,10 +100,10 @@ test('Z combo state times out cleanly (no stale stage on the next cast)',()=>{
 
 test('cooldown data the hotbar shows matches the kit design',()=>{
   const g=at(1,60)
-  assert.equal(spell(g.s,2).cooldown,4,'B cooldown 4s') // v52.03: standard MT2 / ulti cooldowns (were 6s / 30s)
+  assert.equal(spell(g.s,2).cooldown,8,'B cooldown 8s') // v57.00: the MT2 standard cooldown (was 4s)
   assert.equal(spell(g.s,5).cooldown,40,'D cooldown 40s')
-  assert.ok(g.kit.cast(2)); assert.equal(Math.round(g.skillCD[2]),4,'B skillCD set')
-  steps(g,60*7)
+  assert.ok(g.kit.cast(2)); assert.equal(Math.round(g.skillCD[2]),8,'B skillCD set') // v57.00: 8s
+  steps(g,60*9) // v57.00: 9s of steps so the 8s cooldown fully elapses (was 7s for the old 4s)
   assert.ok(g.skillCD[2]<=0,'B skillCD elapsed')
   const g2=at(1,60)
   assert.ok(g2.kit.cast(3)); assert.ok(g2.s.boosts[0]>0,'A buff timer running (hotbar buff display)')

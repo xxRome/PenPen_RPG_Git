@@ -12,6 +12,9 @@ function arena(level = 150, dir = 1, mobSpecs = [{dx: 300}]) {
   const g = new Adventure(null, () => {}, () => .99)
   g.ensureLevel(level)
   g.select(6)
+  // v57.00: MT2 auto-casts while attacking — held on cooldown so the
+  // Z tests measure Z alone (its Momentum counts in particular).
+  g.skillCD[2] = 9999
   g.s.mp = 1000
   Object.assign(g.player, {x: 2400, y: 0, dir, grounded: true, immune: 1e6, attack: 0, vy: 0})
   g.map = {...g.map, platforms: [], solids: [], coins: [], stamps: [], chests: []}

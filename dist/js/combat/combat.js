@@ -21,6 +21,9 @@ function affect(g,m,type,duration){
 }
 export function basic(g){
   const p=g.player,i=g.s.id
+  // v57.00: any basic-attack input is an "attacking" pulse for the MT2
+  // auto-cast trigger (session-only, never on the save object).
+  g.mt2Pulse=g.time
   if(i===2)return g.twinFang.cast()
   if(i===3)return g.acoustic.cast(6)
   if(i===4)return g.dream.cast(6)
@@ -137,20 +140,26 @@ export function special(g,slot=0,repeat=false){
   // v56.39: slot 8 (F, the Lv400 capstone) is a universal zone cast that
   // bypasses every class kit/adapter — handled before kit dispatch.
   if(slot===8)return castCapstone(g,repeat)
+  // v57.00: slot 2 (B / MT2) is no longer press-to-cast — it auto-casts
+  // while the player attacks (see tryMT2). A B press does nothing: no
+  // cast, no error, no cue.
+  if(slot===2)return
   const p=g.player,id=g.s.id,cd=slot?g.skillCD:g.cooldowns,key=slot||id
-  if(g.kit)return g.kit.cast(slot)
+  if(g.kit){const r=g.kit.cast(slot);if(r&&(slot===0||slot===1))g.mt2Pulse=g.time;return r}
   if(cd[key]>0||p.action||p.motion)return
   const skill=spell(g.s,slot)
   if(!skill.rank){if(!repeat)g.cue('Unlocks at level '+unlock(slot));return}
   if(g.s.mp<skill.mp){if(!repeat)g.cue('Need '+skill.mp+' MP');return}
   if(p.attack>1e-6){if(!repeat&&id!==7)p.pendingSkill=slot;return}
   p.pendingSkill=null
+  // v57.00: a committed X/V cast is an "attacking" pulse for MT2.
+  if(slot===0||slot===1)g.mt2Pulse=g.time
   if(id===4)return g.dream.cast(slot)
   if(id===7)return g.pengy.cast(slot)
-  if(id===3&&[0,1,2,5].includes(slot))return g.acoustic.cast(slot)
+  if(id===3&&[0,1,5].includes(slot))return g.acoustic.cast(slot)
   if(id===2&&slot===0){g.twinFang.interrupt();return g.phantom.cast(skill)}
   if(id===2&&slot===1)return g.chaosExecution.cast()
-  if(id===2&&(slot===2||slot===5))return g.areaSkills.cast(slot)
+  if(id===2&&slot===5)return g.areaSkills.cast(slot)
   if(id===2)g.twinFang.interrupt()
   const {move:q,lines,range,tick}=skill
   g.s.mp-=skill.mp;cd[key]=skill.cooldown||skill.recovery
@@ -215,4 +224,36 @@ export function special(g,slot=0,repeat=false){
       }
     }
   })
+}
+
+// ---------- v57.00: MT2 (B) auto-cast ----------
+// B is no longer press-to-cast. While the player is attacking (a Z/X/V
+// cast in the last 0.75s — see the mt2Pulse writes in basic()/special()),
+// MT2 fires the moment it is off cooldown, provided at least one mob is
+// inside its four-direction box and MP covers the 14 cost. It holds ready
+// otherwise. Nothing about the fire locks or displaces the player: each
+// class's autoB() runs its existing effect with no cast lock.
+// The hit box is centred on the player, the standard range extending
+// each way horizontally AND vertically (through hitY, the v56.34 plane
+// convention), nearest-first up to the target cap.
+export function mt2Targets(g,skill){
+  const p=g.player
+  return g.enemies.filter(m=>m.hp>0&&!m.reserved&&
+    Math.abs(m.x-p.x)<=skill.range+m.w/2&&
+    Math.abs(hitY(g,m)-p.y)<=skill.range+m.w/2)
+    .sort((a,b)=>distance(g,a,p)-distance(g,b,p)).slice(0,skill.targets)
+}
+export function tryMT2(g){
+  if(g.status!=='play'||(g.skillCD[2]||0)>0)return false
+  if(g.time-(g.mt2Pulse??-Infinity)>.75)return false
+  const skill=spell(g.s,2)
+  if(!skill.rank||g.s.mp<skill.mp)return false
+  if(!mt2Targets(g,skill).length)return false
+  const id=g.s.id
+  if(g.kit)return g.kit.autoB?.()===true
+  if(id===2)return g.areaSkills.autoB()===true
+  if(id===3)return g.acoustic.autoB()===true
+  if(id===4)return g.dream.autoB()===true
+  if(id===7)return g.pengy.autoB()===true
+  return false
 }

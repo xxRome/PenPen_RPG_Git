@@ -16,9 +16,13 @@ const {spell, buffValue} = prog
 const {mobility} = await import('../dist/js/progression/classes.js')
 const {Adventure} = await import('../dist/js/core/game.js')
 
-function arena(lv = 150, dir = 1) {
+function arena(lv = 150, dir = 1, liveB = false) {
   const g = new Adventure(null, () => {}, () => .99)
   g.ensureLevel(lv); g.select(9)
+  // v57.00: MT2 auto-casts while attacking — tests measuring another
+  // skill isolate it (B held on cooldown) so strike counts stay exact.
+  // The B test and the boss test pass liveB and drive kit.autoB().
+  if (!liveB) g.skillCD[2] = 9999
   g.s.sharedBuild.learned = {0: lv, 1: lv, 2: lv, 3: lv, 4: lv, 5: lv, 6: lv}
   g.s.mp = 5000
   Object.assign(g.player, {x: 1400, y: 0, grounded: true, dir, immune: 20})
@@ -54,22 +58,27 @@ test('numbers: Ah Nine modules for all 8 slots, standard timings, 2%-of-base gro
   assert.equal(skillModule(9, 0).stages[0].delay, .2)
   assert.equal(skillModule(9, 1).stages[0].delay, .25)
   assert.equal(skillModule(9, 2).stages[0].delay, .35)
-  assert.equal(skillModule(9, 2).stages[0].cooldown, 4)
+  assert.equal(skillModule(9, 2).stages[0].cooldown, 8) // v57.00: MT2 cooldown is 8s for every class (was 4)
   assert.equal(skillModule(9, 5).stages[0].cooldown, 40)
   assert.equal(skillModule(9, 5).stages[0].delay, .5)
   assert.equal(skillModule(9, 7).stages[1].cooldown, .8)
-  for (const slot of [0, 1, 2, 6]) { const m = skillModule(9, slot); assert.equal(m.rate, m.base * .02, 'slot ' + slot + ' growth') }
+  for (const slot of [0, 1, 6]) { const m = skillModule(9, slot); assert.equal(m.rate, m.base * .02, 'slot ' + slot + ' growth') }
+  // v57.00: slot 2 (B) leaves the pack's 2%-of-base growth for the
+  // universal MT2 standard — Base 200, Rate 1.00, the same B numbers as
+  // every other class.
+  { const m = skillModule(9, 2); assert.equal(m.base, 200, 'slot 2 base (v57.00 standard)'); assert.equal(m.rate, 1, 'slot 2 rate (v57.00 standard)') }
   // v56.41: slot 5 (D) leaves the pack's 2%-of-base growth for the
   // universal ulti standard — Base 400, Rate 2.00 (0.5% of base), the
   // same D numbers as every other class.
   { const m = skillModule(9, 5); assert.equal(m.base, 400, 'slot 5 base (v56.41 standard)'); assert.equal(m.rate, m.base * .005, 'slot 5 growth (v56.41 standard)') }
   // Framework totals at Skill Lv 1 (save at each slot's unlock level,
-  // stage-1 row): Z 100, X 300, V 500, B 440, D 2400 (v56.41: the
+  // stage-1 row): Z 100, X 300, V 500, B 1000 (v57.00: the universal
+  // MT2 standard, 5 lines x 200% — was 440), D 2400 (v56.41: the
   // universal ulti standard, 6 lines x 400% — was 3300, ~15s of basics).
   const at = (slot, lv) => spell({id: 9, level: lv, boosts: [0, 0], power: 0, vitality: 0,
     sharedBuild: {stats: [0,0,0,0,0], learned: {}}, profiles: Array.from({length: 10}, () => ({kit: []})), gear: []}, slot)
   assert.equal(at(6, 1).power, 100); assert.equal(at(0, 10).power, 300); assert.equal(at(1, 20).power, 500)
-  assert.equal(at(2, 20).power, 440); assert.equal(at(5, 60).power, 2400)
+  assert.equal(at(2, 20).power, 1000); assert.equal(at(5, 60).power, 2400)
 })
 
 test('legacy snapshot: resolved spells for the nine original classes are unchanged', () => {
@@ -84,7 +93,7 @@ test('legacy snapshot: resolved spells for the nine original classes are unchang
   // buff percents and key order count too — not just a deep-equal).
   assert.equal(JSON.stringify(out), fixtureRaw.trim())
   assert.equal(createHash('sha256').update(JSON.stringify(out)).digest('hex'),
-    'd047861f52125ff89615faa51bc922cf0bee9c6c7d1da062e61dca84072c0b97') // v56.41: fixture regenerated — verified diff scope: exactly the 63 slot-5 (D) entries changed (9 classes x 7 levels), nothing else
+    '0bc07ad08e8eec4c936a9e82cd0e455faf0ff7eace28e4e94484bdb2b0003928') // v57.00: fixture regenerated — verified diff scope: exactly the 63 slot-2 (MT2) entries changed (9 classes x 7 levels), nothing else
 })
 
 test('Z: four-step combo at Lv150 pays 1 / 1 / 2 / 3 lines, finisher x1.25 on step 4 only', () => {
@@ -164,10 +173,12 @@ test('rear rule: her forward skills use the narrow 53.1px rear reach (pack §3.1
 })
 
 test('B: Gravity Flux lifts non-bosses, slams ground-exact, bosses never lift but take full lines', () => {
-  const {g, mob, strikes} = arena()
+  const {g, mob, strikes} = arena(150, 1, true)
   const m = mob(250), boss = mob(320, true); g.enemies = [m, boss]
   const lines = spell(g.s, 2).lines
-  g.special(2)
+  // v57.00: B is no longer press-cast — kit.autoB() is the entry the
+  // combat trigger calls while she attacks.
+  assert.ok(g.kit.autoB(), 'auto-cast fired')
   let bossLifted = false, mobLifted = false
   for (let i = 0; i < 110; i++) { g.step(1 / 60, {}); if (boss.y !== 0) bossLifted = true; if (m.y < -60) mobLifted = true }
   assert.ok(mobLifted, 'mob rose into the field')
@@ -175,13 +186,15 @@ test('B: Gravity Flux lifts non-bosses, slams ground-exact, bosses never lift bu
   assert.equal(m.y, 0, 'mob landed ground-exact')
   // v55.01 convergence (ruled IN): the mob lands GATHERED toward the
   // field centre (gx = cx + (x-cx)*0.22), it does NOT return to origin.
-  const gx = 1490 + (1650 - 1490) * .22
+  // v57.00: the field centre is her own position (cx = 1400; was +90
+  // forward = 1490 before the standardisation).
+  const gx = 1400 + (1650 - 1400) * .22
   assert.ok(Math.abs(m.x - gx) <= 40, 'mob landed gathered near the centre (' + m.x + ' vs ' + gx + ')')
   assert.ok(m.x < 1600, 'mob did not return to its origin x')
   assert.equal(m.reserved, false)
   assert.equal(strikes.get(m), lines, 'all lines on the slam, none while floating')
   assert.equal(strikes.get(boss), lines, 'boss takes full lines')
-  assert.ok(g.skillCD[2] > 0, '4s cooldown running')
+  assert.ok(g.skillCD[2] > 0, '8s cooldown running')
 })
 
 test('A/S: Phase Amplification buffs damage; Shakebubu orbits and zaps', () => {
@@ -287,11 +300,11 @@ test('boss: Ah Nine damages a boss-flagged mob with Z, X, V, B and D (HP and bos
     ['Z', 150, g => g.attack(), .5],
     ['X', 260, g => g.special(0), 1.2],
     ['V', 300, g => g.special(1), 1.4],
-    ['B', 320, g => g.special(2), 2],
+    ['B', 320, g => g.kit.autoB(), 2], // v57.00: B auto-casts (no press cast)
     ['D', 200, g => g.special(5), 2.6],
   ]
   for (const [name, dx, cast, secs] of cases) {
-    const {g, mob, strikes} = arena()
+    const {g, mob, strikes} = arena(150, 1, true)
     const boss = mob(dx, true); g.enemies = [boss]
     g.s.bossHP = boss.hp
     const before = boss.hp

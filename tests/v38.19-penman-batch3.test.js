@@ -86,26 +86,28 @@ test('§5 V: first contact at 45.5% of the cycle; finisher heals +5%; linger lif
   assert.ok(g.s.hp > hpBefore, 'finisher healed +5% max HP')
 })
 
-test('§6 B: wave counts by tier, bilateral positions, pieces in order, per-wave damage amt/waves', () => {
-  for (const [lv, waves] of [[20, 2], [50, 3], [80, 4], [100, 5], [150, 6]]) {
+test('§6 B: fall counts by tier (= standard lines), bilateral positions across the range, pieces in order, ONE payment at the first fall (v57.00)', () => {
+  for (const [lv, waves] of [[20, 5], [50, 6], [80, 7], [100, 8], [150, 9]]) { // v57.00: falls = the standard line count (was 2/3/4/5/6 pack waves)
     const g = arena(lv, 1, [{dx: -130}, {dx: 130}, {dx: -225}, {dx: 225}, {dx: -320}, {dx: 320}])
     const hits = recordStrikes(g)
-    g.special(2)
-    const f = g.dream.effects.at(-1), order = g.damageCastSequence
-    assert.equal(f.waves, waves, `Lv${lv}: ${waves} waves`)
-    assert.deepEqual(f.falls.map(x => x.x - 1400), Array.from({length: waves}, (_, i) => (i % 2 ? 1 : -1) * (130 + Math.floor(i / 2) * 95)), 'bilateral landing positions match the formula')
+    assert.ok(g.dream.autoB(), 'auto-cast fired')
+    const f = g.dream.effects.at(-1), order = g.damageCastSequence, h = spell(g.s, 2), nSide = Math.ceil(waves / 2)
+    assert.equal(f.waves, waves, `Lv${lv}: ${waves} falls`)
+    assert.deepEqual(f.falls.map(x => Math.round((x.x - 1400) * 10) / 10), Array.from({length: waves}, (_, i) => Math.round((i % 2 ? 1 : -1) * h.range * (nSide > 1 ? .18 + .64 * Math.floor(i / 2) / (nSide - 1) : .5) * 10) / 10), 'bilateral landing positions spread across the standard range (was the fixed 130 + j*95 ladder)')
     assert.deepEqual(f.falls.map(x => x.w), Array.from({length: waves}, (_, i) => 96 + i * 10), 'fall widths 96 + i*10')
     step(g, 2.6)
     const own = hits.filter(h => h.order === order)
     assert.ok(own.length > 0)
-    for (const h of own) assert.ok(Math.abs(h.amount - spell(g.s, 2).power / waves) < 1e-6 * spell(g.s, 2).power, 'each piece pays amt/waves')
+    for (const hh of own) assert.ok(Math.abs(hh.amount - h.power / waves) < 1e-6 * h.power, 'each line pays power/lines')
+    const times = new Set(own.map(x => x.time))
+    assert.equal(times.size, 1, 'the whole target set is paid at the first fall — later falls are visual only')
   }
 })
 
 test('§6 B: only the final wave sleeps (2.1s), and never refreshes a running sleep (§12c)', () => {
-  const g = arena(150, 1, [{dx: 320}]) // only the final wave (wave 6, +320) reaches this mob
-  g.special(2)
-  step(g, 2.2)
+  const g = arena(150, 1, [{dx: 320}]) // in the target group from the first fall; the sleep still lands with the FINAL fall
+  g.dream.autoB()
+  step(g, 2.6) // v57.00: 9 falls now — the final one lands at ~2.5s (was ~1.84s with 6 waves)
   const m = g.enemies[0]
   assert.equal(m.effect, 'sleep')
   assert.ok(Math.abs(m.stun - 2.1) < .35, `final wave sleep ~2.1s (got ${m.stun})`)
@@ -113,8 +115,8 @@ test('§6 B: only the final wave sleeps (2.1s), and never refreshes a running sl
   const g2 = arena(150, 1, [{dx: 320}])
   const m2 = g2.enemies[0]
   m2.effect = 'sleep'; m2.stun = 5 // a longer sleep already running
-  g2.special(2)
-  step(g2, 2.2)
+  g2.dream.autoB()
+  step(g2, 2.6)
   assert.ok(m2.stun <= 5 && m2.stun > 2.1, `running sleep not refreshed down/up (stun ${m2.stun})`)
 })
 
@@ -123,14 +125,14 @@ test('§6 B: distinct-target cap 16 across the whole cast', () => {
   for (let i = 0; i < 20; i++) specs.push({dx: 320 + (i % 10) * 8}) // all inside the final wave's column
   const g = arena(150, 1, specs)
   const hits = recordStrikes(g)
-  g.special(2)
+  g.dream.autoB()
   step(g, 2.6)
-  assert.ok(new Set(hits.map(h => h.m)).size <= 16, `distinct mobs hit: ${new Set(hits.map(h => h.m)).size}`)
+  assert.ok(new Set(hits.map(h => h.m)).size <= 16, `distinct mobs hit: ${new Set(hits.map(h => h.m)).size}`) // v57.00: the standard cap is 13 targets at Tier VII
 })
 
 test('§6 B: backdrop — tier band captured at cast, shared/extended by a second cast, exact-zero after fade', () => {
   const g = arena(150, 1, [{dx: 200}])
-  g.special(2)
+  g.dream.autoB()
   const bd = g.dream.backdrop
   assert.ok(bd, 'backdrop created')
   assert.equal(bd.tier, 6)
@@ -138,9 +140,13 @@ test('§6 B: backdrop — tier band captured at cast, shared/extended by a secon
   assert.equal(bd.top, -573, 'tier VII band height 573')
   assert.equal(bd.band, 573)
   const hold = bd.holdUntil
-  step(g, 3.1) // past B's 3s cooldown
-  g.s.mp = g.maxMP
-  g.special(2)
+  // Sharing: a second cast while the backdrop lives reuses the instance.
+  // (Driven with the cooldown cleared by hand — under the real 8s MT2
+  // cooldown the backdrop has always faded before a recast is possible,
+  // so in live play each cast builds a fresh one; the sharing branch is
+  // still the code path a recast inside the hold window would take.)
+  g.skillCD[2] = 0; g.s.mp = g.maxMP
+  g.dream.autoB()
   assert.equal(g.dream.effects.at(-1).slot, 2)
   assert.equal(g.dream.backdrop, bd, 'second cast reuses the same backdrop instance')
   assert.ok(g.dream.backdrop.holdUntil >= hold, 'hold extended')
@@ -152,6 +158,7 @@ test('§6 B: backdrop — tier band captured at cast, shared/extended by a secon
 test('Penman X stays on the cast platform after Penman drops',()=>{
   for(const dir of [-1,1]){
     const g=arena(150,dir,[{dx:dir*140,y:-180},{dx:dir*140}])
+    g.skillCD[2]=9999 // v57.00: isolate MT2's auto-cast — this test measures X's platform anchoring alone
     g.player.y=-180
     g.special(0)
     g.player.y=0
@@ -165,9 +172,12 @@ test('Bed Drop covers gaps, elevated mobs and bosses within its cast area',()=>{
     const g=arena(lv,1,[{dx:0,y:-180,w:32},{dx:260,y:-330},{dx:-130,y:-180},{dx:0},{dx:900,y:-180}])
     g.enemies[2].boss=true
     g.player.y=-180
-    g.special(2)
+    assert.ok(g.dream.autoB(), 'auto-cast fired from the platform') // v57.00: driven directly so the box centres on the cast platform
     g.player.y=0
     step(g,2.6)
-    assert.deepEqual(g.enemies.map(m=>m.hp<1e12),[true,true,true,false,false])
+    // v57.00: the ground mob below (index 3) IS covered now — the
+    // standard box reaches the full range up AND down from the cast
+    // point (was: only the cast level and above paid).
+    assert.deepEqual(g.enemies.map(m=>m.hp<1e12),[true,true,true,true,false])
   }
 })

@@ -109,7 +109,7 @@ test('spell data carries the new kit names and combo steps',()=>{
   assert.equal(spell(g.s,0).name,'Grab Throw IV')
   assert.equal(spell(g.s,1).name,'Chess IV')
   assert.equal(spell(g.s,2).name,'Big Chess IV')
-  assert.equal(spell(g.s,2).cooldown,4) // v52.03: B cooldown is the standard 4s (was 6)
+  assert.equal(spell(g.s,2).cooldown,8) // v57.00: B cooldown is the MT2 standard 8s (was 4)
   assert.equal(spell(g.s,3).name,"Big Brain IV")
   assert.equal(spell(g.s,5).name,'Throw ByeBye IV')
 })
@@ -143,20 +143,21 @@ test('V traps a target, cycles piece moves while held, ends after release',()=>{
     assert.ok(g.kit.cast(1),'recast after cooldown')
   }
 })
-test('V needs a target and B runs strikes, collapse and finale on a 4s cooldown',()=>{ // v52.03: standard MT2 cooldown (was 6s)
+test('V needs a target and B runs strikes, collapse and finale on an 8s cooldown',()=>{ // v57.00: the MT2 standard cooldown (was 4s)
   const g=at(1,60)
   for(const e of g.enemies)Object.assign(e,{x:g.player.x-1500,y:e.y})
   assert.equal(g.kit.cast(1),false,'no target in range: no session')
   const m=loneTarget(g,180),hp0=m.hp // on a tier-III strike column (board centre +180)
   assert.ok(g.kit.cast(2))
-  assert.equal(Math.round(g.skillCD[2]),4)
+  assert.equal(Math.round(g.skillCD[2]),8) // v57.00: 8s
   assert.ok(g.kit.bState)
   steps(g,90) // strikes land from 0.35s
   assert.ok(m.hp<hp0,'board strikes hit mobs over the board')
-  assert.equal(g.kit.cast(2),false,'still on cooldown from cast') // v52.03: checked here at ~3.5s — the standard 4s cooldown has not elapsed (the old 6s check sat after the ~5.5s cleanup, which the 4s cooldown now beats)
+  assert.equal(g.kit.cast(2),false,'still on cooldown from cast') // checked here at ~3.5s — the 8s MT2 cooldown has not elapsed
   steps(g,240) // collapse + finale + fade (~5.5s total)
   assert.equal(g.kit.bState,null,'board cleaned up')
   steps(g,60)
+  steps(g,150) // v57.00: the 8s cooldown needs ~2.5s more than the old 4s before this recast
   assert.ok(g.kit.cast(2),'recast once cooldown elapsed')
 })
 

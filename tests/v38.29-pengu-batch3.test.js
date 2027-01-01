@@ -8,6 +8,10 @@ const {spell} = await import('../dist/js/progression/progression.js')
 function arena(level, dir = 1, mobSpecs = [{dx: 150}]) {
   const g = new Adventure(null, () => {}, () => .99)
   g.ensureLevel(level); g.select(6); g.s.mp = 1000
+  // v57.00: MT2 auto-casts while attacking — held on cooldown in this
+  // arena so other skills measure alone; B tests reset it to 0 and
+  // drive kit.autoB(), the trigger's entry.
+  g.skillCD[2] = 9999
   Object.assign(g.player, {x: 2400, y: 0, dir, grounded: true, immune: 1e6, attack: 0, vy: 0})
   g.map = {...g.map, platforms: [], solids: [], coins: [], stamps: [], chests: []}
   const src = g.enemies[0]
@@ -103,16 +107,16 @@ test('V empowered Judgment: at 5 Momentum the finisher consumes all 5 and deals 
 })
 
 // ---------- B ----------
-test('B growth table in spell data: lines 4 / 5 / 6 / 7 / 8 at tiers III..VII, cooldown 4s', () => { // v52.03: standard MT2 cooldown (was 6s)
-  for (const [lv, lines] of [[20, 4], [50, 5], [80, 6], [100, 7], [150, 8]]) {
+test('B growth table in spell data: lines 5 / 6 / 7 / 8 / 9 at tiers III..VII, cooldown 8s', () => { // v57.00: universal MT2 standard (was lines 4..8, cooldown 4s)
+  for (const [lv, lines] of [[20, 5], [50, 6], [80, 7], [100, 8], [150, 9]]) {
     const g = arena(lv)
     const h = spell(g.s, 2)
     assert.equal(h.lines, lines, `Lv${lv}`)
-    assert.equal(h.cooldown, 4)
+    assert.equal(h.cooldown, 8)
   }
 })
 
-test('B cast: leap lands on the first target in front, eruptions stun and push, +2 Momentum, no shake, no Spirit tick', () => {
+test('B cast (v57.00 auto-cast): NO leap — he stays on his spot, the centred row pays full lines at the first eruption, stun and push, +2 Momentum, no shake, no Spirit tick', () => {
   const g = arena(20, 1, [{dx: 300}])
   const counts = countStrikes(g)
   const m = g.enemies[0]
@@ -122,42 +126,47 @@ test('B cast: leap lands on the first target in front, eruptions stun and push, 
   const g2 = arena(20, 1, [{dx: 300}])
   const counts2 = countStrikes(g2)
   const m2 = g2.enemies[0]
-  g2.special(2)
+  g2.skillCD[2] = 0
+  assert.ok(g2.kit.autoB(), 'auto-cast fired')
   const f = g2.kit.effects.at(-1)
   assert.equal(f.kind, 'b')
-  assert.equal(f.landX, 2700, 'lands on the first target in front')
-  step(g2, 3.2)
-  assert.ok((counts2.get(m2) || 0) >= 1, 'eruption hit the landing target')
-  assert.ok(m2.stun > 0, 'stunned')
-  assert.equal(g2.kit.momentum, 2, '+2 Momentum on first landed eruption')
+  assert.equal(f.auto, true)
+  assert.equal(f.landX, 2400, 'no leap: the row is centred on his standing spot')
+  let maxStun = 0
+  for (let i = 0; i < 40; i++) { step(g2, .1); maxStun = Math.max(maxStun, m2.stun) }
+  assert.equal(counts2.get(m2) || 0, spell(g2.s, 2).lines, 'full standard lines paid')
+  assert.ok(maxStun > 0, 'stunned')
+  assert.equal(g2.kit.momentum, 2, '+2 Momentum on the payment eruption')
   assert.equal(g2.shake, 0)
-  assert.equal(g2.player.x, 2700, 'Pengu ends at the landing point')
+  assert.equal(g2.player.x, 2400, 'Pengu never left his spot')
   assert.equal(g2.player.grounded, true)
 })
 
-test('B with no target: leaps to +220 and still erupts', () => {
+test('B with no target in range: the row still erupts around his spot and he does not move (the combat trigger itself holds the cast — see the v57.00 suite)', () => {
   const g = arena(150, 1, [{dx: 2000}])
-  g.special(2)
+  g.skillCD[2] = 0
+  assert.ok(g.kit.autoB(), 'kit-level cast fires')
   const f = g.kit.effects.at(-1)
-  assert.equal(f.landX, 2620)
+  assert.equal(f.landX, 2400, 'centred on him — no +220 leap any more')
   step(g, 3.2)
-  assert.equal(g.player.x, 2620)
+  assert.equal(g.player.x, 2400)
 })
 
-test('B eruption sweep is one-by-one near to far: a far target is hit later than a near one', () => {
-  const g = arena(150, 1, [{dx: 300}, {dx: 800}])
+test('B payment is ONE moment (v57.00): near and far targets are struck at the same timestamp, when the first ice spikes come out — the old one-by-one sweep payment is gone', () => {
+  const g = arena(150, 1, [{dx: 300}, {dx: 700}])
   const times = new Map()
   const orig = g.strike.bind(g)
   g.strike = (m, ...a) => { if (!times.has(m)) times.set(m, g.time); return orig(m, ...a) }
-  g.special(2)
+  g.skillCD[2] = 0
+  assert.ok(g.kit.autoB(), 'auto-cast fired')
   step(g, 3.4)
   assert.ok(times.has(g.enemies[0]) && times.has(g.enemies[1]), 'both hit')
-  assert.ok(times.get(g.enemies[1]) > times.get(g.enemies[0]) + .2, `far hit at ${times.get(g.enemies[1])} vs near ${times.get(g.enemies[0])}`)
+  assert.equal(times.get(g.enemies[1]), times.get(g.enemies[0]), `one payment moment: far ${times.get(g.enemies[1])} vs near ${times.get(g.enemies[0])}`)
 })
 
 test('B drains: no geysers, shards or casts remain a few seconds after the cast', () => {
   const g = arena(150, 1, [{dx: 300}])
-  g.special(2)
+  g.skillCD[2] = 0; g.kit.autoB()
   step(g, 8)
   assert.equal(g.kit.effects.filter(f => f.kind === 'b').length, 0)
 })

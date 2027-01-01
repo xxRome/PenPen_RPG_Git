@@ -178,15 +178,18 @@ function acousticController(g){
  const alive=m=>m&&m.hp>0&&!m.reserved&&g.enemies.includes(m),cy=m=>m.y-(m.w??(m.boss?BOSS_H:MOB_W))*.46;
  const schedule=(at,fn)=>g.events.push({kind:'scoopen',at,fn:()=>{if(g.s.id===3&&g.status==='play')fn()}});
  function cleanShots(radius){g.shots=g.shots.filter(b=>!b.hostile||Math.hypot(b.x-g.player.x,b.y-g.player.y+38)>radius)}
- function cast(slot,input={}){
+ function cast(slot,input={},auto=false){
   const cfg=SCOOP_SKILLS[slot],s=g.s,p=g.player;if(!cfg||s.id!==3)return false;const h=spell(s,slot),tier=acousticTier(s.level,slot),k=paletteFor(s.level);if(tier<0){g.cue('Unlocks at level '+cfg.levels[0]);return false}
   const cds=slot===0?g.cooldowns:g.skillCD,cdkey=slot===0?s.id:slot;
-  if(g.status!=='play'||p.attack>1e-6||p.action||p.motion||(slot!==6&&cds[cdkey]>1e-6)||s.mp<h.mp)return false;
+  // v57.00: the MT2 auto-cast (auto=true, slot 2 only) skips the attack/
+  // action/motion gates and sets NO cast lock — B fires alongside whatever
+  // the player is doing.
+  if(g.status!=='play'||(!auto&&(p.attack>1e-6||p.action||p.motion))||(slot!==6&&cds[cdkey]>1e-6)||s.mp<h.mp)return false;
   const dir=input.left?-1:input.right?1:p.dir;
   const count=basicCount(),stage=slot===6?(basicStage()%count)+1:0;
   const recovery=slot===6?h.recovery*[1,1,1.25][stage-1]:h.recovery; // v52.03: Z step locks read the same standard time factors as the spell layer (acousticBasicSteps) — the mean-normalized [.72,.88,1.08,1.32] tempo ladder is retired at both layers
   if(slot===6){basicStep=stage;basicExpires=g.time+recovery+COMBO_RESET_SECONDS;}
-  p.dir=dir;p.pendingSkill=null;p.attack=recovery;p.cast=recovery*.25;s.attackCD=p.attack;s.mp-=h.mp;g.started=true;
+  p.dir=dir;p.pendingSkill=null;if(!auto){p.attack=recovery;p.cast=recovery*.25;s.attackCD=p.attack}s.mp-=h.mp;g.started=true;
   if(slot!==6)cds[cdkey]=h.cooldown||h.recovery;
   const beat=(++beatCount-1)%8+1,accent=slot!==0&&(beat===4||beat===8),serial=++serialCast,seed=slot===0?1703+tier*31:serial,fx={id:3,action:slot,basic:slot===6,rank:Math.min(10,h.rank),tier:k,lines:h.lines,dir,x:p.x,y:p.y-PLAYER_H*.54};
   const f={slot,k,tier,seed,accent,beat,stage,dir,x:p.x,y:p.y-PLAYER_H*.54,foot:p.y,range:h.range,lock:recovery,start:g.time,life:recovery+(slot===5?.78:slot===6?.36:slot===0?.16:slot===2?.38:.28),beats:[],hits:[],lines:h.lines,group:[],fx};f.worldWidth=g.zone.length;effects.push(f);const damageCast=g.beginDamageCast();g.showCast?.(slot,stage,slot===6?count:1); g.emit(slot===6?['lowNote','midNote','highNote'][stage-1]:'skill',slot);g.emit('save');if(slot===6){g.combos[3]++;if(stage===count)g.lesson('combo');}
@@ -227,7 +230,9 @@ function acousticController(g){
   // divides the total height (2*range) 30% below / 70% above. Other slots
   // keep ulCy = p.y, i.e. the exact old centre.
   const ulCy=slot===5?p.y-.4*h.range:p.y,distC=m=>Math.hypot(m.x-p.x,hitY(g,m)-ulCy);
-  const group=g.enemies.filter(m=>alive(m)&&distC(m)<=h.range&&((slot!==0&&slot!==1)||(m.x-p.x)*dir>= -g.hero.width/2)).sort((a,b)=>slot===1?(Number(!!b.boss)-Number(!!a.boss)||distC(a)-distC(b)):distC(a)-distC(b)).slice(0,h.targets);
+  // v57.00: slot 2 selects on the standard four-direction BOX (range each
+  // way, vertically too); other slots keep their radial rule.
+  const group=g.enemies.filter(m=>alive(m)&&(slot===2?(Math.abs(m.x-p.x)<=h.range+m.w/2&&Math.abs(hitY(g,m)-p.y)<=h.range+m.w/2):distC(m)<=h.range&&((slot!==0&&slot!==1)||(m.x-p.x)*dir>= -g.hero.width/2))).sort((a,b)=>slot===1?(Number(!!b.boss)-Number(!!a.boss)||distC(a)-distC(b)):distC(a)-distC(b)).slice(0,h.targets);
   f.group=group;f.focus=group[0]||null;f.tx=f.focus?f.focus.x:p.x+dir*Math.min(h.range*.65,270);f.ty=f.focus?cy(f.focus):f.y;f.times=Array.from({length:h.lines},(_,i)=>h.delay+i*h.tick);f.finalAt=f.times.at(-1);const scale=g.multiplier,stats=g.attackStats;
   // v50.37 (xxRome Rule 3): all lines land together in one hit event at
   // the first beat; the later beats keep their visual rhythm (beats +
@@ -323,7 +328,7 @@ function acousticController(g){
  }
  function paint(c){for(const f of effects){const age=g.time-f.start;if(age<0||age>=f.life)continue;const p=ACOUSTIC_PALETTES[f.k];scope(c,()=>{if(f.slot===6)paintBasic(c,f,age,p);else if(f.slot===0)paintMT1(c,f,age,p);else if(f.slot===1)paintST(c,f,age,p);else if(f.slot===2)paintMT2(c,f,age,p);else paintUltimate(c,f,age,p);if(f.slot!==6&&f.accent&&f.beats.length){const z=g.time-f.beats[0].time;shock(c,f.x,f.y,z,(f.beat===8?85:55)+f.k*7,f.k,p,f.beat===8?.66:.45,f.seed+99,.25,.72);if(f.beat===8&&f.k>=2)shock(c,f.x,f.y,z-.05,105+f.k*8,f.k,p,.36,f.seed+100,.23,.62)}})}for(const b of g.shots)if(b.acoustic)paintShot(c,b);for(const f of effects){if(f.slot!==6||f.stage!==3||f.model===undefined)continue;const age=g.time-f.start,end=Math.max(.34,f.lock+.12),alpha=smoothA(age/.07)*(1-u01((age-end+.14)/.14));if(alpha>0)paintJBL(c,f.speakerX,f.speakerY,f.model,ACOUSTIC_PALETTES[f.k],age,alpha,f.dir);}}
  function paintVenues(c){for(const f of effects){if(f.slot===5)paintConcertVenue(c,f,g.time);}}
- return {cast,update,paint,paintVenues,reset,effects,get beatCount(){return beatCount},get basicStage(){return basicStage()},get basicCount(){return basicCount()},get basicName(){return BASIC_NAMES[basicStage()-1]||"Ready"},get basicLines(){return BASIC_LINES[acousticTier(g.s.level,6)].slice()}};
+ return {cast,autoB:()=>cast(2,{},true),update,paint,paintVenues,reset,effects,get beatCount(){return beatCount},get basicStage(){return basicStage()},get basicCount(){return basicCount()},get basicName(){return BASIC_NAMES[basicStage()-1]||"Ready"},get basicLines(){return BASIC_LINES[acousticTier(g.s.level,6)].slice()}};
 }
 
 

@@ -138,8 +138,8 @@ export function pinkypenSkill(h,s,stage=0,ulti5=null,spdF2=1){
       combo:{steps:5,range:V_RANGE},comboSteps:moves,
       note:'Hold: trap one target while knight, bishop, rook and queen attack in pattern, ending in a book-crush Checkmate. Each cycle is 8% faster.'}
   }
-  if(slot===2)return {...h,name:'Big Chess',cooldown:B_CD,lines:B_LINES,delay:BM.ADAPTER_DELAY*spdF2,tick:BM.ADAPTER_TICK*spdF2,targets:99,
-    note:'A perspective chessboard strikes column by column, collapses into falling objects, and finishes with a heavy drop. Every mob the board catches takes the same '+B_LINES+' lines, wherever it stands.'} // v52.03: recovery is h's standard native clock (the ADAPTER_RECOVERY 4.6 override is retired); v52.05: lines is the fixed per-mob count B_LINES (was a nominal 2 the board never actually paid)
+  if(slot===2)return {...h,name:'Big Chess',cooldown:B_CD,lines:h.lines,delay:BM.ADAPTER_DELAY*spdF2,tick:BM.ADAPTER_TICK*spdF2,targets:h.targets,
+    note:'A perspective chessboard strikes column by column, collapses into falling objects, and finishes with a heavy drop. Every mob the board catches takes the same '+h.lines+' lines, wherever it stands. Auto-casts while you attack.'} // v52.03: recovery is h's standard native clock (the ADAPTER_RECOVERY 4.6 override is retired); v57.00: lines/targets join the universal MT2 standard from the numbers rows (was the fixed B_LINES / 99)
   if(slot===3)return {...h,name:"Big Brain",value:69.4,duration:30,cooldown:30,
     note:'+69.4% critical chance for 30s. 300 IQ.'}
   if(slot===4)return {...h,name:'IQ Up',value:26,duration:30,cooldown:30,

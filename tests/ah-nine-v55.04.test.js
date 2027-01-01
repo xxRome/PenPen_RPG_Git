@@ -32,6 +32,9 @@ const {values, attackSpeed, spell} = await import('../dist/js/progression/progre
 function arena(lv = 150, dir = 1) {
   const g = new Adventure(null, () => {}, () => .99)
   g.ensureLevel(lv); g.select(9)
+  // v57.00: MT2 auto-casts while attacking — isolate it (held on
+  // cooldown) so this file's tests measure their own skill alone.
+  g.skillCD[2] = 9999
   g.s.sharedBuild.learned = {0: lv, 1: lv, 2: lv, 3: lv, 4: lv, 5: lv, 6: lv}
   g.s.mp = 5000
   Object.assign(g.player, {x: 1400, y: 0, grounded: true, dir, immune: 20})
@@ -169,7 +172,7 @@ function drawsWithScale(ctx, srcPart) {
 test('D4: B ground figure is one footprint — disc 2.00R at squash .14, dome/disc ratio 1', () => {
   const {g, mob} = arena(150)
   g.enemies = [mob(150), mob(-100)]
-  g.special(2); step(g, .8) // dome hold
+  g.skillCD[2] = 0; g.kit.autoB(); step(g, .8) // v57.00: B auto-casts — kit.autoB() is the trigger's entry (dome hold)
   const R = g.kit.grav.radius
   const ctx = recCtx()
   g.kit.paint(ctx, true); g.kit.paint(ctx, false)
@@ -187,7 +190,7 @@ test('D4: B ground figure is one footprint — disc 2.00R at squash .14, dome/di
 test('D4: tractor paints per-column slices (54px), never one wide plate', () => {
   const {g, mob} = arena(150)
   g.enemies = [mob(150), mob(-100)]
-  g.special(2); step(g, .8)
+  g.skillCD[2] = 0; g.kit.autoB(); step(g, .8) // v57.00: B auto-casts — kit.autoB() is the trigger's entry
   const ctx = recCtx()
   g.kit.paint(ctx, true); g.kit.paint(ctx, false)
   const cols = drawsWithScale(ctx, 'fx-tractor')

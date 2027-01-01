@@ -310,7 +310,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  // S's Pendy thought-bubble with eased-lag follow.
  let pillow=null,pendy=null;const glyphs=[];let zzzAt=0,zzzSide=1;
  const PILLOW_ART={3:'fx-restPillow3',4:'fx-rest-pillow',5:'fx-restPillow5',6:'fx-restPillow6',7:'fx-restPillow7'};
- function cast(slot,input={}){const s=g.s,p=g.player,l=s.level,k=visualTier(l),tier=tierOf(l,slot);if(tier<0){g.cue('Unlocks at level '+DREAM[slot][1][0]);return false}if(s.id!==4||g.status!=='play'||p.action||p.motion||(slot!==7&&p.attack>1e-6))return false;
+ function cast(slot,input={},auto=false){const s=g.s,p=g.player,l=s.level,k=visualTier(l),tier=tierOf(l,slot);if(tier<0){g.cue('Unlocks at level '+DREAM[slot][1][0]);return false}if(s.id!==4||g.status!=='play'||(!auto&&(p.action||p.motion||(slot!==7&&p.attack>1e-6))))return false;
  if(slot===7){const x=p.x,y=p.y,dir=input.left?-1:input.right?1:p.dir,vertical=input.up?-1:input.down?1:0,distance=DREAM_WARP_DIST[tier];if(warpPending||s.motionCD>0||p.airMove)return false;if(s.mp<8){g.cue('Need 8 MP');return false;}const dest=clamp(x+dir*distance,36,g.zone.length-52);let endY=y;if(vertical){const options=[...g.map.platforms,{x:0,y:0,w:g.zone.length}].filter(a=>(a.y-y)*vertical>8&&Math.abs(a.y-y)<=distance+95&&x>=a.x&&x<=a.x+a.w).sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y));if(!options.length)return false;endY=options[0].y;}const endX=vertical?x:dest;if(obstructed(g.map,x,y-32,endX-x,endY-y))return false;
   // v38.18 (pack §10): sleep-warp — 0.25 s droop with the direction
   // locked at cast (input frozen, gravity still applies), teleport and
@@ -323,7 +323,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  // no step, resource or cooldown and does not advance the combo.
  let vTarget=null;
  if(slot===1){const ax=p.x-560,ay=p.y-180;const eligible=g.enemies.filter(m=>alive(m)&&m.x+m.w/2>=ax&&m.x-m.w/2<=ax+1120&&hitY(g,m)>=ay&&hitY(g,m)-m.w*1.02<=ay+180);eligible.sort((a,b)=>Number(!!b.boss)-Number(!!a.boss)||Math.abs(a.x-p.x)-Math.abs(b.x-p.x));vTarget=eligible[0]||null;if(!vTarget){g.cue('Sweet Dreams — no target in range');return false}}
- p.dir=dir;p.attack=lock;p.cast=lock*.25;s.attackCD=lock;s.mp-=h.mp;p.pendingSkill=null;if(slot!==6)cd[key]=h.cooldown||lock;if(chain){chain.step=st;chain.expiry=g.time+lock+COMBO_RESET_SECONDS;chain.expiryReal=(g.realTime||0)+lock+COMBO_RESET_SECONDS;}g.showCast?.(slot,st,chain?count(slot):1); g.emit(slot===6?'attack':'skill',slot);g.emit('save');
+ p.dir=dir;if(!auto){p.attack=lock;p.cast=lock*.25;s.attackCD=lock}s.mp-=h.mp;p.pendingSkill=null;if(slot!==6)cd[key]=h.cooldown||lock;if(chain){chain.step=st;chain.expiry=g.time+lock+COMBO_RESET_SECONDS;chain.expiryReal=(g.realTime||0)+lock+COMBO_RESET_SECONDS;}g.showCast?.(slot,st,chain?count(slot):1); g.emit(slot===6?'attack':'skill',slot);g.emit('save');
  const f={slot,k,tier,stage:st,dir,x:p.x,y:p.y-PLAYER_H*.54,foot:p.y,start:g.time,life:lock+.75,lock,range:h.range,seed:++serial,hits:[],beats:[],group:[],lines:h.lines,lulled:new Set()};effects.push(f);
  if(slot===3||slot===4){s.boosts[slot-3]=h.duration;if(slot===3){pillow={rung:k+1,start:g.time,x:p.x-p.dir*60,side:p.dir,hop:null,out:0};zzzAt=g.time+.5;zzzSide=1}else{pendy={start:g.time,x:p.x,y:p.y-PLAYER_H-40,out:0,popped:false}}g.emit('save');return true;}
  const fx={id:4,action:slot,basic:slot===6,rank:h.rank,tier:k,lines:h.lines,dir,x:f.x,y:f.y},stats=g.attackStats,scale=g.multiplier,damageCast=g.beginDamageCast();
@@ -376,18 +376,23 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   schedule(g.time+f.times[0],()=>{for(let i=0;i<st;i++){const last=i===st-1;f.beats.push({i,time:g.time});if(hit(vTarget,i,stepAmt/st)){lull(vTarget,f);if(last&&finalStep)g.heal(Math.ceil(g.maxHP*.05))}}});
   return true;}
  if(slot===2){ // v38.19 (pack §6): Bed Drop — not a combo; bilateral
-  // furniture falls, distinct-target cap 16, final wave Sleep 2.1 s
-  // with the §12c no-refresh guard, shared tier backdrop instance.
+  // furniture falls, final wave Sleep 2.1 s with the §12c no-refresh
+  // guard, shared tier backdrop instance.
+  // v57.00 (MT2 standardisation): the target set is the standard
+  // four-direction box around the player (range each way, vertically
+  // through hitY), nearest first, capped at h.targets; the FIRST fall's
+  // landing pays the WHOLE set all lines in one event (the class
+  // anchor: when the first beds hit the ground); later falls are visual
+  // only. Falls now spread across the full ±range so the furniture
+  // covers the area it hits (was a fixed 130 + j*95 ladder).
   const waves=h.lines,stepAmt=h.power;f.waves=waves;f.stepAmt=stepAmt;f.hitSet=new Set();f.falls=[];f.times=[];
+  const bGroup=g.enemies.filter(m=>alive(m)&&Math.abs(m.x-p.x)<=h.range+m.w/2&&Math.abs(hitY(g,m)-p.y)<=h.range+m.w/2).sort((a,b)=>Math.hypot(a.x-p.x,hitY(g,a)-p.y)-Math.hypot(b.x-p.x,hitY(g,b)-p.y)).slice(0,h.targets);
   const band=B_BAND[clamp(k-2,0,4)],holdUntil=g.time+(waves-1)*.22+1.7;
   if(!backdrop||backdrop.tier!==k){backdrop={tier:k,x:p.x,bottom:p.y,top:p.y-band,band,dim:B_DIM[clamp(k-2,0,4)],start:g.time,holdUntil,outAt:0}}else{Object.assign(backdrop,{x:f.x,bottom:f.foot,top:f.foot-band});backdrop.holdUntil=Math.max(backdrop.holdUntil,holdUntil);if(backdrop.outAt){backdrop.outAt=0;backdrop.start=Math.min(backdrop.start,g.time-.45)}}
   f.backdrop=backdrop;
-  for(let wi=0;wi<waves;wi++){const piece=B_PIECES[wi],side=wi%2?1:-1,hitW=96+wi*10,drawW=hitW*piece.scale,x=clamp(p.x+side*(130+Math.floor(wi/2)*95),70,g.zone.length-70),at=wi*.22+.24,dur=.5,final=wi===waves-1;const fall={x,w:hitW,drawW,img:piece.img,mat:piece.mat,material:piece.material,at,dur,final,startY:-(300+wi*36)};f.falls.push(fall);f.times.push(at+dur);
-   // v50.37 (xxRome Rules 1+3, converted from per-wave shares): the
-   // first fall to reach a mob pays ALL waves' lines in one hit event;
-   // later falls are visual only for it. The final wave's Sleep now
-   // lands on every mob the cast paid, at the final wave's moment.
-   schedule(g.time+at+dur,()=>{f.beats.push({i:wi,time:g.time});const targets=dreamfallTargets(f,fall,band);for(const m of targets){if(f.hitSet.has(m)||f.hitSet.size>=16)continue;f.hitSet.add(m);for(let q=0;q<waves;q++)hit(m,q,stepAmt/waves)}if(final)for(const m of f.hitSet)sleepFall(m,2.1);softPuff(x,f.foot-6,piece.mat,1,f.seed+wi);const im=packArt[piece.img],ih=im?.naturalWidth?drawW*im.naturalHeight/im.naturalWidth:48;spawnDebris(im,x,f.foot,drawW,ih,piece.material,f.seed+wi);if(piece.material!=='soft')for(let d=0;d<4;d++)spawnPart('dust',x+(R(d,f.seed+wi)-.5)*hitW*.7,f.foot+2,{vx:(R(d,f.seed+wi+3)-.5)*60,vy:-8,life:.45,size:30,alpha:.5})});}
+  const nSide=Math.ceil(waves/2);
+  for(let wi=0;wi<waves;wi++){const piece=B_PIECES[wi%B_PIECES.length],side=wi%2?1:-1,hitW=96+wi*10,drawW=hitW*piece.scale,j=Math.floor(wi/2),off=h.range*(nSide>1?.18+.64*j/(nSide-1):.5),x=clamp(p.x+side*off,70,g.zone.length-70),at=wi*.22+.24,dur=.5,final=wi===waves-1;const fall={x,w:hitW,drawW,img:piece.img,mat:piece.mat,material:piece.material,at,dur,final,startY:-(300+wi*36)};f.falls.push(fall);f.times.push(at+dur);
+   schedule(g.time+at+dur,()=>{f.beats.push({i:wi,time:g.time});if(wi===0){for(const m of bGroup){if(f.hitSet.has(m))continue;f.hitSet.add(m);for(let q=0;q<waves;q++)hit(m,q,stepAmt/waves)}}if(final)for(const m of f.hitSet)sleepFall(m,2.1);softPuff(x,f.foot-6,piece.mat,1,f.seed+wi);const im=packArt[piece.img],ih=im?.naturalWidth?drawW*im.naturalHeight/im.naturalWidth:48;spawnDebris(im,x,f.foot,drawW,ih,piece.material,f.seed+wi);if(piece.material!=='soft')for(let d=0;d<4;d++)spawnPart('dust',x+(R(d,f.seed+wi)-.5)*hitW*.7,f.foot+2,{vx:(R(d,f.seed+wi+3)-.5)*60,vy:-8,life:.45,size:30,alpha:.5})});}
   f.finalAt=f.times.at(-1);f.life=f.finalAt+1.8;return true;}
  if(slot===5){ // v38.21 (pack §9): Goodnight ByeBye — epic timeline.
   // Realm + escalating rain in three sub-waves, storm-rift finale bed
@@ -552,7 +557,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
   scope(c,()=>{c.translate(pendy.x,pendy.y+bob);c.scale(mat*pop,mat*pop);c.globalAlpha=alpha;if(cl?.naturalWidth)c.drawImage(cl,-43,-86*cl.naturalHeight/cl.naturalWidth/2,86,86*cl.naturalHeight/cl.naturalWidth);if(sprite?.complete&&sprite.naturalWidth){const sw=48,sh=sw*sprite.naturalHeight/sprite.naturalWidth;c.save();c.rotate(Math.sin(g.time*1.6)*.05);const bs=1+.03*Math.sin(g.time*2.4);c.scale(bs,bs);c.drawImage(sprite,-sw/2,-sh/2,sw,sh);c.restore();if(cl?.naturalWidth){c.globalAlpha=alpha*.16;c.drawImage(cl,-43,-86*cl.naturalHeight/cl.naturalWidth/2,86,86*cl.naturalHeight/cl.naturalWidth)}}})}
  for(const m of g.enemies){const d=drowsy.get(m),asleep=m.effect==='sleep'&&m.stun>0;if(asleep||d?.stacks){const n=asleep?3:d.stacks;for(let j=0;j<n;j++){const q=(g.time*.62+j*.29)%1;scope(c,()=>{c.fillStyle='#e4d7f6';c.font=`italic bold ${12+j*3}px Georgia`;c.globalAlpha=.75*Math.sin(q*Math.PI);c.fillText(j===2?'Z':'z',m.x+8+j*8+Math.sin(q*TAU)*7,cy(m)-m.w*.54-q*37)})}}}
  }
- return {cast,update,reset,recordOverheal,paint,paintBackground,effects,absorb,get rested(){return rested},get stage(){return stage()},get count(){return count()},comboStage:stage,comboCount:count,getDrowsy:m=>drowsy.get(m)?.stacks||0,get parts(){return parts},get debris(){return debris},get backdrop(){return backdrop},get pillow(){return pillow},get pendy(){return pendy},get glyphs(){return glyphs},fallTargets};
+ return {cast,autoB:()=>cast(2,{},true),update,reset,recordOverheal,paint,paintBackground,effects,absorb,get rested(){return rested},get stage(){return stage()},get count(){return count()},comboStage:stage,comboCount:count,getDrowsy:m=>drowsy.get(m)?.stacks||0,get parts(){return parts},get debris(){return debris},get backdrop(){return backdrop},get pillow(){return pillow},get pendy(){return pendy},get glyphs(){return glyphs},fallTargets};
 }
 
 

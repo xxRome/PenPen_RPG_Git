@@ -28,6 +28,9 @@ function webpSize(buf) {
 function arena(level = 150, dir = 1, mobSpecs = [{dx: 200}]) {
   const g = new Adventure(null, () => {}, () => .99)
   g.ensureLevel(level); g.select(4)
+  // v57.00: MT2 auto-casts while attacking — held on cooldown so this
+  // file's Z/X tests measure their own skill alone.
+  g.skillCD[2] = 9999
   Object.assign(g.player, {x: 1400, y: 0, dir, immune: 1e6, attack: 0, grounded: true, vy: 0})
   g.map = {...g.map, platforms: [], solids: [], coins: [], stamps: [], chests: []}
   const src = g.enemies[0]
@@ -95,7 +98,7 @@ test('§14.6 combo window: a press at recovery +1,190 ms advances; at +1,200 ms 
   }
 })
 
-test('§13 hold suite: held X wraps its full cycle; held B recasts on cooldown; B never shows a combo stage', () => {
+test('§13 hold suite: held X wraps its full cycle; held B casts NOTHING (v57.00: B auto-casts while attacking instead); B never shows a combo stage', () => {
   const g = arena(150, 1, [{dx: 150}, {dx: -150}, {dx: 300, boss: true}])
   let peak = 0, wrapped = false
   for (let i = 0; i < 120 * 14; i++) {
@@ -108,22 +111,33 @@ test('§13 hold suite: held X wraps its full cycle; held B recasts on cooldown; 
   assert.equal(peak, 6, 'held X reached the finisher step')
   assert.ok(wrapped, 'held X wrapped into a fresh chain')
   const g2 = arena(150, 1, [{dx: 150}])
+  g2.skillCD[2] = 0 // v57.00: B is live for this phase (the arena holds it on cooldown by default)
   let bCasts = 0, lastSeed = -1
   for (let i = 0; i < 120 * 9; i++) {
-    g2.step(dt, {heldSlot: 2}) // B's held recast rides input.heldSlot (game.js move())
+    g2.step(dt, {heldSlot: 2}) // holding B itself must never cast it now
     const f = g2.dream.effects.find(e => e.slot === 2)
     if (f && f.seed !== lastSeed) { bCasts++; lastSeed = f.seed }
     assert.equal(g2.dream.comboStage(2), 0, 'B has no combo stage, ever (§2.9)')
     g2.s.mp = g2.maxMP
   }
-  assert.ok(bCasts >= 2, `held B recast on its cooldown (${bCasts} casts in 9 s)`)
+  assert.equal(bCasts, 0, `held B cast nothing in 9 s (v57.00: the B key no longer casts)`)
+  // The auto-cast that replaced it: while he ATTACKS (held Z here), B
+  // fires on its own 8s cooldown — twice inside 9 s.
+  let aCasts = 0; lastSeed = -1
+  for (let i = 0; i < 120 * 9; i++) {
+    g2.step(dt, {attack: true})
+    const f = g2.dream.effects.find(e => e.slot === 2)
+    if (f && f.seed !== lastSeed) { aCasts++; lastSeed = f.seed }
+    g2.s.mp = g2.maxMP
+  }
+  assert.ok(aCasts >= 2, `B auto-cast while attacking (${aCasts} casts in 9 s)`)
 })
 
 test('§14.6 platform parity: Bed Drop covers raised mobs, and D falls hit inside their hitbox', () => {
   const g = arena(150, 1, [{dx: -130}, {dx: -130, y: -150}])
   g.map.platforms = [{x: 1200, w: 200, y: -150}]
   const [ground, platform] = g.enemies
-  g.special(2) // Bed Drop wave 0 lands at -130
+  g.skillCD[2] = 0; assert.ok(g.dream.autoB(), 'auto-cast fired') // v57.00: B auto-casts — the first fall pays the whole box
   step(g, 1)
   assert.ok(ground.hp < 1e15, 'ground mob in the column was hit')
   assert.ok(platform.hp < 1e15, 'platform mob inside Bed Drop was hit')

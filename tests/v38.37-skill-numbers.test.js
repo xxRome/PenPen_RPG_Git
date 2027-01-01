@@ -82,15 +82,15 @@ test('v41.00 clean-numbers: module Base/Rate are the spec §5 whole-number table
   // base/rate overrides (same rule) carry the per-tier fits where a
   // dispatch layer weights the budget. The TABLE below is the new
   // module-level table.
-  const TABLE={0:{6:[100,0.5],0:[445,2.23],1:[179,0.9],2:[3561,17.81],5:[400,2]},
-    1:{6:[100,0.5],0:[144,0.72],1:[195,0.98],2:[593,2.97],5:[400,2]},
-    2:{6:[425,2.13],0:[444,2.22],1:[584,2.92],2:[3562,17.81],5:[400,2]},
-    3:{6:[108,0.54],0:[37,0.19],1:[97,0.49],2:[297,1.49],5:[400,2]},
-    4:{6:[100,0.5],0:[486,2.43],1:[1116,5.58],2:[593,2.97],5:[400,2]},
-    5:{6:[100,0.5],0:[45,0.23],1:[359,1.8],2:[297,1.49],5:[400,2]},
-    6:{6:[100,0.5],0:[133,0.67],1:[467,2.34],2:[593,2.97],5:[400,2]},
-    7:{6:[100,0.5],0:[234,1.17],1:[487,2.44],2:[2224,11.12],5:[400,2]},
-    8:{6:[100,0.5],0:[168,0.84],1:[239,1.2],2:[593,2.97],5:[400,2]}} // v56.41: every class's slot-5 (D) row is the universal ulti standard — Base 400 / Rate 2.00 (Skill Lv 100 anchor 598%/line); the per-class fitted D rows are superseded
+  const TABLE={0:{6:[100,0.5],0:[445,2.23],1:[179,0.9],2:[200,1],5:[400,2]},
+    1:{6:[100,0.5],0:[144,0.72],1:[195,0.98],2:[200,1],5:[400,2]},
+    2:{6:[425,2.13],0:[444,2.22],1:[584,2.92],2:[200,1],5:[400,2]},
+    3:{6:[108,0.54],0:[37,0.19],1:[97,0.49],2:[200,1],5:[400,2]},
+    4:{6:[100,0.5],0:[486,2.43],1:[1116,5.58],2:[200,1],5:[400,2]},
+    5:{6:[100,0.5],0:[45,0.23],1:[359,1.8],2:[200,1],5:[400,2]},
+    6:{6:[100,0.5],0:[133,0.67],1:[467,2.34],2:[200,1],5:[400,2]},
+    7:{6:[100,0.5],0:[234,1.17],1:[487,2.44],2:[200,1],5:[400,2]},
+    8:{6:[100,0.5],0:[168,0.84],1:[239,1.2],2:[200,1],5:[400,2]}} // v56.41: every class's slot-5 (D) row is the universal ulti standard — Base 400 / Rate 2.00 (Skill Lv 100 anchor 598%/line); the per-class fitted D rows are superseded // v57.00: every class's slot-2 (B) row is likewise the universal MT2 standard — Base 200 / Rate 1.00 (Skill Lv 100 anchor 299%/line); the per-class fitted B rows are superseded (Rate is still exactly 0.5% of Base)
   for(let id=0;id<9;id++)for(const slot of [6,0,1,2,5]){
     const m=skillModule(id,slot),[base,rate]=TABLE[id][slot]
     assert.equal(m.base,base,`id${id} slot${slot} base`); assert.equal(m.rate,rate,`id${id} slot${slot} rate`)

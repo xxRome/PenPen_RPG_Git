@@ -40,6 +40,7 @@ test('Lv150 cast HUD covers all 72 skills and uses the current step',()=>{
     target(g)
     if(slot===6)g.attack()
     else if(slot===7)g.mobility({right:true})
+    else if(slot===2){g.attack();advance(g,2)} // v57.00: B no longer casts on press — an attack lets the auto-cast fire, and its showCast(2) label replaces the Basic Attack label within the same steps
     else g.special(slot)
     const max=chains[id][slot]
     assert.equal(label(g),slots[slot]+(max?' 1/'+max:''),id+'/'+slot)

@@ -13,6 +13,7 @@ function arena(level = 150, dir = 1, mobSpecs = []) {
   g.enemies = mobSpecs.map((s, i) => ({...g.enemies[0], x: 1600 + s.dx, id: i, y: 0, w: s.w || 80, hp: 1e12, max: 1e12, boss: !!s.boss, skin: g.enemies[0].skin}))
   g.patrol = () => {}
   g.loot = () => {}
+  g.skillCD[2] = 9999 // v57.00: MT2 auto-casts while attacking — held on cooldown so the V tests measure their own skill; B tests reset it and drive g.kit.autoB()
   return g
 }
 const step = (g, s, input = {}) => { for (let i = 0; i < Math.ceil(s * 120); i++) g.step(1 / 120, input) }
@@ -71,13 +72,13 @@ test('V: first-contact aim (v37.39 §1 port — boss-priority superseded), rear-
   assert.ok(g4.player.x > 1650, `player moved while streaming: ${g4.player.x}`) // V never locks movement
 })
 
-test('B: CD 4.0s, pull cap by tier, hidden captives untargetable by everything but the wash ticks', () => {
-  const g = arena(20, 1, Array.from({length: 8}, (_, i) => ({dx: 120 + i * 55}))) // tier III: cap 4
+test('B: CD 8.0s, pull cap by tier, hidden captives untargetable by everything but the wash ticks', () => {
+  const g = arena(20, 1, Array.from({length: 8}, (_, i) => ({dx: 120 + i * 55}))) // tier III: standard target cap 5 (v57.00; was the pack cap 4)
   g.s.sharedBuild.learned = {2: 20} // skill-numbers rework: wash ticks are measured at max Skill Lv for the level; at Skill Lv 1 the reworked B % rounds the tick damage to 0
-  g.special(2)
-  assert.ok(Math.abs(g.skillCD[2] - 4) < .05, `skillCD ${g.skillCD[2]}`)
+  g.skillCD[2] = 0; assert.ok(g.kit.autoB(), 'auto-cast fired') // v57.00: B auto-casts while attacking; driven through the kit entry here
+  assert.ok(Math.abs(g.skillCD[2] - 8) < .05, `skillCD ${g.skillCD[2]}`) // v57.00: the MT2 standard 8s (was 4s)
   const f = g.kit.effects.find(e => e.i === 3)
-  assert.equal(f.wash.captives.length, 4)
+  assert.equal(f.wash.captives.length, 5)
   step(g, .95)
   const captive = f.wash.captives[0].m
   assert.ok(captive.hidden)
@@ -92,17 +93,17 @@ test('B: CD 4.0s, pull cap by tier, hidden captives untargetable by everything b
   assert.equal(captive.hp, hp)
 })
 
-test('B: boss is dragged to the door, never hidden, and takes exactly 3 ticks (2 lines each)', () => {
-  const g = arena(150, 1, [{dx: 700, boss: true, w: 120}]) // in the round-33 zone (front edge +772) but well short of the door stop point
+test('B: boss is dragged to the door, never hidden, and takes the full standard lines at the first wash tick', () => {
+  const g = arena(150, 1, [{dx: 700, boss: true, w: 120}]) // inside the v57.00 centred zone (range 730 each way) but well short of the door stop point
   const boss = g.enemies[0]
   const hits = countStrikes(g)
   const x0 = boss.x
-  g.special(2)
+  g.skillCD[2] = 0; assert.ok(g.kit.autoB(), 'auto-cast fired')
   let sawHidden = false
   for (let i = 0; i < Math.ceil(1.35 * 120); i++) { g.step(1 / 120, {}); if (boss.hidden) sawHidden = true }
   assert.equal(sawHidden, false)
   assert.ok(boss.x < x0 - 90, `boss dragged ${x0 - boss.x}px toward the door`)
-  assert.equal(hits.filter(m => m === boss).length, 3) // v50.37: all 3 displayed lines at the first wash tick (was round 32: 3 ticks x 2 stacked lines = 6)
+  assert.equal(hits.filter(m => m === boss).length, 9) // v57.00: all 9 standard Tier VII lines land at the first wash tick (v50.37 one-event payment; was 3 strikes under the old B line count)
   assert.equal(boss.washHeld, false)
 })
 
@@ -110,7 +111,7 @@ test('B: eject lands captives exactly on the ground line, flags cleared, disable
   const g = arena(150, 1, [{dx: 330}])
   const m = g.enemies[0]
   const t0 = g.time
-  g.special(2)
+  g.skillCD[2] = 0; assert.ok(g.kit.autoB(), 'auto-cast fired')
   let landAt = 0
   for (let i = 0; i < Math.ceil(2.6 * 120); i++) {
     g.step(1 / 120, {})

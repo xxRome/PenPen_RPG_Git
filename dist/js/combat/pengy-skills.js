@@ -625,11 +625,14 @@ export function pengyController(g) {
     return true;
   }
   /* B — Cakes SpinSpin */
-  function castB() {
-    if (!castGate(3)) return false;
+  function castB(auto = false) {
+    if (!auto && !castGate(3)) return false;
     const row = skillRow(3),
       busy = row[4] * CADENCE[3],
-      targets = skillTargets(row[3], 195, row[2]);
+      // v57.00: the auto-cast targets the standard four-direction box
+      // (range each way, vertically through hitY), nearest first.
+      targets = auto ? S.targets.filter(d => d.mob.hp > 0 && !d.mob.reserved && Math.abs(d.mob.x - S.player.x) <= row[3] + d.mob.w / 2 && Math.abs(hitY(g, d.mob) - S.player.y) <= row[3] + d.mob.w / 2)
+        .sort((a, b) => Math.hypot(a.x - S.player.x, a.y - S.player.y) - Math.hypot(b.x - S.player.x, b.y - S.player.y)).slice(0, row[2]) : skillTargets(row[3], 195, row[2]);
     const ctx = newCtx(3, targets, 0, 'shard', 12);
     ctx.mat = 'parade';
     ctx.splatScale = .85;
@@ -673,9 +676,63 @@ export function pengyController(g) {
         });
       });
     }
-    scheduleLines(3, targets, ctx, .34 + (waves - 1) * .34 + .42, .07); /* lines land as the last wave launches (pack §30) */
+    // v57.00: on the auto path the lines land when the FIRST wave's
+    // objects hit the mobs (.34 launch + .42 flight); later waves are
+    // visual only (scheduleLines pays each target once, in one event).
+    scheduleLines(3, targets, ctx, auto ? .34 + .42 : .34 + (waves - 1) * .34 + .42, .07); /* lines land as the last wave launches (pack §30) */
     S.fx.push(fx);
-    beginCast(3, busy, row[5]);
+    if (auto) {
+      // beginCast without the busy lock: cooldown only.
+      S.player.castT = S.time;
+      S.player.stretch = 1;
+      S.cooldowns[3] = S.time + (active?.skill?.cooldown ?? row[5]);
+    } else beginCast(3, busy, row[5]);
+    return true;
+  }
+  // v57.00: MT2 auto-cast entry (combat.tryMT2) — mirrors cast()'s
+  // commit for slot 2 with NO attack lock and NO busy lock.
+  function autoB() {
+    const p = g.player,
+      s = g.s;
+    if (s.id !== 7 || g.status !== 'play' || p.action || p.motion) return false;
+    sync();
+    if (S.level < SKILLS[3].unlock || S.slide) return false;
+    if (S.time + 1e-8 < (S.cooldowns[3] || 0)) return false;
+    if ((g.skillCD[2] || 0) > 1e-7) return false;
+    const h = spell(s, 2, 0);
+    if (!h.rank || s.mp < h.mp) return false;
+    active = {
+      i: 3,
+      step: 0,
+      skill: h,
+      targets: [],
+      stats: {
+        ...g.attackStats
+      },
+      scale: g.multiplier,
+      cast: g.beginDamageCast(),
+      dir: p.dir
+    };
+    if (!castB(true)) {
+      active = null;
+      return false;
+    }
+    g.skillCD[2] = h.cooldown;
+    effects.push({
+      i: 3,
+      step: 0,
+      start: S.time,
+      dur: h.recovery,
+      life: S.fx.at(-1).dur,
+      targets: active.targets,
+      lines: h.lines
+    });
+    active = null;
+    s.mp -= h.mp;
+    g.started = true;
+    g.showCast?.(2);
+    g.emit('skill', 2);
+    g.emit('save');
     return true;
   }
   /* A/S buffs */
@@ -2518,6 +2575,7 @@ export function pengyController(g) {
   }
   return {
     cast,
+    autoB,
     reset,
     update,
     slideStep,

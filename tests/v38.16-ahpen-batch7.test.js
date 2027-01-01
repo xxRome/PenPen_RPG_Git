@@ -17,6 +17,7 @@ function arena(level = 150, dir = 1, mobSpecs = []) {
   g.enemies = mobSpecs.map((s, i) => ({...g.enemies[0], x: 1600 + s.dx, id: i, y: s.y || 0, w: s.w || 80, hp: 1e12, max: 1e12, boss: !!s.boss, skin: g.enemies[0].skin}))
   g.patrol = () => {}
   g.loot = () => {}
+  g.skillCD[2] = 9999 // v57.00: MT2 auto-casts while attacking — held on cooldown except where a test drives g.kit.autoB()
   return g
 }
 const step = (g, s, input = {}) => { for (let i = 0; i < Math.ceil(s * 120); i++) g.step(1 / 120, input) }
@@ -96,12 +97,12 @@ test('stacked lines: per-hit totals parity — Z stage 1, B full cycle, C recoil
 
   const gb = arena(150, 1, [{dx: 300}])
   const bHits = recordStrikes(gb)
-  gb.special(2)
+  gb.skillCD[2] = 0; assert.ok(gb.kit.autoB(), 'auto-cast fired') // v57.00 drive
   step(gb, 2.8)
   const captive = gb.enemies[0]
   const bTotal = bHits.filter(h => h.m === captive).reduce((n, h) => n + h.amount, 0)
   assert.ok(close(bTotal, nativeSpell(gb.s, 2).power), `B cycle total ${bTotal} == spell power`)
-  assert.equal(bHits.filter(h => h.m === captive).length, 3, 'B cycle = the 3 displayed lines at the first tick (v50.37; was 3 ticks x 2 lines = 6)')
+  assert.equal(bHits.filter(h => h.m === captive).length, 9, 'B cycle = the 9 standard Tier VII lines at the first tick (v50.37 one-event payment; v57.00 line count, was 3)')
 
   const gc = arena(20, 1, [{dx: -200}]) // behind the player: the recoil banana's corridor
   const cHits = recordStrikes(gc)
@@ -120,30 +121,32 @@ test('stacked lines: per-hit totals parity — Z stage 1, B full cycle, C recoil
   assert.ok(vHits.every(h => close(h.amount, perShot)), 'V exempt: every shot pays exactly one line')
 })
 
-test('washer anchor: deploy centre offsets measure the round-33 table (III-VII)', () => {
-  for (const [level, offset] of [[20, 272], [50, 292], [80, 312], [100, 332], [150, 352]]) {
+test('washer anchor: deploy centre is the player at every tier (v57.00 centred zone)', () => {
+  // v57.00 supersedes the round-33 forward-shift table (272..352): the
+  // MT2 standard centres the area on the player, offset 0 at all tiers.
+  for (const level of [20, 50, 80, 100, 150]) {
     const g = arena(level, 1, [])
-    g.special(2)
+    g.skillCD[2] = 0; assert.ok(g.kit.autoB(), 'auto-cast fired')
     const f = g.kit.effects.find(e => e.i === 3)
     assert.ok(f?.wash, 'washer deployed')
-    assert.ok(Math.abs(f.wash.fieldX - (1600 + offset)) < .01, `Lv${level}: centre offset ${f.wash.fieldX - 1600} == ${offset}`)
+    assert.ok(Math.abs(f.wash.fieldX - 1600) < .01, `Lv${level}: centre offset ${f.wash.fieldX - 1600} == 0`)
   }
 })
 
-test('washer anchor: a mob at the OLD front edge is not captured; a mob just behind the player is (VII rear edge -68)', () => {
-  const old = arena(150, 1, [{dx: 800}]) // old front edge was +860; the new zone ends at +772
-  old.special(2)
+test('washer anchor: a mob at the OLD front edge is not captured; a mob just behind the player is (v57.00 centred zone)', () => {
+  const old = arena(150, 1, [{dx: 800}]) // beyond the centred zone's +730 capture edge at VII
+  old.skillCD[2] = 0; assert.ok(old.kit.autoB(), 'auto-cast fired')
   step(old, .9)
-  assert.ok(!old.enemies[0].hidden, 'mob at the old front edge is outside the round-33 zone')
-  const behind = arena(150, 1, [{dx: -60}]) // rear edge now sits 68px behind the player
-  behind.special(2)
+  assert.ok(!old.enemies[0].hidden, 'mob past the centred front edge is outside the zone')
+  const behind = arena(150, 1, [{dx: -60}]) // the centred zone reaches 730 behind the player too
+  behind.skillCD[2] = 0; assert.ok(behind.kit.autoB(), 'auto-cast fired')
   step(behind, .9)
-  assert.equal(behind.enemies[0].hidden, true, 'mob just behind the player is captured by the shifted zone')
+  assert.equal(behind.enemies[0].hidden, true, 'mob just behind the player is captured by the centred zone')
 })
 
 test('soap audit: a full tier-VII B cycle (captive + boss) spawns zero burst plates; soap parts flow on ticks', () => {
   const g = arena(150, 1, [{dx: 300}, {dx: 700, boss: true, w: 120}])
-  g.special(2)
+  g.skillCD[2] = 0; assert.ok(g.kit.autoB(), 'auto-cast fired')
   const f = g.kit.effects.find(e => e.i === 3)
   const kinds = new Set()
   let plates = 0

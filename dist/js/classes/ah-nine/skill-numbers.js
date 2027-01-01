@@ -10,8 +10,10 @@
 //   Z total ~100% per press (final combo press x1.25).
 //   X (MT1) per-cast total ~2.5-3x a basic press, V (ST) ~5x,
 //   B (MT2) ~4.4x, D (Ulti) ~15 s of basic DPS (~3300% total).
+//   v57.00: B leaves this frame — it is the universal MT2 standard now
+//   (Base 200 / Rate 1.00, auto-cast, 8s CD; see the '2' module).
 // Timings are the v52 standard, flat per slot: Z .45/0, X .60/.20,
-// V .80/.25, B 1.00/.35 + 4s CD, A/S .40/.10 + 30s CD, D 1.50/.50 + 40s
+// V .80/.25, B 1.00/.35 + 8s CD (v57.00), A/S .40/.10 + 30s CD, D 1.50/.50 + 40s
 // CD, C .8s CD. Animations read delay/tick/range from these rows.
 // Stage rows follow the shared ladder: stage 0 is the locked preview row
 // (damaging slots), then one row per rank from stagesBySlot.
@@ -21,7 +23,7 @@
 // UNLOCKED step (see the '6' module), a trapezoid aim model with the
 // ZTARGETS/ZWEAPONS ladders below, and the 540-840 range row; X range row
 // becomes 670-850 (envelope hitbox, controller-side); B gains the
-// fieldRadius row (convergence field, centre +90); S is renamed
+// fieldRadius row (convergence field; centred on her since v57.00); S is renamed
 // Shakebubu; D carries its 2.1s fall; C carries the Tier VII blink-chain
 // config. Damage bases/rates and all cast timings are UNCHANGED.
 export const CLASS_ID = 9
@@ -76,20 +78,20 @@ export const SKILLS = {
   // Pinkypen-X method): non-boss mobs up to `targets` are lifted, held,
   // then slammed ground-exact where they were picked up. ALL lines land
   // on the slam — none while floating. Bosses are never lifted.
-  '2': {key: 'B', slot: 2, name: 'Gravity Flux', type: 'MT2', unlock: 20, base: 110, rate: 2.2, mp: 14,
+  '2': {key: 'B', slot: 2, name: 'Gravity Flux', type: 'MT2', unlock: 20, base: 200, rate: 1, mp: 14,
     liftHeight: [0, 120, 140, 165, 190, 215], holdSeconds: .45,
-    // v55.01: the field is a radius row of its own (was range x .62 around
-    // a +170 centre). Indexed by rank like liftHeight: rank 1..5 ->
-    // 373/408/443/477/512. Field centre sits +90 ahead of her and caught
-    // mobs CONVERGE to the centre as they rise (controller-side).
-    fieldRadius: [0, 373, 408, 443, 477, 512],
+    // v57.00: B joins the universal MT2 standard (Base 200 / Rate 1.00,
+    // lines/targets/range 5/5/450 .. 9/13/730, CD 8s, auto-cast). The
+    // field radius IS the standard range row now, and the field is
+    // centred on Ah Nine (was +90 ahead).
+    fieldRadius: [0, 450, 520, 590, 660, 730],
     stages: [
-      dmg(0, 1,   {lines: 4, targets: 6,  range: 430, baseInterval: 1, recovery: 1, delay: .35, tick: 0, cooldown: 4, mp: 14}),
-      dmg(1, 20,  {lines: 4, targets: 6,  range: 430, baseInterval: 1, recovery: 1, delay: .35, tick: 0, cooldown: 4, mp: 14}),
-      dmg(2, 50,  {lines: 4, targets: 7,  range: 470, baseInterval: 1, recovery: 1, delay: .35, tick: 0, cooldown: 4, mp: 14}),
-      dmg(3, 80,  {lines: 4, targets: 8,  range: 510, baseInterval: 1, recovery: 1, delay: .35, tick: 0, cooldown: 4, mp: 14}),
-      dmg(4, 100, {lines: 5, targets: 9,  range: 550, baseInterval: 1, recovery: 1, delay: .35, tick: 0, cooldown: 4, mp: 14}),
-      dmg(5, 150, {lines: 5, targets: 10, range: 590, baseInterval: 1, recovery: 1, delay: .35, tick: 0, cooldown: 4, mp: 14}),
+      dmg(0, 1,   {lines: 5, targets: 5,  range: 450, baseInterval: 1, recovery: 1, delay: .35, tick: 0, cooldown: 8, mp: 14}),
+      dmg(1, 20,  {lines: 5, targets: 5,  range: 450, baseInterval: 1, recovery: 1, delay: .35, tick: 0, cooldown: 8, mp: 14}),
+      dmg(2, 50,  {lines: 6, targets: 7,  range: 520, baseInterval: 1, recovery: 1, delay: .35, tick: 0, cooldown: 8, mp: 14}),
+      dmg(3, 80,  {lines: 7, targets: 9,  range: 590, baseInterval: 1, recovery: 1, delay: .35, tick: 0, cooldown: 8, mp: 14}),
+      dmg(4, 100, {lines: 8, targets: 11, range: 660, baseInterval: 1, recovery: 1, delay: .35, tick: 0, cooldown: 8, mp: 14}),
+      dmg(5, 150, {lines: 9, targets: 13, range: 730, baseInterval: 1, recovery: 1, delay: .35, tick: 0, cooldown: 8, mp: 14}),
     ]},
   // A — Buff 1 (damage): Phase Amplification. Flat +% damage buff; the
   // value/duration ladder is the techniques buff row (power 25 + 3/rung),

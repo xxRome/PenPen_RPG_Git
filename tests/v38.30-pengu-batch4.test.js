@@ -8,6 +8,9 @@ const {spell, buffValue} = await import('../dist/js/progression/progression.js')
 function arena(level, dir = 1, mobSpecs = [{dx: 150}]) {
   const g = new Adventure(null, () => {}, () => .99)
   g.ensureLevel(level); g.select(6); g.s.mp = 1000
+  // v57.00: MT2 auto-casts while attacking — held on cooldown so the
+  // Spirit/Momentum builder counts stay exact.
+  g.skillCD[2] = 9999
   Object.assign(g.player, {x: 2400, y: 0, dir, grounded: true, immune: 1e6, attack: 0, vy: 0})
   g.map = {...g.map, platforms: [], solids: [], coins: [], stamps: [], chests: []}
   const src = g.enemies[0]
@@ -56,6 +59,7 @@ test('Spirit: every 3rd Z/X/V builder first-hit while A is active grants +1 Mome
 test('Spirit: B first-hit does NOT tick the Spirit counter', () => {
   const g = arena(150, 1, [{dx: 150}])
   g.kit.cast(3); step(g, 1)
+  g.skillCD[2] = 0 // v57.00: arena holds B on cooldown; this test drives the kit cast itself
   g.kit.cast(2); step(g, 3.2) // B: +2 Momentum direct, no Spirit tick
   assert.equal(g.kit.momentum, 2)
   const mob = g.enemies[0]

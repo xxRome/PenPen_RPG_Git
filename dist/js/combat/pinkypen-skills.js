@@ -89,6 +89,7 @@ export function pinkypenController(g){
     // (column, collapse drop or finale — whichever reaches it first).
     // Board position no longer changes what a hit pays.
     if(ctx&&ctx.chess){
+      if(ctx.chess.holdPay)return // v57.00: the auto-cast holds all chess payments until the first objects hit the ground (see castB)
       if(!m||ctx.chess.paid.has(m))return
       ctx.chess.paid.add(m)
       for(let i=0;i<ctx.chess.lines;i++)g.strike(m,ctx.chess.percent,stun,ctx.scale,false,ctx.stats,ctx.cast)
@@ -513,22 +514,37 @@ export function pinkypenController(g){
 
   // ---------- B: Big Chess ----------
   let bState=null,bCtx=null
-  function castB(){
+  function castB(auto=false){
     const h=spell(s,2)
     if(!h.rank){g.cue('Unlocks at level '+unlock(2));return false}
     if(bState||g.skillCD[2]>0)return false
     if(s.mp<h.mp){g.cue('Need '+h.mp+' MP');return false}
     s.mp-=h.mp; g.skillCD[2]=h.cooldown; g.started=true
-    g.showCast?.(2); bCtx=newCtx(); bCtx.chess={paid:new Set(),lines:B_LINES,percent:h.percent}; p.attack=Math.max(p.attack,h.recovery)
+    g.showCast?.(2); bCtx=newCtx(); bCtx.chess={paid:new Set(),lines:h.lines,percent:h.percent}; if(!auto)p.attack=Math.max(p.attack,h.recovery) // v57.00: lines are the standard table's now (was the fixed B_LINES); the auto-cast sets NO attack lock
     { // honest hit schedule for the effect record: strikes, drop impacts, finale
       const tr0=tier(),cols=B_COLS[tr0].length,n=3+Math.ceil(tr0/2),bf=spdF(2),end=(.35+cols*.16)*bf,ev=[]
       for(let i=0;i<cols;i++)ev.push((.35+i*.16)*bf)
       for(let i=0;i<n;i++)ev.push(end+.25+i*.22+.72)
       ev.push(end+.25+n*.22+.6+.72)
-      recordFx({lines:B_LINES,life:5.6,lock:h.recovery,events:ev}) // v52.05: the fixed per-mob line count (was a nominal 2)
+      recordFx({lines:h.lines,life:5.6,lock:auto?0:h.recovery,events:ev}) // v52.05: the fixed per-mob line count (was a nominal 2)
     }
-    const tr=tier(),W=560+60*tr
-    bState={t:0,tr,W,cx:p.x+p.dir*W*.30,ground:p.y,dir:p.dir,stage:'strikes',idx:0,nextAt:.35*spdF(2),f:spdF(2),dropsAt:0,finaleAt:0,finaleDone:false}
+    const tr=tier(),W=auto?2*h.range:560+60*tr
+    bState={t:0,tr,W,cx:auto?p.x:p.x+p.dir*W*.30,ground:p.y,dir:p.dir,stage:'strikes',idx:0,nextAt:.35*spdF(2),f:spdF(2),dropsAt:0,finaleAt:0,finaleDone:false}
+    if(auto){
+      // v57.00: the standard four-direction target set, paid in ONE event
+      // when the first falling objects hit the ground (the first strike
+      // tick); every later column/drop/finale touch stays visual only
+      // via the chess holdPay gate.
+      bCtx.chess.holdPay=true
+      const targets=g.enemies.filter(m=>m.hp>0&&!m.reserved&&Math.abs(m.x-p.x)<=h.range+m.w/2&&Math.abs(hitY(g,m)-p.y)<=h.range+m.w/2)
+        .sort((a,b)=>Math.hypot(a.x-p.x,hitY(g,a)-p.y)-Math.hypot(b.x-p.x,hitY(g,b)-p.y)).slice(0,h.targets)
+      const ctx=bCtx
+      later(.35*spdF(2),()=>{
+        ctx.chess.holdPay=false
+        for(const m of targets){if(!g.enemies.includes(m))continue;hit(m,h.percent,ctx);spawnDust(m.x,hitY(g,m),6,50,.7)}
+        ctx.chess.holdPay=true
+      })
+    }
     spawnDust(p.x+p.dir*60,p.y+4,5,60,.6)
     return true
   }
@@ -557,6 +573,7 @@ export function pinkypenController(g){
         const colW=geo.midW/8,x=bs.cx-geo.midW/2+colW*(cols[bs.idx]+.5)
         const mobs=g.enemies.filter(m=>Math.abs(m.x-x)<=colW*.85&&Math.abs(hitY(g,m)-bs.ground)<=110)
         for(const m of mobs)for(let i=0;i<2;i++)hit(m,h.percent,bCtx) // v50.37: one hit event per column impact (was staggered i*.05)
+        decal(x,bs.ground,colW*1.2) // v57.00 clarity: a persistent impact mark at each landing point — the ground hit must read unmistakably
         spawnDust(x,bs.ground,7,44,.7); spawnDebris(x,bs.ground-2,bs.ground,3,'concrete',.8)
         bs.idx++; bs.nextAt+=.16*bs.f
       }
@@ -1017,7 +1034,7 @@ export function pinkypenController(g){
     for(const st of stamps){
       const u=st.t/st.max
       c.save(); c.globalAlpha=(1-u)*.55; c.translate(st.x,st.y)
-      if(st.fall){const img=imgReady(st.img);if(img){const k=Math.min(1,st.t/st.max),drop=easeIn(Math.min(1,k/.32)),ph=128+st.stage*28+st.tier*7,pw=ph/imgAspect(st.img);c.globalAlpha=.6*(1-k);c.drawImage(img,-pw/2,-(1-drop)*190-ph,pw,ph)}} // v37.26: peak alpha raised .26 -> .6 per xxRome (preview's .26 read too faint in the bright game world); imgAspect is height/width in this kit — width = ph / imgAspect
+      if(st.fall){const img=imgReady(st.img);if(img){const k=Math.min(1,st.t/st.max),drop=easeIn(Math.min(1,k/.32)),ph=128+st.stage*28+st.tier*7,pw=ph/imgAspect(st.img);c.globalAlpha=k<.32?1:Math.max(0,1-(k-.32)/.68);c.drawImage(img,-pw/2,-(1-drop)*190-ph,pw,ph)}} // v57.00 clarity (xxRome: B's falling pieces read as a blur): the piece now falls at FULL opacity with a readable silhouette and only fades AFTER its impact tick (k=.32 is the landing); was alpha .6 fading from spawn (v37.26), which smeared the fall. imgAspect is height/width in this kit — width = ph / imgAspect
       else if(st.square){c.strokeStyle='rgba('+LAV+',.9)';c.lineWidth=2;const r=20*st.scale*(1+u*.4);c.strokeRect(-r,-r*1.6,r*2,r*2)}
       else if(st.ghost){const img=imgReady('model');if(img){const h=96,w=h*imgAspect('model');c.globalAlpha=(1-u)*.4;c.save();c.translate(st.x,st.y);c.scale(st.dir||1,1);c.drawImage(img,-w/2,-h,w,h);c.restore()}}
       else{const img=imgReady(st.img);if(img){if(['pawn','knight','rook','queen','king','bishop'].includes(st.img))c.globalAlpha=(1-u)*.85 // v37.26: piece stamps (Z landing flash, B/D finale kings) read solid; non-piece stamps keep the .55 preset
@@ -1047,7 +1064,7 @@ export function pinkypenController(g){
     busyUntil=0;chainStage=0;chainUntil=0;wantChain=false
   }
   return {
-    cast,update,paint,reset,
+    cast,autoB:()=>castB(true),update,paint,reset,
     background(c,view){
       if(!dState)return
       const img=imgReady('skyline')

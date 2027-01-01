@@ -102,7 +102,7 @@ export function revisedSkill(h, s, stage) {
         weights = Array(lines).fill(1);
         if (i === 2 && j === count(i, level) - 1) weights[lines - 1] = 2; // v38.29: the Judgment step's final line is double-weighted wherever the step sits in the chain (step 2 from Tier IV, step 1 at Tier III)
       } else {
-        lines = i === 3 ? 4 + getTier(i, level) : PENGU_SKILLS['5'].stages[getTier(i, level) + 1].lines; // v56.41: D lines read from the numbers file stage rows (getTier 0..3 = stages 1..4), no hard-coded ladder
+        lines = i === 3 ? (PENGU_SKILLS['2'].stages.filter(r => level >= r.level).at(-1) || PENGU_SKILLS['2'].stages[0]).lines : PENGU_SKILLS['5'].stages[getTier(i, level) + 1].lines; // v56.41: D lines read from the numbers file stage rows (getTier 0..3 = stages 1..4), no hard-coded ladder; v57.00: B lines likewise (the standard MT2 ladder in skill-numbers/pengu.js "2")
         // v52.03: the old B/D cast floors (1.08 / 1.65) are retired —
         // h already carries the standard cast clock (1.00 / 1.50).
         weights = splitPhases(lines, i === 3 ? [.4, .2, .15, .25] : [.1, .15, .45, .2, .1], Array(lines).fill(0)).map(q => q.w);
@@ -120,7 +120,7 @@ export function revisedSkill(h, s, stage) {
       recovery *= timeFactor;
       baseInterval *= timeFactor;
       if (i === 3) {
-        cooldown = 4;
+        cooldown = 8; // v57.00: MT2 standard CD (was 4)
         recovery = Math.max(PENDY_B_LOCK_FLOOR, recovery);
         baseInterval = Math.max(PENDY_B_LOCK_FLOOR, baseInterval);
       }

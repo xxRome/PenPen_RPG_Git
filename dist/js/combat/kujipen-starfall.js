@@ -1,10 +1,13 @@
 // B — Hehe Big Bang (MT2, unlock III). v37.7 (Kujipen pack batch 3): the
-// preview design replaces Entropy Rift wholesale. He blinks to the top-centre
-// hang point of a ground rectangle centred on his cast position, generated
-// objects rain on fixed per-tier layouts while he moves FREELY (the rain is
-// not a lock), then he comet-dives from his live position back to the cast
-// origin. CD via g.skillCD from the spell's cooldown — v52.03: the
-// standard MT2 4s (the parked 1.5s is retired), MP 14 (spell table).
+// preview design replaces Entropy Rift wholesale. Generated objects rain
+// on fixed per-tier layouts over a rectangle centred on his cast position.
+// v57.00 (MT2 standardisation): B auto-casts while he attacks and he NEVER
+// leaves his spot — the blink to the hang point, the free-move hang and
+// the comet-dive back are REMOVED (the hang point survives only as the
+// rain's visual anchor at the rectangle's top centre). Nothing locks and
+// nothing displaces him. The rectangle is the standard four-direction
+// area: the standard range each way, horizontally and vertically. CD via
+// g.skillCD from the spell's cooldown — the MT2 standard 8s, MP 14.
 // Ported from the approved preview module; repo adaptations: the spell
 // object is passed in by kujipen-area-skills, art comes from the art cache
 // (the preview embedded data URIs), the timeline is driven from update()
@@ -18,9 +21,10 @@ import {hitY} from '../world/plane.js';
 export function kujipenStarfall(g) {
  const ESC = [1, 1.35, 1.65, 2, 3.1]; // explosion visual scale by ladder rung III..VII
  const VRAD = [34, 46, 68, 90, 127]; // burst visual radius by rung = hitbox fringe + star-hit delivery radius
- // [level, targets, lines] — CD 4s (v52.03 standard MT2; was 1.5s, halved from Entropy Rift's 3s, xxRome 2026-12-20), MP 14 (spell table).
- const MT = [[20, 5, 3], [50, 7, 5], [80, 9, 7], [100, 11, 9], [150, 12, 12]];
- const WIDTH = [494, 611, 728, 787, 845], HEIGHTS = [175, 216, 274, 315, 364]; // widths = old [380,470,560,605,650] x1.3 (+15% per side, xxRome 2026-12-20); heights frozen at the pre-widen values
+ // [level, targets, lines] — v57.00: the universal MT2 standard ladder
+ // (lines 5/6/7/8/9, targets 5/7/9/11/13), CD 8s, MP 14 (spell table).
+ const MT = [[20, 5, 5], [50, 7, 6], [80, 9, 7], [100, 11, 8], [150, 13, 9]];
+ const WIDTH = [900, 1040, 1180, 1320, 1460], HEIGHTS = [450, 520, 590, 660, 730]; // v57.00: width = 2x the standard range, height = the standard range (the rect extends the full range above AND below the cast point)
  const WAVES = [1, 2, 2, 3, 3], STARS = [10, 18, 23, 27, 30]; // rain waves + total falling stars by rung
  const RISE = .24, FALL = .36, DIVE = .30, GAP = [0, .28, .24, .20, .20], STAG = .035; // timeline constants (s); FALL is a legacy constant — per-rung fall times are FALL_T
  const FALL_T = [.30, .36, .46, .44, .34]; // per-rung fall duration: stones fast/light, boulders slowest/heaviest, comets fast again
@@ -67,7 +71,7 @@ export function kujipenStarfall(g) {
   return {tier, W: Wd, H, cx: 0, cy: H / 2, x0: -Wd / 2, x1: Wd / 2, fringe: VRAD[tier], stars: buildStars(tier, 0, Wd / 2, H)}; }
  // Hitbox test: the mob's centre test point (mx,my) counts as inside when its
  // radius (rm = mob width*0.3) reaches the dilated rectangle.
- function insideRect(R, mx, my, rm) { return mx >= R.x0 - R.fringe - rm && mx <= R.x1 + R.fringe + rm && my >= -R.fringe - rm && my <= R.H + R.fringe + rm; }
+ function insideRect(R, mx, my, rm) { return mx >= R.x0 - R.fringe - rm && mx <= R.x1 + R.fringe + rm && my >= -R.H - R.fringe - rm && my <= R.H + R.fringe + rm; } // v57.00: the rect reaches the full range BELOW the cast point too (was ground-clamped)
  // ONE continuous void tear along his actual movement path (xxRome 2026-12-20
  // correction — not separate mini-openings): samples laid every TEAR_STEP px of
  // travel from the same position sources (scripted rise/dive positions, real
@@ -132,8 +136,9 @@ export function kujipenStarfall(g) {
   c.restore(); }
  function cast(skill) {
   const p = g.player, r = row(); if (!r || active) return false;
-  if (g.status !== 'play' || p.action || p.motion || p.attack > 1e-6 || g.events.length || g.skillCD[2] > 1e-6 || g.s.mp < skill.mp) return false;
-  if (!g.twinFang.cancelRecovery()) return false;
+  // v57.00: no action/motion/attack/event gates and no twinFang recovery
+  // cancel — the auto-cast fires alongside whatever he is doing.
+  if (g.status !== 'play' || g.skillCD[2] > 1e-6 || g.s.mp < skill.mp) return false;
   const tier = ptier(), dir = p.dir, sx = p.x, sy = p.y;
   const Wd = WIDTH[tier], H = HEIGHTS[tier];
   // The rectangle is centred on him: it needs room in BOTH directions. Build
@@ -166,7 +171,9 @@ export function kujipenStarfall(g) {
    swept: false, finished: false, finale: 0, shock: 0, collapsePaid: false, finLines, rainLines, freeMove: false, diveFrom: null,
    scale: g.multiplier, stats: g.attackStats};
   active = a; effects.push(a); if (effects.length > 3) effects.shift();
-  p.action = a; p.dir = dir; p.attack = duration + .012; g.s.attackCD = duration + .012; p.cast = duration * .14; p.pendingSkill = null; p.knock = 0; p.immune = Math.max(p.immune, duration + .16); // attack clock = spell recovery (the area skills' +.012 convention); the action itself still ends at duration
+  // v57.00: NO p.action, NO attack lock, NO immunity, NO displacement —
+  // the rain runs on update()'s clock while he keeps full control.
+  a.stationary = true;
   g.s.mp -= skill.mp; g.skillCD[2] = skill.cooldown; g.started = true; g.showCast?.(2); g.emit('skill', 2); return true; }
  function strikeMob(a, e, n, kind) {
   const m = e.m; if (n <= 0) return 0;
@@ -203,19 +210,11 @@ export function kujipenStarfall(g) {
  function rainSweep(a) { for (const e of a.group) { if (e.paid) continue;
   strikeMob(a, e, a.row.lines, 'rain'); e.rainPaid = e.share; e.paid = true; } }
  function finish(a) {
-  a.finished = true; a.finale = g.time; const p = g.player; p.x = a.sx; p.y = a.sy; p.vy = 0; p.vx = 0; p.grounded = true;
-  if (p.action === a) p.action = null;
+  // v57.00: no landing — he never left. finish() is purely the finale
+  // beat at the cast origin (bursts + tier VII collapse setup below).
+  a.finished = true; a.finale = g.time;
   active = null;
   if (!a.swept) { a.swept = true; rainSweep(a); }
-  // Dive line: the eligible mob nearest the dive path (hang point -> origin)
-  // takes it at landing.
-  // Target choice must not depend on hp/presence: a mob killed mid-cast is
-  // chosen exactly as in a run where it lived, and strikeMob's landed gate
-  // decides whether the line labels (the repo's overkill-timing invariant).
-  let best = null;
-  for (const e of a.group) { if (e.m.reserved) continue;
-   const d = distSeg(e.mx, e.my, a.hx, a.hy, 0, 0); if (!best || d < best.d) best = {e, d}; }
-  if (best && !best.e.paid) strikeMob(a, best.e, 1, 'dive'); // v50.37: dive line is inside the full-lines payment above; unpaid only if the sweep never ran
   a.bursts.push({x: 0, y: 0, t: g.time, i: 97, hit: 0});
   a.starBursts.push({x: 0, y: 0, t: g.time, i: 98, life: .42, big: a.tier >= 2});
   if (a.tier >= 2) a.shock = g.time; // ground slash shockwave (visual only)
@@ -237,21 +236,12 @@ export function kujipenStarfall(g) {
    return {x: iv * iv * from.x + 2 * iv * ve * cxp, y: iv * iv * from.y + 2 * iv * ve * cyp, phase: 'dive'}; }
   return {x: 0, y: 0, phase: 'done'}; }
  function advance(a) {
-  const p = g.player, pos = posAtAge(a, a.age);
-  if (pos.phase === 'hang') {
-   // FREE RAIN PHASE: on entry he becomes a normal airborne body — vy=0, one
-   // air jump left (the rise was a blink, not a jump) — and the game's move()
-   // drives him: walk, turn, jump and double-jump all work while the
-   // rectangle, anchored at cast time, keeps raining.
-   if (!a.freeMove) { a.freeMove = true; p.vy = 0; p.vx = 0; p.grounded = false; p.jumps = Math.min(p.jumps, 1); }
-   a.px = (p.x - a.sx) * a.dir; a.py = a.sy - p.y;
-   feedTear(a, a.px, a.py);
-  } else {
-   if (pos.phase === 'dive' && !a.diveFrom) { a.diveFrom = {x: (p.x - a.sx) * a.dir, y: a.sy - p.y}; a.freeMove = false; p.vx = 0; p.vy = 0; }
-   const dp = posAtAge(a, a.age);
-   p.x = a.sx + a.dir * dp.x; p.y = a.sy - dp.y; p.dir = a.dir;
-   feedTear(a, dp.x, dp.y);
-   a.px = dp.x; a.py = dp.y; }
+  // v57.00: the player is NEVER driven by this effect — no rise, no hang,
+  // no dive. advance() only tracks his REAL position (the void tear still
+  // trails his actual movement) and runs the rain timeline.
+  const p = g.player;
+  a.px = (p.x - a.sx) * a.dir; a.py = a.sy - p.y;
+  feedTear(a, a.px, a.py);
   // Realistic trails (shared kit TK): while a star falls, drive its trail
   // proxy from the same analytic path paint() draws — sample its position
   // history (13ms cadence, depth 10) and shed material into the cast's pool.
@@ -268,10 +258,10 @@ export function kujipenStarfall(g) {
   if (a.age >= a.duration && !a.finished) finish(a); }
  let prevFxT = 0;
  function update() {
-  // The action timeline itself (advance) is driven by combat.js's advance()
-  // dispatcher, exactly like phantomPursuit — it pre-increments a.age and
-  // routes here; move() only suppresses input while the action is not in
-  // its freeMove phase. update() owns the post-action bookkeeping.
+  // v57.00: the timeline is driven HERE (age = g.time - start): the cast
+  // no longer occupies p.action, so combat.js's dispatcher never sees it.
+  if (active) { active.age = g.time - active.start; advance(active); }
+  // update() also owns the post-action bookkeeping.
   const fdt = Math.min(.05, Math.max(0, g.time - prevFxT)); prevFxT = g.time;
   for (let i = effects.length - 1; i >= 0; i--) { const a = effects[i];
    // Tier VII collapse line pays at the collapse flash, after he has landed.
@@ -481,11 +471,8 @@ export function kujipenStarfall(g) {
      c.restore(); } }
    c.restore(); } }
  function paintWeapon(c, art) {
-  if (!active || !art?.cast) return; const a = active, p0 = posAtAge(a, a.age), p1 = posAtAge(a, a.age + .03);
-  let ang = Math.atan2(-(p1.y - p0.y), (p1.x - p0.x) * a.dir); if (!isFinite(ang)) ang = 0;
-  if (Math.hypot(p1.x - p0.x, p1.y - p0.y) < .6) ang = -1.05 + Math.sin(a.age * 3) * .07; // hanging: banana aimed down at the rain
-  else ang += Math.sin(a.age * 22) * .18;
-  const draw = (alpha, off) => { c.save(); c.globalAlpha = alpha; c.translate(g.player.x + a.dir * 19 * Math.cos(ang + off), g.player.y - 32 + 19 * Math.sin(ang + off) * .6); c.scale(a.dir, 1); c.rotate(ang + off - Math.atan2(-131, 175)); const sc = 38 / Math.hypot(175, 131); c.scale(sc, sc); c.drawImage(art.cast, 224, 0, 224, 224, -12, -157, 224, 224); c.restore(); };
-  if (a.tier >= 1 && (p0.phase === 'rise' || p0.phase === 'dive')) draw(.15, -.38); draw(1, 0); }
- return {cast, advance, update, reset, paint, paintBackground, paintWeapon, name, buildRect, cd: () => 4, get active() { return active; } /* v52.03: standard MT2 cooldown 4s (was 1.5) */, get effects() { return effects; }};
+  // v57.00: no scripted flight path to aim along — his weapon is drawn by
+  // the normal player render. (Was: banana aimed along the rise/hang/dive.)
+  return; }
+ return {cast, advance, update, reset, paint, paintBackground, paintWeapon, name, buildRect, cd: () => 8, get active() { return active; } /* v57.00: MT2 standard cooldown 8s */, get effects() { return effects; }};
 }

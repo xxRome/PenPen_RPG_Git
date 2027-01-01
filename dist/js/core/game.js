@@ -45,7 +45,7 @@ import {blankStop,snapshot,newJourney,restoreJourney,nextObjective} from '../wor
 import {respawnWait} from '../world/mob-spawns.js'
 import {restoreTutorial,syncTutorialZone,tutorialTick,tutorialKill,tutorialPortal,tutorialLeave,tutorialObjective} from '../progression/tutorial.js'
 import {buffValue,restore,values,rebase,saveVersion,distribute,learn,spell} from '../progression/progression.js'
-import {basic,special,advance} from '../combat/combat.js'
+import {basic,special,advance,tryMT2} from '../combat/combat.js'
 import {heroes,stages,layout,dice,clamp,roster} from './data.js'
 
 function initial(){
@@ -1399,6 +1399,7 @@ export class Adventure {
     tickAirportBuffs(this.s,dt) // v43.11: T3 drink/lounge buff timers
     if(input.left||input.right||input.up||input.down||input.attack||input.jump||input.mobility)this.cancelHome()
     this.move(dt,input)
+    tryMT2(this) // v57.00: MT2 (B) auto-casts while attacking — checked after move() so this frame's Z/X/V casts count
     // v37.9: short position history — Kuji Double's clone mirrors the player
     // from the sample 90ms back. Only the last ~0.3s is kept; select()/load()
     // clear it so a clone never mirrors another hero or map.

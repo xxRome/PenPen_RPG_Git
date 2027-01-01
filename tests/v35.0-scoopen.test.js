@@ -13,7 +13,7 @@ function setup(level=150,dir=1,hp=1e12){
  Object.assign(g.player,{x:1400,y:0,dir,immune:1e6,attack:0,grounded:true,vy:0})
  g.map={...g.map,platforms:[],solids:[],coins:[],stamps:[],chests:[]};g.patrol=()=>{};g.loot=()=>{}
  const m=g.enemies[0];g.enemies=Array.from({length:9},(_,i)=>({...m,id:100+i,x:1400+dir*(90+i*55),y:0,base:0,w:74,hp,max:hp,speed:0,stun:0,bound:0,reserved:false}))
- g.s.mp=g.maxMP;g.effects=[];return g
+ g.s.mp=g.maxMP;g.effects=[];g.skillCD[2]=9999;return g // v57.00: MT2 auto-casts while attacking — held on cooldown so the other skills measure alone; the slot-2 case below resets it and drives g.acoustic.autoB()
 }
 function advance(g,seconds,input={}){for(let i=0;i<Math.ceil(seconds/dt);i++)g.step(dt,input)}
 const recover=g=>advance(g,g.player.attack+dt)
@@ -50,15 +50,18 @@ test('X/V/B/D preserve native damage, hit schedules, cooldown and lethal visuals
   if(level<unlock(slot))continue
   const g=setup(level,dir),h=spell(g.s,slot),m=g.enemies[0]
   if(slot===1){g.enemies[1].boss=true;g.enemies[1].x=m.x+dir*10}
-  const before=g.s.mp;g.special(slot);const f=g.acoustic.effects.at(-1);assert.ok(f);assert.equal(f.tier,acousticTier(level,slot));assert.equal(f.lines,h.lines);assert.equal(g.s.mp,before-h.mp)
-  near(g.player.attack,h.recovery);near((slot===0?g.cooldowns[3]:g.skillCD[slot]),h.cooldown||h.recovery)
+  const before=g.s.mp
+  if(slot===2){g.skillCD[2]=0;assert.ok(g.acoustic.autoB(),'B auto-cast fired')}else g.special(slot) // v57.00: B no longer casts on press
+  const f=g.acoustic.effects.at(-1);assert.ok(f);assert.equal(f.tier,acousticTier(level,slot));assert.equal(f.lines,h.lines);assert.equal(g.s.mp,before-h.mp)
+  if(slot===2)assert.equal(g.player.attack,0,'v57.00: the auto-cast imposes no attack lock');else near(g.player.attack,h.recovery)
+  near((slot===0?g.cooldowns[3]:g.skillCD[slot]),h.cooldown||h.recovery)
   assert.equal(f.times.length,h.lines);f.times.forEach((v,i)=>near(v,h.delay+i*h.tick));assert.ok(f.group.length<=h.targets)
   if(slot===0)assert.equal(f.seed,1703+f.tier*31)
   if(slot===1){assert.equal(f.focus,g.enemies[1]);assert.equal(f.group.length,1)}
   const hits=[];const strike=g.strike.bind(g);g.strike=(m,amount,...rest)=>{hits.push({m,amount,time:g.time});return strike(m,amount,...rest)}
   advance(g,h.recovery+.05);assert.equal(hits.length,h.lines*f.group.length)
   for(const m of f.group){const a=hits.filter(x=>x.m===m);near(a.reduce((n,v)=>n+v.amount,0),h.power*(m.boss?h.move.boss||1:1),1e-5);a.forEach((v,i)=>near(v.time,f.times[0],dt+1e-6))} // v50.37: all lines land at the first beat (was f.times[i] per line)
-  const lethal=setup(level,dir,1);lethal.special(slot);const lf=lethal.acoustic.effects.at(-1),seen=new Set();for(let i=0;i<Math.ceil((h.recovery+.1)/dt);i++){lethal.step(dt,{});for(const q of lethal.effects)if(q.kind==='damage')seen.add(q)}
+  const lethal=setup(level,dir,1);if(slot===2){lethal.skillCD[2]=0;assert.ok(lethal.acoustic.autoB(),'B auto-cast fired')}else lethal.special(slot);const lf=lethal.acoustic.effects.at(-1),seen=new Set();for(let i=0;i<Math.ceil((h.recovery+.1)/dt);i++){lethal.step(dt,{});for(const q of lethal.effects)if(q.kind==='damage')seen.add(q)}
   assert.equal(seen.size,h.lines*lf.group.length);assert.equal(lethal.s.total,lf.group.length)
  }
 })

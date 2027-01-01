@@ -62,9 +62,19 @@ test('held X advances the combo chain instead of repeating step 1', () => {
   assert.ok(stages.has(0) && stages.has(1), `Pen Ah X stages seen: ${[...stages]}`)
 })
 
-test('held B recasts when its cooldown completes (Pengu, 6s CD)', () => {
+test('held B casts nothing; B auto-casts while attacking on its 8s cooldown (Pengu, v57.00)', () => {
   const {casts} = hold(6, 2, 15)
-  assert.ok(casts >= 2, `Pengu B held casts ${casts}`)
+  assert.equal(casts, 0, 'holding B never casts it now — the B key is an indicator, not a cast')
+  const {g, mob} = arena(6)
+  g.s.mp = 1e9
+  let fires = 0, prev = 0
+  for (let i = 0; i < 10 * 120; i++) {
+    mob.x = g.player.x + 160; mob.hp = 1e13
+    g.step(1 / 120, {attack: true})
+    if (g.skillCD[2] > 7.9 && prev <= 7.9) fires++
+    prev = g.skillCD[2]
+  }
+  assert.ok(fires >= 2, `B auto-cast ${fires} times in 10s of held Z (8s cooldown)`)
 })
 
 test('no held input, no auto-cast (control)', () => {

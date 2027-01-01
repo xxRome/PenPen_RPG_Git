@@ -9,6 +9,7 @@ const dt=1/120
 const close=(a,b,tol=1e-7)=>assert.ok(Math.abs(a-b)<=tol*Math.max(1,Math.abs(b)),`${a} != ${b}`)
 function arena(level=150,dir=1,count=16,hp=1e15,y=0){
  const g=new Adventure(null,()=>{},()=>.99);g.ensureLevel(level);g.select(2);g.s.sharedBuild.learned={0:level,1:level,2:level,5:level} // skill-numbers rework: max Skill Lv per slot
+ g.skillCD[2]=9999 // v57.00: MT2 auto-casts while attacking — held on cooldown so the Z/V/Chaos traces stay exact (B has its own files)
  const src=g.enemies[0];g.zone={...g.zone,length:4000};g.map={...g.map,platforms:y<0?[{x:100,y,w:3700}]:[],solids:[],coins:[],stamps:[],chests:[]}
  Object.assign(g.player,{x:1500,y,dir,immune:1e6,attack:0,grounded:true,vy:0,jumps:2});g.enemies=Array.from({length:count},(_,i)=>({...src,id:100+i,x:1500+dir*(45+i*8),y,base:y,w:74,hp,max:hp,speed:0,stun:0,bound:0,confused:0,aggro:false,reserved:false,boss:false}));g.patrol=()=>{};g.loot=()=>{};g.effects=[];g.s.mp=10000;return g
 }

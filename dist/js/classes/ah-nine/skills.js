@@ -317,7 +317,11 @@ export function ahNineController(g) {
     // and clobber it back to (1,1), so Z's callout never showed a count.
     g.showCast?.(slot, step, total); g.emit('skill', slot); g.emit('save')
   }
-  const alive = m => m.hp > 0 && !m.reserved
+  // v57.00: mobs held by HER OWN Gravity Flux dome stay eligible for her
+  // other skills — since MT2 auto-casts, the dome would otherwise starve
+  // the very cast that triggered it (its reserved flag exists to keep
+  // OTHER systems off the captives, not her own kit).
+  const alive = m => m.hp > 0 && (!m.reserved || (grav && grav.list.some(e => e.m === m)))
 
   // ---------- Z · Psychic Daggers ----------
   function zSteps() {
@@ -1099,16 +1103,22 @@ export function ahNineController(g) {
   }
 
   // ---------- B · Gravity Flux ----------
-  function castB() {
+  function castB(auto = false) {
     const h = spell(s, 2)
     if (!gate(2, h)) return false
-    if (now() < busyUntil || grav || (s.skillCD?.[2] || 0) > 0) return false
-    startCast(2, h); s.skillCD[2] = h.cooldown
+    // v57.00: the auto-cast skips the busyUntil gate (her Z chain keeps it
+    // hot while she attacks — that is exactly when MT2 must fire) and
+    // startCast's attack lock; the dome itself is unchanged.
+    if ((!auto && now() < busyUntil) || grav || (s.skillCD?.[2] || 0) > 0) return false
+    if (auto) { s.mp -= h.mp; g.showCast?.(2); g.emit('skill', 2); g.emit('save') } else startCast(2, h)
+    s.skillCD[2] = h.cooldown
     const ctx = newCtx(), ti = tier(), bm = skillModule(9, 2), r = rank(s, 2)
     recordFx({slot: 2, cast: castSeq++, events: [1]})
-    const cx = p.x + p.dir * 90, radius = bm.fieldRadius[r]
-    const field = g.enemies.filter(m => alive(m) && Math.abs(m.x - cx) <= radius && Math.abs(hitY(g, m) - p.y) <= 130)
-      .sort((a, b) => Math.abs(a.x - cx) - Math.abs(b.x - cx)).slice(0, h.targets)
+    // v57.00: the field is centred on HER (was +90 forward) and reaches
+    // the standard range vertically as well as horizontally.
+    const cx = p.x, radius = bm.fieldRadius[r]
+    const field = g.enemies.filter(m => alive(m) && Math.abs(m.x - cx) <= radius && Math.abs(hitY(g, m) - p.y) <= h.range)
+      .sort((a, b) => Math.hypot(a.x - cx, hitY(g, a) - p.y) - Math.hypot(b.x - cx, hitY(g, b) - p.y)).slice(0, h.targets)
     const list = field.map(m => ({m, sy: m.y, ox: m.x, gx: cx + (m.x - cx) * .22, lifted: false}))
     // Held for the whole lift, the Pinkypen way (grabbed + stun): the
     // shared patrol/movement system must not re-anchor or roam a mob
@@ -2189,7 +2199,7 @@ export function ahNineController(g) {
     return true
   }
   return {
-    cast, update, paint, background, reset: resetFx,
+    cast, autoB: () => castB(true), update, paint, background, reset: resetFx,
     release() { resetFx() },
     before() { return false },
     after() { return false },

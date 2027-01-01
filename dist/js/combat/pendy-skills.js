@@ -249,11 +249,11 @@ export function pendyController(g) {
     // Ulti centring (xxRome, 2026-12-26): D's box keeps its total height
     // H=1040 (half 520) but the player line divides it Bottom 30% / Top
     // 70% — dy ∈ [−728, +312] around py(), not the old centred ±520.
-    let list = state.mobs.filter(m => isAlive(m) && (k === 'X' ? inTempest(m, p.x, py(), p.dir, h.range) : Math.abs(m.x - p.x) <= h.range && (k === 'D' ? ((hitY(g, m) - height(m) * .51) - py() >= -728 && (hitY(g, m) - height(m) * .51) - py() <= 312) : Math.abs((hitY(g, m) - height(m) * .51) - py()) <= (k === 'B' ? 245 : 112)) && (area || (m.x - p.x) * p.dir >= -REAR)));
-    list.sort((a, b) => k === 'V' && a.boss !== b.boss ? a.boss ? -1 : 1 : Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
+    let list = state.mobs.filter(m => isAlive(m) && (k === 'X' ? inTempest(m, p.x, py(), p.dir, h.range) : Math.abs(m.x - p.x) <= h.range && (k === 'D' ? ((hitY(g, m) - height(m) * .51) - py() >= -728 && (hitY(g, m) - height(m) * .51) - py() <= 312) : Math.abs((hitY(g, m) - height(m) * .51) - py()) <= (k === 'B' ? h.range : 112)) && (area || (m.x - p.x) * p.dir >= -REAR))); // v57.00: B's vertical band is the standard range (was a fixed 245)
+    list.sort((a, b) => k === 'V' && a.boss !== b.boss ? a.boss ? -1 : 1 : k === 'B' ? Math.hypot(a.x - p.x, (hitY(g, a) - height(a) * .51) - py()) - Math.hypot(b.x - p.x, (hitY(g, b) - height(b) * .51) - py()) : Math.abs(a.x - p.x) - Math.abs(b.x - p.x)); // v57.00: B sorts nearest-first in 2D
     return list.slice(0, h.targets);
   }
-  function cast(slot, dirInput = {}) {
+  function cast(slot, dirInput = {}, auto = false) {
     const skill = skills.find(a => a.slot === slot),
       p = player,
       now = g.time,
@@ -268,7 +268,9 @@ export function pendyController(g) {
       };
       return true;
     }
-    if (p.attack > 1e-6 || state.glide || (slot === 7 ? (s.motionCD > 0 && !(state.glideHoverUntil > now)) : slot < 6 && cdTable[cdKey] > 0)) return false; // v52.03: the 0.8s mobility cooldown gates a FRESH Petal Glide activation; chain steps 2-3 recast inside the GLIDE_LINK hover window (the skill's own recast rule, like Voidstep's chain) — the .18s CD this replaced never lived long enough to block them
+    // v57.00: the MT2 auto-cast (auto=true, slot 2 only) skips the attack
+    // and glide gates — B fires alongside whatever she is doing.
+    if ((!auto && p.attack > 1e-6) || (!auto && state.glide) || (slot === 7 ? (s.motionCD > 0 && !(state.glideHoverUntil > now)) : slot < 6 && cdTable[cdKey] > 0)) return false; // v52.03: the 0.8s mobility cooldown gates a FRESH Petal Glide activation; chain steps 2-3 recast inside the GLIDE_LINK hover window (the skill's own recast rule, like Voidstep's chain) — the .18s CD this replaced never lived long enough to block them
     const h = slot === 7 ? {
       mp: 8,
       range: mobility(s).distance,
@@ -297,7 +299,7 @@ export function pendyController(g) {
     s.mp -= h.mp;
     if (slot === 7) s.motionCD = mobility(s).cooldown;else if (slot < 6) cdTable[cdKey] = h.cooldown; // v52.03: C cooldown is the standard 0.8s from mobility() (was a hard-coded .18)
     g.started = true;
-    s.attackCD = p.attack = lock;
+    if (!auto) s.attackCD = p.attack = lock; // v57.00: the auto-cast sets NO attack lock (the lock value still times the ribbon effect itself)
     state.combo[k] = {
       next: step % h.skill.combos + 1,
       until: now + lock + (k === 'C' ? GLIDE_LINK : COMBO_RESET_SECONDS)
@@ -696,31 +698,57 @@ export function pendyController(g) {
       c.fillRect(x - r, y - r, r * 2, r * 2);
     });
   }
+  // v57.00 optimisation: the petal is BAKED once into an offscreen
+  // sprite (identical path, gradient stops and vein stroke, drawn at a
+  // reference size) and blitted per stamp — it used to rebuild a linear
+  // gradient + bezier path for every one of the ~170 petal stamps per
+  // frame in Tied Up Hehe. The time-squash is a ctx scale, so it
+  // applies to the blit exactly as it did to the vector path. Falls
+  // back to the vector path where document is unavailable (tests).
+  let _petalSprite = null, _petalBakeTried = false;
+  function drawPetalPath(c, size) {
+    const g = c.createLinearGradient(-size, 0, size, size);
+    g.addColorStop(0, '#ffedf2');
+    g.addColorStop(.42, '#f7adcb');
+    g.addColorStop(1, '#b53868');
+    c.fillStyle = g;
+    c.beginPath();
+    c.moveTo(0, size * .72);
+    c.bezierCurveTo(-size * .95, size * .10, -size * .8, -size * .65, -size * .18, -size * .75);
+    c.lineTo(0, -size * .55);
+    c.lineTo(size * .22, -size * .77);
+    c.bezierCurveTo(size * .90, -size * .5, size * .76, size * .18, 0, size * .72);
+    c.fill();
+    c.strokeStyle = '#fff2ee7c';
+    c.lineWidth = Math.max(.45, size * .055);
+    c.beginPath();
+    c.moveTo(0, size * .55);
+    c.quadraticCurveTo(-size * .12, 0, -size * .06, -size * .35);
+    c.stroke();
+  }
+  function petalSprite() {
+    if (_petalBakeTried) return _petalSprite;
+    _petalBakeTried = true;
+    try {
+      const S = 40, cv = document.createElement('canvas');
+      cv.width = cv.height = S * 2;
+      const bc = cv.getContext('2d');
+      bc.translate(S, S);
+      drawPetalPath(bc, S);
+      _petalSprite = cv;
+    } catch { _petalSprite = null; }
+    return _petalSprite;
+  }
   function petal(c, x, y, size, angle, t, a = 1, seed = 0) {
     if (a <= 0 || size <= 0) return;
+    const spr = petalSprite();
     scope(c, () => {
       c.globalAlpha = U(a);
       c.translate(x, y);
       c.rotate(angle);
       c.scale(.40 + .60 * Math.abs(Math.cos(t * 3 + seed)), 1);
-      const g = c.createLinearGradient(-size, 0, size, size);
-      g.addColorStop(0, '#ffedf2');
-      g.addColorStop(.42, '#f7adcb');
-      g.addColorStop(1, '#b53868');
-      c.fillStyle = g;
-      c.beginPath();
-      c.moveTo(0, size * .72);
-      c.bezierCurveTo(-size * .95, size * .10, -size * .8, -size * .65, -size * .18, -size * .75);
-      c.lineTo(0, -size * .55);
-      c.lineTo(size * .22, -size * .77);
-      c.bezierCurveTo(size * .90, -size * .5, size * .76, size * .18, 0, size * .72);
-      c.fill();
-      c.strokeStyle = '#fff2ee7c';
-      c.lineWidth = Math.max(.45, size * .055);
-      c.beginPath();
-      c.moveTo(0, size * .55);
-      c.quadraticCurveTo(-size * .12, 0, -size * .06, -size * .35);
-      c.stroke();
+      if (spr) c.drawImage(spr, -size, -size, size * 2, size * 2);
+      else drawPetalPath(c, size);
     });
   }
   function blossom(c, x, y, r, angle, a = 1) {
@@ -815,17 +843,24 @@ export function pendyController(g) {
   }
   // A projected cloth strip: sample a moving centreline, derive tangent and rotating
   // cross-section, shade front/back independently, preserve continuous hems.
-  function ribbon(c, path, width, k, a, twist, seed, detail = 70) {
+  // v57.00 optimisation: ribbon() scratch is pooled module-wide (it used
+  // to allocate 3 arrays + 2 point objects per sample per call — at tier
+  // VII Tied Up Hehe that was ~430 allocations per frame). ribbon() is
+  // never re-entrant (path callbacks never call ribbon), so one shared
+  // scratch set is safe.
+  const _rPts = [], _rLeft = [], _rRight = [];
+  function ribbon(c, path, width, k, a, twist, seed, detail = 70, qStep = 3, flat = false) {
     if (a <= .003 || width < .1) return;
-    const pts = [];
+    const pts = _rPts;
+    pts.length = detail + 1;
     for (let i = 0; i <= detail; i++) {
       const u = i / detail,
         p = path(u);
       if (!Number.isFinite(p.x + p.y)) return;
-      pts.push(p);
+      pts[i] = p;
     }
-    const left = [],
-      right = [],
+    const left = _rLeft,
+      right = _rRight,
       pal = PALETTES[k],
       variant = Math.abs(Math.floor(seed)) % 5,
       hue = variant === 0 && k >= 2 ? 32 : variant === 1 ? 347 : k >= 5 && variant === 2 ? 310 : 337,
@@ -844,17 +879,20 @@ export function pendyController(g) {
         ww = width * taper * (.11 + .89 * Math.abs(normal)) * .5;
       const nx = -dy / l,
         ny = dx / l;
-      left.push({
-        x: p.x + nx * ww,
-        y: p.y + ny * ww,
-        normal,
-        ang: angle
-      });
-      right.push({
-        x: p.x - nx * ww,
-        y: p.y - ny * ww
-      });
+      const lo = left[i] || (left[i] = {x: 0, y: 0, normal: 0, ang: 0}),
+        ro = right[i] || (right[i] = {x: 0, y: 0});
+      lo.x = p.x + nx * ww;
+      lo.y = p.y + ny * ww;
+      lo.normal = normal;
+      lo.ang = angle;
+      ro.x = p.x - nx * ww;
+      ro.y = p.y - ny * ww;
     }
+    left.length = right.length = detail + 1;
+    // v57.00: the underlay + hem polylines step every 2nd sample at
+    // detail >= 28 — the paths are gentle sinusoids, so the halved
+    // polyline is visually identical and cuts ~3 stroke points/segment.
+    const strokeStep = detail >= 28 ? 2 : 1;
     scope(c, () => {
       c.globalAlpha = a * .20;
       c.strokeStyle = pal[1];
@@ -862,13 +900,13 @@ export function pendyController(g) {
       c.lineJoin = 'round';
       c.lineCap = 'round';
       c.beginPath();
-      pts.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y));
+      pts.forEach((p, i) => { if (i % strokeStep && i !== detail) return; i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y); });
       c.stroke();
     });
     scope(c, () => {
       c.globalAlpha = U(a);
       // Segment shading, run-merged (B frame-cost fix): brightness is
-      // quantised to 3-point steps and consecutive segments sharing a
+      // quantised to qStep-point steps and consecutive segments sharing a
       // (face, brightness) run are filled as ONE strip with ONE gradient
       // instead of a gradient + fill + stroke per segment — at tier VII
       // Tied Up Hehe alone built ~7,500 gradients per frame. The
@@ -876,27 +914,39 @@ export function pendyController(g) {
       // gradient uses the run's middle segment cross-line, and the run
       // outline keeps the old .6 seam stroke. Brightness steps of 3 are
       // ~1% lightness — below the antialias noise between segments.
+      // v57.00: B passes qStep 6 (steps of 6 are ~2% — still below the
+      // seam noise at ribbon widths) which roughly halves B's run count.
       c.lineWidth = .6;
       let runStart = 0;
       const segKey = i => {
         const l = left[i],
           sheen = Math.pow(Math.max(0, Math.cos(l.ang - .65)), 5),
           back = l.normal < 0;
-        return (back ? 'b' : 'f') + Math.round((back ? 42 + sheen * 25 : 61 + sheen * 28) / 3);
+        return (back ? 'b' : 'f') + Math.round((back ? 42 + sheen * 25 : 61 + sheen * 28) / qStep);
       };
       const flushRun = end => {
         const mid = left[Math.floor((runStart + end - 1) / 2)],
           mr = right[Math.floor((runStart + end - 1) / 2)],
           sheen = Math.pow(Math.max(0, Math.cos(mid.ang - .65)), 5),
           back = mid.normal < 0,
-          bright = Math.round((back ? 42 + sheen * 25 : 61 + sheen * 28) / 3) * 3;
-        const g = c.createLinearGradient(mid.x, mid.y, mr.x, mr.y);
-        g.addColorStop(0, `hsl(${hue} ${baseSat}% ${Math.max(21, bright - 24)}%)`);
-        g.addColorStop(.16, `hsl(${hue} ${baseSat}% ${Math.min(93, bright + 9)}%)`);
-        g.addColorStop(.43, `hsl(${hue - 6} ${baseSat - 7}% ${Math.min(97, bright + 19)}%)`);
-        g.addColorStop(.72, `hsl(${hue} ${baseSat}% ${bright}%)`);
-        g.addColorStop(1, `hsl(${hue + 3} ${baseSat - 10}% ${Math.max(24, bright - 22)}%)`);
-        c.fillStyle = g;
+          bright = Math.round((back ? 42 + sheen * 25 : 61 + sheen * 28) / qStep) * qStep;
+        // v57.00: with flat=true the run fills with its mid brightness as
+        // a flat colour instead of building a 5-stop gradient. The
+        // gradient ran ACROSS the strip — at B's strip widths (<=12px)
+        // its cross-falloff is sub-visible, while the along-length
+        // brightness (the run model itself) is the shading that reads.
+        // This removes every per-run gradient from Tied Up Hehe.
+        if (flat) {
+          c.fillStyle = `hsl(${hue} ${baseSat}% ${bright}%)`;
+        } else {
+          const g = c.createLinearGradient(mid.x, mid.y, mr.x, mr.y);
+          g.addColorStop(0, `hsl(${hue} ${baseSat}% ${Math.max(21, bright - 24)}%)`);
+          g.addColorStop(.16, `hsl(${hue} ${baseSat}% ${Math.min(93, bright + 9)}%)`);
+          g.addColorStop(.43, `hsl(${hue - 6} ${baseSat - 7}% ${Math.min(97, bright + 19)}%)`);
+          g.addColorStop(.72, `hsl(${hue} ${baseSat}% ${bright}%)`);
+          g.addColorStop(1, `hsl(${hue + 3} ${baseSat - 10}% ${Math.max(24, bright - 22)}%)`);
+          c.fillStyle = g;
+        }
         c.beginPath();
         c.moveTo(left[runStart].x, left[runStart].y);
         for (let i = runStart + 1; i <= end; i++) c.lineTo(left[i].x, left[i].y);
@@ -921,7 +971,7 @@ export function pendyController(g) {
         c.lineWidth = k >= 2 ? 1.25 : .8;
         c.globalAlpha = a * .78;
         c.beginPath();
-        edge.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y));
+        edge.forEach((p, i) => { if (i % strokeStep && i !== detail) return; i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y); });
         c.stroke();
       }
       if (k >= 2) {
@@ -1848,8 +1898,11 @@ export function pendyController(g) {
         burst = E((p - .82) / .14),
         n = 6 + k;
       const globalAlpha = a * (.94 - .18 * burst);
-      sakuraRain(c, x, y - 150, spread * .72, 180 + k * 10, age, .56 + weave * .18, 24 + k * 5, seed + 401);
-      petals(c, x, y - 8, spread * .85, 165 + k * 14, age, globalAlpha * .70, 42 + k * 5, seed + 402);
+      // v57.00 optimisation (measured, profile-pendy): ambient stamp
+      // counts are hard-capped — at 12 lanes the uncapped counts stacked
+      // to ~1,400 stamps/frame. The caps keep the same density read.
+      sakuraRain(c, x, y - 150, spread * .72, 180 + k * 10, age, .56 + weave * .18, Math.min(36, 24 + k * 5), seed + 401);
+      petals(c, x, y - 8, spread * .85, 165 + k * 14, age, globalAlpha * .70, Math.min(40, 42 + k * 5), seed + 402);
       for (let j = 0; j < n; j++) {
         const spot = f.targets[j % Math.max(1, f.targets.length)]?.m;
         const lane = j / Math.max(1, n - 1) - .5;
@@ -1867,7 +1920,9 @@ export function pendyController(g) {
         const baseR = (54 + k * 8) * contract;
         const weaveR = (78 + k * 10) * (1 - .34 * burst);
         // main descending ribbons
-        for (let r = 0; r < 3 + Math.floor(k / 2); r++) {
+        // v57.00: at tier VI+ the thinnest duplicate strand (r=5, alpha
+        // .36) is dropped — 12 lanes x 6 strands was the frame spike.
+        for (let r = 0; r < (k >= 5 ? 5 : 3 + Math.floor(k / 2)); r++) {
           const off = (r - 1) * (10 + k * 1.3),
             sw = r % 2 ? -1 : 1;
           const path = u => {
@@ -1881,7 +1936,7 @@ export function pendyController(g) {
               y: mix(sourceY, yy + 26, lead) + Math.cos(spin) * baseR * .14 * descend
             };
           };
-          if (p < .94) ribbon(c, path, r === 0 ? 11.8 : 7.4 - r * .4, k, globalAlpha * (r === 0 ? .96 : .66 - r * .06), age * (7.2 + .22 * r) + j, seed + 40 + j * 7 + r, 88);
+          if (p < .94) ribbon(c, path, r === 0 ? 11.8 : 7.4 - r * .4, k, globalAlpha * (r === 0 ? .96 : .66 - r * .06), age * (7.2 + .22 * r) + j, seed + 40 + j * 7 + r, 30, 10, true); // v57.00: detail 88->30 + qStep 10 (smooth sinusoid paths; the strip is ~12px wide so 10-point brightness steps stay invisible — measured in profile-pendy)
         }
         // woven cradle around lower half of target zone
         for (let r = 0; r < 2 + Math.floor(k / 3); r++) {
@@ -1894,7 +1949,7 @@ export function pendyController(g) {
               y: yy + 22 + Math.sin(theta) * (30 + k * 6) + Math.sin(u * TAU * 2 + phase2) * 10
             };
           };
-          if (weave > 0.02) ribbon(c, path, 6.8 - r * .42, k, globalAlpha * (.42 + .10 * weave), age * 5.6 + j + r, seed + 140 + j * 5 + r, 74);
+          if (weave > 0.02) ribbon(c, path, 6.8 - r * .42, k, globalAlpha * (.42 + .10 * weave), age * 5.6 + j + r, seed + 140 + j * 5 + r, 26, 10, true); // v57.00: detail 74->26 + qStep 10
         }
         // side swings and snap finish
         if (weave > 0.08) {
@@ -1909,10 +1964,10 @@ export function pendyController(g) {
                 y: yy + 10 + Math.sin(theta) * (42 + k * 7)
               };
             };
-            ribbon(c, path, 7.2, k, globalAlpha * (.36 + .16 * weave), age * 6.4 + j + r, seed + 220 + j * 3 + r, 58);
+            ribbon(c, path, 7.2, k, globalAlpha * (.36 + .16 * weave), age * 6.4 + j + r, seed + 220 + j * 3 + r, 22, 10, true); // v57.00: detail 58->22 + qStep 10
           }
         }
-        petals(c, xx, yy + 4, 42 + k * 5, 34 + k * 4, age + j * .03, globalAlpha * .42, 8 + k, seed + 280 + j);
+        petals(c, xx, yy + 4, 42 + k * 5, 34 + k * 4, age + j * .03, globalAlpha * .42, Math.max(4, Math.round((8 + k) * 6 / n)), seed + 280 + j); // v57.00: per-lane petal count scales down as lane count rises (hard cap on total stamps)
         if (j % 2 === 0) blossom(c, xx, yy - (20 + k * 2), 7 + k * 1.2, age + j * .4, globalAlpha * .58);
         if (hit >= 0) {
           snapBurst(c, xx, yy, 104 + k * 17, hit, k, seed + j, globalAlpha * .94);
@@ -2158,6 +2213,7 @@ export function pendyController(g) {
   }
   return {
     cast,
+    autoB: () => cast(2, {}, true),
     before,
     after,
     pose,

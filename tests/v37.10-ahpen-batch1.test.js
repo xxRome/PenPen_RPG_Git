@@ -15,6 +15,7 @@ function arena(level = 150, dir = 1, mobs = 6) {
   g.enemies = Array.from({length: mobs}, (_, i) => ({...g.enemies[0], x: 1600 + dir * (150 + i * 60), id: i, y: 0, w: 80, hp: 1e12, max: 1e12}))
   g.patrol = () => {}
   g.loot = () => {}
+  g.skillCD[2] = 9999 // v57.00: MT2 auto-casts while attacking — held on cooldown so this file's tests measure their own skill alone
   return g
 }
 const step = (g, s, input = {}) => { for (let i = 0; i < Math.ceil(s * 120); i++) g.step(1 / 120, input) }
