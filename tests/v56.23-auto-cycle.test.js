@@ -33,9 +33,14 @@ test('Auto cycle: app.js registers exactly one virtual hold for the selected slo
 })
 
 test('Auto cycle: the click handler skips locked stops',()=>{
+  // v57.01 (pin moved by design): the cycle body moved out of the
+  // onclick into cycleAuto() so the T keybind runs the identical
+  // step; the click now delegates to it.
   const click=app.slice(app.indexOf("$('autoMT1').onclick"),app.indexOf("$('objective').onclick"))
-  assert.ok(click.includes('const order=[null,...AUTO_CYCLE]'),'cycle order is OFF, then AUTO_CYCLE')
-  assert.ok(click.includes('while(order[i]!=null&&g.s.level<unlock(order[i]))'),'locked stops are skipped, never landed on')
+  assert.ok(click.includes('cycleAuto()'),'the click delegates to the shared cycleAuto()')
+  const body=app.slice(app.indexOf('function cycleAuto'),app.indexOf('function heldAction'))
+  assert.ok(body.includes('const order=[null,...AUTO_CYCLE]'),'cycle order is OFF, then AUTO_CYCLE')
+  assert.ok(body.includes('while(order[i]!=null&&g.s.level<unlock(order[i]))'),'locked stops are skipped, never landed on')
 })
 
 test('Auto button HTML: label is just "Auto"; the state line carries the target',()=>{

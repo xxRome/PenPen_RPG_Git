@@ -2297,6 +2297,18 @@ dialog:has(.routeMap){background:var(--v5-shell);
       its dropdown list is an OS surface). No shadow at all. — */
 #modal .buyQty input,#modal .manageGear .bagSearch input,#modal .bindPair select{
   color:var(--ink)!important;text-shadow:none!important}
+/* — 8b) v57.01: the OPENED dropdown list is an OS-white surface in
+      every pane, but the §7 blanket paints <select> and <optgroup>
+      #F0F0F0 (!important), so list entries inherited near-white and
+      read pale-on-white (xxRome's Controls screenshot: the grouped
+      Skills / Food entries washed out, while the ungrouped entries —
+      which inherit the §8-ink bind select itself — stayed dark).
+      Options and group labels take black in the list; the closed
+      select keeps its pane styling, since its label paints with the
+      select's own colour, never the option's. The double-ID selector
+      outranks the blanket's !important for <optgroup>. — */
+#modal #sheet select option,#modal #sheet select optgroup{
+  color:#000!important;text-shadow:none!important}
 /* — 9) DISABLED: flat opaque grey fill, WHITE text (the fill
       carries the state), black outline kept per the sample's
       disabled stepper, no glow — */

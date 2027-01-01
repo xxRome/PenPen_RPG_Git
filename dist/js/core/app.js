@@ -45,7 +45,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot,perfOnActive} from './perf.js'
 
-const GAME_VERSION='v57.00' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v57.01' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -568,6 +568,17 @@ function syncAuto(){
   autoHero=g.s.id;autoLive=true;autoLiveSlot=slot // set before registering: pressSkill/refresh re-enter via events
   if(slot===6){autoKeys.set(AUTO_KEY,'attack');refresh()}
   else pressSkill(slot,autoKeys,AUTO_KEY)
+}
+// v57.01: one cycle step, shared by the Auto button's click and its
+// keybind (the 'auto' action, default T) so the key does exactly what
+// pressing the on-screen button does.
+function cycleAuto(){
+  const order=[null,...AUTO_CYCLE]
+  let i=order.indexOf(autoSlot)
+  do{i=(i+1)%order.length}while(order[i]!=null&&g.s.level<unlock(order[i]))
+  autoSlot=order[i];autoSig=''
+  if(autoSlot==null){dropAuto();refresh()}
+  syncAuto();ui()
 }
 // A held input can drive a channel or repeat a discrete cast.
 function heldAction(id,slot){
@@ -1208,6 +1219,7 @@ function onKey(e){
   if(screen){if(menu===action)closeMenu();else openMenu(action);return}
   if(aliases.includes(action))pressSkill(shortcutSlot(g.s,quick[g.s.id],aliases.indexOf(action)+2),keys,key)
   else if(action==='capstone')pressSkill(8,keys,key)
+  else if(action==='auto')cycleAuto()
   else if(action.startsWith('skill'))pressSkill(+action.at(-1),keys,key)
   else if(action.startsWith('potion')){
     if(key==='Control')keys.set(key,action)
@@ -1239,14 +1251,7 @@ function bind(){
   const panels={stats:'stats',skills:'skills',guide:'guide',bag:'bag',routeMap:'map',pause:'pause',identity:'classes',money:'bag',location:'map',objective:'map'}
   for(const [id,panel] of Object.entries(panels))$(id).onclick=()=>{play('ui');openMenu(panel)}
   $('goHome').onclick=()=>{g.goHome();ui()}
-  $('autoMT1').onclick=()=>{ // v41.19 -> v56.23: session-only cycle OFF -> Basic -> MT1 -> ST -> OFF, skipping locked stops
-    const order=[null,...AUTO_CYCLE]
-    let i=order.indexOf(autoSlot)
-    do{i=(i+1)%order.length}while(order[i]!=null&&g.s.level<unlock(order[i]))
-    autoSlot=order[i];autoSig=''
-    if(autoSlot==null){dropAuto();refresh()}
-    syncAuto();ui()
-  }
+  $('autoMT1').onclick=()=>cycleAuto() // v41.19 -> v56.23 -> v57.01: session-only cycle OFF -> Basic -> MT1 -> ST -> OFF, skipping locked stops; body lives in cycleAuto() so the T keybind shares it
   $('objective').onclick=()=>{
     openMenu(g.vendor?'market':g.zone.home?'home':'map')
   }
