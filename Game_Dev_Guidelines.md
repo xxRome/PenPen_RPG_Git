@@ -1,6 +1,6 @@
 # PenPen RPG — Game Development Guidelines
 
-**Baseline:** v56.08 | **Established:** 21 December 2026  
+**Baseline:** v57.03 | **Established:** 21 December 2026 | **Last synced:** v57.03, 2 January 2027  
 **Audience:** Muse and all future development agents  
 **Scope:** Game implementation, integration, bug fixes, testing and release management.
 
@@ -19,7 +19,7 @@ MUST denotes a mandatory requirement; SHOULD denotes a default that may be depar
 - DEV-05: MUST update the displayed game version and version changelog together. Preserve changelog history; document any file deletions or renames explicitly.
 - DEV-06: MUST preserve hosting configuration, Windows launcher `Play PenPen RPG.bat`, root `savefile/` convention, save compatibility, HUD, menus and mobile controls unless explicitly instructed otherwise.
 - DEV-07: MUST exclude personal saves, credentials, temporary files, caches, unnecessary masters and generated test artifacts from release overlays. Preserve launcher functionality and Windows-compatible line endings where required.
-- DEV-08: Implementation 4 Penpen RPG is the single implementation and push gate. Under xxRome's standing authorization (2026-12-21), the gate implements incoming approved packs, double-checks them, runs the full test battery, fixes bugs, and pushes once bug-free — one version at a time, one worker in the clone at a time, never in parallel with another push. A specific hold from xxRome overrides the standing authorization for that pack. Never force-push or rewrite history.
+- DEV-08: Implementation 6 Penpen RPG is the single implementation and push gate (succeeded Implementation 5 on 2027-01-02 after the v57.03 documentation sync; Implementation 5 succeeded Implementation 4 on 2026-12-31). Under xxRome's standing authorization (2026-12-21), the gate implements incoming approved packs, double-checks them, runs the full test battery, fixes bugs, and pushes once bug-free — one version at a time, one worker in the clone at a time, never in parallel with another push. A specific hold from xxRome overrides the standing authorization for that pack. Never force-push or rewrite history.
 - DEV-09: MUST verify that applying the overlay to the stated baseline reproduces the tested build. Keep a recoverable baseline.
 
 ## 3. Shared skill progression
@@ -36,6 +36,7 @@ All ten classes (Ah Pen, Pen Ah, Kujipen, Scoopen, Penman, Pendy, Pengu, Pengy, 
 | A | Buff 1 | 20 |
 | S | Buff 2 | 30 |
 | D | Ultimate | 60 |
+| F | Capstone | 400 |
 
 | Evolution tier | Player levels |
 |---|---|
@@ -97,7 +98,7 @@ Do not claim completion while required checks are failing or unavailable without
 
 ## 7. Regression test matrix
 
-For broad combat changes, cover all ten classes and all eight skills. For narrow changes, test affected classes and adjacent shared systems, then run the full active suite.
+For broad combat changes, cover all ten classes and all nine skills. For narrow changes, test affected classes and adjacent shared systems, then run the full active suite.
 
 | Area | Required coverage when applicable |
 |---|---|
@@ -106,7 +107,7 @@ For broad combat changes, cover all ten classes and all eight skills. For narrow
 | Targeting | Both facings, centre overlap, rear edge, beyond rear edge, forward limit, adjacent platform, multiple mobs, boss and moving target |
 | Damage | Hit count, target cap, native scaling, buffs, marks, overkill and duplicate-hit prevention |
 | Movement | Ground, air, double jump, landing, platforms, boundaries, hit-stop and interrupted mobility |
-| UI | All 80 icons for broad changes; correct counters, cooldowns, locked states, menus, desktop and mobile controls |
+| UI | All 90 icons for broad changes; correct counters, cooldowns, locked states, menus, desktop and mobile controls |
 | Lifecycle | Death, respawn, map changes, class switches, effect cleanup and repeated casts |
 | Progression | Kill quotas, early map gates, safe zones, level-up and shared points |
 | Saves | Existing save load, export/import, reload, equipment and shared progression; use synthetic or copied test saves only |
@@ -155,7 +156,7 @@ The following are recommended additions, not authorization to implement them dur
 6. Performance profiler for frame times, memory where available, particles, projectiles and effects.
 7. Save compatibility fixtures, screenshot regression tests and asset reference validation.
 
-Current battery state, measured at v56.09 (2026-12-31): the active Node suite runs 1,283 tests — 1,239 pass / 1 fail / 43 skipped — plus the Python suite at 36/36, the bug sweep at 756/0, the portal audit at 0 candidate collisions, the combo audit clean, and the legacy spell snapshot byte-identical. The single Node failure is the pre-existing v55.09-interact CSS landscape-scope pin, which fails identically on the pristine v56.02 baseline (documented there since v56.02; a CSS assertion unrelated to gameplay, left alone until xxRome rules otherwise). Two further tests are known intermittent flakes under full-suite load — the Pinkypen v38.24 §5 slam timing test and the ah-nine-v55.03 V-shell-boom test; each passes consistently in isolation, so prove a failure is one of these by an isolation re-run before treating it as a regression. Historical disabled tests were retired in earlier cleanups; do not re-enable one without reviewing it against current approved specifications first.
+Current battery state, measured at v57.02 (2027-01-02): the active Node suite runs 1,430 tests — 1,385 pass / 2 fail / 43 skipped — plus the Python suite at 36/36, the bug sweep at 756/0, the portal audit at 0 candidate collisions, the combo audit clean, and the legacy spell snapshot byte-identical. One Node failure is the pre-existing v55.09-interact CSS landscape-scope pin, which fails identically on the pristine v56.02 baseline (documented there since v56.02; a CSS assertion unrelated to gameplay, left alone until xxRome rules otherwise). The second is the known ah-nine-v55.03 V-shell-boom flake, proven by isolation at v57.02 (its file run 6 times standalone: 4 clean passes, 2 single-failure runs of the same frame-timing paint assertion; it passed outright in that pack's first full run). Two tests are known intermittent flakes — the Pinkypen v38.24 §5 slam timing test and the ah-nine-v55.03 V-shell-boom test; the V-shell-boom test is intermittent even in isolation on pristine HEAD (roughly 1-in-4), so prove a failure is one of these by isolation re-runs before treating it as a regression. Historical disabled tests were retired in earlier cleanups; do not re-enable one without reviewing it against current approved specifications first.
 
 ## 11. Definition of done
 

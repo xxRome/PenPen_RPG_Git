@@ -30,6 +30,8 @@ Evolution boundaries: **10 / 20 / 50 / 80 / 100 / 150**. Lv30 and Lv60 unlock sk
 
 Unlocked names use a stable skill name followed by the global Roman tier, e.g. Dream Sanctuary III at Lv30 or Eternal Slumber IV at Lv60. Locked skills retain their base name and show their unlock requirement. Class-specific secondary mechanics remain valid.
 
+The Lv400 capstone (F, shipped v56.39) sits outside this ladder: it unlocks at Lv400 for every class and advances on its own Mastery I–V ladder (auto-ranked at Lv400/440/480/520/560), adding lines and range only. It does not advance the global tier, which stays capped at VII.
+
 ## 3. Combo progression
 
 - Default: gain one playable input step at each global tier boundary after the skill's unlock tier, up to its approved cap.
@@ -146,7 +148,7 @@ Active casts should retain their approved cast-time snapshots where required; a 
 
 ## 10. Mandatory regression and acceptance checks
 
-Test all ten classes and eight slots at these player levels:
+Test all ten classes and nine slots (the eight ladder slots plus the F capstone) at these player levels:
 
 | Event | Levels |
 |---|---|
