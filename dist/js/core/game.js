@@ -4,6 +4,7 @@ import {byId,entryLock,settle} from '../progression/dungeons.js'
 import {planeLayout} from '../world/international.js'
 import {ground,inDepth,sameLane,movePlane,dropPlane} from '../world/plane.js'
 import {bossCast} from '../combat/dungeon-boss.js'
+import {stepCapstone} from '../combat/capstone.js'
 import {penahController} from '../combat/penah-skills.js'
 import {ahpenController} from "../combat/ahpen-skills.js"
 import {penguController} from '../combat/pengu-skills.js'
@@ -371,6 +372,7 @@ export class Adventure {
   load(){
     this.castLabel=null
     this.lastCast=null
+    this.capstoneZone=null // v56.39: a capstone zone never survives a room load
     // v49.17 Grind: the 50-kill quota and the in-run respawn queue are
     // per room — both reset whenever a room loads.
     if(this.run&&this.runDifficulty==='grind'){this.run.roomKills=0;this.run.respawns=[]}
@@ -482,6 +484,7 @@ export class Adventure {
   select(id){
     if(!heroes[id]||this.s.id===id) return
     if(this.player.action){this.player.swap=id;return}
+    this.capstoneZone=null // v56.39: the zone belongs to the casting PenPen
     this.resetCombat()
     this.twinFang.reset()
     if(this.s.id===4)this.regeneration.penmanHP=0
@@ -1432,6 +1435,7 @@ export class Adventure {
     }
     this.effects=this.effects.filter(f=>f.life>0)
     stepEffects(this)
+    if(this.capstoneZone)stepCapstone(this,dt) // v56.39: Lv400 capstone zone
     if(this.s.id===3)this.acoustic.update()
     if(this.s.id===4)this.dream.update()
     this.kit?.update?.(dt)

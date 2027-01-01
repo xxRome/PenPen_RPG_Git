@@ -9,6 +9,7 @@ import {clamp,dice} from '../core/data.js'
 import {paintStreet,streetPanorama} from './streets.js'
 import {statusArt,zzz,sprite} from './battle-art.js'
 import {paintEchoes} from '../combat/kujipen-echo.js'
+import {paintCapstoneBack,paintCapstoneFront} from '../combat/capstone.js'
 import {perfRender,perfSnapshot} from '../core/perf.js'
 import {BALL_WINDUP_SECONDS,PLATFORM_BAND_ABOVE,PLATFORM_BAND_BELOW} from '../progression/boss-attacks.js'
 export {loadArt} from './art-cache.js'
@@ -360,6 +361,7 @@ export class Renderer{
     if(g.s.id===7)g.pengy.paintBackground(c)
     if(g.s.id===2)g.areaSkills?.paintBackground?.(c,art) // v37.7: Hehe Big Bang's nebula panel draws behind the actors
     if(g.s.id===4)g.dream?.paintBackground(c,{left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})
+    if(g.capstoneZone)paintCapstoneBack(c,g) // v56.39: zone backdrop under the platform art
     this.environment(g)
     for(const p of g.zone.__edProps||[]){const img=art[p.art];if(img?.width){const wd=p.h*img.width/img.height;c.drawImage(img,p.x-wd/2,(p.y||0)-p.h,wd,p.h)}} // v49.11: editor-placed props (override only)
     if(g.s.id===1)g.kit.background(c,{left:this.x-shakeX,top:-floor-shakeY,width:w,height:h})
@@ -440,6 +442,7 @@ export class Renderer{
     if(g.s.id===4)g.dream?.paint(c)
     g.kit?.paint(c,false)
     if(g.s.id===7)g.pengy.paint(c,false)
+    if(g.capstoneZone)paintCapstoneFront(c,g) // v56.39: zone front layer over the actors
     const visibleEffects=g.effects.filter(f=>f.life>0&&(f.anchor?.x??f.x)>=this.x-200&&(f.anchor?.x??f.x)<=this.x+w+200)
     for(const f of orderCombatEffects(visibleEffects,g.time,this.cssScale)){
       const a=clamp(f.life/f.max,0,1)

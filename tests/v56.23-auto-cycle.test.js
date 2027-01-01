@@ -10,10 +10,11 @@ import {unlock,types} from '../dist/js/progression/techniques.js'
 // internal slot order — Basic is slot 6, MT1 is slot 0, ST is slot 1
 // (types[] by internal slot), and MT2 (slot 2) is NOT a target.
 test('Slot map: Basic=6, MT1=0, ST=1 by internal slot; unlocks 1/10/20',()=>{
-  assert.deepEqual(types,['MT1','ST','MT2','Buff','Buff','AOE','Basic'])
+  assert.deepEqual(types,['MT1','ST','MT2','Buff','Buff','AOE','Basic',undefined,'AOE']) // v56.39: slot 8 = capstone F (AOE); slot 7 mobility stays typeless
   assert.equal(unlock(6),1,'Basic unlocks at Lv1')
   assert.equal(unlock(0),10,'MT1 unlocks at Lv10')
   assert.equal(unlock(1),20,'ST unlocks at Lv20')
+  assert.equal(unlock(8),400,'Capstone F unlocks at Lv400 (v56.39)')
 })
 
 const app=readFileSync(new URL('../dist/js/core/app.js',import.meta.url),'utf8')

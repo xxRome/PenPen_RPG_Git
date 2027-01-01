@@ -59,6 +59,8 @@ const expectedImages=()=>new Set([
   // removed at xxRome's direction — runtime-unused records, restorable
   // from the v37.29 backups.
   ...[...text('js/combat/penman-skills.js').matchAll(/assetUrl\("([^"]+\.webp)"\)/g)].map(m=>'assets/skills/penman/'+m[1]),
+  ...[...text('js/combat/capstone.js').matchAll(/load\('([^']+\.webp)'\)/g)].map(m=>'assets/'+m[1]), // v56.39: capstone pack loads every sprite by literal path
+  ...heroes.map((_,i)=>artPath.ability(i,8)), // v56.39: the capstone (slot 8) ability icon per hero
   ...sharedAssets().filter(([k,url])=>url.startsWith('assets/effects/materials/')).map(([,url])=>url),
   ...sharedAssets().filter(([k,url])=>url.startsWith('assets/skills/kujipen/')).map(([,url])=>url), // v37.7: Hehe Big Bang pack assets, registered in sharedAssets
   ...sharedAssets().filter(([k,url])=>url.startsWith('assets/shops/')).map(([,url])=>url), // 2026-12-21: storefront artwork pack, registered in sharedAssets
@@ -93,7 +95,7 @@ test('all runtime WebP assets accounted for by static and dynamic references',()
   // body sprite and fx sprites.
   const rosterAssets=new Set(heroes.flatMap((_,i)=>[artPath.body(i),artPath.portrait(i),...Array.from({length:8},(_,j)=>artPath.ability(i,j)),artPath.equipment('w'+i)]))
   const packAssets=new Set(PACK_CLASSES.flatMap(c=>[packBody(c),...packFx(c)]))
-  assert.equal(expected.size,1753+rosterAssets.size+packAssets.size) // v56.29: +5 net (3 new consumable icons tiger-beer/mango-bingsu/melon-soda, +2 restored Duty Free NPC sprites pen-pen-dutyfree/pen-icn-dutyfree, +1 Japanese Heritage NPC sprite, −1 retired Sweets NPC sprite) // v56.27: +13 net (21 new consumable/souvenir icons, −5 orphaned pool icons d11/d15/f11/f14/f15, −3 removed airport NPC sprites) (history: v56.02: +1 universal weapon icon; fork: +21 Ah Nine
+  assert.equal(expected.size,1826+rosterAssets.size+packAssets.size) // v56.39: +73 (63 capstone pack sprites + 10 capstone ability icons) // v56.29: +5 net (3 new consumable icons tiger-beer/mango-bingsu/melon-soda, +2 restored Duty Free NPC sprites pen-pen-dutyfree/pen-icn-dutyfree, +1 Japanese Heritage NPC sprite, −1 retired Sweets NPC sprite) // v56.27: +13 net (21 new consumable/souvenir icons, −5 orphaned pool icons d11/d15/f11/f14/f15, −3 removed airport NPC sprites) (history: v56.02: +1 universal weapon icon; fork: +21 Ah Nine
   assert.ok(![...files].some(p=>p.endsWith('.ttf')))
   check('assets/fonts/Nunito_700Bold.woff2');check('assets/fonts/OFL.txt')
   check('assets/fonts/Fredoka_Variable.woff2');check('assets/fonts/OFL-Fredoka.txt') // v50.11 authorized 2026-12-27: Fredoka variable font (DOM UI font) + its OFL license added alongside Nunito (Nunito file kept: canvas-rendered text still uses it)

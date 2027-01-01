@@ -1,5 +1,6 @@
 import {displaceMob} from './mob-movement.js'
 import {beginSkill,beginBasic,contact} from './skill-effects.js'
+import {castCapstone} from './capstone.js'
 import {spell,unlock} from '../progression/progression.js'
 import {clamp} from '../core/data.js'
 import {hitY} from '../world/plane.js'
@@ -132,7 +133,10 @@ function targetsFor(g,skill){
   return group.slice(0,skill.targets)
 }
 export function special(g,slot=0,repeat=false){
-  if(!Number.isInteger(slot)||slot<0||slot>=6||g.status!=='play')return
+  if(!Number.isInteger(slot)||slot<0||(slot>=6&&slot!==8)||g.status!=='play')return
+  // v56.39: slot 8 (F, the Lv400 capstone) is a universal zone cast that
+  // bypasses every class kit/adapter — handled before kit dispatch.
+  if(slot===8)return castCapstone(g,repeat)
   const p=g.player,id=g.s.id,cd=slot?g.skillCD:g.cooldowns,key=slot||id
   if(g.kit)return g.kit.cast(slot)
   if(cd[key]>0||p.action||p.motion)return

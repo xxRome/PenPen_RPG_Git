@@ -9,7 +9,7 @@ import {icon,skillArt} from './icons.js'
 
 // Row-major order by action, independent of the player's keyboard layout.
 export const slots=['potion2','potion3','attack','skill0','mobility','skill1','skill2',
-  'skill3','skill4','skill5',...aliases]
+  'skill3','skill4','skill5','capstone',...aliases]
 // v55.19: low-HP heal-reminder glow (xxRome, HUD layouts chat — spec
 // hud-mobile-audit/LOWHP_GLOW.md). While the v55.10 alert state is on,
 // the .supply buttons currently labelled Shift and E glow yellow.
@@ -63,6 +63,7 @@ export function buildBar(){
   return slots.map(action=>{
     const i=Number(action.at(-1))
     if(action==='mobility')return '<button data-action="mobility" aria-label="Class mobility"><span class="art"></span><em></em><em class="cd"></em><kbd></kbd></button>'
+    if(action==='capstone')return '<button data-skill="8"></button>'
     if(aliases.includes(action))return '<button data-quick="'+(aliases.indexOf(action)+2)+'"></button>'
     if(action==='attack')return '<button class="basic" data-action="attack" aria-label="Basic attack"><span class="art"></span><em class="comboCount"></em><kbd></kbd></button>'
     if(action.startsWith('skill'))return '<button data-skill="'+i+'"></button>'
@@ -111,7 +112,7 @@ export class Hotbar{
       const quick=b.dataset.quick
       const extra=Number(quick)>=2
       const slot=quick==null?+b.dataset.skill:shortcutSlot(g.s,pair,+quick)
-      const key=display(extra?map[aliases[+quick-2]]:map['skill'+slot])
+      const key=display(extra?map[aliases[+quick-2]]:slot===8?map.capstone:map['skill'+slot])
       if(extra){
         b.className=''
         b.disabled=slot==='empty'

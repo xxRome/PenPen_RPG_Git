@@ -47,6 +47,24 @@ export const CLASS_NAME="Pendy";
 // on stage-row base/rate overrides where the spell layer weights
 // lines; timings, line counts and delivery unchanged.
 export const SKILLS={
+ "8": {
+  "key": "F",
+  "slot": 8,
+  "name": "Flowers Ouch",
+  "type": "AOE",
+  "unlock": 400,
+  "base": 300,
+  "rate": 1.5,
+  "mp": 32,
+  "cooldown": 60,
+  "stages": [
+   {"stage": 1, "level": 400, "lines": 5, "rangeH": 500, "rangeV": 350, "range": 500, "cooldown": 60, "baseInterval": 1},
+   {"stage": 2, "level": 440, "lines": 6, "rangeH": 550, "rangeV": 350, "range": 550, "cooldown": 60, "baseInterval": 1},
+   {"stage": 3, "level": 480, "lines": 7, "rangeH": 600, "rangeV": 350, "range": 600, "cooldown": 60, "baseInterval": 1},
+   {"stage": 4, "level": 520, "lines": 8, "rangeH": 650, "rangeV": 350, "range": 650, "cooldown": 60, "baseInterval": 1},
+   {"stage": 5, "level": 560, "lines": 9, "rangeH": 700, "rangeV": 350, "range": 700, "cooldown": 60, "baseInterval": 1}
+  ]
+ },
  "0": {
   "key": "X",
   "slot": 0,

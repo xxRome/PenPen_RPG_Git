@@ -1,4 +1,4 @@
-const types=['MT1','ST','MT2','Buff 1','Buff 2','Ultimate','Basic Attack','Mobility']
+const types=['MT1','ST','MT2','Buff 1','Buff 2','Ultimate','Basic Attack','Mobility','Capstone'] // v56.39: slot 8 = capstone F
 import {PACK_CLASSES} from '../classes/packs.js'
 const blue='#96dcff',pink='#ffadcf',grey='#e2e5e9'
 // One entry per hero id; v54: pack-class entries are DERIVED from

@@ -32,6 +32,16 @@ const row = (stage, level, o) => ({stage, level, rawLines: o.lines ?? null, rawR
 const dmg = (stage, level, o) => row(stage, level, {delayFrac: 0, tickFrac: 0, ...o})
 
 export const SKILLS = {
+  // F — Capstone (v56.39): Falling Ouch. Universal capstone numbers
+  // (NUMBERS.md): Base 300, Rate 1.50, lines/range by Mastery stage row.
+  '8': {key: 'F', slot: 8, name: 'Falling Ouch', type: 'AOE', unlock: 400, base: 300, rate: 1.5, mp: 32, cooldown: 60,
+    stages: [
+      {stage: 1, level: 400, lines: 5, rangeH: 500, rangeV: 350, range: 500, cooldown: 60, baseInterval: 1},
+      {stage: 2, level: 440, lines: 6, rangeH: 550, rangeV: 350, range: 550, cooldown: 60, baseInterval: 1},
+      {stage: 3, level: 480, lines: 7, rangeH: 600, rangeV: 350, range: 600, cooldown: 60, baseInterval: 1},
+      {stage: 4, level: 520, lines: 8, rangeH: 650, rangeV: 350, range: 650, cooldown: 60, baseInterval: 1},
+      {stage: 5, level: 560, lines: 9, rangeH: 700, rangeV: 350, range: 700, cooldown: 60, baseInterval: 1},
+    ]},
   // X — MT1: Blade of Discipline. Orbiting daggers swarm forward in a cone.
   '0': {key: 'X', slot: 0, name: 'Blade of Discipline', type: 'MT1', unlock: 10, base: 50, rate: 1, mp: 7,
     stages: [

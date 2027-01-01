@@ -70,7 +70,11 @@ export const basics=['BananaPew','Pew PewPew','Swing Swing','Do Re Mi','Pillows'
 export const buffLabels={speed:'attack speed',guard:'damage reduction',crit:'critical chance',power:'damage',regen:'max HP per second',mana:'max MP per second',reflect:'damage reflected',echo:'extra shadow damage',sugarcraft:'damage',icing:'marked finisher bonus'}
 // Unlock is the first usable row. All later upgrades follow the global ladder.
 export const stagesBySlot=[10,20,20,20,30,60,1].map(start=>[start,...TIER_BOUNDS.filter(level=>level>start)])
-export const types=['MT1','ST','MT2','Buff','Buff','AOE','Basic']
+export const types=['MT1','ST','MT2','Buff','Buff','AOE','Basic',undefined,'AOE'] // v56.39: slot 7 (mobility) has no type; slot 8 = capstone F (AOE)
+// v56.39: slot 8 is the Lv400 capstone (F). Its stages are the Mastery
+// ladder (auto-rank by level, no SP gating of the rank itself — SP only
+// raises the % per line through the house formula).
+stagesBySlot[8]=[400,440,480,520,560]
 export const unlock=slot=>slot===7?10:stagesBySlot[slot]?.[0]??Infinity
 export function stageAt(level,slot){
   return (stagesBySlot[slot]??[]).filter(l=>l<=level).length

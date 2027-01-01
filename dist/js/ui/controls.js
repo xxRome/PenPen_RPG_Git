@@ -7,7 +7,10 @@ import {heroes} from '../core/data.js'
 
 export const defaults={
   left:'ArrowLeft',right:'ArrowRight',jump:'Space',up:'ArrowUp',down:'ArrowDown',attack:'KeyZ',
-  mobility:'KeyC',...Object.fromEntries([...'XVBASDFGR'].map((k,i)=>['skill'+i,'Key'+k])),shortcut:'KeyT',
+  // v56.39: F is the Lv400 capstone's own action ('capstone'); the first
+  // extra-shortcut alias (skill6) moves F -> H so existing players get
+  // F = capstone without losing the alias (see readKeys migration).
+  mobility:'KeyC',...Object.fromEntries([...'XVBASDHGR'].map((k,i)=>['skill'+i,'Key'+k])),capstone:'KeyF',shortcut:'KeyT',
   potion0:'Shift',potion1:'Control',potion2:'KeyQ',potion3:'KeyE',interact:'KeyW',gear:'KeyU',
   bag:'KeyI',stats:'KeyJ',skills:'KeyK',classes:'KeyP',guide:'KeyL',map:'KeyM',
   // v54: quick-swap defaults are DERIVED from the roster — slots 1-9 are
@@ -17,7 +20,7 @@ export const defaults={
   ...Object.fromEntries(Array.from({length:heroes.length},(_,i)=>['swap'+i,i<9?'Digit'+(i+1):i===9?'Digit0':i===10?'Minus':i===11?'Equal':null]).filter(([,code])=>code))
 }
 const labels={left:'Move left',right:'Move right',jump:'Jump',up:'Jump (alternate)',down:'Drop modifier',
-  interact:'Interact',mobility:'Class mobility',shortcut:'Extra skill shortcut',gear:'Equipment',attack:'Basic attack',bag:'Inventory',stats:'Ability Points (AP)',skills:'Skills',classes:'Change PenPen',guide:'Controls',map:'Route map'}
+  interact:'Interact',mobility:'Class mobility',capstone:'Capstone (Lv. 400)',shortcut:'Extra skill shortcut',gear:'Equipment',attack:'Basic attack',bag:'Inventory',stats:'Ability Points (AP)',skills:'Skills',classes:'Change PenPen',guide:'Controls',map:'Route map'}
 export const display=code=>({ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Control:'Ctrl',Backspace:'Bksp',CapsLock:'Caps',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backquote:'`',Minus:'-',Equal:'='}[code]||code.replace(/^(Key|Digit)/,'').replace('Numpad','N').replace('Subtract','−').replace('Multiply','×').replace('Divide','÷').replace('Decimal','.').replace('Add','+'))
 export const normalise=code=>code.replace(/^(Control|Shift)(Left|Right)$/,'$1')
 export function changeKey(map,action,code){
@@ -38,9 +41,15 @@ export function readKeys(json){
     // Older saves contain the whole key map. Replay only deliberate changes
     // over the new defaults, using swaps to keep every action reachable.
     const migrating=!Object.hasOwn(saved,'shortcut')
+    // v56.39: saves from before the capstone stored skill6 = KeyF as the
+    // (old) default. That value was not a deliberate bind, so skip it —
+    // skill6 falls back to its new KeyH default and F stays capstone.
+    // A deliberate skill6 bind to any other key still replays normally.
+    const preCapstone=!Object.hasOwn(saved,'capstone')
     for(const k of Object.keys(map)){
       const key=saved[k]
       if(migrating&&key===prior[k])continue
+      if(preCapstone&&k==='skill6'&&key==='KeyF')continue
       if(typeof key==='string')changeKey(map,k,legacy&&key==='KeyW'?'KeyE':key)
     }
     if(legacy)changeKey(map,'interact','KeyW')

@@ -33,7 +33,7 @@ export function icon(name){
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" stroke="'+edge+'" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">'+paths[name]+'</svg>'
 }
 
-const types=['MT1','ST','MT2','Buff','Buff','AOE','ATK','Move']
+const types=['MT1','ST','MT2','Buff','Buff','AOE','ATK','Move','AOE'] // v56.39: slot 8 = capstone F
 export function skillArt(id,slot){
   return '<span class="ability"><img src="'+artPath.ability(id,slot)+'" draggable="false" alt="">'+
     '<span class="skillType" data-type="'+types[slot]+'">'+types[slot]+'</span></span>'

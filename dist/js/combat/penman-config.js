@@ -5,7 +5,7 @@ import {SKILLS as PENMAN_MODULES} from '../skill-numbers/penman.js';
 // the SKILLS modules in skill-numbers/penman.js — each module carries
 // its DREAM pair and dreamNotes string; the slot tables below are
 // rebuilt from the modules, value-identical to the old EXTRA tables.
-export const DREAM=Object.fromEntries(Object.entries(PENMAN_MODULES).map(([s,m])=>[s,m.DREAM]));
+export const DREAM=Object.fromEntries(Object.entries(PENMAN_MODULES).filter(([,m])=>m.DREAM).map(([s,m])=>[s,m.DREAM])); // v56.39: slot 8 (capstone) carries no DREAM pair
 // v37.1: DREAM tier thresholds re-levelled onto the shared ladder; the
 // buffs' old 40/50 mini-ladders and Dream Warp's 60 rung fold into it.
 export const DREAM_WARP_DIST=PENMAN_MODULES['7'].DREAM_WARP_DIST;
@@ -24,4 +24,4 @@ export const penmanStepCount=(level,slot)=>PENMAN_STEPS[slot]?.[sharedTierOf(lev
 // for the kit's delivery and the skill window's per-step line counts.
 export const PENMAN_X_ROSTER=[2,4,5,6,7,9];
 export const comboFactors=(level,slot)=>{const n=penmanStepCount(level,slot);if(!n)return null;const f=Array(n).fill(1);if(slot===6&&n>1)f[n-1]=1.25;return f}; // v52.07: Z's final press pays x1.25 damage (rebalance framework); progression.js applies factors to damage only, never to step timing
-export const dreamNotes=Object.fromEntries(Object.entries(PENMAN_MODULES).map(([s,m])=>[s,m.dreamNotes]));
+export const dreamNotes=Object.fromEntries(Object.entries(PENMAN_MODULES).filter(([,m])=>m.dreamNotes).map(([s,m])=>[s,m.dreamNotes])); // v56.39: slot 8 carries no dream note

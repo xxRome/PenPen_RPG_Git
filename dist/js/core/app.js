@@ -45,7 +45,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot,perfOnActive} from './perf.js'
 
-const GAME_VERSION='v56.38' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v56.39' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -1207,6 +1207,7 @@ function onKey(e){
   audioOn()
   if(screen){if(menu===action)closeMenu();else openMenu(action);return}
   if(aliases.includes(action))pressSkill(shortcutSlot(g.s,quick[g.s.id],aliases.indexOf(action)+2),keys,key)
+  else if(action==='capstone')pressSkill(8,keys,key)
   else if(action.startsWith('skill'))pressSkill(+action.at(-1),keys,key)
   else if(action.startsWith('potion')){
     if(key==='Control')keys.set(key,action)

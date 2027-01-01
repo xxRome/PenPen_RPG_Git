@@ -284,8 +284,10 @@ export function skillRows(g,map,slots){
     const hs=locked?{...s,level:unlock(i),boosts:[0,0]}:s
     const h=spell(hs,i)
     h.name=skillTitle(h.name,s.level,!locked)
-    const tile='<button class="tile previewSkill" aria-label="Preview '+h.name+'" data-do="preview:'+i+':'+Math.max(s.level,unlock(i))+'">'+skillArt(s.id,i)+'</button>'
-    const heading='<div class="skilltitle"><kbd>'+display(map[active?'skill'+i:'attack'])+'</kbd> <b class="kind">'+h.type+'</b> '+h.name+'</div>'
+    // v56.39: the capstone (slot 8) has no rehearsal preview — its tile is
+    // inert art, like the mobility note's non-preview framing.
+    const tile=i===8?'<span class="tile">'+skillArt(s.id,8)+'</span>':'<button class="tile previewSkill" aria-label="Preview '+h.name+'" data-do="preview:'+i+':'+Math.max(s.level,unlock(i))+'">'+skillArt(s.id,i)+'</button>'
+    const heading='<div class="skilltitle"><kbd>'+display(map[i===8?'capstone':active?'skill'+i:'attack'])+'</kbd> <b class="kind">'+h.type+'</b> '+h.name+'</div>'
     const description=s.id===2&&h.combo&&i===6?'Chain banana stabs, downward and rising slashes, and an overhead cleave as combos unlock. Resets 1.2s after recovery.':h.note
     const body=heading+(locked?'<small>Unlocks at Lv. '+unlock(i)+' · Unlock-level stats</small>':'')+
       '<details><summary>Skill details'+(active?' · '+h.mp+' MP':'')+'</summary><small class="skillDescription">'+description+'</small>'+skillDetails(h,hs)+'</details>'
@@ -301,7 +303,7 @@ export function skillsPanel(g,map){
   const {s}=g,points=sp(s)
   return '<div class="summary"><span>'+g.hero.name+' · '+g.hero.role+'<small>'+compact(Math.floor(s.mp))+' / '+compact(g.maxMP)+' MP</small></span><b>'+compact(points)+' SP left</b></div>'+
     '<p class="fine">All nine PenPens share SP by skill slot. Earn '+SP_PER_LEVEL+' Skill Points per level. Tap an icon to preview.</p>'+
-    '<div class="skillbook">'+skillRows(g,map,[6,0,2,1,3,4,5,7])+'</div>'+
+    '<div class="skillbook">'+skillRows(g,map,[6,0,2,1,3,4,5,8,7])+'</div>'+
     '<details><summary>Skill levels, class bonuses and damage</summary><p class="fine"> Skills evolve automatically; Skill Lv is 1 on unlock and rises +1 per SP spent in it — damage scales with Skill Lv (Base % + (Skill Lv − 1) x Rate %), and SP also lengthens buffs. Each trainable skill accepts up to your character level in SP, on top of its free starting level. Max spends the available SP up to that limit. Use +1 or +5 to invest and −1 or −5 to refund. Each button adjusts up to the amount shown.</p>'+
     (s.id===4?'<p class="notice">Dream Mage · Separate Z, X and V combos reset 1.2s after recovery. Rested absorbs mitigated damage; Drowsiness stacks expire after 5s, with 3s resistance after sleep.</p>':'')+
     (s.id===5?'<p class="notice">Flow '+g.kit.flow+'/10. At 6 stacks gain 5 points of attack speed. At 9 gain 10 points and 10% damage. The third Flowers Wow and Flowers ByeBye spend up to three Seals for 6% each.</p>':s.id===6?'<p class="notice">Momentum '+g.kit.momentum+'/5. At five stacks empower Judgment’s third stage by 20% or Undertow and Sovereignty by 15%.</p>':s.id===7?'<p class="notice">Final Z, X and B apply Sugarcoat for 6s. V and D consume it for 10% extra damage. Hehe Cut Leg raises these to 9s and 18%. Sugar Good grants 15% more damage.</p>':'')+

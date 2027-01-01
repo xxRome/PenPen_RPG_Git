@@ -440,6 +440,19 @@ function rawNativeSpell(s,slot){
   const stats=values(s),baseInterval=baseCastInterval(id,slot)
   const recovery=recoveryInterval(baseInterval,attackSpeed(s,stats))
   const skillLv=r?1+points:0
+  // v56.39: slot 8 is the Lv400 capstone (F) — a universal module in each
+  // class's skill-numbers file (Base 300 / Rate 1.50). Stage rows carry
+  // lines + the rectangular range (rangeH/rangeV); Mastery (the rank)
+  // never touches the % — SP does, through the same house formula.
+  if(slot===8){
+    const mod=skillModule(id,8),row=numbersStageRow(id,8,Math.max(1,r))||{lines:5,rangeH:500,rangeV:350,range:500}
+    const percent=((mod?.base??300)+((skillLv||1)-1)*(mod?.rate??1.5))*classMultiplier(id)
+    const lines=row.lines??5
+    return {cdr:stats.cdr,slot,rank:r,points,skillLv,cap,bonus,type:'AOE',name:mod?.name??'Capstone',move:null,icon:h.icon,
+      note:'Lv. 400 capstone: plant a 20-second zone where you stand. Every enemy inside the area takes '+lines+' lines each second for 20 ticks, whatever platform or lane it is on. Mastery (Lv. 400/440/480/520/560) adds lines and range; SP raises the % per line.',
+      mp:mod?.mp??32,baseInterval:1,recovery:1,lines,targets:99,range:row.rangeH??row.range??500,rangeH:row.rangeH??500,rangeV:row.rangeV??350,
+      power:percent*lines,percent,weights:Array.from({length:lines},()=>1),weightSum:lines,cooldown:60,delay:0,tick:0}
+  }
   const info={cdr:stats.cdr,slot,rank:r,points,skillLv,cap,bonus,type:types[slot],name:id===4?dreamName(s.level,slot):basic?basics[id]:move.name,
     move,icon:h.icon,note:id===4?dreamNotes[slot]:basic?h.basic:move.note,mp:[7,9,14,15,18,32,0][slot],baseInterval,recovery}
   if(move?.stat){
@@ -562,6 +575,7 @@ function rawNativeSpell(s,slot){
 // Pengy retains the underlying native budget and rank calculations.
 function dispatchSpell(s,slot,stage=0,raw=false){
   const h=raw?rawNativeSpell(s,slot):nativeSpell(s,slot);
+  if(slot===8)return h // v56.39: the capstone is universal — no class adapter transforms it
   if(s.id===1)return arsenal(h,s.level,stage)
   if(s.id===0){
     const haste=s.boosts[0]>0?.85:1,gold=s.boosts[1]>0
