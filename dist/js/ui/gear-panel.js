@@ -107,7 +107,7 @@ function targeted(s,o,v){
   const statButtons=eligible.map(k=>button('pickStat:'+k,labels[k]+' +'+potentialValueOf(o,k)+unit(k),
     picks.length>=3||(o.slot===BAG_SLOT&&k==='attack'&&picks.includes('attack')))).join('')
   return '<section><h3>Targeted reroll</h3>'+chosen+
-    '<div class="gearButtons">'+statButtons+'</div>'+
+    '<div class="pickGrid">'+statButtons+'</div>'+
     '<div class="gearButtons">'+button('clearPicks','Clear picks',!picks.length)+
     button('targeted',q?'Targeted reroll · '+compact(q.cost)+' Pien':'Targeted reroll · pick stats first',!q||s.pien<q.cost,true)+'</div>'+
     '<p class="fine">Prices for this item · '+prices+'. Picked stats are guaranteed to appear once each at this tier’s values; the remaining lines roll normally. Your tier and tier-up attempt count do not change.</p></section>'

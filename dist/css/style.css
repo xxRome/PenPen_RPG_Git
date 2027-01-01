@@ -1241,6 +1241,10 @@ dialog:has(.manageGear){width:min(96vw,1080px);height:min(94dvh,780px);max-heigh
 .manageGear .workbench .gearTabs button{font-size:.92rem;min-height:42px}
 .manageGear .gearButtons{flex-wrap:wrap;gap:6px;margin:6px 0}
 .manageGear .gearButtons button{min-height:44px;overflow-wrap:anywhere;min-width:0}
+/* v56.38: targeted reroll stat picker — fixed 3-column grid (xxRome ruling);
+   labels wrap by word, never squeezed per-character like the flex row. */
+.manageGear .pickGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.manageGear .pickGrid button{min-height:44px;min-width:0;background:var(--fill);color:var(--u-text);border-color:#294669}
 .manageGear .itemActions button:first-child{color:#43251b;background:linear-gradient(#ffec96,#ffc04e);border-color:#ba842c}
 .manageGear .gearCompare,.manageGear .gearInfo,.manageGear .saleConfirm{background:#edf2f6;border:1px solid #dbe3ec;border-radius:9px;padding:9px;margin:9px 0}
 .manageGear .saleConfirm{background:#fff0dc;border-color:#e2be8a}
