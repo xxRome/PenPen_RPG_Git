@@ -45,6 +45,15 @@ export const SKILLS = {
     ]},
   // V — ST: Railgun. Piercing rail beam, boss-priority single-target focus.
   '1': {key: 'V', slot: 1, name: 'Railgun', type: 'ST', unlock: 20, base: 100, rate: 2, mp: 9,
+    // v56.33 (xxRome, via Skills Edit 1): V aims on a TRAPEZOID — full
+    // widths at the near edge (at Ah Nine) and the far edge (at range),
+    // indexed by rank like B's fieldRadius (rank 0..5; rank 0 is the
+    // locked stage-0 row). Tier VII (rank 5) is xxRome's ruled
+    // 400 -> 700; lower ranks scale with the range ladder
+    // (width x range/920, whole px): 760 -> 330/578, 800 -> 348/609,
+    // 840 -> 365/639, 880 -> 383/670, 920 -> 400/700.
+    trapNear: [330, 330, 348, 365, 383, 400],
+    trapFar: [578, 578, 609, 639, 670, 700],
     stages: [
       dmg(0, 1,   {lines: 5, targets: 1, range: 760, baseInterval: .8, recovery: .8, delay: .25, tick: .09, cooldown: 0, mp: 9}),
       dmg(1, 20,  {lines: 5, targets: 1, range: 760, baseInterval: .8, recovery: .8, delay: .25, tick: .09, cooldown: 0, mp: 9}),

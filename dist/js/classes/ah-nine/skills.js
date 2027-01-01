@@ -29,7 +29,7 @@ import {perfSnapshot} from '../../core/perf.js'
 import {COMBO_RESET_SECONDS} from '../../progression/tiers.js'
 
 import {VIO, VIO2, CY, DEEP, GOLD, easeOut, easeIn, smooth, TAU, panelTop, CRASH_PANEL,
-  REAR, FXT, HSZ, ZHALF, zTrap, inTrap, ZTURN, zPenTurn, ZAURA, XAURA, ZSPARK, XSPARK,
+  REAR, FXT, HSZ, ZHALF, zTrap, inTrap, vTrap, inVTrap, ZTURN, zPenTurn, ZAURA, XAURA, ZSPARK, XSPARK,
   PROJ, XSZ, escortTypes, clusterTypes, zOrigins, zSlotFor, zColumn,
   coneHH, XSPD, XINT, XJIT, XWAVES, xStrands,
   domeHeightAt, domeGeom, DOMEA, boomStage, sboomStage, boomLayers, sboomLayers, FB3Y, xfinScale,
@@ -944,10 +944,13 @@ export function ahNineController(g) {
   }
 
   // ---------- V · Railgun ----------
-  function vEligible(range) {
-    return g.enemies.filter(m => { if (!alive(m)) return false
-      const dx = (m.x - p.x) * p.dir
-      return dx >= -REAR && dx <= range && Math.abs(m.y - p.y) <= 115 })
+  // v56.33 (xxRome, via Skills Edit 1): eligibility is the TRAPEZOID
+  // (inVTrap) — 400px wide at Ah Nine widening to 700px at the far
+  // end at Tier VII, lower ranks scaled in the numbers file. The
+  // charge beam's aim line and the fleet both converge on the target
+  // this one function selects, so displayed = delivered.
+  function vEligible(trap) {
+    return g.enemies.filter(m => alive(m) && inVTrap(m, cy(m), trap, p))
   }
   function castV() {
     const h = spell(s, 1)
@@ -958,7 +961,9 @@ export function ahNineController(g) {
     recordFx({slot: 1, cast: castSeq++, events: [h.delay]})
     const cb = {kind: 'charge', x0: p.x + p.dir * 34, y0: p.y - 64, t: 0, delay: h.delay, range: h.range,
       lines: h.lines, fired: false, ctx, total: h.power, tgt: null, tx1: 0, ty1: 0, rearT: false, dead: false}
-    const cand = vEligible(h.range).sort((a, b) => (b.boss - a.boss) || Math.abs(a.x - p.x) - Math.abs(b.x - p.x))
+    const bm = skillModule(9, 1), rk = rank(s, 1)
+    const cand = vEligible(vTrap(p, h.range, bm.trapNear[rk], bm.trapFar[rk]))
+      .sort((a, b) => (b.boss - a.boss) || Math.abs(a.x - p.x) - Math.abs(b.x - p.x))
     cb.tgt = cand[0] || null
     if (cb.tgt) {
       const dx = (cb.tgt.x - p.x) * p.dir

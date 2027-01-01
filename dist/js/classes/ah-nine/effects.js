@@ -57,6 +57,26 @@ export function inTrap(m, cy, tr, p) {
   if (dx > tr.range) return false
   return Math.abs(dy) <= 84 + (tr.farHalf - 84) * (dx / tr.range)
 }
+// ---- V geometry: trapezoid aim model (v56.33, xxRome via Skills
+// Edit 1). One function drives BOTH hit eligibility and the visual
+// aim (the charge beam + fleet converge on the target this trapezoid
+// selects) — displayed = delivered. The trapezoid is centred on the
+// beam axis (muzzle height, p.y - 64) and tested against the mob's
+// hit centre cy, exactly like Z's inTrap above. Widths are FULL
+// widths from the numbers file (trapNear/trapFar by rank).
+// Rear: the trapezoid starts AT Ah Nine (dx = 0); behind her the
+// shipped V rear rule is kept verbatim inside the same function —
+// 53.1px behind centre inside the +/-115 ground band (pack §3.1),
+// so a mob just behind her is paid exactly as before v56.33.
+export function vTrap(p, range, near, far) {
+  return {ox: p.x, oy: p.y - 64, range, nearHalf: near / 2, farHalf: far / 2}
+}
+export function inVTrap(m, cy, tr, p) {
+  const dx = (m.x - tr.ox) * p.dir
+  if (dx < 0) return dx >= -REAR && Math.abs(m.y - p.y) <= 115
+  if (dx > tr.range) return false
+  return Math.abs(cy - tr.oy) <= tr.nearHalf + (tr.farHalf - tr.nearHalf) * (dx / tr.range)
+}
 // Homing turn-rate ladder (rad/s), tiers 1..7; pen rides 1.2x rate/4.
 export const ZTURN = [0, 3, 3.25, 3.5, 3.75, 4, 4.25, 4.5]
 export const zPenTurn = tier => 1.2 * ZTURN[tier] / 4
