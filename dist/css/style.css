@@ -1627,7 +1627,7 @@ body{position:fixed;inset:0}
 #actions #jump{background:linear-gradient(155deg,rgba(190,245,255,.6),rgba(39,156,239,.55) 50%,rgba(32,99,187,.62))}
 #actions #attack{background:linear-gradient(155deg,rgba(255,205,170,.6),rgba(248,107,77,.55) 53%,rgba(214,54,85,.62))}
 #actions .quick{background:linear-gradient(155deg,rgba(215,195,255,.58),rgba(128,80,205,.55) 58%,rgba(80,58,159,.62))}
-#movement .supply,#dock #movement .supply{box-shadow:var(--glass-sh-sm);backdrop-filter:var(--glass-fx-sm);-webkit-backdrop-filter:var(--glass-fx-sm)}
+#movement .supply,#dock #movement .supply{box-shadow:var(--glass-sh-sm);backdrop-filter:none;-webkit-backdrop-filter:none}/* v56.32: NO backdrop-filter on these two buttons only — xxRome ruling after the player's iPad GIF proved Safari drops the whole backdrop-filtered layer on the ground row; fill unchanged (.60, unified rule below) */
 #movement .food,#hotbar .food{background:linear-gradient(155deg,rgba(255,240,210,.62),rgba(245,129,115,.55))}
 #movement .drink,#hotbar .drink{background:linear-gradient(155deg,rgba(210,250,255,.62),rgba(89,156,222,.55))}
 #hotbar button{background:linear-gradient(155deg,rgba(255,255,255,.28),rgba(120,170,220,.16) 55%,rgba(40,70,120,.22));border-color:rgba(255,255,255,.55);box-shadow:var(--glass-sh-sm);backdrop-filter:var(--glass-fx-sm);-webkit-backdrop-filter:var(--glass-fx-sm)}
@@ -2589,8 +2589,10 @@ dialog,dialog:has(.routeMap),
 #actions #attack{background:rgba(216,72,58,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
 #actions .quick,#hotbar .signature{background:rgba(108,70,178,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
 #actions .quick.sealed{background:var(--u-bg)}
-#movement .food,#hotbar .food{background:rgba(228,110,84,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
-#movement .drink,#hotbar .drink{background:rgba(74,138,208,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+#movement .food{background:rgba(228,110,84,.60);border-color:var(--u-bd);box-shadow:var(--u-sh)}/* v56.32: #movement arm split out — no backdrop-filter here (see the #movement .supply rule); the #hotbar arm keeps the unified recipe byte-identical */
+#hotbar .food{background:rgba(228,110,84,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
+#movement .drink{background:rgba(74,138,208,.60);border-color:var(--u-bd);box-shadow:var(--u-sh)}/* v56.32: as .food above */
+#hotbar .drink{background:rgba(74,138,208,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
 #trainingHud{background:rgba(22,104,62,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
 .expedition button.tile.normal{background:rgba(30,108,148,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
 .expedition button.tile.hard{background:rgba(192,124,26,.60);border-color:var(--u-bd);box-shadow:var(--u-sh);backdrop-filter:var(--u-fx);-webkit-backdrop-filter:var(--u-fx)}
