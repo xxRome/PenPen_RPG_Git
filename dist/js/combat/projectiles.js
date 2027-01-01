@@ -1,6 +1,7 @@
 import {displaceMob} from './mob-movement.js'
 import {contact} from './skill-effects.js'
 import {clamp} from '../core/data.js'
+import {hitY} from '../world/plane.js'
 
 // Movement platforms are permeable. The world perimeter and optional solid
 // rectangles stop shots. Sweep the full frame segment, even on slow devices.
@@ -22,7 +23,7 @@ export function targetInCone(g,x,y,dir,range,angle=45,ignore){
   const tangent=Math.tan(angle*Math.PI/180)
   for(const m of g.enemies){
     if(m.hp<=0||m.reserved||ignore?.has(m))continue
-    const dx=m.x-x,dy=m.y-35-y
+    const dx=m.x-x,dy=hitY(g,m)-35-y
     if(dx*dir<0||Math.abs(dy)>Math.abs(dx)*tangent+1e-9)continue
     const d=Math.hypot(dx,dy)
     if(d>min||d===min&&best&&best.id<m.id)continue
@@ -31,8 +32,11 @@ export function targetInCone(g,x,y,dir,range,angle=45,ignore){
   }
   return best
 }
-function aim(b,m,turn=Math.PI){
-  const angle=Math.atan2(b.vy,b.vx),goal=Math.atan2(m.y-35-b.y,m.x-b.x)
+function aim(g,b,m,turn=Math.PI){
+  // v56.34: homing steers to the mob's plane-flattened height in
+  // plane25d maps (hitY), so a shot homes onto the same flat box the
+  // sweep tests — identity elsewhere.
+  const angle=Math.atan2(b.vy,b.vx),goal=Math.atan2(hitY(g,m)-35-b.y,m.x-b.x)
   const delta=Math.atan2(Math.sin(goal-angle),Math.cos(goal-angle))
   const a=angle+clamp(delta,-turn,turn)
   b.vx=b.speed*Math.cos(a);b.vy=b.speed*Math.sin(a)
@@ -50,7 +54,7 @@ export function launchShot(g,o){
   // Scripted rain and echoes were aimed at cast time from the caster's cone.
   b.assist=!b.hostile&&!b.scripted&&!b.noAim
   if(b.assist)b.target=targetInCone(g,b.x,b.y,dir,b.range,b.cone,b.hit)
-  if(b.target)aim(b,b.target)
+  if(b.target)aim(g,b,b.target)
   g.shots.push(b)
 }
 const canHit=(b,m)=>!b.hit.has(m)&&(!b.castTargets||!b.castTargets.has(m)&&b.castTargets.size<b.targetLimit)
@@ -72,7 +76,7 @@ function hitEnemy(g,b,m){
     g.ring(m.x,m.y-36,b.blast,b.color)
     for(const other of g.enemies){
       if(b.hit.size>=b.limit)break
-      if(other.hp<=0||!canHit(b,other)||Math.hypot(other.x-m.x,other.y-m.y)>b.blast)continue
+      if(other.hp<=0||!canHit(b,other)||Math.hypot(other.x-m.x,hitY(g,other)-hitY(g,m))>b.blast)continue
       applyHit(g,b,other)
     }
   }
@@ -87,7 +91,7 @@ export function updateShots(g,dt){
       b.target=b.assist?targetInCone(g,b.x,b.y,b.dir,b.range,b.cone,b.hit):null
       if(b.onlyTarget&&!b.target){b.life=0;continue}
     }
-    if(b.target&&b.age>=(b.seekAfter??0))aim(b,b.target,b.turn*dt)
+    if(b.target&&b.age>=(b.seekAfter??0))aim(g,b,b.target,b.turn*dt)
     const distance=Math.min(b.speed*Math.min(dt,b.life),b.range)
     const dx=b.vx*distance/b.speed,dy=b.vy*distance/b.speed
     b.life-=dt;b.range-=distance
@@ -105,8 +109,13 @@ export function updateShots(g,dt){
       for(const m of g.enemies){
         if(m.hp<=0||m.reserved||!canHit(b,m)||b.onlyTarget&&m!==b.target)continue
         const w=m.w*.48+b.size*.4,h=m.w*.5+b.size*.46,cy=m.y-m.w*.46
+        // v56.34: in plane25d maps the sweep tests the mob's box in the
+        // player's plane frame (hitY) — depth/ledge offsets are plane
+        // separation, not a miss. Outside plane25d hitY is m.y, so the
+        // box is the real one, byte-identical.
+        const hcy=hitY(g,m)-m.w*.46
         const overlap=(b.acoustic||b.dream)&&b.bodyX!=null&&b.age<=dt&&Math.abs(m.x-b.bodyX)<=g.hero.width/2&&Math.abs(cy-b.y)<=h&&!obstructed(g.map,b.bodyX,b.y,m.x-b.bodyX,cy-b.y)
-        const t=overlap?0:sweep(b.x,b.y,dx,dy,m.x-w,cy-h,m.x+w,cy+h)
+        const t=overlap?0:sweep(b.x,b.y,dx,dy,m.x-w,hcy-h,m.x+w,hcy+h)
         if(t<=wall)hits.push({m,t})
       }
       hits.sort((a,b)=>a.t-b.t||a.m.id-b.m.id)

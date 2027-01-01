@@ -6,6 +6,7 @@ import {contact} from './skill-effects.js'
 import {obstructed} from './projectiles.js'
 import {BASIC_COMBO_CONFIGS,basicEvolution,comboTiming} from './kujipen-combo-config.js'
 import {pushEcho} from './kujipen-echo.js'
+import {hitY} from '../world/plane.js'
 const PLAYER_H=64; // reference pose coordinate system
 // Reuse the loaded body sprites, tint once at reference resolution and orient
 // both towards the right. The live sprite itself is never modified.
@@ -102,7 +103,7 @@ export function twinFang(g){
    landHits(inst);
  }
  function basicTargets(inst){const p=g.player,range=inst.range;
-   return g.enemies.filter(m=>m.hp>0&&!m.reserved&&(m.x-p.x)*inst.dir>= -g.hero.width/2&&Math.abs((m.y-m.w*.46)-(p.y-PLAYER_H/2))<=inst.evolution.height+m.w*.20&&Math.abs(m.x-p.x)<=range+m.w/2&&!obstructed(g.map,p.x,p.y-32,m.x-p.x,m.y-m.w*.46-(p.y-32))).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,inst.evolution.targets);
+   return g.enemies.filter(m=>m.hp>0&&!m.reserved&&(m.x-p.x)*inst.dir>= -g.hero.width/2&&Math.abs((hitY(g,m)-m.w*.46)-(p.y-PLAYER_H/2))<=inst.evolution.height+m.w*.20&&Math.abs(m.x-p.x)<=range+m.w/2&&!obstructed(g.map,p.x,p.y-32,m.x-p.x,m.y-m.w*.46-(p.y-32))).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,inst.evolution.targets);
  }
  function landHits(inst){const p=g.player,lines=inst.lines,candidates=basicTargets(inst);
    for(const m of candidates){inst.targets.add(m.id);

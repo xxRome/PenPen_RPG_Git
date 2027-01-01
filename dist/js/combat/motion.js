@@ -3,6 +3,7 @@ import {beginMove,contact} from './skill-effects.js'
 import {mobility} from '../progression/classes.js'
 import {clamp} from '../core/data.js'
 import {obstructed} from './projectiles.js'
+import {hitY} from '../world/plane.js'
 export function moveSkill(g,input){
   const {s,player:p}=g
   if(g.kit)return g.kit.cast(7,input)
@@ -46,7 +47,7 @@ export function moveSkill(g,input){
     if(s.id===0)g.shoot({fx,damageCast:cast,icon:'fruit',arrow:true,amount:m.damage,pierce:true,limit:m.targets,dir:d,vx:d*800})
     if(s.id===1){
       g.ring(x,y-38,175,g.hero.color)
-      for(const e of g.enemies)if(e.hp>0&&Math.hypot(e.x-x,e.y-y)<175){
+      for(const e of g.enemies)if(e.hp>0&&Math.hypot(e.x-x,hitY(g,e)-y)<175){
         contact(g,fx,e);g.strike(e,m.damage,0,g.multiplier,false,g.attackStats,cast)
       }
     }
@@ -65,7 +66,7 @@ export function dash(g,dt){
   m.remaining-=step
   if(m.warrior){
     for(const e of g.enemies){
-      if(e.hp<=0||m.hit.has(e)||Math.abs(e.x-p.x)>102||Math.abs(e.y-p.y)>112)continue
+      if(e.hp<=0||m.hit.has(e)||Math.abs(e.x-p.x)>102||Math.abs(hitY(g,e)-p.y)>112)continue
       m.hit.add(e);contact(g,m.fx,e)
       g.strike(e,m.damage,.35,g.multiplier,false,g.attackStats,m.damageCast)
       if(!e.boss)displaceMob(e,e.x+Math.sign(m.vx)*115)

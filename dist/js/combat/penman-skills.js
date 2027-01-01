@@ -1,6 +1,7 @@
 import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 import {DREAM,tierOf,nameOf,visualTier,comboFactors,penmanStepCount,DREAM_WARP_DIST,PENMAN_X_ROSTER} from './penman-config.js'
 import {displaceMob} from './mob-movement.js'
+import {hitY} from '../world/plane.js'
 // Extracted from the approved Penman arena; asset URLs and dependencies injected.
 // Browser module; production integration must adapt map bounds, camera, lifecycle and controls.
 export function createPenmanSkills({spell, contact: nativeContact, obstructed,
@@ -245,13 +246,36 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  // (player x, f.foot - .4R) — total height 2R split 70% above / 30% below
  // the player line (f.top = foot - 1.4R, f.bottom = foot + .6R). The rain
  // and finale pieces LAND on the player's own line (impactY = f.foot,
- // inside that span) at x inside [cx - R, cx + R]; a target only takes a
- // fall hit if it is inside the circle, overlaps the piece in x, and
- // stands at or above the impact line — never on a lower platform (e.g.
- // the ground at y=0 when Penman cast from a ledge) that the piece never
- // reaches. This replaces the ground-zone fallTargets() for slot 5 only;
- // B (slot 2) and Z keep fallTargets()/dreamfallTargets() unchanged.
- function ultiFallTargets(f,x,w,cap){return g.enemies.filter(m=>alive(m)&&Math.abs(m.x-x)<=w/2+m.w/2&&Math.hypot(m.x-f.cx,m.y-f.cy)<=f.R&&m.y>=f.top&&m.y<=f.foot+14).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,cap)}
+ // inside that span) at x inside [cx - R, cx + R].
+ // v56.34 (xxRome game-wide range rule): the circle ALONE decides — the
+ // old extra clamps (m.y >= f.top, redundant with the circle, and
+ // m.y <= f.foot + 14, which silently excluded every mob below the cast
+ // line even though the defined circle reaches f.foot + .6R) are gone,
+ // so a mob inside the circle under a piece's x-span is paid wherever it
+ // stands, including on a lower platform inside the circle. Pieces still
+ // LAND on the cast line visually; only the payment gate changed. This
+ // replaces the ground-zone fallTargets() for slot 5 only; B (slot 2)
+ // and Z keep fallTargets()/dreamfallTargets() unchanged.
+ function ultiFallTargets(f,x,w,cap){return g.enemies.filter(m=>alive(m)&&Math.abs(m.x-x)<=w/2+m.w/2&&Math.hypot(m.x-f.cx,hitY(g,m)-f.cy)<=f.R).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,cap)}
+ // v56.34: D's rain pieces are spaced wider than their hit width at low
+ // line counts (stage 1: 4 pieces, 190px spacing, ~156px coverage), so a
+ // mob standing in a gap between two pieces — inside the circle, inside
+ // the rain span — took NOTHING from the whole cast (the reported
+ // "occasionally doesn't hit"). Mirror B's dreamfallTargets gap-fill:
+ // an in-circle mob inside the rain span that NO rain piece overlaps is
+ // paid by its NEAREST rain piece. hitSet dedupe means it is still paid
+ // exactly once, with the full line count.
+ function ultiRainGapTargets(f,fall){
+  const rain=f.falls.filter(p=>!p.final)
+  return g.enemies.filter(m=>{
+   if(!alive(m)||f.hitSet.has(m)||Math.abs(m.x-f.cx)>402+m.w/2||Math.hypot(m.x-f.cx,hitY(g,m)-f.cy)>f.R)return false
+   const distance=piece=>Math.abs(m.x-piece.x)
+   const overlaps=piece=>distance(piece)<=piece.w/2+m.w/2
+   if(overlaps(fall))return false
+   if(rain.some(overlaps))return false
+   return fall===rain.reduce((a,b)=>distance(b)<distance(a)?b:a)
+  })
+ }
  // Keep direct impacts, including overlapping pieces. Fill gaps with the
  // nearest landing so a stationary mob never takes an extra hit for a miss.
  function dreamfallTargets(f,fall,band){
@@ -298,7 +322,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
  // area box, checked BEFORE anything is committed — a whiff consumes
  // no step, resource or cooldown and does not advance the combo.
  let vTarget=null;
- if(slot===1){const ax=p.x-560,ay=p.y-180;const eligible=g.enemies.filter(m=>alive(m)&&m.x+m.w/2>=ax&&m.x-m.w/2<=ax+1120&&m.y>=ay&&m.y-m.w*1.02<=ay+180);eligible.sort((a,b)=>Number(!!b.boss)-Number(!!a.boss)||Math.abs(a.x-p.x)-Math.abs(b.x-p.x));vTarget=eligible[0]||null;if(!vTarget){g.cue('Sweet Dreams — no target in range');return false}}
+ if(slot===1){const ax=p.x-560,ay=p.y-180;const eligible=g.enemies.filter(m=>alive(m)&&m.x+m.w/2>=ax&&m.x-m.w/2<=ax+1120&&hitY(g,m)>=ay&&hitY(g,m)-m.w*1.02<=ay+180);eligible.sort((a,b)=>Number(!!b.boss)-Number(!!a.boss)||Math.abs(a.x-p.x)-Math.abs(b.x-p.x));vTarget=eligible[0]||null;if(!vTarget){g.cue('Sweet Dreams — no target in range');return false}}
  p.dir=dir;p.attack=lock;p.cast=lock*.25;s.attackCD=lock;s.mp-=h.mp;p.pendingSkill=null;if(slot!==6)cd[key]=h.cooldown||lock;if(chain){chain.step=st;chain.expiry=g.time+lock+COMBO_RESET_SECONDS;chain.expiryReal=(g.realTime||0)+lock+COMBO_RESET_SECONDS;}g.showCast?.(slot,st,chain?count(slot):1); g.emit(slot===6?'attack':'skill',slot);g.emit('save');
  const f={slot,k,tier,stage:st,dir,x:p.x,y:p.y-PLAYER_H*.54,foot:p.y,start:g.time,life:lock+.75,lock,range:h.range,seed:++serial,hits:[],beats:[],group:[],lines:h.lines,lulled:new Set()};effects.push(f);
  if(slot===3||slot===4){s.boosts[slot-3]=h.duration;if(slot===3){pillow={rung:k+1,start:g.time,x:p.x-p.dir*60,side:p.dir,hop:null,out:0};zzzAt=g.time+.5;zzzSide=1}else{pendy={start:g.time,x:p.x,y:p.y-PLAYER_H-40,out:0,popped:false}}g.emit('save');return true;}
@@ -379,7 +403,7 @@ function dreamController(g){const effects=[],{contact}=({contact: nativeContact}
     // the first rain piece to reach a mob pays ALL the cast's lines in
     // one hit event; later pieces are visual only for it. The finale
     // bed below stays a separate hit (its own +50% beat, unchanged).
-    schedule(g.time+impact,()=>{f.beats.push({i:idx,time:g.time});for(const m of ultiFallTargets(f,x,hitW,25)){if(f.hitSet.has(m))continue;f.hitSet.add(m);for(let q=0;q<lines;q++)hit(m,q,amt/lines)}softPuff(x,f.impactY-6,piece.mat,1,f.seed+idx);const im=packArt[piece.img],ih=im?.naturalWidth?drawW*im.naturalHeight/im.naturalWidth:44;spawnDebris(im,x,f.impactY,drawW,ih,piece.material,f.seed+idx)});}});
+    schedule(g.time+impact,()=>{f.beats.push({i:idx,time:g.time});for(const m of ultiFallTargets(f,x,hitW,25)){if(f.hitSet.has(m))continue;f.hitSet.add(m);for(let q=0;q<lines;q++)hit(m,q,amt/lines)}for(const m of ultiRainGapTargets(f,fall)){f.hitSet.add(m);for(let q=0;q<lines;q++)hit(m,q,amt/lines)}softPuff(x,f.impactY-6,piece.mat,1,f.seed+idx);const im=packArt[piece.img],ih=im?.naturalWidth?drawW*im.naturalHeight/im.naturalWidth:44;spawnDebris(im,x,f.impactY,drawW,ih,piece.material,f.seed+idx)});}});
   f.times=rainTimes;
   const finImg='fx-fin-bed'+(f.realm+4),finDrawn=[210,238,268,302][f.realm];
   f.finale={x:p.x,drawW:finDrawn,img:finImg,at:finStart,dur:finDur};

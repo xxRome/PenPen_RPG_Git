@@ -19,6 +19,7 @@ import {contact} from './skill-effects.js';
 import {ROMAN} from '../progression/tiers.js';
 import {PLAYER_H, center} from './kujipen-special-geometry.js';
 import {areaTier} from './kujipen-special-config.js';
+import {hitY} from '../world/plane.js';
 
 const TAU = Math.PI * 2;
 const CORE_R = [69.6, 98.4, 126, 158.4]; // [58,82,105,132] x 1.2, MD table
@@ -60,7 +61,7 @@ export function kujipenEventHorizon(g) {
   // the test becomes centre(m) - y in [-1.4*height, +.6*height] (same total
   // height, same form as before, around the shifted centre cy below).
   const cy = y - .4 * height;
-  const group = g.enemies.filter(m => m.hp > 0 && !m.reserved && Math.abs(center(m) - cy) <= height + m.w * .25 && Math.abs(m.x - x) <= range + m.w / 2)
+  const group = g.enemies.filter(m => m.hp > 0 && !m.reserved && Math.abs((hitY(g,m)-m.w*.46) - cy) <= height + m.w * .25 && Math.abs(m.x - x) <= range + m.w / 2)
    .sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x)).slice(0, t.targets);
   const tl = ulTimeline(t.i), times = ulTimes(tl, t.lines), weights = ulWeights(t.lines);
   const fx = {slot: 5, id: 2, rank: skill.rank, tier: t.i + 2, ptier: t.i, dir, x, y, gy: sy, t, start: g.time,

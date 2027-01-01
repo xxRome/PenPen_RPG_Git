@@ -25,6 +25,7 @@ import {skillModule, stageRow} from '../../skill-numbers/index.js'
 import {mobility} from '../../progression/classes.js'
 import {contact} from '../../combat/skill-effects.js'
 import {clamp} from '../../core/data.js'
+import {hitY} from '../../world/plane.js'
 import {perfSnapshot} from '../../core/perf.js'
 import {COMBO_RESET_SECONDS} from '../../progression/tiers.js'
 
@@ -362,7 +363,7 @@ export function ahNineController(g) {
     if (zform) { if (zform.kind === 'dag') launchZ(); else launchPen(zform); zform = null }
     const perLine = h.percent * step.factor, range = h.range
     const tr = zTrap(p, range, ti)
-    const locked = g.enemies.filter(m => alive(m) && inTrap(m, cy(m), tr, p))
+    const locked = g.enemies.filter(m => alive(m) && inTrap(m, hitY(g, m) - m.w * .46, tr, p, hitY(g, m)))
       .sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x)).slice(0, (zm.ztargets?.[step.step]?.[ti]) ?? 2)
     const nW = (zm.zweapons?.[step.step]?.[ti]) ?? step.step
     const hx = p.x + p.dir * 24, hy = p.y - 58
@@ -484,7 +485,7 @@ export function ahNineController(g) {
       if (pr.noPay) break
       if (lockOK && m !== pr.target) continue
       if (m.hp <= 0 || m.reserved) continue
-      if (!inTrap(m, cy(m), zTrap(p, pr.range, ti), p)) continue
+      if (!inTrap(m, hitY(g, m) - m.w * .46, zTrap(p, pr.range, ti), p, hitY(g, m))) continue
       if (Math.abs(m.x - pr.x) <= 32 && Math.abs(cy(m) - pr.y) <= 54) {
         // A weapon LANDS on its assigned mob and dies whether or not a
         // pile-on partner already paid it — the shared paid set blocks
@@ -543,7 +544,7 @@ export function ahNineController(g) {
     if (Math.random() < .8) zTrailGlint(pr.x + Math.cos(pr.heading) * 34, pr.y + Math.sin(pr.heading) * 34, false)
     void f
     const m = pr.legMob
-    if (m && inTrap(m, cy(m), zTrap(p, pr.range, ti), p) &&
+    if (m && inTrap(m, hitY(g, m) - m.w * .46, zTrap(p, pr.range, ti), p, hitY(g, m)) &&
         Math.abs(m.x - pr.x) <= 32 && Math.abs(cy(m) - pr.y) <= 54) {
       // v55.02 (Z audit Z-9): a pile-on flare landing on an already-paid
       // mob still shows the small directional nick, like step 1 does —
@@ -626,7 +627,7 @@ export function ahNineController(g) {
         spawn({kind: 'spark', x: pn.x - Math.cos(pn.heading) * pn.len * .5 + Math.cos(sa) * sr, y: pn.y - Math.sin(pn.heading) * pn.len * .5 + Math.sin(sa) * sr,
           vx: (Math.random() - .5) * 36, vy: (Math.random() - .5) * 36, col: '255,170,80', size: 2.2, max: .3 * sp.life}) }
       const qm = pn.target
-      if (qm && !pn.paid.has(qm) && inTrap(qm, cy(qm), zTrap(p, pn.range, ti), p) && Math.hypot(qm.x - pn.x, cy(qm) - pn.y) <= 54) {
+      if (qm && !pn.paid.has(qm) && inTrap(qm, hitY(g, qm) - qm.w * .46, zTrap(p, pn.range, ti), p, hitY(g, qm)) && Math.hypot(qm.x - pn.x, cy(qm) - pn.y) <= 54) {
         pn.paid.add(qm); pay(qm, pn.perLine * pn.lines, pn.lines, pn.ctx, 6)
         hitPulse(qm.x, cy(qm), 170 * hs, '255,140,40')
         slashAt(qm.x, cy(qm), 1, pn.heading, 190 * hs); slashAt(qm.x, cy(qm), 1, pn.heading + .85, 150 * hs)
@@ -663,7 +664,7 @@ export function ahNineController(g) {
     e.dpos = [{x: e.x, y: e.y, dep: 0, type: e.type, rot: PROJ[e.type]?.spin ? e.spinA : e.r}]
     if (Math.random() < .6) zTrailGlint(e.x - Math.cos(e.r) * 30, e.y - Math.sin(e.r) * 30, false)
     const m = e.legMob
-    if (m && inTrap(m, cy(m), zTrap(p, e.range, ti), p) &&
+    if (m && inTrap(m, hitY(g, m) - m.w * .46, zTrap(p, e.range, ti), p, hitY(g, m)) &&
         Math.abs(m.x - e.x) <= 30 && Math.abs(cy(m) - e.y) <= 50) {
       // Same pile-on nick rule as the flare projectiles (Z audit Z-9).
       if (!e.paid.has(m)) {
@@ -950,7 +951,7 @@ export function ahNineController(g) {
   // charge beam's aim line and the fleet both converge on the target
   // this one function selects, so displayed = delivered.
   function vEligible(trap) {
-    return g.enemies.filter(m => alive(m) && inVTrap(m, cy(m), trap, p))
+    return g.enemies.filter(m => alive(m) && inVTrap(m, hitY(g, m) - m.w * .46, trap, p, hitY(g, m)))
   }
   function castV() {
     const h = spell(s, 1)
@@ -1106,7 +1107,7 @@ export function ahNineController(g) {
     const ctx = newCtx(), ti = tier(), bm = skillModule(9, 2), r = rank(s, 2)
     recordFx({slot: 2, cast: castSeq++, events: [1]})
     const cx = p.x + p.dir * 90, radius = bm.fieldRadius[r]
-    const field = g.enemies.filter(m => alive(m) && Math.abs(m.x - cx) <= radius && Math.abs(m.y - p.y) <= 130)
+    const field = g.enemies.filter(m => alive(m) && Math.abs(m.x - cx) <= radius && Math.abs(hitY(g, m) - p.y) <= 130)
       .sort((a, b) => Math.abs(a.x - cx) - Math.abs(b.x - cx)).slice(0, h.targets)
     const list = field.map(m => ({m, sy: m.y, ox: m.x, gx: cx + (m.x - cx) * .22, lifted: false}))
     // Held for the whole lift, the Pinkypen way (grabbed + stun): the
@@ -1177,7 +1178,7 @@ export function ahNineController(g) {
     // a third of the rate. Pays NOTHING — payment waits for impact.
     if (!cr.impacted) {
       for (const m of g.enemies) {
-        if (!alive(m) || Math.abs(m.x - cr.cx) > cr.width / 2 || Math.abs(m.y - cr.groundY) > 135) continue
+        if (!alive(m) || Math.abs(m.x - cr.cx) > cr.width / 2 || Math.abs(hitY(g, m) - cr.groundY) > 135) continue
         const dx = cr.cx - m.x, rate = m.boss ? 45 : 135
         m.x += clamp(dx * Math.min(1, dt * 2.2), -rate * dt, rate * dt)
       }
@@ -1203,7 +1204,7 @@ export function ahNineController(g) {
       // from the impact point instead of hanging half-buried through it.
       spawnBoom(cr.cx, cr.groundY - Math.round(cr.width * .95 * .13), cr.width * .95, 'main', cr.groundY)
       spawnSatPieces(cr.cx, cr.groundY - 70, 9, 1, cr.groundY)
-      const list = g.enemies.filter(m => alive(m) && Math.abs(m.x - cr.cx) <= cr.width / 2 && Math.abs(m.y - cr.groundY) <= 135)
+      const list = g.enemies.filter(m => alive(m) && Math.abs(m.x - cr.cx) <= cr.width / 2 && Math.abs(hitY(g, m) - cr.groundY) <= 135)
         .sort((a, b) => Math.abs(a.x - cr.cx) - Math.abs(b.x - cr.cx)).slice(0, cr.cap)
       list.forEach((m, mi) => {
         pay(m, cr.total, cr.lines, cr.ctx, 5)
@@ -1310,7 +1311,7 @@ export function ahNineController(g) {
     satTimer = 1.1
     const roster = famRoster(tier()), n = roster.length
     const shooter = zapShooter % n, sp = famPos(p, satT, shooter, n)
-    const inR = m => Math.hypot(m.x - p.x, cy(m) - (p.y - 52)) <= h.range && Math.abs(m.y - p.y) <= 170
+    const inR = m => Math.hypot(m.x - p.x, (hitY(g, m) - m.w * .46) - (p.y - 52)) <= h.range && Math.abs(hitY(g, m) - p.y) <= 170
     const cands = g.enemies.filter(m => alive(m) && inR(m))
     if (!cands.length) return
     // Psychic Mark preference: a marked mob in range is zapped first;

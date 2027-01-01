@@ -13,6 +13,7 @@ import {contact} from './skill-effects.js';
 import {tierOf} from '../progression/tiers.js';
 import {PLAYER_H, center} from './kujipen-special-geometry.js';
 import {TK, setTail} from './trail-kit.js';
+import {hitY} from '../world/plane.js';
 
 export function kujipenStarfall(g) {
  const ESC = [1, 1.35, 1.65, 2, 3.1]; // explosion visual scale by ladder rung III..VII
@@ -150,7 +151,7 @@ export function kujipenStarfall(g) {
   for (const s of stars) { s.start *= timeK; s.land *= timeK; }
   const rainEnd = Math.max(...stars.map(s => s.land)), diveStart = rainEnd + .04 * timeK, duration = diveStart + DIVE * timeK;
   const cand = [];
-  for (const m of g.enemies) { if (m.hp <= 0 || m.reserved) continue; const mx = (m.x - sx) * dir, my = sy - center(m);
+  for (const m of g.enemies) { if (m.hp <= 0 || m.reserved) continue; const mx = (m.x - sx) * dir, my = sy - (hitY(g,m)-m.w*.46);
    if (!insideRect(R, mx, my, m.w * .3)) continue;
    cand.push({m, mx, my, dc: Math.hypot(mx - R.cx, my - R.cy), d0: Math.hypot(mx, my)}); }
   cand.sort((a, b) => a.dc - b.dc || a.d0 - b.d0);

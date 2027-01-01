@@ -51,9 +51,9 @@ export function zTrap(p, range, tier) {
   return {ox: p.x + p.dir * 30, oy: p.y - 62, range, half, farHalf: range * Math.tan(half) + 100}
 }
 // cy = the mob's hit centre height (game hitPoint convention).
-export function inTrap(m, cy, tr, p) {
+export function inTrap(m, cy, tr, p, hy) {
   const dx = (m.x - tr.ox) * p.dir, dy = cy - tr.oy
-  if (dx < 0) return dx >= -(REAR + 30) && Math.abs(m.y - p.y) <= 115
+  if (dx < 0) return dx >= -(REAR + 30) && Math.abs((hy ?? m.y) - p.y) <= 115
   if (dx > tr.range) return false
   return Math.abs(dy) <= 84 + (tr.farHalf - 84) * (dx / tr.range)
 }
@@ -71,9 +71,9 @@ export function inTrap(m, cy, tr, p) {
 export function vTrap(p, range, near, far) {
   return {ox: p.x, oy: p.y - 64, range, nearHalf: near / 2, farHalf: far / 2}
 }
-export function inVTrap(m, cy, tr, p) {
+export function inVTrap(m, cy, tr, p, hy) {
   const dx = (m.x - tr.ox) * p.dir
-  if (dx < 0) return dx >= -REAR && Math.abs(m.y - p.y) <= 115
+  if (dx < 0) return dx >= -REAR && Math.abs((hy ?? m.y) - p.y) <= 115
   if (dx > tr.range) return false
   return Math.abs(cy - tr.oy) <= tr.nearHalf + (tr.farHalf - tr.nearHalf) * (dx / tr.range)
 }

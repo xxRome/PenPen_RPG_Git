@@ -5,6 +5,7 @@ import {LOCKS,VISUAL_LIFE,POWER,SPACING,chaosTier} from './kujipen-special-confi
 import {obstructed} from './projectiles.js';
 import {PLAYER_H,center} from './kujipen-special-geometry.js';
 import {pushEcho} from './kujipen-echo.js';
+import {hitY} from '../world/plane.js';
 export function chaosExecution(g){
  const COMBO_WINDOW=COMBO_RESET_SECONDS,COOLDOWN=0,MP_COST=14;
  let step=0,chainExpires=0,lockUntil=0,cooldownUntil=0,active=null,lockedTarget=null;const effects=[];
@@ -17,7 +18,7 @@ export function chaosExecution(g){
  // (centre-height check, range + m.w/2, -hero.width/2 rear bleed).
  function targetable(m,dir,profile){
    const p=g.player,cy=p.y-PLAYER_H/2;
-   return m.hp>0&&!m.reserved&&(m.x-p.x)*dir>= -g.hero.width/2&&Math.abs(m.x-p.x)<=profile.range+m.w/2&&Math.abs(center(m)-cy)<=profile.height&&!obstructed(g.map,p.x,cy,m.x-p.x,center(m)-cy);
+   return m.hp>0&&!m.reserved&&(m.x-p.x)*dir>= -g.hero.width/2&&Math.abs(m.x-p.x)<=profile.range+m.w/2&&Math.abs((hitY(g,m)-m.w*.46)-cy)<=profile.height&&!obstructed(g.map,p.x,cy,m.x-p.x,center(m)-cy);
  }
  function chooseTarget(dir,profile){
    const p=g.player;

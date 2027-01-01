@@ -4,6 +4,7 @@ import { mobility } from '../progression/classes.js';
 import { sweep, land } from './skill-motion.js';
 const Image = globalThis.Image ?? class {};
 import { clamp } from '../core/data.js';
+import { hitY } from '../world/plane.js';
 import { displaceMob } from './mob-movement.js';
 import { comboSpec, splitPhases, slots, unlocks, count, getTier } from './revised-config.js';
 import { tierOf, tsOf, Z_DUR, zChainAt, Z_LINES, Z_EXTRA_W, Z_PUSH, zCap, REAR, X_DUR, X_CHAIN, xLines, XRANGE_T, XHEAD_W, XCREST_H, XSIGMA, XDAMP, XSPRAY, X_CAP, X_PUSH, X_WINDUP, V_SEQ, V_DUR, V_LINES, VZONE_T, V_STRIKES0, vStage2Scales, V_PUSH, B_DUR, B_LAND, B_RANGE, B_CAP, B_PUSH, B_STUN, B_STUN_EMP, B_SWEEP_V, B_TABLE, bFreezePhase, BFORM, A_TABLE, S_TABLE, A_CAST, S_CAST, SFORM, CRACK_SEAL, C_TIP, C_POP, C_DUR_MAX, C_CD, C_PUSH, C_STUN, C_MELT, C_BUDGET, C_ICE_H, C_ICE_LEAD, C_ICE_FORM, C_ICE_REAR, D_DUR, D_BREACH, D_SLAM, D_WAVE_SPAN, D_SETTLE, D_RANGE, D_CAP, D_PUSH, D_STUN, D_STUN_EMP, D_SLAM_R, D_TABLE, D_RAIN_FROM, D_RAIN_FALL } from './pengu-config.js';
@@ -192,7 +193,7 @@ export function penguController(g) {
     }
   }
   function hitTargets(i, q) {
-    let a = g.enemies.filter(eligible).filter(m => Math.hypot(m.x - player.x, m.y - player.y) <= q.range && (i > 2 || (m.x - player.x) * player.dir >= -g.hero.width/2));
+    let a = g.enemies.filter(eligible).filter(m => Math.hypot(m.x - player.x, hitY(g, m) - player.y) <= q.range && (i > 2 || (m.x - player.x) * player.dir >= -g.hero.width/2));
     a.sort((a, b) => (i === 2 ? Number(!!b.boss) - Number(!!a.boss) : 0) || Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y) || a.id - b.id);
     return a.slice(0, q.targets);
   }
@@ -246,7 +247,7 @@ export function penguController(g) {
   // ---- v38.27: Glacier Z (Slap RollRoll) — preview port, spec tables ----
   const ivHit = (m, x0, x1) => m.x + m.w / 2 >= Math.min(x0, x1) && m.x - m.w / 2 <= Math.max(x0, x1);
   function zTargets(f, x0, x1, hitSet) {
-    return g.enemies.filter(eligible).filter(m => !hitSet.has(m) && Math.abs(m.y - f.gy) <= 60 && ivHit(m, x0, x1))
+    return g.enemies.filter(eligible).filter(m => !hitSet.has(m) && Math.abs(hitY(g, m) - f.gy) <= 60 && ivHit(m, x0, x1))
       .sort((a, b) => Math.abs(a.x - player.x) - Math.abs(b.x - player.x) || a.id - b.id).slice(0, zCap(level));
   }
   function strikeZ(m, f, share, line) {
@@ -469,7 +470,7 @@ export function penguController(g) {
         // independent (this closes the last v50.37 delivery exemption);
         // the wave visual and the per-line push are unchanged — later
         // lines still push a paid mob, they just never strike it again.
-        const targets = g.enemies.filter(eligible).filter(m => f.gy - m.y <= f.hitUp && m.y - f.gy <= X_HIT_DOWN && (ivHit(m, f.origin, lineFront + d * hw) || ivHit(m, f.ox - d * REAR, f.origin)))
+        const targets = g.enemies.filter(eligible).filter(m => f.gy - hitY(g, m) <= f.hitUp && hitY(g, m) - f.gy <= X_HIT_DOWN && (ivHit(m, f.origin, lineFront + d * hw) || ivHit(m, f.ox - d * REAR, f.origin)))
           .sort((a, b) => Math.abs(a.x - front) - Math.abs(b.x - front) || a.id - b.id);
         for (const m of targets) {
           if (!f.targetsHit.has(m) && f.targetsHit.size >= X_CAP) continue;
@@ -511,7 +512,7 @@ export function penguController(g) {
   function vZoneScan(tier) {
     const range = VZONE_T[tier], d = player.dir, px = player.x;
     const lo = d > 0 ? px - REAR : px - range, hi = d > 0 ? px + range : px + REAR;
-    return g.enemies.filter(eligible).filter(m => Math.abs(m.y - player.y) <= 216 && ivHit(m, lo, hi))
+    return g.enemies.filter(eligible).filter(m => Math.abs(hitY(g, m) - player.y) <= 216 && ivHit(m, lo, hi))
       .sort((a, b) => Number(!!b.boss) - Number(!!a.boss) || Math.abs(a.x - px) - Math.abs(b.x - px) || a.id - b.id)[0] ?? null;
   }
   function vLockValid(m, tier) {
@@ -607,7 +608,7 @@ export function penguController(g) {
     const tier = tierOf(level), ts = tsOf(level), k = spec.baseInterval > 0 ? spec.recovery / spec.baseInterval : 1;
     const table = B_TABLE(tier), d = f.dir, px = player.x;
     const lo = d > 0 ? px - 10 : px - B_RANGE * ts, hi = d > 0 ? px + B_RANGE * ts : px + 10;
-    const cands = g.enemies.filter(eligible).filter(m => Math.abs(m.y - player.y) <= 60 && ivHit(m, lo, hi) && (m.x - px) * d > -10)
+    const cands = g.enemies.filter(eligible).filter(m => Math.abs(hitY(g, m) - player.y) <= 60 && ivHit(m, lo, hi) && (m.x - px) * d > -10)
       .sort((a, b) => (a.x - px) * d - (b.x - px) * d || a.id - b.id);
     let landX = cands.length ? cands[0].x : px + d * 220;
     if (Math.abs(landX - px) < 120) landX = px + d * 120;
@@ -643,7 +644,7 @@ export function penguController(g) {
         const band = [f.landX + d * ci * f.colW, f.landX + d * (ci + 1) * f.colW];
         const landLo = f.landX - 120 - (d > 0 ? 10 : 0), landHi = f.landX + 120 + (d < 0 ? 10 : 0);
         const seen = f.lineHit.get(line) ?? new Set(); f.lineHit.set(line, seen);
-        const inBand = m => Math.abs(m.y - f.gy) <= 60 && (ivHit(m, band[0], band[1]) || (ci === 0 && m.x - m.w / 2 <= landHi && m.x + m.w / 2 >= landLo));
+        const inBand = m => Math.abs(hitY(g, m) - f.gy) <= 60 && (ivHit(m, band[0], band[1]) || (ci === 0 && m.x - m.w / 2 <= landHi && m.x + m.w / 2 >= landLo));
         const targets = g.enemies.filter(eligible).filter(inBand);
         // Repo overkill rule: a later line still pays on a target this cast
         // already landed on, even if it has since died and been removed
@@ -1187,7 +1188,7 @@ export function penguController(g) {
       // the frame's start and end positions; once per target per activation
       // across tip, slide and reversals (a.hit). Tip-phase contact counts.
       if (elapsed >= C_TIP) {
-        for (const m of g.enemies.filter(eligible)) if (!a.hit.has(m) && Math.abs(m.y - player.y) <= 112 && (ivHit(m, old - a.dir * 160, old + a.dir * 180) || ivHit(m, player.x - a.dir * 160, player.x + a.dir * 180))) {
+        for (const m of g.enemies.filter(eligible)) if (!a.hit.has(m) && Math.abs(hitY(g, m) - player.y) <= 112 && (ivHit(m, old - a.dir * 160, old + a.dir * 180) || ivHit(m, player.x - a.dir * 160, player.x + a.dir * 180))) {
           a.hit.add(m);
           impact(m, a, a.power, 0);
         }

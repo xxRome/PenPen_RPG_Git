@@ -2,13 +2,14 @@ import {displaceMob} from './mob-movement.js'
 import {beginSkill,beginBasic,contact} from './skill-effects.js'
 import {spell,unlock} from '../progression/progression.js'
 import {clamp} from '../core/data.js'
+import {hitY} from '../world/plane.js'
 
-const distance=(m,p)=>Math.hypot(m.x-p.x,m.y-p.y)
-const nearby=(g,r)=>g.enemies.filter(m=>m.hp>0&&!m.reserved&&distance(m,g.player)<r+m.w/2)
-  .sort((a,b)=>distance(a,g.player)-distance(b,g.player))
+const distance=(g,m,p)=>Math.hypot(m.x-p.x,hitY(g,m)-p.y)
+const nearby=(g,r)=>g.enemies.filter(m=>m.hp>0&&!m.reserved&&distance(g,m,g.player)<r+m.w/2)
+  .sort((a,b)=>distance(g,a,g.player)-distance(g,b,g.player))
 function ahead(g,reach){
   const p=g.player
-  return nearby(g,reach).filter(m=>(m.x-p.x)*p.dir>=-32&&Math.abs(m.y-p.y)<100)
+  return nearby(g,reach).filter(m=>(m.x-p.x)*p.dir>=-32&&Math.abs(hitY(g,m)-p.y)<100)
 }
 function later(g,time,fn){g.events.push({at:g.time+time,fn})}
 function affect(g,m,type,duration){
@@ -125,7 +126,7 @@ function reposition(m,x,length){
 // and never spill remaining lines to another target if it dies.
 function targetsFor(g,skill){
   const p=g.player,slot=skill.slot
-  let group=nearby(g,skill.range).filter(m=>distance(m,p)<=skill.range)
+  let group=nearby(g,skill.range).filter(m=>distance(g,m,p)<=skill.range)
   if(slot===0||slot===1)group=group.filter(m=>(m.x-p.x)*p.dir>=-28)
   if(slot===1)group.sort((a,b)=>Number(!!b.boss)-Number(!!a.boss))
   return group.slice(0,skill.targets)

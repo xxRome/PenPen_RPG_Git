@@ -4,6 +4,7 @@ import { tierOf } from '../progression/tiers.js';
 import { mobility } from '../progression/classes.js';
 import { sweep, land } from './skill-motion.js';
 import { SKILLS as PENDY_NUMBERS } from '../skill-numbers/pendy.js';
+import { hitY } from '../world/plane.js';
 // Spin Fast rebalance (Balancing, xxRome 2026-12-22, LOCAL ONLY):
 // the A buff's attack-speed percent is stored in skill-numbers/pendy.js
 // (A module buff.base) — flat +30% at every tier, applied as a x1.30
@@ -239,7 +240,7 @@ export function pendyController(g) {
     // standard height are tested exactly as before (same cone boundary);
     // taller bodies are tested by their lower, mob-sized body, which is
     // the part the ground-sweeping ribbons actually cross.
-    const cyT = m.y - Math.min(height(m), 74) * .51;
+    const cyT = hitY(g, m) - Math.min(height(m), 74) * .51;
     return d >= -REAR && Math.abs(m.x - x) <= range && Math.abs(cyT - y) <= tempestHalfHeight(d, range);
   }
   function selectTargets(k, h) {
@@ -248,7 +249,7 @@ export function pendyController(g) {
     // Ulti centring (xxRome, 2026-12-26): D's box keeps its total height
     // H=1040 (half 520) but the player line divides it Bottom 30% / Top
     // 70% — dy ∈ [−728, +312] around py(), not the old centred ±520.
-    let list = state.mobs.filter(m => isAlive(m) && (k === 'X' ? inTempest(m, p.x, py(), p.dir, h.range) : Math.abs(m.x - p.x) <= h.range && (k === 'D' ? (cy(m) - py() >= -728 && cy(m) - py() <= 312) : Math.abs(cy(m) - py()) <= (k === 'B' ? 245 : 112)) && (area || (m.x - p.x) * p.dir >= -REAR)));
+    let list = state.mobs.filter(m => isAlive(m) && (k === 'X' ? inTempest(m, p.x, py(), p.dir, h.range) : Math.abs(m.x - p.x) <= h.range && (k === 'D' ? ((hitY(g, m) - height(m) * .51) - py() >= -728 && (hitY(g, m) - height(m) * .51) - py() <= 312) : Math.abs((hitY(g, m) - height(m) * .51) - py()) <= (k === 'B' ? 245 : 112)) && (area || (m.x - p.x) * p.dir >= -REAR)));
     list.sort((a, b) => k === 'V' && a.boss !== b.boss ? a.boss ? -1 : 1 : Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
     return list.slice(0, h.targets);
   }
@@ -340,7 +341,7 @@ export function pendyController(g) {
     };
     if (k === 'Z') {
       const desired = [24, 42, 64][step - 1],
-        nearest = state.mobs.filter(m => isAlive(m) && (m.x - p.x) * p.dir >= 0 && Math.abs(cy(m) - py()) <= 112).reduce((d, m) => Math.min(d, Math.max(0, (m.x - p.x) * p.dir - m.w / 2 - 34)), Infinity),
+        nearest = state.mobs.filter(m => isAlive(m) && (m.x - p.x) * p.dir >= 0 && Math.abs((hitY(g, m) - height(m) * .51) - py()) <= 112).reduce((d, m) => Math.min(d, Math.max(0, (m.x - p.x) * p.dir - m.w / 2 - 34)), Infinity),
         room = p.dir > 0 ? world - 52 - p.x : p.x - 36;
       f.zMotion = {
         sx: p.x,

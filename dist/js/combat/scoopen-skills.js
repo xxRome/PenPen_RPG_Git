@@ -1,5 +1,6 @@
 import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 import { SCOOP_SKILLS } from './scoopen-config.js';
+import { hitY } from '../world/plane.js';
 // Dependency adapter around the exact approved preview source.
 // Pass production engine functions and sizes; create once per game world.
 export function createScoopenSkills({spell, contact, obstructed, clamp, worldWidth, PLAYER_H=64, MOB_W=74, BOSS_H=99, ROMANS=['I','II','III','IV','V','VI','VII','VIII','IX','X'], TEXTURE_DATA}) {
@@ -207,9 +208,9 @@ function acousticController(g){
     const size=speakerShot?(78+tier*5):(stage===1?38:(stage===2?42:48));
     g.shoot({x,y,bodyX:hop?null:f.x,dir:facing,vx:Math.cos(angle)*localSpeed,vy:Math.sin(angle)*localSpeed,icon:'tune',pierce:speakerShot,size,fx,amount:power/lines,lines,damageCast,range:speakerShot?Math.max(h.range,320):(hop?hopRange+18:h.range),limit:speakerShot?Math.max(2,Math.min(h.targets,5)):1,targetLimit:targetCap,castTargets,attackStats:stats,scale,acoustic:true,acousticK:k,pitch:speakerShot?3:comboPitch,stage:localStage,part:hop,beat,accent,seed:seed*17+hop+seedOffset,scripted:!!hop||speakerShot,noAim:speakerShot,onlyTarget:!!hop&&!speakerShot,target,turn:speakerShot?0:15,speakerShot,
      onHit:m=>{
-      const ox=m.x,oy=cy(m);f.hits.push({m,x:ox,y:oy,time:g.time,last:true,part:hop});
+      const ox=m.x,oy=cy(m),oyF=hitY(g,m)-m.w*.46;f.hits.push({m,x:ox,y:oy,time:g.time,last:true,part:hop});
       if(!bounce||speakerShot||castTargets.size>=targetCap)return;
-      const next=g.enemies.filter(n=>alive(n)&&!castTargets.has(n)&&Math.hypot(n.x-ox,cy(n)-oy)<=hopRange&&!obstructed(g.map,ox,oy,n.x-ox,cy(n)-oy)).sort((a,b)=>Math.hypot(a.x-ox,cy(a)-oy)-Math.hypot(b.x-ox,cy(b)-oy)||a.id-b.id)[0];
+      const next=g.enemies.filter(n=>alive(n)&&!castTargets.has(n)&&Math.hypot(n.x-ox,(hitY(g,n)-n.w*.46)-oyF)<=hopRange&&!obstructed(g.map,ox,oy,n.x-ox,cy(n)-oy)).sort((a,b)=>Math.hypot(a.x-ox,(hitY(g,a)-a.w*.46)-oyF)-Math.hypot(b.x-ox,(hitY(g,b)-b.w*.46)-oyF)||a.id-b.id)[0];
       if(next)schedule(g.time+.04,()=>launch(ox,oy,hop+1,next,opts));
      }});
    }
@@ -225,7 +226,7 @@ function acousticController(g){
   // radius but its centre shifts up to p.y - .4*range, so the player line
   // divides the total height (2*range) 30% below / 70% above. Other slots
   // keep ulCy = p.y, i.e. the exact old centre.
-  const ulCy=slot===5?p.y-.4*h.range:p.y,distC=m=>Math.hypot(m.x-p.x,m.y-ulCy);
+  const ulCy=slot===5?p.y-.4*h.range:p.y,distC=m=>Math.hypot(m.x-p.x,hitY(g,m)-ulCy);
   const group=g.enemies.filter(m=>alive(m)&&distC(m)<=h.range&&((slot!==0&&slot!==1)||(m.x-p.x)*dir>= -g.hero.width/2)).sort((a,b)=>slot===1?(Number(!!b.boss)-Number(!!a.boss)||distC(a)-distC(b)):distC(a)-distC(b)).slice(0,h.targets);
   f.group=group;f.focus=group[0]||null;f.tx=f.focus?f.focus.x:p.x+dir*Math.min(h.range*.65,270);f.ty=f.focus?cy(f.focus):f.y;f.times=Array.from({length:h.lines},(_,i)=>h.delay+i*h.tick);f.finalAt=f.times.at(-1);const scale=g.multiplier,stats=g.attackStats;
   // v50.37 (xxRome Rule 3): all lines land together in one hit event at

@@ -1,6 +1,7 @@
 import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 import { spell } from '../progression/progression.js';
 import { obstructed } from './projectiles.js';
+import { hitY } from '../world/plane.js';
 import { materials } from './pengy-art.js';
 import { SKILLS, slots, tierOf, stageCount, CADENCE, Z_CADENCE, Z_STEPS, buffDur, slideProgress } from './pengy-config.js';
 const W = 1280,
@@ -303,8 +304,8 @@ export function pengyController(g) {
     let a = S.targets.filter(d => {
       const bx0 = d.x - d.w / 2,
         bx1 = d.x + d.w / 2,
-        by0 = d.y - d.h,
-        by1 = d.y;
+        by0 = hitY(g, d.mob) - d.h,
+        by1 = hitY(g, d.mob);
       return bx1 >= x0 && bx0 <= x1 && by1 >= y0 && by0 <= y1;
     });
     a.sort((a, b) => bossFirst && a.boss !== b.boss ? a.boss ? -1 : 1 : Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
@@ -323,8 +324,8 @@ export function pengyController(g) {
     let a = S.targets.filter(d => {
       const bx0 = d.x - d.w / 2,
         bx1 = d.x + d.w / 2,
-        by0 = d.y - d.h,
-        by1 = d.y;
+        by0 = hitY(g, d.mob) - d.h,
+        by1 = hitY(g, d.mob);
       return bx1 >= x0 && bx0 <= x1 && by1 >= y0 && by0 <= y1;
     });
     a.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
@@ -337,9 +338,9 @@ export function pengyController(g) {
       p = S.player;
     let a = S.targets.filter(d => {
       const dx = d.x - p.x,
-        dy = Math.abs(d.y - p.y),
+        dy = Math.abs(hitY(g, d.mob) - p.y),
         cenY = i === 6 ? p.y - range * .4 : p.y; /* ulti centring (xxRome, 2026-12-26): the ulti's radial test keeps radius R but centres at playerY − .4R, so the player line divides its 2R height Bottom 30% / Top 70% */
-      if (Math.hypot(dx, d.y - cenY) > range + d.w / 2) return false;
+      if (Math.hypot(dx, hitY(g, d.mob) - cenY) > range + d.w / 2) return false;
       if (i === 6) return true; /* ulti: both directions */
       return dx * p.face >= -g.hero.width/2 && dy < (i === 0 ? 115 : 195);
     });

@@ -8,6 +8,7 @@ import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 // (per-sprite bottom pad + rotated footprint, dynamic settle floor).
 import {spell,unlock,baseCastInterval,recoveryInterval,attackSpeed,values} from '../progression/progression.js'
 import {clamp} from '../core/data.js'
+import {hitY} from '../world/plane.js'
 import {displaceMob} from './mob-movement.js'
 import {safeDash} from './kujipen-special-geometry.js'
 import {tierOf,TIER_SCALE,BOT_PAD,BASE_W,Z_STAGES,zMaxStage,zWidth,zSplash,
@@ -150,7 +151,7 @@ export function pinkypenController(g){
     for(const m of g.enemies){
       if(m.hp<=0)continue
       const dx=(m.x-p.x)*pr.dir
-      if(dx>= -g.hero.width/2&&Math.abs(m.y-p.y)<120&&Math.abs(dx)<best){best=Math.abs(dx);target=m}
+      if(dx>= -g.hero.width/2&&Math.abs(hitY(g,m)-p.y)<120&&Math.abs(dx)<best){best=Math.abs(dx);target=m}
     }
     const inRange=target&&best<=step.range+160
     pr.destX=inRange?target.x:p.x+pr.dir*step.range*.62
@@ -226,7 +227,7 @@ export function pinkypenController(g){
     // tolerance +200 (130 -> 330 above the player's line; the downward
     // tolerance stays 130). Forward reach is GRAB_RANGE (580 -> 630 in
     // the X module in skill-numbers, same pack). Damage/caps/cycle unchanged.
-    const inWin=m=>{const dx=(m.x-p.x)*p.dir;return dx>= -g.hero.width/2&&dx<=GRAB_RANGE&&(p.y-m.y)<=330&&(m.y-p.y)<=130}
+    const inWin=m=>{const dx=(m.x-p.x)*p.dir;return dx>= -g.hero.width/2&&dx<=GRAB_RANGE&&(p.y-hitY(g,m))<=330&&(hitY(g,m)-p.y)<=130}
     const mobs=g.enemies.filter(m=>m.hp>0&&!m.boss&&inWin(m)).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x)).slice(0,cap)
     const boss=g.enemies.filter(m=>m.hp>0&&m.boss&&inWin(m)).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0]||null
     return {mobs,boss}
@@ -389,7 +390,7 @@ export function pinkypenController(g){
   let vSess=null,vFx=[],vCdUntil=0,heldV=false,vCtx=null,vPending=null
   const V_GRACE=COMBO_RESET_SECONDS // v37.28: seconds after a step ends during which a fresh V press resumes the sequence at the next step instead of restarting (xxRome plays V tap-per-step; value is Muse's call, flagged for his veto)
   const vTarget=()=>{
-    const inWin=m=>{const dx=(m.x-p.x)*p.dir;return dx>= -g.hero.width/2&&dx<=V_RANGE&&Math.abs(m.y-p.y)<=160}
+    const inWin=m=>{const dx=(m.x-p.x)*p.dir;return dx>= -g.hero.width/2&&dx<=V_RANGE&&Math.abs(hitY(g,m)-p.y)<=160}
     const list=g.enemies.filter(m=>m.hp>0&&inWin(m))
     list.sort((a,b)=>(Number(!!b.boss)-Number(!!a.boss))||Math.abs(a.x-p.x)-Math.abs(b.x-p.x))
     return list[0]||null
@@ -554,7 +555,7 @@ export function pinkypenController(g){
       }
       if(bs.idx<cols.length&&bs.t>=bs.nextAt){
         const colW=geo.midW/8,x=bs.cx-geo.midW/2+colW*(cols[bs.idx]+.5)
-        const mobs=g.enemies.filter(m=>Math.abs(m.x-x)<=colW*.85&&Math.abs(m.y-bs.ground)<=110)
+        const mobs=g.enemies.filter(m=>Math.abs(m.x-x)<=colW*.85&&Math.abs(hitY(g,m)-bs.ground)<=110)
         for(const m of mobs)for(let i=0;i<2;i++)hit(m,h.percent,bCtx) // v50.37: one hit event per column impact (was staggered i*.05)
         spawnDust(x,bs.ground,7,44,.7); spawnDebris(x,bs.ground-2,bs.ground,3,'concrete',.8)
         bs.idx++; bs.nextAt+=.16*bs.f
@@ -677,7 +678,7 @@ export function pinkypenController(g){
     pr.phase='done'
     if(pr.finale){shatterFinale(pr);return}
     const percent=dState.percent*2.0
-    const mobs=g.enemies.filter(m=>(Math.abs(m.x-pr.tx)<=70||(pr===dState.nearest&&(m.x-dState.origin)*dState.dir>=-g.hero.width/2&&(m.x-pr.tx)*dState.dir<=0))&&Math.abs(m.y-pr.ground)<=100)
+    const mobs=g.enemies.filter(m=>(Math.abs(m.x-pr.tx)<=70||(pr===dState.nearest&&(m.x-dState.origin)*dState.dir>=-g.hero.width/2&&(m.x-pr.tx)*dState.dir<=0))&&Math.abs(hitY(g,m)-pr.ground)<=100)
     // v50.37 (xxRome Rules 1+3, converted from per-prop hits): the
     // first prop to reach a mob pays the cast's 3 lines in one hit
     // event; later props are visual only for that mob (a mob standing
@@ -765,7 +766,7 @@ export function pinkypenController(g){
         else{
           ch.settled=true; ch.vy=0; ch.vx=0; ch.vr=0
           if(ch.line){
-            const mobs=g.enemies.filter(m=>Math.abs(m.x-ch.x)<=130&&Math.abs(m.y-(floorY+ch.h/2))<=110)
+            const mobs=g.enemies.filter(m=>Math.abs(m.x-ch.x)<=130&&Math.abs(hitY(g,m)-(floorY+ch.h/2))<=110)
             // v50.37: the finale line lands once per mob (first
             // settling line-chunk that reaches it), not once per chunk.
             for(const m of mobs){if(ds.finalePaid.has(m))continue;ds.finalePaid.add(m);hit(m,ds.percentFinale,ds.ctx)}

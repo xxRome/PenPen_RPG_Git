@@ -5,6 +5,7 @@ import {PLAYER_H,center} from './kujipen-special-geometry.js';
 import {areaTier,areaWeights,areaTimes} from './kujipen-special-config.js';
 import {kujipenStarfall} from './kujipen-starfall.js';
 import {kujipenEventHorizon} from './kujipen-eventhorizon.js';
+import {hitY} from '../world/plane.js';
 export function kujipenAreaSkills(g){
  // v37.7: slot 2 (B) is Hehe Big Bang — its own module (kujipen-starfall.js).
  // v37.8: slot 5 (D) is Everything ByeBye — its own module (kujipen-eventhorizon.js).
@@ -36,7 +37,7 @@ export function kujipenAreaSkills(g){
    if(g.s.id!==2||g.status!=='play'||p.action||p.motion||p.attack>1e-6||g.events.length||g.skillCD[slot]>1e-6||g.s.mp<base.mp)return false;
    if(!g.twinFang.cancelRecovery())return false;
    const dir=input.left?-1:input.right?1:p.dir, x=p.x,y=p.y-PLAYER_H/2,ulti=slot===5;
-   const group=g.enemies.filter(m=>m.hp>0&&!m.reserved&&Math.abs(center(m)-y)<=t.height+m.w*.25&&(ulti?Math.abs(m.x-x)<=t.range+m.w/2:(m.x-x)*dir>=-15&&(m.x-x)*dir<=t.range+m.w/2)).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,t.targets);
+   const group=g.enemies.filter(m=>m.hp>0&&!m.reserved&&Math.abs((hitY(g,m)-m.w*.46)-y)<=t.height+m.w*.25&&(ulti?Math.abs(m.x-x)<=t.range+m.w/2:(m.x-x)*dir>=-15&&(m.x-x)*dir<=t.range+m.w/2)).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,t.targets);
    const fx={slot,id:2,rank:base.rank,tier:ulti?t.i+2:t.i,dir,x,y,t,start:g.time,life:ulti?1.65:1.02+t.i*.065,group,lines:t.lines,beats:[],impacts:[],scale:g.multiplier,stats:g.attackStats};
    fx.cx=ulti?x:clamp(x+dir*t.range*.52,36,g.zone.length-52);fx.cy=ulti?y-118:y-Math.min(115,t.height*.34);
    fx.cuts=Array.from({length:3+(t.i>=2?1:0)+(t.i>=4?1:0)},(_,i)=>{

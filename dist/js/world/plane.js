@@ -5,6 +5,25 @@ export const ground=z=>(z-1)*P.depth
 export const ledge=-P.depth-P.rise
 export const inDepth=(p,m)=>Math.abs(p.z-m.z)<P.lane
 export const sameLane=(p,m)=>m.boss||inDepth(p,m)
+// v56.34 (xxRome, game-wide range rule): in plane25d maps, PLAYER->MOB
+// hit eligibility is plane-blind — a mob inside a skill's own range
+// (horizontal reach + the skill's own vertical reach) is hit regardless
+// of depth plane or ledge. hitY() expresses a mob's y in the player's
+// plane frame: the mob's offset from the surface IT stands on (its
+// bounce/hover, kept) laid over the surface the PLAYER stands on. The
+// depth offset (ground(z), up to PLANE.depth) and the ledge offset are
+// plane separation, not vertical reach, so they cancel. A real vertical
+// difference (a jump, a fall) survives, because it lives in the offset
+// from the standing surface. Outside plane25d maps hitY is the identity
+// (m.y), so campaign behaviour is byte-identical. Scope: player->mob
+// skill eligibility ONLY — mob->player hurt, boss telegraph lane
+// dodging, movement and landing keep the real y (untouched).
+export const mobSurfaceY=m=>typeof m.base==='number'?m.base:(m.upper?ledge:ground(m.z??.5))
+export const playerSurfaceY=p=>p.upper?(p.slabY??ledge):ground(p.z??.5)
+export function hitY(g,m){
+  if(!g.zone?.plane25d)return m.y
+  return m.y-mobSurfaceY(m)+playerSurfaceY(g.player)
+}
 export function surfaceShadow(p){
   const t=p.blend??0,base=ground(p.launchZ??p.z)
   // v49.18: the shadow blends toward the surface the player actually

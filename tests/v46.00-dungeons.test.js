@@ -230,7 +230,12 @@ test('all nine classes can attack in lane and movement does not change body size
     // v49.04 (xxRome): lane no longer shields a mob — only distance from the
     // hitbox does. Off-lane enemies beyond basic-attack reach stay untouched
     // (Scoopen's wide basic legitimately reaches one at ~258px, dz .33).
-    assert.ok(g.enemies.filter(e=>!sameLane(g.player,e)&&Math.abs(e.x-g.player.x)>300).every(e=>e.hp===e.max))
+    // v56.34 (xxRome game-wide range rule): player->mob eligibility is now
+    // plane-blind — Pen Ah's long-range shots (980) and Scoopen's hop chain
+    // legitimately pay an off-lane mob INSIDE their range (~698px here), so
+    // the untouched pin moves to >1000px: beyond every basic's reach, where
+    // this fixture still fields five mobs (1195..2540).
+    assert.ok(g.enemies.filter(e=>!sameLane(g.player,e)&&Math.abs(e.x-g.player.x)>1000).every(e=>e.hp===e.max))
     step(g,160,{down:true})
     assert.equal(g.hero.width,width)
     assert.equal(g.player.z,1)

@@ -1,5 +1,6 @@
 import { DIRECT_AIM_PROFILES, penAhModelTier, penAhDirectStats } from '../progression/penah.js';
 import { SKILLS as PENAH_MODULES } from '../skill-numbers/penah.js';
+import { hitY } from '../world/plane.js';
 import { COMBO_RESET_SECONDS } from '../progression/tiers.js';
 import { spell, nativeSpell } from '../progression/progression.js';
 import { tierOf, comboStepsForTier } from '../progression/tiers.js';
@@ -1673,7 +1674,7 @@ export function penahController(g) {
   function targetsAround(range) {
     const p = S.player,
       centreY = p.y - (g.hero.height || g.hero.width) / scale / 2;
-    return contacts().filter(d => Math.abs(d.x - p.x) < (range || 980) && (d.y - d.h / 2) - centreY >= -504 * .7 && (d.y - d.h / 2) - centreY <= 504 * .3).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
+    return contacts().filter(d => Math.abs(d.x - p.x) < (range || 980) && (GROUND + hitY(g, d.mob) / scale - d.h / 2) - centreY >= -504 * .7 && (GROUND + hitY(g, d.mob) / scale - d.h / 2) - centreY <= 504 * .3).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
   }
   const firstTarget = range => targetsInFront(range)[0] || null;
   // Ground-relative trapezoids; dimensions are in preview coordinates.
@@ -1688,7 +1689,7 @@ export function penahController(g) {
       if (dx < -rear - 1e-8 || dx > range) return false;
       const t = Math.max(0, dx) / range;
       const halfHeight = height * (1 + (farHeight - 1) * t) / 2;
-      return Math.abs(d.y - d.h / 2 - centerY) <= halfHeight + 1e-8;
+      return Math.abs(GROUND + hitY(g, d.mob) / scale - d.h / 2 - centerY) <= halfHeight + 1e-8;
     }).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
   }
   function dummyPoint(d) {
@@ -3923,7 +3924,7 @@ export function penahController(g) {
          the C module's ROCKET_HOP.damage % (skill-numbers/penah.js) — mirrors the
          motion.js mobility blast for this skill. */
       const blastCast = g.beginDamageCast();
-      for (const e of g.enemies) if (e.hp > 0 && Math.hypot(e.x / scale - p.hop.fromX, GROUND + e.y / scale - p.hop.fromY) < 175 / scale) g.strike(e, PENAH_MODULES['7'].ROCKET_HOP.damage, 0, g.multiplier, false, g.attackStats, blastCast);
+      for (const e of g.enemies) if (e.hp > 0 && Math.hypot(e.x / scale - p.hop.fromX, GROUND + hitY(g, e) / scale - p.hop.fromY) < 175 / scale) g.strike(e, PENAH_MODULES['7'].ROCKET_HOP.damage, 0, g.multiplier, false, g.attackStats, blastCast);
       /* launch: exhaust blast + ground dust, no rings */
       for (const nz of hopNozzles(p.hop, p.x, p.y)) {
         smoke(nz.x, nz.y, 5 + tier * 2, {

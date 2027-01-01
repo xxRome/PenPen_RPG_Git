@@ -6,6 +6,7 @@ import { sweep, land } from './skill-motion.js';
 import { obstructed } from './projectiles.js';
 import { displaceMob } from './mob-movement.js';
 import { SKILLS as AHPEN_NUMBERS } from '../skill-numbers/ahpen.js';
+import { hitY } from '../world/plane.js';
 // v52.02: D's cast lock and the V stream clock factors live in the
 // numbers file (skill-numbers/ahpen.js) — read them from there only.
 const AHPEN_D_LOCK = AHPEN_NUMBERS['5'].CAST_LOCK,
@@ -337,7 +338,7 @@ export function ahpenController(g) {
       o = i === 0 && T === 6 ? {x: origin.x + dir * 60, y: origin.y - 58} : muzzle(origin.x, origin.y, dir),
       range = s.range,
       farHalf = (i === 0 ? TRAP_Z_FAR[T] : TRAP_V_FAR[T]) / 2,
-      c = center(m),
+      c = {x: m.x, y: hitY(g, m) - m.w * .51}, // v56.34: eligibility centre is plane-flattened in plane25d maps (hitY); identity elsewhere
       dx = (c.x - o.x) * dir,
       dy = c.y - o.y,
       rear = T === 6 ? (i === 2 ? 224 : 126) : 112; // rear reach from the shot origin (spec §1)
@@ -349,11 +350,11 @@ export function ahpenController(g) {
   function eligible(i, s, origin = p, dir = p.dir, trap = false) {
     let list = mobs.filter(m => {
       let dx = (m.x - origin.x) * dir,
-        dy = m.y - origin.y;
+        dy = hitY(g, m) - origin.y;
       // Pack Z geometry (also X's rain targeting at range 900): forward
       // including body overlap, distance measured to the mob's centre
       // against (origin.y - 52).
-      if (i === 0 && !trap) return dx >= -g.hero.width/2 && Math.hypot(m.x - origin.x, (m.y - m.w * .51) - (origin.y - 52)) <= s.range + m.w / 2;
+      if (i === 0 && !trap) return dx >= -g.hero.width/2 && Math.hypot(m.x - origin.x, (hitY(g, m) - m.w * .51) - (origin.y - 52)) <= s.range + m.w / 2;
       if (i === 0 || i === 2) return trapHit(i, s, origin, dir, m); // §1 trapezoid (Z opt-in via trap, V always)
       return Math.hypot(m.x - origin.x, dy) <= s.range + m.w / 2 && (i === 1 ? dx >= -g.hero.width/2 && Math.abs(dy) <= Math.min(225, 70 + Math.max(0, dx) * .23) : true);
     });
