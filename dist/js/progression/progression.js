@@ -461,6 +461,14 @@ function rawNativeSpell(s,slot){
   if(move?.stat){
     const value=move.base+move.step*step,duration=Math.round((12+Math.min(step,2)*2)*(1+bonus)*10)/10
     const cooldown=Math.round([0,0,0,24,28][slot]*(1-stats.cdr/100)*100)/100
+    // v58.09 (xxRome, via Edit game mechanics chat): Ah Pen's A carries
+    // a real damage module (skill-numbers/ahpen.js "3": per-line Base
+    // 1500 / Rate 7.5, lines 2) for its summons — the surface exposes
+    // percent/power/lines so the skills window's damage-per-line field
+    // and the follower controller both read the module, and summon
+    // damage scales with A's own SP (the v50.45 x20-of-Z anchoring is
+    // superseded). Every other buff keeps power 0 / lines 1.
+    const aDmg=(id===0&&slot===3)?(()=>{const mod=skillModule(0,3),pct=((mod?.base??1500)+((skillLv||1)-1)*(mod?.rate??7.5))*classMultiplier(0),lns=numbersStageRow(0,3,Math.max(1,r))?.lines??2;return {percent:pct,lines:lns,power:pct*lns}})():null
     // v38.30 (Pengu pack): Cold Cold / Hehe Cold use the five-rung
     // tier ladders in pengu-config (A +29/33/37/41/45, S 45/49/53/57/61;
     // both 12/13/14/15/16s), not the generic rank ladder capped at rung 3.
@@ -492,7 +500,7 @@ function rawNativeSpell(s,slot){
     // gold empowerment (30s). Pack base values, still scaled by
     // the repo's SP duration bonus and CDR like every other buff.
     // v52.03: both cooldowns are the buff standard 30s (were 35/40).
-    ...(id===0&&slot===3?{name:'Kuji Help',duration:Math.round(30*(1+bonus)*10)/10,cooldown:Math.round(30*(1-stats.cdr/100)*100)/100,note:'Summon xxRome for 30s: he follows Ah Pen and smacks enemies with a gaming keyboard (Baygon spray from tier V). While he is here: 25% faster attacks, 15% shorter recovery.'}:{}),
+    ...(id===0&&slot===3?{name:'Kuji Help',duration:Math.round(30*(1+bonus)*10)/10,cooldown:Math.round(30*(1-stats.cdr/100)*100)/100,note:'Summon xxRome for 30s: he follows Ah Pen and smacks enemies with a gaming keyboard (Baygon spray from tier V). While he is here: 25% faster attacks, 15% shorter recovery.',percent:aDmg.percent,lines:aDmg.lines,power:aDmg.power}:{}),
     ...(id===0&&slot===4?{name:'Hehe Bananas',duration:Math.round(30*(1+bonus)*10)/10,cooldown:Math.round(30*(1-stats.cdr/100)*100)/100,note:'Golden empowerment for 30s: Z, V and X deal 15% more damage with 25% larger bananas, and Z targets one extra enemy.'}:{})}
   }
   // Skill-numbers rework (xxRome, 2026-12-22, LOCAL ONLY): lines, targets,

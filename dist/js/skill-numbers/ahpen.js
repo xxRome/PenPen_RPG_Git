@@ -44,6 +44,13 @@
 // Stage 0 rows (where present) are the locked, pre-unlock spell() values.
 // v50.38 (xxRome, via Skills Edit chat): the EXTRA table is GONE —
 // its galeRecoilDistance now lives on the C module it belongs to.
+// v58.09 (xxRome, via Edit game mechanics chat): A (Kuji Help) gains a
+// real damage module — per-line Base 1500 / Rate 7.5 (0.5% of base),
+// lines 2 — and BOTH summons deal exactly that per throw (3,000% at
+// Skill Lv 1, 4,485% at Skill Lv 100), scaling with A's own SP. The
+// v50.45 x20-of-Z-power anchoring is superseded; melee (half a throw)
+// and the Baygon tick (10% of a throw) derive from this module in the
+// controller.
 export const CLASS_ID=0;
 export const CLASS_NAME="Ah Pen";
 // v52.02: Ah Pen's explicit spell-layer cast clocks [X,V,B,A,S,D,Z]
@@ -568,6 +575,8 @@ export const SKILLS={
   "name": "Kuji Help",
   "type": "Buff",
   "unlock": 20,
+  "base": 1500,
+  "rate": 7.5,
   "buff": {
    "stat": "speed",
    "base": 55,
@@ -578,7 +587,7 @@ export const SKILLS={
    {
     "stage": 0,
     "level": 1,
-    "lines": 1,
+    "lines": 2,
     "targets": 0,
     "range": 148,
     "baseInterval": 0.4,
@@ -604,7 +613,7 @@ export const SKILLS={
     "delay": 0.1,
     "mp": 15,
     "range": 148,
-    "lines": 1,
+    "lines": 2,
     "targets": 0,
     "rawLines": null,
     "rawRange": null
@@ -620,7 +629,7 @@ export const SKILLS={
     "delay": 0.1,
     "mp": 15,
     "range": 148,
-    "lines": 1,
+    "lines": 2,
     "targets": 0,
     "rawLines": null,
     "rawRange": null
@@ -636,7 +645,7 @@ export const SKILLS={
     "delay": 0.1,
     "mp": 15,
     "range": 148,
-    "lines": 1,
+    "lines": 2,
     "targets": 0,
     "rawLines": null,
     "rawRange": null
@@ -652,7 +661,7 @@ export const SKILLS={
     "delay": 0.1,
     "mp": 15,
     "range": 148,
-    "lines": 1,
+    "lines": 2,
     "targets": 0,
     "rawLines": null,
     "rawRange": null
@@ -668,7 +677,7 @@ export const SKILLS={
     "delay": 0.1,
     "mp": 15,
     "range": 148,
-    "lines": 1,
+    "lines": 2,
     "targets": 0,
     "rawLines": null,
     "rawRange": null

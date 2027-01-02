@@ -3248,13 +3248,22 @@ export function ahpenController(g) {
      v50.45 (xxRome, via Skills Edit chat): every summon-sourced damage
      power x20 at every tier — both throw tables, both melee mults and
      the Baygon tick; durations/cooldowns/behaviour/targeting and the
-     A speed buff itself unchanged. ---- */
+     A speed buff itself unchanged.
+     v58.09 (xxRome, via Edit game mechanics chat): summon damage is
+     STANDARDISED on the A module itself (skill-numbers/ahpen.js "3":
+     per-line Base 1500 / Rate 7.5, lines 2) — BOTH followers throw for
+     exactly the A spell's power (3,000% per throw at Skill Lv 1,
+     4,485% at Skill Lv 100), melee pays half a throw, and the Baygon
+     tick pays 10% of a throw, all scaling with A's own SP. The throw
+     tables below now carry sprite/size/cooldown only — tier changes
+     WHAT is thrown, never how much it hurts — and the v50.45
+     x20-of-Z-power anchoring is superseded. ---- */
   const xxRome_H = 145;
   const GIRL_H = 130.5, GIRL_W = .748;
   const BUBBLE_LINES = ["Don't bully Ah Pen", 'kuji kuji kuruji', 'Ahpen Penah Penman Pendy Pengu\nPengy Kujipen Pinkypen Scoopen'];
   const GIRL_LINES = ['kuji kuji', 'Shakebubu bing bong bing bong', 'Ah Pen! Pen Ah!'];
-  const XX_THROW = {2: {spr: 'sum-iphone', power: 550, cd: 1.6, w: 28, vr: 9}, 3: {spr: 'sum-thinkpad', power: 880, cd: 2.0, w: 100, vr: 5}, 5: {spr: 'sum-snaredrum', power: 1540, cd: 2.2, w: 72, vr: 4}, 6: {spr: 'sum-drumset', power: 2200, cd: 2.5, w: 140, vr: 1.5, crash: true}};
-  const GIRL_THROW = {2: {spr: 'aid-bigplaster', power: 550, cd: 1.6, w: 84, vr: 6}, 3: {spr: 'aid-bigbandage', power: 660, cd: 1.7, w: 72, vr: 6}, 4: {spr: 'aid-bigsyringe', power: 880, cd: 1.8, w: 88, vr: 6}, 5: {spr: 'aid-monitor', power: 1210, cd: 2.0, w: 52, vr: .6, tip: .7}, 6: {spr: 'aid-bed', power: 1540, cd: 2.2, w: 124, vr: 1.2, tip: .85, thud: true}}; /* throw powers x1.10 in the Rebalanced 35pct pass (2026-12-23), with the melee mults below; v50.45 (xxRome, via Skills Edit chat): ALL summon damage x20 — throw powers 27.5/44/77/110 and 27.5/33/44/60.5/77 -> x20, melee mults and the spray tick below likewise; the A buff itself (speed 55/15) is NOT summon damage and is unchanged */
+  const XX_THROW = {2: {spr: 'sum-iphone', cd: 1.6, w: 28, vr: 9}, 3: {spr: 'sum-thinkpad', cd: 2.0, w: 100, vr: 5}, 5: {spr: 'sum-snaredrum', cd: 2.2, w: 72, vr: 4}, 6: {spr: 'sum-drumset', cd: 2.5, w: 140, vr: 1.5, crash: true}};
+  const GIRL_THROW = {2: {spr: 'aid-bigplaster', cd: 1.6, w: 84, vr: 6}, 3: {spr: 'aid-bigbandage', cd: 1.7, w: 72, vr: 6}, 4: {spr: 'aid-bigsyringe', cd: 1.8, w: 88, vr: 6}, 5: {spr: 'aid-monitor', cd: 2.0, w: 52, vr: .6, tip: .7}, 6: {spr: 'aid-bed', cd: 2.2, w: 124, vr: 1.2, tip: .85, thud: true}}; /* v58.09: the per-tier power fields are GONE — throw damage is the A spell's power for both followers at every tier (see the section header); sprite/size/cooldown per tier are unchanged, as are the melee cadences */
   function mkFollower(kind, x) {
     return {kind, x, groundY: p.y, dir: p.dir, pose: 'idle', state: 'follow', stateT: 0, target: null, struck: false, released: false, nextSmack: 0, nextRanged: 0, nextSpray: 0, sprayToken: null, sprayTicks: 0, mistAcc: 0, parts: [], bubbleAt: t + (kind === 'girl' ? 1.6 : 1), bubble: null, lineIdx: 0, leaving: false};
   }
@@ -3263,17 +3272,27 @@ export function ahpenController(g) {
     girl = mkFollower('girl', p.x + p.dir * 150); // settles to the +78 front anchor
     penBubble = {at: t + 1.2, bubble: null};
   }
-  function summonStrike(m, mult, token) {
-    g.strike(m, nativeSpell(S, 6).power * mult, 0, g.multiplier, false, {...g.attackStats}, token);
+  // v58.09: every summon damage figure reads the A spell (slot 3) —
+  // its power IS the per-throw total (per-line % x the module's lines).
+  // Melee pays half a throw (per-line 750 / Rate 3.75 at the module's
+  // 2 lines); the Baygon tick pays 10% of a throw (300% at Skill Lv 1),
+  // 1 line. Both followers use the same figures — standardised.
+  const aThrowTotal = () => nativeSpell(S, 3).power,
+    aMeleeTotal = () => nativeSpell(S, 3).power / 2,
+    aSprayTick = () => nativeSpell(S, 3).power * .1;
+  function summonStrike(m, pct, token) {
+    g.strike(m, pct, 0, g.multiplier, false, {...g.attackStats}, token);
   }
-  // Every summon hit except Baygon ticks lands as 2 stacked lines (half
-  // now, the remainder at +0.055s) — totals are the full translated
-  // power, split, never multiplied (round 32).
-  function summonHit(m, mult, token) {
-    const total = nativeSpell(S, 6).power * mult,
+  // Every summon hit except Baygon ticks lands as stacked lines driven
+  // by the A module's lines value (2): the first line now, the rest at
+  // +0.055s apiece — totals are the full figure, split, never
+  // multiplied (round 32).
+  function summonHit(m, total, token) {
+    const lines = nativeSpell(S, 3).lines || 2,
+      per = total / lines,
       stats = {...g.attackStats};
-    g.strike(m, total / 2, 0, g.multiplier, false, stats, token);
-    schedule(.055, () => g.strike(m, total - total / 2, 0, g.multiplier, false, stats, token));
+    g.strike(m, per, 0, g.multiplier, false, stats, token);
+    for (let i = 1; i < lines; i++) schedule(.055 * i, () => g.strike(m, i === lines - 1 ? total - per * (lines - 1) : per, 0, g.multiplier, false, stats, token));
   }
   function sprayCone(j) {
     return {x: j.x + j.dir * xxRome_H * .36, y: j.groundY - xxRome_H * .60, dir: j.dir, len: 470, slope: .38, base: 20};
@@ -3313,7 +3332,7 @@ export function ahpenController(g) {
       dx = txp - sx,
       T = clamp(Math.abs(dx) / 560, .42, .8) * (spec.crash || spec.tip ? 1.15 : 1),
       G = 1500;
-    thrown.push({spr: spec.spr, w: spec.w, h, x: sx, y: sy, vx: dx / T, vy: (typ - sy - .5 * G * T * T) / T, rot: 0, vr: spec.vr * (f.dir > 0 ? 1 : -1), power: spec.power, token: g.beginDamageCast(), gy: typ, phase: 'fly', hitDone: false, bounced: false, age: 0, restFor: spec.tip ?? .6, tip: spec.tip ?? 0, crash: !!spec.crash, thud: !!spec.thud, tipDir: 1});
+    thrown.push({spr: spec.spr, w: spec.w, h, x: sx, y: sy, vx: dx / T, vy: (typ - sy - .5 * G * T * T) / T, rot: 0, vr: spec.vr * (f.dir > 0 ? 1 : -1), power: aThrowTotal(), token: g.beginDamageCast(), gy: typ, phase: 'fly', hitDone: false, bounced: false, age: 0, restFor: spec.tip ?? .6, tip: spec.tip ?? 0, crash: !!spec.crash, thud: !!spec.thud, tipDir: 1}); // v58.09: power is the A spell's per-throw total, snapshotted at release (identical for both followers)
     f.nextRanged = t + spec.cd;
   }
   function landItem(it) {
@@ -3346,7 +3365,7 @@ export function ahpenController(g) {
             const c = center(m);
             if (Math.hypot(m.x - it.x, c.y - it.y) <= m.w * .55 + Math.min(it.w, it.h) * .5) {
               it.hitDone = true;
-              summonHit(m, it.power / 100, it.token);
+              summonHit(m, it.power, it.token);
               burstPlate(it.x, it.y, false);
               it.vx = 0;
               it.vy = Math.max(it.vy, 60); // momentum killed: the item drops
@@ -3368,7 +3387,7 @@ export function ahpenController(g) {
                 const d = Math.abs(m.x - it.x);
                 if (d <= it.w / 2 + m.w / 2 && d < bd) { bd = d; bm = m; }
               }
-              if (bm) { summonHit(bm, it.power / 100, it.token); burstPlate(it.x, it.gy-6, false); }
+              if (bm) { summonHit(bm, it.power, it.token); burstPlate(it.x, it.gy-6, false); }
             }
             landItem(it);
           }
@@ -3479,9 +3498,9 @@ export function ahpenController(g) {
         f.nextSmack = t + (f.kind === 'girl' ? .9 : .8);
         const m = f.target;
         if (alive(m) && Math.hypot(m.x - f.x, center(m).y - followerHitY(f)) <= 125 + m.w * .25 + 14) {
-          if (f.kind === 'girl') summonHit(m, 6.6, g.beginDamageCast()); // v50.45: x20 (was .33)
+          if (f.kind === 'girl') summonHit(m, aMeleeTotal(), g.beginDamageCast()); // v58.09: half a throw, same as Xxrome (was x6.6 of Z power)
           else {
-            summonHit(m, 8.8, g.beginDamageCast()); // v50.45: x20 (was .44)
+            summonHit(m, aMeleeTotal(), g.beginDamageCast()); // v58.09: half a throw, same as the girl (was x8.8 of Z power)
             smackKeycaps(f, m);
             displaceMob(m, m.x + f.dir * 12); // small knockback
           }
@@ -3497,7 +3516,7 @@ export function ahpenController(g) {
       while (f.sprayTicks < 3 && f.stateT >= f.sprayTicks * .2) { // ticks at 0 / .2 / .4 of the 0.6s spray
         f.sprayTicks++;
         for (const m of mobs) if (inSpray(f, m)) {
-          summonStrike(m, 2.64, f.sprayToken); // v50.45: x20 (was .132)
+          summonStrike(m, aSprayTick(), f.sprayToken); // v58.09: 10% of a throw per tick (was x2.64 of Z power)
           m.slowUntil = Math.max(m.slowUntil || 0, t + 1.2);
           m.hit = .14; // twitch flinch
         }

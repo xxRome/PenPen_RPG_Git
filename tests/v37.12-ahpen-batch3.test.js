@@ -33,7 +33,7 @@ test('A: CD 30 / duration 30; // v52.03: buff cooldown is the standard 30s (was 
   g.special(3)
   assert.equal(g.s.boosts[0], 30)
   assert.ok(Math.abs(g.skillCD[3] - 30) < .05, `A cooldown ${g.skillCD[3]}`)
-  const basic = nativeSpell(g.s, 6).power
+  const aPower = nativeSpell(g.s, 3).power
   step(g, 1) // spawn walk-in first (110px out, spec'd) — the probe is the settled anchor
   let anchorDrift = 0
   for (let i = 0; i < 180; i++) {
@@ -45,18 +45,19 @@ test('A: CD 30 / duration 30; // v52.03: buff cooldown is the standard 30s (was 
     }
   }
   assert.ok(anchorDrift <= 3.5, `Xxrome holds his anchor (drift ${anchorDrift.toFixed(1)}px)`)
-  assert.ok(!hits.some(h => sig(h.amount, basic * 4.4)), 'no Xxrome smack lines (basic x4.4) on the dead-zone mob')
+  assert.ok(!hits.some(h => sig(h.amount, aPower / 4)), 'no smack lines (A melee line) on the dead-zone mob')
   // Contact probe: a mob 108px from Xxrome and 48px from the girl is
-  // smacked by BOTH from their anchors (2 lines each, totals x8.8/x6.6).
-  // Rebalanced 35pct (2026-12-23): follower melee mults x1.10 (0.40->0.44, 0.30->0.33) for the A 1.70 factor.
-  // v50.45 (xxRome, via Skills Edit chat): summon damage x20 — melee mults 0.44->8.8, 0.33->6.6 (lines are the halves, 4.4/3.3).
+  // smacked by BOTH from their anchors.
+  // v58.09 authorized 2027-01-02: summon melee is standardised on the A
+  // module — BOTH followers pay half a throw per smack (1,500% total at
+  // Skill Lv 1) as 2 lines of A power / 4, replacing the old Z-anchored
+  // mults (Xxrome x8.8 / girl x6.6, lines x4.4/x3.3 of Z power).
   const g2 = arena(20, 1, [{dx: 30}])
   const hits2 = recordStrikes(g2)
   g2.special(3)
   step(g2, 2)
-  assert.ok(hits2.filter(h => sig(h.amount, basic * 4.4)).length >= 2, 'Xxrome smack: 2 lines of basic x4.4')
-  assert.ok(hits2.filter(h => sig(h.amount, basic * 3.3)).length >= 2, 'girl broom: 2 lines of basic x3.3')
-  assert.ok(!hits2.some(h => sig(h.amount, basic * 8.8)), 'no single full-size smack line (split, never multiplied)')
+  assert.ok(hits2.filter(h => sig(h.amount, aPower / 4)).length >= 4, 'both smacks: 2 lines each of A power / 4 (750% at Skill Lv 1)')
+  assert.ok(!hits2.some(h => sig(h.amount, aPower / 2)), 'no single full-size smack line (split, never multiplied)')
 })
 
 test('A: the followers trail Ah Pen and engage only on arrival', () => {
@@ -69,24 +70,24 @@ test('A: the followers trail Ah Pen and engage only on arrival', () => {
   assert.ok(hits.length > 0, 'the followers followed and engaged')
 })
 
-test('A: Baygon is the tier-V ranged answer — 3 ticks of x2.64 + slow; at tier III the band is answered by throws, never spray', () => { // v50.45: tick x0.132 -> x2.64 (summon damage x20)
+test('A: Baygon is the tier-V ranged answer — 3 ticks of 10% of a throw + slow; at tier III the band is answered by throws, never spray', () => { // v58.09 authorized 2027-01-02: the tick is 10% of the A spell's per-throw power (300% at Skill Lv 1), replacing x2.64 of Z power
   const g = arena(80, 1, [{dx: 400}]) // 478 from Xxrome: inside the 250-480 band
   const hits = recordStrikes(g)
   const m = g.enemies[0]
   g.special(3)
   step(g, 1.2)
-  const basic = nativeSpell(g.s, 6).power
-  const spray = hits.filter(h => h.m === m && sig(h.amount, basic * 2.64)) // Rebalanced 35pct: spray tick x0.12 -> x0.132 (follower x1.10); v50.45: x20 -> 2.64
+  const aPower = nativeSpell(g.s, 3).power
+  const spray = hits.filter(h => h.m === m && sig(h.amount, aPower * .1))
   assert.equal(spray.length, 3)
   assert.ok((m.slowUntil || 0) > g.time, 'spray slow applied')
   const g2 = arena(20, 1, [{dx: 400}]) // tier III: iPhone / plaster throws answer the band
   const hits2 = recordStrikes(g2)
-  const basic2 = nativeSpell(g2.s, 6).power
+  const aPower2 = nativeSpell(g2.s, 3).power
   g2.special(3)
   step(g2, 2)
-  const tight = (a, b) => Math.abs(a - b) <= Math.abs(b) * 0.02 // relative: the old absolute .05 window cannot separate x2.64 ticks from x2.75 lines at this level's amounts either (v50.45: both x20)
-  assert.ok(!hits2.some(h => tight(h.amount, basic2 * 2.64)), 'no spray ticks at tier III')
-  assert.ok(hits2.filter(h => tight(h.amount, basic2 * 2.75)).length >= 2, 'tier III throws land (2 lines of basic x2.75)')
+  const tight = (a, b) => Math.abs(a - b) <= Math.abs(b) * 0.02 // relative: the old absolute .05 window cannot separate the tick figure from throw lines at this level's amounts either
+  assert.ok(!hits2.some(h => tight(h.amount, aPower2 * .1)), 'no spray ticks at tier III')
+  assert.ok(hits2.filter(h => tight(h.amount, aPower2 / 2)).length >= 2, 'tier III throws land (2 lines of A power / 2 = 1,500% at Skill Lv 1)')
 })
 
 test('A: washer-hidden mobs are never targeted by xxRome', () => {

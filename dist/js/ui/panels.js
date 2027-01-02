@@ -210,6 +210,14 @@ function skillDetails(h,s){
     return metricsDL([['Damage per shot',percent(h.percent)],['Shots per second',compact(1/interval,2)],['Number of lines',1],['Mob Count',h.targets],['Range',cone+' px'],['Cast time',compact(h.baseInterval,2)+'s'],['Base Delay (ms)',Math.round(h.delay*1000)]])+growthLine(h,s,percent(h.percent),nx=>percent(nx.percent))+cooldownInfo(h.cooldown)
   }
   if(buff){
+    // v58.09 (xxRome, via Edit game mechanics chat): Ah Pen's A is the
+    // one buff whose summons deal real damage off its own module — the
+    // window shows the module's per-line % (the summons' throw figure)
+    // and line count instead of the placeholder, with the growth line
+    // pairing the damage figure like a damaging skill's.
+    if(s?.id===0&&h.slot===3){
+      return metricsDL([['Damage per line',percent(h.percent)],['Total per throw',percent(h.power)],['Number of lines',h.lines],['Mob Count',h.targets],['Duration',compact(h.duration,1)+'s'],['Cast time',compact(h.baseInterval,2)+'s'],['Base Delay (ms)',Math.round(h.delay*1000)]])+growthLine(h,s,percent(h.percent),nx=>percent(nx.percent))+cooldownInfo(h.cooldown)
+    }
     // A buff's own cast deals no direct damage: the old block printed the
     // native spell % as "Damage per line" beside 0 lines. v52.11 shows
     // the buff's real figure — its duration (the effect/value live in the

@@ -7,7 +7,7 @@ function buff(name,stat,base,step){return {name,stat,base,step}}
 export const techniques=[
   [
     attack('BananaRain',1,'Raise a golden cloud that rains stunning bananas over a wide field.',{rain:true,stun:1.2}),
-    attack('BananaPewPewPew',4,'Hold to stream golden bananas. Prioritises bosses.',{boss:1.25,channel:true}), // boss:1.25 is the budget solver's ST-pair tuning weight; the kit itself applies no boss damage bonus (pack §5)
+    attack('BananaPewPewPew',4,'Hold to stream golden bananas. Targets the nearest enemy first.',{boss:1.25,channel:true}), // boss:1.25 is the budget solver's ST-pair tuning weight; the kit itself applies no boss damage bonus (pack §5) // v58.09 rider (xxRome): copy fix — the old "Prioritises bosses." was stale from before the round-28 closest-first ruling (boss priority removed; v58.08 kept closest-first)
     attack('Wash Hehe',0,'Deploy a washing machine that vacuums enemies into the drum, washes them for three ticks and throws them back out.',{}),
     buff('Kuji Help','speed',55,15),buff('Hehe Bananas','guard',32,7),
     attack('Bananana ByeBye',8,'Call a meteor shower of bananas that leaves enemies dazed.',{stun:1.8})
