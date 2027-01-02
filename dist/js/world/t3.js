@@ -101,13 +101,20 @@ export const DUTY_FREE_CRIT_PP=15
 export const DUTY_FREE_CDR_PP=10
 export const dutyFreeCritPct=s=>s.airportBuffs?.soju>0?DUTY_FREE_CRIT_PP:0
 export const dutyFreeCdrPct=s=>s.airportBuffs?.sake>0?DUTY_FREE_CDR_PP:0
+// v58.01 (xxRome): Moutai — the fourth shared Duty Free drink —
+// adds +5% BASE DAMAGE while its timer runs. It folds into the
+// same % layer as power/echo/airportAttackPct in game.js's
+// baseDamage getter (NOT the flat attack-buff term), independent
+// of the other three buffs, refresh-not-stack like the rest.
+export const DUTY_FREE_BASE_DAMAGE_PCT=5
+export const dutyFreeBaseDamagePct=s=>s.airportBuffs?.moutai>0?DUTY_FREE_BASE_DAMAGE_PCT:0
 // Tiger Beer: +40% of max HP every 3 seconds, expressed per second
 // for stepRegeneration's 3s flush clock; separate from Iced
 // Matcha's flat +8 HP/s (both can be up — proposal, as proposed).
 export const tigerBeerRegenPerSecond=(s,maxHP)=>s.airportBuffs?.beer>0?maxHP*.4/3:0
 export function tickAirportBuffs(s,dt){
   if(!s.airportBuffs)return
-  for(const k of['matcha','latte','well','beer','soju','sake'])if(s.airportBuffs[k]>0)s.airportBuffs[k]=Math.max(0,s.airportBuffs[k]-dt)
+  for(const k of['matcha','latte','well','beer','soju','sake','moutai'])if(s.airportBuffs[k]>0)s.airportBuffs[k]=Math.max(0,s.airportBuffs[k]-dt) // v58.01: + 'moutai'
 }
 
 // The T3 zone record. Built literally (not via network area()) because

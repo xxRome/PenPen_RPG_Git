@@ -102,6 +102,15 @@ export const catalogue=[
     ['a59','Chrysanthemum Tea','chrysanthemum-tea','mp',60,'pvg-baijiu','cn'],
     ['a60','Baijiu','baijiu','mp',90,'pvg-baijiu','cn']
   ].map(([id,name,pic,resource,pct,shop,kitchen])=>({id,name,pic,resource,price:pct*10,level:200,pct,shop,kitchen})),
+  // v58.01 (xxRome): Moutai joins the shared Duty Free catalogue
+  // below as its FOURTH item — xxRome ruled every Duty Free store
+  // sells the exact same things, so it is NOT a PVG-only item: the
+  // one 'dutyfree' list serves PEN / ICN / HND / TPE / PVG alike.
+  // Price 50,000 Tuna (the china-expansion spec candidate, adopted
+  // with the name ruling); buff = Base Damage +5% for 300s, folded
+  // into baseDamage's % layer in game.js via t3.js. Fresh id a61
+  // (a60 is Baijiu); icon derived from the baijiu porcelain icon
+  // with a red label band added (see the v58.01 ship report).
   // v56.29 (xxRome, Duty Free amendment): the Duty Free PenPens at
   // PEN / ICN / HND sell exactly these three alcohol items — a NEW
   // alcohol-only shop (vendor 'dutyfree'), NOT the old DFS catalogue
@@ -122,7 +131,9 @@ export const catalogue=[
   {id:'a44',name:'Soju',pic:'soju',resource:'mp',price:15000,level:200,shop:'dutyfree',buff:'soju',
    buffLabel:'Crit Rate +15pp · 5 min',note:'Duty Free buff drink: +15 percentage points Critical Rate for 5 minutes.'},
   {id:'a45',name:'Sake',pic:'sake',resource:'mp',price:30000,level:200,shop:'dutyfree',buff:'sake',
-   buffLabel:'CDR +10pp · 5 min',note:'Duty Free buff drink: +10 percentage points Cooldown Reduction for 5 minutes.'}
+   buffLabel:'CDR +10pp · 5 min',note:'Duty Free buff drink: +10 percentage points Cooldown Reduction for 5 minutes.'},
+  {id:'a61',name:'Moutai',pic:'moutai',resource:'mp',price:50000,level:200,shop:'dutyfree',buff:'moutai',
+   buffLabel:'Base Damage +5% · 5 min',note:'Duty Free buff drink: +5% Base Damage for 5 minutes.'}
 ]
 export const items=Object.fromEntries(catalogue.map(item=>[item.id,item]))
 export const recoveryLabel=item=>item.buff?item.buffLabel:item.flat!=null?`${item.flat} ${item.resource.toUpperCase()}`:`${item.pct}% ${item.resource.toUpperCase()}`

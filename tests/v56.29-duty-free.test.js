@@ -75,7 +75,8 @@ test('v56.29: Haneda panorama is the approved duty-free v2 file, byte for byte',
 
 test('v56.29: Duty Free catalogue — exactly Tiger Beer / Soju / Sake at the ruled prices',()=>{
   const df=catalogue.filter(i=>i.shop==='dutyfree')
-  assert.deepEqual(df.map(i=>[i.name,i.price,i.buff,i.level]),[
+  // v58.01 authorized 2027-01-02: Moutai (a61, 50,000) joins this same shared list as its fourth item — pinned in v58.01-moutai.test.js; this v56.29 pin keeps the original three at their ruled prices.
+  assert.deepEqual(df.filter(i=>i.id!=='a61').map(i=>[i.name,i.price,i.buff,i.level]),[
     ['Tiger Beer',10000,'beer',200],['Soju',15000,'soju',200],['Sake',30000,'sake',200]])
   for(const i of df){
     assert.equal(i.resource,'mp',i.id+' slots like an MP pot (Ctrl / E)')
@@ -187,5 +188,5 @@ test('v56.29: a pre-existing save keeps its Soju/Sake stock — the same stacks,
   // the buff timers sanitise with the rest of airportBuffs
   assert.equal(s.airportBuffs.soju,123);assert.equal(s.airportBuffs.beer,0);assert.equal(s.airportBuffs.sake,0)
   const legacy=fresh().s;delete legacy.airportBuffs;restore(legacy)
-  assert.deepEqual(legacy.airportBuffs,{matcha:0,latte:0,well:0,beer:0,soju:0,sake:0})
+  assert.deepEqual(legacy.airportBuffs,{matcha:0,latte:0,well:0,beer:0,soju:0,sake:0,moutai:0}) // v58.01 authorized 2027-01-02: + moutai key (0 for legacy saves)
 })

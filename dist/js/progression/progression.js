@@ -97,7 +97,7 @@ export function restore(s){
   // record (beer/soju/sake — duration-seconds, never timestamps).
   const buffTimer=v=>Number.isFinite(v)?clamp(v,0,3600):0
   s.airportBuffs={matcha:buffTimer(s.airportBuffs?.matcha),latte:buffTimer(s.airportBuffs?.latte),well:buffTimer(s.airportBuffs?.well),
-    beer:buffTimer(s.airportBuffs?.beer),soju:buffTimer(s.airportBuffs?.soju),sake:buffTimer(s.airportBuffs?.sake)}
+    beer:buffTimer(s.airportBuffs?.beer),soju:buffTimer(s.airportBuffs?.soju),sake:buffTimer(s.airportBuffs?.sake),moutai:buffTimer(s.airportBuffs?.moutai)} // v58.01: + moutai timer
   // v45.00: Koo Jii route tickets owned — strict booleans only, so a
   // tampered or legacy save can never invent a route.
   s.routes={pen:!!s.routes?.pen,hnd:!!s.routes?.hnd,icn:!!s.routes?.icn,tpe:!!s.routes?.tpe,pvg:!!s.routes?.pvg} // v57.04: + TPE route key // v58.00: + PVG route key

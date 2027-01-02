@@ -37,7 +37,7 @@ import {operate} from '../progression/gear.js'
 import {reward,killTuna} from '../progression/loot.js'
 import {migrate,items,consume,supplySellPrice,sellAllQuote} from '../progression/supplies.js'
 import {neighbor,home,last,orientation,lock,canRide,canFastTravel,stop,firstClear,homeDiscovered,displayName} from '../world/network.js'
-import {airportAttackPct,tickAirportBuffs,T3_DRINKS,T3_LOUNGE,DFS_DISCOUNT} from '../world/t3.js'
+import {airportAttackPct,dutyFreeBaseDamagePct,tickAirportBuffs,T3_DRINKS,T3_LOUNGE,DFS_DISCOUNT} from '../world/t3.js' // v58.01: + dutyFreeBaseDamagePct (Moutai)
 import {T3_ID} from '../world/t3.js'
 import {AIRPORT_IDS,AIRPORT_SPAWN_X,T3_RETURN_X,ROUTES_BY_ID,routeByCode,routeOwned} from '../world/airports.js'
 import {legacyCircleIds,retiredCircleIds} from '../world/circle.js'
@@ -51,7 +51,7 @@ import {heroes,stages,layout,dice,clamp,roster} from './data.js'
 function initial(){
   return {...newJourney(),layoutVersion:2,seed:Math.floor(Math.random()*4294967296),id:0,level:1,xp:0,
     tuna:0,power:0,vitality:0,hp:100,total:0,round:1,
-    airportBuffs:{matcha:0,latte:0,well:0,beer:0,soju:0,sake:0}, // v43.11: T3 drink/lounge buff timers // v56.29: + Duty Free alcohol buff timers
+    airportBuffs:{matcha:0,latte:0,well:0,beer:0,soju:0,sake:0,moutai:0}, // v43.11: T3 drink/lounge buff timers // v56.29: + Duty Free alcohol buff timers // v58.01: + moutai
     routes:{pen:false,hnd:false,icn:false,tpe:false,pvg:false}} // v45.00: Koo Jii route tickets owned (permanent unlocks) // v57.04: + tpe // v58.00: + pvg
 }
 // v56.07: shared interact range for portals + nodes alike (xxRome
@@ -124,7 +124,7 @@ export class Adventure {
   // and is 0 today; no buff grants flat Attack stat.)
   // v43.11: the T3 Iced Latte / Well Rested attack % folds into the
   // same % layer as power/echo buffs (airportAttackPct in t3.js).
-  get baseDamage(){return (this.stats.baseDamage+buffValue(this.s,'attack'))*(1+(buffValue(this.s,'power')+buffValue(this.s,'echo')+airportAttackPct(this.s))/100)}
+  get baseDamage(){return (this.stats.baseDamage+buffValue(this.s,'attack'))*(1+(buffValue(this.s,'power')+buffValue(this.s,'echo')+airportAttackPct(this.s)+dutyFreeBaseDamagePct(this.s))/100)} // v58.01: + Moutai's +5% in the same % layer (xxRome: base damage +5%)
   get multiplier(){return this.baseDamage/100}
   get attackStats(){
     const extra=buffValue(this.s,'crit')

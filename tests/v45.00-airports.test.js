@@ -243,7 +243,7 @@ test('v45.00: local menus — items sell only at their own shop; DFS is the stan
   // Food/Drinks vendor (and its hub kitchen).
   // v56.29: +3 — the Duty Free alcohol items are shop-tagged too
   // (vendor 'dutyfree', the same at all three airports).
-  assert.equal(local.length,33) // v58.00 authorized 2027-01-02: +6 China kitchen items (a55-a60) on the same ladder // v57.04: +6 Taiwan kitchen items (a49-a54) on the same ladder
+  assert.equal(local.length,34) // v58.01 authorized 2027-01-02: +1 Moutai (a61) in the shared dutyfree catalogue // v58.00 authorized 2027-01-02: +6 China kitchen items (a55-a60) on the same ladder // v57.04: +6 Taiwan kitchen items (a49-a54) on the same ladder
   assert.ok(local.every(i=>i.level===200))
   // K-Food at ICN: buy there, refused at HND's sushi bar and at DFS.
   const bibimbap=items[local.find(i=>i.shop==='icn-kfood').id]
