@@ -1,5 +1,5 @@
 import {dungeons,hubs,countries} from '../world/international.js'
-import {RULES,RANK,FIRST_XP,SIGNATURE_ATTACK,AIRPORT_SOUVENIRS,AIRPORT_SOUVENIR_ATTACK,tunaReward,countryBags,FEATURED,grindBoxes,grindNextBox} from './dungeon-numbers.js'
+import {RULES,RANK,FIRST_XP,SIGNATURE_ATTACK,AIRPORT_SOUVENIRS,AIRPORT_SOUVENIR_ATTACK,tunaReward,countryBags,FEATURED,grindBoxes,grindNextBox,payoutFor,grindPien,grindSteps,dungeonEntry} from './dungeon-numbers.js'
 import {createGear,template,BAG_SLOT,qualities} from './gear.js'
 import {xpCost} from './xp.js'
 
@@ -169,7 +169,8 @@ export function packageFor(s,d,key,rank,random=Math.random,featuredBonus=false,c
     const rarity=quality(odds,random)+Number(key==='chaos'&&i===2)
     return createGear(s,template(Math.floor(random()*BAG_SLOT),null,d.level,Math.min(qualities.length-1,rarity)))
   })
-  return {gear,tuna:tunaReward(d.level,rule),pien:rule.pien}
+  // v58.07: the package Pien is the level-derived payout (entry x 5).
+  return {gear,tuna:tunaReward(d.level,rule),pien:payoutFor(d.level,key)}
 }
 export function settle(g,now=Date.now()){
   const {run,s}=g
@@ -189,13 +190,19 @@ export function settle(g,now=Date.now()){
     // v56.20 (xxRome): the Grind chest count comes from the bonus-box
     // ladder on TOTAL run kills (GRIND_BOX_LADDER in dungeon-numbers),
     // replacing the flat 1 chest — each box rolls exactly like the old
-    // Grind chest (Normal weights, same package path). The pien/tuna
-    // parts of the package are unchanged. As written, a clear under
-    // 200 total kills earns 0 boxes — no clear-guarantee.
+    // Grind chest (Normal weights, same package path). As written, a
+    // clear under 200 total kills earns 0 boxes — no clear-guarantee.
+    // v58.07 (xxRome): the SAME ladder drives the settle Pien —
+    // grindPien = E x (5 + 2 x steps), settle-only (a failed Grind run
+    // loses only this; per-kill EXP/Tuna stay kept). The tuna part of
+    // the package is unchanged. steps/pienE ride the result so the
+    // results screen can show the kills -> steps breakdown.
     const boxes=grindBoxes(run.kills)
     const loot=packageFor(s,d,'normal','B',g.random,false,boxes)
+    loot.pien=grindPien(d.level,run.kills)
     run.result={...loot,grind:true,first:false,rank:null,bonus:0,featuredBonus:false,
-      kills:run.kills,boxes,nextBox:grindNextBox(run.kills),xpEarned:run.xpEarned||0,tunaEarned:run.tunaEarned||0}
+      kills:run.kills,boxes,nextBox:grindNextBox(run.kills),steps:grindSteps(run.kills),pienE:dungeonEntry(d.level),
+      xpEarned:run.xpEarned||0,tunaEarned:run.tunaEarned||0}
     s.grindClears??={}
     s.grindClears[d.id]=(s.grindClears[d.id]||0)+1
     s.tuna+=loot.tuna;s.pien+=loot.pien

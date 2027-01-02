@@ -5,17 +5,31 @@ export const PLANE={depth:176,speed:190,rise:124,face:27,lane:.14,run:355,
 export const SHOP_CAP=300
 export const DUNGEON_HP=3
 export const RULES={
-  normal:{hp:1,damage:1,elite:[2],density:1,object:.5,chests:1,entry:0,pien:6,tuna:1,par:480,weights:[40,30,18,8,3,1]},
-  hard:{hp:1.5,damage:1.5,elite:[2,3],density:1.2,object:.55,chests:2,entry:10,pien:14,tuna:1.4,par:600,weights:[22,28,26,15,7,2]},
-  chaos:{hp:2.5,damage:2.5,elite:[1,2,3],density:1.4,object:.6,chests:3,entry:20,pien:30,tuna:2,par:720,weights:[10,20,28,24,13,5]},
+  normal:{hp:1,damage:1,elite:[2],density:1,object:.5,chests:1,tuna:1,par:480,weights:[40,30,18,8,3,1]},
+  hard:{hp:1.5,damage:1.5,elite:[2,3],density:1.2,object:.55,chests:2,tuna:1.4,par:600,weights:[22,28,26,15,7,2]},
+  chaos:{hp:2.5,damage:2.5,elite:[1,2,3],density:1.4,object:.6,chests:3,tuna:2,par:720,weights:[10,20,28,24,13,5]},
   // v49.17 Grind (xxRome, Dungeon Mechanics bundle): a MODE outside the
   // progression chain — unlocks per dungeon after a Chaos clear, pays
   // EXP + Tuna on kill, 50-kill room quota, in-run respawns, and on
-  // clear pays the Normal package's pien/tuna with the chest count
-  // from the v56.20 bonus-box ladder (GRIND_BOX_LADDER). No rank,
-  // stamps, charms or first-clear chunk.
-  grind:{hp:3,damage:3,elite:[1,2,3],density:1.6,object:.6,chests:1,entry:0,pien:6,tuna:1,weights:[40,30,18,8,3,1]}
+  // clear pays the Normal package's tuna with the chest count from
+  // the bonus-box ladder (GRIND_BOX_LADDER) and the settle Pien from
+  // grindPien() below. No rank, stamps, charms or first-clear chunk.
+  grind:{hp:3,damage:3,elite:[1,2,3],density:1.6,object:.6,chests:1,tuna:1,weights:[40,30,18,8,3,1]}
 }
+// v58.07 (xxRome, Dungeon Pien rework — dungeon-pien-rework/SPEC.md,
+// LOCKED): entry and payout are LEVEL-DERIVED, no longer flat RULES
+// fields (the old Normal 0/6, Hard 10/14, Chaos 20/30 are gone).
+// E = floor(dungeon level / 50) is the dungeon's Normal entry; Hard
+// costs 2E and Chaos 3E (mirroring the 1/2/3 chest counts); Grind
+// entry stays 0 — it sits outside the ratio, kills are its cost.
+// Clear payout on Normal/Hard/Chaos = entry x 5 exactly (net +4x
+// entry on a clear; the entry is lost on a fail, as before). Normal
+// is no longer free. Anchors: Lv324 E=6 -> 6/30, 12/60, 18/90;
+// Lv717 E=14 -> 14/70, 28/140, 42/210.
+export const dungeonEntry=level=>Math.floor(level/50)
+export const ENTRY_MULT={normal:1,hard:2,chaos:3,grind:0}
+export const entryFor=(level,key)=>dungeonEntry(level)*(ENTRY_MULT[key]??1)
+export const payoutFor=(level,key)=>entryFor(level,key)*5
 export const GRIND_QUOTA=50
 // v49.20 (xxRome): Grind mobs respawn a flat 2s after death (regular,
 // elite and boss-room adds alike). Campaign respawnWait is separate.
@@ -29,12 +43,21 @@ export const GRIND_SPAWN_BOOST=1.3
 // (run.kills, all four rooms) earn gear chests on this ladder instead
 // of the flat 1 chest. The gaps escalate: each box costs 25 more
 // kills than the previous (+100, +125, +150 ... +300), carried down
-// from xxRome's anchors 1,700 -> 9 boxes and 2,000 -> 10 (cap).
+// from xxRome's anchors 1,700 -> 9 boxes and 2,000 -> 10.
 // NOTE: a bare-minimum clear can land under 200 total kills and earn
 // 0 boxes — that is the ladder as written, no clear-guarantee.
-export const GRIND_BOX_LADDER=[200,300,425,575,750,950,1175,1425,1700,2000]
-export const grindBoxes=kills=>GRIND_BOX_LADDER.reduce((n,t)=>n+(kills>=t?1:0),0)
+// v58.07 (xxRome): the ladder EXTENDS past the old 2,000 cap on the
+// same +25 gap growth (+325, +350 ... +475) to 4,800 kills / 17
+// steps, and it is now the ONE ladder for BOTH boxes and Pien:
+// steps = thresholds reached, boxes = steps, and the settle Pien is
+// E x (5 + 2 x steps) — base 5E on any clear, +2E per step, max 39E.
+// At 2,000 kills Pien = 25E (Lv324 -> 150; Lv717 -> 350). Kills past
+// 4,800 still pay per-kill EXP/Tuna; only the settle reward caps.
+export const GRIND_BOX_LADDER=[200,300,425,575,750,950,1175,1425,1700,2000,2325,2675,3050,3450,3875,4325,4800]
+export const grindSteps=kills=>GRIND_BOX_LADDER.reduce((n,t)=>n+(kills>=t?1:0),0)
+export const grindBoxes=grindSteps
 export const grindNextBox=kills=>GRIND_BOX_LADDER.find(t=>kills<t)??null
+export const grindPien=(level,kills)=>dungeonEntry(level)*(5+2*grindSteps(kills))
 export const RANK={maxDamage:.25,aDamage:.75,aTime:1.5,cTime:2,chaosTop:2}
 export const FIRST_XP=.1
 // v56.25 (xxRome, Passport & Souvenirs rework): the dungeon first-clear

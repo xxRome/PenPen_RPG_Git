@@ -1,6 +1,6 @@
 import {countries,hubs,dungeons} from '../world/international.js'
 import {difficulties,modes,entryLock,signature,featured,byId,daySG,stampComplete,souvenirCounts,stampBonuses,hubMastered,HUB_STAMP_ATTACK,airportSouvenirAttack} from '../progression/dungeons.js'
-import {countryBags,RULES,tunaReward,SIGNATURE_ATTACK,grindBoxes,grindNextBox} from '../progression/dungeon-numbers.js'
+import {countryBags,RULES,tunaReward,SIGNATURE_ATTACK,grindBoxes,grindNextBox,entryFor,payoutFor,grindPien,grindSteps,dungeonEntry} from '../progression/dungeon-numbers.js'
 import {itemName,qualities,artKey} from '../progression/gear.js'
 import {artPath} from '../core/asset-paths.js'
 import './accordion.js'
@@ -17,11 +17,13 @@ const star=s=>s.featuredClaimed[daySG()]?'★ Claimed':'★ Bonus chest'
 // colour tiles for the selected dungeon only, one big Enter button,
 // a one-line footer hint. Per xxRome's simplification there is NO
 // Daily Featured element and NO clears pips/badges anywhere here.
+// v58.07 (xxRome): entry/payout are per-dungeon now (level-derived),
+// so every tile line reads them from dungeon-numbers for THIS dungeon.
 const TILE_LINES={
-  normal:d=>['Par '+(RULES.normal.par/60)+' min · '+(RULES.normal.chests+2)+' drops','Entry 0 · Pays '+RULES.normal.pien+' Pien','1 chest · '+number(tunaReward(d.level,RULES.normal))+' Tuna'],
-  hard:d=>['Par '+(RULES.hard.par/60)+' min · '+(RULES.hard.chests+2)+' drops','Entry '+RULES.hard.entry+' · Pays '+RULES.hard.pien+' Pien','2 chests · '+number(tunaReward(d.level,RULES.hard))+' Tuna'],
-  chaos:d=>['Par '+(RULES.chaos.par/60)+' min · '+(RULES.chaos.chests+2)+' drops','Entry '+RULES.chaos.entry+' · Pays '+RULES.chaos.pien+' Pien','3 chests · '+number(tunaReward(d.level,RULES.chaos))+' Tuna'],
-  grind:()=>['50 kills / room · Mobs respawn','Entry 0 · EXP + Tuna on kill','Bonus boxes by total kills']
+  normal:d=>['Par '+(RULES.normal.par/60)+' min · '+(RULES.normal.chests+2)+' drops','Entry '+entryFor(d.level,'normal')+' · Pays '+payoutFor(d.level,'normal')+' Pien','1 chest · '+number(tunaReward(d.level,RULES.normal))+' Tuna'],
+  hard:d=>['Par '+(RULES.hard.par/60)+' min · '+(RULES.hard.chests+2)+' drops','Entry '+entryFor(d.level,'hard')+' · Pays '+payoutFor(d.level,'hard')+' Pien','2 chests · '+number(tunaReward(d.level,RULES.hard))+' Tuna'],
+  chaos:d=>['Par '+(RULES.chaos.par/60)+' min · '+(RULES.chaos.chests+2)+' drops','Entry '+entryFor(d.level,'chaos')+' · Pays '+payoutFor(d.level,'chaos')+' Pien','3 chests · '+number(tunaReward(d.level,RULES.chaos))+' Tuna'],
+  grind:d=>['50 kills / room · Mobs respawn','Entry 0 · Pays '+grindPien(d.level,0)+' Pien on clear','EXP + Tuna on kill · Boxes + Pien by total kills']
 }
 export function dungeonPanel(g){
   const s=g.s
@@ -43,7 +45,8 @@ export function dungeonPanel(g){
   const tiles=modes.map(key=>{
     const lock=entryLock(s.level,s.dungeonClears,d,key)
     // Tile lock text names the mode capitalised ("Clear Chaos first").
-    const reason=(lock?lock.replace(/Clear (\w+) first/,(m,w)=>'Clear '+cap(w)+' first'):'')||(s.pien<RULES[key].entry?'Need '+(RULES[key].entry-s.pien)+' more Pien':'')
+    const cost=entryFor(d.level,key) // v58.07: per-dungeon entry
+    const reason=(lock?lock.replace(/Clear (\w+) first/,(m,w)=>'Clear '+cap(w)+' first'):'')||(s.pien<cost?'Need '+(cost-s.pien)+' more Pien':'')
     return '<button data-do="msel:'+key+'" class="tile '+key+(key===mode&&!reason?' sel':'')+(reason?' locked':'')+'" '+(reason?'disabled':'')+'>'+
       '<span class="tt">'+cap(key)+'</span>'+
       (reason?'<small>🔒 '+reason+'</small>':TILE_LINES[key](d).map(l=>'<small>'+l+'</small>').join(''))+
@@ -191,11 +194,16 @@ export function resultsPanel(g){
     // v49.17 Grind results: no rank/par — totals earned on kill plus
     // the clear package, under the v56.25 skeleton.
     const boxes=r.boxes??grindBoxes(r.kills||0),nextBox=r.nextBox===undefined?grindNextBox(r.kills||0):r.nextBox
+    // v58.07: the Pien breakdown (kills -> steps) rides the same
+    // ladder — steps/pienE come from settle; legacy result shapes
+    // without them derive both from the run's dungeon + kills.
+    const steps=r.steps??grindSteps(r.kills||0),pienE=r.pienE??(byId(g.run.id)?dungeonEntry(byId(g.run.id).level):0)
     return glass(card('Grind clear · '+Math.floor(g.run.time)+'s',
       r.kills+' kills · +'+number(r.xpEarned)+' EXP earned · +'+number(r.tunaEarned)+' Tuna earned (paid on kill)',
       // v56.20: bonus boxes from the total-kills ladder, with the
       // next threshold so the target is visible on the results.
       '<p>'+number(r.kills)+' kills · Boxes '+boxes+' · '+(nextBox?'next at '+number(nextBox)+' kills':'max boxes')+'</p>'+
+      '<p>Pien · '+number(r.kills)+' kills → '+steps+' steps · '+pienE+' × (5 + 2 × '+steps+') = '+r.pien+' Pien</p>'+
       lootRows(r.gear,false)+
       '<p>Clear package · '+number(r.tuna)+' Tuna · '+r.pien+' Pien</p>'+progressLine(s))+button('leaveRunDelayed','Return to hub'))
   }

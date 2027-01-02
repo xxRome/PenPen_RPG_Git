@@ -1,5 +1,5 @@
 import {migrateAirports} from '../save/airport-migration.js'
-import {PLANE,RULES,ENCOUNTER,GRIND_QUOTA,GRIND_RESPAWN,grindBoxes,grindNextBox,AIRPORT_SOUVENIR_ATTACK,airportSouvenir} from '../progression/dungeon-numbers.js'
+import {PLANE,RULES,ENCOUNTER,GRIND_QUOTA,GRIND_RESPAWN,grindBoxes,grindNextBox,entryFor,AIRPORT_SOUVENIR_ATTACK,airportSouvenir} from '../progression/dungeon-numbers.js'
 import {byId,entryLock,settle} from '../progression/dungeons.js'
 import {planeLayout} from '../world/international.js'
 import {ground,inDepth,sameLane,movePlane,dropPlane} from '../world/plane.js'
@@ -197,6 +197,9 @@ export class Adventure {
       if(this.zone.room===4)return 'Grind · Boss room · '+fmt(total)+' kills · '+grindBoxes(total)+' boxes'
       if((this.run.roomKills||0)>=GRIND_QUOTA){
         const next=grindNextBox(total)
+        // v58.07: this "next box" threshold is also the next Pien
+        // step — one ladder drives both (dungeon-numbers.js); the
+        // shipped line wording is unchanged.
         return 'Grind · '+fmt(total)+' kills · '+(next?'Next box '+fmt(next):grindBoxes(total)+' boxes')+' · Room '+this.zone.room+'/4'
       }
       return 'Grind · '+(this.run.roomKills||0)+'/'+GRIND_QUOTA+' room · '+fmt(total)+' total · Room '+this.zone.room+'/4'
@@ -1231,7 +1234,7 @@ export class Adventure {
     const d=byId(id)
     if(!d||this.status!=='play'||this.run||this.node?.service!=='dungeons'||this.zone.hub!==d?.hub||
       entryLock(this.s.level,this.s.dungeonClears,d,key))return false
-    const cost=RULES[key].entry
+    const cost=entryFor(d.level,key) // v58.07: level-derived entry (E / 2E / 3E; Grind 0)
     if(this.s.pien<cost)return false
     this.s.pien-=cost
     this.runDifficulty=key

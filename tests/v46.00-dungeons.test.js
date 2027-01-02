@@ -60,6 +60,7 @@ function hub(stage=1001){
   // requires player level >= dungeon level and Taiwan tops at 640.
   Object.assign(g.s,{stage,x:2040,level:720,seed:43}) // v58.00 authorized 2027-01-02: fixture level 640 -> 720 (the new cap) — China tops at 720
   g.recalculate();g.load();g.s.hp=g.maxHP;g.s.mp=g.maxMP
+  g.s.pien=100 // v58.07 authorized 2027-01-02: dungeon entries are level-derived now (Normal costs E, no longer free) — fixtures carry a purse, like the other dungeon fixtures
   return g
 }
 function position(g,x,z=.5){
@@ -265,7 +266,7 @@ test('v47 par thresholds, HP lost, daily claim, rank upgrade and SGT reset',()=>
     const r=packageFor(hub().s,dungeons[0],key,'S',()=>[.30,.15,.93][i])
     assert.equal(r.gear[0].quality,[1,1,5][i])
     assert.equal(r.tuna,[19440,27216,38880][i])
-    assert.equal(r.pien,[6,14,30][i])
+    assert.equal(r.pien,[30,60,90][i]) // v58.07 authorized 2027-01-02: level-derived payout (entry x 5) — dungeons[0] is Lv324, E=6 (was flat 6/14/30)
   }
   const now=Date.parse('2026-12-25T15:59:59Z')
   const d=featured(now),g=hub()
@@ -293,13 +294,17 @@ test('v47 entry fees survive abandonment, and hub mastery crosses country border
   assert.ok(entryLock(500,{},dungeons[15],'normal'))
   assert.equal(entryLock(500,Object.fromEntries(dungeons.slice(12,15).map(d=>[d.id,{normal:true}])),dungeons[15],'normal'),'')
   g.s.dungeonClears[1010]={normal:true,hard:true}
-  g.s.pien=19
+  // v58.07 authorized 2027-01-02: entries are level-derived — dungeon
+  // 1010 is Lv324 (E=6), so Chaos costs 18 and Hard 12 (was 20 / 10).
+  // The fee shape is unchanged: refused entry spends nothing, a paid
+  // fee is NOT refunded on abandonment.
+  g.s.pien=17
   assert.equal(g.enterDungeon(1010,'chaos'),false)
-  assert.equal(g.s.pien,19)
+  assert.equal(g.s.pien,17)
   assert.ok(g.enterDungeon(1010,'hard'))
-  assert.equal(g.s.pien,9)
+  assert.equal(g.s.pien,5)
   g.leaveRun()
-  assert.equal(g.s.pien,9)
+  assert.equal(g.s.pien,5)
   position(g,1340)
   g.interact()
   assert.equal(g.s.airportBuffs.well,600)

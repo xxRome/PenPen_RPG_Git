@@ -136,7 +136,7 @@ test('v56.25: results panel — sections, icons, banner, progress line',()=>{
   assert.ok(html.includes('First-clear bonus +'))
   assert.ok(html.includes('EXP total +'))
   assert.ok(html.includes('Tuna +'))
-  assert.ok(html.includes('Pien +6'))
+  assert.ok(html.includes('Pien +30')) // v58.07 authorized 2027-01-02: Normal payout is level-derived (entry x 5) — this Penang dungeon is E=6, so 30 (was flat 6)
   assert.ok(html.includes('Chests ×1'))
   assert.ok(html.includes('<img src="'))
   assert.ok(html.includes('🎁 First clear! '+last.name+' Souvenir · Normal · +5 Attack'))

@@ -7,7 +7,7 @@ import {dice} from '../dist/js/core/data.js'
 import {dungeons,planeLayout} from '../dist/js/world/international.js'
 import {ground} from '../dist/js/world/plane.js'
 import {difficulties,modes,entryLock,signatureAttack,restoreDungeon} from '../dist/js/progression/dungeons.js'
-import {RULES,GRIND_QUOTA} from '../dist/js/progression/dungeon-numbers.js'
+import {RULES,GRIND_QUOTA,entryFor,payoutFor,grindPien} from '../dist/js/progression/dungeon-numbers.js'
 import {dungeonPanel,resultsPanel} from '../dist/js/ui/dungeons.js'
 
 function hub(){
@@ -25,9 +25,15 @@ function kill(g,m){g.player.z=m.z;g.strike(m,1e12)}
 test('v49.17: Grind is a RULES mode outside the progression difficulties',()=>{
   assert.deepEqual(difficulties,['normal','hard','chaos'])
   assert.deepEqual(modes,['normal','hard','chaos','grind'])
+  // v58.07 authorized 2027-01-02: entry/pien are no longer RULES
+  // fields — they are level-derived in dungeon-numbers.js. Grind
+  // entry stays 0 and its settle Pien is grindPien (E x (5+2x steps)).
   assert.deepEqual(
-    {hp:RULES.grind.hp,damage:RULES.grind.damage,density:RULES.grind.density,object:RULES.grind.object,entry:RULES.grind.entry,pien:RULES.grind.pien,tuna:RULES.grind.tuna,chests:RULES.grind.chests,weights:RULES.grind.weights},
-    {hp:3,damage:3,density:1.6,object:.6,entry:0,pien:6,tuna:1,chests:1,weights:RULES.normal.weights})
+    {hp:RULES.grind.hp,damage:RULES.grind.damage,density:RULES.grind.density,object:RULES.grind.object,tuna:RULES.grind.tuna,chests:RULES.grind.chests,weights:RULES.grind.weights},
+    {hp:3,damage:3,density:1.6,object:.6,tuna:1,chests:1,weights:RULES.normal.weights})
+  assert.equal(entryFor(324,'grind'),0)
+  assert.equal(grindPien(324,0),30) // E=6 base 5E on any clear
+  assert.equal(payoutFor(324,'normal'),30)
   assert.equal(GRIND_QUOTA,50)
   // signature charms never count Grind
   // v56.25: SIGNATURE_ATTACK is per-difficulty now (5/15/20), so a full
@@ -122,12 +128,14 @@ test('v49.17: Grind boss room — adds respawn until the boss dies; clear pays t
   // This clear totals 5 kills (3 room kills + 1 add + the boss), far
   // under the 200 first rung, so it earns 0 boxes — the ladder as
   // written has no clear-guarantee (the pre-v56.20 flat 1 chest is
-  // gone). Pien/Tuna parts of the package are unchanged.
+  // gone). The Tuna part of the package is unchanged.
+  // v58.07 authorized 2027-01-02: the settle Pien is now grindPien —
+  // this dungeon is Lv324 (E=6), 0 steps, so 6 x 5 = 30 (was flat 6).
   assert.equal(r.kills,5)
   assert.equal(r.boxes,0);assert.equal(r.nextBox,200)
   assert.equal(r.gear.length,0)
-  assert.equal(r.pien,6);assert.equal(r.tuna,324*60)
-  assert.equal(s.pien,pienBefore+6)
+  assert.equal(r.pien,30);assert.equal(r.tuna,324*60)
+  assert.equal(s.pien,pienBefore+30)
   assert.equal(s.gear.length,gearBefore)
   assert.equal(s.grindClears[1010],1)
   assert.equal(s.dungeonClears[1010].bestRank,rankBefore) // progression record untouched
