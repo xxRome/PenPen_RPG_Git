@@ -10,7 +10,11 @@ import { hitY } from '../world/plane.js';
 // v52.02: D's cast lock and the V stream clock factors live in the
 // numbers file (skill-numbers/ahpen.js) — read them from there only.
 const AHPEN_D_LOCK = AHPEN_NUMBERS['5'].CAST_LOCK,
-  AHPEN_V_STREAM = AHPEN_NUMBERS['1'].STREAM;
+  AHPEN_V_STREAM = AHPEN_NUMBERS['1'].STREAM,
+  // v58.08: V's trapezoid widths live in the numbers file too (Ah
+  // Nine's trapNear/trapFar at 100%, stage-row indexed like hers).
+  AHPEN_V_TRAP_NEAR = AHPEN_NUMBERS['1'].trapNear,
+  AHPEN_V_TRAP_FAR = AHPEN_NUMBERS['1'].trapFar;
 // v52.03: X/B/D effect lifetimes (rain life, wash tick schedule, barrage
 // duration/life) live in the numbers file too (EFFECTS fields).
 const AHPEN_X_FX = AHPEN_NUMBERS['0'].EFFECTS,
@@ -321,28 +325,40 @@ export function ahpenController(g) {
   // edge = the model height (72.3px) at the shot origin; far heights are
   // the round-28 table (round-27 x 1.10); the rear box reaches 10px
   // behind the model's back edge with a +-48px same-level band.
-  // v50.43 (xxRome, via Skills Edit chat): V's far heights are now a
+  // v50.43 (xxRome, via Skills Edit chat): V's far heights were a
   // true CONE — the same widening slope as Pen Ah's Pew Banana
-  // trapezium (half-height grows 114 per 1050 of range per side):
-  // far full height = 72.2 + range x 0.2171, ranges 620..780 by tier
-  // -> 206.8 / 215.5 / 224.2 / 232.9 / 241.6 (was 127.1..154.4). Z's
-  // table is untouched. vContact also gates on this trapezoid now, so
-  // the cone is V's hitbox, not only its aim filter.
+  // trapezium: far full height = 72.2 + range x 0.2171, ranges
+  // 620..780 by tier -> 206.8 / 215.5 / 224.2 / 232.9 / 241.6.
+  // vContact gated on it too, so the cone was V's hitbox, not only
+  // its aim filter.
+  // v58.08 (xxRome, via Edit game mechanics and features chat): V's
+  // cone is REPLACED by Ah Nine's trapezoid geometry (her v56.33
+  // vTrap/inVTrap model) — full widths from the numbers file
+  // (trapNear/trapFar, stage-row indexed like her rank), lengths =
+  // her ladder x 0.75 carried by the spell's own range. Two of her
+  // rules are deliberately NOT ported (xxRome's rulings): the rear
+  // box stays Ah Pen's flat 112 at EVERY tier (her -53.1 rear rule
+  // is not adopted, and the old Tier VII rear extension to 224 is
+  // superseded) and aim/hit stays closest-first (her boss-first
+  // selection is not adopted). Z's table is untouched.
   const TRAP_NEAR = 36.1,
-    TRAP_Z_FAR = [153.3, 158.0, 183.4, 188.3, 215.9, 221.7, 252.4],
-    TRAP_V_FAR = [0, 0, 206.8, 215.5, 224.2, 232.9, 241.6];
+    TRAP_Z_FAR = [153.3, 158.0, 183.4, 188.3, 215.9, 221.7, 252.4];
   function trapHit(i, s, origin, dir, m) {
     const T = tier(), // 0-based (kit convention): tables index [T]
       // Shot origin: the muzzle; tier VII Z uses its own portal mouth
       // (dir*60, -58) while V's VII portal is the shared muzzle (158, -72).
       o = i === 0 && T === 6 ? {x: origin.x + dir * 60, y: origin.y - 58} : muzzle(origin.x, origin.y, dir),
       range = s.range,
-      farHalf = (i === 0 ? TRAP_Z_FAR[T] : TRAP_V_FAR[T]) / 2,
+      // v58.08: V's widths read from the numbers file by stage row
+      // (the cast's rank; tier-1 fallback matches the row ladder).
+      vRow = i === 2 ? clamp(s.rank ?? T - 1, 0, AHPEN_V_TRAP_FAR.length - 1) : -1,
+      nearHalf = i === 2 ? AHPEN_V_TRAP_NEAR[vRow] / 2 : TRAP_NEAR,
+      farHalf = (i === 0 ? TRAP_Z_FAR[T] : AHPEN_V_TRAP_FAR[vRow]) / 2,
       c = {x: m.x, y: hitY(g, m) - m.w * .51}, // v56.34: eligibility centre is plane-flattened in plane25d maps (hitY); identity elsewhere
       dx = (c.x - o.x) * dir,
       dy = c.y - o.y,
-      rear = T === 6 ? (i === 2 ? 224 : 126) : 112; // rear reach from the shot origin (spec §1)
-    if (dx >= 0) return dx <= range + m.w / 2 && Math.abs(dy) <= TRAP_NEAR + Math.min(dx, range) * (farHalf - TRAP_NEAR) / range;
+      rear = T === 6 && i === 0 ? 126 : 112; // rear reach from the shot origin (spec §1); v58.08: V is flat 112 at every tier, Z's VII 126 stands
+    if (dx >= 0) return dx <= range + m.w / 2 && Math.abs(dy) <= nearHalf + Math.min(dx, range) * (farHalf - nearHalf) / range;
     // Rear box: body-reach rule (centre within rear + half the mob's
     // width), same-level band only — platform rows behind never qualify.
     return dx >= -rear - m.w / 2 && Math.abs(dy) <= 48;
@@ -370,6 +386,7 @@ export function ahpenController(g) {
       id: ++serial,
       i,
       stage,
+      rank: s.rank, // v58.08: the spell's stage row — indexes V's trapNear/trapFar in trapHit
       tier: T,
       sc: scales[T],
       size: scales[T] * (q && [0, 1, 2].includes(i) ? 1.25 : 1), // pack §8: gold size applies to Z/V/X only
@@ -948,8 +965,9 @@ export function ahpenController(g) {
   function startChannel() {
     if (!pay(2)) return false;
     let c = snapshot(2);
-    // Pack §5: open-ended hold-stream (no fixed volley). Range by tier;
-    // interval = innate 0.045s / attack speed (A's x1.25 included).
+    // Pack §5: open-ended hold-stream (no fixed volley). Range = the
+    // spell's numbers-file range (v58.08 ladder); interval = innate
+    // 0.045s / attack speed (A's x1.25 included).
     // v50.39 (xxRome, via Skills Edit chat): V rebalanced — half the lines
     // per hit and per-line damage x2.6 (numbers file), fire rate x0.7. The
     // per-shot interval scales x(2/0.7): x2 because a hit now spans half
@@ -962,7 +980,10 @@ export function ahpenController(g) {
     // v52.02: the factors live in the numbers file (V module STREAM:
     // base .045, spanFactor 2, rateDivisor .7, tweakFactor 1.25,
     // helpDivisor 1.25) — same arithmetic, same order.
-    c.range = [620, 660, 700, 740, 780][c.tier - 2];
+    // v58.08: the old channel range ladder override ([620..780] by
+    // tier) is GONE — c.range stays the spell's range, which is the
+    // numbers file's x0.75 length ladder (570/570/600/630/660/690),
+    // so ONE range drives eligibility, aim and shot travel.
     c.interval = AHPEN_V_STREAM.base * AHPEN_V_STREAM.spanFactor / AHPEN_V_STREAM.rateDivisor * AHPEN_V_STREAM.tweakFactor * (skill(2).recovery / skill(2).baseInterval) / (wind() ? AHPEN_V_STREAM.helpDivisor : 1);
     c.targets = eligible(2, c).slice(0, 1); // the opening shot's aim; re-evaluated per shot (§1 first-contact — boss-priority removed)
     c.life = c.dur + .35;

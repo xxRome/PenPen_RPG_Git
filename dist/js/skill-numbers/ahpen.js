@@ -271,6 +271,17 @@ export const SKILLS={
    "tweakFactor": 1.25,
    "helpDivisor": 1.25
   },
+  // v58.08 (xxRome, via Edit game mechanics and features chat): V aims
+  // on Ah Nine's TRAPEZOID (her v56.33 model) — full widths at the near
+  // edge (at the muzzle) and the far edge (at range), indexed by stage
+  // row exactly like hers. The widths are hers at 100% (330->578 ..
+  // 400->700); the stage ranges below are her lengths x 0.75
+  // (760/760/800/840/880/920 -> 570/570/600/630/660/690) and supersede
+  // both the old spell ranges (570-858) and the channel's own range
+  // ladder (620-780). Rear coverage is NOT ported: it stays Ah Pen's
+  // flat 112 (controller). Aim stays closest-first (controller).
+  "trapNear": [330, 330, 348, 365, 383, 400],
+  "trapFar": [578, 578, 609, 639, 670, 700],
 "stages": [
    {
     "stage": 0,
@@ -319,7 +330,7 @@ export const SKILLS={
     "level": 50,
     "lines": 3,
     "targets": 1,
-    "range": 714,
+    "range": 600,
     "baseInterval": 0.8,
     "recovery": 0.769231,
     "delay": 0.25,
@@ -329,7 +340,7 @@ export const SKILLS={
     "cooldown": 0,
     "mp": 9,
     "rawLines": 3,
-    "rawRange": 714,
+    "rawRange": 600,
     "rawDelayFrac": 0.15,
     "rawTickFrac": 0.395,
     "rawTargets": 1,
@@ -340,7 +351,7 @@ export const SKILLS={
     "level": 80,
     "lines": 4,
     "targets": 1,
-    "range": 762,
+    "range": 630,
     "baseInterval": 0.8,
     "recovery": 0.727273,
     "delay": 0.25,
@@ -350,7 +361,7 @@ export const SKILLS={
     "cooldown": 0,
     "mp": 9,
     "rawLines": 4,
-    "rawRange": 762,
+    "rawRange": 630,
     "rawDelayFrac": 0.15,
     "rawTickFrac": 0.263333,
     "rawTargets": 1,
@@ -361,7 +372,7 @@ export const SKILLS={
     "level": 100,
     "lines": 5,
     "targets": 1,
-    "range": 810,
+    "range": 660,
     "baseInterval": 0.8,
     "recovery": 0.727273,
     "delay": 0.25,
@@ -371,7 +382,7 @@ export const SKILLS={
     "cooldown": 0,
     "mp": 9,
     "rawLines": 5,
-    "rawRange": 810,
+    "rawRange": 660,
     "rawDelayFrac": 0.15,
     "rawTickFrac": 0.1975,
     "rawTargets": 1,
@@ -382,7 +393,7 @@ export const SKILLS={
     "level": 150,
     "lines": 6,
     "targets": 1,
-    "range": 858,
+    "range": 690,
     "baseInterval": 0.8,
     "recovery": 0.727273,
     "delay": 0.25,
@@ -392,7 +403,7 @@ export const SKILLS={
     "cooldown": 0,
     "mp": 9,
     "rawLines": 6,
-    "rawRange": 858,
+    "rawRange": 690,
     "rawDelayFrac": 0.15,
     "rawTickFrac": 0.158,
     "rawTargets": 1,

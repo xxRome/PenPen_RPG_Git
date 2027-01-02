@@ -93,7 +93,8 @@ test('legacy snapshot: resolved spells for the nine original classes are unchang
   // buff percents and key order count too — not just a deep-equal).
   assert.equal(JSON.stringify(out), fixtureRaw.trim())
   assert.equal(createHash('sha256').update(JSON.stringify(out)).digest('hex'),
-    '0bc07ad08e8eec4c936a9e82cd0e455faf0ff7eace28e4e94484bdb2b0003928') // v57.00: fixture regenerated — verified diff scope: exactly the 63 slot-2 (MT2) entries changed (9 classes x 7 levels), nothing else
+    'd8dc0ec84c5c5cb50bb38f4c88c717f024f002fa2cad9e57a9473b07b3ec823b') // v57.00: fixture regenerated — verified diff scope: exactly the 63 slot-2 (MT2) entries changed (9 classes x 7 levels), nothing else
+    // v58.08 authorized 2027-01-02: fixture regenerated — verified diff scope: exactly the 3 Ah Pen V (0/*/1) range entries changed (714->600, 810->660, 858->690 — the x0.75 trapezoid length ladder), nothing else
 })
 
 test('Z: four-step combo at Lv150 pays 1 / 1 / 2 / 3 lines, finisher x1.25 on step 4 only', () => {

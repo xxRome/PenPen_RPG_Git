@@ -200,9 +200,13 @@ function skillDetails(h,s){
   // ladder (620..780 by tier, startChannel) — the surface range belongs
   // to the generic spell profile, not the stream — and Base Delay is the
   // real wind-up (the old block showed the cast clock there).
+  // v58.08: the channel ladder is gone — ONE range (the numbers file's
+  // x0.75 trapezoid length ladder, 570..690) drives eligibility, aim and
+  // shot travel, and it IS the native spell's range, so the row reads
+  // ns.range directly.
   if(s?.id===0&&h.slot===1){
     const ns=nativeSpell(s,1),interval=AHPEN_V_STREAM.base*AHPEN_V_STREAM.spanFactor/AHPEN_V_STREAM.rateDivisor*AHPEN_V_STREAM.tweakFactor*(ns.recovery/ns.baseInterval)/(s.boosts[0]>0?AHPEN_V_STREAM.helpDivisor:1)
-    const cone=[620,660,700,740,780][tierOf(s.level)-3]
+    const cone=Math.round(ns.range)
     return metricsDL([['Damage per shot',percent(h.percent)],['Shots per second',compact(1/interval,2)],['Number of lines',1],['Mob Count',h.targets],['Range',cone+' px'],['Cast time',compact(h.baseInterval,2)+'s'],['Base Delay (ms)',Math.round(h.delay*1000)]])+growthLine(h,s,percent(h.percent),nx=>percent(nx.percent))+cooldownInfo(h.cooldown)
   }
   if(buff){
