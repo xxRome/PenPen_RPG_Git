@@ -636,6 +636,17 @@ export class Adventure {
     if(!stack){
       stack={anchor:{x:m.x,y:m.y-m.w*.6-32,at:this.time,order:cast.order},lines:[]}
       cast.targets.set(m,stack)
+    }else{
+      // v58.03 (xxRome, via Bug Fixes 1): open-ended casts (Ah Pen's V
+      // channel, the Lv400 capstone zone) live far past one label's
+      // lifetime — if this stack's anchor is stale (older than a label's
+      // life, or the mob has moved >60px from it), swap in a FRESH anchor
+      // at the mob's current position/time, keeping the cast's order.
+      // The old anchor object is never mutated: lines already spawned
+      // hold a reference to it and keep fading from their old spot.
+      const a=stack.anchor,headY=m.y-m.w*.6-32
+      if(this.time-a.at>DAMAGE_LIFETIME||Math.abs(m.x-a.x)>60||Math.abs(headY-a.y)>60)
+        stack.anchor={x:m.x,y:headY,at:this.time,order:cast.order}
     }
     const {anchor,lines}=stack
     for(let j=lines.length-1;j>=0;j--)if(lines[j].life<=0)lines.splice(j,1)

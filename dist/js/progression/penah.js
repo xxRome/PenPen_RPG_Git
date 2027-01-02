@@ -10,8 +10,12 @@ import {SKILLS as PENAH_MODULES} from '../skill-numbers/penah.js'
 // DIRECT_AIM_PROFILE row on X (slot 0), ROCKET_HOP on C (slot 7).
 // v50.43: V's V_AIM_PROFILE row (slot 1) appends as row 5 — Pew
 // Banana's trapezium. Rows 0-4 keep their indices and values.
+// v58.03 (xxRome, via Bug Fixes 1): V_AIM_PROFILE is now a per-tier
+// table, so row 5 IS that table (7 rows of [range, near, far] indexed
+// by tierOf(level)-1); directTargets reads it through its tier-aware
+// profile-5 branch. Rows 0-4 are untouched.
 const PENAH_Z = PENAH_MODULES['6'], PENAH_X = PENAH_MODULES['0'], PENAH_V = PENAH_MODULES['1'], PENAH_C = PENAH_MODULES['7']
-export const DIRECT_AIM_PROFILES = Object.freeze([...PENAH_Z.DIRECT_AIM_PROFILES, PENAH_X.DIRECT_AIM_PROFILE, PENAH_V.V_AIM_PROFILE].map(Object.freeze))
+export const DIRECT_AIM_PROFILES = Object.freeze([...PENAH_Z.DIRECT_AIM_PROFILES, PENAH_X.DIRECT_AIM_PROFILE, Object.freeze(PENAH_V.V_AIM_PROFILE.map(row => Object.freeze([...row])))].map(Object.freeze))
 export const penAhModelTier = lv => [0,0,1,2,2,3,4][tierOf(lv)-1]
 // Model-indexed projectile counts and per-projectile penetration. Keep the
 // existing damage-budget rows separate: changing those would rebalance combat.

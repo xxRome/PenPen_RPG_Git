@@ -37,6 +37,12 @@
 // [range, far-height factor] — Pew Banana's eligibility is a trapezium
 // (near = body height at Pen Ah, widening to x3 at 1050), appended to
 // DIRECT_AIM_PROFILES as row 5 by progression/penah.js.
+// v58.03 (xxRome, via Bug Fixes 1): V_AIM_PROFILE is now a PER-TIER
+// table of [range, near full width, far full width] rows indexed by
+// tierOf(level)-1 — the length stays 1050 at every tier (xxRome chose
+// this over adopting Ah Nine's full ladder), while the widths are Ah
+// Nine's V ladder: I-III 330->578, IV 348->609, V 365->639,
+// VI 383->670, VII 400->700.
 // v52.03: B/D rawCooldown converged to the standard 4s / 40s (were
 // 5.5 / 44) — rawCooldown is a timing field (the native profile's
 // cooldown); no damage field moved.
@@ -487,8 +493,41 @@ export const SKILLS={
    "channel": true
   },
   "V_AIM_PROFILE": [
-   1050,
-   3
+   [
+    1050,
+    330,
+    578
+   ],
+   [
+    1050,
+    330,
+    578
+   ],
+   [
+    1050,
+    330,
+    578
+   ],
+   [
+    1050,
+    348,
+    609
+   ],
+   [
+    1050,
+    365,
+    639
+   ],
+   [
+    1050,
+    383,
+    670
+   ],
+   [
+    1050,
+    400,
+    700
+   ]
   ]
  },
  "2": {

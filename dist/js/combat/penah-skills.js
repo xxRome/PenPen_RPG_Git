@@ -1682,17 +1682,26 @@ export function penahController(g) {
   // Ground-relative trapezoids; dimensions are in preview coordinates.
   function directTargets(profile, face) {
     const p = S.player;
-    const [range, farHeight] = DIRECT_AIM_PROFILES[profile];
     const rear = g.hero.width / (2 * scale);
     const height = (g.hero.height || g.hero.width) / scale;
     const centerY = p.y - height / 2;
-    return contacts().filter(d => {
+    const eligible = (range, halfHeightAt) => contacts().filter(d => {
       const dx = (d.x - p.x) * face;
       if (dx < -rear - 1e-8 || dx > range) return false;
       const t = Math.max(0, dx) / range;
-      const halfHeight = height * (1 + (farHeight - 1) * t) / 2;
-      return Math.abs(GROUND + hitY(g, d.mob) / scale - d.h / 2 - centerY) <= halfHeight + 1e-8;
+      return Math.abs(GROUND + hitY(g, d.mob) / scale - d.h / 2 - centerY) <= halfHeightAt(t) + 1e-8;
     }).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
+    // v58.03 (xxRome, via Bug Fixes 1): profile 5 (V) ONLY is tier-aware —
+    // its row is now a per-tier [range, near, far] table carrying Ah
+    // Nine's V full widths at Pen Ah's unchanged 1050 length; the half
+    // height interpolates the FULL widths around the same centre line.
+    // Profiles 0-4 keep the original height-factor formula, byte-identical.
+    if (profile === 5) {
+      const [range, near, far] = DIRECT_AIM_PROFILES[5][tierOf(S.level) - 1];
+      return eligible(range, t => (near + (far - near) * t) / 2);
+    }
+    const [range, farHeight] = DIRECT_AIM_PROFILES[profile];
+    return eligible(range, t => height * (1 + (farHeight - 1) * t) / 2);
   }
   function dummyPoint(d) {
     return d ? {

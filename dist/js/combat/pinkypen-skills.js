@@ -435,7 +435,7 @@ export function pinkypenController(g){
     const m=vSess.target
     if(idx>0){ if(s.mp>=3)s.mp-=3; else vSess.stopAfter=true }
     if(!m)return
-    const tx=m.x,ty=m.y,dir=p.dir,ph=104+11*tr
+    const tx=m.x,ty=typeof m.base==='number'?m.base:m.y,dir=p.dir,ph=104+11*tr // v58.03 (xxRome, via Bug Fixes 1): aim at the target's GROUND line (m.base), not its bounced m.y — the target is stun-frozen at the snapshot height, so a bounce-peak snapshot floated the whole sequence (up to 53px, 74px on bosses)
     floater(tx,ty-190,(idx===4?'CHECKMATE':V_MOVES[idx].note),'rgba('+GOLD+',1)',idx===4?19:15)
     if(idx===0){ // Knight Fork: L-path slam
       vFx.push({move:0,img:'knight',x:tx-dir*150,y:ty-200,tx,ty,t:0,dur:vSess.dur,h:ph,contact:.8})
@@ -454,7 +454,8 @@ export function pinkypenController(g){
     }else if(idx===4){ // Checkmate (step 5): orbit + book crush
       for(let k=0;k<5;k++)vFx.push({move:4,orbit:true,img:V_MOVES[k].piece,x:tx,y:ty-90,tx,ty,t:0,dur:vSess.dur,h:ph*.8,contact:.86,phase:k/5*Math.PI*2})
       const book=V_BOOK[tr],bh=V_BOOK_H[tr],bw=bh/imgAspect(book)
-      vFx.push({move:4,book:true,img:book,x:tx,y:ty-330,tx,ty,t:0,dur:vSess.dur,h:bh,w:bw,contact:.86})
+      const dropFrom=Math.max(330,bh+90) // v58.03 (xxRome, via Bug Fixes 1): the fixed 330 hover start sank the book 12-72px into the ground from tier V (bh 342-402) and its "drop" moved UP; start high enough that every tier hovers fully above ground and falls a real ~90px+
+      vFx.push({move:4,book:true,img:book,x:tx,y:ty-dropFrom,tx,ty,t:0,dur:vSess.dur,h:bh,w:bw,contact:.86,dropFrom})
     }
   }
   function vHits(){
@@ -480,7 +481,7 @@ export function pinkypenController(g){
       f.t+=dt
       const u=Math.min(1,f.t/f.dur),m=vSess?.target
       if(f.orbit&&m){const a=f.phase+u*Math.PI*1.5;f.x=m.x+Math.cos(a)*92;f.y=m.y-92+Math.sin(a)*26}
-      else if(f.book){ if(u<.52){f.y=f.ty-330+Math.sin(now()*5)*4; if(Math.random()<.3)spawnDebris(f.x,f.y+f.h/2,f.ty,1,'paper',.7)} else {const k=(u-.52)/.48;f.y=(f.ty-330)+((f.ty-f.h)-(f.ty-330))*k*k} } // v37.29: book is top-anchored in the painter, so the drop must end at ty-h for its bottom to land on the target's ground (was ty-h/2, sinking h/2)
+      else if(f.book){ if(u<.52){f.y=f.ty-f.dropFrom+Math.sin(now()*5)*4; if(Math.random()<.3)spawnDebris(f.x,f.y+f.h/2,f.ty,1,'paper',.7)} else {const k=(u-.52)/.48;f.y=(f.ty-f.dropFrom)+((f.ty-f.h)-(f.ty-f.dropFrom))*k*k} } // v37.29: book is top-anchored in the painter, so the drop must end at ty-h for its bottom to land on the target's ground (was ty-h/2, sinking h/2) // v58.03: hover/drop start reads the spawn-stored f.dropFrom (was the hardcoded 330)
       else if(f.lance||f.conv){f.x+=(f.tx-f.x)*dt*9;f.y+=(f.ty-f.y)*dt*9}
       else if(f.img){
         const start=f.move===0?{x:f.tx-p.dir*150,y:f.ty-200}:f.move===2?{x:f.tx-p.dir*340,y:f.ty-f.h/2}:f.move===3?{x:f.tx+50,y:f.ty-270}:{x:f.tx,y:f.ty-215}
@@ -1007,7 +1008,7 @@ export function pinkypenController(g){
         c.beginPath(); c.moveTo(f.x,f.y); c.lineTo(f.tx,f.ty); c.stroke()
       }else if(f.img){
         const img=imgReady(f.img)
-        if(img){const w=f.w||f.h*imgAspect(f.img);c.globalAlpha=1;c.drawImage(img,f.x-w/2,f.book?f.y:f.y-f.h/2,w,f.h)} // v37.26: pieces solid, as in the preview
+        if(img){const w=f.w||f.h/imgAspect(f.img);c.globalAlpha=1;c.drawImage(img,f.x-w/2,f.book?f.y:f.y-f.h/2,w,f.h)} // v37.26: pieces solid, as in the preview // v58.03 (xxRome, via Bug Fixes 1): imgAspect is height/width in this kit, so the fallback width DIVIDES (was multiplying — pieces painted 3-5x too wide); the book is exempt in practice: it carries its own f.w from spawn
       }
       c.restore()
     }

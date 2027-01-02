@@ -74,6 +74,29 @@ test('every class real basic attack and scheduled offensive skill keeps one stac
   for(const lines of seen.values())if(id===1&&[2,5].includes(slot))assert.ok(lines.size>0&&lines.size<=skill.lines);else if(id===2&&slot===2)assert.ok(lines.size>0&&lines.size<=skill.lines,'class 2 slot 2: Hehe Big Bang rain share is per-target, but the dive/collapse finisher lines are single-target by design');else if(id===0&&slot===6)assert.equal(lines.size,2,'class 0 slot 6: BananaPew hits land as 2 stacked lines per hit (pack round 32, v38.16) — the native lines are summed into the hit, then split');else if(id===0&&slot===2)assert.equal(lines.size,9,'class 0 slot 2: Laundry Cyclone — v50.37: the first wash tick pays all displayed lines in one hit event; v57.00: 9 standard Tier VII lines (was 3)');else if(id===0&&slot===0)assert.ok(lines.size>0&&lines.size%3===0,'class 0 slot 0: BananaRain is a zone skill (round 30) — per-target lines = the strikes that crossed its column x 3 stacked lines');else if(id===0&&slot===1)assert.ok(lines.size>0,'class 0 slot 1: Solar Piercer is an open-ended hold-stream (v37.11) — its line count follows the 1.05s rehearsal hold, not the volley line count');else if(id===0&&slot===5)assert.ok(lines.size>0&&lines.size<=skill.lines,'class 0 slot 5: Bedroom Barrage rain lobs land on random targets and the finale adds one line — per-target line counts vary by design (v37.13)');else if(id===8&&slot===2)assert.ok(lines.size>=2,`class ${id} slot ${slot}: board hits land in strike pairs or heavier drops`);else if(id===8&&slot===5)assert.ok(lines.size>=3&&lines.size<=20,'class 8 slot 5: Cityfall — per-target lines = 3 per street prop whose column crossed it, plus up to 5 finale chunk lines (delta §5 widened window, v38.24)');else if(id===4&&slot===6)assert.equal(lines.size,1,'class 4 slot 6: Pillows step 1 is one projectile paying the full step amount as a single line (Penman pack §3, v38.18)');else if(id===4&&slot===0)assert.ok(lines.size>=1&&lines.size<=2,'class 4 slot 0: Many Penpen step 1 — each of the 2 marchers pays its split share once per target (pack §4)');else if(id===4&&slot===1)assert.equal(lines.size,1,'class 4 slot 1: Sweet Dreams step 1 fires exactly 1 arc on its single target (pack §5, v38.19)');else if(id===4&&slot===2)assert.ok(lines.size>=1&&lines.size<=9,'class 4 slot 2: Bed Drop — v57.00: the first fall pays the whole target set all 9 standard lines at once (was per-wave column crossings, pack §6)');else if(id===4&&slot===5)assert.ok(lines.size>=1&&lines.size<=skill.lines+1,'class 4 slot 5: Goodnight ByeBye — per-target lines = the rain falls that crossed it, plus the finale line inside its box (pack §9, v38.21)');else if(id===6&&slot===0)assert.ok(lines.size>=1&&lines.size<=skill.comboSteps[0].lines,'class 6 slot 0: Splash Splash is a travelling wave — per-target lines = the line pulses whose bands crossed it (pack, v38.28)');else if(id===6&&slot===5)assert.ok(lines.size>=1&&lines.size<=skill.lines,'class 6 slot 5: Seafood ByeBye — per-target lines = the wash pulses whose reach covered it when they fired (pack §1C, v38.31)');else if(id===6&&slot===2)assert.ok(lines.size>=1&&lines.size<=skill.lines,'class 6 slot 2: Big Splash — per-target lines = line 0 (landing) plus the lines whose eruption columns it actually overlaps (pack §2.4 supersedes the old all-lines-on-point-blank rule, v38.29)');else assert.equal(lines.size,skill.combo?skill.comboSteps[0].lines:skill.lines,`class ${id} slot ${slot}: line count`)
  }
 })
+// v58.03 authorized 2027-01-02: stale-anchor refresh for open-ended casts
+// (Bug Fixes 1) — a long-lived cast whose target moves must re-anchor its
+// stack instead of painting labels at the cast's birth position forever.
+test('a long-lived cast re-anchors its stack when the anchor goes stale',()=>{
+ const {g,m}=setup(),a=g.beginDamageCast();hit(g,m,a,1)
+ const oldAnchor=a.targets.get(m).anchor,oldSnapshot={...oldAnchor}
+ const oldLine=a.targets.get(m).lines[0];assert.equal(oldLine.anchor,oldAnchor)
+ advance(g,6);m.x+=260;hit(g,m,a,1)
+ const stack=a.targets.get(m),fresh=stack.anchor
+ assert.notEqual(fresh,oldAnchor);assert.deepEqual(oldAnchor,oldSnapshot) // the old anchor object is never mutated
+ assert.equal(fresh.order,oldAnchor.order);assert.equal(fresh.x,m.x);assert.equal(fresh.at,g.time)
+ assert.equal(oldLine.anchor,oldAnchor) // already-spawned lines keep their old anchor and fade normally
+ const newest=stack.lines.at(-1);assert.equal(newest.anchor,fresh)
+ const pos=damagePosition(newest,g.time,1)
+ assert.equal(pos.x,m.x);assert.equal(pos.y,m.y-m.w*.6-32) // newest label lands at the target's CURRENT head, not ~260px / ~675px off
+})
+test('a long-lived cast re-anchors on movement alone, inside one label lifetime',()=>{
+ const {g,m}=setup(),a=g.beginDamageCast();hit(g,m,a,1)
+ const oldAnchor=a.targets.get(m).anchor
+ advance(g,.3);m.x+=100;hit(g,m,a,1) // age .3 < DAMAGE_LIFETIME, but the mob moved >60px
+ const fresh=a.targets.get(m).anchor
+ assert.notEqual(fresh,oldAnchor);assert.equal(fresh.x,m.x);assert.equal(fresh.order,oldAnchor.order)
+})
 test('rapid repeated real melee basic casts overlap without concatenation',()=>{
  const g=rehearsal(2,6,150),skill=spell(g.s,6)
  g.skillCD[2]=9999 // v57.00: B held — its starfall would add hits to the basic-cast windows below
