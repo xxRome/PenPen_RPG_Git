@@ -1399,6 +1399,19 @@ export class Adventure {
     tickAirportBuffs(this.s,dt) // v43.11: T3 drink/lounge buff timers
     if(input.left||input.right||input.up||input.down||input.attack||input.jump||input.mobility)this.cancelHome()
     this.move(dt,input)
+    // v58.02 (xxRome, live-play report): MT2 must keep auto-casting for
+    // as long as a skill is being USED, not only on a fresh cast start.
+    // Hold-to-repeat/channel skills (Ah Pen's V barrage, Pen Ah's V)
+    // start one cast on the first keydown and their kit.cast() then
+    // returns falsy while the channel runs, so the combat.js pulse
+    // writes alone went stale after 0.75s and MT2 never fired again
+    // until release + re-press. Refresh the pulse every frame while an
+    // attack input is actively held — exactly the sources that write
+    // the pulse on a fresh press (Z basic, X/V via heldSlot 0/1, the
+    // barrage hold, the acoustic MT1/ST holds, Kujipen's chaos hold =
+    // his slot-1 hold), never D, buffs, mobility or B. Session-only on
+    // the game object, never on the save.
+    if(input.attack||input.barrage||input.acousticMT1||input.acousticST||input.chaos||input.heldSlot===0||input.heldSlot===1)this.mt2Pulse=this.time
     tryMT2(this) // v57.00: MT2 (B) auto-casts while attacking — checked after move() so this frame's Z/X/V casts count
     // v37.9: short position history — Kuji Double's clone mirrors the player
     // from the sample 90ms back. Only the last ~0.3s is kept; select()/load()
