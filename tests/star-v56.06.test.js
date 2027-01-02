@@ -59,7 +59,7 @@ test('stars = 0 grants exactly 0 on every stat (weapons, armour and bags)', () =
 
 test('PROPERTY: on low-base items every star step raises EVERY stat by at least +1', () => {
   const g = fresh()
-  // bases 1/2 (shoes), 3/8 (top), and the Lv1 bag (attack 1, moveSpeed 3, jump 2, dropRate 2, tunaGain 2, hp 50)
+  // bases 1/2 (shoes), 3/8 (top), and the Lv1 bag (attack 1, moveSpeed 3, dropRate 2, tunaGain 2, hp 50) // v58.05 authorized 2027-01-02: bag base Jump removed
   for (const o of [gear(g, 4, 1, 0), gear(g, 1, 1, 0), gear(g, 7, 1, 0)]) {
     const max = maxStars(o)
     for (let n = 0; n < max; n++)
@@ -73,11 +73,12 @@ test('PROPERTY: on low-base items every star step raises EVERY stat by at least 
 test('bags get the flat term on every bag stat (same starBonus component)', () => {
   const g = fresh()
   const bag = gear(g, 7, 1, 0) // Duty-Free Plastic Bag
-  assert.deepEqual(baseStats(bag), {attack: 1, hp: 50, moveSpeed: 3, jump: 2, dropRate: 2, tunaGain: 2})
+  // v58.05 authorized 2027-01-02: baseStats(bag) has no jump key.
+  assert.deepEqual(baseStats(bag), {attack: 1, hp: 50, moveSpeed: 3, dropRate: 2, tunaGain: 2})
   const b = starBonus(bag, 10)
   assert.equal(b.attack, 11)    // 1 (% gain) + 10
   assert.equal(b.moveSpeed, 11) // 1 + 10
-  assert.equal(b.jump, 11)      // 1 + 10
+  assert.equal(b.jump, undefined) // v58.05 authorized 2027-01-02: no Jump base to enhance
   assert.equal(b.dropRate, 11)  // 1 + 10
   assert.equal(b.tunaGain, 11)  // 1 + 10
   assert.equal(b.hp, 21)        // ceil(22% of 50) = 11 + 10

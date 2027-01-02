@@ -167,6 +167,9 @@ export function values(s){
     // v43.11: mobility + farming stats from an equipped Bag (percent
     // points; 0 without one). moveSpeed/jump fold base + lines through
     // stat(); xpGain exists only as a Potential line.
+    // v58.05 authorized 2027-01-02 (xxRome): bags no longer grant a
+    // Jump BASE, so jump's flat term is 0 for every bag and only a
+    // legacy Jump line's percent remains in lines (applied to 0).
     moveSpeed:stat('moveSpeed',0),jump:stat('jump',0),dropRate:stat('dropRate',0),tunaGain:stat('tunaGain',0),xpGain:lines.xpGain||0,
     reduction:Math.min(.85,1-(1-.8*defense/(100+3*n+defense))*(s.id===7?.8:1)),
     dodge:.6*evasion/(95+3*n+evasion),

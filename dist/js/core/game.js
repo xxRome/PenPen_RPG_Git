@@ -512,6 +512,9 @@ export class Adventure {
     // vy -900 (apex ~234px), air/double vy -825 (apex ~197px), gravity
     // 1730 unchanged; combined double-jump apex ~431px.
     // v43.11: an equipped Bag's Jump % raises jump velocity.
+    // v58.05 authorized 2027-01-02 (xxRome): Bag Jump is removed —
+    // stats.jump is 0 from gear now (no bag base, no new lines), so
+    // this multiplier is 1 in practice; the read stays for safety.
     if(this.zone.plane25d)p.vy=p.jumps===2?-PLANE.jump:-PLANE.double
     else p.vy=(p.jumps===2?-900:-825)*(1+(this.stats.jump||0)/100)
     this.lesson('jump')

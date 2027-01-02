@@ -38,7 +38,13 @@ export const POTENTIAL_TIERS=['Rare','Epic','Unique','Legendary']
 export const POTENTIAL_VALUES={
   attack:[3,5,7,9],hp:[4,6,9,12],mp:[4,6,9,12],
   defense:[4,6,9,12],evasion:[4,6,9,12],crit:[2,4,6,8],critDamage:[3,5,8,12],
-  speed:[3,5,8,12],cdr:[2,4,6,8],hpRegen:[.25,.5,.75,1],mpRegen:[.25,.5,.75,1]
+  speed:[3,5,8,12],cdr:[2,4,6,8],hpRegen:[.25,.5,.75,1],mpRegen:[.25,.5,.75,1],
+  // v58.05 authorized 2027-01-02 (xxRome, gear potential lines chat):
+  // tunaGain joins the shared table for the new Top line, on the SAME
+  // ladder as the Bag's (10/15/20/20) — xxRome ruled this ladder over
+  // an earlier 4/6/9/12 proposal. Bags still read BAG_POTENTIAL_VALUES
+  // first (identical values), so bag Tuna lines are unchanged.
+  tunaGain:[10,15,20,20]
 }
 // Potential tier advancement: [successRate, pity] per current tier, and
 // the highest tier an item level can reach (maxPotential).
@@ -74,16 +80,19 @@ export const STAR_FLAT_PER_STAR=1
 // ── Bags (v43.11, Changi Airport T3 pack §5) ─────────────────────────
 // The airport-exclusive equip type: a mobility + farming slot, NOT a
 // damage slot. Base stats are the pack's table verbatim (flat Attack /
-// Max HP, then Speed / Jump / Drop % / Tuna % points). Prices for the
+// Max HP, then Speed / Drop % / Tuna % points). v58.05 authorized
+// 2027-01-02 (xxRome): Jump is REMOVED from every bag's base stats
+// (was 2/4/6/8 here, 8 on the country bags) — bags grant no Jump.
+// Prices for the
 // three real bags are implementation balance calls (the pack left
 // them TBD): priced as endgame sinks against referenceIncome at their
 // levels (~1.2 / 2.8 / 5.6 minutes of Lv300/330/360 reference income);
 // the plastic bag is the pack's intentional Lv1 joke tier, dirt cheap.
 export const BAGS=[
-  {level:1,name:'Duty-Free Plastic Bag',attack:1,hp:50,moveSpeed:3,jump:2,dropRate:2,tunaGain:2,price:100,icon:'bag-plastic'},
-  {level:300,name:'Cabin Tote',attack:5,hp:300,moveSpeed:6,jump:4,dropRate:5,tunaGain:5,price:250000,icon:'bag-tote'},
-  {level:330,name:'Travel Backpack',attack:10,hp:600,moveSpeed:10,jump:6,dropRate:10,tunaGain:10,price:600000,icon:'bag-backpack'},
-  {level:360,name:'PenPen Luggage',attack:15,hp:1000,moveSpeed:14,jump:8,dropRate:15,tunaGain:15,price:1200000,icon:'bag-luggage'}
+  {level:1,name:'Duty-Free Plastic Bag',attack:1,hp:50,moveSpeed:3,dropRate:2,tunaGain:2,price:100,icon:'bag-plastic'},
+  {level:300,name:'Cabin Tote',attack:5,hp:300,moveSpeed:6,dropRate:5,tunaGain:5,price:250000,icon:'bag-tote'},
+  {level:330,name:'Travel Backpack',attack:10,hp:600,moveSpeed:10,dropRate:10,tunaGain:10,price:600000,icon:'bag-backpack'},
+  {level:360,name:'PenPen Luggage',attack:15,hp:1000,moveSpeed:14,dropRate:15,tunaGain:15,price:1200000,icon:'bag-luggage'}
 ]
 export const bagByLevel=level=>BAGS.find(b=>b.level===level)??countryBags.find(b=>b.level===level)
 // Bag Potential line values per tier [Rare, Epic, Unique, Legendary],
@@ -95,6 +104,11 @@ export const bagByLevel=level=>BAGS.find(b=>b.level===level)??countryBags.find(b
 // (+3/6/9% by tier), max 1 per roll (enforced in gear.js roll()).
 export const BAG_POTENTIAL_VALUES={
   dropRate:[10,15,20,20],tunaGain:[10,15,20,20],xpGain:[5,10,10,10],
+  // v58.05 authorized 2027-01-02 (xxRome): 'jump' has NO pool weight
+  // in gear.js pool() any more — it can never roll again. Its values
+  // stay HERE, readable via potentialValueOf, so bags that already
+  // rolled Jump lines keep them as Legacy lines at full value (the
+  // restoreGear legacy acceptance lives in gear.js).
   moveSpeed:[5,10,10,10],jump:[5,10,10,10],hpFlat:[100,300,500,500],
   attackFlat:[10,20,20,20],crit:[3,5,5,5],hpRegenFlat:[10,10,10,10],
   allStats:[5,10,10,10],attack:[3,6,9,9]

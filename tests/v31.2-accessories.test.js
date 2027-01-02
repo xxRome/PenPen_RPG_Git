@@ -9,7 +9,9 @@ import {reward} from '../dist/js/progression/loot.js'
 import {gearPanel,gearState,gearStore,inventoryPanel,workshop} from '../dist/js/ui/gear-panel.js'
 import {defaults} from '../dist/js/ui/controls.js'
 const fresh=()=>{const g=new Adventure(null);g.ensureLevel(150);g.s.tuna=1e9;g.s.pien=100;return g}
-const weights=[{critDamage:30,crit:30,speed:25,attack:15},{evasion:35,speed:25,cdr:20,defense:20},{hp:30,mp:20,defense:30,hpRegen:10,mpRegen:10}]
+// v58.05 authorized 2027-01-02: the Belt weight set gains cdr:20
+// (same as Shoes) and attack:15 (same as Gloves).
+const weights=[{critDamage:30,crit:30,speed:25,attack:15},{evasion:35,speed:25,cdr:20,defense:20},{hp:30,mp:20,defense:30,hpRegen:10,mpRegen:10,cdr:20,attack:15}]
 const add=(s,slot)=>createGear(s,template(slot,null,120,2))
 test('seven equipment types, all approved Potential values and exact eligible weights at every tier',()=>{
  // v43.11: an eighth type, Bag, is appended (airport-exclusive; its

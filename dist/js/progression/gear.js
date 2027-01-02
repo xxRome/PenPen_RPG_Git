@@ -81,7 +81,11 @@ export function baseStats(o){
   // against these bases through the normal components below).
   if(o.slot===BAG_SLOT){
     const b=bagByLevel(o.level)
-    if(b)return {attack:b.attack,hp:b.hp,moveSpeed:b.moveSpeed,jump:b.jump,dropRate:b.dropRate,tunaGain:b.tunaGain}
+    // v58.05 authorized 2027-01-02 (xxRome): no 'jump' key — bags
+    // grant no Jump base stat any more, so stat('jump',0) reads 0
+    // flat for every bag (legacy Jump LINES are a separate path,
+    // kept readable in BAG_POTENTIAL_VALUES / restoreGear below).
+    if(b)return {attack:b.attack,hp:b.hp,moveSpeed:b.moveSpeed,dropRate:b.dropRate,tunaGain:b.tunaGain}
   }
   const l=o.level,scale=budgets[o.quality]*(1+.055*(l-1)+.0009*(l-1)**2)
   const base=[{[attackKey(o.owner)]:5},{defense:3,hp:8},{defense:2,hp:5,mp:4},{defense:2,hp:4,mp:6},{defense:2,evasion:1},{defense:1,evasion:3},{defense:2,hp:6,mp:5}][o.slot]
@@ -223,18 +227,27 @@ export function pool(o,t=o.potential){
   // lines light, the Attack % line rare. Damage % / Boss Damage %
   // have no weight and no bag values: they can never roll on a bag.
   if(o.slot===BAG_SLOT){
-    const weight={dropRate:30,tunaGain:30,xpGain:20,moveSpeed:20,jump:20,hpFlat:25,
+    // v58.05 authorized 2027-01-02 (xxRome): 'jump' weight REMOVED —
+    // a fresh bag roll can never produce a Jump line again. Jump
+    // lines already on bags survive as Legacy lines (restoreGear).
+    const weight={dropRate:30,tunaGain:30,xpGain:20,moveSpeed:20,hpFlat:25,
       attackFlat:10,crit:10,hpRegenFlat:8,allStats:8,attack:3}
     return Object.keys(weight).flatMap(k=>Array(BAG_POTENTIAL_VALUES[k]?.[t]?weight[k]:0).fill(k))
   }
   const weights=[
     {[attackKey(o.owner)]:5,critDamage:2,speed:2},
-    {hp:4,mp:2,defense:3,hpRegen:2,mpRegen:2},
+    // v58.05 authorized 2027-01-02 (xxRome): Top gains tunaGain
+    // (Tuna Obtained, weight 2, values in POTENTIAL_VALUES) and
+    // critDamage (Crit Damage, weight 2, existing 3/5/8/12pp).
+    {hp:4,mp:2,defense:3,hpRegen:2,mpRegen:2,tunaGain:2,critDamage:2},
     {hp:2,mp:2,defense:3,evasion:2,crit:3,hpRegen:2,mpRegen:2},
     {hp:4,defense:3,evasion:2,crit:3,cdr:1},
     {critDamage:30,crit:30,speed:25,attack:15},
     {evasion:35,speed:25,cdr:20,defense:20},
-    {hp:30,mp:20,defense:30,hpRegen:10,mpRegen:10}
+    // v58.05 authorized 2027-01-02 (xxRome): Belt gains cdr
+    // (Cooldown Reduction, weight 20 — same as Shoes) and attack
+    // (Attack %, weight 15 — same as Gloves).
+    {hp:30,mp:20,defense:30,hpRegen:10,mpRegen:10,cdr:20,attack:15}
   ]
   const weight=weights[o.slot]
   return Object.keys(weight).flatMap(k=>Array(potentials[k][t]?weight[k]:0).fill(k))
@@ -440,7 +453,13 @@ export function restoreGear(s,legacy){
     // Hat MP and MP regen are legacy-only: keep already acquired and paid
     // pending rolls on reload, but never generate them in the new pool.
     const legacyHat=k=>o.slot===3&&(k==='mp'||k==='mpRegen'&&o.potential>=1)
-    const valid=lines=>Array.isArray(lines)&&lines.length===3&&lines.every(k=>options.includes(k)||legacyHat(k))
+    // v58.05 authorized 2027-01-02 (xxRome): Bag Jump is legacy-only
+    // the same way — a bag that already rolled Jump lines keeps them
+    // (value retained via BAG_POTENTIAL_VALUES.jump, never
+    // rerollable: pool() no longer contains 'jump' for bags), instead
+    // of valid() invalidating the item's whole potential on load.
+    const legacyBagJump=k=>o.slot===BAG_SLOT&&k==='jump'
+    const valid=lines=>Array.isArray(lines)&&lines.length===3&&lines.every(k=>options.includes(k)||legacyHat(k)||legacyBagJump(k))
     if(!valid(lines))o.potential=-1
     o.lines=o.potential>=0?[...lines]:[]
     o.pending=o.potential>=0&&valid(pending)?[...pending]:null

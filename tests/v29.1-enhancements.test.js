@@ -1,17 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Adventure} from '../dist/js/core/game.js'
-import {potentials,pool,slots,template,createGear,scrollQuote,operate,available,maxPoints,maxStars,referenceIncome,starPercent,starQuote,baseStats,starBonus,itemStats,findGear,quickSellProtected,enhanceAttackBonus} from '../dist/js/progression/gear.js'
+import {potentials,pool,slots,template,createGear,scrollQuote,operate,available,maxPoints,maxStars,referenceIncome,starPercent,starQuote,baseStats,starBonus,itemStats,findGear,quickSellProtected,enhanceAttackBonus,kitStats,potentialValueOf} from '../dist/js/progression/gear.js'
+import {values} from '../dist/js/progression/progression.js'
 import {workshop,gearState} from '../dist/js/ui/gear-panel.js'
 import {STAR_FLAT_PER_STAR} from '../dist/js/progression/gear-numbers.js'
 const clone=x=>JSON.parse(JSON.stringify(x))
 const fresh=()=>{const g=new Adventure(null);g.ensureLevel(200);g.s.tuna=1e9;g.s.pien=100;return g}
 const add=(g,slot=0,level=50,quality=0)=>createGear(g.s,template(slot,0,level,quality))
 test('exact revised potential values and all four implemented slot pools',()=>{
-  const expected={attack:[3,5,7,9],hp:[4,6,9,12],mp:[4,6,9,12],defense:[4,6,9,12],evasion:[4,6,9,12],crit:[2,4,6,8],critDamage:[3,5,8,12],speed:[3,5,8,12],cdr:[2,4,6,8],hpRegen:[.25,.5,.75,1],mpRegen:[.25,.5,.75,1]}
+  // v58.05 authorized 2027-01-02: POTENTIAL_VALUES gains tunaGain
+  // [10,15,20,20] (the Bag's ladder, xxRome's ruling) for the new Top
+  // line; the Top key set gains tunaGain + critDamage.
+  const expected={attack:[3,5,7,9],hp:[4,6,9,12],mp:[4,6,9,12],defense:[4,6,9,12],evasion:[4,6,9,12],crit:[2,4,6,8],critDamage:[3,5,8,12],speed:[3,5,8,12],cdr:[2,4,6,8],hpRegen:[.25,.5,.75,1],mpRegen:[.25,.5,.75,1],tunaGain:[10,15,20,20]}
   assert.deepEqual(potentials,expected)
   assert.deepEqual(slots.slice(0,4),['Weapon','Top','Bottom','Hat'])
-  const keys=[['attack','critDamage','speed'],['hp','mp','defense','hpRegen','mpRegen'],['hp','mp','defense','evasion','crit','hpRegen','mpRegen'],['hp','defense','evasion','crit','cdr']]
+  const keys=[['attack','critDamage','speed'],['hp','mp','defense','hpRegen','mpRegen','critDamage','tunaGain'],['hp','mp','defense','evasion','crit','hpRegen','mpRegen'],['hp','defense','evasion','crit','cdr']]
   const g=fresh()
   for(let slot=0;slot<4;slot++)for(let t=0;t<4;t++){
     const o=add(g,slot)
@@ -57,4 +61,35 @@ test('old hat lines, pending rolls, existing scrolls, stars and pity survive upg
   for(const k of ['mp','mpRegen'])assert.ok(!pool(hat).includes(k))
   assert.ok(operate(m.s,'reroll',hat.id,[],()=>.999));assert.ok(hat.pending.every(k=>pool(hat).includes(k)))
   assert.ok(operate(m.s,'accept',hat.id));assert.ok(hat.lines.every(k=>pool(hat).includes(k)))
+})
+test('v58.05: Top tunaGain lines flow through kitStats into values().tunaGain',()=>{
+  const g=fresh(),s=g.s
+  // The Lv1 plastic bag supplies the flat tunaGain base (2) that the
+  // percent lines multiply — the same stat() path every % line uses.
+  const bag=add(g,7,1,0);assert.ok(operate(s,'equip',bag.id))
+  assert.equal(values(s).tunaGain,2)
+  const top=add(g,1,50,0)
+  top.potential=3;top.lines=['tunaGain','tunaGain','tunaGain']
+  assert.equal(potentialValueOf(top,'tunaGain'),20) // Legendary, the Bag's ladder
+  assert.ok(operate(s,'equip',top.id))
+  assert.equal(kitStats(s).lines.tunaGain,60) // 3 x 20 from the Top alone (bag has no lines)
+  assert.equal(values(s).tunaGain,Math.round(2*(1+60/100))) // 3 — the Top lines raised it from 2
+  // And the lines survive a reload (tunaGain is in the Top pool now,
+  // so restoreGear's valid() accepts them as ordinary lines).
+  const reloaded=new Adventure(clone(s)),kept=findGear(reloaded.s,top.id)
+  assert.deepEqual(kept.lines,['tunaGain','tunaGain','tunaGain'])
+  assert.equal(values(reloaded.s).tunaGain,3)
+})
+test('v58.05: Belt cdr lines hit values().cdr under the 50 cap; Belt attack lines sum as Attack %',()=>{
+  const g=fresh(),s=g.s
+  const belt=add(g,6,50,0)
+  belt.potential=3;belt.lines=['cdr','cdr','cdr']
+  assert.ok(operate(s,'equip',belt.id))
+  assert.equal(kitStats(s).lines.cdr,24) // 3 x 8
+  assert.equal(values(s).cdr,24)
+  belt.lines=['attack','attack','attack']
+  assert.equal(kitStats(s).lines.attack,27) // 3 x 9 — sums into the Attack % total like every slot
+  const beltOnly=add(g,6,50,0);beltOnly.potential=0
+  assert.equal(pool(beltOnly,0).filter(k=>k==='cdr').length,20) // Rare pool carries the full weight
+  assert.equal(pool(beltOnly,0).filter(k=>k==='attack').length,15)
 })

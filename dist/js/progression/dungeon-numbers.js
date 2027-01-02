@@ -94,21 +94,24 @@ export const ENCOUNTER={tier:3,patrol:220,middle:.5,packGrowth:2,spacing:95,drif
 // v52.00: a country's Bag level is its finale dungeon's level —
 // the expansion rescaled KR/JP, so Hallasan 449 -> 477 and Shiroi
 // Koibito 499 -> 557 move with it (Malaysia's 399 is unchanged).
+// v58.05 authorized 2027-01-02 (xxRome): Jump removed from every
+// country Bag's base stats (was jump:8 on all five) — bags grant no
+// Jump, matching the T3 BAGS table in gear-numbers.js.
 export const countryBags=[
-  {country:1000,level:399,name:'Batik Weekender',attack:20,hp:1500,moveSpeed:15,jump:8,dropRate:16,tunaGain:18},
-  {country:3000,level:477,name:'Bojagi Pack',attack:25,hp:2000,moveSpeed:16,jump:8,dropRate:18,tunaGain:20},
-  {country:2000,level:557,name:'Nishiki Carryall',attack:30,hp:2500,moveSpeed:17,jump:8,dropRate:20,tunaGain:22},
+  {country:1000,level:399,name:'Batik Weekender',attack:20,hp:1500,moveSpeed:15,dropRate:16,tunaGain:18},
+  {country:3000,level:477,name:'Bojagi Pack',attack:25,hp:2000,moveSpeed:16,dropRate:18,tunaGain:20},
+  {country:2000,level:557,name:'Nishiki Carryall',attack:30,hp:2500,moveSpeed:17,dropRate:20,tunaGain:22},
   // v57.04 (xxRome, Taiwan expansion): Taiwan's Bag is the locked
   // Step 3 Ka-Tsi Market Bag, at the finale dungeon's level (Taroko
   // Gorge 637) like every country Bag; the stat ladder extends the
   // MY -> KR -> JP progression one step. It carries the pack's own
   // bag-katsi icon — the .map below now preserves a per-bag icon
   // (the three earlier Bags keep 'bag-luggage' as shipped).
-  {country:4000,level:637,name:'Ka-Tsi Market Bag',attack:35,hp:3000,moveSpeed:18,jump:8,dropRate:22,tunaGain:24,icon:'bag-katsi'},
+  {country:4000,level:637,name:'Ka-Tsi Market Bag',attack:35,hp:3000,moveSpeed:18,dropRate:22,tunaGain:24,icon:'bag-katsi'},
   // v58.00 (xxRome, China expansion): China's Bag is the locked
   // Step 3 Blue Calico Satchel, at the finale dungeon's level
   // (Great Wall — Mutianyu 717); the stat ladder extends the
   // MY -> KR -> JP -> TW progression one step, with the pack's
   // own bag-calico icon.
-  {country:5000,level:717,name:'Blue Calico Satchel',attack:40,hp:3500,moveSpeed:19,jump:8,dropRate:24,tunaGain:26,icon:'bag-calico'}
+  {country:5000,level:717,name:'Blue Calico Satchel',attack:40,hp:3500,moveSpeed:19,dropRate:24,tunaGain:26,icon:'bag-calico'}
 ].map(b=>({...b,price:1,icon:b.icon??'bag-luggage'}))
