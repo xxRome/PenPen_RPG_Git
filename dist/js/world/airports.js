@@ -178,42 +178,52 @@ const AIRPORTS=[
   // v57.04 (xxRome, Taiwan expansion): TPE joins on the same T3
   // floor model (tier 62 / floorTop .845) with the standing
   // five-store lineup (Duty Free / Food / Drinks / Heritage /
-  // Souvenir) on the PEN shop grid; its shopkeepers are the pack's
-  // pen-tpe-* set. The pack supplied NO wayfinding sign art and no
+  // Souvenir) on the PEN shop grid (v58.06: keeper positions and
+  // the gate node re-measured onto the final v4 panorama — see the
+  // shops list below); its shopkeepers are the pack's pen-tpe-* set. The pack supplied NO wayfinding sign art and no
   // seam-pillar measurements, so TPE declares no signs/partitions
   // (both are optional in airportZone) — flagged in the v57.04
   // ship report. Gate name is the implementation's pick on the
   // HND numeric pattern (unruled in the pack).
   {id:TPE_ID,code:'TPE',name:'Taipei Taoyuan International Airport',bg:'taipei-airport',tier:62,floorTop:.845,
-   city:'Taipei',gateName:'Gate 25',gateX:9050,
+   city:'Taipei',gateName:'Gate 25',gateX:9400, // v58.06 authorized 2027-01-02: gate node re-centred on the v4 art's painted GATE 25 doorway (spans ~9260-9570, centre ~9400); was 9050 on the v1 art
    flavour:'Departure Hall — Duty Free · Beef Noodle Row · Bubble Tea · Taiwan Heritage · Gate 25',
    signs:[],
+   // v58.06 authorized 2027-01-02: shopkeepers moved off the shared
+   // PEN grid onto positions measured from the final v4 panorama
+   // (fascia edges + sign-text boxes, tolerance +/-25px), so each
+   // keeper stands in front of its own painted storefront.
    shops:[
-     {shop:'tpe-beefnoodle',x:3640,art:'pen-tpe-beefnoodle',name:'Beef Noodle PenPen'},
-     {shop:'dutyfree',x:4225,art:'pen-tpe-dutyfree',name:'Duty Free PenPen'},
-     {shop:'tpe-bubbletea',x:4825,art:'pen-tpe-bubbletea',name:'Bubble Tea PenPen'},
-     {shop:'craft',x:5425,art:'pen-tpe-heritage',name:'Taiwan Heritage PenPen'},
-     {service:'airport-souvenir',x:5980,art:'pen-tpe-souvenir',name:'Souvenir PenPen'}
+     {shop:'tpe-beefnoodle',x:3335,art:'pen-tpe-beefnoodle',name:'Beef Noodle PenPen'},
+     {shop:'dutyfree',x:4235,art:'pen-tpe-dutyfree',name:'Duty Free PenPen'},
+     {shop:'tpe-bubbletea',x:5125,art:'pen-tpe-bubbletea',name:'Bubble Tea PenPen'},
+     {shop:'craft',x:5975,art:'pen-tpe-heritage',name:'Taiwan Heritage PenPen'},
+     {service:'airport-souvenir',x:6820,art:'pen-tpe-souvenir',name:'Souvenir PenPen'}
    ]},
   // v58.00 (xxRome, China expansion): PVG joins on the same T3
   // floor model (tier 62 / floorTop .845) with the standing
   // five-store lineup (Duty Free / Food / Drinks / Heritage /
-  // Souvenir) on the TPE shop grid; its shopkeepers are the pack's
-  // pen-pvg-* set. The pack supplied NO wayfinding sign art and no
+  // Souvenir) on the TPE shop grid (v58.06: keeper positions
+  // re-measured onto the final v5 panorama — see the shops list
+  // below); its shopkeepers are the pack's pen-pvg-* set. The pack supplied NO wayfinding sign art and no
   // seam-pillar measurements, so PVG declares no signs/partitions
   // (both are optional in airportZone) — flagged in the v58.00
   // ship report, same handling as TPE. Gate name is the
   // implementation's pick on the HND numeric pattern (unruled).
   {id:PVG_ID,code:'PVG',name:'Shanghai Pudong International Airport',bg:'shanghai-airport',tier:62,floorTop:.845,
-   city:'Shanghai',gateName:'Gate 26',gateX:9050,
+   city:'Shanghai',gateName:'Gate 26',gateX:9050, // v58.06: gate node already dead-centre on the v5 art's painted GATE 26 doorway — unchanged
    flavour:'Departure Hall — Duty Free · Peking Duck Row · Baijiu Bar · China Heritage · Gate 26',
    signs:[],
+   // v58.06 authorized 2027-01-02: shopkeepers moved off the shared
+   // PEN grid onto positions measured from the final v5 panorama
+   // (fascia edges + sign-text boxes, tolerance +/-25px), so each
+   // keeper stands in front of its own painted storefront.
    shops:[
-     {shop:'pvg-pekingduck',x:3640,art:'pen-pvg-pekingduck',name:'Peking Duck PenPen'},
-     {shop:'dutyfree',x:4225,art:'pen-pvg-dutyfree',name:'Duty Free PenPen'},
-     {shop:'pvg-baijiu',x:4825,art:'pen-pvg-baijiu',name:'Baijiu PenPen'},
-     {shop:'craft',x:5425,art:'pen-pvg-heritage',name:'China Heritage PenPen'},
-     {service:'airport-souvenir',x:5980,art:'pen-pvg-souvenir',name:'Souvenir PenPen'}
+     {shop:'pvg-pekingduck',x:3415,art:'pen-pvg-pekingduck',name:'Peking Duck PenPen'},
+     {shop:'dutyfree',x:4100,art:'pen-pvg-dutyfree',name:'Duty Free PenPen'},
+     {shop:'pvg-baijiu',x:4790,art:'pen-pvg-baijiu',name:'Baijiu PenPen'},
+     {shop:'craft',x:5440,art:'pen-pvg-heritage',name:'China Heritage PenPen'},
+     {service:'airport-souvenir',x:6160,art:'pen-pvg-souvenir',name:'Souvenir PenPen'}
    ]}
 ]
 

@@ -68,6 +68,17 @@ import {mobMaxFor} from '../dist/js/world/mob-spawns.js'
 // china-impl-v58.00/regen-baseline-v58.00.mjs, whose method first
 // reproduces the existing PEN/HND/ICN/TPE entries (130-133) exactly;
 // the 66 China plane25d maps are skipped like every intl map.
+// v58.06 authorized 2027-01-02 (xxRome): TPE/PVG NPC alignment —
+// zone hashes regenerated for exactly the two newest airports
+// (4000 TPE key 133, 5000 PVG key 134): their shopkeeper nodes move
+// off the shared PEN grid onto positions measured from the new
+// v4/v5 panoramas, and TPE's gate node moves 9050 -> 9400 onto the
+// painted GATE 25 doorway (PVG's gate node unchanged); terrain and
+// spawn hashes verified unchanged, every other map's three hashes
+// verified unchanged, by airport-v4-impl-v58.06/regen-baseline-v58.06.mjs
+// (its method first reproduces the PEN/HND/ICN entries exactly, and
+// reverting the positions in a clone reproduces the old zone hashes
+// for both maps, so the delta is exactly the position changes).
 const baseline=JSON.parse(readFileSync(new URL('../docs/MOB_DENSITY_BASELINE_v33.json',import.meta.url)))
 const hash=o=>createHash('sha256').update(JSON.stringify(o)).digest('hex')
 // Mob-spawns pass (xxRome, 2026-12-23): the sparse-slot maps are the ones

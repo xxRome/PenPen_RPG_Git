@@ -74,7 +74,7 @@ test('v56.18: every intl airport has a boarding gate node on the tier at its gat
     assert.equal(node.y,-z.tierY,z.name)
     assert.equal(node.art,null,z.name)
     assert.equal(node.name,'✈ '+z.airportProps.gateName+' · Boarding',z.name)
-    assert.ok(Math.abs(node.x-9000)<400,z.name) // at the painted gate, far right
+    assert.ok(Math.abs(node.x-9000)<700,z.name) // at the painted gate, far right // v58.06 authorized 2027-01-02: TPE gate node re-centred to 9400 on the v4 panorama's painted GATE 25 doorway, so the far-right window widens <400 -> <700 around 9000 (other airports unchanged; max |x-9000| is now TPE's 400)
   }
 })
 
