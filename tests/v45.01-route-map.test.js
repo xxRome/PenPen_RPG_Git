@@ -111,13 +111,13 @@ test('v45.01: airports tab — T3 hub + three destinations, status from s.routes
   const g=fresh()
   const html=routePanel(g,'AP')
   assert.ok(html.includes('Changi Airport T3'))
-  for(const code of ['PEN','HND','ICN','TPE'])assert.ok(html.includes('data-do="airport:'+code+'"'),code) // v57.04: + TPE destination
+  for(const code of ['PEN','HND','ICN','TPE','PVG'])assert.ok(html.includes('data-do="airport:'+code+'"'),code) // v58.00 authorized 2027-01-02: + PVG destination // v57.04: + TPE destination
   // Fresh save (T3 unreached): every destination Locked.
-  assert.equal((html.match(/>Locked</g)??[]).length,4) // v57.04: 4 destinations
+  assert.equal((html.match(/>Locked</g)??[]).length,5) // v58.00 authorized 2027-01-02: 5 destinations // v57.04: 4 destinations
   // T3 visited: destinations become Ticket required.
   g.s.stops={...g.s.stops,[T3_ID]:{...blankStop()}}
   const html2=routePanel(g,'AP')
-  assert.equal((html2.match(/>Ticket required</g)??[]).length,4) // v57.04: 4 destinations
+  assert.equal((html2.match(/>Ticket required</g)??[]).length,5) // v58.00 authorized 2027-01-02: 5 destinations // v57.04: 4 destinations
   // Ticket-required detail names the price and the vendor.
   // v56.18: cards carry the level range (no more "via Changi
   // Airport T3" — flights are any-to-any) and PEN costs 200,000.
@@ -129,7 +129,7 @@ test('v45.01: airports tab — T3 hub + three destinations, status from s.routes
   g.s.routes.pen=true
   const html3=routePanel(g,'AP',null,'PEN')
   assert.equal((html3.match(/>Unlocked</g)??[]).length,1)
-  assert.equal((html3.match(/>Ticket required</g)??[]).length,3) // v57.04: ICN / HND / TPE remain ticketed
+  assert.equal((html3.match(/>Ticket required</g)??[]).length,4) // v58.00 authorized 2027-01-02: ICN / HND / TPE / PVG remain ticketed // v57.04: ICN / HND / TPE remain ticketed
   // Destination detail (v56.18: any-to-any, no via-T3 routing)
   // and offers NO travel action.
   assert.ok(html3.includes('George Town · Lv. 320–400'))

@@ -25,7 +25,8 @@ export const PEN_ID=1000
 export const HND_ID=2000
 export const ICN_ID=3000
 export const TPE_ID=4000
-export const AIRPORT_IDS=[PEN_ID,HND_ID,ICN_ID,TPE_ID]
+export const PVG_ID=5000
+export const AIRPORT_IDS=[PEN_ID,HND_ID,ICN_ID,TPE_ID,PVG_ID]
 // Flights arrive beside the destination gate, facing left (pack §1).
 export const AIRPORT_SPAWN_X=9000
 // v45.03 (xxRome, via the T3 chat): the return flight lands beside
@@ -60,7 +61,11 @@ export const ROUTES=[
   // v57.04 (xxRome, Taiwan expansion): TPE ticket 6,000,000 Tuna is
   // xxRome's locked Step 3 price (ladder PEN 200k / ICN 1M / HND 3M
   // / TPE 6M); range is Taiwan's hub span 560-640.
-  {code:'TPE',key:'tpe',id:TPE_ID,price:6000000,city:'Taipei',country:'Taiwan',range:[560,640]}
+  {code:'TPE',key:'tpe',id:TPE_ID,price:6000000,city:'Taipei',country:'Taiwan',range:[560,640]},
+  // v58.00 (xxRome, China expansion): PVG ticket 10,000,000 Tuna is
+  // xxRome's locked Step 3 price (ladder PEN 200k / ICN 1M / HND 3M
+  // / TPE 6M / PVG 10M); range is China's hub span 640-720.
+  {code:'PVG',key:'pvg',id:PVG_ID,price:10000000,city:'Shanghai',country:'China',range:[640,720]}
 ]
 export const routeByCode=code=>ROUTES.find(r=>r.code===code)
 export const ROUTES_BY_ID=Object.fromEntries(ROUTES.map(r=>[r.id,r]))
@@ -189,6 +194,26 @@ const AIRPORTS=[
      {shop:'tpe-bubbletea',x:4825,art:'pen-tpe-bubbletea',name:'Bubble Tea PenPen'},
      {shop:'craft',x:5425,art:'pen-tpe-heritage',name:'Taiwan Heritage PenPen'},
      {service:'airport-souvenir',x:5980,art:'pen-tpe-souvenir',name:'Souvenir PenPen'}
+   ]},
+  // v58.00 (xxRome, China expansion): PVG joins on the same T3
+  // floor model (tier 62 / floorTop .845) with the standing
+  // five-store lineup (Duty Free / Food / Drinks / Heritage /
+  // Souvenir) on the TPE shop grid; its shopkeepers are the pack's
+  // pen-pvg-* set. The pack supplied NO wayfinding sign art and no
+  // seam-pillar measurements, so PVG declares no signs/partitions
+  // (both are optional in airportZone) — flagged in the v58.00
+  // ship report, same handling as TPE. Gate name is the
+  // implementation's pick on the HND numeric pattern (unruled).
+  {id:PVG_ID,code:'PVG',name:'Shanghai Pudong International Airport',bg:'shanghai-airport',tier:62,floorTop:.845,
+   city:'Shanghai',gateName:'Gate 26',gateX:9050,
+   flavour:'Departure Hall — Duty Free · Peking Duck Row · Baijiu Bar · China Heritage · Gate 26',
+   signs:[],
+   shops:[
+     {shop:'pvg-pekingduck',x:3640,art:'pen-pvg-pekingduck',name:'Peking Duck PenPen'},
+     {shop:'dutyfree',x:4225,art:'pen-pvg-dutyfree',name:'Duty Free PenPen'},
+     {shop:'pvg-baijiu',x:4825,art:'pen-pvg-baijiu',name:'Baijiu PenPen'},
+     {shop:'craft',x:5425,art:'pen-pvg-heritage',name:'China Heritage PenPen'},
+     {service:'airport-souvenir',x:5980,art:'pen-pvg-souvenir',name:'Souvenir PenPen'}
    ]}
 ]
 

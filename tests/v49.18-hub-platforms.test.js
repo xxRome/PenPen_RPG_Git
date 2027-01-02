@@ -23,7 +23,7 @@ function step(g,n,input={}){for(let i=0;i<n;i++)g.step(1/120,input)}
 function settle(g){for(let i=0;i<240&&!g.player.grounded;i++)g.step(1/120)}
 
 test('v49.18/v49.19: every hub has 3 even tiers (2 aligned columns), in service corridors, BFS-reachable',()=>{
-  assert.equal(hubs.length,20) // v57.04: 15 -> 20 hubs (Taiwan) // v52.00: 11 -> 15 hubs
+  assert.equal(hubs.length,25) // v58.00 authorized 2027-01-02: 20 -> 25 hubs (China) // v57.04: 15 -> 20 hubs (Taiwan) // v52.00: 11 -> 15 hubs
   for(const h of hubs){
     const z=stages[h.hub]
     assert.ok(z.safeHub)

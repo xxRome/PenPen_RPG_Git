@@ -43,7 +43,12 @@ test('v45.06 movement and combat trace for all 128 original maps, baseline 1ef98
   // (i<=129 || airport) now also walks the TPE airport (4000); excluding
   // 4000 reproduces the old pin byte-exactly, so the delta is exactly the
   // added airport segment (verified by the gate worker).
-  assert.equal(trace(),'3af207c51bdec4d58b7dbbb94d9d164e3c1a7182bf39c1ce2de155cb00ae3247')
+  // v58.00 authorized 2027-01-02 (xxRome, China expansion): trace re-pinned —
+  // the filter now also walks the PVG airport (5000); excluding 5000
+  // reproduces the v57.04 pin byte-exactly (proven by
+  // china-impl-v58.00/trace-proof.mjs), so the delta is exactly the
+  // added airport segment.
+  assert.equal(trace(),'a71b2cdbf0f7b8f16ee29e1dc33f4d063241db4d3ee3f3404cd44207819db298')
 })
 function hub(stage=1001){
   const g=new Adventure(null,()=>{},dice(3))
@@ -53,7 +58,7 @@ function hub(stage=1001){
   // pack's hub service order (Passport 680, Rest 1340, Bot 2040).
   // v57.04: fixture level 560 -> 640 (the new cap) — entryLock
   // requires player level >= dungeon level and Taiwan tops at 640.
-  Object.assign(g.s,{stage,x:2040,level:640,seed:43})
+  Object.assign(g.s,{stage,x:2040,level:720,seed:43}) // v58.00 authorized 2027-01-02: fixture level 640 -> 720 (the new cap) — China tops at 720
   g.recalculate();g.load();g.s.hp=g.maxHP;g.s.mp=g.maxMP
   return g
 }
@@ -72,7 +77,7 @@ test('airport save migration applies before validation, preserves stops/tickets,
     const {candidate:g}=parsePortableSave(JSON.stringify(s),{keys:{},quick:{},sound:false})
     assert.equal(g.s.stage,id)
     assert.equal(g.player.y,-stages[id].tierY)
-    assert.deepEqual(g.s.routes,{pen:true,hnd:false,icn:true,tpe:false}) // v57.04: restore() adds the tpe route key (false until bought)
+    assert.deepEqual(g.s.routes,{pen:true,hnd:false,icn:true,tpe:false,pvg:false}) // v58.00 authorized 2027-01-02: restore() adds the pvg route key (false until bought) // v57.04: restore() adds the tpe route key (false until bought)
     assert.deepEqual(Object.keys(g.s.stops),[1000,2000,3000].filter(i=>i!==id).map(String))
     assert.deepEqual(g.s.dungeonClears,{})
     const copy=new Adventure(structuredClone(g.s))
@@ -148,7 +153,7 @@ test('entry, ranks, shop ceiling, XP chunk, rarity upgrade and sanitization',()=
   restoreDungeon(s);assert.deepEqual(s.dungeonClears,{});assert.deepEqual(s.passport,{countries:{},hubs:{}})
 })
 test('all 45 runs × 3 difficulties, clear packages, no repeat first bonus, passport and automatic country Bags',()=>{ // v52.00: 33 -> 45 dungeons, 11 -> 15 hubs (Incheon/Gyeongju/Osaka/Fukuoka)
-  assert.equal(hubs.length,20);assert.equal(dungeons.length,60) // v57.04: +5 Taiwan hubs / +15 Taiwan dungeons
+  assert.equal(hubs.length,25);assert.equal(dungeons.length,75) // v58.00 authorized 2027-01-02: +5 China hubs / +15 China dungeons // v57.04: +5 Taiwan hubs / +15 Taiwan dungeons
   const g=hub()
   g.s.pien=100
   for(const d of dungeons){
@@ -183,9 +188,9 @@ test('all 45 runs × 3 difficulties, clear packages, no repeat first bonus, pass
     }
   }
   const save=new Adventure(structuredClone(g.s))
-  assert.equal(Object.keys(save.s.passport.hubs).length,20) // v57.04: 15 -> 20 hubs // v52.00: 11 -> 15 hubs
-  assert.equal(Object.keys(save.s.passport.countries).length,4) // v57.04: + Taiwan country stamp
-  assert.deepEqual(save.s.gear.filter(o=>o.slot===7).map(o=>o.level),[399,477,557,637]) // v57.04: + Taroko Gorge finale 637 // v52.00: country Bag levels follow the finale dungeons (Hallasan 477, Shiroi Koibito 557)
+  assert.equal(Object.keys(save.s.passport.hubs).length,25) // v58.00 authorized 2027-01-02: 20 -> 25 hubs // v57.04: 15 -> 20 hubs // v52.00: 11 -> 15 hubs
+  assert.equal(Object.keys(save.s.passport.countries).length,5) // v58.00 authorized 2027-01-02: + China country stamp // v57.04: + Taiwan country stamp
+  assert.deepEqual(save.s.gear.filter(o=>o.slot===7).map(o=>o.level),[399,477,557,637,717]) // v58.00 authorized 2027-01-02: + Great Wall finale 717 // v57.04: + Taroko Gorge finale 637 // v52.00: country Bag levels follow the finale dungeons (Hallasan 477, Shiroi Koibito 557)
 })
 test('v56.21: the dungeon kit runs all three attacks in every difficulty; lane dodge and column snapshot on the telegraph',()=>{
   // Replaces the pre-kit pin ('boss phase switch and Chaos soft
@@ -335,7 +340,7 @@ test('v47 portal and NPC clearance, Type D geometry and unique assets',()=>{
     // v52.00: the expansion hubs (3004/3005 KR, 2004/2005 JP)
     // run the same 1100 / .795 hub standard; the new dungeon
     // rooms (2046-2069, 3046-3069) keep 1500 / .849.
-    const gt=(id>=1001&&id<=1005)||(id>=3001&&id<=3005)||(id>=2001&&id<=2005)||(id>=4001&&id<=4005) // v57.04: + Taiwan hubs on the 1100/.795 standard
+    const gt=(id>=1001&&id<=1005)||(id>=3001&&id<=3005)||(id>=2001&&id<=2005)||(id>=4001&&id<=4005)||(id>=5001&&id<=5005) // v58.00 authorized 2027-01-02: + China hubs on the 1100/.795 standard // v57.04: + Taiwan hubs on the 1100/.795 standard
     assert.equal(z.floorTop,gt?.795:.849)
     assert.equal(z.backgroundHeight-z.bgGroundDrop+ground(0),gt?874:1274)
     assert.equal(z.backgroundHeight-z.bgGroundDrop+ground(1),gt?1050:1450)
@@ -358,8 +363,8 @@ test('v47 portal and NPC clearance, Type D geometry and unique assets',()=>{
     }
     for(const [,path] of mapAssets(id))assert.ok(existsSync(new URL('../dist/'+path,import.meta.url)),path)
   }
-  assert.equal(images.size,260) // v57.04: +65 Taiwan backgrounds (5 hubs + 60 stages) // v52.00: +52 expansion backgrounds (4 hubs + 48 stages)
-  assert.equal(species.size,300) // v57.04: +75 Taiwan skins (15 dungeons x 4 species + boss) // v52.00: +60 expansion skins (12 dungeons x 4 species + boss)
+  assert.equal(images.size,325) // v58.00 authorized 2027-01-02: +65 China backgrounds (5 hubs + 60 stages) // v57.04: +65 Taiwan backgrounds (5 hubs + 60 stages) // v52.00: +52 expansion backgrounds (4 hubs + 48 stages)
+  assert.equal(species.size,375) // v58.00 authorized 2027-01-02: +75 China skins (15 dungeons x 4 species + boss) // v57.04: +75 Taiwan skins (15 dungeons x 4 species + boss) // v52.00: +60 expansion skins (12 dungeons x 4 species + boss)
 })
 
 test('v46 country stamps award a missing Bag once, respecting existing purchases and sales',()=>{

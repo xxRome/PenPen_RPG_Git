@@ -164,7 +164,7 @@ test('v55.16: ROLLOUT COMPLETE — every campaign boss is on the standard, none 
     }
   }
   assert.equal(campaign,115,'8 NEL + 25 CCL + 31 DTL + 24 EWL + 27 NSL campaign bosses')
-  assert.equal(dungeons,60,'60 dungeon boss rooms on the v56.21 dungeon kit') // v57.04: +15 Taiwan dungeon boss rooms
+  assert.equal(dungeons,75,'75 dungeon boss rooms on the v56.21 dungeon kit') // v58.00 authorized 2027-01-02: +15 China dungeon boss rooms // v57.04: +15 Taiwan dungeon boss rooms
   assert.equal(BOSS_KITS.size+BALL_STANDARD_ZONE_IDS.size,campaign,'the registry covers exactly the campaign bosses — no orphan kits')
   for(const id of [...BOSS_KITS.keys(),...BALL_STANDARD_ZONE_IDS])assert.ok(stages[id]?.boss,`stage ${id} in the registry has a boss`)
 })

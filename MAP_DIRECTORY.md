@@ -2,7 +2,7 @@
 
 **What this is:** the single registry of every map ID in PenPen Quest — shipped, retired, and reserved. If you allocate a map, you update this file in the same commit. Maintained at the repository root.
 **ID scheme:** Singapore **1–999** · Malaysia **1000–1999** · Japan **2000–2999** · Korea **3000–3999**. The thousand a map ID starts with names its country.
-**Source for shipped maps:** generated from the game's own world data (`dist/js/world/network.js`, `stages` array — the array index IS the map ID) at v56.08. 390 shipped maps: Singapore 126 (IDs 0–133 as listed below), and 66 per international block (1 airport + 5 hubs + 60 dungeon rooms each for Malaysia, Japan, Korea and Taiwan). Taiwan (4000–4069) joined in v57.04. Verified against the code at v56.08 — every Singapore ID, name and level in the table below matches `stages`, and the international ID ranges match exactly.
+**Source for shipped maps:** generated from the game's own world data (`dist/js/world/network.js`, `stages` array — the array index IS the map ID) at v56.08. 456 shipped maps: Singapore 126 (IDs 0–133 as listed below), and 66 per international block (1 airport + 5 hubs + 60 dungeon rooms each for Malaysia, Japan, Korea, Taiwan and China). Taiwan (4000–4069) joined in v57.04; China (5000–5069) joined in v58.00. Verified against the code at v56.08 — every Singapore ID, name and level in the table below matches `stages`, and the international ID ranges match exactly.
 **Retired IDs — never reuse:** 18, 22, 30, 43, 44 (and, from v46, 130, 131, 132 after the airport renumbering below).
 
 ---
@@ -143,7 +143,7 @@
 | 128 | Marina Bay NSL | 320 | NS line |
 | 129 | Marina South Pier NSL | 322 | NS line |
 
-## International (1000–4999) — v47.00 (expanded in v52.00; Taiwan added in v57.04; counts re-verified at v56.08)
+## International (1000–5999) — v47.00 (expanded in v52.00; Taiwan added in v57.04; China added in v58.00; counts re-verified at v56.08)
 
 The airport maps and Changi T3 are Type C long interiors, 9600 × 800. Every international hub and dungeon room uses Type D, 4000 × 1500 with 176 pixels of walkable depth and a 50-pixel foreground. [Measured boundaries and room titles](docs/v47-international.md) are listed in progression order.
 
@@ -153,6 +153,7 @@ The airport maps and Changi T3 are Type C long interiors, 9600 × 800. Every int
 | **Japan** (2000–2999) | Haneda Airport (HND) — was map 131 = **2000** | Tokyo 2001, Osaka 2004, Kyoto 2002, Fukuoka 2005, Sapporo 2003 | 2010–2069 |
 | **South Korea** (3000–3999) | Incheon Intl Airport (ICN) — was map 132 = **3000** | Seoul 3001, Incheon 3004, Gyeongju 3005, Busan 3002, Jeju 3003 | 3010–3069 |
 | **Taiwan** (4000–4999) | Taipei Taoyuan Intl Airport (TPE) — new in v57.04 = **4000** | Taipei 4001, Taichung 4002, Tainan 4003, Kaohsiung 4004, Hualien 4005 | 4010–4069 |
+| **China** (5000–5999) | Shanghai Pudong Intl Airport (PVG) — new in v58.00 = **5000** | Shanghai 5001, Hangzhou 5002, Xi'an 5003, Chengdu 5004, Beijing 5005 | 5010–5069 |
 
 | Dungeon | Lv | Hub (map ID) | Stage map IDs | Boss |
 |---|---|---|---|---|
@@ -217,6 +218,21 @@ The airport maps and Changi T3 are Type C long interiors, 9600 × 800. Every int
 | Qingshui Cliffs | 627 | Hualien (4005) | 4058–4061 | The Marble Cliff Face |
 | Qixingtan Pebble Beach | 632 | Hualien (4005) | 4062–4065 | The Seventh Wave |
 | Taroko Gorge | 637 | Hualien (4005) | 4066–4069 | Eternal Spring Warden (FINAL BOSS) |
+| The Bund & Lujiazui | 643 | Shanghai (5001) | 5010–5013 | The Pearl Tyrant |
+| Yu Garden & Old City | 648 | Shanghai (5001) | 5014–5017 | The Grand Rockery King |
+| Zhujiajiao Water Town | 653 | Shanghai (5001) | 5018–5021 | The Fangsheng Bridge Keeper |
+| West Lake | 659 | Hangzhou (5002) | 5022–5025 | The Leifeng Pagoda Warden |
+| Longjing Tea Fields | 664 | Hangzhou (5002) | 5026–5029 | The First Tea Bush |
+| Suzhou Gardens & Canals | 669 | Hangzhou (5002) | 5030–5033 | The Moon Gate Keeper |
+| Terracotta Army | 675 | Xi'an (5003) | 5034–5037 | The First Emperor's Captain |
+| City Wall & Bell Tower | 680 | Xi'an (5003) | 5038–5041 | The Bell of Eternal Dusk |
+| Mount Hua | 685 | Xi'an (5003) | 5042–5045 | The Plank Path Serpent |
+| Panda Base | 691 | Chengdu (5004) | 5046–5049 | The Bamboo Grove Elder |
+| Leshan Giant Buddha & Mount Emei | 696 | Chengdu (5004) | 5050–5053 | The River Buddha's Shadow |
+| Jiuzhaigou | 701 | Chengdu (5004) | 5054–5057 | The Fifth Lake Dragon |
+| Forbidden City | 707 | Beijing (5005) | 5058–5061 | The Meridian Gatekeeper |
+| Summer Palace | 712 | Beijing (5005) | 5062–5065 | The Longevity Hill Matriarch |
+| Great Wall — Mutianyu | 717 | Beijing (5005) | 5066–5069 | The Wall Warden (FINAL BOSS) |
 
 **Airport renumbering in v46.00:** PEN 130 → **1000**, HND 131 → **2000**, ICN 132 → **3000**, with a one-time save migration (`{130: 1000, 131: 2000, 132: 3000}`). After the move, 130–132 are retired.
 

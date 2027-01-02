@@ -75,14 +75,14 @@ function souvenirStatsDetails(s){
   return '<details data-acc="ability"><summary>Souvenir Stats</summary>'+
     '<p>Normal ×'+c.normal+' · Hard ×'+c.hard+' · Chaos ×'+c.chaos+' (of '+dungeons.length+' each)</p>'+ // v57.04: 60 dungeons with Taiwan
     '<p>Attack +'+c.attack+' (Normal +'+SIGNATURE_ATTACK.normal+' ea · Hard +'+SIGNATURE_ATTACK.hard+' ea · Chaos +'+SIGNATURE_ATTACK.chaos+' ea)</p>'+
-    '<p>Airport Souvenirs '+airportSouvenirCount(s)+'/'+AIRPORT_SOUVENIRS.length+' · +'+airportSouvenirAttack(s)+' Attack (+'+AIRPORT_SOUVENIR_ATTACK+' ea · Penang / Incheon / Haneda / Taipei airports)</p></details>' // v57.04: 4 airport souvenirs with TPE
+    '<p>Airport Souvenirs '+airportSouvenirCount(s)+'/'+AIRPORT_SOUVENIRS.length+' · +'+airportSouvenirAttack(s)+' Attack (+'+AIRPORT_SOUVENIR_ATTACK+' ea · Penang / Incheon / Haneda / Taipei / Shanghai airports)</p></details>' // v57.04: 4 airport souvenirs with TPE // v58.00: 5 with PVG
 }
 function passportStatsDetails(s){
   const b=stampBonuses(s)
   const lines=[['attack','Attack',''],['crit','Crit','%'],['critDamage','Crit Dmg','%'],['speed','Attack Speed','%'],['cdr','CDR','%'],['hpRegen','HP Regen','%'],['mpRegen','MP Regen','%']]
     .filter(([k])=>b[k]>0).map(([k,label,u])=>'<p>'+label+' +'+(u?fmtStat(b[k]):b[k])+u+'</p>').join('')
   return '<details data-acc="ability"><summary>Passport Stats</summary>'+
-    // v57.04: hub/country totals are data-driven (20 hubs / 4 countries with Taiwan).
+    // v57.04: hub/country totals are data-driven (20 hubs / 4 countries with Taiwan; 25 / 5 with China since v58.00).
     '<p>Hub stamps '+b.hubs+'/'+hubs.length+' · Country stamps '+b.countries+'/'+countries.length+'</p>'+
     (lines||'<p>No stamp bonuses yet — master a hub (clear its 3 dungeons on Normal) to earn stamp stats.</p>')+'</details>'
 }

@@ -91,7 +91,16 @@ export const catalogue=[
     ['a51','Beef Noodle Soup','beef-noodle-soup','hp',90,'tpe-beefnoodle','tw'],
     ['a52','Winter Melon Tea','winter-melon-tea','mp',30,'tpe-bubbletea','tw'],
     ['a53','Papaya Milk','papaya-milk','mp',60,'tpe-bubbletea','tw'],
-    ['a54','Bubble Milk Tea','bubble-milk-tea','mp',90,'tpe-bubbletea','tw']
+    ['a54','Bubble Milk Tea','bubble-milk-tea','mp',90,'tpe-bubbletea','tw'],
+    // v58.00 (xxRome, China expansion): China's locked Step 3
+    // kitchen menu on the same 30/60/90 ladder and base prices,
+    // fresh ids a55+, dedicated pack icons.
+    ['a55','Xiaolongbao','xiaolongbao','hp',30,'pvg-pekingduck','cn'],
+    ['a56','Mapo Tofu Rice','mapo-tofu-rice','hp',60,'pvg-pekingduck','cn'],
+    ['a57','Peking Duck','peking-duck','hp',90,'pvg-pekingduck','cn'],
+    ['a58','Soy Milk','soy-milk','mp',30,'pvg-baijiu','cn'],
+    ['a59','Chrysanthemum Tea','chrysanthemum-tea','mp',60,'pvg-baijiu','cn'],
+    ['a60','Baijiu','baijiu','mp',90,'pvg-baijiu','cn']
   ].map(([id,name,pic,resource,pct,shop,kitchen])=>({id,name,pic,resource,price:pct*10,level:200,pct,shop,kitchen})),
   // v56.29 (xxRome, Duty Free amendment): the Duty Free PenPens at
   // PEN / ICN / HND sell exactly these three alcohol items — a NEW

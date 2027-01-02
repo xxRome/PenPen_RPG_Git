@@ -44,7 +44,9 @@ const SHOP_PHRASES={hp:'to Eat',mp:'to Drink',weapon:'to Buy Gear',clothing:'to 
 'pen-nasikandar':'to Eat','pen-cendol':'to Drink',
 'kitchen-my':'to Eat & Drink','kitchen-kr':'to Eat & Drink','kitchen-jp':'to Eat & Drink',
 // v57.04 (Taiwan expansion): the TPE shopkeepers + Taiwan hub kitchens.
-'tpe-beefnoodle':'to Eat','tpe-bubbletea':'to Drink','kitchen-tw':'to Eat & Drink'}
+'tpe-beefnoodle':'to Eat','tpe-bubbletea':'to Drink','kitchen-tw':'to Eat & Drink',
+// v58.00 (China expansion): the PVG shopkeepers + China hub kitchens.
+'pvg-pekingduck':'to Eat','pvg-baijiu':'to Drink','kitchen-cn':'to Eat & Drink'}
 const SERVICE_PHRASES={dungeons:'to Enter Dungeons',passport:'to View Passport',travel:'to Travel',gear:'to Enhance Gear',training:'to Train',board:'to View Quests','t3-kopi':'to Buy Drinks','t3-lounge':'to Rest in the Lounge','t3-tickets':'to Book Flights','airport-souvenir':'to Buy Souvenir',
 // v50.00: the Tutorial Promenade's station services. (v50.12: only
 // the surviving stations' services remain.)

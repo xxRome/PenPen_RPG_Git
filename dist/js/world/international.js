@@ -4,6 +4,7 @@ import {my} from './dungeons-my.js'
 import {kr} from './dungeons-kr.js'
 import {jp} from './dungeons-jp.js'
 import {tw} from './dungeons-tw.js'
+import {cn} from './dungeons-cn.js'
 import {platformsByMap} from './international-platforms.js'
 
 export const countries=[
@@ -13,9 +14,12 @@ export const countries=[
   // v57.04 (xxRome, Taiwan expansion): guide/clerk name the airport
   // Heritage / Souvenir shopkeeper keys' art stems — TPE's are its
   // own pen-tpe-* set, so the country row carries the full stems.
-  {id:4000,name:'Taiwan',shop:'tpe-beefnoodle',kitchen:'kitchen-tw',guide:'pen-tpe-heritage',clerk:'pen-tpe-souvenir'}
+  {id:4000,name:'Taiwan',shop:'tpe-beefnoodle',kitchen:'kitchen-tw',guide:'pen-tpe-heritage',clerk:'pen-tpe-souvenir'},
+  // v58.00 (xxRome, China expansion): same full-stem pattern as
+  // Taiwan — PVG's shopkeepers are its own pen-pvg-* set.
+  {id:5000,name:'China',shop:'pvg-pekingduck',kitchen:'kitchen-cn',guide:'pen-pvg-heritage',clerk:'pen-pvg-souvenir'}
 ]
-export const hubs=[...my,...kr,...jp,...tw].map((h,i,list)=>({...h,
+export const hubs=[...my,...kr,...jp,...tw,...cn].map((h,i,list)=>({...h,
   country:h.hub-h.hub%1000,level:parseInt(h.range,10),previousHub:list[i-1]?.hub
 }))
 export const dungeons=hubs.flatMap(({hub,city,country,dungeons:list,previousHub})=>
@@ -47,7 +51,7 @@ export function internationalZones(stages){
     // base prices — it no longer borrows the airport Food shop key
     // (which now carries the 1.5x airport markup in game.js).
     const {kitchen:shop}=countries.find(c=>c.id===country)
-    const cc={1000:'my',3000:'kr',2000:'jp',4000:'tw'}[country]
+    const cc={1000:'my',3000:'kr',2000:'jp',4000:'tw',5000:'cn'}[country]
     // v52.00 (xxRome, expansion pack item C): the service order on
     // EVERY international hub is Passport Office, Rest Point,
     // Dungeon Bot, Traveller PenPen, Local Kitchen. Kedah's old
@@ -77,7 +81,8 @@ export function internationalZones(stages){
       // platforms) changes.
       // v57.04: Taiwan's five hubs (4001-4005, country===4000) join
       // the same 4000x1100 / floorTop .795 hub standard.
-      ...(country===1000||country===3000||country===2000||country===4000?{backgroundHeight:1100,floorTop:.795}:{}),
+      // v58.00: China's five hubs (5001-5005, country===5000) join it too.
+      ...(country===1000||country===3000||country===2000||country===4000||country===5000?{backgroundHeight:1100,floorTop:.795}:{}),
       // v56.18: left portal -> previous hub in the chain (the
       // airport for H1 — that record is byte-identical to the
       // pre-chain single exit); right portal -> next hub (the

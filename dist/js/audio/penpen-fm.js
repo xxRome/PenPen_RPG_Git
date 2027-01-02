@@ -92,10 +92,13 @@ export const REGION_SCALES={SG:[69,72,74,76,79,81,84],MY:[69,71,72,74,76,78,79,8
   JP:[69,70,74,76,77,81,82],KR:[69,72,74,76,78,79,81,84],
   // v57.04 (Taiwan expansion): TW reuses the KR pentatonic scale —
   // a region entry must exist or REGION_SCALES[region] is undefined.
-  TW:[69,72,74,76,78,79,81,84]}
+  TW:[69,72,74,76,78,79,81,84],
+  // v58.00 (China expansion): CN reuses the KR pentatonic scale too.
+  CN:[69,72,74,76,78,79,81,84]}
 export const REGION_BIAS={SG:{},MY:{D9:2,Gmaj9:2,Em9:2,G9:1.8},
   JP:{Fmaj9:2,Dm9:2,Bbmaj9:2,Dm7:1.8},KR:{Gmaj9:2,Cmaj9:2,Fmaj9:1.8,E9:1.8},
-  TW:{Gmaj9:2,Cmaj9:2,Fmaj9:1.8,E9:1.8}}
+  TW:{Gmaj9:2,Cmaj9:2,Fmaj9:1.8,E9:1.8},
+  CN:{Gmaj9:2,Cmaj9:2,Fmaj9:1.8,E9:1.8}}
 export const DTL_BIAS={Dm9:2.2,Fm9:2.2,Bm7b5:2.2,Dm7:2.2}
 // Karplus-Strong pluck profiles: Clean Electric (jazz box) is the
 // locked melody guitar; Japan switches the same engine to koto.
@@ -212,9 +215,9 @@ export function genFillPattern(kind,rng=Math.random){
   return pick(kind==='L'?LIGHT_FILLS:HEAVY_FILLS)
 }
 // Region from the map/stage id: SG default, Malaysia 1xxx, Japan
-// 2xxx, Korea 3xxx, Taiwan 4xxx (v57.04; brief: region from map).
+// 2xxx, Korea 3xxx, Taiwan 4xxx (v57.04), China 5xxx (v58.00; brief: region from map).
 export function fmRegion(stage){
-  return stage>=4000?'TW':stage>=3000?'KR':stage>=2000?'JP':stage>=1000?'MY':'SG'
+  return stage>=5000?'CN':stage>=4000?'TW':stage>=3000?'KR':stage>=2000?'JP':stage>=1000?'MY':'SG'
 }
 // Context resolution from game facts (brief behaviour contract).
 // Priority: pause menu > any other open menu (shop treatment) >

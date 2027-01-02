@@ -59,7 +59,10 @@ export const AIRPORT_SOUVENIRS=[
   {key:'hnd',airport:2000,name:'Haneda Airport Souvenir',price:6000000,pic:'sv-hnd'},
   // v57.04 (xxRome, Taiwan expansion): TPE's souvenir is the locked
   // Step 3 item — Mini Taipei 101 at 10,000,000 Tuna (xxRome's price).
-  {key:'tpe',airport:4000,name:'Mini Taipei 101',price:10000000,pic:'sv-tpe'}
+  {key:'tpe',airport:4000,name:'Mini Taipei 101',price:10000000,pic:'sv-tpe'},
+  // v58.00 (xxRome, China expansion): PVG's souvenir is the locked
+  // Step 3 item — Mini Oriental Pearl Tower at 15,000,000 Tuna.
+  {key:'pvg',airport:5000,name:'Mini Oriental Pearl Tower',price:15000000,pic:'sv-pvg'}
 ]
 export const airportSouvenir=airportId=>AIRPORT_SOUVENIRS.find(v=>v.airport===airportId)
 export const FEATURED={chests:1}
@@ -101,5 +104,11 @@ export const countryBags=[
   // MY -> KR -> JP progression one step. It carries the pack's own
   // bag-katsi icon — the .map below now preserves a per-bag icon
   // (the three earlier Bags keep 'bag-luggage' as shipped).
-  {country:4000,level:637,name:'Ka-Tsi Market Bag',attack:35,hp:3000,moveSpeed:18,jump:8,dropRate:22,tunaGain:24,icon:'bag-katsi'}
+  {country:4000,level:637,name:'Ka-Tsi Market Bag',attack:35,hp:3000,moveSpeed:18,jump:8,dropRate:22,tunaGain:24,icon:'bag-katsi'},
+  // v58.00 (xxRome, China expansion): China's Bag is the locked
+  // Step 3 Blue Calico Satchel, at the finale dungeon's level
+  // (Great Wall — Mutianyu 717); the stat ladder extends the
+  // MY -> KR -> JP -> TW progression one step, with the pack's
+  // own bag-calico icon.
+  {country:5000,level:717,name:'Blue Calico Satchel',attack:40,hp:3500,moveSpeed:19,jump:8,dropRate:24,tunaGain:26,icon:'bag-calico'}
 ].map(b=>({...b,price:1,icon:b.icon??'bag-luggage'}))
