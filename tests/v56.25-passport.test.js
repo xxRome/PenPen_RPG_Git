@@ -107,7 +107,7 @@ test('v56.25: Passport window — header, accordion groups, souvenir rows',()=>{
   assert.equal((html.match(/data-acc="pp-hub-1000"/g)||[]).length,5)
   assert.match(html,/Normal clears 3 \/ 15/)
   assert.match(html,/Hub stamps 1\/5 · Bag: Batik Weekender · at 15\/15 Normal clears/)
-  assert.match(html,/N \+5 ◆ · H \+15 ◇ · C \+20 ◇ · Rank S/)
+  assert.match(html,/Normal ✓ \(\+5\) · Hard — \(\+15\) · Chaos — \(\+20\) · Rank S/) // v58.04 authorized 2027-01-02: passport dungeon rows in plain words (was 'N +5 ◆ · H +15 ◇ · C +20 ◇'); the Guide Book card example keeps the old pips — a different surface
   assert.match(html,/<details><summary>How Souvenirs & Stamps work<\/summary>/)
   assert.ok(!html.includes('Charm'))
 })

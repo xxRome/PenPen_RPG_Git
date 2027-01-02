@@ -102,16 +102,32 @@ export function passportPanel(s){
     const cAttack=list.reduce((n,d)=>n+difficulties.reduce((m,k)=>m+(s.dungeonClears?.[d.id]?.[k]?SIGNATURE_ATTACK[k]:0),0),0)
     const mastered=hubs.filter(h=>h.country===c.id&&hubMastered(s,h)).length
     const countryOn=stampComplete(s,'country',c.id)
-    return '<details data-acc="pp-country"'+(ci===0?' open':'')+'><summary>'+stamp(c.name,countryOn,stampComplete(s,'country',c.id,'chaos'))+' · Souvenirs '+cSouvenirs+'/'+(list.length*3)+' · +'+cAttack+' Attack</summary>'+
+    const hubTotal=hubs.filter(h=>h.country===c.id).length
+    // v58.04 (Bug Fixes 1): every country starts COLLAPSED on open (no
+    // ' open' on the first country); the collapsed summary itself now
+    // carries the scan-friendly totals (Normal dungeons cleared + hubs
+    // mastered, both data-driven) and the Normal-clears progress bar,
+    // so progress reads without opening the country.
+    return '<details data-acc="pp-country"><summary>'+stamp(c.name,countryOn,stampComplete(s,'country',c.id,'chaos'))+' · Souvenirs '+cSouvenirs+'/'+(list.length*3)+' · +'+cAttack+' Attack'+
+      ' · '+normal+'/'+list.length+' dungeons cleared · '+mastered+'/'+hubTotal+' hubs mastered'+
+      '<span class="retBar"><i style="width:'+Math.round(normal/list.length*100)+'%"></i></span></summary>'+
       '<p>Normal clears '+normal+' / '+list.length+'</p>'+
-      '<div class="retBar"><i style="width:'+Math.round(normal/list.length*100)+'%"></i></div>'+
-      '<p>Hub stamps '+mastered+'/'+hubs.filter(h=>h.country===c.id).length+' · Bag: '+bag.name+(countryOn?' earned ✓':' · at '+list.length+'/'+list.length+' Normal clears')+'</p>'+
+      '<p>Hub stamps '+mastered+'/'+hubTotal+' · Bag: '+bag.name+(countryOn?' earned ✓':' · at '+list.length+'/'+list.length+' Normal clears')+'</p>'+
       hubs.filter(h=>h.country===c.id).map(h=>{
         const hMaster=hubMastered(s,h),hVisited=!!s.passport?.hubs?.[h.hub]
-        return '<details data-acc="pp-hub-'+c.id+'"><summary>'+stamp(h.city,hMaster,stampComplete(s,'hub',h.hub,'chaos'))+(hMaster?' · mastered':hVisited?' · visited':'')+'</summary>'+
-          list.filter(d=>d.hub===h.hub).map(d=>{
+        const hList=list.filter(d=>d.hub===h.hub)
+        // v58.04: hub rows always show their Normal cleared count;
+        // 'mastered' appears only when hubMastered (all of the hub's
+        // dungeons cleared on Normal), 'visited' is kept as before.
+        const hCleared=hList.filter(d=>s.dungeonClears?.[d.id]?.normal).length
+        return '<details data-acc="pp-hub-'+c.id+'"><summary>'+stamp(h.city,hMaster,stampComplete(s,'hub',h.hub,'chaos'))+' · '+hCleared+'/'+hList.length+' dungeons cleared'+(hMaster?' · mastered':hVisited?' · visited':'')+'</summary>'+
+          hList.map(d=>{
             const r=s.dungeonClears?.[d.id]
-            return '<p>'+(d===f?'★ ':'')+d.name+' ·'+difficulties.map(k=>' '+cap(k)[0]+' +'+SIGNATURE_ATTACK[k]+' '+(r?.[k]?'◆':'◇')).join(' ·')+(r?' · Rank '+r.bestRank:'')+'</p>'
+            // v58.04: dungeon rows in plain words — full difficulty
+            // names, ✓ cleared / — not cleared, Souvenir Attack in
+            // brackets. (The dungeon ENTRY panel's modesPips ◆/◇ is a
+            // different surface and is untouched.)
+            return '<p>'+(d===f?'★ ':'')+d.name+' ·'+difficulties.map(k=>' '+cap(k)+' '+(r?.[k]?'✓':'—')+' (+'+SIGNATURE_ATTACK[k]+')').join(' ·')+(r?' · Rank '+r.bestRank:'')+'</p>'
           }).join('')+'</details>'
       }).join('')+'</details>'
   }).join('')

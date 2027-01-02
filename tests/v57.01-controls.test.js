@@ -29,6 +29,7 @@ test('migration: a deliberate shortcut bind to another key survives the T migrat
   // onto P (classes took the shortcut's old T in exchange).
   const old={...defaults,shortcut:'KeyP',classes:'KeyT'}
   delete old.auto
+  delete old.passport // v58.04 authorized 2027-01-02: a pre-v58.04 save has no 'passport' action either (the spread picks up the new default, which would double-book KeyP in the synthetic save)
   const map=readKeys(JSON.stringify(old))
   assert.equal(map.shortcut,'KeyP','deliberate shortcut bind is honoured')
   assert.equal(map.classes,'KeyT','the key it swapped with is honoured too')

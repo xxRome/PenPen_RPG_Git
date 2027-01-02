@@ -45,7 +45,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot,perfOnActive} from './perf.js'
 
-const GAME_VERSION='v58.03' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v58.04' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -1211,7 +1211,7 @@ function onKey(e){
     return
   }
   if(!action)return
-  const screen=['guide','bag','map','stats','skills','classes','gear'].includes(action)
+  const screen=['guide','bag','map','stats','skills','classes','gear','passport'].includes(action) // v58.04: 'passport' joins the menu-screen actions (P opens/closes the Passport like other menus)
   if(modal.open&&(!screen||g.status!=='play'||menu==='reset'))return
   e.preventDefault()
   if(e.repeat)return

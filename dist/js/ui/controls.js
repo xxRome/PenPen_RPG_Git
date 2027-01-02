@@ -16,7 +16,11 @@ export const defaults={
   // T = Auto without losing the alias (see readKeys migration).
   auto:'KeyT',shortcut:'KeyY',
   potion0:'Shift',potion1:'Control',potion2:'KeyQ',potion3:'KeyE',interact:'KeyW',gear:'KeyU',
-  bag:'KeyI',stats:'KeyJ',skills:'KeyK',classes:'KeyP',guide:'KeyL',map:'KeyM',
+  bag:'KeyI',stats:'KeyJ',skills:'KeyK',classes:'KeyO',guide:'KeyL',map:'KeyM',
+  // v58.04: Passport gains its own keybind action ('passport',
+  // default KeyP); Family ('classes') moves P -> O so P is free for
+  // it (see readKeys migration). KeyO was previously unbound.
+  passport:'KeyP',
   // v54: quick-swap defaults are DERIVED from the roster — slots 1-9 are
   // Digit1..Digit9, the tenth slot is Digit0 ('Digit'+(i+1) would produce
   // the invalid code 'Digit10'), and slots past ten default to Minus /
@@ -24,7 +28,7 @@ export const defaults={
   ...Object.fromEntries(Array.from({length:heroes.length},(_,i)=>['swap'+i,i<9?'Digit'+(i+1):i===9?'Digit0':i===10?'Minus':i===11?'Equal':null]).filter(([,code])=>code))
 }
 const labels={left:'Move left',right:'Move right',jump:'Jump',up:'Jump (alternate)',down:'Drop modifier',
-  interact:'Interact',mobility:'Class mobility',capstone:'Capstone (Lv. 400)',auto:'Auto cycle',shortcut:'Extra skill shortcut',gear:'Equipment',attack:'Basic attack',bag:'Inventory',stats:'Ability Points (AP)',skills:'Skills',classes:'Change PenPen',guide:'Controls',map:'Route map'}
+  interact:'Interact',mobility:'Class mobility',capstone:'Capstone (Lv. 400)',auto:'Auto cycle',shortcut:'Extra skill shortcut',gear:'Equipment',attack:'Basic attack',bag:'Inventory',stats:'Ability Points (AP)',skills:'Skills',classes:'Change PenPen',guide:'Controls',map:'Route map',passport:'Passport'}
 export const display=code=>({ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Control:'Ctrl',Backspace:'Bksp',CapsLock:'Caps',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backquote:'`',Minus:'-',Equal:'='}[code]||code.replace(/^(Key|Digit)/,'').replace('Numpad','N').replace('Subtract','−').replace('Multiply','×').replace('Divide','÷').replace('Decimal','.').replace('Add','+'))
 export const normalise=code=>code.replace(/^(Control|Shift)(Left|Right)$/,'$1')
 export function changeKey(map,action,code){
@@ -55,11 +59,19 @@ export function readKeys(json){
     // skip it — shortcut falls back to its new KeyY default and T stays
     // Auto. A deliberate shortcut bind to any other key still replays.
     const preAuto=!Object.hasOwn(saved,'auto')
+    // v58.04: saves from before the Passport keybind stored classes =
+    // KeyP as the (old) default. That value was not a deliberate bind,
+    // so skip it — classes falls back to its new KeyO default and P
+    // stays Passport. A deliberate classes bind to any other key (or
+    // any action deliberately on KeyP/KeyO) still replays normally
+    // through the changeKey swap logic.
+    const prePassport=!Object.hasOwn(saved,'passport')
     for(const k of Object.keys(map)){
       const key=saved[k]
       if(migrating&&key===prior[k])continue
       if(preCapstone&&k==='skill6'&&key==='KeyF')continue
       if(preAuto&&k==='shortcut'&&key==='KeyT')continue
+      if(prePassport&&k==='classes'&&key==='KeyP')continue
       if(typeof key==='string')changeKey(map,k,legacy&&key==='KeyW'?'KeyE':key)
     }
     if(legacy)changeKey(map,'interact','KeyW')
