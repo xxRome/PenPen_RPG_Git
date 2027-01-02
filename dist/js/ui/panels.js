@@ -9,6 +9,8 @@ import {REGEN_INTERVAL,baseManaRate} from '../progression/regeneration.js'
 import {catalogue,items,recoveryLabel,supplySellPrice,sellAllQuote} from '../progression/supplies.js'
 import {ap,sp,spell,nativeSpell,unlock,attributes,skillSpendable,attackBreakdown} from '../progression/progression.js'
 import {souvenirCounts,stampBonuses,airportSouvenirCount,airportSouvenirAttack} from '../progression/dungeons.js'
+import {AIRPORT_SOUVENIRS} from '../progression/dungeon-numbers.js'
+import {hubs,countries,dungeons} from '../world/international.js'
 import {SIGNATURE_ATTACK,AIRPORT_SOUVENIR_ATTACK} from '../progression/dungeon-numbers.js'
 import './accordion.js'
 import {skillArt} from './icons.js'
@@ -69,18 +71,19 @@ function souvenirStatsDetails(s){
   const c=souvenirCounts(s)
   // v56.27: the airport souvenirs are listed as their own line —
   // their Attack joins the same Souvenir total (and the Attack
-  // breakdown above), but the dungeon count stays /135.
+  // breakdown above), but the dungeon count stays dungeon-only.
   return '<details data-acc="ability"><summary>Souvenir Stats</summary>'+
-    '<p>Normal ×'+c.normal+' · Hard ×'+c.hard+' · Chaos ×'+c.chaos+' (of 45 each)</p>'+
+    '<p>Normal ×'+c.normal+' · Hard ×'+c.hard+' · Chaos ×'+c.chaos+' (of '+dungeons.length+' each)</p>'+ // v57.04: 60 dungeons with Taiwan
     '<p>Attack +'+c.attack+' (Normal +'+SIGNATURE_ATTACK.normal+' ea · Hard +'+SIGNATURE_ATTACK.hard+' ea · Chaos +'+SIGNATURE_ATTACK.chaos+' ea)</p>'+
-    '<p>Airport Souvenirs '+airportSouvenirCount(s)+'/3 · +'+airportSouvenirAttack(s)+' Attack (+'+AIRPORT_SOUVENIR_ATTACK+' ea · Penang / Incheon / Haneda airports)</p></details>'
+    '<p>Airport Souvenirs '+airportSouvenirCount(s)+'/'+AIRPORT_SOUVENIRS.length+' · +'+airportSouvenirAttack(s)+' Attack (+'+AIRPORT_SOUVENIR_ATTACK+' ea · Penang / Incheon / Haneda / Taipei airports)</p></details>' // v57.04: 4 airport souvenirs with TPE
 }
 function passportStatsDetails(s){
   const b=stampBonuses(s)
   const lines=[['attack','Attack',''],['crit','Crit','%'],['critDamage','Crit Dmg','%'],['speed','Attack Speed','%'],['cdr','CDR','%'],['hpRegen','HP Regen','%'],['mpRegen','MP Regen','%']]
     .filter(([k])=>b[k]>0).map(([k,label,u])=>'<p>'+label+' +'+(u?fmtStat(b[k]):b[k])+u+'</p>').join('')
   return '<details data-acc="ability"><summary>Passport Stats</summary>'+
-    '<p>Hub stamps '+b.hubs+'/15 · Country stamps '+b.countries+'/3</p>'+
+    // v57.04: hub/country totals are data-driven (20 hubs / 4 countries with Taiwan).
+    '<p>Hub stamps '+b.hubs+'/'+hubs.length+' · Country stamps '+b.countries+'/'+countries.length+'</p>'+
     (lines||'<p>No stamp bonuses yet — master a hub (clear its 3 dungeons on Normal) to earn stamp stats.</p>')+'</details>'
 }
 export function statsPanel(g){

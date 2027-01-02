@@ -26,7 +26,7 @@ function saveAt(id,level,extra={}){
 test('fork structure: 324 maps, 107 bosses, CCL ends at Bayfront, IDs 43/44 retired',()=>{ // v52.00: title count updated for the international expansion (+52 maps; campaign bosses unchanged) // v44.00: title counts updated for NSL Batch 1 // v44.01: Batch 2 // v44.02: Batch 3 // v44.03: Batch 4 // v45.00: +3 international airports (130-132)
   // v43.00: +25 EWL maps (77-101) and their 24 bosses; campaign 58 -> 83,
   // end level 194 -> 246. EWL structure detail lives in v43.00-ewl.test.js.
-  assert.equal(activeMapIds.length,324) // v52.00: +52 international expansion (4 hubs + 48 rooms) // v50.00: +1 Tutorial Promenade (133) // v46.00: 128 + 11 hubs + 132 rooms
+  assert.equal(activeMapIds.length,390) // v57.04: +66 Taiwan expansion (1 airport + 5 hubs + 60 rooms) // v52.00: +52 international expansion (4 hubs + 48 rooms) // v50.00: +1 Tutorial Promenade (133) // v46.00: 128 + 11 hubs + 132 rooms
   assert.equal(circle.length,26);assert.equal(circle.at(-1),32)
   assert.deepEqual(dtlWest,Array.from({length:15},(_,i)=>62+i))
   assert.deepEqual(dtlEast,Array.from({length:17},(_,i)=>45+i))
@@ -217,7 +217,7 @@ test('v43.00: even a fully complete save cannot Reborn — entry points removed,
   const stops=Object.fromEntries(activeMapIds.filter(i=>i!==61).map(i=>[i,{...blankStop(),bossCleared:!!stages[i].boss,killCount:stages[i].target||0}]))
   const s=saveAt(61,194,{stops});s.bossCleared=true
   const g=new Adventure(structuredClone(s),()=>{},dice(71))
-  assert.equal(g.visited,144) // v52.00: + 4 expansion hubs in the complete fixture (dungeon-room stops are sanitised away, as before) // v50.00: + Tutorial Promenade (133) in the complete fixture // v43.11: + Changi Airport T3 (102) in the complete fixture // v44.00: + 6 NSL maps (103-108) // v44.01: + 7 NSL maps (109-115) // v44.02: + 5 NSL maps (116-120) // v44.03: + 9 NSL maps (121-129) // v45.00: + 3 international airports (130-132)
+  assert.equal(g.visited,150) // v57.04: + 6 Taiwan stops (TPE airport + 5 hubs) in the complete fixture // v52.00: + 4 expansion hubs in the complete fixture (dungeon-room stops are sanitised away, as before) // v50.00: + Tutorial Promenade (133) in the complete fixture // v43.11: + Changi Airport T3 (102) in the complete fixture // v44.00: + 6 NSL maps (103-108) // v44.01: + 7 NSL maps (109-115) // v44.02: + 5 NSL maps (116-120) // v44.03: + 9 NSL maps (121-129) // v45.00: + 3 international airports (130-132)
   assert.equal('canReborn' in g,false);assert.equal(typeof g.replay,'undefined')
-  assert.equal(g.s.round,1);assert.equal(g.s.level,194);assert.equal(Object.keys(g.s.stops).length,143) // v52.00: 132 active maps - the current stop // v50.00: 129 active maps - the current stop // v43.11: 98 active maps - the current stop // v44.00: 104 active maps - the current stop // v44.01: 111 active maps - the current stop // v44.02: 116 active maps - the current stop // v44.03: 125 active maps - the current stop // v45.00: 128 active maps - the current stop
+  assert.equal(g.s.round,1);assert.equal(g.s.level,194);assert.equal(Object.keys(g.s.stops).length,149) // v57.04: 198 active maps - the current stop // v52.00: 132 active maps - the current stop // v50.00: 129 active maps - the current stop // v43.11: 98 active maps - the current stop // v44.00: 104 active maps - the current stop // v44.01: 111 active maps - the current stop // v44.02: 116 active maps - the current stop // v44.03: 125 active maps - the current stop // v45.00: 128 active maps - the current stop
 })

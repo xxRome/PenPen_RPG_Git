@@ -60,8 +60,8 @@ const AIRPORTS=[
 ]
 
 test('v45.00: three Type D airports at country block roots, safe hubs off the campaign',()=>{
-  assert.equal(activeMapIds.length,324) // v52.00: +52 international expansion (4 hubs + 48 rooms) // v50.00: +1 Tutorial Promenade (133) // v46.00: 128 + 11 hubs + 132 rooms
-  assert.equal(activeMapIds.at(-1),3069) // v52.00: last active map is now Anapji room 4 (3069)
+  assert.equal(activeMapIds.length,390) // v57.04: +66 Taiwan expansion (1 airport + 5 hubs + 60 rooms) // v52.00: +52 international expansion (4 hubs + 48 rooms) // v50.00: +1 Tutorial Promenade (133) // v46.00: 128 + 11 hubs + 132 rooms
+  assert.equal(activeMapIds.at(-1),4069) // v57.04: last active map is now Taroko Gorge room 4 (4069) // v52.00: was Anapji room 4 (3069)
   for(const a of AIRPORTS){
     const z=stages[a.id]
     assert.ok(z,a.code)
@@ -107,7 +107,7 @@ test('v45.00: engine handles a 9600-wide map — camera clamp and player clamp',
 
 test('v45.00: route tickets — prices are the pack calls, Koo Jii sells, routes persist',()=>{
   // v56.18: prices are xxRome's own calls now (PEN 200k / ICN 1M / HND 3M).
-  assert.deepEqual(ROUTES.map(r=>[r.code,r.price]),[['PEN',200000],['HND',3000000],['ICN',1000000]])
+  assert.deepEqual(ROUTES.map(r=>[r.code,r.price]),[['PEN',200000],['HND',3000000],['ICN',1000000],['TPE',6000000]]) // v57.04: + TPE 6M (xxRome's locked Step 3 ladder)
   const g=new Adventure(saveAt(T3_ID,250,{tuna:200000}),()=>{},dice(11))
   at(g,2150,0) // Koo Jii // v45.02: station moved to the SIA check-in row
   assert.equal(g.node?.service,'t3-tickets')
@@ -135,15 +135,15 @@ test('v45.00: route tickets — prices are the pack calls, Koo Jii sells, routes
   // route, and restore() sanitises tampered values to booleans.
   const raw=JSON.parse(JSON.stringify(g.s))
   restore(raw)
-  assert.deepEqual(raw.routes,{pen:true,hnd:false,icn:false})
+  assert.deepEqual(raw.routes,{pen:true,hnd:false,icn:false,tpe:false}) // v57.04: + tpe key
   const tampered=JSON.parse(JSON.stringify(g.s))
   tampered.routes={pen:'yes',hnd:1}
   restore(tampered)
-  assert.deepEqual(tampered.routes,{pen:true,hnd:true,icn:false})
+  assert.deepEqual(tampered.routes,{pen:true,hnd:true,icn:false,tpe:false}) // v57.04: + tpe key
   const legacy=JSON.parse(JSON.stringify(g.s))
   delete legacy.routes
   restore(legacy)
-  assert.deepEqual(legacy.routes,{pen:false,hnd:false,icn:false})
+  assert.deepEqual(legacy.routes,{pen:false,hnd:false,icn:false,tpe:false}) // v57.04: + tpe key
 })
 
 test('v45.00: flying — owned routes only, gate-side arrival, hub-and-spoke via T3',()=>{
@@ -243,7 +243,7 @@ test('v45.00: local menus — items sell only at their own shop; DFS is the stan
   // Food/Drinks vendor (and its hub kitchen).
   // v56.29: +3 — the Duty Free alcohol items are shop-tagged too
   // (vendor 'dutyfree', the same at all three airports).
-  assert.equal(local.length,21)
+  assert.equal(local.length,27) // v57.04: +6 Taiwan kitchen items (a49-a54) on the same ladder
   assert.ok(local.every(i=>i.level===200))
   // K-Food at ICN: buy there, refused at HND's sushi bar and at DFS.
   const bibimbap=items[local.find(i=>i.shop==='icn-kfood').id]

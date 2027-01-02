@@ -33,10 +33,10 @@ test('v56.25: Souvenir Attack is per-difficulty (5/15/20), Grind none',()=>{
   assert.equal(signatureAttack({dungeonClears:{1:{chaos:true}}}),20)
   assert.equal(signatureAttack({dungeonClears:{1:{normal:true,hard:true,chaos:true}}}),40)
   assert.equal(signatureAttack({dungeonClears:{1:{grind:true}}}),0)
-  assert.equal(signatureAttack({dungeonClears:fullClears()}),1800)
+  assert.equal(signatureAttack({dungeonClears:fullClears()}),2400) // v57.04: 60 dungeons x 40 (was 45 x 40 = 1800)
   assert.equal(signature(dungeons[0]),dungeons[0].name+' Souvenir')
   const c=souvenirCounts({dungeonClears:fullClears()})
-  assert.deepEqual(c,{normal:45,hard:45,chaos:45,total:135,attack:1800})
+  assert.deepEqual(c,{normal:60,hard:60,chaos:60,total:180,attack:2400}) // v57.04: Taiwan adds 15 dungeons per difficulty
 })
 
 test('v56.25: stamp bonuses — hub rotation, country bundle, grand totals',()=>{
@@ -58,7 +58,7 @@ test('v56.25: stamp bonuses — hub rotation, country bundle, grand totals',()=>
   assert.equal(my.hpRegen,.5);assert.equal(my.mpRegen,.25)
   // Full completion matches the spec's grand totals exactly.
   const all=stampBonuses({dungeonClears:fullClears()})
-  assert.deepEqual(all,{attack:375,crit:12,critDamage:24,speed:15,cdr:7,hpRegen:1.25,mpRegen:1.25,hubs:15,countries:3})
+  assert.deepEqual(all,{attack:500,crit:16,critDamage:32,speed:17,cdr:10,hpRegen:1.75,mpRegen:1.75,hubs:20,countries:4}) // v57.04: full completion now spans 20 hubs / 4 countries (rotation continues: TW hubs take specialties 15-19, country bundle x4)
 })
 
 test('v56.25: values() folds stamp bonuses into the combat-stat totals',()=>{
@@ -99,11 +99,11 @@ test('v56.25: Passport window — header, accordion groups, souvenir rows',()=>{
   g.s.dungeonClears=clears(hubs[0].dungeons,['normal'])
   restoreDungeon(g.s)
   const html=passportPanel(g.s)
-  assert.match(html,/🛂 Passport · Hubs visited 1\/15 · Country stamps 0\/3/)
-  assert.match(html,/🎁 Souvenirs 3\/135 · \+15 Attack \(Normal \+5 · Hard \+15 · Chaos \+20\)/)
+  assert.match(html,/🛂 Passport · Hubs visited 1\/20 · Country stamps 0\/4/) // v57.04: data-driven totals
+  assert.match(html,/🎁 Souvenirs 3\/180 · \+15 Attack \(Normal \+5 · Hard \+15 · Chaos \+20\)/) // v57.04: 180 dungeon Souvenirs
   assert.match(html,/🧭 Stamp bonuses · \+15 Attack · Crit \+2%/)
   assert.match(html,/★ Today's Featured: .+ — \+1 bonus chest · Not claimed/)
-  assert.equal((html.match(/data-acc="pp-country"/g)||[]).length,3)
+  assert.equal((html.match(/data-acc="pp-country"/g)||[]).length,4) // v57.04: + Taiwan accordion group
   assert.equal((html.match(/data-acc="pp-hub-1000"/g)||[]).length,5)
   assert.match(html,/Normal clears 3 \/ 15/)
   assert.match(html,/Hub stamps 1\/5 · Bag: Batik Weekender · at 15\/15 Normal clears/)
@@ -141,7 +141,7 @@ test('v56.25: results panel — sections, icons, banner, progress line',()=>{
   assert.ok(html.includes('<img src="'))
   assert.ok(html.includes('🎁 First clear! '+last.name+' Souvenir · Normal · +5 Attack'))
   assert.ok(html.includes('Hub stamp earned — '+hub.city+' (+15 Attack, +2% Crit)'))
-  assert.ok(html.includes('Souvenirs 3/135 · Stamps: Malaysia 1/5 hubs · Korea 0/5 hubs · Japan 0/5 hubs'))
+  assert.ok(html.includes('Souvenirs 3/180 · Stamps: Malaysia 1/5 hubs · Korea 0/5 hubs · Japan 0/5 hubs · Taiwan 0/5 hubs')) // v57.04
   assert.ok(html.includes('data-do="leaveRunDelayed"'))
   assert.ok(!html.includes('Charm'))
 })
@@ -170,10 +170,10 @@ test('v56.25: Ability window — Souvenir/Passport dropdowns in one accordion gr
   const html=statsPanel(g)
   assert.equal((html.match(/data-acc="ability"/g)||[]).length,4)
   assert.ok(html.includes('<summary>Souvenir Stats</summary>'))
-  assert.ok(html.includes('Normal ×3 · Hard ×0 · Chaos ×0 (of 45 each)'))
+  assert.ok(html.includes('Normal ×3 · Hard ×0 · Chaos ×0 (of 60 each)')) // v57.04: 60 dungeons
   assert.ok(html.includes('Attack +15 (Normal +5 ea · Hard +15 ea · Chaos +20 ea)'))
   assert.ok(html.includes('<summary>Passport Stats</summary>'))
-  assert.ok(html.includes('Hub stamps 1/15 · Country stamps 0/3'))
+  assert.ok(html.includes('Hub stamps 1/20 · Country stamps 0/4')) // v57.04: data-driven totals
   assert.ok(html.includes('Crit +2%'))
   // Breakdown wording: Souvenirs + Passport stamps; legacy charms keep their name.
   assert.ok(html.includes('+ Souvenirs 15'))
@@ -209,5 +209,5 @@ test('v56.25: pre-existing saves gain no new fields; legacy charms untouched',()
   // Legacy Attack Charms still pay +1 Attack each through s.power.
   const b=attackBreakdown(g.s)
   assert.equal(b.charms,7)
-  assert.ok(countryBags.length===3)
+  assert.ok(countryBags.length===4) // v57.04: + Ka-Tsi Market Bag (Taiwan)
 })

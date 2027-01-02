@@ -24,7 +24,8 @@ import {T3_ID} from './t3.js'
 export const PEN_ID=1000
 export const HND_ID=2000
 export const ICN_ID=3000
-export const AIRPORT_IDS=[PEN_ID,HND_ID,ICN_ID]
+export const TPE_ID=4000
+export const AIRPORT_IDS=[PEN_ID,HND_ID,ICN_ID,TPE_ID]
 // Flights arrive beside the destination gate, facing left (pack §1).
 export const AIRPORT_SPAWN_X=9000
 // v45.03 (xxRome, via the T3 chat): the return flight lands beside
@@ -55,7 +56,11 @@ export const T3_RETURN_X=8900
 export const ROUTES=[
   {code:'PEN',key:'pen',id:PEN_ID,price:200000,city:'Penang',country:'Malaysia',range:[320,400]},
   {code:'HND',key:'hnd',id:HND_ID,price:3000000,city:'Tokyo',country:'Japan',range:[480,560]},
-  {code:'ICN',key:'icn',id:ICN_ID,price:1000000,city:'Seoul',country:'South Korea',range:[400,480]}
+  {code:'ICN',key:'icn',id:ICN_ID,price:1000000,city:'Seoul',country:'South Korea',range:[400,480]},
+  // v57.04 (xxRome, Taiwan expansion): TPE ticket 6,000,000 Tuna is
+  // xxRome's locked Step 3 price (ladder PEN 200k / ICN 1M / HND 3M
+  // / TPE 6M); range is Taiwan's hub span 560-640.
+  {code:'TPE',key:'tpe',id:TPE_ID,price:6000000,city:'Taipei',country:'Taiwan',range:[560,640]}
 ]
 export const routeByCode=code=>ROUTES.find(r=>r.code===code)
 export const ROUTES_BY_ID=Object.fromEntries(ROUTES.map(r=>[r.id,r]))
@@ -164,6 +169,26 @@ const AIRPORTS=[
      {shop:'craft',x:4780,art:'pen-icn-craft',name:'Korean Heritage PenPen'},
      {shop:'icn-bingsu',x:5405,art:'pen-icn-bingsu',name:'Bingsu Cafe PenPen'},
      {service:'airport-souvenir',x:5955,art:'pen-icn-souvenir',name:'Souvenir PenPen'}
+   ]},
+  // v57.04 (xxRome, Taiwan expansion): TPE joins on the same T3
+  // floor model (tier 62 / floorTop .845) with the standing
+  // five-store lineup (Duty Free / Food / Drinks / Heritage /
+  // Souvenir) on the PEN shop grid; its shopkeepers are the pack's
+  // pen-tpe-* set. The pack supplied NO wayfinding sign art and no
+  // seam-pillar measurements, so TPE declares no signs/partitions
+  // (both are optional in airportZone) — flagged in the v57.04
+  // ship report. Gate name is the implementation's pick on the
+  // HND numeric pattern (unruled in the pack).
+  {id:TPE_ID,code:'TPE',name:'Taipei Taoyuan International Airport',bg:'taipei-airport',tier:62,floorTop:.845,
+   city:'Taipei',gateName:'Gate 25',gateX:9050,
+   flavour:'Departure Hall — Duty Free · Beef Noodle Row · Bubble Tea · Taiwan Heritage · Gate 25',
+   signs:[],
+   shops:[
+     {shop:'tpe-beefnoodle',x:3640,art:'pen-tpe-beefnoodle',name:'Beef Noodle PenPen'},
+     {shop:'dutyfree',x:4225,art:'pen-tpe-dutyfree',name:'Duty Free PenPen'},
+     {shop:'tpe-bubbletea',x:4825,art:'pen-tpe-bubbletea',name:'Bubble Tea PenPen'},
+     {shop:'craft',x:5425,art:'pen-tpe-heritage',name:'Taiwan Heritage PenPen'},
+     {service:'airport-souvenir',x:5980,art:'pen-tpe-souvenir',name:'Souvenir PenPen'}
    ]}
 ]
 

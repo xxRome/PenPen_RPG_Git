@@ -52,7 +52,7 @@ function initial(){
   return {...newJourney(),layoutVersion:2,seed:Math.floor(Math.random()*4294967296),id:0,level:1,xp:0,
     tuna:0,power:0,vitality:0,hp:100,total:0,round:1,
     airportBuffs:{matcha:0,latte:0,well:0,beer:0,soju:0,sake:0}, // v43.11: T3 drink/lounge buff timers // v56.29: + Duty Free alcohol buff timers
-    routes:{pen:false,hnd:false,icn:false}} // v45.00: Koo Jii route tickets owned (permanent unlocks)
+    routes:{pen:false,hnd:false,icn:false,tpe:false}} // v45.00: Koo Jii route tickets owned (permanent unlocks) // v57.04: + tpe
 }
 // v56.07: shared interact range for portals + nodes alike (xxRome
 // ruling, portal-interact-range/SPEC.md) — the one at() test below

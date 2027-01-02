@@ -100,11 +100,11 @@ export function restore(s){
     beer:buffTimer(s.airportBuffs?.beer),soju:buffTimer(s.airportBuffs?.soju),sake:buffTimer(s.airportBuffs?.sake)}
   // v45.00: Koo Jii route tickets owned — strict booleans only, so a
   // tampered or legacy save can never invent a route.
-  s.routes={pen:!!s.routes?.pen,hnd:!!s.routes?.hnd,icn:!!s.routes?.icn}
+  s.routes={pen:!!s.routes?.pen,hnd:!!s.routes?.hnd,icn:!!s.routes?.icn,tpe:!!s.routes?.tpe} // v57.04: + TPE route key
   // v56.27: airport souvenirs owned — strict booleans only, the
   // routes pattern, so a tampered or legacy save can never invent
   // one (and a legacy save simply owns none).
-  s.airportSouvenirs={pen:!!s.airportSouvenirs?.pen,icn:!!s.airportSouvenirs?.icn,hnd:!!s.airportSouvenirs?.hnd}
+  s.airportSouvenirs={pen:!!s.airportSouvenirs?.pen,icn:!!s.airportSouvenirs?.icn,hnd:!!s.airportSouvenirs?.hnd,tpe:!!s.airportSouvenirs?.tpe} // v57.04: + TPE souvenir key
   restoreDungeon(s)
   s.motionCD=timer(s.motionCD);s.attackCD=timer(s.attackCD)
   const v=values(s)

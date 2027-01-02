@@ -82,7 +82,16 @@ export const catalogue=[
     // below); Melon Soda is the new JP 60% drink and Ceremonial
     // Matcha moves 60 -> 90%.
     ['a47','Melon Soda','melon-soda','mp',60,'hnd-tea','jp'],
-    ['a18','Ceremonial Matcha','ceremonial-matcha','mp',90,'hnd-tea','jp']
+    ['a18','Ceremonial Matcha','ceremonial-matcha','mp',90,'hnd-tea','jp'],
+    // v57.04 (xxRome, Taiwan expansion): Taiwan's locked Step 3
+    // kitchen menu on the same 30/60/90 ladder and base prices,
+    // fresh ids a49+ (a48 is Tiger Beer), dedicated pack icons.
+    ['a49','Gua Bao','gua-bao','hp',30,'tpe-beefnoodle','tw'],
+    ['a50','Lu Rou Fan','lu-rou-fan','hp',60,'tpe-beefnoodle','tw'],
+    ['a51','Beef Noodle Soup','beef-noodle-soup','hp',90,'tpe-beefnoodle','tw'],
+    ['a52','Winter Melon Tea','winter-melon-tea','mp',30,'tpe-bubbletea','tw'],
+    ['a53','Papaya Milk','papaya-milk','mp',60,'tpe-bubbletea','tw'],
+    ['a54','Bubble Milk Tea','bubble-milk-tea','mp',90,'tpe-bubbletea','tw']
   ].map(([id,name,pic,resource,pct,shop,kitchen])=>({id,name,pic,resource,price:pct*10,level:200,pct,shop,kitchen})),
   // v56.29 (xxRome, Duty Free amendment): the Duty Free PenPens at
   // PEN / ICN / HND sell exactly these three alcohol items — a NEW

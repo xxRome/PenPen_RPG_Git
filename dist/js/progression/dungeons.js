@@ -46,7 +46,7 @@ export function signatureAttack(s){
 // souvenirs (one per international airport, permanent one-time
 // purchases recorded in s.airportSouvenirs) add their Attack into
 // the same Souvenir total as the dungeon Souvenirs — but they are
-// NOT part of the /135 dungeon count: souvenirCounts() below stays
+// NOT part of the dungeon count: souvenirCounts() below stays
 // dungeon-only, and the airport line is listed separately wherever
 // the parts are shown (the Ability window's Souvenir Stats).
 export const airportSouvenirCount=s=>AIRPORT_SOUVENIRS.filter(v=>s?.airportSouvenirs?.[v.key]===true).length
@@ -56,7 +56,7 @@ export const airportSouvenirAttack=s=>airportSouvenirCount(s)*AIRPORT_SOUVENIR_A
 export const souvenirAttackTotal=s=>signatureAttack(s)+airportSouvenirAttack(s)
 // v56.25: Souvenir collection counts by difficulty (45 dungeons each),
 // for the Passport header, the Ability window dropdown and the results
-// progress line. total is out of 135.
+// progress line. total is out of dungeons x 3 (180 since v57.04).
 export function souvenirCounts(s){
   const out={normal:0,hard:0,chaos:0,total:0,attack:0}
   for(const record of Object.values(s.dungeonClears??{})){

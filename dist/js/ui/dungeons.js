@@ -86,11 +86,11 @@ export function passportPanel(s){
   const f=featured(),counts=souvenirCounts(s),bonus=stampBonuses(s)
   const visited=hubs.filter(h=>h.dungeons.some(d=>s.dungeonClears?.[d.id]?.normal)).length
   const claimed=!!s.featuredClaimed?.[daySG()]
-  const head='<p>🛂 Passport · Hubs visited '+visited+'/15 · Country stamps '+bonus.countries+'/3</p>'+
+  const head='<p>🛂 Passport · Hubs visited '+visited+'/'+hubs.length+' · Country stamps '+bonus.countries+'/'+countries.length+'</p>'+ // v57.04: totals are data-driven (20 hubs / 4 countries / 180 dungeon Souvenirs with Taiwan)
     // v56.27: the header Attack is the ONE Souvenir total (dungeon
-    // first clears + airport souvenirs); the count stays /135
+    // first clears + airport souvenirs); the count stays dungeon-only
     // dungeon Souvenirs — the airport three are not part of it.
-    '<p>🎁 Souvenirs '+counts.total+'/135 · +'+(counts.attack+airportSouvenirAttack(s))+' Attack (Normal +'+SIGNATURE_ATTACK.normal+' · Hard +'+SIGNATURE_ATTACK.hard+' · Chaos +'+SIGNATURE_ATTACK.chaos+')</p>'+
+    '<p>🎁 Souvenirs '+counts.total+'/'+(dungeons.length*3)+' · +'+(counts.attack+airportSouvenirAttack(s))+' Attack (Normal +'+SIGNATURE_ATTACK.normal+' · Hard +'+SIGNATURE_ATTACK.hard+' · Chaos +'+SIGNATURE_ATTACK.chaos+')</p>'+
     '<p>🧭 Stamp bonuses · '+(bonus.hubs||bonus.countries?stampParts(bonus).join(' · '):'none yet — master a hub (clear its 3 dungeons on Normal) to earn stamp stats')+'</p>'+
     '<p>★ Today\'s Featured: '+f.name+' · '+f.city+' · Lv. '+f.level+' — +1 bonus chest · '+(claimed?'Claimed':'Not claimed')+'</p>'
   const stamp=(name,on,gold)=>'<span class="seal '+(gold?'gold':on?'earned':'')+'">'+name+(gold?' ✦':'')+'</span>'
@@ -102,10 +102,10 @@ export function passportPanel(s){
     const cAttack=list.reduce((n,d)=>n+difficulties.reduce((m,k)=>m+(s.dungeonClears?.[d.id]?.[k]?SIGNATURE_ATTACK[k]:0),0),0)
     const mastered=hubs.filter(h=>h.country===c.id&&hubMastered(s,h)).length
     const countryOn=stampComplete(s,'country',c.id)
-    return '<details data-acc="pp-country"'+(ci===0?' open':'')+'><summary>'+stamp(c.name,countryOn,stampComplete(s,'country',c.id,'chaos'))+' · Souvenirs '+cSouvenirs+'/45 · +'+cAttack+' Attack</summary>'+
+    return '<details data-acc="pp-country"'+(ci===0?' open':'')+'><summary>'+stamp(c.name,countryOn,stampComplete(s,'country',c.id,'chaos'))+' · Souvenirs '+cSouvenirs+'/'+(list.length*3)+' · +'+cAttack+' Attack</summary>'+
       '<p>Normal clears '+normal+' / '+list.length+'</p>'+
       '<div class="retBar"><i style="width:'+Math.round(normal/list.length*100)+'%"></i></div>'+
-      '<p>Hub stamps '+mastered+'/5 · Bag: '+bag.name+(countryOn?' earned ✓':' · at 15/15 Normal clears')+'</p>'+
+      '<p>Hub stamps '+mastered+'/'+hubs.filter(h=>h.country===c.id).length+' · Bag: '+bag.name+(countryOn?' earned ✓':' · at '+list.length+'/'+list.length+' Normal clears')+'</p>'+
       hubs.filter(h=>h.country===c.id).map(h=>{
         const hMaster=hubMastered(s,h),hVisited=!!s.passport?.hubs?.[h.hub]
         return '<details data-acc="pp-hub-'+c.id+'"><summary>'+stamp(h.city,hMaster,stampComplete(s,'hub',h.hub,'chaos'))+(hMaster?' · mastered':hVisited?' · visited':'')+'</summary>'+
@@ -119,7 +119,7 @@ export function passportPanel(s){
     '<p>First-clear a dungeon on a difficulty to earn its Souvenir: Normal +'+SIGNATURE_ATTACK.normal+' · Hard +'+SIGNATURE_ATTACK.hard+' · Chaos +'+SIGNATURE_ATTACK.chaos+' Attack — one Souvenir per dungeon per difficulty.</p>'+
     '<p>Visiting a hub stamps it, a plain mark with no reward. Clear all 3 of a hub\'s dungeons on Normal to master it: the hub stamp adds +'+HUB_STAMP_ATTACK+' Attack plus one specialty stat (Crit, Crit Dmg, Attack Speed, CDR, HP Regen or MP Regen, rotating by hub).</p>'+
     '<p>Clear every dungeon in a country on Normal for the country stamp: a bigger stat bundle, plus that country\'s Bag.</p>'+
-    '<p>Each international airport also sells one Airport Souvenir (+20 Attack, one-time purchase): it joins the same Souvenir Attack total but is not part of the 135.</p>'+
+    '<p>Each international airport also sells one Airport Souvenir (+20 Attack, one-time purchase): it joins the same Souvenir Attack total but is not part of the dungeon Souvenir count.</p>'+
     '<p>Gold ✦ marks full Chaos clears — visual only.</p></details>'
   return glass(head+body+how)
 }
@@ -166,8 +166,8 @@ const progressLine=s=>{
   if(!s?.dungeonClears)return ''
   const counts=souvenirCounts(s)
   const parts=countries.map(c=>stampComplete(s,'country',c.id)?c.name.replace('South ','')+' ✓':
-    c.name.replace('South ','')+' '+hubs.filter(h=>h.country===c.id&&hubMastered(s,h)).length+'/5 hubs')
-  return '<p>Souvenirs '+counts.total+'/135 · Stamps: '+parts.join(' · ')+'</p>'
+    c.name.replace('South ','')+' '+hubs.filter(h=>h.country===c.id&&hubMastered(s,h)).length+'/'+hubs.filter(h=>h.country===c.id).length+' hubs')
+  return '<p>Souvenirs '+counts.total+'/'+(dungeons.length*3)+' · Stamps: '+parts.join(' · ')+'</p>'
 }
 export function resultsPanel(g){
   const r=g.run.result,s=g.s

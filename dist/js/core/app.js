@@ -45,7 +45,7 @@ import {Renderer} from '../render/renderer.js'
 import {loadArt} from '../render/art-cache.js'
 import {perfMode,setPerfMode,perfFrame,perfSnapshot,perfOnActive} from './perf.js'
 
-const GAME_VERSION='v57.03' // shown in the pause menu; bump together with the changelog rename on every version commit
+const GAME_VERSION='v57.04' // shown in the pause menu; bump together with the changelog rename on every version commit
 const portrait=artPath.portrait
 const $=id=>document.getElementById(id)
 const modal=$('modal'),sheet=$('sheet'),storageKey='penpen.starfall.v1'
@@ -830,7 +830,7 @@ function openMenu(kind,{autosave=true,notice=''}={}){
     show('Souvenir PenPen',def?'<div class="summary"><b>'+compact(s.tuna)+' Tuna</b></div>'+
       '<div class="row supplyRow"><img src="'+artPath.consumable(def.pic)+'" alt=""><div><h3>'+def.name+'</h3><small>+'+AIRPORT_SOUVENIR_ATTACK+' Attack · Souvenir bonus · one-time purchase</small></div>'+
       (owned?'<span class="hereTag">Collected</span>':'<button class="buy" data-do="buysouvenir" '+(s.tuna<def.price?'disabled':'')+' aria-label="Buy '+def.name+'"><img class="tunaIcon" src="'+artPath.equipment('tuna')+'" alt="Tuna">'+compact(def.price)+'</button>')+'</div>'+
-      '<p class="fine">A permanent souvenir of this airport. Its Attack counts with your dungeon Souvenirs; it is not part of the 135.</p>'+closing:'<p>No souvenir here.</p>'+closing)
+      '<p class="fine">A permanent souvenir of this airport. Its Attack counts with your dungeon Souvenirs; it is not part of the dungeon Souvenir count.</p>'+closing:'<p>No souvenir here.</p>'+closing)
   }else if(kind==='bag'||kind==='market'){
     const market=kind==='market'
     const stock=market&&gearStore(g,workshop.message)

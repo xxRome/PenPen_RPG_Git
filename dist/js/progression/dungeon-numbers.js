@@ -45,7 +45,7 @@ export const SIGNATURE_ATTACK={normal:5,hard:15,chaos:20}
 // v56.27 (xxRome, airport shop cleanup): each international airport
 // sells ONE airport souvenir, a permanent collectible whose Attack
 // joins the SAME Souvenir total as the dungeon Souvenirs above (it
-// is listed separately from the /135 dungeon count — see
+// is listed separately from the dungeon count — see
 // airportSouvenirAttack in dungeons.js). Prices are xxRome's own
 // (Penang 500k / Incheon 3M / Haneda 6M Tuna). The Attack value
 // (+20, the Chaos-tier value) and the one-time purchase limit are
@@ -56,7 +56,10 @@ export const AIRPORT_SOUVENIR_ATTACK=20
 export const AIRPORT_SOUVENIRS=[
   {key:'pen',airport:1000,name:'Penang Airport Souvenir',price:500000,pic:'sv-pen'},
   {key:'icn',airport:3000,name:'Incheon Airport Souvenir',price:3000000,pic:'sv-icn'},
-  {key:'hnd',airport:2000,name:'Haneda Airport Souvenir',price:6000000,pic:'sv-hnd'}
+  {key:'hnd',airport:2000,name:'Haneda Airport Souvenir',price:6000000,pic:'sv-hnd'},
+  // v57.04 (xxRome, Taiwan expansion): TPE's souvenir is the locked
+  // Step 3 item — Mini Taipei 101 at 10,000,000 Tuna (xxRome's price).
+  {key:'tpe',airport:4000,name:'Mini Taipei 101',price:10000000,pic:'sv-tpe'}
 ]
 export const airportSouvenir=airportId=>AIRPORT_SOUVENIRS.find(v=>v.airport===airportId)
 export const FEATURED={chests:1}
@@ -91,5 +94,12 @@ export const ENCOUNTER={tier:3,patrol:220,middle:.5,packGrowth:2,spacing:95,drif
 export const countryBags=[
   {country:1000,level:399,name:'Batik Weekender',attack:20,hp:1500,moveSpeed:15,jump:8,dropRate:16,tunaGain:18},
   {country:3000,level:477,name:'Bojagi Pack',attack:25,hp:2000,moveSpeed:16,jump:8,dropRate:18,tunaGain:20},
-  {country:2000,level:557,name:'Nishiki Carryall',attack:30,hp:2500,moveSpeed:17,jump:8,dropRate:20,tunaGain:22}
-].map(b=>({...b,price:1,icon:'bag-luggage'}))
+  {country:2000,level:557,name:'Nishiki Carryall',attack:30,hp:2500,moveSpeed:17,jump:8,dropRate:20,tunaGain:22},
+  // v57.04 (xxRome, Taiwan expansion): Taiwan's Bag is the locked
+  // Step 3 Ka-Tsi Market Bag, at the finale dungeon's level (Taroko
+  // Gorge 637) like every country Bag; the stat ladder extends the
+  // MY -> KR -> JP progression one step. It carries the pack's own
+  // bag-katsi icon — the .map below now preserves a per-bag icon
+  // (the three earlier Bags keep 'bag-luggage' as shipped).
+  {country:4000,level:637,name:'Ka-Tsi Market Bag',attack:35,hp:3000,moveSpeed:18,jump:8,dropRate:22,tunaGain:24,icon:'bag-katsi'}
+].map(b=>({...b,price:1,icon:b.icon??'bag-luggage'}))

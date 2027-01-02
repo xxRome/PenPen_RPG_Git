@@ -149,7 +149,7 @@ test('v56.27: Craft PenPens stock Level 300 gear at standard prices (proposal), 
 })
 
 test('v56.27: airport souvenir — price charged exactly, one-time, Attack in the Souvenir total, count stays /135',()=>{
-  assert.deepEqual(AIRPORT_SOUVENIRS.map(v=>[v.key,v.price]),[['pen',500000],['icn',3000000],['hnd',6000000]])
+  assert.deepEqual(AIRPORT_SOUVENIRS.map(v=>[v.key,v.price]),[['pen',500000],['icn',3000000],['hnd',6000000],['tpe',10000000]]) // v57.04: + Mini Taipei 101 at xxRome's locked 10M
   assert.equal(AIRPORT_SOUVENIR_ATTACK,20)
   for(const v of AIRPORT_SOUVENIRS)assert.ok(existsSync(new URL('../dist/assets/icons/consumables/'+v.pic+'.webp',import.meta.url)),v.pic)
   const g=new Adventure(saveAt(PEN_ID,400,{tuna:1000000}),()=>{},dice(7))
@@ -174,5 +174,5 @@ test('v56.27: airport souvenir — price charged exactly, one-time, Attack in th
   assert.equal(airportSouvenir(ICN_ID).price,3000000);assert.equal(airportSouvenir(HND_ID).price,6000000)
   // legacy save: restore() sanitises the field to strict booleans
   const legacy=fresh().s;delete legacy.airportSouvenirs;restore(legacy)
-  assert.deepEqual(legacy.airportSouvenirs,{pen:false,icn:false,hnd:false})
+  assert.deepEqual(legacy.airportSouvenirs,{pen:false,icn:false,hnd:false,tpe:false}) // v57.04: + tpe key
 })

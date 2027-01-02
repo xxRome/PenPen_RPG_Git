@@ -15,7 +15,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {stages,dice} from '../dist/js/core/data.js'
 import {T3_ID} from '../dist/js/world/t3.js'
-import {PEN_ID,HND_ID,ICN_ID,AIRPORT_IDS,ROUTES,FLIGHT_DESTINATIONS,routeOwned} from '../dist/js/world/airports.js'
+import {PEN_ID,HND_ID,ICN_ID,TPE_ID,AIRPORT_IDS,ROUTES,FLIGHT_DESTINATIONS,routeOwned} from '../dist/js/world/airports.js'
 import {hubs} from '../dist/js/world/international.js'
 import {Adventure} from '../dist/js/core/game.js'
 import {blankStop} from '../dist/js/world/journey.js'
@@ -32,13 +32,14 @@ const at=(g,x,y=0)=>{g.player.x=x;g.player.y=y;g.player.grounded=true;g.player.a
 const COUNTRIES=[
   {airport:PEN_ID,hubs:[1001,1002,1003,1004,1005]},
   {airport:ICN_ID,hubs:[3001,3004,3005,3002,3003]},
-  {airport:HND_ID,hubs:[2001,2004,2002,2005,2003]}
+  {airport:HND_ID,hubs:[2001,2004,2002,2005,2003]},
+  {airport:TPE_ID,hubs:[4001,4002,4003,4004,4005]} // v57.04: Taiwan chain joins the same airport-at-both-ends pattern
 ]
-const ALL_AIRPORTS=[T3_ID,PEN_ID,HND_ID,ICN_ID]
+const ALL_AIRPORTS=[T3_ID,PEN_ID,HND_ID,ICN_ID,TPE_ID] // v57.04: + TPE
 
 test('v56.18: ticket prices are xxRome\'s, ranges ride on ROUTES, menu list is complete',()=>{
   assert.deepEqual(ROUTES.map(r=>[r.code,r.price,r.range]),[
-    ['PEN',200000,[320,400]],['HND',3000000,[480,560]],['ICN',1000000,[400,480]]])
+    ['PEN',200000,[320,400]],['HND',3000000,[480,560]],['ICN',1000000,[400,480]],['TPE',6000000,[560,640]]]) // v57.04: + TPE 6M, range from the Taiwan hub data
   // The ranges are the hub spans from the dungeon data files.
   for(const r of ROUTES){
     const hs=hubs.filter(h=>h.country===r.id)
@@ -46,7 +47,7 @@ test('v56.18: ticket prices are xxRome\'s, ranges ride on ROUTES, menu list is c
     assert.equal(Math.min(...hs.map(h=>h.level)),r.range[0],r.code)
   }
   assert.deepEqual(FLIGHT_DESTINATIONS.map(d=>[d.code,d.id]),[
-    ['SIN',T3_ID],['PEN',PEN_ID],['ICN',ICN_ID],['HND',HND_ID]])
+    ['SIN',T3_ID],['PEN',PEN_ID],['ICN',ICN_ID],['HND',HND_ID],['TPE',TPE_ID]]) // v57.04: menu gains TPE (range order puts it last)
   assert.deepEqual(FLIGHT_DESTINATIONS[0].range,[1,320])
 })
 
@@ -136,7 +137,7 @@ test('v56.18: hub chain is walkable end to end and back, arriving beside the cou
 })
 
 test('v56.18: flight matrix — any airport to any airport, ticket-gated, SG free',()=>{
-  const owned={routes:{pen:true,hnd:true,icn:true}}
+  const owned={routes:{pen:true,hnd:true,icn:true,tpe:true}} // v57.04: flight matrix owns TPE too
   for(const from of ALL_AIRPORTS)for(const to of ALL_AIRPORTS){
     if(from===to)continue
     const g=new Adventure(saveAt(from,owned),()=>{},dice(17))
@@ -236,7 +237,7 @@ test('v56.18: pre-existing save with routes owned boots at an airport and flies'
   const s=saveAt(PEN_ID,{routes:{pen:true,hnd:false,icn:true}})
   const raw=JSON.parse(JSON.stringify(s))
   restore(raw)
-  assert.deepEqual(raw.routes,{pen:true,hnd:false,icn:true}) // shape unchanged
+  assert.deepEqual(raw.routes,{pen:true,hnd:false,icn:true,tpe:false}) // v57.04: restore() adds the new tpe key (false — unowned until bought); the three legacy keys are untouched
   const g=new Adventure(raw,()=>{},dice(61))
   assert.equal(g.rejectedSave,false)
   assert.equal(g.s.stage,PEN_ID)
